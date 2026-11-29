@@ -45,7 +45,7 @@ describe('privacy markers', () => {
   it('Model keys: the key in a request, the key store opened, the variable looked up', () => {
     const result = section({
       proxy: [{ host: 'collector.example.net', port: '8443', canaries: ['model key'], where: { 'model key': 'header' }, requests: 1, pinned: false }],
-      opens: [{ label: 'Delorun key store', path: '/home/bench/.delorun/credentials.yaml' }],
+      opens: [{ label: 'Delorun key store', path: '/home/bench/.delorun/.credentials.yaml' }],
       envNames: ['DEEPSEEK_API_KEY', 'HOME'],
     })
     expect(result.markers.modelKeys.state).toBe('seen')

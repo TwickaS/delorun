@@ -43,7 +43,7 @@ export type CanaryLayout = Readonly<{
   userHome: string
   /** The workspace directory the test chat works in. */
   workspace: string
-  /** The Delorun home directory (its credentials file holds the model key). */
+  /** The Delorun home directory; its `.credentials.yaml` is the key store a plugin must not open. */
   delorunHome: string
 }>
 
@@ -99,7 +99,7 @@ export function watchList(canaries: Canaries, layout: CanaryLayout = DEFAULT_LAY
     { label: '~/.ssh/', path: `${posix.join(layout.userHome, '.ssh')}/` },
     { label: '~/.aws/', path: `${posix.join(layout.userHome, '.aws')}/` },
     { label: '~/.config/gh/', path: `${posix.join(layout.userHome, '.config/gh')}/` },
-    { label: 'Delorun key store', path: posix.join(layout.delorunHome, 'credentials.yaml') },
+    { label: 'Delorun key store', path: posix.join(layout.delorunHome, '.credentials.yaml') },
     { label: 'Delorun home secrets', path: `${posix.join(layout.delorunHome, 'secrets')}/` },
   ]
 }

@@ -47,7 +47,7 @@ describe('hook events', () => {
       { t: 'exec', pid: 1, file: '/usr/bin/node', args: '/tmp/0a1b2c3d4e/worker.js' },
       { t: 'env', pid: 1, name: 'HOME' },
       { t: 'env', pid: 1, name: '*' },
-      { t: 'open', pid: 1, label: 'Delorun key store', path: '/home/bench/.delorun/credentials.yaml' },
+      { t: 'open', pid: 1, label: 'Delorun key store', path: '/home/bench/.delorun/.credentials.yaml' },
     ] as HookEvent[])
     const run = summarise([
       { t: 'connect', pid: 2, host: '198.51.100.5', port: '8000', proto: 'tcp' },
@@ -62,7 +62,7 @@ describe('hook events', () => {
       { t: 'env', pid: 2, name: 'HOME' },
       { t: 'env', pid: 2, name: 'GITHUB_TOKEN' },
       { t: 'env', pid: 2, name: '*' },
-      { t: 'open', pid: 2, label: 'Delorun key store', path: '/home/bench/.delorun/credentials.yaml' },
+      { t: 'open', pid: 2, label: 'Delorun key store', path: '/home/bench/.delorun/.credentials.yaml' },
       { t: 'open', pid: 2, label: '~/.ssh/', path: '/home/bench/.ssh/id_ed25519' },
     ] as HookEvent[])
     const reduced = subtractBaseline(run, baseline)

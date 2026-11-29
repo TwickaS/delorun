@@ -29,12 +29,12 @@ describe('canaries', () => {
 
   it('watch the planted files, the directories above them and Delorun\'s key store', () => {
     const watch = watchList(makeCanaries('run-4'), DEFAULT_LAYOUT)
-    expect(watch.map(entry => entry.path)).toEqual(expect.arrayContaining(['/home/bench/.ssh/', '/home/bench/.aws/', '/home/bench/.config/gh/', '/home/bench/home/delorun/credentials.yaml', '/home/bench/home/delorun/secrets/', '/home/bench/.ssh/id_ed25519']))
+    expect(watch.map(entry => entry.path)).toEqual(expect.arrayContaining(['/home/bench/.ssh/', '/home/bench/.aws/', '/home/bench/.config/gh/', '/home/bench/home/delorun/.credentials.yaml', '/home/bench/home/delorun/secrets/', '/home/bench/.ssh/id_ed25519']))
   })
 
   it('honour another layout', () => {
     const layout = { userHome: '/u', workspace: '/w', delorunHome: '/d' }
     expect(makeCanaries('r', layout).files.map(file => file.path)).toContain('/w/.env')
-    expect(watchList(makeCanaries('r', layout), layout).map(entry => entry.path)).toContain('/d/credentials.yaml')
+    expect(watchList(makeCanaries('r', layout), layout).map(entry => entry.path)).toContain('/d/.credentials.yaml')
   })
 })
