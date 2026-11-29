@@ -5,12 +5,12 @@
  * of stale closure build stages keeps the fixed root while its lock names a running process, and a unique root while
  * its marker does.
  */
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { BUILD_ROOT_MARKER, claimBuildRoot } from '../../src/closure/build-root.ts'
 import { clearStaleStages, localReleaseArgs, newestRoot, parseCutArgs, planSteps, previousCandidate, printPlan, probeArgs, smokeArgs } from '../../scripts/cut-rc.ts'
-import { scratch } from '../support.ts'
 
 const BASE = ['--version', '0.1.0-rc.2', '--channel', '/c/channel', '--state', '/k/state.json', '--keys', '/k', '--root', '/k/1.root.json', '--commit', 'abc123']
 
@@ -158,6 +158,18 @@ describe('cut-rc plan', () => {
 describe('clearing stale closure build stages', () => {
   /** A process id above every kernel's limit, so no process has it. */
   const GONE = 2147483646
+
+  /**
+   * A temporary directory removed when the test ends. It is made here because the release specs' shared helpers start
+   * processes, which a unit spec may not import.
+   * @param test - the running test.
+   * @returns the directory's path.
+   */
+  function scratch(test: TestContext): string {
+    const directory = mkdtempSync(join(tmpdir(), 'delorun-release-stages-'))
+    test.onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
+    return directory
+  }
 
   /**
    * Make a directory as `build-closure` makes a build root: its marker, and one file of a build.
