@@ -915,9 +915,13 @@ export function runningHost(booted: BootedProfile, request: Pick<StartRequest, '
       await removeSandboxOverlay(request.home, request.profile)
     },
     suspend: async () => {
+      // The overlay goes first, so a teardown that overruns or fails leaves none: upstream read it once, at boot
+      // (profile-boot.ts composeProfile into profileContext.overlays), so its file confines nothing this Host still runs.
+      const removal = await removeSandboxOverlay(request.home, request.profile).then(() => undefined, (error: unknown) => ({ error }))
       await endChanges()
       await booted.dispose()
-      await removeSandboxOverlay(request.home, request.profile)
+      // The teardown's own failure is the one reported; a failed removal is reported only after a clean teardown.
+      if (removal !== undefined) throw removal.error
     },
   }
 }

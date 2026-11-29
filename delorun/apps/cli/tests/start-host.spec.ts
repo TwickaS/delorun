@@ -3,7 +3,7 @@
  * states and configs, by the fiber numbers Cordis's own source declares; the services of the root context; and the
  * Host the home process runs, with its studio address and its health check.
  */
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -15,6 +15,7 @@ import type { ReachConfigRows } from '@delorun/contract-reach-providers'
 import { FAIL_CLOSED_STUB } from '@delorun/home'
 import type { RunningHost } from '@delorun/home-process'
 import type { BootedRow } from '../src/delorun-bundles.ts'
+import { sandboxOverlayPath } from '../src/sandbox-protection.ts'
 import { bootedRows, FIBER_STATES, runningHost, serviceProvider, type BootedProfile } from '../src/start.ts'
 import { bootRowsOf } from '../src/update/host.ts'
 
@@ -123,6 +124,27 @@ describe('runningHost', () => {
     await host.suspend()
     await host.close()
     expect(calls).toEqual(['watch', 'reload', 'end changes', 'dispose', 'end changes', 'shutdown 0'])
+  })
+
+  it('removes its sandbox overlay before the teardown, so one that never settles or that fails leaves no overlay behind', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'delorun-suspend-'))
+    try {
+      const overlay = sandboxOverlayPath(home, 'default')
+      const plant = (): void => { mkdirSync(dirname(overlay), { recursive: true }); writeFileSync(overlay, 'plugins: {}\n') }
+      // A teardown that never settles: the start that stops this Host gives up after its limit and exits.
+      plant()
+      const hung = runningHost({ ...profile(undefined).booted, dispose: () => new Promise<void>(() => {}) }, { home, profile: 'default' }, [], () => Promise.resolve(), () => Promise.resolve())
+      const pending = hung.suspend()
+      await expect.poll(() => existsSync(overlay)).toBe(false)
+      void pending
+      // A teardown that fails is still the error reported.
+      plant()
+      const failing = runningHost({ ...profile(undefined).booted, dispose: () => Promise.reject(new Error('a row did not dispose')) }, { home, profile: 'default' }, [], () => Promise.resolve(), () => Promise.resolve())
+      await expect(failing.suspend()).rejects.toThrow('a row did not dispose')
+      expect(existsSync(overlay)).toBe(false)
+    } finally {
+      rmSync(home, { recursive: true, force: true })
+    }
   })
 
   describe('after a reach.apply', () => {
