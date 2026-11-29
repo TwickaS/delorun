@@ -844,8 +844,13 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
   } catch (error) {
     // The refused Host stops through its own teardown, which ends no process, so the home process's failed start runs.
     await refuseBootedHost(() => booted.dispose(), error).catch(async (failure: unknown) => {
-      // The overlay stays while the refused Host may still run.
-      if (failure instanceof HostNotStoppedError) throw failure
+      if (failure instanceof HostNotStoppedError) {
+        // Upstream's loader read the overlay once, at boot, and the Host holds it in memory, so removing the file changes
+        // nothing a refused Host that may still run confines. The refusal is the report, so a removal that fails here
+        // leaves the file to the next start, which writes its own overlay over it.
+        await removeSandboxOverlay(request.home, request.profile).catch(() => undefined)
+        throw failure
+      }
       await removeSandboxOverlay(request.home, request.profile)
       await retry.afterFailure(failure)
       throw failure
