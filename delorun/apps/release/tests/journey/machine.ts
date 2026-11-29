@@ -7,13 +7,15 @@
  * not to the internet and not to this computer. One gateway container sits on that network and on Docker's default
  * bridge and forwards exactly the spec's server ports to this computer's loopback address, where the spec's servers
  * listen. Docker Desktop names this computer `host.docker.internal` in every container, and the gateway forwards to
- * that name. An engine that runs on this computer gives no such name, its bridge address is not the loopback address,
- * and a rootless engine keeps its containers from that address altogether, so there the gateway forwards to Unix
- * sockets in a directory mounted into it alone ({@link hostRoute}), and a forwarder on this computer pipes each socket
- * to the loopback address. Inside each journey container a forwarder listens on the loopback address on those ports
- * and forwards to the gateway, because the launcher accepts an `http:` channel or log origin only on loopback. The spec
- * proves it: a request from a journey container to an address outside, to a name outside, and to this computer
- * directly all fail.
+ * that name, as does an engine in a virtual machine on a computer that is not Linux. An engine that runs on this Linux
+ * computer gives no such name, its bridge address is not the loopback address, and a rootless engine keeps its
+ * containers from that address altogether, so there the gateway forwards to Unix sockets in a directory mounted into
+ * it alone ({@link hostRoute}), and a forwarder on this computer pipes each socket to the loopback address. An engine
+ * on another computer is refused ({@link remoteEngineProblem}). Inside each journey container a forwarder listens on
+ * the loopback address on those ports and forwards to the gateway, because the launcher accepts an `http:` channel or
+ * log origin only on loopback. The spec proves it: a request from a journey container to an address outside, to a name
+ * outside, and to this computer at each address a container might reach it by ({@link Network.thisComputer}) all fail,
+ * and no journey container holds the socket directory.
  *
  * Every container and network carries the label {@link JOURNEY_LABEL} with the run's id, and is removed after the run.
  */
@@ -23,7 +25,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { builderUser, engineIsRootless, runDocker } from '../../src/closure/native-build.ts'
+import { builderUser, engineIsRootless } from '../../src/closure/native-build.ts'
 
 /** The label every container and network of a journey run carries. */
 export const JOURNEY_LABEL = 'run.delo.journey'
@@ -37,11 +39,14 @@ export const MOUNT = '/journey'
 /** Where the run's files (the launcher tarball, archives, answers) appear in a container. */
 export const SHARED = '/journey-run'
 
-/** Where the directory of this computer's sockets appears in the gateway container. */
-const SOCKETS = '/journey-sockets'
+/** Where the directory of this computer's sockets appears in the gateway container, and in no other. */
+export const SOCKETS = '/journey-sockets'
 
 /** The name Docker Desktop gives this computer in every container. */
 const DESKTOP_HOST = 'host.docker.internal'
+
+/** The address a rootless engine's network driver gives this computer's loopback address, when the engine allows it. */
+const ROOTLESS_HOST = '10.0.2.2'
 
 /** The person's account in the image. */
 export const PERSON = 'person'
@@ -73,7 +78,26 @@ export function docker(args: readonly string[], timeout = 300_000): string {
 }
 
 /**
- * Why no Docker engine answers, or nothing when one does.
+ * Why an engine at an endpoint cannot run the journey: it is on another computer, where the directories the journey
+ * mounts do not exist and this computer's servers are not reachable.
+ * @param endpoint - where the `docker` command reaches the engine, such as `unix:///var/run/docker.sock`.
+ * @returns the reason, or `undefined` for a Unix socket or a Windows named pipe, which are on this computer.
+ */
+export function remoteEngineProblem(endpoint: string): string | undefined {
+  if (endpoint.startsWith('unix://') || endpoint.startsWith('npipe://')) return undefined
+  return `the Docker engine at ${endpoint} is not on this computer, and the journey mounts this computer's directories into its containers and serves them from its loopback address`
+}
+
+/**
+ * Where the `docker` command reaches the engine: `DOCKER_HOST`, or the endpoint of the context in use.
+ * @returns the endpoint, such as `unix:///var/run/docker.sock`.
+ */
+function engineEndpoint(): string {
+  return docker(['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'], 60_000)
+}
+
+/**
+ * Why no Docker engine on this computer answers, or nothing when one does.
  * @returns the reason, or `undefined`.
  */
 export function engineProblem(): string | undefined {
@@ -82,7 +106,7 @@ export function engineProblem(): string | undefined {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       docker(['info', '--format', '{{.ServerVersion}}'], 60_000)
-      return undefined
+      return remoteEngineProblem(engineEndpoint())
     } catch (error) {
       problem = error instanceof Error ? error.message : String(error)
     }
@@ -134,18 +158,50 @@ export type HostRoute
   = | { readonly kind: 'name' }
     | { readonly kind: 'sockets', readonly directory: string, readonly user: string }
 
+/** What the journey reads of the engine and of this computer to choose the gateway's route. */
+export interface EngineFacts {
+  /** `docker info`'s `OperatingSystem`. */
+  readonly operatingSystem: string
+  /** Whether the engine is rootless. */
+  readonly rootless: boolean
+  /** Whether the engine maps container users to other users of this computer (`userns-remap`). */
+  readonly remapped: boolean
+  /** Where the `docker` command reaches the engine. */
+  readonly endpoint: string
+  /** This computer's platform, `process.platform`. */
+  readonly platform: NodeJS.Platform
+}
+
+/**
+ * Read the facts of the engine in use.
+ * @returns the facts.
+ */
+export function engineFacts(): EngineFacts {
+  const [operatingSystem = '', security = 'null'] = docker(['info', '--format', '{{.OperatingSystem}}\n{{json .SecurityOptions}}']).split('\n')
+  return {
+    operatingSystem,
+    // The recipe's own reading of the security options, from the answer already in hand.
+    rootless: engineIsRootless(() => ({ status: 0, stdout: security, stderr: '' })),
+    remapped: security.includes('name=userns'),
+    endpoint: engineEndpoint(),
+    platform: process.platform,
+  }
+}
+
 /**
  * Choose the gateway's route to this computer for an engine.
- * @param engine - what the engine says of itself.
- * @param engine.operatingSystem - `docker info`'s `OperatingSystem`.
- * @param engine.rootless - whether the engine is rootless.
+ * @param engine - the engine's facts.
  * @param directory - the directory on this computer that holds the sockets when the route needs them.
- * @returns the name route on Docker Desktop. On every other engine, the sockets route with the user that owns the
- * directory as the container sees it: uid 0 on a rootless engine and the caller's uid and gid on a rootful one, the
- * rule of the release recipe's builder.
+ * @returns the sockets route only for an engine that runs on this Linux computer: the caller is on Linux, the endpoint
+ * is a Unix socket and the engine is not Docker Desktop. Its user is the one that owns the directory as the container
+ * sees it: uid 0 on a rootless engine and the caller's uid and gid on a rootful one, the rule of the release recipe's
+ * builder. Every other engine gets the name route: Docker Desktop, and an engine in a virtual machine on a computer
+ * that is not Linux, whose file sharing carries no Unix socket.
+ * @throws Error for a rootful engine that remaps container users, where no container user owns the directory.
  */
-export function hostRoute(engine: { readonly operatingSystem: string, readonly rootless: boolean }, directory: string): HostRoute {
-  if (engine.operatingSystem === 'Docker Desktop') return { kind: 'name' }
+export function hostRoute(engine: EngineFacts, directory: string): HostRoute {
+  if (engine.platform !== 'linux' || !engine.endpoint.startsWith('unix://') || engine.operatingSystem === 'Docker Desktop') return { kind: 'name' }
+  if (engine.remapped && !engine.rootless) throw new Error('the Docker engine remaps container users (userns-remap), so no container user owns the directory of this computer\'s sockets, and the journey\'s gateway cannot reach the spec\'s servers; run the journey on an engine without userns-remap')
   return { kind: 'sockets', directory, user: builderUser(engine.rootless) }
 }
 
@@ -156,14 +212,15 @@ export function hostRoute(engine: { readonly operatingSystem: string, readonly r
  * @param image - the journey image.
  * @param ports - the spec's server ports.
  * @param route - how the gateway reaches this computer.
- * @returns the arguments after `docker`. Only the sockets route mounts the socket directory, read-only, and sets the
- * user; a connection to a socket needs no write to the directory.
+ * @returns the arguments after `docker`. The gateway holds no capability and gains none: it only listens on unprivileged
+ * ports and connects. Only the sockets route mounts the socket directory, read-only, and sets the user; a connection
+ * to a socket needs no write to the directory.
  */
 export function gatewayArguments(gateway: string, label: string, image: string, ports: readonly number[], route: HostRoute): string[] {
   const reach = route.kind === 'name'
     ? { options: [], target: DESKTOP_HOST }
     : { options: ['--user', route.user, '--volume', `${route.directory}:${SOCKETS}:ro`], target: `unix:${SOCKETS}` }
-  return ['run', '--detach', '--init', '--name', gateway, '--label', label, '--volume', `${HERE}:${MOUNT}:ro`, ...reach.options, image, 'node', `${MOUNT}/forward.mjs`, '0.0.0.0', reach.target, ...ports.map(String)]
+  return ['run', '--detach', '--init', '--name', gateway, '--label', label, '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--volume', `${HERE}:${MOUNT}:ro`, ...reach.options, image, 'node', `${MOUNT}/forward.mjs`, '0.0.0.0', reach.target, ...ports.map(String)]
 }
 
 /**
@@ -207,8 +264,34 @@ export interface Network {
   readonly image: string
   readonly ports: readonly number[]
   readonly shared: string
+  /**
+   * The addresses a container might reach this computer by, none of which a journey container may reach: Docker
+   * Desktop's name for it, the gateways of Docker's default bridge and of this network, and on a rootless engine the
+   * address its network driver gives this computer's loopback address.
+   */
+  readonly thisComputer: readonly string[]
   /** The forwarder on this computer and its socket directory, where the gateway's route is the sockets one. */
   readonly host?: { readonly forwarder: ChildProcess, readonly directory: string }
+}
+
+/**
+ * The gateway addresses of a Docker network.
+ * @param network - the network's name.
+ * @returns each address its address ranges name as their gateway.
+ */
+function gatewaysOf(network: string): string[] {
+  return docker(['network', 'inspect', network, '--format', '{{range .IPAM.Config}}{{.Gateway}} {{end}}']).split(' ').filter(address => address !== '')
+}
+
+/**
+ * Remove every container and network that carries one run's label.
+ * @param id - the run's id.
+ * @param name - the network's name.
+ */
+function removeLabelled(id: string, name: string): void {
+  const containers = docker(['ps', '-aq', '--filter', `label=${JOURNEY_LABEL}=${id}`]).split('\n').filter(line => line !== '')
+  if (containers.length > 0) docker(['rm', '--force', '--volumes', ...containers])
+  docker(['network', 'rm', name])
 }
 
 /**
@@ -232,19 +315,30 @@ export async function journeyNetwork(image: string, ports: readonly number[], sh
   const id = randomBytes(4).toString('hex')
   const name = `delorun-journey-${id}`
   const label = `${JOURNEY_LABEL}=${id}`
+  const engine = engineFacts()
   // Under the system's temporary directory, whose path is short enough for a socket address.
   const directory = mkdtempSync(join(tmpdir(), 'delorun-journey-sockets-'))
-  const route = hostRoute({ operatingSystem: docker(['info', '--format', '{{.OperatingSystem}}']), rootless: engineIsRootless(runDocker) }, directory)
-  const host = route.kind === 'sockets' ? { forwarder: await hostForwarder(directory, ports), directory } : undefined
-  if (host === undefined) rmSync(directory, { recursive: true, force: true })
+  let host: Network['host']
+  let created = false
   try {
+    const route = hostRoute(engine, directory)
+    if (route.kind === 'sockets') host = { forwarder: await hostForwarder(directory, ports), directory }
+    else rmSync(directory, { recursive: true, force: true })
     docker(['network', 'create', '--internal', '--label', label, name])
+    created = true
     const gateway = `${name}-gateway`
     docker(gatewayArguments(gateway, label, image, ports, route))
     docker(['network', 'connect', name, gateway])
-    return { id, name, gateway, image, ports, shared, ...host === undefined ? {} : { host } }
+    const thisComputer = [...new Set([DESKTOP_HOST, ...gatewaysOf('bridge'), ...gatewaysOf(name), ...engine.rootless ? [ROOTLESS_HOST] : []])]
+    return { id, name, gateway, image, ports, shared, thisComputer, ...host === undefined ? {} : { host } }
   } catch (error) {
-    closeHostRoute({ host })
+    if (host === undefined) rmSync(directory, { recursive: true, force: true })
+    else closeHostRoute({ host })
+    try {
+      if (created) removeLabelled(id, name)
+    } catch {
+      // The setup's own error is the one to report; what could not be removed carries the run's label.
+    }
     throw error
   }
 }
@@ -276,10 +370,7 @@ export async function journeyContainer(network: Network, role: string): Promise<
 export function removeNetwork(network: Network | undefined): void {
   if (network === undefined) return
   try {
-    const filter = `label=${JOURNEY_LABEL}=${network.id}`
-    const containers = docker(['ps', '-aq', '--filter', filter]).split('\n').filter(line => line !== '')
-    if (containers.length > 0) docker(['rm', '--force', '--volumes', ...containers])
-    docker(['network', 'rm', network.name])
+    removeLabelled(network.id, network.name)
   } finally {
     closeHostRoute(network)
   }

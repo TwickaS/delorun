@@ -10,11 +10,14 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { scratch } from '../support.ts'
-import { closeHostRoute, gatewayArguments, hostForwarder, hostRoute, MOUNT } from './machine.ts'
+import { closeHostRoute, gatewayArguments, hostForwarder, hostRoute, MOUNT, remoteEngineProblem, type EngineFacts } from './machine.ts'
 import { freeLoopbackPort } from './servers.ts'
 
 const FORWARD = fileURLToPath(new URL('forward.mjs', import.meta.url))
 const CALLER = `${String(process.getuid?.())}:${String(process.getgid?.())}`
+
+/** A rootful engine on this Linux computer, the facts a case changes one of. */
+const LOCAL: EngineFacts = { operatingSystem: 'Ubuntu 24.04.3 LTS', rootless: false, remapped: false, endpoint: 'unix:///var/run/docker.sock', platform: 'linux' }
 
 /**
  * A server that answers every connection with one line and closes it, until the test ends.
@@ -58,10 +61,41 @@ function ended(child: ChildProcess): Promise<void> {
 }
 
 describe('the journey gateway\'s route to this computer', () => {
-  it('uses Docker Desktop\'s name for this computer on Docker Desktop, and sockets on every other engine', () => {
-    expect(hostRoute({ operatingSystem: 'Docker Desktop', rootless: false }, '/run/sockets')).toEqual({ kind: 'name' })
-    expect(hostRoute({ operatingSystem: 'Ubuntu 24.04.3 LTS', rootless: false }, '/run/sockets')).toEqual({ kind: 'sockets', directory: '/run/sockets', user: CALLER })
-    expect(hostRoute({ operatingSystem: 'Ubuntu 24.04.3 LTS', rootless: true }, '/run/sockets')).toEqual({ kind: 'sockets', directory: '/run/sockets', user: '0:0' })
+  it('uses sockets for an engine on this Linux computer, as the user that owns their directory in the container', () => {
+    expect(hostRoute(LOCAL, '/run/sockets')).toEqual({ kind: 'sockets', directory: '/run/sockets', user: CALLER })
+    expect(hostRoute({ ...LOCAL, rootless: true }, '/run/sockets')).toEqual({ kind: 'sockets', directory: '/run/sockets', user: '0:0' })
+    expect(hostRoute({ ...LOCAL, rootless: true, endpoint: 'unix:///run/user/1000/docker.sock' }, '/run/sockets')).toEqual({ kind: 'sockets', directory: '/run/sockets', user: '0:0' })
+  })
+
+  it('uses the name on Docker Desktop, and on an engine in a virtual machine on a computer that is not Linux', () => {
+    expect(hostRoute({ ...LOCAL, operatingSystem: 'Docker Desktop' }, '/run/sockets')).toEqual({ kind: 'name' })
+    expect(hostRoute({ ...LOCAL, operatingSystem: 'Docker Desktop', endpoint: 'unix:///home/person/.docker/desktop/docker.sock' }, '/run/sockets')).toEqual({ kind: 'name' })
+    expect(hostRoute({ ...LOCAL, operatingSystem: 'OrbStack', platform: 'darwin' }, '/run/sockets')).toEqual({ kind: 'name' })
+    expect(hostRoute({ ...LOCAL, platform: 'darwin', endpoint: 'unix:///Users/person/.colima/default/docker.sock' }, '/run/sockets')).toEqual({ kind: 'name' })
+    expect(hostRoute({ ...LOCAL, operatingSystem: 'Docker Desktop', platform: 'win32', endpoint: 'npipe:////./pipe/docker_engine' }, '/run/sockets')).toEqual({ kind: 'name' })
+  })
+
+  it('refuses an engine on another computer, and takes a Unix socket or a named pipe to be on this one', () => {
+    expect(remoteEngineProblem('unix:///var/run/docker.sock')).toBeUndefined()
+    expect(remoteEngineProblem('npipe:////./pipe/docker_engine')).toBeUndefined()
+    for (const endpoint of ['tcp://192.0.2.1:2376', 'ssh://builder.example', '']) {
+      expect(remoteEngineProblem(endpoint)).toBe(`the Docker engine at ${endpoint} is not on this computer, and the journey mounts this computer's directories into its containers and serves them from its loopback address`)
+    }
+    // Sockets on this computer would be mounted from the other one, so the route never picks them for such an engine.
+    expect(hostRoute({ ...LOCAL, endpoint: 'ssh://builder.example' }, '/run/sockets')).toEqual({ kind: 'name' })
+  })
+
+  it('refuses a rootful engine that remaps container users, where no container user owns the socket directory', () => {
+    expect(() => hostRoute({ ...LOCAL, remapped: true }, '/run/sockets')).toThrow(/^the Docker engine remaps container users \(userns-remap\)/u)
+    expect(hostRoute({ ...LOCAL, remapped: true, operatingSystem: 'Docker Desktop' }, '/run/sockets')).toEqual({ kind: 'name' })
+  })
+
+  it('starts the gateway with no capability on either route', () => {
+    for (const route of [{ kind: 'name' } as const, { kind: 'sockets', directory: '/run/sockets', user: '0:0' } as const]) {
+      const args = gatewayArguments('gateway', 'label=1', 'image:tag', [4001], route)
+      expect(args.slice(7, 11)).toEqual(['--cap-drop', 'ALL', '--security-opt', 'no-new-privileges'])
+      expect(args.indexOf('--cap-drop')).toBeLessThan(args.indexOf('image:tag'))
+    }
   })
 
   it('starts the gateway towards the name without a user or a socket directory', () => {
@@ -115,7 +149,8 @@ describe('the journey\'s forwarder', () => {
 
   it('fails with the forwarder\'s own message when a socket cannot be made', async (test) => {
     const missing = join(scratch(test, 'delorun-journey-sockets-'), 'missing')
-    await expect(hostForwarder(missing, [await freeLoopbackPort()])).rejects.toThrow(/^the forwarder on this computer ended with 1 before it listened: [\s\S]*ENOENT/u)
+    // Node reports a socket path in a missing directory as ENOENT or, through libuv's mapping, as EACCES.
+    await expect(hostForwarder(missing, [await freeLoopbackPort()])).rejects.toThrow(/^the forwarder on this computer ended with 1 before it listened: [\s\S]*listen E(NOENT|ACCES)/u)
   })
 
   it('ends the forwarder and removes its directory when the route is closed', async (test) => {

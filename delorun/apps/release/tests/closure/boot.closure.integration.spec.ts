@@ -1,6 +1,7 @@
 /**
  * A built runtime closure boots: extracted to an empty directory, its own Node runs `delorun setup --yes` against an
- * empty home with no pnpm on `PATH`, so setup must find Delorun's bundle through the install anchor rather than link
+ * empty home with no pnpm on `PATH` (the computer's commands are linked into a directory that leaves pnpm out, since
+ * some computers keep one in `/usr/bin`), so setup must find Delorun's bundle through the install anchor rather than link
  * it, and then `delorun start --foreground`'s own code starts the CLI profile with the CLI's own profile runner, and
  * every row whose module is a `@delorun/` package is active. The client artifacts carry the title `closure.json` names. It runs only when
  * `DELORUN_CLOSURE_ARCHIVE` names a `linux-x64` closure archive that `build-closure.ts` built (`DELORUN_CLOSURE_EXISTING_ARTIFACTS=1`
@@ -10,7 +11,7 @@
  * or a command that crashes instead of refusing fails it.
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readRecipe } from '../../src/closure/config.ts'
@@ -86,6 +87,26 @@ function packageJsonFiles(directory: string): string[] {
   return found
 }
 
+/**
+ * A directory of links to every command in this computer's `/usr/bin` and `/bin` except pnpm, which some computers
+ * keep there: it stands for the computer of a person who has no pnpm.
+ * @param root - the case's scratch directory.
+ * @returns the directory, for `PATH` in place of `/usr/bin:/bin`.
+ */
+function commandsWithoutPnpm(root: string): string {
+  const directory = join(root, 'commands')
+  mkdirSync(directory)
+  const linked = new Set<string>()
+  for (const source of ['/usr/bin', '/bin']) {
+    for (const name of readdirSync(source)) {
+      if (/^pnp[mx]$/u.test(name) || linked.has(name)) continue
+      linked.add(name)
+      symlinkSync(join(source, name), join(directory, name))
+    }
+  }
+  return directory
+}
+
 describe.runIf(ARCHIVE !== undefined)('an extracted runtime closure', { timeout: 600_000 }, () => {
   it('sets up a new home without linking, starts the CLI profile with every Delorun row active except the opt-in ones, and presents the closure\'s title', (test) => {
     const root = scratch(test, 'delorun-closure-boot-')
@@ -97,7 +118,7 @@ describe.runIf(ARCHIVE !== undefined)('an extracted runtime closure', { timeout:
     const node = join(extracted, 'node/bin/node')
     const home = join(root, 'home')
     mkdirSync(home)
-    const env = { HOME: home, PATH: `${join(extracted, 'node/bin')}:/usr/bin:/bin`, LANG: 'C.UTF-8', DEEPSEEK_API_KEY: 'sk-closure-boot-spec' }
+    const env = { HOME: home, PATH: `${join(extracted, 'node/bin')}:${commandsWithoutPnpm(root)}`, LANG: 'C.UTF-8', DEEPSEEK_API_KEY: 'sk-closure-boot-spec' }
     expect(spawnSync('sh', ['-c', 'command -v pnpm'], { env, encoding: 'utf8', timeout: 30_000 }).status).not.toBe(0)
 
     const setup = spawnSync(node, [join(extracted, 'app/node_modules/@delorun/cli/src/bin.js'), 'setup', '--yes'], { cwd: root, env, encoding: 'utf8', timeout: 300_000 })
@@ -136,7 +157,7 @@ describe.runIf(ARCHIVE !== undefined)('an extracted runtime closure', { timeout:
     const node = join(extracted, 'node/bin/node')
     const home = join(root, 'home')
     mkdirSync(home)
-    const env = { HOME: home, PATH: `${join(extracted, 'node/bin')}:/usr/bin:/bin`, LANG: 'C.UTF-8', DEEPSEEK_API_KEY: 'sk-closure-boot-spec' }
+    const env = { HOME: home, PATH: `${join(extracted, 'node/bin')}:${commandsWithoutPnpm(root)}`, LANG: 'C.UTF-8', DEEPSEEK_API_KEY: 'sk-closure-boot-spec' }
     const entry = join(extracted, 'app/node_modules/@delorun/cli/src/bin.js')
     execFileSync(node, [entry, 'setup', '--yes'], { cwd: root, env, encoding: 'utf8', timeout: 300_000 })
     const version = spawnSync(node, [entry, '--version'], { cwd: root, env, encoding: 'utf8', timeout: 50_000 })
@@ -254,7 +275,7 @@ describe.runIf(ARCHIVE !== undefined)('an extracted runtime closure', { timeout:
     writeFileSync(anchorPath, JSON.stringify(anchor))
     const home = join(root, 'home')
     mkdirSync(home)
-    const env = { HOME: home, PATH: `${join(extracted, 'node/bin')}:/usr/bin:/bin`, LANG: 'C.UTF-8', DEEPSEEK_API_KEY: 'sk-closure-boot-spec' }
+    const env = { HOME: home, PATH: `${join(extracted, 'node/bin')}:${commandsWithoutPnpm(root)}`, LANG: 'C.UTF-8', DEEPSEEK_API_KEY: 'sk-closure-boot-spec' }
     const setup = spawnSync(join(extracted, 'node/bin/node'), [join(extracted, 'app/node_modules/@delorun/cli/src/bin.js'), 'setup', '--yes'], { cwd: root, env, encoding: 'utf8', timeout: 300_000 })
     expect(setup.status, `signal ${String(setup.signal)}: ${setup.stderr}`).not.toBe(0)
     expect(`${setup.stdout}${setup.stderr}`).toContain('@delorun/bundle-local')
