@@ -22,6 +22,17 @@ import type { TrustedRoot } from '@delorun/release-formats/sign/verify'
 export const PREVIEW_ROOT_SHA256 = '9a8bc63834317c6c99901ec501325de9b2bf524b116b919b4b8443766d79ed03'
 
 /**
+ * The key ids of the pinned preview root's active targets key and its timestamp key, the keys previews and 0.x
+ * production releases are signed with. They are copied from the `roles` of `2.root.json`, the file whose SHA-256 is
+ * {@link PREVIEW_ROOT_SHA256}, which the preview channel origin serves at `root/2.root.json`; the trust page publishes
+ * them beside the digest. The nightly cut refuses a root that lists one and a signing key that is one.
+ */
+export const PREVIEW_ROOT_KEY_IDS: { readonly targets: string, readonly timestamp: string } = {
+  targets: 'cd269895db6714d341b1fe23e6d290e42e141da44789d754f3729543fdc9d769',
+  timestamp: 'df07a99c3eab87eb0428a3f17ac561cafc7f3bf13444a10a66885d342662a971',
+}
+
+/**
  * The key ids of a root's `active` targets keys, sorted.
  * @param root - the root.
  * @returns the key ids.

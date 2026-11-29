@@ -2,21 +2,24 @@
  * The `cut-nightly.ts` command line, version rule, plan and refusals: a nightly is `1.0.0-nightly.<n>` and nothing
  * else, the next one is one above the highest in the channel folder and the signer state, a repeat, a gap and a channel
  * that holds anything but nightlies are refused, and the plan has no changelog, notes-assembly or tagging step. Before
- * anything runs, a signer state of a preview or candidate, an unreadable state, the pinned preview root, a production
- * root, `--artifacts existing` and `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check
- * unless it names the closure this command built and stamped at the checked commit. Git, the log probe, the closure
- * build and the signing are stood in.
+ * anything runs, a signer state of a preview or candidate, an unreadable state, the pinned preview root, a root that
+ * lists its targets or timestamp key and a signing key that is one, a production root, `--artifacts existing` and
+ * `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check unless it names the closure this
+ * command built and stamped at the checked commit. Git, the log probe, the closure build and the signing are stood in.
  */
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { describe, expect, it, vi, type TestContext } from 'vitest'
 import { RELEASE_SCHEMAS } from '@delorun/contract-release-manifest'
-import { PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
+import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
+import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { PRODUCTION_KEYS_PATH, PRODUCTION_KEYS_SCHEMA } from '../../src/local/production-keys.ts'
-import { builtClosureDirectory, closureStampPath, cutNightly, main, nextNightly, nightlyNumber, nightlyRefusal, nightlyRefusedRoots, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan, readClosureStamp, refusedRootProblem, type NightlyDeps, type RefusedRoot } from '../../scripts/cut-nightly.ts'
+import { builtClosureDirectory, closureStampPath, cutNightly, main, nextNightly, nightlyNumber, nightlyRefusal, nightlyRefusedKeys, nightlyRefusedRoots, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan, readClosureStamp, refusedKeyProblem, refusedRootProblem, type NightlyDeps, type RefusedKey, type RefusedRoot } from '../../scripts/cut-nightly.ts'
 import { PUBLIC_LOG } from '../../scripts/cut-rc.ts'
+import { rootFile, throwawayKeys, type Keys } from '../sign/fixture.ts'
 import { REPO, scratch } from '../support.ts'
+import { keyFile } from './support.ts'
 
 const BASE = ['--version', '1.0.0-nightly.3', '--channel', '/n/channel', '--state', '/k/state.json', '--keys', '/k', '--root', '/k/1.root.json', '--commit', 'abc123']
 
@@ -26,6 +29,8 @@ const RESOLVED = 'a'.repeat(40)
 /** A scratch nightly setup with stand-ins for every command, and a `cut` that runs `cutNightly` against it. */
 interface Harness {
   readonly keys: string
+  /** The throwaway keys `keys` holds the targets and timestamp keys of, and `root` lists. */
+  readonly trusted: Keys
   readonly root: string
   readonly state: string
   readonly work: string
@@ -38,8 +43,8 @@ interface Harness {
   /**
    * Cut `1.0.0-nightly.1` (or `version`), with the stand-in git resolving `--commit main` to `commit`; the stand-in
    * signing always fails, so no cut reaches the verification. `--first` is passed while the signer state does not
-   * exist, unless `first` says otherwise; the refused roots are the scratch repository's, unless `refusedRoots` names
-   * others.
+   * exist, unless `first` says otherwise; the refused roots are the scratch repository's and the refused keys the
+   * pinned preview root's, unless `refusedRoots` or `refusedKeys` names others.
    */
   cut(extra?: readonly string[], options?: CutOptions): Promise<number>
 }
@@ -50,11 +55,12 @@ interface CutOptions {
   readonly version?: string
   readonly first?: boolean
   readonly refusedRoots?: readonly RefusedRoot[]
+  readonly refusedKeys?: readonly RefusedKey[]
 }
 
 /**
- * Make a scratch setup: empty key files, a root file, a repository holding an empty production-keys registry, no
- * signer state and no channel folder.
+ * Make a scratch setup: throwaway targets and timestamp key files, a root over the throwaway keys, a repository holding
+ * an empty production-keys registry, no signer state and no channel folder.
  * @param test - the running test.
  * @returns the harness.
  */
@@ -62,9 +68,11 @@ function harness(test: TestContext): Harness {
   const directory = scratch(test)
   const keys = join(directory, 'keys')
   mkdirSync(keys)
-  for (const key of ['targets.pem', 'timestamp.pem']) writeFileSync(join(keys, key), '')
+  const trusted = throwawayKeys()
+  keyFile(keys, 'targets.pem', trusted.targets)
+  keyFile(keys, 'timestamp.pem', trusted.timestamp)
   const root = join(keys, '1.root.json')
-  writeFileSync(root, '{"a nightly root":1}\n')
+  writeFileSync(root, rootFile(trusted).bytes)
   const repository = join(directory, 'repository')
   mkdirSync(dirname(join(repository, PRODUCTION_KEYS_PATH)), { recursive: true })
   writeFileSync(join(repository, PRODUCTION_KEYS_PATH), registry([]))
@@ -77,10 +85,11 @@ function harness(test: TestContext): Harness {
     const commit = options.commit ?? RESOLVED
     const first = options.first ?? !existsSync(state)
     const request = parseNightlyArgs(['--version', options.version ?? '1.0.0-nightly.1', '--channel', join(directory, 'channel'), '--state', state, '--keys', keys, '--root', root, '--commit', 'main', '--work', work, ...first ? ['--first'] : [], ...extra])
-    const refused = options.refusedRoots
+    const { refusedRoots, refusedKeys } = options
     const deps: NightlyDeps = {
       repository,
-      refusedRoots: refused === undefined ? () => nightlyRefusedRoots(repository) : () => refused,
+      refusedRoots: refusedRoots === undefined ? () => nightlyRefusedRoots(repository) : () => refusedRoots,
+      refusedKeys: refusedKeys === undefined ? nightlyRefusedKeys : () => refusedKeys,
       say: line => lines.push(line),
       now: () => 0,
       clearStages: () => [],
@@ -104,7 +113,7 @@ function harness(test: TestContext): Harness {
     }
     return (await cutNightly(request, deps)).code
   }
-  return { keys, root, state, work, repository, lines, ran, args, cut }
+  return { keys, trusted, root, state, work, repository, lines, ran, args, cut }
 }
 
 /**
@@ -418,7 +427,7 @@ describe('the nightly\'s own root', () => {
 
   it('refuses a --root that the production-keys registry lists, before anything runs', async (test) => {
     const { repository, root, work, lines, ran, cut } = harness(test)
-    const digest = createHash('sha256').update('{"a nightly root":1}\n').digest('hex')
+    const digest = createHash('sha256').update(readFileSync(root)).digest('hex')
     writeFileSync(join(repository, PRODUCTION_KEYS_PATH), registry([digest]))
     expect(await cut()).toBe(1)
     expect(lines.join('\n')).toContain(`stopped before the first step: ${root} is a production root that delorun/release/production-keys.json lists (SHA-256 ${digest}); a nightly is signed under the nightly's own root only`)
@@ -428,7 +437,7 @@ describe('the nightly\'s own root', () => {
 
   it('refuses the pinned preview root through the cut, before anything runs, from the refused list it is given', async (test) => {
     const { root, work, lines, ran, cut } = harness(test)
-    const digest = createHash('sha256').update('{"a nightly root":1}\n').digest('hex')
+    const digest = createHash('sha256').update(readFileSync(root)).digest('hex')
     expect(await cut([], { refusedRoots: [{ sha256: digest, what: 'the pinned preview root, which production launchers trust' }] })).toBe(1)
     expect(lines.join('\n')).toContain(`stopped before the first step: ${root} is the pinned preview root, which production launchers trust (SHA-256 ${digest}); a nightly is signed under the nightly's own root only`)
     expect(ran).toEqual([])
@@ -441,6 +450,67 @@ describe('the nightly\'s own root', () => {
     expect(await cut()).toBe(1)
     expect(lines.join('\n')).toContain('stopped before the first step: the roots a nightly refuses cannot be read (the production-keys registry does not read')
     expect(ran).toEqual([])
+  })
+})
+
+describe('the nightly\'s own keys', () => {
+  it('refuses the pinned preview root\'s active targets key and its timestamp key', () => {
+    expect(nightlyRefusedKeys()).toEqual([
+      { keyid: PREVIEW_ROOT_KEY_IDS.targets, what: 'the pinned preview root\'s active targets key' },
+      { keyid: PREVIEW_ROOT_KEY_IDS.timestamp, what: 'the pinned preview root\'s timestamp key' },
+    ])
+  })
+
+  it('refuses a --root that lists a refused key in a role, before anything runs', async (test) => {
+    const { trusted, root, work, lines, ran, cut } = harness(test)
+    const keyid = publicKeyEntry(trusted.targets).keyid
+    expect(await cut([], { refusedKeys: [{ keyid, what: 'the pinned preview root\'s active targets key' }] })).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${root} lists the pinned preview root's active targets key (key id ${keyid}) in roles.targets; a nightly is signed under the nightly's own root and keys only`)
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+  })
+
+  it('refuses a --root that lists a key id of the pinned preview root in any role, whatever its bytes, through the real list', async (test) => {
+    const { root, work, lines, ran, cut } = harness(test)
+    const file = JSON.parse(readFileSync(root, 'utf8')) as { signed: { keys: Record<string, unknown>, roles: { catalogue: { keyids: string[] } } } }
+    file.signed.keys[PREVIEW_ROOT_KEY_IDS.timestamp] = { algorithm: 'ed25519', public: Buffer.alloc(32).toString('base64') }
+    file.signed.roles.catalogue.keyids = [PREVIEW_ROOT_KEY_IDS.timestamp]
+    writeFileSync(root, `${JSON.stringify(file, undefined, 4)}\n`)
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${root} lists the pinned preview root's timestamp key (key id ${PREVIEW_ROOT_KEY_IDS.timestamp}) in roles.catalogue`)
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+  })
+
+  it('refuses a --keys signing key whose key id is refused, though no --root lists it, before anything runs', async (test) => {
+    const { keys, work, lines, ran, cut } = harness(test)
+    const other = throwawayKeys().timestamp
+    keyFile(keys, 'timestamp.pem', other)
+    const keyid = publicKeyEntry(other).keyid
+    expect(await cut([], { refusedKeys: [{ keyid, what: 'the pinned preview root\'s timestamp key' }] })).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${join(keys, 'timestamp.pem')} is the pinned preview root's timestamp key (key id ${keyid}); a nightly is signed with the nightly's own keys only`)
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+  })
+
+  it('refuses a --root that does not read as a root and a --keys file that holds no Ed25519 private key', async (test) => {
+    const { keys, root, lines, ran, cut } = harness(test)
+    const bytes = readFileSync(root)
+    writeFileSync(root, '{"a nightly root":1}\n')
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain('stopped before the first step: a --root file does not read as a root (')
+    writeFileSync(root, bytes)
+    writeFileSync(join(keys, 'targets.pem'), '')
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain('stopped before the first step: a --keys file does not read as an Ed25519 private key (')
+    expect(ran).toEqual([])
+  })
+
+  it('names the first refused key a root lists, then a signing key, and passes every other', () => {
+    const metadata = rootFile(throwawayKeys()).metadata
+    const refused = [{ keyid: 'e'.repeat(64), what: 'a refused key' }]
+    expect(refusedKeyProblem([{ path: '/k/1.root.json', metadata }], [{ path: '/k/targets.pem', keyid: 'f'.repeat(64) }], refused)).toBeUndefined()
+    expect(refusedKeyProblem([{ path: '/k/1.root.json', metadata }], [{ path: '/k/targets.pem', keyid: 'e'.repeat(64) }], refused)).toBe(`/k/targets.pem is a refused key (key id ${'e'.repeat(64)}); a nightly is signed with the nightly's own keys only`)
   })
 })
 

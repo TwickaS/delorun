@@ -10,7 +10,7 @@ import type { RootMetadata, SemanticVersion, UtcTimestamp } from '@delorun/contr
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { walkRootChain } from '@delorun/release-formats/sign/verify'
-import { localBuilderAllowed, PREVIEW_ROOT_SHA256 } from '../src/local-builder.ts'
+import { localBuilderAllowed, PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOT_SHA256 } from '../src/local-builder.ts'
 import { envelope, fixtureKeys, nextRoot, rootMetadataFor, sha256, type FixtureKeys } from './support.ts'
 
 /**
@@ -30,6 +30,12 @@ describe('localBuilderAllowed', () => {
   it('pins the digest of root 2 that the trust page publishes', () => {
     const page = readFileSync(new URL('../../../docs/guide/safety-and-updates/trust.md', import.meta.url), 'utf8')
     expect(page).toContain(`| Release root 2, SHA-256 of \`2.root.json\` | \`${PREVIEW_ROOT_SHA256}\` |`)
+  })
+
+  it('names the targets and timestamp key ids of root 2 that the trust page publishes', () => {
+    const page = readFileSync(new URL('../../../docs/guide/safety-and-updates/trust.md', import.meta.url), 'utf8')
+    expect(page).toContain(`| Targets key id | \`${PREVIEW_ROOT_KEY_IDS.targets}\` |`)
+    expect(page).toContain(`| Timestamp key id | \`${PREVIEW_ROOT_KEY_IDS.timestamp}\` |`)
   })
 
   it.each(['0.1.0', '0.1.0-preview.2.7', '0.9.9'])('allows %s under the pinned root', (version) => {

@@ -26,7 +26,7 @@ import { Downloader, isInstallError, LauncherChannel, readChannelRecord } from '
 import { buildLauncher } from '../../../npm-launcher/src/build.ts'
 import { channelPlan } from '../../../npm-launcher/src/platform.ts'
 import { ROOTS_DIRECTORY } from '../../../npm-launcher/src/root.ts'
-import { cutNightly, nightlyRefusedRoots, parseNightlyArgs, type NightlyDeps } from '../../scripts/cut-nightly.ts'
+import { cutNightly, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, type NightlyDeps } from '../../scripts/cut-nightly.ts'
 import { verifyChannel, type RunResult } from '../../scripts/cut-rc.ts'
 import { rootFile } from '../sign/fixture.ts'
 import { REPO, scratch } from '../support.ts'
@@ -124,6 +124,7 @@ async function cutter(test: TestContext): Promise<Cutter> {
       // The fixed build root is this machine's, so a spec clears nothing there.
       clearStages: () => [],
       refusedRoots: () => nightlyRefusedRoots(REPO),
+      refusedKeys: nightlyRefusedKeys,
       run: (command, args, logFile) => new Promise<RunResult>((done) => {
         appendFileSync(logFile, `$ ${command} ${args.join(' ')}\n`)
         ran.push(`${command === 'git' ? 'git' : 'tsx'} ${args[0] ?? ''}`)
