@@ -32,14 +32,22 @@ function claimedHoursAgo(hours: number): ClaimFacts {
 const QUIET_BRANCH = { openPullRequests: 0, lastPushAt: undefined }
 
 describe('the claim comment', () => {
-  it('records the branch and the claimant, and the latest claim wins', () => {
+  it('records the branch and the claimant, and the latest claim by an assignee wins', () => {
     const comments = [
       { author: 'first', body: claimComment('feat/a', 'first'), at: hoursAgo(10) },
       { author: 'someone', body: 'A remark.', at: hoursAgo(5) },
       { author: 'second', body: claimComment('feat/b', 'second'), at: hoursAgo(2) },
     ]
-    expect(latestClaim(comments)).toEqual({ branch: 'feat/b', author: 'second', at: hoursAgo(2) })
-    expect(latestClaim([{ author: 'x', body: 'No marker here.', at: hoursAgo(1) }])).toBeUndefined()
+    expect(latestClaim(comments, ['first', 'second'])).toEqual({ branch: 'feat/b', author: 'second', at: hoursAgo(2) })
+    expect(latestClaim([{ author: 'x', body: 'No marker here.', at: hoursAgo(1) }], ['x'])).toBeUndefined()
+  })
+
+  it('ignores a claim comment from an account not assigned to the task', () => {
+    const comments = [
+      { author: 'an-agent', body: claimComment('feat/x', 'an-agent'), at: hoursAgo(10) },
+      { author: 'a-stranger', body: claimComment('develop', 'a-stranger'), at: hoursAgo(2) },
+    ]
+    expect(latestClaim(comments, ['an-agent'])).toEqual({ branch: 'feat/x', author: 'an-agent', at: hoursAgo(10) })
   })
 })
 
@@ -60,6 +68,11 @@ describe('claimLapsed', () => {
   it('keeps an old claim with a linked pull request, or an open pull request from its branch', () => {
     expect(claimLapsed({ ...claimedHoursAgo(200), linkedPullRequests: 1 }, QUIET_BRANCH, NOW, LAPSE_HOURS)).toBe(false)
     expect(claimLapsed(claimedHoursAgo(200), { openPullRequests: 1, lastPushAt: undefined }, NOW, LAPSE_HOURS)).toBe(false)
+  })
+
+  it('counts from a claimed label added after an old claim comment', () => {
+    const relabelled: ClaimFacts = { ...claimedHoursAgo(200), labelEvents: [{ label: 'claimed', actor: 'an-agent', at: hoursAgo(1) }] }
+    expect(claimLapsed(relabelled, QUIET_BRANCH, NOW, LAPSE_HOURS)).toBe(false)
   })
 
   it('falls back to the time the claimed label was added when no comment records the claim, and keeps a claim with no time at all', () => {

@@ -177,7 +177,7 @@ Issue 表单 [`task.yml`](../../../.github/ISSUE_TEMPLATE/task.yml) 按相同的
 - `--sync-labels --repo <owner/name>` 用 `gh label create --force` 创建或更新 `labels.yml` 中的每个标签。
 - `--verify <number> --repo <owner/name>` 只读取。当 Issue 由拥有 maintain 或 admin 角色的账户创建、`task` 标签最近一次由所有者的账户添加、正文在那次添加之后未被编辑、且 Issue 已锁定时，它通过。它为每个失败打印一行，有任何失败时以 1 退出。
 - `--claim <number> --repo <owner/name>` 在处理该任务的分支上运行：它验证任务，拒绝已被认领的任务，然后指派已登录的用户、添加 `claimed` 标签并评论分支名。
-- `--release-stale --repo <owner/name>` 移除每个打开的已认领任务上的认领，条件是该任务没有关联的拉取请求、没有来自认领分支的打开的拉取请求，并且自认领与最后一次推送中较晚者起，在失效时长内没有向该分支推送。它移除 `claimed` 标签、取消指派认领者并评论原因。由 steward 运行它。
+- `--release-stale --repo <owner/name>` 移除每个打开的已认领任务上的认领，条件是该任务没有关联的拉取请求、没有来自认领分支的打开的拉取请求，并且自认领与最后一次推送中较晚者起，在失效时长内没有向该分支推送。只有仍被指派到该任务的账户所写的认领评论才算数，强制推送也算作推送。它移除 `claimed` 标签、取消指派认领者并评论原因。由 steward 运行它。
 
 [`src/issues/settings.json`](src/issues/settings.json) 指名所有者的 GitHub 账户，并持有失效时长 72 小时。
 
@@ -209,6 +209,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/ap
 - 链接指向 `main` 分支，所以只存在于任务自己分支上的路径在该分支合并之后才会解析。
 - 标题检查最多读取 1000 个 Issue，并拒绝达到该数量的列表。
 - `--verify` 读取 Issue 时间线上最近 100 次标签添加，`--release-stale` 读取最近 100 条评论。
+- 两个智能体在同一时刻运行 `--claim` 时可能都被指派，因为 GitHub 没有为 Issue 提供比较并设置的操作；第二条认领评论会显示这一点。
 
 `tests/issues/` 中的规格在临时仓库中运行该工具，并把一个假的 `gh` 放在 `PATH` 的最前面，没有规格会访问 GitHub。它们也检查 Issue 表单和拉取请求模板。
 

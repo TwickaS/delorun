@@ -165,6 +165,9 @@ const CLAIM_FACTS_QUERY = `query ClaimFacts($owner: String!, $name: String!, $nu
 
 const BRANCH_PULLS_QUERY = 'query BranchPulls($owner: String!, $name: String!, $branch: String!) { repository(owner: $owner, name: $name) { pullRequests(headRefName: $branch, states: [OPEN], first: 1) { totalCount } } }'
 
+/** The branch activities that count as a push: GitHub reports a force push and the branch's first push separately. */
+const PUSH_ACTIVITIES: ReadonlySet<string> = new Set(['push', 'force_push', 'branch_creation'])
+
 const loginSchema = z.object({ login: z.string() }).nullable()
 
 const labelEventsSchema = z.object({
@@ -244,7 +247,8 @@ export function claimFacts(repository: string, number: number): ClaimFacts {
 }
 
 /**
- * What GitHub reports about a branch: its open pull requests and its last push.
+ * What GitHub reports about a branch: its open pull requests and its last push, force push or creation, from the
+ * newest 30 entries of its activity.
  * @param repository - the repository as `owner/name`.
  * @param branch - the branch name.
  * @returns the count of open pull requests from the branch, and the time of its last push.
@@ -254,10 +258,11 @@ export function branchActivity(repository: string, branch: string): BranchActivi
   const [owner = '', name = ''] = repository.split('/')
   const pulls = z.object({ data: z.object({ repository: z.object({ pullRequests: z.object({ totalCount: z.number().int() }) }) }) })
     .parse(JSON.parse(gh(['api', 'graphql', '-f', `query=${BRANCH_PULLS_QUERY}`, '-f', `owner=${owner}`, '-f', `name=${name}`, '-f', `branch=${branch}`])))
-  const pushes = z.array(z.object({ timestamp: z.string() })).parse(JSON.parse(gh([
-    'api', `repos/${repository}/activity?ref=${encodeURIComponent(`refs/heads/${branch}`)}&activity_type=push&per_page=1`,
+  const activity = z.array(z.object({ activity_type: z.string(), timestamp: z.string() })).parse(JSON.parse(gh([
+    'api', `repos/${repository}/activity?ref=${encodeURIComponent(`refs/heads/${branch}`)}&per_page=30`,
   ])))
-  return { openPullRequests: pulls.data.repository.pullRequests.totalCount, lastPushAt: pushes[0]?.timestamp }
+  const lastPush = activity.find(entry => PUSH_ACTIVITIES.has(entry.activity_type))
+  return { openPullRequests: pulls.data.repository.pullRequests.totalCount, lastPushAt: lastPush?.timestamp }
 }
 
 /**

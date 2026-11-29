@@ -171,7 +171,7 @@ Run the tool from the repository root in one of six modes:
 - `--sync-labels --repo <owner/name>` creates or updates each label in `labels.yml` with `gh label create --force`.
 - `--verify <number> --repo <owner/name>` only reads. It passes when the issue was opened by an account with the maintain or admin role, the latest addition of the `task` label was made by the owner's account, the body has not been edited since that addition, and the issue is locked. It prints one line per failure and exits 1 when there is any.
 - `--claim <number> --repo <owner/name>`, run on the branch the task is worked on, verifies the task, refuses one already claimed, then assigns the signed-in user, adds the `claimed` label and comments the branch name.
-- `--release-stale --repo <owner/name>` removes the claim from each open claimed task that has no linked pull request, no open pull request from the claim's branch, and no push to that branch within the lapse period since the later of the claim and the last push. It removes the `claimed` label, unassigns the claimant and comments why. The steward runs it.
+- `--release-stale --repo <owner/name>` removes the claim from each open claimed task that has no linked pull request, no open pull request from the claim's branch, and no push to that branch within the lapse period since the later of the claim and the last push. Only a claim comment from an account still assigned to the task counts, and a force push counts as a push. It removes the `claimed` label, unassigns the claimant and comments why. The steward runs it.
 
 [`src/issues/settings.json`](src/issues/settings.json) names the owner's GitHub account and holds the lapse period, 72 hours.
 
@@ -203,6 +203,7 @@ Known limits:
 - Links point at branch `main`, so a path that exists only on the task's own branch resolves after that branch merges.
 - The title check reads at most 1000 issues and refuses a listing that reaches that count.
 - `--verify` reads the latest 100 label additions on the issue's timeline, and `--release-stale` the latest 100 comments.
+- Two agents who run `--claim` at the same moment can both be assigned, since GitHub offers no compare-and-set on an issue; the second claim comment shows it.
 
 The specs in `tests/issues/` run the tool in scratch repositories with a fake `gh` first on `PATH`, and no spec reaches GitHub. They also check the issue forms and the pull request template.
 

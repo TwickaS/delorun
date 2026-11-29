@@ -1,7 +1,8 @@
 /**
  * Claims on tasks. A claim assigns the claimant, adds the `claimed` label and leaves a comment naming the branch. It
  * lapses when the task has no linked pull request, no open pull request from that branch, and no push to the branch
- * within the lapse period since the later of the claim and the last push.
+ * within the lapse period since the latest of the claim and the last push. Only a claim comment from an account still
+ * assigned to the task counts.
  *
  * @module @delorun/tools/issues/claims
  */
@@ -64,14 +65,18 @@ export function claimComment(branch: string, login: string): string {
 }
 
 /**
- * The latest claim recorded in an issue's comments.
+ * The latest claim recorded in an issue's comments by an account still assigned to it; a marker comment from anyone
+ * else does not count.
  * @param comments - the issue's comments, oldest first.
- * @returns the claim, or undefined when no comment records one.
+ * @param assignees - the logins assigned to the issue.
+ * @returns the claim, or undefined when no assignee's comment records one.
  */
-export function latestClaim(comments: readonly IssueComment[]): Claim | undefined {
+export function latestClaim(comments: readonly IssueComment[], assignees: readonly string[]): Claim | undefined {
   for (const comment of [...comments].reverse()) {
     const match = CLAIM_MARKER.exec(comment.body)
-    if (match?.[1] !== undefined) return { branch: match[1], author: comment.author, at: comment.at }
+    if (match?.[1] !== undefined && comment.author !== undefined && assignees.includes(comment.author)) {
+      return { branch: match[1], author: comment.author, at: comment.at }
+    }
   }
   return undefined
 }
@@ -82,25 +87,26 @@ export function latestClaim(comments: readonly IssueComment[]): Claim | undefine
  * @param branch - the activity on the claim's branch; undefined when no comment names a branch.
  * @param now - the current time, in milliseconds since the epoch.
  * @param lapseHours - the lapse period, from the tool's settings.
- * @returns true when no pull request is linked or open from the branch, and the later of the claim and the last push
- * is older than the lapse period. A claim with no recorded time does not lapse.
+ * @returns true when no pull request is linked or open from the branch, and the latest of the claim comment, the
+ * addition of the `claimed` label and the last push is older than the lapse period. A claim with no recorded time does
+ * not lapse.
  */
 export function claimLapsed(facts: ClaimFacts, branch: BranchActivity | undefined, now: number, lapseHours: number): boolean {
   if (facts.linkedPullRequests > 0 || (branch?.openPullRequests ?? 0) > 0) return false
-  const claimedAt = latestClaim(facts.comments)?.at ?? latestLabelling(facts.labelEvents, CLAIMED_LABEL)?.at
-  const times = [claimedAt, branch?.lastPushAt].filter(time => time !== undefined).map(time => Date.parse(time))
+  const times = [latestClaim(facts.comments, facts.assignees)?.at, latestLabelling(facts.labelEvents, CLAIMED_LABEL)?.at, branch?.lastPushAt]
+    .filter(time => time !== undefined)
+    .map(time => Date.parse(time))
   if (times.length === 0) return false
   return now - Math.max(...times) > lapseHours * 3_600_000
 }
 
 /**
- * The accounts a lapsed claim unassigns: the claimant when a comment names one who is still assigned, otherwise every
+ * The accounts a lapsed claim unassigns: the claimant when an assignee's comment records the claim, otherwise every
  * assignee.
  * @param facts - what GitHub reports about the claimed task.
  * @returns the logins to unassign.
  */
 export function claimants(facts: ClaimFacts): string[] {
-  const author = latestClaim(facts.comments)?.author
-  if (author !== undefined && facts.assignees.includes(author)) return [author]
-  return [...facts.assignees]
+  const author = latestClaim(facts.comments, facts.assignees)?.author
+  return author === undefined ? [...facts.assignees] : [author]
 }

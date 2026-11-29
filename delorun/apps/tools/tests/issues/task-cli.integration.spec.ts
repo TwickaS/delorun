@@ -205,7 +205,7 @@ describe('issues.ts --claim', () => {
  * The replies for one claimed issue's lapse check.
  * @param number - the issue number.
  * @param claimHoursAgo - the age of the claim comment.
- * @param lastPush - the time of the branch's last push, if any.
+ * @param lastPush - the time of the branch's last force push, if any.
  * @returns the replies.
  */
 function claimReplies(number: number, claimHoursAgo: number, lastPush?: string): Reply[] {
@@ -228,7 +228,7 @@ function claimReplies(number: number, claimHoursAgo: number, lastPush?: string):
       },
     },
     { match: ['query BranchPulls', `branch=${branch}`], reply: { data: { repository: { pullRequests: { totalCount: 0 } } } } },
-    { match: [`activity?ref=${encodeURIComponent(`refs/heads/${branch}`)}`], reply: lastPush === undefined ? [] : [{ timestamp: lastPush }] },
+    { match: [`activity?ref=${encodeURIComponent(`refs/heads/${branch}`)}`], reply: lastPush === undefined ? [] : [{ activity_type: 'force_push', timestamp: lastPush }] },
   ]
 }
 

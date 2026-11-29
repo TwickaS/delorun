@@ -331,7 +331,7 @@ function releaseStaleClaims(repository: string, settings: IssueSettings): number
   const now = Date.now()
   for (const number of claimedIssues(repository)) {
     const facts = claimFacts(repository, number)
-    const claim = latestClaim(facts.comments)
+    const claim = latestClaim(facts.comments, facts.assignees)
     const branch = claim === undefined ? undefined : branchActivity(repository, claim.branch)
     if (!claimLapsed(facts, branch, now, settings.claimLapseHours)) {
       console.log(`kept: #${String(number)}`)
