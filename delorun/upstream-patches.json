@@ -1515,24 +1515,6 @@
       "sha256": "899da1ffe60e861bbd0238c30b3761a63acdb44c28f91451bda26f4a806f216a"
     },
     {
-      "path": "packages/test-support/session-snapshot/src/index.ts",
-      "class": "delorun-feature",
-      "feature": "parity-replay",
-      "reason": "Parity replay lane (C16): exports `SNAPSHOT_PATCH_ENV`, `snapshotPatchOverlay` and `withSnapshotPatch`. No upstream export is removed or renamed."
-    },
-    {
-      "path": "packages/test-support/session-snapshot/src/launcher.ts",
-      "class": "delorun-feature",
-      "feature": "parity-replay",
-      "reason": "Parity replay lane (C16): the optional `AgentUnderTest.overlayPatches` is applied after the base patch and before the selected scenario patch of each ACP launch; omitted, the patch list is upstream's."
-    },
-    {
-      "path": "packages/test-support/session-snapshot/src/snapshot-patch.ts",
-      "class": "delorun-feature",
-      "feature": "parity-replay",
-      "reason": "Parity replay lane (C16): `snapshotPatchOverlay` reads `DSH_SNAPSHOT_PATCH` when an adapter module loads, returns the named Cordis patch file, and throws in `DSH_SNAPSHOT=record` or `refresh` mode or for a missing file, before any process starts; `withSnapshotPatch` places it after a process's root configuration and before every scenario layer. Unset, every adapter's patch list is upstream's."
-    },
-    {
       "path": "packages/util/official-bundles/src/bundles.ts",
       "class": "delorun-feature",
       "feature": "doctor",
@@ -1836,25 +1818,7 @@
       "path": "packages/deliverables/workspace-changes/src/index.ts",
       "class": "security",
       "reason": "Binds each Session's git runner to that Session's sandbox through confinement.ts and treats a git older than 2.31, which ignores the command-scope overrides, as absent. Adds the validated `scratchRoot` Config field, defaulting at load to a package directory in the per-user cache directory, which no dialect grants confined commands unless a Session's writable root contains it; the recorder compares it with every live Session's writable roots before each snapshot and copy and records nothing on an overlap, and at load the plugin removes the private directories of Host processes no longer running, and leaves them with a warning when the scratch root is a link, not a directory, another user's, or overlaps a live Session's writable root. Its apply changes are recorded as non-model-visible hunks. Lead verdict: approved, after two independent reviews and their fixes (2026-11-10).",
-      "sha256": "0aa620c7106076ef57c86118212837e1939027d0fca219d7409d827a5f010a5e",
-      "nonModelVisibleHunks": [
-        {
-          "sha256": "031f498c3893aa4d745ccdd7256c18b0d1955b173ddb49b1921872680ff2bd2c",
-          "reason": "Logs why git is unavailable, such as a version below 2.31; the Host log is not model-visible"
-        },
-        {
-          "sha256": "6dc95b8d33509f3d48862914ae517d8ec854133878aee5c4fff9a5b8b93ab998",
-          "reason": "Builds the git runner from the resolved executable; no tool, prompt or result text changes"
-        },
-        {
-          "sha256": "6694b0cc38d3ce4f5e7c65d4f3bbfdb53c806b67bfc9372a0628aa075e3a6fe2",
-          "reason": "Binds the git runner to the Session sandbox and gives the recorder every live Session's writable roots and the protected-read check; nothing model-visible changes"
-        },
-        {
-          "sha256": "213858ecd25b74e9022f580237b72e5972f4e35eb467026dbbae03841a7b04c9",
-          "reason": "Resolves the snapshot directory once at load and removes dead Host processes' leftovers only from a verified root outside every live Session's writable roots, logging a refusal; nothing model-visible changes"
-        }
-      ]
+      "sha256": "0aa620c7106076ef57c86118212837e1939027d0fca219d7409d827a5f010a5e"
     },
     {
       "path": "packages/deliverables/workspace-changes/src/confinement.ts",
@@ -2862,13 +2826,7 @@
       "path": "packages/context/file-reference-local/src/index.ts",
       "class": "security",
       "reason": "A second dispose of the local file-reference fiber returns no promise, so the agent/disposed listener's `.catch` threw a TypeError at every `delorun stop`; the listener wraps the result in `Promise.resolve`, so a repeated dispose is a no-op and shutdown logs no error.",
-      "sha256": "4aff5ddc663ebd1d2ba5f409eae05fbe5a182ef7490aefcfb9b2eb5672fff157",
-      "nonModelVisibleHunks": [
-        {
-          "sha256": "5bcbd10984ce3ff249ca28e9917ebc5bc64aaf9ffe65d51289b49216e674c708",
-          "reason": "Wraps the fiber's dispose result in Promise.resolve so a repeated dispose is a no-op; the prompt section and its text are unchanged"
-        }
-      ]
+      "sha256": "4aff5ddc663ebd1d2ba5f409eae05fbe5a182ef7490aefcfb9b2eb5672fff157"
     },
     {
       "path": "packages/subagent/subagent-claude-code/src/levels.ts",
