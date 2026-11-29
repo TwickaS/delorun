@@ -26,7 +26,7 @@ import { Downloader, isInstallError, LauncherChannel, readChannelRecord } from '
 import { buildLauncher } from '../../../npm-launcher/src/build.ts'
 import { channelPlan } from '../../../npm-launcher/src/platform.ts'
 import { ROOTS_DIRECTORY } from '../../../npm-launcher/src/root.ts'
-import { cutNightly, parseNightlyArgs, type NightlyDeps } from '../../scripts/cut-nightly.ts'
+import { cutNightly, nightlyRefusedRoots, parseNightlyArgs, type NightlyDeps } from '../../scripts/cut-nightly.ts'
 import { verifyChannel, type RunResult } from '../../scripts/cut-rc.ts'
 import { rootFile } from '../sign/fixture.ts'
 import { REPO, scratch } from '../support.ts'
@@ -112,6 +112,8 @@ async function cutter(test: TestContext): Promise<Cutter> {
     if (options.notes !== undefined) writeFileSync(notes, options.notes)
     const request = parseNightlyArgs([
       '--version', version, '--channel', channel, '--state', join(keys, 'state.json'), '--keys', keys, ...(options.roots ?? [root]).flatMap(path => ['--root', path]),
+      // The signer state exists once a signing has written it; until then each cut is the first nightly's.
+      ...existsSync(join(keys, 'state.json')) ? [] : ['--first'],
       '--commit', head, '--work', join(directory, 'work'), ...options.notes === undefined ? [] : ['--notes', notes],
       '--log-submit', log.endpoints.submit, '--log-checkpoint', log.endpoints.checkpoint, '--log-tiles', log.endpoints.tiles, '--log-poll-seconds', '0', ...options.extra ?? [],
     ])
@@ -121,6 +123,7 @@ async function cutter(test: TestContext): Promise<Cutter> {
       now: () => Date.now(),
       // The fixed build root is this machine's, so a spec clears nothing there.
       clearStages: () => [],
+      refusedRoots: () => nightlyRefusedRoots(REPO),
       run: (command, args, logFile) => new Promise<RunResult>((done) => {
         appendFileSync(logFile, `$ ${command} ${args.join(' ')}\n`)
         ran.push(`${command === 'git' ? 'git' : 'tsx'} ${args[0] ?? ''}`)

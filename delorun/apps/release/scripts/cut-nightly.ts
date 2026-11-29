@@ -6,7 +6,7 @@
  * `tsx delorun/apps/release/scripts/cut-nightly.ts --version 1.0.0-nightly.<n> --channel <dir> --state <signer state file> --keys <dir>
  * --root <root file>... --commit <sha> [--notes <file>] [--summary <text>] [--work <dir>] [--closures-from <dir>]
  * [--artifacts build] [--platform <platform>]... [--log-submit <url> --log-checkpoint <url> --log-tiles <url>]
- * [--log-poll-seconds <n>] [--dry-run]`
+ * [--log-poll-seconds <n>] [--first] [--dry-run]`
  *
  * A nightly is `1.0.0-nightly.<n>`, with `<n>` from 1, rising by one and never used twice, because a signed version is
  * never signed again. The command reads the highest `<n>` from the channel folder's release directories, from the
@@ -19,12 +19,15 @@
  * channel is not a third channel name: a launcher built with `npm-launcher/src/build.ts --root <nightly root>
  * --channel-origin <nightly origin>` fetches only from that origin and trusts only that root.
  *
- * The nightly's root, keys and state are never a preview's, a release candidate's or production's. Before anything
- * runs, the command refuses a `--state` that exists and does not read or whose last timestamp names a release that is
- * not a nightly, and a `--root` file whose SHA-256 is the pinned preview root's (`PREVIEW_ROOT_SHA256` of
- * `@delorun/install/local-builder`, the root production launchers pin) or a production root's in
- * `delorun/release/production-keys.json` (the registry `local-release.ts` reads). A missing `--state` is the first
- * nightly's.
+ * The nightly's root, keys and state must never be a preview's, a release candidate's or production's. Before anything
+ * runs, the command refuses a `--state` that does not read or whose last timestamp names a release that is not a
+ * nightly; a `--state` that has signed nothing (it does not exist yet, or records no timestamp) unless `--first` says
+ * this is the first nightly, and `--first` when the state has signed a release or the channel folder holds one; and a
+ * `--root` file whose bytes have the SHA-256 of the pinned preview root file, root 2 (`PREVIEW_ROOT_SHA256` of
+ * `@delorun/install/local-builder`, the root production launchers pin), or of a production root in
+ * `delorun/release/production-keys.json` (the registry `local-release.ts` reads). It compares file digests, not key
+ * ids, and does not read `--keys`: a copy of root 2 written with other whitespace, a later preview root and the preview
+ * keys pass these checks.
  *
  * `--commit` must be `HEAD`, with clean tracked files, and an ancestor of `origin/main`: a nightly starts from a commit
  * on `main`, with no release pull request, no changelog entry and no tag. `--notes` is a plain-text notes file that the
@@ -43,8 +46,8 @@
  * asks the log which entry key types it accepts.
  *
  * The command never tags, pushes, serves the channel or touches an installed home. It exits 0 when the nightly is in
- * the channel, 1 when a step failed or refused, and 2 for a wrong command line. `--dry-run` prints the plan and runs
- * nothing.
+ * the channel, 1 when a step failed or refused, and 2 for a wrong command line. `--dry-run` runs the refusals that come
+ * before the first step and, when none refuses, prints the plan; it runs no command and writes nothing.
  *
  * @module cut-nightly
  */
@@ -153,7 +156,9 @@ export interface NightlyRequest {
   readonly log: { readonly submit: string, readonly checkpoint: string, readonly tiles: string }
   /** Seconds between checkpoint polls. */
   readonly logPollSeconds: string
-  /** Print the plan and run nothing. */
+  /** Whether this is the first nightly, signed with a `--state` that has signed nothing yet. */
+  readonly first: boolean
+  /** Run the refusals and print the plan, and run nothing else. */
   readonly dryRun: boolean
 }
 
@@ -186,6 +191,7 @@ export function parseNightlyArgs(argv: readonly string[]): NightlyRequest {
       'log-tiles': { type: 'string', default: PUBLIC_LOG.tiles },
       'log-poll-seconds': { type: 'string', default: '30' },
       'allow-builder-paths': { type: 'boolean', default: false },
+      'first': { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
     },
   })
@@ -223,6 +229,7 @@ export function parseNightlyArgs(argv: readonly string[]): NightlyRequest {
     platforms,
     log: { submit: values['log-submit'], checkpoint: values['log-checkpoint'], tiles: values['log-tiles'] },
     logPollSeconds: values['log-poll-seconds'],
+    first: values.first,
     dryRun: values['dry-run'],
   }
 }
@@ -490,6 +497,74 @@ export function refusedRootProblem(roots: readonly { readonly path: string, read
 export type NightlyDeps = Pick<CutDeps, 'repository' | 'run' | 'say' | 'now'> & {
   /** Remove stale closure build stages beside the fixed build root, as `clearStaleStages` does, and return the paths removed. */
   readonly clearStages: () => readonly string[]
+  /** The root digests a nightly refuses, as {@link nightlyRefusedRoots} reads them; throws when they cannot be read. */
+  readonly refusedRoots: () => readonly RefusedRoot[]
+}
+
+/** Why a cut stops before its first step, and what to do next. */
+export interface StartRefusal {
+  /** The refusal. */
+  readonly reason: string
+  /** What to check or run instead. */
+  readonly next: string
+}
+
+/**
+ * The refusals that come before a cut's first step: the signer state, the version rule, `--first`, the key and root
+ * files, the refused roots, the notes file and the channel's served roots. They read files and write nothing, so
+ * `--dry-run` runs them too.
+ * @param request - the request.
+ * @param deps - where the refused roots come from.
+ * @returns the first refusal, or undefined when the cut may start.
+ */
+export function startRefusal(request: NightlyRequest, deps: Pick<NightlyDeps, 'refusedRoots'>): StartRefusal | undefined {
+  const refuse = (reason: string, next: string): StartRefusal => ({ reason, next })
+  let signedLast: string | undefined
+  try {
+    signedLast = stateRelease(request.state)
+  } catch (error) {
+    return refuse(`the timestamp signer's state ${request.state} does not read (${error instanceof Error ? error.message : String(error)}), so the release it last signed cannot be told`, 'check --state')
+  }
+  if (signedLast !== undefined && nightlyNumber(signedLast) === undefined) {
+    return refuse(`the timestamp signer's state ${request.state} last signed ${signedLast}, which is not a nightly; the nightly's root, keys and state are never a preview's or a release candidate's`, 'pass the nightly signer\'s own --state, --keys and --root')
+  }
+  let inFolder: string[]
+  try {
+    inFolder = knownVersions(request.channel)
+  } catch (error) {
+    return refuse(`the channel's timestamp.json does not read (${error instanceof Error ? error.message : String(error)}), so the newest nightly cannot be told`, 'check --channel')
+  }
+  const known = signedLast === undefined ? inFolder : [...new Set([...inFolder, signedLast])]
+  const refusal = nightlyRefusal(request.version, known)
+  if (refusal !== undefined) {
+    const fromState = signedLast !== undefined && !inFolder.includes(signedLast) ? `; ${signedLast} is the release the timestamp signer's state ${request.state} last signed` : ''
+    return refuse(`${refusal}${fromState}`, 'check --version, --channel and --state')
+  }
+  if (signedLast === undefined && !request.first) {
+    return refuse(`the timestamp signer's state ${request.state} ${existsSync(request.state) ? 'records no timestamp yet' : 'does not exist'}, so it has signed nothing`, 'pass --first for the first nightly; every later nightly passes the state the earlier ones wrote')
+  }
+  if (request.first && signedLast !== undefined) return refuse(`--first is for the first nightly, but the timestamp signer's state ${request.state} last signed ${signedLast}`, 'leave --first out')
+  if (request.first && inFolder.length > 0) return refuse(`--first is for the first nightly, but the channel folder holds ${inFolder.join(', ')}`, 'pass the state the earlier nightlies wrote, and leave --first out')
+  for (const key of ['targets.pem', 'timestamp.pem']) if (!existsSync(join(request.keys, key))) return refuse(`${join(request.keys, key)} does not exist`, 'check --keys')
+  for (const root of request.roots) if (!existsSync(root)) return refuse(`${root} does not exist`, 'check --root')
+  let refusedRoots: readonly RefusedRoot[]
+  try {
+    refusedRoots = deps.refusedRoots()
+  } catch (error) {
+    return refuse(`the roots a nightly refuses cannot be read (${error instanceof Error ? error.message : String(error)})`, `restore ${PRODUCTION_KEYS_PATH} from the checkout`)
+  }
+  let rootDigests: Array<{ readonly path: string, readonly sha256: string }>
+  try {
+    rootDigests = request.roots.map(path => ({ path, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') }))
+  } catch (error) {
+    return refuse(`a --root file does not read (${error instanceof Error ? error.message : String(error)})`, 'check --root')
+  }
+  const refusedRoot = refusedRootProblem(rootDigests, refusedRoots)
+  if (refusedRoot !== undefined) return refuse(refusedRoot, 'pass the nightly root chain as --root, with the nightly\'s own --keys and --state')
+  if (request.notes !== undefined && !existsSync(request.notes)) return refuse(`${request.notes} does not exist`, 'check --notes')
+  const foreign = foreignRoot(request.channel, request.roots)
+  if (foreign !== undefined) return refuse(foreign, 'check --channel and --root; after a rotation pass the whole chain, oldest first')
+  return undefined
 }
 
 /** How a finished cut ended. */
@@ -517,46 +592,8 @@ export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Pr
     return { code: 1 }
   }
 
-  let signedLast: string | undefined
-  try {
-    signedLast = stateRelease(request.state)
-  } catch (error) {
-    return failed(`the timestamp signer's state ${request.state} does not read (${error instanceof Error ? error.message : String(error)}), so the release it last signed cannot be told`, 'check --state; the first nightly passes a state file that does not exist yet')
-  }
-  if (signedLast !== undefined && nightlyNumber(signedLast) === undefined) {
-    return failed(`the timestamp signer's state ${request.state} last signed ${signedLast}, which is not a nightly; the nightly's root, keys and state are never a preview's or a release candidate's`, 'pass the nightly signer\'s own --state, --keys and --root')
-  }
-  let inFolder: string[]
-  try {
-    inFolder = knownVersions(request.channel)
-  } catch (error) {
-    return failed(`the channel's timestamp.json does not read (${error instanceof Error ? error.message : String(error)}), so the newest nightly cannot be told`, 'check --channel')
-  }
-  const known = signedLast === undefined ? inFolder : [...new Set([...inFolder, signedLast])]
-  const refusal = nightlyRefusal(request.version, known)
-  if (refusal !== undefined) {
-    const fromState = signedLast !== undefined && !inFolder.includes(signedLast) ? `; ${signedLast} is the release the timestamp signer's state ${request.state} last signed` : ''
-    return failed(`${refusal}${fromState}`, 'check --version, --channel and --state')
-  }
-  for (const key of ['targets.pem', 'timestamp.pem']) if (!existsSync(join(request.keys, key))) return failed(`${join(request.keys, key)} does not exist`, 'check --keys')
-  for (const root of request.roots) if (!existsSync(root)) return failed(`${root} does not exist`, 'check --root')
-  let refusedRoots: RefusedRoot[]
-  try {
-    refusedRoots = nightlyRefusedRoots(deps.repository)
-  } catch (error) {
-    return failed(`${join(deps.repository, PRODUCTION_KEYS_PATH)} does not read (${error instanceof Error ? error.message : String(error)})`, 'restore it from the checkout')
-  }
-  let rootDigests: Array<{ readonly path: string, readonly sha256: string }>
-  try {
-    rootDigests = request.roots.map(path => ({ path, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') }))
-  } catch (error) {
-    return failed(`a --root file does not read (${error instanceof Error ? error.message : String(error)})`, 'check --root')
-  }
-  const refusedRoot = refusedRootProblem(rootDigests, refusedRoots)
-  if (refusedRoot !== undefined) return failed(refusedRoot, 'pass the nightly root chain as --root, with the nightly\'s own --keys and --state')
-  if (request.notes !== undefined && !existsSync(request.notes)) return failed(`${request.notes} does not exist`, 'check --notes')
-  const foreign = foreignRoot(request.channel, request.roots)
-  if (foreign !== undefined) return failed(foreign, 'check --channel and --root; after a rotation pass the whole chain, oldest first')
+  const refused = startRefusal(request, deps)
+  if (refused !== undefined) return failed(refused.reason, refused.next)
 
   mkdirSync(request.work, { recursive: true })
   const logFile = join(request.work, `cut-nightly-${request.version}.log`)
@@ -637,7 +674,7 @@ export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Pr
 /**
  * Run the command.
  * @param argv - the arguments after the script.
- * @returns the exit code: 0 done, 1 a step failed or refused, 2 a wrong command line.
+ * @returns the exit code: 0 done (with `--dry-run`, the plan printed), 1 a step failed or refused, 2 a wrong command line.
  */
 export async function main(argv: readonly string[]): Promise<number> {
   let request: NightlyRequest
@@ -647,17 +684,25 @@ export async function main(argv: readonly string[]): Promise<number> {
     console.error(`cut-nightly: ${error instanceof Error ? error.message : String(error)}`)
     return 2
   }
+  const repository = repositoryRoot(process.cwd())
+  const refusedRoots = (): RefusedRoot[] => nightlyRefusedRoots(repository)
   if (request.dryRun) {
+    const refused = startRefusal(request, { refusedRoots })
+    if (refused !== undefined) {
+      console.log(`cut-nightly: refused before the first step: ${refused.reason}`)
+      console.log(`cut-nightly: next: ${refused.next}`)
+      return 1
+    }
     printNightlyPlan(request, line => console.log(line))
     return 0
   }
-  const repository = repositoryRoot(process.cwd())
   const outcome = await cutNightly(request, {
     repository,
     run: (command, args, logFile) => runLogged(command, args, logFile, repository),
     say: line => console.log(line),
     now: () => Date.now(),
     clearStages: () => clearStaleStages(readRecipe().closure.buildRoot),
+    refusedRoots,
   })
   return outcome.code
 }

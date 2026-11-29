@@ -10,11 +10,11 @@
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { describe, expect, it, type TestContext } from 'vitest'
+import { describe, expect, it, vi, type TestContext } from 'vitest'
 import { RELEASE_SCHEMAS } from '@delorun/contract-release-manifest'
 import { PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
 import { PRODUCTION_KEYS_PATH, PRODUCTION_KEYS_SCHEMA } from '../../src/local/production-keys.ts'
-import { builtClosureDirectory, closureStampPath, cutNightly, main, nextNightly, nightlyNumber, nightlyRefusal, nightlyRefusedRoots, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan, readClosureStamp, refusedRootProblem, type NightlyDeps } from '../../scripts/cut-nightly.ts'
+import { builtClosureDirectory, closureStampPath, cutNightly, main, nextNightly, nightlyNumber, nightlyRefusal, nightlyRefusedRoots, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan, readClosureStamp, refusedRootProblem, type NightlyDeps, type RefusedRoot } from '../../scripts/cut-nightly.ts'
 import { PUBLIC_LOG } from '../../scripts/cut-rc.ts'
 import { REPO, scratch } from '../support.ts'
 
@@ -37,9 +37,19 @@ interface Harness {
   readonly args: Array<{ readonly script: string, readonly args: readonly string[] }>
   /**
    * Cut `1.0.0-nightly.1` (or `version`), with the stand-in git resolving `--commit main` to `commit`; the stand-in
-   * signing always fails, so no cut reaches the verification.
+   * signing always fails, so no cut reaches the verification. `--first` is passed while the signer state does not
+   * exist, unless `first` says otherwise; the refused roots are the scratch repository's, unless `refusedRoots` names
+   * others.
    */
-  cut(extra?: readonly string[], options?: { readonly commit?: string, readonly version?: string }): Promise<number>
+  cut(extra?: readonly string[], options?: CutOptions): Promise<number>
+}
+
+/** How {@link Harness.cut} runs one cut. */
+interface CutOptions {
+  readonly commit?: string
+  readonly version?: string
+  readonly first?: boolean
+  readonly refusedRoots?: readonly RefusedRoot[]
 }
 
 /**
@@ -63,11 +73,14 @@ function harness(test: TestContext): Harness {
   const lines: string[] = []
   const ran: string[] = []
   const args: Array<{ readonly script: string, readonly args: readonly string[] }> = []
-  const cut = async (extra: readonly string[] = [], options: { readonly commit?: string, readonly version?: string } = {}): Promise<number> => {
+  const cut = async (extra: readonly string[] = [], options: CutOptions = {}): Promise<number> => {
     const commit = options.commit ?? RESOLVED
-    const request = parseNightlyArgs(['--version', options.version ?? '1.0.0-nightly.1', '--channel', join(directory, 'channel'), '--state', state, '--keys', keys, '--root', root, '--commit', 'main', '--work', work, ...extra])
+    const first = options.first ?? !existsSync(state)
+    const request = parseNightlyArgs(['--version', options.version ?? '1.0.0-nightly.1', '--channel', join(directory, 'channel'), '--state', state, '--keys', keys, '--root', root, '--commit', 'main', '--work', work, ...first ? ['--first'] : [], ...extra])
+    const refused = options.refusedRoots
     const deps: NightlyDeps = {
       repository,
+      refusedRoots: refused === undefined ? () => nightlyRefusedRoots(repository) : () => refused,
       say: line => lines.push(line),
       now: () => 0,
       clearStages: () => [],
@@ -306,6 +319,74 @@ describe('the nightly\'s own signer state', () => {
   })
 })
 
+describe('the first nightly', () => {
+  it('refuses a --state that does not exist without --first, before anything runs', async (test) => {
+    const { state, work, lines, ran, cut } = harness(test)
+    expect(await cut([], { first: false })).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: the timestamp signer's state ${state} does not exist, so it has signed nothing`)
+    expect(lines.join('\n')).toContain('pass --first for the first nightly; every later nightly passes the state the earlier ones wrote')
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+  })
+
+  it('refuses a --state that records no timestamp yet without --first, and takes it with --first', async (test) => {
+    const { state, lines, ran, cut } = harness(test)
+    writeFileSync(state, `${JSON.stringify({ schema: 'delorun.release-timestamp-state/1', root: { version: 1, sha256: 'a'.repeat(64) }, timestamp: null })}\n`)
+    expect(await cut([], { first: false })).toBe(1)
+    expect(lines.join('\n')).toContain(`the timestamp signer's state ${state} records no timestamp yet, so it has signed nothing`)
+    expect(ran).toEqual([])
+    expect(await cut([], { first: true })).toBe(1)
+    expect(ran[0]).toBe('git rev-parse')
+  })
+
+  it('refuses --first when the state has signed a nightly', async (test) => {
+    const { state, lines, ran, cut } = harness(test)
+    writeState(state, '1.0.0-nightly.1')
+    expect(await cut([], { first: true, version: '1.0.0-nightly.2' })).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: --first is for the first nightly, but the timestamp signer's state ${state} last signed 1.0.0-nightly.1`)
+    expect(ran).toEqual([])
+  })
+
+  it('refuses --first when the channel folder holds a nightly, even with no state', async (test) => {
+    const { work, lines, ran, cut } = harness(test)
+    const channel = join(dirname(work), 'channel')
+    mkdirSync(join(channel, 'releases', 'download', 'v1.0.0-nightly.1'), { recursive: true })
+    expect(await cut([], { first: true, version: '1.0.0-nightly.2' })).toBe(1)
+    expect(lines.join('\n')).toContain('stopped before the first step: --first is for the first nightly, but the channel folder holds 1.0.0-nightly.1')
+    expect(ran).toEqual([])
+  })
+})
+
+describe('the plan with --dry-run', () => {
+  it('runs the refusals first: a state of a preview exits 1 with the refusal and no plan, and writes nothing', async (test) => {
+    const { keys, root, state, work } = harness(test)
+    writeState(state, '0.1.0-preview.4')
+    const printed: string[] = []
+    vi.spyOn(console, 'log').mockImplementation((line: string) => printed.push(line))
+    test.onTestFinished(() => vi.restoreAllMocks())
+    const args = ['--version', '1.0.0-nightly.1', '--channel', join(dirname(work), 'channel'), '--state', state, '--keys', keys, '--root', root, '--commit', 'main', '--work', work, '--dry-run']
+    expect(await main(args)).toBe(1)
+    expect(printed.join('\n')).toContain(`cut-nightly: refused before the first step: the timestamp signer's state ${state} last signed 0.1.0-preview.4, which is not a nightly`)
+    expect(printed.join('\n')).not.toContain('cut-nightly plan for')
+    expect(existsSync(work)).toBe(false)
+  })
+
+  it('prints the plan when no refusal applies, reading this checkout\'s refused roots, and writes nothing', async (test) => {
+    const { keys, root, state, work } = harness(test)
+    const printed: string[] = []
+    vi.spyOn(console, 'log').mockImplementation((line: string) => printed.push(line))
+    test.onTestFinished(() => vi.restoreAllMocks())
+    const args = ['--version', '1.0.0-nightly.1', '--channel', join(dirname(work), 'channel'), '--state', state, '--keys', keys, '--root', root, '--commit', 'main', '--work', work, '--dry-run']
+    expect(await main(args)).toBe(1)
+    expect(printed.join('\n')).toContain('pass --first for the first nightly')
+    printed.length = 0
+    expect(await main([...args, '--first'])).toBe(0)
+    expect(printed[0]).toBe('cut-nightly plan for 1.0.0-nightly.1 at main (nothing runs)')
+    expect(existsSync(work)).toBe(false)
+    expect(existsSync(state)).toBe(false)
+  })
+})
+
 describe('the nightly\'s own root', () => {
   it('names the first --root file whose digest is a refused root\'s, and passes every other', () => {
     const roots = [{ path: '/k/1.root.json', sha256: 'c'.repeat(64) }, { path: '/k/2.root.json', sha256: 'd'.repeat(64) }]
@@ -345,11 +426,20 @@ describe('the nightly\'s own root', () => {
     expect(existsSync(work)).toBe(false)
   })
 
+  it('refuses the pinned preview root through the cut, before anything runs, from the refused list it is given', async (test) => {
+    const { root, work, lines, ran, cut } = harness(test)
+    const digest = createHash('sha256').update('{"a nightly root":1}\n').digest('hex')
+    expect(await cut([], { refusedRoots: [{ sha256: digest, what: 'the pinned preview root, which production launchers trust' }] })).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${root} is the pinned preview root, which production launchers trust (SHA-256 ${digest}); a nightly is signed under the nightly's own root only`)
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+  })
+
   it('refuses when the production-keys registry does not read, before anything runs', async (test) => {
     const { repository, lines, ran, cut } = harness(test)
     writeFileSync(join(repository, PRODUCTION_KEYS_PATH), '{}\n')
     expect(await cut()).toBe(1)
-    expect(lines.join('\n')).toContain(`stopped before the first step: ${join(repository, PRODUCTION_KEYS_PATH)} does not read`)
+    expect(lines.join('\n')).toContain('stopped before the first step: the roots a nightly refuses cannot be read (the production-keys registry does not read')
     expect(ran).toEqual([])
   })
 })
