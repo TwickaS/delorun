@@ -51,11 +51,13 @@ describe('comment lines and the scissors line', () => {
     expect(messageErrors(`# Please enter the commit message\ndocs: a page\n\n${SIGNED}\n# On branch main`, HOOK)).toEqual([])
   })
 
-  it('keeps `#` lines from history, so a session link on one is refused', () => {
+  it('refuses a session link on a `#` line from history, and in the hook too, since `git commit -m` keeps such lines', () => {
     expect(messageErrors(`docs: a page\n\n# https://claude.ai/code/session_01ABC\n\n${SIGNED}`)).toEqual([
       'a Claude Code session link; a link to a hosted agent session never enters public history',
     ])
-    expect(messageErrors(`docs: a page\n\n# https://claude.ai/code/session_01ABC\n\n${SIGNED}`, HOOK)).toEqual([])
+    expect(messageErrors(`docs: a page\n\n# https://claude.ai/code/session_01ABC\n\n${SIGNED}`, HOOK)).toEqual([
+      'a Claude Code session link; a link to a hosted agent session never enters public history',
+    ])
   })
 
   it('drops everything from the scissors line on in the hook, as `git commit -v` writes it', () => {

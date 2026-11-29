@@ -4,7 +4,8 @@
  * agent session, a `Co-Authored-By` line only for a real person, no `Assisted-by:` or `Generated-by:` trailer that names
  * a model, and for each change people can perceive a changelog fragment under `delorun/changelog/unreleased/`, otherwise
  * a `Changelog: none` trailer that gives its reason. Only the hook strips git's comment lines and the part from the
- * scissors line on, because a message given with `git commit -m` keeps its `#` lines in history. Only the hook exempts a
+ * scissors line on, because a message given with `git commit -m` keeps its `#` lines in history; for the same reason
+ * the hook still refuses a session link or a model's identity on a comment line. Only the hook exempts a
  * merge, and only while git is concluding one (`MERGE_HEAD` exists): the exempt message keeps the sign-off rule and is
  * free of the subject, `Model:`, session-link and co-author rules. The range has no merge exemption, because it leaves
  * real merges out.
@@ -221,9 +222,18 @@ export interface MessageSource {
  */
 function recordedText(message: string, hook: boolean): string {
   if (!hook) return message.trim()
+  return beforeScissors(message).split('\n').filter(line => !line.startsWith('#')).join('\n').trim()
+}
+
+/**
+ * The message up to git's scissors line, comment lines kept.
+ * @param message - the full commit message.
+ * @returns the text before the scissors line, or the whole message when it has none.
+ */
+function beforeScissors(message: string): string {
   const lines = message.split('\n')
   const scissors = lines.indexOf(SCISSORS)
-  return (scissors === -1 ? lines : lines.slice(0, scissors)).filter(line => !line.startsWith('#')).join('\n').trim()
+  return (scissors === -1 ? lines : lines.slice(0, scissors)).join('\n')
 }
 
 /**
@@ -262,7 +272,9 @@ export function messageErrors(message: string, source: MessageSource = { hook: f
   const none = CHANGELOG_NONE.exec(text)
   if (none !== null && !/[A-Za-z]/.test(none[1] ?? '')) errors.push('`Changelog: none` needs its reason, such as `Changelog: none (tests only)`')
   if (!merge) {
-    errors.push(...modelErrors(trailerBlock(text)), ...disclosureErrors(text))
+    // The hook cannot tell whether git will strip `#` lines (`git commit -m` keeps them), so links and identities on
+    // comment lines are refused there too.
+    errors.push(...modelErrors(trailerBlock(text)), ...disclosureErrors(source.hook ? beforeScissors(message) : text))
   }
   return errors
 }
