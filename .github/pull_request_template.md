@@ -2,7 +2,7 @@
 
 ## Problem
 
-<!-- One problem only. Reference an issue or discussion in this repository: Fixes #N or Refs #N. -->
+<!-- One problem only. Reference an issue or discussion in this repository with Refs #N; the Receipt's Task line carries Fixes #N. -->
 
 ## Change
 
@@ -25,16 +25,22 @@
 
 ## Checklist
 
-- [ ] Each commit carries a `Signed-off-by` line from `git commit -s`. A pseudonym is accepted.
-- [ ] If the pull request changes a file outside `delorun/`, the Scope names the Delorun feature the change serves. Maintainers' tooling writes the ledger entry at merge; do not edit `delorun/upstream-patches.json`.
-- [ ] A generic fix to an upstream file is in its own commit.
+- [ ] Each commit carries a `Signed-off-by` line from `git commit -s` (a pseudonym is accepted) and one `Model: <model> via <tool>` line, or `Model: none`.
 - [ ] A visible change has a recording, or the Verification section says it is a small fix and a maintainer records it at merge.
 - Changelog: a fragment path under `delorun/changelog/unreleased/`, or `Changelog: none (reason)`.
 
-## AI usage
+## Receipt
 
-- **Model and tool:** <!-- e.g. Claude Sonnet 5.5 in Claude Code, or "none". -->
-- **What the agent did:** <!-- One or two lines. -->
-- **What a person decided or checked:** <!-- One or two lines. -->
+<!-- Encouraged, not a gate. A receipt written by hand or by another tool is self-reported; filling it in for work run in Delorun is later harness work. One row per role; leave a row empty when no model took it. -->
 
-The person who opens the pull request is responsible for it, whether or not an AI agent wrote it. A pull request written with an agent gets the same checks and review as any other.
+| Role | Model | Effort | Tool |
+|---|---|---|---|
+| Plan | | | |
+| Code | | | |
+| Tests | | | |
+| Review | | | |
+
+- **Accountable person:** <!-- The person who answers for this pull request. -->
+- **Task:** Fixes #N
+
+The accountable person answers for the pull request, whether or not an AI agent wrote it. A pull request written with an agent gets the same checks and review as any other.
