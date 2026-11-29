@@ -19,7 +19,6 @@ import {
   type LimitFinding,
   type ShapeAvailability,
   type ShapeReason,
-  type SupervisorErrorCode,
 } from '@delorun/contract-runtime-supervisor'
 import type { ImagePlatform } from '@delorun/contract-release-manifest'
 import { createBody, hardeningDifferences, labelsOf, networkBody, workspaceUser, type CreateBody, type InspectRecord, type Owner } from './container.ts'
@@ -80,10 +79,13 @@ export interface Inspection {
   readonly imageRefusals?: Readonly<Partial<Record<DockerShape, ImageRefusal>>>
 }
 
+/** The codes an image check refuses with, which a request for an unverified shape answers with. */
+export type ImageRefusalCode = 'IMAGE_NOT_IN_MANIFEST' | 'IMAGE_PULL_FAILED'
+
 /** The refusal an image check raised during an inspection. */
 export interface ImageRefusal {
   /** C9's error code. */
-  readonly code: SupervisorErrorCode
+  readonly code: ImageRefusalCode
   /** The refused value or the reason. */
   readonly detail?: string
 }
@@ -405,7 +407,9 @@ export async function inspectDocker(options: InspectOptions): Promise<Inspection
     } catch (error) {
       if (!(error instanceof SupervisorError)) throw error
       images[shape] = error.detail === undefined ? error.code : `${error.code}: ${error.detail}`
-      imageRefusals[shape] = error.detail === undefined ? { code: error.code } : { code: error.code, detail: error.detail }
+      // Only an image check's own codes are kept: any other refusal leaves the shape answering SHAPE_UNAVAILABLE.
+      const code = error.code === 'IMAGE_NOT_IN_MANIFEST' || error.code === 'IMAGE_PULL_FAILED' ? error.code : undefined
+      if (code !== undefined) imageRefusals[shape] = error.detail === undefined ? { code } : { code, detail: error.detail }
     }
   }
   let limits: Record<DockerLimit, LimitFinding>

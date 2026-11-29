@@ -299,6 +299,8 @@ export interface FakeWorkspaceOptions {
    * real inspection does; the image verified when omitted.
    */
   readonly imageRefusal?: ImageRefusal
+  /** The engine's kind; a Docker Engine when omitted. */
+  readonly engine?: DockerCapabilities['engine']
 }
 
 /**
@@ -308,15 +310,15 @@ export interface FakeWorkspaceOptions {
  * @param osHome - the OS home the rules compare with; the real one when omitted.
  * @param manifestDigest - the S2 digest the verified manifest lists; the one the fake engine holds when omitted.
  * @param profile - the CLI profile whose labels the workspaces carry.
- * @param options - the limits the machine does not enforce, every required one when omitted, and the inspection's image
- *   refusal, none when omitted.
+ * @param options - the limits the machine does not enforce, every required one when omitted; the inspection's image
+ *   refusal, none when omitted; and the engine's kind, a Docker Engine when omitted.
  * @returns the workspace operations.
  */
 export async function fakeWorkspaces(home: string, state: FakeEngineState, osHome: string = homedir(), manifestDigest: OciDigest = FAKE_DIGEST, profile: string = PROFILE, options: FakeWorkspaceOptions = {}): Promise<Workspaces> {
   // As the supervisor derives them, so the fake reports S2 unoffered exactly where the real shapes do.
   const unenforced = { status: 'not-enforced' as const, evidence: 'fixture' }
   const limits = { ...ALL_ENFORCED, disk: unenforced, ...Object.fromEntries((options.unenforced ?? []).map(limit => [limit, unenforced])) }
-  const docker: DockerCapabilities = { engine: 'docker-engine', version: '29', rootless: false, context: 'default', endpoint: { kind: 'unix', path: '/var/run/docker.sock' }, storageDriver: 'overlay2', limits }
+  const docker: DockerCapabilities = { engine: options.engine ?? 'docker-engine', version: '29', rootless: false, context: 'default', endpoint: { kind: 'unix', path: '/var/run/docker.sock' }, storageDriver: 'overlay2', limits }
   return new Workspaces({
     engine: fakeEngine(state), owner: { homeId: homeIdOf(home), profile }, rules: await loadRootRules(home, osHome),
     manifest: fixtureManifest(manifestDigest), pull: 'none', seccompDirectory: join(home, 'seccomp'),

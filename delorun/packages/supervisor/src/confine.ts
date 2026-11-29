@@ -19,7 +19,7 @@
  * @module @delorun/supervisor/confine
  */
 import { HELPER_CHANNEL_DIR, HELPER_SOCKET_DIR, type ResourceLimits } from '@delorun/contract-runtime-supervisor'
-import { ENGINE_FILE_MOUNTS, engineFileBind, hardeningDifferences, helperChannelDirectory, writableMount, type ContainerUser, type CreateBody, type InspectRecord } from './container.ts'
+import { ENGINE_FILE_MOUNTS, hardeningDifferences, helperChannelDirectory, writableMount, type ContainerUser, type CreateBody, type InspectRecord } from './container.ts'
 import type { Engine } from './docker/engine.ts'
 import { SupervisorError } from './errors.ts'
 
@@ -193,9 +193,9 @@ export function refusedMounts(record: InspectRecord, expectation: ConfinementExp
       refused.push(`${named}: a Docker socket`)
     } else if (SYSTEM_DIRECTORIES.includes(source)) {
       refused.push(`${named}: a system directory`)
-    } else if (!engineFileBind(mount)) {
-      // The engine's own copies of the fixed files are the one bind left that needs no allowance; the destination
-      // alone earns nothing, because the checks above run first.
+    } else {
+      // No other bind needs an allowance: the engine's own files are not in the record's mounts, so a bind at one of
+      // their destinations is a host path the workspace was never given.
       refused.push(`${named}: not the workspace root or the helper's socket directory`)
     }
   }
@@ -213,7 +213,6 @@ export function writableBinds(record: InspectRecord, expectation: ConfinementExp
   const written = [expectation.root, helperChannelDirectory(expectation.helperDir)]
   return (record.Mounts ?? [])
     .filter(mount => mount.Type === 'bind' && writableMount(mount))
-    .filter(mount => !engineFileBind(mount))
     .map(mount => mount.Source ?? '')
     .filter(source => !written.includes(source))
 }
