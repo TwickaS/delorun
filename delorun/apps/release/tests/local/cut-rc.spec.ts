@@ -1,11 +1,16 @@
 /**
  * The `cut-rc.ts` command line and plan: which flags it requires, that `--root` repeats into a chain that signing and
  * verification take whole while the log probe takes only the newest, that every candidate signs its notes, what
- * `--dry-run` prints, the closing installed-release smoke, and that key material never reaches the plan.
+ * `--dry-run` prints, the closing installed-release smoke, and that key material never reaches the plan. The clearing
+ * of stale closure build stages keeps the fixed root while its lock names a running process, and a unique root while
+ * its marker does.
  */
-import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { localReleaseArgs, newestRoot, parseCutArgs, planSteps, previousCandidate, printPlan, probeArgs, smokeArgs } from '../../scripts/cut-rc.ts'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { describe, expect, it, type TestContext } from 'vitest'
+import { BUILD_ROOT_MARKER, claimBuildRoot } from '../../src/closure/build-root.ts'
+import { clearStaleStages, localReleaseArgs, newestRoot, parseCutArgs, planSteps, previousCandidate, printPlan, probeArgs, smokeArgs } from '../../scripts/cut-rc.ts'
 
 const BASE = ['--version', '0.1.0-rc.2', '--channel', '/c/channel', '--state', '/k/state.json', '--keys', '/k', '--root', '/k/1.root.json', '--commit', 'abc123']
 
@@ -147,5 +152,133 @@ describe('cut-rc plan', () => {
     expect(text).toContain('--root /k/1.root.json --root /k/2.root.json')
     expect(text).toContain('probe-log.ts --root /k/2.root.json')
     expect(text).not.toContain('probe-log.ts --root /k/1.root.json')
+  })
+})
+
+describe('clearing stale closure build stages', () => {
+  /** A process id above every kernel's limit, so no process has it. */
+  const GONE = 2147483646
+
+  /**
+   * A temporary directory removed when the test ends. It is made here because the release specs' shared helpers start
+   * processes, which a unit spec may not import.
+   * @param test - the running test.
+   * @returns the directory's path.
+   */
+  function scratch(test: TestContext): string {
+    const directory = mkdtempSync(join(tmpdir(), 'delorun-release-stages-'))
+    test.onTestFinished(() => { rmSync(directory, { recursive: true, force: true }) })
+    return directory
+  }
+
+  /**
+   * Make a directory as `build-closure` makes a build root: its marker, and one file of a build.
+   * @param path - the directory.
+   */
+  function stage(path: string): void {
+    mkdirSync(path, { recursive: true })
+    writeFileSync(join(path, BUILD_ROOT_MARKER), '')
+    writeFileSync(join(path, 'source.txt'), 'a build\n')
+  }
+
+  /**
+   * A fixed build root in a scratch directory, with a unique build root beside it.
+   * @param test - the running test.
+   * @returns the fixed root.
+   */
+  function roots(test: TestContext): string {
+    const root = join(scratch(test), 'build')
+    stage(root)
+    stage(`${root}-unique1`)
+    return root
+  }
+
+  it('refuses, and removes nothing, while the process the fixed root\'s lock names still runs', (test) => {
+    const root = roots(test)
+    writeFileSync(`${root}.lock`, `${String(process.pid)}\n`)
+    expect(() => clearStaleStages(root)).toThrow(`${root}.lock names process ${String(process.pid)}, which runs: another build holds the build root. If \`ps -p ${String(process.pid)} -o args=\` shows no build-closure, the id belongs to an unrelated process`)
+    expect(readFileSync(join(root, 'source.txt'), 'utf8')).toBe('a build\n')
+    expect(readFileSync(join(`${root}-unique1`, 'source.txt'), 'utf8')).toBe('a build\n')
+    expect(readFileSync(`${root}.lock`, 'utf8')).toBe(`${String(process.pid)}\n`)
+  })
+
+  it('removes a lock whose process has gone, then the fixed and unique roots that carry the marker, and gives up the lock it held', (test) => {
+    const root = roots(test)
+    writeFileSync(`${root}.lock`, `${String(GONE)}\n`)
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`, `${root}.lock`].sort())
+    for (const path of [root, `${root}-unique1`, `${root}.lock`]) expect(existsSync(path)).toBe(false)
+  })
+
+  it.for([{ name: 'empty', text: '' }, { name: 'malformed', text: 'not a process\n' }])('removes a lock that names no process ($name), then the roots, and leaves no file of its own behind', ({ text }, test) => {
+    const root = roots(test)
+    writeFileSync(`${root}.lock`, text)
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`, `${root}.lock`].sort())
+    expect(readdirSync(dirname(root))).toEqual([])
+  })
+
+  it('refuses a lock that is a link, and removes nothing, neither the link nor what it names', (test) => {
+    const root = roots(test)
+    const target = join(dirname(root), 'elsewhere.txt')
+    writeFileSync(target, `${String(GONE)}\n`)
+    symlinkSync(target, `${root}.lock`)
+    expect(() => clearStaleStages(root)).toThrow(`${root}.lock is not a regular file, so no build wrote it; remove it by hand`)
+    expect(readFileSync(target, 'utf8')).toBe(`${String(GONE)}\n`)
+    expect(existsSync(`${root}.lock`)).toBe(true)
+    expect(existsSync(join(root, 'source.txt'))).toBe(true)
+    expect(existsSync(join(`${root}-unique1`, 'source.txt'))).toBe(true)
+  })
+
+  it('keeps a unique root whose marker is a link', (test) => {
+    const root = roots(test)
+    const linked = `${root}-linked-marker`
+    mkdirSync(linked)
+    symlinkSync(join(root, BUILD_ROOT_MARKER), join(linked, BUILD_ROOT_MARKER))
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`].sort())
+    expect(existsSync(linked)).toBe(true)
+  })
+
+  it('keeps a unique root whose marker this user may not read, and goes on with the others', (test) => {
+    const root = roots(test)
+    const other = `${root}-another-user`
+    stage(other)
+    writeFileSync(join(other, BUILD_ROOT_MARKER), `${String(GONE)}\n`)
+    chmodSync(join(other, BUILD_ROOT_MARKER), 0o000)
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`].sort())
+    expect(existsSync(join(other, BUILD_ROOT_MARKER))).toBe(true)
+  })
+
+  it('removes the fixed root a finished build left without a lock', (test) => {
+    const root = roots(test)
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`].sort())
+    expect(existsSync(`${root}.lock`)).toBe(false)
+  })
+
+  it('keeps a directory without the marker, one of another name, and a link to a marked directory', (test) => {
+    const root = roots(test)
+    const parent = dirname(root)
+    mkdirSync(`${root}-unmarked`)
+    stage(join(parent, 'other'))
+    stage(join(parent, 'elsewhere'))
+    symlinkSync(join(parent, 'elsewhere'), `${root}-link`)
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`].sort())
+    expect(existsSync(`${root}-unmarked`)).toBe(true)
+    expect(existsSync(join(parent, 'other', 'source.txt'))).toBe(true)
+    expect(existsSync(join(parent, 'elsewhere', 'source.txt'))).toBe(true)
+    expect(existsSync(`${root}-link`)).toBe(true)
+  })
+
+  it('keeps the directory of a running build from existing artifacts, which its marker names, and removes one whose build has gone', async (test) => {
+    const root = roots(test)
+    const running = await claimBuildRoot(root, 'unique')
+    expect(readFileSync(join(running.path, BUILD_ROOT_MARKER), 'utf8')).toBe(`${String(process.pid)}\n`)
+    writeFileSync(join(`${root}-unique1`, BUILD_ROOT_MARKER), `${String(GONE)}\n`)
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`].sort())
+    expect(existsSync(join(running.path, BUILD_ROOT_MARKER))).toBe(true)
+    await running.release()
+    expect(existsSync(running.path)).toBe(false)
+  })
+
+  it('removes nothing when the build root\'s parent does not exist', (test) => {
+    expect(clearStaleStages(join(scratch(test), 'missing', 'build'))).toEqual([])
   })
 })

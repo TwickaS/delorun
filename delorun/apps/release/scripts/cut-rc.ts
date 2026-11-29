@@ -46,7 +46,7 @@
  * @module cut-rc
  */
 import { spawn } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { appendFileSync, existsSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -57,7 +57,7 @@ import { checkFileRef, readRoot, trustRootChain, verifyChannelManifest, verifyPa
 import { repositoryRoot } from '@delorun/tools/src/git.ts'
 import { parseData } from '../src/changelog/data.ts'
 import { DATA_PATH } from '../src/changelog/paths.ts'
-import { BUILD_ROOT_MARKER } from '../src/closure/build-root.ts'
+import { BUILD_ROOT_MARKER, createRecord, processRuns, readRecord, recordedProcess, type RecordRead, runningHolderMessage } from '../src/closure/build-root.ts'
 import { readRecipe } from '../src/closure/config.ts'
 import { compareVersions } from '../src/changelog/version.ts'
 
@@ -301,7 +301,7 @@ export function planSteps(request: CutRequest): PlannedStep[] {
     { id: 'highlights', title: `write the release notes to ${request.highlights}`, commands: [`${tsx} delorun/apps/release/src/changelog/assemble.ts --version ${request.version} --highlights ${request.highlights}`] },
     ...request.closuresFrom === undefined
       ? [
-          { id: 'clear-stages', title: 'clear stale closure build stages', commands: [`remove <build root>-* directories that carry ${BUILD_ROOT_MARKER}, and a build-root lock whose process no longer runs`] } as const,
+          { id: 'clear-stages', title: 'clear stale closure build stages', commands: [`refuse while a running build holds <build root>.lock; remove that lock when its process no longer runs, the build root, and <build root>-* directories that carry ${BUILD_ROOT_MARKER} naming no running process`] } as const,
           { id: 'closure', title: 'build the runtime closure', commands: [`${tsx} ${buildArgs.join(' ')}`] } as const,
         ]
       : [],
@@ -431,39 +431,109 @@ function verifyChannelPacks(root: Parameters<typeof verifyPacks>[0], directory: 
 }
 
 /**
- * Remove stale closure build stages: unique build directories next to the fixed root that carry the build-root marker,
- * and the fixed root's lock when the process it records no longer runs.
+ * Remove stale closure build stages: the fixed root and the unique build directories next to it that carry the
+ * build-root marker as a regular file, and the fixed root's lock `<root>.lock` when the process it records no longer
+ * runs. The lock is read before anything is removed, and this process holds it, created as `claimBuildRoot` creates
+ * it, while it removes the directories, so a build that holds the fixed root, or claims it meanwhile, keeps its tree. A
+ * unique directory whose marker names a process that still runs belongs to a running build from existing artifacts
+ * and is kept; a marker that names no process, as older builds wrote it, counts as stale. Links are never followed.
  * @param buildRoot - the fixed build root `closure.json` names.
  * @returns the paths removed.
+ * @throws Error when the lock is not a regular file, names a process that still runs, or changes or appears while it
+ *   is cleared.
  */
 export function clearStaleStages(buildRoot: string): string[] {
   const removed: string[] = []
   const parent = dirname(buildRoot)
   if (!existsSync(parent)) return removed
-  for (const name of readdirSync(parent)) {
-    const path = join(parent, name)
-    const mine = path === buildRoot || name.startsWith(`${basename(buildRoot)}-`)
-    if (mine && name.endsWith('.lock')) {
-      const pid = Number.parseInt(readFileSync(path, 'utf8'), 10)
-      if (Number.isSafeInteger(pid) && pid > 0 && processRuns(pid)) throw new Error(`${path} belongs to the running process ${String(pid)}; another build holds the build root`)
-      rmSync(path, { force: true })
-      removed.push(path)
-    } else if (mine && statSync(path).isDirectory() && existsSync(join(path, BUILD_ROOT_MARKER))) {
+  const lock = `${buildRoot}.lock`
+  if (clearStaleLock(lock)) removed.push(lock)
+  try {
+    createRecord(lock)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new Error(`${lock} appeared while stale build stages were cleared; another build holds the build root`)
+    throw error
+  }
+  try {
+    for (const name of readdirSync(parent)) {
+      const path = join(parent, name)
+      const unique = name.startsWith(`${basename(buildRoot)}-`)
+      if ((path !== buildRoot && !unique) || lstatSync(path, { throwIfNoEntry: false })?.isDirectory() !== true) continue
+      const marker = readMarker(join(path, BUILD_ROOT_MARKER))
+      if (marker.state !== 'file' || (unique && runningProcess(marker.text) !== undefined)) continue
       rmSync(path, { recursive: true, force: true })
       removed.push(path)
     }
+  } finally {
+    rmSync(lock, { force: true })
   }
   return removed
 }
 
-function processRuns(pid: number): boolean {
+/**
+ * Read a build root's marker as {@link readRecord} does, taking one this user may not read as no marker, so another
+ * user's directory is kept and does not stop the cut.
+ * @param path - the marker file.
+ * @returns what `readRecord` returns, or `irregular` when the marker or its directory denies this user access.
+ * @throws Error as `readRecord` throws, for any other failure.
+ */
+function readMarker(path: string): RecordRead {
   try {
-    process.kill(pid, 0)
-    return true
+    return readRecord(path)
   } catch (error) {
-    // ESRCH means no such process; EPERM means it exists under another user.
-    return (error as NodeJS.ErrnoException).code === 'EPERM'
+    if ((error as NodeJS.ErrnoException).code === 'EACCES') return { state: 'irregular' }
+    throw error
   }
+}
+
+/**
+ * Remove the fixed root's lock when the process it records has ended, without removing a lock that another cut or build
+ * took meanwhile: the lock is renamed aside, read again, and put back unless it still holds what was read first. Names
+ * alone do not close every race. When three starts fall within microseconds of each other (this cut reads a stale lock,
+ * another cut removes it and takes its own, this cut renames that lock aside, and a build claims the root before the
+ * lock is put back), two of them hold the root at once. A lock taken with `flock` on a file beside the root that is
+ * never removed would close that.
+ * @param lock - the lock file.
+ * @returns whether a stale lock was removed; false when there was none.
+ * @throws Error when the lock is not a regular file, names a process that runs, or changed between the two reads.
+ */
+function clearStaleLock(lock: string): boolean {
+  const first = readRecord(lock)
+  if (first.state === 'absent') return false
+  if (first.state === 'irregular') throw new Error(`${lock} is not a regular file, so no build wrote it; remove it by hand`)
+  const holder = runningProcess(first.text)
+  if (holder !== undefined) throw new Error(runningHolderMessage(lock, holder))
+  const aside = `${lock}.${String(process.pid)}.stale`
+  try {
+    renameSync(lock, aside)
+  } catch (error) {
+    // ENOENT: another cut cleared it first.
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false
+    throw error
+  }
+  const again = readRecord(aside)
+  if (again.state === 'file' && again.text === first.text) {
+    rmSync(aside, { force: true })
+    return true
+  }
+  try {
+    linkSync(aside, lock)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new Error(`${lock} changed while stale build stages were cleared and another lock took its place; the changed lock is kept as ${aside}`)
+    throw error
+  }
+  rmSync(aside, { force: true })
+  throw new Error(`${lock} changed while stale build stages were cleared; another build holds the build root`)
+}
+
+/**
+ * The process a lock or a unique root's marker records, when it still runs.
+ * @param recorded - the file's text, a process id and a newline.
+ * @returns the process id, or undefined when the text names no process or that process has ended.
+ */
+function runningProcess(recorded: string): number | undefined {
+  const pid = recordedProcess(recorded)
+  return pid !== undefined && processRuns(pid) ? pid : undefined
 }
 
 /** Format a duration for the log. */
