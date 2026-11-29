@@ -199,9 +199,8 @@ describe('web e2e: settings modal and General preferences', () => {
       const trigger = row.getByRole('button', { name, exact: true })
       await trigger.waitFor({ timeout: 10_000 })
       expect(await trigger.getAttribute('aria-expanded')).toBe('false')
-      const identity = row.locator('code')
-      expect(await identity.textContent()).toBe(entryId)
-      expect(await identity.getAttribute('title')).toBe(entryId)
+      // A collapsed card prints no entry id; its accessible name above carries it.
+      expect(await row.locator('code').count()).toBe(0)
     }
     expect(await dialog.locator('[data-plugin-entry="tool-subagent-codex"], [data-plugin-entry="tool-subagent-claude-code"]').count()).toBe(0)
     const instancesSnapshot = await captureStableAria(
@@ -216,6 +215,9 @@ describe('web e2e: settings modal and General preferences', () => {
     }).click()
     expect(await dialog.locator('[data-plugin-entry="tool-subagent-fork"] button')
       .getAttribute('aria-expanded')).toBe('true')
+    // Expanded details keep the declared entry id.
+    expect(await dialog.locator('[data-plugin-entry="tool-subagent-fork"] [data-loader-entry]').textContent())
+      .toBe('tool-subagent-fork')
     await pluginSearch.fill('')
     // Close path 1: Escape.
     await page.keyboard.press('Escape')

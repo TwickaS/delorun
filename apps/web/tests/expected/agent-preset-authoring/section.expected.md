@@ -32,4 +32,4 @@
       - 'button "如何使用: 创造模式"': 如何使用
       - 'button "查看配置: 创造模式"': 查看配置
   - heading "自定义" [level=3]
-  - button "让 Agent 帮我创建预设模式"
+  - button "让 Agent 帮我创建一个模式"
