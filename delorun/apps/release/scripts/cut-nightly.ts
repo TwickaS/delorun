@@ -21,8 +21,10 @@
  *
  * The nightly's root, keys and state are never a preview's, a release candidate's or production's. Before anything
  * runs, the command refuses a `--state` that exists and does not read or whose last timestamp names a release that is
- * not a nightly, and a `--root` file whose SHA-256 is a production root's in `delorun/release/production-keys.json`
- * (the registry `local-release.ts` reads). A missing `--state` is the first nightly's.
+ * not a nightly, and a `--root` file whose SHA-256 is the pinned preview root's (`PREVIEW_ROOT_SHA256` of
+ * `@delorun/install/local-builder`, the root production launchers pin) or a production root's in
+ * `delorun/release/production-keys.json` (the registry `local-release.ts` reads). A missing `--state` is the first
+ * nightly's.
  *
  * `--commit` must be `HEAD`, with clean tracked files, and an ancestor of `origin/main`: a nightly starts from a commit
  * on `main`, with no release pull request, no changelog entry and no tag. `--notes` is a plain-text notes file that the
@@ -52,6 +54,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { RUNTIME_PLATFORMS, type FileRef, type RuntimePlatform } from '@delorun/contract-release-manifest'
+import { PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
 import { parseStrictJson } from '@delorun/release-formats/sign/json'
 import { readEnvelope } from '@delorun/release-formats/sign/schemas'
 import { repositoryRoot } from '@delorun/tools/src/git.ts'
@@ -456,14 +459,16 @@ export interface RefusedRoot {
 }
 
 /**
- * The root files a nightly refuses: each production root `delorun/release/production-keys.json` lists, the registry
+ * The root files a nightly refuses: the pinned preview root, whose digest production launchers carry
+ * (`PREVIEW_ROOT_SHA256`), and each production root `delorun/release/production-keys.json` lists, the registry
  * `local-release.ts` reads.
  * @param repository - the repository root.
- * @returns the refused digests.
+ * @returns the refused digests, the pinned preview root's first.
  * @throws {Error} when the registry cannot be read, as `readProductionKeysFile` throws.
  */
 export function nightlyRefusedRoots(repository: string): RefusedRoot[] {
-  return [...readProductionKeysFile(join(repository, PRODUCTION_KEYS_PATH)).rootDigests].map(sha256 => ({ sha256, what: `a production root that ${PRODUCTION_KEYS_PATH} lists` }))
+  const production = [...readProductionKeysFile(join(repository, PRODUCTION_KEYS_PATH)).rootDigests].map(sha256 => ({ sha256, what: `a production root that ${PRODUCTION_KEYS_PATH} lists` }))
+  return [{ sha256: PREVIEW_ROOT_SHA256, what: 'the pinned preview root, which production launchers trust' }, ...production]
 }
 
 /**

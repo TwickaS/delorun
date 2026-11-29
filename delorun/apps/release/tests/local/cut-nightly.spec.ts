@@ -2,8 +2,8 @@
  * The `cut-nightly.ts` command line, version rule, plan and refusals: a nightly is `1.0.0-nightly.<n>` and nothing
  * else, the next one is one above the highest in the channel folder and the signer state, a repeat, a gap and a channel
  * that holds anything but nightlies are refused, and the plan has no changelog, notes-assembly or tagging step. Before
- * anything runs, a signer state of a preview or candidate, an unreadable state, a production root and
- * `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check unless it names the closure this
+ * anything runs, a signer state of a preview or candidate, an unreadable state, the pinned preview root, a production
+ * root and `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check unless it names the closure this
  * command built and stamped at the checked commit. Git, the log probe, the closure build and the signing are stood in.
  */
 import { createHash } from 'node:crypto'
@@ -11,6 +11,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { basename, dirname, join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { RELEASE_SCHEMAS } from '@delorun/contract-release-manifest'
+import { PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
 import { PRODUCTION_KEYS_PATH, PRODUCTION_KEYS_SCHEMA } from '../../src/local/production-keys.ts'
 import { builtClosureDirectory, closureStampPath, cutNightly, main, nextNightly, nightlyNumber, nightlyRefusal, nightlyRefusedRoots, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan, readClosureStamp, refusedRootProblem, type NightlyDeps } from '../../scripts/cut-nightly.ts'
 import { PUBLIC_LOG } from '../../scripts/cut-rc.ts'
@@ -304,14 +305,24 @@ describe('the nightly\'s own root', () => {
     expect(refusedRootProblem(roots, [])).toBeUndefined()
   })
 
-  it('refuses every production root delorun/release/production-keys.json lists, the registry local-release.ts reads', (test) => {
+  it('refuses the pinned preview root production launchers trust, and every production root delorun/release/production-keys.json lists', (test) => {
     const { repository } = harness(test)
     writeFileSync(join(repository, PRODUCTION_KEYS_PATH), registry(['e'.repeat(64), 'f'.repeat(64)]))
     expect(nightlyRefusedRoots(repository)).toEqual([
+      { sha256: PREVIEW_ROOT_SHA256, what: 'the pinned preview root, which production launchers trust' },
       { sha256: 'e'.repeat(64), what: 'a production root that delorun/release/production-keys.json lists' },
       { sha256: 'f'.repeat(64), what: 'a production root that delorun/release/production-keys.json lists' },
     ])
-    expect(nightlyRefusedRoots(REPO).map(root => root.sha256)).toEqual([])
+    expect(nightlyRefusedRoots(REPO)[0]).toEqual({ sha256: PREVIEW_ROOT_SHA256, what: 'the pinned preview root, which production launchers trust' })
+  })
+
+  it('refuses a --root chain that holds the pinned preview root, wherever it stands in the chain', (test) => {
+    const { repository } = harness(test)
+    const chain = [{ path: '/k/1.root.json', sha256: 'c'.repeat(64) }, { path: '/k/2.root.json', sha256: PREVIEW_ROOT_SHA256 }, { path: '/k/3.root.json', sha256: 'd'.repeat(64) }]
+    const refusal = `/k/2.root.json is the pinned preview root, which production launchers trust (SHA-256 ${PREVIEW_ROOT_SHA256}); a nightly is signed under the nightly's own root only`
+    expect(refusedRootProblem(chain, nightlyRefusedRoots(repository))).toBe(refusal)
+    expect(refusedRootProblem(chain.slice(1, 2), nightlyRefusedRoots(REPO))).toBe(refusal)
+    expect(refusedRootProblem([chain[0]!, chain[2]!], nightlyRefusedRoots(repository))).toBeUndefined()
   })
 
   it('refuses a --root that the production-keys registry lists, before anything runs', async (test) => {

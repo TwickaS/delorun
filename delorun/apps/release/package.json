@@ -19,6 +19,7 @@
     "@delorun/contract-release-manifest": "workspace:*",
     "@delorun/contract-update-report": "workspace:*",
     "@delorun/home": "workspace:*",
+    "@delorun/install": "workspace:*",
     "@delorun/release-formats": "workspace:*",
     "@delorun/runtime-closure": "workspace:*",
     "@delorun/runtime-store": "workspace:*",
