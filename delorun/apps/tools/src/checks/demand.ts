@@ -179,9 +179,10 @@ export interface RunShare<T extends Check> {
  * `DELORUN_CHECKS_GRANT` from the process that started it (its own re-execution in a memory scope, or `with-slots.ts`, so a
  * pre-flight, which takes no slots of its own, runs inside the wrapper's grant), starts checks on the granted CPUs and takes
  * its memory ceiling and fitted plan from {@link fitRun}: the granted memory, never more than the machine's, less temporary
- * files on a memory file system, at least 1 GiB, with its test runners fitted to the slots and that ceiling. A grant that
- * names no memory (0) stands for its slots' share of the budget, what the queue reserves for a request that declares none,
- * so a run never schedules inside 0 bytes. A run without a grant plans on the whole machine.
+ * files on a memory file system, at least 1 GiB, with its test runners fitted to the slots and that ceiling. Only a value
+ * set by hand names 0 bytes (`with-slots.ts` hands down what the queue holds, which is never 0); such a grant stands for its
+ * slots' share of the budget, what the queue reserves for a request that declares none, so a run never schedules inside
+ * 0 bytes. A run without a grant plans on the whole machine.
  * @param plan - the plan.
  * @param grant - the run's grant, if any.
  * @param machine - the machine's CPUs and run memory, its slot budget, and the bytes temporary files may take from memory.

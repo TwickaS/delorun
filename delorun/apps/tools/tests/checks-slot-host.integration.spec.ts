@@ -14,6 +14,7 @@ import { budgetWarning, diskRotational, diskRunsFor, machineBudget, nodeSlotHost
 import { runPlan } from '../src/checks/run.ts'
 import { GRANT_ENV, grantFromEnv, takeSlots, type SlotBudget, type SlotNeed } from '../src/checks/slots.ts'
 import type { Unit } from '../src/checks/units.ts'
+import { runGrant, type RunGrant } from '../src/run-checks.ts'
 import { runInherited, withSlots, type WrapperHost } from '../src/with-slots.ts'
 
 const GIB = 1024 ** 3
@@ -414,12 +415,47 @@ describe('the wrapper for ad-hoc commands', () => {
   it('runs a pre-flight it starts inside its grant rather than the whole machine', async () => {
     const { host, ran } = wrapper()
     await withSlots(['--slots', '4', '--memory-gib', '3', '--', 'node_modules/.bin/tsx', 'delorun/apps/tools/src/run-checks.ts', '--preflight'], host)
-    // A pre-flight takes no slots of its own; it plans inside the grant it inherits (`run-checks.ts`).
-    const inherited = grantFromEnv(ran[0]?.grant)
-    const tsc = check('typecheck', { cpus: 4, memoryBytes: 4.5 * GIB })
-    const share = runShare([check('tests:x', { command: ['vitest', '--maxWorkers=8'], cpus: 8 }), tsc], inherited, { cpus: 8, memoryBytes: 8 * GIB, budget: host.budget, scratchBytes: 0 })
-    expect(share).toMatchObject({ cpus: 4, memoryBytes: 3 * GIB })
-    expect(share.plan.map(each => each.command)).toEqual([['vitest', '--maxWorkers=4'], ['x']])
+    const plan = [check('tests:x', { command: ['vitest', '--maxWorkers=8'], cpus: 8 }), check('typecheck', { cpus: 4, memoryBytes: 2.5 * GIB })]
+    let taken = 0
+    const preflight = (env: NodeJS.ProcessEnv): Promise<RunGrant<Planned>> => runGrant(plan, { env, light: false, preflight: true, cache: undefined, machine: { cpus: 8, memoryBytes: 8 * GIB, budget: host.budget, scratchBytes: 0 }, self: { pid: 43, ppid: 42 }, take: () => { taken += 1; return Promise.reject(new Error('a pre-flight takes no slots')) } })
+    // A pre-flight takes no slots of its own: it plans inside the grant the wrapper handed down, and its header says so.
+    const inside = await preflight({ [GRANT_ENV]: ran[0]?.grant })
+    expect(inside).toMatchObject({ grant: { slots: 4, memoryBytes: 3 * GIB }, holder: undefined, share: { cpus: 4, memoryBytes: 3 * GIB }, granted: '; granted 4 of 8 slots and 3.0 GiB after waiting 3.0s' })
+    expect(inside.share.plan.map(each => each.command)).toEqual([['vitest', '--maxWorkers=4'], ['x']])
+    // Outside the wrapper it takes none either, and plans on the whole machine.
+    expect(await preflight({})).toMatchObject({ grant: undefined, share: { cpus: 8, memoryBytes: 8 * GIB }, granted: '' })
+    expect(taken).toBe(0)
+  })
+
+  it('takes slots from the queue only for a heavy run that inherited no grant, and then holds them itself', async () => {
+    const plan = [check('build:x', { cpus: 4, memoryBytes: 4 * GIB })]
+    const taken: string[][] = []
+    const options = { light: false, preflight: false, cache: undefined, machine: { cpus: 8, memoryBytes: 8 * GIB, budget: { slots: 8, memoryBytes: 8 * GIB, diskRuns: 1 }, scratchBytes: 0 }, self: { pid: 7, ppid: 1 }, take: (running: readonly Planned[]) => { taken.push(running.map(each => each.id)); return Promise.resolve({ slots: 6, memoryBytes: 5 * GIB, waitedMs: 0 }) } }
+    expect(await runGrant(plan, { ...options, env: {} })).toMatchObject({ grant: { slots: 6, memoryBytes: 5 * GIB }, holder: 7, share: { cpus: 6, memoryBytes: 5 * GIB } })
+    expect(taken).toEqual([['build:x']])
+    // A light run takes none, and neither does a run under a grant handed down to it.
+    expect(await runGrant(plan, { ...options, env: {}, light: true })).toMatchObject({ grant: undefined })
+    expect(await runGrant(plan, { ...options, env: { [GRANT_ENV]: `6:${String(5 * GIB)}:0` } })).toMatchObject({ grant: { slots: 6 }, holder: undefined })
+    expect(taken).toHaveLength(1)
+  })
+
+  it('refuses before any check starts a handed-down grant too small for a check left to run, and names the --memory-gib that fits it', async () => {
+    const plan = [check('gates:optional-dependency-imports', { memoryBytes: 4 * GIB }), check('gates:doc-graphs', { memoryBytes: 3.5 * GIB }), check('jsdoc'), check('tests:docker', { memoryBytes: 12 * GIB, declined: 'no Docker engine' })]
+    const machine = { cpus: 18, memoryBytes: 24 * GIB, budget: { slots: 18, memoryBytes: 24 * GIB, diskRuns: 2 }, scratchBytes: 0 }
+    const options = { light: false, preflight: true, cache: undefined, machine, self: { pid: 43, ppid: 42 }, take: () => Promise.reject(new Error('a pre-flight takes no slots')) }
+    // The runner would decline both gates rather than run them, and a declined gate fails no tier, so the run would pass
+    // without them; a check declined for another reason is not counted.
+    await expect(runGrant(plan, { ...options, env: { [GRANT_ENV]: `2:${String(3 * GIB)}:0` } })).rejects.toThrow('the grant handed down in DELORUN_CHECKS_GRANT leaves the run 3.0 GiB, and the run would decline what needs more: gates:optional-dependency-imports (4.0 GiB), gates:doc-graphs (3.5 GiB); give with-slots --memory-gib 4 or more, or run it outside with-slots')
+    // A copied value whose holder is not the run's parent is from outside the run too.
+    await expect(runGrant(plan, { ...options, env: { [GRANT_ENV]: `2:${String(3 * GIB)}:0:41` } })).rejects.toThrow('--memory-gib 4 or more')
+    // Temporary files on a memory file system come out of the grant, so the figure that fits counts them.
+    await expect(runGrant(plan, { ...options, machine: { ...machine, scratchBytes: 2 * GIB }, env: { [GRANT_ENV]: `4:${String(5 * GIB)}:0` } })).rejects.toThrow('--memory-gib 6 or more')
+    // A grant that holds the largest check is accepted.
+    expect(await runGrant(plan, { ...options, env: { [GRANT_ENV]: `2:${String(4 * GIB)}:0` } })).toMatchObject({ share: { memoryBytes: 4 * GIB } })
+    // The run's own grant, handed to its re-execution in a memory scope (its holder is the run's parent), is never refused here.
+    expect(await runGrant(plan, { ...options, env: { [GRANT_ENV]: `2:${String(3 * GIB)}:0:42` } })).toMatchObject({ holder: 42 })
+    // A check larger than the whole machine is declined on any run of this host, so a grant is not refused for it.
+    expect(await runGrant([check('huge', { memoryBytes: 30 * GIB })], { ...options, env: { [GRANT_ENV]: `2:${String(3 * GIB)}:0` } })).toMatchObject({ share: { memoryBytes: 3 * GIB } })
   })
 
   it('takes four slots by default', async () => {
