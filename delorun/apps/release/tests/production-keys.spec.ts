@@ -1,10 +1,11 @@
-import { createHash, generateKeyPairSync } from 'node:crypto'
+import { createHash, createPublicKey, generateKeyPairSync, type KeyObject } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { RELEASE_SCHEMAS, type RootMetadata, type UtcTimestamp } from '@delorun/contract-release-manifest'
+import { brandString } from '@deepseek-ai/dsh-brand'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { PRODUCTION_KEYS_PATH, readProductionKeys, rootKeyIds } from '../src/local/production-keys.ts'
-import { listedEntryKey, rootFile, throwawayKeys } from './sign/fixture.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..', '..')
 
@@ -18,15 +19,26 @@ describe('the committed production-keys registry', () => {
 
 describe('the key ids a root lists', () => {
   it('names a log-entry key by its DER id, and an Ed25519 one also by the id the roles give its raw key', () => {
-    const keys = throwawayKeys()
+    const ed25519 = generateKeyPairSync('ed25519').privateKey
     const ecdsa = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey
-    const listed = [listedEntryKey('PKIX_ED25519_PH', keys.root), listedEntryKey('PKIX_ECDSA_P256_SHA_256', ecdsa)]
-    const ids = rootKeyIds(rootFile(keys, { logEntryKeys: listed }).metadata).filter(({ where }) => where.startsWith('logEntryKeys'))
-    const der = (index: number): string => createHash('sha256').update(Buffer.from(listed[index]!.public, 'base64')).digest('hex')
-    expect(ids).toEqual([
-      { keyid: der(0), where: 'logEntryKeys[0]' },
-      { keyid: publicKeyEntry(keys.root).keyid, where: 'logEntryKeys[0]' },
-      { keyid: der(1), where: 'logEntryKeys[1]' },
+    const der = (key: KeyObject): Buffer => createPublicKey(key).export({ format: 'der', type: 'spki' })
+    const role = publicKeyEntry(ed25519)
+    const root: RootMetadata = {
+      schema: RELEASE_SCHEMAS.root,
+      version: 1,
+      issued: brandString<UtcTimestamp>('2026-11-01T00:00:00Z'),
+      expires: brandString<UtcTimestamp>('2027-10-01T00:00:00Z'),
+      keys: { [role.keyid]: role.entry },
+      roles: { root: { keyids: [role.keyid], threshold: 1 }, targets: { keys: [{ keyid: role.keyid, status: 'active' }], threshold: 1 }, timestamp: { keyids: [role.keyid], threshold: 1 }, catalogue: { keyids: [role.keyid], threshold: 1 } },
+      log: { origin: 'log.example.test/fixture', vkey: 'log.example.test/fixture+00000000+AQ==' },
+      witnesses: { keys: [{ name: 'witness.example.test', vkey: 'witness.example.test+00000000+BA==' }], threshold: 1 },
+      logEntryKeys: [ed25519, ecdsa].map((key, index) => ({ keyDetails: index === 0 ? 'PKIX_ED25519_PH' : 'PKIX_ECDSA_P256_SHA_256', public: der(key).toString('base64'), status: 'active' as const })),
+    }
+    const digest = (key: KeyObject): string => createHash('sha256').update(der(key)).digest('hex')
+    expect(rootKeyIds(root).filter(({ where }) => where.startsWith('logEntryKeys'))).toEqual([
+      { keyid: digest(ed25519), where: 'logEntryKeys[0]' },
+      { keyid: role.keyid, where: 'logEntryKeys[0]' },
+      { keyid: digest(ecdsa), where: 'logEntryKeys[1]' },
     ])
   })
 })
