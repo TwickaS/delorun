@@ -44,14 +44,13 @@ The check runner, [`src/run-checks.ts`](src/run-checks.ts), orders and runs thos
 `upstream.commit` pins the upstream commit that the differences are measured against.
 `forkOwned` lists paths and globs that Delorun owns outright. `*` matches within one path segment and `**` across segments. An entry covers the paths it matches and every path below a matching directory.
 `rules` lists path rules, each with a `pattern`, a `kind` and a `reason`. A rule covers the differing paths its glob matches that are not upstream source; only an exact `generated` rule may name a source file, and no rule covers a path under `vendor/`. Patterns are matched whole and case-sensitively by `path.posix.matchesGlob`, whose `*` and `**` do not match a segment that starts with `.`.
-`patches` lists each upstream path that needs an entry, with its `class` (`delorun-feature`, `generic-fix` or `security`) and a `reason`. A `security` entry records the `sha256` of its file; any other entry names its `feature` and records no digest. A `security` entry may also list `nonModelVisibleHunks`, each a `sha256` of one hunk of the file's zero-context diff against the pinned commit and a one-line `reason`: hunks the lead reviewed as not model-visible although they touch a statement that registers a model-visible contribution, which `parity-switches` then passes (see [What `parity-switches` detects](#what-parity-switches-detects)).
+`patches` lists each upstream path that needs an entry, with its `class` (`delorun-feature`, `generic-fix` or `security`) and a `reason`. A `security` entry records the `sha256` of its file; any other entry names its `feature` and records no digest.
 `retired` lists entries whose change upstream absorbed. Each names the upstream commit that absorbed it and the hunks it had.
 
 The checker fails when:
 
 - the ledger does not parse, or a patch lacks its class or reason;
-- a reason or feature is `TODO`, a feature is not a kebab-case id, a security entry records no digest or names a feature, or another entry records a digest or `nonModelVisibleHunks` or names no feature;
-- `nonModelVisibleHunks` is empty, or a record's digest is not a SHA-256 or its reason is not one line that holds a non-space character;
+- a reason or feature is `TODO`, a feature is not a kebab-case id, a security entry records no digest or names a feature, or another entry records a digest or names no feature;
 - a rule is a bare `**`, repeats a pattern, has no reason, or matches a source path in the tree or one of the checker's source probes that it may not cover, naming the pattern and that path;
 - a non-security entry names a path that a rule also covers;
 - the pinned commit is not in the clone or is not an ancestor of HEAD;
@@ -69,12 +68,9 @@ It prints how many differing paths each rule covers, and a warning line for a ru
 
 ```sh
 node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts [--check]
-node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts --non-model-visible-hunk <path>:<line> --reason "<one line>"
 ```
 
 It compares the working tree with the pinned commit. It adds a stub entry, class `delorun-feature` with `TODO` as its feature and reason, for each differing path that neither an entry nor a rule covers; removes each entry whose path no longer differs; and re-records the digest of each security entry whose file changed, printing the old and new digest. It exits 3 when it re-recorded a security digest, because the changed file needs the lead's re-review, 1 when a security entry holds no file to digest, and 2 for a bad command line or an unusable ledger. `--check` changes nothing and exits 1 when a run would change the ledger. Agents run only `--check`; the lead runs the writing form when merging a lane, fills each stub's class, feature and reason, and writes the path rules.
-
-`--non-model-visible-hunk` makes the same run and also adds one record to the path's security entry's `nonModelVisibleHunks`: the digest of the hunk the working tree's file has at the line, with the reason. The line is one the hunk adds or, for a deletion-only hunk, the line before the deletion. It exits 3 after writing, because the entry's verdict now covers the record and needs the lead's review. It exits 2 and writes nothing when the path has no security entry, the pinned commit lacks the file, no hunk is read at the line, the hunk touches no top-level statement that registers a model-visible contribution, every hunk with that digest already has its record, or the reason is empty, blank or spans lines.
 
 [`src/ledger-merge.ts`](src/ledger-merge.ts) is git's merge driver for the ledger, and [`.gitattributes`](../../../.gitattributes) routes `delorun/upstream-patches.json` to it. Each clone configures the driver once, and every worktree of that clone shares the setting:
 

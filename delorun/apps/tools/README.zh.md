@@ -46,14 +46,13 @@
 `upstream.commit` 锁定上游提交，各项差异以它为基准计量。
 `forkOwned` 列出 Delorun 完全自有的路径与 glob。`*` 匹配单个路径段内的字符，`**` 跨路径段匹配。一条目覆盖它所匹配的路径，以及匹配目录之下的所有路径。
 `rules` 列出路径规则，每条含 `pattern`、`kind` 与 `reason`。规则覆盖其 glob 所匹配、且不属于上游源码的有差异路径；只有精确的 `generated` 规则可以指名源文件，且没有任何规则覆盖 `vendor/` 下的路径。模式由 `path.posix.matchesGlob` 整体且区分大小写地匹配，其 `*` 与 `**` 不匹配以 `.` 开头的路径段。
-`patches` 列出每个需要条目的上游路径，并给出其 `class`（`delorun-feature`、`generic-fix` 或 `security`）与 `reason`。`security` 条目记录其文件的 `sha256`；其他条目指名其 `feature`，不记录摘要。`security` 条目还可以列出 `nonModelVisibleHunks`，每项含该文件相对锁定提交的零上下文 diff 中某个差异块的 `sha256`，以及一行 `reason`：这些差异块虽然触及注册模型可见贡献的语句，但已由负责人评审为非模型可见，`parity-switches` 随后放行它们（见[`parity-switches` 检测什么](#what-parity-switches-detects)）。
+`patches` 列出每个需要条目的上游路径，并给出其 `class`（`delorun-feature`、`generic-fix` 或 `security`）与 `reason`。`security` 条目记录其文件的 `sha256`；其他条目指名其 `feature`，不记录摘要。
 `retired` 列出上游已吸收其改动的条目。每项都写明吸收该改动的上游提交，以及该条目原有的差异块。
 
 以下情况下检查器失败：
 
 - 台账无法解析，或某个补丁缺少其类别或理由；
-- 理由或功能为 `TODO`，功能不是 kebab-case id，`security` 条目没有记录摘要或指名了功能，或其他条目记录了摘要或 `nonModelVisibleHunks`，或没有指名功能；
-- `nonModelVisibleHunks` 为空，或某条记录的摘要不是 SHA-256，或其理由不是含有非空白字符的一行；
+- 理由或功能为 `TODO`，功能不是 kebab-case id，`security` 条目没有记录摘要或指名了功能，或其他条目记录了摘要，或没有指名功能；
 - 某条规则是单独的 `**`、重复某个模式、没有理由，或匹配了树中的某个上游源码路径，或匹配了检查器的某个不得覆盖的源码探针，此时会指出该模式和该路径；
 - 非 `security` 条目指名了同时被某条规则覆盖的路径；
 - 锁定的提交不在克隆中，或不是 HEAD 的祖先；
@@ -71,12 +70,9 @@
 
 ```sh
 node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts [--check]
-node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts --non-model-visible-hunk <path>:<line> --reason "<one line>"
 ```
 
 它把工作树与锁定的提交比较。对每个既无条目也无规则覆盖的有差异路径，它添加一个桩条目，类别为 `delorun-feature`，其功能与理由均为 `TODO`；移除路径已不再有差异的每个条目；并为文件已改变的每个 `security` 条目重新记录摘要，打印旧摘要和新摘要。当它重新记录了安全摘要时以 3 退出，因为改变的文件需要负责人重新评审；`security` 条目没有可计算摘要的文件时以 1 退出；命令行有误或台账不可用时以 2 退出。`--check` 不改变任何内容，当某次运行会改变台账时以 1 退出。agent 只运行 `--check`；负责人在合并某个 lane 时运行写入形式，填写每个桩的类别、功能与理由，并写出路径规则。
-
-`--non-model-visible-hunk` 做同样的运行，并另外向该路径的 `security` 条目的 `nonModelVisibleHunks` 添加一条记录：工作树文件在该行处的差异块的摘要，以及理由。该行是差异块新增的一行，对仅含删除的差异块则是删除之前的那一行。写入之后它以 3 退出，因为该条目的结论现在涵盖这条记录，需要负责人评审。以下情况下它以 2 退出且不写入：该路径没有 `security` 条目，锁定的提交缺少该文件，该行处读不到差异块，该差异块没有触及任何注册模型可见贡献的顶层语句，带该摘要的每个差异块都已有其记录，或者理由为空、空白或跨多行。
 
 [`src/ledger-merge.ts`](src/ledger-merge.ts) 是台账的 git 合并驱动，[`.gitattributes`](../../../.gitattributes) 把 `delorun/upstream-patches.json` 路由到它。每个克隆配置一次驱动，该克隆的每个工作树共用这项设置：
 
