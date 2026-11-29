@@ -64,6 +64,11 @@ security-core:
       # Where a tool call's ask becomes an approval, and where it is drawn.
       - packages/core/tools/src/pipeline.ts
       - packages/client/ui-approval/
+      # Where every tool call enters that pipeline, directly or from a program; without these calls no tool asks.
+      - packages/core/tools/src/batch.ts
+      - packages/core/tool-executor-native/src/index.ts
+      - packages/core/tool-executor-ptc/src/index.ts
+      - packages/core/tool-executor-ptc/src/ptc.ts
       # The upstream halves of the consents above: each asks its consent service and refuses without an answer.
       - packages/fs/tool-fs/src/consent.ts
       # Mounts the write consent on the file tools; without the call no write asks.
@@ -71,17 +76,26 @@ security-core:
       - packages/mcp/mcp-client/src/consent.ts
       - packages/mcp/mcp-client/src/index.ts
       - packages/schedule/schedule/src/runtime.ts
+      # Starts that runtime; without it no scheduled run asks.
+      - packages/schedule/schedule/src/index.ts
       - packages/schedule/tool-schedule/src/index.ts
       - packages/subagent/subagent/src/consent.ts
       # Asks the delegation consent before an external subagent provider starts; without the call none asks.
       - packages/subagent/subagent/src/index.ts
       - packages/web/web-fetch-http/src/provider.ts
-      # The only code that starts Claude Code or Codex, after the consent.
+      # Registers that provider with the fetch guard it asks on every hop.
+      - packages/web/web-fetch-http/src/index.ts
+      # The only code that starts Claude Code or Codex, after the consent, and its mount.
       - delorun/packages/external-agents/src/gate.ts
-      # The main chat's ask before every tool call that is not read-only.
+      - delorun/packages/external-agents/src/index.ts
+      # The main chat's ask before every tool call that is not read-only, and its mount.
       - delorun/packages/plugin-main-chat/src/guard.ts
-      # A chat's grant to use the person's own browser.
+      - delorun/packages/plugin-main-chat/src/index.ts
+      # A chat's grant to use the person's own browser, the tool that asks for it and refuses each browse call without
+      # it, and the mount of both.
       - delorun/packages/browser-use-browse/src/grant.ts
+      - delorun/packages/browser-use-browse/src/tool.ts
+      - delorun/packages/browser-use-browse/src/index.ts
 
   - name: The sandbox
     paths:
@@ -91,6 +105,9 @@ security-core:
       - delorun/packages/contract-runtime-supervisor/
       # The Landlock launcher a confined command starts through.
       - native/system/packages/entry/
+      # How that launcher is built, and which binary each platform package ships as it.
+      - native/system/scripts/build.ts
+      - native/system/packages/*/prebuilds.json
       # The file tools' confinement, and their refusal of the protected Delorun home.
       - packages/fs/fs-sandbox/
       - packages/fs/tool-fs/src/sandbox.ts
@@ -178,6 +195,7 @@ owner-merge:
       - delorun/apps/tools/src/fork-boundary.ts
       - delorun/apps/tools/src/security-core.ts
       - delorun/apps/tools/tests/security-core.spec.ts
+      - delorun/apps/tools/tests/security-core.integration.spec.ts
       # Runs git for every check above; a wrong file listing lets a missing path pass.
       - delorun/apps/tools/src/git.ts
       # Compares each security-class upstream file with the digest the ledger records, for the boundary check.

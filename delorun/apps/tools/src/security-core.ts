@@ -371,7 +371,7 @@ export function writeCodeowners(root: string): { readonly lines: readonly string
   return { lines: [`${SECURITY_CORE_GATE_ID}: ${CODEOWNERS_FILE} ${unchanged ? 'already matches' : 'written from'} ${SECURITY_CORE_LIST}`], errors: [] }
 }
 
-/* v8 ignore start -- the listing runs git, which a unit spec does not start, and the entry-point guard runs only when the module is the command */
+/* v8 ignore start -- the listing runs git, which a unit spec does not start (security-core.integration.spec.ts proves it), and the entry-point guard runs only when the module is the command */
 /**
  * The files in a repository's index that are still in its working tree. An untracked file is left out: a file the
  * index does not hold is not in the next commit, whatever the working tree holds.

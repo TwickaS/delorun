@@ -43,18 +43,28 @@
 /delorun/apps/cli/src/plugin-install-check.ts @VadimAlexeev0
 /packages/core/tools/src/pipeline.ts @VadimAlexeev0
 /packages/client/ui-approval/ @VadimAlexeev0
+/packages/core/tools/src/batch.ts @VadimAlexeev0
+/packages/core/tool-executor-native/src/index.ts @VadimAlexeev0
+/packages/core/tool-executor-ptc/src/index.ts @VadimAlexeev0
+/packages/core/tool-executor-ptc/src/ptc.ts @VadimAlexeev0
 /packages/fs/tool-fs/src/consent.ts @VadimAlexeev0
 /packages/fs/tool-fs/src/index.ts @VadimAlexeev0
 /packages/mcp/mcp-client/src/consent.ts @VadimAlexeev0
 /packages/mcp/mcp-client/src/index.ts @VadimAlexeev0
 /packages/schedule/schedule/src/runtime.ts @VadimAlexeev0
+/packages/schedule/schedule/src/index.ts @VadimAlexeev0
 /packages/schedule/tool-schedule/src/index.ts @VadimAlexeev0
 /packages/subagent/subagent/src/consent.ts @VadimAlexeev0
 /packages/subagent/subagent/src/index.ts @VadimAlexeev0
 /packages/web/web-fetch-http/src/provider.ts @VadimAlexeev0
+/packages/web/web-fetch-http/src/index.ts @VadimAlexeev0
 /delorun/packages/external-agents/src/gate.ts @VadimAlexeev0
+/delorun/packages/external-agents/src/index.ts @VadimAlexeev0
 /delorun/packages/plugin-main-chat/src/guard.ts @VadimAlexeev0
+/delorun/packages/plugin-main-chat/src/index.ts @VadimAlexeev0
 /delorun/packages/browser-use-browse/src/grant.ts @VadimAlexeev0
+/delorun/packages/browser-use-browse/src/tool.ts @VadimAlexeev0
+/delorun/packages/browser-use-browse/src/index.ts @VadimAlexeev0
 
 # Security core: The sandbox
 /packages/sandbox/ @VadimAlexeev0
@@ -62,6 +72,8 @@
 /delorun/packages/supervisor/ @VadimAlexeev0
 /delorun/packages/contract-runtime-supervisor/ @VadimAlexeev0
 /native/system/packages/entry/ @VadimAlexeev0
+/native/system/scripts/build.ts @VadimAlexeev0
+/native/system/packages/*/prebuilds.json @VadimAlexeev0
 /packages/fs/fs-sandbox/ @VadimAlexeev0
 /packages/fs/tool-fs/src/sandbox.ts @VadimAlexeev0
 /packages/fs/tool-fs/src/read-target.ts @VadimAlexeev0
@@ -127,6 +139,7 @@
 /delorun/apps/tools/src/fork-boundary.ts @VadimAlexeev0
 /delorun/apps/tools/src/security-core.ts @VadimAlexeev0
 /delorun/apps/tools/tests/security-core.spec.ts @VadimAlexeev0
+/delorun/apps/tools/tests/security-core.integration.spec.ts @VadimAlexeev0
 /delorun/apps/tools/src/git.ts @VadimAlexeev0
 /delorun/apps/tools/src/ledger-digests.ts @VadimAlexeev0
 /scripts/run-gates.ts @VadimAlexeev0
