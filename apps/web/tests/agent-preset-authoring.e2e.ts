@@ -32,7 +32,7 @@ describe('web e2e: preset roster guidance', () => {
     await expect.poll(() => page.locator('[data-agent-preset-id]').count()).toBe(4)
     const snapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(join(EXPECTED, 'section.expected.md'), snapshot, mode)
-    expect(snapshot).toContain('让 Agent 帮我创建预设模式')
+    expect(snapshot).toContain('让 Agent 帮我创建一个模式')
     expect(snapshot).toContain('查看配置: 标准模式')
     expect(snapshot).not.toContain('复制预设')
     expect(snapshot).not.toContain('编辑插件')
@@ -85,7 +85,7 @@ describe('web e2e: preset roster guidance', () => {
     await openSettings(page, 'zh')
     const settings = page.getByRole('dialog', { name: '设置' })
     await settings.getByRole('button', { name: 'Agent 预设' }).click()
-    await settings.getByRole('button', { name: '让 Agent 帮我创建预设模式', exact: true }).click()
+    await settings.getByRole('button', { name: '让 Agent 帮我创建一个模式', exact: true }).click()
     await settings.waitFor({ state: 'detached', timeout: 10_000 })
     await expect.poll(async () => {
       const response = await scaffold.hostFetch('/api/session/list', {

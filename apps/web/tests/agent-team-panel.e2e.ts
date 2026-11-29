@@ -368,9 +368,9 @@ describe('web e2e: agent teamwork panel', () => {
       expect(await target.evaluate((element) => {
         const style = getComputedStyle(element)
         return [style.paddingTop, style.paddingBottom]
-      })).toEqual(['4px', '4px'])
+      })).toEqual(['3px', '3px'])
     }
-    expect(await member.evaluate(element => getComputedStyle(element).minHeight)).toBe('40px')
+    expect(await member.evaluate(element => getComputedStyle(element).minHeight)).toBe('32px')
     expect(await member.evaluate((element) => {
       const style = getComputedStyle(element)
       return { left: style.paddingLeft, right: style.paddingRight, gap: style.gap }
@@ -378,7 +378,7 @@ describe('web e2e: agent teamwork panel', () => {
     expect(await memberHover.evaluate((element) => {
       const style = getComputedStyle(element)
       return { left: style.paddingLeft, right: style.paddingRight, gap: style.gap, margin: style.margin }
-    })).toEqual({ left: '6px', right: '6px', gap: '7px', margin: '-4px -6px' })
+    })).toEqual({ left: '6px', right: '6px', gap: '7px', margin: '-3px -6px' })
     const taskHover = row.getByRole('button')
     expect(await taskHover.evaluate((element) => {
       const style = getComputedStyle(element)
@@ -554,18 +554,20 @@ describe('web e2e: agent teamwork panel', () => {
       const primary = row.getByText(RESEARCHER_DESCRIPTION, { exact: true })
       const secondary = row.getByText('team-panel-researcher', { exact: true })
       expect(await row.getByRole('button').count()).toBe(0)
+      // A row is one line: a long description ends in an ellipsis, and the row's accessible name keeps all of it.
       expect(await primary.evaluate((element) => {
         const style = getComputedStyle(element)
-        return {
-          tag: element.tagName, clipped: element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight,
-          whiteSpace: style.whiteSpace, overflowWrap: style.overflowWrap,
-        }
-      })).toEqual({ tag: 'SPAN', clipped: false, whiteSpace: 'normal', overflowWrap: 'anywhere' })
+        return { tag: element.tagName, whiteSpace: style.whiteSpace, textOverflow: style.textOverflow }
+      })).toEqual({ tag: 'SPAN', whiteSpace: 'nowrap', textOverflow: 'ellipsis' })
+      expect(await row.getAttribute('aria-label')).toContain(RESEARCHER_DESCRIPTION)
       const primaryBounds = await primary.boundingBox()
       const secondaryBounds = await secondary.boundingBox()
       expect(primaryBounds).not.toBeNull()
       expect(secondaryBounds).not.toBeNull()
-      expect(primaryBounds!.y + primaryBounds!.height).toBeLessThanOrEqual(secondaryBounds!.y)
+      // The agent's name follows the description on the same line.
+      expect(secondaryBounds!.x).toBeGreaterThanOrEqual(primaryBounds!.x + primaryBounds!.width)
+      expect(secondaryBounds!.y).toBeLessThan(primaryBounds!.y + primaryBounds!.height)
+      expect(primaryBounds!.y).toBeLessThan(secondaryBounds!.y + secondaryBounds!.height)
       const beforeClick = page.url()
       await primary.click()
       expect(page.url()).toBe(beforeClick)
@@ -643,8 +645,9 @@ describe('web e2e: agent teamwork panel', () => {
     const row = board.locator(`[data-team-task="${task.id}"]`)
     const emptyRow = board.locator(`[data-team-task="${completed.id}"]`)
     onTestFinished(() => page.setViewportSize(viewport))
-    // Constrain the menu so closed and expanded task rows both exercise its scrollbar.
-    await page.setViewportSize({ width: viewport.width, height: 540 })
+    // Constrain the menu so closed and expanded task rows both exercise its scrollbar: at 360px its
+    // `100dvh - 140px` height cap is below the closed list's height.
+    await page.setViewportSize({ width: viewport.width, height: 360 })
     await trigger.click()
     await row.waitFor()
     expect(await panel.evaluate(element => element.getBoundingClientRect().width)).toBe(360)
