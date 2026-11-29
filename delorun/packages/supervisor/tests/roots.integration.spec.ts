@@ -254,6 +254,16 @@ describe('an existing workspace', () => {
     expect(state.calls.filter(call => call.startsWith('POST '))).toEqual([])
   })
 
+  it('an image refusal does not replace Docker Desktop\'s refusal of S2\'s transport, which comes first', async () => {
+    temp = await tempHome()
+    const parent = made(join(temp.outside, 'projects'))
+    await writeProtectedFile(join(temp.home, SUPERVISOR_ROOTS_FILE), JSON.stringify({ v: 1, parents: [parent] }))
+    const state: FakeEngineState = { containers: new Map(), calls: [] }
+    const workspaces = await fakeWorkspaces(temp.home, state, homedir(), ABSENT_DIGEST, undefined, { engine: 'docker-desktop', imageRefusal: { code: 'IMAGE_NOT_IN_MANIFEST' } })
+    expect(await refusal(async () => workspaces.handle(create('w', made(join(parent, 'w')))))).toMatchObject({ code: 'SHAPE_UNAVAILABLE', detail: 's2: s2-transport-unsupported' })
+    expect(state.calls.filter(call => call.startsWith('POST '))).toEqual([])
+  })
+
   it('refuses credential forwarding before it resolves the root', async () => {
     const { workspaces } = await setUp()
     expect((await refusal(async () => workspaces.handle(create('w', '/', 'token')))).code).toBe('SHAPE_UNAVAILABLE')

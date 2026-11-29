@@ -142,6 +142,18 @@ describe('the mounts C9 allows', () => {
     expect(hardeningDifferences(record, body())).toEqual({ mounts: [], settings: [] })
   })
 
+  it('counts a mode that is not the boolean false as writable: a string, null, or a Mode field alone', () => {
+    // The record arrives as JSON from the engine, so its fields hold whatever the engine wrote; only `RW: false` is read-only.
+    for (const mode of [{ RW: 'false' }, { RW: null }, { RW: 0 }, { Mode: 'ro' }]) {
+      const record = appliedRecord(body())
+      const parsed = JSON.parse(JSON.stringify({ ...record, Mounts: (record.Mounts ?? []).map(mount => mount.Source === HELPER ? { Type: mount.Type, Source: mount.Source, Destination: mount.Destination, ...mode } : mount) })) as InspectRecord
+      const named = JSON.stringify(mode)
+      expect(refusedMounts(parsed, expectation()), named).toEqual([expect.stringContaining("writable, and the helper's directory is read-only")])
+      expect(hardeningDifferences(parsed, body()).mounts, named).toEqual([expect.stringContaining('is writable, not read-only')])
+      expect(writableBinds(parsed, expectation()), named).toEqual([HELPER])
+    }
+  })
+
   it('refuses a helper mount the container may write, which is the mount a workspace could add to', () => {
     const record = appliedRecord(body())
     const writable = { ...record, Mounts: (record.Mounts ?? []).map(mount => mount.Source === HELPER ? { ...mount, RW: true } : mount) }
@@ -183,22 +195,25 @@ describe('the mounts C9 allows', () => {
     expect(writableBinds(withMount(appliedRecord(body()), '/opt/extra', '/extra', { RW: false }), expectation())).toEqual([])
   })
 
-  it('allows the engine\'s own files, which every engine mounts at fixed destinations', () => {
-    const engineFiles: readonly (readonly [string, string])[] = [
-      ['/var/lib/docker/containers/1/hosts', '/etc/hosts'],
-      ['/var/lib/docker/containers/1/hostname', '/etc/hostname'],
-      ['/var/lib/docker/containers/1/resolv.conf', '/etc/resolv.conf'],
+  it('refuses a bind at an engine file\'s destination, whatever its source is called and whatever its mode', () => {
+    // A Docker engine reports its own files as the record's HostsPath, HostnamePath and ResolvConfPath, never in its
+    // mounts, so every bind at their destinations is a host path the body never asked for: the machine's own resolver
+    // file, a file named after one in the person's home, or one elsewhere named the same.
+    const cases: readonly (readonly [string, string, boolean | undefined])[] = [
+      ['/etc/resolv.conf', '/etc/resolv.conf', true],
+      ['/home/u/.ssh/hosts', '/etc/hosts', true],
+      ['/srv/data/hosts', '/etc/hosts', true],
+      ['/var/lib/docker/containers/1/hostname', '/etc/hostname', true],
+      ['/var/lib/docker/containers/1/resolv.conf', '/etc/resolv.conf', undefined],
+      ['/somewhere/else', '/etc/hosts', false],
     ]
-    const record = engineFiles.reduce((acc, [source, destination]) => withMount(acc, source, destination), appliedRecord(body()))
-    // Refusing the engine's own files would refuse every container a native engine creates: an engine writes them
-    // read-write, at a per-container source named after the fixed file.
-    expect(refusedMounts(record, expectation())).toEqual([])
-    expect(writableBinds(record, expectation())).toEqual([])
-    expect(hardeningDifferences(record, body())).toEqual({ mounts: [], settings: [] })
-    // A read-only mode earns another file nothing there: the workspace could still read it.
-    expect(refusedMounts(withMount(appliedRecord(body()), '/somewhere/else', '/etc/hosts', { RW: false }), expectation())).toEqual([expect.stringContaining("not the workspace root or the helper's socket directory")])
-    // The same path on both sides is the engine's copy however its source is spelled.
-    expect(refusedMounts(withMount(appliedRecord(body()), '/etc/hosts', '/etc/hosts'), expectation())).toEqual([])
+    for (const [source, destination, rw] of cases) {
+      const record = withMount(appliedRecord(body()), source, destination, rw === undefined ? {} : { RW: rw })
+      const named = `${source} at ${destination}`
+      expect(refusedMounts(record, expectation()), named).toEqual([expect.stringContaining("not the workspace root or the helper's socket directory")])
+      expect(hardeningDifferences(record, body()).mounts, named).toEqual([`${source}:${destination}`])
+      expect(writableBinds(record, expectation()), named).toEqual(rw === false ? [] : [source])
+    }
   })
 
   it('refuses a bind that only borrows an engine file\'s destination, whatever it points at', () => {
@@ -225,7 +240,7 @@ describe('the mounts C9 allows', () => {
       expect(writableBinds(record, expectation()), `${source} at ${destination}`).toEqual([source])
       expect(hardeningDifferences(record, body()).mounts, `${source} at ${destination}`).toEqual([`${source}:${destination}`])
     }
-    // Keying the engine-file allowance on the destination alone, as the gate did, makes every case pass.
+    // Keying an engine-file allowance on the destination alone makes every case pass.
   })
 })
 

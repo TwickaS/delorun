@@ -253,7 +253,8 @@ export class Workspaces {
     if (s2.available) return
     if (s2.reason === 'limits-missing') throw new SupervisorError('LIMITS_MISSING', 'a limit S2 requires is not enforced on this machine')
     const image = inspection.imageRefusals?.s2
-    if (s2.reason === 'image-unverified' && image !== undefined) throw new SupervisorError(image.code, image.detail)
+    // Only an image check's own codes answer for the shape, whatever a later inspection records.
+    if (s2.reason === 'image-unverified' && (image?.code === 'IMAGE_NOT_IN_MANIFEST' || image?.code === 'IMAGE_PULL_FAILED')) throw new SupervisorError(image.code, image.detail)
     throw new SupervisorError('SHAPE_UNAVAILABLE', `s2: ${s2.reason ?? 'unavailable'}`)
   }
 

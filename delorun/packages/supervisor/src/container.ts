@@ -11,7 +11,7 @@
  * @module @delorun/supervisor/container
  */
 import { createHash } from 'node:crypto'
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
 import {
   EGRESS_PROXY_PORT,
   HELPER_CHANNEL_DIR,
@@ -114,7 +114,11 @@ export function labelsOf(owner: Owner, workspaceId: WorkspaceId | undefined): Re
  */
 export const LIMITS_LABEL = 'delorun.limits'
 
-/** The files every engine mounts itself, at these destinations. They are the engine's, not a host path a container chose. */
+/**
+ * The files the engine gives every container at these destinations. Docker reports them as the record's `HostsPath`,
+ * `HostnamePath` and `ResolvConfPath`, never in its `Mounts`, so a bind at one of these destinations is a host path
+ * like any other and the gates refuse it.
+ */
 export const ENGINE_FILE_MOUNTS: readonly string[] = ['/etc/hosts', '/etc/hostname', '/etc/resolv.conf']
 
 /**
@@ -136,20 +140,6 @@ export interface MountRecord {
  */
 export function writableMount(mount: MountRecord): boolean {
   return mount.RW !== false
-}
-
-/**
- * Whether one bind is the engine's own copy of a fixed file: its destination is one of {@link ENGINE_FILE_MOUNTS} and
- * the mount itself looks like the engine's copy — the same path on both sides, or a source named after the file. A
- * read-only mode earns nothing either: a read-only bind of another file there would still show the workspace that file. The destination alone earns nothing; the gates check a mount's source before they ask this.
- * @param mount - one mount of an inspect record.
- * @returns true for the engine's own fixed file.
- */
-export function engineFileBind(mount: MountRecord): boolean {
-  const source = mount.Source ?? ''
-  const destination = mount.Destination ?? ''
-  if (!ENGINE_FILE_MOUNTS.includes(destination)) return false
-  return source === destination || basename(source) === basename(destination)
 }
 
 /**
@@ -459,9 +449,9 @@ export function hardeningDifferences(record: InspectRecord, body: CreateBody): {
   expect('HostConfig.Tmpfs', host.Tmpfs?.['/tmp'] === body.HostConfig.Tmpfs['/tmp'])
   if (body.HostConfig.StorageOpt !== undefined) expect('HostConfig.StorageOpt', host.StorageOpt?.size === body.HostConfig.StorageOpt.size)
   const wanted = body.HostConfig.Mounts.map(mount => `${mount.Source}:${mount.Target}`).sort()
-  // The engine mounts its own files beside the container's: they are the engine's, so they are neither asked for nor
-  // a difference from the resolved paths.
-  const found = (record.Mounts ?? []).filter(mount => mount.Type === 'bind' && !engineFileBind(mount)).map(mount => `${mount.Source ?? ''}:${mount.Destination ?? ''}`).sort()
+  // Every bind the record shows is compared, those at the engine's file destinations too: the engine's own files are
+  // not in `Mounts`, so a bind there is a host path the body never asked for.
+  const found = (record.Mounts ?? []).filter(mount => mount.Type === 'bind').map(mount => `${mount.Source ?? ''}:${mount.Destination ?? ''}`).sort()
   const unexpected = (record.Mounts ?? []).filter(mount => mount.Type !== 'bind' && mount.Type !== 'tmpfs').map(mount => `${mount.Type ?? 'unknown'}:${mount.Destination ?? ''}`)
   // A mount asked for read-only that the container may write is a second writable path to the machine, so its mode is
   // compared like every other setting of the body.
