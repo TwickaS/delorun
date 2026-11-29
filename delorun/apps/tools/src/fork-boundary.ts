@@ -284,9 +284,8 @@ function isFeatureId(feature: string): boolean {
 }
 
 /**
- * Validate what the ledger's entries and rules say: reasons, duplicates, entries that claim fork-owned paths, the digest,
- * feature and non-model-visible hunks each class requires or forbids, placeholder values, and rules that would cover
- * upstream source.
+ * Validate what the ledger's entries and rules say: reasons, duplicates, entries that claim fork-owned paths, the digest
+ * and feature each class requires or forbids, placeholder values, and rules that would cover upstream source.
  * @param manifest - the parsed ledger.
  * @param paths - the repository's paths, against which each rule is held so that it covers no source; the built-in
  * source probes are always added.
@@ -308,8 +307,7 @@ export function manifestErrors(manifest: PatchManifest, paths: Iterable<string> 
 }
 
 /**
- * Validate one listed patch: its reason, and the digest, feature and non-model-visible hunks its class requires or
- * forbids.
+ * Validate one listed patch: its reason, and the digest and feature its class requires or forbids.
  * @param patch - the listed patch.
  * @returns one message per defect.
  */
