@@ -295,14 +295,12 @@ node_modules/.bin/tsx delorun/apps/tools/src/demo-home.ts --home /tmp/delorun-fr
 | `tests:web-changed` | 所触及的、在 `apps/web/tests` 下的 Chromium e2e 规范，在官方客户端构建上运行，最多 12 个规范，超过此数则在合并层级中取有界的选择（[`checks/web.ts`](src/checks/web.ts)） | 5 GiB，8 个 CPU，独占，1200 秒 | `changed`（仅合并层级） |
 | `tests:closure` | 由工作树的产物用 `build-closure.ts --artifacts existing` 构建的 `HEAD` 的 `linux-x64` 运行时发行包，然后对它运行 [`boot.closure.integration.spec.ts`](../release/tests/closure/boot.closure.integration.spec.ts)：setup 与启动、回环上的 studio，以及对每个顶层命令各一条命令的 `--version`，`PATH` 中既没有 pnpm 也没有 git（[`checks/closure.ts`](src/checks/closure.ts)）；规范文件缺失，或这次运行没有通过任何测试或跳过了某个测试时失败；由对 Delorun 代码、manifest 或锁文件的变更选中；需要位于 `HEAD` 的干净工作树；在 `linux-x64` 之外的主机上被拒绝，这会使合并层级的运行失败 | 4 GiB，4 个 CPU，独占，1800 秒 | `changed`（仅合并层级）、`full` |
 | `build:delorun` | 声明了 `build` 脚本的 Delorun 各包的构建产物（`pnpm --filter <package> run build`，一次一个包）；仅当某个包在 `lib/` 下其 `exports` 与 `files` 所指名的运行时文件缺失或比其 `src` 旧时才出现，每个加载构建代码的 lane 都等待它 | 1.5 GiB，2 个 CPU | `changed`、`full`，过期时 |
-| `generate:native` | 上游的原生系统插件（`pnpm run build:native-system`）；没有层级选中它，加载该插件的每个 lane（`tests:fork`、`tests:fork:integration`、`tests:snapshots`、`tests:upstream-changed`、`parity-replay`、`parity-replay:control`）都在其前置条件中声明它 | 1 GiB，2 个 CPU | 无：这些 lane 的前置条件，或 `--only generate:native` |
+| `generate:native` | 上游的原生系统插件（`pnpm run build:native-system`）；没有层级选中它，加载该插件的每个 lane（`tests:fork`、`tests:fork:integration`、`tests:snapshots`、`tests:upstream-changed`）都在其前置条件中声明它 | 1 GiB，2 个 CPU | 无：这些 lane 的前置条件，或 `--only generate:native` |
 | `benchmark:delorun` | Delorun 的等待时间基准，对照 [`budgets.json`](../benchmarks/budgets.json) 中的上限（`pnpm run benchmark:delorun -- --check-budgets`，[基准](../benchmarks/README.zh.md)）；需要先运行 `pnpm run benchmark:delorun -- --prepare` | 6 GiB，4 个 CPU，独占 | 无：`--only benchmark:delorun` |
 | `docs-site` | Delorun 的文档网站能构建，且其死链接检查通过（[`delorun/apps/docs`](../docs/README.zh.md)）；在站点依赖安装之前拒绝运行（[`check-docs-site.ts`](src/check-docs-site.ts)） | 2 GiB，2 个 CPU，900 秒 | `changed`、`full` |
 | `website-site` | Delorun 的产品网站能构建，且其死链接检查通过（[`delorun/apps/website`](../website/README.zh.md)）；与 `docs-site` 是同一个运行器，参数为 `website`；由对站点、[`delorun/packages/site-design`](../../packages/site-design/src/tokens.css) 或变更日志记录的变更选中 | 2 GiB，2 个 CPU，900 秒 | `changed`、`full` |
 | `generated:notices` | 已提交的 `THIRD_PARTY_NOTICES.md` 与上游的生成器根据已安装的 manifest 写出的内容一致（`scripts/gen-third-party-notices.ts --check`）；由对任何 `package.json`、锁文件、声明或生成器的变更选中 | 1 GiB，1 个 CPU，120 秒 | `changed`、`full` |
 | `parity-switches` | C16 的注册表对照开关字段、对等覆盖层和模型可见贡献，以及开关扫描（[`check-parity-switches.ts`](src/parity/composition/check-parity-switches.ts)） | 0.5 GiB，1 个 CPU | Delorun 代码或上游编辑时为 `changed`，`full` |
-| `parity-replay` | 上游的录制会话重放（`pnpm run test:snapshot`），其中 `DSH_SNAPSHOT_PATCH` 指名对等覆盖层 | 每个 worker 0.6 GiB，5 个 CPU，独占 | Delorun 代码或上游编辑时为 `changed`（仅合并层级），`full` |
-| `parity-replay:control` | 重放的反向对照，即 C16 的拒绝测试 `parity replay refuses a model-visible switch left on`：一个录制的 headless 场景，在植入的覆盖层让 `profile_history` 保持开启的情况下重放，必须在其请求头上失败（[`replay-control.ts`](src/parity/composition/replay-control.ts)） | 1.5 GiB，1 个 CPU | Delorun 代码或上游编辑时为 `changed`（仅合并层级），`full` |
 
 变更运行还有门禁层级，它规定对其选择要付出多少。lane 层级是推送非主干分支时运行的：边界检查、JSDoc 规则（`jsdoc`）、每个没有指名较轻层级的仓库门禁（`gates:docs` 和较慢的上游门禁指名 agent 层级，最重的指名合并层级）、变更包中 Delorun 程序的类型检查（以及它们读取的 `typecheck:upstream`），以及仅针对变更包（不含其依赖方）的 fork 套件的两个阶段；这些所需的检查（例如过期的构建）也会运行。agent 层级是某个 lane 的 agent 在工作时运行的：变更路径选中的、除仅合并之外的每个检查，包括依赖方。合并层级也运行仅合并的检查，只有合并层级的通过才让提交到达主干。agent 层级是 `--changed`、`--base` 和显式路径的默认值；`--tier lane|agent|merge` 选择层级，与 `--pre-commit` 或完整门禁（它没有层级，运行一切）一起使用是用法错误。当目录将检查标为 `mergeOnly` 时它是仅合并的，门禁用 `tier: 'merge'` 提出该要求；`--only <id>` 仍然在任何层级运行它，`--plan` 把较轻层级遗漏的列为“left for the merge tier”。
 
@@ -310,8 +308,6 @@ node_modules/.bin/tsx delorun/apps/tools/src/demo-home.ts --home /tmp/delorun-fr
 
 | 仅合并检查 | 为什么它等待合并 |
 | --- | --- |
-| `parity-replay` | 一次约 100 秒的未缓存重放 |
-| `parity-replay:control` | 一个场景的重放 |
 | `tests:snapshots` | 一次约 100 秒的未缓存重放 |
 | `tests:web-changed` | 浏览器 lane，在官方客户端构建之后 |
 | `tests:closure` | 构建并启动的运行时发行包 |
@@ -328,7 +324,7 @@ Docker lane 和 journey 在没有 Docker 时绝不会通过。在规划时，运
 
 fork 套件分两个阶段运行，使启动进程的规范绝不与单元阶段的 worker 共用 CPU。规范按其名称属于某个阶段：`*.integration.spec.ts` 在集成阶段运行，任何其他 `*.spec.ts` 或 `*.spec.tsx` 在单元阶段运行，所以新规范不需要列表条目。运行 git、Node 或 `tsx` 子进程、组合真实配置、构建发布树，或对真实文件树进行大量持久写入（安装、回收站、更新副本、发布记录）的规范是集成规范，因为它的耗时取决于磁盘的负载而不是 CPU 的；`gates:spec-lanes` 拒绝启动进程的单元规范。运行 10 秒的单元测试是挂起而不是缓慢，并在运行还很短时失败。失败的单元阶段使集成阶段不运行。
 
-上游的 `build:artifacts` 不构建 Delorun 的包，所以运行器单独检查它们。当 Delorun 包的 manifest 在 `lib/` 下所指名的运行时文件（`exports` 或 `files` 中的 JavaScript 文件，不含模式或声明文件）不存在，或其最新的 `src` 文件比其最新的输出更新时，带 `build` 脚本的包就是过期的；`build:delorun` 检查随后在 `build:artifacts` 之后，在这次运行的锁和内存预算之下构建过期的包，加载构建代码的 lane 等待它：fork 套件的两个阶段、`tests:snapshots`、`tests:upstream-changed`、`parity-replay` 与 `parity-replay:control`。规范从不自己构建包；需要已构建包而发现它缺失的规范会失败，并指名 `--only build:delorun`。没有 `build` 脚本、或其 manifest 没有指名这样的文件的包从不过期。因此，变基给了它新的已构建包的工作树会在运行中构建它，lane 不手动构建它。
+上游的 `build:artifacts` 不构建 Delorun 的包，所以运行器单独检查它们。当 Delorun 包的 manifest 在 `lib/` 下所指名的运行时文件（`exports` 或 `files` 中的 JavaScript 文件，不含模式或声明文件）不存在，或其最新的 `src` 文件比其最新的输出更新时，带 `build` 脚本的包就是过期的；`build:delorun` 检查随后在 `build:artifacts` 之后，在这次运行的锁和内存预算之下构建过期的包，加载构建代码的 lane 等待它：fork 套件的两个阶段、`tests:snapshots` 与 `tests:upstream-changed`。规范从不自己构建包；需要已构建包而发现它缺失的规范会失败，并指名 `--only build:delorun`。没有 `build` 脚本、或其 manifest 没有指名这样的文件的包从不过期。因此，变基给了它新的已构建包的工作树会在运行中构建它，lane 不手动构建它。
 
 每个检查继承运行器的环境，但不含 git 的仓库变量，并且在 WSL 上不含 `PATH` 中的 Windows 目录和 Windows 侧的变量，其中包括 `NoDefaultCurrentDirectoryInExePath`（[`src/checks/machine.ts`](src/checks/machine.ts)）。当一次运行规划了运行 pnpm 的检查，或规划了 `tests:upstream-changed`（其规范自己启动 pnpm）时，它给每个检查 `pnpm run` 给脚本的环境：固定版本的 pnpm 排在 `PATH` 最前并作为 `npm_execpath`，以及 `pnpm_config_verify_deps_before_run=false`。上游的整个单元套件不是一个 lane；绿色基线运行它，其流程和前提见[对等基线](../../docs/reference/parity-with-deepseek-harness/parity-baseline.zh.md#green-base-on-main)。
 
@@ -412,7 +408,7 @@ fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts
 
 ## 对等组合
 
-[约定 C16](../../docs/contracts/c16-parity-composition.zh.md) 规定：关闭其模型可见新增内容的 Delorun，在 `dsh-v0.2.2-rc.1` 处重放上游录制的场景时，与它们的预期输出没有任何差异。本包用两个检查来检验这一规定：`parity-replay` 经由对等覆盖层运行上游的重放，`parity-switches` 检查每个模型可见的 Delorun 变更都有一个已注册的开关，且覆盖层会将其关闭。
+[约定 C16](../../docs/contracts/c16-parity-composition.zh.md) 定义关闭 Delorun 模型可见新增内容的开关。经由对等覆盖层重放上游录制场景的对等重放已退役；上游的普通重放 `tests:snapshots` 仍会重放整个语料。`parity-switches` 检查每个模型可见的 Delorun 变更都有一个已注册的开关，且覆盖层会将其关闭。
 
 ### 覆盖层
 
@@ -485,27 +481,24 @@ fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts
 - 经由注册语句之外的辅助函数到达模型的文本，例如渲染模块或文件顶部的常量，而没有变更的行落在注册语句之内；
 - 经由另一个接收者名称、别名或动态属性的调用，以及不在其列表中的模型可见事件；
 - 同样的删除行和新增行移到注册语句中另一处的已记录非模型可见差异块：记录绑定的是差异块的行和计数，不是它的位置；
-- 列出的开关是否真的在其对等值上门控了该贡献。重放对触及该贡献的场景证明这一点，而开关开启场景在被录制之后证明该开关的开启路径。
+- 列出的开关是否真的在其对等值上门控了该贡献。开关开启场景在被录制之后展示该开关的开启路径。
 
-它还接受所列源文件中的任何贡献，所以向同一文件添加的第二个未设开关的贡献会通过扫描，必须让重放失败。
+它还接受所列源文件中的任何贡献，所以向同一文件添加的第二个未设开关的贡献会通过扫描。
 
 ### 开关扫描
 
-每个模型可见的已构建开关都有一个开关开启场景 `snapshots/<profile>/delorun-<id>`，其 `runtime.cordis.yml` 只把那一个开关设为非对等值，另有场景局部的 `agent-default-model` 固定值，选择语料模型 `deepseek-v4-flash`。录制之后，`parity-replay` 在覆盖层之下与语料的其余部分一起重放它，所以被测的开关是与对等组合之间唯一的行为差异。Web 场景通过 `apps/web/tests` 下的 e2e 驱动运行，它用 `launchWebScaffold` 的 `presetInspect` 选项打开 `preset_inspect`，并在重放时通过 agent 默认模型选择同一个模型。
+每个模型可见的已构建开关都有一个开关开启场景 `snapshots/<profile>/delorun-<id>`，其 `runtime.cordis.yml` 只把那一个开关设为非对等值，另有场景局部的 `agent-default-model` 固定值，选择语料模型 `deepseek-v4-flash`。录制之后，`tests:snapshots` 与语料的其余部分一起重放它。Web 场景通过 `apps/web/tests` 下的 e2e 驱动运行，它用 `launchWebScaffold` 的 `presetInspect` 选项打开 `preset_inspect`，并在重放时通过 agent 默认模型选择同一个模型。
 
-十五个开关开启场景中有五个已录制：`session/delorun-plugin-manager-read-exemption`、`session/delorun-profile-history`、`session/delorun-container-denial-marker`、`session/delorun-tool-failure-guard` 与 `web/delorun-preset-inspect`。工具失败守卫的模型是脚本化的（`recording: authored`）：它对 `pnpm run mock:llm` 无密钥录制。它们的目录在 `snapshots/` 之下，带覆盖层和不带覆盖层都可免密钥重放（Web 场景经由 `test:web:built`）。其余十个等待录制：`web/delorun-main-chat`、`web/delorun-default-workspace-directory`、`session/delorun-permission-defaults`、`session/delorun-fetch-guard`、`session/delorun-scheduled-task-consent`、`session/delorun-instruction-layer-consent`、`session/delorun-mcp-add-consent`、`session/delorun-external-agent-consent`、`session/delorun-sandbox-protected-reads` 与 `session/delorun-update-turn-refusal`。每个都把配置保存在 [`src/parity/composition/scenarios/`](src/parity/composition/scenarios/) 之下，`parity-switches` 把它报告为 `pending recording`。
+十五个开关开启场景中有五个已录制：`session/delorun-plugin-manager-read-exemption`、`session/delorun-profile-history`、`session/delorun-container-denial-marker`、`session/delorun-tool-failure-guard` 与 `web/delorun-preset-inspect`。工具失败守卫的模型是脚本化的（`recording: authored`）：它对 `pnpm run mock:llm` 无密钥录制。它们的目录在 `snapshots/` 之下，可免密钥重放（Web 场景经由 `test:web:built`）。其余十个等待录制：`web/delorun-main-chat`、`web/delorun-default-workspace-directory`、`session/delorun-permission-defaults`、`session/delorun-fetch-guard`、`session/delorun-scheduled-task-consent`、`session/delorun-instruction-layer-consent`、`session/delorun-mcp-add-consent`、`session/delorun-external-agent-consent`、`session/delorun-sandbox-protected-reads` 与 `session/delorun-update-turn-refusal`。每个都把配置保存在 [`src/parity/composition/scenarios/`](src/parity/composition/scenarios/) 之下，`parity-switches` 把它报告为 `pending recording`。
 
-要录制其中一个，把它的目录移到 `snapshots/<profile>/`，不带 `DSH_SNAPSHOT_PATCH` 地运行上游针对该场景的录制命令，评审输出，并在 Session fixture 带有任务之后移除 `input.task`。录制会从场景目录中已有的 Session fixture 读取其任务，所以用改过的 `input.task` 录制之前，要先把任何更早的 fixture 移走。
+要录制其中一个，把它的目录移到 `snapshots/<profile>/`，运行上游针对该场景的录制命令，评审输出，并在 Session fixture 带有任务之后移除 `input.task`。录制会从场景目录中已有的 Session fixture 读取其任务，所以用改过的 `input.task` 录制之前，要先把任何更早的 fixture 移走。
 
 ### 命令
 
 ```sh
 node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --only parity
-DSH_SNAPSHOT_PATCH=delorun/apps/tools/src/parity/composition/parity.overlay.yml pnpm run test:snapshot
 node_modules/.bin/tsx delorun/apps/tools/src/parity/composition/check-parity-switches.ts
 ```
-
-`pnpm run test:snapshot` 经由适配器重放会话、SDK 和 ACP 场景，并对照上游的语料门禁检查语料中的每个场景，包括 Web 场景。Web 场景在 `test:web` 中通过它们的 e2e 驱动重放，后者经由脚手架读取同一个变量：`DSH_SNAPSHOT=replay DSH_SNAPSHOT_PATCH=<overlay> pnpm run test:web:built`。
 
 ## 与 rc.1 的对账
 

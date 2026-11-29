@@ -1,5 +1,5 @@
 ---
-description: "Contract C16: the parity composition that replays upstream's recorded scenarios unchanged, its switch registry, how the replay lane selects it, the pass rule and the switch sweep."
+description: "Contract C16: the parity composition, its switch registry and the switch sweep; the parity replay that held Delorun to upstream's recorded scenarios is retired."
 ---
 
 # Contract C16: parity composition
@@ -9,14 +9,14 @@ English | [中文](c16-parity-composition.zh.md)
 <a id="summary"></a>
 ## Summary
 
-The parity composition is the configuration under which Delorun replays upstream's recorded scenarios at the base tag `dsh-v0.2.2-rc.1` and reproduces their expected output byte for byte. It is Delorun's runtime with the studio bundle, which the studio packages deliver, switched off, every model-visible Delorun change switched off, and each listed Delorun default set to its upstream value wherever the replay exercises it. Delorun's default composition is not held to this contract; Delorun's own recorded scenarios prove it. This page defines the composition, the switch registry that makes each model-visible change switchable, how the replay lane selects the composition, the pass rule and the switch sweep.
+The parity composition is the configuration under which Delorun replays upstream's recorded scenarios at the base tag `dsh-v0.2.2-rc.1` and reproduces their expected output byte for byte. It is Delorun's runtime with the studio bundle, which the studio packages deliver, switched off, every model-visible Delorun change switched off, and each listed Delorun default set to its upstream value wherever the replay exercises it. Delorun's default composition is not held to this contract; Delorun's own recorded scenarios prove it. This page defines the composition, the switch registry that makes each model-visible change switchable and the switch sweep. The parity replay, which checked the composition against upstream's recorded scenarios at every merge, is retired; upstream's ordinary recorded-session replay, `tests:snapshots`, still runs.
 
 <a id="status"></a>
 ## Status
 
-The parity composition, the overlay, the registry and the replay lane are built; four registry defaults and one changed default are not applied by any shipped profile.
+The parity composition, the overlay and the registry are built; the replay lane is retired, and no check replays the corpus through the overlay. Four registry defaults and one changed default are not applied by any shipped profile.
 
-- **Built and reached:** the overlay, which only the replay lane selects through `DSH_SNAPSHOT_PATCH`; the registry `PARITY_SWITCHES`; and the CLI profile's rows for the consent and guard switches, the update gate, the protected home, one-time launch tokens and the default workspace folder, each with its switch on.
+- **Built and reached:** the overlay, which a snapshot adapter loads only when `DSH_SNAPSHOT_PATCH` names it; the registry `PARITY_SWITCHES`; and the CLI profile's rows for the consent and guard switches, the update gate, the protected home, one-time launch tokens and the default workspace folder, each with its switch on.
 - **Not applied:** no shipped row sets `preset_inspect`, `plugin_manager_read_exemption`, `profile_history` or `container_denial_marker`, so the CLI profile runs each at its Config default, the parity value, off, although the registry's default is on; and no shipped row selects `ptc` as the onboarding preset, so the CLI profile keeps upstream's `standard`.
 
 <a id="contents"></a>
@@ -28,7 +28,7 @@ The parity composition, the overlay, the registry and the replay lane are built;
   - [Composition](#composition)
   - [Changed defaults](#changed-defaults)
   - [Switch registry](#switch-registry)
-  - [Replay lane](#replay-lane)
+  - [Replay lane (retired)](#replay-lane)
   - [Switch sweep and pass rule](#switch-sweep-and-pass-rule)
 - [Consumers](#consumers)
 - [Compatibility](#compatibility)
@@ -48,7 +48,7 @@ The parity composition consists of the following parts.
 - Every switch in the [switch registry](#switch-registry) at its parity value. A switch that is off registers no model-visible contribution: no tool, tool schema, tool description, tool result text, system prompt context or runtime context.
 - Each changed default in the [table below](#changed-defaults) at its parity value.
 
-The parity overlay is a Cordis patch file, `delorun/apps/tools/src/parity/composition/parity.overlay.yml`, that sets the switches and defaults above. The replay lane passes it to every snapshot process as described under [replay lane](#replay-lane).
+The parity overlay is a Cordis patch file, `delorun/apps/tools/src/parity/composition/parity.overlay.yml`, that sets the switches and defaults above. A snapshot adapter passes it to every snapshot process when `DSH_SNAPSHOT_PATCH` names it, as described under [replay lane](#replay-lane).
 
 <a id="changed-defaults"></a>
 ### Changed defaults
@@ -108,27 +108,27 @@ The registry has these entries.
 A registry entry's `defaultValue` is the value the registry gives Delorun's default composition, and its `parityValue` applies in the parity composition. `permission_defaults`, `fetch_guard`, `instruction_layer_consent` and `update_turn_refusal` apply in the profile `delorun headless` boots too, with the same value as in the CLI profile, through the rows of `@delorun/bundle-headless` ([C19](c19-home-process.md#host-invariants)); a guard that asks a person refuses there, because the profile composes no approval answerer. The headless profile is not a replay profile, so each of the four stays at its parity value in the parity composition. The CLI profile applies the `defaultValue` of every built switch except `preset_inspect`, `plugin_manager_read_exemption`, `profile_history` and `container_denial_marker`, which no shipped row sets, so each runs its Config default, off. A built switch's field is either a boolean Config field, whose schema default is the parity value, or a presence field: a Config key whose JSDoc names the switch and which Delorun's default composition sets on the module's row and the parity composition does not. A presence switch is on by default and off at parity, and `parity-switches` with its specs checks both compositions' rows. Configuration sets each switch value. A switch registered by an upstream edit is a hook or configuration field added upstream, and the behaviour it controls lives under `delorun/`.
 
 <a id="replay-lane"></a>
-### Replay lane
+### Replay lane (retired)
 
-The replay lane selects the parity composition with the environment variable `DSH_SNAPSHOT_PATCH`, whose value is the path of the parity overlay. Every snapshot adapter listed in `snapshotAdapters` in `scripts/session-snapshot-corpus.corpus.ts` reads the variable and passes the overlay as a `--patch` argument. The overlay follows the first patch of each process, which is the root configuration file, and precedes every scenario layer, so a scenario's own replay layer keeps the last word.
+The parity replay check, which ran `pnpm run test:snapshot` with `DSH_SNAPSHOT_PATCH` naming the parity overlay, and its negative control, which replayed one scenario with a planted switch left on, are retired. The 1.0 charter keeps stock plugins working through one compatibility layer, not through a replay of upstream with Delorun's additions switched off. Upstream's own recorded-session replay, `tests:snapshots`, still replays the whole corpus, Delorun's switch-on scenarios included, without the overlay.
 
-The check `parity-replay` runs `pnpm run test:snapshot` with that variable set, which covers the session, SDK and ACP replay and the corpus check of web scenarios. The full web replay is a separate run, `DSH_SNAPSHOT=replay DSH_SNAPSHOT_PATCH=delorun/apps/tools/src/parity/composition/parity.overlay.yml pnpm run test:web:built`, which runs at each green-base exit and is not part of `parity-replay`. The lane edits no `snapshot.yml`, no replay layer, no fixture and no expected output. An adapter that receives the variable in `DSH_SNAPSHOT=record` or `DSH_SNAPSHOT=refresh` mode fails before it starts a process.
+The adapters still read the variable until the overlay is removed. Every snapshot adapter listed in `snapshotAdapters` in `scripts/session-snapshot-corpus.corpus.ts` passes the named overlay as a `--patch` argument after the first patch of each process, which is the root configuration file, and before every scenario layer. An adapter that receives the variable in `DSH_SNAPSHOT=record` or `DSH_SNAPSHOT=refresh` mode fails before it starts a process.
 
 <a id="switch-sweep-and-pass-rule"></a>
 ### Switch sweep and pass rule
 
-Each registry entry has one switch-on scenario in Delorun's snapshot tree. Its directory is `snapshots/<profile>/delorun-<id>`, where `<id>` is the switch id with underscores replaced by hyphens, and its `runtime.cordis.yml` sets only that one switch to its non-parity value, plus the scenario-local `agent-default-model` pin that selects the corpus model `deepseek-v4-flash`. A Web switch-on scenario has no `runtime.cordis.yml`; its e2e driver under `apps/web/tests` turns the switch on with `launchWebScaffold`'s option and, on replay, selects the same model through the agent default model. The sweep runs each switch-on scenario under the parity overlay, within the coverage that the [replay lane](#replay-lane) defines, so the switch under test is the only behavioural difference from the parity composition.
+Each registry entry has one switch-on scenario in Delorun's snapshot tree. Its directory is `snapshots/<profile>/delorun-<id>`, where `<id>` is the switch id with underscores replaced by hyphens, and its `runtime.cordis.yml` sets only that one switch to its non-parity value, plus the scenario-local `agent-default-model` pin that selects the corpus model `deepseek-v4-flash`. A Web switch-on scenario has no `runtime.cordis.yml`; its e2e driver under `apps/web/tests` turns the switch on with `launchWebScaffold`'s option and, on replay, selects the same model through the agent default model. `tests:snapshots` replays each recorded switch-on scenario with the rest of the corpus.
 
-The check `parity-switches` runs two parts. The static part scans `delorun/` for `systemPrompt.context` contributions and for tool registrations and tool schema changes. A match that belongs to no registry entry fails the check. The replay part runs the switch-on scenarios described above.
+The check `parity-switches` scans `delorun/` for `systemPrompt.context` contributions and for tool registrations and tool schema changes. A match that belongs to no registry entry fails the check.
 
-A parity run passes when `pnpm run test:snapshot` with the overlay exits 0 for every session, SDK and ACP scenario in the base tag's corpus, the corpus check of web scenarios passes, and `git diff --exit-code snapshots/` shows no change afterwards. Delorun's default composition passes when Delorun's own recorded scenarios pass with no overlay.
+The parity run's pass rule is retired with the replay lane. Delorun's default composition passes when Delorun's own recorded scenarios pass with no overlay.
 
 <a id="consumers"></a>
 ## Consumers
 
 - `delorun/packages/contract-parity-composition/`: the registry, its version and the switch types.
-- `delorun/apps/tools/src/parity/composition/`: the parity overlay, the replay lane, the static scan and the switch sweep.
-- `delorun/apps/tools/src/run-checks.ts`: the `parity-replay` and `parity-switches` checks.
+- `delorun/apps/tools/src/parity/composition/`: the parity overlay, the static scan and the switch sweep.
+- `delorun/apps/tools/src/run-checks.ts`: the `parity-switches` check.
 - `delorun/apps/tools/src/parity/release/`: the release tooling delivers the parity run on built release artifacts.
 - `@delorun/plugin-theme`, `@delorun/plugin-main-chat`, `@delorun/plugin-permission-defaults` and `@delorun/plugin-fetch-guard`: packages that register switches; `@delorun/bundle-studio` sets `studio_additions` in Delorun's default composition, and `@delorun/bundle-local`, which Delorun's CLI profiles add, registers its own. `@delorun/bundle-headless` mounts the switches' consent and guard plugins in the `headless` profile and registers none.
 - `packages/boot/doctor`, launched by `apps/cli`: the doctor's registration.
@@ -139,8 +139,6 @@ A parity run passes when `pnpm run test:snapshot` with the overlay exits 0 for e
 
 The registry is additive. A change that adds a switch adds its entry, its parity value and its switch-on scenario in one change, and the switch sweep fails an entry without a scenario. Removing an entry, or reusing an id, is a registry change that increments `PARITY_REGISTRY_VERSION`.
 
-Changing a parity value changes what the replay asserts, so it is made together with the replay pass that proves it. Moving the base tag reruns `parity-replay` and the full web replay on the new base tag's scenarios, because upstream's expected output is the base tag's expected output.
-
 The parity composition is a test composition. Shipped profiles do not select it, and it has no compatibility promise to a person's configuration.
 
 <a id="security"></a>
@@ -148,7 +146,7 @@ The parity composition is a test composition. Shipped profiles do not select it,
 
 Requirements:
 
-- The parity overlay loads only when the replay lane sets `DSH_SNAPSHOT_PATCH`. No shipped profile, no person's configuration and no command-line option selects it.
+- The parity overlay loads only when `DSH_SNAPSHOT_PATCH` names it in a snapshot adapter. No shipped profile, no person's configuration and no command-line option selects it.
 - In the parity composition, `permission_defaults`, `fetch_guard`, `scheduled_task_consent`, `instruction_layer_consent`, `approved_plugin_write_consent`, `mcp_add_consent`, `external_agent_consent`, `update_turn_refusal`, `plugin_changes_pending` and `container_denial_marker` are off, and their protections are absent there.
 - The composition a person runs mounts the consent plugins on: `@delorun/bundle-local`, the one Delorun layer a CLI profile adds, inserts the rows `delorun-instruction-consent`, `delorun-mcp-consent`, `delorun-permission-defaults`, `delorun-schedule-consent`, `delorun-fetch-guard`, `delorun-plugin-changes`, `delorun-workspace-rename` and `delorun-update-gate` with their switches on, and the parity overlay restates those same eight rows disabled, so the parity composition mounts none of them. The `delorun-instruction-consent` row carries two switches, `instruction_layer_consent` and `approved_plugin_write_consent`. It also inserts `delorun-update-check` with the update check on, and the parity overlay restates it disabled, so the parity composition makes no request for a newer release. `container_denial_marker` is a field of upstream's `sandbox-policy` row, which no shipped layer sets, so each composition runs its Config default, off.
 - The shipped sandbox row protects the Delorun home: `@delorun/bundle-local` sets its `protectedHome` to the harness home, which is the Delorun home for every runtime process, with C1's read exemptions, so a confined command cannot read the consent stores under `<home>/secrets`; `delorun start` adds that profile's channel sockets as `deniedSockets`. The parity overlay leaves the row to upstream's composition, so the replay runs upstream's confinement.
@@ -161,7 +159,7 @@ Denial tests:
 | Test name | Behaviour proven |
 | --- | --- |
 | `parity-switches refuses an unregistered model-visible contribution` | A fixture Delorun plugin that contributes to `systemPrompt.context` without a registry entry fails the static scan. |
-| `parity replay refuses a model-visible switch left on` | A fixture that leaves a model-visible switch on in the parity composition fails the replay lane. |
+| `parity replay refuses a model-visible switch left on` | Retired with the replay lane: no check replays the corpus through the overlay. |
 | `parity replay refuses record and refresh modes` | An adapter that receives `DSH_SNAPSHOT_PATCH` in record or refresh mode fails before it starts a process and writes no fixture. |
 | `fetch guard refuses loopback, link-local and private targets` | `web_fetch` to `127.0.0.1`, `169.254.169.254` and `fe80::1` is refused in the default composition with a typed reason that the model reads. |
 | `scheduled task delivery into a full-access workspace is refused without consent` | Delivery is refused with a typed reason, the task shows as paused, and no turn runs. |
@@ -176,17 +174,14 @@ Denial tests:
 | `update gate refuses a new turn while held` | With a source attached to the `delorunTurnGate` service held, a new turn in the default composition ends with `UPDATE_PENDING` before any model request, and a turn that was already running takes its next step. |
 | `confined command cannot read the home's secrets` | Under the sandbox row the default composition ships, a workspace command cannot read a canary under `<home>/secrets`, while the same command unconfined reads it and a file under a read exemption stays readable. |
 
-Replay proofs, which show that a switch off restores upstream's output and are not denial tests:
-
-- `parity replay passes the base tag's scenarios with every switch off`.
-- `fetch guard off replays the base tag's fetch scenarios unchanged`.
+The replay proofs `parity replay passes the base tag's scenarios with every switch off` and `fetch guard off replays the base tag's fetch scenarios unchanged`, which were not denial tests, are retired with the replay lane.
 
 <a id="decided-values"></a>
 ## Decided values
 
 - The base tag is `dsh-v0.2.2-rc.1`.
 - The registry version is `1`.
-- The replay lane variable is `DSH_SNAPSHOT_PATCH`, and the overlay path is `delorun/apps/tools/src/parity/composition/parity.overlay.yml`.
+- The adapters' overlay variable is `DSH_SNAPSHOT_PATCH`, and the overlay path is `delorun/apps/tools/src/parity/composition/parity.overlay.yml`.
 - A switch-on scenario directory is `snapshots/<profile>/delorun-<id>`.
 - The parity values are those in the [changed defaults](#changed-defaults) table and the [switch registry](#switch-registry) table.
 - Session-log upload is on in the parity composition, and desktop analytics stays off in every composition.
