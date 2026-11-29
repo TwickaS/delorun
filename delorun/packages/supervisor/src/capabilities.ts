@@ -19,6 +19,7 @@ import {
   type LimitFinding,
   type ShapeAvailability,
   type ShapeReason,
+  type SupervisorErrorCode,
 } from '@delorun/contract-runtime-supervisor'
 import type { ImagePlatform } from '@delorun/contract-release-manifest'
 import { createBody, hardeningDifferences, labelsOf, networkBody, workspaceUser, type CreateBody, type InspectRecord, type Owner } from './container.ts'
@@ -72,6 +73,19 @@ export interface Inspection {
   readonly platform?: ImagePlatform
   /** The probe container's inspect record, when a probe ran. */
   readonly probe?: InspectRecord
+  /**
+   * Why each shape's image is unverified, as the refusal the image check raised: a request for that shape is refused
+   * with this code (`IMAGE_NOT_IN_MANIFEST` or `IMAGE_PULL_FAILED`), not a bare `SHAPE_UNAVAILABLE`.
+   */
+  readonly imageRefusals?: Readonly<Partial<Record<DockerShape, ImageRefusal>>>
+}
+
+/** The refusal an image check raised during an inspection. */
+export interface ImageRefusal {
+  /** C9's error code. */
+  readonly code: SupervisorErrorCode
+  /** The refused value or the reason. */
+  readonly detail?: string
 }
 
 /** The probe commands, each an argv whose exit code 0 means the property holds inside the container. */
@@ -377,6 +391,7 @@ export async function inspectDocker(options: InspectOptions): Promise<Inspection
   const platform = imagePlatform(info.Architecture ?? '')
   const machine = { cpus: info.NCPU ?? 0, memoryBytes: info.MemTotal ?? 0 }
   const images: Partial<Record<DockerShape, string>> = {}
+  const imageRefusals: Partial<Record<DockerShape, ImageRefusal>> = {}
   let s2Image: string | undefined
   let s2Seccomp: string | undefined
   for (const shape of ['s2', 's3'] as const) {
@@ -390,6 +405,7 @@ export async function inspectDocker(options: InspectOptions): Promise<Inspection
     } catch (error) {
       if (!(error instanceof SupervisorError)) throw error
       images[shape] = error.detail === undefined ? error.code : `${error.code}: ${error.detail}`
+      imageRefusals[shape] = error.detail === undefined ? { code: error.code } : { code: error.code, detail: error.detail }
     }
   }
   let limits: Record<DockerLimit, LimitFinding>
@@ -415,5 +431,8 @@ export async function inspectDocker(options: InspectOptions): Promise<Inspection
     storageDriver: info.Driver ?? 'unknown',
     limits,
   }
-  return { docker, shapes: shapesOf(docker, undefined, images), machine, ...platform === undefined ? {} : { platform }, ...probeRecord === undefined ? {} : { probe: probeRecord } }
+  return {
+    docker, shapes: shapesOf(docker, undefined, images), machine, imageRefusals,
+    ...platform === undefined ? {} : { platform }, ...probeRecord === undefined ? {} : { probe: probeRecord },
+  }
 }

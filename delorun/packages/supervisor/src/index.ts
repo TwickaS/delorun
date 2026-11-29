@@ -7,7 +7,7 @@
  *
  * @module @delorun/supervisor
  */
-export { connectCommand, engineKind, inspectDocker, limitFindings, PROBE_COMMANDS, PROBE_ENTRY, shapesOf, type EngineInfo, type EngineMachine, type EngineVersion, type Inspection, type InspectOptions, type NetworkRecord, type ProbeEvidence } from './capabilities.ts'
+export { connectCommand, engineKind, inspectDocker, limitFindings, PROBE_COMMANDS, PROBE_ENTRY, shapesOf, type EngineInfo, type EngineMachine, type EngineVersion, type ImageRefusal, type Inspection, type InspectOptions, type NetworkRecord, type ProbeEvidence } from './capabilities.ts'
 export {
   allowedMounts,
   confineContainer,
@@ -50,6 +50,7 @@ export {
   workspaceHash,
   workspaceNames,
   workspaceUser,
+  writableMount,
   type ContainerPlan,
   type ContainerUser,
   type CreateBody,

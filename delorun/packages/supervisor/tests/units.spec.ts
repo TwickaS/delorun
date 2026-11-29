@@ -194,7 +194,7 @@ describe('the hardened container', () => {
     ])
     // A record whose helper mount the container may write is not the container that was asked for.
     const record = appliedRecord(created)
-    const loosened: InspectRecord = { ...record, Mounts: (record.Mounts ?? []).map(mount => mount.Destination === HELPER_SOCKET_DIR ? { ...mount, ReadOnly: false } : mount) }
+    const loosened: InspectRecord = { ...record, Mounts: (record.Mounts ?? []).map(mount => mount.Destination === HELPER_SOCKET_DIR ? { ...mount, RW: true } : mount) }
     expect(hardeningDifferences(loosened, created).mounts).toEqual([expect.stringContaining('is writable, not read-only')])
   })
 

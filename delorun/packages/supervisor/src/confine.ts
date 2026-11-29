@@ -19,7 +19,7 @@
  * @module @delorun/supervisor/confine
  */
 import { HELPER_CHANNEL_DIR, HELPER_SOCKET_DIR, type ResourceLimits } from '@delorun/contract-runtime-supervisor'
-import { ENGINE_FILE_MOUNTS, engineFileBind, hardeningDifferences, helperChannelDirectory, type ContainerUser, type CreateBody, type InspectRecord } from './container.ts'
+import { ENGINE_FILE_MOUNTS, engineFileBind, hardeningDifferences, helperChannelDirectory, writableMount, type ContainerUser, type CreateBody, type InspectRecord } from './container.ts'
 import type { Engine } from './docker/engine.ts'
 import { SupervisorError } from './errors.ts'
 
@@ -180,7 +180,7 @@ export function refusedMounts(record: InspectRecord, expectation: ConfinementExp
     if (allowed.get(source) === destination) {
       // The helper's directory is the one allowed mount the container must only read: a writable one there is the
       // workspace's second way into the machine, beside the channel it was given.
-      if (readOnly.includes(source) && mount.ReadOnly !== true) refused.push(`${named}: writable, and the helper's directory is read-only`)
+      if (readOnly.includes(source) && writableMount(mount)) refused.push(`${named}: writable, and the helper's directory is read-only`)
       continue
     }
     if (allowed.has(source)) {
@@ -212,7 +212,7 @@ export function refusedMounts(record: InspectRecord, expectation: ConfinementExp
 export function writableBinds(record: InspectRecord, expectation: ConfinementExpectation): string[] {
   const written = [expectation.root, helperChannelDirectory(expectation.helperDir)]
   return (record.Mounts ?? [])
-    .filter(mount => mount.Type === 'bind' && mount.ReadOnly !== true)
+    .filter(mount => mount.Type === 'bind' && writableMount(mount))
     .filter(mount => !engineFileBind(mount))
     .map(mount => mount.Source ?? '')
     .filter(source => !written.includes(source))
