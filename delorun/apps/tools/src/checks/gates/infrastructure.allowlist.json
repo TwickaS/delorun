@@ -122,6 +122,11 @@
       "reason": "slirp4netns's fixed address for the machine's loopback inside a rootless engine's container network, which the capability probe tries to reach; a protocol constant, not a deployment's address."
     },
     {
+      "path": "delorun/apps/release/tests/journey/machine.ts",
+      "value": "10.0.2.2",
+      "reason": "slirp4netns's fixed address for the machine's loopback inside a rootless engine's container network, which the journey shows its containers cannot reach; a protocol constant, not a deployment's address."
+    },
+    {
       "path": "delorun/packages/plugin-fetch-guard/src/guard.ts",
       "value": "192.168.0.1",
       "reason": "The web_fetch guard refuses private, loopback and link-local ranges; these fixtures are the refusal matrix itself, not a deployment address."

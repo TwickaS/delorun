@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url'
 import type { MockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { closureFileNames } from '../../src/closure/tree.ts'
-import { engineProblem, exec, interact, journeyContainer, journeyImage, journeyNetwork, MOUNT, PERSON_HOME, removeNetwork, SHARED, type Finished, type Network } from './machine.ts'
+import { closeHostRoute, engineProblem, exec, interact, journeyContainer, journeyImage, journeyNetwork, MOUNT, PERSON_HOME, removeNetwork, SHARED, SOCKETS, type Finished, type Network } from './machine.ts'
 import { buildBaseClosure, deriveInChild, launcher, packFixture, pins, publish, RELEASE_CACHE, runTrust, type BaseClosure, type RunTrust } from './parts.ts'
 import { MODEL_REPLY, serveChannel, serveJourneyLog, serveModel, type JourneyLog, type Running } from './servers.ts'
 
@@ -347,7 +347,7 @@ describe.runIf(SELECTED)('the journey of an installed release', () => {
     }, undefined, 2)}\n`)
     const pinned = pins(RELEASE_CACHE)
     const image = await timed('build the machine image', async () => journeyImage(pinned, scratch))
-    network = journeyNetwork(image, [channelServer.port, log.port, model.port], shared)
+    network = await journeyNetwork(image, [channelServer.port, log.port, model.port], shared)
     const machine = await journeyContainer(network, 'person')
     const second = await journeyContainer(network, 'second')
     journey = {
@@ -358,6 +358,9 @@ describe.runIf(SELECTED)('the journey of an installed release', () => {
         HOME: PERSON_HOME,
         PATH: `${PERSON_HOME}/.local/bin:/usr/local/bin:/usr/bin:/bin`,
         LANG: 'C.UTF-8',
+        // The person's desktop. On a Linux kernel Delorun hands an address to a browser only where a display server is
+        // announced; under Docker Desktop on Windows the container's kernel is WSL's, which it takes for a desktop.
+        DISPLAY: ':0',
         DEEPSEEK_API_KEY: 'sk-journey-throwaway',
         DEEPSEEK_BASE_URL: `http://127.0.0.1:${String(model.port)}/v1`,
         BROWSER: `${PERSON_HOME}/.local/bin/xdg-open`,
@@ -370,20 +373,31 @@ describe.runIf(SELECTED)('the journey of an installed release', () => {
 
   afterAll(async () => {
     // A person debugging the spec keeps the containers to look inside them; the check never sets this.
-    if (process.env['DELORUN_JOURNEY_KEEP'] === '1') process.stdout.write(`journey: kept the containers of network ${network?.name ?? '(none)'}\n`)
-    else removeNetwork(network)
+    if (process.env['DELORUN_JOURNEY_KEEP'] === '1') {
+      process.stdout.write(`journey: kept the containers of network ${network?.name ?? '(none)'}\n`)
+      closeHostRoute(network)
+    } else {
+      removeNetwork(network)
+    }
     for (const close of closers.reverse()) await close().catch(() => undefined)
     timings.push({ what: 'the whole run', seconds: Math.round((Date.now() - runStarted) / 100) / 10 })
     process.stdout.write(`journey: wall time\n${timings.map(entry => `  ${entry.what}: ${String(entry.seconds)} s`).join('\n')}\n`)
   }, 300_000)
 
   it('proves its machine reaches only the spec\'s servers', async () => {
-    const { channelServer } = parts()
+    const { channelServer, network, machine, second } = parts()
     const reach = (url: string): Promise<Finished> => run(['node', '-e', `fetch(${JSON.stringify(url)}, { signal: AbortSignal.timeout(5000) }).then(r => console.log(r.status), e => { console.log('failed', e.cause?.code ?? e.message); process.exitCode = 1 })`])
     expect((await reach(`http://127.0.0.1:${String(channelServer.port)}/timestamp.json`)).stdout.trim()).toBe('200')
-    for (const outside of ['http://192.0.2.1/', 'http://registry.npmjs.org/', `http://host.docker.internal:${String(channelServer.port)}/timestamp.json`]) {
+    // This computer at every address a container might reach it by; an IPv6 address goes in brackets.
+    const direct = network.thisComputer.map(address => `http://${address.includes(':') ? `[${address}]` : address}:${String(channelServer.port)}/timestamp.json`)
+    expect(direct.length).toBeGreaterThanOrEqual(2)
+    for (const outside of ['http://192.0.2.1/', 'http://registry.npmjs.org/', ...direct]) {
       const answer = await reach(outside)
       expect(answer.stdout, `${outside} must not be reachable from the journey's machine`).toMatch(/^failed /u)
+    }
+    // The directory of this computer's sockets is the gateway's alone.
+    for (const container of [machine, second]) {
+      expect((await exec(container, ['test', '!', '-e', SOCKETS], {})).status, `${container} must not hold ${SOCKETS}`).toBe(0)
     }
   }, STEP)
 

@@ -11,7 +11,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readRecipe, RECIPE_DIR } from '../../src/closure/config.ts'
-import { buildNativeAddons, NATIVE_SOURCE } from '../../src/closure/native-build.ts'
+import { builderUser, buildNativeAddons, engineIsRootless, NATIVE_SOURCE, runDocker } from '../../src/closure/native-build.ts'
 import { REPO, scratch } from '../support.ts'
 
 const EPOCH = 1_793_981_656
@@ -25,7 +25,7 @@ describe.runIf(process.env.DELORUN_DOCKER_SPECS === '1')('the native system addo
     for (const run of ['first', 'second-in-a-longer-directory']) {
       const source = join(scratch(test, `delorun-native-${run}-`), run)
       cpSync(join(REPO, NATIVE_SOURCE), join(source, NATIVE_SOURCE), { recursive: true, filter: path => !path.includes('node_modules') })
-      await buildNativeAddons({ toolchain: recipe.toolchain, base: (JSON.parse(readFileSync(join(RECIPE_DIR, 'images.json'), 'utf8')) as { base: string }).base, source, platforms: PLATFORMS, cache: join(homedir(), '.cache', 'delorun-release'), epoch: EPOCH, user: `${String(process.getuid?.())}:${String(process.getgid?.())}` })
+      await buildNativeAddons({ toolchain: recipe.toolchain, base: (JSON.parse(readFileSync(join(RECIPE_DIR, 'images.json'), 'utf8')) as { base: string }).base, source, platforms: PLATFORMS, cache: join(homedir(), '.cache', 'delorun-release'), epoch: EPOCH, user: builderUser(engineIsRootless(runDocker)) })
       runs.push(Object.fromEntries(PLATFORMS.flatMap(platform => BINARIES.map(binary => [
         `app/node_modules/@deepseek-ai/node-addon-system-${platform}/${binary}`,
         createHash('sha256').update(readFileSync(join(source, NATIVE_SOURCE, 'packages', platform, binary))).digest('hex'),
