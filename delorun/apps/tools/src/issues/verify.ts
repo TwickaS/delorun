@@ -1,7 +1,7 @@
 /**
  * The proof that an issue is a genuine task. GitHub lets anyone with triage access add any label, so the `task` label
- * alone proves nothing; the proof reads who opened the issue, who added the label, when the body was last edited and
- * whether the issue is locked.
+ * alone proves nothing; the proof reads who opened the issue, who added the label, when the body and the title were
+ * last changed and whether the issue is locked.
  *
  * @module @delorun/tools/issues/verify
  */
@@ -36,6 +36,8 @@ export interface TaskFacts {
   readonly labelEvents: readonly LabelEvent[]
   /** When the body was last edited, as an ISO 8601 time; undefined when it never was. */
   readonly lastEditedAt: string | undefined
+  /** When the title was changed, as ISO 8601 times, oldest first; GitHub does not count a title change in `lastEditedAt`. */
+  readonly titleRenamedAt: readonly string[]
 }
 
 /**
@@ -50,7 +52,7 @@ export function latestLabelling(events: readonly LabelEvent[], label: string): L
 
 /**
  * Why an issue is not a genuine task: it must be opened by a maintainer, carry the `task` label added last by the
- * owner, have no body edit after that, and be locked.
+ * owner, have no body edit and no title change after that, and be locked.
  * @param facts - what GitHub reports about the issue.
  * @param owner - the owner's GitHub login, from the tool's settings.
  * @returns one line per failure; empty when the issue is a genuine task.
@@ -71,6 +73,10 @@ export function verifyFailures(facts: TaskFacts, owner: string): string[] {
   }
   if (marking !== undefined && facts.lastEditedAt !== undefined && Date.parse(facts.lastEditedAt) > Date.parse(marking.at)) {
     failures.push(`${where}: the body was edited at ${facts.lastEditedAt}, after the ${TASK_LABEL} label was added at ${marking.at}`)
+  }
+  const renamedAt = facts.titleRenamedAt.at(-1)
+  if (marking !== undefined && renamedAt !== undefined && Date.parse(renamedAt) > Date.parse(marking.at)) {
+    failures.push(`${where}: the title was changed at ${renamedAt}, after the ${TASK_LABEL} label was added at ${marking.at}`)
   }
   if (!facts.locked) failures.push(`${where} is not locked`)
   return failures

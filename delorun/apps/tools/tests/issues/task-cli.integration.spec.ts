@@ -91,6 +91,7 @@ interface IssueReply {
   readonly lastEditedAt?: string | null
   readonly labels?: readonly string[]
   readonly markedBy?: string
+  readonly renamedAt?: string
 }
 
 /**
@@ -111,7 +112,12 @@ function taskReplies(issue: IssueReply): Reply[] {
               lastEditedAt: issue.lastEditedAt ?? null,
               author: { login: 'a-maintainer' },
               labels: { nodes: (issue.labels ?? ['task']).map(name => ({ name })) },
-              timelineItems: { nodes: [{ createdAt: hoursAgo(5), actor: { login: issue.markedBy ?? OWNER }, label: { name: 'task' } }] },
+              timelineItems: {
+                nodes: [
+                  { __typename: 'LabeledEvent', createdAt: hoursAgo(5), actor: { login: issue.markedBy ?? OWNER }, label: { name: 'task' } },
+                  ...issue.renamedAt === undefined ? [] : [{ __typename: 'RenamedTitleEvent', createdAt: issue.renamedAt }],
+                ],
+              },
             },
           },
         },
@@ -142,13 +148,14 @@ describe('issues.ts --verify', () => {
     expect(gh.calls().map(call => call.slice(0, 2).join(' '))).toEqual(['api graphql', `api repos/${REPOSITORY}/collaborators/a-maintainer/permission`])
   })
 
-  it('prints one line per failure and exits 1 for an unlocked task marked by someone else and edited since', (test) => {
+  it('prints one line per failure and exits 1 for an unlocked task marked by someone else, edited and retitled since', (test) => {
     const repo = settingsRepo(test)
-    const gh = fakeGh(test, taskReplies({ number: 12, locked: false, markedBy: 'a-triager', lastEditedAt: hoursAgo(1) }))
+    const gh = fakeGh(test, taskReplies({ number: 12, locked: false, markedBy: 'a-triager', lastEditedAt: hoursAgo(1), renamedAt: hoursAgo(2) }))
     const result = issues(repo, ['--verify', '12', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
     expect(result.output).toContain('issues: #12: the task label was added by a-triager, not by the owner the-owner')
     expect(result.output).toContain('issues: #12: the body was edited at')
+    expect(result.output).toContain('issues: #12: the title was changed at')
     expect(result.output).toContain('issues: #12 is not locked')
     expect(result.output).toContain('#12 is not a verified task')
   })

@@ -159,7 +159,9 @@ function issueQuery(repository: string, query: string, number: number): unknown 
 
 const LABEL_EVENTS_SELECTION = 'timelineItems(itemTypes: [LABELED_EVENT], last: 100) { nodes { ... on LabeledEvent { createdAt actor { login } label { name } } } }'
 
-const TASK_FACTS_QUERY = `query TaskFacts($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { number locked lastEditedAt author { login } labels(first: 100) { nodes { name } } ${LABEL_EVENTS_SELECTION} } } }`
+const TASK_TIMELINE_SELECTION = 'timelineItems(itemTypes: [LABELED_EVENT, RENAMED_TITLE_EVENT], last: 100) { nodes { __typename ... on LabeledEvent { createdAt actor { login } label { name } } ... on RenamedTitleEvent { createdAt } } }'
+
+const TASK_FACTS_QUERY = `query TaskFacts($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { number locked lastEditedAt author { login } labels(first: 100) { nodes { name } } ${TASK_TIMELINE_SELECTION} } } }`
 
 const CLAIM_FACTS_QUERY = `query ClaimFacts($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { number assignees(first: 50) { nodes { login } } comments(last: 100) { nodes { author { login } body createdAt } } closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { totalCount } ${LABEL_EVENTS_SELECTION} } } }`
 
@@ -172,6 +174,13 @@ const loginSchema = z.object({ login: z.string() }).nullable()
 
 const labelEventsSchema = z.object({
   nodes: z.array(z.object({ createdAt: z.string(), actor: loginSchema, label: z.object({ name: z.string() }) })),
+})
+
+const taskTimelineSchema = z.object({
+  nodes: z.array(z.discriminatedUnion('__typename', [
+    z.object({ __typename: z.literal('LabeledEvent'), createdAt: z.string(), actor: loginSchema, label: z.object({ name: z.string() }) }),
+    z.object({ __typename: z.literal('RenamedTitleEvent'), createdAt: z.string() }),
+  ])),
 })
 
 /**
@@ -198,7 +207,8 @@ export function repositoryRole(repository: string, login: string): string {
  * What GitHub reports about an issue, as the task proof needs it.
  * @param repository - the repository as `owner/name`.
  * @param number - the issue number.
- * @returns the author and their role, the lock, the labels, the label additions and the last body edit.
+ * @returns the author and their role, the lock, the labels, the label additions, the last body edit and the title
+ * changes.
  * @throws Error when `gh` fails, or a reply does not have the expected fields.
  */
 export function taskFacts(repository: string, number: number): TaskFacts {
@@ -208,17 +218,19 @@ export function taskFacts(repository: string, number: number): TaskFacts {
     lastEditedAt: z.string().nullable(),
     author: loginSchema,
     labels: z.object({ nodes: z.array(z.object({ name: z.string() })) }),
-    timelineItems: labelEventsSchema,
+    timelineItems: taskTimelineSchema,
   }).parse(issueQuery(repository, TASK_FACTS_QUERY, number))
   const author = issue.author?.login
+  const labelled = issue.timelineItems.nodes.flatMap(node => (node.__typename === 'LabeledEvent' ? [node] : []))
   return {
     number: issue.number,
     author,
     authorRole: author === undefined ? 'none' : repositoryRole(repository, author),
     locked: issue.locked,
     labels: issue.labels.nodes.map(label => label.name),
-    labelEvents: labelEventsOf(issue.timelineItems),
+    labelEvents: labelEventsOf({ nodes: labelled }),
     lastEditedAt: issue.lastEditedAt ?? undefined,
+    titleRenamedAt: issue.timelineItems.nodes.flatMap(node => (node.__typename === 'RenamedTitleEvent' ? [node.createdAt] : [])),
   }
 }
 

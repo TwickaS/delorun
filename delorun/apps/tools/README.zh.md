@@ -175,7 +175,7 @@ Issue 表单 [`task.yml`](../../../.github/ISSUE_TEMPLATE/task.yml) 按相同的
 - `--input <tasks.json> --dry-run` 验证任务并打印每个 Issue 正文。
 - `--input <tasks.json> --create --repo <owner/name>` 验证任务，并检查 `gh` 是以该仓库的维护者身份登录的。然后对每个任务创建 Issue 并锁定它；若已存在同标题的 Issue，则在它未锁定时锁定它，已锁定时跳过它。
 - `--sync-labels --repo <owner/name>` 用 `gh label create --force` 创建或更新 `labels.yml` 中的每个标签。
-- `--verify <number> --repo <owner/name>` 只读取。当 Issue 由拥有 maintain 或 admin 角色的账户创建、`task` 标签最近一次由所有者的账户添加、正文在那次添加之后未被编辑、且 Issue 已锁定时，它通过。它为每个失败打印一行，有任何失败时以 1 退出。
+- `--verify <number> --repo <owner/name>` 只读取。当 Issue 由拥有 maintain 或 admin 角色的账户创建、`task` 标签最近一次由所有者的账户添加、正文与标题在那次添加之后都未被修改、且 Issue 已锁定时，它通过。它为每个失败打印一行，有任何失败时以 1 退出。
 - `--claim <number> --repo <owner/name>` 在处理该任务的分支上运行：它验证任务，拒绝已被认领的任务，然后指派已登录的用户、添加 `claimed` 标签并评论分支名。
 - `--release-stale --repo <owner/name>` 移除每个打开的已认领任务上的认领，条件是该任务没有关联的拉取请求、没有来自认领分支的打开的拉取请求，并且自认领与最后一次推送中较晚者起，在失效时长内没有向该分支推送。只有仍被指派到该任务的账户所写的认领评论才算数，强制推送也算作推送。它移除 `claimed` 标签、取消指派认领者并评论原因。由 steward 运行它。
 

@@ -15,6 +15,7 @@ const GENUINE: TaskFacts = {
     { label: 'task', actor: OWNER, at: '2026-11-02T10:00:00Z' },
   ],
   lastEditedAt: '2026-11-01T12:00:00Z',
+  titleRenamedAt: ['2026-11-01T11:00:00Z'],
 }
 
 describe('verifyFailures', () => {
@@ -47,6 +48,12 @@ describe('verifyFailures', () => {
   it('refuses a task whose body was edited after the owner marked it', () => {
     expect(verifyFailures({ ...GENUINE, lastEditedAt: '2026-11-02T10:00:01Z' }, OWNER)).toEqual([
       '#12: the body was edited at 2026-11-02T10:00:01Z, after the task label was added at 2026-11-02T10:00:00Z',
+    ])
+  })
+
+  it('refuses a task whose title was changed after the owner marked it', () => {
+    expect(verifyFailures({ ...GENUINE, titleRenamedAt: ['2026-11-01T11:00:00Z', '2026-11-03T09:00:00Z'] }, OWNER)).toEqual([
+      '#12: the title was changed at 2026-11-03T09:00:00Z, after the task label was added at 2026-11-02T10:00:00Z',
     ])
   })
 
