@@ -2,7 +2,7 @@
 
 Approved by the owner on 2026-11-29, together with the [charter](CHARTER.md). Built from the owner's answers in a planning session, research into today's code, and two independent reviews whose findings are folded in. Nothing here is built yet. Sizes are relative: S, M, L, XL. There are no dates.
 
-"Today" marks a fact from that research, read from the code at `fa0e3d5de4`. "Proposed" marks a design this plan recommends and stage 1 must confirm. A glossary is at the end.
+"Today" marks a fact from that research, read from the code of the 0.1.0-preview.4 release. "Proposed" marks a design this plan recommends and stage 1 must confirm. A glossary is at the end.
 
 ## 1. The message
 
