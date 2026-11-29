@@ -51,4 +51,4 @@ if (upstream === undefined) throw new Error(`@delorun/bundle-local: upstream shi
  */
 export const DELORUN_PROFILE_BUNDLES: readonly string[] = [...upstream.bundles, LOCAL_BUNDLE, STUDIO_BUNDLE]
 
-export { LOCAL_ROWS, parityPatches, type LocalRow, type LocalRowParity, type PatchRow } from './rows.ts'
+export { LOCAL_ROWS, type LocalRow } from './rows.ts'

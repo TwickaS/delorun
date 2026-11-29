@@ -4,8 +4,8 @@
  * beside upstream's local sandbox provider configured with the composed `sandbox` row, and `glob` and `grep` run over a
  * temporary Delorun home. A search rooted under the home, or reaching it through a workspace link, is refused with
  * `SEARCH_SANDBOX_DENIED`; a wider search leaves the home's paths out and keeps C1's read exemptions; a search outside
- * the home is unchanged. With the sandbox row in its parity form, which leaves the row to upstream, the same rows search
- * the home as upstream's tools do.
+ * the home is unchanged. With upstream's sandbox row, which protects no home, the same rows search the home as
+ * upstream's tools do.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
@@ -200,10 +200,9 @@ describe('the composed Delorun CLI profile', () => {
     for (const row of rows) expect(row.path).toMatch(/^preset-[^/]+\/tool-fs-search$/)
   })
 
-  it('protects the home on the sandbox row only, and leaves that row to upstream in the parity composition', () => {
+  it('protects the home on the sandbox row only', () => {
     expect(composedSandboxConfig()).toMatchObject({ protectedHome: home.dir })
     expect(LOCAL_ROWS.map(row => row.id)).not.toContain('tool-fs-search')
-    expect(LOCAL_ROWS.find(row => row.id === 'sandbox')?.parity.kind).toBe('upstream')
   })
 })
 
@@ -295,8 +294,8 @@ describe.each(rows)('the search tools of $path', ({ config }) => {
     expect(result.text).toContain('could not be confined')
   })
 
-  it('search the home as upstream\'s tools do with the sandbox row in its parity form', async () => {
-    // The parity overlay leaves the sandbox row to upstream, which protects no home.
+  it('search the home as upstream\'s tools do when the sandbox row sets no protected home', async () => {
+    // Upstream's sandbox row protects no home.
     await mount(config, {})
     expect((await call('glob', { pattern: '**/*', path: home.dir })).text).toContain(join('secrets', 'key.txt'))
     expect((await call('grep', { pattern: 'needle', path: join(home.dir, 'secrets') })).text).toContain('needle secret')
