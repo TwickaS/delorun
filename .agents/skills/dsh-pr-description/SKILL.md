@@ -1,6 +1,6 @@
 ---
 name: dsh-pr-description
-description: Use when creating a deepseek-harness pull request, or when updating its description after later changes or a handled review round. Defines each description section, Issue references, verification, change-specific disclosures, and the AI usage section with its three labelled lines and update timing.
+description: Use when creating a deepseek-harness pull request, or when updating its description after later changes or a handled review round. Defines each description section, Issue references, verification, change-specific disclosures, and the Receipt with its role table, accountable person, task line and update timing.
 user-invocable: false
 ---
 
@@ -16,12 +16,12 @@ This skill defines what a Delorun PR description contains, how to write it, and 
 
 ## Description structure
 
-Write the description in English, in British English and a plain style, whoever asks for it. The description uses the template's second-level headings, named exactly as [`.github/pull_request_template.md`](../../../.github/pull_request_template.md) names them and in this order: `## Problem`, `## Change`, `## Scope`, `## Verification`, `## Checklist` and `## AI usage`.
+Write the description in English, in British English and a plain style, whoever asks for it. The description uses the template's second-level headings, named exactly as [`.github/pull_request_template.md`](../../../.github/pull_request_template.md) names them and in this order: `## Problem`, `## Change`, `## Scope`, `## Verification`, `## Checklist` and `## Receipt`.
 
 ### Problem
 
 - State the problem in one sentence.
-- Reference at least one same-repository Issue: use `Fixes #N`, `Closes #N`, or `Resolves #N` when the PR resolves it, and `Refs #N` when it only gives context. PR numbers do not count as Issue references, and neither do references inside HTML comments, code fences, or inline code.
+- Reference at least one same-repository Issue with `Refs #N` for context. The Receipt's Task line carries `Fixes #N` when the PR resolves an Issue. PR numbers do not count as Issue references, and neither do references inside HTML comments, code fences, or inline code.
 
 ### Change
 
@@ -71,28 +71,34 @@ Write each disclosure in the section it concerns, usually Change, after a bold E
 | Changing product-user-visible GUI behaviour | An embedded demonstration GIF, with the disclosures that record-browser-gif requires beside the embed; for each GUI change without a GIF, a statement that none is embedded and why | [record-browser-gif](../record-browser-gif/SKILL.md#every-gui-pull-request-includes-a-gif) |
 | Using a translation term the terminology list lacks | The source of the rendering, or a proposed rendering under pending terms | [Translation rules](../../../docs/i18n/translation-rules.md) |
 
-## AI usage
+## Receipt
 
-This section says in plain words which agent helped and who answers for the change. It has no levels, stages or percentages.
+The Receipt records which model took which role and who answers for the change. It is encouraged, not a gate. A receipt written by hand or by another tool is self-reported.
 
 ```markdown
-## AI usage
+## Receipt
 
-- **Model and tool:** <e.g. Claude Sonnet 5.5 in Claude Code, or "none">
-- **What the agent did:** <one or two lines>
-- **What a person decided or checked:** <one or two lines>
+| Role | Model | Effort | Tool |
+|---|---|---|---|
+| Plan | | | |
+| Code | | | |
+| Tests | | | |
+| Review | | | |
 
-The person who opens the pull request is responsible for it, whether or not an AI agent wrote it. A pull request written with an agent gets the same checks and review as any other.
+- **Accountable person:** <the person who answers for this pull request>
+- **Task:** Fixes #N
+
+The accountable person answers for the pull request, whether or not an AI agent wrote it. A pull request written with an agent gets the same checks and review as any other.
 ```
 
-- Keep the three labelled lines in this order and keep the closing paragraph as it is.
-- Write "none" for the model and tool when no agent helped, and say so in the next two lines.
-- State what the agent did and what a person decided or checked as settled fact, in one or two lines each.
-- Refer to people as the author or a reviewer, never by username. Leave out session ids, direct quotes, and the running or handling of checks and CI.
-- When the description is updated after the PR exists, rewrite the lines so that they cover all the work so far; do not append a history of changes.
+- Keep the four role rows in this order, and the closing paragraph as it is. Leave a row's cells empty when no model took that role, and leave the whole table empty when no agent helped.
+- Name the model as its maker names it, for example Claude Opus 5.5, with the effort level when the tool sets one, and the tool, for example Claude Code.
+- Name the accountable person as the author, never by username. Leave out session ids, direct quotes, and the running or handling of checks and CI.
+- The Task line names the Issue the PR resolves with `Fixes #N`; write `Refs #N` there when it resolves none.
+- When the description is updated after the PR exists, rewrite the rows so that they cover all the work so far; do not append a history of changes.
 
 ## Creating and updating the description
 
 1. Write the description to a file that git ignores, such as `.artifacts/pr/body.md`. Create the PR with `gh pr create --body-file <file>`, or update it with `gh pr edit <number> --body-file <file>`; when the description embeds a GIF, follow [record-browser-gif](../record-browser-gif/SKILL.md) and use `--attach`.
-2. Before an update, save the current description with `gh pr view <number> --json body --jq .body`, and change only the sections that need it: keep content and media the author wrote, and remove statements that no longer match the code. When the description still has an old `## AI Usage` declaration block with a badge and a stage table, or the old `## Agent` and `## Human and Agent Roles` headings, replace it with the one `## AI usage` section; keep only one such section.
-3. After writing, read the description back and confirm that all six sections are present, that AI usage matches the current code, and that no old declaration block, badge, stage table or `## Human and Agent Roles` section remains.
+2. Before an update, save the current description with `gh pr view <number> --json body --jq .body`, and change only the sections that need it: keep content and media the author wrote, and remove statements that no longer match the code. When the description still has an old `## AI usage` section, an `## AI Usage` declaration block with a badge and a stage table, or the old `## Agent` and `## Human and Agent Roles` headings, replace it with the one `## Receipt` section; keep only one such section.
+3. After writing, read the description back and confirm that all six sections are present, that the Receipt matches the work so far, and that no old `## AI usage` section, declaration block, badge, stage table or `## Human and Agent Roles` section remains.

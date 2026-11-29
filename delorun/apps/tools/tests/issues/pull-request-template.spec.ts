@@ -8,6 +8,8 @@ const SKILL_PATH = '.agents/skills/dsh-pr-description/SKILL.md'
 
 const template = readFileSync(join(REPO, TEMPLATE_PATH), 'utf8')
 const receipt = template.slice(template.indexOf('## Receipt'))
+const skill = readFileSync(join(REPO, SKILL_PATH), 'utf8')
+const skillProse = skill.replace(/```[\s\S]*?```/gu, '')
 
 const RESPONSIBILITY = 'The accountable person answers for the pull request, whether or not an AI agent wrote it. A pull request written with an agent gets the same checks and review as any other.'
 
@@ -47,10 +49,34 @@ describe('the pull request template', () => {
     expect(receipt).toContain(RESPONSIBILITY)
   })
 
+  it('agrees with the skill on the six section names, ending with the Receipt', () => {
+    expect([...skill.matchAll(/^### (Problem|Change|Scope|Verification|Checklist)$/gmu)].map(([, heading]) => heading)).toEqual([
+      'Problem', 'Change', 'Scope', 'Verification', 'Checklist',
+    ])
+    expect(skill).toContain('`## Problem`, `## Change`, `## Scope`, `## Verification`, `## Checklist` and `## Receipt`')
+    expect(skillProse).toMatch(/Write the description in English, in British English/u)
+    expect(skillProse).toMatch(/^## Receipt$/mu)
+    expect(skillProse).not.toMatch(/^## AI usage$/mu)
+  })
+
+  it('has the same receipt rows, lines and responsibility statement in the template and in the skill\'s format block', () => {
+    const format = /^## Receipt\n[\s\S]*?```markdown\n([\s\S]*?)```/mu.exec(skill)?.[1]
+    expect(format).toBeDefined()
+    const table = (markdown: string) => markdown.split('\n').filter(line => line.startsWith('|'))
+    const skillReceipt = format ?? ''
+    expect(skillReceipt).toMatch(/^## Receipt$/mu)
+    expect(table(skillReceipt)).toEqual(table(receipt))
+    expect(skillReceipt).toContain('- **Accountable person:** ')
+    expect(skillReceipt).toContain('- **Task:** Fixes #N')
+    expect(skillReceipt).toContain(RESPONSIBILITY)
+  })
+
   it('carries none of the retired headings, declaration blocks or markup', () => {
     for (const heading of ['## AI usage', '## AI Usage', '## Agent', '## Human and Agent Roles']) expect(template).not.toContain(`\n${heading}\n`)
     expect(template).not.toMatch(/ai-declaration|AI-DECLARATION|AI declaration/u)
     expect(template).not.toMatch(/阶段|AI 参与度/u)
     expect(template).not.toMatch(/<ins>/u)
+    for (const heading of ['## AI Usage', '## Agent', '## Human and Agent Roles']) expect(skillProse).not.toContain(`\n${heading}\n`)
+    expect(skill).not.toMatch(/ai-declaration|AI-DECLARATION|AI declaration|\*\*Model and tool:\*\*/u)
   })
 })
