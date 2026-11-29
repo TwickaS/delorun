@@ -9,12 +9,16 @@
  *
  * - can list, enter or write to a named directory, or read or write a file it finds below one;
  * - can list the entries of a named directory's parent, write to that parent, or owns it;
- * - is root, or is in the `sudo`, `wheel`, `admin`, `docker`, `lxd`, `incus-admin`, `libvirt` or `disk` group, by the
- *   account database or by the groups of the running process;
+ * - is root, or is in the `sudo`, `wheel`, `admin`, `docker`, `lxd`, `incus-admin`, `libvirt`, `disk` or `root` group,
+ *   by the account database or by the groups of the running process;
+ * - has other groups in the account database than the running process holds, since the probes then do not show what
+ *   the account's next session reaches;
  * - is granted anything by `sudo -n -l`, or is asked for a password before `sudo` lists anything, since a right that
  *   needs that password is then not ruled out;
- * - can connect to a Docker socket whose daemon runs as root or as any other account, the signer's rootless daemon at
- *   `/run/user/<uid>/docker.sock` included, or has a `DOCKER_HOST` that names a daemon over the network;
+ * - can connect to a socket of Docker, LXD, Incus, Podman, containerd or libvirt ({@link DAEMON_SOCKETS}), to the
+ *   signer's rootless Docker daemon at `/run/user/<uid>/docker.sock`, or to a `unix://` socket in `DOCKER_HOST`, unless
+ *   that socket is its own rootless Docker daemon's at `/run/user/<its uid>/docker.sock`; or has a `DOCKER_HOST` that
+ *   names a daemon over the network;
  * - can list, enter or write to the signer's runtime directory `/run/user/<uid>`;
  * - is the account that owns a named directory, or shares a home directory or a group with it.
  *
@@ -29,16 +33,17 @@
  * `Defaults:<account> listpw=never` lets `sudo -n -l` say that the account may run nothing, and list a right that needs
  * a password where there is one.
  *
- * What it does not prove: anything about directories above a named directory's parent; that a Docker socket the
- * account owns is its own rootless daemon, which is assumed; that no program the account can run is setuid root or
- * carries a file capability that reads past permissions (`cap_dac_read_search`, `cap_dac_override`), since no program
- * is probed; and anything about a process that runs with other groups or capabilities than the command was run with,
- * so run it the way the runner's jobs run.
+ * What it does not prove: anything about directories above a named directory's parent; that no program the account
+ * can run is setuid or setgid, or carries a file capability that reads past permissions (`cap_dac_read_search`,
+ * `cap_dac_override`), since no program is probed, which the line it prints on a pass says; and anything about a
+ * process that runs with other capabilities than the command was run with, so run it the way the runner's jobs run.
  *
  * A path that the account under test cannot reach looks the same whether or not it exists, so the command also runs
  * the other way: with `--expect-signer`, run as the signer, it exits 1 unless every named directory exists, belongs to
  * the account running it, is named by its real path and not through a link, and can be listed, and every file below it
- * can be read. A mistyped path fails there.
+ * can be read, has one name only, and is not reached through a link that leaves the named directories. A mistyped path
+ * fails there, and so does a key that the runner's account could reach by another path, which the runner's own run
+ * never sees behind a directory it cannot list.
  *
  * It exits 0 with no finding, 1 with any, and 2 for a wrong command line. It runs on Linux, where `getent` and `id`
  * answer for the account database.
@@ -53,12 +58,31 @@ import { parseArgs } from 'node:util'
 
 /**
  * The groups whose members are root in practice: {@link SUDO_GROUPS} grant `sudo`, `disk` reads and writes the disks
- * below every file, and the rest hand out a root-run daemon.
+ * below every file, `root` is the group of root's own files, and the rest hand out a root-run daemon.
  */
-export const PRIVILEGED_GROUPS: readonly string[] = ['sudo', 'wheel', 'admin', 'docker', 'lxd', 'incus-admin', 'libvirt', 'disk']
+export const PRIVILEGED_GROUPS: readonly string[] = ['sudo', 'wheel', 'admin', 'docker', 'lxd', 'incus-admin', 'libvirt', 'disk', 'root']
 
 /** The {@link PRIVILEGED_GROUPS} that a usual `sudoers` file grants `sudo` to. */
 export const SUDO_GROUPS: readonly string[] = ['sudo', 'wheel', 'admin']
+
+/**
+ * Where a daemon that runs as root listens on a usual machine: Docker, LXD from its snap and its package, Incus,
+ * Podman, containerd and libvirt. Whoever can connect to one is root in practice.
+ */
+export const DAEMON_SOCKETS: readonly string[] = [
+  '/var/run/docker.sock',
+  '/run/docker.sock',
+  '/var/snap/lxd/common/lxd/unix.socket',
+  '/var/lib/lxd/unix.socket',
+  '/var/lib/incus/unix.socket',
+  '/run/podman/podman.sock',
+  '/run/containerd/containerd.sock',
+  '/var/run/libvirt/libvirt-sock',
+  '/run/libvirt/libvirt-sock',
+]
+
+/** A rootless Docker daemon's socket, by name in its account's runtime directory. */
+const ROOTLESS_DOCKER_SOCKET = 'docker.sock'
 
 /** The entries one run looks at below the named directories before it stops and says so. */
 const WALK_LIMIT = 10_000
@@ -101,8 +125,8 @@ export interface AccountView {
   readonly account: Account
   /** The groups of the running process, which keep an earlier membership until the account next signs in. */
   readonly processGroups: readonly Group[]
-  /** Paths where a Docker daemon may listen. */
-  readonly dockerSockets: readonly string[]
+  /** Paths where a daemon may listen: {@link DAEMON_SOCKETS} and a Unix socket `DOCKER_HOST` names. */
+  readonly daemonSockets: readonly string[]
   /**
    * Where an account's sessions keep their runtime files, a rootless Docker daemon's socket among them.
    * @param uid - the account's number.
@@ -144,9 +168,10 @@ export type FindingCode
     | 'walk-limit'
     | 'root-account'
     | 'privileged-group'
+    | 'groups-differ'
     | 'sudo-right'
     | 'sudo-unclear'
-    | 'docker-socket'
+    | 'daemon-socket'
     | 'signer-runtime'
     | 'signer-unknown'
     | 'same-account'
@@ -235,6 +260,16 @@ function open(path: string, flags: number): void {
 function within(inner: string, outer: string): boolean {
   const path = relative(outer, inner)
   return path === '' || (!path.startsWith('..') && !isAbsolute(path))
+}
+
+/**
+ * Name a set of groups, the same way whatever their order.
+ * @param groups - the groups.
+ * @returns each group once as `name (gid)`, sorted by number and joined by commas.
+ */
+function groupNames(groups: readonly Group[]): string {
+  const byGid = new Map(groups.map(group => [group.gid, group.name]))
+  return [...byGid].sort(([left], [right]) => left - right).map(([gid, name]) => `${name} (${String(gid)})`).join(', ')
 }
 
 /**
@@ -371,13 +406,14 @@ function ownerNear(directory: string, view: AccountView): { readonly uid: number
 }
 
 /**
- * The Docker sockets among some paths that the account under test can connect to and whose daemon is not its own.
- * @param paths - where a Docker daemon may listen.
+ * The sockets among some paths that the account under test can connect to and whose daemon is not its own.
+ * @param paths - where a daemon may listen.
  * @param view - the account view.
  * @param findings - where findings go.
  */
-function probeDockerSockets(paths: readonly string[], view: AccountView, findings: Findings): void {
-  const { name } = view.account
+function probeDaemonSockets(paths: readonly string[], view: AccountView, findings: Findings): void {
+  const { name, uid } = view.account
+  const own = join(view.runtimeDirectory(uid), ROOTLESS_DOCKER_SOCKET)
   const seen = new Set<string>()
   for (const path of paths) {
     const status = statOf(path)
@@ -390,11 +426,16 @@ function probeDockerSockets(paths: readonly string[], view: AccountView, finding
     if (!status.isSocket() || seen.has(id)) continue
     seen.add(id)
     const owner = view.ownerOf(path)
-    // A socket the account owns is taken to be its own rootless daemon, which gives it nothing it does not have.
-    if (owner === view.account.uid) continue
-    const daemon = owner === 0 ? 'root' : owner === undefined ? 'an account that cannot be told' : `uid ${String(owner)}`
+    // The account's own rootless Docker daemon gives it nothing it does not have. It listens in the account's runtime
+    // directory and nowhere else, so a socket the account owns at any other path may be another account's daemon.
+    if (owner === uid && path === own) continue
+    const daemon = owner === 0
+      ? 'root'
+      : owner === uid
+        ? `an account that cannot be told: ${name} owns the socket, and its own rootless Docker daemon listens at ${own}`
+        : owner === undefined ? 'an account that cannot be told' : `uid ${String(owner)}`
     // Connecting to a socket needs write permission on it.
-    findings.settle(probe(() => accessSync(path, constants.W_OK)), 'docker-socket', `${name} can reach the Docker socket ${path}, whose daemon runs as ${daemon}`, `reaching the Docker socket ${path}`)
+    findings.settle(probe(() => accessSync(path, constants.W_OK)), 'daemon-socket', `${name} can reach the socket ${path}, whose daemon runs as ${daemon}`, `reaching the socket ${path}`)
   }
 }
 
@@ -420,7 +461,7 @@ function probeRuntimeDirectory(signer: Account, view: AccountView, findings: Fin
   if (listed === 'allowed') findings.add('signer-runtime', `${name} can list ${whose}`)
   findings.settle(probe(() => accessSync(directory, constants.X_OK)), 'signer-runtime', `${name} can enter ${whose}, so it reaches every socket there that its mode allows`, `entering ${directory}`)
   findings.settle(probe(() => accessSync(directory, constants.W_OK)), 'signer-runtime', `${name} can write to ${whose}`, `writing to ${directory}`)
-  probeDockerSockets([join(directory, 'docker.sock')], view, findings)
+  probeDaemonSockets([join(directory, ROOTLESS_DOCKER_SOCKET)], view, findings)
   return true
 }
 
@@ -457,6 +498,9 @@ export function checkRunner(directories: readonly string[], view: AccountView): 
     const why = SUDO_GROUPS.includes(name) ? 'grants sudo' : 'is root-equivalent'
     findings.add('privileged-group', `${account.name} is in the group ${name}, which ${why}`)
   }
+  // The file probes run with the process's groups; a group only the database holds opens files to the next session.
+  const [database, running] = [groupNames(account.groups), groupNames(view.processGroups)]
+  if (database !== running) findings.add('groups-differ', `the account database puts ${account.name} in the groups ${database}, and this process holds ${running}, so the probes do not show what ${account.name}'s next session reaches; start a new session as ${account.name} and run the check again`)
 
   const sudo = view.sudo()
   if (sudo === 'rights') findings.add('sudo-right', `${account.name} has a sudo right: sudo -n -l lists one`)
@@ -464,8 +508,8 @@ export function checkRunner(directories: readonly string[], view: AccountView): 
   // A right that needs the account's password is a right: whoever runs as the account may come to hold the password.
   if (sudo === 'password') findings.add('sudo-right', `sudo asks ${account.name} for a password before it lists anything, so a sudo right that needs that password is not ruled out; let sudo answer ${account.name} without one (sudoers: Defaults:${account.name} listpw=never) and run the check again`)
 
-  if (view.remoteDocker !== undefined) findings.add('docker-socket', `DOCKER_HOST gives ${account.name} the daemon ${view.remoteDocker} over the network, and the account that daemon runs as cannot be told`)
-  probeDockerSockets(view.dockerSockets, view, findings)
+  if (view.remoteDocker !== undefined) findings.add('daemon-socket', `DOCKER_HOST gives ${account.name} the daemon ${view.remoteDocker} over the network, and the account that daemon runs as cannot be told`)
+  probeDaemonSockets(view.daemonSockets, view, findings)
 
   const signers = new Map<number, Account>()
   for (const directory of named) {
@@ -498,7 +542,7 @@ export function checkRunner(directories: readonly string[], view: AccountView): 
   const signerNames = [...signers.values()].map(signer => signer.name).join(', ')
   return {
     findings: findings.list,
-    passed: `${account.name} (uid ${String(account.uid)}) cannot list, enter or write to ${counted(named.length, 'named directory', 'named directories')}, or list or write to a parent of one; it is in none of the groups ${PRIVILEGED_GROUPS.join(', ')}; ${sudoPassed}; it reaches no Docker socket of another account; it shares no home directory or group with ${signerNames}; and ${runtime.join(', and ')}`,
+    passed: `${account.name} (uid ${String(account.uid)}) cannot list, enter or write to ${counted(named.length, 'named directory', 'named directories')}, or list or write to a parent of one; it is in none of the groups ${PRIVILEGED_GROUPS.join(', ')}; ${sudoPassed}; it reaches no daemon socket of another account; it shares no home directory or group with ${signerNames}; and ${runtime.join(', and ')}. Not proved: that no program ${account.name} can run is setuid, setgid or carries a file capability, since no program is probed`,
   }
 }
 
@@ -529,8 +573,16 @@ export function checkSigner(directories: readonly string[], view: AccountView): 
       const status = statOf(path)
       if (status === 'denied' || 'error' in status) {
         findings.add('signer-unreadable', `${account.name} cannot read ${path}`)
+        continue
+      }
+      // The runner's run stops at the named directories it cannot list, so it never probes what a link there leads to.
+      const real = entry.isSymbolicLink() ? canonical(path) : path
+      if (!named.some(root => within(real, root))) {
+        findings.add('signer-linked', `${path} is a link to ${real}, outside the named directories, where the runner's account was not probed; name its directory too, or remove the link`)
       } else if (status.isDirectory()) {
         if (!entry.isSymbolicLink()) walk(path)
+      } else if (status.isFile() && status.nlink > 1) {
+        findings.add('signer-linked', `${path} has ${String(status.nlink)} names (hard links), and the runner's account was not probed at the others; keep one name`)
       } else if (probe(status.isFile() ? () => open(path, constants.O_RDONLY) : () => accessSync(path, constants.R_OK)) === 'allowed') {
         files += 1
       } else {
@@ -672,7 +724,7 @@ export function systemView(): AccountView {
   return {
     account,
     processGroups: [...new Set([...process.getgid === undefined ? [] : [process.getgid()], ...process.getgroups?.() ?? []])].map(groupOf),
-    dockerSockets: ['/var/run/docker.sock', '/run/docker.sock', ...docker.socket === undefined ? [] : [docker.socket]],
+    daemonSockets: [...DAEMON_SOCKETS, ...docker.socket === undefined ? [] : [docker.socket]],
     remoteDocker: docker.remote,
     runtimeDirectory: uid => `/run/user/${String(uid)}`,
     accountOf,

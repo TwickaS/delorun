@@ -4,12 +4,12 @@
  * finding is shown to fail the check by itself. The accounts, their groups, the `sudo` answer and the owners are the
  * view's; the file probes are real, against modes the spec sets, so no `sudo`, account or key of this machine is used.
  */
-import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, linkSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
-import { checkRunner, checkSigner, dockerHost, main, passwdEntry, PRIVILEGED_GROUPS, SUDO_GROUPS, sudoAnswer, type Account, type AccountView, type Group } from '../scripts/runner-isolation.ts'
+import { checkRunner, checkSigner, DAEMON_SOCKETS, dockerHost, main, passwdEntry, PRIVILEGED_GROUPS, SUDO_GROUPS, sudoAnswer, type Account, type AccountView, type Group } from '../scripts/runner-isolation.ts'
 
 const RUNNER_GROUP: Group = { gid: 2001, name: 'runner' }
 const SIGNER_GROUP: Group = { gid: 2002, name: 'signer' }
@@ -67,7 +67,7 @@ function modes(paths: Readonly<Record<string, number>>): void {
 
 /**
  * The runner's view of a layout: its own account, the signer as the owner of everything in the signer's home, no
- * `sudo` on the machine and no Docker socket.
+ * `sudo` on the machine and no daemon socket.
  * @param at - the layout.
  * @param overrides - what a case changes.
  * @returns the view.
@@ -76,7 +76,7 @@ function runnerView(at: Layout, overrides: Partial<AccountView> = {}): AccountVi
   return {
     account: at.runner,
     processGroups: at.runner.groups,
-    dockerSockets: [],
+    daemonSockets: [],
     remoteDocker: undefined,
     runtimeDirectory: uid => join(at.root, 'run/user', String(uid)),
     accountOf: uid => uid === at.signer.uid ? at.signer : uid === at.runner.uid ? at.runner : undefined,
@@ -132,6 +132,7 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     expect(report.passed).toContain('runner (uid 2001) cannot list, enter or write to 1 named directory')
     expect(report.passed).toContain('shares no home directory or group with signer')
     expect(report.passed).toContain('signer has no runtime directory now, so no socket in one was probed')
+    expect(report.passed).toContain('Not proved: that no program runner can run is setuid, setgid or carries a file capability')
   })
 
   it('fails when the runner can list a signer directory', (test) => {
@@ -275,7 +276,7 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     const view: AccountView = {
       account: { name: 'runner', uid: 2001, home: '/nonexistent/runner', groups: [RUNNER_GROUP, { gid: 990, name }] },
       processGroups: [RUNNER_GROUP],
-      dockerSockets: [],
+      daemonSockets: [],
       remoteDocker: undefined,
       runtimeDirectory: () => '/nonexistent/run',
       accountOf: () => undefined,
@@ -283,11 +284,13 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
       sudo: () => 'absent',
     }
     const report = checkRunner([], view)
-    expect(report.findings).toEqual([{ code: 'privileged-group', text: `runner is in the group ${name}, which ${SUDO_GROUPS.includes(name) ? 'grants sudo' : 'is root-equivalent'}` }])
+    expect(report.findings[0]).toEqual({ code: 'privileged-group', text: `runner is in the group ${name}, which ${SUDO_GROUPS.includes(name) ? 'grants sudo' : 'is root-equivalent'}` })
+    expect(codes(report)).toEqual(['privileged-group', 'groups-differ'])
+    expect(codes(checkRunner([], { ...view, processGroups: view.account.groups }))).toEqual(['privileged-group'])
   })
 
-  it('counts admin among the groups that grant sudo, and incus-admin and disk among the root-equivalent ones', () => {
-    expect(PRIVILEGED_GROUPS).toEqual(['sudo', 'wheel', 'admin', 'docker', 'lxd', 'incus-admin', 'libvirt', 'disk'])
+  it('counts admin among the groups that grant sudo, and incus-admin, disk and root among the root-equivalent ones', () => {
+    expect(PRIVILEGED_GROUPS).toEqual(['sudo', 'wheel', 'admin', 'docker', 'lxd', 'incus-admin', 'libvirt', 'disk', 'root'])
     expect(SUDO_GROUPS).toEqual(['sudo', 'wheel', 'admin'])
   })
 
@@ -295,14 +298,28 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     const view: AccountView = {
       account: { name: 'runner', uid: 2001, home: '/nonexistent/runner', groups: [RUNNER_GROUP] },
       processGroups: [RUNNER_GROUP, { gid: 990, name }],
-      dockerSockets: [],
+      daemonSockets: [],
       remoteDocker: undefined,
       runtimeDirectory: () => '/nonexistent/run',
       accountOf: () => undefined,
       ownerOf: () => undefined,
       sudo: () => 'absent',
     }
-    expect(codes(checkRunner([], view))).toEqual(['privileged-group'])
+    expect(codes(checkRunner([], view))).toEqual(['privileged-group', 'groups-differ'])
+  })
+
+  it('fails when the account database and the running process hold different groups, either way round', (test) => {
+    const at = layout(test)
+    const releasers: Group = { gid: 2100, name: 'releasers' }
+    const granted = checkRunner([at.keys], runnerView(at, { account: { ...at.runner, groups: [RUNNER_GROUP, releasers] } }))
+    expect(granted.findings).toEqual([{
+      code: 'groups-differ',
+      text: 'the account database puts runner in the groups runner (2001), releasers (2100), and this process holds runner (2001), so the probes do not show what runner\'s next session reaches; start a new session as runner and run the check again',
+    }])
+    const kept = checkRunner([at.keys], runnerView(at, { processGroups: [releasers, RUNNER_GROUP] }))
+    expect(codes(kept)).toEqual(['groups-differ'])
+    const same = checkRunner([at.keys], runnerView(at, { account: { ...at.runner, groups: [RUNNER_GROUP, releasers] }, processGroups: [releasers, RUNNER_GROUP, releasers] }))
+    expect(same.findings).toEqual([])
   })
 
   it('fails when sudo lists a right, and when its answer cannot be read', (test) => {
@@ -341,29 +358,60 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     const at = layout(test)
     const socket = join(at.root, 'docker.sock')
     await listen(test, socket)
-    const sockets = { dockerSockets: [socket, join(at.root, 'absent.sock'), socket] }
+    const sockets = { daemonSockets: [socket, join(at.root, 'absent.sock'), socket] }
     const root = checkRunner([at.keys], runnerView(at, sockets))
-    expect(root.findings).toEqual([{ code: 'docker-socket', text: `runner can reach the Docker socket ${socket}, whose daemon runs as root` }])
+    expect(root.findings).toEqual([{ code: 'daemon-socket', text: `runner can reach the socket ${socket}, whose daemon runs as root` }])
     const other = checkRunner([at.keys], runnerView(at, { ...sockets, ownerOf: path => path === socket ? 2002 : runnerView(at).ownerOf(path) }))
-    expect(other.findings).toEqual([{ code: 'docker-socket', text: `runner can reach the Docker socket ${socket}, whose daemon runs as uid 2002` }])
+    expect(other.findings).toEqual([{ code: 'daemon-socket', text: `runner can reach the socket ${socket}, whose daemon runs as uid 2002` }])
     const untold = checkRunner([at.keys], runnerView(at, { ...sockets, ownerOf: path => path === socket ? undefined : runnerView(at).ownerOf(path) }))
-    expect(untold.findings).toEqual([{ code: 'docker-socket', text: `runner can reach the Docker socket ${socket}, whose daemon runs as an account that cannot be told` }])
+    expect(untold.findings).toEqual([{ code: 'daemon-socket', text: `runner can reach the socket ${socket}, whose daemon runs as an account that cannot be told` }])
   })
 
   it('fails when DOCKER_HOST names a daemon over the network', (test) => {
     const at = layout(test)
     const report = checkRunner([at.keys], runnerView(at, { remoteDocker: 'tcp://192.0.2.1:2376' }))
-    expect(report.findings).toEqual([{ code: 'docker-socket', text: 'DOCKER_HOST gives runner the daemon tcp://192.0.2.1:2376 over the network, and the account that daemon runs as cannot be told' }])
+    expect(report.findings).toEqual([{ code: 'daemon-socket', text: 'DOCKER_HOST gives runner the daemon tcp://192.0.2.1:2376 over the network, and the account that daemon runs as cannot be told' }])
   })
 
-  it('passes over the runner\'s own rootless Docker socket and over one it cannot connect to', async (test) => {
+  it('passes over the runner\'s own rootless Docker socket in its runtime directory, and over a socket it cannot connect to', async (test) => {
     const at = layout(test)
-    const socket = join(at.root, 'docker.sock')
+    const runtime = join(at.root, 'run/user', String(at.runner.uid))
+    mkdirSync(runtime, { recursive: true })
+    const socket = join(runtime, 'docker.sock')
     await listen(test, socket)
-    const own = runnerView(at, { dockerSockets: [socket], ownerOf: path => path === socket ? at.runner.uid : runnerView(at).ownerOf(path) })
+    const own = runnerView(at, { daemonSockets: [socket], ownerOf: path => path === socket ? at.runner.uid : runnerView(at).ownerOf(path) })
     expect(checkRunner([at.keys], own).findings).toEqual([])
     chmodSync(socket, 0o000)
-    expect(checkRunner([at.keys], runnerView(at, { dockerSockets: [socket] })).findings).toEqual([])
+    expect(checkRunner([at.keys], runnerView(at, { daemonSockets: [socket] })).findings).toEqual([])
+  })
+
+  it('fails on a socket the runner owns anywhere but its own rootless Docker socket, such as a system socket handed to it', async (test) => {
+    const at = layout(test)
+    const runtime = join(at.root, 'run/user', String(at.runner.uid))
+    mkdirSync(runtime, { recursive: true })
+    const [system, beside] = [join(at.root, 'docker.sock'), join(runtime, 'podman.sock')]
+    await listen(test, system)
+    await listen(test, beside)
+    const view = runnerView(at, { daemonSockets: [system, beside], ownerOf: path => path === system || path === beside ? at.runner.uid : runnerView(at).ownerOf(path) })
+    const own = join(runtime, 'docker.sock')
+    expect(checkRunner([at.keys], view).findings).toEqual([
+      { code: 'daemon-socket', text: `runner can reach the socket ${system}, whose daemon runs as an account that cannot be told: runner owns the socket, and its own rootless Docker daemon listens at ${own}` },
+      { code: 'daemon-socket', text: `runner can reach the socket ${beside}, whose daemon runs as an account that cannot be told: runner owns the socket, and its own rootless Docker daemon listens at ${own}` },
+    ])
+  })
+
+  it('looks for the sockets of Docker, LXD, Incus, Podman, containerd and libvirt', () => {
+    expect(DAEMON_SOCKETS).toEqual([
+      '/var/run/docker.sock',
+      '/run/docker.sock',
+      '/var/snap/lxd/common/lxd/unix.socket',
+      '/var/lib/lxd/unix.socket',
+      '/var/lib/incus/unix.socket',
+      '/run/podman/podman.sock',
+      '/run/containerd/containerd.sock',
+      '/var/run/libvirt/libvirt-sock',
+      '/run/libvirt/libvirt-sock',
+    ])
   })
 
   it('fails when the runner can reach the signer\'s rootless Docker socket in the signer\'s runtime directory', async (test) => {
@@ -379,13 +427,13 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
       { code: 'signer-runtime', text: `runner can list ${runtime}, signer's runtime directory` },
       { code: 'signer-runtime', text: `runner can enter ${runtime}, signer's runtime directory, so it reaches every socket there that its mode allows` },
       { code: 'signer-runtime', text: `runner can write to ${runtime}, signer's runtime directory` },
-      { code: 'docker-socket', text: `runner can reach the Docker socket ${socket}, whose daemon runs as uid 2002` },
+      { code: 'daemon-socket', text: `runner can reach the socket ${socket}, whose daemon runs as uid 2002` },
     ])
     // Entered but not listed: the socket is reached by its name.
     chmodSync(runtime, 0o100)
     expect(checkRunner([at.keys], view).findings).toEqual([
       { code: 'signer-runtime', text: `runner can enter ${runtime}, signer's runtime directory, so it reaches every socket there that its mode allows` },
-      { code: 'docker-socket', text: `runner can reach the Docker socket ${socket}, whose daemon runs as uid 2002` },
+      { code: 'daemon-socket', text: `runner can reach the socket ${socket}, whose daemon runs as uid 2002` },
     ])
   })
 
@@ -423,10 +471,12 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     const shared: Group = { gid: 100, name: 'users' }
     const signer = { ...at.signer, groups: [SIGNER_GROUP, shared] }
     const accountOf = (uid: number): Account | undefined => uid === signer.uid ? signer : undefined
+    const both = checkRunner([at.keys], runnerView(at, { accountOf, account: { ...at.runner, groups: [RUNNER_GROUP, shared] }, processGroups: [RUNNER_GROUP, shared] }))
+    expect(both.findings).toEqual([{ code: 'shared-group', text: 'runner and signer are both in the group users' }])
     const database = checkRunner([at.keys], runnerView(at, { accountOf, account: { ...at.runner, groups: [RUNNER_GROUP, shared] } }))
-    expect(database.findings).toEqual([{ code: 'shared-group', text: 'runner and signer are both in the group users' }])
+    expect(codes(database)).toEqual(['groups-differ', 'shared-group'])
     const running = checkRunner([at.keys], runnerView(at, { accountOf, processGroups: [RUNNER_GROUP, shared] }))
-    expect(codes(running)).toEqual(['shared-group'])
+    expect(codes(running)).toEqual(['groups-differ', 'shared-group'])
   })
 
   it('fails when a named directory belongs to the account under test', (test) => {
@@ -501,6 +551,40 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     const link = join(at.signerHome, 'current')
     symlinkSync(at.keys, link)
     expect(checkSigner([link], view).findings).toEqual([{ code: 'signer-linked', text: `${link} is reached through a link; name its real path ${at.keys}, which is the one the runner's account must be refused` }])
+  })
+
+  it('fails on a link to a file or a directory outside the named directories, which the runner\'s run never probes', (test) => {
+    const at = layout(test)
+    const view = signerView(at)
+    const outside = join(at.root, 'opt/release')
+    mkdirSync(join(outside, 'state'), { recursive: true })
+    writeFileSync(join(outside, 'targets.pem'), 'not a key\n')
+    symlinkSync(join(outside, 'targets.pem'), join(at.keys, 'linked.pem'))
+    symlinkSync(join(outside, 'state'), join(at.keys, 'linked-state'))
+    expect(checkSigner([at.keys], view).findings).toEqual([
+      { code: 'signer-linked', text: `${join(at.keys, 'linked-state')} is a link to ${join(outside, 'state')}, outside the named directories, where the runner's account was not probed; name its directory too, or remove the link` },
+      { code: 'signer-linked', text: `${join(at.keys, 'linked.pem')} is a link to ${join(outside, 'targets.pem')}, outside the named directories, where the runner's account was not probed; name its directory too, or remove the link` },
+    ])
+    expect(main(['--expect-signer', at.keys], () => view, () => undefined)).toBe(1)
+    // Naming the directory the links lead to brings it under both runs.
+    expect(checkSigner([at.keys, outside], { ...view, ownerOf: path => path === outside ? at.signer.uid : view.ownerOf(path) }).findings).toEqual([])
+  })
+
+  it('passes over a link that stays inside the named directories', (test) => {
+    const at = layout(test)
+    const view = signerView(at)
+    symlinkSync(at.key, join(at.keys, 'current.pem'))
+    symlinkSync(join(at.keys, 'state'), join(at.keys, 'current-state'))
+    expect(checkSigner([at.keys], view).findings).toEqual([])
+  })
+
+  it('fails on a file with a second name, wherever that name is', (test) => {
+    const at = layout(test)
+    const view = signerView(at)
+    mkdirSync(join(at.root, 'srv'))
+    linkSync(at.key, join(at.root, 'srv/targets.pem'))
+    expect(checkSigner([at.keys], view).findings).toEqual([{ code: 'signer-linked', text: `${at.key} has 2 names (hard links), and the runner's account was not probed at the others; keep one name` }])
+    expect(main(['--expect-signer', at.keys], () => view, () => undefined)).toBe(1)
   })
 
   it('fails on a directory that belongs to another account', (test) => {
