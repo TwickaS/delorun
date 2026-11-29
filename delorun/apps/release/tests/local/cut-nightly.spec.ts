@@ -389,7 +389,7 @@ describe('the plan with --dry-run', () => {
     writeState(state, '0.1.0-preview.4')
     const printed: string[] = []
     vi.spyOn(console, 'log').mockImplementation((line: string) => printed.push(line))
-    test.onTestFinished(() => vi.restoreAllMocks())
+    test.onTestFinished(() => { vi.restoreAllMocks() })
     const args = ['--version', '1.0.0-nightly.1', '--channel', join(dirname(work), 'channel'), '--state', state, '--keys', keys, '--root', root, '--commit', 'main', '--work', work, '--dry-run']
     expect(await main(args)).toBe(1)
     expect(printed.join('\n')).toContain(`cut-nightly: refused before the first step: the timestamp signer's state ${state} last signed 0.1.0-preview.4, which is not a nightly`)
@@ -401,7 +401,7 @@ describe('the plan with --dry-run', () => {
     const { keys, root, state, work } = harness(test)
     const printed: string[] = []
     vi.spyOn(console, 'log').mockImplementation((line: string) => printed.push(line))
-    test.onTestFinished(() => vi.restoreAllMocks())
+    test.onTestFinished(() => { vi.restoreAllMocks() })
     const args = ['--version', '1.0.0-nightly.1', '--channel', join(dirname(work), 'channel'), '--state', state, '--keys', keys, '--root', root, '--commit', 'main', '--work', work, '--dry-run']
     expect(await main(args)).toBe(1)
     expect(printed.join('\n')).toContain('pass --first for the first nightly')
