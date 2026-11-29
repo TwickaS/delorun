@@ -29,7 +29,7 @@ Delorun's [charter](../../../CHARTER.md) makes these promises, and every stage k
 - **Yours to change.** Settings, plugins, the studio and the core code can all be changed. Your changes survive updates, or you are shown before an update which do not and why.
 - **A way back.** Every change, yours or official, can be reverted. A harness that fails to start returns to the last one that worked, and you can repair what broke from inside Delorun.
 - **One informed decision.** Agents work freely where they are confined. You are asked once, where you can see what you are deciding, and only your own words start a change to your harness.
-- **Nothing leaves your machine unless you choose it.** Delorun has no telemetry, and sharing a change is always your act.
+- **Nothing leaves your machine unless you choose it.** Delorun has no telemetry of its own, upstream's analytics stay off unless you turn them on, and sharing a change is always your act.
 - **Your model, your platform.** No model provider is built in or preferred, and local models are first class. By `1.0.0`, Linux, macOS on Apple silicon, Windows and the desktop app are all supported; today Delorun runs on Linux and on Windows through WSL2.
 - **Honest claims.** A protection is called enforced only where a test proves it, and what is experimental says so.
 - **Plugins survive updates.** A plugin that ran on `1.0.0` runs on every `1.x`, and DeepSeek Harness plugins run through one compatibility layer.
