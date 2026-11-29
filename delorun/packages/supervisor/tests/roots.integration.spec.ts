@@ -233,6 +233,27 @@ describe('an existing workspace', () => {
     expect(state.calls.some(call => call.startsWith('POST /containers/create'))).toBe(false)
   })
 
+  it('supervisor-image-unlisted: while the inspection found the S2 image unlisted, a create is refused with the image check\'s code, creating nothing', async () => {
+    temp = await tempHome()
+    const parent = made(join(temp.outside, 'projects'))
+    await writeProtectedFile(join(temp.home, SUPERVISOR_ROOTS_FILE), JSON.stringify({ v: 1, parents: [parent] }))
+    const state: FakeEngineState = { containers: new Map(), calls: [] }
+    const detail = 'the image the engine holds records none of the listed digests'
+    const workspaces = await fakeWorkspaces(temp.home, state, homedir(), ABSENT_DIGEST, undefined, { imageRefusal: { code: 'IMAGE_NOT_IN_MANIFEST', detail } })
+    expect(await refusal(async () => workspaces.handle(create('w', made(join(parent, 'w')))))).toMatchObject({ code: 'IMAGE_NOT_IN_MANIFEST', detail })
+    expect(state.calls.filter(call => call.startsWith('POST '))).toEqual([])
+  })
+
+  it('a pull that failed during the inspection refuses a create with IMAGE_PULL_FAILED, creating nothing', async () => {
+    temp = await tempHome()
+    const parent = made(join(temp.outside, 'projects'))
+    await writeProtectedFile(join(temp.home, SUPERVISOR_ROOTS_FILE), JSON.stringify({ v: 1, parents: [parent] }))
+    const state: FakeEngineState = { containers: new Map(), calls: [] }
+    const pulled = await fakeWorkspaces(temp.home, state, homedir(), undefined, undefined, { imageRefusal: { code: 'IMAGE_PULL_FAILED' } })
+    expect(await refusal(async () => pulled.handle(create('w', made(join(parent, 'w')))))).toMatchObject({ code: 'IMAGE_PULL_FAILED' })
+    expect(state.calls.filter(call => call.startsWith('POST '))).toEqual([])
+  })
+
   it('refuses credential forwarding before it resolves the root', async () => {
     const { workspaces } = await setUp()
     expect((await refusal(async () => workspaces.handle(create('w', '/', 'token')))).code).toBe('SHAPE_UNAVAILABLE')

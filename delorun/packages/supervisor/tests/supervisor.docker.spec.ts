@@ -184,7 +184,8 @@ describe.skipIf(!dockerUp)('the supervisor against the active Docker engine', { 
     const root = join(parent, 'w')
     mkdirSync(root)
     const response = await send(socket, { v: 1, token, op: 'workspace.create', args: { workspaceId: 'w', root, preset: 'small', egress: 'none', allowlistAdditions: [], credentials: 'none' } })
-    // Where S2 is not offered, the shape refusal comes first; the probe's refusal of the image still shows.
+    // On Docker Desktop, S2's transport refusal comes first; on any other engine the image check's own refusal is the
+    // answer. Either way the probe's refusal of the image still shows.
     const offered = running?.supervisor.current.docker?.engine !== 'docker-desktop'
     expect(response).toMatchObject({ ok: false, error: offered ? 'IMAGE_NOT_IN_MANIFEST' : 'SHAPE_UNAVAILABLE' })
     expect(running?.supervisor.current.shapes.s2).toMatchObject({ available: false })

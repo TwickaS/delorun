@@ -370,8 +370,8 @@ describe('the mounts and the network a workspace container is created with', () 
     // The helper's directory is read-only, so nothing the workspace runs can add to it, rename anything in it or
     // replace it; the channel below it is the one host path it may write, which is where the helper's sockets go.
     expect(state.containers.get(names.container)?.Mounts).toEqual(expect.arrayContaining([
-      expect.objectContaining({ Source: helperDirectory(), Destination: HELPER_SOCKET_DIR, ReadOnly: true }),
-      expect.objectContaining({ Source: join(helperDirectory(), 'channel'), Destination: HELPER_CHANNEL_DIR, ReadOnly: false }),
+      expect.objectContaining({ Source: helperDirectory(), Destination: HELPER_SOCKET_DIR, RW: false }),
+      expect.objectContaining({ Source: join(helperDirectory(), 'channel'), Destination: HELPER_CHANNEL_DIR, RW: true }),
     ]))
     // The bridge driver's isolated gateway mode is asked for at creation: an engine that applies it gives the internal
     // network's bridge no host address, so the container has none of the machine's services to reach.

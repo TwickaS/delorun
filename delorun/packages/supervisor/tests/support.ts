@@ -25,6 +25,7 @@ import {
   type CreateBody,
   type Engine,
   type ImagePull,
+  type ImageRefusal,
   type InspectRecord,
   type SupervisorLog,
   type SupervisorTiming,
@@ -221,7 +222,8 @@ export function appliedRecord(body: CreateBody): InspectRecord {
     Config: { Image: body.Image, User: body.User, Labels: body.Labels, Env: body.Env },
     State: { Status: 'created', Running: false },
     HostConfig: { ...body.HostConfig },
-    Mounts: body.HostConfig.Mounts.map(mount => ({ Type: 'bind', Source: mount.Source, Destination: mount.Target, ReadOnly: mount.ReadOnly })),
+    // An inspect record states each mount's mode as `RW`, never as the body's `ReadOnly`.
+    Mounts: body.HostConfig.Mounts.map(mount => ({ Type: 'bind', Source: mount.Source, Destination: mount.Target, RW: !mount.ReadOnly })),
     NetworkSettings: { Networks: { [body.HostConfig.NetworkMode]: {} } },
   }
 }
@@ -292,6 +294,11 @@ export interface FakeWorkspaceOptions {
    * limit S2 requires; none when omitted, as a machine that enforces every required limit.
    */
   readonly unenforced?: readonly DockerLimit[]
+  /**
+   * The refusal the inspection's image check raised for S2, which leaves S2 unoffered with `image-unverified` as the
+   * real inspection does; the image verified when omitted.
+   */
+  readonly imageRefusal?: ImageRefusal
 }
 
 /**
@@ -301,7 +308,8 @@ export interface FakeWorkspaceOptions {
  * @param osHome - the OS home the rules compare with; the real one when omitted.
  * @param manifestDigest - the S2 digest the verified manifest lists; the one the fake engine holds when omitted.
  * @param profile - the CLI profile whose labels the workspaces carry.
- * @param options - the limits the machine does not enforce; every required one when omitted.
+ * @param options - the limits the machine does not enforce, every required one when omitted, and the inspection's image
+ *   refusal, none when omitted.
  * @returns the workspace operations.
  */
 export async function fakeWorkspaces(home: string, state: FakeEngineState, osHome: string = homedir(), manifestDigest: OciDigest = FAKE_DIGEST, profile: string = PROFILE, options: FakeWorkspaceOptions = {}): Promise<Workspaces> {
@@ -314,9 +322,10 @@ export async function fakeWorkspaces(home: string, state: FakeEngineState, osHom
     manifest: fixtureManifest(manifestDigest), pull: 'none', seccompDirectory: join(home, 'seccomp'),
     inspection: () => ({
       docker,
-      shapes: shapesOf(docker, undefined, {}),
+      shapes: shapesOf(docker, undefined, options.imageRefusal === undefined ? {} : { s2: options.imageRefusal.code }),
       machine: { cpus: PRESETS.large.cpus, memoryBytes: PRESETS.large.memoryBytes * 2 },
       platform: 'linux/amd64',
+      ...options.imageRefusal === undefined ? {} : { imageRefusals: { s2: options.imageRefusal } },
     }),
   })
 }

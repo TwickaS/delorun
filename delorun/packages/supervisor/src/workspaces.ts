@@ -240,10 +240,20 @@ export class Workspaces {
     return inspection.machine
   }
 
+  /**
+   * Refuse a workspace request while S2 is not offered, with the code that names why: `LIMITS_MISSING` for a limit S2
+   * requires that is not enforced, the image check's own refusal for an unverified image (C9's
+   * `supervisor-image-unlisted`: `IMAGE_NOT_IN_MANIFEST` for a digest the verified manifest does not list), and
+   * `SHAPE_UNAVAILABLE` for any other reason.
+   * @throws {SupervisorError} the refusal.
+   */
   private requireS2(): void {
-    const s2 = this.context.inspection().shapes.s2
+    const inspection = this.context.inspection()
+    const s2 = inspection.shapes.s2
     if (s2.available) return
     if (s2.reason === 'limits-missing') throw new SupervisorError('LIMITS_MISSING', 'a limit S2 requires is not enforced on this machine')
+    const image = inspection.imageRefusals?.s2
+    if (s2.reason === 'image-unverified' && image !== undefined) throw new SupervisorError(image.code, image.detail)
     throw new SupervisorError('SHAPE_UNAVAILABLE', `s2: ${s2.reason ?? 'unavailable'}`)
   }
 

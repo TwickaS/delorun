@@ -117,18 +117,31 @@ export const LIMITS_LABEL = 'delorun.limits'
 /** The files every engine mounts itself, at these destinations. They are the engine's, not a host path a container chose. */
 export const ENGINE_FILE_MOUNTS: readonly string[] = ['/etc/hosts', '/etc/hostname', '/etc/resolv.conf']
 
-/** One bind mount as the records carry it. */
+/**
+ * One mount as a container's inspect record carries it. The record's `Mounts` entries state the mode as `RW`; the
+ * `ReadOnly` field belongs to the create body's `HostConfig.Mounts` and is never in them.
+ */
 export interface MountRecord {
   readonly Type?: string
   readonly Source?: string
   readonly Destination?: string
-  readonly ReadOnly?: boolean
+  readonly RW?: boolean
+}
+
+/**
+ * Whether the container may write through one mount of its inspect record: only a record that says `RW: false` is
+ * read-only, so a record that leaves the mode out counts as writable.
+ * @param mount - one mount of an inspect record.
+ * @returns true unless the record shows the mount read-only.
+ */
+export function writableMount(mount: MountRecord): boolean {
+  return mount.RW !== false
 }
 
 /**
  * Whether one bind is the engine's own copy of a fixed file: its destination is one of {@link ENGINE_FILE_MOUNTS} and
- * the mount itself looks like the engine's copy — read-only, the same path on both sides, or a source named after the
- * file. The destination alone earns nothing; the gates check a mount's source before they ask this.
+ * the mount itself looks like the engine's copy — the same path on both sides, or a source named after the file. A
+ * read-only mode earns nothing either: a read-only bind of another file there would still show the workspace that file. The destination alone earns nothing; the gates check a mount's source before they ask this.
  * @param mount - one mount of an inspect record.
  * @returns true for the engine's own fixed file.
  */
@@ -136,7 +149,7 @@ export function engineFileBind(mount: MountRecord): boolean {
   const source = mount.Source ?? ''
   const destination = mount.Destination ?? ''
   if (!ENGINE_FILE_MOUNTS.includes(destination)) return false
-  return mount.ReadOnly === true || source === destination || basename(source) === basename(destination)
+  return source === destination || basename(source) === basename(destination)
 }
 
 /**
@@ -405,7 +418,7 @@ export interface InspectRecord {
     readonly CgroupnsMode?: string
     readonly Tmpfs?: Readonly<Record<string, string>> | null
   }
-  readonly Mounts?: readonly { readonly Type?: string, readonly Source?: string, readonly Destination?: string, readonly ReadOnly?: boolean }[] | null
+  readonly Mounts?: readonly MountRecord[] | null
   readonly NetworkSettings?: { readonly Networks?: Readonly<Record<string, { readonly Gateway?: string, readonly IPAddress?: string }>> | null }
 }
 
@@ -454,7 +467,7 @@ export function hardeningDifferences(record: InspectRecord, body: CreateBody): {
   // compared like every other setting of the body.
   const writable = body.HostConfig.Mounts
     .filter(mount => mount.ReadOnly)
-    .filter(mount => (record.Mounts ?? []).some(entry => entry.Type === 'bind' && entry.Source === mount.Source && entry.Destination === mount.Target && entry.ReadOnly !== true))
+    .filter(mount => (record.Mounts ?? []).some(entry => entry.Type === 'bind' && entry.Source === mount.Source && entry.Destination === mount.Target && writableMount(entry)))
     .map(mount => `${mount.Source}:${mount.Target} is writable, not read-only`)
   const mounts = [...found.filter(mount => !wanted.includes(mount)), ...wanted.filter(mount => !found.includes(mount)), ...unexpected, ...writable]
   return { mounts, settings }

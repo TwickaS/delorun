@@ -27,6 +27,7 @@ import {
   requireConfined,
   SupervisorError,
   writableBinds,
+  writableMount,
   workspaceBinds,
   type ConfinementExpectation,
   type ConfinementReport,
@@ -65,8 +66,8 @@ const body = (binds = workspaceBinds(ROOT, HELPER)): CreateBody => createBody({
 })
 
 /** A record with one more bind mount than C9 allows. */
-function withMount(record: InspectRecord, source: string, destination: string, extra: { readonly Type?: string, readonly ReadOnly?: boolean } = {}): InspectRecord {
-  return { ...record, Mounts: [...record.Mounts ?? [], { Type: extra.Type ?? 'bind', Source: source, Destination: destination, ...extra.ReadOnly === undefined ? {} : { ReadOnly: extra.ReadOnly } }] }
+function withMount(record: InspectRecord, source: string, destination: string, extra: { readonly Type?: string, readonly RW?: boolean } = {}): InspectRecord {
+  return { ...record, Mounts: [...record.Mounts ?? [], { Type: extra.Type ?? 'bind', Source: source, Destination: destination, ...extra.RW === undefined ? {} : { RW: extra.RW } }] }
 }
 
 /** A record of the container a start left running, which is the record the gate reads after the probes. */
@@ -124,12 +125,29 @@ describe('the mounts C9 allows', () => {
     expect(elsewhere.every(entry => entry.includes("not the workspace root or the helper's socket directory"))).toBe(true)
   })
 
+  it('reads a mount\'s mode from the record\'s RW field, and counts a mount whose record leaves it out as writable', () => {
+    // Docker's container inspect states the mode as `RW`; `ReadOnly` is the create body's field and never in the record.
+    expect(writableMount({ Type: 'bind', Source: HELPER, Destination: HELPER_SOCKET_DIR, RW: false })).toBe(false)
+    expect(writableMount({ Type: 'bind', Source: HELPER, Destination: HELPER_SOCKET_DIR, RW: true })).toBe(true)
+    expect(writableMount({ Type: 'bind', Source: HELPER, Destination: HELPER_SOCKET_DIR })).toBe(true)
+    const record = appliedRecord(body())
+    const unstated = { ...record, Mounts: (record.Mounts ?? []).map(mount => {
+      if (mount.Source !== HELPER) return mount
+      const { RW: _mode, ...unstatedMount } = mount
+      return unstatedMount
+    }) }
+    expect(refusedMounts(unstated, expectation())).toEqual([expect.stringContaining("writable, and the helper's directory is read-only")])
+    expect(hardeningDifferences(unstated, body()).mounts).toEqual([expect.stringContaining('is writable, not read-only')])
+    expect(refusedMounts(record, expectation())).toEqual([])
+    expect(hardeningDifferences(record, body())).toEqual({ mounts: [], settings: [] })
+  })
+
   it('refuses a helper mount the container may write, which is the mount a workspace could add to', () => {
     const record = appliedRecord(body())
-    const writable = { ...record, Mounts: (record.Mounts ?? []).map(mount => mount.Source === HELPER ? { ...mount, ReadOnly: false } : mount) }
+    const writable = { ...record, Mounts: (record.Mounts ?? []).map(mount => mount.Source === HELPER ? { ...mount, RW: true } : mount) }
     expect(refusedMounts(writable, expectation())).toEqual([expect.stringContaining("writable, and the helper's directory is read-only")])
     // The channel below it stays writable: it is where the helper creates its sockets.
-    const channel = { ...record, Mounts: (record.Mounts ?? []).map(mount => mount.Source === `${HELPER}/channel` ? { ...mount, ReadOnly: true } : mount) }
+    const channel = { ...record, Mounts: (record.Mounts ?? []).map(mount => mount.Source === `${HELPER}/channel` ? { ...mount, RW: false } : mount) }
     expect(refusedMounts(channel, expectation())).toEqual([])
     expect(writableBinds(channel, expectation())).toEqual([])
   })
@@ -162,7 +180,7 @@ describe('the mounts C9 allows', () => {
     const record = withMount(appliedRecord(body()), '/opt/extra', '/extra')
     expect(writableBinds(record, expectation())).toEqual(['/opt/extra'])
     // A read-only mount of the same path is not a way to write the machine.
-    expect(writableBinds(withMount(appliedRecord(body()), '/opt/extra', '/extra', { ReadOnly: true }), expectation())).toEqual([])
+    expect(writableBinds(withMount(appliedRecord(body()), '/opt/extra', '/extra', { RW: false }), expectation())).toEqual([])
   })
 
   it('allows the engine\'s own files, which every engine mounts at fixed destinations', () => {
@@ -177,8 +195,9 @@ describe('the mounts C9 allows', () => {
     expect(refusedMounts(record, expectation())).toEqual([])
     expect(writableBinds(record, expectation())).toEqual([])
     expect(hardeningDifferences(record, body())).toEqual({ mounts: [], settings: [] })
-    // A read-only bind and the same path on both sides are the engine's copies however their source is spelled.
-    expect(refusedMounts(withMount(appliedRecord(body()), '/somewhere/else', '/etc/hosts', { ReadOnly: true }), expectation())).toEqual([])
+    // A read-only mode earns another file nothing there: the workspace could still read it.
+    expect(refusedMounts(withMount(appliedRecord(body()), '/somewhere/else', '/etc/hosts', { RW: false }), expectation())).toEqual([expect.stringContaining("not the workspace root or the helper's socket directory")])
+    // The same path on both sides is the engine's copy however its source is spelled.
     expect(refusedMounts(withMount(appliedRecord(body()), '/etc/hosts', '/etc/hosts'), expectation())).toEqual([])
   })
 
