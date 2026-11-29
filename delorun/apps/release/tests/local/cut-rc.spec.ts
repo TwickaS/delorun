@@ -5,7 +5,7 @@
  * of stale closure build stages keeps the fixed root while its lock names a running process, and a unique root while
  * its marker does.
  */
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { BUILD_ROOT_MARKER, claimBuildRoot } from '../../src/closure/build-root.ts'
@@ -184,7 +184,7 @@ describe('clearing stale closure build stages', () => {
   it('refuses, and removes nothing, while the process the fixed root\'s lock names still runs', (test) => {
     const root = roots(test)
     writeFileSync(`${root}.lock`, `${String(process.pid)}\n`)
-    expect(() => clearStaleStages(root)).toThrow(`${root}.lock belongs to the running process ${String(process.pid)}; another build holds the build root`)
+    expect(() => clearStaleStages(root)).toThrow(`${root}.lock names process ${String(process.pid)}, which runs: another build holds the build root. If \`ps -p ${String(process.pid)} -o args=\` shows no build-closure, the id belongs to an unrelated process`)
     expect(readFileSync(join(root, 'source.txt'), 'utf8')).toBe('a build\n')
     expect(readFileSync(join(`${root}-unique1`, 'source.txt'), 'utf8')).toBe('a build\n')
     expect(readFileSync(`${root}.lock`, 'utf8')).toBe(`${String(process.pid)}\n`)
@@ -195,6 +195,34 @@ describe('clearing stale closure build stages', () => {
     writeFileSync(`${root}.lock`, `${String(GONE)}\n`)
     expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`, `${root}.lock`].sort())
     for (const path of [root, `${root}-unique1`, `${root}.lock`]) expect(existsSync(path)).toBe(false)
+  })
+
+  it.for([{ name: 'empty', text: '' }, { name: 'malformed', text: 'not a process\n' }])('removes a lock that names no process ($name), then the roots, and leaves no file of its own behind', ({ text }, test) => {
+    const root = roots(test)
+    writeFileSync(`${root}.lock`, text)
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`, `${root}.lock`].sort())
+    expect(readdirSync(dirname(root))).toEqual([])
+  })
+
+  it('refuses a lock that is a link, and removes nothing, neither the link nor what it names', (test) => {
+    const root = roots(test)
+    const target = join(dirname(root), 'elsewhere.txt')
+    writeFileSync(target, `${String(GONE)}\n`)
+    symlinkSync(target, `${root}.lock`)
+    expect(() => clearStaleStages(root)).toThrow(`${root}.lock is not a regular file, so no build wrote it; remove it by hand`)
+    expect(readFileSync(target, 'utf8')).toBe(`${String(GONE)}\n`)
+    expect(existsSync(`${root}.lock`)).toBe(true)
+    expect(existsSync(join(root, 'source.txt'))).toBe(true)
+    expect(existsSync(join(`${root}-unique1`, 'source.txt'))).toBe(true)
+  })
+
+  it('keeps a unique root whose marker is a link', (test) => {
+    const root = roots(test)
+    const linked = `${root}-linked-marker`
+    mkdirSync(linked)
+    symlinkSync(join(root, BUILD_ROOT_MARKER), join(linked, BUILD_ROOT_MARKER))
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`].sort())
+    expect(existsSync(linked)).toBe(true)
   })
 
   it('removes the fixed root a finished build left without a lock', (test) => {
