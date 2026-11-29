@@ -1,8 +1,0 @@
-version: 1
-scenario: delorun-fetch-guard
-profile: headless
-composition: ptc
-recording: live
-header:
-  class: delorun-fetch-guard
-  pin: true

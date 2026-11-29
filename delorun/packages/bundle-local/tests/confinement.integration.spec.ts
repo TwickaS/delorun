@@ -20,7 +20,6 @@ import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { READ_EXEMPTIONS } from '@delorun/contract-home-layout'
-import { LOCAL_ROWS, parityPatches } from '../src/profile.ts'
 import { createTestHome, DELORUN_PROFILE, type TestHome } from './profiles.ts'
 
 /** A base outside the OS temporary directory, where the home's denial is C1's rule rather than a private `/tmp`. */
@@ -70,7 +69,7 @@ async function run(argv: readonly string[]): Promise<string> {
 }
 
 describe('the shipped composition\'s sandbox row', () => {
-  it('protects the Delorun home with C1\'s read exemptions, and the parity form leaves the row to upstream', () => {
+  it('protects the Delorun home with C1\'s read exemptions', () => {
     // The harness home is the Delorun home for every runtime process C1 starts.
     vi.stubEnv('DSH_HOME', home.dir)
     try {
@@ -79,10 +78,6 @@ describe('the shipped composition\'s sandbox row', () => {
     } finally {
       vi.unstubAllEnvs()
     }
-    // The replay runs upstream's confinement: no patch of the row reaches the parity composition.
-    expect(LOCAL_ROWS.find(row => row.id === 'sandbox')?.parity.kind).toBe('upstream')
-    const patches = parityPatches([{ id: 'sandbox', config: { protectedHome: '/fixture' } }])
-    expect(patches).toEqual([])
   })
 })
 

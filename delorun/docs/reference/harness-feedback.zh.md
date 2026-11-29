@@ -50,7 +50,7 @@
 
 **应改为怎样做。** 审查该差异块，然后用 `node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts --non-model-visible-hunk <path>:<line> --reason "<one line>"` 记录它，这会把它的摘要加入该文件 security 条目的 `nonModelVisibleHunks` 之下，并以 3 退出，等待 lead 的结论；随后 `parity-switches` 放行恰好那个差异块，并在它变化时再次失败（[tools 说明](../../apps/tools/README.zh.md)）。跳过 `parity-switches` 或 `tests:fork` 需要 lead 对该次推送的授权，并且主干永远不能使用。
 
-**状态：** `fixed`：security 条目记录已审查的对模型不可见的差异块，该检查读取它们。
+**状态：** `fixed`：随 `parity-switches` 与台账的差异块记录一同退役（#162）。
 
 ### 2026-11-26 · #5 子代理模型选择没有对等开关，两项对等检查在 `main` 上失败
 
@@ -60,7 +60,7 @@
 
 **应改为怎样做。** 在 [#147](https://github.com/TwickaS/delorun/issues/147) 添加该开关之前，推送可以使用 `DELORUN_PUSH_SKIP=parity-replay,parity-switches`，并以本条目作为理由，这依据所有者对 0.1.0-preview.4 的裁定。其他检查照常运行。
 
-**状态：** `open`：对等回放已退役（#161）；在 #162 让 `parity-switches` 退役之前，它仍会失败。
+**状态：** `fixed`：随两个检查一同退役，即对等回放（#161）与 `parity-switches`（#162）。
 
 ## 下一步
 

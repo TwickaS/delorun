@@ -24,7 +24,7 @@ This page states what Delorun protects, against whom, how, and where it cannot. 
 
 ## Goal
 
-Delorun's goal is to be never less safe than stock DSH on any path, and safer where it changes a default. Delorun runs upstream's code at a named DSH release and keeps upstream's approval, permission and sandbox decisions, including the rule that an approval request with no answerer is denied ([approval](../../../docs/subsystems/approval.md)). Delorun adds protections around them, and each Delorun change that moves an approval, a refusal or an escalation follows [the rules below](#how-changes-keep-this-true). The [parity composition](../contracts/c16-parity-composition.md) switches every model-visible Delorun change off and replays upstream's recorded scenarios, so stock behaviour stays reachable and checked.
+Delorun's goal is to be never less safe than stock DSH on any path, and safer where it changes a default. Delorun runs upstream's code at a named DSH release and keeps upstream's approval, permission and sandbox decisions, including the rule that an approval request with no answerer is denied ([approval](../../../docs/subsystems/approval.md)). Delorun adds protections around them, and each Delorun change that moves an approval, a refusal or an escalation follows [the rules below](#how-changes-keep-this-true). The [switch registry](../contracts/c16-parity-composition.md#switch-registry) records upstream's value for each protection Delorun switches on, and upstream's recorded-session replay keeps running against Delorun's patches.
 
 Upstream's safety statement holds for Delorun as written: sandboxing, approvals and permission controls reduce risk and do not guarantee isolation. In a native workspace, commands run with the person's own access.
 
@@ -100,7 +100,7 @@ The Delorun project holds the offline root and targets keys and the online times
 
 ### Upstream and dependency authors
 
-Upstream's code is the harness, so its authors are trusted as the harness is. Delorun merges each upstream release, records a verdict for every changed file, and reruns the parity replay and the plugin corpus. Dependencies are pinned by the lockfile, and the signing command checks the lockfile against an advisory feed before it signs. A malicious change in the tagged source or a pinned dependency is reproduced by the rebuild and signed; the signature and the log entry show where a release came from, not that it is free of defects.
+Upstream's code is the harness, so its authors are trusted as the harness is. Delorun merges each upstream release, records a verdict for every changed file, and reruns upstream's recorded-session replay and the plugin corpus. Dependencies are pinned by the lockfile, and the signing command checks the lockfile against an advisory feed before it signs. A malicious change in the tagged source or a pinned dependency is reproduced by the rebuild and signed; the signature and the log entry show where a release came from, not that it is free of defects.
 
 ### A party holding a stolen device
 
@@ -207,7 +207,7 @@ The catalogue and the revocation list are not built ([C13](../contracts/c13-cata
 
 ### Parity
 
-[C16](../contracts/c16-parity-composition.md) defines the parity composition. Its overlay loads only when the replay lane sets `DSH_SNAPSHOT_PATCH`; no shipped profile, configuration or command-line option selects it. In the parity composition the fetch guard, the protected home of the sandbox and of the search, `read` and `present` tools, the scheduled-task, instruction-layer, MCP and full-access consents and the update gate are off, and their protections are absent there; the CLI profile keeps each on.
+[C16](../contracts/c16-parity-composition.md) retires the parity composition: its overlay, the replay that loaded it and their checks are removed, and nothing turns Delorun's protections off as a set. C16's switch registry keeps upstream's value for each switch, and only setup's prompt answers "Ask less" and "Never ask" write those values; otherwise the CLI profile keeps each protection on.
 
 ### The web_fetch guard
 
@@ -259,11 +259,10 @@ Each limit below is stated in the contract that owns it. `delorun verify` report
 | Purge residue | Fragments of a purged chat stay in process logs until their retention removes them, unless the person clears them at purge; resized images stay in the request-image cache; drafts in another browser profile, and every draft after a purge from `delorun trash`, stay |
 | The fetch guard's reach | Commands reach any address their workspace's network allows; a request through a configured proxy or a remote fetch provider resolves its target outside the guard |
 | Code on the studio's origin | A client plugin, or injected script, runs with the browser's full access to the studio; the loopback studio enforces no Trusted Types |
-| The parity composition | The protections its switches turn off are absent there; no shipped profile selects it |
 
 ## How changes keep this true
 
-- A change that moves an approval, a refusal or an escalation is a `security`-class entry in the [divergence ledger](../../upstream-patches.json), carries the lead's verdict, and includes a denial test that fails before the change and passes after it ([decision](../../../.agents/notes/implemented/process/2026-11-06-delorun-never-less-safe-than-stock.md)). A Delorun exemption from a stock check is narrow, names the check and the case it covers, and sits behind a switch that is off in the parity composition.
+- A change that moves an approval, a refusal or an escalation is a `security`-class entry in the [divergence ledger](../../upstream-patches.json), carries the lead's verdict, and includes a denial test that fails before the change and passes after it ([decision](../../../.agents/notes/implemented/process/2026-11-06-delorun-never-less-safe-than-stock.md)). A Delorun exemption from a stock check is narrow, names the check and the case it covers, and sits behind a switch in C16's registry.
 - A trust-boundary change, to sign-in, devices, the relay, runtimes, archives, updates or signing, is marked Lead in its brief and gets line-by-line review, and human code owners approve security paths ([rules](../../../AGENTS.md)).
 - Denial tests run against local stand-ins and never contact real services.
 - This page changes in the same change as a boundary, a party's access or a limit it states, and a defence that a change builds moves from not built to built here in that change.

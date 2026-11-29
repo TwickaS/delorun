@@ -36,7 +36,6 @@
 - `src/compat-bench/` 是插件兼容性测试台，见下文的插件兼容性测试台一节。
 - `src/network-log.mjs` 是网络 fixture 用的 Node preload：设置 `NODE_OPTIONS="--import <path>"` 与 `DELORUN_NETWORK_LOG` 后，它把进程及其子进程打开的每个 TCP 连接的主机与端口追加写入该文件。
 - `src/git.ts` 为各模块运行 git，并报告退出状态。
-- `src/parity/composition/` 包含约定 C16 的对等覆盖层、`parity-switches` 检查（`check-parity-switches.ts`，以及 `switches.ts`、`contributions.ts`、`overlay.ts` 与 `sweep.ts`）和暂存的开关开启场景；下文的对等组合一节描述它们。
 - `src/issues/` 把维护者撰写的工作 brief 转为 GitHub Issue：`brief.ts` 包含字段、规则与 Issue 正文，`references.ts` 包含 brief 可以携带的链接与路径，`labels.ts` 包含标签文件，`gh.ts` 包含 `gh` 调用，`issues.ts` 为命令行。
 - `src/stack/` 是远程访问与登录测试所用的替身栈：`certificates.ts`（测试授权机构、证书与请求）、`loopback.ts`（回环 HTTPS 服务器与客户端）、`network-guard.ts`、`oidc-provider.ts`、`acme.ts` 与 `caa.ts`、`certificate-transparency.ts`，以及 `index.ts`，后者把它们一并启动；下文的替身栈一节描述它们。
 - `tests/` 包含测试规范。台账规则在临时 git 仓库中运行，`ledger-merge.integration.spec.ts` 还在其中让分支经由合并驱动完成变基。`rehearse/` 在临时目录中构建一个上游仓库及其 fork，并在二者之间预演合并。门禁规范在临时树中为每个门禁植入一处违规，文档规范则在植入违规的 fixture 树上运行上游脚本。`checks.spec.ts` 与 `checks-cache.spec.ts` 覆盖运行器的选择、层级、预算、通过缓存与 `--plan`。`parity/` 在真实仓库与植入违规的 fixture 上覆盖对等检查，并以植入的覆盖层运行上游的 headless 适配器。`stack/` 像 home 那样驱动每个替身，并配有规范端的 ACME 客户端（`acme-client.ts`）与 C14 的依赖方检查（`c14-relying-party.ts`），还在网络守卫下运行整个栈。
@@ -47,14 +46,13 @@
 `upstream.commit` 锁定上游提交，各项差异以它为基准计量。
 `forkOwned` 列出 Delorun 完全自有的路径与 glob。`*` 匹配单个路径段内的字符，`**` 跨路径段匹配。一条目覆盖它所匹配的路径，以及匹配目录之下的所有路径。
 `rules` 列出路径规则，每条含 `pattern`、`kind` 与 `reason`。规则覆盖其 glob 所匹配、且不属于上游源码的有差异路径；只有精确的 `generated` 规则可以指名源文件，且没有任何规则覆盖 `vendor/` 下的路径。模式由 `path.posix.matchesGlob` 整体且区分大小写地匹配，其 `*` 与 `**` 不匹配以 `.` 开头的路径段。
-`patches` 列出每个需要条目的上游路径，并给出其 `class`（`delorun-feature`、`generic-fix` 或 `security`）与 `reason`。`security` 条目记录其文件的 `sha256`；其他条目指名其 `feature`，不记录摘要。`security` 条目还可以列出 `nonModelVisibleHunks`，每项含该文件相对锁定提交的零上下文 diff 中某个差异块的 `sha256`，以及一行 `reason`：这些差异块虽然触及注册模型可见贡献的语句，但已由负责人评审为非模型可见，`parity-switches` 随后放行它们（见[`parity-switches` 检测什么](#what-parity-switches-detects)）。
+`patches` 列出每个需要条目的上游路径，并给出其 `class`（`delorun-feature`、`generic-fix` 或 `security`）与 `reason`。`security` 条目记录其文件的 `sha256`；其他条目指名其 `feature`，不记录摘要。
 `retired` 列出上游已吸收其改动的条目。每项都写明吸收该改动的上游提交，以及该条目原有的差异块。
 
 以下情况下检查器失败：
 
 - 台账无法解析，或某个补丁缺少其类别或理由；
-- 理由或功能为 `TODO`，功能不是 kebab-case id，`security` 条目没有记录摘要或指名了功能，或其他条目记录了摘要或 `nonModelVisibleHunks`，或没有指名功能；
-- `nonModelVisibleHunks` 为空，或某条记录的摘要不是 SHA-256，或其理由不是含有非空白字符的一行；
+- 理由或功能为 `TODO`，功能不是 kebab-case id，`security` 条目没有记录摘要或指名了功能，或其他条目记录了摘要，或没有指名功能；
 - 某条规则是单独的 `**`、重复某个模式、没有理由，或匹配了树中的某个上游源码路径，或匹配了检查器的某个不得覆盖的源码探针，此时会指出该模式和该路径；
 - 非 `security` 条目指名了同时被某条规则覆盖的路径；
 - 锁定的提交不在克隆中，或不是 HEAD 的祖先；
@@ -72,12 +70,9 @@
 
 ```sh
 node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts [--check]
-node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts --non-model-visible-hunk <path>:<line> --reason "<one line>"
 ```
 
 它把工作树与锁定的提交比较。对每个既无条目也无规则覆盖的有差异路径，它添加一个桩条目，类别为 `delorun-feature`，其功能与理由均为 `TODO`；移除路径已不再有差异的每个条目；并为文件已改变的每个 `security` 条目重新记录摘要，打印旧摘要和新摘要。当它重新记录了安全摘要时以 3 退出，因为改变的文件需要负责人重新评审；`security` 条目没有可计算摘要的文件时以 1 退出；命令行有误或台账不可用时以 2 退出。`--check` 不改变任何内容，当某次运行会改变台账时以 1 退出。agent 只运行 `--check`；负责人在合并某个 lane 时运行写入形式，填写每个桩的类别、功能与理由，并写出路径规则。
-
-`--non-model-visible-hunk` 做同样的运行，并另外向该路径的 `security` 条目的 `nonModelVisibleHunks` 添加一条记录：工作树文件在该行处的差异块的摘要，以及理由。该行是差异块新增的一行，对仅含删除的差异块则是删除之前的那一行。写入之后它以 3 退出，因为该条目的结论现在涵盖这条记录，需要负责人评审。以下情况下它以 2 退出且不写入：该路径没有 `security` 条目，锁定的提交缺少该文件，该行处读不到差异块，该差异块没有触及任何注册模型可见贡献的顶层语句，带该摘要的每个差异块都已有其记录，或者理由为空、空白或跨多行。
 
 [`src/ledger-merge.ts`](src/ledger-merge.ts) 是台账的 git 合并驱动，[`.gitattributes`](../../../.gitattributes) 把 `delorun/upstream-patches.json` 路由到它。每个克隆配置一次驱动，该克隆的每个工作树共用这项设置：
 
@@ -300,7 +295,6 @@ node_modules/.bin/tsx delorun/apps/tools/src/demo-home.ts --home /tmp/delorun-fr
 | `docs-site` | Delorun 的文档网站能构建，且其死链接检查通过（[`delorun/apps/docs`](../docs/README.zh.md)）；在站点依赖安装之前拒绝运行（[`check-docs-site.ts`](src/check-docs-site.ts)） | 2 GiB，2 个 CPU，900 秒 | `changed`、`full` |
 | `website-site` | Delorun 的产品网站能构建，且其死链接检查通过（[`delorun/apps/website`](../website/README.zh.md)）；与 `docs-site` 是同一个运行器，参数为 `website`；由对站点、[`delorun/packages/site-design`](../../packages/site-design/src/tokens.css) 或变更日志记录的变更选中 | 2 GiB，2 个 CPU，900 秒 | `changed`、`full` |
 | `generated:notices` | 已提交的 `THIRD_PARTY_NOTICES.md` 与上游的生成器根据已安装的 manifest 写出的内容一致（`scripts/gen-third-party-notices.ts --check`）；由对任何 `package.json`、锁文件、声明或生成器的变更选中 | 1 GiB，1 个 CPU，120 秒 | `changed`、`full` |
-| `parity-switches` | C16 的注册表对照开关字段、对等覆盖层和模型可见贡献，以及开关扫描（[`check-parity-switches.ts`](src/parity/composition/check-parity-switches.ts)） | 0.5 GiB，1 个 CPU | Delorun 代码或上游编辑时为 `changed`，`full` |
 
 变更运行还有门禁层级，它规定对其选择要付出多少。lane 层级是推送非主干分支时运行的：边界检查、JSDoc 规则（`jsdoc`）、每个没有指名较轻层级的仓库门禁（`gates:docs` 和较慢的上游门禁指名 agent 层级，最重的指名合并层级）、变更包中 Delorun 程序的类型检查（以及它们读取的 `typecheck:upstream`），以及仅针对变更包（不含其依赖方）的 fork 套件的两个阶段；这些所需的检查（例如过期的构建）也会运行。agent 层级是某个 lane 的 agent 在工作时运行的：变更路径选中的、除仅合并之外的每个检查，包括依赖方。合并层级也运行仅合并的检查，只有合并层级的通过才让提交到达主干。agent 层级是 `--changed`、`--base` 和显式路径的默认值；`--tier lane|agent|merge` 选择层级，与 `--pre-commit` 或完整门禁（它没有层级，运行一切）一起使用是用法错误。当目录将检查标为 `mergeOnly` 时它是仅合并的，门禁用 `tier: 'merge'` 提出该要求；`--only <id>` 仍然在任何层级运行它，`--plan` 把较轻层级遗漏的列为“left for the merge tier”。
 
@@ -353,7 +347,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --only tests:web-chan
 
 fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts`](src/checks/units.ts)），某个阶段的通过只服务于该阶段。每个带规范的 Delorun 包是一个单元，其键涵盖该包自己的文件、它直接或间接依赖的 Delorun 包的文件、那些包直接或间接依赖的上游包的文件、共享的测试配置（`delorun/vitest*`、`delorun/package.json`、根配置文件、`vendor/`、`native/` 和 DOM 设置脚本），以及每个键都涵盖的内容。一次运行只对尚无该阶段已存通过的包启动每个阶段，并报告运行了多少个、从本工作树或共享存储中提供了多少个；`--plan` 列出要运行的包。只有每个启动的包都通过的运行才记录通过；失败的运行不记录任何通过，所以它的包全部再次运行。包之外的文档（例如 `delorun/docs/` 和变更片段）不在任何包的键中，所以对它们的变更不会重新运行任何规范，而对包的键所指名的任何文件的变更，会重新运行该包及依赖它的每个包。对每个包的规范在此之外还读取什么的审计，是同一模块中的 `UNIT_RULES`：规范读取其他包的文件的包会指名它们；规范启动配置的 `delorun/packages/bundle-local` 与 `delorun/packages/home-auth` 以整棵树为键；`UNSHAREABLE_PACKAGES` 中的包以整棵树和 HEAD 为键，并把它们的通过保存在工作树中。当含规范的目录不是该树的包时，整个套件不按包拆分，指名规范文件的运行被当作一个检查来取键。
 
-[`src/checks/sharing.ts`](src/checks/sharing.ts) 根据对每个命令所读取内容的审计，保存每个检查的规则及其理由。规则没有指名的检查不共享。目前共享的有：`gates:package-states`、`parity-switches`、不读取已发出声明的 `typecheck:delorun:*` 程序（没有项目引用，不是 CLI，没有带构建的 Delorun 依赖）、`tests:upstream-changed`（其键加入了其存在会切换模块别名的生成文件），以及 fork 套件两个阶段的每包通过（`tests:fork:integration` 采用 `tests:fork` 规则），但其规范读取 home 目录、Docker 或真实仓库 git 状态的包（`delorun/apps/cli`、`delorun/apps/release`、`delorun/apps/tools`、`delorun/packages/home-process`、`delorun/packages/supervisor`）的通过除外。其他每个检查都把通过保存在它的工作树中：边界检查和范围门禁读取历史；`typecheck:upstream` 写入后续检查读取的声明；`gates:docs`、`jsdoc`、`gates:licence`、`docs-site` 和 `generated:notices` 读取被 git 忽略的或已构建的文件，没有键涵盖它们；Docker、web 和重放 lane 读取引擎、官方构建，或不声明输入。
+[`src/checks/sharing.ts`](src/checks/sharing.ts) 根据对每个命令所读取内容的审计，保存每个检查的规则及其理由。规则没有指名的检查不共享。目前共享的有：`gates:package-states`、不读取已发出声明的 `typecheck:delorun:*` 程序（没有项目引用，不是 CLI，没有带构建的 Delorun 依赖）、`tests:upstream-changed`（其键加入了其存在会切换模块别名的生成文件），以及 fork 套件两个阶段的每包通过（`tests:fork:integration` 采用 `tests:fork` 规则），但其规范读取 home 目录、Docker 或真实仓库 git 状态的包（`delorun/apps/cli`、`delorun/apps/release`、`delorun/apps/tools`、`delorun/packages/home-process`、`delorun/packages/supervisor`）的通过除外。其他每个检查都把通过保存在它的工作树中：边界检查和范围门禁读取历史；`typecheck:upstream` 写入后续检查读取的声明；`gates:docs`、`jsdoc`、`gates:licence`、`docs-site` 和 `generated:notices` 读取被 git 忽略的或已构建的文件，没有键涵盖它们；Docker、web 和重放 lane 读取引擎、官方构建，或不声明输入。
 
 合并层级、带 `DELORUN_GATE_PRIORITY=trunk` 的运行以及不带 `--only` 的完整门禁，是主干的最后一道防线：它们不读取任何共享的通过，其安全类检查和仅合并检查无论任何缓存持有什么都会运行。它们仍然保存自己所证明的通过。安全类检查是 `boundary`、`gates:secrets`、`gates:personal-data`、`gates:infrastructure` 和 `gates:fundamentals`，以及其范围运行了某个强制执行安全 fundamental 的包（`gates:fundamentals` 所指名的文件所属的包）、或带有 `security` 台账条目的上游包、或其直接依赖方的测试 lane。`--plan` 指出每个检查的缓存状态以及它的通过是否共享，不共享时给出原因；运行的摘要统计从本工作树和从存储提供的通过数，`report.json` 记录每个检查的 `cacheSource`，并在 `passCache` 之下记录这次运行的计数。
 
@@ -405,100 +399,6 @@ fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts
 - ACME 服务器是该替身自己的代码：Pebble 这一参考测试服务器是 Go 二进制文件，无法在守卫之下于测试进程内运行。规范用规范端的客户端驱动它；没有添加 `acme-client`，因为它的 `axios` 依赖会改变锁文件中上游网站依赖的解析。
 
 [`tests/stack/`](tests/stack/) 中的规范证明：OpenID Connect 替身的发现元数据以及各种允许算法的 ID 令牌通过每项 C14 检查，并且每个钩子产生 C14 以其代码拒绝的响应；ACME 替身在回环上应答的 TLS-ALPN-01 质询之后为测试名称签发，并拒绝被篡改的请求，以及指名另一个账户、方法或 CA 的 CAA 记录；证书透明度替身应答精确、通配符与多名称的搜索；以及在安装了守卫的情况下，一次登录、一次签发和一次搜索只向回环打开连接，而任何会离开回环的连接、查找、监听器或 UDP 发送都会被拒绝。
-
-## 对等组合
-
-[约定 C16](../../docs/contracts/c16-parity-composition.zh.md) 定义关闭 Delorun 模型可见新增内容的开关。经由对等覆盖层重放上游录制场景的对等重放已退役；上游的普通重放 `tests:snapshots` 仍会重放整个语料。`parity-switches` 检查每个模型可见的 Delorun 变更都有一个已注册的开关，且覆盖层会将其关闭。
-
-### 覆盖层
-
-[`src/parity/composition/parity.overlay.yml`](src/parity/composition/parity.overlay.yml) 是一个 Cordis 补丁文件。每个录制会话适配器在其模块加载时，经由 `packages/test-support/session-snapshot/src/snapshot-patch.ts` 中上游的 `snapshotPatchOverlay` 读取 `DSH_SNAPSHOT_PATCH`。它把所指名的文件放在其启动的每个进程的根配置之后、每个场景层之前：headless、SDK 和 ACP 适配器把它作为 `--patch` 参数传入，Web 脚手架在已发布 bundle 各层之后应用它。在 `DSH_SNAPSHOT=record` 或 `refresh` 模式下，收到该变量的适配器会在启动进程之前抛出异常。没有任何已发布的配置、bundle 或命令行选项指名该文件，`dsh` 命令也不读取该变量。
-
-补丁行替换其条目的整个 `config`，且只触及根树的条目，所以覆盖层只在没有更早的层配置该条目的地方设置开关。其他每个已构建的开关都通过其经过验证的 Config 默认值处于对等值：
-
-| 开关 | 对等组合如何设置它 |
-|---|---|
-| `plugin_manager_read_exemption`、`profile_history` | 覆盖层的行 `tool-plugin-manager`，`name: '@deepseek-ai/dsh-plugin-manager/tools'`，设置 `readActionsExempt: false` 与 `profileHistory: false`。 |
-| `preset_inspect` | Config 默认值为 `false`。该行位于每个 Web 预设的插件列表中，补丁只能通过替换整个预设行才能触及它。 |
-| `container_denial_marker` | Config 默认值为 `false`。bundle 和根配置设置了 `sandbox-policy` 的模式与工作区根，覆盖层的行会把它们抹掉。 |
-| `sandbox_protected_reads` | Config 默认值为 `false`。bundle 设置了搜索工具超出上限时的采样选择，覆盖层的行会把它抹掉。 |
-| `one_time_launch_tokens` | `@deepseek-ai/dsh-client-connection` 的 `oneTimeLaunchTokens` 的 Config 默认值为 `false`。`connection` 行携带 web bundle 的 `trustedHosts` 表达式，覆盖层的行会把它抹掉。 |
-| `default_workspace_directory` | 存在性开关：覆盖层省略 `@delorun/bundle-local` 的 `workspace-controller` 行，所以上游的行不设置 `defaultWorkspaceDirectory`，由上游自己的文档查找来放置首次使用的工作区。 |
-| `doctor` | Config 默认值为 `false`。只有 `doctor` 配置会挂载该应用，而重放不启动任何 doctor 进程。 |
-| `studio_additions`、`main_chat` | `@delorun/plugin-theme` 的 `studioAdditions` 与 `@delorun/plugin-main-chat` 的 `enabled` 的 Config 默认值为 `false`。重放组合的是上游的 bundle，它们既不挂载 `@delorun/bundle-studio`，也不挂载主 chat。 |
-
-覆盖层还挂载 [`@delorun/bundle-local`](../../packages/bundle-local/README.zh.md)：在开关行之后，它按每个 `LOCAL_ROWS` 条目给出的对等形式重述该 bundle 的 `cordis.patch.yml`，当重述与该 bundle 文件的 `parityPatches` 不同时，`parity-switches` 失败（[`overlay.ts`](src/parity/composition/overlay.ts) 中的 `localBundleErrors`）。会话日志上传行（C16 的更改默认值）被省略，所以它保留上游的值：覆盖层遵循每次重放的根配置，该配置在 headless 和 ACP 语料中关闭上传，在其他地方保持开启。桌面分析保持 Delorun 的 `false`，隐私一节的行存在且被禁用。studio bundle 不属于重放的组合，主 chat 没有任何配置挂载；预设默认值保持上游的值（`standard`）。
-
-### 注册表
-
-[`@delorun/contract-parity-composition`](../../packages/contract-parity-composition/README.zh.md) 中的 `PARITY_SWITCHES` 是开关的唯一列表。已构建条目指名其 Config 字段（`cordis.yml` 行所挂载的模块、该模块的源文件和键）以及它所关闭其模型可见贡献的源文件。计划条目是 C16 列出、但其变更尚不在树中的开关；它指名构建它的工作包，没有字段。`doctor` 是功能开关：它不是模型可见的，没有开关开启场景。
-
-| 开关 | 状态 | 字段 | 注册表默认值 | 在 CLI 配置中 | 对等 | 模型可见 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `studio_additions` | 已构建 | `@delorun/plugin-theme` `studioAdditions` | 开 | 开，经由 `@delorun/bundle-studio` | 关 | 否 |
-| `main_chat` | 已构建 | `@delorun/plugin-main-chat` `enabled` | 开 | 关：没有 Delorun 配置挂载主 chat | 关 | 是 |
-| `permission_defaults` | 已构建 | `@delorun/plugin-permission-defaults` `enabled` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-| `fetch_guard` | 已构建 | `@delorun/plugin-fetch-guard` `enabled` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-| `preset_inspect` | 已构建 | `@deepseek-ai/dsh-agent-preset-registry/tools` `presetInspect` | 开 | 关：没有已发布的行设置它，所以 Config 默认值生效 | 关 | 是 |
-| `doctor` | 已构建 | `@deepseek-ai/dsh-doctor/app` `doctor` | 开 | 未挂载：只有上游的 `doctor` 配置挂载该应用 | 关 | 否 |
-| `plugin_manager_read_exemption` | 已构建 | `@deepseek-ai/dsh-plugin-manager/tools` `readActionsExempt` | 开 | 在标准和 Creator 预设的工具行中开启，所以列出动作无需询问即可运行，每个更改都会升级；顶层行保持禁用 | 关 | 是 |
-| `profile_history` | 已构建 | `@deepseek-ai/dsh-plugin-manager/tools` `profileHistory` | 开 | 关：没有已发布的行设置它 | 关 | 是 |
-| `scheduled_task_consent` | 已构建 | `@delorun/plugin-schedule-consent` `enabled` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-| `instruction_layer_consent` | 已构建 | `@delorun/plugin-instruction-consent` `enabled` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-| `approved_plugin_write_consent` | 已构建 | `@delorun/plugin-instruction-consent` `approvedPluginWrites` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-| `mcp_add_consent` | 已构建 | `@delorun/plugin-mcp-consent` `enabled` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-| `container_denial_marker` | 已构建 | `@deepseek-ai/dsh-sandbox-policy` `containerDenialMarker` | 开 | 关：没有已发布的行设置它 | 关 | 是 |
-| `sandbox_protected_reads` | 已构建 | `@deepseek-ai/dsh-sandbox-local` `protectedHome` | 开 | 开，经由 `@delorun/bundle-local` 的 `sandbox` 行 | 关 | 是 |
-| `update_turn_refusal` | 已构建 | `@delorun/bundle-local/update-gate` `enabled` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-| `one_time_launch_tokens` | 已构建 | `@deepseek-ai/dsh-client-connection` `oneTimeLaunchTokens` | 开 | 开，经由 `@delorun/bundle-local` 的 `connection` 行 | 关 | 否 |
-| `default_workspace_directory` | 已构建 | `@deepseek-ai/dsh-api-workspace-controller` `defaultWorkspaceDirectory` | 开 | 开，当 `delorun start` 启动该配置时，经由 `@delorun/bundle-local` 的 `workspace-controller` 行 | 关 | 是 |
-| `plugin_changes_pending` | 已构建 | `@delorun/plugin-changes` `enabled` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-| `rename_workspace_tool` | 已构建 | `@delorun/bundle-local/workspace-rename` `enabled` | 开 | 开，经由 `@delorun/bundle-local` | 关 | 是 |
-
-注册表默认值是注册表为 Delorun 的默认组合所陈述的值；CLI 配置一列是 `delorun` 启动的配置目前所组合的内容，对 `main_chat`、`preset_inspect`、`plugin_manager_read_exemption`、`profile_history` 与 `container_denial_marker`，两者不同。`delorun headless` 用 `@delorun/bundle-headless` 运行上游的 `headless` 模板，该 bundle 像 CLI 配置那样打开 `permission_defaults`、`fetch_guard`、`instruction_layer_consent` 与 `update_turn_refusal`；对等组合不挂载该 bundle，所以检查不要求它的任何行符合注册表。每个已构建字段的 schema 默认值就是对等值。
-
-<a id="what-parity-switches-detects"></a>
-
-### `parity-switches` 检测什么
-
-该检查读取 `delorun/**/src` 下的 TypeScript 源文件，以及 `packages/` 和 `apps/` 下每个已入台账的上游源文件，不含规范。以下情况它失败：
-
-- 名为 `Config` 的接口的属性，或某个 `const Config: z<…>` schema 所类型化的接口的属性，其 JSDoc 写着 `` C16 switch `<id>` ``，却没有带该字段的已构建注册表条目，或其条目仍是计划状态；
-- 已构建条目的源文件没有这样的字段，该字段的 `z.boolean().default(…)` 不是对等值，条目的对等值等于其默认值，或模型可见条目没有指名任何源文件，或没有场景 `<profile>/delorun-<id>`；
-- Delorun 自有的源文件调用了模型可见的注册 API，或入台账的上游编辑改动了调用其中之一的顶层语句内的一行，而没有已构建的模型可见条目把该文件列入其源文件；
-- `security` 条目的 `nonModelVisibleHunks` 中的某个摘要，其记录数与该文件中带该摘要且触及这类语句的差异块数不同，或该条目的文件不是该检查所读取的文件。
-
-差异块的摘要是 `@@ -<old count> +<new count> @@` 加上其每一行（按 `git diff --unified=0` 的打印方式，包括 `-`、`+` 或 `\` 标记，每行都以换行结尾）的 SHA-256。它不含起始行和函数上下文，所以别处的编辑使差异块移位时它的摘要保持不变。当差异块新增的一行，或对仅含删除的差异块，删除之前的那一行，位于某条语句之中时，该差异块触及这条语句。一条记录连同其摘要放行一个差异块的变更行，仅含删除的差异块与其他差异块一样。带同一摘要的差异块只有在带该摘要的记录数恰好与之相等时才放行，所以一条记录不覆盖有相同行的第二个差异块，而与任何这样的差异块都不匹配的记录是过期的。已记录差异块之内或旁边的任何进一步变更（例如 diff 把一个被删除的注册调用并入其中）会改变它的摘要，因此它的行重新计入。另一个类别的条目上的记录放行不了任何内容。
-- 覆盖层的某一行指名了没有已构建开关的模块，设置了不是该模块开关的键或不是对等值的值，或设置了 `id`、`name` 与 `config` 之外的任何东西，或某个已构建的开关既不在覆盖层中，也不在 `overlay.ts` 的 `DEFAULT_PARITY` 中带其理由；
-- 模型可见的已构建开关既没有录制的场景，也没有暂存的场景。
-
-模型可见的注册 API 是 `systemPrompt.section`、`systemPrompt.context` 与 `systemPrompt.suppressRuntimeContext`；`tools.register`、`tools.restrict`、`tools.setExecutor` 与 `tools.guard`；`defineTool`；以及用 `on` 为 `system-prompt/assemble`、`agent/request`、`agent/pre-step`、`request/context`、`tools/execute`、`tools/pre-execute`、`tools/post-execute` 与 `tools/result` 注册的监听器。
-
-### 它检测不到什么
-
-扫描匹配的是名称，而不是类型或数据流，所以它会漏掉：
-
-- 经由注册语句之外的辅助函数到达模型的文本，例如渲染模块或文件顶部的常量，而没有变更的行落在注册语句之内；
-- 经由另一个接收者名称、别名或动态属性的调用，以及不在其列表中的模型可见事件；
-- 同样的删除行和新增行移到注册语句中另一处的已记录非模型可见差异块：记录绑定的是差异块的行和计数，不是它的位置；
-- 列出的开关是否真的在其对等值上门控了该贡献。开关开启场景在被录制之后展示该开关的开启路径。
-
-它还接受所列源文件中的任何贡献，所以向同一文件添加的第二个未设开关的贡献会通过扫描。
-
-### 开关扫描
-
-每个模型可见的已构建开关都有一个开关开启场景 `snapshots/<profile>/delorun-<id>`，其 `runtime.cordis.yml` 只把那一个开关设为非对等值，另有场景局部的 `agent-default-model` 固定值，选择语料模型 `deepseek-v4-flash`。录制之后，`tests:snapshots` 与语料的其余部分一起重放它。Web 场景通过 `apps/web/tests` 下的 e2e 驱动运行，它用 `launchWebScaffold` 的 `presetInspect` 选项打开 `preset_inspect`，并在重放时通过 agent 默认模型选择同一个模型。
-
-十五个开关开启场景中有五个已录制：`session/delorun-plugin-manager-read-exemption`、`session/delorun-profile-history`、`session/delorun-container-denial-marker`、`session/delorun-tool-failure-guard` 与 `web/delorun-preset-inspect`。工具失败守卫的模型是脚本化的（`recording: authored`）：它对 `pnpm run mock:llm` 无密钥录制。它们的目录在 `snapshots/` 之下，可免密钥重放（Web 场景经由 `test:web:built`）。其余十个等待录制：`web/delorun-main-chat`、`web/delorun-default-workspace-directory`、`session/delorun-permission-defaults`、`session/delorun-fetch-guard`、`session/delorun-scheduled-task-consent`、`session/delorun-instruction-layer-consent`、`session/delorun-mcp-add-consent`、`session/delorun-external-agent-consent`、`session/delorun-sandbox-protected-reads` 与 `session/delorun-update-turn-refusal`。每个都把配置保存在 [`src/parity/composition/scenarios/`](src/parity/composition/scenarios/) 之下，`parity-switches` 把它报告为 `pending recording`。
-
-要录制其中一个，把它的目录移到 `snapshots/<profile>/`，运行上游针对该场景的录制命令，评审输出，并在 Session fixture 带有任务之后移除 `input.task`。录制会从场景目录中已有的 Session fixture 读取其任务，所以用改过的 `input.task` 录制之前，要先把任何更早的 fixture 移走。
-
-### 命令
-
-```sh
-node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --only parity
-node_modules/.bin/tsx delorun/apps/tools/src/parity/composition/check-parity-switches.ts
-```
 
 ## 与 rc.1 的对账
 

@@ -47,7 +47,7 @@ Delorun 修改了上游 DeepSeek Harness 的一些文件。差异台账记录其
 | `generic-fix` | 该修改是上游可以采纳的修复。每项通用修复单独成一次提交。 |
 | `security` | 该修改改变了批准、拒绝或权限提升。它附有 lead 的结论，以及在修改前失败、修改后通过的拒绝测试。 |
 
-其修改移动了某个闸门的文件是一条 `security` 条目，无论它是源码、规格还是页面；没有路径规则取代 security 条目，同时匹配它的路径规则仍让它保持为条目。`security` 条目记录 `sha256`，即其文件的 SHA-256 摘要，它把 lead 的结论绑定到所审查的内容；它不写明任何功能。只有 `security` 条目可以列出 `nonModelVisibleHunks`，即 lead 审查为对模型不可见的差异块的摘要，这些差异块位于注册对模型可见的贡献的语句之内，由 `ledger-record.ts --non-model-visible-hunk` 写入，[`parity-switches` 检查](../../../../apps/tools/README.zh.md#what-parity-switches-detects)每条记录放行一个差异块。`delorun-feature` 或 `generic-fix` 条目写明它所服务的 `feature`，不记录摘要。同时被路径规则涵盖的非 security 条目，会因既被列出又被规则涵盖而被拒绝。
+其修改移动了某个闸门的文件是一条 `security` 条目，无论它是源码、规格还是页面；没有路径规则取代 security 条目，同时匹配它的路径规则仍让它保持为条目。`security` 条目记录 `sha256`，即其文件的 SHA-256 摘要，它把 lead 的结论绑定到所审查的内容；它不写明任何功能。`delorun-feature` 或 `generic-fix` 条目写明它所服务的 `feature`，不记录摘要。同时被路径规则涵盖的非 security 条目，会因既被列出又被规则涵盖而被拒绝。
 
 每条 `delorun-feature` 和 `generic-fix` 条目以 kebab-case id 指名一项功能。下表列出这些 id、每个 id 涵盖什么，以及 `main` 上使用它的 Delorun 包、命令或通道。仅服务于已搁置包的功能，是在上游合并的代价超出所有者可接受范围时首先要裁掉的候选；`host-qualified-keys` 就是这样的一项功能。
 
@@ -67,7 +67,6 @@ Delorun 修改了上游 DeepSeek Harness 的一些文件。差异台账记录其
 | `host-qualified-keys` | 由 host 限定的浏览器存储键（C10） | 仅已搁置的 `contract-host-qualified-keys` |
 | `instruction-consent` | 为同意检查而命名的指令文件和 skill 根目录 | 已发布的 `plugin-instruction-consent` |
 | `late-projection-keys` | 在 Session 的基线之后注册的投影键到达已打开的控制流 | `main` 上没有 Delorun 消费方 |
-| `parity-replay` | 快照 harness 应用对等 overlay（C16） | `tools` 的对等回放通道 |
 | `permission-defaults` | Session 是否没有权限预设 | 已发布的 `plugin-permission-defaults` |
 | `plugin-manager-improvements` | 插件管理器的诊断原因、打开插件的页面，以及 `operations` 为启动器命令行导出的构建脚本批准步骤 | 已发布的 `cli`（`delorun plugin`） |
 | `plugin-version-axis` | 插件的 `engines.delorun` 范围（C17） | 已发布的 `update` 和 `contract-plugin-versions` |

@@ -3,17 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/contract-parity-composition/README.md
 /:
-  en: b64db9df811b1277
-  zh: 51399eb2d1a05d2a
+  en: d04c4e474f266667
+  zh: 0c14f9026789e0c2
 /delorun-contract-parity-composition:
   en: 4087c3119519b441
   zh: e1ba8855dc39958e
 /delorun-contract-parity-composition/summary:
-  en: ddab2667dde4f75b
-  zh: f06a4110f3ea23e2
+  en: 595eef0e2ba7da5a
+  zh: 986c1c37d6737387
 /delorun-contract-parity-composition/exports:
-  en: 05bfb14f8926826b
-  zh: 7da80c27c2863a2c
+  en: 9a9d4e76a84d53a7
+  zh: 10e2f2c3b41adda9
 /delorun-contract-parity-composition/limits:
   en: ff38efe28fd6ce9d
   zh: e29dec9126b20a9a

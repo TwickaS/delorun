@@ -15,8 +15,8 @@
   en: 9f4840a6d4c1d6ff
   zh: f92e6b1327f75fe0
 /delorun-threat-model/goal:
-  en: bb96b7ec7ee15a6a
-  zh: 7f7cff83ee1ead49
+  en: 17fe7033e1dc320c
+  zh: f0d6071d51ba32ad
 /delorun-threat-model/where-delorun-s-protections-apply:
   en: 23541ee6f04a9a08
   zh: 100de51c58d69517
@@ -51,8 +51,8 @@
   en: c6876aeae50b6e3a
   zh: 94d9c709288cd1d5
 /delorun-threat-model/parties-and-trust/upstream-and-dependency-authors:
-  en: 419be2a0d0fd3ec1
-  zh: 1e2d098b0ef15ed8
+  en: c0681399c0094d1e
+  zh: 743ba6f67ba30fab
 /delorun-threat-model/parties-and-trust/a-party-holding-a-stolen-device:
   en: 300d62fcdd01bb71
   zh: ce516a67ce6e209d
@@ -99,8 +99,8 @@
   en: 2c12fbd1d698dbc7
   zh: bfbf7bae9cbf21cc
 /delorun-threat-model/boundaries-and-their-defences/parity:
-  en: 9948456008235638
-  zh: 1b2fcd02f63ebe7c
+  en: 360b3607778c98a1
+  zh: 5c8be16c37a798e2
 /delorun-threat-model/boundaries-and-their-defences/the-web-fetch-guard:
   en: ad4ff772ba478437
   zh: 717b62f1761c1f97
@@ -108,11 +108,11 @@
   en: b4c38569927d7b83
   zh: 9af0f46b620066ef
 /delorun-threat-model/what-delorun-does-not-protect-against:
-  en: 2d267528b75787bc
-  zh: fc190dd87a47ca15
+  en: bb1d3fdf62a7d54a
+  zh: 3289249d00f5792d
 /delorun-threat-model/how-changes-keep-this-true:
-  en: 746e0c0b67faf9bd
-  zh: 6c7364b848cef403
+  en: 020b0ced28cfde2d
+  zh: f9e9ff151a700633
 /delorun-threat-model/consent-and-network-seams-when-their-service-fails:
   en: fdd552273e49c806
   zh: 46547ed8ea487a7f

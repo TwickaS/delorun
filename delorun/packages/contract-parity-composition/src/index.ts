@@ -1,6 +1,6 @@
 /**
- * Switch registry of Delorun's parity composition, the configuration that replays
- * upstream's recorded scenarios unchanged. The specification is
+ * Switch registry of Delorun's model-visible additions and feature switches: each switch's default and its parity
+ * value, upstream's behaviour, which setup's prompts answer reads. The specification is
  * `delorun/docs/contracts/c16-parity-composition.md`.
  *
  * This module holds readonly constants and types only.
@@ -11,14 +11,8 @@
 /** Registry version. Changing an entry's parity value or removing an entry increments it. */
 export const PARITY_REGISTRY_VERSION = 1 as const
 
-/** Upstream release tag whose recorded scenarios the parity composition replays. */
+/** Upstream release tag whose behaviour the parity values describe. */
 export const PARITY_BASE_TAG = 'dsh-v0.2.2-rc.3' as const
-
-/** Repository path of the Cordis overlay that sets every switch and default to its parity value. */
-export const PARITY_OVERLAY_PATH = 'delorun/apps/tools/src/parity/composition/parity.overlay.yml' as const
-
-/** Environment variable through which the replay lane hands the overlay to every snapshot adapter. */
-export const PARITY_OVERLAY_ENV = 'DSH_SNAPSHOT_PATCH' as const
 
 /**
  * The validated boolean Config field that holds a built switch. Its JSDoc names the switch as `C16 switch \`<id>\``,
@@ -54,16 +48,6 @@ export interface ParityPresenceField {
 /** The Config field that holds a built switch: a boolean field, or the presence of a key on the module's row. */
 export type ParitySwitchField = ParityBooleanField | ParityPresenceField
 
-/**
- * The state of a model-visible switch's switch-on scenario.
- *
- * `recorded` means `snapshots/<scenario>` holds the recorded Session and the expectation its replay is diffed against,
- * so `tests:snapshots` replays the switch-on path. `pending recording` means the scenario exists only as staged
- * configuration under `delorun/apps/tools/src/parity/composition/scenarios`: it tells nobody that the switch was ever
- * observed to change anything, and `parity-switches` reports it as pending instead of counting it as evidence.
- */
-export type ParityScenarioState = 'recorded' | 'pending recording'
-
 /** Fields every registry entry carries. */
 interface ParitySwitchBase {
   /** Lower snake case, never reused. */
@@ -81,12 +65,6 @@ interface ParitySwitchBase {
   readonly modelVisible: boolean
   /** The switch-on scenario, `<profile>/delorun-<id with hyphens>` under `snapshots/`, for a model-visible switch. */
   readonly scenario?: string
-  /**
-   * Whether that scenario is recorded or still waits for its recording. A built, model-visible switch states this,
-   * so a scenario with no recorded expectation cannot be mistaken for a passing one; `parity-switches` holds the
-   * claim against the tree in both directions.
-   */
-  readonly scenarioState?: ParityScenarioState
 }
 
 /** A switch whose Config field exists in the tree. */
@@ -94,8 +72,7 @@ export interface BuiltParitySwitch extends ParitySwitchBase {
   readonly state: 'built'
   readonly field: ParitySwitchField
   /**
-   * Repository paths of the files whose model-visible contributions the switch turns off at its parity value. The
-   * `parity-switches` scan accepts a contribution only in one of these files.
+   * Repository paths of the files whose model-visible contributions the switch turns off at its parity value.
    */
   readonly sources: readonly string[]
 }
@@ -143,7 +120,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'web/delorun-main-chat',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-main-chat',
       source: 'delorun/packages/plugin-main-chat/src/index.ts',
@@ -164,7 +140,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-permission-defaults',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-permission-defaults',
       source: 'delorun/packages/plugin-permission-defaults/src/index.ts',
@@ -187,7 +162,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-fetch-guard',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-fetch-guard',
       source: 'delorun/packages/plugin-fetch-guard/src/index.ts',
@@ -209,7 +183,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-tool-failure-guard',
-    scenarioState: 'recorded',
     field: {
       module: '@delorun/plugin-tool-failure-guard',
       source: 'delorun/packages/plugin-tool-failure-guard/src/index.ts',
@@ -228,7 +201,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'web/delorun-preset-inspect',
-    scenarioState: 'recorded',
     field: {
       module: '@deepseek-ai/dsh-agent-preset-registry/tools',
       source: 'packages/preset/agent-preset-registry/src/tools.ts',
@@ -272,7 +244,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-plugin-manager-read-exemption',
-    scenarioState: 'recorded',
     field: {
       module: '@deepseek-ai/dsh-plugin-manager/tools',
       source: 'packages/boot/plugin-manager/src/tools.ts',
@@ -288,7 +259,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-profile-history',
-    scenarioState: 'recorded',
     field: {
       module: '@deepseek-ai/dsh-plugin-manager/tools',
       source: 'packages/boot/plugin-manager/src/tools.ts',
@@ -304,7 +274,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-scheduled-task-consent',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-schedule-consent',
       source: 'delorun/packages/plugin-schedule-consent/src/index.ts',
@@ -326,7 +295,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-instruction-layer-consent',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-instruction-consent',
       source: 'delorun/packages/plugin-instruction-consent/src/index.ts',
@@ -351,7 +319,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-approved-plugin-write-consent',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-instruction-consent',
       source: 'delorun/packages/plugin-instruction-consent/src/index.ts',
@@ -374,7 +341,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-mcp-add-consent',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-mcp-consent',
       source: 'delorun/packages/plugin-mcp-consent/src/index.ts',
@@ -399,7 +365,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-browser-additions',
-    scenarioState: 'pending recording',
     field: {
       module: '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp',
       source: 'packages/experimental/browser-use-playwright-mcp/src/index.ts',
@@ -430,7 +395,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-use-my-browser',
-    scenarioState: 'recorded',
     field: {
       module: '@delorun/browser-use-browse',
       source: 'delorun/packages/browser-use-browse/src/config.ts',
@@ -452,7 +416,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-external-agent-consent',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-delegation-consent',
       source: 'delorun/packages/plugin-delegation-consent/src/index.ts',
@@ -477,7 +440,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-external-agent-limit-refusal',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/external-agents',
       source: 'delorun/packages/external-agents/src/index.ts',
@@ -499,7 +461,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-live-agents',
-    scenarioState: 'recorded',
     field: {
       module: '@delorun/plugin-agent-seats',
       source: 'delorun/packages/plugin-agent-seats/src/config.ts',
@@ -524,7 +485,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-model-prompt',
-    scenarioState: 'recorded',
     field: {
       module: '@delorun/bundle-local/prompt-wording',
       source: 'delorun/packages/bundle-local/src/prompt-wording.ts',
@@ -547,7 +507,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-container-denial-marker',
-    scenarioState: 'recorded',
     field: {
       module: '@deepseek-ai/dsh-sandbox-policy',
       source: 'packages/sandbox/sandbox-policy/src/index.ts',
@@ -568,7 +527,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-sandbox-protected-reads',
-    scenarioState: 'pending recording',
     // The sandbox row's protected home decides the refusal: Delorun's composition sets it, and the parity composition
     // leaves the row to upstream, which sets none.
     field: {
@@ -594,7 +552,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-update-turn-refusal',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/bundle-local/update-gate',
       source: 'delorun/packages/bundle-local/src/update-gate.ts',
@@ -627,7 +584,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'web/delorun-default-workspace-directory',
-    scenarioState: 'pending recording',
     // The workspace controller row's folder decides where the first-use workspace lies: Delorun's composition sets it, and
     // the parity composition leaves the row to upstream, which sets none and runs its own documents lookup.
     field: {
@@ -664,7 +620,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-plugin-changes-pending',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/plugin-changes',
       source: 'delorun/packages/plugin-changes/src/index.ts',
@@ -683,7 +638,6 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-rename-workspace-tool',
-    scenarioState: 'pending recording',
     field: {
       module: '@delorun/bundle-local/workspace-rename',
       source: 'delorun/packages/bundle-local/src/workspace-rename.ts',

@@ -56,7 +56,7 @@ kind: "package-bundle"
 
 ## stock 外观
 
-- **一个开关。** 主题行的 `studioAdditions` 就是 C16 开关 `studio_additions`。它的 Config 默认值是 `false`，即一致性值；此 bundle 把它设为 `true`，注册表的默认值 `true` 由 `parity-switches` 规格对照此行检查，所以两者不会漂移。
+- **一个开关。** 主题行的 `studioAdditions` 就是 C16 开关 `studio_additions`。它的 Config 默认值是 `false`，即一致性值；此 bundle 把它设为 `true`，注册表的默认值 `true` 由 `@delorun/bundle-local` 的组合规格对照此行检查，所以两者不会漂移。
 - **它如何触达每个插件。** 开关开启时，主题的浏览器一半提供 `delorunStudio` 服务。这里其他每个插件的浏览器一半，都在对该服务的一次注入之内注册其全部内容，所以关闭开关会释放这一切，studio 显示上游的侧栏、设置和外观。harness 一半继续运行：已暂缓和已搁置的 chat 保持存储，并在重新开启开关时恢复。
 - **本人在哪里找到它。** 开启 Delorun 外观时，设置 → 通用 → 外观提供该选项；使用 stock 外观时，上游的「通用」部分显示一行用于重新开启 Delorun 外观，Delorun 外观的其余内容都不保留。
 - **一致性组合。** 录制会话回放所运行的 profile 都不挂载此 bundle，所以该开关保持其 Config 默认值（关闭），任何插件都不会挂载。

@@ -1,6 +1,6 @@
 {
   "name": "@delorun/tools",
-  "description": "Delorun's fork tooling: the divergence-ledger checker, the check runner and the parity-composition checks",
+  "description": "Delorun's fork tooling: the divergence-ledger checker and the check runner",
   "version": "0.0.0",
   "license": "MIT",
   "private": true,

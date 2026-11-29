@@ -54,7 +54,7 @@ describe('the plugin-manager row of @delorun/bundle-local', () => {
     expect([baseRowName('sandbox'), baseRowName('sandbox-policy')]).toEqual(['@deepseek-ai/dsh-sandbox-local', '@deepseek-ai/dsh-sandbox-policy'])
   })
 
-  it('is listed as a changed row whose parity form is upstream\'s', () => {
-    expect(LOCAL_ROWS.find(row => row.id === 'plugin-manager')).toMatchObject({ kind: 'changed', parity: { kind: 'upstream' } })
+  it('is listed as a changed row', () => {
+    expect(LOCAL_ROWS.find(row => row.id === 'plugin-manager')).toMatchObject({ kind: 'changed' })
   })
 })
