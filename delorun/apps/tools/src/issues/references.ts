@@ -1,5 +1,5 @@
 /**
- * The references a work brief may carry into a GitHub issue, and how a rendered brief links them. The issue lives in the
+ * The references a task may carry into a GitHub issue, and how a rendered task links them. The issue lives in the
  * public repository's tracker, so every reference names something that repository holds:
  *
  * - a link is an `https://` URL on github.com/twickas/delorun or docs.delorun.com, or a repository-relative path that the
@@ -10,22 +10,22 @@
  * - no text names `delorun/docs/plans/`, the private plan directory, and no text names a machine path, such as a home
  *   directory.
  *
- * Other tokens, such as branch names, commands and identifiers, are not paths and pass. A rendered brief links each
+ * Other tokens, such as branch names, commands and identifiers, are not paths and pass. A rendered task links each
  * tracked path it names to its place on the `main` branch of the public repository.
  *
  * @module @delorun/tools/issues/references
  */
 
-/** The URL path of the GitHub repository a brief may link into. */
+/** The URL path of the GitHub repository a task may link into. */
 export const GITHUB_REPOSITORY_PATH = '/twickas/delorun'
 
-/** The documentation host a brief may link into. */
+/** The documentation host a task may link into. */
 export const DOCS_HOST = 'docs.delorun.com'
 
-/** The branch whose files a rendered brief links to. */
+/** The branch whose files a rendered task links to. */
 export const LINK_BRANCH = 'main'
 
-/** The private plan directory; no brief names it anywhere. */
+/** The private plan directory; no task names it anywhere. */
 const PRIVATE_PLANS = 'delorun/docs/plans'
 
 /** The repository paths that references resolve against. */
@@ -206,7 +206,7 @@ function linkProblem(target: string, context: ReferenceContext): string | undefi
 function tokenProblems(token: string, context: ReferenceContext, ownedPaths: boolean): string[] {
   const path = normalizePath(token.replace(/,+$/u, ''))
   if (path === '' || path.includes('://')) return []
-  if (ABSOLUTE_TOKEN.test(path)) return [`"${path}" is an absolute or home path; a brief names repository paths only`]
+  if (ABSOLUTE_TOKEN.test(path)) return [`"${path}" is an absolute or home path; a task names repository paths only`]
   if (!TOKEN_CHARACTERS.test(path) || !path.includes('/') || path.startsWith('@')) return []
   if (!ownedPaths && !context.topLevel.has(path.split('/')[0] ?? '')) return []
   const problem = pathProblem(path, context, ownedPaths)
@@ -214,7 +214,7 @@ function tokenProblems(token: string, context: ReferenceContext, ownedPaths: boo
 }
 
 /**
- * The problems with the references in one piece of brief text.
+ * The problems with the references in one piece of task text.
  * @param text - Markdown text from one field, the title or a milestone.
  * @param context - the tree's files and directories.
  * @param options - whether the text is the `You own` field, which may name new paths.
@@ -223,7 +223,7 @@ function tokenProblems(token: string, context: ReferenceContext, ownedPaths: boo
 export function referenceErrors(text: string, context: ReferenceContext, options: ReferenceOptions = {}): string[] {
   const ownedPaths = options.ownedPaths === true
   const problems: string[] = []
-  if (text.includes(PRIVATE_PLANS)) problems.push(`names ${PRIVATE_PLANS}, a private plan page that no brief links`)
+  if (text.includes(PRIVATE_PLANS)) problems.push(`names ${PRIVATE_PLANS}, a private plan page that no task links`)
   for (const match of text.matchAll(URL_PATTERN)) {
     const url = (match[0] ?? '').replace(TRAILING_PUNCTUATION, '')
     const problem = urlProblem(url)
@@ -244,7 +244,7 @@ export function referenceErrors(text: string, context: ReferenceContext, options
   // Code has its own rule above, so the prose left after removing code is checked for home paths.
   const prose = text.replace(FENCED_CODE, ' ').replace(INLINE_CODE, ' ')
   for (const match of prose.matchAll(MACHINE_PATH)) {
-    problems.push(`"${(match[0] ?? '').trim()}" is a machine or home path; a brief names repository paths only`)
+    problems.push(`"${(match[0] ?? '').trim()}" is a machine or home path; a task names repository paths only`)
   }
   return [...new Set(problems)]
 }
@@ -308,7 +308,7 @@ function linkPart(part: string, context: ReferenceContext): string {
 }
 
 /**
- * The text of a brief field with its repository references linked to the {@link LINK_BRANCH} branch: each tracked path
+ * The text of a task field with its repository references linked to the {@link LINK_BRANCH} branch: each tracked path
  * in a code span of its own, each link target that names a tracked path, and each reference definition and `href` or
  * `src` attribute that does. Fenced code blocks, code spans that hold a command, and any other text stay as written.
  * @param text - Markdown text from one field.

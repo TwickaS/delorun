@@ -35,7 +35,7 @@ The check runner, [`src/run-checks.ts`](src/run-checks.ts), orders and runs thos
 - `src/compat-bench/` is the plugin compatibility bench, as the plugin compatibility bench section below describes.
 - `src/network-log.mjs` is a Node preload for network fixtures: with `NODE_OPTIONS="--import <path>"` and `DELORUN_NETWORK_LOG` set, it appends the host and port of every TCP connection the process and its children open to that file.
 - `src/git.ts` runs git for the modules and reports exit statuses.
-- `src/issues/` turns maintainer-written work briefs into GitHub issues: `brief.ts` holds the fields, the rules and the issue body, `references.ts` the links and paths a brief may carry, `labels.ts` the label file, `gh.ts` the `gh` calls, and `issues.ts` the command line.
+- `src/issues/` turns maintainer-written tasks into GitHub issues, proves a task genuine and handles claims: `task.ts` holds the fields, the rules and the issue body, `references.ts` the links and paths a task may carry, `labels.ts` the label file, `verify.ts` the proof, `claims.ts` the claim and its lapse, `settings.ts` the owner and the lapse period, `gh.ts` the `gh` calls, and `issues.ts` the command line.
 - `src/stack/` is the stand-in stack for reach and sign-in tests: `certificates.ts` (test authorities, certificates and requests), `loopback.ts` (the loopback HTTPS server and client), `network-guard.ts`, `oidc-provider.ts`, `acme.ts` with `caa.ts`, `certificate-transparency.ts`, and `index.ts`, which starts them together; the stand-in stack section below describes them.
 - `tests/` holds the specs. The ledger rules run against temporary git repositories, and `ledger-merge.integration.spec.ts` also rebases branches through the merge driver in them. `rehearse/` builds an upstream repository and a fork of it in temporary directories and rehearses merges between them. The gate specs plant one violation per gate in temporary trees, and the documentation specs run upstream's scripts on planted fixture trees. `checks.spec.ts` and `checks-cache.spec.ts` cover the runner's selection, tiers, budgets, pass cache and `--plan`. `parity/` covers the parity checks on the real tree and on planted fixtures, and runs upstream's headless adapter with a planted overlay. `stack/` drives each stand-in as a home would, with a spec-side ACME client (`acme-client.ts`) and C14's relying-party checks (`c14-relying-party.ts`), and runs the whole stack under the network guard.
 
@@ -155,48 +155,56 @@ This repository keeps three workflows in [`.github/workflows`](../../../.github/
 
 `ci.yml` needs no secret, so it is kept. Each job keeps upstream's runner expression as the branch that applies in upstream's repository, where DeepSeek's runner labels such as `dsh-ubuntu-24-04-16core` stay in use. Every other repository runs the job on `ubuntu-latest`, so this repository never waits for a DeepSeek runner. The ledger's `.github/**` path rule covers the file. [`scripts/ci-workflow.spec.ts`](../../../scripts/ci-workflow.spec.ts) pins the three jobs, their runner routing and their temporary-storage and pnpm settings.
 
-## Brief issues
+## Task issues
 
-`src/issues/issues.ts` turns a briefs file into brief issues.
-A briefs file is a JSON array of objects.
-Each object holds the sixteen fields of the [brief template](../../../.agents/skills/delorun-delegation/SKILL.md#write-the-brief) under their labels, and also a `title`, the `labels` that the issue carries and its `milestone`.
-The issue form [`brief.yml`](../../../.github/ISSUE_TEMPLATE/brief.yml) asks for the same fields in the same order, and [`labels.yml`](../../../.github/labels.yml) defines the labels.
+`src/issues/issues.ts` turns a tasks file into task issues, proves that an issue is a genuine task, and handles claims.
+A tasks file is a JSON array of objects.
+Each object holds the fields of the task form under their labels: `Goal`, `Read first`, `Owned paths`, `Steps`, `Acceptance`, `Size`, `Risk class`, `Depends on` and `Notes`, of which `Steps`, `Depends on` and `Notes` may be left out. It also holds a `title`, the `labels` that the issue carries and its `milestone`.
+The issue form [`task.yml`](../../../.github/ISSUE_TEMPLATE/task.yml) asks for the same fields in the same order, and [`labels.yml`](../../../.github/labels.yml) defines the labels.
 
-Run the tool from the repository root in one of three modes:
+Only a maintainer files a task, and an issue is a draft until the owner marks it with the `task` label. GitHub lets anyone with triage access add any label, so the label alone proves nothing; `--verify` reads who added it. Every agent runs `--verify` before starting work on a task.
 
-- `--input <briefs.json> --dry-run` validates the briefs and prints each issue body.
-- `--input <briefs.json> --create --repo <owner/name>` validates the briefs and checks that `gh` is signed in as a maintainer of the repository. Then, for each brief, it creates the issue and locks it, or, when an issue with the same title exists, locks that issue if it is unlocked and skips it if it is locked.
+Run the tool from the repository root in one of six modes:
+
+- `--input <tasks.json> --dry-run` validates the tasks and prints each issue body.
+- `--input <tasks.json> --create --repo <owner/name>` validates the tasks and checks that `gh` is signed in as a maintainer of the repository. Then, for each task, it creates the issue and locks it, or, when an issue with the same title exists, locks that issue if it is unlocked and skips it if it is locked.
 - `--sync-labels --repo <owner/name>` creates or updates each label in `labels.yml` with `gh label create --force`.
+- `--verify <number> --repo <owner/name>` only reads. It passes when the issue was opened by an account with the maintain or admin role, the latest addition of the `task` label was made by the owner's account, the body has not been edited since that addition, and the issue is locked. It prints one line per failure and exits 1 when there is any.
+- `--claim <number> --repo <owner/name>`, run on the branch the task is worked on, verifies the task, refuses one already claimed, then assigns the signed-in user, adds the `claimed` label and comments the branch name.
+- `--release-stale --repo <owner/name>` removes the claim from each open claimed task that has no linked pull request, no open pull request from the claim's branch, and no push to that branch within the lapse period since the later of the claim and the last push. It removes the `claimed` label, unassigns the claimant and comments why. The steward runs it.
+
+[`src/issues/settings.json`](src/issues/settings.json) names the owner's GitHub account and holds the lapse period, 72 hours.
 
 ```sh
-node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/apps/tools/tests/issues/fixtures/briefs.valid.json --dry-run
+node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/apps/tools/tests/issues/fixtures/tasks.valid.json --dry-run
 ```
 
-Every problem prints one line on standard error and exits 1 before any GitHub call.
-A brief has a problem when:
+Every problem with a tasks file prints one line on standard error and exits 1 before any GitHub call.
+A task has a problem when:
 
-- a field is missing, blank or unknown, or the file is not a non-empty JSON array of briefs;
-- `Model` is not one of Haiku at medium, high or max effort, or Opus at medium or high effort, so Opus at max effort is refused;
+- a required field is missing, a field is blank or unknown, or the file is not a non-empty JSON array of tasks;
+- `Size` is not `S`, `M` or `L`, or `Risk class` is not `standard`, `security-core`, or `owner-merge` followed by its reason;
 - a link is neither an `https://` URL on github.com/twickas/delorun or docs.delorun.com nor a relative path that the repository tracks;
-- a backticked path, whose first segment is a top-level directory of the repository, names no tracked file or directory, except in `You own`, where a new file or directory is allowed when its nearest existing parent directory is tracked;
+- a backticked path, whose first segment is a top-level directory of the repository, names no tracked file or directory, except in `Owned paths`, where a new file or directory is allowed when its nearest existing parent directory is tracked;
 - the text names `delorun/docs/plans/`, the private plan directory, or a machine path such as one that starts with `/home/`, `/Users/` or `~/`;
-- a label is not defined in `labels.yml`, the labels omit `brief`, or the brief carries a `kind/*` label, which belongs to pull requests;
-- a field adds a Markdown heading to the body, two briefs share a title, or two issues already share a brief's title.
+- a label is not defined in `labels.yml`, or the labels include `claimed`, which only a claim adds;
+- a field adds a Markdown heading to the body, two tasks share a title, or two issues already share a task's title.
 
-Paths are checked against `git ls-files`, so a file must be in the index before a brief names it outside `You own`.
-A new path in `You own` is refused when its nearest existing parent directory in the working tree is not tracked.
-The rendered body links each tracked path to its place on branch `main` of the public repository: a file to its `blob` and a directory to its `tree`.
-Links that the brief already carries are rewritten the same way.
+Paths are checked against `git ls-files`, so a file must be in the index before a task names it outside `Owned paths`.
+A new path in `Owned paths` is refused when its nearest existing parent directory in the working tree is not tracked.
+The rendered body links each tracked path to its place on branch `main` of the public repository: a file to its `blob` and a directory to its `tree`. An optional field left out shows `_No response_`, as GitHub writes for an empty form field.
+Links that the task already carries are rewritten the same way.
 Code spans that hold a command, and fenced code blocks, stay as written.
 Create the labels and the milestone in the repository before `--create`, because `gh issue create` fails on a label or milestone that the repository does not define.
 
 Known limits:
 
 - `gh` 2.45 has no flag for the native Issue Type, so an issue that `--create` makes carries no Issue Type.
-- Links point at branch `main`, so a path that exists only on the brief's own branch resolves after that branch merges.
+- Links point at branch `main`, so a path that exists only on the task's own branch resolves after that branch merges.
 - The title check reads at most 1000 issues and refuses a listing that reaches that count.
+- `--verify` reads the latest 100 label additions on the issue's timeline, and `--release-stale` the latest 100 comments.
 
-The specs in `tests/issues/` run the tool in scratch repositories with a fake `gh` first on `PATH`, and no spec reaches GitHub.
+The specs in `tests/issues/` run the tool in scratch repositories with a fake `gh` first on `PATH`, and no spec reaches GitHub. They also check the issue forms and the pull request template.
 
 ## Studio browser
 

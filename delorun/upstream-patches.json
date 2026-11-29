@@ -2136,7 +2136,7 @@
       "path": "scripts/run-gates.ts",
       "class": "delorun-feature",
       "feature": "fork-gates",
-      "reason": "Registers Delorun's prose gates, release tense and British English, in the documentation gate sets so the documentation checks run them."
+      "reason": "Registers Delorun's prose gates, release tense and British English, in the documentation gate sets so the documentation checks run them, and drops upstream's issue-management gate, whose folder this repository removes."
     },
     {
       "path": "scripts/verify-british-english.ts",
