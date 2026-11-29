@@ -9,11 +9,13 @@ The root [AGENTS.md](AGENTS.md) is the one guide for people and agents. Read it 
 ## Ways to contribute
 
 - Report bugs and request features with the issue templates, and ask questions in GitHub Discussions ([SUPPORT.md](SUPPORT.md)).
-- Open a pull request against the default branch with a fix, a feature or a documentation change. Work on Delorun's own code and plugins under `delorun/` is welcome.
+- Until `1.0.0`, only the owner's own agents open pull requests; contribute through issues, Discussions, plugins and guides. From `1.0.0`, anyone may open a pull request with a fix, a feature or a documentation change, and it is checked on GitHub's hosted machines, with no secrets, until a maintainer approves a run.
 - Create a plugin and share it. A GitHub project tagged with the `dsh-plugin` topic is easy for others to find. Plugins are the preferred place for new behaviour.
 - Write guides, answer questions and help other members of the community.
 
 ## Before you open a pull request
+
+These rules apply to the owner's agents' pull requests until `1.0.0`, and to everyone's from then.
 
 - **Bugs.** Open an issue with the bug report form. It asks for the area, the steps, what you expected, what happened, the impact, your version (`delorun --version`, or Settings → About), your environment and redacted logs. A fix that arrives with its issue is easier to review.
 - **Features.** A feature needs an agreed issue before a pull request. Propose it in the Ideas category of GitHub Discussions or on an issue, and write code once a maintainer has agreed. A pull request for a feature nobody agreed to may close unmerged. A niche feature usually belongs in a plugin: `delorun plugin new` creates one.

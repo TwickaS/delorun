@@ -9,11 +9,13 @@
 ## 贡献方式
 
 - 使用 Issue 模板报告 bug 和提出功能请求，并在 GitHub Discussions 中提问（[SUPPORT.md](SUPPORT.md)）。
-- 针对默认分支提交 pull request，内容可以是修复、功能或文档变更。欢迎为 `delorun/` 下 Delorun 自己的代码和插件贡献。
+- 在 `1.0.0` 之前，只有所有者自己的智能体提交 pull request；请通过 Issue、Discussions、插件和指南来贡献。从 `1.0.0` 起，任何人都可以提交包含修复、功能或文档变更的 pull request，在维护者批准运行之前，它会在 GitHub 托管的机器上、不带任何密钥地接受检查。
 - 创建插件并分享。带有 `dsh-plugin` 话题的 GitHub 项目便于他人找到。新行为首选放在插件中。
 - 撰写指南、回答问题，并帮助社区其他成员。
 
 ## 提交 pull request 之前
+
+在 `1.0.0` 之前，这些规则适用于所有者的智能体提交的 pull request；从那时起，适用于所有人的 pull request。
 
 - **Bug。** 使用 bug 报告表单提交 Issue。表单会询问所属领域、复现步骤、你的预期、实际发生的情况、影响、你的版本（`delorun --version`，或设置 → 关于）、环境，以及已脱敏的日志。附带 Issue 的修复更容易审阅。
 - **功能。** 功能需要先有一个获得同意的 Issue，才能提交 pull request。请在 GitHub Discussions 的 Ideas 分类或一个 Issue 中提出，待维护者同意后再编写代码。针对无人同意的功能所提交的 pull request 可能不经合并就被关闭。小众功能通常属于插件：`delorun plugin new` 会创建一个插件。
