@@ -96,13 +96,13 @@ describe('the desktop download button', () => {
 })
 
 describe('the roadmap entry the note links', () => {
-  it('is a heading on the roadmap page whose section names the desktop app for macOS and Windows', () => {
+  it('is a heading on the roadmap page whose section names the desktop app with macOS and Windows', () => {
     const roadmap = readFileSync(resolve(import.meta.dirname, '../../../docs/guide/roadmap.md'), 'utf8')
     const fragment = new URL(ROADMAP_DESKTOP_HREF).hash.slice(1)
     const sections = roadmap.split(/^## /m)
     const section = sections.find(each => slug(each.split('\n')[0] ?? '') === fragment)
     expect(section, `no heading with the id "${fragment}" on the roadmap page`).toBeDefined()
-    expect(section).toMatch(/\*\*The desktop app\.\*\* macOS and Windows/)
+    expect(section).toMatch(/\*\*Platforms\.\*\* [^\n]*macOS[^\n]*Windows[^\n]*the desktop app/)
   })
 })
 
