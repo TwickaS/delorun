@@ -96,7 +96,7 @@ DeepSeek Harness 不接受外部 pull request。对上游自身代码的修复�
 
 - 填写 pull request 模板。用 `Fixes #N` 或 `Refs #N` 引用该变更所实现的 Issue，并说明变更内容和测试。
 - 完成检查清单，包括签署和变更日志各行。
-- 所有者会审阅 pull request，并在批准后合并，或者按 [GOVERNANCE.md](GOVERNANCE.md#merging) 所述，让所有者自己的智能体来合并。所有者自己的智能体的工作也以同样方式到达：每个任务一个 pull request，带有朴素的描述及其回执，遵循这些规则。Pull request 通过 squash 合并：它在 `main` 上成为一个提交，由合并者在其提交信息中写入签署行和 `Model:` 行。[GOVERNANCE.md](GOVERNANCE.md) 说明谁合并什么以及如何作出决策。
+- 所有者会审阅 pull request，并在批准后合并。所有者自己的智能体的工作也以同样方式到达：每个任务一个 pull request，带有朴素的描述及其回执，遵循这些规则。Pull request 通过 squash 合并：它在 `main` 上成为一个提交，由合并者在其提交信息中写入签署行和 `Model:` 行。[GOVERNANCE.md](GOVERNANCE.md) 说明谁合并什么以及如何作出决策。
 - 在每个项目空间中遵守[行为准则](CODE_OF_CONDUCT.md)。
 - 按 [SECURITY.md](SECURITY.md) 所述私下报告漏洞。切勿在公开 Issue 或 pull request 中报告漏洞。
 

@@ -92,7 +92,7 @@ Do not skip the pre-push hook. Real-API tests (`pnpm run test:e2e`) need a `DEEP
 
 - Fill in the pull request template. Reference the issue the change implements with `Fixes #N` or `Refs #N`, and describe the change and its tests.
 - Complete the checklist, including the sign-off and changelog lines.
-- The owner reviews the pull request and merges it after approval, or lets the owner's own agents merge it as [GOVERNANCE.md](GOVERNANCE.md#merging) describes. The owner's own agents' work arrives the same way, one pull request per task with a plain description and its receipt, under these rules. A pull request merges by squash: it becomes one commit on `main`, and whoever merges writes a sign-off and the `Model:` line into its message. [GOVERNANCE.md](GOVERNANCE.md) describes who merges what and how decisions are made.
+- The owner reviews the pull request and merges it after approval. The owner's own agents' work arrives the same way, one pull request per task with a plain description and its receipt, under these rules. A pull request merges by squash: it becomes one commit on `main`, and whoever merges writes a sign-off and the `Model:` line into its message. [GOVERNANCE.md](GOVERNANCE.md) describes who merges what and how decisions are made.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in every project space.
 - Report a vulnerability privately as [SECURITY.md](SECURITY.md) describes. Never report one in a public issue or pull request.
 
