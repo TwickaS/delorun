@@ -57,7 +57,7 @@ import { checkFileRef, readRoot, trustRootChain, verifyChannelManifest, verifyPa
 import { repositoryRoot } from '@delorun/tools/src/git.ts'
 import { parseData } from '../src/changelog/data.ts'
 import { DATA_PATH } from '../src/changelog/paths.ts'
-import { BUILD_ROOT_MARKER, createRecord, processRuns, readRecord, recordedProcess, runningHolderMessage } from '../src/closure/build-root.ts'
+import { BUILD_ROOT_MARKER, createRecord, processRuns, readRecord, recordedProcess, type RecordRead, runningHolderMessage } from '../src/closure/build-root.ts'
 import { readRecipe } from '../src/closure/config.ts'
 import { compareVersions } from '../src/changelog/version.ts'
 
@@ -459,7 +459,7 @@ export function clearStaleStages(buildRoot: string): string[] {
       const path = join(parent, name)
       const unique = name.startsWith(`${basename(buildRoot)}-`)
       if ((path !== buildRoot && !unique) || lstatSync(path, { throwIfNoEntry: false })?.isDirectory() !== true) continue
-      const marker = readRecord(join(path, BUILD_ROOT_MARKER))
+      const marker = readMarker(join(path, BUILD_ROOT_MARKER))
       if (marker.state !== 'file' || (unique && runningProcess(marker.text) !== undefined)) continue
       rmSync(path, { recursive: true, force: true })
       removed.push(path)
@@ -471,8 +471,28 @@ export function clearStaleStages(buildRoot: string): string[] {
 }
 
 /**
+ * Read a build root's marker as {@link readRecord} does, taking one this user may not read as no marker, so another
+ * user's directory is kept and does not stop the cut.
+ * @param path - the marker file.
+ * @returns what `readRecord` returns, or `irregular` when the marker or its directory denies this user access.
+ * @throws Error as `readRecord` throws, for any other failure.
+ */
+function readMarker(path: string): RecordRead {
+  try {
+    return readRecord(path)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EACCES') return { state: 'irregular' }
+    throw error
+  }
+}
+
+/**
  * Remove the fixed root's lock when the process it records has ended, without removing a lock that another cut or build
- * took meanwhile: the lock is renamed aside, read again, and put back unless it still holds what was read first.
+ * took meanwhile: the lock is renamed aside, read again, and put back unless it still holds what was read first. Names
+ * alone do not close every race. When three starts fall within microseconds of each other (this cut reads a stale lock,
+ * another cut removes it and takes its own, this cut renames that lock aside, and a build claims the root before the
+ * lock is put back), two of them hold the root at once. A lock taken with `flock` on a file beside the root that is
+ * never removed would close that.
  * @param lock - the lock file.
  * @returns whether a stale lock was removed; false when there was none.
  * @throws Error when the lock is not a regular file, names a process that runs, or changed between the two reads.

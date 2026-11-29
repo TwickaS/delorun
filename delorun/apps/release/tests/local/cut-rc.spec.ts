@@ -5,7 +5,7 @@
  * of stale closure build stages keeps the fixed root while its lock names a running process, and a unique root while
  * its marker does.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { BUILD_ROOT_MARKER, claimBuildRoot } from '../../src/closure/build-root.ts'
@@ -223,6 +223,16 @@ describe('clearing stale closure build stages', () => {
     symlinkSync(join(root, BUILD_ROOT_MARKER), join(linked, BUILD_ROOT_MARKER))
     expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`].sort())
     expect(existsSync(linked)).toBe(true)
+  })
+
+  it('keeps a unique root whose marker this user may not read, and goes on with the others', (test) => {
+    const root = roots(test)
+    const other = `${root}-another-user`
+    stage(other)
+    writeFileSync(join(other, BUILD_ROOT_MARKER), `${String(GONE)}\n`)
+    chmodSync(join(other, BUILD_ROOT_MARKER), 0o000)
+    expect(clearStaleStages(root).sort()).toEqual([root, `${root}-unique1`].sort())
+    expect(existsSync(join(other, BUILD_ROOT_MARKER))).toBe(true)
   })
 
   it('removes the fixed root a finished build left without a lock', (test) => {
