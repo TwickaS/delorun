@@ -18,7 +18,7 @@ A model-visible addition follows the same logging rule as upstream's model-visib
 
 Tool guidance follows the ownership rule of the [prompt variables decision](../../implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.md). Each Delorun tool would own its description, and each Delorun package would own its prompt section.
 
-The [stock parity proposal](../testing/2026-11-06-delorun-stock-parity.md) describes the parity composition and the replay that would use these switches.
+The [stock parity proposal](../../rejected/testing/2026-11-06-delorun-stock-parity.md) describes the parity composition and the replay that would use these switches.
 
 ## Alternatives considered
 
