@@ -14,7 +14,7 @@ The root of the tree is DeepSeek Harness (DSH), called upstream here. Delorun's 
 - `delorun/packages/` and `delorun/apps/`: the `@delorun/<name>` packages and Delorun's apps; `delorun/apps/tools` holds the checks.
 - `docs/` and `delorun/docs/`: documentation; [docs/AGENTS.md](docs/AGENTS.md) is its standard.
 - `.agents/`: skills and decision notes.
-- `scripts/`, `vendor/`: upstream's checks and generators, and pinned copies of Cordis.
+- `scripts/`, `vendor/`: upstream's checks and generators, and pinned copies of Cordis; vendor is [rescoped](docs/rescope.md) and `private: true`. Harness packages declare `@deepseek-ai/cordis` in `peerDependencies`/`devDependencies`.
 
 <a id="commands"></a>The [repository map](delorun/docs/architecture/repository-map.md) lists every folder, package group and command. Read [docs/architecture.md](docs/architecture.md) before changing `packages/` and [delorun/docs/architecture/README.md](delorun/docs/architecture/README.md) before changing `delorun/`. A folder's own `AGENTS.md` adds rules for that folder.
 
