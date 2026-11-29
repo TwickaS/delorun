@@ -439,7 +439,10 @@ export function hardeningDifferences(record: InspectRecord, body: CreateBody): {
   expect('HostConfig.IpcMode', host.IpcMode === 'private')
   expect('HostConfig.UsernsMode', (host.UsernsMode ?? '') === '')
   expect('HostConfig.CgroupnsMode', host.CgroupnsMode === body.HostConfig.CgroupnsMode)
-  expect('HostConfig.Tmpfs', host.Tmpfs?.['/tmp'] === body.HostConfig.Tmpfs['/tmp'])
+  // A `--tmpfs` mount appears only here, never in `Mounts`, so the keys must be exactly the preset's /tmp: another one
+  // is a writable filesystem nobody asked for.
+  const tmpfsKeys = Object.keys(host.Tmpfs ?? {})
+  expect('HostConfig.Tmpfs', tmpfsKeys.length === 1 && tmpfsKeys[0] === '/tmp' && host.Tmpfs?.['/tmp'] === body.HostConfig.Tmpfs['/tmp'])
   if (body.HostConfig.StorageOpt !== undefined) expect('HostConfig.StorageOpt', host.StorageOpt?.size === body.HostConfig.StorageOpt.size)
   const wanted = body.HostConfig.Mounts.map(mount => `${mount.Source}:${mount.Target}`).sort()
   // Every bind the record shows is compared, those at the engine's file destinations too: the engine's own files are

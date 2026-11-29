@@ -195,6 +195,12 @@ describe('the mounts C9 allows', () => {
       expect(refusedMounts(record, expectation()), destination).toEqual([expect.stringContaining('a tmpfs outside /tmp')])
       expect(hardeningDifferences(record, body()).mounts, destination).toEqual([`tmpfs:${destination}`])
     }
+    // A `--tmpfs` mount shows only in `HostConfig.Tmpfs`, so a key there beside /tmp is refused by the settings both gates read.
+    for (const extra of ['/dev/x', '/home/user', '/etc/hosts']) {
+      const record = appliedRecord(body())
+      const withExtra: InspectRecord = { ...record, HostConfig: { ...record.HostConfig, Tmpfs: { ...record.HostConfig?.Tmpfs, [extra]: 'rw,exec' } } }
+      expect(hardeningDifferences(withExtra, body()), extra).toEqual({ mounts: [], settings: ['HostConfig.Tmpfs'] })
+    }
     // The preset's /tmp stays the one tmpfs either gate accepts.
     const tmp = withMount(appliedRecord(body()), 'tmpfs', '/tmp', { Type: 'tmpfs' })
     expect(refusedMounts(tmp, expectation())).toEqual([])
