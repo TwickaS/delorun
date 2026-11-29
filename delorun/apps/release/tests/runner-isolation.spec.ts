@@ -9,7 +9,7 @@ import { createServer, type Server } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
-import { checkRunner, checkSigner, dockerHost, main, passwdEntry, PRIVILEGED_GROUPS, sudoAnswer, type Account, type AccountView, type Group } from '../scripts/runner-isolation.ts'
+import { checkRunner, checkSigner, dockerHost, main, passwdEntry, PRIVILEGED_GROUPS, SUDO_GROUPS, sudoAnswer, type Account, type AccountView, type Group } from '../scripts/runner-isolation.ts'
 
 const RUNNER_GROUP: Group = { gid: 2001, name: 'runner' }
 const SIGNER_GROUP: Group = { gid: 2002, name: 'signer' }
@@ -78,6 +78,7 @@ function runnerView(at: Layout, overrides: Partial<AccountView> = {}): AccountVi
     processGroups: at.runner.groups,
     dockerSockets: [],
     remoteDocker: undefined,
+    runtimeDirectory: uid => join(at.root, 'run/user', String(uid)),
     accountOf: uid => uid === at.signer.uid ? at.signer : uid === at.runner.uid ? at.runner : undefined,
     ownerOf: path => path === at.signerHome ? at.signer.uid : path === at.runnerHome ? at.runner.uid : path.startsWith(`${at.signerHome}/`) ? undefined : 0,
     sudo: () => 'absent',
@@ -128,9 +129,9 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     const at = layout(test)
     const report = checkRunner([at.keys], runnerView(at))
     expect(report.findings).toEqual([])
-    expect(report.notes).toEqual([])
     expect(report.passed).toContain('runner (uid 2001) cannot list, enter or write to 1 named directory')
     expect(report.passed).toContain('shares no home directory or group with signer')
+    expect(report.passed).toContain('signer has no runtime directory now, so no socket in one was probed')
   })
 
   it('fails when the runner can list a signer directory', (test) => {
@@ -276,12 +277,18 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
       processGroups: [RUNNER_GROUP],
       dockerSockets: [],
       remoteDocker: undefined,
+      runtimeDirectory: () => '/nonexistent/run',
       accountOf: () => undefined,
       ownerOf: () => undefined,
       sudo: () => 'absent',
     }
     const report = checkRunner([], view)
-    expect(report.findings).toEqual([{ code: 'privileged-group', text: `runner is in the group ${name}, which ${name === 'sudo' || name === 'wheel' ? 'grants sudo' : 'is root-equivalent'}` }])
+    expect(report.findings).toEqual([{ code: 'privileged-group', text: `runner is in the group ${name}, which ${SUDO_GROUPS.includes(name) ? 'grants sudo' : 'is root-equivalent'}` }])
+  })
+
+  it('counts admin among the groups that grant sudo, and incus-admin and disk among the root-equivalent ones', () => {
+    expect(PRIVILEGED_GROUPS).toEqual(['sudo', 'wheel', 'admin', 'docker', 'lxd', 'incus-admin', 'libvirt', 'disk'])
+    expect(SUDO_GROUPS).toEqual(['sudo', 'wheel', 'admin'])
   })
 
   it.each(PRIVILEGED_GROUPS)('fails when only the running process holds the group %s', (name) => {
@@ -290,6 +297,7 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
       processGroups: [RUNNER_GROUP, { gid: 990, name }],
       dockerSockets: [],
       remoteDocker: undefined,
+      runtimeDirectory: () => '/nonexistent/run',
       accountOf: () => undefined,
       ownerOf: () => undefined,
       sudo: () => 'absent',
@@ -303,16 +311,30 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     expect(codes(checkRunner([at.keys], runnerView(at, { sudo: () => 'unclear' })))).toEqual(['sudo-unclear'])
   })
 
-  it('passes when sudo allows nothing, and says what a password prompt leaves unproved', (test) => {
+  it('fails when sudo asks for a password before it lists anything, since a right that needs it is not ruled out', (test) => {
+    const at = layout(test)
+    const report = checkRunner([at.keys], runnerView(at, { sudo: () => 'password' }))
+    expect(report.findings).toEqual([{
+      code: 'sudo-right',
+      text: 'sudo asks runner for a password before it lists anything, so a sudo right that needs that password is not ruled out; let sudo answer runner without one (sudoers: Defaults:runner listpw=never) and run the check again',
+    }])
+  })
+
+  it('fails an account with a right that needs its password, once sudo lists it', (test) => {
+    const at = layout(test)
+    const listed = sudoAnswer(0, 'User runner may run the following commands on host:\n    (ALL : ALL) ALL\n')
+    expect(listed).toBe('rights')
+    expect(codes(checkRunner([at.keys], runnerView(at, { sudo: () => listed })))).toEqual(['sudo-right'])
+  })
+
+  it('passes when sudo says the account may run nothing, and when the machine has no sudo', (test) => {
     const at = layout(test)
     const none = checkRunner([at.keys], runnerView(at, { sudo: () => 'none' }))
     expect(none.findings).toEqual([])
     expect(none.passed).toContain('sudo allows it nothing')
-    const password = checkRunner([at.keys], runnerView(at, { sudo: () => 'password' }))
-    expect(password.findings).toEqual([])
-    expect(password.notes).toHaveLength(1)
-    expect(password.notes[0]).toContain('a right that needs that password is not ruled out')
-    expect(password.passed).toContain('sudo lists nothing for it without a password')
+    const absent = checkRunner([at.keys], runnerView(at))
+    expect(absent.findings).toEqual([])
+    expect(absent.passed).toContain('the machine has no sudo')
   })
 
   it('fails when the runner can reach a Docker socket whose daemon runs as root or as another account', async (test) => {
@@ -342,6 +364,48 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the r
     expect(checkRunner([at.keys], own).findings).toEqual([])
     chmodSync(socket, 0o000)
     expect(checkRunner([at.keys], runnerView(at, { dockerSockets: [socket] })).findings).toEqual([])
+  })
+
+  it('fails when the runner can reach the signer\'s rootless Docker socket in the signer\'s runtime directory', async (test) => {
+    const at = layout(test)
+    const runtime = join(at.root, 'run/user', String(at.signer.uid))
+    mkdirSync(runtime, { recursive: true })
+    const socket = join(runtime, 'docker.sock')
+    await listen(test, socket)
+    test.onTestFinished(() => chmodSync(runtime, 0o700))
+    const view = runnerView(at, { ownerOf: path => path === socket ? at.signer.uid : runnerView(at).ownerOf(path) })
+    const open = checkRunner([at.keys], view)
+    expect(open.findings).toEqual([
+      { code: 'signer-runtime', text: `runner can list ${runtime}, signer's runtime directory` },
+      { code: 'signer-runtime', text: `runner can enter ${runtime}, signer's runtime directory, so it reaches every socket there that its mode allows` },
+      { code: 'signer-runtime', text: `runner can write to ${runtime}, signer's runtime directory` },
+      { code: 'docker-socket', text: `runner can reach the Docker socket ${socket}, whose daemon runs as uid 2002` },
+    ])
+    // Entered but not listed: the socket is reached by its name.
+    chmodSync(runtime, 0o100)
+    expect(checkRunner([at.keys], view).findings).toEqual([
+      { code: 'signer-runtime', text: `runner can enter ${runtime}, signer's runtime directory, so it reaches every socket there that its mode allows` },
+      { code: 'docker-socket', text: `runner can reach the Docker socket ${socket}, whose daemon runs as uid 2002` },
+    ])
+  })
+
+  it('passes over a signer\'s runtime directory that is closed, and says it was probed', async (test) => {
+    const at = layout(test)
+    const runtime = join(at.root, 'run/user', String(at.signer.uid))
+    mkdirSync(runtime, { recursive: true })
+    await listen(test, join(runtime, 'docker.sock'))
+    test.onTestFinished(() => chmodSync(runtime, 0o700))
+    chmodSync(runtime, 0o000)
+    const report = checkRunner([at.keys], runnerView(at))
+    expect(report.findings).toEqual([])
+    expect(report.passed).toContain('it cannot list, enter or write to signer\'s runtime directory')
+  })
+
+  it('fails when the signer\'s runtime directory cannot be probed', (test) => {
+    const at = layout(test)
+    mkdirSync(join(at.root, 'run/user'), { recursive: true })
+    writeFileSync(join(at.root, 'run/user', String(at.signer.uid)), '')
+    expect(codes(checkRunner([at.keys], runnerView(at)))).toEqual(['path-unclear'])
   })
 
   it('fails when the runner and the signer share a home directory, or one home holds the other', (test) => {
@@ -489,10 +553,14 @@ describe('the runner-isolation command', () => {
     ])
     lines.length = 0
     modes({ [at.signerHome]: 0o000 })
-    expect(main([at.keys], () => runnerView(at, { sudo: () => 'password' }), line => lines.push(line))).toBe(0)
+    expect(main([at.keys], () => runnerView(at, { sudo: () => 'password' }), line => lines.push(line))).toBe(1)
     expect(lines).toHaveLength(2)
-    expect(lines[0]).toMatch(/^runner-isolation: not proved: sudo asks runner for a password/u)
-    expect(lines[1]).toMatch(/^runner-isolation: passed: runner \(uid 2001\) cannot list/u)
+    expect(lines[0]).toMatch(/^runner-isolation: sudo asks runner for a password before it lists anything/u)
+    expect(lines[1]).toBe('runner-isolation: failed with 1 finding')
+    lines.length = 0
+    expect(main([at.keys], () => runnerView(at, { sudo: () => 'none' }), line => lines.push(line))).toBe(0)
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatch(/^runner-isolation: passed: runner \(uid 2001\) cannot list/u)
     lines.length = 0
     expect(main(['--expect-signer', at.keys], () => signerView(at), line => lines.push(line))).toBe(0)
     expect(lines).toEqual(['runner-isolation: passed: --expect-signer: signer (uid 2002) owns 1 named directory and reads 2 files in 2 directories below'])
