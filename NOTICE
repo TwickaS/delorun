@@ -2,8 +2,8 @@ Delorun
 Copyright (c) 2026 DeepSeek
 Copyright (c) 2026 Delorun contributors
 
-Delorun is built on DeepSeek Harness (https://github.com/deepseek-ai/deepseek-harness), the open-source agent harness from DeepSeek AI, released under the MIT License. This repository keeps DeepSeek Harness's source at its root with Delorun's recorded changes, and Delorun's own code under delorun/. All of it is distributed under the MIT License in LICENSE.
+Delorun is built on DeepSeek Harness (https://github.com/deepseek-ai/deepseek-harness), the open-source agent harness from DeepSeek AI, released under the MIT License. This repository keeps DeepSeek Harness's source at its root with Delorun's recorded changes, and Delorun's own code under delorun/. Except where a directory carries its own licence file, it is distributed under the MIT License in LICENSE.
 
 Delorun is independent. It is not a DeepSeek product, and DeepSeek does not endorse it.
 
-The third-party packages Delorun uses are listed with their licences in THIRD_PARTY_NOTICES.md.
+The third-party packages Delorun depends on directly are listed with their licences in THIRD_PARTY_NOTICES.md; pnpm-lock.yaml records the full set.
