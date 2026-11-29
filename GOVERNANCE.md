@@ -2,15 +2,32 @@
 
 ## Maintainers
 
-Delorun is its own product, and it has one maintainer. That person decides what merges, holds the release keys, signs and publishes every release, and answers the support address. The maintainer handles reports under the [Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). Review requests for the paths listed in [CODEOWNERS](.github/CODEOWNERS) go to the maintainers team named there.
+Delorun is its own product, and it has one maintainer, called the owner in Delorun's [charter](CHARTER.md). The owner holds the release keys, signs and publishes every release, and answers the support address. The owner handles reports under the [Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). [CODEOWNERS](.github/CODEOWNERS) names the owner's account for the paths that only the owner merges, so a pull request that touches one waits for the owner's review.
+
+## What only the owner does
+
+The [charter](CHARTER.md) wins over any older document. Under it, only the owner:
+
+- makes an issue a task that agents may work;
+- merges changes to the security core, the signing path, the charter, the [1.0 plan](PLAN.md), the agent rules, the workflows, the checks that guard merging and their scenarios, the denial tests and the code-owners file, and any change that adds a third-party dependency;
+- publishes and signs releases, deploys and spends money;
+- changes repository settings;
+- touches the owner's own install and accounts;
+- posts anywhere outside Delorun's own repositories.
 
 ## Decisions
 
-The maintainer decides which changes Delorun merges. A decision about Delorun's direction is recorded as an Agent Note in [.agents/notes/](.agents/notes/README.md), which states the decision, its reason, what it gives up and how it is verified. Mechanical and local changes need no Agent Note. A change that would break loading stock DeepSeek Harness plugins, profiles or sessions needs such a decision.
+Agents decide matters that can be undone, and record why beside the code: a short record of the context, the decision, its consequences and how to undo it. Mechanical and local changes need no record. Older rulings and Agent Notes are history; where one disagrees with the charter, the charter wins.
 
-Delorun's [security fundamentals](delorun/docs/security/fundamentals.md) change only by a maintainer decision recorded as an Agent Note, together with a changelog fragment in the Security section. Later work may make a fundamental stricter; nothing weakens or removes one without that decision.
+Plugins declare an interface level, never a harness version, and stock DeepSeek Harness plugins run through one compatibility layer. What ran on 1.0 runs on every 1.x, so no change within a major version drops an interface level ([charter](CHARTER.md), promise 8).
 
-Pull requests merge by rebase, with authors and sign-offs kept and a linear history ([CONTRIBUTING.md](CONTRIBUTING.md#pull-requests)).
+Delorun's [security fundamentals](delorun/docs/security/fundamentals.md) change only in a pull request the owner merges, with a decision record and a changelog fragment in the Security section. Later work may make a fundamental stricter; nothing weakens or removes one without that decision.
+
+## Merging
+
+Pull requests merge by squash: a pull request becomes one commit on `main`, and its message carries the sign-offs and the `Model:` line ([CONTRIBUTING.md](CONTRIBUTING.md#pull-requests)).
+
+The owner merges every pull request until the shake test, Delorun's scripted end-to-end scenarios, is a required check and has been tried against planted faults ([1.0 plan](PLAN.md), section 6). From then until 1.0, the owner's own agents may merge their own pull requests on green checks and an independent review, except changes to the paths that only the owner merges. That is a working arrangement for the road to 1.0, not a standing rule; how merging works after 1.0 is decided then.
 
 ## Becoming a maintainer
 
@@ -37,4 +54,4 @@ These items are open and are not satisfied today:
 
 ## Changes to this document
 
-Changes to this document go through pull requests and receive the same review as code.
+Changes to this document go through pull requests, receive the same review as code, and are merged by the owner.
