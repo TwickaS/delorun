@@ -112,7 +112,7 @@ export interface RunOptions {
   readonly bail: boolean
   /** The gate tier, which decides whether a declined merge-only check fails the run ({@link gateFailure}); absent counts as the merge tier. */
   readonly tier?: GateTier
-  /** Which ready check to start first: a higher value first, such as `criticalPath` (plan.ts) gives; ties keep plan order. */
+  /** Which ready check to start first among the non-exclusive checks, then among the exclusive ones, which start after every other ready check: a higher value first, such as `criticalPath` (plan.ts) gives; ties keep plan order. */
   readonly priority?: ReadonlyMap<string, number>
   /** The pass cache; undefined runs every check. */
   readonly cache?: PassCache
@@ -221,7 +221,10 @@ export async function runPlan(plan: readonly WithUnits<Planned>[], options: RunO
     options.report({ kind: 'end', check, result })
   }
 
-  const ordered = [...plan].sort((a, b) => (options.priority?.get(b.id) ?? 0) - (options.priority?.get(a.id) ?? 0))
+  // Every other ready check starts before an exclusive one. An exclusive check runs alone whenever it starts, so the run
+  // takes about as long, but the checks that would wait behind it end first, and while it runs the run's remaining need
+  // (`remainingNeed` in demand.ts) is its own figure, which lets the run give the rest of its grant back.
+  const ordered = [...plan].sort((a, b) => Number(a.exclusive === true) - Number(b.exclusive === true) || (options.priority?.get(b.id) ?? 0) - (options.priority?.get(a.id) ?? 0))
   try {
     await new Promise<void>((resolve, reject) => {
     const pump = (): void => {
