@@ -16,7 +16,8 @@
  * the agent tier with `DELORUN_TIER=agent`. `--preflight` is the lane tier without the test lanes.
  *
  * Heavy runs share the machine's CPU slots, memory and disk-heavy places, first come, first served (`checks/slots.ts`);
- * a push to the trunk or `DELORUN_GATE_PRIORITY=trunk` goes ahead of waiting runs, and a light plan takes no slots.
+ * a push to the trunk or `DELORUN_GATE_PRIORITY=trunk` goes ahead of waiting runs, and a light plan takes no slots. As
+ * its checks end, a run gives back the slots, memory and disk-heavy place its remaining checks can no longer use.
  * `--queue` prints the machine hold, if any, the holders and the waiting runs. `--hold "<reason>" [--allow <worktree>]...` makes
  * the queue refuse every new run, except those started inside an allowed worktree, until `--unhold`; runs already holding
  * slots are not interrupted, and runs of old worktrees do not read the hold.
@@ -63,10 +64,10 @@ import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } 
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBase, rangeBaseOverridden, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
 import { catalog, criticalPath, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
-import { checksToRun, fitToGrant, runDemand, withoutIdleNeeds } from './checks/demand.ts'
+import { checksToRun, fitToGrant, givingBack, runDemand, withoutIdleNeeds } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
-import { describeSlots, GRANT_ENV, grantFromEnv, grantToEnv, holdMachine, readSlots, takeSlots, unholdMachine, type BudgetOrigin, type SlotGrant } from './checks/slots.ts'
+import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotGrant } from './checks/slots.ts'
 import { closureHostProblem } from './checks/closure.ts'
 import { gateFailure, logTail, probeDocker, runPlan, type Outcome, type Result } from './checks/run.ts'
 import { sharedCheckoutNote, sharedCheckoutRefusal } from './checks/shared-checkout.ts'
@@ -720,9 +721,11 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     const demand = runDemand(running, slotBudget, gatePriority(env, pushInput !== undefined && pushesTrunk(pushInput)), `${relative(dirname(root), root)}: ${running.map(check => check.id).slice(0, 6).join(', ')}${running.length > 6 ? ', ...' : ''}`)
     grant = await takeSlots(nodeSlotHost(line => process.stderr.write(line)), privateSlotPaths(tmpdir(), process.getuid?.() ?? -1), slotBudget, { ...demand, cwd: process.cwd() }, () => readPressure(name => readFileSync(name, 'utf8')))
   }
+  // The process whose `held-<pid>.json` records the grant: this one when it took the grant, or the parent that re-executed it.
+  const holder = grantHolder(inherited === undefined && grant !== undefined, inherited, { pid: process.pid, ppid: process.ppid })
   if (!light && !preflight && !values['no-scope'] && env[IN_SCOPE] === undefined && canScope()) {
     const [command = '', ...args] = scopeCommand([process.execPath, ...process.execArgv, ...process.argv.slice(1)], memory)
-    const child = spawnSync(command, args, { stdio: [pushInput === undefined ? 'inherit' : 'pipe', 'inherit', 'inherit'], env: { ...env, [IN_SCOPE]: '1', ...grant === undefined ? {} : { [GRANT_ENV]: grantToEnv(grant) } }, ...pushInput === undefined ? {} : { input: pushInput } })
+    const child = spawnSync(command, args, { stdio: [pushInput === undefined ? 'inherit' : 'pipe', 'inherit', 'inherit'], env: { ...env, [IN_SCOPE]: '1', ...grant === undefined ? {} : { [GRANT_ENV]: grantToEnv(holder === undefined ? grant : { ...grant, holder }) } }, ...pushInput === undefined ? {} : { input: pushInput } })
     return child.status ?? 1
   }
   // A granted run fits its test runners to its slots and schedules its checks inside its share of the memory.
@@ -751,6 +754,22 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   if (rangeBaseOverridden(env)) console.log(`delorun checks: range base: ${rangeRef} (DELORUN_RANGE_BASE)`)
   if (left.length > 0) console.log(`delorun checks: left for the merge tier: ${left.join(', ')}`)
 
+  // As checks end, the run gives back the part of its grant that its remaining checks can no longer use, temporary files on
+  // a memory file system included, so waiting runs start beside its light tail (`shrinkHeld`).
+  const slotHost = nodeSlotHost(line => process.stderr.write(line))
+  const checkEnded = holder === undefined ? undefined : givingBack(plan, place.capBytes, (need, left) => {
+    let shrunk: ReturnType<typeof shrinkHeld>
+    try {
+      shrunk = shrinkHeld(slotHost, privateSlotPaths(tmpdir(), process.getuid?.() ?? -1), holder, need)
+    } catch (error) {
+      // EACCES, ENOENT or a slots directory that is no longer private: the run keeps the grant it held, which is no worse
+      // than before, and goes on.
+      console.warn(`delorun checks: the grant was not shrunk: ${error instanceof Error ? error.message : String(error)}`)
+      return
+    }
+    if (shrunk !== undefined) console.log(`delorun checks: the checks left (${left.map(check => check.id).slice(0, 6).join(', ')}${left.length > 6 ? ', ...' : ''}) need less than the grant; the run now holds ${String(shrunk.slots)} of ${String(slotBudget.slots)} slots and ${(shrunk.memoryBytes / GIB).toFixed(1)} GiB${shrunk.disk ? '' : ' and no disk-heavy place'}`)
+  })
+
   const started = performance.now()
   const durations = readDurations(root)
   const results = await runPlan(plan, {
@@ -771,6 +790,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
       const memoryNote = result.peakBytes === undefined ? '' : `, ${(result.peakBytes / GIB).toFixed(1)} GiB`
       const detail = result.detail === undefined ? '' : result.cached === true ? ` ${result.detail}` : ` (${result.detail})`
       console.log(`  ${MARK[result.outcome]} ${check.id}${timing}${memoryNote}${result.outcome === 'declined' ? ' declined' : ''}${detail}`)
+      checkEnded?.(check.id)
     },
   })
   const leftScratch = removeScratch(scratch)

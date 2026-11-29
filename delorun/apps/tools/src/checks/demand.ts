@@ -10,11 +10,15 @@
  * ninety checks that each need half a gigabyte runs a handful at a time however many CPUs it names. Asking for the sum
  * reserved the whole machine for work that used a fraction of it, and every other run waited behind that reservation.
  *
+ * A run that has finished the checks its grant was sized for needs only what its remaining checks can hold at once
+ * ({@link remainingNeed}), and gives the rest back to the queue (`shrinkHeld` in `slots.ts`), so a merge tier whose last
+ * checks are the light, Docker-bound journey and closure lanes does not keep its whole grant to the end.
+ *
  * @module @delorun/tools/checks/demand
  */
 import type { PassCache } from './cache.ts'
 import type { Check } from './plan.ts'
-import type { SlotBudget, SlotDemand } from './slots.ts'
+import type { SlotBudget, SlotDemand, SlotNeed } from './slots.ts'
 import { isForkSuite, type WithUnits } from './units.ts'
 
 const GIB = 1024 ** 3
@@ -137,4 +141,43 @@ export function fitToGrant<T extends Check>(plan: readonly T[], slots: number): 
     const command = check.command.map((arg, index) => index === at ? `--maxWorkers=${String(allowed)}` : arg)
     return { ...check, command, cpus: Math.min(check.cpus, allowed), memoryBytes: check.budget.perWorker === true ? Math.round(check.budget.memoryGiB * GIB * allowed) : check.memoryBytes }
   })
+}
+
+/**
+ * The most a run's unfinished checks can hold at once, which is all its grant must still cover. The runner starts a check
+ * marked `exclusive` only when nothing runs and starts nothing beside it, so such checks count one at a time, the largest;
+ * the others may all run together, so they count summed. A disk-heavy place is needed while one of them is disk-heavy.
+ * Each check counts at its budgeted figures, as fitted to the grant.
+ * @param unfinished - the checks that have not ended: running, or still to start.
+ * @returns the slots, the memory in bytes and whether a disk-heavy place is needed.
+ */
+export function remainingNeed(unfinished: readonly Check[]): SlotNeed {
+  const alone = unfinished.filter(check => check.exclusive === true)
+  const together = unfinished.filter(check => check.exclusive !== true)
+  return {
+    slots: Math.max(0, ...alone.map(check => check.cpus), together.reduce((sum, check) => sum + check.cpus, 0)),
+    memoryBytes: Math.max(0, ...alone.map(check => check.memoryBytes), together.reduce((sum, check) => sum + check.memoryBytes, 0)),
+    disk: unfinished.some(diskHeavy),
+  }
+}
+
+/**
+ * Follow a run's checks as they end, and after each one tell `shrink` what the checks left still need
+ * ({@link remainingNeed}), with the memory the run's temporary files on a memory file system take added. A check counts
+ * as left until it ends, so a check that is running is always counted. Nothing is told once every check has ended, since
+ * the run then releases its whole grant.
+ * @param plan - the checks the run runs, as fitted to its grant.
+ * @param scratchBytes - the memory the run's temporary files may take, 0 when they are on the disk.
+ * @param shrink - told the need and the checks left.
+ * @returns the function the runner's report calls with the id of each check that ends.
+ */
+export function givingBack<T extends Check>(plan: readonly T[], scratchBytes: number, shrink: (need: SlotNeed, left: readonly T[]) => void): (ended: string) => void {
+  const ended = new Set<string>()
+  return (id) => {
+    ended.add(id)
+    const left = plan.filter(check => !ended.has(check.id))
+    if (left.length === 0) return
+    const need = remainingNeed(left)
+    shrink({ ...need, memoryBytes: need.memoryBytes + scratchBytes }, left)
+  }
 }

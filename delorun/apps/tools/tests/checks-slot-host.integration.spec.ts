@@ -1,17 +1,18 @@
 /**
- * The slot budget on this machine, what a run asks of it, a plan fitted to its grant, the wrapper for ad-hoc commands,
- * and the disk pressure the run reports.
+ * The slot budget on this machine, what a run asks of it, a plan fitted to its grant, what it gives back as its checks
+ * end, the wrapper for ad-hoc commands, and the disk pressure the run reports.
  */
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PassCache } from '../src/checks/cache.ts'
-import { checksToRun, concurrencyWithin, diskHeavy, fitToGrant, MIN_RUN_SLOTS, runDemand, withoutIdleNeeds } from '../src/checks/demand.ts'
+import { checksToRun, concurrencyWithin, diskHeavy, fitToGrant, givingBack, MIN_RUN_SLOTS, runDemand, withoutIdleNeeds } from '../src/checks/demand.ts'
 import { ioPressure, overloadOf, parsePressure, pressureOf, readPressure } from '../src/checks/machine.ts'
 import type { Planned } from '../src/checks/plan.ts'
 import { budgetWarning, diskRotational, diskRunsFor, machineBudget, nodeSlotHost, privateSlotPaths, processAlive, processIsThread, processStart, processStartedAt, slotPaths } from '../src/checks/slot-host.ts'
-import { takeSlots, type SlotBudget } from '../src/checks/slots.ts'
+import { runPlan } from '../src/checks/run.ts'
+import { takeSlots, type SlotBudget, type SlotNeed } from '../src/checks/slots.ts'
 import type { Unit } from '../src/checks/units.ts'
 import { runInherited, withSlots, type WrapperHost } from '../src/with-slots.ts'
 
@@ -253,6 +254,47 @@ describe('what a run asks for', () => {
     expect(fitPlain).toBe(plain)
     expect(fitToGrant([fork], 12)[0]?.command[2]).toBe('--maxWorkers=10')
     expect(fitToGrant([fork], 0)[0]?.command[2]).toBe('--maxWorkers=1')
+  })
+})
+
+describe('a run that gives back its grant as its checks end', () => {
+  it('never counts less than the checks still running, and ends needing only the last exclusive lane', async () => {
+    const logDir = mkdtempSync(join(tmpdir(), 'delorun-give-back-'))
+    temporary.push(logDir)
+    const sleep = (milliseconds: number): string[] => [process.execPath, '-e', `setTimeout(() => {}, ${String(milliseconds)})`]
+    // A merge tier in small: a build and two gates, then the Docker lane, the journey and the closure after the build.
+    const plan = [
+      check('build:artifacts', { group: 'generate', command: sleep(300), cpus: 4, memoryBytes: 4 * GIB }),
+      check('gates:a', { command: sleep(100), memoryBytes: 0.5 * GIB }),
+      check('gates:b', { command: sleep(400), memoryBytes: 0.5 * GIB }),
+      check('tests:docker', { command: sleep(200), cpus: 2, memoryBytes: GIB, needs: ['build:artifacts'] }),
+      check('journey', { command: sleep(150), cpus: 4, memoryBytes: 6 * GIB, exclusive: true, needs: ['build:artifacts'] }),
+      check('tests:closure', { command: sleep(150), cpus: 4, memoryBytes: 4 * GIB, exclusive: true, needs: ['build:artifacts'] }),
+    ]
+    const scratch = GIB
+    const running = new Map<string, Planned>()
+    const told: Array<{ readonly need: SlotNeed, readonly running: readonly Planned[] }> = []
+    // The runner's report as `run-checks` gives it: each check that ends is handed to the give-back.
+    const ended = givingBack(plan, scratch, (need) => { told.push({ need, running: [...running.values()] }) })
+    const results = await runPlan(plan, { root: process.cwd(), env: process.env, logDir, cpus: 10, memoryBytes: 10.5 * GIB, bail: false, report: (event) => {
+      if (event.kind === 'start') {
+        running.set(event.check.id, event.check)
+        return
+      }
+      running.delete(event.check.id)
+      ended(event.check.id)
+    } })
+    expect(results.map(result => result.outcome)).toEqual(Array.from(plan, () => 'passed'))
+    // Told after every check but the last, whose end releases the whole grant.
+    expect(told).toHaveLength(plan.length - 1)
+    for (const { need, running: now } of told) {
+      expect(need.slots).toBeGreaterThanOrEqual(now.reduce((sum, each) => sum + each.cpus, 0))
+      expect(need.memoryBytes).toBeGreaterThanOrEqual(now.reduce((sum, each) => sum + each.memoryBytes, 0) + scratch)
+      if (now.some(diskHeavy)) expect(need.disk).toBe(true)
+    }
+    // With the journey and the closure left, the run needs the larger of the two, and at the end the closure alone.
+    expect(told.map(each => each.need)).toContainEqual({ slots: 4, memoryBytes: 6 * GIB + scratch, disk: false })
+    expect(told.at(-1)?.need).toEqual({ slots: 4, memoryBytes: 4 * GIB + scratch, disk: false })
   })
 })
 
