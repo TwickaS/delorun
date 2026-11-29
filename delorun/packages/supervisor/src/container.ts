@@ -115,13 +115,6 @@ export function labelsOf(owner: Owner, workspaceId: WorkspaceId | undefined): Re
 export const LIMITS_LABEL = 'delorun.limits'
 
 /**
- * The files the engine gives every container at these destinations. Docker reports them as the record's `HostsPath`,
- * `HostnamePath` and `ResolvConfPath`, never in its `Mounts`, so a bind at one of these destinations is a host path
- * like any other and the gates refuse it.
- */
-export const ENGINE_FILE_MOUNTS: readonly string[] = ['/etc/hosts', '/etc/hostname', '/etc/resolv.conf']
-
-/**
  * One mount as a container's inspect record carries it. The record's `Mounts` entries state the mode as `RW`; the
  * `ReadOnly` field belongs to the create body's `HostConfig.Mounts` and is never in them.
  */
@@ -446,13 +439,18 @@ export function hardeningDifferences(record: InspectRecord, body: CreateBody): {
   expect('HostConfig.IpcMode', host.IpcMode === 'private')
   expect('HostConfig.UsernsMode', (host.UsernsMode ?? '') === '')
   expect('HostConfig.CgroupnsMode', host.CgroupnsMode === body.HostConfig.CgroupnsMode)
-  expect('HostConfig.Tmpfs', host.Tmpfs?.['/tmp'] === body.HostConfig.Tmpfs['/tmp'])
+  // A `--tmpfs` mount appears only here, never in `Mounts`, so the keys must be exactly the preset's /tmp: another one
+  // is a writable filesystem nobody asked for.
+  const tmpfsKeys = Object.keys(host.Tmpfs ?? {})
+  expect('HostConfig.Tmpfs', tmpfsKeys.length === 1 && tmpfsKeys[0] === '/tmp' && host.Tmpfs?.['/tmp'] === body.HostConfig.Tmpfs['/tmp'])
   if (body.HostConfig.StorageOpt !== undefined) expect('HostConfig.StorageOpt', host.StorageOpt?.size === body.HostConfig.StorageOpt.size)
   const wanted = body.HostConfig.Mounts.map(mount => `${mount.Source}:${mount.Target}`).sort()
   // Every bind the record shows is compared, those at the engine's file destinations too: the engine's own files are
   // not in `Mounts`, so a bind there is a host path the body never asked for.
   const found = (record.Mounts ?? []).filter(mount => mount.Type === 'bind').map(mount => `${mount.Source ?? ''}:${mount.Destination ?? ''}`).sort()
-  const unexpected = (record.Mounts ?? []).filter(mount => mount.Type !== 'bind' && mount.Type !== 'tmpfs').map(mount => `${mount.Type ?? 'unknown'}:${mount.Destination ?? ''}`)
+  // The engine's own files and devices are not in `Mounts` either, so a tmpfs anywhere but the preset's /tmp is one the
+  // body never asked for.
+  const unexpected = (record.Mounts ?? []).filter(mount => mount.Type !== 'bind' && !(mount.Type === 'tmpfs' && mount.Destination === '/tmp')).map(mount => `${mount.Type ?? 'unknown'}:${mount.Destination ?? ''}`)
   // A mount asked for read-only that the container may write is a second writable path to the machine, so its mode is
   // compared like every other setting of the body.
   const writable = body.HostConfig.Mounts

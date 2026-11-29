@@ -142,6 +142,19 @@ describe('a set-up CLI profile', { timeout: 60_000 }, () => {
     expect(() => { assertDelorunInvariants(composed, booted(composed)) }).not.toThrow()
   })
 
+  it('writes its own sandbox overlay over one a refused or interrupted start left behind, so a stale one changes nothing', async () => {
+    const overlay = join(delorunHome, 'run', 'default', 'sandbox.patch.yml')
+    await compose()
+    const fresh = readFileSync(overlay, 'utf8')
+    // A leftover that protects another home, denies no socket and shares /tmp: what a stale or planted overlay could ask.
+    writeFileSync(overlay, stringify([{ id: 'sandbox', config: { protectedHome: join(osHome, 'elsewhere'), protectedHomeReadable: [], deniedSockets: [], escapeSocketDirectories: [], privateTmp: false } }]))
+    const composed = await compose()
+    // The start passes the overlay path once, last, and the file at that path is the one this start wrote.
+    expect(composed.patchFiles).toEqual([overlay])
+    expect(readFileSync(overlay, 'utf8')).toBe(fresh)
+    expect(readFileSync(overlay, 'utf8')).not.toContain('elsewhere')
+  })
+
   it('mounts Delorun\'s prompt wording on in the composed studio profile, so C16 switch model_prompt is on wherever Delorun runs', async () => {
     const composed = await compose()
     const row = composedRows(composed).find(each => each.id === 'delorun-prompt-wording')

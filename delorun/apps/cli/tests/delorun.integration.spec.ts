@@ -25,6 +25,7 @@ import { NO_RELEASE_PACKS } from '../src/release-packs.ts'
 import type { BootedRow } from '../src/delorun-bundles.ts'
 import { requestStudioLink } from '../src/open/studio.ts'
 import { delorunPackagesRoot } from '../src/package-manager.ts'
+import { SANDBOX_OVERLAY } from '../src/sandbox-protection.ts'
 import { realPreStartSteps, startForeground, upstreamAddStudioBundle, upstreamDependencies, type StartDependencies } from '../src/start.ts'
 import type { UpdateWatchOptions } from '../src/update/notice-host.ts'
 import { runtimeOfFile } from '../src/update/runtime.ts'
@@ -549,6 +550,8 @@ describe('starting the home process', { timeout: 60_000 }, () => {
     expect(reported.exit).toBe(EXIT.failed)
     // The lock stays with this start while its Host may still run, and the process ends once `main` has reported.
     expect(readdirSync(join(delorunHome, 'run', 'default'))).toContain('home.lock')
+    // The sandbox overlay does not: the Host read it once, at boot, so the file goes with the refused start.
+    expect(readdirSync(join(delorunHome, 'run', 'default'))).not.toContain(SANDBOX_OVERLAY)
     expect(exits).toEqual([])
     await new Promise(resolve => setImmediate(resolve))
     expect(exits).toEqual([EXIT.failed])

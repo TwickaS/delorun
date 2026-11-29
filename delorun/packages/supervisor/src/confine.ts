@@ -19,7 +19,7 @@
  * @module @delorun/supervisor/confine
  */
 import { HELPER_CHANNEL_DIR, HELPER_SOCKET_DIR, type ResourceLimits } from '@delorun/contract-runtime-supervisor'
-import { ENGINE_FILE_MOUNTS, hardeningDifferences, helperChannelDirectory, writableMount, type ContainerUser, type CreateBody, type InspectRecord } from './container.ts'
+import { hardeningDifferences, helperChannelDirectory, writableMount, type ContainerUser, type CreateBody, type InspectRecord } from './container.ts'
 import type { Engine } from './docker/engine.ts'
 import { SupervisorError } from './errors.ts'
 
@@ -124,9 +124,6 @@ export function isWithin(path: string, parent: string): boolean {
 /** System directories no workspace container mounts: a mount of one of these hands the workspace the machine. */
 const SYSTEM_DIRECTORIES: readonly string[] = ['/', '/bin', '/boot', '/dev', '/etc', '/lib', '/lib64', '/opt', '/proc', '/root', '/run', '/sbin', '/srv', '/sys', '/usr', '/var', '/var/run']
 
-/** The destinations a tmpfs may have beyond `/tmp`: the engine's own files and the engine's own devices. */
-const ENGINE_TMPFS_DESTINATIONS: readonly string[] = ['/dev', '/dev/shm', ...ENGINE_FILE_MOUNTS]
-
 /**
  * The mounts C9 allows in an S2 workspace container, by source and destination: the resolved workspace root at its own
  * path, and the helper's directory at {@link HELPER_SOCKET_DIR} with its channel below it. No other host path is
@@ -169,8 +166,9 @@ export function refusedMounts(record: InspectRecord, expectation: ConfinementExp
     const destination = mount.Destination ?? ''
     const named = `${mount.Type ?? 'unknown'} ${source} at ${destination}`
     if (mount.Type === 'tmpfs') {
-      // The preset's /tmp and the engine's own tmpfs mounts are the only tmpfs mounts a container has.
-      if (destination !== '/tmp' && !ENGINE_TMPFS_DESTINATIONS.includes(destination)) refused.push(`${named}: a tmpfs outside /tmp and the engine's own mounts`)
+      // The preset's /tmp is the only tmpfs a workspace is given. Docker reports the engine's own /dev, /dev/shm and
+      // fixed files as the record's other fields, never in its `Mounts`, so a tmpfs anywhere else is one nobody asked for.
+      if (destination !== '/tmp') refused.push(`${named}: a tmpfs outside /tmp`)
       continue
     }
     if (mount.Type !== 'bind') {
