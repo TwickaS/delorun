@@ -165,7 +165,7 @@ describe('the journey\'s forwarder', () => {
   })
 
   it('refuses a command line without a port', () => {
-    const run = spawnSync(process.execPath, [FORWARD, '127.0.0.1', 'unix:/nonexistent'], { encoding: 'utf8' })
+    const run = spawnSync(process.execPath, [FORWARD, '127.0.0.1', 'unix:/nonexistent'], { encoding: 'utf8', timeout: 30_000 })
     expect(run.status).toBe(2)
     expect(run.stderr).toContain('usage: node forward.mjs')
   })
