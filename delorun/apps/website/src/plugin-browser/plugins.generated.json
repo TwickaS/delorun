@@ -7,7 +7,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 268,
+      "files": 270,
       "folder": "delorun/packages/bundle-local"
     },
     {
@@ -27,7 +27,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 27,
+      "files": 31,
       "folder": "delorun/packages/plugin-mcp-consent"
     },
     {
@@ -147,7 +147,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 122,
+      "files": 125,
       "folder": "delorun/packages/plugin-multiview"
     },
     {
@@ -207,7 +207,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 110,
+      "files": 112,
       "folder": "delorun/packages/home-auth"
     },
     {
@@ -217,7 +217,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 20,
+      "files": 22,
       "folder": "delorun/packages/reach"
     },
     {
@@ -227,7 +227,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 102,
+      "files": 115,
       "folder": "delorun/packages/plugin-theme"
     },
     {
@@ -257,7 +257,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 60,
+      "files": 62,
       "folder": "delorun/packages/plugin-sidebar"
     },
     {
