@@ -2,8 +2,10 @@
  * The rule that lets a production-channel launcher install a release built on the maintainer's PC (A369, A506, L196):
  * a 0.x release under a root chain that holds the pinned preview root, by the digest of the exact file the walk
  * verified, whose verifying root keeps the pinned root's active targets key. Every root here is a throwaway one,
- * walked as the launcher walks it.
+ * walked as the launcher walks it. The pinned root's digest and key ids are checked against the trust page, and the key
+ * ids against root 2's public keys.
  */
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { RootMetadata, SemanticVersion, UtcTimestamp } from '@delorun/contract-release-manifest'
@@ -12,6 +14,13 @@ import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { walkRootChain } from '@delorun/release-formats/sign/verify'
 import { localBuilderAllowed, PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOT_SHA256 } from '../src/local-builder.ts'
 import { envelope, fixtureKeys, nextRoot, rootMetadataFor, sha256, type FixtureKeys } from './support.ts'
+
+/** The public keys of release root 2, as `preview-root-2-public.json` copies them from `2.root.json`. */
+const ROOT_2_PUBLIC = JSON.parse(readFileSync(new URL('preview-root-2-public.json', import.meta.url), 'utf8')) as {
+  readonly keys: Readonly<Record<string, { readonly public: string }>>
+  readonly roles: Readonly<Record<'root' | 'targets' | 'timestamp' | 'catalogue', string>>
+  readonly logEntryKeys: ReadonlyArray<{ readonly keyDetails: string, readonly public: string }>
+}
 
 /**
  * Root 1, a root 2 that root 1 signs and that the spec pins, and a root 3 that root 2 signs with the same keys.
@@ -32,10 +41,26 @@ describe('localBuilderAllowed', () => {
     expect(page).toContain(`| Release root 2, SHA-256 of \`2.root.json\` | \`${PREVIEW_ROOT_SHA256}\` |`)
   })
 
-  it('names the targets and timestamp key ids of root 2 that the trust page publishes', () => {
+  it('names the key ids of root 2 that the trust page publishes', () => {
     const page = readFileSync(new URL('../../../docs/guide/safety-and-updates/trust.md', import.meta.url), 'utf8')
+    expect(page).toContain(`| Root key id | \`${PREVIEW_ROOT_KEY_IDS.root}\` |`)
     expect(page).toContain(`| Targets key id | \`${PREVIEW_ROOT_KEY_IDS.targets}\` |`)
     expect(page).toContain(`| Timestamp key id | \`${PREVIEW_ROOT_KEY_IDS.timestamp}\` |`)
+    expect(page).toContain(`| Catalogue key id | \`${PREVIEW_ROOT_KEY_IDS.catalogue}\` |`)
+    expect(page).toContain(`| Log-entry key (ECDSA P-256), SHA-256 of its DER public key | \`${PREVIEW_ROOT_KEY_IDS.logEntryEcdsa}\` |`)
+  })
+
+  it('names each key of root 2 by the digest of the public key root 2 lists, the targets key as an Ed25519 log-entry key too', () => {
+    const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex')
+    for (const role of ['root', 'targets', 'timestamp', 'catalogue'] as const) {
+      const keyid = ROOT_2_PUBLIC.roles[role]
+      expect(keyid).toBe(PREVIEW_ROOT_KEY_IDS[role])
+      expect(digest(Buffer.from(ROOT_2_PUBLIC.keys[keyid]!.public, 'base64'))).toBe(keyid)
+    }
+    const entry = (keyDetails: string): Buffer => Buffer.from(ROOT_2_PUBLIC.logEntryKeys.find(key => key.keyDetails === keyDetails)!.public, 'base64')
+    expect(digest(entry('PKIX_ECDSA_P256_SHA_256'))).toBe(PREVIEW_ROOT_KEY_IDS.logEntryEcdsa)
+    expect(digest(entry('PKIX_ED25519_PH'))).toBe(PREVIEW_ROOT_KEY_IDS.logEntryEd25519)
+    expect(entry('PKIX_ED25519_PH').subarray(-32)).toEqual(Buffer.from(ROOT_2_PUBLIC.keys[PREVIEW_ROOT_KEY_IDS.targets]!.public, 'base64'))
   })
 
   it.each(['0.1.0', '0.1.0-preview.2.7', '0.9.9'])('allows %s under the pinned root', (version) => {

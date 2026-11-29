@@ -19,16 +19,18 @@
  * channel is not a third channel name: a launcher built with `npm-launcher/src/build.ts --root <nightly root>
  * --channel-origin <nightly origin>` fetches only from that origin and trusts only that root.
  *
- * The nightly's root, keys and state are never a preview's, a release candidate's or production's. Before anything
+ * The nightly's root, keys and state must never be a preview's, a release candidate's or production's. Before anything
  * runs, the command refuses a `--state` that does not read or whose last timestamp names a release that is not a
  * nightly; a `--state` that has signed nothing (it does not exist yet, or records no timestamp) unless `--first` says
  * this is the first nightly, and `--first` when the state has signed a release or the channel folder holds one; a
  * `--root` file whose bytes have the SHA-256 of the pinned preview root file, root 2 (`PREVIEW_ROOT_SHA256` of
  * `@delorun/install/local-builder`, the root production launchers pin), or of a production root in
- * `delorun/release/production-keys.json` (the registry `local-release.ts` reads); a `--root` file that lists root 2's
- * active targets key or its timestamp key (`PREVIEW_ROOT_KEY_IDS`, the key ids the trust page publishes) in a role or
- * in its `keys`; and a `--keys` targets or timestamp key whose key id is one of these two. A copy of root 2 written
- * with other whitespace, or a later root that keeps either key, is refused by the key ids.
+ * `delorun/release/production-keys.json` (the registry `local-release.ts` reads); a `--root` file that lists, in a
+ * role, in its `keys` or in its `logEntryKeys`, any of root 2's six key ids (`PREVIEW_ROOT_KEY_IDS`: its root, active
+ * targets, timestamp and catalogue keys, the targets key as an Ed25519 log-entry key, and its ECDSA P-256 log-entry
+ * key); and a `--keys` `targets.pem`, `timestamp.pem` or `log-entry-ecdsa.pem` whose key id is one of them. A copy of
+ * root 2 written with other whitespace, and a later root that keeps any of root 2's keys, are refused by the key ids; a
+ * later preview root that replaces every one of them is not recognised.
  *
  * `--commit` must be `HEAD`, with clean tracked files, and an ancestor of `origin/main`: a nightly starts from a commit
  * on `main`, with no release pull request, no changelog entry and no tag. `--notes` is a plain-text notes file that the
@@ -52,13 +54,14 @@
  *
  * @module cut-nightly
  */
-import { createHash, createPrivateKey } from 'node:crypto'
+import { createHash, createPrivateKey, type KeyObject } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { RUNTIME_PLATFORMS, type FileRef, type RootMetadata, type RuntimePlatform } from '@delorun/contract-release-manifest'
 import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
+import { entryKeyId } from '@delorun/release-formats/log/entry-keys'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { parseStrictJson } from '@delorun/release-formats/sign/json'
 import { readEnvelope } from '@delorun/release-formats/sign/schemas'
@@ -68,7 +71,7 @@ import { readRecipe } from '../src/closure/config.ts'
 import { PRODUCTION_KEYS_PATH, readProductionKeysFile, rootKeyIds } from '../src/local/production-keys.ts'
 import { outputRefs } from '../src/rebuild/record.ts'
 import { readTimestampState } from '../src/sign/timestamp.ts'
-import { clearStaleStages, closureDirectory, localReleaseArgs, probeArgs, PUBLIC_LOG, releasedVersions, runLogged, took, verifyChannel, type CutDeps, type VerifiedChannel } from './cut-rc.ts'
+import { clearStaleStages, closureDirectory, LOG_ENTRY_ECDSA_KEY, localReleaseArgs, probeArgs, PUBLIC_LOG, releasedVersions, runLogged, took, verifyChannel, type CutDeps, type VerifiedChannel } from './cut-rc.ts'
 
 /** A nightly version; group 1 is its number. The core is fixed: nightlies lead to 1.0.0. */
 const NIGHTLY = /^1\.0\.0-nightly\.([1-9]\d*)$/u
@@ -501,20 +504,31 @@ export interface RefusedKey {
 }
 
 /**
- * The keys a nightly refuses: the pinned preview root's active targets key and its timestamp key
- * (`PREVIEW_ROOT_KEY_IDS`), which sign previews and 0.x production releases.
- * @returns the refused key ids.
+ * The keys a nightly refuses: every key the pinned preview root lists (`PREVIEW_ROOT_KEY_IDS`), which sign and log
+ * previews and 0.x production releases.
+ * @returns the refused key ids: the role keys' by their raw public keys, the log-entry keys' by their DER public keys.
  */
 export function nightlyRefusedKeys(): RefusedKey[] {
   return [
+    { keyid: PREVIEW_ROOT_KEY_IDS.root, what: 'the pinned preview root\'s root key' },
     { keyid: PREVIEW_ROOT_KEY_IDS.targets, what: 'the pinned preview root\'s active targets key' },
     { keyid: PREVIEW_ROOT_KEY_IDS.timestamp, what: 'the pinned preview root\'s timestamp key' },
+    { keyid: PREVIEW_ROOT_KEY_IDS.catalogue, what: 'the pinned preview root\'s catalogue key' },
+    { keyid: PREVIEW_ROOT_KEY_IDS.logEntryEd25519, what: 'the pinned preview root\'s targets key as an Ed25519 log-entry key' },
+    { keyid: PREVIEW_ROOT_KEY_IDS.logEntryEcdsa, what: 'the pinned preview root\'s ECDSA P-256 log-entry key' },
   ]
 }
 
+/** The signing key files in `--keys` whose ids are checked, each with how its id is computed. */
+const SIGNING_KEY_FILES: ReadonlyArray<{ readonly name: string, readonly required: boolean, readonly keyid: (key: KeyObject) => string }> = [
+  { name: 'targets.pem', required: true, keyid: key => publicKeyEntry(key).keyid },
+  { name: 'timestamp.pem', required: true, keyid: key => publicKeyEntry(key).keyid },
+  { name: LOG_ENTRY_ECDSA_KEY, required: false, keyid: entryKeyId },
+]
+
 /**
  * Why the `--root` files or the `--keys` keys are not ones a nightly is signed with: a root lists a refused key, in a
- * role or in its `keys`, or a signing key is one.
+ * role, in its `keys` or in its `logEntryKeys`, or a signing key is one.
  * @param roots - the `--root` files, each read as root metadata without verifying it.
  * @param keys - the `--keys` signing key files, each with its key id.
  * @param refused - the refused key ids, as {@link nightlyRefusedKeys} returns them.
@@ -613,11 +627,15 @@ export function startRefusal(request: NightlyRequest, deps: Pick<NightlyDeps, 'r
   } catch (error) {
     return refuse(`a --root file does not read as a root (${error instanceof Error ? error.message : String(error)})`, 'check --root')
   }
-  let keyFiles: Array<{ readonly path: string, readonly keyid: string }>
-  try {
-    keyFiles = ['targets.pem', 'timestamp.pem'].map(name => join(request.keys, name)).map(path => ({ path, keyid: publicKeyEntry(createPrivateKey(readFileSync(path))).keyid }))
-  } catch (error) {
-    return refuse(`a --keys file does not read as an Ed25519 private key (${error instanceof Error ? error.message : String(error)})`, 'check --keys')
+  const keyFiles: Array<{ readonly path: string, readonly keyid: string }> = []
+  for (const file of SIGNING_KEY_FILES) {
+    const path = join(request.keys, file.name)
+    if (!file.required && !existsSync(path)) continue
+    try {
+      keyFiles.push({ path, keyid: file.keyid(createPrivateKey(readFileSync(path))) })
+    } catch (error) {
+      return refuse(`${path} does not read as a signing key of its kind (${error instanceof Error ? error.message : String(error)})`, 'check --keys')
+    }
   }
   const refusedKey = refusedKeyProblem(rootFiles, keyFiles, deps.refusedKeys())
   if (refusedKey !== undefined) return refuse(refusedKey, 'pass the nightly root chain as --root, with the nightly\'s own --keys and --state')
