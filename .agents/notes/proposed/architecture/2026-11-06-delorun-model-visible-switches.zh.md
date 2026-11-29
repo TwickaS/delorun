@@ -18,7 +18,7 @@ Delorun 新增的、模型可见的每个工具、工具描述与提示词文本
 
 工具指引将遵循 [提示词变量决策](../../implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.zh.md) 的归属规则：每个 Delorun 工具拥有自己的描述，每个 Delorun 包拥有自己的提示词小节。
 
-[对等提案](../testing/2026-11-06-delorun-stock-parity.zh.md) 描述了对等组合，以及将使用这些开关的回放。
+[对等提案](../../rejected/testing/2026-11-06-delorun-stock-parity.zh.md) 描述了对等组合，以及将使用这些开关的回放。
 
 ## 考虑过的替代方案
 

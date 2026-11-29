@@ -58,7 +58,7 @@ A running board of friction met while working in this harness and this repositor
 
 **What to do instead.** Until [#147](https://github.com/TwickaS/delorun/issues/147) adds the switch, a push may use `DELORUN_PUSH_SKIP=parity-replay,parity-switches` with this entry as the reason, by the owner's ruling for 0.1.0-preview.4. Any other check still runs.
 
-**Status:** `open`: #147, milestone 0.1.0-preview.5.
+**Status:** `open`: the parity replay is retired (#161); `parity-switches` still fails until #162 retires it.
 
 ## Where to go next
 

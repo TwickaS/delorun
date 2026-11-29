@@ -1,9 +1,8 @@
 /**
  * The switch sweep: the state of each registry entry's switch-on scenario.
  * A recorded scenario lives at `snapshots/<profile>/delorun-<id>` with its
- * Session fixture, and the `parity-replay` lane replays it with every other
- * corpus scenario under the overlay, so its switch is the only difference
- * from the parity composition. A scenario that has not been recorded keeps
+ * Session fixture, and `tests:snapshots` replays it with every other corpus
+ * scenario. A scenario that has not been recorded keeps
  * its configuration under {@link STAGED_ROOT}, because upstream's corpus gate
  * refuses a scenario directory without a Session fixture; the sweep reports
  * it as pending recording, never as passing.
@@ -91,7 +90,7 @@ export function sweep(registry: readonly ParitySwitchEntry[], tree: SweepTree): 
 export function sweepLine(row: SweepRow): string {
   const { state } = row
   switch (state.kind) {
-    case 'recorded': return `${row.id}: recorded (snapshots/${state.scenario}); parity-replay replays it under the overlay`
+    case 'recorded': return `${row.id}: recorded (snapshots/${state.scenario}); tests:snapshots replays it`
     case 'pending recording': return `${row.id}: pending recording (${STAGED_ROOT}/${state.scenario})`
     case 'planned': return `${row.id}: planned (${state.plannedBy}); no switch in the tree yet`
     case 'feature switch': return `${row.id}: feature switch, not model-visible; no scenario`

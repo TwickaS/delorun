@@ -11,7 +11,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATES } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { PARITY_OVERLAY_PATH } from '@delorun/contract-parity-composition'
 import { affectsParity, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
 import { gateFailure, probeDocker, runPlan, type DockerRun, type Result } from '../src/checks/run.ts'
@@ -125,14 +124,14 @@ describe('the catalog', () => {
     const stale = catalog(TREE, { ...HOST, staleRuntime: ['apps/cli'] })
     expect(stale.find(check => check.id === 'build:artifacts')).toMatchObject({ command: ['pnpm', 'run', '--silent', 'build:artifacts'], needs: [], tiers: ['changed', 'full'] })
     expect(stale.find(check => check.id === 'build:artifacts')?.environment).toBeUndefined()
-    for (const id of ['tests:snapshots', 'tests:upstream-changed', 'tests:fork', 'parity-replay:control']) expect(stale.find(check => check.id === id)?.needs).toEqual(['generate:native', 'build:artifacts'])
+    for (const id of ['tests:snapshots', 'tests:upstream-changed', 'tests:fork']) expect(stale.find(check => check.id === id)?.needs).toEqual(['generate:native', 'build:artifacts'])
     expect(stale.find(check => check.id === 'tests:fork:integration')?.needs).toEqual(['generate:native', 'build:artifacts', 'tests:fork'])
   })
 })
 
 describe('selection', () => {
   it('runs every default check with no target, and neither the changed-upstream lane nor the native build by a tier of its own', () => {
-    expect(ids(select(CHECKS, TREE, NONE))).toEqual(['boundary', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'docs-site', 'website-site', 'generated:notices', 'generate:native', 'tests:fork', 'tests:fork:integration', 'tests:closure', 'tests:snapshots', 'parity-switches', 'parity-replay', 'parity-replay:control'])
+    expect(ids(select(CHECKS, TREE, NONE))).toEqual(['boundary', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'docs-site', 'website-site', 'generated:notices', 'generate:native', 'tests:fork', 'tests:fork:integration', 'tests:closure', 'tests:snapshots', 'parity-switches'])
     expect(CHECKS.find(check => check.id === 'generate:native')?.tiers).toEqual([])
     expect(ids(select(CHECKS, TREE, { ...NONE, only: ['generate:native'] }))).toEqual(['generate:native'])
   })
@@ -247,13 +246,13 @@ describe('selection', () => {
 })
 
 describe('the gate tiers', () => {
-  const MERGE_ONLY = ['tests:closure', 'tests:snapshots', 'parity-replay', 'parity-replay:control']
+  const MERGE_ONLY = ['tests:closure', 'tests:snapshots']
   const dockerTree: ForkTree = { ...TREE, packages: TREE.packages.map(pkg => pkg.name === '@delorun/providers' ? { ...pkg, dockerSpecs: true } : pkg) }
   const upstreamChange = { base: 'main', paths: ['packages/core/session/src/index.ts'] }
 
-  it('marks the replays, the web lane, the closure lane and the Docker lane merge-only, and no other check', () => {
+  it('marks the replay, the web lane, the closure lane and the Docker lane merge-only, and no other check', () => {
     const marked = catalog(dockerTree, HOST).filter(check => check.mergeOnly === true).map(check => check.id)
-    expect(marked).toEqual(['tests:docker', 'tests:web-changed', 'tests:closure', 'tests:snapshots', 'parity-replay', 'parity-replay:control'])
+    expect(marked).toEqual(['tests:docker', 'tests:web-changed', 'tests:closure', 'tests:snapshots'])
   })
 
   it('leaves each merge-only check out of the agent tier and names it, and the merge tier selects it', () => {
@@ -266,14 +265,14 @@ describe('the gate tiers', () => {
       expect(merge).toContain(id)
     }
     expect(agent).toContain('parity-switches')
-    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'agent' })).toEqual(['tests:docker', 'tests:closure', 'tests:snapshots', 'parity-replay', 'parity-replay:control'])
+    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'agent' })).toEqual(['tests:docker', 'tests:closure', 'tests:snapshots'])
     expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'merge' })).toEqual([])
     expect(ids(select(checks, dockerTree, { ...NONE, changed }))).toEqual(merge)
   })
 
   it('still runs a merge-only check that --only names, in either tier', () => {
     for (const tier of ['agent', 'merge'] as const) {
-      expect(ids(select(CHECKS, TREE, { ...NONE, changed: upstreamChange, only: ['parity-replay'], tier }))).toContain('parity-replay')
+      expect(ids(select(CHECKS, TREE, { ...NONE, changed: upstreamChange, only: ['tests:snapshots'], tier }))).toContain('tests:snapshots')
     }
   })
 
@@ -284,7 +283,7 @@ describe('the gate tiers', () => {
     expect(ids(lane)).toEqual(['boundary', 'gates:commits', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:providers', 'generate:native', 'tests:fork', 'tests:fork:integration'])
     for (const id of ['tests:fork', 'tests:fork:integration']) expect(lane.find(check => check.id === id)?.scope).toEqual(['delorun/packages/providers/'])
     expect(lane.find(check => check.id === 'typecheck:upstream')?.reason).toBe('needed by typecheck:delorun:providers')
-    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'tests:docker', 'tests:upstream-changed', 'tests:closure', 'tests:snapshots', 'parity-switches', 'parity-replay', 'parity-replay:control'])
+    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'tests:docker', 'tests:upstream-changed', 'tests:closure', 'tests:snapshots', 'parity-switches'])
     // Without a changed package the lane tier runs no typecheck of Delorun's programs and no specs.
     expect(ids(select(checks, dockerTree, { ...NONE, changed: { base: 'main', paths: ['README.md'] }, tier: 'lane' }))).toEqual(['boundary', 'gates:commits'])
     const program = CHECKS.find(check => check.id === 'typecheck:delorun:control')
@@ -369,29 +368,18 @@ describe('the pre-commit tier', () => {
 })
 
 describe('the parity checks', () => {
-  it('replay upstream\'s scenarios through the overlay with no inputs, so a selection always runs them, after a stale build', () => {
-    const replay = CHECKS.find(check => check.id === 'parity-replay')
-    expect(replay).toMatchObject({ group: 'parity', command: ['pnpm', 'run', '--silent', 'test:snapshot'], environment: { DSH_SNAPSHOT_PATCH: PARITY_OVERLAY_PATH, DSH_SNAPSHOT_MAX_CONCURRENCY: '5' }, needs: ['generate:native'], exclusive: true })
-    expect(replay?.inputs).toBeUndefined()
-    expect(catalog(TREE, { ...HOST, staleRuntime: ['apps/cli'] }).find(check => check.id === 'parity-replay')?.needs).toEqual(['generate:native', 'build:artifacts'])
+  it('check the switch registry with its own command', () => {
     expect(CHECKS.find(check => check.id === 'parity-switches')?.command).toEqual(['node_modules/.bin/tsx', 'delorun/apps/tools/src/parity/composition/check-parity-switches.ts'])
-  })
-
-  it('run the replay\'s negative control as its own merge-only check with no inputs, after a stale build', () => {
-    const control = CHECKS.find(check => check.id === 'parity-replay:control')
-    expect(control).toMatchObject({ group: 'parity', mergeOnly: true, command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/parity/composition/replay-control.ts'], needs: ['generate:native'], cpus: 1, budget: { memoryGiB: 1.5 } })
-    expect(control?.inputs).toBeUndefined()
-    expect(control?.exclusive).toBeUndefined()
   })
 
   it('run when Delorun code or an upstream edit changes, and not for documentation alone or a narrowed target', () => {
     const parity = (paths: string[]) => ids(select(CHECKS, TREE, { ...NONE, changed: { base: 'b', paths } })).filter(id => id.startsWith('parity-'))
     for (const path of ['delorun/packages/control-protocol/src/messages.ts', 'delorun/apps/tools/src/parity/composition/parity.overlay.yml', 'packages/boot/plugin-manager/src/tools.ts', 'snapshots/session/text-turn/runtime.cordis.yml']) {
       expect(affectsParity(path)).toBe(true)
-      expect(parity([path])).toEqual(['parity-switches', 'parity-replay', 'parity-replay:control'])
+      expect(parity([path])).toEqual(['parity-switches'])
     }
     for (const path of ['delorun/docs/contracts/c16-parity-composition.md', 'delorun/apps/tools/README.i18n.yaml', 'docs/architecture.md']) expect(parity([path])).toEqual([])
-    expect(ids(select(CHECKS, TREE, { ...NONE, targets: ['delorun/packages/control-protocol/src/messages.ts'] }))).not.toContain('parity-replay')
+    expect(ids(select(CHECKS, TREE, { ...NONE, targets: ['delorun/packages/control-protocol/src/messages.ts'] }))).not.toContain('parity-switches')
   })
 })
 
@@ -672,7 +660,7 @@ describe('the build of Delorun\'s packages', () => {
     const build = checks.find(check => check.id === 'build:delorun')
     expect(build).toMatchObject({ needs: ['build:artifacts'], tiers: ['changed', 'full'] })
     expect(build?.command).toEqual(['pnpm', '--silent', '--workspace-concurrency=1', '--filter', '@delorun/plugin-trash', '--filter', '@delorun/plugin-main-chat', 'run', 'build'])
-    for (const id of ['tests:fork', 'tests:snapshots', 'parity-replay', 'tests:upstream-changed']) expect(checks.find(check => check.id === id)?.needs).toEqual(['generate:native', 'build:artifacts', 'build:delorun'])
+    for (const id of ['tests:fork', 'tests:snapshots', 'tests:upstream-changed']) expect(checks.find(check => check.id === id)?.needs).toEqual(['generate:native', 'build:artifacts', 'build:delorun'])
     const alone = catalog(TREE, { ...HOST, staleDelorunBuilds: stale })
     expect(alone.find(check => check.id === 'build:delorun')?.needs).toEqual([])
     expect(alone.find(check => check.id === 'tests:fork')?.needs).toEqual(['generate:native', 'build:delorun'])

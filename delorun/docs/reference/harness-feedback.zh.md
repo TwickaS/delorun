@@ -60,7 +60,7 @@
 
 **应改为怎样做。** 在 [#147](https://github.com/TwickaS/delorun/issues/147) 添加该开关之前，推送可以使用 `DELORUN_PUSH_SKIP=parity-replay,parity-switches`，并以本条目作为理由，这依据所有者对 0.1.0-preview.4 的裁定。其他检查照常运行。
 
-**状态：** `open`：#147，里程碑 0.1.0-preview.5。
+**状态：** `open`：对等回放已退役（#161）；在 #162 让 `parity-switches` 退役之前，它仍会失败。
 
 ## 下一步
 

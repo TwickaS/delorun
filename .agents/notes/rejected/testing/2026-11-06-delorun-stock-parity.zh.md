@@ -1,6 +1,6 @@
 # Agent Note: 全新安装遵循 stock DSH，并由对等回放检验
 
-Status: proposed
+Status: rejected — the 1.0 charter keeps stock plugins working through one compatibility layer, and the parity replay and its checks are retired
 
 [English](2026-11-06-delorun-stock-parity.md) | 中文
 
