@@ -48,7 +48,7 @@ A running board of friction met while working in this harness and this repositor
 
 **What to do instead.** Review the hunk, then record it with `node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts --non-model-visible-hunk <path>:<line> --reason "<one line>"`, which adds its digest to the file's security entry under `nonModelVisibleHunks` and exits 3 for the lead's verdict; `parity-switches` then passes that exact hunk and fails again when it changes ([tools README](../../apps/tools/README.md)). A skip of `parity-switches` or of `tests:fork` needs the lead's authorisation for that push and is never available for the trunk.
 
-**Status:** `fixed`: security entries record reviewed non-model-visible hunks, and the check reads them.
+**Status:** `fixed`: retired with `parity-switches` and the ledger's hunk records (#162).
 
 ### 2026-11-26 · #5 Subagent model selection has no parity switch, so both parity checks fail on `main`
 
@@ -58,7 +58,7 @@ A running board of friction met while working in this harness and this repositor
 
 **What to do instead.** Until [#147](https://github.com/TwickaS/delorun/issues/147) adds the switch, a push may use `DELORUN_PUSH_SKIP=parity-replay,parity-switches` with this entry as the reason, by the owner's ruling for 0.1.0-preview.4. Any other check still runs.
 
-**Status:** `open`: the parity replay is retired (#161); `parity-switches` still fails until #162 retires it.
+**Status:** `fixed`: retired with both checks, the parity replay (#161) and `parity-switches` (#162).
 
 ## Where to go next
 

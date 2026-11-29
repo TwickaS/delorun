@@ -5,8 +5,8 @@
 # the theme row's `studioAdditions`, wins over the value here.
 #
 # The theme row holds C16 switch `studio_additions`. Its Config default is
-# off, the parity value; this row turns it on, and `parity-switches` holds the
-# registry's default value to this row. While it is on, the theme provides the
+# off, the parity value; this row turns it on, and `@delorun/bundle-local`'s
+# composition spec holds the registry's default value to this row. While it is on, the theme provides the
 # browser service `delorunStudio`; every other row here mounts a plugin whose
 # browser half requires that service, so the stock look unloads them all and
 # leaves upstream's studio. Their harness halves keep running: chat states

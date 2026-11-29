@@ -47,42 +47,42 @@ kind: "package-bundle"
 <a id="rows"></a>
 ## 行
 
-[`LOCAL_ROWS`](src/rows.ts) 列出 Delorun CLI profile 与上游 web profile 不同的每一行，以及该行在 C16 对等组合中的形式：
+[`LOCAL_ROWS`](src/rows.ts) 列出 Delorun CLI profile 与上游 web profile 不同的每一行：
 
-| 行 | 类型 | 在 Delorun CLI profile 中 | 在上游 web profile 中 | 在对等组合中 |
-| --- | --- | --- | --- | --- |
-| `plugin-manager` | 已更改 | `config.protectedPlugins` 列出本组合包挂载的同意与守卫插件（其中包括 `@delorun/plugin-changes`）、更新闸门、更新检查、信任账单以及 sandbox 各行的插件：完全访问无需提示即可运行的 `plugin_manager` 工具，既不能禁用这些行、更改它们的设置，也不能取消选择或移除本组合包，因此无法关闭对 agent 的插件安装与移除进行留待审查的那道审查 | 只保护管理器自己的组件 | 上游的组合：overlay 不包含此行，因此 `plugin_manager` 像上游一样列出并拒绝所记录场景的各行 |
-| `session-log-deepseek` | 已更改 | `config.enabled: false`：模型请求不带 `dsh_session_log` 字段 | 插件的默认值，`true` | 上游的组合：overlay 不包含此行，因为它遵循每次回放的根配置，该配置按语料设定上传 |
-| `deepseek-account` | 已更改 | `disabled: true`：没有 DeepSeek 账号登录，没有 Platform、用量或充值页面；没有账号时 `llm-deepseek-account` 保持闲置 | 启用 | 上游的组合：overlay 不包含此行 |
-| `product-analytics` | 已更改 | `config.enabled: false`，重述上游的 `appVersion`，并保留上游的 `disabled` 条件，因此该行只在桌面 profile 中挂载，且在那里不接受任何事件 | `config.enabled: true` | 如此处所写；回放不挂载桌面 Host |
-| `session-telemetry-otel` | 已更改 | `disabled: true`：没有会话日志前缀随反馈离开本机；上游的反馈导出器会把它发送到 DeepSeek 的收集器 | 启用，`FEEDBACK_ONLY` | 上游的组合：overlay 不包含此行 |
-| `sandbox` | 已更改 | `config.protectedHome` 是 harness home，C1 为每个运行时进程把它设为 Delorun home，并带有 C1 的读取豁免（`runtimes`、`skills`、`dsh-runtimes`；`delorun start` 会加入 profile 已批准的插件副本）：在 bwrap、Landlock 与 Seatbelt 下，受限命令无法读取 `<home>/secrets` 之下的同意存储，而 Windows 运行器不隔离读取；`read`、`read_image`、`apply_patch`、`glob` 与 `grep` 在每个挂载它们的行（包括每个 agent preset 的行）中都拒绝相同的路径 | 该行以空配置挂载，因此提供方不保护任何 home，工具也不拒绝任何内容 | 上游的组合：overlay 不包含此行，因此回放运行上游的隔离，工具像上游的一样搜索 |
-| `command-feedback` | 已更改 | `disabled: true`：没有 `/feedback` 命令 | 启用 | 上游的组合：overlay 不包含此行 |
-| `ui-message-feedback` | 已更改 | `disabled: true`：没有“赞”“踩”或反馈对话框；上游没有提供会打开外部页面的行 | 启用 | 上游的组合：overlay 不包含此行 |
-| `ui-settings-account` | 已更改 | `disabled: true`：没有账号菜单项、登录对话框或账号分区 | 启用 | 上游的组合：overlay 不包含此行 |
-| `ui-account-notifications` | 已更改 | `disabled: true`：账号通知会轮询 DeepSeek 的服务器，获取显示在账号菜单旁的卡片，而 `ui-settings-account` 已将其移除 | 启用 | 上游的组合：overlay 不包含此行 |
-| `connection` | 已更改 | `config.oneTimeLaunchTokens: true`（即 C16 开关 `one_time_launch_tokens`），重述 web 组合包的 `trustedHosts` 表达式，并把 `reopenHint` 设为 `run delorun open to open the studio`：每个 studio 登录链接只能在 60 秒内使用一次，且只有 `delorun open` 与启动会生成链接（[C4](../../docs/contracts/c04-admission.zh.md#launch-tokens)） | 在 Host 的整个生命周期内使用同一个可重复使用的启动令牌 | 上游的组合：overlay 不包含此行，因此回放使用可重复使用的令牌登录 |
-| `workspace-controller` | 已更改 | `config.defaultWorkspaceDirectory` 是 `!!js process.env.DELORUN_DEFAULT_WORKSPACE`（[`src/profile.ts`](src/profile.ts) 中的 `DEFAULT_WORKSPACE_ENV`），`delorun start` 在启动前于 Host 进程中设置它：当平台查找到的文档文件夹不是 home 目录时为 `<documents>/Delorun/default-workspace`，否则为 `<home>/Delorun/default-workspace`，并且都与 Delorun home、stock home 及临时文件夹保持距离（[`default-workspace.ts`](../../apps/cli/src/default-workspace.ts)）。由其他方式启动时该键保持未设置，因此适用上游的查找；本人可通过在 profile 自己的 `cordis.patch.yml` 中重述该行来选择其他文件夹 | 该行不设置文件夹：首次使用的工作区位于 `<Documents>/deepseek-harness/default-workspace`；平台报告没有文档文件夹时（如没有 XDG Documents 文件夹的 Linux 与 WSL）则没有文件夹 | 上游的组合：overlay 不包含此行，即 C16 存在开关 `default_workspace_directory` 的对等值 |
-| `ui-settings-models` | 已更改 | `config.welcomeNotice: false`：关闭上游的预览提示；`credentialOnboarding` 在此保留上游的值，`@delorun/bundle-studio` 将其关闭 | `welcomeNotice: true` | 上游的组合：overlay 不包含此行 |
-| `delorun-privacy` | 新增 | 设置中的“隐私”与“关于”分区以及发布检查所在的“通用”行、Delorun 侧边栏品牌（六边形插孔标志与 Delorun 名称）、作为文档标题的产品名称，以及 Delorun 自己的预览提示 | 不存在 | 存在但已禁用，因为记录的 web 场景比较的是上游的界面输出、品牌、标题与提示 |
-| `delorun-instruction-consent` | 新增 | `@delorun/plugin-instruction-consent`，`config.enabled: true` 且 `config.approvedPluginWrites: true`：模型通过文件工具对 skill、preset 或 `AGENTS.md` 的写入，会在提交前连同效果与差异询问；agent 在某个 chat 中对本人已在“变更”下批准的插件所在文件夹的第一次写入，也会连同差异询问并指明该插件；shell 命令的写入不受审查 | 不存在 | 存在但已禁用：两个开关的对等值，即关闭，因此写入路径无需询问即可运行 |
-| `delorun-mcp-consent` | 新增 | `@delorun/plugin-mcp-consent`，`config.enabled: true`：只有当接受存储中存在对应的接受记录时，stdio MCP 服务器命令才会启动，本人在 home 所在计算机上的“设置 → 权限”中，或用 `delorun mcp accept` 给出该记录 | 不存在 | 存在但已禁用：开关的对等值，因此每个已配置的服务器都像上游一样启动 |
-| `delorun-permission-defaults` | 新增 | `@delorun/plugin-permission-defaults`，`config.enabled: true`：新工作区以更安全的 preset 开始，且该插件是 seam 中唯一的 `sandboxModeGuard`，它拒绝在没有已记录同意的工作区中切换到完全访问；本人在 home 所在计算机上给出该同意，方式是在 chat 中选择完全访问、从请求完全访问的批准卡片、在“设置 → 权限”中，或用 `delorun workspace full-access`，而单次调用的升权仍走上游自己的批准；每个工作区中沙箱内的命令与 `web_fetch` 访问“网络”分区所选的网络，默认 `open` | 不存在 | 存在但已禁用：开关的对等值，因此部署默认值作用于每个新 chat，每次模式切换都会被记录 |
-| `delorun-schedule-consent` | 新增 | `@delorun/plugin-schedule-consent`，`config.enabled: true`：批准会写明重复周期及其目标，当目标 chat 已离开批准所指明的 preset 时，到期的投递会被拒绝 | 不存在 | 存在但已禁用：开关的对等值，因此批准与投递保持上游的文本与行为 |
-| `delorun-fetch-guard` | 新增 | `@delorun/plugin-fetch-guard`，`config.enabled: true`：`web_fetch` 拒绝回环、链路本地、私有网络与唯一本地目的地，并给出带类型的原因 | 不存在 | 存在但已禁用：开关的对等值，因此记录的抓取场景原样调用它们的回环 fixture |
-| `delorun-plugin-changes` | 新增 | `@delorun/plugin-changes`，`config.enabled: true`：agent 通过 `plugin_manager` 发起的安装或移除不会执行；它作为待处理变更记录在 profile 的变更日志中，模型读到的是“什么也没有安装” | 不存在 | 存在但已禁用：开关的对等值，因此 `plugin_manager` 像上游一样在它自己的批准之后安装与移除 |
-| `delorun-update-check` | 新增 | `@delorun/bundle-local/update-check`，`config.enabled: true`、`intervalHours: 24` 与 `timeoutSeconds: 15`：启动时以及每个间隔，都会验证通道上最新的发布；若它更新，studio 会显示提示 | 不存在 | 存在但已禁用：stock 不发出此类请求 |
-| `delorun-trust` | 新增 | `@delorun/bundle-local/trust`，`config.enabled: true`：studio 侧边栏的徽章与面板读取信任账单，“立即检查”在 home 所在计算机上运行 `verify` 阶段 | 不存在 | 存在但已禁用：stock 没有信任账单路由 |
-| `delorun-profile-versions` | 新增 | `@delorun/bundle-local/profile-versions`：Setup 版本页面的路由，即供任何已登录 studio 使用的 `GET /api/delorunVersions.list` 与 `.changes?version=`，以及只供回环监听器使用的 `POST .save` 与 `.switch`，基于 `@delorun/profile-safety` 的历史 | 不存在 | 存在但已禁用：没有路由 |
-| `delorun-report` | 新增 | `@delorun/bundle-local/report`，带 `config.issueUrl`（默认 `https://github.com/twickas/delorun/issues/new`；主机必须是 github.com，否则该行不加载）与 `config.template`（默认 `bug_report.yml`）：`GET /api/delorunReport.details` 向该计算机上的 studio 提供版本、系统、home 日志中最新错误记录的已脱敏并屏蔽名称的摘录，以及 issue 表单的地址；该行不发出任何请求，且路由没有 `admitPeer`，因此已批准的设备会被拒绝 | 不存在 | 存在但已禁用：没有路由 |
-| `delorun-run-settings` | added | `@delorun/bundle-local/run-settings`：How Delorun runs 页面的路由，`GET /api/delorunRun.state` 供任何已登录的 studio 使用，`POST .prompts` 与 `.background` 供确认该调用的设备使用，而 `POST .dangerousBegin`、`.dangerousConfirm`、`.port`、`.reachPreview` 与 `.reach` 只供回环监听器使用，都经由 `@delorun/setup-apply` 的写入 | 缺失 | 存在但被禁用：没有路由 |
-| `delorun-workspace-rename` | 新增 | `@delorun/bundle-local/workspace-rename`，`config.enabled: true`：agent 有一个 `rename_workspace` 工具，在本人允许之后，像 studio 的重命名一样通过工作区注册表重命名工作区；该行不受保护，因为它只增加一个会先询问的工具 | 不存在 | 存在但已禁用：开关的对等值，因此模型没有重命名工作区的工具 |
-| `delorun-prompt-wording` | added | `@delorun/bundle-local/prompt-wording`，带 `config.enabled: true`，即 C16 开关 `model_prompt`：系统提示词的检出与 studio 段落说 Delorun，检出文本只在真实检出中到达模型，而工作流与终端段落只在步骤提供该工具时到达；该行不受保护，因为它只改变措辞 | 缺失 | 存在但被禁用：该开关的对等值，因此那些分节保留上游的文本 |
-| `delorun-update-gate` | 新增 | `@delorun/bundle-local/update-gate`，`config.enabled: true`：`delorun` 的 chat 闸门处于保持状态时，每个新轮次的第一步都以 `UPDATE_PENDING` 被拒绝 | 不存在 | 存在但已禁用：开关的对等值，因此每个轮次都像上游一样开始 |
-| `plugin-manager` | 已更改 | `config.protectedPlugins` 列出同意与守卫各行、更新闸门与更新检查、信任账单、插件安装检查、远程访问、home 的登录以及 sandbox 各行，因此 `plugin_manager` 工具无法禁用或重新配置它们；只有当安装检查的 `npmMirror` 设置打开时，`config.fallbackRegistries` 才会指向 npmmirror，该设置由“设置 → 插件”和 `delorun plugin mirror on` 设置，下次启动时生效。`delorun` 拒绝启动其行丢掉了受保护名称的 profile | 管理只保护它自己的组件，并在第一个注册表失败时询问 npmmirror | 上游的组合：overlay 不包含此行 |
-| `delorun-plugin-install-check` | 新增 | [`@delorun/plugin-install-check`](../plugin-install-check/README.zh.md)，`config.enabled: true`：每次安装在其代码加载之前都会被检查，每条发现都会显示，已知的严重安全公告需要本人接受，并且每个已安装插件的文件都会被记录，在每次启动时比较 | 不存在 | 存在但已禁用：stock 不审计任何插件 |
+| 行 | 类型 | 在 Delorun CLI profile 中 | 在上游 web profile 中 |
+| --- | --- | --- | --- |
+| `plugin-manager` | 已更改 | `config.protectedPlugins` 列出本组合包挂载的同意与守卫插件（其中包括 `@delorun/plugin-changes`）、更新闸门、更新检查、信任账单以及 sandbox 各行的插件：完全访问无需提示即可运行的 `plugin_manager` 工具，既不能禁用这些行、更改它们的设置，也不能取消选择或移除本组合包，因此无法关闭对 agent 的插件安装与移除进行留待审查的那道审查 | 只保护管理器自己的组件 |
+| `session-log-deepseek` | 已更改 | `config.enabled: false`：模型请求不带 `dsh_session_log` 字段 | 插件的默认值，`true` |
+| `deepseek-account` | 已更改 | `disabled: true`：没有 DeepSeek 账号登录，没有 Platform、用量或充值页面；没有账号时 `llm-deepseek-account` 保持闲置 | 启用 |
+| `product-analytics` | 已更改 | `config.enabled: false`，重述上游的 `appVersion`，并保留上游的 `disabled` 条件，因此该行只在桌面 profile 中挂载，且在那里不接受任何事件 | `config.enabled: true` |
+| `session-telemetry-otel` | 已更改 | `disabled: true`：没有会话日志前缀随反馈离开本机；上游的反馈导出器会把它发送到 DeepSeek 的收集器 | 启用，`FEEDBACK_ONLY` |
+| `sandbox` | 已更改 | `config.protectedHome` 是 harness home，C1 为每个运行时进程把它设为 Delorun home，并带有 C1 的读取豁免（`runtimes`、`skills`、`dsh-runtimes`；`delorun start` 会加入 profile 已批准的插件副本）：在 bwrap、Landlock 与 Seatbelt 下，受限命令无法读取 `<home>/secrets` 之下的同意存储，而 Windows 运行器不隔离读取；`read`、`read_image`、`apply_patch`、`glob` 与 `grep` 在每个挂载它们的行（包括每个 agent preset 的行）中都拒绝相同的路径 | 该行以空配置挂载，因此提供方不保护任何 home，工具也不拒绝任何内容 |
+| `command-feedback` | 已更改 | `disabled: true`：没有 `/feedback` 命令 | 启用 |
+| `ui-message-feedback` | 已更改 | `disabled: true`：没有“赞”“踩”或反馈对话框；上游没有提供会打开外部页面的行 | 启用 |
+| `ui-settings-account` | 已更改 | `disabled: true`：没有账号菜单项、登录对话框或账号分区 | 启用 |
+| `ui-account-notifications` | 已更改 | `disabled: true`：账号通知会轮询 DeepSeek 的服务器，获取显示在账号菜单旁的卡片，而 `ui-settings-account` 已将其移除 | 启用 |
+| `connection` | 已更改 | `config.oneTimeLaunchTokens: true`（即 C16 开关 `one_time_launch_tokens`），重述 web 组合包的 `trustedHosts` 表达式，并把 `reopenHint` 设为 `run delorun open to open the studio`：每个 studio 登录链接只能在 60 秒内使用一次，且只有 `delorun open` 与启动会生成链接（[C4](../../docs/contracts/c04-admission.zh.md#launch-tokens)） | 在 Host 的整个生命周期内使用同一个可重复使用的启动令牌 |
+| `workspace-controller` | 已更改 | `config.defaultWorkspaceDirectory` 是 `!!js process.env.DELORUN_DEFAULT_WORKSPACE`（[`src/profile.ts`](src/profile.ts) 中的 `DEFAULT_WORKSPACE_ENV`），`delorun start` 在启动前于 Host 进程中设置它：当平台查找到的文档文件夹不是 home 目录时为 `<documents>/Delorun/default-workspace`，否则为 `<home>/Delorun/default-workspace`，并且都与 Delorun home、stock home 及临时文件夹保持距离（[`default-workspace.ts`](../../apps/cli/src/default-workspace.ts)）。由其他方式启动时该键保持未设置，因此适用上游的查找；本人可通过在 profile 自己的 `cordis.patch.yml` 中重述该行来选择其他文件夹 | 该行不设置文件夹：首次使用的工作区位于 `<Documents>/deepseek-harness/default-workspace`；平台报告没有文档文件夹时（如没有 XDG Documents 文件夹的 Linux 与 WSL）则没有文件夹 |
+| `ui-settings-models` | 已更改 | `config.welcomeNotice: false`：关闭上游的预览提示；`credentialOnboarding` 在此保留上游的值，`@delorun/bundle-studio` 将其关闭 | `welcomeNotice: true` |
+| `delorun-privacy` | 新增 | 设置中的“隐私”与“关于”分区以及发布检查所在的“通用”行、Delorun 侧边栏品牌（六边形插孔标志与 Delorun 名称）、作为文档标题的产品名称，以及 Delorun 自己的预览提示 | 不存在 |
+| `delorun-instruction-consent` | 新增 | `@delorun/plugin-instruction-consent`，`config.enabled: true` 且 `config.approvedPluginWrites: true`：模型通过文件工具对 skill、preset 或 `AGENTS.md` 的写入，会在提交前连同效果与差异询问；agent 在某个 chat 中对本人已在“变更”下批准的插件所在文件夹的第一次写入，也会连同差异询问并指明该插件；shell 命令的写入不受审查 | 不存在 |
+| `delorun-mcp-consent` | 新增 | `@delorun/plugin-mcp-consent`，`config.enabled: true`：只有当接受存储中存在对应的接受记录时，stdio MCP 服务器命令才会启动，本人在 home 所在计算机上的“设置 → 权限”中，或用 `delorun mcp accept` 给出该记录 | 不存在 |
+| `delorun-permission-defaults` | 新增 | `@delorun/plugin-permission-defaults`，`config.enabled: true`：新工作区以更安全的 preset 开始，且该插件是 seam 中唯一的 `sandboxModeGuard`，它拒绝在没有已记录同意的工作区中切换到完全访问；本人在 home 所在计算机上给出该同意，方式是在 chat 中选择完全访问、从请求完全访问的批准卡片、在“设置 → 权限”中，或用 `delorun workspace full-access`，而单次调用的升权仍走上游自己的批准；每个工作区中沙箱内的命令与 `web_fetch` 访问“网络”分区所选的网络，默认 `open` | 不存在 |
+| `delorun-schedule-consent` | 新增 | `@delorun/plugin-schedule-consent`，`config.enabled: true`：批准会写明重复周期及其目标，当目标 chat 已离开批准所指明的 preset 时，到期的投递会被拒绝 | 不存在 |
+| `delorun-fetch-guard` | 新增 | `@delorun/plugin-fetch-guard`，`config.enabled: true`：`web_fetch` 拒绝回环、链路本地、私有网络与唯一本地目的地，并给出带类型的原因 | 不存在 |
+| `delorun-plugin-changes` | 新增 | `@delorun/plugin-changes`，`config.enabled: true`：agent 通过 `plugin_manager` 发起的安装或移除不会执行；它作为待处理变更记录在 profile 的变更日志中，模型读到的是“什么也没有安装” | 不存在 |
+| `delorun-update-check` | 新增 | `@delorun/bundle-local/update-check`，`config.enabled: true`、`intervalHours: 24` 与 `timeoutSeconds: 15`：启动时以及每个间隔，都会验证通道上最新的发布；若它更新，studio 会显示提示 | 不存在 |
+| `delorun-trust` | 新增 | `@delorun/bundle-local/trust`，`config.enabled: true`：studio 侧边栏的徽章与面板读取信任账单，“立即检查”在 home 所在计算机上运行 `verify` 阶段 | 不存在 |
+| `delorun-profile-versions` | 新增 | `@delorun/bundle-local/profile-versions`：Setup 版本页面的路由，即供任何已登录 studio 使用的 `GET /api/delorunVersions.list` 与 `.changes?version=`，以及只供回环监听器使用的 `POST .save` 与 `.switch`，基于 `@delorun/profile-safety` 的历史 | 不存在 |
+| `delorun-report` | 新增 | `@delorun/bundle-local/report`，带 `config.issueUrl`（默认 `https://github.com/twickas/delorun/issues/new`；主机必须是 github.com，否则该行不加载）与 `config.template`（默认 `bug_report.yml`）：`GET /api/delorunReport.details` 向该计算机上的 studio 提供版本、系统、home 日志中最新错误记录的已脱敏并屏蔽名称的摘录，以及 issue 表单的地址；该行不发出任何请求，且路由没有 `admitPeer`，因此已批准的设备会被拒绝 | 不存在 |
+| `delorun-run-settings` | added | `@delorun/bundle-local/run-settings`：How Delorun runs 页面的路由，`GET /api/delorunRun.state` 供任何已登录的 studio 使用，`POST .prompts` 与 `.background` 供确认该调用的设备使用，而 `POST .dangerousBegin`、`.dangerousConfirm`、`.port`、`.reachPreview` 与 `.reach` 只供回环监听器使用，都经由 `@delorun/setup-apply` 的写入 | 缺失 |
+| `delorun-workspace-rename` | 新增 | `@delorun/bundle-local/workspace-rename`，`config.enabled: true`：agent 有一个 `rename_workspace` 工具，在本人允许之后，像 studio 的重命名一样通过工作区注册表重命名工作区；该行不受保护，因为它只增加一个会先询问的工具 | 不存在 |
+| `delorun-prompt-wording` | added | `@delorun/bundle-local/prompt-wording`，带 `config.enabled: true`，即 C16 开关 `model_prompt`：系统提示词的检出与 studio 段落说 Delorun，检出文本只在真实检出中到达模型，而工作流与终端段落只在步骤提供该工具时到达；该行不受保护，因为它只改变措辞 | 缺失 |
+| `delorun-update-gate` | 新增 | `@delorun/bundle-local/update-gate`，`config.enabled: true`：`delorun` 的 chat 闸门处于保持状态时，每个新轮次的第一步都以 `UPDATE_PENDING` 被拒绝 | 不存在 |
+| `plugin-manager` | 已更改 | `config.protectedPlugins` 列出同意与守卫各行、更新闸门与更新检查、信任账单、插件安装检查、远程访问、home 的登录以及 sandbox 各行，因此 `plugin_manager` 工具无法禁用或重新配置它们；只有当安装检查的 `npmMirror` 设置打开时，`config.fallbackRegistries` 才会指向 npmmirror，该设置由“设置 → 插件”和 `delorun plugin mirror on` 设置，下次启动时生效。`delorun` 拒绝启动其行丢掉了受保护名称的 profile | 管理只保护它自己的组件，并在第一个注册表失败时询问 npmmirror |
+| `delorun-plugin-install-check` | 新增 | [`@delorun/plugin-install-check`](../plugin-install-check/README.zh.md)，`config.enabled: true`：每次安装在其代码加载之前都会被检查，每条发现都会显示，已知的严重安全公告需要本人接受，并且每个已安装插件的文件都会被记录，在每次启动时比较 | 不存在 |
 
-[对等 overlay](../../apps/tools/src/parity/composition/parity.overlay.yml) 通过以该形式重述本组合包的 patch 来挂载它；[`parityPatches`](src/rows.ts) 从本组合包的 `cordis.patch.yml` 推导出该形式，当 overlay 与之不同时，`parity-switches` 失败。Delorun 的组合不向 DeepSeek 的反馈收集器发送任何内容：反馈导出器、`/feedback` 命令与反馈界面都被禁用或隐藏，因为 Delorun 目前还没有反馈目的地。上游的组合保留它们，对等组合保留上游的行。没有任何行指向 Delorun 主机。
+Delorun 的组合不向 DeepSeek 的反馈收集器发送任何内容：反馈导出器、`/feedback` 命令与反馈界面都被禁用或隐藏，因为 Delorun 目前还没有反馈目的地。上游的组合保留它们。没有任何行指向 Delorun 主机。
 
 <a id="the-privacy-section"></a>
 ## “隐私”分区
@@ -181,7 +181,7 @@ setup 与其他界面通过 `ctx.settingsShell.openSection('delorun-privacy')` �
 - [`workspace-rename.spec.ts`](tests/workspace-rename.spec.ts) 在替身工作区注册表与批准服务上运行 `rename_workspace` 工具：它先询问再重命名，可按 id 或当前名称，且只有 `allowed-once` 才重命名；拒绝、缺少批准服务或 agent、未知或有歧义的工作区、其他工作区已有的名称（包括本人做决定期间被占用的名称）以及无效参数，都不改变任何内容，拒绝则不发出询问；开关打开时注册该工具，关闭时没有它。
 - [`prompt-wording.spec.ts`](tests/prompt-wording.spec.ts) 在系统提示词服务上运行 `delorun-prompt-wording` 行：开关开启时，该行挂载期间服务报告 Delorun 的措辞，而它被释放之后则不再报告；开关关闭时，该行不注册任何东西。
 - [`update-gate.spec.ts`](tests/update-gate.spec.ts) 在上游的生产 agent loop 上用脚本化的模型运行更新闸门：只要有已挂接的来源处于保持状态，新轮次就在任何模型请求之前、也在任何其他 `agent/pre-step` 监听器之前以 `UPDATE_PENDING` 结束，来源释放之后下一个轮次运行；闸门由某个工具保持的轮次可进行下一步；启动保持打开时，轮次等待释放，超出期限（假计时器）后以 `START_CHECK_PENDING` 结束，在期限之前被释放则继续，等待期间被中止仍会结束，超出 1 到 3600 的 `checkWaitSeconds`、小数或非有限值在加载时失败；只要有任一已挂接的来源处于保持状态，闸门就保持，已解除挂接的来源不再计入；开关关闭时，不提供服务，也不拒绝任何轮次。
-- [`rows.spec.ts`](tests/rows.spec.ts) 从 `LOCAL_ROWS` 推导 patch 列表的对等形式，并拒绝既不是 id patch 也不是插入的 patch、不是映射的已插入行，以及未列出的行。
+- [`rows.spec.ts`](tests/rows.spec.ts) 检查 `LOCAL_ROWS` 把更新闸门列为新增行。
 - [`consents.client.spec.tsx`](tests/consents.client.spec.tsx) 在一个模拟 home 上驱动各同意界面：权限控件的询问放行除完全访问之外的每次切换，在没有该插件的 profile、已授权的工作区以及没有文件夹的 chat 中也放行，其余情况下显示同意；同意说明它允许什么及其风险，并在“详情”下给出文件夹，连同其审查与本人的回答记录授权，切换发起询问的 chat，并在取消、被取代、已陈旧或显示给远程 studio 时不记录任何内容；批准卡片的操作询问一次同意并回答卡片，回答的是 home 在点击时持有的完全访问而不是所展示的那一个，在已授权的工作区中不询问即切换 chat，同意被取消时让卡片保持未回答，告诉手机要在计算机上批准，并且对其他授权、同意自己的卡片、没有文件夹的 chat 以及没有该插件的 profile 不显示任何内容；MCP 服务器审查说明发生了什么变化并指出变化的变量，只对会改变所运行内容的变量显示其值，只在本人回答时接受，回答记录期间让“取消”保持禁用，在审查已陈旧时保持打开；等待服务器提示依次提供每个等待中服务器的审查，不提供本人已拒绝或已撤销的，并告诉只读取名称的手机要在那里批准；“权限”列出已授权的工作区并把其他工作区放在展开区之后，一键撤销完全访问和已允许的服务器并把结果放在各组之上，说明已授权工作区中的新 chat 以完全访问开始，把已拒绝或已撤销的服务器分开列出且仍可允许，在每个列表得到回答之前说明正在加载，就地审查或拒绝等待中的服务器，指出陈旧的撤销，告诉手机要在计算机上批准，并在未挂载这些插件的地方只说明该 profile 不询问；“外部 agent”关闭和打开外部 agent 同意，只在范围内写入运行时间限制，说明被拒绝的设置写入没有保存，在远程 studio 上禁用这些设置，并列出每个已允许的 agent 及其撤销；英文与中文文案的键相同。
 - [`remote-notice.client.spec.tsx`](tests/remote-notice.client.spec.tsx) 为每个 `remote/answer-refused` 拒绝显示被拒绝回答的提示，分别指出完全访问升权、按标识符指出另一项操作，或不指出任何操作，英文与中文都有，直到它被关闭或其保持结束。
 - [`notice.client.spec.tsx`](tests/notice.client.spec.tsx) 渲染 Delorun 的预览提示：它说明 Delorun 自己的状态，每个提示版本在一个浏览器上只显示一次，被确认之后报告其引导步骤已完成。
@@ -194,7 +194,7 @@ setup 与其他界面通过 `ctx.settingsShell.openSection('delorun-privacy')` �
 <a id="limits"></a>
 ## 限制
 
-- 组合包列表是供 `delorun` 写入的常量；没有任何已发布的上游模板列出它，因此记录会话回放只通过对等 overlay 挂载本组合包。
+- 组合包列表是供 `delorun` 写入的常量；没有任何已发布的上游模板列出它，因此上游的记录会话回放不挂载本组合包。
 - 在 `DELORUN_PROFILE_BUNDLES` 变更之前创建的 profile 保留它创建时的列表。
 - 只有 `delorun` 启动的 CLI profile 加载本组合包。`delorun headless` 改为加载 `@delorun/bundle-headless`，它带有同样的同意、抓取防护、轮次闸门以及它们免受插件管理影响的保护，但没有“隐私”分区。
 - 隐私默认值只在 profile 加载本组合包时成立。上游会把无法加载的组合包报告为已跳过并在没有它的情况下启动，此时会话日志上传是打开的；`delorun` 拒绝启动这样的 profile，正是这一点保持了这些默认值。
