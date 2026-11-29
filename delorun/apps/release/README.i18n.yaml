@@ -50,6 +50,9 @@
 /delorun-release-tooling/signing:
   en: 1843fc579a631ca6
   zh: c85e68647dd5a6c3
+/delorun-release-tooling/signing/the-runner-s-account:
+  en: 260c3bf91930918e
+  zh: 8e2ff5882ab37521
 /delorun-release-tooling/signing/release-tag-signers:
   en: 01eaf2ac7cd9ee6c
   zh: 9d5d6bc028d54ef2
