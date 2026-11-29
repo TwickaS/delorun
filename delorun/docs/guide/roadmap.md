@@ -1,5 +1,5 @@
 ---
-description: "What Delorun is for and where it is going: fit as the aim, what is being built now, what comes next, the directions after that, how Delorun earns and what is not planned."
+description: "What Delorun is for and where it is going: the promises every stage keeps, the stages to 1.0 in order, the directions after 1.0, how Delorun earns and what is not planned."
 ---
 
 # Roadmap
@@ -8,14 +8,13 @@ English | [中文](roadmap.zh.md)
 
 ## Summary
 
-This page is the one place in the guide that describes work Delorun does not do today. It helps you decide whether something you need is on the way. You need nothing first. Every other page describes Delorun as it is. The roadmap has three parts: Now is what is being built, Next is the planned order of what follows it, and Later is a list of directions without an order. It carries no dates and no version numbers except the `0.1.0` and `1.0.0` milestones, and plans change, so treat an item as an intention and not as a promise.
+This page is the one place in the guide that describes work Delorun does not do today. It helps you decide whether something you need is on the way. You need nothing first. Every other page describes Delorun as it is. The roadmap follows Delorun's [1.0 plan](../../../PLAN.md): the stages to `1.0.0` in their order, each finished when its own test is met, and then the directions after `1.0.0`. It carries no dates and no version numbers except `1.0.0`, and plans change, so treat an item as an intention and not as a promise.
 
 ## Contents
 
 - [What Delorun is for](#what-delorun-is-for)
-- [Now](#now)
-- [Next](#next)
-- [Later](#later)
+- [The stages to 1.0](#the-stages-to-10)
+- [After 1.0](#after-10)
 - [How Delorun earns](#how-delorun-earns)
 - [Not planned](#not-planned)
 - [Follow along](#follow-along)
@@ -23,46 +22,44 @@ This page is the one place in the guide that describes work Delorun does not do 
 
 ## What Delorun is for
 
-Delorun is a harness that you shape to your own work. Its value is fit: a harness that suits how you work, through plugins, modes and the studio, and that you can change without fear because every change can be undone. It is built on [DeepSeek Harness](../reference/glossary.md#stock) and runs its plugins and imports your chats.
+Delorun is a self-hosted personal agent harness that is yours to change. It runs on your own machine with your own model. When something gets in your way, you ask, and the harness changes itself: the change is built aside, checked, installed when you decide, and one step from reverted. It is built on [DeepSeek Harness](../reference/glossary.md#stock) and runs its plugins.
 
-Four ideas steer what gets built:
+Delorun's [charter](../../../CHARTER.md) makes these promises, and every stage keeps them:
 
-- **Yours to change.** Delorun runs on your computer with no account. Its settings, plugins, presets, skills and look are yours to change, and a change you make survives an update.
-- **Safe to change.** An update saves your setup first, a failed update goes back on its own, and one command returns you to the previous version ([Updates](safety-and-updates/updates.md#going-back)).
-- **Honest about safety.** A protection is called enforced only where a test proves it, and a feature Delorun lacks is stated as missing.
-- **Reachable, without giving up control.** You can open your studio from your phone, and every new device needs your approval at your computer.
+- **Yours to change.** Settings, plugins, the studio and the core code can all be changed. Your changes survive updates, or you are shown before an update which do not and why.
+- **A way back.** Every change, yours or official, can be reverted. A harness that fails to start returns to the last one that worked, and you can repair what broke from inside Delorun.
+- **One informed decision.** Agents work freely where they are confined. You are asked once, where you can see what you are deciding, and only your own words start a change to your harness.
+- **Nothing leaves your machine unless you choose it.** Delorun has no telemetry, and sharing a change is always your act.
+- **Your model, your platform.** No model provider is built in or preferred, and local models are first class. By `1.0.0`, Linux, macOS on Apple silicon, Windows and the desktop app are all supported; today Delorun runs on Linux and on Windows through WSL2.
+- **Honest claims.** A protection is called enforced only where a test proves it, and what is experimental says so.
+- **Plugins survive updates.** A plugin that ran on `1.0.0` runs on every `1.x`, and DeepSeek Harness plugins run through one compatibility layer.
 
-DeepSeek Harness plugins and chats stay compatible. Everything a person sees, which is the studio, the defaults and the first run, is Delorun's own ([Switching from DeepSeek Harness](get-started/switching.md)).
+## The stages to 1.0
 
-## Now
+The stages come in this order. A stage is finished when its test is met, not on a date, and the plan names each test.
 
-What is being built is `0.1.0`, the first version that is not a preview, for individuals: people switching from stock and people new to it.
+0. **Ground.** The charter and the plan in the repository, guidance that agents in any tool can follow, the checks running on Delorun's own machines, and a nightly build for the maintainer.
+1. **Prove the loop.** A prototype on today's code tests the hard parts: replacing parts of a running harness without a restart, resuming a chat after a restart, how quickly a change goes live, building a change inside the [sandbox](../reference/glossary.md#sandbox), carrying changes across many updates, and coming back from planted breakages.
+2. **The shake test.** One command runs scripted scenarios against a real install with a stand-in model: a fresh install, a DeepSeek Harness plugin, a paired phone, a local model, a restart that keeps chats. It becomes a required check on every change.
+3. **Restructure.** The code is reorganised so that each idea has one name, one implementation and a clear owner, which makes it easier for your agent to read and change.
+4. **The loop, properly.** The centre of `1.0.0`: you ask, your agent builds the change aside, the harness checks it, and you decide once with the facts in front of you. Updates carry your changes forward, a harness that fails to start comes back on its own, and you can share a change with others.
+5. **Complete.** A model setting per chat, a panel that shows your machine, plugins that declare an interface level, a plugin [catalogue](../reference/glossary.md#catalogue), [reach](../reference/glossary.md#reach) over your own tailnet or through a relay you host, external agents, the guide in Chinese, and a record of which models did which work.
+6. **Platforms.** Linux on Arm, macOS on Apple silicon, native Windows and the desktop app, each passing the shake test every night.
+7. **Interface.** A design pass over the studio with the maintainer: the names, the install decision and the first run.
+8. **Hardening.** An audit of the security core by models from more than one vendor, the decision on an outside security review, the key ceremony for the release signing keys, and the documentation. `1.0.0` is cut when every scenario passes on every platform night after night.
 
-- **The preview.** The preview versions lead to `0.1.0`: Delorun on Linux and on Windows through WSL2, with the Web studio and your phone over Tailscale.
-- **The words.** The README, the trust page, the known issues and the answers to the hard questions, so a first-time reader is never lost.
-- **A safe release process.** Signed releases, a written plan for a bad release, and a security review of remote access and the update chain by the maintainer.
-- **Opt-in telemetry.** Arrives with `0.1.0`: Delorun's own, off unless you say yes, asked at setup with its exact payload shown, built in the open. The preview ships with upstream's analytics switched off and none of Delorun's own.
-
-## Next
-
-This is the planned order of what follows, not a set of commitments. A stage starts when the one before it is ready.
-
-- **The desktop app.** macOS and Windows reach most developers. It manages WSL2 on Windows, shares one profile with the command line, and adds releases for macOS.
-- **Then the free relay with accounts.** Reach without Tailscale: studio addresses on `your-name.delo.run`, a Delorun account and device approvals through Delorun. The [Delorun relay](../reference/glossary.md#delorun-relay) passes encrypted traffic it cannot read, and the page that announces it states exactly what Delorun can see. It is free, with a fair-use limit per account on devices and traffic. Until then, [reach](../reference/glossary.md#reach) is Tailscale on your own tailnet ([Reach the studio from your phone](everyday-use/reach.md)).
-- **Then extra machines.** Run chats on a laptop, a server or a homelab machine from one studio. Where an existing DeepSeek Harness plugin does the job, Delorun adopts it.
-- **Then `1.0.0`, ready for a business.** The desktop app, the relay and extra machines work, the signing keys are made in a key ceremony on an offline machine, and an outside security review has happened and its report is published.
-
-## Later
+## After 1.0
 
 Directions, in no fixed order. None of them is promised.
 
+- **A relay run by Delorun.** Reach without Tailscale or a relay of your own is decided after `1.0.0`. A [Delorun relay](../reference/glossary.md#delorun-relay) would pass only encrypted traffic it cannot read, and Delorun's own services never hold a key to your harness. Until then, reach is Tailscale on your own tailnet ([Reach the studio from your phone](everyday-use/reach.md)).
 - **Teams.** After `1.0.0`, the maintainer works with a first company to shape Delorun to its work ([How Delorun earns](#how-delorun-earns)).
+- **Extra machines.** Run chats on a laptop, a server or a homelab machine from one studio.
 - **Isolation.** Docker workspaces, where a workspace's commands run in a container.
-- **Reach and sign-in.** Reach through Tailscale Funnel or through a relay you host on your own domain, and sign-in with a passkey or your own sign-in provider ([What each reach option shows its provider](safety-and-updates/trust.md#what-each-reach-option-shows-its-provider) compares them).
-- **Verification and plugins.** `delorun verify` checks of isolation, exposure, sign-in, plugins and data sharing; a community plugin [catalogue](../reference/glossary.md#catalogue) with "tested with Delorun X" badges; an optional plugin security review that you can run before installing a plugin; and ejecting a plugin while keeping its settings in your profile.
-- **Studio.** Delorun's own phone sidebar, an [activity history](../reference/glossary.md#activity-history) over your chats and a live system-stats panel.
+- **Reach and sign-in.** Reach through Tailscale Funnel, and sign-in with a passkey or your own sign-in provider ([What each reach option shows its provider](safety-and-updates/trust.md#what-each-reach-option-shows-its-provider) compares them).
+- **Verification.** `delorun verify` checks of isolation, exposure, sign-in, plugins and data sharing; an optional plugin security review that you can run before installing a plugin; and ejecting a plugin while keeping its settings in your profile.
+- **Studio.** Delorun's own phone sidebar and an [activity history](../reference/glossary.md#activity-history) over your chats.
 - **Your data.** Workspace checkpoints, which would let undo cover the files an agent changed, and scheduled local and off-site encrypted backups.
-- **Shareable setups.** A setup is plain files; sharing one with a link or a gallery is a direction.
 
 ## How Delorun earns
 
@@ -72,7 +69,7 @@ You can set it up for yourself, and anyone may host it for others. The code is t
 
 ## Not planned
 
-Delorun does not plan to manage other harnesses as products, to split one chat across machines, or to sell model access.
+Delorun does not plan to collect telemetry, to prefer one model provider, to manage other harnesses as products, to split one chat across machines, or to sell model access.
 
 ## Follow along
 
