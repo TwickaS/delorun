@@ -169,11 +169,11 @@ Run the tool from the repository root in one of six modes:
 - `--input <tasks.json> --dry-run` validates the tasks and prints each issue body.
 - `--input <tasks.json> --create --repo <owner/name>` validates the tasks and checks that `gh` is signed in as a maintainer of the repository. Then, for each task, it creates the issue and locks it, or, when an issue with the same title exists, locks that issue if it is unlocked and skips it if it is locked.
 - `--sync-labels --repo <owner/name>` creates or updates each label in `labels.yml` with `gh label create --force`.
-- `--verify <number> --repo <owner/name>` only reads. It passes when the issue was opened by an account with the maintain or admin role, the latest addition of the `task` label was made by the owner's account, neither the body nor the title has changed since that addition, and the issue is locked. It prints one line per failure and exits 1 when there is any.
-- `--claim <number> --repo <owner/name>`, run on the branch the task is worked on, verifies the task, refuses one already claimed, then assigns the signed-in user, adds the `claimed` label and comments the branch name.
-- `--release-stale --repo <owner/name>` removes the claim from each open claimed task that has no linked pull request, no open pull request from the claim's branch, and no push to that branch within the lapse period since the later of the claim and the last push. Only a claim comment from an account still assigned to the task counts, and a force push counts as a push. It removes the `claimed` label, unassigns the claimant and comments why. The steward runs it.
+- `--verify <number> --repo <owner/name>` only reads. It passes when the issue was opened by an account with the maintain or admin role, the latest addition of the `task` label was made by the owner's account (known by its node id) with the label whose node id the settings record, neither the body nor the title has changed since that addition or in the same second, and the issue is open and locked. A time it cannot read fails. It prints one line per failure and exits 1 when there is any.
+- `--claim <number> --repo <owner/name>`, run on the branch the task is worked on, verifies the task, refuses one already claimed or assigned and a branch name holding a double quote or white space, then assigns the signed-in user, adds the `claimed` label and comments the branch name. It reads the claim back, and when another claim ran at the same moment and won, it removes its own assignment and fails.
+- `--release-stale --repo <owner/name>` checks each open claimed task. Its claim is the first unedited claim comment made after the latest addition of `claimed`, by the account that added the label, which is still assigned and names a branch other than `main`; a later marker or another assignee's marker does not move it. The claim lapses when no open pull request by the claimant from this repository or the claimant's fork is linked to the task or has the claim's branch as its head, and the claimant has not pushed to that branch, a force push included, within the lapse period since the later of the claim and that push. Without a claim comment, the label lapses the same period after it was added. A lapsed claim loses the `claimed` label and its claimant's assignment (every assignee's when there is no claim comment), with a comment saying why. A task whose check fails is reported, the run goes on, and it exits 1. The steward runs it.
 
-[`src/issues/settings.json`](src/issues/settings.json) names the owner's GitHub account and holds the lapse period, 72 hours.
+[`src/issues/settings.json`](src/issues/settings.json) names the owner's GitHub login and account node id, the `task` label's node id, and the lapse period, 72 hours. The label's node id is `null` until the owner records it once the label exists, and `--verify` refuses every task until then.
 
 ```sh
 node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/apps/tools/tests/issues/fixtures/tasks.valid.json --dry-run
@@ -203,7 +203,9 @@ Known limits:
 - Links point at branch `main`, so a path that exists only on the task's own branch resolves after that branch merges.
 - The title check reads at most 1000 issues and refuses a listing that reaches that count.
 - `--verify` reads the latest 100 label additions on the issue's timeline, and `--release-stale` the latest 100 comments.
-- Two agents who run `--claim` at the same moment can both be assigned, since GitHub offers no compare-and-set on an issue; the second claim comment shows it.
+- Two agents who run `--claim` at the same moment are both assigned for a moment, since GitHub offers no compare-and-set on an issue; the claim of the account that added `claimed` last wins, and the other run removes its own assignment and fails.
+- Pushes are read from this repository only, so work in a fork keeps a claim through an open pull request.
+- `--release-stale` reads the first 50 linked pull requests and the first 50 open pull requests from the claim's branch.
 
 The specs in `tests/issues/` run the tool in scratch repositories with a fake `gh` first on `PATH`, and no spec reaches GitHub. They also check the issue forms and the pull request template.
 

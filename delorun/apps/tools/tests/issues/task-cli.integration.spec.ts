@@ -70,7 +70,7 @@ function fakeGh(test: TestContext, replies: readonly Reply[]): FakeGh {
  */
 function settingsRepo(test: TestContext): Scratch {
   const repo = scratchRepo(test)
-  repo.commit({ [SETTINGS_PATH]: JSON.stringify({ owner: OWNER, claimLapseHours: 72 }) })
+  repo.commit({ [SETTINGS_PATH]: JSON.stringify({ owner: OWNER, ownerId: 'U_owner', taskLabelId: 'LA_task', claimLapseHours: 72 }) })
   repo.run(['switch', '-q', '-c', 'feat/work'])
   return repo
 }
@@ -87,6 +87,7 @@ function hoursAgo(hours: number): string {
 /** The facts of a task in the shape of the TaskFacts GraphQL reply. */
 interface IssueReply {
   readonly number: number
+  readonly state?: 'OPEN' | 'CLOSED'
   readonly locked?: boolean
   readonly lastEditedAt?: string | null
   readonly labels?: readonly string[]
@@ -108,13 +109,14 @@ function taskReplies(issue: IssueReply): Reply[] {
           repository: {
             issue: {
               number: issue.number,
+              state: issue.state ?? 'OPEN',
               locked: issue.locked ?? true,
               lastEditedAt: issue.lastEditedAt ?? null,
               author: { login: 'a-maintainer' },
               labels: { nodes: (issue.labels ?? ['task']).map(name => ({ name })) },
               timelineItems: {
                 nodes: [
-                  { __typename: 'LabeledEvent', createdAt: hoursAgo(5), actor: { login: issue.markedBy ?? OWNER }, label: { name: 'task' } },
+                  { __typename: 'LabeledEvent', createdAt: hoursAgo(5), actor: { login: issue.markedBy ?? OWNER, id: `U_${issue.markedBy ?? 'owner'}` }, label: { id: 'LA_task', name: 'task' } },
                   ...issue.renamedAt === undefined ? [] : [{ __typename: 'RenamedTitleEvent', createdAt: issue.renamedAt }],
                 ],
               },
@@ -150,12 +152,13 @@ describe('issues.ts --verify', () => {
 
   it('prints one line per failure and exits 1 for an unlocked task marked by someone else, edited and retitled since', (test) => {
     const repo = settingsRepo(test)
-    const gh = fakeGh(test, taskReplies({ number: 12, locked: false, markedBy: 'a-triager', lastEditedAt: hoursAgo(1), renamedAt: hoursAgo(2) }))
+    const gh = fakeGh(test, taskReplies({ number: 12, state: 'CLOSED', locked: false, markedBy: 'a-triager', lastEditedAt: hoursAgo(1), renamedAt: hoursAgo(2) }))
     const result = issues(repo, ['--verify', '12', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
     expect(result.output).toContain('issues: #12: the task label was added by a-triager, not by the owner the-owner')
     expect(result.output).toContain('issues: #12: the body was edited at')
     expect(result.output).toContain('issues: #12: the title was changed at')
+    expect(result.output).toContain('issues: #12 is closed')
     expect(result.output).toContain('issues: #12 is not locked')
     expect(result.output).toContain('#12 is not a verified task')
   })
@@ -170,10 +173,43 @@ describe('issues.ts --verify', () => {
   })
 })
 
+/**
+ * The reply to the claim read-back: each claimant in order added `claimed` and commented a marker, oldest first.
+ * @param number - the issue number.
+ * @param claims - each claimant's login and branch.
+ * @returns the reply.
+ */
+function claimedBy(number: number, claims: readonly (readonly [string, string])[]): Reply {
+  const at = hoursAgo(1)
+  return {
+    match: ['query ClaimFacts', `number=${String(number)}`],
+    reply: {
+      data: {
+        repository: {
+          issue: {
+            number,
+            assignees: { nodes: claims.map(([login]) => ({ login })) },
+            comments: { nodes: claims.map(([login, branch]) => ({ author: { login }, body: claimComment(branch, login), createdAt: at, lastEditedAt: null })) },
+            closedByPullRequestsReferences: { nodes: [] },
+            timelineItems: { nodes: claims.slice(0, 1).map(([login]) => ({ createdAt: at, actor: { login, id: `U_${login}` }, label: { id: 'LA_claimed', name: 'claimed' } })) },
+          },
+        },
+      },
+    },
+  }
+}
+
 describe('issues.ts --claim', () => {
   it('assigns the caller, adds claimed and comments the branch name on a verified task', (test) => {
     const repo = settingsRepo(test)
-    const gh = fakeGh(test, [...taskReplies({ number: 12 }), { match: ['api user'], reply: { login: 'an-agent' } }, { match: ['issue edit'], reply: '' }, { match: ['issue comment'], reply: '' }])
+    const gh = fakeGh(test, [
+      ...taskReplies({ number: 12 }),
+      { match: ['api user'], reply: { login: 'an-agent' } },
+      { match: [`api repos/${REPOSITORY}/issues/12`], reply: { assignees: [] } },
+      { match: ['issue edit'], reply: '' },
+      { match: ['issue comment'], reply: '' },
+      claimedBy(12, [['an-agent', 'feat/work']]),
+    ])
     const result = issues(repo, ['--claim', '12', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(0)
     expect(result.output).toContain('claimed: #12 by an-agent on branch feat/work')
@@ -197,6 +233,41 @@ describe('issues.ts --claim', () => {
     expect(claimed.calls().map(call => call[1])).not.toContain('edit')
   })
 
+  it('removes its own assignment and fails when another claim ran at the same moment and won', (test) => {
+    const repo = settingsRepo(test)
+    const gh = fakeGh(test, [
+      ...taskReplies({ number: 12 }),
+      { match: ['api user'], reply: { login: 'an-agent' } },
+      { match: [`api repos/${REPOSITORY}/issues/12`], reply: { assignees: [] } },
+      { match: ['issue edit'], reply: '' },
+      { match: ['issue comment'], reply: '' },
+      claimedBy(12, [['another-agent', 'feat/theirs'], ['an-agent', 'feat/work']]),
+    ])
+    const result = issues(repo, ['--claim', '12', '--repo', REPOSITORY], gh)
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('#12 was not claimed: another-agent claimed it at the same time, so the assignment of an-agent was removed')
+    expect(gh.calls().at(-1)).toEqual(['issue', 'edit', '12', '--repo', REPOSITORY, '--remove-assignee', 'an-agent'])
+  })
+
+  it('refuses a task that someone is already assigned to, with no write', (test) => {
+    const repo = settingsRepo(test)
+    const gh = fakeGh(test, [...taskReplies({ number: 12 }), { match: [`api repos/${REPOSITORY}/issues/12`], reply: { assignees: [{ login: 'a-person' }] } }])
+    const result = issues(repo, ['--claim', '12', '--repo', REPOSITORY], gh)
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('#12 is already assigned to a-person')
+    expect(gh.calls().map(call => call[1])).not.toContain('edit')
+  })
+
+  it('refuses a branch name that a claim comment cannot record, before any gh call', (test) => {
+    const repo = settingsRepo(test)
+    repo.run(['switch', '-q', '-c', 'feat/a"b'])
+    const gh = fakeGh(test, [])
+    const result = issues(repo, ['--claim', '12', '--repo', REPOSITORY], gh)
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('the branch name "feat/a\\"b" holds a double quote or white space')
+    expect(gh.calls()).toEqual([])
+  })
+
   it('refuses to claim from main, before any gh call', (test) => {
     const repo = settingsRepo(test)
     repo.run(['switch', '-q', 'main'])
@@ -213,9 +284,11 @@ describe('issues.ts --claim', () => {
  * @param number - the issue number.
  * @param claimHoursAgo - the age of the claim comment.
  * @param lastPush - the time of the branch's last force push, if any.
+ * @param pulls - the open pull requests from the branch, with their authors and head repositories.
  * @returns the replies.
  */
-function claimReplies(number: number, claimHoursAgo: number, lastPush?: string): Reply[] {
+function claimReplies(number: number, claimHoursAgo: number, lastPush?: string, pulls: readonly object[] = []): Reply[] {
+  const at = hoursAgo(claimHoursAgo)
   const branch = `feat/issue-${String(number)}`
   return [
     {
@@ -226,27 +299,28 @@ function claimReplies(number: number, claimHoursAgo: number, lastPush?: string):
             issue: {
               number,
               assignees: { nodes: [{ login: 'an-agent' }] },
-              comments: { nodes: [{ author: { login: 'an-agent' }, body: claimComment(branch, 'an-agent'), createdAt: hoursAgo(claimHoursAgo) }] },
-              closedByPullRequestsReferences: { totalCount: 0 },
-              timelineItems: { nodes: [] },
+              comments: { nodes: [{ author: { login: 'an-agent' }, body: claimComment(branch, 'an-agent'), createdAt: at, lastEditedAt: null }] },
+              closedByPullRequestsReferences: { nodes: [] },
+              timelineItems: { nodes: [{ createdAt: at, actor: { login: 'an-agent', id: 'U_an-agent' }, label: { id: 'LA_claimed', name: 'claimed' } }] },
             },
           },
         },
       },
     },
-    { match: ['query BranchPulls', `branch=${branch}`], reply: { data: { repository: { pullRequests: { totalCount: 0 } } } } },
-    { match: [`activity?ref=${encodeURIComponent(`refs/heads/${branch}`)}`], reply: lastPush === undefined ? [] : [{ activity_type: 'force_push', timestamp: lastPush }] },
+    { match: ['query BranchPulls', `branch=${branch}`], reply: { data: { repository: { pullRequests: { nodes: pulls } } } } },
+    { match: [`activity?ref=${encodeURIComponent(`refs/heads/${branch}`)}`], reply: lastPush === undefined ? [] : [{ activity_type: 'force_push', timestamp: lastPush, actor: { login: 'an-agent' } }] },
   ]
 }
 
 describe('issues.ts --release-stale', () => {
-  it('releases a stale claim and keeps a fresh one and one with a recent push', (test) => {
+  it('releases a stale claim whose only pull request is a stranger\'s, and keeps a fresh one, one with a recent push and one with its own pull request', (test) => {
     const repo = settingsRepo(test)
     const gh = fakeGh(test, [
-      { match: ['issue list', '--label claimed'], reply: [{ number: 3 }, { number: 4 }, { number: 5 }] },
-      ...claimReplies(3, 100),
+      { match: ['issue list', '--label claimed'], reply: [{ number: 3 }, { number: 4 }, { number: 5 }, { number: 6 }] },
+      ...claimReplies(3, 100, undefined, [{ author: { login: 'a-stranger' }, headRepository: { nameWithOwner: 'a-stranger/delorun' } }]),
       ...claimReplies(4, 10),
       ...claimReplies(5, 100, hoursAgo(2)),
+      ...claimReplies(6, 100, undefined, [{ author: { login: 'an-agent' }, headRepository: { nameWithOwner: 'TwickaS/delorun' } }]),
       { match: ['issue edit'], reply: '' },
       { match: ['issue comment'], reply: '' },
     ])
@@ -255,10 +329,25 @@ describe('issues.ts --release-stale', () => {
     expect(result.output).toContain('released: #3')
     expect(result.output).toContain('kept: #4')
     expect(result.output).toContain('kept: #5')
+    expect(result.output).toContain('kept: #6')
     const writes = gh.calls().filter(call => call[0] === 'issue' && (call[1] === 'edit' || call[1] === 'comment'))
     expect(writes).toEqual([
       ['issue', 'edit', '3', '--repo', REPOSITORY, '--remove-label', 'claimed', '--remove-assignee', 'an-agent'],
-      ['issue', 'comment', '3', '--repo', REPOSITORY, '--body', 'The claim by an-agent lapsed: no linked pull request and no push to `feat/issue-3` for 72 hours.\n'],
+      ['issue', 'comment', '3', '--repo', REPOSITORY, '--body', 'The claim by an-agent lapsed: no pull request and no push to `feat/issue-3` for 72 hours.\n'],
     ])
+  })
+
+  it('reports a task whose check fails and goes on to the next, exiting 1', (test) => {
+    const repo = settingsRepo(test)
+    const gh = fakeGh(test, [
+      { match: ['issue list', '--label claimed'], reply: [{ number: 7 }, { number: 3 }] },
+      ...claimReplies(3, 100),
+      { match: ['issue edit'], reply: '' },
+      { match: ['issue comment'], reply: '' },
+    ])
+    const result = issues(repo, ['--release-stale', '--repo', REPOSITORY], gh)
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('#7: gh api graphql')
+    expect(result.output).toContain('released: #3')
   })
 })

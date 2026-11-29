@@ -27,7 +27,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { git, repositoryRoot } from '../git.ts'
-import { claimComment, claimLapsed, claimants, latestClaim } from './claims.ts'
+import { claimComment, claimLapsed, claimants, currentClaim, TRUNK, UNRECORDABLE_BRANCH } from './claims.ts'
 import {
   assignClaim,
   branchActivity,
@@ -35,6 +35,7 @@ import {
   claimedIssues,
   commentOnIssue,
   createIssue,
+  issueAssignees,
   issueListing,
   issueLocked,
   lockIssue,
@@ -43,6 +44,7 @@ import {
   signedInLogin,
   syncLabel,
   taskFacts,
+  unassign,
   type IssueSummary,
 } from './gh.ts'
 import { CLAIMED_LABEL, LABELS_PATH, parseLabels, type LabelDefinition } from './labels.ts'
@@ -279,9 +281,9 @@ function syncLabels(repository: string, labels: readonly LabelDefinition[]): num
  * @throws Error when a `gh` call fails.
  */
 function verifyTask(repository: string, number: number, settings: IssueSettings): number {
-  const failures = verifyFailures(taskFacts(repository, number), settings.owner)
+  const failures = verifyFailures(taskFacts(repository, number), settings)
   if (failures.length > 0) return reportProblems(failures, `#${String(number)} is not a verified task`)
-  console.log(`verified: #${String(number)} is a task opened by a maintainer, marked by the owner, unedited since and locked`)
+  console.log(`verified: #${String(number)} is a task opened by a maintainer, marked by the owner, unedited since, open and locked`)
   return 0
 }
 
@@ -289,62 +291,94 @@ function verifyTask(repository: string, number: number, settings: IssueSettings)
  * The branch checked out in the working tree, which a claim names.
  * @param root - the repository root.
  * @returns the branch name.
- * @throws Error when the head is detached or on `main`, because a claim names a work branch.
+ * @throws Error when the head is detached or on `main`, because a claim names a work branch, or when the branch name holds
+ * a double quote or white space, which the claim comment cannot record.
  */
 function workBranch(root: string): string {
   const branch = git(root, ['rev-parse', '--abbrev-ref', 'HEAD']).trim()
   if (branch === 'HEAD') throw new Error('the working tree has a detached head; check out the branch the task is worked on before claiming it')
-  if (branch === 'main') throw new Error('the working tree is on main; check out the branch the task is worked on before claiming it')
+  if (branch === TRUNK) throw new Error('the working tree is on main; check out the branch the task is worked on before claiming it')
+  if (UNRECORDABLE_BRANCH.test(branch)) throw new Error(`the branch name ${JSON.stringify(branch)} holds a double quote or white space, which a claim comment cannot record; rename the branch before claiming`)
   return branch
 }
 
 /**
- * Claim a verified task: assign the signed-in user, add `claimed` and comment the branch name.
+ * Claim a verified task. It refuses a task already claimed or assigned, assigns the signed-in user, adds `claimed` and
+ * comments the branch name, then reads the claim back: when another claim ran at the same time and won (the first
+ * claim comment by the account that added `claimed` last), it removes its own assignment and fails.
  * @param repository - the repository as `owner/name`.
  * @param number - the issue number.
  * @param root - the repository root, whose checked-out branch the claim names.
  * @param settings - the tool's settings, which name the owner.
  * @returns the exit status: 0 when the task is claimed, 1 when it is not a verified task.
- * @throws Error when the task is already claimed, the branch cannot be named, or a `gh` call fails.
+ * @throws Error when the task is already claimed or assigned, the branch cannot be named, another claim won, or a `gh`
+ * call fails.
  */
 function claimTask(repository: string, number: number, root: string, settings: IssueSettings): number {
+  const where = `#${String(number)}`
   const branch = workBranch(root)
   const facts = taskFacts(repository, number)
-  const failures = verifyFailures(facts, settings.owner)
-  if (failures.length > 0) return reportProblems(failures, `#${String(number)} was not claimed`)
-  if (facts.labels.includes(CLAIMED_LABEL)) throw new Error(`#${String(number)} is already claimed; a claim lapses after ${String(settings.claimLapseHours)} hours with no linked pull request and no push`)
+  const failures = verifyFailures(facts, settings)
+  if (failures.length > 0) return reportProblems(failures, `${where} was not claimed`)
+  if (facts.labels.includes(CLAIMED_LABEL)) throw new Error(`${where} is already claimed; a claim lapses after ${String(settings.claimLapseHours)} hours with no pull request and no push`)
+  const assigned = issueAssignees(repository, number)
+  if (assigned.length > 0) throw new Error(`${where} is already assigned to ${assigned.join(', ')}; a task is claimed only while nobody is assigned`)
   const login = signedInLogin()
   assignClaim(repository, number, login)
   commentOnIssue(repository, number, claimComment(branch, login))
-  console.log(`claimed: #${String(number)} by ${login} on branch ${branch}`)
+  const claim = currentClaim(claimFacts(repository, number))
+  if (claim?.author.toLowerCase() !== login.toLowerCase()) {
+    unassign(repository, number, login)
+    const winner = claim === undefined ? 'no claim could be confirmed' : `${claim.author} claimed it at the same time`
+    throw new Error(`${where} was not claimed: ${winner}, so the assignment of ${login} was removed`)
+  }
+  console.log(`claimed: ${where} by ${login} on branch ${branch}`)
   return 0
 }
 
 /**
- * Remove each lapsed claim: the `claimed` label and the claimant's assignment, with a comment saying why.
+ * Remove each lapsed claim: the `claimed` label and the claimant's assignment, with a comment saying why. A failed `gh`
+ * call on one task is reported and the run goes on to the next.
  * @param repository - the repository as `owner/name`.
  * @param settings - the tool's settings, which give the lapse period.
- * @returns the exit status: 0 when every claimed task is handled; a failed call throws instead.
- * @throws Error when a `gh` call fails.
+ * @returns the exit status: 0 when every claimed task is handled, 1 when any of them failed.
+ * @throws Error when the claimed tasks cannot be listed.
  */
 function releaseStaleClaims(repository: string, settings: IssueSettings): number {
   const now = Date.now()
+  const errors: string[] = []
   for (const number of claimedIssues(repository)) {
-    const facts = claimFacts(repository, number)
-    const claim = latestClaim(facts.comments, facts.assignees)
-    const branch = claim === undefined ? undefined : branchActivity(repository, claim.branch)
-    if (!claimLapsed(facts, branch, now, settings.claimLapseHours)) {
-      console.log(`kept: #${String(number)}`)
-      continue
+    try {
+      releaseIfStale(repository, number, settings, now)
+    } catch (error) {
+      errors.push(`#${String(number)}: ${error instanceof Error ? error.message : String(error)}`)
     }
-    const logins = claimants(facts)
-    removeClaim(repository, number, logins)
-    const where = claim === undefined ? '' : ` to \`${claim.branch}\``
-    const who = logins.length === 0 ? '' : ` by ${logins.join(', ')}`
-    commentOnIssue(repository, number, `The claim${who} lapsed: no linked pull request and no push${where} for ${String(settings.claimLapseHours)} hours.\n`)
-    console.log(`released: #${String(number)}`)
   }
-  return 0
+  return errors.length === 0 ? 0 : reportProblems(errors, 'some claims were not checked')
+}
+
+/**
+ * Check one claimed task and remove its claim when it has lapsed.
+ * @param repository - the repository as `owner/name`.
+ * @param number - the issue number.
+ * @param settings - the tool's settings, which give the lapse period.
+ * @param now - the current time, in milliseconds since the epoch.
+ * @throws Error when a `gh` call fails.
+ */
+function releaseIfStale(repository: string, number: number, settings: IssueSettings, now: number): void {
+  const facts = claimFacts(repository, number)
+  const claim = currentClaim(facts)
+  const branch = claim === undefined ? undefined : branchActivity(repository, claim.branch)
+  if (!claimLapsed(facts, branch, now, settings.claimLapseHours)) {
+    console.log(`kept: #${String(number)}`)
+    return
+  }
+  const logins = claimants(facts)
+  removeClaim(repository, number, logins)
+  const where = claim === undefined ? '' : ` to \`${claim.branch}\``
+  const who = logins.length === 0 ? '' : ` by ${logins.join(', ')}`
+  commentOnIssue(repository, number, `The claim${who} lapsed: no pull request and no push${where} for ${String(settings.claimLapseHours)} hours.\n`)
+  console.log(`released: #${String(number)}`)
 }
 
 /**

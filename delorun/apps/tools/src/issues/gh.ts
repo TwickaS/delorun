@@ -8,7 +8,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { z } from 'zod'
-import type { BranchActivity, ClaimFacts } from './claims.ts'
+import type { BranchActivity, ClaimFacts, PullRequestRef } from './claims.ts'
 import { CLAIMED_LABEL, type LabelDefinition } from './labels.ts'
 import type { LabelEvent, TaskFacts } from './verify.ts'
 
@@ -85,6 +85,18 @@ export function issueLocked(repository: string, number: number): boolean {
   return z.object({ locked: z.boolean() }).parse(JSON.parse(gh(['api', `repos/${repository}/issues/${String(number)}`]))).locked
 }
 
+/**
+ * The accounts assigned to an issue.
+ * @param repository - the repository as `owner/name`.
+ * @param number - the issue number.
+ * @returns their logins.
+ * @throws Error when `gh` fails, or the reply has no assignees.
+ */
+export function issueAssignees(repository: string, number: number): string[] {
+  return z.object({ assignees: z.array(z.object({ login: z.string() })) })
+    .parse(JSON.parse(gh(['api', `repos/${repository}/issues/${String(number)}`]))).assignees.map(assignee => assignee.login)
+}
+
 /** The fields that an issue is created with. */
 export interface NewIssue {
   /** The issue title. */
@@ -157,28 +169,49 @@ function issueQuery(repository: string, query: string, number: number): unknown 
   return reply.data.repository.issue
 }
 
-const LABEL_EVENTS_SELECTION = 'timelineItems(itemTypes: [LABELED_EVENT], last: 100) { nodes { ... on LabeledEvent { createdAt actor { login } label { name } } } }'
+const PULL_SELECTION = 'author { login } headRepository { nameWithOwner }'
 
-const TASK_TIMELINE_SELECTION = 'timelineItems(itemTypes: [LABELED_EVENT, RENAMED_TITLE_EVENT], last: 100) { nodes { __typename ... on LabeledEvent { createdAt actor { login } label { name } } ... on RenamedTitleEvent { createdAt } } }'
+const LABELED_EVENT_FIELDS = 'createdAt actor { login ... on Node { id } } label { id name }'
 
-const TASK_FACTS_QUERY = `query TaskFacts($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { number locked lastEditedAt author { login } labels(first: 100) { nodes { name } } ${TASK_TIMELINE_SELECTION} } } }`
+const LABEL_EVENTS_SELECTION = `timelineItems(itemTypes: [LABELED_EVENT], last: 100) { nodes { ... on LabeledEvent { ${LABELED_EVENT_FIELDS} } } }`
 
-const CLAIM_FACTS_QUERY = `query ClaimFacts($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { number assignees(first: 50) { nodes { login } } comments(last: 100) { nodes { author { login } body createdAt } } closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { totalCount } ${LABEL_EVENTS_SELECTION} } } }`
+const TASK_TIMELINE_SELECTION = `timelineItems(itemTypes: [LABELED_EVENT, RENAMED_TITLE_EVENT], last: 100) { nodes { __typename ... on LabeledEvent { ${LABELED_EVENT_FIELDS} } ... on RenamedTitleEvent { createdAt } } }`
 
-const BRANCH_PULLS_QUERY = 'query BranchPulls($owner: String!, $name: String!, $branch: String!) { repository(owner: $owner, name: $name) { pullRequests(headRefName: $branch, states: [OPEN], first: 1) { totalCount } } }'
+const TASK_FACTS_QUERY = `query TaskFacts($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { number state locked lastEditedAt author { login } labels(first: 100) { nodes { name } } ${TASK_TIMELINE_SELECTION} } } }`
+
+const CLAIM_FACTS_QUERY = `query ClaimFacts($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { number assignees(first: 50) { nodes { login } } comments(last: 100) { nodes { author { login } body createdAt lastEditedAt } } closedByPullRequestsReferences(first: 50, includeClosedPrs: false) { nodes { ${PULL_SELECTION} } } ${LABEL_EVENTS_SELECTION} } } }`
+
+const BRANCH_PULLS_QUERY = `query BranchPulls($owner: String!, $name: String!, $branch: String!) { repository(owner: $owner, name: $name) { pullRequests(headRefName: $branch, states: [OPEN], first: 50) { nodes { ${PULL_SELECTION} } } } }`
 
 /** The branch activities that count as a push: GitHub reports a force push and the branch's first push separately. */
 const PUSH_ACTIVITIES: ReadonlySet<string> = new Set(['push', 'force_push', 'branch_creation'])
 
 const loginSchema = z.object({ login: z.string() }).nullable()
 
+const actorSchema = z.object({ login: z.string(), id: z.string().optional() }).nullable()
+
+const labelSchema = z.object({ id: z.string(), name: z.string() })
+
+const pullsSchema = z.object({
+  nodes: z.array(z.object({ author: loginSchema, headRepository: z.object({ nameWithOwner: z.string() }).nullable() })),
+})
+
+/**
+ * The pull requests of a GraphQL reply.
+ * @param pulls - the reply's pull request nodes.
+ * @returns each pull request's author and head repository.
+ */
+function pullRequestsOf(pulls: z.infer<typeof pullsSchema>): PullRequestRef[] {
+  return pulls.nodes.map(node => ({ author: node.author?.login, headRepository: node.headRepository?.nameWithOwner }))
+}
+
 const labelEventsSchema = z.object({
-  nodes: z.array(z.object({ createdAt: z.string(), actor: loginSchema, label: z.object({ name: z.string() }) })),
+  nodes: z.array(z.object({ createdAt: z.string(), actor: actorSchema, label: labelSchema })),
 })
 
 const taskTimelineSchema = z.object({
   nodes: z.array(z.discriminatedUnion('__typename', [
-    z.object({ __typename: z.literal('LabeledEvent'), createdAt: z.string(), actor: loginSchema, label: z.object({ name: z.string() }) }),
+    z.object({ __typename: z.literal('LabeledEvent'), createdAt: z.string(), actor: actorSchema, label: labelSchema }),
     z.object({ __typename: z.literal('RenamedTitleEvent'), createdAt: z.string() }),
   ])),
 })
@@ -189,7 +222,7 @@ const taskTimelineSchema = z.object({
  * @returns one event per addition.
  */
 function labelEventsOf(timeline: z.infer<typeof labelEventsSchema>): LabelEvent[] {
-  return timeline.nodes.map(node => ({ label: node.label.name, actor: node.actor?.login, at: node.createdAt }))
+  return timeline.nodes.map(node => ({ label: node.label.name, labelId: node.label.id, actor: node.actor?.login, actorId: node.actor?.id, at: node.createdAt }))
 }
 
 /**
@@ -214,6 +247,7 @@ export function repositoryRole(repository: string, login: string): string {
 export function taskFacts(repository: string, number: number): TaskFacts {
   const issue = z.object({
     number: z.number().int(),
+    state: z.string(),
     locked: z.boolean(),
     lastEditedAt: z.string().nullable(),
     author: loginSchema,
@@ -226,6 +260,7 @@ export function taskFacts(repository: string, number: number): TaskFacts {
     number: issue.number,
     author,
     authorRole: author === undefined ? 'none' : repositoryRole(repository, author),
+    open: issue.state === 'OPEN',
     locked: issue.locked,
     labels: issue.labels.nodes.map(label => label.name),
     labelEvents: labelEventsOf({ nodes: labelled }),
@@ -238,43 +273,46 @@ export function taskFacts(repository: string, number: number): TaskFacts {
  * What GitHub reports about a claimed task, as the lapse rule needs it.
  * @param repository - the repository as `owner/name`.
  * @param number - the issue number.
- * @returns the assignees, the comments, the label additions and the count of linked open pull requests.
+ * @returns the repository, the assignees, the comments, the label additions and the first 50 linked open pull requests
+ * with their authors and head repositories.
  * @throws Error when `gh` fails, or the reply does not have the expected fields.
  */
 export function claimFacts(repository: string, number: number): ClaimFacts {
   const issue = z.object({
     number: z.number().int(),
     assignees: z.object({ nodes: z.array(z.object({ login: z.string() })) }),
-    comments: z.object({ nodes: z.array(z.object({ author: loginSchema, body: z.string(), createdAt: z.string() })) }),
-    closedByPullRequestsReferences: z.object({ totalCount: z.number().int() }),
+    comments: z.object({ nodes: z.array(z.object({ author: loginSchema, body: z.string(), createdAt: z.string(), lastEditedAt: z.string().nullable() })) }),
+    closedByPullRequestsReferences: pullsSchema,
     timelineItems: labelEventsSchema,
   }).parse(issueQuery(repository, CLAIM_FACTS_QUERY, number))
   return {
     number: issue.number,
+    repository,
     assignees: issue.assignees.nodes.map(node => node.login),
-    comments: issue.comments.nodes.map(node => ({ author: node.author?.login, body: node.body, at: node.createdAt })),
+    comments: issue.comments.nodes.map(node => ({ author: node.author?.login, body: node.body, at: node.createdAt, edited: node.lastEditedAt !== null })),
     labelEvents: labelEventsOf(issue.timelineItems),
-    linkedPullRequests: issue.closedByPullRequestsReferences.totalCount,
+    linkedPullRequests: pullRequestsOf(issue.closedByPullRequestsReferences),
   }
 }
 
 /**
- * What GitHub reports about a branch: its open pull requests and its last push, force push or creation, from the
- * newest 30 entries of its activity.
+ * What GitHub reports about a branch: its open pull requests, and its pushes, force pushes and creation from the newest
+ * 30 entries of its activity.
  * @param repository - the repository as `owner/name`.
  * @param branch - the branch name.
- * @returns the count of open pull requests from the branch, and the time of its last push.
+ * @returns the first 50 open pull requests whose head branch has the name, with their authors and head repositories, and
+ * the branch's pushes among those entries, newest first, with who pushed.
  * @throws Error when `gh` fails, or a reply does not have the expected fields.
  */
 export function branchActivity(repository: string, branch: string): BranchActivity {
   const [owner = '', name = ''] = repository.split('/')
-  const pulls = z.object({ data: z.object({ repository: z.object({ pullRequests: z.object({ totalCount: z.number().int() }) }) }) })
+  const pulls = z.object({ data: z.object({ repository: z.object({ pullRequests: pullsSchema }) }) })
     .parse(JSON.parse(gh(['api', 'graphql', '-f', `query=${BRANCH_PULLS_QUERY}`, '-f', `owner=${owner}`, '-f', `name=${name}`, '-f', `branch=${branch}`])))
-  const activity = z.array(z.object({ activity_type: z.string(), timestamp: z.string() })).parse(JSON.parse(gh([
+  const activity = z.array(z.object({ activity_type: z.string(), timestamp: z.string(), actor: loginSchema.optional() })).parse(JSON.parse(gh([
     'api', `repos/${repository}/activity?ref=${encodeURIComponent(`refs/heads/${branch}`)}&per_page=30`,
   ])))
-  const lastPush = activity.find(entry => PUSH_ACTIVITIES.has(entry.activity_type))
-  return { openPullRequests: pulls.data.repository.pullRequests.totalCount, lastPushAt: lastPush?.timestamp }
+  const pushes = activity.filter(entry => PUSH_ACTIVITIES.has(entry.activity_type)).map(entry => ({ actor: entry.actor?.login, at: entry.timestamp }))
+  return { openPullRequests: pullRequestsOf(pulls.data.repository.pullRequests), pushes }
 }
 
 /**
@@ -321,6 +359,17 @@ export function assignClaim(repository: string, number: number, login: string): 
  * @throws Error when `gh` fails.
  */
 export function removeClaim(repository: string, number: number, logins: readonly string[]): void {
-  const unassign = logins.length === 0 ? [] : ['--remove-assignee', logins.join(',')]
-  gh(['issue', 'edit', String(number), '--repo', repository, '--remove-label', CLAIMED_LABEL, ...unassign])
+  const assignees = logins.length === 0 ? [] : ['--remove-assignee', logins.join(',')]
+  gh(['issue', 'edit', String(number), '--repo', repository, '--remove-label', CLAIMED_LABEL, ...assignees])
+}
+
+/**
+ * Remove one account's assignment to an issue, leaving its labels as they are.
+ * @param repository - the repository as `owner/name`.
+ * @param number - the issue number.
+ * @param login - the account to unassign.
+ * @throws Error when `gh` fails.
+ */
+export function unassign(repository: string, number: number, login: string): void {
+  gh(['issue', 'edit', String(number), '--repo', repository, '--remove-assignee', login])
 }
