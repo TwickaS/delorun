@@ -10,11 +10,15 @@
  * ninety checks that each need half a gigabyte runs a handful at a time however many CPUs it names. Asking for the sum
  * reserved the whole machine for work that used a fraction of it, and every other run waited behind that reservation.
  *
+ * A run that has finished the checks its grant was sized for needs only what its remaining checks can hold at once
+ * ({@link remainingNeed}), and gives the rest back to the queue (`shrinkHeld` in `slots.ts`), so a merge tier whose last
+ * checks are the light, Docker-bound journey and closure lanes does not keep its whole grant to the end.
+ *
  * @module @delorun/tools/checks/demand
  */
 import type { PassCache } from './cache.ts'
 import type { Check } from './plan.ts'
-import type { SlotBudget, SlotDemand } from './slots.ts'
+import type { SlotBudget, SlotDemand, SlotNeed } from './slots.ts'
 import { isForkSuite, type WithUnits } from './units.ts'
 
 const GIB = 1024 ** 3
@@ -137,4 +141,22 @@ export function fitToGrant<T extends Check>(plan: readonly T[], slots: number): 
     const command = check.command.map((arg, index) => index === at ? `--maxWorkers=${String(allowed)}` : arg)
     return { ...check, command, cpus: Math.min(check.cpus, allowed), memoryBytes: check.budget.perWorker === true ? Math.round(check.budget.memoryGiB * GIB * allowed) : check.memoryBytes }
   })
+}
+
+/**
+ * The most a run's unfinished checks can hold at once, which is all its grant must still cover. The runner starts a check
+ * marked `exclusive` only when nothing runs and starts nothing beside it, so such checks count one at a time, the largest;
+ * the others may all run together, so they count summed. A disk-heavy place is needed while one of them is disk-heavy.
+ * Each check counts at its budgeted figures, as fitted to the grant.
+ * @param unfinished - the checks that have not ended: running, or still to start.
+ * @returns the slots, the memory in bytes and whether a disk-heavy place is needed.
+ */
+export function remainingNeed(unfinished: readonly Check[]): SlotNeed {
+  const alone = unfinished.filter(check => check.exclusive === true)
+  const together = unfinished.filter(check => check.exclusive !== true)
+  return {
+    slots: Math.max(0, ...alone.map(check => check.cpus), together.reduce((sum, check) => sum + check.cpus, 0)),
+    memoryBytes: Math.max(0, ...alone.map(check => check.memoryBytes), together.reduce((sum, check) => sum + check.memoryBytes, 0)),
+    disk: unfinished.some(diskHeavy),
+  }
 }

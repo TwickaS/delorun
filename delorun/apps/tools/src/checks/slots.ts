@@ -13,11 +13,16 @@
  * within the machine less the head's minimum and memory: so the head fits as soon as the holders that were there before it
  * have finished, whatever the runs that started beside it are doing.
  * The grant is elastic: the run gets what it asks for up to the free slots, and at most the machine less a reserve of a
- * quarter of the slots, so a small run can always start beside a large one; a trunk push may take the reserve. A grant is
- * recorded as `held-<pid>.json` and removed when the process ends; the files of dead processes are removed by whichever run
- * notices them. Each file records its process's start time, so a later process that reuses the id is not taken for it. Two
- * runs that claim at once and overfill the slots, the memory or the disk-heavy places are resolved by the later request
- * among those using the overfilled resource stepping back.
+ * quarter of the slots, so a small run can always start beside a large one. While another request waits (a later one, or an
+ * earlier one that does not start), the slots a grant takes above its minimum also leave a quarter of the machine's slots
+ * free, and for a request that declares no memory, the memory those slots buy leaves a quarter of the memory free, so the
+ * reserve holds across all the holders and two elastic grants never fill the machine while work waits. Minimums are not
+ * cut, and a trunk push may take the reserve. A grant is recorded as `held-<pid>.json` and removed when the process ends;
+ * the files of dead processes are removed by whichever run notices them. A holder that needs less than it holds, such as a
+ * run whose remaining checks are lighter than its grant, gives the difference back by rewriting its own file
+ * (`shrinkHeld`); a grant never grows. Each file records its process's start time, so a later process that reuses the id
+ * is not taken for it. Two runs that claim at once and overfill the slots, the memory or the disk-heavy places are
+ * resolved by the later request among those using the overfilled resource stepping back.
  *
  * Runs of old worktrees take a ticket in the previous queue directory and the single lock file; a held ticket or the lock
  * of a live process that holds no grant counts as holding the whole machine, and an earlier waiting ticket there is served
@@ -74,10 +79,10 @@ export const GRANT_ENV = 'DELORUN_CHECKS_GRANT'
 /**
  * A grant as the re-executed process receives it.
  * @param grant - the grant.
- * @returns `<slots>:<memory bytes>:<milliseconds waited>`.
+ * @returns `<slots>:<memory bytes>:<milliseconds waited>`, and `:<holder pid>` when the grant names its holder.
  */
 export function grantToEnv(grant: SlotGrant): string {
-  return `${String(grant.slots)}:${String(Math.round(grant.memoryBytes))}:${String(Math.round(grant.waitedMs))}`
+  return `${String(grant.slots)}:${String(Math.round(grant.memoryBytes))}:${String(Math.round(grant.waitedMs))}${grant.holder === undefined ? '' : `:${String(grant.holder)}`}`
 }
 
 /**
@@ -88,9 +93,9 @@ export function grantToEnv(grant: SlotGrant): string {
  */
 export function grantFromEnv(text: string | undefined): SlotGrant | undefined {
   if (text === undefined) return undefined
-  const match = /^(\d+):(\d+):(\d+)$/.exec(text)
-  if (match === null || Number(match[1]) < 1) throw new Error(`${GRANT_ENV} must be <slots>:<memory bytes>:<milliseconds>, got ${text}`)
-  return { slots: Number(match[1]), memoryBytes: Number(match[2]), waitedMs: Number(match[3]) }
+  const match = /^(\d+):(\d+):(\d+)(?::(\d+))?$/.exec(text)
+  if (match === null || Number(match[1]) < 1 || (match[4] !== undefined && Number(match[4]) < 1)) throw new Error(`${GRANT_ENV} must be <slots>:<memory bytes>:<milliseconds>[:<holder pid>], got ${text}`)
+  return { slots: Number(match[1]), memoryBytes: Number(match[2]), waitedMs: Number(match[3]), ...match[4] === undefined ? {} : { holder: Number(match[4]) } }
 }
 
 /** What a run or command asks for. */
@@ -117,6 +122,16 @@ export interface SlotGrant {
   readonly memoryBytes: number
   /** Milliseconds the run waited for it. */
   readonly waitedMs: number
+  /** The process whose `held-<pid>.json` records the grant, when a parent run handed the grant down with it. */
+  readonly holder?: number
+}
+
+/** What a holder still needs: the most its unfinished work can hold at once. */
+export interface SlotNeed {
+  readonly slots: number
+  readonly memoryBytes: number
+  /** Whether it still needs a disk-heavy place. */
+  readonly disk: boolean
 }
 
 // `start` is the process's start time from QueueHost.startOf; a file without one is checked by the process id alone.
@@ -349,13 +364,25 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
   let disk = budget.diskRuns - state.holders.filter(holder => holder.disk).length
   const perSlot = budget.memoryBytes / budget.slots
   const reserve = Math.floor(budget.slots / 4)
+  const memoryReserve = budget.memoryBytes / 4
   // A request's declared memory is a ceiling, not a floor: it is reserved what it declares, so a check that declares 4 GiB
   // is reserved 4 GiB whatever its slots. A request that declares none has nothing better to say and keeps the elastic
   // share of the budget its slots would buy, which is what `with-slots` without `--memory-gib` asks for.
   const needOf = (request: SlotRequest): number => request.memoryBytes > 0 ? request.memoryBytes : request.min * perSlot
   const memoryOf = (request: SlotRequest, granted: number): number => request.memoryBytes > 0 ? request.memoryBytes : granted * perSlot
-  // What a fitting request is granted from the free slots: what it asks for, at most the machine less the reserve.
-  const grantOf = (request: SlotRequest, free: number): number => Math.max(request.min, Math.min(request.want, free, request.priority === 0 ? budget.slots : budget.slots - reserve))
+  // What a fitting request is granted from the free slots and memory: what it asks for, at most the machine less the
+  // reserve. While another request waits, the slots above its minimum also leave the reserve free, and so does the memory
+  // they buy, so two elastic grants never fill the machine between them; a trunk push may take the reserve.
+  const grantOf = (request: SlotRequest, free: number, freeMemory: number, contended: boolean): number => {
+    if (request.priority === 0) return Math.max(request.min, Math.min(request.want, free))
+    const elastic = Math.min(request.want, free, budget.slots - reserve)
+    const shared = !contended ? elastic : Math.min(elastic, free - reserve, request.memoryBytes > 0 ? elastic : Math.floor((freeMemory - memoryReserve) / perSlot))
+    return Math.max(request.min, shared)
+  }
+  // The requests the hold does not block, in serving order: a request with one of them behind it is granted while another
+  // waits.
+  const active = state.waiting.filter(request => state.hold === undefined || allowed(state.hold, request.cwd))
+  const waitsBehind = (request: SlotRequest): boolean => active.indexOf(request) < active.length - 1
   // The first earlier request that does not fit is the head. It holds back every later one, except that a small later
   // request may start beside it while the head is not delayed (see `backfills`). A request that waits only for a disk-heavy
   // place holds back the later disk-heavy ones. Each earlier request that would start keeps for itself the grant it would get.
@@ -391,7 +418,7 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
       if (request.min > slots) return { waits: `${String(slots)} of ${String(budget.slots)} slots are free and it needs ${String(request.min)}` }
       if (!fits) return { waits: `${(memory / 1024 ** 3).toFixed(1)} GiB of memory is free and it needs ${(need / 1024 ** 3).toFixed(1)} GiB` }
       if (!diskFree) return { waits: `the ${String(budget.diskRuns)} disk-heavy places are taken` }
-      const granted = grantOf(request, slots)
+      const granted = grantOf(request, slots, memory, waitsBehind(request) || diskAhead !== undefined)
       return { slots: granted, memoryBytes: Math.min(memory, memoryOf(request, granted)) }
     }
     if (!fits) {
@@ -413,7 +440,7 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
       }
       continue
     }
-    const takes = grantOf(request, slots)
+    const takes = grantOf(request, slots, memory, waitsBehind(request) || diskAhead !== undefined)
     const takesMemory = Math.min(memory, memoryOf(request, takes))
     slots -= takes
     memory -= takesMemory
@@ -482,7 +509,7 @@ export async function takeSlots(host: QueueHost, paths: SlotPaths, budget: SlotB
   write(request, asked)
   // The same ticket in the previous queue keeps an old run that arrived later behind this one.
   fs.create(waitingTicket, '')
-  host.guard(() => { fs.remove(request); fs.remove(directory); fs.remove(held); fs.remove(waitingTicket); fs.remove(ticket) })
+  host.guard(() => { fs.remove(request); fs.remove(directory); fs.remove(held); fs.remove(shrinkFile(paths, host.pid)); fs.remove(waitingTicket); fs.remove(ticket) })
   let said: string | undefined
   let lastReport = since
   for (;;) {
@@ -512,6 +539,53 @@ export async function takeSlots(host: QueueHost, paths: SlotPaths, budget: SlotB
     }
     await host.sleep(SLOT_POLL_MILLISECONDS)
   }
+}
+
+/**
+ * The file a shrink writes before it renames it over the holder's file. Its name starts with neither `req-` nor `held-`, so
+ * no reader, of this worktree or an older one, counts the holder twice while both exist.
+ * @param paths - the directories.
+ * @param holder - the holder's process.
+ * @returns the path.
+ */
+function shrinkFile(paths: SlotPaths, holder: number): string {
+  return `${paths.dir}/shrink-${String(holder)}.json.tmp`
+}
+
+/**
+ * Give back what a holder no longer needs: rewrite its `held-<pid>.json` with the smaller of what it holds and what it still
+ * needs, for the slots (at least one) and the memory, and without its disk-heavy place when it needs none. A shrink never
+ * grows a grant. It keeps every other field, so the order of claims (`requested`) and the time held stay, and writes no key
+ * the file did not have, since an older worktree's reader removes a holder's file with a key it does not know. The new file
+ * replaces the old one by a rename, so a reader finds the old grant or the new one and never none; a reader that saw the old
+ * one only waits a poll longer, so the shrink needs no lock. The holder's process is the run itself, or the run that took the
+ * grant and re-executed it, which waits for it; a file of another process, or of a process whose id a later one reuses, is
+ * left alone, and the holder's release removes the file when it ends, as before.
+ * @param host - the file system and process table.
+ * @param paths - the directories.
+ * @param holder - the process whose file records the grant.
+ * @param need - what the holder still needs.
+ * @returns the holder as rewritten, or undefined when nothing was given back: the file is gone, is not this holder's, or
+ * holds no more than the need.
+ */
+export function shrinkHeld(host: QueueHost, paths: SlotPaths, holder: number, need: SlotNeed): SlotHolder | undefined {
+  const { fs } = host
+  const file = `held-${String(holder)}.json`
+  const text = fs.read(`${paths.dir}/${file}`)
+  if (text === undefined) return undefined
+  const parsed = Held.safeParse(json(text))
+  if (!parsed.success || parsed.data.pid !== holder || !host.alive(holder) || (parsed.data.start !== undefined && host.startOf(holder) !== parsed.data.start)) return undefined
+  const held = parsed.data
+  const slots = Math.max(1, Math.min(held.slots, Math.ceil(need.slots)))
+  const memoryBytes = Math.min(held.memoryBytes, Math.max(0, need.memoryBytes))
+  const disk = held.disk && need.disk
+  if (slots === held.slots && memoryBytes === held.memoryBytes && disk === held.disk) return undefined
+  const shrunk = { ...held, slots, memoryBytes, disk }
+  const temporary = shrinkFile(paths, holder)
+  fs.remove(temporary)
+  fs.create(temporary, JSON.stringify(shrunk))
+  fs.rename(temporary, `${paths.dir}/${file}`)
+  return { ...shrunk, file }
 }
 
 /** Where a budget's figures came from, so `--queue` shows the derivation rather than a bare number. */
