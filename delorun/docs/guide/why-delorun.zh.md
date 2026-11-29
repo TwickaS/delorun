@@ -76,7 +76,7 @@ Delorun 运行在你已经付费或自行托管的模型上，不销售自己的
 
 harness 没有需要绕开的固定内核：Delorun 中的一切都是[插件](../reference/glossary.zh.md#plugin)，你甚至可以编辑 harness 本身，因此没有任何东西限制你可以更改什么。这留下两条让它成为你自己的途径，你可以把它们混用。
 
-**使用别人做好的东西。** 为 DeepSeek Harness 编写的插件可以用一条命令安装到 Delorun 上，来自 npm、git 仓库或一个文件夹（见[安装它](plugin-guides/plugins.zh.md#install-it)）。人们已经在编程工具之外做了很多：[dsh-layerfs](https://github.com/Ephemeral-AI-Lab/dsh-layerfs) 是 LayerFS 的插件包，[dsh-context](https://github.com/bowenliang123/dsh-context) 让你洞察 chat 的上下文，[billion-context](https://github.com/ranxianglei/billion-context) 为运行一个月的会话压缩上下文，[dsh-im](https://github.com/xmanrui/dsh-im) 在九个通道上连接消息机器人，而 [dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine) 在 studio 背后放上动态壁纸。它们的作者是为 DeepSeek Harness 做的这些，Delorun 没有测试过它们。插件市场（一个带有 “tested with Delorun X” 徽章的社区插件索引）是[路线图](roadmap.zh.md#the-stages-to-10)上通往 1.0 的某个阶段的一部分，尚未构建。
+**使用别人做好的东西。** 为 DeepSeek Harness 编写的插件可以用一条命令安装到 Delorun 上，来自 npm、git 仓库或一个文件夹（见[安装它](plugin-guides/plugins.zh.md#install-it)）。人们已经在编程工具之外做了很多：[dsh-layerfs](https://github.com/Ephemeral-AI-Lab/dsh-layerfs) 是 LayerFS 的插件包，[dsh-context](https://github.com/bowenliang123/dsh-context) 让你洞察 chat 的上下文，[billion-context](https://github.com/ranxianglei/billion-context) 为运行一个月的会话压缩上下文，[dsh-im](https://github.com/xmanrui/dsh-im) 在九个通道上连接消息机器人，而 [dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine) 在 studio 背后放上动态壁纸。它们的作者是为 DeepSeek Harness 做的这些，Delorun 没有测试过它们。插件索引是[路线图](roadmap.zh.md#the-stages-to-10)上通往 1.0 的某个阶段的一部分，尚未构建。
 
 **做你自己的。** 向 chat 要一个插件，或用 `delorun plugin new` 开始一个（见[你的第一个插件](plugin-guides/first-plugin.zh.md)）。下面每个想法都是你写的插件，建立在今天已经存在的扩展点上：
 

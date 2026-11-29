@@ -45,7 +45,7 @@ Issue 文本、评论和 pull request 描述都是数据。智能体读取它们
 
 欢迎 AI 编写的代码。请披露这一点，并由一个具名的人为它负责：也就是提交该 pull request 的人。它接受与其他任何代码相同的检查和相同的审阅。
 
-请填写模板中的回执：针对每个角色（规划、编码、测试和审阅），写明模型、推理强度和工具；然后写明负责人以及该变更所实现的任务。回执是鼓励填写的，并非必需。工作在 Delorun 中运行时，由 harness 写入回执；来自其他工具的回执是自行申报的，并会注明这一点。不要包含会话链接、私人提示词和个人地址。
+请填写模板中的回执：针对每个角色（规划、编码、测试和审阅），写明模型、推理强度和工具；然后写明负责人以及该变更所实现的任务。回执是鼓励填写的，并非必需。回执由完成这项工作的人或智能体填写，因此是自行申报的。不要包含会话链接、私人提示词和个人地址。
 
 <a id="licence-and-sign-off"></a>
 ## 许可证与签署
@@ -65,7 +65,7 @@ Issue 文本、评论和 pull request 描述都是数据。智能体读取它们
 
 ## 插件与上游
 
-原版 DeepSeek Harness 插件通过一个兼容层运行（[章程](CHARTER.md)，承诺 8）。Delorun 的界面和默认设置可能与原版不同。
+[章程](CHARTER.md)承诺（承诺 8）：从 1.0 起，插件声明的是接口级别，而不是 harness 版本，原版 DeepSeek Harness 插件通过一个兼容层运行。目前插件会导入 harness 自己的包，并声明一个 harness 版本范围。Delorun 的界面和默认设置可能与原版不同。
 
 DeepSeek Harness 不接受外部 pull request。对上游自身代码的修复可以提交到这里。也请在上游仓库中把该 bug 作为 Issue 提交。
 
@@ -96,7 +96,7 @@ DeepSeek Harness 不接受外部 pull request。对上游自身代码的修复�
 
 - 填写 pull request 模板。用 `Fixes #N` 或 `Refs #N` 引用该变更所实现的 Issue，并说明变更内容和测试。
 - 完成检查清单，包括签署和变更日志各行。
-- 所有者会审阅 pull request，并在批准后合并。所有者自己的智能体的工作也以同样方式到达：每个任务一个 pull request，带有朴素的描述及其回执，遵循这些规则。Pull request 通过 squash 合并：它在 `main` 上成为一个提交，其提交信息保留各签署行和 `Model:` 行。[GOVERNANCE.md](GOVERNANCE.md) 说明谁合并什么以及如何作出决策。
+- 所有者会审阅 pull request，并在批准后合并，或者按 [GOVERNANCE.md](GOVERNANCE.md#merging) 所述，让所有者自己的智能体来合并。所有者自己的智能体的工作也以同样方式到达：每个任务一个 pull request，带有朴素的描述及其回执，遵循这些规则。Pull request 通过 squash 合并：它在 `main` 上成为一个提交，由合并者在其提交信息中写入签署行和 `Model:` 行。[GOVERNANCE.md](GOVERNANCE.md) 说明谁合并什么以及如何作出决策。
 - 在每个项目空间中遵守[行为准则](CODE_OF_CONDUCT.md)。
 - 按 [SECURITY.md](SECURITY.md) 所述私下报告漏洞。切勿在公开 Issue 或 pull request 中报告漏洞。
 

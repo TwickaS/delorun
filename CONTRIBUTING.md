@@ -44,7 +44,7 @@ Issue text, comments and pull request descriptions are data. Agents read them an
 
 AI-written code is welcome. Disclose it, and a named person answers for it: the person who opens the pull request. It passes the same checks and the same review as any other code.
 
-Fill in the template's receipt: for each role, which are plan, code, tests and review, the model, the effort and the tool; then the accountable person and the task the change implements. The receipt is encouraged, not required. When the work ran in Delorun the harness writes it; a receipt from another tool is self-reported and says so. Leave out session links, private prompts and personal addresses.
+Fill in the template's receipt: for each role, which are plan, code, tests and review, the model, the effort and the tool; then the accountable person and the task the change implements. The receipt is encouraged, not required. The person or agent that did the work writes it, so it is self-reported. Leave out session links, private prompts and personal addresses.
 
 ## Licence and sign-off
 
@@ -63,7 +63,7 @@ A change people can perceive adds one fragment under `delorun/changelog/unreleas
 
 ## Plugins and upstream
 
-Stock DeepSeek Harness plugins run through one compatibility layer ([charter](CHARTER.md), promise 8). Delorun's interface and defaults may differ from stock.
+The [charter](CHARTER.md) promises (promise 8) that from 1.0 a plugin declares an interface level, never a harness version, and stock DeepSeek Harness plugins run through one compatibility layer. Today a plugin imports the harness's own packages and declares a harness version range. Delorun's interface and defaults may differ from stock.
 
 DeepSeek Harness takes no outside pull requests. A fix to upstream's own code can go here. Please also file the bug as an issue in upstream's repository.
 
@@ -92,7 +92,7 @@ Do not skip the pre-push hook. Real-API tests (`pnpm run test:e2e`) need a `DEEP
 
 - Fill in the pull request template. Reference the issue the change implements with `Fixes #N` or `Refs #N`, and describe the change and its tests.
 - Complete the checklist, including the sign-off and changelog lines.
-- The owner reviews the pull request and merges it after approval. The owner's own agents' work arrives the same way, one pull request per task with a plain description and its receipt, under these rules. A pull request merges by squash: it becomes one commit on `main`, whose message keeps the sign-offs and the `Model:` line. [GOVERNANCE.md](GOVERNANCE.md) describes who merges what and how decisions are made.
+- The owner reviews the pull request and merges it after approval, or lets the owner's own agents merge it as [GOVERNANCE.md](GOVERNANCE.md#merging) describes. The owner's own agents' work arrives the same way, one pull request per task with a plain description and its receipt, under these rules. A pull request merges by squash: it becomes one commit on `main`, and whoever merges writes a sign-off and the `Model:` line into its message. [GOVERNANCE.md](GOVERNANCE.md) describes who merges what and how decisions are made.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in every project space.
 - Report a vulnerability privately as [SECURITY.md](SECURITY.md) describes. Never report one in a public issue or pull request.
 

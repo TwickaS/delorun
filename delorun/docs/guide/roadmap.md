@@ -1,5 +1,5 @@
 ---
-description: "What Delorun is for and where it is going: the promises every stage keeps, the stages to 1.0 in order, the directions after 1.0, how Delorun earns and what is not planned."
+description: "What Delorun is for and where it is going: the promises the stages come to keep, the stages to 1.0 in order, the directions after 1.0, how Delorun earns and what is not planned."
 ---
 
 # Roadmap
@@ -24,15 +24,18 @@ This page is the one place in the guide that describes work Delorun does not do 
 
 Delorun is a self-hosted personal agent harness that is yours to change. It runs on your own machine with your own model. When something gets in your way, you ask, and the harness changes itself: the change is built aside, checked, installed when you decide, and one step from reverted. It is built on [DeepSeek Harness](../reference/glossary.md#stock) and runs its plugins.
 
-Delorun's [charter](../../../CHARTER.md) makes these promises, and every stage keeps them:
+Delorun's [charter](../../../CHARTER.md) makes these promises, and the stages below are how Delorun comes to keep them:
 
-- **Yours to change.** Settings, plugins, the studio and the core code can all be changed. Your changes survive updates, or you are shown before an update which do not and why.
-- **A way back.** Every change, yours or official, can be reverted. A harness that fails to start returns to the last one that worked, and you can repair what broke from inside Delorun.
-- **One informed decision.** Agents work freely where they are confined. You are asked once, where you can see what you are deciding, and only your own words start a change to your harness.
-- **Nothing leaves your machine unless you choose it.** Delorun has no telemetry of its own, upstream's analytics stay off unless you turn them on, and sharing a change is always your act.
-- **Your model, your platform.** No model provider is built in or preferred, and local models are first class. By `1.0.0`, Linux, macOS on Apple silicon, Windows and the desktop app are all supported; today Delorun runs on Linux and on Windows through WSL2.
-- **Honest claims.** A protection is called enforced only where a test proves it, and what is experimental says so.
-- **Plugins survive updates.** A plugin that ran on `1.0.0` runs on every `1.x`, and DeepSeek Harness plugins run through one compatibility layer.
+1. **Your harness is yours.** Anything can be changed: settings, plugins, the studio, core code. Your changes survive updates, or you are shown before anything changes which do not and why.
+2. **There is always a way back.** The code of every change, yours or official, can be reverted. A harness that fails to start returns to the last one that worked, without help, and you can repair what broke from inside Delorun.
+3. **One informed decision, not many prompts.** Agents work freely where they are confined. You are asked once, at the point where you can see what you are deciding, with facts the harness worked out. Only your own words start a change to your harness. A change to the security core always asks again, by name.
+4. **Nothing about you leaves your machine unless you choose it.** No telemetry: Delorun has no telemetry of its own, and upstream's analytics stay off unless you turn them on. Sharing a change is always your act and shows exactly what is sent. Delorun's own services never hold a key to your harness, and a relay passes only encrypted bytes it cannot read.
+5. **Your model, your platform.** No provider is built in or preferred, and local models are first class. Linux, macOS on Apple silicon, Windows and the desktop app are all supported.
+6. **Honest claims.** A limit is called enforced only when a test proves it; where a platform cannot enforce a protection, the product says so. What is experimental says so. Nothing shows as verified while a check fails.
+7. **Official code is verified before it runs,** and what differs on your harness from the official release is always visible.
+8. **Plugins survive updates.** A plugin declares an interface level, never a harness version. What ran on 1.0 runs on every 1.x. Stock DeepSeek Harness plugins run through one compatibility layer.
+
+Today Delorun keeps them only in part. It runs on Linux and on Windows through WSL2, new chats start on DeepSeek, a harness that fails to start does not yet return on its own, and a plugin declares a harness version range. [Switching from DeepSeek Harness](get-started/switching.md) describes what Delorun does now.
 
 ## The stages to 1.0
 
@@ -52,7 +55,7 @@ The stages come in this order. A stage is finished when its test is met, not on 
 
 Directions, in no fixed order. None of them is promised.
 
-- **A relay run by Delorun.** Reach without Tailscale or a relay of your own is decided after `1.0.0`. A [Delorun relay](../reference/glossary.md#delorun-relay) would pass only encrypted traffic it cannot read, and Delorun's own services never hold a key to your harness. Until then, reach is Tailscale on your own tailnet ([Reach the studio from your phone](everyday-use/reach.md)).
+- **A relay run by Delorun.** Reach without Tailscale or a relay of your own is decided after `1.0.0`. A [Delorun relay](../reference/glossary.md#delorun-relay) would pass only encrypted traffic it cannot read, and Delorun's own services never hold a key to your harness. Today, reach is Tailscale on your own tailnet ([Reach the studio from your phone](everyday-use/reach.md)).
 - **Teams.** After `1.0.0`, the maintainer works with a first company to shape Delorun to its work ([How Delorun earns](#how-delorun-earns)).
 - **Extra machines.** Run chats on a laptop, a server or a homelab machine from one studio.
 - **Isolation.** Docker workspaces, where a workspace's commands run in a container.

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/roadmap.md
 /:
-  en: 09c326cbd992cdc1
-  zh: 0db71bc86a73a99c
+  en: d4f889a590c33ff8
+  zh: 3933f73354e9b31d
 /roadmap:
   en: b5fb2a8234623693
   zh: b0571911d10f9edf
@@ -15,14 +15,14 @@
   en: c7bceb2ae87ff136
   zh: 4a14fb437091dae4
 /roadmap/what-delorun-is-for:
-  en: de183b6fea2f8364
-  zh: ecd60413f197c7a2
+  en: c35e0368e1524ec9
+  zh: 942913c81e5b8975
 /roadmap/the-stages-to-1-0:
   en: 1bcf3a05d147c3f5
   zh: aac43c46822926de
 /roadmap/after-1-0:
-  en: 38dcad4854ff574c
-  zh: bf35003554ec3978
+  en: afb885e4e7314a07
+  zh: c10dfda057d8e377
 /roadmap/how-delorun-earns:
   en: 9037f8b317c225b3
   zh: 8c86348b538bf1b7

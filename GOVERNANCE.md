@@ -2,7 +2,7 @@
 
 ## Maintainers
 
-Delorun is its own product, and it has one maintainer, called the owner in Delorun's [charter](CHARTER.md). The owner holds the release keys, signs and publishes every release, and answers the support address. The owner handles reports under the [Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). [CODEOWNERS](.github/CODEOWNERS) names the owner's account for the paths that only the owner merges, so a pull request that touches one waits for the owner's review.
+Delorun is its own product, and it has one maintainer, called the owner in Delorun's [charter](CHARTER.md). The owner holds the release keys, signs and publishes every release, and answers the support address. The owner handles reports under the [Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). [CODEOWNERS](.github/CODEOWNERS) names the owner's account for the paths that only the owner merges, so GitHub asks for the owner's review on a pull request that touches one.
 
 ## What only the owner does
 
@@ -19,15 +19,15 @@ The [charter](CHARTER.md) wins over any older document. Under it, only the owner
 
 Agents decide matters that can be undone, and record why beside the code: a short record of the context, the decision, its consequences and how to undo it. Mechanical and local changes need no record. Older rulings and Agent Notes are history; where one disagrees with the charter, the charter wins.
 
-Plugins declare an interface level, never a harness version, and stock DeepSeek Harness plugins run through one compatibility layer. What ran on 1.0 runs on every 1.x, so no change within a major version drops an interface level ([charter](CHARTER.md), promise 8).
+The [charter](CHARTER.md) promises (promise 8) that a plugin declares an interface level, never a harness version, that what ran on 1.0 runs on every 1.x, and that stock DeepSeek Harness plugins run through one compatibility layer. Today a plugin imports the harness's own packages and declares a harness version range; interface levels are work on the way to 1.0 ([1.0 plan](PLAN.md), section 3.10).
 
 Delorun's [security fundamentals](delorun/docs/security/fundamentals.md) change only in a pull request the owner merges, with a decision record and a changelog fragment in the Security section. Later work may make a fundamental stricter; nothing weakens or removes one without that decision.
 
 ## Merging
 
-Pull requests merge by squash: a pull request becomes one commit on `main`, and its message carries the sign-offs and the `Model:` line ([CONTRIBUTING.md](CONTRIBUTING.md#pull-requests)).
+Pull requests merge by squash: a pull request becomes one commit on `main`, and whoever merges writes a sign-off and the `Model:` line into its message ([CONTRIBUTING.md](CONTRIBUTING.md#pull-requests)).
 
-The owner merges every pull request until the shake test, Delorun's scripted end-to-end scenarios, is a required check and has been tried against planted faults ([1.0 plan](PLAN.md), section 6). From then until 1.0, the owner's own agents may merge their own pull requests on green checks and an independent review, except changes to the paths that only the owner merges. That is a working arrangement for the road to 1.0, not a standing rule; how merging works after 1.0 is decided then.
+The owner merges every pull request until the shake test, Delorun's scripted end-to-end scenarios, is a required check and has been tried against planted faults ([1.0 plan](PLAN.md), section 6). From then until 1.0, the owner's own agents may merge their own pull requests on green checks and an independent review, except changes to the paths that only the owner merges. The owner may let the owner's own agents merge on the owner's behalf sooner, and reviews those merges afterwards. That is a working arrangement for the road to 1.0, not a standing rule; how merging works after 1.0 is decided then.
 
 ## Becoming a maintainer
 
