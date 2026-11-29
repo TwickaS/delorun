@@ -1,7 +1,7 @@
 /**
  * Delorun's label set, read from `.github/labels.yml`. Each entry gives a label's name, colour and description. The names
- * follow the unified label taxonomy: a closed set of `kind/*` labels, `area/*` labels in lowercase kebab case, the
- * `batch/0` to `batch/3` labels, and Delorun's own plain labels. The aliases the taxonomy retired never reappear here.
+ * follow the unified label taxonomy: a closed set of `kind/*` labels, `area/*` labels in lowercase kebab case, and
+ * Delorun's own plain labels. The retired names never reappear here.
  *
  * @module @delorun/tools/issues/labels
  */
@@ -11,7 +11,7 @@ import { z } from 'zod'
 /** The label file, relative to the repository root. */
 export const LABELS_PATH = '.github/labels.yml'
 
-/** The `kind/*` labels: a pull request carries exactly one, and an issue carries its native Issue Type instead. */
+/** The `kind/*` labels: a pull request carries exactly one, and a task may carry one. */
 export const KINDS: readonly string[] = [
   'kind/feature',
   'kind/bug-fix',
@@ -21,11 +21,24 @@ export const KINDS: readonly string[] = [
   'kind/dependency',
 ]
 
-/** The plain labels Delorun defines besides the namespaced families. */
-const PLAIN_LABELS: readonly string[] = ['brief', 'security', 'upstream-merge', 'parity']
+/** The label the owner applies to make an issue a task. */
+export const TASK_LABEL = 'task'
 
-/** The aliases that the taxonomy retired; a label file that names one is refused. */
+/** The label a claim adds to a task, and a lapsed claim removes. */
+export const CLAIMED_LABEL = 'claimed'
+
+/** The plain labels Delorun defines besides the namespaced families. */
+const PLAIN_LABELS: readonly string[] = [TASK_LABEL, CLAIMED_LABEL, 'security']
+
+/** The names that the taxonomy or Delorun retired; a label file that names one is refused. */
 const RETIRED_LABELS: readonly string[] = [
+  'brief',
+  'batch/0',
+  'batch/1',
+  'batch/2',
+  'batch/3',
+  'upstream-merge',
+  'parity',
   'kind/bug',
   'kind/documentation',
   'feature',
@@ -44,7 +57,6 @@ const RETIRED_LABELS: readonly string[] = [
 const MAX_DESCRIPTION_LENGTH = 100
 
 const AREA_NAME = /^area\/[a-z0-9]+(?:-[a-z0-9]+)*$/u
-const BATCH_NAME = /^batch\/[0-3]$/u
 
 /** A text field of a label entry: a missing key is reported as missing, and a non-string value as not text. */
 const entryText = (notText: string): z.ZodString => z.string({ error: issue => (issue.input === undefined ? 'is missing' : notText) })
@@ -73,10 +85,9 @@ export interface LabelDefinition {
  * @returns the problem, or undefined when the name is in the set.
  */
 function nameProblem(name: string): string | undefined {
-  if (RETIRED_LABELS.includes(name)) return 'is a retired alias'
+  if (RETIRED_LABELS.includes(name)) return 'is a retired label'
   if (name.startsWith('kind/')) return KINDS.includes(name) ? undefined : 'is not one of the kind labels'
   if (name.startsWith('area/')) return AREA_NAME.test(name) ? undefined : 'is not area/ followed by a lowercase kebab-case name'
-  if (name.startsWith('batch/')) return BATCH_NAME.test(name) ? undefined : 'is not batch/0, batch/1, batch/2 or batch/3'
   return PLAIN_LABELS.includes(name) ? undefined : 'is not a label in Delorun\'s label set'
 }
 

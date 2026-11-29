@@ -7,7 +7,7 @@ const UNTRACKED_DIRECTORIES: ReadonlySet<string> = new Set(['scratch'])
 const context = referenceContext([
   'AGENTS.md',
   'delorun/docs/contracts/README.md',
-  'delorun/apps/tools/src/issues/brief.ts',
+  'delorun/apps/tools/src/issues/task.ts',
   'delorun/apps/tools/src/checks/gates/doc-times.ts',
   'delorun/docs/plans/private-plan.md',
   'packages/example/index.ts',
@@ -63,10 +63,10 @@ describe('links', () => {
 
 describe('backticked paths', () => {
   it('accepts a tracked file, a tracked directory, a glob under a tracked directory and a path with a trailing comma', () => {
-    expect(referenceErrors('`delorun/apps/tools/src/issues/brief.ts`', context)).toEqual([])
+    expect(referenceErrors('`delorun/apps/tools/src/issues/task.ts`', context)).toEqual([])
     expect(referenceErrors('`delorun/apps/tools/src/issues/`', context)).toEqual([])
     expect(referenceErrors('`delorun/apps/tools/src/issues/*.ts`', context)).toEqual([])
-    expect(referenceErrors('`delorun/apps/tools/src/issues/brief.ts,`', context)).toEqual([])
+    expect(referenceErrors('`delorun/apps/tools/src/issues/task.ts,`', context)).toEqual([])
     expect(referenceErrors('`./AGENTS.md`', context)).toEqual([])
   })
 
@@ -81,20 +81,20 @@ describe('backticked paths', () => {
 
   it('refuses a private plan path, tracked or not, in code and in plain text', () => {
     expect(referenceErrors('`delorun/docs/plans/private-plan.md`', context)).toEqual([
-      'names delorun/docs/plans, a private plan page that no brief links',
+      'names delorun/docs/plans, a private plan page that no task links',
       '"delorun/docs/plans/private-plan.md" names delorun/docs/plans, a private plan page',
     ])
     expect(referenceErrors('See delorun/docs/plans/next.md for the plan.', context)).toEqual([
-      'names delorun/docs/plans, a private plan page that no brief links',
+      'names delorun/docs/plans, a private plan page that no task links',
     ])
     expect(referenceErrors('`delorun/docs/plans/*.md`', context)).toEqual([
-      'names delorun/docs/plans, a private plan page that no brief links',
+      'names delorun/docs/plans, a private plan page that no task links',
       '"delorun/docs/plans/*.md" names delorun/docs/plans, a private plan page',
     ])
   })
 
   it('reads the paths inside a command and inside a fenced block', () => {
-    expect(referenceErrors('`node_modules/.bin/tsx delorun/apps/tools/src/issues/brief.ts --dry-run`', context)).toEqual([])
+    expect(referenceErrors('`node_modules/.bin/tsx delorun/apps/tools/src/issues/task.ts --dry-run`', context)).toEqual([])
     expect(referenceErrors('`node_modules/.bin/tsx delorun/apps/tools/src/issues/missing.ts`', context)).toEqual([
       '"delorun/apps/tools/src/issues/missing.ts" is not a tracked file or directory',
     ])
@@ -141,11 +141,11 @@ describe('new paths in the owned-paths field', () => {
 
   it('keeps refusing the private plan directory, absolute paths and untracked link targets in the owned-paths field', () => {
     expect(referenceErrors('`delorun/docs/plans/x.md`', context, OWNED)).toEqual([
-      'names delorun/docs/plans, a private plan page that no brief links',
+      'names delorun/docs/plans, a private plan page that no task links',
       '"delorun/docs/plans/x.md" names delorun/docs/plans, a private plan page',
     ])
     expect(referenceErrors('`/home/owner/x.ts`', context, OWNED)).toEqual([
-      '"/home/owner/x.ts" is an absolute or home path; a brief names repository paths only',
+      '"/home/owner/x.ts" is an absolute or home path; a task names repository paths only',
     ])
     expect(referenceErrors('[x](delorun/apps/tools/src/issues/new-module.ts)', context, OWNED)).toEqual([
       'link "delorun/apps/tools/src/issues/new-module.ts" is not a tracked file or directory',
@@ -156,16 +156,16 @@ describe('new paths in the owned-paths field', () => {
 describe('machine paths', () => {
   it('refuses an absolute or home path in code and a home path in plain text', () => {
     expect(referenceErrors('`/home/owner/worktree`', context)).toEqual([
-      '"/home/owner/worktree" is an absolute or home path; a brief names repository paths only',
+      '"/home/owner/worktree" is an absolute or home path; a task names repository paths only',
     ])
     expect(referenceErrors('Worktree /home/owner/worktree/issues here.', context)).toEqual([
-      '"/home/owner/worktree/issues" is a machine or home path; a brief names repository paths only',
+      '"/home/owner/worktree/issues" is a machine or home path; a task names repository paths only',
     ])
     expect(referenceErrors('Config in ~/.config/delorun/inference.env.', context)).toEqual([
-      '"~/.config/delorun/inference.env." is a machine or home path; a brief names repository paths only',
+      '"~/.config/delorun/inference.env." is a machine or home path; a task names repository paths only',
     ])
     expect(referenceErrors('Profile C:\\Users\\owner\\delorun.', context)).toEqual([
-      '"C:\\Users\\owner\\delorun." is a machine or home path; a brief names repository paths only',
+      '"C:\\Users\\owner\\delorun." is a machine or home path; a task names repository paths only',
     ])
   })
 
@@ -174,7 +174,7 @@ describe('machine paths', () => {
   })
 })
 
-describe('linking a rendered brief', () => {
+describe('linking a rendered task', () => {
   it('links a tracked file to its blob and a tracked directory to its tree on the main branch', () => {
     expect(LINK_BRANCH).toBe('main')
     expect(linkReferences('See `AGENTS.md` and `delorun/apps/tools/src/issues/`.', context)).toBe(
@@ -187,8 +187,8 @@ describe('linking a rendered brief', () => {
   })
 
   it('rewrites a relative link target and keeps its fragment, and does the same for reference definitions and attributes', () => {
-    expect(linkReferences('[brief](delorun/apps/tools/src/issues/brief.ts#L1)', context)).toBe(
-      '[brief](https://github.com/twickas/delorun/blob/main/delorun/apps/tools/src/issues/brief.ts#L1)',
+    expect(linkReferences('[task](delorun/apps/tools/src/issues/task.ts#L1)', context)).toBe(
+      '[task](https://github.com/twickas/delorun/blob/main/delorun/apps/tools/src/issues/task.ts#L1)',
     )
     expect(linkReferences('[ref]: AGENTS.md', context)).toBe('[ref]: https://github.com/twickas/delorun/blob/main/AGENTS.md')
     expect(linkReferences('<img src="delorun/docs/contracts/">', context)).toBe(
@@ -204,7 +204,7 @@ describe('linking a rendered brief', () => {
 
   it('leaves commands, new and untracked paths, URLs, anchors, absolute paths and fenced blocks as written', () => {
     const text = [
-      '`node_modules/.bin/tsx delorun/apps/tools/src/issues/brief.ts --dry-run`',
+      '`node_modules/.bin/tsx delorun/apps/tools/src/issues/task.ts --dry-run`',
       '`delorun/apps/tools/src/issues/new-module.ts` and `scratch/notes/a.ts`',
       '[site](https://docs.delorun.com/guide) and [top](#top) and `/home/owner/x`',
       '```sh',

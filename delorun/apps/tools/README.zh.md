@@ -37,7 +37,7 @@
 - `src/compat-bench/` 是插件兼容性测试台，见下文的插件兼容性测试台一节。
 - `src/network-log.mjs` 是网络 fixture 用的 Node preload：设置 `NODE_OPTIONS="--import <path>"` 与 `DELORUN_NETWORK_LOG` 后，它把进程及其子进程打开的每个 TCP 连接的主机与端口追加写入该文件。
 - `src/git.ts` 为各模块运行 git，并报告退出状态。
-- `src/issues/` 把维护者撰写的工作 brief 转为 GitHub Issue：`brief.ts` 包含字段、规则与 Issue 正文，`references.ts` 包含 brief 可以携带的链接与路径，`labels.ts` 包含标签文件，`gh.ts` 包含 `gh` 调用，`issues.ts` 为命令行。
+- `src/issues/` 把维护者撰写的任务转为 GitHub Issue，证明任务是真实的并处理认领：`task.ts` 包含字段、规则与 Issue 正文，`references.ts` 包含任务可以携带的链接与路径，`labels.ts` 包含标签文件，`verify.ts` 包含证明，`claims.ts` 包含认领及其失效，`settings.ts` 包含所有者与失效时长，`gh.ts` 包含 `gh` 调用，`issues.ts` 为命令行。
 - `src/stack/` 是远程访问与登录测试所用的替身栈：`certificates.ts`（测试授权机构、证书与请求）、`loopback.ts`（回环 HTTPS 服务器与客户端）、`network-guard.ts`、`oidc-provider.ts`、`acme.ts` 与 `caa.ts`、`certificate-transparency.ts`，以及 `index.ts`，后者把它们一并启动；下文的替身栈一节描述它们。
 - `tests/` 包含测试规范。台账规则在临时 git 仓库中运行，`ledger-merge.integration.spec.ts` 还在其中让分支经由合并驱动完成变基。`rehearse/` 在临时目录中构建一个上游仓库及其 fork，并在二者之间预演合并。门禁规范在临时树中为每个门禁植入一处违规，文档规范则在植入违规的 fixture 树上运行上游脚本。`checks.spec.ts` 与 `checks-cache.spec.ts` 覆盖运行器的选择、层级、预算、通过缓存与 `--plan`。`parity/` 在真实仓库与植入违规的 fixture 上覆盖对等检查，并以植入的覆盖层运行上游的 headless 适配器。`stack/` 像 home 那样驱动每个替身，并配有规范端的 ACME 客户端（`acme-client.ts`）与 C14 的依赖方检查（`c14-relying-party.ts`），还在网络守卫下运行整个栈。
 
@@ -161,48 +161,59 @@ node_modules/.bin/tsx delorun/apps/tools/src/rehearse-upstream.ts --ref <ref>
 
 `ci.yml` 不需要任何密钥，因此被保留。每个作业都保留上游的运行器表达式，作为在上游仓库中适用的分支，那里仍在使用 DeepSeek 的运行器标签（例如 `dsh-ubuntu-24-04-16core`）。其他每个仓库都在 `ubuntu-latest` 上运行该作业，因此本仓库从不等待 DeepSeek 的运行器。台账的 `.github/**` 路径规则覆盖该文件。[`scripts/ci-workflow.spec.ts`](../../../scripts/ci-workflow.spec.ts) 固定这三个作业、它们的运行器路由以及它们的临时存储与 pnpm 设置。
 
-## Brief Issue
+## 任务 Issue
 
-`src/issues/issues.ts` 把 brief 文件转为 brief Issue。
-brief 文件是一个 JSON 对象数组。
-每个对象按[brief 模板](../../../.agents/skills/delorun-delegation/SKILL.md#write-the-brief)的标签持有其十六个字段，另有 `title`、Issue 所带的 `labels` 以及它的 `milestone`。
-Issue 表单 [`brief.yml`](../../../.github/ISSUE_TEMPLATE/brief.yml) 按相同的顺序索取相同的字段，[`labels.yml`](../../../.github/labels.yml) 定义这些标签。
+`src/issues/issues.ts` 把任务文件转为任务 Issue，证明某个 Issue 是真实的任务，并处理认领。
+任务文件是一个 JSON 对象数组。
+每个对象按任务表单的标签持有其字段：`Goal`、`Read first`、`Owned paths`、`Steps`、`Acceptance`、`Size`、`Risk class`、`Depends on` 和 `Notes`，其中 `Steps`、`Depends on` 和 `Notes` 可以省略。它另有 `title`、Issue 所带的 `labels` 以及它的 `milestone`。
+Issue 表单 [`task.yml`](../../../.github/ISSUE_TEMPLATE/task.yml) 按相同的顺序索取相同的字段，[`labels.yml`](../../../.github/labels.yml) 定义这些标签。
 
-在仓库根目录以三种模式之一运行该工具：
+只有维护者提交任务，而 Issue 在所有者为它加上 `task` 标签之前只是草稿。GitHub 允许任何拥有 triage 权限的人添加任意标签，所以标签本身什么也证明不了；`--verify` 读取是谁添加了它。每个智能体在开始处理任务之前都运行 `--verify`。
 
-- `--input <briefs.json> --dry-run` 验证 brief 并打印每个 Issue 正文。
-- `--input <briefs.json> --create --repo <owner/name>` 验证 brief，并检查 `gh` 是以该仓库的维护者身份登录的。然后对每个 brief 创建 Issue 并锁定它；若已存在同标题的 Issue，则在它未锁定时锁定它，已锁定时跳过它。
+在仓库根目录以六种模式之一运行该工具：
+
+- `--input <tasks.json> --dry-run` 验证任务并打印每个 Issue 正文。
+- `--input <tasks.json> --create --repo <owner/name>` 验证任务，并检查 `gh` 是以该仓库的维护者身份登录的。然后对每个任务创建 Issue 并锁定它；若已存在同标题的 Issue，则在它未锁定时锁定它，已锁定时跳过它。
 - `--sync-labels --repo <owner/name>` 用 `gh label create --force` 创建或更新 `labels.yml` 中的每个标签。
+- `--verify <number> --repo <owner/name>` 只读取。当 Issue 由拥有 maintain 或 admin 角色的账户创建、`task` 标签最近一次由所有者的账户（按其节点 id 识别）以设置所记录节点 id 的标签添加、正文与标题在那次添加之后及同一秒内都未被修改、且 Issue 处于打开状态并已锁定时，它通过。无法读取的时间视为失败。它为每个失败打印一行，有任何失败时以 1 退出。
+- `--claim <number> --repo <owner/name>` 在处理该任务的分支上运行：它验证任务，拒绝已被认领或已有被指派者的任务以及名称含双引号或空白的分支，然后指派已登录的用户、添加 `claimed` 标签并评论分支名。它再读回认领；当另一次认领在同一时刻运行并胜出时，它移除自己的指派并失败。
+- `--release-stale --repo <owner/name>` 检查每个打开的已认领任务。它的认领是 `claimed` 最近一次添加之后、由添加该标签的账户所写、该账户仍被指派、且指名 `main` 以外分支的第一条未编辑的认领评论；之后的标记或其他被指派者的标记不会改变它。当没有由认领者从本仓库或认领者的 fork 打开、关联到该任务或以认领分支为头分支的打开的拉取请求，且认领者自认领与该推送中较晚者起，在失效时长内没有向该分支推送（含强制推送）时，认领失效。没有认领评论时，标签在添加后经过同样时长失效。失效的认领会失去 `claimed` 标签及其认领者的指派（没有认领评论时为所有被指派者的指派），并附一条说明原因的评论。某个任务的检查失败时会被报告，运行继续，并以 1 退出。由 steward 运行它。
+
+[`src/issues/settings.json`](src/issues/settings.json) 指名所有者的 GitHub 登录名与账户节点 id、`task` 标签的节点 id，以及失效时长 72 小时。在所有者于标签存在后记录它之前，标签的节点 id 为 `null`，在此之前 `--verify` 拒绝每个任务。
 
 ```sh
-node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/apps/tools/tests/issues/fixtures/briefs.valid.json --dry-run
+node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/apps/tools/tests/issues/fixtures/tasks.valid.json --dry-run
 ```
 
-每个问题在标准错误上打印一行，并在任何 GitHub 调用之前以 1 退出。
-brief 在以下情况下有问题：
+任务文件的每个问题在标准错误上打印一行，并在任何 GitHub 调用之前以 1 退出。
+任务在以下情况下有问题：
 
-- 字段缺失、为空或未知，或文件不是非空的 brief JSON 数组；
-- `Model` 不是 Haiku 的 medium、high 或 max 强度，或 Opus 的 medium 或 high 强度，所以 Opus 的 max 强度会被拒绝；
+- 必填字段缺失，字段为空或未知，或文件不是非空的任务 JSON 数组；
+- `Size` 不是 `S`、`M` 或 `L`，或 `Risk class` 不是 `standard`、`security-core`，或后跟理由的 `owner-merge`；
 - 链接既不是 github.com/twickas/delorun 或 docs.delorun.com 上的 `https://` URL，也不是仓库所跟踪的相对路径；
-- 带反引号的路径（其第一段是仓库的顶层目录）没有指名任何受跟踪的文件或目录，但 `You own` 中允许新文件或新目录，只要其最近的现有父目录是受跟踪的；
+- 带反引号的路径（其第一段是仓库的顶层目录）没有指名任何受跟踪的文件或目录，但 `Owned paths` 中允许新文件或新目录，只要其最近的现有父目录是受跟踪的；
 - 文本指名了私有计划目录 `delorun/docs/plans/`，或指名了机器路径，例如以 `/home/`、`/Users/` 或 `~/` 开头的路径；
-- 标签没有在 `labels.yml` 中定义，标签省略了 `brief`，或 brief 带有 `kind/*` 标签（它属于拉取请求）；
-- 某个字段向正文添加了 Markdown 标题，两个 brief 共用同一标题，或已有两个 Issue 共用某个 brief 的标题。
+- 标签没有在 `labels.yml` 中定义，或标签包含只有认领才会添加的 `claimed`；
+- 某个字段向正文添加了 Markdown 标题，两个任务共用同一标题，或已有两个 Issue 共用某个任务的标题。
 
-路径对照 `git ls-files` 检查，所以在 `You own` 之外，文件必须先进入索引，brief 才能指名它。
-当 `You own` 中的新路径其在工作树中最近的现有父目录未被跟踪时，它被拒绝。
-渲染后的正文把每个受跟踪的路径链接到公共仓库 `main` 分支上的对应位置：文件链接到其 `blob`，目录链接到其 `tree`。
-brief 已带有的链接以同样的方式改写。
+路径对照 `git ls-files` 检查，所以在 `Owned paths` 之外，文件必须先进入索引，任务才能指名它。
+当 `Owned paths` 中的新路径其在工作树中最近的现有父目录未被跟踪时，它被拒绝。
+渲染后的正文把每个受跟踪的路径链接到公共仓库 `main` 分支上的对应位置：文件链接到其 `blob`，目录链接到其 `tree`。省略的可选字段显示 `_No response_`，与 GitHub 为空表单字段写入的内容相同。
+任务已带有的链接以同样的方式改写。
 包含命令的代码片段和围栏代码块保持原样。
 在 `--create` 之前，在仓库中创建标签和里程碑，因为 `gh issue create` 遇到仓库未定义的标签或里程碑会失败。
 
 已知限制：
 
 - `gh` 2.45 没有设置原生 Issue Type 的标志，所以 `--create` 创建的 Issue 没有 Issue Type。
-- 链接指向 `main` 分支，所以只存在于 brief 自己分支上的路径在该分支合并之后才会解析。
+- 链接指向 `main` 分支，所以只存在于任务自己分支上的路径在该分支合并之后才会解析。
 - 标题检查最多读取 1000 个 Issue，并拒绝达到该数量的列表。
+- `--verify` 读取 Issue 时间线上最近 100 次标签添加，`--release-stale` 读取最近 100 条评论。
+- 两个智能体在同一时刻运行 `--claim` 时会短暂地都被指派，因为 GitHub 没有为 Issue 提供比较并设置的操作；最后添加 `claimed` 的账户的认领胜出，另一次运行移除自己的指派并失败。
+- 只从本仓库读取推送，所以在 fork 中的工作通过一个打开的拉取请求保留认领。
+- `--release-stale` 读取前 50 个关联的拉取请求，以及来自认领分支的前 50 个打开的拉取请求。
 
-`tests/issues/` 中的规范在临时仓库中运行该工具，并把一个假的 `gh` 放在 `PATH` 的最前面，没有任何规范访问 GitHub。
+`tests/issues/` 中的规格在临时仓库中运行该工具，并把一个假的 `gh` 放在 `PATH` 的最前面，没有规格会访问 GitHub。它们也检查 Issue 表单和拉取请求模板。
 
 ## Studio 浏览器
 

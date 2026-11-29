@@ -1,0 +1,14 @@
+[
+  {
+    "Goal": "Show one task as the issue body that the generator renders.",
+    "Read first": "The root `AGENTS.md`, the contract index `delorun/docs/contracts/README.md`, and the tools README `delorun/apps/tools/README.md`, by path.",
+    "Owned paths": "`delorun/apps/tools/tests/issues/fixtures/`. Change nothing else; if you must, stop and report.",
+    "Steps": "1. Read `delorun/apps/tools/src/issues/task.ts`. 2. Keep the fixture's fields as they are. 3. Run the acceptance command.",
+    "Acceptance": "`node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/apps/tools/tests/issues/fixtures/tasks.valid.json --dry-run` exits 0 and prints the body.",
+    "Size": "S",
+    "Risk class": "standard",
+    "title": "Fixture: a task that passes the generator",
+    "labels": ["area/tools", "kind/testing"],
+    "milestone": "1.0.0"
+  }
+]

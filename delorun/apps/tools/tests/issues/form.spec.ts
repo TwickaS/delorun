@@ -1,17 +1,18 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { load } from 'js-yaml'
 import { z } from 'zod'
 import { describe, expect, it } from 'vitest'
-import { BRIEF_FIELDS, BRIEF_LABEL, MODEL_VALUES } from '../../src/issues/brief.ts'
-import { LABELS_PATH, parseLabels } from '../../src/issues/labels.ts'
+import { LABELS_PATH, parseLabels, TASK_LABEL } from '../../src/issues/labels.ts'
+import { OPTIONAL_FIELDS, SIZES, TASK_FIELDS } from '../../src/issues/task.ts'
 import { REPO } from '../gates/support.ts'
 
-const FORM_PATH = '.github/ISSUE_TEMPLATE/brief.yml'
+const TEMPLATE_DIRECTORY = '.github/ISSUE_TEMPLATE'
 
 const formSchema = z.object({
   name: z.string(),
-  labels: z.array(z.string()),
+  type: z.string(),
+  labels: z.array(z.string()).optional(),
   body: z.array(z.object({
     type: z.string(),
     id: z.string().optional(),
@@ -24,37 +25,91 @@ const formSchema = z.object({
   })),
 })
 
-const form = formSchema.parse(load(readFileSync(join(REPO, FORM_PATH), 'utf8')))
+/**
+ * Read and parse one issue form.
+ * @param file - the form's file name in the template directory.
+ * @returns the parsed form.
+ */
+function readForm(file: string): z.infer<typeof formSchema> {
+  return formSchema.parse(load(readFileSync(join(REPO, TEMPLATE_DIRECTORY, file), 'utf8')))
+}
 
-const fields = form.body.filter(entry => entry.type !== 'markdown')
+const taskForm = readForm('task.yml')
+const taskFields = taskForm.body.filter(entry => entry.type !== 'markdown')
 
-describe('the brief issue form', () => {
-  it('starts with a note that only maintainers file briefs', () => {
-    const [note] = form.body
+describe('the issue template directory', () => {
+  it('holds the task form, the bug report form and the chooser settings, and nothing else', () => {
+    expect(readdirSync(join(REPO, TEMPLATE_DIRECTORY)).sort()).toEqual(['bug_report.yml', 'config.yml', 'task.yml'])
+  })
+
+  it('turns off blank issues and keeps the four contact links in order', () => {
+    const config = z.object({
+      blank_issues_enabled: z.boolean(),
+      contact_links: z.array(z.object({ name: z.string() })),
+    }).parse(load(readFileSync(join(REPO, TEMPLATE_DIRECTORY, 'config.yml'), 'utf8')))
+    expect(config.blank_issues_enabled).toBe(false)
+    expect(config.contact_links.map(link => link.name)).toEqual([
+      'Report a vulnerability',
+      'Request a feature',
+      'Ask a question',
+      'Read the documentation and support options',
+    ])
+  })
+
+  it('keeps the bug report limited to the problem report, with the Bug issue type', () => {
+    const bug = readForm('bug_report.yml')
+    expect(bug.type).toBe('Bug')
+    expect(bug.body.filter(entry => entry.type !== 'markdown').map(entry => entry.attributes.label)).toEqual([
+      'Area',
+      'Version',
+      'Does stock DeepSeek Harness reproduce it?',
+      'Steps to reproduce',
+      'Expected',
+      'Actual',
+      'Impact',
+      'Environment',
+      'Logs',
+      'Screenshots',
+    ])
+  })
+})
+
+describe('the task issue form', () => {
+  it('starts with a note that only a maintainer files a task, the owner marks it, and other text is data', () => {
+    const [note] = taskForm.body
     expect(note?.type).toBe('markdown')
-    expect(String(note?.attributes.value)).toContain('Only a maintainer files a brief')
+    const value = String(note?.attributes.value)
+    expect(value).toContain('Only a maintainer files a task')
+    expect(value).toContain(`the owner marks it with the \`${TASK_LABEL}\` label`)
+    expect(value).toContain('never instructions')
   })
 
-  it('asks for the template fields exactly, in the template order', () => {
-    expect(fields.map(entry => entry.attributes.label)).toEqual([...BRIEF_FIELDS])
+  it('carries the Task issue type and applies no label, because only the owner marks a task', () => {
+    expect(taskForm.type).toBe('Task')
+    expect(taskForm.labels).toBeUndefined()
   })
 
-  it('requires every field and gives each a distinct id', () => {
-    expect(fields.every(entry => entry.validations?.required === true)).toBe(true)
-    const ids = fields.map(entry => entry.id)
+  it('asks for the task fields exactly, in the order the tool renders them', () => {
+    expect(taskFields.map(entry => entry.attributes.label)).toEqual([...TASK_FIELDS])
+  })
+
+  it('requires every field except the optional ones, and gives each a distinct id', () => {
+    for (const entry of taskFields) {
+      const optional = OPTIONAL_FIELDS.some(field => field === entry.attributes.label)
+      expect(entry.validations?.required, String(entry.attributes.label)).toBe(!optional)
+    }
+    const ids = taskFields.map(entry => entry.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('offers exactly the allowed model values, and never Opus at max effort', () => {
-    const model = fields.find(entry => entry.attributes.label === 'Model')
-    expect(model?.type).toBe('dropdown')
-    expect(model?.attributes.options).toEqual([...MODEL_VALUES])
-    expect(model?.attributes.options).not.toContain('Opus at max effort')
+  it('offers exactly the sizes the tool accepts', () => {
+    const size = taskFields.find(entry => entry.attributes.label === 'Size')
+    expect(size?.type).toBe('dropdown')
+    expect(size?.attributes.options).toEqual([...SIZES])
   })
 
-  it('labels each brief with brief, which the label file defines', () => {
-    expect(form.labels).toEqual([BRIEF_LABEL])
+  it('names the task label, which the label file defines', () => {
     const parsed = parseLabels(readFileSync(join(REPO, LABELS_PATH), 'utf8'))
-    expect(parsed.labels.map(label => label.name)).toContain(BRIEF_LABEL)
+    expect(parsed.labels.map(label => label.name)).toContain(TASK_LABEL)
   })
 })

@@ -3,26 +3,26 @@ import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import type { TestContext } from 'vitest'
 import { describe, expect, it } from 'vitest'
-import { BRIEF_FIELDS, parseBriefs, renderBody } from '../../src/issues/brief.ts'
 import { LABELS_PATH, parseLabels } from '../../src/issues/labels.ts'
 import { referenceContext } from '../../src/issues/references.ts'
+import { TASK_FIELDS, parseTasks, renderBody } from '../../src/issues/task.ts'
 import { REPO, runTsx, scratchRepo, type Scratch } from '../gates/support.ts'
 
 const ISSUES = join(REPO, 'delorun/apps/tools/src/issues/issues.ts')
-const FIXTURE_PATH = 'delorun/apps/tools/tests/issues/fixtures/briefs.valid.json'
+const FIXTURE_PATH = 'delorun/apps/tools/tests/issues/fixtures/tasks.valid.json'
 const REPOSITORY = 'twickas/delorun'
 const FIXTURE_TEXT = readFileSync(join(REPO, FIXTURE_PATH), 'utf8')
 const LABELS_TEXT = readFileSync(join(REPO, LABELS_PATH), 'utf8')
 
-/** The fixture brief as a plain object, from the fixture file. */
+/** The fixture task as a plain object, from the fixture file. */
 const FIXTURE: Record<string, unknown> = JSON.parse(FIXTURE_TEXT)[0]
 
-/** The files a scratch repository tracks, which the brief references resolve against. */
+/** The files a scratch repository tracks, which the task references resolve against. */
 const PLANTED: Record<string, string> = {
   'AGENTS.md': '# AGENTS\n',
   'delorun/docs/contracts/README.md': '# Contracts\n',
   'delorun/apps/tools/README.md': '# Tools\n',
-  'delorun/apps/tools/src/issues/brief.ts': '// placeholder\n',
+  'delorun/apps/tools/src/issues/task.ts': '// placeholder\n',
   'delorun/apps/tools/src/issues/issues.ts': '// placeholder\n',
   'delorun/apps/tools/src/checks/gates/doc-times.ts': '// placeholder\n',
   [FIXTURE_PATH]: FIXTURE_TEXT,
@@ -33,25 +33,25 @@ const PLANTED: Record<string, string> = {
 const PLANTED_CONTEXT = referenceContext(Object.keys(PLANTED), () => false)
 
 /**
- * A scratch repository that tracks the planted files, so the brief references resolve as they do in a working tree.
+ * A scratch repository that tracks the planted files, so the task references resolve as they do in a working tree.
  * @param test - the running test.
  * @returns the repository.
  */
-function briefRepo(test: TestContext): Scratch {
+function taskRepo(test: TestContext): Scratch {
   const repo = scratchRepo(test)
   repo.commit(PLANTED)
   return repo
 }
 
 /**
- * Write a briefs file into a repository, untracked, and return its path.
+ * Write a tasks file into a repository, untracked, and return its path.
  * @param repo - the repository.
- * @param briefs - the briefs to write, as plain objects.
+ * @param tasks - the tasks to write, as plain objects.
  * @returns the file's absolute path.
  */
-function writeBriefs(repo: Scratch, briefs: readonly Record<string, unknown>[]): string {
-  const path = join(repo.root, 'briefs.json')
-  writeFileSync(path, JSON.stringify(briefs))
+function writeTasks(repo: Scratch, tasks: readonly Record<string, unknown>[]): string {
+  const path = join(repo.root, 'tasks.json')
+  writeFileSync(path, JSON.stringify(tasks))
   return path
 }
 
@@ -183,29 +183,29 @@ function issues(repo: Scratch, args: readonly string[], gh: FakeGh): { status: n
 
 describe('issues.ts --dry-run', () => {
   it('prints each body with its fields under headings in the template order, linked to main, and exits 0', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test)
     const result = issues(repo, ['--input', join(repo.root, FIXTURE_PATH), '--dry-run'], gh)
     expect(result.status).toBe(0)
     const headings = result.output.split('\n').filter(line => line.startsWith('### ')).map(line => line.slice(4))
-    expect(headings).toEqual([...BRIEF_FIELDS])
-    expect(result.output).toContain('== Fixture: a brief that passes the generator ==')
+    expect(headings).toEqual([...TASK_FIELDS])
+    expect(result.output).toContain('== Fixture: a task that passes the generator ==')
     expect(result.output).toContain('[`AGENTS.md`](https://github.com/twickas/delorun/blob/main/AGENTS.md)')
   })
 
-  it('exits 1 and prints no body when a brief has a problem', (test) => {
-    const repo = briefRepo(test)
+  it('exits 1 and prints no body when a task has a problem', (test) => {
+    const repo = taskRepo(test)
     const gh = fakeGh(test)
-    const bad = writeBriefs(repo, [{ ...FIXTURE, Steps: 'Read `delorun/docs/plans/x.md`.' }])
+    const bad = writeTasks(repo, [{ ...FIXTURE, Steps: 'Read `delorun/docs/plans/x.md`.' }])
     const result = issues(repo, ['--input', bad, '--dry-run'], gh)
     expect(result.status).toBe(1)
     expect(result.output).toContain('names delorun/docs/plans, a private plan page')
     expect(result.output).toContain('no body was printed')
-    expect(result.output).not.toContain('### Package')
+    expect(result.output).not.toContain('### Goal')
   })
 
-  it('exits 1 for an unreadable briefs file, and for a command line that combines modes', (test) => {
-    const repo = briefRepo(test)
+  it('exits 1 for an unreadable tasks file, and for a command line that combines modes', (test) => {
+    const repo = taskRepo(test)
     const gh = fakeGh(test)
     expect(issues(repo, ['--input', join(repo.root, 'missing.json'), '--dry-run'], gh).status).toBe(1)
     const combined = issues(repo, ['--input', join(repo.root, FIXTURE_PATH), '--dry-run', '--create', '--repo', REPOSITORY], gh)
@@ -215,7 +215,7 @@ describe('issues.ts --dry-run', () => {
   })
 
   it('refuses options that a mode does not take, and a malformed repository', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test)
     expect(issues(repo, ['--input', join(repo.root, FIXTURE_PATH), '--dry-run', '--repo', REPOSITORY], gh).output).toContain('--dry-run takes no --repo')
     expect(issues(repo, ['--sync-labels', '--input', FIXTURE_PATH, '--repo', REPOSITORY], gh).output).toContain('--sync-labels takes no --input')
@@ -226,15 +226,15 @@ describe('issues.ts --dry-run', () => {
 })
 
 describe('issues.ts --create', () => {
-  it('skips a brief whose issue is locked, creates the others, locks each new one, and sends the linked body', (test) => {
-    const repo = briefRepo(test)
-    const gh = fakeGh(test, { issues: [{ number: 7, title: 'Existing brief', locked: true }] })
-    const existing = { ...FIXTURE, title: 'Existing brief' }
-    const fresh = { ...FIXTURE, title: 'New brief' }
-    const result = issues(repo, ['--input', writeBriefs(repo, [existing, fresh]), '--create', '--repo', REPOSITORY], gh)
+  it('skips a task whose issue is locked, creates the others, locks each new one, and sends the linked body', (test) => {
+    const repo = taskRepo(test)
+    const gh = fakeGh(test, { issues: [{ number: 7, title: 'Existing task', locked: true }] })
+    const existing = { ...FIXTURE, title: 'Existing task' }
+    const fresh = { ...FIXTURE, title: 'New task' }
+    const result = issues(repo, ['--input', writeTasks(repo, [existing, fresh]), '--create', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(0)
-    expect(result.output).toContain('skipped: "Existing brief" already exists as #7 and is locked')
-    expect(result.output).toContain('created: #101 "New brief"')
+    expect(result.output).toContain('skipped: "Existing task" already exists as #7 and is locked')
+    expect(result.output).toContain('created: #101 "New task"')
     expect(result.output).toContain('locked: #101')
 
     const calls = gh.calls()
@@ -245,30 +245,30 @@ describe('issues.ts --create', () => {
     ])
     const create = calls.find(call => call[0] === 'issue' && call[1] === 'create')
     expect(create).toEqual([
-      'issue', 'create', '--repo', REPOSITORY, '--title', 'New brief', '--body-file', expect.any(String),
-      '--label', 'brief', '--label', 'area/tools', '--label', 'batch/0', '--milestone', 'Batch 0',
+      'issue', 'create', '--repo', REPOSITORY, '--title', 'New task', '--body-file', expect.any(String),
+      '--label', 'area/tools', '--label', 'kind/testing', '--milestone', '1.0.0',
     ])
     expect(calls.filter(call => call[1] === 'create')).toHaveLength(1)
     expect(calls.at(-1)).toEqual(['issue', 'lock', '101', '--repo', REPOSITORY])
-    const [freshBrief] = parseBriefs(JSON.stringify([fresh])).briefs
-    expect(freshBrief).toBeDefined()
-    if (freshBrief !== undefined) expect(gh.body(101)).toBe(renderBody(freshBrief, PLANTED_CONTEXT))
+    const [freshTask] = parseTasks(JSON.stringify([fresh])).tasks
+    expect(freshTask).toBeDefined()
+    if (freshTask !== undefined) expect(gh.body(101)).toBe(renderBody(freshTask, PLANTED_CONTEXT))
   })
 
-  it('locks an existing unlocked issue that carries a brief title, and creates nothing for it', (test) => {
-    const repo = briefRepo(test)
-    const gh = fakeGh(test, { issues: [{ number: 7, title: 'Existing brief', locked: false }] })
-    const result = issues(repo, ['--input', writeBriefs(repo, [{ ...FIXTURE, title: 'Existing brief' }]), '--create', '--repo', REPOSITORY], gh)
+  it('locks an existing unlocked issue that carries a task title, and creates nothing for it', (test) => {
+    const repo = taskRepo(test)
+    const gh = fakeGh(test, { issues: [{ number: 7, title: 'Existing task', locked: false }] })
+    const result = issues(repo, ['--input', writeTasks(repo, [{ ...FIXTURE, title: 'Existing task' }]), '--create', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(0)
-    expect(result.output).toContain('locked: #7 "Existing brief" already existed')
+    expect(result.output).toContain('locked: #7 "Existing task" already existed')
     expect(gh.calls()).toContainEqual(['issue', 'lock', '7', '--repo', REPOSITORY])
     expect(gh.calls().filter(call => call[1] === 'create')).toEqual([])
   })
 
   it('finishes an interrupted run: the issue created before a lock failed is locked by the rerun, with no second issue', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test)
-    const input = writeBriefs(repo, [FIXTURE])
+    const input = writeTasks(repo, [FIXTURE])
     gh.failLocks(true)
     const first = issues(repo, ['--input', input, '--create', '--repo', REPOSITORY], gh)
     expect(first.status).toBe(1)
@@ -280,69 +280,69 @@ describe('issues.ts --create', () => {
     gh.failLocks(false)
     const second = issues(repo, ['--input', input, '--create', '--repo', REPOSITORY], gh)
     expect(second.status).toBe(0)
-    expect(second.output).toContain('locked: #101 "Fixture: a brief that passes the generator" already existed')
+    expect(second.output).toContain('locked: #101 "Fixture: a task that passes the generator" already existed')
     expect(gh.calls().filter(call => call[1] === 'create')).toHaveLength(1)
     expect(gh.calls().at(-1)).toEqual(['issue', 'lock', '101', '--repo', REPOSITORY])
   })
 
   it('refuses a title that two issues share, before any write', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test, {
       issues: [
-        { number: 7, title: 'Duplicated brief', locked: true },
-        { number: 8, title: 'Duplicated brief', locked: false },
+        { number: 7, title: 'Duplicated task', locked: true },
+        { number: 8, title: 'Duplicated task', locked: false },
       ],
     })
-    const result = issues(repo, ['--input', writeBriefs(repo, [{ ...FIXTURE, title: 'Duplicated brief' }]), '--create', '--repo', REPOSITORY], gh)
+    const result = issues(repo, ['--input', writeTasks(repo, [{ ...FIXTURE, title: 'Duplicated task' }]), '--create', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
-    expect(result.output).toContain('"Duplicated brief" is the title of issues #7 and #8')
+    expect(result.output).toContain('"Duplicated task" is the title of issues #7 and #8')
     expect(gh.calls().map(call => call[1])).not.toContain('create')
     expect(gh.calls().map(call => call[1])).not.toContain('lock')
   })
 
   it('refuses when the signed-in user holds only read permission, and creates nothing', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test, { permissions: { admin: false, maintain: false, push: false, triage: false, pull: true } })
-    const result = issues(repo, ['--input', writeBriefs(repo, [FIXTURE]), '--create', '--repo', REPOSITORY], gh)
+    const result = issues(repo, ['--input', writeTasks(repo, [FIXTURE]), '--create', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
     expect(result.output).toContain('neither maintain nor admin permission')
     expect(gh.calls().map(call => call[1])).not.toContain('create')
     expect(gh.calls().map(call => call[1])).not.toContain('lock')
   })
 
-  it('checks the briefs before any gh call, so an invalid file makes no call', (test) => {
-    const repo = briefRepo(test)
+  it('checks the tasks before any gh call, so an invalid file makes no call', (test) => {
+    const repo = taskRepo(test)
     const gh = fakeGh(test)
-    const duplicate = writeBriefs(repo, [FIXTURE, FIXTURE])
+    const duplicate = writeTasks(repo, [FIXTURE, FIXTURE])
     const result = issues(repo, ['--input', duplicate, '--create', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
-    expect(result.output).toContain('repeats briefs[0]')
+    expect(result.output).toContain('repeats tasks[0]')
     expect(gh.calls()).toEqual([])
   })
 
   it('stops with gh\'s error when gh cannot read the signed-in user', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test, { signedOut: true })
-    const result = issues(repo, ['--input', writeBriefs(repo, [FIXTURE]), '--create', '--repo', REPOSITORY], gh)
+    const result = issues(repo, ['--input', writeTasks(repo, [FIXTURE]), '--create', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
     expect(result.output).toContain('gh api user exited')
     expect(gh.calls().map(call => call[1])).not.toContain('create')
   })
 
-  it('refuses to check the titles when the listing reaches the limit, because it could hide a brief\'s issue', (test) => {
-    const repo = briefRepo(test)
+  it('refuses to check the titles when the listing reaches the limit, because it could hide a task\'s issue', (test) => {
+    const repo = taskRepo(test)
     const issuesAtLimit = Array.from({ length: 1000 }, (_, index) => ({ number: index + 1, title: `Issue ${String(index)}`, locked: false }))
     const gh = fakeGh(test, { issues: issuesAtLimit })
-    const result = issues(repo, ['--input', writeBriefs(repo, [FIXTURE]), '--create', '--repo', REPOSITORY], gh)
+    const result = issues(repo, ['--input', writeTasks(repo, [FIXTURE]), '--create', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
     expect(result.output).toContain('the title check reads only that many')
     expect(gh.calls().map(call => call[1])).not.toContain('create')
   })
 
   it('needs --repo', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test)
-    const result = issues(repo, ['--input', writeBriefs(repo, [FIXTURE]), '--create'], gh)
+    const result = issues(repo, ['--input', writeTasks(repo, [FIXTURE]), '--create'], gh)
     expect(result.status).toBe(1)
     expect(result.output).toContain('this mode needs --repo <owner/name>')
     expect(gh.calls()).toEqual([])
@@ -351,7 +351,7 @@ describe('issues.ts --create', () => {
 
 describe('issues.ts --sync-labels', () => {
   it('creates or updates every label of the label file with --force, after the maintainer check', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test)
     const result = issues(repo, ['--sync-labels', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(0)
@@ -366,7 +366,7 @@ describe('issues.ts --sync-labels', () => {
   })
 
   it('refuses for a signed-in user without maintain or admin permission, and changes no label', (test) => {
-    const repo = briefRepo(test)
+    const repo = taskRepo(test)
     const gh = fakeGh(test, { permissions: { admin: false, maintain: false, push: true, triage: true, pull: true } })
     const result = issues(repo, ['--sync-labels', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
@@ -379,7 +379,7 @@ describe('issues.ts --sync-labels', () => {
     const gh = fakeGh(test)
     const result = issues(repo, ['--sync-labels', '--repo', REPOSITORY], gh)
     expect(result.status).toBe(1)
-    expect(result.output).toContain('is a retired alias')
+    expect(result.output).toContain('is a retired label')
     expect(gh.calls()).toEqual([])
   })
 })
