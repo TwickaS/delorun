@@ -1,0 +1,291 @@
+/**
+ * The nightly path on throwaway keys, a stand-in log and fixture closures: `cut-nightly.ts` signs `1.0.0-nightly.1` and
+ * `.2` into a scratch nightly channel under a test nightly root, refuses a repeat, a gap, a channel that holds a preview
+ * or serves another root and a commit that is not on `main`; and a launcher built with that root and the channel's
+ * origin installs `.1` into a scratch home, which then updates to `.2` through the updater's own channel, store and
+ * root anchor. A launcher with production roots and a launcher built with another root both refuse the nightly.
+ *
+ * Git and the closure build are stood in; signing runs the real `local-release.ts`. The update runs the release
+ * channel `delorun update` opens (`homeReleaseChannel`), the launcher's root anchor and the home's runtime store; the
+ * home process, the update report and the health check around them are not started, because the fixture runtime only
+ * prints its version.
+ */
+import { execFile, execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it, type TestContext } from 'vitest'
+import { tilesTransport } from '@delorun/release-verify/transport'
+import { HomeRuntimeStore, parseRuntimeVersion, RuntimeStore, type UpdateInstallEvent } from '@delorun/runtime-store'
+import { homeReleaseChannel } from '../../../cli/src/update/channel.ts'
+import { launcherAnchor } from '../../../cli/src/update/trusted-root.ts'
+import { Downloader, isInstallError, LauncherChannel, readChannelRecord } from '../../../install/src/index.ts'
+import { buildLauncher } from '../../../npm-launcher/src/build.ts'
+import { channelPlan } from '../../../npm-launcher/src/platform.ts'
+import { ROOTS_DIRECTORY } from '../../../npm-launcher/src/root.ts'
+import { cutNightly, parseNightlyArgs, type NightlyDeps } from '../../scripts/cut-nightly.ts'
+import { verifyChannel, type RunResult } from '../../scripts/cut-rc.ts'
+import { REPO, scratch } from '../support.ts'
+import { fixtureClosure, keyFile, serveChannel, serveLog, trust, type Trust } from './support.ts'
+
+const NOTES = 'Merged since nightly 1:\n- The studio opens faster.\n'
+
+/** The variable a launcher names its shipped roots in, as contract C1's launch protocol defines it. */
+const LAUNCHER_ROOTS_ENV = 'DELORUN_LAUNCHER_ROOTS'
+
+/** What a cut is given besides its version. */
+interface CutOptions {
+  /** Text added to the fixture runtime's entry file, so two nightlies differ. */
+  readonly entry?: string
+  /** A notes file's content; none without it. */
+  readonly notes?: string
+  /** The root files, the cutter's own nightly root by default. */
+  readonly roots?: readonly string[]
+  /** The exit status `git merge-base --is-ancestor` answers with; 0 by default, a commit on `main`. */
+  readonly onMain?: number
+}
+
+/** A scratch nightly channel with a test nightly root and keys, and a `cut` that signs one fixture nightly into it. */
+interface Cutter {
+  readonly directory: string
+  readonly channel: string
+  readonly keys: string
+  readonly root: string
+  readonly trusted: Trust
+  /** The stand-in log's origin, where a launcher reads the log's checkpoint and tiles. */
+  readonly logOrigin: string
+  readonly lines: string[]
+  /** The commands the cut ran, as `<command> <first argument>`. */
+  readonly ran: string[]
+  cut(version: string, options?: CutOptions): Promise<number>
+}
+
+/**
+ * Make a scratch nightly channel.
+ * @param test - the running test.
+ * @returns the cutter.
+ */
+async function cutter(test: TestContext): Promise<Cutter> {
+  const directory = scratch(test)
+  // An installed runtime is read-only (contract C1), so a home is made writable again before the directory is removed.
+  test.onTestFinished(() => { execFileSync('chmod', ['-R', 'u+rwX', directory], { timeout: 30_000 }) })
+  const trusted = trust()
+  const log = await serveLog(test, trusted)
+  const keys = join(directory, 'keys')
+  mkdirSync(keys, { mode: 0o700 })
+  keyFile(keys, 'targets.pem', trusted.keys.targets)
+  keyFile(keys, 'timestamp.pem', trusted.keys.timestamp)
+  const root = join(keys, '1.root.json')
+  writeFileSync(root, trusted.root)
+  const channel = join(directory, 'channel')
+  const lines: string[] = []
+  const ran: string[] = []
+  const head = await new Promise<string>((done, failed) => execFile('git', ['rev-parse', 'HEAD'], { cwd: REPO }, (error, stdout) => error === null ? done(stdout.trim()) : failed(error)))
+
+  const cut = async (version: string, options: CutOptions = {}): Promise<number> => {
+    const closures = join(directory, `closure-${version}`)
+    rmSync(closures, { recursive: true, force: true })
+    mkdirSync(closures)
+    await fixtureClosure(test, version, { entrySuffix: options.entry ?? '' })(closures)
+    const notes = join(directory, `notes-${version}.txt`)
+    if (options.notes !== undefined) writeFileSync(notes, options.notes)
+    const request = parseNightlyArgs([
+      '--version', version, '--channel', channel, '--state', join(keys, 'state.json'), '--keys', keys, ...(options.roots ?? [root]).flatMap(path => ['--root', path]),
+      '--commit', head, '--work', join(directory, 'work'), '--closures-from', closures, ...options.notes === undefined ? [] : ['--notes', notes],
+      // The fixture closure names this process's Node, which may lie under the real user's home.
+      '--log-submit', log.endpoints.submit, '--log-checkpoint', log.endpoints.checkpoint, '--log-tiles', log.endpoints.tiles, '--log-poll-seconds', '0', '--allow-builder-paths',
+    ])
+    const deps: NightlyDeps = {
+      repository: REPO,
+      say: line => lines.push(line),
+      now: () => Date.now(),
+      run: (command, args, logFile) => new Promise<RunResult>((done) => {
+        appendFileSync(logFile, `$ ${command} ${args.join(' ')}\n`)
+        ran.push(`${command === 'git' ? 'git' : 'tsx'} ${args[0] ?? ''}`)
+        if (command === 'git') {
+          done(args[0] === 'merge-base' ? { status: options.onMain ?? 0, stdout: '' } : { status: 0, stdout: args[0] === 'status' ? '' : `${head}\n` })
+          return
+        }
+        execFile(command, [...args], { cwd: REPO, env: { ...process.env, CI: '' } }, (error, stdout, stderr) => {
+          appendFileSync(logFile, stdout + stderr)
+          done({ status: error === null ? 0 : typeof error.code === 'number' ? error.code : null, stdout })
+        })
+      }),
+    }
+    return (await cutNightly(request, deps)).code
+  }
+  return { directory, channel, keys, root, trusted, logOrigin: log.origin, lines, ran, cut }
+}
+
+/** A finished child process. */
+interface Finished {
+  readonly status: number | null
+  readonly stdout: string
+  readonly stderr: string
+}
+
+/**
+ * Run a built launcher's `bin` with Node, in an environment that holds only a path and the Delorun home, without
+ * blocking this process, because the servers the launcher talks to run in it.
+ * @param launcher - the staged launcher package.
+ * @param home - the Delorun home the run installs into.
+ * @param args - the arguments after the command name.
+ * @returns the run's status and output.
+ */
+function launch(launcher: string, home: string, args: readonly string[]): Promise<Finished> {
+  return new Promise((done) => {
+    execFile(process.execPath, [join(launcher, 'dist', 'bin.js'), ...args], { encoding: 'utf8', timeout: 120_000, env: { PATH: process.env.PATH ?? '', DELORUN_HOME: home } }, (error, stdout, stderr) => {
+      done({ status: error === null ? 0 : typeof error.code === 'number' ? error.code : null, stdout, stderr })
+    })
+  })
+}
+
+const now = (): number => Math.floor(Date.now() / 1000)
+
+describe('cutting nightlies', () => {
+  it('signs, logs and verifies .1 and .2 under the nightly root, keeps .1 offered, and signs notes only when given', async (test) => {
+    const { channel, directory, lines, ran, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.1')).toBe(0)
+    const first = verifyChannel(channel, '1.0.0-nightly.1', now())
+    expect(first).toMatchObject({ release: '1.0.0-nightly.1', notes: undefined, others: [] })
+
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n', notes: NOTES })).toBe(0)
+    const second = verifyChannel(channel, '1.0.0-nightly.2', now())
+    expect(second.notes?.toString()).toBe(NOTES)
+    expect(second.others).toEqual(['1.0.0-nightly.1'])
+    expect(second.timestampVersion).toBeGreaterThan(first.timestampVersion)
+
+    // No changelog, notes assembly, tag or smoke: git checks, the log probe and the signing, twice.
+    const once = ['git rev-parse', 'git rev-parse', 'git status', 'git merge-base', 'tsx delorun/apps/release/scripts/probe-log.ts', 'tsx delorun/apps/release/src/local-release.ts']
+    expect(ran).toEqual([...once, ...once])
+    expect(lines.join('\n')).toContain('Not done by this command:')
+    expect(lines.join('\n')).not.toContain('git tag')
+    expect(readFileSync(join(directory, 'work', 'cut-nightly-1.0.0-nightly.2.log'), 'utf8')).not.toContain('PRIVATE KEY')
+    const manifest = JSON.parse(readFileSync(join(channel, 'releases', 'download', 'v1.0.0-nightly.2', 'delorun-1.0.0-nightly.2.manifest.json'), 'utf8')) as { signed: { version: string, channel: string, summary: string } }
+    expect(manifest.signed).toMatchObject({ version: '1.0.0-nightly.2', channel: 'stable', summary: 'Nightly 2.' })
+  }, 120_000)
+
+  it('refuses a repeat and a gap from the channel folder, before any command runs', async (test) => {
+    const { channel, lines, ran, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.2')).toBe(1)
+    expect(lines.join('\n')).toContain('the channel holds no nightly, so the first is 1.0.0-nightly.1, not 1.0.0-nightly.2')
+    expect(await cut('1.0.0-nightly.1')).toBe(0)
+    const after = ran.length
+    expect(await cut('1.0.0-nightly.1', { entry: '\n// signed again\n' })).toBe(1)
+    expect(lines.join('\n')).toContain('the channel already holds 1.0.0-nightly.1; a signed version is never signed again')
+    expect(await cut('1.0.0-nightly.3')).toBe(1)
+    expect(lines.join('\n')).toContain('the channel\'s newest nightly is 1.0.0-nightly.1, so the next is 1.0.0-nightly.2, not 1.0.0-nightly.3')
+    expect(ran).toHaveLength(after)
+    expect(verifyChannel(channel, '1.0.0-nightly.1', now()).others).toEqual([])
+  }, 120_000)
+
+  it('refuses a channel folder that holds a preview, and one that serves another root', async (test) => {
+    const { channel, directory, lines, ran, cut } = await cutter(test)
+    mkdirSync(join(channel, 'releases', 'download', 'v0.1.0-preview.4'), { recursive: true })
+    expect(await cut('1.0.0-nightly.1')).toBe(1)
+    expect(lines.join('\n')).toContain('the channel holds 0.1.0-preview.4, which is not a nightly')
+    rmSync(join(channel, 'releases', 'download', 'v0.1.0-preview.4'), { recursive: true })
+
+    expect(await cut('1.0.0-nightly.1')).toBe(0)
+    const before = ran.length
+    const other = join(directory, 'other.root.json')
+    writeFileSync(other, trust().root)
+    expect(await cut('1.0.0-nightly.2', { roots: [other] })).toBe(1)
+    expect(lines.join('\n')).toContain('the channel serves root/1.root.json, which is none of the --root files; the nightly channel is signed under its own root chain only')
+    expect(ran).toHaveLength(before)
+    expect(existsSync(join(channel, 'releases', 'download', 'v1.0.0-nightly.2'))).toBe(false)
+  }, 120_000)
+
+  it('refuses a commit that is not on origin/main, before the log is asked anything', async (test) => {
+    const { channel, lines, ran, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.1', { onMain: 1 })).toBe(1)
+    expect(lines.join('\n')).toContain('is not on origin/main; a nightly is cut from a commit on main')
+    expect(ran).toEqual(['git rev-parse', 'git rev-parse', 'git status', 'git merge-base'])
+    expect(existsSync(join(channel, 'releases'))).toBe(false)
+  })
+})
+
+describe('a launcher built for the nightly root and origin', () => {
+  it('installs 1.0.0-nightly.1 into a scratch home and updates it to .2 from the nightly origin alone', async (test) => {
+    const made = await cutter(test)
+    expect(await made.cut('1.0.0-nightly.1')).toBe(0)
+    const origin = await serveChannel(test, made.channel)
+    const built = await buildLauncher({ roots: [made.root], out: join(made.directory, 'launcher'), constants: { channelOrigin: origin, logOrigin: made.logOrigin }, version: '0.0.1-nightly-spec' })
+    const home = join(made.directory, 'home')
+
+    const installed = await launch(built.directory, home, ['--version'])
+    expect(installed.stderr).toContain('✔ Found release 1.0.0-nightly.1 on the stable channel')
+    expect(installed.stderr).toContain('✔ Release log checked')
+    expect(installed.stdout).toBe('Delorun 1.0.0-nightly.1\n')
+    expect(installed.status).toBe(0)
+    // The home records where its launcher was built to fetch from, and an update reads nothing else.
+    expect(await readChannelRecord(home)).toEqual({ channelOrigin: origin, logOrigin: made.logOrigin })
+
+    expect(await made.cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n', notes: NOTES })).toBe(0)
+    // A start does not update: the launcher starts the installed release and never asks the channel.
+    expect((await launch(built.directory, home, ['--version'])).stdout).toBe('Delorun 1.0.0-nightly.1\n')
+
+    const [from, to] = [parseRuntimeVersion('1.0.0-nightly.1')!, parseRuntimeVersion('1.0.0-nightly.2')!]
+    const store = new RuntimeStore({ home, platform: 'linux-x64', logger: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined } })
+    const anchor = launcherAnchor(home, { [LAUNCHER_ROOTS_ENV]: join(built.directory, ROOTS_DIRECTORY) })
+    const updater = new HomeRuntimeStore({
+      store,
+      profile: 'default',
+      root: anchor.root,
+      fullCheckDays: 7,
+      openChannel: async report => homeReleaseChannel(home, 'linux-x64', 'stable', await anchor.shipped(), report),
+      report: { build: async version => ({ report: { for: version }, health: { disabledPlugins: [], namedRows: [] }, dataDiffers: false }) },
+    })
+    const steps: UpdateInstallEvent[] = []
+    const prepared = await updater.prepare(undefined, () => undefined, (event) => { steps.push(event) })
+    expect(prepared.version).toBe(to)
+    expect(steps).toContainEqual({ step: 'resolved', channel: 'stable', version: to })
+    expect(steps).toContainEqual({ step: 'installed', version: to })
+    expect(await store.pointers()).toMatchObject({ current: from })
+    await updater.switchTo(from, to)
+    expect(await store.pointers()).toMatchObject({ current: to })
+
+    const updated = await launch(built.directory, home, ['--version'])
+    expect(updated.stdout).toBe('Delorun 1.0.0-nightly.2\n')
+    expect(updated.status).toBe(0)
+    const logState = JSON.parse(readFileSync(join(home, 'trust', 'release-log.json'), 'utf8')) as { releases: Record<string, { state: string }> }
+    expect(logState.releases['1.0.0-nightly.2']?.state).toBe('verified')
+  }, 240_000)
+
+  it('is the only launcher that installs a nightly: production roots refuse it, and so does a launcher built with another root', async (test) => {
+    const made = await cutter(test)
+    expect(await made.cut('1.0.0-nightly.1')).toBe(0)
+    const origin = await serveChannel(test, made.channel)
+    const plan = channelPlan({ channelOrigin: origin, logOrigin: made.logOrigin })
+    const rootBytes = readFileSync(made.root)
+
+    // A production launcher's rule, given every advantage: the nightly root stands in for the pinned preview root.
+    const productionHome = join(made.directory, 'production-home')
+    mkdirSync(productionHome)
+    const production = new LauncherChannel({
+      home: productionHome,
+      platform: 'linux-x64',
+      roots: [rootBytes],
+      channel: 'stable',
+      productionRoot: true,
+      previewRoots: [createHash('sha256').update(rootBytes).digest('hex')],
+      log: () => tilesTransport({ fetch: globalThis.fetch.bind(globalThis), checkpoint: `${made.logOrigin}/checkpoint`, tiles: made.logOrigin }),
+      source: plan.source,
+      downloader: new Downloader({ hosts: plan.rule }),
+    })
+    const refusal: unknown = await production.resolve().then(() => undefined, (error: unknown) => error)
+    expect(isInstallError(refusal, 'INSTALL_VERIFY_FAILED'), String(refusal)).toBe(true)
+    expect(String(refusal)).toContain('the production channel installs such a release only while it is a 0.x release')
+    expect(existsSync(join(productionHome, 'runtimes'))).toBe(false)
+
+    // A launcher that trusts another root, built for the same origin, verifies nothing the nightly key signed.
+    const otherRoot = join(made.directory, 'other.root.json')
+    writeFileSync(otherRoot, trust().root)
+    const other = await buildLauncher({ roots: [otherRoot], out: join(made.directory, 'other-launcher'), constants: { channelOrigin: origin, logOrigin: made.logOrigin }, version: '0.0.1-nightly-spec' })
+    const otherHome = join(made.directory, 'other-home')
+    const refused = await launch(other.directory, otherHome, ['--version'])
+    expect(refused.status).toBe(1)
+    expect(refused.stdout).toBe('')
+    expect(existsSync(join(otherHome, 'runtimes', '1.0.0-nightly.1'))).toBe(false)
+  }, 240_000)
+})

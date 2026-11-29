@@ -61,8 +61,8 @@ import { BUILD_ROOT_MARKER, createRecord, processRuns, readRecord, recordedProce
 import { readRecipe } from '../src/closure/config.ts'
 import { compareVersions } from '../src/changelog/version.ts'
 
-/** The log endpoints the release runbook names, used when no `--log-*` flag is given. */
-const REKOR = {
+/** The log endpoints the release runbook names, used when no `--log-*` flag is given; `cut-nightly.ts` uses them too. */
+export const PUBLIC_LOG = {
   submit: 'https://log2025-1.rekor.sigstore.dev/api/v2/log/entries',
   checkpoint: 'https://log2025-1.rekor.sigstore.dev/api/v2/checkpoint',
   tiles: 'https://log2025-1.rekor.sigstore.dev/api/v2/',
@@ -143,9 +143,9 @@ export function parseCutArgs(argv: readonly string[]): CutRequest {
       'closures-from': { type: 'string' },
       'artifacts': { type: 'string', default: 'existing' },
       'platform': { type: 'string', multiple: true },
-      'log-submit': { type: 'string', default: REKOR.submit },
-      'log-checkpoint': { type: 'string', default: REKOR.checkpoint },
-      'log-tiles': { type: 'string', default: REKOR.tiles },
+      'log-submit': { type: 'string', default: PUBLIC_LOG.submit },
+      'log-checkpoint': { type: 'string', default: PUBLIC_LOG.checkpoint },
+      'log-tiles': { type: 'string', default: PUBLIC_LOG.tiles },
       'log-poll-seconds': { type: 'string', default: '30' },
       'smoke-minutes': { type: 'string', default: '30' },
       'smoke-previous': { type: 'string' },
@@ -235,14 +235,24 @@ export function previousCandidate(request: CutRequest, released: readonly string
  * @param channel - the channel directory.
  * @returns the versions with a release directory, without the leading `v`.
  */
-function releasedVersions(channel: string): string[] {
+export function releasedVersions(channel: string): string[] {
   const directory = join(channel, 'releases', 'download')
   if (!existsSync(directory)) return []
   return readdirSync(directory).filter(name => name.startsWith('v')).map(name => name.slice(1))
 }
 
-/** The closure directory of a candidate. */
-function closureDirectory(request: CutRequest): string {
+/**
+ * What the signing step reads of a cut's request, a candidate's or a nightly's: `highlights` is the notes file the
+ * manifest signs, and undefined signs none.
+ */
+export type SigningRequest = Pick<CutRequest, 'version' | 'commit' | 'summary' | 'channel' | 'roots' | 'keys' | 'state' | 'closuresFrom' | 'work' | 'platforms' | 'log' | 'logPollSeconds' | 'allowBuilderPaths'> & { readonly highlights: string | undefined }
+
+/**
+ * The closure directory of a cut.
+ * @param request - the request.
+ * @returns `--closures-from`, or `closure-<version>` in the work directory.
+ */
+export function closureDirectory(request: Pick<CutRequest, 'closuresFrom' | 'work' | 'version'>): string {
   return request.closuresFrom ?? join(request.work, `closure-${request.version}`)
 }
 
@@ -251,7 +261,7 @@ function closureDirectory(request: CutRequest): string {
  * @param request - the request.
  * @returns the arguments of `local-release.ts`.
  */
-export function localReleaseArgs(request: CutRequest): string[] {
+export function localReleaseArgs(request: SigningRequest): string[] {
   return [
     'delorun/apps/release/src/local-release.ts', '--version', request.version, '--commit', request.commit, '--summary', request.summary,
     '--out', request.channel, ...request.roots.flatMap(root => ['--root', root]), '--targets-key', join(request.keys, 'targets.pem'), '--timestamp-key', join(request.keys, 'timestamp.pem'),
@@ -259,7 +269,7 @@ export function localReleaseArgs(request: CutRequest): string[] {
     ...request.platforms.flatMap(platform => ['--platform', platform]),
     '--log-submit', request.log.submit, '--log-checkpoint', request.log.checkpoint, '--log-tiles', request.log.tiles, '--log-poll-seconds', request.logPollSeconds,
     ...existsSync(join(request.keys, LOG_ENTRY_ECDSA_KEY)) ? ['--log-entry-key', `PKIX_ECDSA_P256_SHA_256=${join(request.keys, LOG_ENTRY_ECDSA_KEY)}`] : [],
-    '--notes', request.highlights,
+    ...request.highlights === undefined ? [] : ['--notes', request.highlights],
     ...request.allowBuilderPaths ? ['--allow-builder-paths'] : [],
   ]
 }
@@ -272,7 +282,7 @@ export const LOG_ENTRY_ECDSA_KEY = 'log-entry-ecdsa.pem'
  * @param request - the request.
  * @returns the arguments of `probe-log.ts`.
  */
-export function probeArgs(request: CutRequest): string[] {
+export function probeArgs(request: Pick<CutRequest, 'roots' | 'log'>): string[] {
   // The probe asks the log the newest root names, so it takes that root alone; the chain is for signing and verification.
   return ['delorun/apps/release/scripts/probe-log.ts', '--root', newestRoot(request), '--log-submit', request.log.submit]
 }
@@ -282,7 +292,7 @@ export function probeArgs(request: CutRequest): string[] {
  * @param request - the request.
  * @returns the last root file passed.
  */
-export function newestRoot(request: CutRequest): string {
+export function newestRoot(request: Pick<CutRequest, 'roots'>): string {
   return request.roots.at(-1)!
 }
 
@@ -536,8 +546,12 @@ function runningProcess(recorded: string): number | undefined {
   return pid !== undefined && processRuns(pid) ? pid : undefined
 }
 
-/** Format a duration for the log. */
-function took(milliseconds: number): string {
+/**
+ * Format a duration for the log.
+ * @param milliseconds - the duration.
+ * @returns it in seconds, or in minutes and seconds from a minute up.
+ */
+export function took(milliseconds: number): string {
   const seconds = Math.round(milliseconds / 1000)
   return seconds < 60 ? `${String(seconds)} s` : `${String(Math.floor(seconds / 60))} min ${String(seconds % 60)} s`
 }
@@ -691,7 +705,7 @@ export async function cutRelease(request: CutRequest, deps: CutDeps): Promise<Cu
  * @param cwd - the working directory.
  * @returns the status and standard output.
  */
-function runLogged(command: string, args: readonly string[], logFile: string, cwd: string): Promise<RunResult> {
+export function runLogged(command: string, args: readonly string[], logFile: string, cwd: string): Promise<RunResult> {
   return new Promise((done) => {
     appendFileSync(logFile, `$ ${command} ${args.join(' ')}\n`)
     const child = spawn(command, [...args], { cwd, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, CI: '' } })
