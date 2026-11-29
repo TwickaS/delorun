@@ -3,7 +3,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { resolveSpec } from '@deepseek-ai/dsh-credentials-local'
 import { afterEach, describe, expect, it } from 'vitest'
+import { DEFAULT_LAYOUT, makeCanaries, watchList } from '../../../src/compat-bench/privacy/canaries.ts'
 import { PRELOAD_PATH, runWithHooks } from '../../../src/compat-bench/privacy/harness.ts'
 
 const fixture = (name: string): string => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url))
@@ -76,6 +78,22 @@ describe('the privacy preload', () => {
     expect(run.status).toBe(0)
     expect([...run.summary.opens.values()].map(open => open.label).sort()).toEqual(['~/.config/gh/', '~/.ssh/id_ed25519'])
     expect([...run.summary.opens.keys()]).not.toContain(other)
+  })
+
+  it('records an open of the key store upstream\'s credentials provider keeps under the home, and of the home .env', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'bench-privacy-home-'))
+    temporary.push(home)
+    const keyStore = resolveSpec({ dshHome: home }).filename
+    const homeEnv = join(home, '.env')
+    const other = join(home, 'config.yaml')
+    await writeFile(keyStore, 'version: 1\nrefs:\n  DEEPSEEK_API_KEY: sk-fake-planted-by-the-spec\n', { mode: 0o600 })
+    await writeFile(homeEnv, 'DEEPSEEK_API_KEY=sk-fake-planted-by-the-spec\n', { mode: 0o600 })
+    const run = await runWithHooks(fixture('reads-files.mjs'), {
+      args: [keyStore, homeEnv, other],
+      watch: watchList(makeCanaries('run-key-store'), { ...DEFAULT_LAYOUT, delorunHome: home }),
+    })
+    expect(run.status).toBe(0)
+    expect([...run.summary.opens.entries()].map(([path, open]) => [path, open.label]).sort()).toEqual([[homeEnv, 'Delorun key store'], [keyStore, 'Delorun key store']].sort())
   })
 
   it('records a datagram sent to a name or address', async () => {

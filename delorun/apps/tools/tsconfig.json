@@ -26,6 +26,9 @@
       "path": "../../../packages/core/session"
     },
     {
+      "path": "../../../packages/credentials/credentials-local"
+    },
+    {
       "path": "../../../packages/session/session-persistence-jsonl"
     },
     {
