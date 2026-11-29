@@ -2,7 +2,7 @@
  * A check's recorded memory counts every process it starts, including a script that `pnpm run` starts in a process
  * group of its own, and a descendant that outlives its parent.
  */
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -39,22 +39,19 @@ describe('checkResidentBytes', () => {
 })
 
 describe('runPlan records a check\'s memory', () => {
-  // The check starts a child in a process group of its own, as `pnpm run` does, and the child holds 256 MiB.
-  const script = [
-    'const { spawn } = require("node:child_process")',
-    'const child = spawn(process.execPath, ["-e", "const b = Buffer.alloc(256 * 1024 * 1024, 1); setTimeout(() => b.length, 2500)"], { detached: true, stdio: "ignore" })',
-    'child.on("exit", code => process.exit(code ?? 1))',
-  ].join('; ')
-  const check = { id: 'held', needs: [], cpus: 1, memoryBytes: 1, cwd: '.', command: [process.execPath, '-e', script], environment: {}, reason: 'test', tiers: [] } as Planned
+  // `pnpm run` starts the script in a process group of its own; the script holds 300 MiB.
+  const HOLD = 'const b = Buffer.alloc(300 * 1024 * 1024, 1); setTimeout(() => b.length, 2500)'
 
-  it.runIf(process.platform === 'linux')('including a child in a process group of its own', async () => {
-    const logDir = mkdtempSync(join(tmpdir(), 'checks-run-memory-'))
+  it.runIf(process.platform === 'linux')('including a `pnpm run` script, which runs in a process group of its own', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'checks-run-memory-'))
     try {
-      const [result] = await runPlan([check], { root: '.', env: process.env, logDir, cpus: 1, memoryBytes: 4 * 1024 * MIB, bail: false, report: () => undefined })
+      writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'held', private: true, scripts: { held: `node -e ${JSON.stringify(HOLD)}` } }))
+      const check = { id: 'held', needs: [], cpus: 1, memoryBytes: 1, cwd: '.', command: ['pnpm', 'run', '--silent', 'held'], environment: {}, reason: 'test', tiers: [] } as Planned
+      const [result] = await runPlan([check], { root: dir, env: process.env, logDir: dir, cpus: 1, memoryBytes: 4 * 1024 * MIB, bail: false, report: () => undefined })
       expect(result?.outcome).toBe('passed')
-      expect(result?.peakBytes).toBeGreaterThan(256 * MIB)
+      expect(result?.peakBytes).toBeGreaterThan(300 * MIB)
     } finally {
-      rmSync(logDir, { recursive: true, force: true })
+      rmSync(dir, { recursive: true, force: true })
     }
   })
 })
