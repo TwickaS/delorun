@@ -28,9 +28,11 @@
  * `delorun/release/production-keys.json` (the registry `local-release.ts` reads); a `--root` file that lists, in a
  * role, in its `keys` or in its `logEntryKeys`, any of root 2's six key ids (`PREVIEW_ROOT_KEY_IDS`: its root, active
  * targets, timestamp and catalogue keys, the targets key as an Ed25519 log-entry key, and its ECDSA P-256 log-entry
- * key); and a `--keys` `targets.pem`, `timestamp.pem` or `log-entry-ecdsa.pem` whose key id is one of them. A copy of
- * root 2 written with other whitespace, and a later root that keeps any of root 2's keys, are refused by the key ids; a
- * later preview root that replaces every one of them is not recognised.
+ * key); and a `--keys` `targets.pem`, `timestamp.pem` or `log-entry-ecdsa.pem` whose key id is one of them. An Ed25519
+ * log-entry key is matched by its DER id and by its raw key's id, so a role key listed as a log-entry key is found, and
+ * a `log-entry-ecdsa.pem` that holds no EC key is refused. A copy of root 2 written with other whitespace, and a later
+ * root that keeps any of root 2's keys, are refused by the key ids; a later preview root that replaces every one of
+ * them is not recognised.
  *
  * `--commit` must be `HEAD`, with clean tracked files, and an ancestor of `origin/main`: a nightly starts from a commit
  * on `main`, with no release pull request, no changelog entry and no tag. `--notes` is a plain-text notes file that the
@@ -523,8 +525,19 @@ export function nightlyRefusedKeys(): RefusedKey[] {
 const SIGNING_KEY_FILES: ReadonlyArray<{ readonly name: string, readonly required: boolean, readonly keyid: (key: KeyObject) => string }> = [
   { name: 'targets.pem', required: true, keyid: key => publicKeyEntry(key).keyid },
   { name: 'timestamp.pem', required: true, keyid: key => publicKeyEntry(key).keyid },
-  { name: LOG_ENTRY_ECDSA_KEY, required: false, keyid: entryKeyId },
+  { name: LOG_ENTRY_ECDSA_KEY, required: false, keyid: ecdsaKeyId },
 ]
+
+/**
+ * The id of the ECDSA log-entry key file's key, as a root's `logEntryKeys` names it.
+ * @param key - the key the file holds.
+ * @returns the SHA-256 of its DER public key.
+ * @throws Error when the key is not an EC key.
+ */
+function ecdsaKeyId(key: KeyObject): string {
+  if (key.asymmetricKeyType !== 'ec') throw new Error(`the key is ${String(key.asymmetricKeyType)}, not ECDSA`)
+  return entryKeyId(key)
+}
 
 /**
  * Why the `--root` files or the `--keys` keys are not ones a nightly is signed with: a root lists a refused key, in a

@@ -7,7 +7,7 @@
  * `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check unless it names the closure this
  * command built and stamped at the checked commit. Git, the log probe, the closure build and the signing are stood in.
  */
-import { createHash, generateKeyPairSync } from 'node:crypto'
+import { createHash, createPublicKey, generateKeyPairSync } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { describe, expect, it, vi, type TestContext } from 'vitest'
@@ -26,8 +26,8 @@ const BASE = ['--version', '1.0.0-nightly.3', '--channel', '/n/channel', '--stat
 
 /** The public keys of release root 2, as the install spec's `preview-root-2-public.json` copies them from `2.root.json`. */
 const ROOT_2_PUBLIC = JSON.parse(readFileSync(new URL('../../../install/tests/preview-root-2-public.json', import.meta.url), 'utf8')) as {
-  readonly keys: Readonly<Record<string, unknown>>
-  readonly logEntryKeys: ReadonlyArray<{ readonly keyDetails: string }>
+  readonly keys: Readonly<Record<string, { readonly public: string }>>
+  readonly logEntryKeys: ReadonlyArray<{ readonly keyDetails: string, readonly public: string }>
 }
 
 /** Each key root 2 lists, with how the refusal names it and, for a log-entry key, its type. */
@@ -537,6 +537,34 @@ describe('the nightly\'s own keys', () => {
     expect(existsSync(work)).toBe(false)
     expect(await cut()).toBe(1)
     expect(ran[0]).toBe('git rev-parse')
+  })
+
+  it.for(PREVIEW_KEYS.filter(({ id }) => id === 'root' || id === 'timestamp' || id === 'catalogue'))('refuses a --root that lists $what as an Ed25519 log-entry key, by its raw key\'s id', async ({ id, what }, test) => {
+    const { root, work, lines, ran, cut } = harness(test)
+    const file = JSON.parse(readFileSync(root, 'utf8')) as { signed: { logEntryKeys: unknown[] } }
+    const keyid = PREVIEW_ROOT_KEY_IDS[id]
+    const raw = Buffer.from(ROOT_2_PUBLIC.keys[keyid]!.public, 'base64')
+    const der = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: raw.toString('base64url') }, format: 'jwk' }).export({ format: 'der', type: 'spki' })
+    file.signed.logEntryKeys.push({ keyDetails: 'PKIX_ED25519_PH', public: der.toString('base64'), status: 'active' })
+    writeFileSync(root, `${JSON.stringify(file, undefined, 2)}\n`)
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${root} lists ${what} (key id ${keyid}) in logEntryKeys[1]`)
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+  })
+
+  it('computes the id of root 2\'s ECDSA log-entry key as the cut computes a log-entry-ecdsa.pem\'s', () => {
+    const der = Buffer.from(ROOT_2_PUBLIC.logEntryKeys.find(key => key.keyDetails === 'PKIX_ECDSA_P256_SHA_256')!.public, 'base64')
+    expect(entryKeyId(createPublicKey({ key: der, format: 'der', type: 'spki' }))).toBe(PREVIEW_ROOT_KEY_IDS.logEntryEcdsa)
+  })
+
+  it('refuses a log-entry-ecdsa.pem in --keys that holds an Ed25519 key, before anything runs', async (test) => {
+    const { keys, work, lines, ran, cut } = harness(test)
+    keyFile(keys, 'log-entry-ecdsa.pem', generateKeyPairSync('ed25519').privateKey)
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${join(keys, 'log-entry-ecdsa.pem')} does not read as a signing key of its kind (the key is ed25519, not ECDSA)`)
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
   })
 
   it('refuses a log-entry-ecdsa.pem in --keys that holds no private key', async (test) => {
