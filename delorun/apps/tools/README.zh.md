@@ -21,7 +21,7 @@
 - `src/ledger-merge.ts` 是台账的 git 合并驱动。它按路径合并条目，按模式合并规则，规则见下文的差异台账一节。
 - `src/rehearse-upstream.ts` 是预演合并。它在临时工作树中合并一个上游标签或本地引用，并按差异预算检验结果，如下文的预演合并一节所述。
 - `src/upstream-update.ts` 在临时工作树中把列出的补丁带到较新的上游标签上，并在发布合并进入 `HEAD` 之后写出带过去的台账。
-- `src/check-commits.ts` 是提交标准：Conventional Commits 主题行、DCO 签名、恰好一行 `Model: <model>[, <model>…] via <tool>`（没有使用模型的工作写 `Model: none`）、没有 `Claude-Session:` 尾注或其他指向托管智能体会话的链接、`Co-Authored-By` 只用于真实的人，以及一个变更片段或一行 `Changelog: none (<reason>)` 尾注。当 `Co-Authored-By` 行指名模型厂商的 no-reply 地址或模型的名称时会被拒绝，因为这样的地址可能属于一个真实账户，从而把功劳记到陌生人名下；`SESSION_LINKS` 和 `MODEL_CO_AUTHORS` 持有这些模式。合并提交除签名规则外免于其他所有规则。它以 `--message <file>` 检查单条消息，`commit-msg` 钩子即以这种方式调用它。
+- `src/check-commits.ts` 是提交标准：Conventional Commits 主题行、DCO 签名、尾注块中恰好一行 `Model: <model>[, <model>…] via <tool>`（没有使用模型的工作写 `Model: none`）、没有 `Claude-Session:` 尾注或其他指向托管智能体会话的链接、`Co-Authored-By` 只用于真实的人、没有指名模型的 `Assisted-by:` 或 `Generated-by:` 尾注，以及一个变更片段或一行 `Changelog: none (<reason>)` 尾注。尾注块是消息的最后一段；当最后一段只有 `Signed-off-by:` 行时，连同它前面的一段，所以正文中以 `Model:` 开头的一行只是普通文字。`Co-Authored-By` 行必须正好是 `Name <local@domain>`，并且在以下情况被拒绝：名字或地址含有 `[bot]`，地址是 no-reply 地址（GitHub 的个人形式 `12345+login@users.noreply.github.com` 属于真实的人），域名属于模型厂商，或名字或地址本地部分中的某个词是模型或智能体的名称（`claude-code@` 被拒绝，`ada@google.com` 通过）；因为这样的身份不是贡献者，其地址还可能属于一个陌生人的账户。`SESSION_LINKS`、`MODEL_WORDS` 和 `VENDOR_DOMAINS` 持有这些模式。在 `commit-msg` 钩子中，它会去掉 git 的注释行以及从剪刀线起的全部内容；已在历史中的提交保留其 `#` 行，因此这些行也会被检查。只有钩子会豁免合并，而且只在仓库存在 `MERGE_HEAD` 时：此时合并只需遵守签名规则。范围检查没有合并豁免，因为它已排除真正的合并提交。它以 `--message <file>` 检查单条消息，`commit-msg` 钩子即以这种方式调用它。
 - `src/checks/types.ts` 与 `src/checks/gates/index.ts` 将每个门禁描述为检查运行器执行的一条命令。
 - `src/checks/gates/` 包含门禁模块及其数据：许可证、包状态、密钥、个人数据、基础设施、DCO、文档时间以及文档检查。
 - `src/check-jsdoc.ts` 将上游的 JSDoc 规则应用于 `delorun/` 下的每个 `src` 树。
