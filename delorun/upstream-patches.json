@@ -3707,6 +3707,12 @@
       "class": "delorun-feature",
       "feature": "project-identity",
       "reason": "Adds the notice that credits DeepSeek Harness, with its repository, its licence and upstream's copyright line, and says Delorun is independent and not a DeepSeek product."
+    },
+    {
+      "path": ".agents/coding-rules.md",
+      "class": "delorun-feature",
+      "feature": "fork-gates",
+      "reason": "The coding rules that the root agent guide held move to this page, as written, so that the guide fits the 1,200-word ceiling its word-budget check holds."
     }
   ],
   "retired": []
