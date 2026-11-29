@@ -28,7 +28,7 @@ Delorun 尚无发布；本页描述本仓库中的代码。
 
 ## 目标
 
-Delorun 的目标是在任何路径上都不比 stock DSH 更不安全，并且在它改变默认值的地方更安全。Delorun 运行指定 DSH 版本的上游代码，保留上游的批准、权限与沙箱决策，包括没有应答者的批准请求会被拒绝这一规则（[批准](../../../docs/subsystems/approval.zh.md)）。Delorun 在这些决策之外增加保护，每项改变批准、拒绝或提权的 Delorun 变更都遵循[下文的规则](#how-changes-keep-this-true)。[对等组合](../contracts/c16-parity-composition.zh.md)关闭所有模型可见的 Delorun 变更并回放上游录制的场景，因此 stock 行为始终可以达到并受到检查。
+Delorun 的目标是在任何路径上都不比 stock DSH 更不安全，并且在它改变默认值的地方更安全。Delorun 运行指定 DSH 版本的上游代码，保留上游的批准、权限与沙箱决策，包括没有应答者的批准请求会被拒绝这一规则（[批准](../../../docs/subsystems/approval.zh.md)）。Delorun 在这些决策之外增加保护，每项改变批准、拒绝或提权的 Delorun 变更都遵循[下文的规则](#how-changes-keep-this-true)。[开关注册表](../contracts/c16-parity-composition.zh.md#switch-registry)记录 Delorun 开启的每项保护在上游的取值，上游录制会话的回放也持续针对 Delorun 的补丁运行。
 
 上游的安全声明原样适用于 Delorun：沙箱、批准与权限控制能降低风险，但不保证隔离。在原生（native）工作区中，命令以本人（the person）自己的权限运行。
 
@@ -116,7 +116,7 @@ Delorun 项目持有离线的 root 与 targets 密钥以及在线的 timestamp �
 
 ### 上游与依赖作者
 
-上游的代码就是 harness，因此其作者如同 harness 一样受到信任。Delorun 合并上游的每次发布，为每个改动的文件记录结论，并重新运行对等回放与插件语料。依赖由锁文件固定，签名命令在签名之前会根据公告源检查锁文件。带标签源码或固定依赖中的恶意改动会被重建复现并签名；签名与日志条目表明发布来自何处，而不表明它没有缺陷。
+上游的代码就是 harness，因此其作者如同 harness 一样受到信任。Delorun 合并上游的每次发布，为每个改动的文件记录结论，并重新运行上游录制会话的回放与插件语料。依赖由锁文件固定，签名命令在签名之前会根据公告源检查锁文件。带标签源码或固定依赖中的恶意改动会被重建复现并签名；签名与日志条目表明发布来自何处，而不表明它没有缺陷。
 
 ### 持有被盗设备的一方
 
@@ -253,7 +253,7 @@ Tailscale 私有提供方已构建（[C7](../contracts/c07-reach-providers.zh.md
 
 ### 对等
 
-[C16](../contracts/c16-parity-composition.zh.md) 定义对等组合。其 overlay 只在回放流程设置 `DSH_SNAPSHOT_PATCH` 时加载；任何随产品发布的 profile、配置或命令行选项都不会选择它。在对等组合中，抓取防护、沙箱以及搜索、`read` 与 `present` 工具的受保护 home、计划任务、指令层、MCP 与完全访问的同意以及更新闸门都处于关闭状态，它们提供的保护在那里不存在；CLI profile 保持每一项开启。
+[C16](../contracts/c16-parity-composition.zh.md) 已停用对等组合：其 overlay、加载它的回放及相关检查均已移除，没有任何途径会成组关闭 Delorun 的保护。C16 的开关注册表保留每个开关在上游的取值，只有 setup 提示的“少问一些”与“从不询问”回答会写入这些取值；除此之外，CLI profile 保持每项保护开启。
 
 <a id="the-web_fetch-guard"></a>
 
@@ -311,13 +311,12 @@ Delorun 没有自己的遥测。在 CLI profile 中，DeepSeek 的会话日志�
 | 清除后的残留 | 已清除 chat 的片段会留在进程日志中，直到其保留期限将其移除，除非本人在清除时清理它们；缩放后的图片留在请求图片缓存中；另一个浏览器 profile 中的草稿，以及从 `delorun trash` 清除后的每份草稿，都会保留 |
 | 抓取防护的作用范围 | 命令可以访问任何地址；通过已配置代理或远程抓取提供方发出的请求，会在防护之外解析其目标 |
 | studio 源上的代码 | 客户端插件或注入的脚本以浏览器对 studio 的全部权限运行；回环 studio 不强制执行 Trusted Types |
-| 对等组合 | 其开关关闭的保护在那里不存在；任何随产品发布的 profile 都不会选择它 |
 
 <a id="how-changes-keep-this-true"></a>
 
 ## 变更如何保持本页成立
 
-- 改变批准、拒绝或提权的变更，在[差异台账](../../upstream-patches.json)中是一条 `security` 类条目，附带负责人的结论，并包含一项在变更前失败、变更后通过的拒绝测试（[决策](../../../.agents/notes/implemented/process/2026-11-06-delorun-never-less-safe-than-stock.zh.md)）。Delorun 对 stock 检查的豁免范围很窄，写明它覆盖的检查与情形，并置于一个在对等组合中关闭的开关之后。
+- 改变批准、拒绝或提权的变更，在[差异台账](../../upstream-patches.json)中是一条 `security` 类条目，附带负责人的结论，并包含一项在变更前失败、变更后通过的拒绝测试（[决策](../../../.agents/notes/implemented/process/2026-11-06-delorun-never-less-safe-than-stock.zh.md)）。Delorun 对 stock 检查的豁免范围很窄，写明它覆盖的检查与情形，并置于 C16 注册表中的一个开关之后。
 - 涉及信任边界的变更（登录、设备、中继、运行时、导出文件、更新或签名）在其 brief 中标记为 Lead，并接受逐行审查；安全路径由人类代码所有者批准（[规则](../../../AGENTS.md)）。
 - 拒绝测试针对本地替身运行，从不联系真实服务。
 - 本页与它所陈述的边界、某一方的权限或某项局限在同一次变更中修改，某次变更构建的防护也在该次变更中于本页从未构建改为已构建。

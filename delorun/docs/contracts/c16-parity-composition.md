@@ -19,7 +19,7 @@ Retired, except the switch registry. `PARITY_SWITCHES` in [`@delorun/contract-pa
 <a id="switch-registry"></a>
 ## Switch registry
 
-Each entry names the switch `id`, what registers it, its `defaultValue` in Delorun's composition, its `parityValue` (upstream's behaviour), whether it reaches the model, and, for a built switch, its Config field and the source files it switches. No check holds the registry against the tree. A change to a switch's default or parity value changes setup's answers, so it is reviewed as a setup change; removing an entry or reusing an id increments `PARITY_REGISTRY_VERSION`.
+Each entry names the switch `id`, what registers it, its `defaultValue` in Delorun's composition, its `parityValue` (upstream's behaviour), whether it reaches the model, and, for a built switch, its Config field and the source files it switches. `composition.integration.spec.ts` in `@delorun/bundle-local` holds each built switch's `defaultValue` to Delorun's default composition and lists the switches no default row reaches as known failures; nothing holds a Config schema default to its `parityValue`. A change to a switch's default or parity value changes setup's answers, so it is reviewed as a setup change; removing an entry or reusing an id increments `PARITY_REGISTRY_VERSION`.
 
 <a id="changed-defaults"></a>
 ## Changed defaults

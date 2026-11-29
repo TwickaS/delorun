@@ -21,7 +21,7 @@ C16 曾承诺：关闭模型可见新增内容的 Delorun 会原样回放上游�
 <a id="switch-registry"></a>
 ## 开关注册表
 
-每条记录给出开关 `id`、注册它的包或编辑、它在 Delorun 组合中的 `defaultValue`、它的 `parityValue`（上游的行为）、它是否触及模型，以及已构建开关的 Config 字段和它所开关的源文件。没有任何检查再拿注册表对照代码树。改变某个开关的默认值或对等取值会改变设置的回答，因此按设置变更评审；删除记录或复用 id 会递增 `PARITY_REGISTRY_VERSION`。
+每条记录给出开关 `id`、注册它的包或编辑、它在 Delorun 组合中的 `defaultValue`、它的 `parityValue`（上游的行为）、它是否触及模型，以及已构建开关的 Config 字段和它所开关的源文件。`@delorun/bundle-local` 中的 `composition.integration.spec.ts` 让每个已构建开关的 `defaultValue` 与 Delorun 的默认组合保持一致，并把没有默认行触及的开关列为已知失败；没有任何检查再拿 Config schema 的默认值对照其 `parityValue`。改变某个开关的默认值或对等取值会改变设置的回答，因此按设置变更评审；删除记录或复用 id 会递增 `PARITY_REGISTRY_VERSION`。
 
 <a id="changed-defaults"></a>
 ## 已更改的默认值
