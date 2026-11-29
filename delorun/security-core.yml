@@ -1,0 +1,257 @@
+# Delorun's security core, and the other paths only the owner merges.
+#
+# The repository reads both lists: delorun/apps/tools/src/security-core.ts renders .github/CODEOWNERS from them, and
+# its --check, the gates:security-core gate, fails when that file differs or a path below does not exist. From stage 4
+# the product reads `security-core` to ask again, by an entry's name, before a change to one of its paths is installed.
+#
+# A path is relative to the repository root: a directory ends in /, a file is named in full, and a pattern uses * within
+# one segment or ** for any directories. A pattern that starts with **/ matches at any depth.
+#
+# A path belongs here when it holds the code that makes a security decision, or the fixed values that code reads. A
+# caller that only asks one of these packages for the decision is not listed.
+
+# The GitHub account that owns every path below.
+owner: '@VadimAlexeev0'
+
+security-core:
+  - name: Sign-in and device approval
+    paths:
+      - delorun/packages/home-auth/
+      - delorun/packages/contract-device-approval/
+      - delorun/packages/contract-oidc-passkeys/
+      - delorun/packages/contract-host-qualified-keys/
+      - delorun/packages/contract-admission/
+      - delorun/packages/reach/
+      - delorun/packages/contract-reach-providers/
+      - delorun/packages/contract-relay-protocol/
+      - delorun/apps/relay/
+      # The start token, the token-checked sockets and the home's protected files.
+      - delorun/packages/home/
+      # The devices.approve operation, and the channel token that tells the person at the computer from the Host.
+      - delorun/packages/home-process/
+      - delorun/apps/cli/src/devices/
+      - delorun/apps/cli/src/reach/
+      # Upstream's admission: the Authenticator seam, browser sessions, launch tokens and the API request fence.
+      - packages/client/connection/
+      - packages/host/webserver/
+      # What a signed-in principal other than the owner may call.
+      - packages/api/remote-access/
+
+  - name: What only the computer may do, and the tailnet rules
+    paths:
+      - delorun/packages/home-auth/src/computer-only.ts
+      - delorun/packages/home-auth/src/tailnet-peers.ts
+      - delorun/packages/reach/src/tailnet-peer.ts
+      # Which listener a request arrived on, and whether its Host is the computer's own.
+      - delorun/packages/home/src/arrival.ts
+      # The studio's own answer to "is this page at the computer", which only shows or hides controls.
+      - delorun/packages/bundle-local/src/client/at-computer.ts
+      - delorun/packages/desktop-home/
+
+  - name: Permission checks and consent
+    paths:
+      - packages/interaction/
+      - packages/credentials/
+      - delorun/packages/plugin-permission-defaults/
+      - delorun/packages/plugin-instruction-consent/
+      - delorun/packages/plugin-mcp-consent/
+      - delorun/packages/plugin-schedule-consent/
+      - delorun/packages/plugin-delegation-consent/
+      - delorun/packages/plugin-fetch-guard/
+      - delorun/packages/plugin-install-check/
+      # Where `delorun plugin` runs the install check, and refuses an install with a known critical advisory.
+      - delorun/apps/cli/src/plugin-install-check.ts
+      # Where a tool call's ask becomes an approval, and where it is drawn.
+      - packages/core/tools/src/pipeline.ts
+      - packages/client/ui-approval/
+      # Where every tool call enters that pipeline, directly or from a program; without these calls no tool asks.
+      - packages/core/tools/src/batch.ts
+      - packages/core/tool-executor-native/src/index.ts
+      - packages/core/tool-executor-ptc/src/index.ts
+      - packages/core/tool-executor-ptc/src/ptc.ts
+      # The upstream halves of the consents above: each asks its consent service and refuses without an answer.
+      - packages/fs/tool-fs/src/consent.ts
+      # Mounts the write consent on the file tools; without the call no write asks.
+      - packages/fs/tool-fs/src/index.ts
+      - packages/mcp/mcp-client/src/consent.ts
+      - packages/mcp/mcp-client/src/index.ts
+      - packages/schedule/schedule/src/runtime.ts
+      # Starts that runtime; without it no scheduled run asks.
+      - packages/schedule/schedule/src/index.ts
+      - packages/schedule/tool-schedule/src/index.ts
+      - packages/subagent/subagent/src/consent.ts
+      # Asks the delegation consent before an external subagent provider starts; without the call none asks.
+      - packages/subagent/subagent/src/index.ts
+      - packages/web/web-fetch-http/src/provider.ts
+      # Registers that provider with the fetch guard it asks on every hop.
+      - packages/web/web-fetch-http/src/index.ts
+      # The only code that starts Claude Code or Codex, after the consent, and its mount.
+      - delorun/packages/external-agents/src/gate.ts
+      - delorun/packages/external-agents/src/index.ts
+      # The main chat's ask before every tool call that is not read-only, and its mount.
+      - delorun/packages/plugin-main-chat/src/guard.ts
+      - delorun/packages/plugin-main-chat/src/index.ts
+      # A chat's grant to use the person's own browser, the tool that asks for it and refuses each browse call without
+      # it, and the mount of both.
+      - delorun/packages/browser-use-browse/src/grant.ts
+      - delorun/packages/browser-use-browse/src/tool.ts
+      - delorun/packages/browser-use-browse/src/index.ts
+
+  - name: The sandbox
+    paths:
+      - packages/sandbox/
+      - packages/shell/
+      - delorun/packages/supervisor/
+      - delorun/packages/contract-runtime-supervisor/
+      # The Landlock launcher a confined command starts through.
+      - native/system/packages/entry/
+      # How that launcher is built, and which binary each platform package ships as it.
+      - native/system/scripts/build.ts
+      - native/system/packages/*/prebuilds.json
+      # The file tools' confinement, and their refusal of the protected Delorun home.
+      - packages/fs/fs-sandbox/
+      - packages/fs/tool-fs/src/sandbox.ts
+      - packages/fs/tool-fs/src/read-target.ts
+      - packages/fs/tool-fs-search/src/search-core.ts
+      - packages/deliverables/tool-present/src/index.ts
+      # The protected home, denied sockets and read exemptions the sandbox receives, and the values they come from.
+      - delorun/apps/cli/src/sandbox-protection.ts
+      - delorun/packages/contract-home-layout/
+
+  - name: Protected plugin rows
+    paths:
+      - packages/boot/plugin-manager/
+      - packages/util/official-bundles/
+      # The profile layers that name Delorun's protected plugins and mount its guards and consents.
+      - delorun/packages/bundle-local/cordis.patch.yml
+      - delorun/packages/bundle-headless/cordis.patch.yml
+
+  - name: Update verification
+    paths:
+      - delorun/packages/release-verify/
+      - delorun/packages/release-formats/
+      - delorun/packages/runtime-store/
+      - delorun/packages/contract-release-manifest/
+      - delorun/packages/contract-release-log/
+      - delorun/apps/install/
+      - delorun/apps/npm-launcher/
+      # Plugin packs are verified against the release's signed packs file before they load.
+      - delorun/packages/plugin-packs/
+      # The root an update trusts, and the verdicts of `delorun verify`.
+      - delorun/apps/cli/src/update/trusted-root.ts
+      # Stops a start when the release log check fails, and lets it go on only when the check could not complete.
+      - delorun/apps/cli/src/update/release-check.ts
+      # Trusts the stored root only when the launcher's own roots lead to it.
+      - delorun/apps/cli/src/update/channel.ts
+      # Refuses every update and rollback when the root cannot be anchored on the launcher's roots.
+      - delorun/apps/cli/src/update/store-support.ts
+      - delorun/apps/cli/src/verify/
+
+  # Today the gate is where a change is approved and applied.
+  - name: The gate itself
+    paths:
+      - delorun/packages/changes/
+      - delorun/packages/plugin-changes/
+      - delorun/apps/cli/src/changes/
+      # The check before every recomposition of a running profile, which decides what code loads.
+      - packages/boot/hmr/src/index.ts
+      - delorun/security-core.yml
+
+owner-merge:
+  - name: Signing
+    paths:
+      - delorun/apps/release/
+      - delorun/apps/release-channel/
+
+  - name: The charter and the plan
+    paths:
+      - CHARTER.md
+      - PLAN.md
+
+  # How a vulnerability is reported, and who decides what merges.
+  - name: The security policy and governance
+    paths:
+      - SECURITY.md
+      - GOVERNANCE.md
+
+  - name: The agent rules
+    paths:
+      - '**/AGENTS.md'
+      - '**/CLAUDE.md'
+      - .agents/
+      - .claude/
+
+  - name: The workflows
+    paths:
+      - .github/workflows/
+
+  # The shake scenarios join this entry once they exist.
+  - name: The checks
+    paths:
+      - delorun/apps/tools/src/checks/
+      - delorun/apps/tools/src/run-checks.ts
+      - delorun/apps/tools/src/check-commits.ts
+      - delorun/apps/tools/src/check-fork-boundary.ts
+      - delorun/apps/tools/src/fork-boundary.ts
+      - delorun/apps/tools/src/security-core.ts
+      - delorun/apps/tools/tests/security-core.spec.ts
+      - delorun/apps/tools/tests/security-core.integration.spec.ts
+      # Runs git for every check above; a wrong file listing lets a missing path pass.
+      - delorun/apps/tools/src/git.ts
+      # Compares each security-class upstream file with the digest the ledger records, for the boundary check.
+      - delorun/apps/tools/src/ledger-digests.ts
+      - scripts/run-gates.ts
+      - scripts/verify-*.ts
+      # The hooks are the checks a change gets, so the files that install them are checks too.
+      - lefthook.yml
+      - delorun/lefthook.yml
+      - scripts/install-lefthook.mjs
+      - delorun/apps/tools/src/setup-worktree.ts
+      # The pre-commit hook's translation pairing check of the staged files.
+      - delorun/apps/tools/src/pairing-staged.ts
+      # Runs the lint, in the pre-commit hook and in the lint gate.
+      - scripts/run-oxlint.ts
+      # The pre-commit hook's refusal of a vendored source change without its manifest entry.
+      - scripts/check-vendor-manifest.sh
+      # The file-name check a workflow runs.
+      - scripts/check-expected-filenames.sh
+      - .oxlintrc.json
+      - .oxlintrc.staged.json
+      # Which specs run: a spec these leave out proves nothing.
+      - vitest.config.ts
+      - delorun/vitest.config.ts
+
+  # The named specs are the proofs in delorun/docs/security/fundamentals.md that no other path here covers.
+  - name: The denial tests
+    paths:
+      - '**/tests/denial/**'
+      - '**/*denial*.spec.ts'
+      - delorun/apps/cli/tests/setup/answers.spec.ts
+      - delorun/packages/archive/tests/consent.integration.spec.ts
+      - delorun/packages/bundle-local/tests/privacy-defaults.spec.ts
+      - delorun/packages/bundle-local/tests/protected-reads.integration.spec.ts
+      - delorun/packages/trash/tests/delete.integration.spec.ts
+      - delorun/packages/trash/tests/purge.integration.spec.ts
+      - packages/deliverables/tool-present/tests/present.spec.ts
+      - packages/fs/tool-fs/tests/integration.spec.ts
+      - packages/fs/tool-fs/tests/tools.spec.ts
+      - packages/mcp/mcp-client/tests/consent.spec.ts
+      - packages/schedule/schedule/tests/consent.spec.ts
+      - packages/schedule/tool-schedule/tests/consent.spec.ts
+
+  - name: The code-owners file
+    paths:
+      - .github/CODEOWNERS
+
+  # A lockfile changes with every dependency change, so this entry holds more than new dependencies.
+  - name: New third-party dependencies
+    paths:
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - patches/
+      - delorun/apps/docs/pnpm-lock.yaml
+      - delorun/apps/docs/pnpm-workspace.yaml
+      - delorun/apps/website/pnpm-lock.yaml
+      - delorun/apps/website/pnpm-workspace.yaml
+      - python/sdk/uv.lock
+      - scripts/dependency-catalog/package-lock.json

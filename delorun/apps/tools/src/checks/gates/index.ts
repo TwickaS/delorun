@@ -279,6 +279,13 @@ export function gatesFor(base: string): readonly GateCheck[] {
       command: [TSX, `${GATE_DIR}/fundamentals.ts`],
       inputs: FUNDAMENTALS_INPUTS,
     },
+    {
+      id: 'gates:security-core',
+      title: 'Every path of the security-core list exists, and .github/CODEOWNERS is what the list renders',
+      command: [TSX, 'delorun/apps/tools/src/security-core.ts', '--check'],
+      // A rename anywhere can remove a listed path, so every file is an input.
+      inputs: ['**/*'],
+    },
     ...UPSTREAM_GATES,
   ], readDebt())
 }
