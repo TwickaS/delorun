@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PassCache } from '../src/checks/cache.ts'
-import { checksToRun, concurrencyWithin, diskHeavy, fitRun, fitToGrant, givingBack, MIN_RUN_SLOTS, runDemand, withoutIdleNeeds } from '../src/checks/demand.ts'
+import { checksToRun, concurrencyWithin, diskHeavy, fitRun, fitToGrant, givingBack, MIN_RUN_SLOTS, runDemand, runShare, withoutIdleNeeds } from '../src/checks/demand.ts'
 import { ioPressure, overloadOf, parsePressure, pressureOf, readPressure } from '../src/checks/machine.ts'
 import type { Planned } from '../src/checks/plan.ts'
 import { budgetWarning, diskRotational, diskRunsFor, machineBudget, nodeSlotHost, privateSlotPaths, processAlive, processIsThread, processStart, processStartedAt, slotPaths } from '../src/checks/slot-host.ts'
 import { runPlan } from '../src/checks/run.ts'
-import { takeSlots, type SlotBudget, type SlotNeed } from '../src/checks/slots.ts'
+import { GRANT_ENV, grantFromEnv, takeSlots, type SlotBudget, type SlotNeed } from '../src/checks/slots.ts'
 import type { Unit } from '../src/checks/units.ts'
 import { runInherited, withSlots, type WrapperHost } from '../src/with-slots.ts'
 
@@ -304,6 +304,24 @@ describe('what a run asks for', () => {
     // Without a grant nothing is fitted, and the ceiling is the machine's less the cap.
     expect(fitRun([upstream], undefined, 20 * GIB, 0)).toEqual({ plan: [upstream], memoryBytes: 20 * GIB })
   })
+
+  it('plans a granted run inside its grant: a grant naming no memory stands for its slots\' share, the machine caps it and memory-backed temporary files come out of it', () => {
+    const plan = [check('tests:x', { command: ['vitest', '--maxWorkers=8'], cpus: 8 }), check('jsdoc')]
+    const machine = { cpus: 64, memoryBytes: budget.memoryBytes, budget, scratchBytes: 0 }
+    // A run without a grant plans on the whole machine.
+    expect(runShare(plan, undefined, machine)).toEqual({ plan, cpus: 64, memoryBytes: budget.memoryBytes })
+    const granted = runShare(plan, { slots: 6, memoryBytes: 3 * GIB }, machine)
+    expect(granted).toMatchObject({ cpus: 6, memoryBytes: 3 * GIB })
+    expect(granted.plan[0]?.command).toEqual(['vitest', '--maxWorkers=6'])
+    // A grant of 0 bytes stands for what the queue reserves for a request that declares no memory: its slots' share of the
+    // budget, here a quarter. A run never schedules inside 0 bytes.
+    expect(runShare(plan, { slots: 16, memoryBytes: 0 }, machine).memoryBytes).toBe(budget.memoryBytes / 4)
+    // A grant never lets a run schedule beyond the machine's run memory.
+    expect(runShare(plan, { slots: 4, memoryBytes: 64 * GIB }, machine).memoryBytes).toBe(budget.memoryBytes)
+    // Temporary files on a memory file system come out of the grant, and a run keeps at least 1 GiB.
+    expect(runShare(plan, { slots: 4, memoryBytes: 8 * GIB }, { ...machine, scratchBytes: 2 * GIB }).memoryBytes).toBe(6 * GIB)
+    expect(runShare(plan, { slots: 4, memoryBytes: 2 * GIB }, { ...machine, scratchBytes: 2 * GIB }).memoryBytes).toBe(GIB)
+  })
 })
 
 describe('a run that gives back its grant as its checks end', () => {
@@ -352,10 +370,10 @@ describe('the wrapper for ad-hoc commands', () => {
    * A wrapper host on a temporary budget whose runner records the command.
    * @returns the host and what it ran.
    */
-  function wrapper(): { host: WrapperHost, ran: Array<{ argv: readonly string[], slots: string | undefined }>, said: string[] } {
+  function wrapper(): { host: WrapperHost, ran: Array<{ argv: readonly string[], slots: string | undefined, grant: string | undefined }>, said: string[] } {
     const base = mkdtempSync(join(tmpdir(), 'delorun-with-slots-'))
     temporary.push(base)
-    const ran: Array<{ argv: readonly string[], slots: string | undefined }> = []
+    const ran: Array<{ argv: readonly string[], slots: string | undefined, grant: string | undefined }> = []
     const said: string[] = []
     const real = nodeSlotHost(line => { said.push(line) })
     let clock = 0
@@ -367,17 +385,41 @@ describe('the wrapper for ad-hoc commands', () => {
         paths: slotPaths(base, process.getuid?.() ?? -1),
         budget: { slots: 8, memoryBytes: 8 * GIB, diskRuns: 1 },
         env: { KEEP: '1' },
-        run: async (argv, env) => { ran.push({ argv, slots: env['DELORUN_SLOTS'] }); return 3 },
+        run: async (argv, env) => { ran.push({ argv, slots: env['DELORUN_SLOTS'], grant: env[GRANT_ENV] }); return 3 },
       },
     }
   }
 
-  it('takes the slots, runs the command with the grant in DELORUN_SLOTS and returns its status', async () => {
+  it('takes the slots, runs the command with the grant in DELORUN_SLOTS and DELORUN_CHECKS_GRANT and returns its status', async () => {
     const { host, ran, said } = wrapper()
     expect(await withSlots(['--slots', '2', '--disk', '--memory-gib', '1', '--', 'tsc', '-p', 'x\n'], host)).toBe(3)
-    expect(ran).toEqual([{ argv: ['tsc', '-p', 'x\n'], slots: '2' }])
+    expect(ran).toEqual([{ argv: ['tsc', '-p', 'x\n'], slots: '2', grant: `2:${String(GIB)}:3000` }])
     expect(said).toEqual(['with-slots: waited 3 s for 2 slots\n'])
     expect(readFileSync(join(host.paths.dir, `held-${String(process.pid)}.json`), 'utf8')).toContain('"label":"with-slots: tsc -p x "')
+  })
+
+  it('hands its grant down without a holder, and without --memory-gib the memory the queue holds for its slots, never 0', async () => {
+    const handed = async (args: readonly string[]): Promise<string | undefined> => {
+      const { host, ran } = wrapper()
+      await withSlots([...args, '--', 'x'], host)
+      return ran[0]?.grant
+    }
+    const grants = [await handed(['--slots', '2', '--memory-gib', '3']), await handed(['--slots', '2']), await handed(['--slots', '2', '--memory-gib', '0'])]
+    // Three fields and no holder, so no run the command starts may shrink the wrapper's grant (`grantHolder`).
+    for (const grant of grants) expect(grant).toMatch(/^2:\d+:\d+$/)
+    // The budget is 8 slots and 8 GiB: a declared figure is held as declared, and none is the slots' share, 1 GiB each.
+    expect(grants.map(grant => grantFromEnv(grant)?.memoryBytes)).toEqual([3 * GIB, 2 * GIB, 2 * GIB])
+  })
+
+  it('runs a pre-flight it starts inside its grant rather than the whole machine', async () => {
+    const { host, ran } = wrapper()
+    await withSlots(['--slots', '4', '--memory-gib', '3', '--', 'node_modules/.bin/tsx', 'delorun/apps/tools/src/run-checks.ts', '--preflight'], host)
+    // A pre-flight takes no slots of its own; it plans inside the grant it inherits (`run-checks.ts`).
+    const inherited = grantFromEnv(ran[0]?.grant)
+    const tsc = check('typecheck', { cpus: 4, memoryBytes: 4.5 * GIB })
+    const share = runShare([check('tests:x', { command: ['vitest', '--maxWorkers=8'], cpus: 8 }), tsc], inherited, { cpus: 8, memoryBytes: 8 * GIB, budget: host.budget, scratchBytes: 0 })
+    expect(share).toMatchObject({ cpus: 4, memoryBytes: 3 * GIB })
+    expect(share.plan.map(each => each.command)).toEqual([['vitest', '--maxWorkers=4'], ['x']])
   })
 
   it('takes four slots by default', async () => {

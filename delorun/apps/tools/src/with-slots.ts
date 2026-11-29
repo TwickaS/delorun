@@ -7,8 +7,10 @@
  * ```
  *
  * It waits first come, first served for `--slots` slots (default 4), takes a disk-heavy place with `--disk` (installs, builds,
- * the fork suite), runs the command with the grant in `DELORUN_SLOTS` (a test runner's worker count), releases the slots when
- * the command ends or the wrapper is interrupted, and exits with the command's status. While a machine hold is in force
+ * the fork suite), runs the command with the grant in `DELORUN_SLOTS` (a test runner's worker count) and in
+ * `DELORUN_CHECKS_GRANT` (the slots and memory the queue holds for it, so a `run-checks` it starts, such as a pre-flight, plans
+ * inside the grant rather than the whole machine), releases the slots when the command ends or the wrapper is interrupted,
+ * and exits with the command's status. While a machine hold is in force
  * (`run-checks --hold`) it waits, with the hold's reason in its wait report, unless its working directory is inside an allowed
  * worktree.
  *
@@ -23,7 +25,7 @@ import { parseArgs } from 'node:util'
 import { cgroupBudget, readPressure, runMemoryBytes } from './checks/machine.ts'
 import { gatePriority, type QueueHost } from './checks/run-queue.ts'
 import { diskRotational, machineBudget, nodeSlotHost, privateSlotPaths } from './checks/slot-host.ts'
-import { takeSlots, type SlotBudget, type SlotPaths } from './checks/slots.ts'
+import { GRANT_ENV, grantToEnv, takeSlots, type SlotBudget, type SlotPaths } from './checks/slots.ts'
 
 const GIB = 1024 ** 3
 /** The slots a command takes when `--slots` names no count. */
@@ -62,7 +64,10 @@ export async function withSlots(argv: readonly string[], host: WrapperHost): Pro
   if (positionals.length === 0) throw new Error('give the command after --, such as `-- node_modules/.bin/tsc -p delorun/apps/tools/tsconfig.json --noEmit`')
   const grant = await takeSlots(host.slots, host.paths, host.budget, { want: slots, min: slots, memoryBytes: memoryGiB * GIB, disk: values.disk, priority: gatePriority(host.env, false), label: `with-slots: ${positionals.join(' ').replace(/\s+/g, ' ').slice(0, 160)}`, ...host.cwd === undefined ? {} : { cwd: host.cwd } }, () => readPressure(name => readFileSync(name, 'utf8')))
   if (grant.waitedMs >= 1000) host.slots.say(`with-slots: waited ${String(Math.round(grant.waitedMs / 1000))} s for ${String(grant.slots)} slots\n`)
-  return host.run(positionals, { ...host.env, DELORUN_SLOTS: String(grant.slots) })
+  // The grant goes down without a holder: it covers the whole command, which may be more than one run, and a run it starts
+  // through `tsx` is not even its child, so no run shrinks it (`grantHolder`). Its memory is what the queue holds for this
+  // process: the declared figure, or the slots' share of the budget when `--memory-gib` names none, never 0.
+  return host.run(positionals, { ...host.env, DELORUN_SLOTS: String(grant.slots), [GRANT_ENV]: grantToEnv({ slots: grant.slots, memoryBytes: grant.memoryBytes, waitedMs: grant.waitedMs }) })
 }
 
 /**

@@ -64,7 +64,7 @@ import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } 
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBase, rangeBaseOverridden, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
 import { catalog, criticalPath, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
-import { checksToRun, fitRun, givingBack, runDemand, withoutIdleNeeds } from './checks/demand.ts'
+import { checksToRun, givingBack, runDemand, runShare, withoutIdleNeeds } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
 import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotGrant } from './checks/slots.ts'
@@ -742,11 +742,12 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     const child = spawnSync(command, args, { stdio: [pushInput === undefined ? 'inherit' : 'pipe', 'inherit', 'inherit'], env: { ...env, [IN_SCOPE]: '1', ...grant === undefined ? {} : { [GRANT_ENV]: grantToEnv(holder === undefined ? grant : { ...grant, holder }) } }, ...pushInput === undefined ? {} : { input: pushInput } })
     return child.status ?? 1
   }
-  const runCpus = grant?.slots ?? cpus
-  // A granted run fits its test runners to its slots and its memory, and schedules its checks inside that share.
-  const fitted = fitRun(plan, grant, memory, place.capBytes)
-  plan = [...fitted.plan]
-  const runMemory = fitted.memoryBytes
+  // A granted run, a pre-flight inside `with-slots.ts` included, fits its test runners to its slots and its memory, and
+  // schedules its checks inside that share, less what temporary files on a memory file system take.
+  const share = runShare(plan, grant, { cpus, memoryBytes: memory, budget: slotBudget, scratchBytes: place.capBytes })
+  plan = share.plan
+  const runCpus = share.cpus
+  const runMemory = share.memoryBytes
   const ioAtStart = ioPressure(name => readFileSync(name, 'utf8'))
   // A gate that ran while this run waited for the lock may have recorded the tree, so the record is read again here.
   const startState = treeRecordsOn ? treeState(root, rangeRef) : undefined
