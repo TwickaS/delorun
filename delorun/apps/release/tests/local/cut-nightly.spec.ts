@@ -1,13 +1,117 @@
 /**
- * The `cut-nightly.ts` command line, version rule and plan: a nightly is `1.0.0-nightly.<n>` and nothing else, the next
- * one is one above the highest in the channel folder, a repeat, a gap and a channel that holds anything but nightlies
- * are refused, and the plan has no changelog, notes-assembly or tagging step.
+ * The `cut-nightly.ts` command line, version rule, plan and refusals: a nightly is `1.0.0-nightly.<n>` and nothing
+ * else, the next one is one above the highest in the channel folder and the signer state, a repeat, a gap and a channel
+ * that holds anything but nightlies are refused, and the plan has no changelog, notes-assembly or tagging step. Before
+ * anything runs, a signer state of a preview or candidate, an unreadable state, a production root and
+ * `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check unless it names the closure this
+ * command built and stamped at the checked commit. Git, the log probe, the closure build and the signing are stood in.
  */
-import { describe, expect, it } from 'vitest'
-import { main, nextNightly, nightlyNumber, nightlyRefusal, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan } from '../../scripts/cut-nightly.ts'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import { describe, expect, it, type TestContext } from 'vitest'
+import { RELEASE_SCHEMAS } from '@delorun/contract-release-manifest'
+import { PRODUCTION_KEYS_PATH, PRODUCTION_KEYS_SCHEMA } from '../../src/local/production-keys.ts'
+import { builtClosureDirectory, closureStampPath, cutNightly, main, nextNightly, nightlyNumber, nightlyRefusal, nightlyRefusedRoots, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan, readClosureStamp, refusedRootProblem, type NightlyDeps } from '../../scripts/cut-nightly.ts'
 import { PUBLIC_LOG } from '../../scripts/cut-rc.ts'
+import { REPO, scratch } from '../support.ts'
 
 const BASE = ['--version', '1.0.0-nightly.3', '--channel', '/n/channel', '--state', '/k/state.json', '--keys', '/k', '--root', '/k/1.root.json', '--commit', 'abc123']
+
+/** The commit the stand-in git resolves `--commit` to by default. */
+const RESOLVED = 'a'.repeat(40)
+
+/** A scratch nightly setup with stand-ins for every command, and a `cut` that runs `cutNightly` against it. */
+interface Harness {
+  readonly keys: string
+  readonly root: string
+  readonly state: string
+  readonly work: string
+  readonly repository: string
+  readonly lines: string[]
+  /** Each command run, as `git <subcommand>` or `tsx <script file name>`. */
+  readonly ran: string[]
+  /** The arguments of each `build-closure.ts` and `local-release.ts` run, by script file name. */
+  readonly args: Array<{ readonly script: string, readonly args: readonly string[] }>
+  /**
+   * Cut `1.0.0-nightly.1` (or `version`), with the stand-in git resolving `--commit main` to `commit`; the stand-in
+   * signing always fails, so no cut reaches the verification.
+   */
+  cut(extra?: readonly string[], options?: { readonly commit?: string, readonly version?: string }): Promise<number>
+}
+
+/**
+ * Make a scratch setup: empty key files, a root file, a repository holding an empty production-keys registry, no
+ * signer state and no channel folder.
+ * @param test - the running test.
+ * @returns the harness.
+ */
+function harness(test: TestContext): Harness {
+  const directory = scratch(test)
+  const keys = join(directory, 'keys')
+  mkdirSync(keys)
+  for (const key of ['targets.pem', 'timestamp.pem']) writeFileSync(join(keys, key), '')
+  const root = join(keys, '1.root.json')
+  writeFileSync(root, '{"a nightly root":1}\n')
+  const repository = join(directory, 'repository')
+  mkdirSync(dirname(join(repository, PRODUCTION_KEYS_PATH)), { recursive: true })
+  writeFileSync(join(repository, PRODUCTION_KEYS_PATH), registry([]))
+  const state = join(keys, 'state.json')
+  const work = join(directory, 'work')
+  const lines: string[] = []
+  const ran: string[] = []
+  const args: Array<{ readonly script: string, readonly args: readonly string[] }> = []
+  const cut = async (extra: readonly string[] = [], options: { readonly commit?: string, readonly version?: string } = {}): Promise<number> => {
+    const commit = options.commit ?? RESOLVED
+    const request = parseNightlyArgs(['--version', options.version ?? '1.0.0-nightly.1', '--channel', join(directory, 'channel'), '--state', state, '--keys', keys, '--root', root, '--commit', 'main', '--work', work, ...extra])
+    const deps: NightlyDeps = {
+      repository,
+      say: line => lines.push(line),
+      now: () => 0,
+      clearStages: () => [],
+      run: async (command, commandArgs) => {
+        if (command === 'git') {
+          ran.push(`git ${commandArgs[0] ?? ''}`)
+          return { status: 0, stdout: commandArgs[0] === 'status' || commandArgs[0] === 'merge-base' ? '' : `${commit}\n` }
+        }
+        const script = basename(commandArgs[0] ?? '')
+        ran.push(`tsx ${script}`)
+        args.push({ script, args: [...commandArgs] })
+        if (script === 'build-closure.ts') {
+          const out = commandArgs[commandArgs.indexOf('--out') + 1]!
+          mkdirSync(out, { recursive: true })
+          const version = commandArgs[commandArgs.indexOf('--version') + 1]!
+          writeFileSync(join(out, `delorun-${version}-linux-x64.tar.gz`), `the closure of ${version} at ${commit}\n`)
+          writeFileSync(join(out, `delorun-${version}-linux-x64.files.json`), '{}\n')
+        }
+        return { status: script === 'local-release.ts' ? 1 : 0, stdout: '' }
+      },
+    }
+    return (await cutNightly(request, deps)).code
+  }
+  return { keys, root, state, work, repository, lines, ran, args, cut }
+}
+
+/**
+ * A production-keys registry.
+ * @param roots - the SHA-256 of each production root file.
+ * @returns the registry text.
+ */
+function registry(roots: readonly string[]): string {
+  return `${JSON.stringify({ schema: PRODUCTION_KEYS_SCHEMA, roots: roots.map((sha256, index) => ({ version: index + 1, sha256 })), keyids: [] })}\n`
+}
+
+/**
+ * Write a timestamp signer state whose last timestamp names a release on both channels. The timestamp is unsigned:
+ * the cut reads the release it names and verifies nothing.
+ * @param path - the state file.
+ * @param release - the release.
+ */
+function writeState(path: string, release: string): void {
+  const pointer = { release, manifest: { name: `delorun-${release}.manifest.json`, length: 1, sha256: 'b'.repeat(64) } }
+  const timestamp = Buffer.from(`${JSON.stringify({ signed: { schema: RELEASE_SCHEMAS.timestamp, version: 2, issued: '2026-11-28T00:00:00Z', expires: '2026-11-29T00:00:00Z', root: { version: 1, sha256: 'a'.repeat(64) }, channels: { stable: pointer, beta: pointer } }, signatures: [] })}\n`)
+  writeFileSync(path, `${JSON.stringify({ schema: 'delorun.release-timestamp-state/1', root: { version: 1, sha256: 'a'.repeat(64) }, timestamp: { version: 2, sha256: createHash('sha256').update(timestamp).digest('hex'), file: timestamp.toString('base64') } })}\n`)
+}
 
 /**
  * The base command line with one flag's value replaced.
@@ -80,9 +184,17 @@ describe('cut-nightly arguments', () => {
 
   it('builds artifacts for the public log by default, on Linux x64, with the public log\'s endpoints and no notes', () => {
     const request = parseNightlyArgs(BASE)
-    expect(request).toMatchObject({ version: '1.0.0-nightly.3', number: 3, channel: '/n/channel', work: '/n', artifacts: 'build', platforms: ['linux-x64'], log: PUBLIC_LOG, notes: undefined, summary: 'Nightly 3.', allowBuilderPaths: false, dryRun: false })
+    expect(request).toMatchObject({ version: '1.0.0-nightly.3', number: 3, channel: '/n/channel', work: '/n', artifacts: 'build', platforms: ['linux-x64'], log: PUBLIC_LOG, notes: undefined, summary: 'Nightly 3.', dryRun: false })
+    expect(request).not.toHaveProperty('allowBuilderPaths')
     expect(nightlyReleaseArgs(request)).not.toContain('--notes')
     expect(nightlyReleaseArgs(request)).not.toContain('--allow-builder-paths')
+    expect(nightlyReleaseArgs(parseNightlyArgs([...BASE, '--artifacts', 'existing']))).not.toContain('--allow-builder-paths')
+  })
+
+  it('refuses --allow-builder-paths with exit 2, before anything runs, because every nightly is written to the public log', async () => {
+    expect(() => parseNightlyArgs([...BASE, '--allow-builder-paths'])).toThrow('--allow-builder-paths is not taken by a nightly: every nightly is written to the public log, and a release there names none of the building user\'s paths')
+    expect(() => parseNightlyArgs([...BASE, '--artifacts', 'existing', '--allow-builder-paths'])).toThrow('--allow-builder-paths is not taken by a nightly')
+    expect(await main([...BASE, '--allow-builder-paths'])).toBe(2)
   })
 
   it('passes the notes file and the whole root chain, oldest first, to signing', () => {
@@ -115,11 +227,24 @@ describe('the cut-nightly plan', () => {
     expect(steps.flatMap(step => step.commands).join('\n')).not.toContain('assemble.ts')
   })
 
-  it('skips the build with --closures-from, and signs what that directory holds', () => {
-    const request = parseNightlyArgs([...BASE, '--closures-from', '/built'])
-    expect(nightlySteps(request).map(step => step.id)).toEqual(['tree', 'probe', 'sign', 'verify'])
+  it('builds into closure-<version> in the work directory and stamps it, beside the directory and not in it', () => {
+    const request = parseNightlyArgs(BASE)
+    expect(builtClosureDirectory(request)).toBe('/n/closure-1.0.0-nightly.3')
+    expect(closureStampPath(request)).toBe('/n/closure-1.0.0-nightly.3.built.json')
+    expect(nightlySteps(request).find(step => step.id === 'closure')!.commands).toEqual([
+      'remove /n/closure-1.0.0-nightly.3 and /n/closure-1.0.0-nightly.3.built.json',
+      expect.stringContaining('build-closure.ts --version 1.0.0-nightly.3 --commit abc123 --out /n/closure-1.0.0-nightly.3'),
+      'write /n/closure-1.0.0-nightly.3.built.json',
+    ])
+  })
+
+  it('skips the build with --closures-from, checks that directory against its stamp at the tree check, and signs what it holds', () => {
+    const request = parseNightlyArgs([...BASE, '--closures-from', '/n/closure-1.0.0-nightly.3'])
+    const steps = nightlySteps(request)
+    expect(steps.map(step => step.id)).toEqual(['tree', 'probe', 'sign', 'verify'])
+    expect(steps[0]!.commands.at(-1)).toBe('check that /n/closure-1.0.0-nightly.3 is /n/closure-1.0.0-nightly.3 and holds exactly the files /n/closure-1.0.0-nightly.3.built.json records for 1.0.0-nightly.3 at the checked commit')
     const args = nightlyReleaseArgs(request)
-    expect(args.slice(args.indexOf('--closures-from'), args.indexOf('--closures-from') + 2)).toEqual(['--closures-from', '/built'])
+    expect(args.slice(args.indexOf('--closures-from'), args.indexOf('--closures-from') + 2)).toEqual(['--closures-from', '/n/closure-1.0.0-nightly.3'])
   })
 
   it('prints the plan with key files by path only, and what is left to the owner: no tag, the origin and the launcher build', () => {
@@ -131,5 +256,162 @@ describe('the cut-nightly plan', () => {
     expect(text).toContain('npm-launcher/src/build.ts --root /k/1.root.json --channel-origin <nightly origin> --out <dir>')
     expect(text).not.toContain('git tag')
     expect(text).not.toContain('PRIVATE KEY')
+  })
+})
+
+describe('the nightly\'s own signer state', () => {
+  it.for(['0.1.0-preview.4', '1.0.0-rc.1'])('refuses a --state whose last timestamp names %s, before anything runs', async (release, test) => {
+    const { state, work, lines, ran, cut } = harness(test)
+    writeState(state, release)
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: the timestamp signer's state ${state} last signed ${release}, which is not a nightly; the nightly's root, keys and state are never a preview's or a release candidate's`)
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+  })
+
+  it('refuses a --state that exists and does not read, and one whose last timestamp does not read, before anything runs', async (test) => {
+    const { state, lines, ran, cut } = harness(test)
+    writeFileSync(state, 'not a signer state\n')
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: the timestamp signer's state ${state} does not read (`)
+    const notTimestamp = Buffer.from('{}\n')
+    writeFileSync(state, `${JSON.stringify({ schema: 'delorun.release-timestamp-state/1', root: { version: 1, sha256: 'a'.repeat(64) }, timestamp: { version: 2, sha256: createHash('sha256').update(notTimestamp).digest('hex'), file: notTimestamp.toString('base64') } })}\n`)
+    lines.length = 0
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`the timestamp signer's state ${state} does not read (timestamp file:`)
+    expect(ran).toEqual([])
+  })
+
+  it('refuses the number the state last signed when the channel folder is empty, before anything runs, and takes the next one', async (test) => {
+    const { state, lines, ran, cut } = harness(test)
+    writeState(state, '1.0.0-nightly.1')
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`the channel already holds 1.0.0-nightly.1; a signed version is never signed again, and the next nightly is 1.0.0-nightly.2; 1.0.0-nightly.1 is the release the timestamp signer's state ${state} last signed`)
+    expect(await cut([], { version: '1.0.0-nightly.3' })).toBe(1)
+    expect(lines.join('\n')).toContain('the next is 1.0.0-nightly.2, not 1.0.0-nightly.3')
+    expect(ran).toEqual([])
+    expect(await cut([], { version: '1.0.0-nightly.2' })).toBe(1)
+    expect(ran[0]).toBe('git rev-parse')
+  })
+})
+
+describe('the nightly\'s own root', () => {
+  it('names the first --root file whose digest is a refused root\'s, and passes every other', () => {
+    const roots = [{ path: '/k/1.root.json', sha256: 'c'.repeat(64) }, { path: '/k/2.root.json', sha256: 'd'.repeat(64) }]
+    const refused = [{ sha256: 'd'.repeat(64), what: 'the pinned preview root' }]
+    expect(refusedRootProblem(roots, refused)).toBe(`/k/2.root.json is the pinned preview root (SHA-256 ${'d'.repeat(64)}); a nightly is signed under the nightly's own root only`)
+    expect(refusedRootProblem(roots.slice(0, 1), refused)).toBeUndefined()
+    expect(refusedRootProblem(roots, [])).toBeUndefined()
+  })
+
+  it('refuses every production root delorun/release/production-keys.json lists, the registry local-release.ts reads', (test) => {
+    const { repository } = harness(test)
+    writeFileSync(join(repository, PRODUCTION_KEYS_PATH), registry(['e'.repeat(64), 'f'.repeat(64)]))
+    expect(nightlyRefusedRoots(repository)).toEqual([
+      { sha256: 'e'.repeat(64), what: 'a production root that delorun/release/production-keys.json lists' },
+      { sha256: 'f'.repeat(64), what: 'a production root that delorun/release/production-keys.json lists' },
+    ])
+    expect(nightlyRefusedRoots(REPO).map(root => root.sha256)).toEqual([])
+  })
+
+  it('refuses a --root that the production-keys registry lists, before anything runs', async (test) => {
+    const { repository, root, work, lines, ran, cut } = harness(test)
+    const digest = createHash('sha256').update('{"a nightly root":1}\n').digest('hex')
+    writeFileSync(join(repository, PRODUCTION_KEYS_PATH), registry([digest]))
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${root} is a production root that delorun/release/production-keys.json lists (SHA-256 ${digest}); a nightly is signed under the nightly's own root only`)
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+  })
+
+  it('refuses when the production-keys registry does not read, before anything runs', async (test) => {
+    const { repository, lines, ran, cut } = harness(test)
+    writeFileSync(join(repository, PRODUCTION_KEYS_PATH), '{}\n')
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${join(repository, PRODUCTION_KEYS_PATH)} does not read`)
+    expect(ran).toEqual([])
+  })
+})
+
+describe('a closure the nightly signs', () => {
+  const TREE = ['git rev-parse', 'git rev-parse', 'git status', 'git merge-base']
+
+  it('passes the checked commit, not the name given, to the build with --artifacts existing', async (test) => {
+    const { args, cut } = harness(test)
+    expect(await cut(['--artifacts', 'existing'])).toBe(1)
+    const build = args.find(run => run.script === 'build-closure.ts')!.args
+    expect(build.slice(build.indexOf('--commit'), build.indexOf('--commit') + 2)).toEqual(['--commit', RESOLVED])
+    expect(build.slice(build.indexOf('--artifacts'), build.indexOf('--artifacts') + 2)).toEqual(['--artifacts', 'existing'])
+  })
+
+  it('stamps its own build, and signs it again with --closures-from at the same commit', async (test) => {
+    const { work, lines, ran, args, cut } = harness(test)
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain('signing or logging failed; the channel still serves what it served')
+    expect(lines.join('\n')).toContain(`otherwise run again at ${RESOLVED} with --closures-from ${join(work, 'closure-1.0.0-nightly.1')}`)
+    const stamp = readClosureStamp(readFileSync(join(work, 'closure-1.0.0-nightly.1.built.json')))
+    expect(stamp).toMatchObject({ version: '1.0.0-nightly.1', commit: RESOLVED })
+    expect(stamp.files.map(file => file.name)).toEqual(['delorun-1.0.0-nightly.1-linux-x64.files.json', 'delorun-1.0.0-nightly.1-linux-x64.tar.gz'])
+    const before = ran.length
+    expect(await cut(['--closures-from', join(work, 'closure-1.0.0-nightly.1')])).toBe(1)
+    expect(ran.slice(before)).toEqual([...TREE, 'tsx probe-log.ts', 'tsx local-release.ts'])
+    const signing = args.at(-1)!.args
+    expect(signing.slice(signing.indexOf('--closures-from'), signing.indexOf('--closures-from') + 2)).toEqual(['--closures-from', join(work, 'closure-1.0.0-nightly.1')])
+    expect(signing.slice(signing.indexOf('--commit'), signing.indexOf('--commit') + 2)).toEqual(['--commit', RESOLVED])
+  })
+
+  it('refuses --closures-from with no stamp, at the tree check, before the log is asked anything', async (test) => {
+    const { work, lines, ran, cut } = harness(test)
+    expect(await cut()).toBe(1)
+    rmSync(join(work, 'closure-1.0.0-nightly.1.built.json'))
+    const before = ran.length
+    expect(await cut(['--closures-from', join(work, 'closure-1.0.0-nightly.1')])).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped at step 1: ${join(work, 'closure-1.0.0-nightly.1.built.json')} does not exist, so nothing records that this command built ${join(work, 'closure-1.0.0-nightly.1')} at ${RESOLVED}`)
+    expect(ran.slice(before)).toEqual(TREE)
+  })
+
+  it('refuses --closures-from whose stamp names another commit', async (test) => {
+    const { work, lines, ran, cut } = harness(test)
+    expect(await cut([], { commit: 'b'.repeat(40) })).toBe(1)
+    const before = ran.length
+    expect(await cut(['--closures-from', join(work, 'closure-1.0.0-nightly.1')])).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped at step 1: ${join(work, 'closure-1.0.0-nightly.1')} was built at ${'b'.repeat(40)}, not at the checked commit ${RESOLVED}`)
+    expect(ran.slice(before)).toEqual(TREE)
+  })
+
+  it('refuses --closures-from whose directory holds a changed file, or has lost one', async (test) => {
+    const { work, lines, ran, cut } = harness(test)
+    expect(await cut()).toBe(1)
+    const closure = join(work, 'closure-1.0.0-nightly.1')
+    writeFileSync(join(closure, 'delorun-1.0.0-nightly.1-linux-x64.tar.gz'), 'another closure\n')
+    const before = ran.length
+    expect(await cut(['--closures-from', closure])).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped at step 1: ${closure} is not the closure this command built at ${RESOLVED}: delorun-1.0.0-nightly.1-linux-x64.tar.gz has changed`)
+    rmSync(join(closure, 'delorun-1.0.0-nightly.1-linux-x64.files.json'))
+    expect(await cut(['--closures-from', closure])).toBe(1)
+    expect(lines.join('\n')).toContain('delorun-1.0.0-nightly.1-linux-x64.files.json is missing; delorun-1.0.0-nightly.1-linux-x64.tar.gz has changed')
+    expect(ran.slice(before)).toEqual([...TREE, ...TREE])
+  })
+
+  it('refuses --closures-from whose directory holds a file the stamp does not list', async (test) => {
+    const { work, lines, ran, cut } = harness(test)
+    expect(await cut()).toBe(1)
+    const closure = join(work, 'closure-1.0.0-nightly.1')
+    writeFileSync(join(closure, 'delorun-1.0.0-nightly.1-darwin-arm64.tar.gz'), 'a closure from elsewhere\n')
+    const before = ran.length
+    expect(await cut(['--closures-from', closure])).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped at step 1: ${closure} is not the closure this command built at ${RESOLVED}: delorun-1.0.0-nightly.1-darwin-arm64.tar.gz is not in the stamp`)
+    expect(ran.slice(before)).toEqual(TREE)
+  })
+
+  it('refuses --closures-from that names another directory, even one holding the same files', async (test) => {
+    const { work, lines, ran, cut } = harness(test)
+    expect(await cut()).toBe(1)
+    const copy = join(dirname(work), 'copied-closure')
+    cpSync(join(work, 'closure-1.0.0-nightly.1'), copy, { recursive: true })
+    const before = ran.length
+    expect(await cut(['--closures-from', copy])).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped at step 1: --closures-from ${copy} is not ${join(work, 'closure-1.0.0-nightly.1')}, the directory this command builds the closure into; a nightly signs only a closure this command built at the checked commit`)
+    expect(ran.slice(before)).toEqual(TREE)
   })
 })

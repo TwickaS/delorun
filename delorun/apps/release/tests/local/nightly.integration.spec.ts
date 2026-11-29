@@ -5,7 +5,9 @@
  * origin installs `.1` into a scratch home, which then updates to `.2` through the updater's own channel, store and
  * root anchor. A launcher with production roots and a launcher built with another root both refuse the nightly.
  *
- * Git and the closure build are stood in; signing runs the real `local-release.ts`. The update runs the release
+ * Git and the closure build are stood in: the stand-in build writes a fixture closure where `build-closure.ts` would,
+ * and the cut stamps it as its own; signing runs the real `local-release.ts`, and a cut whose signing failed signs its
+ * stamped closure again with `--closures-from`. The update runs the release
  * channel `delorun update` opens (`homeReleaseChannel`), the launcher's root anchor and the home's runtime store; the
  * home process, the update report and the health check around them are not started, because the fixture runtime only
  * prints its version.
@@ -15,6 +17,7 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
+import { builderNeedles, currentBuilder } from '@delorun/release-formats/gate/home-paths'
 import { tilesTransport } from '@delorun/release-verify/transport'
 import { HomeRuntimeStore, parseRuntimeVersion, RuntimeStore, type UpdateInstallEvent } from '@delorun/runtime-store'
 import { homeReleaseChannel } from '../../../cli/src/update/channel.ts'
@@ -30,6 +33,9 @@ import { REPO, scratch } from '../support.ts'
 import { fixtureClosure, keyFile, serveChannel, serveLog, trust, type Trust } from './support.ts'
 
 const NOTES = 'Merged since nightly 1:\n- The studio opens faster.\n'
+
+/** Whether this process's Node path, which the fixture closure names, holds the building user's home or user name. */
+const FIXTURE_NAMES_BUILDER = builderNeedles(currentBuilder()).some(needle => Buffer.from(process.execPath).includes(needle.bytes))
 
 /** The variable a launcher names its shipped roots in, as contract C1's launch protocol defines it. */
 const LAUNCHER_ROOTS_ENV = 'DELORUN_LAUNCHER_ROOTS'
@@ -52,6 +58,8 @@ interface CutOptions {
   readonly failing?: string
   /** Run after the signing step has written the nightly into the channel, before the cut verifies it. */
   readonly afterSign?: () => void
+  /** Flags added to the command line. */
+  readonly extra?: readonly string[]
 }
 
 /** A scratch nightly channel with a test nightly root and keys, and a `cut` that signs one fixture nightly into it. */
@@ -68,6 +76,8 @@ interface Cutter {
   readonly ran: string[]
   /** The arguments of every `git` command the cut ran. */
   readonly git: string[][]
+  /** The arguments of every closure build the cut ran. */
+  readonly builds: string[][]
   /** The commit the cuts name, this checkout's `HEAD`. */
   readonly head: string
   cut(version: string, options?: CutOptions): Promise<number>
@@ -94,25 +104,23 @@ async function cutter(test: TestContext): Promise<Cutter> {
   const lines: string[] = []
   const ran: string[] = []
   const git: string[][] = []
+  const builds: string[][] = []
   const head = await new Promise<string>((done, failed) => execFile('git', ['rev-parse', 'HEAD'], { cwd: REPO }, (error, stdout) => error === null ? done(stdout.trim()) : failed(error)))
 
   const cut = async (version: string, options: CutOptions = {}): Promise<number> => {
-    const closures = join(directory, `closure-${version}`)
-    rmSync(closures, { recursive: true, force: true })
-    mkdirSync(closures)
-    await fixtureClosure(test, version, { entrySuffix: options.entry ?? '' })(closures)
     const notes = join(directory, `notes-${version}.txt`)
     if (options.notes !== undefined) writeFileSync(notes, options.notes)
     const request = parseNightlyArgs([
       '--version', version, '--channel', channel, '--state', join(keys, 'state.json'), '--keys', keys, ...(options.roots ?? [root]).flatMap(path => ['--root', path]),
-      '--commit', head, '--work', join(directory, 'work'), '--closures-from', closures, ...options.notes === undefined ? [] : ['--notes', notes],
-      // The fixture closure names this process's Node, which may lie under the real user's home.
-      '--log-submit', log.endpoints.submit, '--log-checkpoint', log.endpoints.checkpoint, '--log-tiles', log.endpoints.tiles, '--log-poll-seconds', '0', '--allow-builder-paths',
+      '--commit', head, '--work', join(directory, 'work'), ...options.notes === undefined ? [] : ['--notes', notes],
+      '--log-submit', log.endpoints.submit, '--log-checkpoint', log.endpoints.checkpoint, '--log-tiles', log.endpoints.tiles, '--log-poll-seconds', '0', ...options.extra ?? [],
     ])
     const deps: NightlyDeps = {
       repository: REPO,
       say: line => lines.push(line),
       now: () => Date.now(),
+      // The fixed build root is this machine's, so a spec clears nothing there.
+      clearStages: () => [],
       run: (command, args, logFile) => new Promise<RunResult>((done) => {
         appendFileSync(logFile, `$ ${command} ${args.join(' ')}\n`)
         ran.push(`${command === 'git' ? 'git' : 'tsx'} ${args[0] ?? ''}`)
@@ -127,7 +135,20 @@ async function cutter(test: TestContext): Promise<Cutter> {
           done({ status: 1, stdout: '' })
           return
         }
-        execFile(command, [...args], { cwd: REPO, env: { ...process.env, CI: '' } }, (error, stdout, stderr) => {
+        if (args[0]?.endsWith('build-closure.ts') === true) {
+          builds.push([...args])
+          const out = args[args.indexOf('--out') + 1]!
+          mkdirSync(out, { recursive: true })
+          fixtureClosure(test, version, { entrySuffix: options.entry ?? '' })(out).then(() => done({ status: 0, stdout: '' }), (error: unknown) => {
+            appendFileSync(logFile, `the stand-in closure build failed: ${String(error)}\n`)
+            done({ status: 1, stdout: '' })
+          })
+          return
+        }
+        // The fixture closure's Node launcher names this process's Node. Where that lies under the building user's home,
+        // the stand-in adds --allow-builder-paths, which the nightly command itself never passes.
+        const signing = args[0]?.endsWith('local-release.ts') === true && FIXTURE_NAMES_BUILDER ? [...args, '--allow-builder-paths'] : args
+        execFile(command, [...signing], { cwd: REPO, env: { ...process.env, CI: '' } }, (error, stdout, stderr) => {
           appendFileSync(logFile, stdout + stderr)
           if (error === null && args[0]?.endsWith('local-release.ts') === true) options.afterSign?.()
           done({ status: error === null ? 0 : typeof error.code === 'number' ? error.code : null, stdout })
@@ -136,7 +157,7 @@ async function cutter(test: TestContext): Promise<Cutter> {
     }
     return (await cutNightly(request, deps)).code
   }
-  return { directory, channel, keys, root, trusted, logOrigin: log.origin, lines, ran, git, head, cut }
+  return { directory, channel, keys, root, trusted, logOrigin: log.origin, lines, ran, git, builds, head, cut }
 }
 
 /** A finished child process. */
@@ -166,7 +187,7 @@ const now = (): number => Math.floor(Date.now() / 1000)
 
 describe('cutting nightlies', () => {
   it('signs, logs and verifies .1 and .2 under the nightly root, keeps .1 offered, and signs notes only when given', async (test) => {
-    const { channel, directory, lines, ran, git, head, cut } = await cutter(test)
+    const { channel, directory, lines, ran, git, builds, head, cut } = await cutter(test)
     expect(await cut('1.0.0-nightly.1')).toBe(0)
     expect(git.find(args => args[0] === 'merge-base')).toEqual(['merge-base', '--is-ancestor', head, 'origin/main'])
     const first = verifyChannel(channel, '1.0.0-nightly.1', now())
@@ -178,9 +199,15 @@ describe('cutting nightlies', () => {
     expect(second.others).toEqual(['1.0.0-nightly.1'])
     expect(second.timestampVersion).toBeGreaterThan(first.timestampVersion)
 
-    // No changelog, notes assembly, tag or smoke: git checks, the log probe and the signing, twice.
-    const once = ['git rev-parse', 'git rev-parse', 'git status', 'git merge-base', 'tsx delorun/apps/release/scripts/probe-log.ts', 'tsx delorun/apps/release/src/local-release.ts']
+    // No changelog, notes assembly, tag or smoke: git checks, the log probe, the closure build and the signing, twice.
+    const once = ['git rev-parse', 'git rev-parse', 'git status', 'git merge-base', 'tsx delorun/apps/release/scripts/probe-log.ts', 'tsx delorun/apps/release/src/build-closure.ts', 'tsx delorun/apps/release/src/local-release.ts']
     expect(ran).toEqual([...once, ...once])
+    // The closure is built at the commit the tree check resolved, into the directory the cut stamps and signs from.
+    expect(builds.map(args => args.slice(args.indexOf('--commit'), args.indexOf('--commit') + 4))).toEqual([
+      ['--commit', head, '--out', join(directory, 'work', 'closure-1.0.0-nightly.1')],
+      ['--commit', head, '--out', join(directory, 'work', 'closure-1.0.0-nightly.2')],
+    ])
+    expect(existsSync(join(directory, 'work', 'closure-1.0.0-nightly.2.built.json'))).toBe(true)
     expect(lines.join('\n')).toContain('Not done by this command:')
     expect(lines.join('\n')).not.toContain('git tag')
     expect(readFileSync(join(directory, 'work', 'cut-nightly-1.0.0-nightly.2.log'), 'utf8')).not.toContain('PRIVATE KEY')
@@ -245,6 +272,19 @@ describe('cutting nightlies', () => {
     expect(await cut('1.0.0-nightly.1', { failing: 'local-release.ts' })).toBe(1)
     expect(lines.join('\n')).toContain('signing or logging failed; the channel still serves what it served')
     expect(existsSync(join(channel, 'timestamp.json'))).toBe(false)
+  }, 120_000)
+
+  it('signs the closure it built and stamped with --closures-from after its signing failed, and builds nothing again', async (test) => {
+    const { channel, directory, lines, ran, builds, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.1', { failing: 'local-release.ts' })).toBe(1)
+    const closure = join(directory, 'work', 'closure-1.0.0-nightly.1')
+    expect(lines.join('\n')).toContain(`with --closures-from ${closure}, which signs the closure this command built and stamped`)
+    expect(builds).toHaveLength(1)
+    const before = ran.length
+    expect(await cut('1.0.0-nightly.1', { extra: ['--closures-from', closure] })).toBe(0)
+    expect(ran.slice(before)).toEqual(['git rev-parse', 'git rev-parse', 'git status', 'git merge-base', 'tsx delorun/apps/release/scripts/probe-log.ts', 'tsx delorun/apps/release/src/local-release.ts'])
+    expect(builds).toHaveLength(1)
+    expect(verifyChannel(channel, '1.0.0-nightly.1', now())).toMatchObject({ release: '1.0.0-nightly.1', others: [] })
   }, 120_000)
 
   it('fails its own verification when the manifest does not sign the notes given, or the nightly before is gone', async (test) => {
