@@ -212,7 +212,11 @@ export function readProcesses(): ProcessSample[] {
  */
 export function checkResidentBytes(root: number, processes: readonly ProcessSample[], known: Map<number, number>): number {
   const children = new Map<number, ProcessSample[]>()
-  for (const each of processes) children.set(each.ppid, [...children.get(each.ppid) ?? [], each])
+  for (const each of processes) {
+    const siblings = children.get(each.ppid)
+    if (siblings === undefined) children.set(each.ppid, [each])
+    else siblings.push(each)
+  }
   const counted = new Map<number, ProcessSample>()
   const pending = processes.filter(each => each.pid === root || each.pgrp === root || known.get(each.pid) === each.start)
   for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
