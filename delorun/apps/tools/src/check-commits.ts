@@ -49,9 +49,9 @@ function modelValueValid(value: string): boolean {
 export const SESSION_LINKS: readonly { readonly what: string; readonly pattern: RegExp }[] = [
   { what: 'a `Claude-Session:` trailer', pattern: /^Claude-Session:/imu },
   { what: 'a Claude Code session link', pattern: /claude\.ai\/code\/session_/iu },
-  { what: 'a Claude shared-conversation link', pattern: /claude\.ai\/share\//iu },
+  { what: 'a Claude conversation link', pattern: /claude\.ai\/(?:chat|share)\//iu },
   { what: 'a Codex task link', pattern: /chatgpt\.com\/codex\/tasks\//iu },
-  { what: 'a ChatGPT shared-conversation link', pattern: /chatgpt\.com\/share\//iu },
+  { what: 'a ChatGPT conversation link', pattern: /(?:chatgpt\.com|chat\.openai\.com)\/(?:c|share)\//iu },
 ]
 
 /**
@@ -62,7 +62,7 @@ export const MODEL_CO_AUTHORS: readonly { readonly what: string; readonly patter
   { what: 'a model vendor\'s no-reply address', pattern: /<(?:noreply@anthropic\.com|noreply@openai\.com|codex@openai\.com|noreply@deepseek\.com|cursoragent@cursor\.com)>\s*$/iu },
   {
     what: 'a model\'s name',
-    pattern: /^(?:claude|chatgpt|gpt|codex|gemini|deepseek|copilot|grok|qwen|kimi|llama|mistral|opus|sonnet|haiku|fable)(?:[\s-]+(?:opus|sonnet|haiku|fable|code|pro|flash|ultra|mini|max|coder|chat|turbo|r\d+|v\d[\w.]*|\d[\w.]*|\(\w+\)))*\s*<[^<>]*>\s*$/iu,
+    pattern: /^(?:claude|chatgpt|gpt|codex|gemini|deepseek|copilot|grok|qwen|kimi|llama|mistral|opus|sonnet|haiku|fable)(?:[\s-]+(?:opus|sonnet|haiku|fable|code|pro|flash|ultra|mini|max|coder|chat|turbo|r\d+|v\d[\w.]*|\d[\w.]*|\([^()]*\)))*\s*(?:<[^<>]*>)?\s*$/iu,
   },
 ]
 

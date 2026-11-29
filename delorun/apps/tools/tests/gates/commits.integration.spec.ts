@@ -79,6 +79,9 @@ describe('session links', () => {
     expect(messageErrors(`docs: a page\n\nSee https://chatgpt.com/codex/tasks/task_e_123.\n\n${SIGNED}`)).toEqual([
       'a Codex task link; a link to a hosted agent session never enters public history',
     ])
+    for (const url of ['https://claude.ai/chat/abc', 'https://claude.ai/share/abc', 'https://chatgpt.com/c/abc', 'https://chat.openai.com/share/abc']) {
+      expect(messageErrors(`docs: a page\n\nSee ${url}.\n\n${SIGNED}`), url).toHaveLength(1)
+    }
     for (const link of SESSION_LINKS) expect(link.pattern.flags).toContain('i')
   })
 
@@ -101,10 +104,11 @@ describe('Co-Authored-By', () => {
   })
 
   it('refuses a model\'s name at any address', () => {
-    for (const name of ['Claude Opus 5.5', 'GPT-5', 'Codex', 'Gemini 3 Pro', 'Claude Code']) {
+    for (const name of ['Claude Opus 5.5', 'GPT-5', 'Codex', 'Gemini 3 Pro', 'Claude Code', 'Claude Opus 4.1 (1M context)']) {
       const errors = messageErrors(`docs: a page\n\n${MODEL}\nCo-Authored-By: ${name} <bot@example.com>\n${SIGN_OFF_ONLY}`)
       expect(errors, name).toEqual([`\`Co-Authored-By: ${name} <bot@example.com>\` names a model's name; \`Co-Authored-By\` is for real people, and the \`Model:\` line names the model`])
     }
+    expect(messageErrors(`docs: a page\n\n${MODEL}\nCo-Authored-By: Claude Opus 5.5\n${SIGN_OFF_ONLY}`)).toHaveLength(1)
     expect(MODEL_CO_AUTHORS.map(entry => entry.what)).toEqual(['a model vendor\'s no-reply address', 'a model\'s name'])
   })
 })
