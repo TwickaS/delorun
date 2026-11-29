@@ -160,3 +160,24 @@ export function remainingNeed(unfinished: readonly Check[]): SlotNeed {
     disk: unfinished.some(diskHeavy),
   }
 }
+
+/**
+ * Follow a run's checks as they end, and after each one tell `shrink` what the checks left still need
+ * ({@link remainingNeed}), with the memory the run's temporary files on a memory file system take added. A check counts
+ * as left until it ends, so a check that is running is always counted. Nothing is told once every check has ended, since
+ * the run then releases its whole grant.
+ * @param plan - the checks the run runs, as fitted to its grant.
+ * @param scratchBytes - the memory the run's temporary files may take, 0 when they are on the disk.
+ * @param shrink - told the need and the checks left.
+ * @returns the function the runner's report calls with the id of each check that ends.
+ */
+export function givingBack<T extends Check>(plan: readonly T[], scratchBytes: number, shrink: (need: SlotNeed, left: readonly T[]) => void): (ended: string) => void {
+  const ended = new Set<string>()
+  return (id) => {
+    ended.add(id)
+    const left = plan.filter(check => !ended.has(check.id))
+    if (left.length === 0) return
+    const need = remainingNeed(left)
+    shrink({ ...need, memoryBytes: need.memoryBytes + scratchBytes }, left)
+  }
+}

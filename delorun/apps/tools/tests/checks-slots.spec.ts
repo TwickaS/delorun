@@ -12,7 +12,7 @@ import type { QueueFs, QueueHost } from '../src/checks/run-queue.ts'
 import { describeOverload, overloadOf, type Pressure } from '../src/checks/machine.ts'
 import { remainingNeed } from '../src/checks/demand.ts'
 import { catalog, type Budgets, type Check } from '../src/checks/plan.ts'
-import { decide, describeSlots, grantFromEnv, grantToEnv, holdMachine, readSlots, shrinkHeld, SLOT_POLL_MILLISECONDS, stepsBack, takeSlots, unholdMachine, WAIT_REPORT_MILLISECONDS, type SlotBudget, type SlotDemand, type SlotGrant, type SlotHolder, type SlotPaths, type SlotRequest, type SlotState } from '../src/checks/slots.ts'
+import { decide, describeSlots, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, SLOT_POLL_MILLISECONDS, stepsBack, takeSlots, unholdMachine, WAIT_REPORT_MILLISECONDS, type SlotBudget, type SlotDemand, type SlotGrant, type SlotHolder, type SlotPaths, type SlotRequest, type SlotState } from '../src/checks/slots.ts'
 
 const GIB = 1024 ** 3
 const paths: SlotPaths = { dir: '/s', oldQueue: '/q', oldLock: '/old.lock' }
@@ -385,8 +385,10 @@ describe('the order of requests', () => {
   it('keeps for an earlier request the whole grant it asks for, so a later one polling first cannot take it', () => {
     const big = (pid: number) => ({ ...request(pid, { min: 4, since: pid }), want: 20 })
     const state = { holders: [], oldWaiting: [], waiting: [big(1), big(2)] }
-    expect(decide(state, 1, budget)).toEqual({ slots: 15, memoryBytes: 15 * GIB })
-    expect(decide(state, 2, budget)).toEqual({ slots: 5, memoryBytes: 5 * GIB })
+    // The first, with the second waiting behind it, leaves the reserve of 5 and the second's minimum of 4; the second
+    // gets the 9 slots left.
+    expect(decide(state, 1, budget)).toEqual({ slots: 11, memoryBytes: 11 * GIB })
+    expect(decide(state, 2, budget)).toEqual({ slots: 9, memoryBytes: 9 * GIB })
   })
 
   it('orders requests of the same time by process id', () => {
@@ -515,7 +517,7 @@ describe('a run that starts beside a blocked head', () => {
     expect(decide(state, 3, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
     // A grant the earlier request takes counts against the bound, so no more slots go to later ones than the head can spare.
     const wideHead = request(1, { min: 10, since: 10 })
-    const wide = { ...state, holders: [holder(9, 8, 0)], waiting: [{ ...request(2, { since: 5 }), want: 4 }, wideHead, request(3, { since: 12 }), request(4, { since: 13 })] }
+    const wide = { ...state, holders: [holder(9, 8, 0)], waiting: [request(2, { min: 4, since: 5 }), wideHead, request(3, { since: 12 }), request(4, { since: 13 })] }
     expect(decide(wide, 2, small)).toEqual({ slots: 4, memoryBytes: 4 * GIB })
     expect(decide(wide, 3, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
     expect(decide(wide, 4, small)).toEqual(waits)
@@ -940,6 +942,21 @@ describe('the reserve across the holders', () => {
     expect(decide(state, 101, devbox)).toEqual({ waits: '0.3 GiB of memory is free and it needs 4.0 GiB' })
   })
 
+  it('leaves the next waiting request\'s minimum free as well: from a cold start, two merge tiers take 10 and 4 of 18 slots and 4 stay for the small requests', () => {
+    // An idle machine, with two merge tiers and the ten small requests waiting. Without the next request's minimum, the
+    // first tier took 14 (18 less the reserve of 4) and the second its minimum of 4 out of the reserve: 18 of 18 held
+    // again, and the small requests waited.
+    const state: SlotState = { oldWaiting: [], holders: [], waiting: [mergeTier(2, 10), mergeTier(3, 11), ...smalls(20)] }
+    // The first leaves the reserve of 4 and the second's minimum of 4 (10); the second leaves the reserve and the first
+    // small request's 2, which leaves it its minimum (4); 4 slots stay free and the first small request starts.
+    expect(granted(state, devbox)).toEqual([[2, 10], [3, 4], [100, 2]])
+  })
+
+  it('counts a run of an old worktree waiting in the previous queue as waiting', () => {
+    const state: SlotState = { oldWaiting: [{ pid: 50, priority: 1, since: 99 }], holders: [holding(1, 10, MERGE_MEMORY, { disk: true })], waiting: [mergeTier(2, 10)] }
+    expect(decide(state, 2, devbox)).toEqual({ slots: 4, memoryBytes: MERGE_MEMORY })
+  })
+
   it('lets an elastic grant take every free slot when nothing waits behind it, as before', () => {
     const state: SlotState = { oldWaiting: [], holders: [holding(1, 10, MERGE_MEMORY, { disk: true })], waiting: [mergeTier(2, 10)] }
     expect(decide(state, 2, devbox)).toEqual({ slots: 8, memoryBytes: MERGE_MEMORY })
@@ -948,9 +965,10 @@ describe('the reserve across the holders', () => {
   })
 
   it('keeps a quarter of the memory free from the slots a request that declares no memory buys', () => {
-    // 18 slots and 10 GiB are free beside a holder of 10 GiB. The old grant took 15 slots and the 10 GiB they buy, all
-    // of the memory; with a request waiting behind it, it takes 5 slots and 5 GiB and leaves a quarter of the 20 GiB.
-    const state: SlotState = { oldWaiting: [], holders: [holding(1, 2, 10 * GIB)], waiting: [asked(2, 10, { want: 20, min: 4 }), asked(3, 11)] }
+    // 18 slots and 12 GiB are free beside a holder of 8 GiB. The old grant took 15 slots and the 12 GiB they buy, all of
+    // the memory; with a 2-slot request waiting behind it, it takes 5 slots and 5 GiB and leaves a quarter of the 20 GiB
+    // and the 2 GiB the next request needs.
+    const state: SlotState = { oldWaiting: [], holders: [holding(1, 2, 8 * GIB)], waiting: [asked(2, 10, { want: 20, min: 4 }), asked(3, 11)] }
     expect(decide(state, 2, budget)).toEqual({ slots: 5, memoryBytes: 5 * GIB })
     expect(decide(state, 3, budget)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
     // Its minimum is never cut: with 6 GiB free it still gets the 4 slots and 4 GiB it needs.
@@ -1031,13 +1049,15 @@ describe('a run that needs less than it holds', () => {
 
   it('never grows a grant, keeps at least one slot, and keeps the disk-heavy place only while a check left needs it', () => {
     const machine = new Machine()
-    machine.hold(1, { slots: 4, memoryBytes: 6 * GIB, disk: false })
+    machine.starts.set(1, 'boot-1')
+    machine.starts.set(3, 'boot-3')
+    machine.hold(1, { start: 'boot-1', slots: 4, memoryBytes: 6 * GIB, disk: false })
     const host = machine.host(2)
     const before = machine.files.get('/s/held-1.json')
     expect(shrinkHeld(host, paths, 1, { slots: 10, memoryBytes: 10 * GIB, disk: true })).toBeUndefined()
     expect(machine.files.get('/s/held-1.json')).toBe(before)
     expect(shrinkHeld(host, paths, 1, { slots: 0, memoryBytes: 8 * GIB, disk: true })).toMatchObject({ slots: 1, memoryBytes: 6 * GIB, disk: false })
-    machine.hold(3, { slots: 6, memoryBytes: 6 * GIB, disk: true })
+    machine.hold(3, { start: 'boot-3', slots: 6, memoryBytes: 6 * GIB, disk: true })
     expect(shrinkHeld(host, paths, 3, { slots: 6, memoryBytes: 6 * GIB, disk: true })).toBeUndefined()
     expect(shrinkHeld(host, paths, 3, { slots: 6, memoryBytes: 6 * GIB, disk: false })).toMatchObject({ slots: 6, disk: false })
   })
@@ -1063,9 +1083,12 @@ describe('a run that needs less than it holds', () => {
     expect([...machine.files.keys()].filter(path => path.includes('shrink'))).toEqual([])
   })
 
-  it('leaves a file that is gone, belongs to a dead process or to a process that reuses its id; the dead one is reclaimed as before', () => {
+  it('leaves a file that is gone, records no start time, belongs to a dead process or to a process that reuses its id; the dead one is reclaimed as before', () => {
     const machine = new Machine()
     const host = machine.host(2)
+    expect(shrinkHeld(host, paths, 1, { slots: 1, memoryBytes: 0, disk: false })).toBeUndefined()
+    // Without a start time a process that reuses the id between the check and the rename would be taken for the holder.
+    machine.hold(1)
     expect(shrinkHeld(host, paths, 1, { slots: 1, memoryBytes: 0, disk: false })).toBeUndefined()
     machine.hold(1, { start: 'boot-1' })
     machine.starts.set(1, 'boot-9')
@@ -1075,6 +1098,18 @@ describe('a run that needs less than it holds', () => {
     expect(JSON.parse(machine.files.get('/s/held-1.json') ?? '{}')).toMatchObject({ slots: 16 })
     expect(readSlots(host, paths).holders).toEqual([])
     expect(machine.files.has('/s/held-1.json')).toBe(false)
+  })
+
+  it('shrinks only its own grant: a holder handed down counts only when it is the run\'s parent', () => {
+    const handed: SlotGrant = { slots: 10, memoryBytes: MERGE_MEMORY, waitedMs: 0, holder: 42 }
+    // The run that took the grant holds it; a run re-executed in a memory scope is its holder's child.
+    expect(grantHolder(true, undefined, { pid: 7, ppid: 1 })).toBe(7)
+    expect(grantHolder(false, handed, { pid: 43, ppid: 42 })).toBe(42)
+    // A value copied into another run's environment, or left over from an earlier run, names a process that is not the
+    // parent, so that run shrinks nothing rather than another run's grant.
+    expect(grantHolder(false, handed, { pid: 43, ppid: 41 })).toBeUndefined()
+    expect(grantHolder(false, { slots: 10, memoryBytes: MERGE_MEMORY, waitedMs: 0 }, { pid: 43, ppid: 42 })).toBeUndefined()
+    expect(grantHolder(false, undefined, { pid: 43, ppid: 42 })).toBeUndefined()
   })
 
   it('is told its holder by the run that took the grant, and the holder\'s release removes a shrink cut short', async () => {
