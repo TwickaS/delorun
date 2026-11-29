@@ -5,18 +5,25 @@
  *
  * Isolation: the journey's containers sit on a Docker network created `--internal`, which has no route out of Docker,
  * not to the internet and not to this computer. One gateway container sits on that network and on Docker's default
- * bridge and forwards exactly the spec's server ports to this computer (`host.docker.internal`). Inside each journey
- * container a forwarder listens on the loopback address on those ports and forwards to the gateway, because the
- * launcher accepts an `http:` channel or log origin only on loopback. The spec proves it: a request from a journey
- * container to an address outside, to a name outside, and to this computer directly all fail.
+ * bridge and forwards exactly the spec's server ports to this computer's loopback address, where the spec's servers
+ * listen. Docker Desktop names this computer `host.docker.internal` in every container, and the gateway forwards to
+ * that name. An engine that runs on this computer gives no such name, its bridge address is not the loopback address,
+ * and a rootless engine keeps its containers from that address altogether, so there the gateway forwards to Unix
+ * sockets in a directory mounted into it alone ({@link hostRoute}), and a forwarder on this computer pipes each socket
+ * to the loopback address. Inside each journey container a forwarder listens on the loopback address on those ports
+ * and forwards to the gateway, because the launcher accepts an `http:` channel or log origin only on loopback. The spec
+ * proves it: a request from a journey container to an address outside, to a name outside, and to this computer
+ * directly all fail.
  *
  * Every container and network carries the label {@link JOURNEY_LABEL} with the run's id, and is removed after the run.
  */
-import { execFile, execFileSync, spawn } from 'node:child_process'
+import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { builderUser, engineIsRootless, runDocker } from '../../src/closure/native-build.ts'
 
 /** The label every container and network of a journey run carries. */
 export const JOURNEY_LABEL = 'run.delo.journey'
@@ -29,6 +36,12 @@ export const MOUNT = '/journey'
 
 /** Where the run's files (the launcher tarball, archives, answers) appear in a container. */
 export const SHARED = '/journey-run'
+
+/** Where the directory of this computer's sockets appears in the gateway container. */
+const SOCKETS = '/journey-sockets'
+
+/** The name Docker Desktop gives this computer in every container. */
+const DESKTOP_HOST = 'host.docker.internal'
 
 /** The person's account in the image. */
 export const PERSON = 'person'
@@ -113,6 +126,79 @@ export function journeyImage(sources: ImageSources, scratch: string): string {
   return tag
 }
 
+/**
+ * How the gateway container reaches this computer's loopback address: by the name Docker Desktop gives this computer,
+ * or through the Unix sockets of a directory on this computer, as a user that may connect to them.
+ */
+export type HostRoute
+  = | { readonly kind: 'name' }
+    | { readonly kind: 'sockets', readonly directory: string, readonly user: string }
+
+/**
+ * Choose the gateway's route to this computer for an engine.
+ * @param engine - what the engine says of itself.
+ * @param engine.operatingSystem - `docker info`'s `OperatingSystem`.
+ * @param engine.rootless - whether the engine is rootless.
+ * @param directory - the directory on this computer that holds the sockets when the route needs them.
+ * @returns the name route on Docker Desktop. On every other engine, the sockets route with the user that owns the
+ * directory as the container sees it: uid 0 on a rootless engine and the caller's uid and gid on a rootful one, the
+ * rule of the release recipe's builder.
+ */
+export function hostRoute(engine: { readonly operatingSystem: string, readonly rootless: boolean }, directory: string): HostRoute {
+  if (engine.operatingSystem === 'Docker Desktop') return { kind: 'name' }
+  return { kind: 'sockets', directory, user: builderUser(engine.rootless) }
+}
+
+/**
+ * The `docker run` arguments of the gateway container.
+ * @param gateway - the container's name.
+ * @param label - the run's label.
+ * @param image - the journey image.
+ * @param ports - the spec's server ports.
+ * @param route - how the gateway reaches this computer.
+ * @returns the arguments after `docker`. Only the sockets route mounts the socket directory, read-only, and sets the
+ * user; a connection to a socket needs no write to the directory.
+ */
+export function gatewayArguments(gateway: string, label: string, image: string, ports: readonly number[], route: HostRoute): string[] {
+  const reach = route.kind === 'name'
+    ? { options: [], target: DESKTOP_HOST }
+    : { options: ['--user', route.user, '--volume', `${route.directory}:${SOCKETS}:ro`], target: `unix:${SOCKETS}` }
+  return ['run', '--detach', '--init', '--name', gateway, '--label', label, '--volume', `${HERE}:${MOUNT}:ro`, ...reach.options, image, 'node', `${MOUNT}/forward.mjs`, '0.0.0.0', reach.target, ...ports.map(String)]
+}
+
+/**
+ * Start the forwarder on this computer: one Unix socket per port in a directory, each piped to the same port of this
+ * computer's loopback address.
+ * @param directory - an existing directory only the caller can enter; its path and a port's file name fit a socket
+ * address (107 bytes).
+ * @param ports - the spec's server ports.
+ * @param timeout - milliseconds it may take to listen.
+ * @returns the forwarder's process, once every socket listens; the caller ends it.
+ * @throws Error when it does not start, ends early or does not listen in time, with what it printed as the reason.
+ */
+export function hostForwarder(directory: string, ports: readonly number[], timeout = 30_000): Promise<ChildProcess> {
+  const child = spawn(process.execPath, [join(HERE, 'forward.mjs'), `unix:${directory}`, '127.0.0.1', ...ports.map(String)], { stdio: ['ignore', 'pipe', 'pipe'] })
+  let listening = ''
+  let stderr = ''
+  return new Promise((resolve, reject) => {
+    const fail = (why: string): void => {
+      clearTimeout(timer)
+      child.kill()
+      reject(new Error(`the forwarder on this computer ${why}${stderr.trim() === '' ? '' : `: ${stderr.trim()}`}`))
+    }
+    const timer = setTimeout(() => fail(`did not listen in ${directory} within ${String(timeout)} ms`), timeout)
+    child.stdout.on('data', (chunk: Buffer) => {
+      listening += chunk.toString('utf8')
+      if (listening.split('\n').filter(line => line.startsWith('forwarding ')).length < ports.length) return
+      clearTimeout(timer)
+      resolve(child)
+    })
+    child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString('utf8') })
+    child.once('error', error => fail(`did not start (${error.message})`))
+    child.once('exit', code => fail(`ended with ${String(code)} before it listened`))
+  })
+}
+
 /** The journey's network and gateway. */
 export interface Network {
   readonly id: string
@@ -121,6 +207,18 @@ export interface Network {
   readonly image: string
   readonly ports: readonly number[]
   readonly shared: string
+  /** The forwarder on this computer and its socket directory, where the gateway's route is the sockets one. */
+  readonly host?: { readonly forwarder: ChildProcess, readonly directory: string }
+}
+
+/**
+ * End the forwarder on this computer and remove its socket directory, where the network has them.
+ * @param network - the network, or `undefined` when none was created.
+ */
+export function closeHostRoute(network: Pick<Network, 'host'> | undefined): void {
+  if (network?.host === undefined) return
+  network.host.forwarder.kill()
+  rmSync(network.host.directory, { recursive: true, force: true })
 }
 
 /**
@@ -130,15 +228,25 @@ export interface Network {
  * @param shared - the directory mounted read-only at {@link SHARED} in every journey container.
  * @returns the network.
  */
-export function journeyNetwork(image: string, ports: readonly number[], shared: string): Network {
+export async function journeyNetwork(image: string, ports: readonly number[], shared: string): Promise<Network> {
   const id = randomBytes(4).toString('hex')
   const name = `delorun-journey-${id}`
   const label = `${JOURNEY_LABEL}=${id}`
-  docker(['network', 'create', '--internal', '--label', label, name])
-  const gateway = `${name}-gateway`
-  docker(['run', '--detach', '--init', '--name', gateway, '--label', label, '--volume', `${HERE}:${MOUNT}:ro`, image, 'node', `${MOUNT}/forward.mjs`, '0.0.0.0', 'host.docker.internal', ...ports.map(String)])
-  docker(['network', 'connect', name, gateway])
-  return { id, name, gateway, image, ports, shared }
+  // Under the system's temporary directory, whose path is short enough for a socket address.
+  const directory = mkdtempSync(join(tmpdir(), 'delorun-journey-sockets-'))
+  const route = hostRoute({ operatingSystem: docker(['info', '--format', '{{.OperatingSystem}}']), rootless: engineIsRootless(runDocker) }, directory)
+  const host = route.kind === 'sockets' ? { forwarder: await hostForwarder(directory, ports), directory } : undefined
+  if (host === undefined) rmSync(directory, { recursive: true, force: true })
+  try {
+    docker(['network', 'create', '--internal', '--label', label, name])
+    const gateway = `${name}-gateway`
+    docker(gatewayArguments(gateway, label, image, ports, route))
+    docker(['network', 'connect', name, gateway])
+    return { id, name, gateway, image, ports, shared, ...host === undefined ? {} : { host } }
+  } catch (error) {
+    closeHostRoute({ host })
+    throw error
+  }
 }
 
 /**
@@ -162,15 +270,19 @@ export async function journeyContainer(network: Network, role: string): Promise<
 }
 
 /**
- * Remove every container and network of one run.
+ * Remove every container and network of one run, and end the forwarder on this computer.
  * @param network - the network, or `undefined` when none was created.
  */
 export function removeNetwork(network: Network | undefined): void {
   if (network === undefined) return
-  const filter = `label=${JOURNEY_LABEL}=${network.id}`
-  const containers = docker(['ps', '-aq', '--filter', filter]).split('\n').filter(line => line !== '')
-  if (containers.length > 0) docker(['rm', '--force', '--volumes', ...containers])
-  docker(['network', 'rm', network.name])
+  try {
+    const filter = `label=${JOURNEY_LABEL}=${network.id}`
+    const containers = docker(['ps', '-aq', '--filter', filter]).split('\n').filter(line => line !== '')
+    if (containers.length > 0) docker(['rm', '--force', '--volumes', ...containers])
+    docker(['network', 'rm', network.name])
+  } finally {
+    closeHostRoute(network)
+  }
 }
 
 /**
