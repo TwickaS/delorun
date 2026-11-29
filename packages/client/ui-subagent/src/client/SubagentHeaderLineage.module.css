@@ -384,9 +384,11 @@
   font-weight: 500;
 }
 
+/* The agent's name is unique among its siblings, so it keeps its full width up to half the row and a long description
+   takes the ellipsis first. */
 .secondaryLabel {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: none;
+  max-width: 50%;
   color: var(--dsw-alias-label-tertiary);
 }
 
