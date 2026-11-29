@@ -1795,6 +1795,9 @@ importers:
       '@deepseek-ai/cordis-plugin-loader':
         specifier: workspace:~
         version: link:../../../vendor/loader
+      '@deepseek-ai/dsh-credentials-local':
+        specifier: workspace:*
+        version: link:../../../packages/credentials/credentials-local
       '@deepseek-ai/dsh-deepseek-chat-import':
         specifier: workspace:*
         version: link:../../../packages/experimental/deepseek-chat-import

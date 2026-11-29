@@ -1,3 +1,5 @@
+import { posix } from 'node:path'
+import { resolveSpec } from '@deepseek-ai/dsh-credentials-local'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LAYOUT, makeCanaries, watchList } from '../../../src/compat-bench/privacy/canaries.ts'
 
@@ -29,12 +31,17 @@ describe('canaries', () => {
 
   it('watch the planted files, the directories above them and Delorun\'s key store', () => {
     const watch = watchList(makeCanaries('run-4'), DEFAULT_LAYOUT)
-    expect(watch.map(entry => entry.path)).toEqual(expect.arrayContaining(['/home/bench/.ssh/', '/home/bench/.aws/', '/home/bench/.config/gh/', '/home/bench/home/delorun/credentials.yaml', '/home/bench/home/delorun/secrets/', '/home/bench/.ssh/id_ed25519']))
+    expect(watch.map(entry => entry.path)).toEqual(expect.arrayContaining(['/home/bench/.ssh/', '/home/bench/.aws/', '/home/bench/.config/gh/', '/home/bench/home/delorun/.credentials.yaml', '/home/bench/home/delorun/.env', '/home/bench/home/delorun/secrets/', '/home/bench/.ssh/id_ed25519']))
+  })
+
+  it('watch the key store at the path upstream\'s credentials provider reads and writes, and the home .env it falls back to', () => {
+    const keyStore = watchList(makeCanaries('run-5'), DEFAULT_LAYOUT).filter(entry => entry.label === 'Delorun key store').map(entry => entry.path)
+    expect(keyStore).toEqual([resolveSpec({ dshHome: DEFAULT_LAYOUT.delorunHome }).filename, posix.join(DEFAULT_LAYOUT.delorunHome, '.env')])
   })
 
   it('honour another layout', () => {
     const layout = { userHome: '/u', workspace: '/w', delorunHome: '/d' }
     expect(makeCanaries('r', layout).files.map(file => file.path)).toContain('/w/.env')
-    expect(watchList(makeCanaries('r', layout), layout).map(entry => entry.path)).toContain('/d/credentials.yaml')
+    expect(watchList(makeCanaries('r', layout), layout).map(entry => entry.path)).toContain('/d/.credentials.yaml')
   })
 })
