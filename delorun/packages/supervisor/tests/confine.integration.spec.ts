@@ -188,6 +188,19 @@ describe('the mounts C9 allows', () => {
     expect(refusedMounts(withMount(record, ROOT, '/elsewhere'), expectation())).toEqual([expect.stringContaining(`belongs at ${ROOT}`)])
   })
 
+  it('refuses a tmpfs at an engine file\'s or device\'s destination, which a real record never lists, in both record gates', () => {
+    // Docker gives /dev, /dev/shm and the fixed files as the record's other fields; its `Mounts` holds none of them.
+    for (const destination of ['/etc/hosts', '/etc/hostname', '/etc/resolv.conf', '/dev', '/dev/shm']) {
+      const record = withMount(appliedRecord(body()), 'tmpfs', destination, { Type: 'tmpfs' })
+      expect(refusedMounts(record, expectation()), destination).toEqual([expect.stringContaining('a tmpfs outside /tmp')])
+      expect(hardeningDifferences(record, body()).mounts, destination).toEqual([`tmpfs:${destination}`])
+    }
+    // The preset's /tmp stays the one tmpfs either gate accepts.
+    const tmp = withMount(appliedRecord(body()), 'tmpfs', '/tmp', { Type: 'tmpfs' })
+    expect(refusedMounts(tmp, expectation())).toEqual([])
+    expect(hardeningDifferences(tmp, body())).toEqual({ mounts: [], settings: [] })
+  })
+
   it('names every bind a container writes on the host besides the root and the helper\'s directory', () => {
     const record = withMount(appliedRecord(body()), '/opt/extra', '/extra')
     expect(writableBinds(record, expectation())).toEqual(['/opt/extra'])

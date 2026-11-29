@@ -32,7 +32,6 @@ export {
 } from './confine.ts'
 export {
   createBody,
-  ENGINE_FILE_MOUNTS,
   hardeningDifferences,
   helperChannelDirectory,
   homeIdOf,

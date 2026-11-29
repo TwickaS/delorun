@@ -18,6 +18,7 @@ import {
   loadSeccompProfile,
   ensureListedImage,
   hardeningDifferences,
+  inspectDocker,
   isAllowlistHost,
   limitFindings,
   listedImage,
@@ -291,6 +292,29 @@ describe('shapes', () => {
   it('offers both shapes on a Linux engine with every required limit, and S2 never on Docker Desktop', () => {
     expect(shapesOf(docker('docker-engine'), undefined, {})).toEqual({ s2: { available: true, fileWatching: 'supported' }, s3: { available: true, fileWatching: 'supported' } })
     expect(shapesOf(docker('docker-desktop'), undefined, {})).toEqual({ s2: { available: false, reason: 's2-transport-unsupported', fileWatching: 'unsupported' }, s3: { available: true, fileWatching: 'unsupported' } })
+  })
+
+  it('keeps an image check\'s own refusal for S2, and no refusal for a lookup that failed with another code', async () => {
+    const inspect = async (lookup: () => Promise<never>): Promise<Awaited<ReturnType<typeof inspectDocker>>> => {
+      const engine: Engine = {
+        call: (_method, path) => {
+          if (path === '/info') return Promise.resolve({ OperatingSystem: 'Ubuntu', Architecture: 'x86_64', SecurityOptions: ['name=seccomp,profile=builtin'], NCPU: 8, MemTotal: 16 * GIB })
+          if (path === '/version') return Promise.resolve({ Version: '29', Platform: { Name: 'Docker Engine - Community' } })
+          return lookup()
+        },
+        pull: () => Promise.reject(new Error('no pull in this spec')),
+        execExitCode: () => Promise.resolve(undefined),
+      }
+      return inspectDocker({ engine, context: { name: 'default', endpoint: { kind: 'unix', path: '/var/run/docker.sock' }, host: 'unix:///var/run/docker.sock' }, manifest: fixtureManifest(ABSENT_DIGEST), pull: 'none', owner: { homeId: 'h', profile: 'default' }, seccompDirectory: '/nonexistent' })
+    }
+    // An absent image with pulling off is the image check's own refusal, which a request for S2 answers with.
+    const absent = await inspect(() => Promise.reject(new EngineError(404, 'No such image')))
+    expect(absent.shapes.s2).toMatchObject({ available: false, reason: 'image-unverified' })
+    expect(absent.imageRefusals?.s2).toMatchObject({ code: 'IMAGE_NOT_IN_MANIFEST' })
+    // Any other code leaves S2 unverified without a refusal, so a request for it answers SHAPE_UNAVAILABLE.
+    const other = await inspect(() => Promise.reject(new SupervisorError('ENGINE_REFUSED', 'the lookup was refused')))
+    expect(other.shapes.s2).toMatchObject({ available: false, reason: 'image-unverified' })
+    expect(other.imageRefusals?.s2).toBeUndefined()
   })
 
   it('names the reason a shape is not offered', () => {
