@@ -57,7 +57,6 @@ export const SHARE_RULES: Readonly<Record<string, ShareRule>> = {
   'tests:upstream-changed': { share: 'upstream-changed' },
   'tests:web-changed': { share: false, reason: 'reads the official client build; it declares no inputs' },
   'tests:snapshots': { share: false, reason: 'declares no inputs' },
-  'parity-switches': { share: true, note: 'reads the fork\'s and upstream\'s code, the ledger and the pinned upstream commit\'s objects, which the clone in the key fixes' },
   'whitespace': { share: false, reason: 'reads the index' },
 }
 

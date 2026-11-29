@@ -6,8 +6,8 @@
   en: 9440b1d8dd202469
   zh: 88dfb36335ea365e
 /delorun-tools/modules:
-  en: fca36147e8df3452
-  zh: a8efa206c67fffea
+  en: 41b92c9623363b2d
+  zh: 51ce722a01580c64
 /delorun-tools/the-divergence-ledger:
   en: 7a904e494ed95b7a
   zh: 63b2a9d772b229db
@@ -39,35 +39,14 @@
   en: e1774d430332f8c6
   zh: 68b26fc7dab64a11
 /delorun-tools/local-checks:
-  en: 840ac01af6e9bb5f
-  zh: e633a346c5e031cd
+  en: c92560c272aa8fab
+  zh: ab032ec3b70a447a
 /delorun-tools/batch-integration:
   en: f69381fcfbaae243
   zh: 98d7e7c00610cfb1
 /delorun-tools/the-stand-in-stack:
   en: 782e2cc2478a3807
   zh: 19b95bfb98c575e3
-/delorun-tools/parity-composition:
-  en: 468d4d5080f7c9bc
-  zh: bb0f9e5c5433199e
-/delorun-tools/parity-composition/the-overlay:
-  en: 5fdf3d29a37f513e
-  zh: f64ab5cd3331e13c
-/delorun-tools/parity-composition/the-registry:
-  en: b33648df52da49f6
-  zh: 037ae458a4b7f711
-/delorun-tools/parity-composition/what-parity-switches-detects:
-  en: 951eb4ab461501ed
-  zh: 67b6bdb016d20658
-/delorun-tools/parity-composition/what-it-cannot-detect:
-  en: 28e53ba8702a9079
-  zh: 132547fad57e5636
-/delorun-tools/parity-composition/the-switch-sweep:
-  en: a9bbb86557887b46
-  zh: 01b60c5cdd39a202
-/delorun-tools/parity-composition/commands:
-  en: a23cc7689bc18eae
-  zh: c50a29395a9161de
 /delorun-tools/reconciliation-against-rc-1:
   en: 53f009613482bf08
   zh: 49d9a92a57be6564

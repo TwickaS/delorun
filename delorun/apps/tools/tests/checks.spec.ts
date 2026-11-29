@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATES } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { affectsParity, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
+import { affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
 import { gateFailure, probeDocker, runPlan, type DockerRun, type Result } from '../src/checks/run.ts'
 import type { GateCheck } from '../src/checks/types.ts'
@@ -131,7 +131,7 @@ describe('the catalog', () => {
 
 describe('selection', () => {
   it('runs every default check with no target, and neither the changed-upstream lane nor the native build by a tier of its own', () => {
-    expect(ids(select(CHECKS, TREE, NONE))).toEqual(['boundary', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'docs-site', 'website-site', 'generated:notices', 'generate:native', 'tests:fork', 'tests:fork:integration', 'tests:closure', 'tests:snapshots', 'parity-switches'])
+    expect(ids(select(CHECKS, TREE, NONE))).toEqual(['boundary', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'docs-site', 'website-site', 'generated:notices', 'generate:native', 'tests:fork', 'tests:fork:integration', 'tests:closure', 'tests:snapshots'])
     expect(CHECKS.find(check => check.id === 'generate:native')?.tiers).toEqual([])
     expect(ids(select(CHECKS, TREE, { ...NONE, only: ['generate:native'] }))).toEqual(['generate:native'])
   })
@@ -264,7 +264,6 @@ describe('the gate tiers', () => {
       expect(agent).not.toContain(id)
       expect(merge).toContain(id)
     }
-    expect(agent).toContain('parity-switches')
     expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'agent' })).toEqual(['tests:docker', 'tests:closure', 'tests:snapshots'])
     expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'merge' })).toEqual([])
     expect(ids(select(checks, dockerTree, { ...NONE, changed }))).toEqual(merge)
@@ -283,7 +282,7 @@ describe('the gate tiers', () => {
     expect(ids(lane)).toEqual(['boundary', 'gates:commits', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:providers', 'generate:native', 'tests:fork', 'tests:fork:integration'])
     for (const id of ['tests:fork', 'tests:fork:integration']) expect(lane.find(check => check.id === id)?.scope).toEqual(['delorun/packages/providers/'])
     expect(lane.find(check => check.id === 'typecheck:upstream')?.reason).toBe('needed by typecheck:delorun:providers')
-    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'tests:docker', 'tests:upstream-changed', 'tests:closure', 'tests:snapshots', 'parity-switches'])
+    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'tests:docker', 'tests:upstream-changed', 'tests:closure', 'tests:snapshots'])
     // Without a changed package the lane tier runs no typecheck of Delorun's programs and no specs.
     expect(ids(select(checks, dockerTree, { ...NONE, changed: { base: 'main', paths: ['README.md'] }, tier: 'lane' }))).toEqual(['boundary', 'gates:commits'])
     const program = CHECKS.find(check => check.id === 'typecheck:delorun:control')
@@ -367,19 +366,10 @@ describe('the pre-commit tier', () => {
   })
 })
 
-describe('the parity checks', () => {
-  it('check the switch registry with its own command', () => {
-    expect(CHECKS.find(check => check.id === 'parity-switches')?.command).toEqual(['node_modules/.bin/tsx', 'delorun/apps/tools/src/parity/composition/check-parity-switches.ts'])
-  })
-
-  it('run when Delorun code or an upstream edit changes, and not for documentation alone or a narrowed target', () => {
-    const parity = (paths: string[]) => ids(select(CHECKS, TREE, { ...NONE, changed: { base: 'b', paths } })).filter(id => id.startsWith('parity-'))
-    for (const path of ['delorun/packages/control-protocol/src/messages.ts', 'delorun/apps/tools/src/parity/composition/parity.overlay.yml', 'packages/boot/plugin-manager/src/tools.ts', 'snapshots/session/text-turn/runtime.cordis.yml']) {
-      expect(affectsParity(path)).toBe(true)
-      expect(parity([path])).toEqual(['parity-switches'])
-    }
-    for (const path of ['delorun/docs/contracts/c16-parity-composition.md', 'delorun/apps/tools/README.i18n.yaml', 'docs/architecture.md']) expect(parity([path])).toEqual([])
-    expect(ids(select(CHECKS, TREE, { ...NONE, targets: ['delorun/packages/control-protocol/src/messages.ts'] }))).not.toContain('parity-switches')
+describe('the runtime paths', () => {
+  it('count Delorun code and configuration and upstream runtime code, and not documentation alone', () => {
+    for (const path of ['delorun/packages/control-protocol/src/messages.ts', 'delorun/packages/bundle-local/cordis.patch.yml', 'packages/boot/plugin-manager/src/tools.ts', 'snapshots/session/text-turn/runtime.cordis.yml']) expect(affectsRuntime(path)).toBe(true)
+    for (const path of ['delorun/docs/contracts/c16-parity-composition.md', 'delorun/apps/tools/README.i18n.yaml', 'docs/architecture.md']) expect(affectsRuntime(path)).toBe(false)
   })
 })
 

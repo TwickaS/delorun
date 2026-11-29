@@ -37,7 +37,7 @@ describe('the sharing rules', () => {
 
   it('share an audited check and refuse one that reads history, naming the reason', () => {
     expect(policy.unshared(check('gates:package-states'))).toBeUndefined()
-    expect(policy.unshared(check('parity-switches'))).toBeUndefined()
+    expect(policy.unshared(check('gates:plugin-sentences'))).toBeUndefined()
     expect(policy.unshared(check('boundary'))).toMatch(/^reads git history/)
     expect(policy.unshared(check('typecheck:upstream'))).toMatch(/^writes the declarations/)
   })

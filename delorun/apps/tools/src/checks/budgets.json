@@ -16,7 +16,6 @@
     "tests:docker": { "memoryGiB": 1 },
     "tests:upstream-changed": { "memoryGiB": 0.6, "perWorker": true },
     "tests:snapshots": { "memoryGiB": 0.6, "perWorker": true, "exclusive": true },
-    "parity-switches": { "memoryGiB": 0.5 },
     "tests:web-changed": { "memoryGiB": 5, "exclusive": true, "seconds": 1200 },
     "tests:closure": { "memoryGiB": 4, "exclusive": true, "seconds": 1800 },
     "journey": { "memoryGiB": 6, "exclusive": true, "seconds": 1800 },

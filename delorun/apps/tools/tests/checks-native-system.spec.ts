@@ -64,7 +64,7 @@ describe('the native system addon in the check graph', () => {
     for (const path of ['delorun/apps/control/src/index.ts', 'packages/core/session/src/index.ts', 'snapshots/session/text-turn/snapshot.yml']) {
       const plan = selected([path])
       expect(plan, path).toContain(NATIVE_CHECK_ID)
-      expect(plan.indexOf(NATIVE_CHECK_ID), path).toBeLessThan(plan.findIndex(id => id.startsWith('tests:') || id.startsWith('parity-')))
+      expect(plan.indexOf(NATIVE_CHECK_ID), path).toBeLessThan(plan.findIndex(id => id.startsWith('tests:')))
     }
   })
 

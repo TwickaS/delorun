@@ -674,28 +674,17 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       tiers: ['changed', 'full'],
       cpus: SNAPSHOT_CONCURRENCY,
     },
-    {
-      id: 'parity-switches',
-      group: 'parity',
-      title: 'C16\'s switch registry against the tree: each switch field, the parity overlay, every model-visible contribution of Delorun code and ledgered upstream edits, and the switch sweep',
-      cwd: '',
-      command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/parity/composition/check-parity-switches.ts'],
-      needs: [],
-      inputs: ['delorun/**', ...UPSTREAM_CODE],
-      tiers: ['changed', 'full'],
-      cpus: 1,
-    },
   )
   return checks
 }
 
 /**
- * Whether a change reaches what the installed release runs: Delorun code or configuration, which the registry and the
- * switches also read, or an upstream path that changes upstream's runtime or its recorded scenarios.
+ * Whether a change reaches what the installed release runs: Delorun code or configuration, or an upstream path that
+ * changes upstream's runtime or its recorded scenarios.
  * @param path - a repository-relative changed path.
- * @returns true when the parity switches, the journey and the closure check should run for it.
+ * @returns true when the journey and the closure check should run for it.
  */
-export function affectsParity(path: string): boolean {
+export function affectsRuntime(path: string): boolean {
   if (path.startsWith('delorun/')) return /\.(?:tsx?|json|ya?ml)$/.test(path) && !/\.i18n\.yaml$/.test(path)
   return affectsUpstreamRuntime(path)
 }
@@ -904,7 +893,7 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
       if (docker !== undefined) pick(check, `Docker specs of a package a change reaches (${docker.dir})`)
     } else if (check.id === JOURNEY_CHECK_ID) {
       // What the installed release runs: Delorun code and configuration, and upstream code that reaches the runtime.
-      const release = paths.find(affectsParity)
+      const release = paths.find(affectsRuntime)
       if (release !== undefined) pick(check, `${release.startsWith('delorun/') ? 'Delorun code' : 'upstream-owned code'} the installed release runs changed (${release})`)
     } else if (check.id === 'tests:snapshots') {
       const upstream = paths.find(path => !path.startsWith('delorun/') && affectsUpstreamRuntime(path))
@@ -919,11 +908,8 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
       const site = paths.find(path => path.startsWith(`${WEBSITE_DIR}/`) || path.startsWith('delorun/packages/site-design/') || path.startsWith('delorun/packages/brand/') || path === 'delorun/changelog/changelog.json' || REPLICA_PREFIXES.some(prefix => path.startsWith(prefix)))
       if (site !== undefined) pick(check, `the product website or the design it shares changed (${site})`)
     } else if (check.id === CLOSURE_CHECK_ID && selection.changed !== undefined) {
-      const closure = paths.find(path => affectsParity(path) || path === 'pnpm-lock.yaml')
+      const closure = paths.find(path => affectsRuntime(path) || path === 'pnpm-lock.yaml')
       if (closure !== undefined) pick(check, `a change reaches what the runtime closure carries (${closure})`)
-    } else if (check.group === 'parity' && selection.changed !== undefined) {
-      const parity = paths.find(affectsParity)
-      if (parity !== undefined) pick(check, `${parity.startsWith('delorun/') ? 'Delorun code' : 'upstream-owned code'} changed (${parity})`)
     } else if (check.id === WEB_CHECK_ID) {
       if (web.reached) pick(check, web.reason)
     } else if (check.id === 'tests:upstream-changed') {

@@ -1,8 +1,0 @@
-version: 1
-scenario: delorun-rename-workspace-tool
-profile: headless
-composition: ptc
-recording: live
-header:
-  class: delorun-rename-workspace-tool
-  pin: true

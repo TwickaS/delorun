@@ -3,47 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c16-parity-composition.md
 /:
-  en: 5c0c8e7e48667316
-  zh: eaec8060349937a9
+  en: 8fb81326f8202056
+  zh: a5af1321cdd39608
 /contract-c16-parity-composition:
   en: b8e3d47a9984b6e2
   zh: 694bc1a24e6da89b
 /contract-c16-parity-composition/summary:
-  en: 365595612903a850
-  zh: c2faca01218299bf
+  en: aab9caf66590da37
+  zh: 7dbd4054659b5cd2
 /contract-c16-parity-composition/status:
-  en: 5b30b4159493d800
-  zh: 0b11f75b760bb846
-/contract-c16-parity-composition/contents:
-  en: 14bfb45e1b94bbaf
-  zh: 06af842cd431e3ab
-/contract-c16-parity-composition/contract:
-  en: fc2209b246452100
-  zh: 0bf8d0ab45039888
-/contract-c16-parity-composition/contract/composition:
-  en: d872592ff93a90ae
-  zh: 9d2b34a69f97a64a
-/contract-c16-parity-composition/contract/changed-defaults:
-  en: 35785c0a7d27b092
-  zh: 253fbabdf7f6c12d
-/contract-c16-parity-composition/contract/switch-registry:
-  en: 212e746398b7a376
-  zh: 8d18d9d8c12eaca1
-/contract-c16-parity-composition/contract/replay-lane-retired:
-  en: f9065660dc44a939
-  zh: 17474fab01a08f2e
-/contract-c16-parity-composition/contract/switch-sweep-and-pass-rule:
-  en: 6256eab0f476f8a3
-  zh: 6d8e02148b492447
-/contract-c16-parity-composition/consumers:
-  en: ca9621572d82aa9a
-  zh: bc9c3c1e117b0abb
-/contract-c16-parity-composition/compatibility:
-  en: 72018df04d3c20ea
-  zh: f58e32e850847f9f
+  en: 18fdbc6a4c6d38af
+  zh: 8d46ba828da4f4ad
+/contract-c16-parity-composition/switch-registry:
+  en: ea5d9a337ca21cc7
+  zh: b3fa45561d8960bf
+/contract-c16-parity-composition/changed-defaults:
+  en: e78871ba82e0d191
+  zh: 905ecb7eed10f16a
 /contract-c16-parity-composition/security:
-  en: 70b3ff10e1dfa616
-  zh: 5505804081c6be78
-/contract-c16-parity-composition/decided-values:
-  en: 1f3581ea76209c6d
-  zh: ef06adafd5ae8d70
+  en: 3886dac068c4320e
+  zh: 9617e84db33fdccc
