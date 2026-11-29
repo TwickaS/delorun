@@ -661,7 +661,7 @@ describe('the switch sweep', () => {
   const entry = registryOver(['delorun/packages/plugin-fixture/src/index.ts'])[0] as BuiltParitySwitch
   const listing = (dirs: Record<string, string[]>) => ({ list: (dir: string) => dirs[dir] })
 
-  it('reports a staged scenario as pending recording, never as passing, and a recorded one as replayed by parity-replay', () => {
+  it('reports a staged scenario as pending recording, never as passing, and a recorded one as replayed by tests:snapshots', () => {
     const pending = sweep([entry], listing({ [`${STAGED_ROOT}/session/delorun-fixture-context`]: ['runtime.cordis.yml', 'snapshot.yml'], [STAGED_ROOT]: ['session'], [`${STAGED_ROOT}/session`]: ['delorun-fixture-context'] }))
     expect(pending.errors).toEqual([])
     expect(pending.rows.map(sweepLine)).toEqual([`fixture_context: pending recording (${STAGED_ROOT}/session/delorun-fixture-context)`])

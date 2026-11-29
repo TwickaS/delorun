@@ -1,9 +1,8 @@
 /**
- * The parity replay lane's refusals that hold without running a replay: each snapshot adapter checks
+ * The parity overlay's refusals that hold without running a replay: each snapshot adapter checks
  * `DSH_SNAPSHOT_PATCH` against its `DSH_SNAPSHOT` mode in its module's top-level code, so the check runs when the
- * module loads and before any test starts a process, and the check refuses the record and refresh modes. A replay
- * with a planted switch left on runs as the merge-only check `parity-replay:control`, and the shipped profile's run
- * is in `replay-lane.integration.spec.ts`.
+ * module loads and before any test starts a process, and the check refuses the record and refresh modes. The shipped
+ * profile's run is in `replay-lane.integration.spec.ts`.
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

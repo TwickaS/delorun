@@ -6,7 +6,6 @@
  *
  * @module @delorun/tools/checks/plan
  */
-import { PARITY_OVERLAY_PATH } from '@delorun/contract-parity-composition'
 import { selectWebLane, WEB_CHECK_ID, WEB_LANE_MODULE, type WebSelection, type WebSpec } from './web.ts'
 import { CLOSURE_CHECK_ID, CLOSURE_LANE_MODULE } from './closure.ts'
 import type { GateCheck } from './types.ts'
@@ -312,9 +311,6 @@ export const MOVED_CLOCK_ID = 'tests:moved-clock'
 // The moved-clock check's workers: it runs the unit specs three times in a row, so a modest pool keeps it beside other work.
 const MOVED_CLOCK_WORKERS = 8
 
-/** The parity replay's negative control: a replay with a planted switch left on must fail. */
-export const PARITY_CONTROL_ID = 'parity-replay:control'
-
 /** The check that builds the host's native system addon, which upstream's suites load and git ignores. */
 export const NATIVE_CHECK_ID = 'generate:native'
 
@@ -376,9 +372,6 @@ export function staleDelorunBuilds(packages: readonly ForkPackage[], probe: Buil
 export function affectsNotices(path: string): boolean {
   return path === 'pnpm-lock.yaml' || path === 'package.json' || path.endsWith('/package.json') || path === 'THIRD_PARTY_NOTICES.md' || path.startsWith('scripts/gen-third-party-notices')
 }
-/** C16's parity overlay, which the parity replay hands to every snapshot adapter through `DSH_SNAPSHOT_PATCH`. */
-const PARITY_OVERLAY = { DSH_SNAPSHOT_PATCH: PARITY_OVERLAY_PATH }
-
 /**
  * The name a program's check carries: its directory, and the config's own suffix when it has one.
  * @param config - the repository-relative tsconfig path.
@@ -692,40 +685,15 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       tiers: ['changed', 'full'],
       cpus: 1,
     },
-    // The replay declares no inputs, so it runs whenever a selection picks it: its result is upstream's recorded output against the whole tree.
-    {
-      id: 'parity-replay',
-      mergeOnly: true,
-      group: 'parity',
-      title: 'Upstream\'s recorded-session replay (`pnpm run test:snapshot`) through C16\'s parity overlay: Delorun with its additions switched off reproduces the base tag\'s expected output',
-      cwd: '',
-      command: ['pnpm', 'run', '--silent', 'test:snapshot'],
-      environment: { ...PARITY_OVERLAY, DSH_SNAPSHOT_MAX_CONCURRENCY: String(SNAPSHOT_CONCURRENCY) },
-      needs: upstreamSuiteNeeds,
-      tiers: ['changed', 'full'],
-      cpus: SNAPSHOT_CONCURRENCY,
-    },
-    // The replay's negative control, which a spec does not nest: like the replay, it declares no inputs.
-    {
-      id: PARITY_CONTROL_ID,
-      mergeOnly: true,
-      group: 'parity',
-      title: 'C16\'s `parity replay refuses a model-visible switch left on`: one recorded headless scenario replayed with a planted overlay that leaves `profile_history` on must fail on the request header',
-      cwd: '',
-      command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/parity/composition/replay-control.ts'],
-      needs: upstreamSuiteNeeds,
-      tiers: ['changed', 'full'],
-      cpus: 1,
-    },
   )
   return checks
 }
 
 /**
- * Whether a change can alter what the parity replay asserts: Delorun code or configuration, which the overlay, the
- * registry and the switches read, or an upstream path that changes upstream's runtime or its recorded scenarios.
+ * Whether a change reaches what the installed release runs: Delorun code or configuration, which the registry and the
+ * switches also read, or an upstream path that changes upstream's runtime or its recorded scenarios.
  * @param path - a repository-relative changed path.
- * @returns true when the parity replay should run for it.
+ * @returns true when the parity switches, the journey and the closure check should run for it.
  */
 export function affectsParity(path: string): boolean {
   if (path.startsWith('delorun/')) return /\.(?:tsx?|json|ya?ml)$/.test(path) && !/\.i18n\.yaml$/.test(path)

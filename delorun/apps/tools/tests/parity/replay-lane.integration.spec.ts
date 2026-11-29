@@ -1,8 +1,7 @@
 /**
  * The parity overlay outside the replay lane: a shipped profile started with `DSH_SNAPSHOT_PATCH` set composes no
  * overlay row, and outside Delorun's tree only test support names the variable. The adapters' refusal of record and
- * refresh is in `replay-lane.spec.ts`; the replay of a planted switch left on is the merge-only check
- * `parity-replay:control`.
+ * refresh is in `replay-lane.spec.ts`.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'

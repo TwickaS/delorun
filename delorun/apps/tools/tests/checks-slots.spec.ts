@@ -134,8 +134,8 @@ describe('a grant', () => {
     const fork = (workers: number) => request(1, workers, Math.round(0.5 * GIB * workers))
     expect(decide({ holders: [], waiting: [fork(8)], oldWaiting: [] }, 1, budget)).toEqual({ slots: 8, memoryBytes: 4 * GIB })
     expect(decide({ holders: [], waiting: [fork(4)], oldWaiting: [] }, 1, budget)).toEqual({ slots: 4, memoryBytes: 2 * GIB })
-    // The six per-worker checks of budgets.json keep their figures, so the scaling is theirs and not the queue's.
-    expect(['tests:fork', 'tests:fork:integration', 'tests:moved-clock', 'tests:upstream-changed', 'tests:snapshots', 'parity-replay']).toHaveLength(6)
+    // The five per-worker checks of budgets.json keep their figures, so the scaling is theirs and not the queue's.
+    expect(['tests:fork', 'tests:fork:integration', 'tests:moved-clock', 'tests:upstream-changed', 'tests:snapshots']).toHaveLength(5)
   })
 
   it('keeps the elastic share for a request that declares no memory, as the wrapper without --memory-gib asks', async () => {

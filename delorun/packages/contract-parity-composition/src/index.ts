@@ -58,7 +58,7 @@ export type ParitySwitchField = ParityBooleanField | ParityPresenceField
  * The state of a model-visible switch's switch-on scenario.
  *
  * `recorded` means `snapshots/<scenario>` holds the recorded Session and the expectation its replay is diffed against,
- * so the parity-replay lane proves the switch. `pending recording` means the scenario exists only as staged
+ * so `tests:snapshots` replays the switch-on path. `pending recording` means the scenario exists only as staged
  * configuration under `delorun/apps/tools/src/parity/composition/scenarios`: it tells nobody that the switch was ever
  * observed to change anything, and `parity-switches` reports it as pending instead of counting it as evidence.
  */

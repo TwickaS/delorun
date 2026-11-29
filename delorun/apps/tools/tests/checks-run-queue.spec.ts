@@ -45,7 +45,7 @@ describe('isLightPlan', () => {
     ['tests:fork (workers times memory)', [check(8, { cpus: 20 })], false],
     ['typecheck:upstream, which keeps two CPUs busy', [check(2.5, { cpus: 2 })], false],
     ['an exclusive check', [check(0.6, { exclusive: true })], false],
-    ['parity-replay (merge only, exclusive)', [check(0.6, { exclusive: true, mergeOnly: true })], false],
+    ['tests:snapshots (merge only, exclusive)', [check(0.6, { exclusive: true, mergeOnly: true })], false],
     ['a small merge-only check', [check(0.1, { mergeOnly: true })], false],
     ['an empty plan', [], true],
   ] as const)('%s is light: %s', (_name, plan, light) => {
