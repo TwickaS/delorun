@@ -3689,6 +3689,18 @@
       "class": "generic-fix",
       "feature": "rootless-builder",
       "reason": "The native-addon builder container ran as the caller uid, which cannot write to the mounted source on a rootless engine: there the container uid 0 is the caller uid in the rootless namespace and owns the mount. The helper prints the --user value to use, asking for 0:0 when the engine reports name=rootless among its SecurityOptions, which is the test the supervisor already uses, and the caller uid and gid otherwise. Offered upstream."
+    },
+    {
+      "path": "python/sdk/pyproject.toml",
+      "class": "generic-fix",
+      "feature": "dependency-security-updates",
+      "reason": "Dependency security update (#169): the test group pins Pillow 13.0.0, which fixes the advisories against Pillow 12.3.0, and requires-python rises to 3.11 because Pillow 13 needs it and Python 3.10 reached end of life in October 2026. Delorun does not publish this SDK."
+    },
+    {
+      "path": "python/sdk/uv.lock",
+      "class": "generic-fix",
+      "feature": "dependency-security-updates",
+      "reason": "Dependency security update (#169): relocked with uv after the pyproject change. Pillow moves to 13.0.0, and the Python 3.10 backports exceptiongroup and tomli and the cp310 wheels drop out."
     }
   ],
   "retired": []
