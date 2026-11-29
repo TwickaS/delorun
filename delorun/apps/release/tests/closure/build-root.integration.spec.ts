@@ -40,7 +40,7 @@ describe('the build root', () => {
     expect(a.path).not.toBe(b.path)
     for (const claimed of [a, b]) {
       expect(claimed.path.startsWith(`${root}-`)).toBe(true)
-      expect(existsSync(join(claimed.path, BUILD_ROOT_MARKER))).toBe(true)
+      expect(readFileSync(join(claimed.path, BUILD_ROOT_MARKER), 'utf8')).toBe(`${String(process.pid)}\n`)
       await claimed.release()
       expect(existsSync(claimed.path)).toBe(false)
     }

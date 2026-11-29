@@ -4,9 +4,9 @@
  * one build at a time holds it through a lock file beside it, `<root>.lock`, which records the holder's process id and
  * is created exclusively, so a second build on the computer refuses instead of removing the first one's tree. A build
  * from existing artifacts already embeds the worktree's paths and is local only, so it takes a fresh directory
- * `<root>-<suffix>` of its own and any number run side by side. A claimed root is released, its lock or its own
- * directory removed, when the build ends; a build killed by a signal leaves the lock, and the next build's refusal
- * names the process and whether it still runs.
+ * `<root>-<suffix>` of its own, whose marker records the holder's process id, and any number run side by side. A
+ * claimed root is released, its lock or its own directory removed, when the build ends; a build killed by a signal
+ * leaves the lock, and the next build's refusal names the process and whether it still runs.
  *
  * @module @delorun/release/closure/build-root
  */
@@ -22,7 +22,7 @@ export type BuildRootKind = 'fixed' | 'unique'
 
 /** A build root this process holds. */
 export interface ClaimedBuildRoot {
-  /** The directory, empty but for {@link BUILD_ROOT_MARKER}. */
+  /** The directory, empty but for {@link BUILD_ROOT_MARKER}, which names this process in a unique root. */
   readonly path: string
   /** Gives the root up: removes the lock of a fixed root, or the whole directory of a unique one. */
   readonly release: () => Promise<void>
@@ -93,7 +93,7 @@ export async function claimBuildRoot(root: string, kind: BuildRootKind): Promise
   await mkdir(dirname(root), { recursive: true })
   if (kind === 'unique') {
     const path = await mkdtemp(`${root}-`)
-    await writeFile(join(path, BUILD_ROOT_MARKER), '')
+    await writeFile(join(path, BUILD_ROOT_MARKER), `${String(process.pid)}\n`)
     return { path, release: () => rm(path, { recursive: true, force: true }) }
   }
   const lock = `${root}.lock`

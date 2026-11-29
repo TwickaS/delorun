@@ -46,7 +46,7 @@
  * @module cut-rc
  */
 import { spawn } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -301,7 +301,7 @@ export function planSteps(request: CutRequest): PlannedStep[] {
     { id: 'highlights', title: `write the release notes to ${request.highlights}`, commands: [`${tsx} delorun/apps/release/src/changelog/assemble.ts --version ${request.version} --highlights ${request.highlights}`] },
     ...request.closuresFrom === undefined
       ? [
-          { id: 'clear-stages', title: 'clear stale closure build stages', commands: [`remove <build root>-* directories that carry ${BUILD_ROOT_MARKER}, and a build-root lock whose process no longer runs`] } as const,
+          { id: 'clear-stages', title: 'clear stale closure build stages', commands: [`refuse while a running build holds <build root>.lock; remove that lock when its process no longer runs, the build root, and <build root>-* directories that carry ${BUILD_ROOT_MARKER} naming no running process`] } as const,
           { id: 'closure', title: 'build the runtime closure', commands: [`${tsx} ${buildArgs.join(' ')}`] } as const,
         ]
       : [],
@@ -431,29 +431,57 @@ function verifyChannelPacks(root: Parameters<typeof verifyPacks>[0], directory: 
 }
 
 /**
- * Remove stale closure build stages: unique build directories next to the fixed root that carry the build-root marker,
- * and the fixed root's lock when the process it records no longer runs.
+ * Remove stale closure build stages: the fixed root and the unique build directories next to it that carry the
+ * build-root marker, and the fixed root's lock `<root>.lock` when the process it records no longer runs. The lock is
+ * read before anything is removed, and this process holds it while it removes the directories, so a build that holds
+ * the fixed root, or claims it meanwhile, keeps its tree. A unique directory whose marker names a process that still
+ * runs belongs to a running build from existing artifacts and is kept; a marker that names no process, as older builds
+ * wrote it, counts as stale.
  * @param buildRoot - the fixed build root `closure.json` names.
  * @returns the paths removed.
+ * @throws Error when the lock names a process that still runs, or a build claims the root while the lock is cleared.
  */
 export function clearStaleStages(buildRoot: string): string[] {
   const removed: string[] = []
   const parent = dirname(buildRoot)
   if (!existsSync(parent)) return removed
-  for (const name of readdirSync(parent)) {
-    const path = join(parent, name)
-    const mine = path === buildRoot || name.startsWith(`${basename(buildRoot)}-`)
-    if (mine && name.endsWith('.lock')) {
-      const pid = Number.parseInt(readFileSync(path, 'utf8'), 10)
-      if (Number.isSafeInteger(pid) && pid > 0 && processRuns(pid)) throw new Error(`${path} belongs to the running process ${String(pid)}; another build holds the build root`)
-      rmSync(path, { force: true })
-      removed.push(path)
-    } else if (mine && statSync(path).isDirectory() && existsSync(join(path, BUILD_ROOT_MARKER))) {
+  const lock = `${buildRoot}.lock`
+  if (existsSync(lock)) {
+    const pid = runningProcess(readFileSync(lock, 'utf8'))
+    if (pid !== undefined) throw new Error(`${lock} belongs to the running process ${String(pid)}; another build holds the build root`)
+    rmSync(lock, { force: true })
+    removed.push(lock)
+  }
+  try {
+    writeFileSync(lock, `${String(process.pid)}\n`, { flag: 'wx', mode: 0o644 })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw new Error(`${lock} appeared while stale build stages were cleared; another build holds the build root`)
+    throw error
+  }
+  try {
+    for (const name of readdirSync(parent)) {
+      const path = join(parent, name)
+      const unique = name.startsWith(`${basename(buildRoot)}-`)
+      if ((path !== buildRoot && !unique) || !lstatSync(path).isDirectory()) continue
+      const marker = join(path, BUILD_ROOT_MARKER)
+      if (!existsSync(marker) || (unique && runningProcess(readFileSync(marker, 'utf8')) !== undefined)) continue
       rmSync(path, { recursive: true, force: true })
       removed.push(path)
     }
+  } finally {
+    rmSync(lock, { force: true })
   }
   return removed
+}
+
+/**
+ * The process a lock or a unique root's marker records, when it still runs.
+ * @param recorded - the file's text, a process id and a newline.
+ * @returns the process id, or undefined when the text names no process or that process has ended.
+ */
+function runningProcess(recorded: string): number | undefined {
+  const pid = Number.parseInt(recorded, 10)
+  return Number.isSafeInteger(pid) && pid > 0 && processRuns(pid) ? pid : undefined
 }
 
 function processRuns(pid: number): boolean {
