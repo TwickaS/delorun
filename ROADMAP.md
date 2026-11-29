@@ -1,1 +1,1 @@
-The Delorun roadmap is maintained in [Roadmap](delorun/docs/guide/roadmap.md).
+Delorun is working towards 1.0 under the [1.0 plan](PLAN.md), within its [charter](CHARTER.md). The guide's [Roadmap](delorun/docs/guide/roadmap.md) page still describes the earlier route to `0.1.0` and is brought in line with the plan in stage 0.
