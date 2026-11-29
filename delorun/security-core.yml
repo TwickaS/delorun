@@ -1,8 +1,8 @@
 # Delorun's security core, and the other paths only the owner merges.
 #
 # The repository reads both lists: delorun/apps/tools/src/security-core.ts renders .github/CODEOWNERS from them, and
-# its --check, the gates:security-core gate, fails when that file differs or a path below does not exist. The product
-# reads `security-core` to ask again, by an entry's name, before a change to one of its paths is installed.
+# its --check, the gates:security-core gate, fails when that file differs or a path below does not exist. From stage 4
+# the product reads `security-core` to ask again, by an entry's name, before a change to one of its paths is installed.
 #
 # A path is relative to the repository root: a directory ends in /, a file is named in full, and a pattern uses * within
 # one segment or ** for any directories. A pattern that starts with **/ matches at any depth.
@@ -59,16 +59,22 @@ security-core:
       - delorun/packages/plugin-delegation-consent/
       - delorun/packages/plugin-fetch-guard/
       - delorun/packages/plugin-install-check/
+      # Where `delorun plugin` runs the install check, and refuses an install with a known critical advisory.
+      - delorun/apps/cli/src/plugin-install-check.ts
       # Where a tool call's ask becomes an approval, and where it is drawn.
       - packages/core/tools/src/pipeline.ts
       - packages/client/ui-approval/
       # The upstream halves of the consents above: each asks its consent service and refuses without an answer.
       - packages/fs/tool-fs/src/consent.ts
+      # Mounts the write consent on the file tools; without the call no write asks.
+      - packages/fs/tool-fs/src/index.ts
       - packages/mcp/mcp-client/src/consent.ts
       - packages/mcp/mcp-client/src/index.ts
       - packages/schedule/schedule/src/runtime.ts
       - packages/schedule/tool-schedule/src/index.ts
       - packages/subagent/subagent/src/consent.ts
+      # Asks the delegation consent before an external subagent provider starts; without the call none asks.
+      - packages/subagent/subagent/src/index.ts
       - packages/web/web-fetch-http/src/provider.ts
       # The only code that starts Claude Code or Codex, after the consent.
       - delorun/packages/external-agents/src/gate.ts
@@ -116,6 +122,12 @@ security-core:
       - delorun/packages/plugin-packs/
       # The root an update trusts, and the verdicts of `delorun verify`.
       - delorun/apps/cli/src/update/trusted-root.ts
+      # Stops a start when the release log check fails, and lets it go on only when the check could not complete.
+      - delorun/apps/cli/src/update/release-check.ts
+      # Trusts the stored root only when the launcher's own roots lead to it.
+      - delorun/apps/cli/src/update/channel.ts
+      # Refuses every update and rollback when the root cannot be anchored on the launcher's roots.
+      - delorun/apps/cli/src/update/store-support.ts
       - delorun/apps/cli/src/verify/
 
   # Today the gate is where a change is approved and applied.
@@ -160,6 +172,10 @@ owner-merge:
       - delorun/apps/tools/src/fork-boundary.ts
       - delorun/apps/tools/src/security-core.ts
       - delorun/apps/tools/tests/security-core.spec.ts
+      # Runs git for every check above; a wrong file listing lets a missing path pass.
+      - delorun/apps/tools/src/git.ts
+      # Compares each security-class upstream file with the digest the ledger records, for the boundary check.
+      - delorun/apps/tools/src/ledger-digests.ts
       - scripts/run-gates.ts
       - scripts/verify-*.ts
       # The hooks are the checks a change gets, so the files that install them are checks too.
@@ -167,6 +183,14 @@ owner-merge:
       - delorun/lefthook.yml
       - scripts/install-lefthook.mjs
       - delorun/apps/tools/src/setup-worktree.ts
+      # The pre-commit hook's translation pairing check of the staged files.
+      - delorun/apps/tools/src/pairing-staged.ts
+      # Runs the lint, in the pre-commit hook and in the lint gate.
+      - scripts/run-oxlint.ts
+      # The pre-commit hook's refusal of a vendored source change without its manifest entry.
+      - scripts/check-vendor-manifest.sh
+      # The file-name check a workflow runs.
+      - scripts/check-expected-filenames.sh
       - .oxlintrc.json
       - .oxlintrc.staged.json
       # Which specs run: a spec these leave out proves nothing.

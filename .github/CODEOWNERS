@@ -40,14 +40,17 @@
 /delorun/packages/plugin-delegation-consent/ @VadimAlexeev0
 /delorun/packages/plugin-fetch-guard/ @VadimAlexeev0
 /delorun/packages/plugin-install-check/ @VadimAlexeev0
+/delorun/apps/cli/src/plugin-install-check.ts @VadimAlexeev0
 /packages/core/tools/src/pipeline.ts @VadimAlexeev0
 /packages/client/ui-approval/ @VadimAlexeev0
 /packages/fs/tool-fs/src/consent.ts @VadimAlexeev0
+/packages/fs/tool-fs/src/index.ts @VadimAlexeev0
 /packages/mcp/mcp-client/src/consent.ts @VadimAlexeev0
 /packages/mcp/mcp-client/src/index.ts @VadimAlexeev0
 /packages/schedule/schedule/src/runtime.ts @VadimAlexeev0
 /packages/schedule/tool-schedule/src/index.ts @VadimAlexeev0
 /packages/subagent/subagent/src/consent.ts @VadimAlexeev0
+/packages/subagent/subagent/src/index.ts @VadimAlexeev0
 /packages/web/web-fetch-http/src/provider.ts @VadimAlexeev0
 /delorun/packages/external-agents/src/gate.ts @VadimAlexeev0
 /delorun/packages/plugin-main-chat/src/guard.ts @VadimAlexeev0
@@ -83,6 +86,9 @@
 /delorun/apps/npm-launcher/ @VadimAlexeev0
 /delorun/packages/plugin-packs/ @VadimAlexeev0
 /delorun/apps/cli/src/update/trusted-root.ts @VadimAlexeev0
+/delorun/apps/cli/src/update/release-check.ts @VadimAlexeev0
+/delorun/apps/cli/src/update/channel.ts @VadimAlexeev0
+/delorun/apps/cli/src/update/store-support.ts @VadimAlexeev0
 /delorun/apps/cli/src/verify/ @VadimAlexeev0
 
 # Security core: The gate itself
@@ -117,12 +123,18 @@
 /delorun/apps/tools/src/fork-boundary.ts @VadimAlexeev0
 /delorun/apps/tools/src/security-core.ts @VadimAlexeev0
 /delorun/apps/tools/tests/security-core.spec.ts @VadimAlexeev0
+/delorun/apps/tools/src/git.ts @VadimAlexeev0
+/delorun/apps/tools/src/ledger-digests.ts @VadimAlexeev0
 /scripts/run-gates.ts @VadimAlexeev0
 /scripts/verify-*.ts @VadimAlexeev0
 /lefthook.yml @VadimAlexeev0
 /delorun/lefthook.yml @VadimAlexeev0
 /scripts/install-lefthook.mjs @VadimAlexeev0
 /delorun/apps/tools/src/setup-worktree.ts @VadimAlexeev0
+/delorun/apps/tools/src/pairing-staged.ts @VadimAlexeev0
+/scripts/run-oxlint.ts @VadimAlexeev0
+/scripts/check-vendor-manifest.sh @VadimAlexeev0
+/scripts/check-expected-filenames.sh @VadimAlexeev0
 /.oxlintrc.json @VadimAlexeev0
 /.oxlintrc.staged.json @VadimAlexeev0
 /vitest.config.ts @VadimAlexeev0
