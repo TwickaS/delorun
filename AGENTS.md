@@ -49,8 +49,8 @@ Other agents and the owner work on the same machine at the same time. These rule
 
 ## How to start
 
-1. Take an issue the owner has marked as a task. Today the mark is the `brief` label on a locked issue. An issue without it is never worked directly.
-2. Claim the task before you start, by assignment and the claim label, so that no two agents work on it.
+1. Take an issue the owner has marked as a task: a locked issue that carries the `task` label, added by the owner. Prove the mark with [`issues.ts --verify`](delorun/apps/tools/README.md#task-issues). An issue without it is never worked directly.
+2. Claim the task before you start with `issues.ts --claim`, which assigns you and adds the `claimed` label, so that no two agents work on it.
 3. <a id="run-relevant-checks-locally"></a>Follow the `make-a-change` skill. Until it exists, [delorun-dev-workflow](.agents/skills/delorun-dev-workflow/SKILL.md) and [dsh-pre-push-checks](.agents/skills/dsh-pre-push-checks/SKILL.md) hold its steps.
 4. Open one pull request for the task.
 
