@@ -106,6 +106,10 @@
 /CHARTER.md @VadimAlexeev0
 /PLAN.md @VadimAlexeev0
 
+# Owner-merge: The security policy and governance
+/SECURITY.md @VadimAlexeev0
+/GOVERNANCE.md @VadimAlexeev0
+
 # Owner-merge: The agent rules
 **/AGENTS.md @VadimAlexeev0
 **/CLAUDE.md @VadimAlexeev0

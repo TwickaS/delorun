@@ -151,6 +151,12 @@ owner-merge:
       - CHARTER.md
       - PLAN.md
 
+  # How a vulnerability is reported, and who decides what merges.
+  - name: The security policy and governance
+    paths:
+      - SECURITY.md
+      - GOVERNANCE.md
+
   - name: The agent rules
     paths:
       - '**/AGENTS.md'
