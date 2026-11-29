@@ -215,6 +215,16 @@ WantedBy=default.target
 
 清单列出 `delorun/packages/*/src` 与 `delorun/apps/*/src` 下的 `.ts`、`.tsx` 与 `.d.ts` 文件中，`declare module '@deepseek-ai/cordis'` 内声明的每个 `interface Context` 成员（`service`）和 `interface Events` 成员（`event`），标为 `covered`（提供给插件）或 `internal`；当声明的服务或事件不在其中，或列出的条目已不在其源码中时，`tests/sign/plugin-interface.spec.ts` 会失败。
 
+### 运行器账户
+
+运行检查的机器只有在运行检查的账户（运行器账户）无法触及签名者的文件时，才可以持有发布密钥。以运行器账户运行 `node_modules/.bin/tsx delorun/apps/release/scripts/runner-isolation.ts <signer directory>...`，它会逐一尝试每条进入的途径。在以下情况下，它为每项发现打印一行并以 1 退出：该账户能列出、进入或写入某个指名的目录，能读取或写入在其下找到的文件，或能列出或写入某个指名目录的父目录，或拥有该父目录；该账户是 root，按账户数据库或按当前进程的组属于 `sudo`、`wheel`、`docker`、`lxd` 或 `libvirt` 组，或 `sudo -n -l` 为它列出了某项权限；该账户能连接到守护进程以 root 或其他账户身份运行的 Docker 套接字（`/var/run/docker.sock`、`/run/docker.sock` 或 `DOCKER_HOST` 中的 `unix://` 路径），或 `DOCKER_HOST` 指名了一个经由网络访问的守护进程；或者该账户拥有某个指名的目录，或与拥有该目录的账户共用主目录或某个组。目录以参数给出，所以没有任何路径被提交。请指名签名者主目录之内的目录，而不是主目录本身，因为主目录的父目录每个账户都能列出。
+
+每次探测都是一次实际尝试：目录被实际列出，文件被实际打开，所以访问控制列表与权限位同样算数。能写入某个指名目录的父目录的账户，可以把该目录移开并放上自己的目录，所以这种情况同样失败。无论权限位如何，属于 `docker`、`lxd` 或 `libvirt` 组都会使检查失败，因为每个组都把一个以 root 身份运行的守护进程交给其成员。探测的结果只要不是被系统拒绝，就是一项发现，所以在运行器账户看来不存在的路径永远不会通过；无法查询 `getent` 或 `id` 时，这次运行失败。签名者的账户是每个指名目录的所有者；当运行器账户看不到该目录时，则是其上方它能看到的最近目录的所有者；所有者是 root，或是账户数据库不认识的账户，都是一项发现。
+
+运行器账户无法触及的路径，无论存在与否看起来都一样，所以该命令也可以反向运行。加上 `--expect-signer` 并以签名者身份运行时，除非每个指名的目录都存在、属于运行它的账户、以其真实路径而不是经由链接指名、且能被列出，并且其下的每个文件都能被读取，否则它以 1 退出；拼错的路径会在这里失败。两种形式在命令行有误时都以 2 退出，该命令在 Linux 上运行。
+
+该检查并不能证明它所提到的一切。当 `sudo` 在列出任何内容之前要求密码时，该命令打印一行 `not proved:` 并通过，因为 `sudo -n -l` 无法排除需要该账户密码的权限。它不探测指名目录的父目录以上的任何目录。它把该账户自己拥有的 Docker 套接字视为该账户的无 root 守护进程。它以所在进程的组和能力进行探测，所以要按运行器作业的运行方式来运行它。它在指名的目录之下最多读取 10,000 个条目，超过时失败。目前还没有签名命令运行它：在发布密钥到达运行检查的机器之前，所有者用相同的目录运行两种形式并记录其输出。创建账户和移动密钥是所有者的操作。`tests/runner-isolation.spec.ts` 针对两个替身账户所见的临时目录布局，为每项发现提供一个用例；`tests/runner-isolation.integration.spec.ts` 从机器的账户数据库读取运行它的账户。
+
 ### 发布标签签名者
 
 `delorun/release/allowed-signers` 列出允许为发布标签签名的 SSH 密钥，每行一个，格式为 `<principal> namespaces="git" <key type> <base64 key>`，即 git 的 `gpg.ssh.allowedSignersFile` 格式（见 `man ssh-keygen` 的“ALLOWED SIGNERS”）。它没有列出任何密钥，所以 `sign-release.ts` 会拒绝每一个标签，直到所有者添加每个发布签名者 SSH 签名密钥的公钥；对该文件的修改需要 CODEOWNERS 评审。签名者用 `git -c gpg.format=ssh -c user.signingkey=<private key file> tag -s -m "Delorun <version>" v<version>` 为发布提交打标签。
