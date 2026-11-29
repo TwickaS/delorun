@@ -9,11 +9,13 @@
  * [--log-poll-seconds <n>] [--allow-builder-paths] [--dry-run]`
  *
  * A nightly is `1.0.0-nightly.<n>`, with `<n>` from 1, rising by one and never used twice, because a signed version is
- * never signed again. The command reads the highest `<n>` in the channel folder and refuses any `--version` but the
- * next: a repeat, a gap, a first nightly that is not `.1`, and every version that is not a nightly, a preview or a
- * release candidate included. It refuses a channel folder that holds anything but nightlies, and one whose `root/`
- * holds a root file that is not one of the `--root` files, so the nightly channel is a folder of its own, signed under
- * its own root. The channel is not a third channel name: a launcher built with `npm-launcher/src/build.ts --root
+ * never signed again. The command reads the highest `<n>` in the channel folder, from its release directories and
+ * from the release its `timestamp.json` names, and refuses any `--version` but the next: a repeat, a gap, a first
+ * nightly that is not `.1`, and every version that is not a nightly, a preview or a release candidate included. It
+ * refuses a channel folder that holds or serves anything but nightlies, and one whose `root/` holds a root file that
+ * is not one of the `--root` files, so the nightly channel is a folder of its own, signed under its own root. A number
+ * whose release directory and timestamp are both gone is not remembered here; the timestamp signer's state then
+ * refuses a lower version, and the release log keeps every entry. The channel is not a third channel name: a launcher built with `npm-launcher/src/build.ts --root
  * <nightly root> --channel-origin <nightly origin>` fetches only from that origin and trusts only that root.
  *
  * `--commit` must be `HEAD`, with clean tracked files, and an ancestor of `origin/main`: a nightly starts from a commit
@@ -35,6 +37,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { RUNTIME_PLATFORMS, type RuntimePlatform } from '@delorun/contract-release-manifest'
+import { readEnvelope } from '@delorun/release-formats/sign/schemas'
 import { repositoryRoot } from '@delorun/tools/src/git.ts'
 import { readRecipe } from '../src/closure/config.ts'
 import { clearStaleStages, closureDirectory, localReleaseArgs, probeArgs, PUBLIC_LOG, releasedVersions, runLogged, took, verifyChannel, type CutDeps, type VerifiedChannel } from './cut-rc.ts'
@@ -279,6 +282,19 @@ export function printNightlyPlan(request: NightlyRequest, say: (line: string) =>
 }
 
 /**
+ * The versions a nightly channel folder knows: each release directory's, and the release its timestamp names, which
+ * stays known when its directory has been removed.
+ * @param channel - the channel directory.
+ * @returns the versions, without the leading `v`, each once.
+ * @throws {Error} when `timestamp.json` exists and does not read as a timestamp.
+ */
+export function knownVersions(channel: string): string[] {
+  const path = join(channel, 'timestamp.json')
+  const served = existsSync(path) ? [String(readEnvelope('timestamp', readFileSync(path)).signed.channels.stable.release)] : []
+  return [...new Set([...releasedVersions(channel), ...served])]
+}
+
+/**
  * Why a channel folder's roots are not the nightly's own: a root file it serves that is not one of the `--root` files.
  * @param channel - the channel directory.
  * @param roots - the `--root` files.
@@ -288,7 +304,8 @@ function foreignRoot(channel: string, roots: readonly string[]): string | undefi
   const directory = join(channel, 'root')
   if (!existsSync(directory)) return undefined
   const given = roots.map(root => readFileSync(root))
-  for (const name of readdirSync(directory).sort()) {
+  // The names a channel serves roots under, as `verifyChannel` reads them.
+  for (const name of readdirSync(directory).filter(entry => /^\d+\.root\.json$/u.test(entry)).sort()) {
     const served = readFileSync(join(directory, name))
     if (!given.some(bytes => bytes.equals(served))) return `the channel serves root/${name}, which is none of the --root files; the nightly channel is signed under its own root chain only`
   }
@@ -323,7 +340,13 @@ export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Pr
     return { code: 1 }
   }
 
-  const refusal = nightlyRefusal(request.version, releasedVersions(request.channel))
+  let known: string[]
+  try {
+    known = knownVersions(request.channel)
+  } catch (error) {
+    return failed(`the channel's timestamp.json does not read (${error instanceof Error ? error.message : String(error)}), so the newest nightly cannot be told`, 'check --channel')
+  }
+  const refusal = nightlyRefusal(request.version, known)
   if (refusal !== undefined) return failed(refusal, 'check --version and --channel')
   for (const key of ['targets.pem', 'timestamp.pem']) if (!existsSync(join(request.keys, key))) return failed(`${join(request.keys, key)} does not exist`, 'check --keys')
   for (const root of request.roots) if (!existsSync(root)) return failed(`${root} does not exist`, 'check --root')
@@ -350,6 +373,8 @@ export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Pr
   if (dirty !== '') return failed(`tracked files are modified:\n${dirty}`, 'commit or revert them, then run again')
   const onBranch = await command('git', ['merge-base', '--is-ancestor', resolved, NIGHTLY_BRANCH])
   if (onBranch.status !== 0) return failed(`${request.commit} is not on ${NIGHTLY_BRANCH}; a nightly is cut from a commit on main`, 'git fetch origin main, check out a commit of it, and run again')
+  // The build and the signing take the commit that was checked, so a branch name that moves meanwhile changes nothing.
+  const checked = { ...request, commit: resolved }
   done(started)
 
   started = begin('probe')
@@ -367,13 +392,13 @@ export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Pr
       return failed(error instanceof Error ? error.message : String(error), 'wait for that build or stop it yourself, then run again')
     }
     started = begin('closure')
-    const built = await command(tsx, buildArgs(request))
+    const built = await command(tsx, buildArgs(checked))
     if (built.status !== 0) return failed('the closure build failed', `read ${logFile}; after a fix run again (the build starts clean)`)
     done(started)
   }
 
   started = begin('sign')
-  const signed = await command(tsx, nightlyReleaseArgs(request))
+  const signed = await command(tsx, nightlyReleaseArgs(checked))
   if (signed.status !== 0) {
     return failed('signing or logging failed; the channel still serves what it served', `read ${logFile}. If the entry reached the log (a checkpoint wait timed out), run log-release.ts with the same endpoints rather than submitting again; otherwise run again with --closures-from ${closureDirectory(request)}`)
   }
@@ -387,7 +412,7 @@ export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Pr
     const previous = `1.0.0-nightly.${String(request.number - 1)}`
     if (request.number > 1 && !verified.others.includes(previous)) throw new Error(`${previous} is no longer in the channel`)
   } catch (error) {
-    return failed(error instanceof Error ? error.message : String(error), 'do not serve the channel; inspect it and the log')
+    return failed(`${error instanceof Error ? error.message : String(error)}; ${request.version} is already in the channel folder`, 'do not serve the channel; inspect it and the log')
   }
   done(started, ` (timestamp ${String(verified.timestampVersion)}${verified.notes === undefined ? ', no notes' : ', signed notes'}; also in the channel: ${verified.others.join(', ') || 'nothing'})`)
   printHandOff(request, say)

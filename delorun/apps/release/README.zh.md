@@ -180,14 +180,14 @@ WantedBy=default.target
 
 `node_modules/.bin/tsx delorun/apps/release/scripts/cut-nightly.ts --version 1.0.0-nightly.<n> --channel <dir> --state <signer state file> --keys <dir> --root <root file>... --commit <sha> [--notes <file>] [--summary <text>] [--work <dir>] [--closures-from <dir>] [--artifacts build|existing] [--platform <platform>]... [--log-submit <url> --log-checkpoint <url> --log-tiles <url>] [--log-poll-seconds <n>] [--allow-builder-paths] [--dry-run]` 把一个每夜版签入每夜版渠道文件夹，在 `--commit` 的检出中运行。`--dry-run` 打印计划和命令，不执行任何内容。
 
-- **版本。** 每夜版是 `1.0.0-nightly.<n>`：`<n>` 从 1 开始，每个每夜版加一，且绝不重复使用，因为已签名的版本绝不会再次签名。该命令读取渠道文件夹中最高的 `<n>`，并拒绝下一个之外的任何 `--version`：重复、跳号、不是 `.1` 的首个每夜版，以及每一个不是每夜版的版本，包括预览版和发布候选版。
-- **渠道。** 每夜版渠道是一个独立的源和根，而不是 `stable` 与 `beta` 之外的第三个渠道名。这不需要改动任何格式：用 `npm-launcher/src/build.ts --root <nightly root> --channel-origin <nightly origin>` 构建的启动器只从该源获取、只信任该根，它安装的主目录会记录该源，所以其更新也从那里获取。而 `nightly` 渠道名则要改动清单与时间戳的模式、时间戳重签服务以及大约十个文件，却没有任何收益。在每夜版渠道内部，每夜版像每个本地发布一样为 `stable` 和 `beta` 签名。该命令拒绝含有非每夜版版本的渠道文件夹，也拒绝其 `root/` 提供了不属于 `--root` 文件之一的文件的渠道文件夹，所以该文件夹始终只属于每夜版。
+- **版本。** 每夜版是 `1.0.0-nightly.<n>`：`<n>` 从 1 开始，每个每夜版加一，且绝不重复使用，因为已签名的版本绝不会再次签名。该命令从渠道文件夹的发布目录以及其 `timestamp.json` 指名的发布中读取最高的 `<n>`，并拒绝下一个之外的任何 `--version`：重复、跳号、不是 `.1` 的首个每夜版，以及每一个不是每夜版的版本，包括预览版和发布候选版。
+- **渠道。** 每夜版渠道是一个独立的源和根，而不是 `stable` 与 `beta` 之外的第三个渠道名。这不需要改动任何格式：用 `npm-launcher/src/build.ts --root <nightly root> --channel-origin <nightly origin>` 构建的启动器只从该源获取、只信任该根，它安装的主目录会记录该源，所以其更新也从那里获取。而 `nightly` 渠道名则要改动清单与时间戳的模式、时间戳重签服务以及大约十个文件，却没有任何收益。在每夜版渠道内部，每夜版像每个本地发布一样为 `stable` 和 `beta` 签名。该命令拒绝含有或正在提供非每夜版版本的渠道文件夹，也拒绝其 `root/` 提供了不属于 `--root` 文件之一的文件的渠道文件夹，所以该文件夹始终只属于每夜版。
 - **哪个启动器安装它。** 每夜版的清单指名本地发布构建者，而生产启动器只在主版本号为 0 时安装这样的发布（[本地发布](#local-release)），所以它拒绝每一个 `1.0.0-nightly.<n>`。只有用每夜版的根和源构建的启动器才会安装它。这项许可不会为每夜版放宽。
-- **来源。** `--commit` 必须是 `HEAD`，已跟踪文件必须干净，并且是 `origin/main` 的祖先（`git merge-base --is-ancestor`），所以要先获取 `main`。每夜版没有发布拉取请求、没有变更日志条目，也没有标签：该命令不运行 `assemble.ts`，也不打印打标签的命令。`--notes` 指名一个纯文本说明文件，清单把它签名为 `notes`，与 `local-release.ts --notes` 接受的相同；不带它时清单没有说明。
+- **来源。** `--commit` 必须是 `HEAD`，已跟踪文件必须干净，并且是 `origin/main` 的祖先（`git merge-base --is-ancestor`），所以要先获取 `main`；构建和签名使用的是经过检查的那个提交。每夜版没有发布拉取请求、没有变更日志条目，也没有标签：该命令不运行 `assemble.ts`，也不打印打标签的命令。`--notes` 指名一个纯文本说明文件，清单把它签名为 `notes`，与 `local-release.ts --notes` 接受的相同；不带它时清单没有说明。
 
-各步骤是工作树检查、[日志探测](#cutting-a-preview-or-release-candidate)、发行包构建（或 `--closures-from`）、用 `local-release.ts` 签名以及渠道验证，与 `cut-rc.ts` 运行它们的方式相同，使用同样的 `--root` 链、`--keys` 目录和 `--state` 文件。`--artifacts` 默认为 `build`，因为每个每夜版都写入公共日志，而公开发布不会提及构建者的任何路径。日志端点默认为公共 Rekor v2 实例。所有命令输出写入 `<work>/cut-nightly-<version>.log`。每夜版进入渠道文件夹时该命令以 0 退出，某个步骤失败或拒绝时以 1 退出，命令行有误时以 2 退出；失败时渠道仍提供它原先提供的内容。它不运行已安装发布的冒烟测试，不提供渠道服务，也不触碰已安装的主目录。
+各步骤是工作树检查、[日志探测](#cutting-a-preview-or-release-candidate)、发行包构建（或 `--closures-from`）、用 `local-release.ts` 签名以及渠道验证，与 `cut-rc.ts` 运行它们的方式相同，使用同样的 `--root` 链、`--keys` 目录和 `--state` 文件。`--artifacts` 默认为 `build`，因为每个每夜版都写入公共日志，而公开发布不会提及构建者的任何路径；`--allow-builder-paths` 用于针对你自己运行的日志进行演练。日志端点默认为公共 Rekor v2 实例。所有命令输出写入 `<work>/cut-nightly-<version>.log`。每夜版进入渠道文件夹时该命令以 0 退出，某个步骤失败或拒绝时以 1 退出，命令行有误时以 2 退出。验证之前的失败让渠道仍提供它原先提供的内容；验证失败时会说明该每夜版已在渠道文件夹中，此时不得提供该文件夹。它不运行已安装发布的冒烟测试，不提供渠道服务，也不触碰已安装的主目录。
 
-生成每夜版的根及其密钥，以及选择每夜版的源在哪里提供服务，是所有者的操作；这里没有任何命令创建密钥。`tests/local/cut-nightly.spec.ts` 覆盖版本规则和计划。`tests/local/nightly.integration.spec.ts` 用生成的密钥和替身日志切出 `.1` 和 `.2`，检查每一项拒绝，用测试根和源构建启动器，把 `.1` 安装进临时主目录，并通过 `delorun update` 打开的渠道、启动器的根锚点和主目录的运行时存储把它更新到 `.2`；它还表明生产根以及用另一个根构建的启动器都拒绝每夜版。真实更新中的主目录进程、更新报告和健康检查不属于该测试，因为它的夹具运行时只打印自己的版本。
+生成每夜版的根及其密钥，以及选择每夜版的源在哪里提供服务，是所有者的操作；这里没有任何命令创建密钥。`tests/local/cut-nightly.spec.ts` 覆盖版本规则和计划。`tests/local/nightly.integration.spec.ts` 用生成的密钥和替身日志切出 `.1` 和 `.2`，检查每一项拒绝以及根轮换之后的一次切出，用测试根和源构建启动器，把 `.1` 安装进临时主目录，并通过 `delorun update` 打开的渠道、启动器的根锚点和主目录的运行时存储把它更新到 `.2`；它还表明生产根以及用另一个根构建的启动器都拒绝每夜版。真实更新中的主目录进程、更新报告和健康检查不属于该测试，因为它的夹具运行时只打印自己的版本。
 
 ## 重建比较
 

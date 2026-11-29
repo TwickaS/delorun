@@ -12,7 +12,7 @@
  */
 import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { tilesTransport } from '@delorun/release-verify/transport'
@@ -25,6 +25,7 @@ import { channelPlan } from '../../../npm-launcher/src/platform.ts'
 import { ROOTS_DIRECTORY } from '../../../npm-launcher/src/root.ts'
 import { cutNightly, parseNightlyArgs, type NightlyDeps } from '../../scripts/cut-nightly.ts'
 import { verifyChannel, type RunResult } from '../../scripts/cut-rc.ts'
+import { rootFile } from '../sign/fixture.ts'
 import { REPO, scratch } from '../support.ts'
 import { fixtureClosure, keyFile, serveChannel, serveLog, trust, type Trust } from './support.ts'
 
@@ -43,6 +44,14 @@ interface CutOptions {
   readonly roots?: readonly string[]
   /** The exit status `git merge-base --is-ancestor` answers with; 0 by default, a commit on `main`. */
   readonly onMain?: number
+  /** What `git rev-parse HEAD` answers; the commit by default. */
+  readonly head?: string
+  /** What `git status --porcelain` answers; nothing by default, a clean tree. */
+  readonly dirty?: string
+  /** A script whose run is stood in by a failure, named by the end of its path. */
+  readonly failing?: string
+  /** Run after the signing step has written the nightly into the channel, before the cut verifies it. */
+  readonly afterSign?: () => void
 }
 
 /** A scratch nightly channel with a test nightly root and keys, and a `cut` that signs one fixture nightly into it. */
@@ -57,6 +66,10 @@ interface Cutter {
   readonly lines: string[]
   /** The commands the cut ran, as `<command> <first argument>`. */
   readonly ran: string[]
+  /** The arguments of every `git` command the cut ran. */
+  readonly git: string[][]
+  /** The commit the cuts name, this checkout's `HEAD`. */
+  readonly head: string
   cut(version: string, options?: CutOptions): Promise<number>
 }
 
@@ -80,6 +93,7 @@ async function cutter(test: TestContext): Promise<Cutter> {
   const channel = join(directory, 'channel')
   const lines: string[] = []
   const ran: string[] = []
+  const git: string[][] = []
   const head = await new Promise<string>((done, failed) => execFile('git', ['rev-parse', 'HEAD'], { cwd: REPO }, (error, stdout) => error === null ? done(stdout.trim()) : failed(error)))
 
   const cut = async (version: string, options: CutOptions = {}): Promise<number> => {
@@ -103,18 +117,26 @@ async function cutter(test: TestContext): Promise<Cutter> {
         appendFileSync(logFile, `$ ${command} ${args.join(' ')}\n`)
         ran.push(`${command === 'git' ? 'git' : 'tsx'} ${args[0] ?? ''}`)
         if (command === 'git') {
-          done(args[0] === 'merge-base' ? { status: options.onMain ?? 0, stdout: '' } : { status: 0, stdout: args[0] === 'status' ? '' : `${head}\n` })
+          git.push([...args])
+          if (args[0] === 'merge-base') done({ status: options.onMain ?? 0, stdout: '' })
+          else if (args[0] === 'status') done({ status: 0, stdout: options.dirty ?? '' })
+          else done({ status: 0, stdout: `${args[1] === 'HEAD' ? options.head ?? head : head}\n` })
+          return
+        }
+        if (options.failing !== undefined && args[0]?.endsWith(options.failing) === true) {
+          done({ status: 1, stdout: '' })
           return
         }
         execFile(command, [...args], { cwd: REPO, env: { ...process.env, CI: '' } }, (error, stdout, stderr) => {
           appendFileSync(logFile, stdout + stderr)
+          if (error === null && args[0]?.endsWith('local-release.ts') === true) options.afterSign?.()
           done({ status: error === null ? 0 : typeof error.code === 'number' ? error.code : null, stdout })
         })
       }),
     }
     return (await cutNightly(request, deps)).code
   }
-  return { directory, channel, keys, root, trusted, logOrigin: log.origin, lines, ran, cut }
+  return { directory, channel, keys, root, trusted, logOrigin: log.origin, lines, ran, git, head, cut }
 }
 
 /** A finished child process. */
@@ -144,8 +166,9 @@ const now = (): number => Math.floor(Date.now() / 1000)
 
 describe('cutting nightlies', () => {
   it('signs, logs and verifies .1 and .2 under the nightly root, keeps .1 offered, and signs notes only when given', async (test) => {
-    const { channel, directory, lines, ran, cut } = await cutter(test)
+    const { channel, directory, lines, ran, git, head, cut } = await cutter(test)
     expect(await cut('1.0.0-nightly.1')).toBe(0)
+    expect(git.find(args => args[0] === 'merge-base')).toEqual(['merge-base', '--is-ancestor', head, 'origin/main'])
     const first = verifyChannel(channel, '1.0.0-nightly.1', now())
     expect(first).toMatchObject({ release: '1.0.0-nightly.1', notes: undefined, others: [] })
 
@@ -203,6 +226,60 @@ describe('cutting nightlies', () => {
     expect(ran).toEqual(['git rev-parse', 'git rev-parse', 'git status', 'git merge-base'])
     expect(existsSync(join(channel, 'releases'))).toBe(false)
   })
+
+  it('refuses a checkout whose HEAD is not the commit, and one with modified tracked files', async (test) => {
+    const { channel, lines, ran, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.1', { head: 'c'.repeat(40) })).toBe(1)
+    expect(lines.join('\n')).toContain(`HEAD (${'c'.repeat(40)}) is not `)
+    expect(await cut('1.0.0-nightly.1', { dirty: ' M delorun/apps/cli/src/bin.ts' })).toBe(1)
+    expect(lines.join('\n')).toContain('tracked files are modified:\nM delorun/apps/cli/src/bin.ts')
+    expect(ran.filter(step => step.startsWith('tsx'))).toEqual([])
+    expect(existsSync(join(channel, 'releases'))).toBe(false)
+  })
+
+  it('stops when the log accepts no entry key type, and when signing fails, leaving the channel as it was', async (test) => {
+    const { channel, lines, ran, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.1', { failing: 'probe-log.ts' })).toBe(1)
+    expect(lines.join('\n')).toContain('the log accepts none of the entry key types the root lists')
+    expect(ran.at(-1)).toBe('tsx delorun/apps/release/scripts/probe-log.ts')
+    expect(await cut('1.0.0-nightly.1', { failing: 'local-release.ts' })).toBe(1)
+    expect(lines.join('\n')).toContain('signing or logging failed; the channel still serves what it served')
+    expect(existsSync(join(channel, 'timestamp.json'))).toBe(false)
+  }, 120_000)
+
+  it('fails its own verification when the manifest does not sign the notes given, or the nightly before is gone', async (test) => {
+    const { channel, directory, lines, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.1', { notes: NOTES, afterSign: () => writeFileSync(join(directory, 'notes-1.0.0-nightly.1.txt'), 'Other notes.\n') })).toBe(1)
+    expect(lines.join('\n')).toContain('the manifest does not sign the notes this nightly was given, and nothing else; 1.0.0-nightly.1 is already in the channel folder')
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n', afterSign: () => rmSync(join(channel, 'releases', 'download', 'v1.0.0-nightly.1'), { recursive: true }) })).toBe(1)
+    expect(lines.join('\n')).toContain('1.0.0-nightly.1 is no longer in the channel')
+  }, 120_000)
+
+  it('refuses a number the timestamp still names after its release directory is gone', async (test) => {
+    const { channel, lines, ran, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.1')).toBe(0)
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n' })).toBe(0)
+    rmSync(join(channel, 'releases', 'download', 'v1.0.0-nightly.2'), { recursive: true })
+    const before = ran.length
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// signed again\n' })).toBe(1)
+    expect(lines.join('\n')).toContain('the channel already holds 1.0.0-nightly.2; a signed version is never signed again, and the next nightly is 1.0.0-nightly.3')
+    writeFileSync(join(channel, 'timestamp.json'), '{}\n')
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// signed again\n' })).toBe(1)
+    expect(lines.join('\n')).toContain('the channel\'s timestamp.json does not read')
+    expect(ran).toHaveLength(before)
+  }, 120_000)
+
+  it('cuts after a root rotation with the whole chain, and still refuses a chain that leaves out a served root', async (test) => {
+    const { channel, keys, root, trusted, lines, cut } = await cutter(test)
+    expect(await cut('1.0.0-nightly.1')).toBe(0)
+    const second = join(keys, '2.root.json')
+    // Root 2 keeps root 1's log and witness: only the version moves, as a rotation that adds no log would.
+    writeFileSync(second, rootFile(trusted.keys, { version: 2, log: { origin: trusted.log.origin, vkey: trusted.log.vkey }, witnesses: { keys: [{ name: trusted.witness.name, vkey: trusted.witness.vkey }], threshold: 1 } }).bytes)
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n', roots: [root, second] })).toBe(0)
+    expect(verifyChannel(channel, '1.0.0-nightly.2', now(), [root, second]).others).toEqual(['1.0.0-nightly.1'])
+    expect(await cut('1.0.0-nightly.3', { entry: '\n// nightly 3\n', roots: [second] })).toBe(1)
+    expect(lines.join('\n')).toContain('the channel serves root/1.root.json, which is none of the --root files')
+  }, 120_000)
 })
 
 describe('a launcher built for the nightly root and origin', () => {
@@ -286,6 +363,8 @@ describe('a launcher built for the nightly root and origin', () => {
     const refused = await launch(other.directory, otherHome, ['--version'])
     expect(refused.status).toBe(1)
     expect(refused.stdout).toBe('')
-    expect(existsSync(join(otherHome, 'runtimes', '1.0.0-nightly.1'))).toBe(false)
+    expect(refused.stderr).toContain('Delorun refused release timestamp.json, which did not verify. Nothing was installed.')
+    expect(refused.stderr).toContain('timestamp has 0 valid signatures from its role\'s keys')
+    expect(readdirSync(join(otherHome, 'runtimes'))).toEqual([])
   }, 240_000)
 })

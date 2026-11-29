@@ -4,7 +4,7 @@
  * are refused, and the plan has no changelog, notes-assembly or tagging step.
  */
 import { describe, expect, it } from 'vitest'
-import { nextNightly, nightlyNumber, nightlyRefusal, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan } from '../../scripts/cut-nightly.ts'
+import { main, nextNightly, nightlyNumber, nightlyRefusal, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan } from '../../scripts/cut-nightly.ts'
 import { PUBLIC_LOG } from '../../scripts/cut-rc.ts'
 
 const BASE = ['--version', '1.0.0-nightly.3', '--channel', '/n/channel', '--state', '/k/state.json', '--keys', '/k', '--root', '/k/1.root.json', '--commit', 'abc123']
@@ -92,6 +92,11 @@ describe('cut-nightly arguments', () => {
     expect(args.slice(args.indexOf('--notes'), args.indexOf('--notes') + 2)).toEqual(['--notes', '/w/notes.txt'])
     expect(args.slice(args.indexOf('--summary'), args.indexOf('--summary') + 2)).toEqual(['--summary', 'What merged since nightly 2.'])
     expect(args.slice(args.indexOf('--version'), args.indexOf('--version') + 2)).toEqual(['--version', '1.0.0-nightly.3'])
+  })
+
+  it('exits 2 for a wrong command line, a preview version included, before anything runs', async () => {
+    expect(await main(withFlag('--version', '0.1.0-preview.5'))).toBe(2)
+    expect(await main(BASE.slice(2))).toBe(2)
   })
 
   it('refuses an unknown platform, an unknown artifact source and an unknown flag', () => {
