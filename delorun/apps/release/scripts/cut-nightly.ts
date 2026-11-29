@@ -5,7 +5,7 @@
  *
  * `tsx delorun/apps/release/scripts/cut-nightly.ts --version 1.0.0-nightly.<n> --channel <dir> --state <signer state file> --keys <dir>
  * --root <root file>... --commit <sha> [--notes <file>] [--summary <text>] [--work <dir>] [--closures-from <dir>]
- * [--artifacts build|existing] [--platform <platform>]... [--log-submit <url> --log-checkpoint <url> --log-tiles <url>]
+ * [--artifacts build] [--platform <platform>]... [--log-submit <url> --log-checkpoint <url> --log-tiles <url>]
  * [--log-poll-seconds <n>] [--dry-run]`
  *
  * A nightly is `1.0.0-nightly.<n>`, with `<n>` from 1, rising by one and never used twice, because a signed version is
@@ -31,16 +31,16 @@
  * manifest signs as `notes`, as `local-release.ts --notes` takes it; without it the manifest has none.
  *
  * `--root`, `--keys`, `--state`, `--work`, `--closures-from`, `--artifacts`, `--platform` and the log endpoints are
- * `cut-rc.ts`'s flags, except that `--artifacts` is `build` by default, because every nightly is written to the public
- * log, and `--allow-builder-paths` is refused, because a release in the public log names none of the building user's
- * paths. `--artifacts existing` passes the checked commit to `build-closure.ts`, which refuses unless the worktree's
- * build stamp names that commit. After its own closure build, the command writes `closure-<version>.built.json` beside
- * `<work>/closure-<version>`, naming the version, the checked commit and the name, length and SHA-256 of every file in
- * that directory; `--closures-from` is accepted only for that directory, with that stamp naming this version and the
- * checked commit, and files that match it exactly, and otherwise refused at the tree check, before the log is asked
- * anything. The stamp guards against a mistake, such as a closure of another commit or a hand-edited file, not against
- * someone who can write the work directory. Before anything is built, `probe-log.ts` asks the log which entry key types
- * it accepts.
+ * `cut-rc.ts`'s flags, except that `--artifacts` takes only `build`, its default, and `--artifacts existing` and
+ * `--allow-builder-paths` are refused: every nightly is written to the public log, a release there names none of the
+ * building user's paths, and a closure built from the worktree's artifacts names the worktree's. The closure is built
+ * from the checked commit's exported tree. After its own closure build, the command writes
+ * `closure-<version>.built.json` beside `<work>/closure-<version>`, naming the version, the checked commit and the
+ * name, length and SHA-256 of every file in that directory; `--closures-from` is accepted only for that directory, with
+ * that stamp naming this version and the checked commit, and files that match it exactly, and otherwise refused at the
+ * tree check, before the log is asked anything. The stamp guards against a mistake, such as a closure of another commit
+ * or a hand-edited file, not against someone who can write the work directory. Before anything is built, `probe-log.ts`
+ * asks the log which entry key types it accepts.
  *
  * The command never tags, pushes, serves the channel or touches an installed home. It exits 0 when the nightly is in
  * the channel, 1 when a step failed or refused, and 2 for a wrong command line. `--dry-run` prints the plan and runs
@@ -147,8 +147,6 @@ export interface NightlyRequest {
   readonly work: string
   /** Closure files to sign instead of building. */
   readonly closuresFrom: string | undefined
-  /** `build-closure.ts`'s artifact source. */
-  readonly artifacts: 'build' | 'existing'
   /** The platforms to carry. */
   readonly platforms: readonly RuntimePlatform[]
   /** The release log endpoints. */
@@ -163,8 +161,8 @@ export interface NightlyRequest {
  * Parse the command line.
  * @param argv - the arguments after the script.
  * @returns the request.
- * @throws Error naming the first wrong or missing flag; a `--version` that is not a nightly and `--allow-builder-paths`
- *   are two.
+ * @throws Error naming the first wrong or missing flag; a `--version` that is not a nightly, `--artifacts existing` and
+ *   `--allow-builder-paths` are three.
  */
 export function parseNightlyArgs(argv: readonly string[]): NightlyRequest {
   const { values } = parseArgs({
@@ -202,7 +200,8 @@ export function parseNightlyArgs(argv: readonly string[]): NightlyRequest {
   const version = required('version')
   const number = nightlyNumber(version)
   if (number === undefined) throw new Error(`--version ${version} is not a nightly such as 1.0.0-nightly.3; previews and release candidates are cut with cut-rc.ts into their own channel`)
-  if (values.artifacts !== 'build' && values.artifacts !== 'existing') throw new Error(`--artifacts is build or existing, not ${values.artifacts}`)
+  if (values.artifacts === 'existing') throw new Error('--artifacts existing is not taken by a nightly: a closure built from the worktree\'s artifacts names the worktree\'s paths, which a release in the public log may not; leave --artifacts out, and the cut builds the closure from the checked commit\'s exported tree')
+  if (values.artifacts !== 'build') throw new Error(`--artifacts is build, not ${values.artifacts}`)
   const platforms = [...new Set(values.platform ?? ['linux-x64'])].map((platform) => {
     const known = RUNTIME_PLATFORMS.find(candidate => candidate === platform)
     if (known === undefined) throw new Error(`--platform ${platform} is not one of ${RUNTIME_PLATFORMS.join(', ')}`)
@@ -221,7 +220,6 @@ export function parseNightlyArgs(argv: readonly string[]): NightlyRequest {
     summary: values.summary ?? `Nightly ${String(number)}.`,
     work: resolve(values.work ?? dirname(channel)),
     closuresFrom: values['closures-from'] === undefined ? undefined : resolve(values['closures-from']),
-    artifacts: values.artifacts,
     platforms,
     log: { submit: values['log-submit'], checkpoint: values['log-checkpoint'], tiles: values['log-tiles'] },
     logPollSeconds: values['log-poll-seconds'],
@@ -245,7 +243,7 @@ export interface NightlyStep {
  * @returns the arguments of `build-closure.ts`.
  */
 function buildArgs(request: NightlyRequest): string[] {
-  return ['delorun/apps/release/src/build-closure.ts', '--version', request.version, '--commit', request.commit, '--out', closureDirectory(request), '--cache', join(request.work, 'cache'), '--artifacts', request.artifacts, ...request.platforms.flatMap(platform => ['--platform', platform])]
+  return ['delorun/apps/release/src/build-closure.ts', '--version', request.version, '--commit', request.commit, '--out', closureDirectory(request), '--cache', join(request.work, 'cache'), '--artifacts', 'build', ...request.platforms.flatMap(platform => ['--platform', platform])]
 }
 
 /**

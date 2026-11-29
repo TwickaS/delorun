@@ -3,8 +3,9 @@
  * else, the next one is one above the highest in the channel folder and the signer state, a repeat, a gap and a channel
  * that holds anything but nightlies are refused, and the plan has no changelog, notes-assembly or tagging step. Before
  * anything runs, a signer state of a preview or candidate, an unreadable state, the pinned preview root, a production
- * root and `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check unless it names the closure this
- * command built and stamped at the checked commit. Git, the log probe, the closure build and the signing are stood in.
+ * root, `--artifacts existing` and `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check
+ * unless it names the closure this command built and stamped at the checked commit. Git, the log probe, the closure
+ * build and the signing are stood in.
  */
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -185,11 +186,20 @@ describe('cut-nightly arguments', () => {
 
   it('builds artifacts for the public log by default, on Linux x64, with the public log\'s endpoints and no notes', () => {
     const request = parseNightlyArgs(BASE)
-    expect(request).toMatchObject({ version: '1.0.0-nightly.3', number: 3, channel: '/n/channel', work: '/n', artifacts: 'build', platforms: ['linux-x64'], log: PUBLIC_LOG, notes: undefined, summary: 'Nightly 3.', dryRun: false })
+    expect(request).toMatchObject({ version: '1.0.0-nightly.3', number: 3, channel: '/n/channel', work: '/n', platforms: ['linux-x64'], log: PUBLIC_LOG, notes: undefined, summary: 'Nightly 3.', dryRun: false })
     expect(request).not.toHaveProperty('allowBuilderPaths')
+    expect(request).not.toHaveProperty('artifacts')
+    expect(nightlySteps(request).find(step => step.id === 'closure')!.commands[1]).toContain('--artifacts build')
+    expect(nightlySteps(parseNightlyArgs([...BASE, '--artifacts', 'build'])).find(step => step.id === 'closure')!.commands[1]).toContain('--artifacts build')
     expect(nightlyReleaseArgs(request)).not.toContain('--notes')
     expect(nightlyReleaseArgs(request)).not.toContain('--allow-builder-paths')
-    expect(nightlyReleaseArgs(parseNightlyArgs([...BASE, '--artifacts', 'existing']))).not.toContain('--allow-builder-paths')
+  })
+
+  it('refuses --artifacts existing with exit 2, before anything runs, and says to leave --artifacts out', async () => {
+    expect(() => parseNightlyArgs([...BASE, '--artifacts', 'existing'])).toThrow('--artifacts existing is not taken by a nightly: a closure built from the worktree\'s artifacts names the worktree\'s paths, which a release in the public log may not; leave --artifacts out, and the cut builds the closure from the checked commit\'s exported tree')
+    expect(() => parseNightlyArgs([...BASE, '--closures-from', '/n/closure-1.0.0-nightly.3', '--artifacts', 'existing'])).toThrow('--artifacts existing is not taken by a nightly')
+    expect(await main([...BASE, '--artifacts', 'existing'])).toBe(2)
+    expect(await main([...BASE, '--artifacts', 'existing', '--dry-run'])).toBe(2)
   })
 
   it('refuses --allow-builder-paths with exit 2, before anything runs, because every nightly is written to the public log', async () => {
@@ -214,7 +224,7 @@ describe('cut-nightly arguments', () => {
 
   it('refuses an unknown platform, an unknown artifact source and an unknown flag', () => {
     expect(() => parseNightlyArgs([...BASE, '--platform', 'plan9-x64'])).toThrow('--platform plan9-x64 is not one of')
-    expect(() => parseNightlyArgs([...BASE, '--artifacts', 'cached'])).toThrow('--artifacts is build or existing, not cached')
+    expect(() => parseNightlyArgs([...BASE, '--artifacts', 'cached'])).toThrow('--artifacts is build, not cached')
     expect(() => parseNightlyArgs([...BASE, '--highlights', '/w/notes.txt'])).toThrow()
     expect(() => parseNightlyArgs([...BASE, '--no-smoke'])).toThrow()
   })
@@ -347,12 +357,12 @@ describe('the nightly\'s own root', () => {
 describe('a closure the nightly signs', () => {
   const TREE = ['git rev-parse', 'git rev-parse', 'git status', 'git merge-base']
 
-  it('passes the checked commit, not the name given, to the build with --artifacts existing', async (test) => {
+  it('builds from the checked commit\'s exported tree, passing that commit, not the name given', async (test) => {
     const { args, cut } = harness(test)
-    expect(await cut(['--artifacts', 'existing'])).toBe(1)
+    expect(await cut()).toBe(1)
     const build = args.find(run => run.script === 'build-closure.ts')!.args
     expect(build.slice(build.indexOf('--commit'), build.indexOf('--commit') + 2)).toEqual(['--commit', RESOLVED])
-    expect(build.slice(build.indexOf('--artifacts'), build.indexOf('--artifacts') + 2)).toEqual(['--artifacts', 'existing'])
+    expect(build.slice(build.indexOf('--artifacts'), build.indexOf('--artifacts') + 2)).toEqual(['--artifacts', 'build'])
   })
 
   it('stamps its own build, and signs it again with --closures-from at the same commit', async (test) => {
