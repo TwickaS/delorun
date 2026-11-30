@@ -27,7 +27,10 @@ export interface LaneFacts {
 /**
  * Whether a path a lane changed is a path a log names: the same path, the changed path ending in the named one at a
  * directory boundary (a log names paths from its own working directory), or an absolute named path ending in the
- * changed one, so a root file such as `package.json` does not match every `<directory>/package.json`.
+ * changed one, so a root file such as `package.json` does not match every `<directory>/package.json`. A relative named
+ * path over-matches on purpose: a log's bare `package.json` matches every lane that changed any `<directory>/package.json`,
+ * since the log's working directory is unknown. That adds suspects, and so trials, but never a fault, which a trial
+ * must show.
  * @param changed - the repository-relative path the lane changed.
  * @param named - the path the log names.
  * @returns true when they name one file.
