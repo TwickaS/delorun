@@ -142,9 +142,9 @@ export function gatesFor(base: string): readonly GateCheck[] {
   return withDebt([
     {
       id: 'gates:licence',
-      title: 'Delorun packages and the root LICENSE are MIT, and every dependency of the root workspace has an allowed or excepted licence',
+      title: 'Delorun packages and the root LICENSE are MIT, and every dependency of every pnpm root has an allowed or excepted licence',
       command: [TSX, `${GATE_DIR}/licence.ts`],
-      inputs: ['delorun/**/package.json', 'LICENSE', 'pnpm-lock.yaml', `${GATE_DIR}/licence.ts`, `${GATE_DIR}/licence.allowlist.json`],
+      inputs: ['delorun/**/package.json', 'LICENSE', '**/pnpm-lock.yaml', `${GATE_DIR}/licence.ts`, `${GATE_DIR}/licence.allowlist.json`],
     },
     {
       id: 'gates:erasable-syntax',

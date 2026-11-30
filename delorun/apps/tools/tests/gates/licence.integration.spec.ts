@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, licenceAllowed, licenceErrors, UNREADABLE_LICENCE } from '../../src/checks/gates/licence.ts'
+import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, GATE_PATH, installSideRoots, licenceAllowed, licenceErrors, sideRootInstall, UNREADABLE_LICENCE, unreadLockfileErrors } from '../../src/checks/gates/licence.ts'
 import { scratchRepo, runTsx, gatePath } from './support.ts'
 
 const MIT_LICENSE = 'MIT License\n\nCopyright (c) 2026 Fixture\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n'
@@ -18,6 +20,7 @@ interface Exception {
   readonly package: string
   readonly version: string
   readonly licence: string
+  readonly scope?: 'development' | 'shipped'
   readonly reason: string
 }
 
@@ -63,7 +66,7 @@ function installedTree(installed: readonly Installed[], options: TreeOptions = {
     'delorun/packages/core/package.json': JSON.stringify({ name: '@delorun/core', license: 'MIT' }),
     'pnpm-lock.yaml': JSON.stringify(lock),
     'node_modules/.modules.yaml': JSON.stringify({ virtualStoreDir: '.pnpm', skipped: options.skipped ?? [] }),
-    [ALLOWLIST_PATH]: JSON.stringify({ licences: ALLOWED, exceptions: options.exceptions ?? [], platforms: options.platforms ?? {} }),
+    [ALLOWLIST_PATH]: JSON.stringify({ licences: ALLOWED, exceptions: (options.exceptions ?? []).map(each => ({ scope: 'development', ...each })), platforms: options.platforms ?? {} }),
   }
   for (const dep of installed) {
     const name = String(dep.manifest['name'])
@@ -86,17 +89,19 @@ describe('gates:licence', () => {
     expect(licenceErrors(repo.root)).toEqual([])
   })
 
-  it('refuses a Delorun package that declares another licence, and one that declares none', (test) => {
+  it('refuses a Delorun package that declares another licence, one that declares none, and one whose field is not a string', (test) => {
     const repo = scratchRepo(test)
     repo.write({
       'LICENSE': MIT_LICENSE,
       'delorun/packages/core/package.json': JSON.stringify({ name: '@delorun/core', license: 'Apache-2.0' }),
+      'delorun/packages/legacy/package.json': JSON.stringify({ name: '@delorun/legacy', license: { type: 'MIT' } }),
       'delorun/apps/web/package.json': JSON.stringify({ name: '@delorun/web' }),
       'delorun/apps/web/node_modules/dep/package.json': JSON.stringify({ license: 'Apache-2.0' }),
     })
     expect(licenceErrors(repo.root).sort()).toEqual([
       'delorun/apps/web/package.json: declares no licence, not MIT',
       'delorun/packages/core/package.json: declares Apache-2.0, not MIT',
+      'delorun/packages/legacy/package.json: declares an unreadable licence field, not MIT',
     ])
   })
 
@@ -213,6 +218,127 @@ describe('gates:licence', () => {
     ])
   })
 
+  it('reads every pnpm root present, with one exception or record covering a package in any of them', (test) => {
+    const repo = scratchRepo(test)
+    const side = installedTree([dep('shared', '1.0.0', 'MPL-2.0'), dep('site-only', '2.0.0', 'GPL-3.0-only')])
+    repo.write({
+      ...installedTree([dep('shared', '1.0.0', 'MPL-2.0'), dep('plain', '1.0.0', 'MIT')], {
+        exceptions: [
+          { package: 'shared', version: '1.0.0', licence: 'MPL-2.0', reason: 'used unmodified' },
+          { package: 'nowhere', version: '1.0.0', licence: 'MPL-2.0', reason: 'removed since' },
+        ],
+      }),
+      'delorun/apps/website/package.json': JSON.stringify({ name: '@delorun/website', license: 'MIT' }),
+      'delorun/apps/website/pnpm-lock.yaml': side['pnpm-lock.yaml']!,
+      ...Object.fromEntries(Object.entries(side).filter(([path]) => path.startsWith('node_modules/')).map(([path, text]) => [`delorun/apps/website/${path}`, text])),
+      'delorun/apps/docs/package.json': JSON.stringify({ name: '@delorun/docs', license: 'MIT' }),
+    })
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      'delorun/apps/docs/pnpm-lock.yaml: missing, so the dependencies cannot be read',
+    ])
+    repo.write({ 'delorun/apps/docs/pnpm-lock.yaml': side['pnpm-lock.yaml']! })
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      'delorun/apps/docs/node_modules: the dependencies are not installed; run pnpm --dir delorun/apps/docs install --frozen-lockfile',
+    ])
+    expect(dependencyLicenceErrors(repo.root, ['.', 'delorun/apps/website'])).toEqual([
+      `site-only@2.0.0: declares GPL-3.0-only, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`,
+      `${ALLOWLIST_PATH}: the exception for nowhere@1.0.0 names no package in pnpm-lock.yaml, delorun/apps/website/pnpm-lock.yaml; remove it`,
+    ])
+  })
+
+  it('compares a platform record with the manifest another root installs', (test) => {
+    const repo = scratchRepo(test)
+    const side = installedTree([dep('native-darwin-arm64', '1.0.0', 'GPL-3.0-only')])
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')], {
+        absent: ['native-darwin-arm64@1.0.0'],
+        skipped: ['native-darwin-arm64@1.0.0'],
+        builds: ['native-darwin-arm64@1.0.0'],
+        platforms: { 'native-darwin-arm64@1.0.0': 'MIT' },
+      }),
+      'delorun/apps/website/package.json': JSON.stringify({ name: '@delorun/website', license: 'MIT' }),
+      'delorun/apps/website/pnpm-lock.yaml': side['pnpm-lock.yaml']!,
+      ...Object.fromEntries(Object.entries(side).filter(([path]) => path.startsWith('node_modules/')).map(([path, text]) => [`delorun/apps/website/${path}`, text])),
+    })
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `native-darwin-arm64@1.0.0: declares GPL-3.0-only, but ${ALLOWLIST_PATH} records MIT under platforms; review the new terms and run the gate with --record`,
+      `native-darwin-arm64@1.0.0: declares GPL-3.0-only, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`,
+    ])
+  })
+
+  it('refuses a tracked pnpm lockfile outside the roots it reads, but not one in a test fixture', (test) => {
+    const repo = scratchRepo(test)
+    repo.commit({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')]),
+      'delorun/apps/docs/pnpm-lock.yaml': '{}',
+      'delorun/apps/cli/tests/fixtures/home/pnpm-lock.yaml': '{}',
+      'delorun/apps/extra/pnpm-lock.yaml': '{}',
+    })
+    expect(unreadLockfileErrors(repo.root)).toEqual([
+      `delorun/apps/extra/pnpm-lock.yaml: a pnpm root the licence gate does not read; add delorun/apps/extra to LOCKFILE_ROOTS in ${GATE_PATH}`,
+    ])
+  })
+
+  it('installs only the present separate roots that have no install, offline, frozen and without install scripts', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')]),
+      'delorun/apps/website/package.json': JSON.stringify({ name: '@delorun/website', license: 'MIT' }),
+      'delorun/apps/docs/package.json': JSON.stringify({ name: '@delorun/docs', license: 'MIT' }),
+      'delorun/apps/docs/node_modules/.modules.yaml': JSON.stringify({ virtualStoreDir: '.pnpm', skipped: [] }),
+    })
+    const calls: (readonly string[])[] = []
+    expect(installSideRoots(repo.root, args => calls.push(args))).toEqual(['delorun/apps/website'])
+    expect(calls).toEqual([['--dir', 'delorun/apps/website', 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile']])
+    expect(sideRootInstall('delorun/apps/docs')).toEqual(['--dir', 'delorun/apps/docs', 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile'])
+  })
+
+  it('keeps a registry package\'s id from its key, so an entry\'s own version cannot swap in a handwritten record', (test) => {
+    const repo = scratchRepo(test)
+    const gpl: Installed = { key: 'gpl@2.0.0', manifest: { name: 'gpl', version: '2.0.0', license: 'GPL-3.0-only' }, recorded: '9.9.9' }
+    repo.write(installedTree([dep('plain', '1.0.0', 'MIT'), gpl], { builds: ['gpl@2.0.0'], platforms: { 'gpl@9.9.9': 'MIT' } }))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `gpl@2.0.0: pnpm installs it only on some platforms, and ${ALLOWLIST_PATH} records no licence for it under platforms; run the gate with --record`,
+      `${ALLOWLIST_PATH}: the record for gpl@9.9.9 under platforms names no package in pnpm-lock.yaml; run the gate with --record`,
+    ])
+    repo.write(installedTree([dep('plain', '1.0.0', 'MIT'), gpl], { builds: ['gpl@2.0.0'], platforms: { 'gpl@2.0.0': 'MIT' } }))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `gpl@2.0.0: declares GPL-3.0-only, but ${ALLOWLIST_PATH} records MIT under platforms; review the new terms and run the gate with --record`,
+    ])
+  })
+
+  it('takes the version a tarball entry records, as the key holds no plain version', (test) => {
+    const repo = scratchRepo(test)
+    const tarball: Installed = { key: 'xlsx@https://cdn.example/xlsx-0.20.3/xlsx-0.20.3.tgz', manifest: { name: 'xlsx', version: '0.20.3', license: 'Apache-2.0' }, recorded: '0.20.3' }
+    repo.write(installedTree([dep('plain', '1.0.0', 'MIT'), tarball]))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([])
+  })
+
+  it('refuses an installed package no lockfile entry maps to, also under a lockfile with no packages', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')]),
+      'node_modules/.pnpm/orphan@1.0.0/node_modules/orphan/package.json': JSON.stringify({ name: 'orphan', version: '1.0.0', license: 'GPL-3.0-only' }),
+    })
+    const orphan = 'orphan@1.0.0: installed under node_modules, but no entry in pnpm-lock.yaml maps to it, so its licence is not judged; run pnpm install'
+    expect(dependencyLicenceErrors(repo.root)).toEqual([orphan])
+    repo.write({ 'pnpm-lock.yaml': JSON.stringify({ lockfileVersion: '9.0', importers: { '.': {} } }) })
+    expect(dependencyLicenceErrors(repo.root).sort()).toEqual([orphan, orphan.replace(/^orphan/, 'plain')].sort())
+  })
+
+  it('refuses one name and version installed twice with different licences, and a store manifest without a name and version', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')]),
+      'node_modules/.pnpm/plain@1.0.0_peer/node_modules/plain/package.json': JSON.stringify({ name: 'plain', version: '1.0.0', license: 'GPL-3.0-only' }),
+      'node_modules/.pnpm/broken@1.0.0/node_modules/broken/package.json': JSON.stringify({ license: 'MIT' }),
+    })
+    const errors = dependencyLicenceErrors(repo.root)
+    expect(errors).toHaveLength(2)
+    expect(errors).toContainEqual(expect.stringMatching(/^plain@1\.0\.0: installed twice, declaring (MIT and GPL-3\.0-only|GPL-3\.0-only and MIT)$/))
+    expect(errors).toContainEqual(expect.stringMatching(/broken\/package\.json: an installed manifest without a name and version, so its licence cannot be judged$/))
+  })
+
   it('refuses a lockfile package that is neither installed nor skipped', (test) => {
     const repo = scratchRepo(test)
     repo.write(installedTree([dep('plain', '1.0.0', 'MIT')], { absent: ['missing@1.0.0'] }))
@@ -270,5 +396,19 @@ describe('gates:licence', () => {
     const good = scratchRepo(test)
     good.write(installedTree([dep('plain', '1.0.0', 'MIT')]))
     expect(runTsx(good.root, gatePath('licence')).status).toBe(0)
+  }, 60_000)
+
+  it('installs a separate root only offline, and reports the install command when the store cannot supply it', (test) => {
+    const repo = scratchRepo(test)
+    const side = installedTree([dep('not-in-any-store', '9.9.9', 'MIT')])
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')]),
+      'delorun/apps/release-channel/deploy/package.json': JSON.stringify({ name: '@delorun/release-channel-deploy', license: 'MIT', private: true, dependencies: { 'not-in-any-store': '9.9.9' } }),
+      'delorun/apps/release-channel/deploy/pnpm-lock.yaml': side['pnpm-lock.yaml']!,
+    })
+    const result = runTsx(repo.root, gatePath('licence'))
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('delorun/apps/release-channel/deploy/node_modules: the dependencies are not installed; run pnpm --dir delorun/apps/release-channel/deploy install --frozen-lockfile')
+    expect(existsSync(join(repo.root, 'delorun/apps/release-channel/deploy/node_modules/.modules.yaml'))).toBe(false)
   }, 60_000)
 })

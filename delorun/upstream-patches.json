@@ -1584,7 +1584,7 @@
       "path": "scripts/gen-third-party-notices.ts",
       "class": "delorun-feature",
       "feature": "fork-gates",
-      "reason": "Leaves out the workspace members that pnpm excludes with `!`, so the notices read the members pnpm installs. Names Delorun, not DeepSeek Harness, as the artifact that development-only tooling never reaches."
+      "reason": "Leaves out the workspace members that pnpm excludes with `!`, so the notices read the members pnpm installs. Names Delorun, not DeepSeek Harness, as the artifact that development-only tooling never reaches. Adds the shipped-package table: every external package a release carries, as `delorun/apps/release/src/closure/shipped-packages.ts` prints it when run with the browser-bundled packages this generator resolves (a lockfile walk over the runtime closure, the plugin packs and the browser bundles, with platform-only licences from the licence gate's records). The generator runs that module as a program and imports no Delorun code."
     },
     {
       "path": "scripts/gen-tool-catalog.ts",

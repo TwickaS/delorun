@@ -6,4 +6,4 @@ Delorun is built on DeepSeek Harness (https://github.com/deepseek-ai/deepseek-ha
 
 Delorun is independent. It is not a DeepSeek product, and DeepSeek does not endorse it.
 
-The third-party packages Delorun depends on directly are listed with their licences in THIRD_PARTY_NOTICES.md; pnpm-lock.yaml records the full set.
+THIRD_PARTY_NOTICES.md lists, with their licences, every third-party package a Delorun release ships and every one Delorun's packages depend on directly; pnpm-lock.yaml records the full set.
