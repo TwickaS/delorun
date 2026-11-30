@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { describeFailure } from '@delorun/home'
 import { diskOf, fileSystemDescriber, fileSystemRefusal, isFileSystemFailure, READ_ONLY_REMEDY, type Disk } from '../src/file-system-refusal.ts'
 import { installRemedies } from '../src/refusal.ts'
+import { roomOf } from '../src/write-failure.ts'
 
 /**
  * An error shaped as Node's file-system errors are.
@@ -42,8 +43,19 @@ function reader(disks: Readonly<Record<string, Disk>>): (path: string) => Disk |
  * @param files - the file entries free.
  * @returns the disk.
  */
-function disk(device: number, bytes: number, files = 1000): Disk {
+function disk(device: number, bytes: number, files: number | undefined = 1000): Disk {
   return { device, room: { bytes, files } }
+}
+
+/**
+ * A disk whose file system keeps no count of file entries, as `statfs` reports btrfs, vfat and exFAT, and tmpfs mounted
+ * with `nr_inodes=0`: a total of 0 entries and none free.
+ * @param device - its device number.
+ * @param bytes - the bytes free.
+ * @returns the disk.
+ */
+function uncounted(device: number, bytes: number): Disk {
+  return { device, room: roomOf({ bsize: 4096, bavail: bytes / 4096, files: 0, ffree: 0 }) }
 }
 
 describe('a failure the file system raised', () => {
@@ -55,6 +67,19 @@ describe('a failure the file system raised', () => {
     // A failure that rethrew the code without its system call is still a write's.
     expect(isFileSystemFailure(Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' }))).toBe(true)
     for (const syscall of ['copyfile', 'rename', 'mkdir', 'mkdtemp', 'ftruncate', 'close']) expect(isFileSystemFailure(Object.assign(new Error('x'), { code: 'ENOSPC', syscall })), syscall).toBe(true)
+  })
+
+  it('reads a socket file that could not be created, which net reports from listen or bind, naming the home', () => {
+    for (const syscall of ['listen', 'bind']) {
+      for (const code of ['ENOSPC', 'EROFS']) {
+        // net names the socket in `address`, not `path`.
+        const socket = Object.assign(new Error(`${syscall} ${code} /h/.delorun/run/x.sock`), { code, syscall, address: '/h/.delorun/run/x.sock' })
+        expect(isFileSystemFailure(socket), `${syscall} ${code}`).toBe(true)
+        expect(fileSystemRefusal(socket, { home: HOME }, reader({ [HOME]: disk(1, 0) })).lead, `${syscall} ${code}`).toBe(code === 'EROFS' ? `Delorun stopped because it cannot write to ${HOME}.` : `Delorun stopped because there is no room left to write to ${HOME}.`)
+      }
+    }
+    // A port another program holds is not the file system's.
+    expect(isFileSystemFailure(Object.assign(new Error('listen EADDRINUSE: address already in use 127.0.0.1:20201'), { code: 'EADDRINUSE', syscall: 'listen' }))).toBe(false)
   })
 
   it('passes over the limit of watched folders, which fs.watch reports as ENOSPC, and other calls that do not write', () => {
@@ -110,9 +135,34 @@ describe('a failure the file system raised', () => {
   it('says a disk with room left refused the write as full, for a quota or another limit, not that it is full', () => {
     const refusal = fileSystemRefusal(FULL, { home: HOME }, reader({ [HOME]: disk(1, 48_000_000_000), [tmpdir()]: disk(2, 2_000_000_000) }))
     expect(refusal.lead).toBe(`Delorun stopped because there is no room left to write to ${HOME}.`)
-    expect(refusal.reason).toBe('NO_SPACE: the disk that holds /h/.delorun refused a file there as full, though 48.0 GB is free: a quota or another limit of the file system is used up (ENOSPC: no space left on device, write)')
+    expect(refusal.reason).toBe('NO_SPACE: the disk that holds /h/.delorun refused a file there as full, though 48.0 GB is free now: the file may need more room than that, or a quota or another limit applies (ENOSPC: no space left on device, write)')
     const named = systemError('ENOSPC', 'ENOSPC: no space left on device, open \'/h/.delorun/x\'', '/h/.delorun/x')
     expect(fileSystemRefusal(named, { home: HOME }, reader({ [HOME]: disk(1, 48_000_000_000) })).reason).toContain('refused /h/.delorun/x as full, though 48.0 GB is free')
+  })
+
+  it('never says a file system that keeps no count of file entries has none left (btrfs, vfat, tmpfs with nr_inodes=0)', () => {
+    expect(roomOf({ bsize: 4096, bavail: 10, files: 0, ffree: 0 })).toEqual({ bytes: 40_960, files: undefined })
+    expect(roomOf({ bsize: 4096, bavail: 10, files: 500, ffree: 0 })).toEqual({ bytes: 40_960, files: 0 })
+    const roomLeft = fileSystemRefusal(FULL, { home: HOME }, reader({ [HOME]: uncounted(1, 48_000_000_000) })).reason
+    expect(roomLeft).toBe('NO_SPACE: the disk that holds /h/.delorun refused a file there as full, though 48.0 GB is free now: the file may need more room than that, or a quota or another limit applies (ENOSPC: no space left on device, write)')
+    const full = fileSystemRefusal(FULL, { home: HOME }, reader({ [HOME]: uncounted(1, 0) })).reason
+    expect(full).toBe('NO_SPACE: the disk that holds /h/.delorun is full: less than 1 kB was free when a file there could not be written (ENOSPC: no space left on device, write)')
+    for (const reason of [roomLeft, full]) expect(reason).not.toContain('file entries')
+    // A home with room and a temporary folder on such a disk with gigabytes free: the home is named, not the other disk.
+    expect(fileSystemRefusal(FULL, { home: HOME }, reader({ [HOME]: disk(1, 9_000_000_000), [tmpdir()]: uncounted(2, 5_000_000_000) })).lead).toBe(`Delorun stopped because there is no room left to write to ${HOME}.`)
+  })
+
+  it('names, when both disks are out of room, the one with nothing left, or failing that the one with less free', () => {
+    const named = (home: Disk, temporary: Disk): string => fileSystemRefusal(FULL, { home: HOME }, reader({ [HOME]: home, [tmpdir()]: temporary })).lead
+    const inHome = `Delorun stopped because there is no room left to write to ${HOME}.`
+    const inTemporary = `Delorun stopped because there is no room left to write to ${tmpdir()}.`
+    expect(named(disk(1, 50_000_000), disk(2, 0))).toBe(inTemporary)
+    expect(named(disk(1, 0), disk(2, 50_000_000))).toBe(inHome)
+    expect(named(disk(1, 50_000_000), disk(2, 20_000_000))).toBe(inTemporary)
+    expect(named(disk(1, 20_000_000), disk(2, 50_000_000))).toBe(inHome)
+    // No file entries left is nothing left, whatever bytes are free.
+    expect(named(disk(1, 50_000_000, 0), disk(2, 20_000_000))).toBe(inHome)
+    expect(named(disk(1, 0), disk(2, 0))).toBe(inHome)
   })
 
   it('names no folder when the error names no path and the program resolved no home', () => {

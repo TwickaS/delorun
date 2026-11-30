@@ -19,13 +19,16 @@ import { tmpdir } from 'node:os'
 import { dirname, isAbsolute } from 'node:path'
 import { codedReason, refusalDescriber, type Refusal, type RefusalContext, type RefusalDescriber } from '@delorun/home'
 import { installRemedies } from './refusal.ts'
-import { NO_ROOM, noRoomReason, outOfRoom, QUOTA_USED, type Room } from './write-failure.ts'
+import { NO_ROOM, noRoomReason, outOfRoom, QUOTA_USED, roomOf, type Room } from './write-failure.ts'
 
 /** The `errno` code of a file system mounted read-only. */
 const READ_ONLY = 'EROFS'
 
-/** The system calls, as Node names them in an error's `syscall`, that write, create, move or remove a file. */
-const WRITE_CALLS: ReadonlySet<string> = new Set(['open', 'write', 'writev', 'close', 'fsync', 'fdatasync', 'ftruncate', 'mkdir', 'mkdtemp', 'copyfile', 'rename', 'link', 'symlink', 'unlink', 'rmdir', 'rm', 'chmod', 'fchmod', 'utime', 'futime'])
+/**
+ * The system calls, as Node names them in an error's `syscall`, that write, create, move or remove a file; `listen` and
+ * `bind` create a socket file.
+ */
+const WRITE_CALLS: ReadonlySet<string> = new Set(['open', 'write', 'writev', 'close', 'fsync', 'fdatasync', 'ftruncate', 'mkdir', 'mkdtemp', 'copyfile', 'rename', 'link', 'symlink', 'unlink', 'rmdir', 'rm', 'chmod', 'fchmod', 'utime', 'futime', 'listen', 'bind'])
 
 /** What to do on a file system mounted read-only, which no change of a folder's permissions makes writable. */
 export const READ_ONLY_REMEDY = 'That file system is read-only: remount it read-write, or check the disk for errors, then run the same command again.'
@@ -53,8 +56,7 @@ export function diskOf(path: string): Disk | undefined {
       const { dev } = statSync(current)
       let room: Room | undefined
       try {
-        const stats = statfsSync(current)
-        room = { bytes: stats.bavail * stats.bsize, files: stats.ffree }
+        room = roomOf(statfsSync(current))
       } catch {
         room = undefined
       }
@@ -109,6 +111,29 @@ function resolvedHome(context: RefusalContext): string | undefined {
   return context.home !== undefined && isAbsolute(context.home) ? context.home : undefined
 }
 
+/**
+ * @param room - the room left on a disk.
+ * @returns whether nothing is left on it: no bytes free, or no file entries where the file system counts them.
+ */
+function exhausted(room: Room): boolean {
+  return room.bytes === 0 || room.files === 0
+}
+
+/**
+ * Whether a write that names no path is blamed on the temporary folder's disk rather than the home's: only when that
+ * disk is out of room and the home's is not, or, when both are, when it alone has nothing left or, failing that, has
+ * fewer bytes free.
+ * @param home - the room on the home's disk.
+ * @param temporary - the room on the temporary folder's disk, another disk.
+ * @returns whether the temporary folder is named.
+ */
+function blamesTemporary(home: Room, temporary: Room): boolean {
+  if (!outOfRoom(temporary)) return false
+  if (!outOfRoom(home)) return true
+  if (exhausted(home) !== exhausted(temporary)) return exhausted(temporary)
+  return temporary.bytes < home.bytes
+}
+
 /** The write a refusal describes: the file, when the error names it, and the folder it names. */
 interface Named {
   /** The file the error names, or words for a file it does not name. */
@@ -133,11 +158,10 @@ function namedWrite(error: Error, code: string, context: RefusalContext, read: D
   const homePath = resolvedHome(context)
   if (homePath === undefined) return undefined
   const home = read(homePath)
-  // The temporary folder is blamed only when its own disk is out of room and the home's is not; a used-up quota says
-  // nothing about either disk's room.
-  if (code === NO_ROOM && home?.room !== undefined && !outOfRoom(home.room)) {
+  // A used-up quota says nothing about either disk's room, so it never names the temporary folder.
+  if (code === NO_ROOM && home?.room !== undefined) {
     const temporary = read(tmpdir())
-    if (temporary?.room !== undefined && temporary.device !== home.device && outOfRoom(temporary.room)) return { path: 'a file there', folder: tmpdir(), room: temporary.room }
+    if (temporary?.room !== undefined && temporary.device !== home.device && blamesTemporary(home.room, temporary.room)) return { path: 'a file there', folder: tmpdir(), room: temporary.room }
   }
   return { path: 'a file there', folder: homePath, room: home?.room }
 }

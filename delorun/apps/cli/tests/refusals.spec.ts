@@ -29,6 +29,12 @@ import { BundleReadError } from '../src/update/bundle-layers.ts'
 import { DelorunVersionError } from '../src/version.ts'
 
 /** The fork's root: `delorun/`. */
+// `homedir` passes through, except where a test makes it throw as it does for a user with no home folder.
+vi.mock('node:os', async (original) => {
+  const os = await original<typeof import('node:os')>()
+  return { ...os, homedir: vi.fn(os.homedir) }
+})
+
 const FORK = fileURLToPath(new URL('../../../', import.meta.url))
 
 const PLUGIN = 'raised inside a plugin of the home process and reported to the studio or the model, never to delorun'
@@ -352,6 +358,19 @@ describe('a delorun refusal', () => {
       const [lead, why] = cliRefusal(write, []).text.split('\n')
       expect(lead).toBe(`Delorun stopped because there is no room left to write to ${home}.`)
       expect(why).toMatch(/^Why: NO_SPACE: the disk that holds .+(is full|refused a file there as full|has no free file entries left)/u)
+    })
+
+    it('names no home, and does not throw, when HOME is unset and this user has no home folder', () => {
+      const real = vi.mocked(homedir).getMockImplementation()!
+      vi.mocked(homedir).mockImplementation(() => { throw Object.assign(new Error('ENOENT: no such file or directory, uv_os_homedir'), { code: 'ENOENT', syscall: 'uv_os_homedir' }) })
+      try {
+        expect(refusalContext(['start'], {})).toEqual({})
+        vi.stubEnv('DELORUN_HOME', '')
+        const write = Object.assign(new Error('ENOSPC: no space left on device, write'), { errno: -28, code: 'ENOSPC', syscall: 'write' })
+        expect(cliRefusal(write, []).text.split('\n')[0]).toBe('Delorun stopped because there is no room left on a disk it writes to.')
+      } finally {
+        vi.mocked(homedir).mockImplementation(real)
+      }
     })
   })
 
