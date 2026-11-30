@@ -46,7 +46,9 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Remove the account's containers
-        run: docker ps -aq | xargs -r docker rm -f
+        run: |
+          set -o pipefail
+          docker ps -aq | xargs -r docker rm -f
 
       - name: Empty the workspace
         run: find "${GITHUB_WORKSPACE:?}" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
@@ -72,7 +74,8 @@ jobs:
           for name in DELORUN_CHECKS_SLOTS DELORUN_CHECKS_MEMORY_GIB DELORUN_CHECKS_DISK_RUNS; do
             if [ -z "${!name:-}" ]; then echo "::error::$name is unset in the runner's environment; its service .env sets the account's share of the machine"; exit 1; fi
           done
-          if ! systemd-run --user --scope --quiet true; then echo "::warning::no systemd user session: the checks run without a memory ceiling"; fi
+          if ! systemd-run --user --scope --quiet true; then echo "::error::no systemd user session for the account, so the checks would run without a memory ceiling"; exit 1; fi
+          set -o pipefail
           if ! docker info --format '{{json .SecurityOptions}}' | grep -q rootless; then echo "::error::the merge tier needs the account's rootless Docker at $DOCKER_HOST"; exit 1; fi
 
       - name: Install
@@ -95,4 +98,6 @@ jobs:
 
       - name: Remove the run's containers
         if: ${{ always() }}
-        run: docker ps -aq | xargs -r docker rm -f
+        run: |
+          set -o pipefail
+          docker ps -aq | xargs -r docker rm -f

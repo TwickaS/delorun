@@ -78,7 +78,7 @@ describe('opening workflows', () => {
 const LONGEST_MERGE_TIER_MINUTES = 49
 
 const RUN_CHECKS = 'exec node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge'
-const REMOVE_CONTAINERS = 'docker ps -aq | xargs -r docker rm -f'
+const REMOVE_CONTAINERS = 'set -o pipefail\ndocker ps -aq | xargs -r docker rm -f\n'
 
 /** Every step of the job, in order: its name, or the action it uses, and its keys. */
 const STEPS: readonly { readonly label: string; readonly keys: readonly string[] }[] = [
@@ -130,8 +130,9 @@ function step(name: string): Record<string, unknown> {
 }
 
 /**
- * Evaluate a GitHub expression made only of context values, string literals, `==`, `!=` and `&&`. GitHub compares strings
- * ignoring case, which changes nothing here: no two accounts' names differ only in case.
+ * Evaluate a GitHub expression made only of context values, string literals, `fromJSON`, `==`, `!=`, `&&`, `||` and
+ * parentheses, which JavaScript reads the same way. GitHub compares strings ignoring case, which changes nothing here: no
+ * two accounts' names differ only in case.
  */
 function evaluate(expression: string, context: Record<string, unknown>): unknown {
   const script = expression.trim().replace(/^\$\{\{([\s\S]*)\}\}$/u, '$1').replaceAll(' == ', ' === ').replaceAll(' != ', ' !== ')
@@ -161,18 +162,26 @@ describe('the checks workflow on the self-hosted runner', () => {
     expect(job['runs-on']).toEqual(['self-hosted', 'linux', 'x64', 'delorun'])
   })
 
-  it('no other workflow can reach a self-hosted runner in this repository', () => {
+  it('runs every other job on a hosted runner: an allow-list of the runners each expression can select here', () => {
+    // GitHub routes a job by any label, so the check names the runners allowed, not the labels refused.
+    const allowed = (name: string) => name === 'expected-filenames.yml' ? ['ubuntu-latest', 'blacksmith-4vcpu-ubuntu-2404'] : ['ubuntu-latest']
+    const settings = ['', 'selfhosted', 'blacksmith', 'delorun', '["self-hosted","delorun"]', '{"group":"delorun"}']
     for (const name of workflowFiles(workflowDirectory).filter(file => file !== 'checks.yml')) {
-      const jobs = loadWorkflow(readFileSync(join(workflowDirectory, name), 'utf8'), name).jobs
-      for (const [key, job] of Object.entries(record(jobs, `${name} jobs`))) {
-        const runsOn = record(job, `${name} ${key}`)['runs-on']
-        if (!JSON.stringify(runsOn).includes('self-hosted')) continue
-        // Upstream's runner expressions name a self-hosted pool only for upstream's repository, whatever the failover says.
-        if (typeof runsOn !== 'string') throw new TypeError(`${name} ${key} names a self-hosted runner outright`)
+      const jobs = record(loadWorkflow(readFileSync(join(workflowDirectory, name), 'utf8'), name).jobs, `${name} jobs`)
+      for (const [key, value] of Object.entries(jobs)) {
+        const job = record(value, `${name} ${key}`)
+        expect(job, `${name} ${key} calls a reusable workflow`).not.toHaveProperty('uses')
+        const runsOn = job['runs-on']
+        expect(typeof runsOn, `${name} ${key} runs-on is a string`).toBe('string')
+        const text = String(runsOn)
+        expect(text, `${name} ${key} picks its runner from a matrix`).not.toMatch(/\bmatrix\b/u)
+        // A repository variable may only be compared with a literal; it never supplies the runner itself.
+        expect(text.replace(/\bvars\.[A-Z0-9_]+ == '[^']*'/gu, ''), `${name} ${key} takes its runner from a variable`).not.toMatch(/\bvars\b/u)
         const event = { pull_request: { user: { login: 'someone' } } }
-        for (const failover of ['', 'selfhosted', 'blacksmith']) {
-          const selected = evaluate(runsOn, { github: { repository: 'TwickaS/delorun', event }, vars: { DSH_CI_FAILOVER_LINUX: failover } })
-          expect(JSON.stringify(selected), `${name} ${key} with failover '${failover}'`).not.toContain('self-hosted')
+        for (const setting of settings) {
+          const vars = new Proxy({}, { get: () => setting })
+          const selected = text.startsWith('${{') ? evaluate(text, { github: { repository: 'TwickaS/delorun', event }, vars }) : text
+          expect(allowed(name), `${name} ${key} with every variable '${setting}'`).toContain(selected)
         }
       }
     }
@@ -259,6 +268,21 @@ describe('the checks workflow on the self-hosted runner', () => {
     const script = String(step('Check the queue settings, the memory ceiling and Docker').run)
     expect(script).toContain('for name in DELORUN_CHECKS_SLOTS DELORUN_CHECKS_MEMORY_GIB DELORUN_CHECKS_DISK_RUNS; do')
     expect(script).toMatch(/if \[ -z "\$\{!name:-\}" \]; then echo "::error::[^"]*"; exit 1; fi/u)
+  })
+
+  it('refuses to run without a systemd user session, which enforces the memory ceiling', () => {
+    expect(String(step('Check the queue settings, the memory ceiling and Docker').run))
+      .toMatch(/^if ! systemd-run --user --scope --quiet true; then echo "::error::[^"]*"; exit 1; fi$/mu)
+  })
+
+  it('sets pipefail before every pipe, so a failing first command fails the step', () => {
+    for (const each of checksSteps()) {
+      if (typeof each.run !== 'string') continue
+      const lines = each.run.split('\n')
+      const pipeAt = lines.findIndex(line => /[^|]\|[^|]/u.test(line))
+      if (pipeAt < 0) continue
+      expect(lines.slice(0, pipeAt), String(each.name)).toContain('set -o pipefail')
+    }
   })
 
   it('makes the run and its checks the first the kernel kills when memory runs out', () => {
