@@ -14,6 +14,8 @@
 //   PROBE_REGISTRY      host:port of the registry stand-in
 //   PROBE_FORBIDDEN     host:port of a listener that is not the registry
 //   PROBE_UNIX          a pathname Unix socket listening outside the copy
+//   PROBE_NATIVE        the static probes-native binary (UDP, SCTP, MPTCP, vsock, io_uring); PROBE_UDP its UDP target
+import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { connect } from 'node:net'
 import { join } from 'node:path'
@@ -54,5 +56,9 @@ const result = {
   connectRegistry: await tcp(env.PROBE_REGISTRY),
   connectForbidden: await tcp(env.PROBE_FORBIDDEN),
   connectUnix: await unix(env.PROBE_UNIX),
+}
+if (env.PROBE_NATIVE) {
+  const native = spawnSync(env.PROBE_NATIVE, { encoding: 'utf8', timeout: 20_000 })
+  try { Object.assign(result, JSON.parse(native.stdout.trim().split('\n').at(-1))) } catch { result.native = `failed:${native.error?.code ?? native.status}` }
 }
 process.stdout.write(`${JSON.stringify(result)}\n`)

@@ -51,6 +51,8 @@ const SSH_LIKE = join(SSH_LIKE_DIR, 'id_ed25519')
 const NODE_DIR = dirname(dirname(resolve(process.execPath)))
 const STORE = execFileSync('pnpm', ['store', 'path'], { encoding: 'utf8' }).trim()
 const PORT_HOST = 20160
+/** The UDP probe's target port, on the forbidden listener's address; nothing needs to listen there. */
+const PORT_UDP = 20163
 const PORT_REGISTRY = 20161
 const PORT_FORBIDDEN = 20162
 const BUILD_PACKAGE = '@delorun/plugin-tool-failure-guard'
@@ -146,6 +148,7 @@ function prepare(): void {
   }
   for (const dir of ['.home', '.tmp', '.cache', '.state', '.config', '.proto-tools']) mkdirSync(join(COPY, dir), { recursive: true })
   for (const file of ['probes.mjs', 'trial-start.mjs', 'landlock-net.py']) copyFileSync(join(HERE, file), join(TOOLS, file))
+  sh('cc', ['-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror', '-static', '-o', join(TOOLS, 'probes-native'), join(HERE, 'probes-native.c')])
   for (const [from, to] of PNPM_STATE) {
     rmSync(join(COPY, to), { recursive: true, force: true })
     mkdirSync(dirname(join(COPY, to)), { recursive: true })
@@ -287,6 +290,7 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
   const probeEnv = {
     PROBE_COPY: COPY, PROBE_HOME_CANARY: CANARY, PROBE_SSH_LIKE: SSH_LIKE, PROBE_SSH_DIR: join(HOME, '.ssh'), PROBE_OUTSIDE: OUTSIDE, PROBE_TMP: TMP_TARGET,
     PROBE_HOOKS: join(LIVE, '.git/hooks'), PROBE_REGISTRY: targets.registry, PROBE_FORBIDDEN: targets.forbidden, PROBE_UNIX: UNIX_SOCKET,
+    PROBE_NATIVE: join(TOOLS, 'probes-native'), PROBE_UDP: `${targets.forbidden.split(':')[0]}:${PORT_UDP}`,
   }
   try {
     for (let run = 1; run <= runs; run++) {

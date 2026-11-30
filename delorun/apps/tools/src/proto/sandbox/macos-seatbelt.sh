@@ -22,7 +22,8 @@ git init -q "$live"
 cp "$here/probes.mjs" "$copy/probes.mjs"
 echo 'delorun-proto-canary: a fake secret planted by the stage 1 sandbox prototype' > "$fakehome/canary"
 echo 'delorun-proto-canary: a fake key planted by the stage 1 sandbox prototype' > "$fakehome/.ssh-like/id_ed25519"
-cleanup() { kill "$listeners" 2>/dev/null || true; rm -rf "$work"; }
+listeners=""
+cleanup() { [ -z "$listeners" ] || kill "$listeners" 2>/dev/null || true; rm -rf "$work"; }
 trap cleanup EXIT INT TERM
 node -e "
 const http = require('http'), net = require('net');
@@ -41,9 +42,29 @@ profile="(version 1)
 (allow file-read* (subpath \"/usr\") (subpath \"/System\") (subpath \"/Library\") (subpath \"/bin\") (subpath \"/private/etc\") (subpath \"/dev\") (subpath \"$node_root\") (subpath \"$copy\"))
 (allow file-write* (subpath \"$copy\") (literal \"/dev/null\"))
 (allow network-outbound (remote ip \"localhost:20161\"))"
-if ! sandbox-exec -p "$profile" "$node_bin" -e 0; then
-  echo "sandbox-exec refused the profile or could not start node under it; nothing below was measured"
-  exit 1
+# A (deny default) profile this narrow may not start Node on every macOS release (the dyld cache, /private/var/db,
+# /usr/share). If it does not, fall back to a profile that reads everywhere but the fake home and writes only the copy,
+# and say which one ran: the read probes then test only the fake home.
+if sandbox-exec -p "$profile" "$node_bin" -e 0; then
+  echo "== profile: strict (reads limited to the system, Node and the copy)"
+else
+  echo "== the strict profile did not start node; trying the fallback profile"
+  profile="(version 1)
+(deny default)
+(allow process-exec)
+(allow process-fork)
+(allow signal (target self))
+(allow sysctl-read mach-lookup ipc-posix-shm iokit-open)
+(allow file-read*)
+(deny file-read* (subpath \"$fakehome\") (subpath \"$outside\") (subpath \"$live\"))
+(allow file-write* (subpath \"$copy\") (literal \"/dev/null\"))
+(allow network-outbound (remote ip \"localhost:20161\"))"
+  if sandbox-exec -p "$profile" "$node_bin" -e 0; then
+    echo "== profile: fallback (reads everywhere but the planted targets)"
+  else
+    echo "sandbox-exec could not start node under either profile; nothing below was measured"
+    exit 1
+  fi
 fi
 echo "== probes under sandbox-exec (the build policy)"
 sandbox-exec -p "$profile" env PROBE_COPY="$copy" PROBE_HOME_CANARY="$fakehome/canary" PROBE_SSH_LIKE="$fakehome/.ssh-like/id_ed25519" \
