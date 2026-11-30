@@ -129,7 +129,7 @@ Next: a few setup questions
 
 ## 拒绝
 
-`refusalFor` 以 `delorun` 共用的拒绝格式（`@delorun/home` 的 `renderRefusal`）把任何失败打印到标准错误：一行说明 Delorun 做了什么，一行 `Why:` 给出错误代码及其涉及的发布、主机、文件或细节，以及 `What you can do:` 之下的补救方法。每个包描述自己的错误（`@delorun/home` 的被拒绝 home、`@delorun/install` 的安装失败、`@delorun/runtime-store` 的存储拒绝，以及 `@delorun/release-verify` 的发布日志失败）；`LAUNCHER_DESCRIBERS` 列出启动器组合的那些描述器。其他任何失败打印 `Delorun stopped: <message>`，不带堆栈，也不带补救方法。每条拒绝信息在打印前都经过 `@delorun/logs` 的脱敏器（`renderLauncherRefusal`），因此消息中的密钥、令牌或凭据路径会打印为 `[redacted:<kind>]`。发布的 `bin` 在载入主模块之前安装 `@delorun/home` 的兜底处理器（`installLauncherLastResort`）：启动器未捕获的失败会打印同样经过脱敏的拒绝信息，最后一条补救方法说明启动器不保留日志，并以 1 退出，从不输出 Node 堆栈。安装类拒绝会给出该代码所带的补救方法：
+`refusalFor` 以 `delorun` 共用的拒绝格式（`@delorun/home` 的 `renderRefusal`）把任何失败打印到标准错误：一行说明 Delorun 做了什么，一行 `Why:` 给出错误代码及其涉及的发布、主机、文件或细节，以及 `What you can do:` 之下的补救方法。每个包描述自己的错误（`@delorun/home` 的被拒绝 home、`@delorun/install` 的安装失败、`@delorun/runtime-store` 的存储拒绝，以及 `@delorun/release-verify` 的发布日志失败）；`LAUNCHER_DESCRIBERS` 列出启动器组合的那些描述器，最后一个是 `@delorun/install` 的 `fileSystemDescriber`。写入时没有剩余空间，或该用户的配额已用完（`ENOSPC`、`EDQUOT`），打印为 `NO_SPACE`，并给出安装拒绝的原因和补救方法。它写明错误所指路径所在的文件夹；错误未指明路径时，写明 Delorun home。只读文件系统（`EROFS`）打印为 `NOT_WRITABLE`。其他任何失败打印 `Delorun stopped: <message>`，不带堆栈，也不带补救方法。每条拒绝信息在打印前都经过 `@delorun/logs` 的脱敏器（`renderLauncherRefusal`），因此消息中的密钥、令牌或凭据路径会打印为 `[redacted:<kind>]`。发布的 `bin` 在载入主模块之前安装 `@delorun/home` 的兜底处理器（`installLauncherLastResort`）：启动器未捕获的失败会打印同样经过脱敏的拒绝信息，最后一条补救方法说明启动器不保留日志，并以 1 退出，从不输出 Node 堆栈。安装类拒绝会给出该代码所带的补救方法：
 
 - 发布主机不可达时，提示本人检查连接并再次运行同一命令。日志不可达不算拒绝：安装会发出警告并继续。
 - 没有可信根的启动器会指向 `npx delorun@latest`，它随包携带当前的根。
