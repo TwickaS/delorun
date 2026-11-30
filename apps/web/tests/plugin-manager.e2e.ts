@@ -33,6 +33,17 @@ const MODE = webSnapshotMode()
 /** The profile manifest's bundles as the scaffold initializes them. */
 const SCAFFOLD_BUNDLES = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', SCAFFOLD_DEFAULTS_BUNDLE]
 
+/**
+ * A component row by its row id or module name. Rows read in plain words: the name's tooltip carries the identifiers that
+ * differ from the visible name, one per line, and a row whose visible name is its id shows only that.
+ * @param panel - the plugin panel.
+ * @param id - the row id or module name.
+ * @returns the row.
+ */
+function rowById(panel: Locator, id: string): Locator {
+  return panel.locator(`[data-plugin-row]:has([title~="${id}"])`).or(panel.locator('[data-plugin-row]', { hasText: id }))
+}
+
 describe('web e2e: plugin manager', () => {
   let scaffold: WebScaffold
   let browser: Browser
@@ -569,7 +580,7 @@ describe('web e2e: plugin manager', () => {
           skeletons: await panel.locator('[data-plugin-loading]').count(),
           alerts: await panel.getByRole('alert').allTextContents(),
           retry: await panel.getByRole('button', { name: '重试', exact: true }).count(),
-          toasts: await probe.locator('body > [role="alert"]').allTextContents(),
+          toasts: await probe.locator('[data-toast-area] > [role="alert"]').allTextContents(),
         }))
       }
       const bounds = await refresh.boundingBox()
@@ -629,7 +640,7 @@ describe('web e2e: plugin manager', () => {
             expect(await panel.locator('[data-plugin-loading]').count()).toBe(0)
             expect(await tooltip.count()).toBe(0)
             expect(await panel.getByRole('alert').count()).toBe(0)
-            expect(await probe.locator('body > [role="alert"]').count()).toBe(0)
+            expect(await probe.locator('[data-toast-area] > [role="alert"]').count()).toBe(0)
             await recordRefresh(`${outcome}: pending`)
 
             release.resolve(undefined)
@@ -642,7 +653,7 @@ describe('web e2e: plugin manager', () => {
             expect(await panel.locator('[data-plugin-loading]').count()).toBe(0)
             expect(await panel.getByRole('alert').count()).toBe(0)
             expect(await panel.getByRole('button', { name: '重试', exact: true }).count()).toBe(0)
-            const toasts = probe.locator('body > [role="alert"]')
+            const toasts = probe.locator('[data-toast-area] > [role="alert"]')
             await expect.poll(() => toasts.allTextContents()).toEqual(['刷新失败，请重试'])
             await recordRefresh(`${outcome}: settled`)
           } finally {
@@ -892,7 +903,7 @@ describe('web e2e: plugin manager', () => {
     expect(await panel.locator('[data-plugin-group="bundles"] [data-plugin-package]').count()).toBe(2)
     // A bundle that is off still shows the rows its patch declares, without switches.
     await panel.getByRole('button', { name: '查看 @fixture/bundle' }).click()
-    await panel.locator('[data-plugin-row]', { hasText: 'fixture-row' }).waitFor({ timeout: 10_000 })
+    await rowById(panel, 'fixture-row').waitFor({ timeout: 10_000 })
     expect(await panel.getByRole('switch', { name: '启用组件 @fixture/bundle' }).count()).toBe(0)
     await panel.getByRole('button', { name: '卸载 @fixture/bundle' }).waitFor({ timeout: 5_000 })
     await panel.getByRole('button', { name: '返回插件' }).click()
@@ -1025,7 +1036,7 @@ describe('web e2e: plugin manager', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-preview'))
     const panel = await openPluginsPanel()
     await panel.getByRole('button', { name: '更多', exact: true }).click()
-    await panel.getByRole('button', { name: '查看 DSH 徽章技能', exact: true }).click()
+    await panel.getByRole('button', { name: '查看 Delorun 徽章技能', exact: true }).click()
     const detail = panel.locator('[data-plugin-detail]')
     const preview = detail.locator('[data-detail-document]').getByRole('img', { name: 'DSH 徽章技能功能预览', exact: true })
     await preview.waitFor()
@@ -1038,8 +1049,8 @@ describe('web e2e: plugin manager', () => {
       return bounds.width > 0 && bounds.height > 0 && bounds.left >= parent.left && bounds.right <= parent.right + 1
     })
     expect(fits).toBe(true)
-    await detail.getByText(`v${badgeVersion}`, { exact: true }).waitFor()
-    await detail.getByText(badgeVersion, { exact: true }).waitFor()
+    // An official package's page names no version: it ships with Delorun and has none of its own to show.
+    expect(await detail.getByText(`v${badgeVersion}`, { exact: true }).count()).toBe(0)
     await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'preview.expected.md'),
       await captureStableAria(page, '[data-plugin-panel]', scaffold.workspaceCwd, {
         replacements: [[badgeVersion, '{{version}}']],
@@ -1117,8 +1128,8 @@ describe('web e2e: plugin manager', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-exports'))
     const panel = await openPluginsPanel()
     await panel.getByRole('button', { name: '查看 @fixture/bundle' }).click()
-    const search = panel.locator('[data-plugin-row]', { hasText: '@fixture/bundle/search' })
-    const review = panel.locator('[data-plugin-row]', { hasText: '@fixture/bundle/review' })
+    const search = rowById(panel, '@fixture/bundle/search')
+    const review = rowById(panel, '@fixture/bundle/review')
     await search.getByText('文件搜索', { exact: true }).waitFor()
     await review.getByText('代码审查', { exact: true }).waitFor()
     expect(await search.getByText('搜索工作区中的文件。', { exact: true }).count()).toBe(1)
@@ -1154,13 +1165,14 @@ describe('web e2e: plugin manager', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-locale'))
     const panel = await openPluginsPanel()
     await panel.getByRole('button', { name: '查看 语音输入', exact: true }).click()
+    // An official package's page reads by its title alone, without the npm name under it.
     const packageName = panel.locator('[data-plugin-name]')
-    expect(await packageName.textContent()).toBe('@deepseek-ai/dsh-experimental-voice-input-bundle')
+    expect(await packageName.count()).toBe(0)
     expect(await panel.getByText('在本机使用 SenseVoice 转写录音，首次使用需安装依赖。').count()).toBe(1)
     try {
       await setLanguage('en')
       await panel.getByRole('heading', { name: 'Voice input', exact: true }).waitFor()
-      expect(await packageName.textContent()).toBe('@deepseek-ai/dsh-experimental-voice-input-bundle')
+      expect(await packageName.count()).toBe(0)
       expect(await panel.getByText('Transcribe recordings locally with SenseVoice; first use requires installing dependencies').count()).toBe(1)
       await panel.getByRole('button', { name: 'Back to plugins' }).click()
       await panel.getByRole('button', { name: 'View Voice input', exact: true }).waitFor()
@@ -1578,7 +1590,7 @@ describe('web e2e: startup-applied plugin management', () => {
       expect(mounted()?.fiber?.state).toBeUndefined()
       // The pack's page lists its rows from their declarations, with no live entry to switch.
       await panel.getByRole('button', { name: '查看 @fixture/bundle' }).click()
-      await panel.locator('[data-plugin-row]', { hasText: 'fixture-row' }).waitFor({ timeout: 10_000 })
+      await rowById(panel, 'fixture-row').waitFor({ timeout: 10_000 })
       expect(await panel.getByRole('switch', { name: '启用组件 @fixture/bundle' }).isDisabled()).toBe(true)
       await panel.getByRole('button', { name: '返回插件' }).click()
 
