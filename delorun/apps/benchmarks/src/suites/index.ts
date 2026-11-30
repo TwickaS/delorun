@@ -7,6 +7,7 @@
 import type { Suite } from '../harness/suite.ts'
 import { cliSuite } from './cli/index.ts'
 import { dataSuite } from './data/index.ts'
+import { editLiveSuite } from './edit-live/index.ts'
 import { installSuite } from './install/index.ts'
 import { pluginsSuite } from './plugins/index.ts'
 import { recoverySuite } from './recovery/index.ts'
@@ -16,4 +17,4 @@ import { turnSuite } from './turn/index.ts'
 import { updateSuite } from './update/index.ts'
 
 /** The suites. */
-export const SUITES: readonly Suite[] = [updateSuite, cliSuite, startSuite, installSuite, recoverySuite, dataSuite, pluginsSuite, turnSuite, studioSuite]
+export const SUITES: readonly Suite[] = [updateSuite, cliSuite, startSuite, installSuite, recoverySuite, dataSuite, pluginsSuite, turnSuite, studioSuite, editLiveSuite]

@@ -1,0 +1,375 @@
+/**
+ * Stage 1 prototype (`measure`, plan §3.4): edit-to-live time per kind of change, on today's mechanisms. Not product
+ * code; it lives on `proto/measure` only.
+ *
+ * Each repetition copies an installed home, starts it against the turn suite's loopback model stub, signs in to the
+ * studio with the start link and opens a chat in a project folder outside the Delorun home. A change counts as live when
+ * the first model request that carries it arrives at the stub, which is when an agent can act on it. After each change
+ * the repetition sends turns back to back in the same chat until a request carries it or {@link SAME_CHAT_DEADLINE_MS}
+ * passes, then opens a new chat; each item is timed from the change's write to the first request that carries it.
+ *
+ * - `instruction`: `AGENTS.md` written in the chat's project folder, with a marker line.
+ * - `skill`: `.agents/skills/<name>/SKILL.md` written in the project folder, with a marker in its description.
+ * - `setting`: a profile patch row that sets `llm-deepseek`'s `maxTokens` (a volatile setting the studio's settings
+ *   write to the same file), live when a request's `max_tokens` carries the value.
+ * - `own-plugin`: a `tool` plugin made with `delorun plugin new` and loaded with `delorun plugin dev`, then its tool's
+ *   description edited in `src/index.ts`; `plugin dev` rebuilds it with the plugin's own tsdown and HMR replaces it.
+ *   Live when a request's tool list carries the new description. The plugin's tsdown and typescript are the
+ *   repository's own copies of the versions the scaffold pins, linked into its `node_modules`, because the run's
+ *   network reaches no registry.
+ *
+ * @module @delorun/benchmarks/suites/edit-live
+ */
+import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { copyHome, delorunRequest, killLeftovers, PROFILE, stopHome, type InstalledHome } from '../../fixtures/home.ts'
+import { expectSuccess, outputTail, run, start, type Finished } from '../../harness/processes.ts'
+import { installedChannel, templateHome } from '../../fixtures/releases.ts'
+import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
+import type { BenchRoot } from '../../harness/roots.ts'
+import type { Suite, SuiteContext } from '../../harness/suite.ts'
+import { replaceFile } from '../plugins/index.ts'
+import { withRows } from '../plugins/packages.ts'
+import { startForLink } from '../start/index.ts'
+import { startModelStub, type ModelStub, type StubExchange } from '../turn/model-stub.ts'
+import { openStudio, sessionIdOf, type StudioClient } from '../turn/studio-client.ts'
+
+/** How long the open chat is given to carry a change before it counts as not live there. */
+export const SAME_CHAT_DEADLINE_MS = 30_000
+
+/** The same for a plugin change, which includes a build. */
+export const PLUGIN_DEADLINE_MS = 120_000
+
+/** The chat's folder, under the root's home and outside the Delorun home. */
+const PROJECT_DIRECTORY = 'project'
+
+/** The longest one turn may take. */
+const TURN_TIMEOUT_MS = 120_000
+
+/** The suite's items. */
+export const EDIT_LIVE_ITEMS: Readonly<Record<string, string>> = {
+  'baseline:turn': 'A text turn with no change, from sending it to its model request arriving: the floor under every item below',
+  'instruction:same-chat': '`AGENTS.md` written in the project folder, from the write to the first request of the open chat that carries it',
+  'instruction:new-chat': 'The same, from the write to a new chat\'s first request carrying it (the chat opened after the same-chat attempts)',
+  'skill:same-chat': 'A skill written under the project\'s `.agents/skills/`, from the write to the first request of the open chat that names it',
+  'skill:new-chat': 'The same, from the write to a new chat\'s first request naming it',
+  'setting:same-chat': 'A profile patch row setting `llm-deepseek.maxTokens`, from the write to the first request of the open chat whose `max_tokens` carries it',
+  'setting:new-chat': 'The same, from the write to a new chat\'s first request carrying it',
+  'own-plugin:first-load': '`delorun plugin dev` started on a new tool plugin, from its start to the first request listing the tool',
+  'own-plugin:build': 'The tool\'s description edited in `src/index.ts`, from the write to `lib/index.js` carrying it',
+  'own-plugin:same-chat': 'The same edit, from the write to the first request of the open chat whose tool list carries it',
+  'own-plugin:new-chat': 'The same, from the write to a new chat\'s first request carrying it',
+}
+
+/** The scenarios. */
+export const EDIT_LIVE_SCENARIOS: readonly { readonly id: string, readonly description: string }[] = [
+  { id: 'instruction', description: 'An instruction file, AGENTS.md, written in the chat\'s project folder' },
+  { id: 'skill', description: 'A skill, SKILL.md, written under the project folder\'s .agents/skills/' },
+  { id: 'setting', description: 'A volatile setting (llm-deepseek.maxTokens) written to the profile patch, as the studio\'s settings save it' },
+  { id: 'own-plugin', description: 'Your own tool plugin under `delorun plugin dev`: its tool\'s description edited in src/index.ts' },
+]
+
+/** A change a scenario makes, and how a request shows it. */
+interface Change {
+  /** Make the change; returns nothing, the caller times the call. */
+  write(): void
+  /**
+   * Whether a request carries the change.
+   * @param body - the request's body.
+   */
+  carried(body: unknown): boolean
+}
+
+/**
+ * The change of a scenario in a home, unique to the repetition.
+ * @param scenario - the scenario id.
+ * @param home - the home.
+ * @param tag - unique to the repetition.
+ * @returns the change.
+ */
+export function changeOf(scenario: string, home: InstalledHome, tag: string): Change {
+  const project = join(home.root.home, PROJECT_DIRECTORY)
+  const text = (body: unknown): string => JSON.stringify(body)
+  if (scenario === 'instruction') {
+    const marker = `measure-instruction-${tag}`
+    return {
+      write: () => { writeFileSync(join(project, 'AGENTS.md'), `# Project notes\n\nAlways mention ${marker} when you answer.\n`) },
+      carried: body => text(body).includes(marker),
+    }
+  }
+  if (scenario === 'skill') {
+    const name = `measure-skill-${tag}`
+    return {
+      write: () => {
+        mkdirSync(join(project, '.agents', 'skills', name), { recursive: true })
+        writeFileSync(join(project, '.agents', 'skills', name, 'SKILL.md'), `---\nname: ${name}\ndescription: Use when the person asks about ${name}.\n---\n\nAnswer with the word ${name}.\n`)
+      },
+      carried: body => text(body).includes(name),
+    }
+  }
+  if (scenario === 'setting') {
+    const value = 4096 + Number.parseInt(tag.replace(/\D/gu, '').slice(-4) || '0', 10)
+    const patch = join(home.root.delorunHome, 'profiles', PROFILE, 'cordis.patch.yml')
+    return {
+      write: () => { replaceFile(patch, withRows(readFileSync(patch, 'utf8'), `- id: llm-deepseek\n  config:\n    maxTokens: ${String(value)}\n`)) },
+      carried: body => typeof body === 'object' && body !== null && (body as { max_tokens?: unknown }).max_tokens === value,
+    }
+  }
+  throw new Error(`no change for scenario ${scenario}`)
+}
+
+/** One chat the repetition drives. */
+interface Chat {
+  /**
+   * Send one text turn and wait for it to end.
+   * @returns the turn's first model request.
+   */
+  turn(): Promise<StubExchange>
+}
+
+/**
+ * Open a chat in the project folder and follow it.
+ * @param client - the studio client.
+ * @param stub - the model stub.
+ * @param project - the project folder.
+ * @returns the chat.
+ */
+async function openChat(client: StudioClient, stub: ModelStub, project: string): Promise<Chat> {
+  const sessionId = sessionIdOf(await client.call('session/create', { cwd: project }))
+  await client.follow(sessionId)
+  let count = 0
+  return {
+    async turn() {
+      stub.script([{ kind: 'text', chunks: ['Done.'] }])
+      const { sentAt, times } = await client.turn(sessionId, `Edit-live turn ${String(++count)}.`, TURN_TIMEOUT_MS)
+      if (times.endReason !== 'completed') throw new Error(`a turn ended ${String(times.endReason)}`)
+      const request = stub.exchanges.find(exchange => exchange.turn && exchange.arrivedAt >= sentAt)
+      if (request === undefined) throw new Error('a turn reached no model request')
+      return request
+    },
+  }
+}
+
+/** What one repetition saw, beside its timed items. */
+interface Seen {
+  /** Whether the open chat carried the change before its deadline. */
+  sameChat: boolean
+  /** How many same-chat turns it took, when it did. */
+  turns: number | undefined
+  /** Whether the new chat's first request carried it. */
+  newChat: boolean
+}
+
+/**
+ * Send turns in a chat until a request carries a change or the deadline passes.
+ * @param chat - the chat.
+ * @param carried - whether a request carries the change.
+ * @param deadline - the epoch millisecond after which no further turn is sent.
+ * @returns the first carrying request and the turns it took, or undefined.
+ */
+async function untilCarried(chat: Chat, carried: (body: unknown) => boolean, deadline: number): Promise<{ readonly request: StubExchange, readonly turns: number } | undefined> {
+  for (let turns = 1; ; turns++) {
+    const request = await chat.turn()
+    if (carried(request.body)) return { request, turns }
+    if (Date.now() >= deadline) return undefined
+    await new Promise(resolve => setTimeout(resolve, 100))
+  }
+}
+
+/** The tool plugin of the `own-plugin` scenario, in a home. */
+interface ToolPlugin {
+  /** Its folder. */
+  readonly folder: string
+  /** The description its tool has as scaffolded. */
+  readonly original: string
+}
+
+/** The description the scaffold's `tool` kind gives its tool. */
+const SCAFFOLD_DESCRIPTION = 'Greet someone by name.'
+
+/**
+ * Make the `own-plugin` scenario's plugin with `delorun plugin new`, and give it a toolchain without a registry: the
+ * repository's tsdown and typescript linked into its `node_modules`, with a `tsdown` command beside them.
+ * @param home - the home.
+ * @param repository - the repository root.
+ * @returns the plugin.
+ */
+async function makeToolPlugin(home: InstalledHome, repository: string): Promise<ToolPlugin> {
+  const folder = join(home.root.home, 'plugins', 'measure-tool')
+  expectSuccess(await run(delorunRequest(home, ['plugin', 'new', 'measure-tool', '--kind', 'tool', '--dir', folder], 120_000)), '`delorun plugin new`')
+  const modules = join(folder, 'node_modules')
+  mkdirSync(join(modules, '.bin'), { recursive: true })
+  for (const name of ['tsdown', 'typescript']) symlinkSync(realpathSync(join(repository, 'node_modules', name)), join(modules, name))
+  const tsdown = JSON.parse(readFileSync(join(modules, 'tsdown', 'package.json'), 'utf8')) as { bin?: string | Record<string, string> }
+  const bin = typeof tsdown.bin === 'string' ? tsdown.bin : tsdown.bin?.['tsdown']
+  if (bin === undefined) throw new Error('the repository\'s tsdown names no tsdown command')
+  writeFileSync(join(modules, '.bin', 'tsdown'), `#!/bin/sh\nexec "${process.execPath}" "${join(modules, 'tsdown', bin)}" "$@"\n`, { mode: 0o755 })
+  const source = readFileSync(join(folder, 'src', 'index.ts'), 'utf8')
+  if (!source.includes(SCAFFOLD_DESCRIPTION)) throw new Error('the scaffolded tool has another description than the suite expects')
+  return { folder, original: SCAFFOLD_DESCRIPTION }
+}
+
+/**
+ * Poll until a file contains a text.
+ * @param path - the file.
+ * @param text - the text.
+ * @param deadline - the epoch millisecond to give up at.
+ * @returns when it did, or undefined.
+ */
+async function fileCarries(path: string, text: string, deadline: number): Promise<number | undefined> {
+  while (Date.now() < deadline) {
+    try {
+      if (readFileSync(path, 'utf8').includes(text)) return Date.now()
+    } catch (_missing) {
+      // Not written yet.
+    }
+    await new Promise(resolve => setTimeout(resolve, 20))
+  }
+  return undefined
+}
+
+/**
+ * The `own-plugin` repetition after the home started: `plugin dev`, the first load, the edit.
+ * @param home - the home.
+ * @param plugin - the plugin.
+ * @param first - the open chat.
+ * @param openNew - opens a new chat.
+ * @param tag - unique to the repetition.
+ * @returns the items and what it saw.
+ */
+async function ownPlugin(home: InstalledHome, plugin: ToolPlugin, first: Chat, openNew: () => Promise<Chat>, tag: string): Promise<{ readonly items: Record<string, number>, readonly seen: Seen }> {
+  const dev = start(delorunRequest(home, ['plugin', 'dev', plugin.folder], 600_000))
+  const items: Record<string, number> = {}
+  try {
+    const devStarted = Date.now()
+    const loaded = await untilCarried(first, body => JSON.stringify(body).includes(plugin.original), devStarted + PLUGIN_DEADLINE_MS)
+    if (loaded === undefined) throw new Error(`the plugin's tool reached no request within ${String(PLUGIN_DEADLINE_MS / 1000)} seconds of \`delorun plugin dev\` starting; its output: ${outputTail(await Promise.race([dev.finished, new Promise<Finished>(resolve => setTimeout(() => { resolve({ lines: [] } as unknown as Finished) }, 1000))]))}`)
+    items['own-plugin:first-load'] = loaded.request.arrivedAt - devStarted
+    const marker = `Greet someone by name (measure-${tag}).`
+    const source = join(plugin.folder, 'src', 'index.ts')
+    const writtenAt = Date.now()
+    writeFileSync(source, readFileSync(source, 'utf8').replace(plugin.original, marker))
+    const built = fileCarries(join(plugin.folder, 'lib', 'index.js'), marker, writtenAt + PLUGIN_DEADLINE_MS)
+    const carried = (body: unknown): boolean => JSON.stringify(body).includes(marker)
+    const same = await untilCarried(first, carried, writtenAt + PLUGIN_DEADLINE_MS)
+    const builtAt = await built
+    if (builtAt !== undefined) items['own-plugin:build'] = builtAt - writtenAt
+    const seen: Seen = { sameChat: same !== undefined, turns: same?.turns, newChat: false }
+    if (same !== undefined) items['own-plugin:same-chat'] = same.request.arrivedAt - writtenAt
+    const request = await (await openNew()).turn()
+    if (carried(request.body)) {
+      seen.newChat = true
+      items['own-plugin:new-chat'] = request.arrivedAt - writtenAt
+    }
+    return { items, seen }
+  } finally {
+    dev.kill('SIGINT')
+    await Promise.race([dev.finished, new Promise(resolve => setTimeout(resolve, 10_000))])
+    dev.kill('SIGKILL')
+  }
+}
+
+/**
+ * One repetition of a scenario.
+ * @param scenario - the scenario id.
+ * @param home - the home, copied from the template.
+ * @param stub - the model stub.
+ * @param tag - unique to the repetition.
+ * @param repository - the repository root.
+ * @returns the timed items and what it saw.
+ */
+async function repetition(scenario: string, home: InstalledHome, stub: ModelStub, tag: string, repository: string): Promise<{ readonly items: Record<string, number>, readonly seen: Seen }> {
+  const project = join(home.root.home, PROJECT_DIRECTORY)
+  const plugin = scenario === 'own-plugin' ? await makeToolPlugin(home, repository) : undefined
+  const { link } = await startForLink(home, { DEEPSEEK_BASE_URL: stub.baseURL })
+  const client = await openStudio(link)
+  try {
+    const first = await openChat(client, stub, project)
+    await first.turn()
+    const baselineSent = Date.now()
+    const baseline = await first.turn()
+    const baselineItem = { 'baseline:turn': baseline.arrivedAt - baselineSent }
+    if (plugin !== undefined) {
+      const result = await ownPlugin(home, plugin, first, () => openChat(client, stub, project), tag)
+      return { items: { ...baselineItem, ...result.items }, seen: result.seen }
+    }
+    const items: Record<string, number> = { ...baselineItem }
+    const change = changeOf(scenario, home, tag)
+    const writtenAt = Date.now()
+    change.write()
+    const same = await untilCarried(first, body => change.carried(body), writtenAt + SAME_CHAT_DEADLINE_MS)
+    const seen: Seen = { sameChat: same !== undefined, turns: same?.turns, newChat: false }
+    if (same !== undefined) items[`${scenario}:same-chat`] = same.request.arrivedAt - writtenAt
+    const request = await (await openChat(client, stub, project)).turn()
+    if (change.carried(request.body)) {
+      seen.newChat = true
+      items[`${scenario}:new-chat`] = request.arrivedAt - writtenAt
+    }
+    return { items, seen }
+  } finally {
+    client.close()
+  }
+}
+
+/**
+ * The template home: the small chat set and an empty project folder.
+ * @param context - the suite context.
+ * @returns the template's root.
+ */
+function template(context: SuiteContext): Promise<BenchRoot> {
+  const chats = context.options.chatsSmall
+  return templateHome(context, `chats-${String(chats)}-edit-live`, chats, (root) => {
+    mkdirSync(join(root.home, PROJECT_DIRECTORY), { recursive: true })
+    writeFileSync(join(root.home, PROJECT_DIRECTORY, 'notes.txt'), 'A small file.\n')
+  })
+}
+
+/** The suite. */
+export const editLiveSuite: Suite = {
+  id: 'edit-live',
+  title: 'Edit-to-live per kind of change (stage 1 prototype)',
+  items: EDIT_LIVE_ITEMS,
+  scenarios: EDIT_LIVE_SCENARIOS,
+  async run(context: SuiteContext, selected: readonly string[]): Promise<SuiteResult> {
+    const fixtures = await context.fixtures()
+    const root0 = await template(context)
+    const results: ScenarioResult[] = []
+    for (const scenario of EDIT_LIVE_SCENARIOS.filter(candidate => selected.includes(candidate.id))) {
+      fixtures.channel.serve(await installedChannel(fixtures))
+      const samples = new Samples()
+      const failures: string[] = []
+      const counts = { sameChat: 0, newChat: 0, turns: [] as number[] }
+      let completed = 0
+      for (let index = 0; index < context.options.repeat; index++) {
+        context.log(`edit-live/${scenario.id}: repetition ${String(index + 1)} of ${String(context.options.repeat)}`)
+        const root = context.newRoot()
+        const home: InstalledHome = { root, launcher: fixtures.channel.launcher }
+        const stub = await startModelStub()
+        try {
+          copyHome(root0, root)
+          const { items, seen } = await repetition(scenario.id, home, stub, `${String(index)}x${String(Date.now() % 100_000)}`, context.repository)
+          samples.addAll(items)
+          if (seen.sameChat) counts.sameChat++
+          if (seen.newChat) counts.newChat++
+          if (seen.turns !== undefined) counts.turns.push(seen.turns)
+          completed++
+        } catch (error) {
+          failures.push(context.scrubber.scrub(error instanceof Error ? error.message : String(error)))
+        } finally {
+          await stopHome(home).catch(() => killLeftovers(root))
+          await stub.close()
+          root.dispose()
+        }
+      }
+      results.push({
+        scenario: scenario.id,
+        description: scenario.description,
+        parameters: { chats: context.options.chatsSmall, sameChatDeadlineSeconds: (scenario.id === 'own-plugin' ? PLUGIN_DEADLINE_MS : SAME_CHAT_DEADLINE_MS) / 1000, sameChatSeen: counts.sameChat, newChatSeen: counts.newChat, sameChatTurns: counts.turns.join(' ') || 'none' },
+        completed,
+        phases: samples.results(Object.keys(EDIT_LIVE_ITEMS)),
+        failures,
+      })
+    }
+    return { suite: 'edit-live', scenarios: results, skipped: [] }
+  },
+}

@@ -42,6 +42,8 @@ export interface StubExchange {
   readonly reply: ScriptedReply | undefined
   /** The tool results the request carried, by tool call id. */
   readonly toolResults: readonly ToolResult[]
+  /** The request's body as JSON (stage 1 prototype: the edit-live suite reads what reached the model). */
+  readonly body: unknown
 }
 
 /** One tool result a request carried back to the model. */
@@ -202,7 +204,7 @@ export async function startModelStub(): Promise<ModelStub> {
     const body = await readBody(request)
     const turn = isTurnRequest(body)
     const reply = turn ? queue.shift() : { kind: 'text', chunks: [SIDE_TEXT] } as const
-    const exchange: StubExchange = { turn, arrivedAt, firstTextAt: undefined, endedAt: undefined, reply: turn ? reply : undefined, toolResults: toolResultsOf(body) }
+    const exchange: StubExchange = { turn, arrivedAt, firstTextAt: undefined, endedAt: undefined, reply: turn ? reply : undefined, toolResults: toolResultsOf(body), body }
     exchanges.push(exchange)
     if (reply === undefined) {
       unscripted++
