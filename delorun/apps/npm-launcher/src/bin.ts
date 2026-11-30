@@ -28,7 +28,7 @@ import { REPAIR_MARK_GRACE_ENV, resolveRepairMarkGraceSeconds } from './repair-r
 import { installedChannel, parseRepairLine, repairUnconfirmed, runRepair, type RepairLine } from './repair.ts'
 import { runLauncher, launcherProfile, runtimeCommand, type LauncherOutput, type LauncherStartCheck, type SpawnRuntime } from './launcher.ts'
 import { createRenderer, type LauncherProgress, type RenderStream } from './progress.ts'
-import { LAUNCHER_EXIT, refusalFor } from './refusals.ts'
+import { LAUNCHER_EXIT, noteLauncherHome, refusalFor } from './refusals.ts'
 import { readEmbeddedRoots, ROOTS_DIRECTORY } from './root.ts'
 import { BUILD_CONSTANTS, channelPlan, hostRefusal, logPlan, platformOf, type BuildConstants } from './platform.ts'
 
@@ -436,6 +436,7 @@ export async function main(argv: readonly string[], context: LauncherContext = {
   try {
     const home = await resolveDelorunHome(context.env)
     homePath = home.path
+    noteLauncherHome(home.path)
     await ensureHomeTree(home.path, profile)
     const channel = channelPlan(context.constants)
     const downloader = new Downloader({ hosts: channel.rule })

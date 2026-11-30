@@ -4,8 +4,11 @@
  * is `NOT_WRITABLE`, with the install refusal's codes, reasons and remedies ([write-failure](./write-failure.ts)), so a
  * full disk reads the same whichever command meets it. The launcher and `delorun` list this describer after every other.
  *
- * The refusal names the folder of the path the error names. A write to a file already open names no path; then it
- * names the Delorun home, or the temporary folder when that is on another disk with less room, and no folder when the
+ * Only a write raises them here: an error whose system call is one that writes, or that names none. `fs.watch` raises
+ * `ENOSPC` when the limit of watched folders is reached, which is not a full disk, so it keeps the plain report. The
+ * refusal names the folder of the path the error names, the destination's for a copy, a link or a rename. A write to a
+ * file already open names no path; then it names the Delorun home, or the temporary folder when that disk is out of room
+ * and the home's is not, never for a used-up quota, which says nothing about a disk's room; and no folder when the
  * program has not resolved its home to an absolute path. `EACCES` and `EPERM` stay with the plain report: a read, a
  * process signal or a port raises them too, so they do not show that Delorun could not write.
  *
@@ -16,10 +19,16 @@ import { tmpdir } from 'node:os'
 import { dirname, isAbsolute } from 'node:path'
 import { codedReason, refusalDescriber, type Refusal, type RefusalContext, type RefusalDescriber } from '@delorun/home'
 import { installRemedies } from './refusal.ts'
-import { NO_ROOM, noRoomReason, QUOTA_USED, type Room } from './write-failure.ts'
+import { NO_ROOM, noRoomReason, outOfRoom, QUOTA_USED, type Room } from './write-failure.ts'
 
 /** The `errno` code of a file system mounted read-only. */
 const READ_ONLY = 'EROFS'
+
+/** The system calls, as Node names them in an error's `syscall`, that write, create, move or remove a file. */
+const WRITE_CALLS: ReadonlySet<string> = new Set(['open', 'write', 'writev', 'close', 'fsync', 'fdatasync', 'ftruncate', 'mkdir', 'mkdtemp', 'copyfile', 'rename', 'link', 'symlink', 'unlink', 'rmdir', 'rm', 'chmod', 'fchmod', 'utime', 'futime'])
+
+/** What to do on a file system mounted read-only, which no change of a folder's permissions makes writable. */
+export const READ_ONLY_REMEDY = 'That file system is read-only: remount it read-write, or check the disk for errors, then run the same command again.'
 
 /** The disk that holds a path. */
 export interface Disk {
@@ -61,22 +70,33 @@ export function diskOf(path: string): Disk | undefined {
 /**
  * A string field of a Node error.
  * @param error - the error.
- * @param field - `code` or `path`.
+ * @param field - `code`, `syscall`, `path`, or `dest`, the destination of a copy, a link or a rename.
  * @returns the field, or undefined when the error has no such string.
  */
-function errorField(error: Error, field: 'code' | 'path'): string | undefined {
-  const value = (error as NodeJS.ErrnoException)[field]
+function errorField(error: Error, field: 'code' | 'syscall' | 'path' | 'dest'): string | undefined {
+  // Node's own errors carry `dest` too, which `ErrnoException` does not declare.
+  const value = (error as NodeJS.ErrnoException & { readonly dest?: unknown })[field]
   return typeof value === 'string' && value !== '' ? value : undefined
 }
 
 /**
- * Whether a failure is one this module describes: no room, a used-up quota, or a read-only file system.
+ * Whether a failure is one this module describes: a write that found no room, a used-up quota, or a read-only file
+ * system.
  * @param error - the error.
- * @returns true for `ENOSPC`, `EDQUOT` and `EROFS`.
+ * @returns true for `ENOSPC`, `EDQUOT` and `EROFS` from a system call that writes, or from none named.
  */
 export function isFileSystemFailure(error: Error): boolean {
   const code = errorField(error, 'code')
-  return code === NO_ROOM || code === QUOTA_USED || code === READ_ONLY
+  const call = errorField(error, 'syscall')
+  return (code === NO_ROOM || code === QUOTA_USED || code === READ_ONLY) && (call === undefined || WRITE_CALLS.has(call))
+}
+
+/**
+ * @param error - the error.
+ * @returns the file it names: the destination of a copy, a link or a rename, otherwise its path.
+ */
+function namedPath(error: Error): string | undefined {
+  return errorField(error, 'dest') ?? errorField(error, 'path')
 }
 
 /**
@@ -102,18 +122,23 @@ interface Named {
 /**
  * The folder a refusal names and the room on its disk.
  * @param error - the error.
+ * @param code - its code, `ENOSPC` or `EDQUOT`.
  * @param context - the home the program resolved, when it did.
  * @param read - reads a disk.
  * @returns the write, or undefined when there is no folder to name.
  */
-function namedWrite(error: Error, context: RefusalContext, read: DiskReader): Named | undefined {
-  const path = errorField(error, 'path')
+function namedWrite(error: Error, code: string, context: RefusalContext, read: DiskReader): Named | undefined {
+  const path = namedPath(error)
   if (path !== undefined) return { path, folder: dirname(path), room: read(dirname(path))?.room }
   const homePath = resolvedHome(context)
   if (homePath === undefined) return undefined
   const home = read(homePath)
-  const temporary = read(tmpdir())
-  if (home?.room !== undefined && temporary?.room !== undefined && temporary.device !== home.device && temporary.room.bytes < home.room.bytes) return { path: 'a file there', folder: tmpdir(), room: temporary.room }
+  // The temporary folder is blamed only when its own disk is out of room and the home's is not; a used-up quota says
+  // nothing about either disk's room.
+  if (code === NO_ROOM && home?.room !== undefined && !outOfRoom(home.room)) {
+    const temporary = read(tmpdir())
+    if (temporary?.room !== undefined && temporary.device !== home.device && outOfRoom(temporary.room)) return { path: 'a file there', folder: tmpdir(), room: temporary.room }
+  }
   return { path: 'a file there', folder: homePath, room: home?.room }
 }
 
@@ -127,23 +152,21 @@ function namedWrite(error: Error, context: RefusalContext, read: DiskReader): Na
 export function fileSystemRefusal(error: Error, context: RefusalContext, read: DiskReader = diskOf): Refusal {
   const code = errorField(error, 'code') ?? NO_ROOM
   if (code === READ_ONLY) {
-    const path = errorField(error, 'path')
+    const path = namedPath(error)
     const folder = path === undefined ? resolvedHome(context) : dirname(path)
     return {
       lead: folder === undefined ? 'Delorun stopped because a disk it writes to is read-only.' : `Delorun stopped because it cannot write to ${folder}.`,
       reason: codedReason('NOT_WRITABLE', `the file system is read-only (${error.message})`),
-      remedies: installRemedies('NOT_WRITABLE'),
+      remedies: [READ_ONLY_REMEDY],
     }
   }
-  const write = namedWrite(error, context, read)
+  const write = namedWrite(error, code, context, read)
   if (write === undefined) {
     return { lead: 'Delorun stopped because there is no room left on a disk it writes to.', reason: codedReason('NO_SPACE', error.message), remedies: installRemedies('NO_SPACE') }
   }
-  // A used-up quota says nothing about the disk's room, as the install refusal reads it.
-  const room = code === QUOTA_USED ? undefined : write.room
   return {
     lead: `Delorun stopped because there is no room left to write to ${write.folder}.`,
-    reason: codedReason('NO_SPACE', `${noRoomReason({ path: write.path, folder: write.folder, step: 'the write', source: write.folder }, code, room)} (${error.message})`),
+    reason: codedReason('NO_SPACE', `${noRoomReason({ path: write.path, folder: write.folder, step: 'the write', source: write.folder }, code, write.room)} (${error.message})`),
     remedies: installRemedies('NO_SPACE'),
   }
 }
