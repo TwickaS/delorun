@@ -160,7 +160,7 @@ describe('the checks workflow on the self-hosted runner', () => {
     expect(parsed).not.toMatch(/secrets\./u)
     expect(parsed).not.toMatch(/github\.token/u)
     expect(parsed).not.toMatch(/GITHUB_TOKEN/u)
-    expect(checksJob()).not.toHaveProperty('env')
+    expect(checksJob().env).toEqual({ TMPDIR: '/tmp' })
     expect(checksWorkflow()).not.toHaveProperty('env')
     for (const step of checksSteps()) {
       expect(step).not.toHaveProperty('env')
@@ -175,9 +175,10 @@ describe('the checks workflow on the self-hosted runner', () => {
   it('runs the merge tier, which takes its slots through the checks queue, and sets nothing that steers the queue', () => {
     const runs = checksSteps().flatMap(step => typeof step.run === 'string' ? [step.run.trim()] : [])
     const checks = runs.filter(run => run.includes('run-checks.ts'))
-    expect(checks).toEqual(['node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge'])
+    expect(checks).toHaveLength(1)
+    expect(checks[0]!.split('\n').at(-1)).toBe('exec node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge')
     for (const run of runs) {
-      expect(run).not.toMatch(/DELORUN_/u)
+      expect(run).not.toMatch(/(?:export\s+|^|\s)DELORUN_[A-Z_]*=/mu)
       expect(run).not.toMatch(/--(?:preflight|no-cache|skip|only)\b/u)
     }
     const timeout = checksJob()['timeout-minutes']
@@ -185,14 +186,31 @@ describe('the checks workflow on the self-hosted runner', () => {
     expect(timeout).toBeGreaterThan(LONGEST_MERGE_TIER_MINUTES)
   })
 
+  it("shares the account's checks queue: the same temporary directory, and a warning when a budget setting is unset", () => {
+    expect(record(checksJob().env, 'job env').TMPDIR).toBe('/tmp')
+    const queueStep = checksSteps().find(step => typeof step.run === 'string' && step.run.includes('DELORUN_CHECKS_SLOTS'))
+    expect(queueStep, 'a step checks the queue settings').toBeDefined()
+    const script = String(queueStep!.run)
+    expect(script).toContain('for name in DELORUN_CHECKS_SLOTS DELORUN_CHECKS_MEMORY_GIB DELORUN_CHECKS_DISK_RUNS; do')
+    expect(script).toContain('if [ -z "${!name:-}" ]; then echo "::warning::')
+  })
+
+  it('makes the run and its checks the first the kernel kills when memory runs out', () => {
+    const run = checksSteps().find(step => typeof step.run === 'string' && step.run.includes('run-checks.ts'))
+    expect(String(run!.run).trim().split('\n')).toEqual([
+      'echo 500 > /proc/self/oom_score_adj || true',
+      'exec node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge',
+    ])
+  })
+
   it('cancels a superseded run of the same pull request', () => {
     expect(checksWorkflow().concurrency).toEqual({ 'group': 'checks-${{ github.ref }}', 'cancel-in-progress': true })
   })
 
-  it("uploads the run's report even when the checks fail", () => {
+  it("uploads only the run's report, not the check logs, even when the checks fail", () => {
     const upload = checksSteps().at(-1)!
     expect(upload.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/u)
     expect(upload.if).toBe('${{ !cancelled() }}')
-    expect(String(record(upload.with, 'upload inputs').path)).toContain('node_modules/.cache/delorun-checks/report.json')
+    expect(record(upload.with, 'upload inputs').path).toBe('node_modules/.cache/delorun-checks/report.json')
   })
 })

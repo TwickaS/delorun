@@ -13,6 +13,8 @@ on:
 permissions:
   contents: read
 
+# A newer push cancels the older run. A cancelled run may be holding slots; the queue drops the grant file of a process
+# that has ended, so its slots go back to the machine.
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
@@ -25,6 +27,9 @@ jobs:
     # The longest merge-tier run recorded took 49 minutes with a warm cache, and runs have waited up to 45 minutes in
     # the queue. Here the pass cache is off (CI is set) and the runtime bundles are built cold.
     timeout-minutes: 180
+    # The checks queue lives under the temporary directory, so the job uses the one the account's other runs use.
+    env:
+      TMPDIR: /tmp
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,8 +56,11 @@ jobs:
             echo "DOCKER_HOST=${DOCKER_HOST:-unix://$runtime_dir/docker.sock}"
           } >> "$GITHUB_ENV"
 
-      - name: Check the memory ceiling and Docker
+      - name: Check the queue settings, the memory ceiling and Docker
         run: |
+          for name in DELORUN_CHECKS_SLOTS DELORUN_CHECKS_MEMORY_GIB DELORUN_CHECKS_DISK_RUNS; do
+            if [ -z "${!name:-}" ]; then echo "::warning::$name is unset in the runner's environment, so this run reckons its own budget rather than the machine's"; fi
+          done
           if ! systemd-run --user --scope --quiet true; then echo "::warning::no systemd user session: the checks run without a memory ceiling"; fi
           if ! docker info --format '{{json .SecurityOptions}}' | grep -q rootless; then echo "::error::the merge tier needs the runner account's rootless Docker at $DOCKER_HOST"; exit 1; fi
 
@@ -60,15 +68,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run the merge tier
-        run: node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge
+        # The run and its checks are the first the kernel kills when memory runs out, before the runner itself.
+        run: |
+          echo 500 > /proc/self/oom_score_adj || true
+          exec node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge
 
       - name: Upload the run's report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checks-report
-          path: |
-            node_modules/.cache/delorun-checks/report.json
-            node_modules/.cache/delorun-checks/logs/
+          path: node_modules/.cache/delorun-checks/report.json
           if-no-files-found: warn
           retention-days: 14
