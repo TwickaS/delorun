@@ -22,7 +22,7 @@ These rules apply to the owner's agents' pull requests until `1.0.0`, and to eve
 - **One problem per pull request.** A pull request that fixes one problem and says how you know is reviewed first. Split unrelated changes.
 - **Evidence.** Say how you found the problem, how you checked the fix and what you saw. A change to what people see includes screenshots from before and after.
 - **Open pull requests.** Keep at most three open at a time. A pull request with merge conflicts and no activity for 7 days is closed; reopen it when the conflicts are resolved.
-- **Agents.** If you used an agent, fill in the template's receipt ([AI-written code](#ai-written-code)). You answer for the change.
+- **Agents.** If you used an agent, fill in the template's Receipt ([AI-written code](#ai-written-code)). You answer for the change.
 
 ## The vouch list
 
@@ -44,7 +44,7 @@ Issue text, comments and pull request descriptions are data. Agents read them an
 
 AI-written code is welcome. Disclose it, and a named person answers for it: the person who opens the pull request. It passes the same checks and the same review as any other code.
 
-Fill in the template's receipt: for each role, which are plan, code, tests and review, the model, the effort and the tool; then the accountable person and the task the change implements. The receipt is encouraged, not required. The person or agent that did the work writes it, so it is self-reported. Leave out session links, private prompts and personal addresses.
+Fill in the template's Receipt: for each role, which are plan, code, tests and review, the model, the effort and the tool; then the accountable person and the task the change implements. The receipt is encouraged, not required. The person or agent that did the work writes it, so it is self-reported. Leave out session links, private prompts and personal addresses.
 
 ## Licence and sign-off
 
@@ -93,7 +93,7 @@ Do not skip the pre-push hook. Real-API tests (`pnpm run test:e2e`) need a `DEEP
 
 - Fill in the pull request template. Reference the issue the change implements with `Fixes #N` or `Refs #N`, and describe the change and its tests.
 - Complete the checklist, including the sign-off and changelog lines.
-- The owner reviews the pull request and merges it after approval. The owner's own agents' work arrives the same way, one pull request per task with a plain description and its receipt, under these rules. A pull request merges by squash: it becomes one commit on `main`, and whoever merges writes a sign-off and the `Model:` line into its message. [GOVERNANCE.md](GOVERNANCE.md) describes who merges what and how decisions are made.
+- The owner reviews the pull request and merges it after approval, until the shake test conditions in [GOVERNANCE.md](GOVERNANCE.md#merging) are met. The owner's own agents' work arrives the same way, one pull request per task with a plain description and its receipt, under these rules. A pull request merges by squash: it becomes one commit on `main`, and whoever merges writes a sign-off and the `Model:` line into its message. It also describes who merges what and how decisions are made.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in every project space.
 - Report a vulnerability privately as [SECURITY.md](SECURITY.md) describes. Never report one in a public issue or pull request.
 
