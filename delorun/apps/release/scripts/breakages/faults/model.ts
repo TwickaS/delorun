@@ -1,9 +1,10 @@
 /**
- * Two faults that need a model, played by upstream's mock model server on {@link MODEL_PORT}:
+ * Two faults that need a model, played by stand-ins on {@link MODEL_PORT}:
  *
- * - `invalid-key`: the provider no longer accepts the home's key (an expired or revoked key). The stand-in answers 401
- *   to any key but one the home does not hold. `plant` records the fault; `exercise` sends one message and reads the
- *   chat's log.
+ * - `invalid-key`: the provider no longer accepts the home's key (an expired or revoked key). A stand-in of its own
+ *   answers 401 with an authentication error to every key. `plant` keeps the chat stores and records the fault;
+ *   `exercise` sends one message, waits for that chat's turn to end, and reads its log and page; `undo` puts the chat
+ *   stores back.
  * - `damaged-chat`: a chat's log on disk is damaged in the middle. `plant` starts the home, holds one exchange with the
  *   stand-in, stops it, and cuts one committed event line in half; `exercise` lists the chats and reads the damaged one.
  *   `undo` puts the chats and their stores back as they were before the plant.
@@ -11,6 +12,7 @@
  * @module breakages/faults/model
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
 import { startMockLlmServer, type MockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
@@ -41,9 +43,51 @@ async function settled(path: () => string | undefined, waitMs: number): Promise<
   }
 }
 
-function newestLog(home: BreakageHome): string | undefined {
-  return sessionLogs(home).at(-1)
+/** A provider that refuses every key, and what reached it. */
+interface RefusingModel {
+  /** Connections, requests, requests read to their end and refused, requests aborted, and the first request's line. */
+  readonly seen: () => string
+  readonly close: () => Promise<void>
 }
+
+/**
+ * Serve a provider that refuses every key with 401 and an authentication error, as DeepSeek's Messages API answers a
+ * revoked key. It reads each request to its end first, as a provider does: upstream's mock answers 401 before it reads
+ * the body, which breaks the upload of a turn's large request, so the adapter reports a transport failure instead.
+ * @returns the server.
+ */
+async function serveRefusingModel(): Promise<RefusingModel> {
+  const count = { connections: 0, requests: 0, refused: 0, aborted: 0, first: '' }
+  const server = createServer((request, response) => {
+    count.requests += 1
+    if (count.first === '') count.first = `${request.method ?? '?'} ${request.url ?? '?'} ${request.headers['content-type'] ?? ''}`
+    request.on('aborted', () => { count.aborted += 1 })
+    request.resume()
+    request.on('end', () => {
+      count.refused += 1
+      response.writeHead(401, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ error: { message: 'Authentication Fails, Your api key: ****0000 is invalid', type: 'authentication_error', param: null, code: 'invalid_request_error' } }))
+    })
+  })
+  server.on('connection', () => { count.connections += 1 })
+  await new Promise<void>((settle, fail) => {
+    server.once('error', fail)
+    server.listen(MODEL_PORT, '127.0.0.1', () => settle())
+  })
+  return {
+    seen: () => `${String(count.connections)} connection(s), ${String(count.requests)} request(s), ${String(count.refused)} refused with 401, ${String(count.aborted)} aborted; first: ${count.first || 'none'}`,
+    close: () => new Promise<void>((settle) => { server.closeAllConnections(); server.close(() => settle()) }),
+  }
+}
+
+/**
+ * The log of one chat: its folder is named after the chat's id. Waiting on the newest log instead would match an earlier
+ * chat's finished turn before the new chat has written anything.
+ */
+function chatLog(home: BreakageHome, sessionId: string): string | undefined {
+  return sessionLogs(home).find(path => path.split('/').at(-2) === sessionId)
+}
+
 
 function markerFault(id: string): { marker: (home: BreakageHome) => string } {
   return { marker: home => join(home.stash, `${id}.json`) }
@@ -56,6 +100,7 @@ export const invalidKey: Fault = {
   summary: 'the model provider no longer accepts the home\'s key and answers 401',
   plant(home) {
     mkdirSync(home.stash, { recursive: true, mode: 0o700 })
+    keepFolders(home, 'invalid-key', CHAT_FOLDERS)
     writeFileSync(invalid.marker(home), JSON.stringify({ provider: 'refuses the home\'s key' }))
     return Promise.resolve()
   },
@@ -64,16 +109,17 @@ export const invalidKey: Fault = {
     return Promise.resolve({ present, detail: present ? 'the stand-in provider refuses the home\'s key' : 'the stand-in provider accepts the home\'s key' })
   },
   undo(home) {
+    restoreFolders(home, 'invalid-key')
     rmSync(invalid.marker(home), { force: true })
     return Promise.resolve()
   },
   async exercise(home) {
-    const model = await serveStandInModel('a-key-the-home-does-not-hold')
+    const model = await serveRefusingModel()
     try {
       const client = await studioClient(home)
       const sent = await sendMessage(client, home.paths.home, 'Say hello.')
-      await settled(() => newestLog(home), 30_000)
-      const log = newestLog(home)
+      await settled(() => chatLog(home, sent.sessionId), 60_000)
+      const log = chatLog(home, sent.sessionId)
       let page: string
       try {
         page = JSON.stringify(await client.rpc('session/page', { request: { address: { kind: 'session', sessionId: sent.sessionId }, maxMessages: 20 } })).slice(0, 1500)
@@ -82,9 +128,9 @@ export const invalidKey: Fault = {
       }
       return [
         `prompt answered: ${sent.answer.slice(0, 300)}`,
-        // The stand-in counts only the requests it accepts; one with the wrong key gets its 401 before it is counted.
-        `model requests accepted: ${String(model.requests.length)}`,
+        `stand-in provider saw: ${model.seen()}`,
         `chat log: ${log === undefined ? 'none' : eventSummary(log).slice(-12).join(' | ')}`,
+        `turn end: ${log === undefined ? 'none' : readLog(log).split('\n').filter(line => line.includes('"type":"turn/end"')).at(-1)?.slice(0, 400) ?? 'none'}`,
         `chat page: ${page}`,
       ].join('\n')
     } finally {
@@ -178,9 +224,9 @@ export const damagedChat: Fault = {
       const started = await delorun(home, ['start'], { timeoutMs: 300_000 })
       if (started.status !== 0) throw new Error(`${DAMAGED}: the home did not start for the plant:\n${tail(started.output)}`)
       const client = await studioClient(home)
-      await sendMessage(client, home.paths.home, 'Say hello.')
-      await settled(() => newestLog(home), 30_000)
-      path = newestLog(home)
+      const sent = await sendMessage(client, home.paths.home, 'Say hello.')
+      await settled(() => chatLog(home, sent.sessionId), 60_000)
+      path = chatLog(home, sent.sessionId)
     } finally {
       await stopHome(home)
       await model.close()
