@@ -259,7 +259,7 @@ export class SubagentManager {
   /** End the external runs a user, hook, or ancestor cancel took out of the creator's turn. */
   private stopTurnExternalRuns(creatorId: SessionId, reason: TurnEndReason): void {
     // A disposed cause is the drain's; later turns are not this turn's runs.
-    if (reason.kind !== 'aborted' || reason.reason.kind === 'disposed' || reason.reason.kind === 'legacy') return
+    if (reason.kind !== 'aborted' || reason.reason.kind === 'disposed' || reason.reason.kind === 'legacy' || reason.reason.kind === 'suspended') return
     const turnStart = this.turnStarts.get(creatorId)
     if (turnStart === undefined) return
     for (const activation of this.resident.values()) {
