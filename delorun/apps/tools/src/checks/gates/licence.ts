@@ -36,6 +36,7 @@ import { pathToFileURL } from 'node:url'
 import yaml from 'js-yaml'
 import { z } from 'zod'
 import { git, repositoryRoot } from '../../git.ts'
+import { LOCKFILE_ROOTS } from './lockfile-roots.ts'
 
 /** The licence every Delorun package and the root `LICENSE` must carry. */
 const LICENCE = 'MIT'
@@ -53,11 +54,7 @@ export const ALLOWLIST_PATH = 'delorun/apps/tools/src/checks/gates/licence.allow
 /** The lockfile's name in each pnpm root. */
 const LOCKFILE = 'pnpm-lock.yaml'
 
-/**
- * The repository's pnpm roots, each with its own lockfile, relative to the repository root: the root workspace, and
- * the installs `pnpm-workspace.yaml` keeps out of it.
- */
-export const LOCKFILE_ROOTS = ['.', 'delorun/apps/docs', 'delorun/apps/website', 'delorun/apps/release-channel/deploy'] as const
+export { LOCKFILE_ROOTS }
 
 /** What a package declares when its manifest names no licence at all. */
 export const NO_LICENCE = 'none'

@@ -1,10 +1,24 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { LEFTHOOK_LOCAL_CONTENT, nodeWarning, pinnedNodeMajor, writeHooksFile } from '../src/setup-worktree.ts'
+import { LOCKFILE_ROOTS } from '../src/checks/gates/licence.ts'
+import { LEFTHOOK_LOCAL_CONTENT, nodeWarning, pinnedNodeMajor, separateRootInstalls, writeHooksFile } from '../src/setup-worktree.ts'
 
 describe('setup-worktree', () => {
+  it('installs every separate pnpm root the licence gate reads, the release channel\'s deploy tooling among them', () => {
+    const root = mkdtempSync(join(tmpdir(), 'setup-worktree-'))
+    const separate = LOCKFILE_ROOTS.filter(dir => dir !== '.')
+    for (const dir of separate) {
+      mkdirSync(join(root, dir), { recursive: true })
+      writeFileSync(join(root, dir, 'package.json'), '{}\n')
+    }
+    expect(separateRootInstalls(root)).toEqual(separate.map(dir => ['--dir', dir, 'install', '--frozen-lockfile']))
+    expect(separateRootInstalls(root)).toContainEqual(['--dir', 'delorun/apps/release-channel/deploy', 'install', '--frozen-lockfile'])
+    // A checkout without one of them, such as an older branch, installs the others.
+    expect(separateRootInstalls(mkdtempSync(join(tmpdir(), 'setup-worktree-')))).toEqual([])
+  })
+
   it('reads the pinned Node major from .nvmrc', () => {
     const root = mkdtempSync(join(tmpdir(), 'setup-worktree-'))
     expect(pinnedNodeMajor(root)).toBeUndefined()
