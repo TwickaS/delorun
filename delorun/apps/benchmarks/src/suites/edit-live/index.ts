@@ -280,6 +280,7 @@ async function pluginClient(home: InstalledHome, repository: string, stub: Model
     const marker = `measure-${tag} section from the`
     const writtenAt = Date.now()
     writeFileSync(clientSource, scaffolded.replace(SCAFFOLD_SECTION_TEXT, marker))
+    console.error(`edit-live: plugin-client wrote its edit at ${new Date(writtenAt).toISOString()}`)
     const built = fileCarries(join(folder, 'lib', 'client.js'), marker, writtenAt + PLUGIN_DEADLINE_MS)
     await page.waitForFunction(text => document.body.innerText.includes(text), marker, { timeout: PLUGIN_DEADLINE_MS, polling: 'raf' })
     const shownAt = Date.now()
@@ -343,6 +344,7 @@ async function ownPlugin(home: InstalledHome, plugin: ToolPlugin, first: Chat, o
     const source = join(plugin.folder, 'src', 'index.ts')
     const writtenAt = Date.now()
     writeFileSync(source, readFileSync(source, 'utf8').replace(plugin.original, marker))
+    console.error(`edit-live: own-plugin wrote its edit at ${new Date(writtenAt).toISOString()}`)
     const built = fileCarries(join(plugin.folder, 'lib', 'index.js'), marker, writtenAt + PLUGIN_DEADLINE_MS)
     const carried = (body: unknown): boolean => JSON.stringify(body).includes(marker)
     const same = await untilCarried(first, carried, writtenAt + PLUGIN_DEADLINE_MS)
