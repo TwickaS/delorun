@@ -7,7 +7,7 @@
  * @module @delorun/npm-launcher/refusals
  */
 import { describeFailure, homeLayoutDescriber, installLastResort, renderRefusal, type FatalProcess, type Refusal, type RefusalDescriber } from '@delorun/home'
-import { installDescriber } from '@delorun/install'
+import { fileSystemDescriber, installDescriber } from '@delorun/install'
 import { Redactor } from '@delorun/logs'
 import { RELEASE_VERIFY_DESCRIBERS } from '@delorun/release-verify/refusal'
 import { runtimeStoreDescriber } from '@delorun/runtime-store'
@@ -35,7 +35,7 @@ export interface LauncherRefusal {
   readonly remedies: readonly string[]
 }
 
-/** What naming a remedy needs. */
+/** What naming a remedy, or the disk of a write that names no path, needs. */
 export interface RemedyContext {
   /** The resolved Delorun home. */
   readonly home: string
@@ -43,8 +43,12 @@ export interface RemedyContext {
   readonly profile: string
 }
 
-/** The describers of every typed error the launcher's packages raise on its path: the home's, the install's, the runtime store's and the release-log check's. */
-export const LAUNCHER_DESCRIBERS: readonly RefusalDescriber[] = [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS]
+/**
+ * The describers of every typed error the launcher's packages raise on its path: the home's, the install's, the runtime
+ * store's and the release-log check's; then, last, a write the file system refused because its disk is full or
+ * read-only, which no typed error carries.
+ */
+export const LAUNCHER_DESCRIBERS: readonly RefusalDescriber[] = [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber]
 
 /** The launcher's redactor: `@delorun/logs`'s listed secret forms, since the launcher registers no secret value. */
 const REDACTOR = new Redactor()
@@ -61,11 +65,11 @@ export function renderLauncherRefusal(refusal: Refusal): string {
 /**
  * The refusal for anything the launcher caught, which is what it prints before it stops.
  * @param error - the value thrown.
- * @param context - the home and profile a remedy's command names.
+ * @param context - the profile a remedy's command names, and the home whose disk a full-disk refusal names.
  * @returns the refusal, its text redacted; an unrecognised failure reads `Delorun stopped: <message>` and offers no remedy.
  */
 export function refusalFor(error: unknown, context: RemedyContext): LauncherRefusal {
-  const refusal = describeFailure(error, LAUNCHER_DESCRIBERS, { profile: context.profile })
+  const refusal = describeFailure(error, LAUNCHER_DESCRIBERS, { profile: context.profile, home: context.home })
   return { text: renderLauncherRefusal(refusal), exit: LAUNCHER_EXIT.failed, remedies: refusal.remedies }
 }
 

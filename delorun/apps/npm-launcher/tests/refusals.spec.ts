@@ -5,9 +5,11 @@
  * launcher did not catch reported the same way.
  */
 import { EventEmitter } from 'node:events'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { HomeLayoutError, homeLayoutDescriber } from '@delorun/home'
-import { InstallError, installDescriber, installRemedies, type InstallErrorCode } from '@delorun/install'
+import { fileSystemDescriber, InstallError, installDescriber, installRemedies, type InstallErrorCode } from '@delorun/install'
 import { ReleaseLogRefusalError } from '@delorun/release-verify/errors'
 import { LogUnreachableError } from '@delorun/release-verify/online'
 import { RELEASE_VERIFY_DESCRIBERS } from '@delorun/release-verify/refusal'
@@ -94,9 +96,23 @@ describe('a refused home or release-log check', () => {
   })
 })
 
+describe('a full disk', () => {
+  it('names the home\'s disk, the room left on it and what to do, for a write that names no path (#270)', () => {
+    // The launcher's first write on a full disk is its release-log record, a write to an open file: Node names no path.
+    const home = join(tmpdir(), 'delorun-launcher-full-disk', '.delorun')
+    const error = Object.assign(new Error('ENOSPC: no space left on device, write'), { errno: -28, code: 'ENOSPC', syscall: 'write' })
+    const refusal = refusalFor(error, { home, profile: 'work' })
+    const [lead, why, ...rest] = refusal.text.split('\n')
+    expect(lead).toBe(`Delorun stopped because there is no room left to write to ${home}.`)
+    expect(why).toMatch(/^Why: NO_SPACE: the disk that holds .+ is full: (less than 1 kB|[\d.]+ [kMG]B) was free when a file there could not be written \(ENOSPC: no space left on device, write\)$/u)
+    expect(rest).toEqual(['What you can do:', ...installRemedies('NO_SPACE').map(remedy => `  ${remedy}`), ''])
+    expect(refusal).toMatchObject({ exit: LAUNCHER_EXIT.failed, remedies: installRemedies('NO_SPACE') })
+  })
+})
+
 describe('the launcher\'s describers', () => {
   it('are the packages\' own, the ones delorun composes too', () => {
-    expect(LAUNCHER_DESCRIBERS).toEqual([homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS])
+    expect(LAUNCHER_DESCRIBERS).toEqual([homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber])
   })
 })
 
