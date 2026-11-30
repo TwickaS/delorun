@@ -422,18 +422,19 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
   let ahead: string | undefined
   let diskAhead: string | undefined
   let head: { readonly min: number, readonly need: number } | undefined
-  // Slots and memory held by runs whose requests came after the head's in the queue's order, and by later requests that
-  // start beside it in this pass: what the head cannot count on getting back when the runs ahead of it finish. A run ahead
-  // of the head is not late however long it waited for its grant: the head waits for it in any case. A holder's grant
-  // time (`since`) says nothing about its place; its request's time (`requested`) does.
+  // Slots and memory held by runs queued after the head and granted after it began to wait, and by later requests that
+  // start beside it in this pass: what the head cannot count on getting back when the runs ahead of it finish. A run queued
+  // ahead of the head is not late however long it waited for its grant (its request's time, `requested`, gives its place;
+  // its grant time, `since`, does not): the head waits for it in any case. Nor is a run that held before the head asked,
+  // as a lane run is before a trunk push that goes ahead of it: the head gets its room back when it finishes.
   let lateSlots = 0
   let lateMemory = 0
   // A request is granted while another waits when one is behind it, an earlier one waits for a disk-heavy place, or a run
   // of an old worktree waits in the previous queue.
   const contended = (request: SlotRequest): boolean => nextOf(request) !== undefined || diskAhead !== undefined || state.oldWaiting.length > 0
-  // A later request may start beside the blocked head when it fits, touches no disk, and the runs whose requests came after
-  // the head's, with this one, leave room for the head's minimum and memory; so the head fits as soon as every run whose
-  // request came before it has finished, whatever the later runs are doing.
+  // A later request may start beside the blocked head when it fits, touches no disk, and the late runs, with this one, leave
+  // room for the head's minimum and memory; so the head fits as soon as every run queued ahead of it, and every run that
+  // held when it asked, has finished, whatever the later runs are doing.
   const backfills = (request: SlotRequest, need: number): boolean => head !== undefined
     && !request.disk
     && request.min <= slots
@@ -460,7 +461,7 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
     if (!fits) {
       if (head === undefined) {
         head = { min: request.min, need }
-        const later = state.holders.filter(holder => requestedAfter(holder, request))
+        const later = state.holders.filter(holder => requestedAfter(holder, request) && holder.since > request.since)
         lateSlots = later.reduce((sum, holder) => sum + holder.slots, 0)
         lateMemory = later.reduce((sum, holder) => sum + holder.memoryBytes, 0)
       }

@@ -527,7 +527,7 @@ describe('a run that starts beside a blocked head', () => {
     expect(decide({ ...wide, holders: [holder(9, 8, 0), holder(2, 4, 11, { requested: 5 })], waiting: [wideHead, request(3, { since: 12 }), request(4, { since: 13 })] }, 4, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
   })
 
-  it('counts a holder late by its request\'s place in the queue, not by when it was granted', () => {
+  it('counts a holder late when it was queued after the head and granted after the head began to wait', () => {
     // A merge tier that asked before the head and was granted after it began to wait holds 10.5 GiB; with 8 slots and
     // 3.5 GiB free, a 2-slot, 3 GiB request behind a 10.5 GiB head starts, since it delays the head by nothing.
     const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 2 }
@@ -547,6 +547,15 @@ describe('a run that starts beside a blocked head', () => {
     const trunk = holder(8, 2, 9702, { memoryBytes: 6 * GIB, requested: 9690, priority: 0 })
     const withTrunk = { oldWaiting: [], holders: [holder(9, 2, 0, { memoryBytes: 4 * GIB }), trunk], waiting: [deps, request(4, { memoryBytes: 4 * GIB, since: 9800 })] }
     expect(decide(withTrunk, 4, machine)).toEqual({ slots: 2, memoryBytes: 4 * GIB })
+    // Behind a trunk head, a lane run that held before the trunk push asked is not late: the head gets its 8 GiB back when
+    // it finishes, so a 3 GiB lane request starts in the 6 GiB the 14 GiB head can spare.
+    const trunkHead = { ...request(5, { min: 4, memoryBytes: 14 * GIB, since: 200 }), priority: 0 as const }
+    const beforeTrunk = { oldWaiting: [], holders: [holder(9, 4, 100, { memoryBytes: 8 * GIB, requested: 50 })], waiting: [trunkHead, request(6, { memoryBytes: 3 * GIB, since: 300 })] }
+    expect(decide(beforeTrunk, 5, machine)).toEqual({ waits: '12.0 GiB of memory is free and it needs 14.0 GiB' })
+    expect(decide(beforeTrunk, 6, machine)).toEqual({ slots: 2, memoryBytes: 3 * GIB })
+    // A lane run granted beside the waiting trunk head is late, and a further 4 GiB request would pass the 6 GiB.
+    const besideTrunk = { ...beforeTrunk, holders: [holder(9, 4, 100, { memoryBytes: 5 * GIB, requested: 50 }), holder(6, 2, 301, { memoryBytes: 3 * GIB, requested: 300 })], waiting: [trunkHead, request(7, { memoryBytes: 4 * GIB, since: 400 })] }
+    expect(decide(besideTrunk, 7, machine)).toEqual({ waits: 'the request of process 5 is ahead in the queue' })
   })
 
   it('grants a backfilled request through takeSlots, and the head then waits only for the earlier holder', async () => {
