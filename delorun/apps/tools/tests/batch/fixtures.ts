@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { REPORT_PATH } from '../../src/batch/logs.ts'
 import type { PlanSource } from '../../src/batch/plan-source.ts'
 import { PAIRING, processPorts, spawnExec, TSX, type Exec, type ProcessRun } from '../../src/batch/process.ts'
@@ -168,6 +168,12 @@ export interface Rule {
   readonly fails: (read: (path: string) => string | undefined) => boolean
   /** The log a failure writes, or a function that writes it from the worktree's state. */
   readonly log?: string | (() => string)
+  /**
+   * The directory the failing spec lives in. A run reaches it only when its explicit paths, or else its changed paths,
+   * fall under it; a run that does not reports the check passed while it selects other Delorun apps' specs, and leaves
+   * the check out when it selects none, as the runner's selection does.
+   */
+  readonly scope?: string
 }
 
 /** One process the batch started. */
@@ -346,12 +352,22 @@ export interface FakeOptions {
  */
 export function fakeExec(root: string, rules: readonly Rule[], options: FakeOptions = {}): Fake {
   const read = (path: string): string | undefined => existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : undefined
-  const evaluate = (ids: readonly string[]): number => {
-    const chosen = rules.filter(rule => ids.length === 0 || ids.includes(rule.check))
+  const evaluate = (ids: readonly string[], args: readonly string[]): number => {
+    const explicit: string[] = []
+    for (let index = 0; index < args.length; index += 1) {
+      const arg = args[index] ?? ''
+      if (['--only', '--base', '--tier'].includes(arg)) index += 1
+      else if (!arg.startsWith('--')) explicit.push(relative(root, arg))
+    }
+    const base = args[args.indexOf('--base') + 1]
+    const paths = explicit.length > 0 ? explicit : base === undefined ? [] : git(root, ['diff', '--name-only', base, 'HEAD']).split('\n').filter(path => path.length > 0)
+    const selectsApps = paths.some(path => path.startsWith('delorun/apps/'))
+    const chosen = rules.filter(rule => (ids.length === 0 || ids.includes(rule.check)) && (rule.scope === undefined || selectsApps || paths.some(path => path.startsWith(rule.scope ?? ''))))
     const logDir = join(root, 'node_modules/.cache/delorun-checks/logs')
     mkdirSync(logDir, { recursive: true })
     const checks = chosen.map(rule => {
-      const failed = rule.fails(read)
+      const reached = rule.scope === undefined || paths.some(path => path.startsWith(rule.scope ?? ''))
+      const failed = reached && rule.fails(read)
       const logPath = `node_modules/.cache/delorun-checks/logs/${rule.check}.log`
       const log = typeof rule.log === 'function' ? rule.log() : rule.log
       writeFileSync(join(root, logPath), failed ? log ?? `Error: ${rule.check} failed\n` : 'ok\n')
@@ -375,7 +391,7 @@ export function fakeExec(root: string, rules: readonly Rule[], options: FakeOpti
         fake.runs.push(args.slice(1))
         if (fake.runs.length === options.interruptAt) throw new Error('interrupted')
         const at = args.indexOf('--only')
-        const status = evaluate(at < 0 ? [] : (args[at + 1] ?? '').split(','))
+        const status = evaluate(at < 0 ? [] : (args[at + 1] ?? '').split(','), args.slice(1))
         const kind = options.record ?? 'merge'
         if (status === 0 && at < 0 && kind !== 'none') {
           const head = git(root, ['rev-parse', 'HEAD']).trim()

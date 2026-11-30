@@ -80,13 +80,26 @@ describe('narrow', () => {
   it('reports no suspect as not attributable after the trunk itself fails', () => {
     const { trial, seen } = trialOf(() => 'failed')
     expect(narrow(all, [{ check: 'x', lanes: [] }], trial)).toEqual({ kind: 'not-attributable', checks: ['x'] })
-    expect(seen).toEqual([''])
+    expect(seen).toEqual(['a,b,c', ''])
+  })
+
+  it('reports a failure the trials do not reproduce on the whole candidate as not attributable', () => {
+    const { trial, seen } = trialOf(() => 'passed')
+    expect(narrow(all, everyone, trial)).toEqual({ kind: 'not-attributable', checks: ['x'] })
+    expect(seen).toEqual(['a,b,c'])
+  })
+
+  it('faults no group the trunk with just them passes, nor every lane at once', () => {
+    const { trial } = trialOf(lanes => lanes.includes('a') && lanes.includes('b') && lanes.includes('c') ? 'failed' : 'passed')
+    expect(narrow(all, [{ check: 'x', lanes: ['a', 'b'] }], trial)).toEqual({ kind: 'not-attributable', checks: ['x'] })
+    // With every lane a suspect from the start, the three together are the evidence.
+    expect(narrow(all, everyone, trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['a', 'b', 'c'], why: 'together', checks: ['x'] }] })
   })
 
   it('makes every lane a suspect when the trunk itself passes what the suspects do not explain', () => {
     const { trial, seen } = trialOf(lanes => lanes.includes('c') ? 'failed' : 'passed')
     expect(narrow(all, [{ check: 'x', lanes: ['a'] }], trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['c'], why: 'removal-fixes', checks: ['x'] }] })
-    expect(seen).toEqual(['b,c', 'b,c', '', 'b,c', 'a,c', 'a,b'])
+    expect(seen).toEqual(['a,b,c', 'b,c', 'b,c', '', 'b,c', 'a,c', 'a,b'])
   })
 
   it('counts an inconclusive trial as no evidence, and blames the trunk only when it is inconclusive there too', () => {
@@ -119,7 +132,7 @@ describe('narrow', () => {
   it('removes every suspect when no single removal fixes it, and faults those that fail alone', () => {
     const { trial, seen } = trialOf(lanes => lanes.includes('a') || lanes.includes('c') ? 'failed' : 'passed')
     expect(narrow(all, everyone, trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['a'], why: 'fails-alone', checks: ['x'] }, { lanes: ['c'], why: 'fails-alone', checks: ['x'] }] })
-    expect(seen).toEqual(['b,c', 'a,c', 'a,b', '', 'a', 'b', 'c'])
+    expect(seen).toEqual(['a,b,c', 'b,c', 'a,c', 'a,b', '', 'a', 'b', 'c'])
   })
 
   it('reports a failure that persists without every suspect and on the trunk as not attributable', () => {

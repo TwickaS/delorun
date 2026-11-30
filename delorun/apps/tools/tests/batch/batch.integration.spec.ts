@@ -217,7 +217,21 @@ describe('attribution', () => {
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: app\nchore: the trunk\n')
     // The named file made the lane a suspect at once: the trunk itself never had to be tried.
     expect(said.some(line => line.includes('on the trunk with no lane'))).toBe(false)
-    expect(fake.runs).toContainEqual(['--only', 'tests:fork', '--tier', 'merge', 'delorun/apps/a/tests/entries.spec.ts'])
+    expect(fake.runs).toContainEqual(['--only', 'tests:fork', '--tier', 'merge', join(sandbox.root, 'delorun/apps/a/tests/entries.spec.ts')])
+  })
+
+  it('runs the failing spec by path on a candidate whose changes no longer select it, so its passing there is not a false pass', { timeout: TIMEOUT }, () => {
+    const sandbox = makeSandbox()
+    sandbox.lane('lane/app', [{ files: { [A]: 'a2\n' }, message: 'feat: app' }])
+    sandbox.lane('lane/other', [{ files: { [B]: 'b2\n' }, message: 'feat: other' }])
+    sandbox.lane('lane/scan', [{ files: { 'tools/canaries.ts': 'canary\n' }, message: 'feat: scan' }])
+    // The scan lives in app a's specs: a candidate without lane/app still runs tests:fork for app b, and passes it there
+    // unless the trial runs the failing spec by path.
+    const scan: Rule = { check: 'tests:fork', scope: 'delorun/apps/a/', fails: read => read('tools/canaries.ts') !== undefined, log: ' FAIL  |fork| apps/a/tests/entries.spec.ts > lists every entry\nAssertionError: unexpected entry tools/canaries.ts\n' }
+    const { code } = runIn(sandbox, start(['lane/app', 'lane/other', 'lane/scan']), [passing, scan])
+    expect(code).toBe(0)
+    expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:fork (removal-fixes)')
+    expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: other\nfeat: app\nchore: the trunk\n')
   })
 
   it('makes every lane a suspect when the suspects do not explain a failure the trunk itself passes', { timeout: TIMEOUT }, () => {
@@ -248,8 +262,8 @@ describe('attribution', () => {
     sandbox.lane('lane/one', [{ files: { [A]: 'a2\n' }, message: 'feat: one' }])
     const { code, fake } = runIn(sandbox, start(['lane/one']), [{ check: 'elsewhere', fails: () => true }])
     expect(code).toBe(1)
-    // The gate, the rerun, and the run on the trunk itself before the trunk is blamed.
-    expect(fake.runs).toHaveLength(3)
+    // The gate, the rerun, the trial on the whole candidate, and the run on the trunk itself before the trunk is blamed.
+    expect(fake.runs).toHaveLength(4)
     expect(report(sandbox, 'summary.md')).toContain('elsewhere fail on the trunk itself or cannot be run there')
   })
 })
