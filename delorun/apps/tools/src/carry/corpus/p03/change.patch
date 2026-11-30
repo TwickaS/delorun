@@ -1,0 +1,68 @@
+diff --git a/packages/mine/p03/package.json b/packages/mine/p03/package.json
+new file mode 100644
+index 0000000000..f82084ef2b
+--- /dev/null
++++ b/packages/mine/p03/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@mine/p03",
++  "private": true,
++  "type": "module"
++}
+diff --git a/packages/mine/p03/src/index.ts b/packages/mine/p03/src/index.ts
+new file mode 100644
+index 0000000000..80ebdd0689
+--- /dev/null
++++ b/packages/mine/p03/src/index.ts
+@@ -0,0 +1,14 @@
++/**
++ * Personal plugin: a `{{team}}` prompt variable naming my team.
++ * @module @mine/p03
++ */
++
++import type { Context } from '@deepseek-ai/cordis'
++
++export const name = 'mine-team-variable'
++export const inject = ['systemPrompt']
++
++/** Provide the `team` prompt variable. */
++export function apply(ctx: Context): void {
++  ctx.systemPrompt.variable('team', () => 'Platform')
++}
+diff --git a/packages/mine/p03/tests/carry-p03.spec.ts b/packages/mine/p03/tests/carry-p03.spec.ts
+new file mode 100644
+index 0000000000..2d61065b44
+--- /dev/null
++++ b/packages/mine/p03/tests/carry-p03.spec.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it } from 'vitest'
++import { Context } from '@deepseek-ai/cordis'
++import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
++import * as teamVariable from '../src/index.ts'
++
++describe('mine p03: team prompt variable', () => {
++  it('renders {{team}} as Platform in a section', async () => {
++    const ctx = new Context()
++    try {
++      await ctx.plugin(SystemPrompt, {})
++      await ctx.plugin(teamVariable)
++      ctx.systemPrompt.section({ name: 'probe', order: 700, text: 'You work for the {{team}} team.' })
++      const assembly = await ctx.systemPrompt.assemble()
++      expect(assembly.variables.team).toBe('Platform')
++      expect(renderPrompt(assembly)).toContain('You work for the Platform team.')
++    } finally {
++      await ctx.fiber.dispose()
++    }
++  })
++
++  it('does not define the variable when the plugin is not loaded', async () => {
++    const ctx = new Context()
++    try {
++      await ctx.plugin(SystemPrompt, {})
++      ctx.systemPrompt.section({ name: 'probe', order: 700, text: '{{team}}' })
++      await expect(async () => renderPrompt(await ctx.systemPrompt.assemble())).rejects.toThrow(/unknown prompt variable "{{team}}"/)
++    } finally {
++      await ctx.fiber.dispose()
++    }
++  })
++})

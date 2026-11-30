@@ -1,0 +1,70 @@
+diff --git a/packages/mine/p01/package.json b/packages/mine/p01/package.json
+new file mode 100644
+index 0000000000..36bb6e5d9f
+--- /dev/null
++++ b/packages/mine/p01/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@mine/p01",
++  "private": true,
++  "type": "module"
++}
+diff --git a/packages/mine/p01/src/index.ts b/packages/mine/p01/src/index.ts
+new file mode 100644
+index 0000000000..a7cfb4a56d
+--- /dev/null
++++ b/packages/mine/p01/src/index.ts
+@@ -0,0 +1,18 @@
++/**
++ * Personal plugin: tell every agent to answer in British English.
++ * @module @mine/p01
++ */
++
++import type { Context } from '@deepseek-ai/cordis'
++
++export const name = 'mine-british-english'
++export const inject = ['systemPrompt']
++
++/** Register one system prompt section carrying the language instruction. */
++export function apply(ctx: Context): void {
++  ctx.systemPrompt.section({
++    name: 'mine:british-english',
++    order: 700,
++    text: 'Answer in British English.',
++  })
++}
+diff --git a/packages/mine/p01/tests/carry-p01.spec.ts b/packages/mine/p01/tests/carry-p01.spec.ts
+new file mode 100644
+index 0000000000..ab9321ec14
+--- /dev/null
++++ b/packages/mine/p01/tests/carry-p01.spec.ts
+@@ -0,0 +1,29 @@
++import { describe, expect, it } from 'vitest'
++import { Context } from '@deepseek-ai/cordis'
++import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
++import * as britishEnglish from '../src/index.ts'
++
++describe('mine p01: British English plugin', () => {
++  it('adds an "Answer in British English." section to the assembled system prompt', async () => {
++    const ctx = new Context()
++    try {
++      await ctx.plugin(SystemPrompt, {})
++      await ctx.plugin(britishEnglish)
++      const assembly = await ctx.systemPrompt.assemble()
++      expect(assembly.sections.map(section => section.text)).toContain('Answer in British English.')
++      expect(renderPrompt(assembly)).toContain('Answer in British English.')
++    } finally {
++      await ctx.fiber.dispose()
++    }
++  })
++
++  it('leaves the prompt without the section when the plugin is not loaded', async () => {
++    const ctx = new Context()
++    try {
++      await ctx.plugin(SystemPrompt, {})
++      expect(renderPrompt(await ctx.systemPrompt.assemble())).not.toContain('British English')
++    } finally {
++      await ctx.fiber.dispose()
++    }
++  })
++})

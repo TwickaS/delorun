@@ -1,0 +1,38 @@
+diff --git a/packages/client/ui-theme/src/theme-settings.ts b/packages/client/ui-theme/src/theme-settings.ts
+index d00af8e9cf..23fe923523 100644
+--- a/packages/client/ui-theme/src/theme-settings.ts
++++ b/packages/client/ui-theme/src/theme-settings.ts
+@@ -27,7 +27,7 @@ export const FONT_SIZE_MIN = 10
+ export const FONT_SIZE_MAX = 22
+ 
+ /** Content font size when the user-settings document has no override (px). */
+-export const DEFAULT_FONT_SIZE = 14
++export const DEFAULT_FONT_SIZE = 15
+ 
+ /** Durable theme section shared by the Host schema and the browser scope. */
+ export interface ThemeSettings {
+diff --git a/packages/client/ui-theme/tests/carry-c02.client.spec.ts b/packages/client/ui-theme/tests/carry-c02.client.spec.ts
+new file mode 100644
+index 0000000000..1e2865b684
+--- /dev/null
++++ b/packages/client/ui-theme/tests/carry-c02.client.spec.ts
+@@ -0,0 +1,19 @@
++// @vitest-environment jsdom
++import { runInNewContext } from 'node:vm'
++import { afterEach, describe, expect, it } from 'vitest'
++import { bootThemeInjections } from '../src/boot-theme.ts'
++import { DEFAULT_FONT_SIZE } from '../src/theme-settings.ts'
++
++afterEach(() => {
++  document.body.style.removeProperty('--dsh-content-font-size')
++})
++
++describe('carry c02: default font size', () => {
++  it('defaults the content font size to 15px', () => {
++    expect(DEFAULT_FONT_SIZE).toBe(15)
++    for (const row of bootThemeInjections()) {
++      if (row.kind === 'script') runInNewContext(row.text, { document, matchMedia: () => ({ matches: false }) })
++    }
++    expect(document.body.style.getPropertyValue('--dsh-content-font-size')).toBe('15px')
++  })
++})

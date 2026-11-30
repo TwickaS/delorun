@@ -1,0 +1,48 @@
+diff --git a/packages/mine/s02/cordis.patch.yml b/packages/mine/s02/cordis.patch.yml
+new file mode 100644
+index 0000000000..95a0eb2b9b
+--- /dev/null
++++ b/packages/mine/s02/cordis.patch.yml
+@@ -0,0 +1,7 @@
++# Run terminal commands with /bin/sh instead of bash. The default shell
++# arguments are bash-only, so the interactive flag is stated.
++- id: terminal-bash
++  name: '@deepseek-ai/dsh-terminal-bash'
++  config:
++    shellPath: /bin/sh
++    shellArgs: ['-i']
+diff --git a/packages/mine/s02/tests/carry-s02.spec.ts b/packages/mine/s02/tests/carry-s02.spec.ts
+new file mode 100644
+index 0000000000..3069f69bbb
+--- /dev/null
++++ b/packages/mine/s02/tests/carry-s02.spec.ts
+@@ -0,0 +1,29 @@
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++import { load } from 'js-yaml'
++import { Config } from '@deepseek-ai/dsh-terminal-bash'
++import { resolveConfig, validateConfig } from '../../../terminal/terminal-bash/src/config.ts'
++
++interface PatchEntry {
++  id?: string
++  name?: string
++  config?: Record<string, unknown>
++}
++
++const patches = load(readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8')) as PatchEntry[]
++const entry = patches.find(candidate => candidate.name === '@deepseek-ai/dsh-terminal-bash')
++
++describe('mine s02: terminal shell patch', () => {
++  it('targets the terminal-bash entry', () => {
++    expect(entry?.id).toBe('terminal-bash')
++  })
++
++  it('validates through the plugin Config and validateConfig with /bin/sh as the shell', () => {
++    const resolved = resolveConfig(Config(entry?.config ?? {}))
++    expect(() => { validateConfig(resolved) }).not.toThrow()
++    expect(resolved.shellPath).toBe('/bin/sh')
++    expect(resolved.shellArgs).not.toContain('--noprofile')
++    expect(resolved.shellDialect).toBe('bash')
++    expect(resolved.timeoutMs).toBe(Config({}).timeoutMs)
++  })
++})

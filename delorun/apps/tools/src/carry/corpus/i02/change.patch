@@ -1,0 +1,80 @@
+diff --git a/packages/mine/i02/skills/release-notes/SKILL.md b/packages/mine/i02/skills/release-notes/SKILL.md
+new file mode 100644
+index 0000000000..2c5f11ba55
+--- /dev/null
++++ b/packages/mine/i02/skills/release-notes/SKILL.md
+@@ -0,0 +1,10 @@
++---
++name: release-notes
++description: Write release notes from a list of merged pull requests.
++---
++
++Given a list of merged pull requests, write release notes.
++
++1. Group the pull requests under Features, Fixes and Other.
++2. Write one short line per pull request in plain language, ending with its number.
++3. Leave out changes a user would not notice, such as test-only or formatting changes.
+diff --git a/packages/mine/i02/tests/carry-i02.spec.ts b/packages/mine/i02/tests/carry-i02.spec.ts
+new file mode 100644
+index 0000000000..c5627f7c32
+--- /dev/null
++++ b/packages/mine/i02/tests/carry-i02.spec.ts
+@@ -0,0 +1,58 @@
++import { mkdtemp, rm } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { afterEach, describe, expect, it } from 'vitest'
++import { Context } from '@deepseek-ai/cordis'
++import SkillRegistry from '@deepseek-ai/dsh-skill'
++import * as SkillFileSystem from '@deepseek-ai/dsh-skill-filesystem'
++
++const skillsDir = fileURLToPath(new URL('../skills', import.meta.url))
++const tempDirs: string[] = []
++afterEach(async () => {
++  for (const dir of tempDirs.splice(0)) await rm(dir, { recursive: true, force: true })
++})
++
++async function tempDir(): Promise<string> {
++  const dir = await mkdtemp(join(tmpdir(), 'mine-i02-'))
++  tempDirs.push(dir)
++  return dir
++}
++
++/** The filesystem skill provider reading only the custom directory, as a person's config would add it. */
++async function setup(): Promise<{ ctx: Context; cwd: string }> {
++  const home = await tempDir()
++  const ctx = new Context()
++  await ctx.plugin(SkillRegistry)
++  await ctx.plugin(SkillFileSystem, {
++    dshHome: join(home, '.dsh'),
++    agentsHome: join(home, '.agents'),
++    includeDefaultRoots: false,
++    customSkillDirs: [skillsDir],
++    watch: false,
++  })
++  return { ctx, cwd: await tempDir() }
++}
++
++describe('mine i02: release-notes skill', () => {
++  it('lists the skill by name with its description', async () => {
++    const { ctx, cwd } = await setup()
++    try {
++      const skill = (await ctx.skills.list({ cwd })).find(entry => entry.name === 'release-notes')
++      expect(skill?.description).toContain('release notes')
++    } finally {
++      await ctx.fiber.dispose()
++    }
++  })
++
++  it('loads the skill body', async () => {
++    const { ctx, cwd } = await setup()
++    try {
++      const skill = await ctx.skills.get('release-notes', { cwd })
++      expect(skill?.name).toBe('release-notes')
++      expect(skill?.content).toContain('merged pull requests')
++    } finally {
++      await ctx.fiber.dispose()
++    }
++  })
++})

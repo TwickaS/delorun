@@ -1,0 +1,46 @@
+diff --git a/packages/mine/i01/home/AGENTS.md b/packages/mine/i01/home/AGENTS.md
+new file mode 100644
+index 0000000000..52543c7633
+--- /dev/null
++++ b/packages/mine/i01/home/AGENTS.md
+@@ -0,0 +1 @@
++Run the tests before you say a change is done.
+diff --git a/packages/mine/i01/tests/carry-i01.spec.ts b/packages/mine/i01/tests/carry-i01.spec.ts
+new file mode 100644
+index 0000000000..c05d5fdf0f
+--- /dev/null
++++ b/packages/mine/i01/tests/carry-i01.spec.ts
+@@ -0,0 +1,33 @@
++import { mkdtemp, rm } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { afterEach, describe, expect, it } from 'vitest'
++import { discoverBaselineInstructionFiles, loadBaselineInstructions } from '@deepseek-ai/dsh-agent-instructions'
++
++const home = fileURLToPath(new URL('../home', import.meta.url))
++const cwds: string[] = []
++afterEach(async () => {
++  for (const dir of cwds.splice(0)) await rm(dir, { recursive: true, force: true })
++})
++
++/** An empty working directory acting as its own project root, so only the home's file is found. */
++async function emptyProject(): Promise<string> {
++  const dir = await mkdtemp(join(tmpdir(), 'mine-i01-'))
++  cwds.push(dir)
++  return dir
++}
++
++describe('mine i01: instruction in the home AGENTS.md', () => {
++  it('discovers the home AGENTS.md as the user-global instruction file', async () => {
++    const cwd = await emptyProject()
++    const files = await discoverBaselineInstructionFiles({ cwd, dshHome: home, projectRoot: cwd })
++    expect(files.map(file => file.absolutePath)).toEqual([join(home, 'AGENTS.md')])
++  })
++
++  it('renders "Run the tests before you say a change is done." into the baseline instructions', async () => {
++    const cwd = await emptyProject()
++    const rendered = await loadBaselineInstructions({ cwd, dshHome: home, projectRoot: cwd, maxBytes: 65_536 })
++    expect(rendered?.text).toContain('Run the tests before you say a change is done.')
++  })
++})

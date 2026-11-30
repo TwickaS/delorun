@@ -1,0 +1,46 @@
+diff --git a/packages/compaction/compaction-basic/src/config.ts b/packages/compaction/compaction-basic/src/config.ts
+index 3792d9694a..6df18121ec 100644
+--- a/packages/compaction/compaction-basic/src/config.ts
++++ b/packages/compaction/compaction-basic/src/config.ts
+@@ -17,7 +17,7 @@ import type {
+ } from './types.ts'
+ 
+ /** Default request-pressure fraction for every routed model. */
+-const DEFAULT_THRESHOLD_RATIO = 0.8
++const DEFAULT_THRESHOLD_RATIO = 0.7
+ 
+ /** Default verbatim-tail fraction for every routed model. */
+ const DEFAULT_RETAIN_RATIO = 0.16
+diff --git a/packages/compaction/compaction-basic/src/types.ts b/packages/compaction/compaction-basic/src/types.ts
+index e8160dba2c..e2b47c281f 100644
+--- a/packages/compaction/compaction-basic/src/types.ts
++++ b/packages/compaction/compaction-basic/src/types.ts
+@@ -8,7 +8,7 @@ import type { LlmCallConfig } from '@deepseek-ai/dsh-llm'
+ 
+ /** Policy fields shared by the default policy and exact model overrides. */
+ export interface CompactionPolicyConfig {
+-  /** Window fraction for pressure; capped at context window minus reserved output and `headroomTokens`. Defaults to `0.8`. */
++  /** Window fraction for pressure; capped at context window minus reserved output and `headroomTokens`. Defaults to `0.7`. */
+   thresholdRatio?: number
+   /** Additional pressure headroom beyond the routed output reservation. Non-negative integer; defaults to `65536`. */
+   headroomTokens?: number
+diff --git a/packages/compaction/compaction-basic/tests/carry-c11.spec.ts b/packages/compaction/compaction-basic/tests/carry-c11.spec.ts
+new file mode 100644
+index 0000000000..136a4ca1ee
+--- /dev/null
++++ b/packages/compaction/compaction-basic/tests/carry-c11.spec.ts
+@@ -0,0 +1,14 @@
++import { describe, expect, it } from 'vitest'
++import { resolveCompactSpec, resolveConfig, resolveTargetPolicy } from '../src/config.ts'
++
++describe('carry c11: compaction threshold', () => {
++  it('defaults the threshold ratio to 70 percent', () => {
++    expect(resolveConfig().thresholdRatio).toBe(0.7)
++  })
++
++  it('triggers compaction at 70 percent of the context window', () => {
++    const policy = resolveTargetPolicy(resolveConfig(), { provider: 'test', model: 'model' })
++    const spec = resolveCompactSpec(policy, 1_000_000, 0)
++    expect(spec.thresholdTokens).toBe(700_000)
++  })
++})

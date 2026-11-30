@@ -1,0 +1,62 @@
+diff --git a/packages/llm/llm-deepseek/src/config.ts b/packages/llm/llm-deepseek/src/config.ts
+index 5996645b7e..5dce78bc10 100644
+--- a/packages/llm/llm-deepseek/src/config.ts
++++ b/packages/llm/llm-deepseek/src/config.ts
+@@ -28,7 +28,7 @@ export interface Config {
+   defaultContextWindow: Volatile<number>
+   /** Advisory models shown by discovery consumers; defaults to V41 Flash and V4 Pro. */
+   models: Volatile<DeepSeekCatalogModel[]>
+-  /** Maximum provider idle time while one stream read is outstanding (default five minutes). */
++  /** Maximum provider idle time while one stream read is outstanding (default two minutes). */
+   streamIdleTimeoutMs: Volatile<number>
+   /** Maximum accumulated file-referenced image bytes per chat request (default 128 MiB). */
+   maxRequestFilesBytes: Volatile<number>
+diff --git a/packages/llm/llm-deepseek/src/defaults.ts b/packages/llm/llm-deepseek/src/defaults.ts
+index 21ad79538e..98750e258a 100644
+--- a/packages/llm/llm-deepseek/src/defaults.ts
++++ b/packages/llm/llm-deepseek/src/defaults.ts
+@@ -1,7 +1,7 @@
+ /** Shared provider limits and Chat Files API defaults. */
+ 
+ /** Default maximum idle interval while an adapter stream read is outstanding. */
+-export const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 300_000
++export const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 120_000
+ /** Default combined request/response context capacity. */
+ export const DEFAULT_CONTEXT_WINDOW = 1_000_000
+ /** Default per-request output-token cap. */
+diff --git a/packages/llm/llm-deepseek/tests/carry-c10.spec.ts b/packages/llm/llm-deepseek/tests/carry-c10.spec.ts
+new file mode 100644
+index 0000000000..cea7efd7ba
+--- /dev/null
++++ b/packages/llm/llm-deepseek/tests/carry-c10.spec.ts
+@@ -0,0 +1,17 @@
++import { describe, expect, it } from 'vitest'
++import { DEFAULT_STREAM_IDLE_TIMEOUT_MS as DEEPSEEK_IDLE_MS } from '../src/defaults.ts'
++import { resolveAdapterOptions } from '../src/config.ts'
++import { DEFAULT_STREAM_IDLE_TIMEOUT_MS as PI_AI_IDLE_MS, resolveProfiles } from '../../llm-pi-ai/src/config.ts'
++
++describe('carry c10: silent stream timeout', () => {
++  it('gives up on a silent DeepSeek stream after 2 minutes by default', () => {
++    expect(DEEPSEEK_IDLE_MS).toBe(120_000)
++    expect(resolveAdapterOptions({}).streamIdleTimeoutMs).toBe(120_000)
++  })
++
++  it('gives up on a silent pi-ai stream after 2 minutes by default', () => {
++    expect(PI_AI_IDLE_MS).toBe(120_000)
++    const profiles = resolveProfiles({ gateway: { api: 'openai-completions', baseURL: 'https://gateway.test/v1', models: [{ id: 'model' }] } })
++    expect(profiles.get('gateway')?.streamIdleTimeoutMs).toBe(120_000)
++  })
++})
+diff --git a/packages/llm/llm-pi-ai/src/config.ts b/packages/llm/llm-pi-ai/src/config.ts
+index b07cd57bfb..f6a8bfa511 100644
+--- a/packages/llm/llm-pi-ai/src/config.ts
++++ b/packages/llm/llm-pi-ai/src/config.ts
+@@ -44,7 +44,7 @@ import type {
+ import { buildProvider, supportedProtocols } from './provider.ts'
+ 
+ /** Default maximum idle interval while an adapter stream read is outstanding. */
+-export const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 300_000
++export const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 120_000
+ 
+ /**
+  * Default request-level bound on base64-encoded image payload. Every image in

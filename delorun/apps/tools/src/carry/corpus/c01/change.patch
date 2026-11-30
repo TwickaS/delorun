@@ -1,0 +1,26 @@
+diff --git a/packages/core/agent-loop/src/constants.ts b/packages/core/agent-loop/src/constants.ts
+index 3f5510967a..04224eda22 100644
+--- a/packages/core/agent-loop/src/constants.ts
++++ b/packages/core/agent-loop/src/constants.ts
+@@ -3,4 +3,4 @@
+  */
+ 
+ /** Default maximum in-flight parallel-safe calls per agent step. */
+-export const DEFAULT_MAX_PARALLEL_TOOL_CALLS = 10
++export const DEFAULT_MAX_PARALLEL_TOOL_CALLS = 16
+diff --git a/packages/core/agent-loop/tests/carry-c01.spec.ts b/packages/core/agent-loop/tests/carry-c01.spec.ts
+new file mode 100644
+index 0000000000..410bd141a6
+--- /dev/null
++++ b/packages/core/agent-loop/tests/carry-c01.spec.ts
+@@ -0,0 +1,10 @@
++import { describe, expect, it } from 'vitest'
++import AgentLoop from '@deepseek-ai/dsh-agent-loop'
++import { DEFAULT_MAX_PARALLEL_TOOL_CALLS } from '../src/constants.ts'
++
++describe('carry c01: default parallel tool calls', () => {
++  it('allows 16 parallel tool calls by default', () => {
++    expect(DEFAULT_MAX_PARALLEL_TOOL_CALLS).toBe(16)
++    expect(AgentLoop.Config({}).maxParallelToolCalls.get()).toBe(16)
++  })
++})

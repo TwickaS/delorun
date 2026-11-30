@@ -1,0 +1,2 @@
+# Corpus patches are git diffs: a blank context line is a single space by format.
+*.patch whitespace=-trailing-space,-space-before-tab

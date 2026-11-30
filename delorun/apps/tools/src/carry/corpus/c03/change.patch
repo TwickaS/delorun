@@ -1,0 +1,48 @@
+diff --git a/packages/context/file-reference-local/src/search.ts b/packages/context/file-reference-local/src/search.ts
+index ad4571cc97..8a305f37ef 100644
+--- a/packages/context/file-reference-local/src/search.ts
++++ b/packages/context/file-reference-local/src/search.ts
+@@ -13,7 +13,7 @@ import type { FileReferenceCandidate } from '@deepseek-ai/dsh-file-reference'
+ export { activeAtToken, formatFileMention } from '@deepseek-ai/dsh-file-reference/grammar'
+ 
+ /** Default maximum file and directory candidates rendered for one query. */
+-export const DEFAULT_FILE_SEARCH_MAX_RESULTS = 20
++export const DEFAULT_FILE_SEARCH_MAX_RESULTS = 50
+ /** Default maximum entries retained in one workspace search index. */
+ export const DEFAULT_FILE_SEARCH_MAX_ENTRIES = 50_000
+ /**
+diff --git a/packages/context/file-reference-local/tests/carry-c03.spec.ts b/packages/context/file-reference-local/tests/carry-c03.spec.ts
+new file mode 100644
+index 0000000000..acf46caaa4
+--- /dev/null
++++ b/packages/context/file-reference-local/tests/carry-c03.spec.ts
+@@ -0,0 +1,29 @@
++import { mkdtemp, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, describe, expect, it } from 'vitest'
++import { DEFAULT_FILE_SEARCH_EXCLUDED_DIRECTORIES, LocalFileReferenceService, WorkspaceFileSearch } from '../src/index.ts'
++
++let root: string | undefined
++let search: WorkspaceFileSearch | undefined
++
++afterEach(async () => {
++  search?.dispose()
++  if (root !== undefined) await rm(root, { recursive: true, force: true })
++})
++
++describe('carry c03: default file search results', () => {
++  it('shows up to 50 candidates with the default config', async () => {
++    root = await mkdtemp(join(tmpdir(), 'dsh-carry-c03-'))
++    for (let i = 0; i < 80; i++) await writeFile(join(root, `file-${String(i).padStart(2, '0')}.txt`), 'x')
++    const { maxResults } = LocalFileReferenceService.Config({})
++    expect(maxResults).toBe(50)
++    search = new WorkspaceFileSearch(root, {
++      maxResults: maxResults!,
++      maxEntries: 10_000,
++      excludedDirectories: [...DEFAULT_FILE_SEARCH_EXCLUDED_DIRECTORIES],
++    })
++    const candidates = await search.list('', new AbortController().signal)
++    expect(candidates).toHaveLength(50)
++  })
++})

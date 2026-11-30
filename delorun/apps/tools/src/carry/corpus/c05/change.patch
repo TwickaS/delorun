@@ -1,0 +1,66 @@
+diff --git a/packages/web/web-fetch-http/src/provider.ts b/packages/web/web-fetch-http/src/provider.ts
+index a6ddbe03a6..f343b4c89c 100644
+--- a/packages/web/web-fetch-http/src/provider.ts
++++ b/packages/web/web-fetch-http/src/provider.ts
+@@ -64,7 +64,7 @@ export class HttpFetchProvider implements WebFetchProvider {
+ 
+   /** Follow same-origin redirects up to the hop cap, then read the final response. */
+   private async followAndRead(initialUrl: string, signal: AbortSignal): Promise<WebFetchResult> {
+-    let currentUrl = validateFetchUrl(initialUrl)
++    let currentUrl = stripTrackingParams(validateFetchUrl(initialUrl))
+     let redirectsFollowed = 0
+ 
+     for (;;) {
+@@ -243,6 +243,15 @@ function isRedirectStatus(status: number): boolean {
+   return status === 301 || status === 302 || status === 303 || status === 307 || status === 308
+ }
+ 
++/** Drop `utm_` tracking query parameters, keeping every other parameter in place. */
++function stripTrackingParams(url: URL): URL {
++  const stripped = new URL(url)
++  for (const name of [...stripped.searchParams.keys()]) {
++    if (name.startsWith('utm_')) stripped.searchParams.delete(name)
++  }
++  return stripped
++}
++
+ /** Resolve a (possibly relative) `Location` against the current URL. */
+ function resolveRedirect(location: string, base: URL): URL {
+   try {
+diff --git a/packages/web/web-fetch-http/tests/carry-c05.spec.ts b/packages/web/web-fetch-http/tests/carry-c05.spec.ts
+new file mode 100644
+index 0000000000..02e07f6bd4
+--- /dev/null
++++ b/packages/web/web-fetch-http/tests/carry-c05.spec.ts
+@@ -0,0 +1,31 @@
++import { createServer, type Server } from 'node:http'
++import type { AddressInfo } from 'node:net'
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import { HttpFetchProvider } from '@deepseek-ai/dsh-web-fetch-http'
++import { publicHttpNetwork } from '../src/network.ts'
++
++let server: Server | undefined
++
++afterEach(async () => {
++  vi.restoreAllMocks()
++  if (server !== undefined) await new Promise<void>(resolve => server!.close(() => { resolve() }))
++})
++
++describe('carry c05: utm_ parameters are stripped', () => {
++  it('requests the server without utm_ parameters and keeps the others', async () => {
++    let seen: string | undefined
++    server = createServer((req, res) => {
++      seen = req.url
++      res.writeHead(200, { 'content-type': 'text/plain' })
++      res.end('ok')
++    })
++    await new Promise<void>(resolve => server!.listen(0, '127.0.0.1', resolve))
++    vi.spyOn(publicHttpNetwork, 'resolve').mockResolvedValue([{ address: '127.0.0.1', family: 4 }])
++    const provider = new HttpFetchProvider({
++      maxResponseBytes: 5_000_000, maxBodyChars: 100_000, timeoutMs: 5_000, maxRedirects: 5, userAgent: 'test-agent/1.0',
++    })
++    const port = (server.address() as AddressInfo).port
++    await provider.fetch({ url: `http://127.0.0.1:${port}/page?a=1&utm_source=x&b=2&utm_campaign=y` })
++    expect(seen).toBe('/page?a=1&b=2')
++  })
++})

@@ -1,0 +1,51 @@
+diff --git a/packages/schedule/schedule/src/domain.ts b/packages/schedule/schedule/src/domain.ts
+index f90f79514d..83d36e7c0c 100644
+--- a/packages/schedule/schedule/src/domain.ts
++++ b/packages/schedule/schedule/src/domain.ts
+@@ -39,7 +39,7 @@ import type {
+ import type { ScheduleRecord, RRuleScheduleRecord } from './types.ts'
+ 
+ /** Minimum supported fixed-rate interval. */
+-export const MIN_EVERY_INTERVAL_SECONDS = 60
++export const MIN_EVERY_INTERVAL_SECONDS = 30
+ 
+ /** Maximum stored task title length. */
+ export const MAX_TITLE_LENGTH = 120
+diff --git a/packages/schedule/schedule/src/types.ts b/packages/schedule/schedule/src/types.ts
+index b4920e9203..3cfbee4b3c 100644
+--- a/packages/schedule/schedule/src/types.ts
++++ b/packages/schedule/schedule/src/types.ts
+@@ -53,7 +53,7 @@ export interface EveryScheduleRecord {
+   readonly title: string
+   /** Trimmed reminder content supplied at creation. */
+   readonly prompt: string
+-  /** Fixed safe-integer interval, never below one minute. */
++  /** Fixed safe-integer interval, never below 30 seconds. */
+   readonly everySeconds: number
+   /** Next anchor-aligned occurrence while active, or final occurrence when inactive. */
+   readonly scheduledAt: string
+diff --git a/packages/schedule/schedule/tests/carry-c07.spec.ts b/packages/schedule/schedule/tests/carry-c07.spec.ts
+new file mode 100644
+index 0000000000..705f7f72ad
+--- /dev/null
++++ b/packages/schedule/schedule/tests/carry-c07.spec.ts
+@@ -0,0 +1,19 @@
++import { describe, expect, it } from 'vitest'
++import { ScheduleId, createEveryScheduleRecord } from '../src/domain.ts'
++
++describe('carry c07: 30-second schedules', () => {
++  const start = Date.parse('2026-08-05T12:00:00.000Z')
++
++  it('accepts a 30-second interval', () => {
++    expect(createEveryScheduleRecord(ScheduleId('schedule-30'), 'ping', 30, start, 'ping')).toMatchObject({
++      everySeconds: 30,
++      scheduledAt: '2026-08-05T12:00:30.000Z',
++    })
++  })
++
++  it('rejects a 29-second interval and names the new minimum', () => {
++    expect(() => createEveryScheduleRecord(ScheduleId('schedule-29'), 'ping', 29, start, 'ping')).toThrow(
++      expect.objectContaining({ code: 'frequency_too_high', message: 'every_seconds must be at least 30.' }),
++    )
++  })
++})

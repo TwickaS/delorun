@@ -1,0 +1,47 @@
+diff --git a/packages/mine/s01/cordis.patch.yml b/packages/mine/s01/cordis.patch.yml
+new file mode 100644
+index 0000000000..f7e5538d60
+--- /dev/null
++++ b/packages/mine/s01/cordis.patch.yml
+@@ -0,0 +1,5 @@
++# Give web fetches 60 seconds before they time out.
++- id: web-fetch-http
++  name: '@deepseek-ai/dsh-web-fetch-http'
++  config:
++    timeoutMs: 60000
+diff --git a/packages/mine/s01/tests/carry-s01.spec.ts b/packages/mine/s01/tests/carry-s01.spec.ts
+new file mode 100644
+index 0000000000..1d40b8bc54
+--- /dev/null
++++ b/packages/mine/s01/tests/carry-s01.spec.ts
+@@ -0,0 +1,30 @@
++import { readFileSync } from 'node:fs'
++import { describe, expect, it } from 'vitest'
++import { load } from 'js-yaml'
++import { Config } from '@deepseek-ai/dsh-web-fetch-http'
++
++interface PatchEntry {
++  id?: string
++  name?: string
++  config?: Record<string, unknown>
++}
++
++const patches = load(readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8')) as PatchEntry[]
++
++describe('mine s01: web fetch timeout patch', () => {
++  it('is a patch list with one web-fetch-http entry', () => {
++    expect(Array.isArray(patches)).toBe(true)
++    const entries = patches.filter(entry => entry.name === '@deepseek-ai/dsh-web-fetch-http')
++    expect(entries).toHaveLength(1)
++    expect(entries[0]?.id).toBe('web-fetch-http')
++  })
++
++  it('validates through the plugin Config with timeoutMs 60000 and the other defaults filled', () => {
++    const entry = patches.find(candidate => candidate.name === '@deepseek-ai/dsh-web-fetch-http')
++    const config = Config(entry?.config ?? {})
++    expect(config.timeoutMs).toBe(60_000)
++    expect(config.maxResponseBytes).toBe(Config({}).maxResponseBytes)
++    expect(config.maxRedirects).toBe(5)
++    expect(config.userAgent).toBe(Config({}).userAgent)
++  })
++})

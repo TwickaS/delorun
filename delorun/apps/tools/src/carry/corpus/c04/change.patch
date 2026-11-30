@@ -1,0 +1,52 @@
+diff --git a/packages/web/web-fetch-http/src/index.ts b/packages/web/web-fetch-http/src/index.ts
+index a5840f8220..a8215683b2 100644
+--- a/packages/web/web-fetch-http/src/index.ts
++++ b/packages/web/web-fetch-http/src/index.ts
+@@ -20,7 +20,7 @@ export {
+ export type { HttpFetchLimits, HttpFetchResolver } from './provider.ts'
+ 
+ /** Default `User-Agent`: an explicit product agent, never a browser disguise. */
+-export const DEFAULT_USER_AGENT = 'deepseek-harness/0.0.1 (+https://github.com/deepseek-ai)'
++export const DEFAULT_USER_AGENT = 'my-harness/1.0'
+ 
+ /** Cordis plugin name used by loader diagnostics. */
+ export const name = 'web-fetch-http'
+diff --git a/packages/web/web-fetch-http/tests/carry-c04.spec.ts b/packages/web/web-fetch-http/tests/carry-c04.spec.ts
+new file mode 100644
+index 0000000000..2d9a3e8856
+--- /dev/null
++++ b/packages/web/web-fetch-http/tests/carry-c04.spec.ts
+@@ -0,0 +1,33 @@
++import { createServer, type Server } from 'node:http'
++import type { AddressInfo } from 'node:net'
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import * as fetchPlugin from '@deepseek-ai/dsh-web-fetch-http'
++import { HttpFetchProvider } from '@deepseek-ai/dsh-web-fetch-http'
++import { publicHttpNetwork } from '../src/network.ts'
++
++let server: Server | undefined
++
++afterEach(async () => {
++  vi.restoreAllMocks()
++  if (server !== undefined) await new Promise<void>(resolve => server!.close(() => { resolve() }))
++})
++
++describe('carry c04: default user agent', () => {
++  it('sends my-harness/1.0 with the default config', async () => {
++    let seen: string | undefined
++    server = createServer((req, res) => {
++      seen = req.headers['user-agent']
++      res.writeHead(200, { 'content-type': 'text/plain' })
++      res.end('ok')
++    })
++    await new Promise<void>(resolve => server!.listen(0, '127.0.0.1', resolve))
++    vi.spyOn(publicHttpNetwork, 'resolve').mockResolvedValue([{ address: '127.0.0.1', family: 4 }])
++    const { userAgent } = fetchPlugin.Config({})
++    expect(userAgent).toBe('my-harness/1.0')
++    const provider = new HttpFetchProvider({
++      maxResponseBytes: 5_000_000, maxBodyChars: 100_000, timeoutMs: 5_000, maxRedirects: 5, userAgent: userAgent!,
++    })
++    await provider.fetch({ url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/` })
++    expect(seen).toBe('my-harness/1.0')
++  })
++})

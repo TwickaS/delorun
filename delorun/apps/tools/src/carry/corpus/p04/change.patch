@@ -1,0 +1,104 @@
+diff --git a/packages/mine/p04/package.json b/packages/mine/p04/package.json
+new file mode 100644
+index 0000000000..c85725442e
+--- /dev/null
++++ b/packages/mine/p04/package.json
+@@ -0,0 +1,5 @@
++{
++  "name": "@mine/p04",
++  "private": true,
++  "type": "module"
++}
+diff --git a/packages/mine/p04/src/index.ts b/packages/mine/p04/src/index.ts
+new file mode 100644
+index 0000000000..5809ee7135
+--- /dev/null
++++ b/packages/mine/p04/src/index.ts
+@@ -0,0 +1,34 @@
++/**
++ * Personal plugin: a `/standup` command that asks the agent for a stand-up summary.
++ * @module @mine/p04
++ */
++
++import type { Context } from '@deepseek-ai/cordis'
++import { CommandDefinitionId } from '@deepseek-ai/dsh-commands/brand'
++import type { CommandInvocation, CommandResult } from '@deepseek-ai/dsh-commands'
++import { createUserMessage } from '@deepseek-ai/dsh-llm'
++
++export const name = 'mine-command-standup'
++export const inject = ['commands']
++
++export const STANDUP_PROMPT =
++  'Write a short stand-up summary of this session: what was done, what is next, and anything blocking.'
++
++/** Ask the agent for the summary as the next user message. */
++function executeStandup(invocation: CommandInvocation): CommandResult {
++  invocation.agent.followup(createUserMessage({
++    content: [{ type: 'text', text: STANDUP_PROMPT }],
++    source: { kind: 'user' },
++  }))
++  return { kind: 'success', text: 'Asked for a stand-up summary.' }
++}
++
++/** Register `/standup` for every composed command adapter. */
++export function apply(ctx: Context): void {
++  ctx.commands.register({
++    definitionId: CommandDefinitionId('@mine/p04'),
++    name: 'standup',
++    description: 'Ask the agent for a stand-up summary',
++    handler: executeStandup,
++  })
++}
+diff --git a/packages/mine/p04/tests/carry-p04.spec.ts b/packages/mine/p04/tests/carry-p04.spec.ts
+new file mode 100644
+index 0000000000..b90ace3cf7
+--- /dev/null
++++ b/packages/mine/p04/tests/carry-p04.spec.ts
+@@ -0,0 +1,47 @@
++import { describe, expect, it } from 'vitest'
++import { Context } from '@deepseek-ai/cordis'
++import type { Agent } from '@deepseek-ai/dsh-agent'
++import CommandRuntime from '@deepseek-ai/dsh-commands'
++import { Session, SessionId } from '@deepseek-ai/dsh-session'
++import * as standup from '../src/index.ts'
++
++/** An idle agent stand-in that records the follow-up messages it is handed. */
++function recordingAgent(): { agent: Agent; followups: unknown[] } {
++  const followups: unknown[] = []
++  const agent = {
++    session: Session.create(SessionId('mine-p04')),
++    status: 'idle',
++    options: {},
++    followup: (message: unknown) => { followups.push(message) },
++  } as unknown as Agent
++  return { agent, followups }
++}
++
++describe('mine p04: /standup command', () => {
++  it('registers a standup command', async () => {
++    const ctx = new Context()
++    try {
++      await ctx.plugin(CommandRuntime)
++      await ctx.plugin(standup)
++      const { agent } = recordingAgent()
++      expect(ctx.commands.list(agent).map(command => command.name)).toContain('standup')
++    } finally {
++      await ctx.fiber.dispose()
++    }
++  })
++
++  it('asks the agent for a stand-up summary when run', async () => {
++    const ctx = new Context()
++    try {
++      await ctx.plugin(CommandRuntime)
++      await ctx.plugin(standup)
++      const { agent, followups } = recordingAgent()
++      const execution = await ctx.commands.execute(agent, '/standup', [], new AbortController().signal)
++      expect(execution?.result.kind).toBe('success')
++      expect(followups).toHaveLength(1)
++      expect(JSON.stringify(followups[0])).toMatch(/stand-up/)
++    } finally {
++      await ctx.fiber.dispose()
++    }
++  })
++})

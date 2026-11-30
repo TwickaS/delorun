@@ -1,0 +1,55 @@
+diff --git a/packages/terminal/tool-terminal/src/render.ts b/packages/terminal/tool-terminal/src/render.ts
+index 192e5a1eff..38babbed88 100644
+--- a/packages/terminal/tool-terminal/src/render.ts
++++ b/packages/terminal/tool-terminal/src/render.ts
+@@ -122,12 +122,14 @@ export function renderSend(result: RenderedSendResult, maxBytes: number): string
+   const status = result.sessionStatus.kind === 'running'
+     ? 'running'
+     : `exited code=${result.sessionStatus.exitCode ?? 'null'} signal=${result.sessionStatus.signal ?? 'null'}`
+-  return boundBodyWithSuffix(
++  const exitCode = result.sessionStatus.kind === 'exited' ? result.sessionStatus.exitCode : null
++  const header = exitCode === null || exitCode === 0 ? '' : `exit ${exitCode}\n`
++  return `${header}${boundBodyWithSuffix(
+     output,
+     `\n[wait: ${result.waitReason}]\n[session: ${status}]`,
+     result.truncated,
+-    maxBytes,
+-  )
++    maxBytes - byteLength(header),
++  )}`
+ }
+ 
+ /**
+diff --git a/packages/terminal/tool-terminal/tests/carry-c12.spec.ts b/packages/terminal/tool-terminal/tests/carry-c12.spec.ts
+new file mode 100644
+index 0000000000..eea401d6e6
+--- /dev/null
++++ b/packages/terminal/tool-terminal/tests/carry-c12.spec.ts
+@@ -0,0 +1,27 @@
++import { describe, expect, it } from 'vitest'
++import { renderSend } from '../src/render.ts'
++
++describe('carry c12: exit code in the result header', () => {
++  it('starts with the exit code when the command exits non-zero', () => {
++    const text = renderSend({
++      viewport: 'boom', waitReason: 'session_exit', sessionStatus: { kind: 'exited', exitCode: 2, signal: null }, truncated: false,
++    }, 1024)
++    expect(text.split('\n')[0]).toBe('exit 2')
++    expect(text).toContain('boom')
++  })
++
++  it('shows no exit header for success, a running session, or a signal exit', () => {
++    const base = { viewport: 'ok', waitReason: 'session_exit' as const, truncated: false }
++    expect(renderSend({ ...base, sessionStatus: { kind: 'exited', exitCode: 0, signal: null } }, 1024)).not.toContain('exit ')
++    expect(renderSend({ ...base, sessionStatus: { kind: 'running' } }, 1024)).not.toContain('exit ')
++    expect(renderSend({ ...base, sessionStatus: { kind: 'exited', exitCode: null, signal: 'SIGTERM' } }, 1024).startsWith('ok')).toBe(true)
++  })
++
++  it('keeps the whole result within the byte cap', () => {
++    const text = renderSend({
++      viewport: 'x'.repeat(500), waitReason: 'session_exit', sessionStatus: { kind: 'exited', exitCode: 127, signal: null }, truncated: false,
++    }, 128)
++    expect(text.startsWith('exit 127\n')).toBe(true)
++    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(128)
++  })
++})

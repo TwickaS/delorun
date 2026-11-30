@@ -1,0 +1,44 @@
+diff --git a/packages/context/session-reference/src/config.ts b/packages/context/session-reference/src/config.ts
+index b338ca24ca..597d9cab6e 100644
+--- a/packages/context/session-reference/src/config.ts
++++ b/packages/context/session-reference/src/config.ts
+@@ -1,7 +1,7 @@
+ /** Configuration and stable diagnostics for session references. */
+ 
+ /** Hard maximum references accepted by one message. */
+-export const MAX_REFERENCES = 3
++export const MAX_REFERENCES = 5
+ /** Default number of discovery candidates returned to a host. */
+ export const DEFAULT_CANDIDATE_LIMIT = 50
+ /** Minimum automatic UTF-8 budget for one rendered reference JSON object. */
+@@ -9,7 +9,7 @@ export const DEFAULT_MAX_REFERENCE_BYTES = 65_536
+ 
+ /** Session-reference service configuration. */
+ export interface Config {
+-  /** Maximum distinct source sessions referenced by one message, from one to three. */
++  /** Maximum distinct source sessions referenced by one message, from one to five. */
+   maxReferences?: number
+   /** Default host candidate-list limit. */
+   candidateLimit?: number
+diff --git a/packages/context/session-reference/tests/carry-c08.spec.ts b/packages/context/session-reference/tests/carry-c08.spec.ts
+new file mode 100644
+index 0000000000..dd42129f6f
+--- /dev/null
++++ b/packages/context/session-reference/tests/carry-c08.spec.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest'
++import { Context } from '@deepseek-ai/cordis'
++import SessionReferenceResolver, { MAX_REFERENCES } from '../src/index.ts'
++
++describe('carry c08: references per message', () => {
++  it('allows up to 5 session references by default', () => {
++    expect(MAX_REFERENCES).toBe(5)
++    expect(SessionReferenceResolver.Config({}).maxReferences).toBe(5)
++  })
++
++  it('accepts a configured limit of 5 and rejects 6', () => {
++    expect(() => new SessionReferenceResolver(new Context(), { maxReferences: 5 })).not.toThrow()
++    expect(() => new SessionReferenceResolver(new Context(), { maxReferences: 6 }))
++      .toThrow('maxReferences must not exceed 5')
++  })
++})
