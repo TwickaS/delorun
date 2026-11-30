@@ -83,6 +83,11 @@ export interface Check {
   readonly command: readonly string[]
   /** Checks that must pass first, such as the generated sources a program reads. */
   readonly needs: readonly string[]
+  /**
+   * Checks it starts after when they are in the plan, without being a reason to plan them: a reader of upstream's built
+   * output waits for a `build:artifacts` that the journey's stale stamp alone brought in ({@link orderAfter}).
+   */
+  readonly after?: readonly string[]
   /** Globs (git pathspecs) of the files whose content decides the result; a check without any always runs. */
   readonly inputs?: readonly string[]
   /** Names of the variables whose values decide the result; their values enter the cache key. */
@@ -210,6 +215,12 @@ export interface Host {
   readonly budgets: Budgets
   /** Why the build is not current: upstream packages whose runtime bundles are missing or older than their sources. Empty when it is current; lanes that run built code need `build:artifacts` while it is not. */
   readonly staleRuntime: readonly string[]
+  /**
+   * Why the build stamp does not stand for HEAD: it is missing or names another commit. The journey and the closure lane
+   * build from the worktree's artifacts, which the closure build accepts only under a stamp of HEAD, so a reason here plans
+   * `build:artifacts` before them, as stale bundles do. Absent when the stamp names HEAD.
+   */
+  readonly staleStamp?: string
   /** Delorun packages that declare a build and whose output is missing or older than their sources, from {@link staleDelorunBuilds}. Upstream's `build:artifacts` does not build them, so they get their own check, `build:delorun`. Absent counts as none. */
   readonly staleDelorunBuilds?: readonly StaleDelorunBuild[]
   /** The repository gates the runner schedules, from `checks/gates/index.ts`. */
@@ -217,6 +228,9 @@ export interface Host {
 }
 
 const GIB = 1024 ** 3
+
+/** How a plan's reason starts for a check planned only as another check's need. */
+const NEEDED_BY = 'needed by '
 
 /** What to select. */
 export interface Selection {
@@ -456,6 +470,12 @@ function draft(tree: ForkTree, host: Host): Draft[] {
   const { workers, cacheDir } = host
   // Lanes that execute upstream's built code wait for a build when it is missing or stale, instead of failing every scenario on it.
   const built = host.staleRuntime.length > 0 ? ['build:artifacts'] : []
+  // The journey and the closure lane build a release from the artifacts as they stand, under a stamp of HEAD; a stamp of
+  // another commit, or none, plans the build before them too, and before them only.
+  const artifactsBuilt = built.length > 0 || host.staleStamp !== undefined ? ['build:artifacts'] : []
+  // A build there for the stamp alone rewrites the bundles the checks that read them load, so they start after it, though
+  // none of them is a reason to plan it.
+  const readsBuilt = built.length === 0 && artifactsBuilt.length > 0 ? { after: artifactsBuilt } : {}
   const staleDelorun = host.staleDelorunBuilds ?? []
   // Delorun's packages with a build are not part of upstream's `build:artifacts`; a lane that loads their output needs it too.
   const delorunBuilt = staleDelorun.length > 0 ? [DELORUN_BUILD_ID] : []
@@ -475,6 +495,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       cwd: '',
       command: [...gate.command],
       needs: gate.builtArtifacts === true ? built : [],
+      ...gate.builtArtifacts === true ? readsBuilt : {},
       ...gate.inputs === undefined ? {} : { inputs: gate.inputs },
       ...gate.history === true ? { history: true } : {},
       ...gate.environment === undefined ? {} : { environment: gate.environment },
@@ -504,9 +525,11 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       cpus: 1,
     })
   }
-  if (built.length > 0) {
-    const [first = ''] = host.staleRuntime
-    checks.push({ id: 'build:artifacts', group: 'generate', title: `Upstream's runtime bundles (\`pnpm run build:artifacts\`): ${String(host.staleRuntime.length)} reason(s), such as ${first}`, cwd: '', command: ['pnpm', 'run', '--silent', 'build:artifacts'], needs: [], tiers: ['changed', 'full'], cpus: 4 })
+  if (artifactsBuilt.length > 0) {
+    const reasons = [...host.staleStamp === undefined ? [] : [host.staleStamp], ...host.staleRuntime]
+    // Stale bundles are a reason for the full gate to build; a stale stamp is one only for the checks that need the build.
+    const [first = ''] = reasons
+    checks.push({ id: 'build:artifacts', group: 'generate', title: `Upstream's runtime bundles (\`pnpm run build:artifacts\`): ${String(reasons.length)} reason(s), such as ${first}`, cwd: '', command: ['pnpm', 'run', '--silent', 'build:artifacts'], needs: [], tiers: built.length > 0 ? ['changed', 'full'] : ['changed'], cpus: 4 })
   }
   if (staleDelorun.length > 0) {
     checks.push({
@@ -517,6 +540,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       // One package at a time, after upstream's own build whose declarations they read.
       command: ['pnpm', '--silent', '--workspace-concurrency=1', ...staleDelorun.flatMap(pkg => ['--filter', pkg.name]), 'run', 'build'],
       needs: built,
+      ...readsBuilt,
       tiers: ['changed', 'full'],
       cpus: 2,
     })
@@ -542,6 +566,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/check-docs-site.ts', 'website'],
       // The site's type check reaches upstream's client primitives through `@delorun/brand`, which resolve to their built `lib/`.
       needs: built,
+      ...readsBuilt,
       inputs: [`${WEBSITE_DIR}/**`, 'delorun/packages/site-design/**', 'delorun/packages/brand/**', 'delorun/changelog/changelog.json', ...REPLICA_INPUTS],
       tiers: ['changed', 'full'],
       cpus: 2,
@@ -570,6 +595,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       // A narrowed run can reach a package whose specs are all integration specs, so a phase with none passes.
       command: [VITEST, 'run', '--config', FORK_CONFIG, '--project', 'fork', '--project', 'fork-client', '--project', 'fork-client-website', `--maxWorkers=${String(workers.fork)}`, '--passWithNoTests'],
       needs: upstreamSuiteNeeds,
+      ...readsBuilt,
       inputs: ['delorun/**', ...UPSTREAM_CODE],
       env: TEST_ENV,
       tiers: ['changed', 'full'],
@@ -583,6 +609,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       cwd: '',
       command: [VITEST, 'run', '--config', FORK_CONFIG, '--project', 'fork-integration', `--maxWorkers=${String(Math.min(workers.fork, FORK_INTEGRATION_WORKERS))}`, '--passWithNoTests'],
       needs: [...upstreamSuiteNeeds, FORK_UNIT_ID],
+      ...readsBuilt,
       inputs: ['delorun/**', ...UPSTREAM_CODE],
       env: TEST_ENV,
       tiers: ['changed', 'full'],
@@ -596,6 +623,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       cwd: '',
       command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/checks/moved-clock.ts', `--workers=${String(Math.min(workers.fork, MOVED_CLOCK_WORKERS))}`],
       needs: upstreamSuiteNeeds,
+      ...readsBuilt,
       tiers: [],
       cpus: Math.min(workers.fork, MOVED_CLOCK_WORKERS),
     },
@@ -612,6 +640,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
           // makes the supervisor spec fail instead of skip when the engine or its image digest is missing.
           environment: { DELORUN_DOCKER_SPECS: '1' },
           needs: built,
+          ...readsBuilt,
           inputs: ['delorun/**', ...UPSTREAM_CODE],
           env: TEST_ENV,
           tiers: ['changed', 'full'],
@@ -630,7 +659,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
           // The verbose reporter names each step's outcome, `it.fails` steps included, in the check's log.
           command: [VITEST, 'run', '--config', DOCKER_CONFIG, '--reporter=verbose'],
           environment: { DELORUN_JOURNEY: '1' },
-          needs: [...built, ...delorunBuilt],
+          needs: [...artifactsBuilt, ...delorunBuilt],
           inputs: ['delorun/**', ...UPSTREAM_CODE],
           env: TEST_ENV,
           tiers: ['changed', 'full'],
@@ -650,6 +679,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       inputs: UPSTREAM_CODE,
       env: TEST_ENV,
       needs: upstreamSuiteNeeds,
+      ...readsBuilt,
       tiers: ['changed'],
       cpus: Math.min(workers.upstream, UPSTREAM_CHANGED_WORKERS),
     },
@@ -673,7 +703,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       title: 'The `linux-x64` runtime closure of HEAD builds from the built artifacts, and boots, serves the studio and answers `--version` and every top-level command',
       cwd: '',
       command: ['node_modules/.bin/tsx', CLOSURE_LANE_MODULE],
-      needs: [...built, ...delorunBuilt],
+      needs: [...artifactsBuilt, ...delorunBuilt],
       inputs: ['delorun/**', ...UPSTREAM_CODE, 'pnpm-lock.yaml'],
       tiers: ['changed', 'full'],
       cpus: 4,
@@ -687,6 +717,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       command: ['pnpm', 'run', '--silent', 'test:snapshot'],
       environment: { DSH_SNAPSHOT_MAX_CONCURRENCY: String(SNAPSHOT_CONCURRENCY) },
       needs: upstreamSuiteNeeds,
+      ...readsBuilt,
       tiers: ['changed', 'full'],
       cpus: SNAPSHOT_CONCURRENCY,
     },
@@ -945,7 +976,8 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
   const add = (check: Check, reason: string): void => {
     if (plan.has(check.id)) return
     const required = check.needs.flatMap(need => checks.filter(candidate => candidate.id === need && !matches(candidate, selection.skip)))
-    for (const need of required) add(need, `needed by ${check.id}`)
+    // A need the selection also picked keeps its own reason, so `needed by` marks only checks planned for another's sake.
+    for (const need of required) add(need, kept(need) ? picked.get(need.id) ?? '' : `${NEEDED_BY}${check.id}`)
     const suiteDirs = selection.tier === 'lane' ? [...touchedDirs] : forkWide.length > 0 ? undefined : [...reachedDirs]
     plan.set(check.id, { ...narrowed(check, selection, paths, suiteDirs?.map(dir => `${dir}/`), tree.upstream, web), needs: required.map(need => need.id), reason })
   }
@@ -956,6 +988,31 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     const planned = plan.get(check.id)
     return planned === undefined ? [] : [planned]
   })
+}
+
+/**
+ * A plan in which each check also waits for the checks its `after` names that are in the plan, as it waits for its needs.
+ * Run it on the final plan, after the needs that no running check uses are dropped, so an ordering edge never keeps a
+ * check in the plan.
+ * @param plan - the plan.
+ * @returns the plan, in plan order.
+ */
+export function orderAfter<T extends Check>(plan: readonly T[]): T[] {
+  const present = new Set(plan.map(check => check.id))
+  return plan.map((check) => {
+    const waits = (check.after ?? []).filter(id => present.has(id) && !check.needs.includes(id))
+    return waits.length === 0 ? check : { ...check, needs: [...check.needs, ...waits] }
+  })
+}
+
+/**
+ * The checks a plan selected, without those planned only as another check's need, such as a build. A tree record answers
+ * for these: a build is a means to a result, not a result about the tree, so a record made without it still covers them.
+ * @param plan - the plan.
+ * @returns the selected checks, in plan order.
+ */
+export function selectedChecks<T extends Check & { readonly reason: string }>(plan: readonly T[]): T[] {
+  return plan.filter(check => !check.reason.startsWith(NEEDED_BY))
 }
 
 /**
