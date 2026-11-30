@@ -547,7 +547,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`dfa`](https://www.npmjs.com/package/dfa/v/1.2.0) | 1.2.0 | MIT |
 | [`diff`](https://www.npmjs.com/package/diff/v/8.0.4) | 8.0.4 | BSD-3-Clause |
 | [`diff`](https://www.npmjs.com/package/diff/v/9.0.0) | 9.0.0 | BSD-3-Clause |
-| [`dompurify`](https://www.npmjs.com/package/dompurify/v/3.4.16) | 3.4.16 | (MPL-2.0 OR Apache-2.0) |
+| [`dompurify`](https://www.npmjs.com/package/dompurify/v/3.4.17) | 3.4.17 | (MPL-2.0 OR Apache-2.0) |
 | [`dunder-proto`](https://www.npmjs.com/package/dunder-proto/v/1.0.1) | 1.0.1 | MIT |
 | [`duplexer2`](https://www.npmjs.com/package/duplexer2/v/0.1.4) | 0.1.4 | BSD-3-Clause |
 | [`ecdsa-sig-formatter`](https://www.npmjs.com/package/ecdsa-sig-formatter/v/1.0.11) | 1.0.11 | Apache-2.0 |
