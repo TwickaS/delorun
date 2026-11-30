@@ -2,4 +2,4 @@
 # no command of this scenario reaches the network.
 - insert:
     - id: sandbox-network-off
-      name: '../sandbox-network-off.mjs'
+      name: '../sandbox-network-off.ts'

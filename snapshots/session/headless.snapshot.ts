@@ -1,6 +1,7 @@
 /** Recorded-session replay through the shipped headless `dsh` profile. */
 
 import { startHttpMcpFixture } from '../../packages/mcp/mcp-client/tests/http-fixture.ts'
+import { expectSandboxNetworkFixture } from './sandbox-network-marker.ts'
 import { chmod, cp, copyFile, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, utimes, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -1478,6 +1479,7 @@ describe('headless recorded-session snapshots', () => {
             })
           },
           inspect: async (cwd) => {
+            expectSandboxNetworkFixture(patchSources, join(cwd, '.dsh'))
             actualLogs = await persistedSessions(cwd)
             if (scenario.name === 'empty-response-retry-current') {
               const events = parseSessionLog(actualLogs[0]!.content)
