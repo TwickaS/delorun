@@ -198,11 +198,15 @@ owner-merge:
       - delorun/apps/tools/tests/security-core.integration.spec.ts
       # Runs git for every check above; a wrong file listing lets a missing path pass.
       - delorun/apps/tools/src/git.ts
-      # Compares each security-class upstream file with the digest the ledger records, for ledger-record.ts and the
-      # ledger library the retired boundary check used.
+      # Compares each security-class upstream file with the digest the ledger records, for gates:security-digests and
+      # ledger-record.ts.
       - delorun/apps/tools/src/ledger-digests.ts
       - scripts/run-gates.ts
       - scripts/verify-*.ts
+      # The ledger's pin sets what gates:secrets, gates:infrastructure and gates:personal-data scan, and its security
+      # entries name the files gates:security-digests holds and the packages whose dependents' specs always run.
+      - delorun/upstream-patches.json
+      - delorun/upstream-patches.schema.json
       # The hooks are the checks a change gets, so the files that install them are checks too.
       - lefthook.yml
       - delorun/lefthook.yml

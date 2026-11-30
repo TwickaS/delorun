@@ -5,7 +5,7 @@
 > 英文页面是当前版本；本页可能落后于它。
 
 `@delorun/tools` 是 Delorun 的 fork 工具，一个位于 `delorun/apps/tools` 的私有包。
-它包含差异台账检查器：该检查器记录本树与其锁定的上游提交之间的每一处差异，并统计这些差异的数量。
+它包含差异台账的库与工具，用于读取并记录本树与其锁定的上游提交之间的差异。
 它还包含对每项变更进行检查的门禁、提交标准，以及上游工作流的清单。
 检查运行器 [`src/run-checks.ts`](src/run-checks.ts) 负责排序并运行这些门禁与下文所述的其他本地检查；替身栈服务于远程访问与登录测试，仓库中没有其他 fork 工具。
 
@@ -55,7 +55,7 @@
 `patches` 列出每个需要条目的上游路径，并给出其 `class`（`delorun-feature`、`generic-fix` 或 `security`）与 `reason`。`security` 条目记录其文件的 `sha256`；其他条目指名其 `feature`，不记录摘要。
 `retired` 列出上游已吸收其改动的条目。每项都写明吸收该改动的上游提交，以及该条目原有的差异块。
 
-`boundary` 检查曾在每次变更上运行此检查器，并在出现违规时使变更失败；它已退役（#160）：现在没有检查要求台账条目，而[代码所有者](../../../.github/CODEOWNERS)（由 [`security-core.yml`](../../security-core.yml) 生成）会把对 security-core 路径的变更留给所有者。台账、`ledger-record.ts` 和这个库保留到它们所描述的上游代码被移除为止。[`src/check-fork-boundary.ts`](src/check-fork-boundary.ts) 中的 `checkRepository` 仍依据台账检查一个仓库，供上游更新路径的规范使用；出现以下情况时，它报告一项违规：
+`boundary` 检查曾在每次变更上运行此检查器，并在出现违规时使变更失败；它已退役（#160）：现在没有检查要求与上游的差异具有台账条目。它的两条规则作为门禁保留。`gates:security-digests` 拒绝没有记录摘要、或其文件在 HEAD 已不再是该摘要的 `security` 条目，直到 lead 重新审查该文件、由 `ledger-record.ts` 重新记录摘要。`gates:compiled-twins` 拒绝 fork 自有树中与其源码并列的编译产物。台账、`ledger-record.ts` 和这个库保留到它们所描述的上游代码被移除为止。[`src/check-fork-boundary.ts`](src/check-fork-boundary.ts) 中的 `checkRepository` 仍依据台账检查一个仓库，供上游更新路径的规范使用；出现以下情况时，它报告一项违规：
 
 - 台账无法解析，或某个补丁缺少其类别或理由；
 - 理由或功能为 `TODO`，功能不是 kebab-case id，`security` 条目没有记录摘要或指名了功能，或其他条目记录了摘要，或没有指名功能；
@@ -132,6 +132,8 @@ node_modules/.bin/tsx delorun/apps/tools/src/rehearse-upstream.ts --ref <ref>
 | `gates:secrets` | 是 | 令牌形态的字符串、私钥和密钥文件名，使用 secretlint 的推荐预设和 DeepSeek 的密钥形态。上游逐字持有的某行上的发现会通过。 |
 | `gates:personal-data` | 是 | 个人数据模式的加盐哈希，检查暂存变更和范围所新增的行，以及范围内的 Author、Committer 与 Signed-off-by 行；并按形态检查这些行和提交消息中的邮政地址。邮政地址指同一行上的门牌号和街道词，且在该行的街道词之后或下一行的任何位置带有完整的英国邮政编码，或美国州缩写和 ZIP 码。明文模式只存放在 `~/.config/delorun/personal-data.txt` 中；`--rehash` 据该文件重新生成 [`personal-data.hashes.json`](src/checks/gates/personal-data.hashes.json)，文件不存在时以 1 退出。 |
 | `gates:infrastructure` | 是 | 回环、未指定与广播地址、RFC 5737 文档范围、云元数据地址 `169.254.169.254`，以及保留 IPv4 块的基地址（`10.0.0.0`、`100.64.0.0`、`169.254.0.0`、`172.16.0.0`、`192.168.0.0`、`224.0.0.0`）之外的 IPv4 地址；全球可路由或唯一本地块中、RFC 3849 文档范围、云元数据地址 `fd00:ec2::254` 与基地址 `fc00::` 之外的 IPv6 地址；`example.ts.net` 之外的 tailnet 名称；以及云账户 ID。已记录的例外按路径和值列在 [`infrastructure.allowlist.json`](src/checks/gates/infrastructure.allowlist.json) 中。 |
+| `gates:security-digests` | 否 | [差异台账](../../upstream-patches.json)的每个 `security` 类条目都记录一个 SHA-256，且其文件在 HEAD 仍是该摘要，因此对这类文件的变更会失败，直到 lead 重新审查该文件、由 `ledger-record.ts` 重新记录摘要。它属于安全类，是已退役的 `boundary` 检查中保留下来的部分，直到 `main` 要求代码所有者审查、且 [`security-core.yml`](../../security-core.yml) 指名每个 `security` 台账文件为止。 |
+| `gates:compiled-twins` | 否 | fork 自有树（台账的 `forkOwned`）中没有受跟踪的文件是与同名 TypeScript 源码并列的编译产物（`.js`、`.d.ts` 或它们的 map）。 |
 | `gates:design-system` | 否 | Delorun 的界面用品牌包所替换的品牌组件渲染每一个原语：除品牌包自身之外，`delorun/packages/*/src` 下没有任何源码，也没有 `delorun/upstream-patches.json` 所列的任何上游文件，从 `@deepseek-ai/dsh-client-ui-primitives` 导入 `Button`、`Modal`、`Pill` 或 `SegmentedTabs`，并且没有任何 Delorun 客户端源码绘制裸 `<a href>` 而不是品牌包的 `Link`。测试与脚本不被读取。已记录的例外按路径和规则列在 [`design-system.allowlist.json`](src/checks/gates/design-system.allowlist.json) 中；该列表是一份只会缩短的欠账登记，每次迁移都会删除它所迁移文件的条目。 |
 | `gates:dco` | 否 | 范围内每个非合并提交都有 `Signed-off-by` 行，其姓名和邮箱是作者的。 |
 | `gates:commits` | 否 | 对范围应用提交标准，包括变更日志规则。 |
@@ -416,7 +418,7 @@ fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts
 
 [`src/checks/sharing.ts`](src/checks/sharing.ts) 根据对每个命令所读取内容的审计，保存每个检查的规则及其理由。规则没有指名的检查不共享。目前共享的有：`gates:package-states`、不读取已发出声明的 `typecheck:delorun:*` 程序（没有项目引用，不是 CLI，没有带构建的 Delorun 依赖）、`tests:upstream-changed`（其键加入了其存在会切换模块别名的生成文件），以及 fork 套件两个阶段的每包通过（`tests:fork:integration` 采用 `tests:fork` 规则），但其规范读取 home 目录、Docker 或真实仓库 git 状态的包（`delorun/apps/cli`、`delorun/apps/release`、`delorun/apps/tools`、`delorun/packages/home-process`、`delorun/packages/supervisor`）的通过除外。其他每个检查都把通过保存在它的工作树中：范围门禁读取历史；`typecheck:upstream` 写入后续检查读取的声明；`gates:docs`、`jsdoc`、`gates:licence`、`docs-site` 和 `generated:notices` 读取被 git 忽略的或已构建的文件，没有键涵盖它们；Docker、web 和重放 lane 读取引擎、官方构建，或不声明输入。
 
-合并层级、带 `DELORUN_GATE_PRIORITY=trunk` 的运行以及不带 `--only` 的完整门禁，是主干的最后一道防线：它们不读取任何共享的通过，其安全类检查和仅合并检查无论任何缓存持有什么都会运行。它们仍然保存自己所证明的通过。安全类检查是 `gates:secrets`、`gates:personal-data`、`gates:infrastructure` 和 `gates:fundamentals`，以及其范围运行了某个强制执行安全 fundamental 的包（`gates:fundamentals` 所指名的文件所属的包）、或带有 `security` 台账条目的上游包、或其直接依赖方的测试 lane。`--plan` 指出每个检查的缓存状态以及它的通过是否共享，不共享时给出原因；运行的摘要统计从本工作树和从存储提供的通过数，`report.json` 记录每个检查的 `cacheSource`，并在 `passCache` 之下记录这次运行的计数。
+合并层级、带 `DELORUN_GATE_PRIORITY=trunk` 的运行以及不带 `--only` 的完整门禁，是主干的最后一道防线：它们不读取任何共享的通过，其安全类检查和仅合并检查无论任何缓存持有什么都会运行。它们仍然保存自己所证明的通过。安全类检查是 `gates:secrets`、`gates:personal-data`、`gates:infrastructure`、`gates:security-digests` 和 `gates:fundamentals`，以及其范围运行了某个强制执行安全 fundamental 的包（`gates:fundamentals` 所指名的文件所属的包）、或带有 `security` 台账条目的上游包、或其直接依赖方的测试 lane。`--plan` 指出每个检查的缓存状态以及它的通过是否共享，不共享时给出原因；运行的摘要统计从本工作树和从存储提供的通过数，`report.json` 记录每个检查的 `cacheSource`，并在 `passCache` 之下记录这次运行的计数。
 
 干净的树上通过它所选的每个检查的 pre-push 运行或变更运行（`--changed`、`--base`），会写入树通过记录 `<git common directory>/delorun-checks/trees/<tree>-node<major>.json`，键为 HEAD 的树和 Node 主版本（[`src/checks/tree-pass.ts`](src/checks/tree-pass.ts)）。记录写明其门禁层级，没有层级的记录算作 agent 层级的通过。记录服务于其自身层级或更轻层级的运行，所以需要合并层级的主干推送会重新运行合并层级选中的一切，除非有合并层级的记录覆盖（通过缓存仍然服务声明了输入的检查，安全类和仅合并检查除外）。该克隆的每个工作树共享那个目录，所以一个工作树中的通过服务于另一个工作树中的同一棵树，而一个 Node 主版本上的通过从不服务于另一个。当记录覆盖它所选的每个检查时，该树之后的运行报告通过并且不启动任何内容：记录写明检查，检查的范围位于记录的范围之内（缩窄的套件所运行的包或规范），并且锁文件、Node 与 pnpm 版本以及检查所列的环境变量全部匹配。范围门禁读取从 `origin/main` 到 HEAD 的提交，这些不由树决定，所以它们只在相同的 HEAD 提交和 `origin/main` 下才算被覆盖。分支推送从其远程顶端与它和 `origin/main` 的合并基准中较旧的一个开始度量，所以只要 `origin/main` 没有移动，把 `main` 快进到它所检查的那个提交就不会启动任何内容，而树相同的另一个提交则会重新运行读取历史的检查。运行在等待槽位之前只解析一次它所度量的合并基准（对分支推送，使用运行开始时读到的 `origin/main`），所以它等待或运行期间的 fetch 或另一个工作树对基准的更新不会改变它。记录写明的是该合并基准的树。有未提交改动的工作树、`--no-cache`、`CI` 与 `DELORUN_FULL_GATE=1` 既不读取也不写入记录。被覆盖的运行在槽位预算之前就得到应答，所以它不等待槽位。记录不覆盖的运行会在等待槽位之前说明原因：没有记录对应此 Node 版本下的这棵树、工作树与 HEAD 不同、记录被关闭，或者与记录不同的事实或检查。该行写出树的短 id；缺少记录时写出确有此树记录的 Node 主版本，工作树不干净时写出第一个变更的路径。
 

@@ -144,6 +144,8 @@
 /delorun/apps/tools/src/ledger-digests.ts @VadimAlexeev0
 /scripts/run-gates.ts @VadimAlexeev0
 /scripts/verify-*.ts @VadimAlexeev0
+/delorun/upstream-patches.json @VadimAlexeev0
+/delorun/upstream-patches.schema.json @VadimAlexeev0
 /lefthook.yml @VadimAlexeev0
 /delorun/lefthook.yml @VadimAlexeev0
 /scripts/install-lefthook.mjs @VadimAlexeev0

@@ -3,14 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/tools/README.md
 /delorun-tools:
-  en: 9440b1d8dd202469
-  zh: 88dfb36335ea365e
+  en: bf820a8a03a50ea6
+  zh: 93651c932f0c4dcd
 /delorun-tools/modules:
   en: 9588337f4b1d1dc4
   zh: b19ef0064acdd72b
 /delorun-tools/the-divergence-ledger:
-  en: dabec3622e869d12
-  zh: fe1cdc1e7c4e56d9
+  en: 1b1dadd1e2e85503
+  zh: c1dce08a0f170531
 /delorun-tools/the-translation-records:
   en: 495bc7d9293ecb5d
   zh: d6141ea0de6623b7
@@ -18,8 +18,8 @@
   en: 9ba64389e13739ca
   zh: bd1dc065003a34a0
 /delorun-tools/the-gates:
-  en: 19fa70166a64c554
-  zh: e452a9c7c71435a7
+  en: ceb76b6dc5a3ec7b
+  zh: fa706729740f4625
 /delorun-tools/the-gates/gate-debt:
   en: aceb1135d48f5936
   zh: 3b219cba952ba0e2
@@ -42,8 +42,8 @@
   en: e1774d430332f8c6
   zh: 07270caef398fc42
 /delorun-tools/local-checks:
-  en: 04a73b983beae551
-  zh: 501c58211ed1130b
+  en: 62bbdddd431bbcc4
+  zh: 63f0225ffad14fe1
 /delorun-tools/batch-integration:
   en: 3dc8ba0d105f3cec
   zh: 7efa9cea210d5611

@@ -162,7 +162,7 @@ describe('selection', () => {
     expect(snapshots(['delorun/packages/control-protocol/src/messages.ts'])).toBeUndefined()
   })
 
-  it('narrows a target to its package\'s programs and specs, its dependents\' programs, the boundary and the JSDoc check', () => {
+  it('narrows a target to its package\'s programs and specs, its dependents\' programs and the JSDoc check', () => {
     const plan = select(CHECKS, TREE, { ...NONE, targets: ['delorun/packages/control-protocol/src/messages.ts'] })
     expect(ids(plan)).toEqual(['jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'generate:native', 'tests:fork', 'tests:fork:integration'])
     expect(plan.find(check => check.id === 'typecheck:delorun:cell')?.reason).toBe('delorun/apps/cell depends on a changed package')

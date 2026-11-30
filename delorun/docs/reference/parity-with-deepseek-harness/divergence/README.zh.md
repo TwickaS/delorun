@@ -96,7 +96,7 @@ Delorun 修改了上游 DeepSeek Harness 的一些文件。差异台账记录其
 
 ## 测量台账
 
-`boundary` 检查曾在每次变更上运行台账检查，并在出现任何违规时使变更失败；它已退役（#160），台账检查也不再有命令行。[`check-fork-boundary.ts`](../../../../apps/tools/src/check-fork-boundary.ts) 中的 `checkRepository` 针对固定提交与工作树运行这些检查，其报告的完整情形列在 [tools 说明](../../../../apps/tools/README.zh.md#the-divergence-ledger)中。它还返回差异：列出的条目数及其差异块数，以及被规则涵盖的路径数及其差异块数。差异块是相对固定提交的 `git diff --unified=0` 中的一个 `@@` 头；未跟踪的文件计为一个差异块。退役条目单独列出，不计入数量。
+`boundary` 检查曾在每次变更上运行台账检查，并在出现任何违规时使变更失败；它已退役（#160），台账检查也不再有命令行。它的两条规则作为 [tools 说明](../../../../apps/tools/README.zh.md#the-gates)中的门禁保留：`gates:security-digests` 让每个 `security` 条目的文件保持其记录的摘要，`gates:compiled-twins` 拒绝 fork 自有树中与其源码并列的编译产物。[`check-fork-boundary.ts`](../../../../apps/tools/src/check-fork-boundary.ts) 中的 `checkRepository` 针对固定提交与工作树运行这些检查，其报告的完整情形列在 [tools 说明](../../../../apps/tools/README.zh.md#the-divergence-ledger)中。它还返回差异：列出的条目数及其差异块数，以及被规则涵盖的路径数及其差异块数。差异块是相对固定提交的 `git diff --unified=0` 中的一个 `@@` 头；未跟踪的文件计为一个差异块。退役条目单独列出，不计入数量。
 
 <a id="divergence-budget"></a>
 
