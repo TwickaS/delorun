@@ -19,12 +19,13 @@
  * hard link into the mount from the container's own files fails across filesystems.
  *
  * A marker beside the folder, `<outDir>.handed-over.json`, in the host-owned parent the plugin never sees, records a
- * hand-over until its hand-back ends, so {@link handBackStale} returns a folder whose run stopped before its hand-back.
+ * hand-over and the process that made it until its hand-back ends, so {@link handBackStale} returns a folder whose run
+ * stopped before its hand-back, and leaves alone a folder whose process still runs (another run on the same root).
  *
  * @module @delorun/tools/compat-bench/out-folder
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { engineIsRootless } from '../docker-engine.ts'
 import { BENCH_LABEL, docker as realDocker, type DockerResult } from './docker.ts'
@@ -50,6 +51,12 @@ export interface OutFolderDeps {
   readonly docker?: (args: readonly string[]) => Promise<DockerResult>
   /** Whether the engine is rootless; asks `docker info` when absent. */
   readonly rootless?: () => boolean
+}
+
+/** What a marker records: the folder and the process that handed it over. */
+interface Marker extends OutFolder {
+  /** The process that wrote the marker. */
+  readonly pid: number
 }
 
 /**
@@ -103,7 +110,11 @@ export function helperArgs(folder: OutFolder, capabilities: readonly string[], c
 export async function handOverOut(folder: OutFolder, deps: OutFolderDeps = {}): Promise<boolean> {
   if (!(deps.rootless ?? askEngine)()) return false
   if (!Number.isInteger(folder.group) || folder.group < 0) throw new Error(`the plugin group ${String(folder.group)} is not a numeric group`)
-  writeFileSync(markerPath(folder.outDir), `${JSON.stringify({ outDir: folder.outDir, image: folder.image, runId: folder.runId, group: folder.group })}\n`, { mode: 0o600 })
+  // Written whole and renamed into place before the helper starts, so a marker that cannot be read was never followed by a hand-over.
+  const marker = markerPath(folder.outDir)
+  const recorded: Marker = { outDir: folder.outDir, image: folder.image, runId: folder.runId, group: folder.group, pid: process.pid }
+  writeFileSync(`${marker}.${String(process.pid)}.tmp`, `${JSON.stringify(recorded)}\n`, { mode: 0o600 })
+  renameSync(`${marker}.${String(process.pid)}.tmp`, marker)
   const result = await (deps.docker ?? realDocker)(helperArgs(folder, ['CHOWN'], ['sh', '-c', `chgrp -R -h ${String(folder.group)} /out && chmod -R g+rwX,o-rwx /out`]))
   if (result.code !== 0) throw new Error(`handing ${folder.outDir} to the plugin's group failed: ${result.stderr.trim()}`)
   return true
@@ -134,25 +145,75 @@ export async function handBackOut(folder: OutFolder, deps: OutFolderDeps = {}): 
 }
 
 /**
- * Hand back every folder under `root` (and one level of folders below it) whose marker is left and whose run has no
- * container left: a run that stopped before its hand-back.
- * @param root - the folder holding run folders, or folders of run folders.
- * @param deps - the docker command.
- * @returns the folders handed back; a folder whose run still has a container stays as it is.
+ * Whether a process runs.
+ * @param pid - the process id.
+ * @returns true when it runs, as any user; a reused id reads as running, which only delays a hand-back.
  */
-export async function handBackStale(root: string, deps: OutFolderDeps = {}): Promise<string[]> {
+function running(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    // EPERM: the process runs as another user; ESRCH: no such process.
+    return (error as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+/**
+ * Read a marker, or say why it cannot be used.
+ * @param marker - the marker's path.
+ * @param folder - the folder holding it.
+ * @returns the marker, or the reason, which names it and how to clear it.
+ */
+function readMarker(marker: string, folder: string): Marker | string {
+  const outDir = marker.slice(0, -HANDED_OVER_SUFFIX.length)
+  let recorded: Partial<Marker>
+  try {
+    recorded = JSON.parse(readFileSync(marker, 'utf8')) as Partial<Marker>
+  } catch (error) {
+    return `${marker} cannot be read (${error instanceof Error ? error.message : String(error)}). A marker is written whole before its hand-over starts, so no hand-over followed this one: delete it.`
+  }
+  // The marker may name only the folder beside it.
+  if (recorded.outDir !== outDir || dirname(outDir) !== folder || typeof recorded.image !== 'string' || typeof recorded.runId !== 'string' || typeof recorded.group !== 'number' || typeof recorded.pid !== 'number') {
+    return `${marker} does not describe the folder beside it, so it is left alone: check ${outDir}, then delete the marker.`
+  }
+  return { outDir, image: recorded.image, runId: recorded.runId, group: recorded.group, pid: recorded.pid }
+}
+
+/**
+ * Hand back every folder under `root` (and one level of folders below it) whose marker is left, whose process has
+ * ended and whose run has no container left: a run that stopped before its hand-back. A marker that cannot be used, or
+ * a hand-back that fails, is logged and skipped, so it never stops the run that sweeps.
+ * @param request - `root` holds run folders, or folders of run folders; `image` is the sweeping run's image, used when
+ * a marker's image is no longer on this computer; `log` receives each skipped marker and failed hand-back.
+ * @param deps - the docker command.
+ * @returns the folders handed back.
+ */
+export async function handBackStale(request: { readonly root: string, readonly image: string, readonly log: (line: string) => void }, deps: OutFolderDeps = {}): Promise<string[]> {
+  const run = deps.docker ?? realDocker
   const handed: string[] = []
+  const { root } = request
   const folders = existsSync(root) ? [root, ...readdirSync(root).map(name => join(root, name)).filter(path => statSync(path).isDirectory())] : []
   for (const folder of folders) {
     for (const name of readdirSync(folder).filter(each => each.endsWith(HANDED_OVER_SUFFIX))) {
-      const marker = join(folder, name)
-      const outDir = marker.slice(0, -HANDED_OVER_SUFFIX.length)
-      const recorded = JSON.parse(readFileSync(marker, 'utf8')) as Partial<OutFolder>
-      // The marker may name only the folder beside it.
-      if (recorded.outDir !== outDir || dirname(outDir) !== folder || typeof recorded.image !== 'string' || typeof recorded.runId !== 'string' || typeof recorded.group !== 'number') throw new Error(`${marker} does not describe the folder beside it`)
-      const left = await (deps.docker ?? realDocker)(['ps', '--all', '--quiet', '--filter', `label=delorun.bench.run=${recorded.runId}`])
+      const marker = readMarker(join(folder, name), folder)
+      if (typeof marker === 'string') {
+        request.log(marker)
+        continue
+      }
+      if (running(marker.pid)) continue
+      const left = await run(['ps', '--all', '--quiet', '--filter', `label=delorun.bench.run=${marker.runId}`])
       if (left.code !== 0 || left.stdout.trim() !== '') continue
-      if (await handBackOut({ outDir, image: recorded.image, runId: recorded.runId, group: recorded.group }, deps)) handed.push(outDir)
+      let image = marker.image
+      if ((await run(['image', 'inspect', '--format', '{{.Id}}', image])).code !== 0) {
+        request.log(`the image ${image} that handed ${marker.outDir} over is gone; ${request.image} hands it back`)
+        image = request.image
+      }
+      try {
+        if (await handBackOut({ outDir: marker.outDir, image, runId: marker.runId, group: marker.group }, deps)) handed.push(marker.outDir)
+      } catch (error) {
+        request.log(`${marker.outDir} was not handed back, so a later run tries again: ${error instanceof Error ? error.message : String(error)}`)
+      }
     }
   }
   return handed

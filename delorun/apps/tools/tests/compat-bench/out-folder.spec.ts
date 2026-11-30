@@ -3,7 +3,8 @@
  * nothing on a rootful engine, no hand-back while a container of the run exists, and the stale sweep's checks of a
  * marker. `out-folder.docker.spec.ts` runs the same steps on the engine.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -23,13 +24,14 @@ function folderIn(): OutFolder {
 }
 
 /** A docker stand-in that records each call; `containers` answers `docker ps` for the run label. */
-function standIn(answers: { readonly containers?: string, readonly code?: number } = {}): { readonly calls: string[][], readonly docker: (args: readonly string[]) => Promise<DockerResult> } {
+function standIn(answers: { readonly containers?: string, readonly code?: number, readonly imageGone?: boolean } = {}): { readonly calls: string[][], readonly docker: (args: readonly string[]) => Promise<DockerResult> } {
   const calls: string[][] = []
   return {
     calls,
     docker: async (args) => {
       calls.push([...args])
       if (args[0] === 'ps') return { stdout: answers.containers ?? '', stderr: '', code: 0 }
+      if (args[0] === 'image') return { stdout: '', stderr: answers.imageGone === true ? 'No such image\n' : '', code: answers.imageGone === true ? 1 : 0 }
       return { stdout: '', stderr: answers.code === undefined || answers.code === 0 ? '' : 'chgrp: failed\n', code: answers.code ?? 0 }
     },
   }
@@ -58,8 +60,9 @@ describe('handOverOut', () => {
       ...HELPER, '--cap-drop', 'ALL', '--cap-add', 'CHOWN', '--security-opt', 'no-new-privileges', '--user', '0:0',
       '--volume', `${folder.outDir}:/out`, '--entrypoint', 'sh', 'delorun-bench:abc', '-c', 'chgrp -R -h 1000 /out && chmod -R g+rwX,o-rwx /out',
     ]])
-    expect(JSON.parse(readFileSync(markerPath(folder.outDir), 'utf8'))).toEqual(folder)
+    expect(JSON.parse(readFileSync(markerPath(folder.outDir), 'utf8'))).toEqual({ ...folder, pid: process.pid })
     expect(statSync(markerPath(folder.outDir)).mode & 0o777).toBe(0o600)
+    expect(readdirSync(join(folder.outDir, '..')).sort()).toEqual(['run', 'run.handed-over.json'])
   })
 
   it('refuses a group that is not a number, before any container runs', async () => {
@@ -111,28 +114,83 @@ describe('handBackOut', () => {
   })
 })
 
+/** The id of a process that has ended, as a killed run leaves in its marker. */
+const ENDED = spawnSync('true').pid ?? 1
+
+/** Write a folder's marker as a run of process `pid` would. */
+function mark(folder: OutFolder, pid: number): void {
+  writeFileSync(markerPath(folder.outDir), JSON.stringify({ ...folder, pid }))
+}
+
 describe('handBackStale', () => {
-  it('hands back a folder whose run left no container, in the root and one level below it', async () => {
+  const sweep = async (root: string, engine: ReturnType<typeof standIn>, lines: string[] = []): Promise<string[]> =>
+    await handBackStale({ root, image: 'delorun-bench:now', log: line => { lines.push(line) } }, { docker: engine.docker })
+
+  it('hands back a folder whose process ended and whose run left no container, in the root and one level below it', async () => {
     const folder = folderIn()
     const root = join(folder.outDir, '..')
     const nested = { ...folder, outDir: join(root, 'pkg', 'run-2'), runId: 'run-2' }
     mkdirSync(nested.outDir, { recursive: true })
-    for (const each of [folder, nested]) writeFileSync(markerPath(each.outDir), JSON.stringify(each))
-    expect((await handBackStale(root, { docker: standIn().docker })).sort()).toEqual([folder.outDir, nested.outDir].sort())
+    for (const each of [folder, nested]) mark(each, ENDED)
+    expect((await sweep(root, standIn())).sort()).toEqual([folder.outDir, nested.outDir].sort())
+  })
+
+  it('leaves a folder whose process still runs, as another run on the same root would be between its hand-over and its container', async () => {
+    const folder = folderIn()
+    mark(folder, process.pid)
+    const engine = standIn()
+    expect(await sweep(join(folder.outDir, '..'), engine)).toEqual([])
+    expect(engine.calls).toEqual([])
+    expect(existsSync(markerPath(folder.outDir))).toBe(true)
   })
 
   it('leaves a folder whose run still has a container', async () => {
     const folder = folderIn()
-    writeFileSync(markerPath(folder.outDir), JSON.stringify(folder))
-    expect(await handBackStale(join(folder.outDir, '..'), { docker: standIn({ containers: 'f00d\n' }).docker })).toEqual([])
+    mark(folder, ENDED)
+    expect(await sweep(join(folder.outDir, '..'), standIn({ containers: 'f00d\n' }))).toEqual([])
     expect(existsSync(markerPath(folder.outDir))).toBe(true)
   })
 
-  it('refuses a marker that names another folder than the one beside it', async () => {
+  it('hands back with the sweeping run\'s image when the marker\'s image is gone', async () => {
     const folder = folderIn()
-    writeFileSync(markerPath(folder.outDir), JSON.stringify({ ...folder, outDir: '/home' }))
+    mark(folder, ENDED)
+    const engine = standIn({ imageGone: true })
+    const lines: string[] = []
+    expect(await sweep(join(folder.outDir, '..'), engine, lines)).toEqual([folder.outDir])
+    expect(lines).toEqual([`the image delorun-bench:abc that handed ${folder.outDir} over is gone; delorun-bench:now hands it back`])
+    expect(engine.calls.find(call => call[0] === 'run')).toContain('delorun-bench:now')
+  })
+
+  it('logs and skips a marker that cannot be read, naming it and saying to delete it, and goes on to the next', async () => {
+    const folder = folderIn()
+    const root = join(folder.outDir, '..')
+    writeFileSync(markerPath(folder.outDir), '{"outDir": "/tm')
+    const next = { ...folder, outDir: join(root, 'run-2'), runId: 'run-2' }
+    mkdirSync(next.outDir)
+    mark(next, ENDED)
+    const lines: string[] = []
+    expect(await sweep(root, standIn(), lines)).toEqual([next.outDir])
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toContain(`${markerPath(folder.outDir)} cannot be read`)
+    expect(lines[0]).toContain('no hand-over followed this one: delete it.')
+  })
+
+  it('logs and skips a marker that names another folder than the one beside it', async () => {
+    const folder = folderIn()
+    writeFileSync(markerPath(folder.outDir), JSON.stringify({ ...folder, outDir: '/home', pid: ENDED }))
     const engine = standIn()
-    await expect(handBackStale(join(folder.outDir, '..'), { docker: engine.docker })).rejects.toThrow('does not describe the folder beside it')
+    const lines: string[] = []
+    expect(await sweep(join(folder.outDir, '..'), engine, lines)).toEqual([])
+    expect(lines).toEqual([`${markerPath(folder.outDir)} does not describe the folder beside it, so it is left alone: check ${folder.outDir}, then delete the marker.`])
     expect(engine.calls).toEqual([])
+  })
+
+  it('logs a hand-back that fails and keeps its marker for a later run', async () => {
+    const folder = folderIn()
+    mark(folder, ENDED)
+    const lines: string[] = []
+    expect(await sweep(join(folder.outDir, '..'), standIn({ code: 1 }), lines)).toEqual([])
+    expect(lines).toEqual([`${folder.outDir} was not handed back, so a later run tries again: handing ${folder.outDir} back failed: chgrp: failed`])
+    expect(existsSync(markerPath(folder.outDir))).toBe(true)
   })
 })

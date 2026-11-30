@@ -3,7 +3,8 @@
  * starts one (the caller's numeric uid and gid, no capabilities, the folder at `/out`); the spec checks that it can
  * write while the host goes on writing, that no mode keeps an "other" bit, that a run stopped midway is still
  * returned and removable, that a planted symbolic link or a hard-link attempt changes nothing outside the folder, and
- * that no hand-back happens while a container of the run exists. On a rootful engine there is no hand-over and the
+ * that no hand-back happens while a container of the run exists, and that a start which failed after its container was
+ * made still removes it and hands the folder back. On a rootful engine there is no hand-over and the
  * spec skips. Every container carries `delorun.bench=1`; the spec removes only what it created.
  */
 import { spawnSync } from 'node:child_process'
@@ -15,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { engineIsRootless } from '../../src/docker-engine.ts'
 import { docker, removeRun } from '../../src/compat-bench/docker.ts'
 import { handBackOut, handBackStale, handOverOut, markerPath, type OutFolder } from '../../src/compat-bench/out-folder.ts'
+import { endFailedStart } from '../../src/compat-bench/runner.ts'
 
 const IMAGE = 'node:24.21.0-bookworm'
 const required = process.env['DELORUN_DOCKER_SPECS'] === '1'
@@ -112,11 +114,15 @@ describe.skipIf(!rootless)('the run folder handed to the plugin\'s group on a ro
     await handOverOut(folder)
     const plugin = await startPlugin(folder)
     await inPlugin(plugin, 'mkdir -p /out/closed/deep && echo x > /out/closed/deep/file && chmod 600 /out/closed/deep/file && chmod 700 /out/closed/deep /out/closed')
-    // The run ends here without a hand-back, as a killed bench process would leave it.
+    // The run ends here without a hand-back, as a killed bench process would leave it: its container gone, and its
+    // marker naming a process that has ended.
     await docker(['rm', '--force', plugin])
+    const marker = JSON.parse(readFileSync(markerPath(folder.outDir), 'utf8')) as Record<string, unknown>
+    writeFileSync(markerPath(folder.outDir), JSON.stringify({ ...marker, pid: spawnSync('true').pid }))
     expect(() => { rmSync(folder.outDir, { recursive: true }) }).toThrow(/EACCES/)
-    expect(existsSync(markerPath(folder.outDir))).toBe(true)
-    expect(await handBackStale(root)).toContain(folder.outDir)
+    const lines: string[] = []
+    expect(await handBackStale({ root, image: IMAGE, log: line => { lines.push(line) } })).toContain(folder.outDir)
+    expect(lines).toEqual([])
     rmSync(folder.outDir, { recursive: true })
     expect(existsSync(folder.outDir)).toBe(false)
     expect(existsSync(markerPath(folder.outDir))).toBe(false)
@@ -144,6 +150,20 @@ describe.skipIf(!rootless)('the run folder handed to the plugin\'s group on a ro
     }
     expect(existsSync(join(folder.outDir, 'hard'))).toBe(false)
     expect(existsSync(join(folder.outDir, 'hard-env'))).toBe(false)
+  }, 300_000)
+
+  it('removes a container made by a start that then failed, and hands the folder back', async () => {
+    const folder = runFolder('failed-start')
+    await handOverOut(folder)
+    const name = await startPlugin(folder)
+    await inPlugin(name, 'echo x > /out/logs/made-before-the-failure')
+    // `startBox` threw after `docker run`, so the runner has no box, only the container's name.
+    const lines: string[] = []
+    await endFailedStart(name, undefined, folder, line => { lines.push(line) })
+    expect(lines).toEqual([])
+    expect((await docker(['ps', '--all', '--quiet', '--filter', `label=delorun.bench.run=${folder.runId}`])).stdout.trim()).toBe('')
+    expect(existsSync(markerPath(folder.outDir))).toBe(false)
+    for (const path of everything(folder.outDir)) expect([lstatSync(path).uid, lstatSync(path).gid], path).toEqual([uid, gid])
   }, 300_000)
 
   it('does not hand back while a container of the run exists', async () => {
