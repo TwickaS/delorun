@@ -14,20 +14,19 @@
  *   write to the same file), live when a request's `max_tokens` carries the value.
  * - `own-plugin`: a `tool` plugin made with `delorun plugin new` and loaded with `delorun plugin dev`, then its tool's
  *   description edited in `src/index.ts`; `plugin dev` rebuilds it with the plugin's own tsdown and HMR replaces it.
- *   Live when a request's tool list carries the new description. The plugin's tsdown and typescript are the
- *   repository's own copies of the versions the scaffold pins, linked into its `node_modules`, because the run's
- *   network reaches no registry.
+ *   Live when a request's tool list carries the new description. The plugin is prepared before the run as a person
+ *   has it after `delorun plugin new` and `pnpm install` ({@link makePlugin}).
  * - `plugin-client`: a `ui` plugin under `delorun plugin dev`, its Settings section open in headless Chromium, then the
  *   section's text edited in `src/client/index.tsx`; `plugin dev` rebuilds `lib/client.js` and the studio's client HMR
  *   swaps it into the open page. Live when the page shows the new text, with no page reload.
  *
  * @module @delorun/benchmarks/suites/edit-live
  */
-import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { copyHome, delorunRequest, killLeftovers, PROFILE, stopHome, type InstalledHome } from '../../fixtures/home.ts'
-import { expectSuccess, outputTail, run, start, type Finished } from '../../harness/processes.ts'
+import { outputTail, start, type Finished } from '../../harness/processes.ts'
 import { installedChannel, templateHome } from '../../fixtures/releases.ts'
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
 import { childEnvironment, type BenchRoot } from '../../harness/roots.ts'
@@ -210,25 +209,33 @@ async function makeToolPlugin(home: InstalledHome, repository: string): Promise<
 }
 
 /**
- * Make a plugin with `delorun plugin new` and give it a toolchain without a registry: the repository's tsdown and
- * typescript linked into its `node_modules`, with a `tsdown` command beside them.
- * @param home - the home.
+ * A plugin prepared outside the run, as a person has it after `delorun plugin new` and `pnpm install`: scaffolded by
+ * the measured release's CLI and installed from the registry with the release's pnpm, in
+ * `<repository>/.proto/plugin-templates/<name>` (see `proto/prepare-plugins.sh`). The run's network reaches no registry,
+ * so the suite uses the folder in place, where pnpm installed it (a copy elsewhere would look out of date to pnpm's
+ * check before each script), and puts its sources back after each repetition.
+ * @param _home - the home (unused: the folder lives outside it, like a person's workspace).
  * @param repository - the repository root.
  * @param name - the plugin's name.
- * @param kind - its kind.
+ * @param _kind - its kind, which the prepared folder already has.
  * @returns its folder.
  */
-async function makePlugin(home: InstalledHome, repository: string, name: string, kind: 'tool' | 'ui'): Promise<string> {
-  const folder = join(home.root.home, 'plugins', name)
-  expectSuccess(await run(delorunRequest(home, ['plugin', 'new', name, '--kind', kind, '--dir', folder], 120_000)), '`delorun plugin new`')
-  const modules = join(folder, 'node_modules')
-  mkdirSync(join(modules, '.bin'), { recursive: true })
-  for (const name of ['tsdown', 'typescript']) symlinkSync(realpathSync(join(repository, 'node_modules', name)), join(modules, name))
-  const tsdown = JSON.parse(readFileSync(join(modules, 'tsdown', 'package.json'), 'utf8')) as { bin?: string | Record<string, string> }
-  const bin = typeof tsdown.bin === 'string' ? tsdown.bin : tsdown.bin?.['tsdown']
-  if (bin === undefined) throw new Error('the repository\'s tsdown names no tsdown command')
-  writeFileSync(join(modules, '.bin', 'tsdown'), `#!/bin/sh\nexec "${process.execPath}" "${join(modules, 'tsdown', bin)}" "$@"\n`, { mode: 0o755 })
+async function makePlugin(_home: InstalledHome, repository: string, name: string, _kind: 'tool' | 'ui'): Promise<string> {
+  const folder = join(repository, '.proto', 'plugin-templates', name)
+  if (!existsSync(join(folder, 'pnpm-lock.yaml')) || !existsSync(join(folder, 'node_modules'))) throw new Error(`${folder} is not a prepared plugin; run proto/prepare-plugins.sh first`)
+  for (const source of ['src/index.ts', 'src/client/index.tsx']) {
+    const path = join(folder, source)
+    if (existsSync(path)) restorers.push({ path, text: readFileSync(path, 'utf8') })
+  }
   return folder
+}
+
+/** Sources the current repetition will put back. */
+const restorers: { readonly path: string, readonly text: string }[] = []
+
+/** Put back every source the repetition changed. */
+function restoreSources(): void {
+  for (const { path, text } of restorers.splice(0)) writeFileSync(path, text)
 }
 
 /** The sentence the scaffold's `ui` kind puts in its Settings section. */
@@ -427,6 +434,7 @@ export const editLiveSuite: Suite = {
         } finally {
           await stopHome(home).catch(() => killLeftovers(root))
           await stub.close()
+          restoreSources()
           root.dispose()
         }
       }
