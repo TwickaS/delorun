@@ -60,7 +60,7 @@ describe('the committed agent pages', () => {
       return new RegExp(`^${glob(pattern)}$`).test(command) || (pattern.endsWith(' *') && new RegExp(`^${glob(pattern.slice(0, -2))}$`).test(command))
     }
     const denied = (command: string): boolean => tools.deny.some(pattern => matches(pattern, command))
-    for (const command of ['git commit -n -m fix', 'git commit -s -n -m fix', 'git commit --no-verify -m fix', 'git push --no-verify origin docs/x', 'git push origin docs/x --force', 'git push --force origin docs/x', 'git push -f origin docs/x', 'git push origin docs/x -f', 'git push origin +docs/x', 'git push origin :docs/x', 'git push origin main', 'git push origin main --tags', 'git push origin HEAD:main', 'gh pr merge 154']) {
+    for (const command of ['git commit -n -m fix', 'git commit -s -n -m fix', 'git commit --no-verify -m fix', 'git push --no-verify origin docs/x', 'git push origin docs/x --force', 'git push --force origin docs/x', 'git push -f origin docs/x', 'git push origin docs/x -f', 'git push origin +docs/x', 'git push origin :docs/x', 'git push origin main', 'git push origin main --tags', 'git push origin HEAD:main', 'git push --delete origin docs/x', 'git push origin --delete docs/x', 'git push -d origin docs/x', 'git push origin -d docs/x', 'git push -u origin main', 'git push --tags origin main --dry-run', 'gh pr merge 154']) {
       expect(denied(command), command).toBe(true)
     }
     const lease = 'git push --force-with-lease=docs/x:0123abcd origin docs/x'

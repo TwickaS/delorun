@@ -33,10 +33,16 @@
     "git push * -f *",
     "git push * +*",
     "git push * :*",
+    "git push --delete *",
+    "git push * --delete*",
+    "git push -d *",
+    "git push * -d *",
     "git push origin main",
     "git push origin main *",
     "git push *:main",
     "git push *:main *",
+    "git push * main",
+    "git push * main *",
     "gh pr merge *"
   ],
   "ask": [
