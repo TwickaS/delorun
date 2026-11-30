@@ -52,6 +52,22 @@ describe('the committed agent pages', () => {
     }
   })
 
+  it('deny every forbidden push and commit form, and leave the lease push to ask a person', () => {
+    const tools = parseTools(real.tools ?? '').tools as ToolsFile
+    // Whole-command glob matching as the tools document it: `*` is any text, and a pattern ending in ` *` also matches the bare command.
+    const matches = (pattern: string, command: string): boolean => {
+      const glob = (text: string): string => text.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')
+      return new RegExp(`^${glob(pattern)}$`).test(command) || (pattern.endsWith(' *') && new RegExp(`^${glob(pattern.slice(0, -2))}$`).test(command))
+    }
+    const denied = (command: string): boolean => tools.deny.some(pattern => matches(pattern, command))
+    for (const command of ['git commit -n -m fix', 'git commit -s -n -m fix', 'git commit --no-verify -m fix', 'git push --no-verify origin docs/x', 'git push origin docs/x --force', 'git push --force origin docs/x', 'git push -f origin docs/x', 'git push origin docs/x -f', 'git push origin +docs/x', 'git push origin :docs/x', 'git push origin main', 'git push origin main --tags', 'git push origin HEAD:main', 'gh pr merge 154']) {
+      expect(denied(command), command).toBe(true)
+    }
+    const lease = 'git push --force-with-lease=docs/x:0123abcd origin docs/x'
+    for (const command of [lease, 'git push origin docs/x', 'git push origin main-green', 'git commit -s -m fix']) expect(denied(command), command).toBe(false)
+    expect(tools.ask.some(pattern => matches(pattern, lease))).toBe(true)
+  })
+
   it('link only to files and folders that exist', () => {
     for (const [name, text] of real.pages) {
       const targets = [...text.matchAll(/\]\(([^)]+)\)/g)].map(match => match[1] ?? '').filter(target => !target.startsWith('https://'))

@@ -41,14 +41,16 @@ OpenCode names no preferred model. These ids use its own console provider (`open
 
 - Never allow every command: no rule that allows all shell commands (`"resource": "*"` with `"effect": "allow"`), which is what OpenCode's base policy does until your rules override it.
 - Never skip a git hook: no `--no-verify`, no `git commit -n` (its short form), no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.
-- Never force-push or delete a branch, in any form: no `--force`, `--force-with-lease` or `-f`, no `+<branch>` refspec (a force push) and no `:<branch>` refspec (a delete). Never push to the main branch.
+- Never force-push with `--force`, `-f` or a `+<branch>` refspec, never delete a branch (a `:<branch>` refspec), and never push to the main branch. A rebased pull request branch is re-pushed only with `git push --force-with-lease=<branch>:<sha the remote has now> origin <branch>`, to that branch; a person approves each such push, and a run with no person never rewrites a branch.
 - Never merge: no `gh pr merge` and no merge through the web page. A maintainer merges.
 
 ## Permissions
 
-The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command, and deny the forbidden ones above.
+The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command.
 
-Every agent starts from a base policy whose first rule allows everything, and the last matching rule wins, so write your own list under the `permissions` key of `opencode.json` or `opencode.jsonc`. Put `{ "action": "shell", "resource": "*", "effect": "ask" }` first; then an `allow` rule for each command above, such as `"resource": "git commit *"`; then a `deny` rule for each forbidden form: `"git commit -n*"`, `"git commit * -n*"`, `"git * --no-verify*"`, `"git push *--force*"`, `"git push * -f*"`, `"git push * +*"`, `"git push *:*"`, `"git push origin main *"` and `"gh pr merge *"`. A pattern ending in ` *` also matches the bare command, and a compound command must pass for each part.
+Deny these patterns, where `*` stands for any text: `git commit -n*`, `git commit * -n*`, `git * --no-verify*`, `git push --force *`, `git push * --force *`, `git push -f *`, `git push * -f *`, `git push * +*`, `git push * :*`, `git push origin main`, `git push origin main *`, `git push *:main`, `git push *:main *`, `gh pr merge *`. Make these ask a person, so that no allow rule passes them and a run with no person refuses them: `git push *--force-with-lease*`.
+
+Every agent starts from a base policy whose first rule allows everything, and the last matching rule wins, so write your own list under the `permissions` key of `opencode.json` or `opencode.jsonc`. Put `{ "action": "shell", "resource": "*", "effect": "ask" }` first; then an `allow` rule `"<command> *"` for each command above, such as `"resource": "git commit *"`; then the ask pattern with `"effect": "ask"`; then a `deny` rule for each deny pattern. A pattern ending in ` *` also matches the bare command, and a compound command must pass for each part.
 
 ## From a task to a merged pull request
 
@@ -62,7 +64,7 @@ Every agent starts from a base policy whose first rule allows everything, and th
 
 ## Running with no person
 
-`opencode run "<prompt>"` runs one prompt without the interface; `--model` picks the model. OpenCode's documentation does not say what `run` does with a rule whose effect is `ask` (a non-interactive client "must decide"), so give such a run no `ask` rule to reach: start the `permissions` list with `{ "action": "shell", "resource": "*", "effect": "deny" }` instead, then the same allows and denies. Start it in a worktree prepared beforehand, as for any run with no person.
+`opencode run "<prompt>"` runs one prompt without the interface; `--model` picks the model. OpenCode's documentation does not say what `run` does with a rule whose effect is `ask` (a non-interactive client "must decide"), so give such a run no `ask` rule to reach: start the `permissions` list with `{ "action": "shell", "resource": "*", "effect": "deny" }` instead, then the same allows, then the ask pattern and the deny patterns, all as `deny`. Start it in a worktree prepared beforehand, as for any run with no person.
 
 ## Sources
 

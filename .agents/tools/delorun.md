@@ -41,14 +41,16 @@ Delorun runs whichever provider the person sets up, local models included; these
 
 - Never use full access: no Full access preset (`--permission-mode danger-full-access`), no `--permission-mode auto`, which is full-access execution with no file sandbox, and no `delorun workspace full-access <folder> on` for this loop.
 - Never skip a git hook: no `--no-verify`, no `git commit -n` (its short form), no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.
-- Never force-push or delete a branch, in any form: no `--force`, `--force-with-lease` or `-f`, no `+<branch>` refspec (a force push) and no `:<branch>` refspec (a delete). Never push to the main branch.
+- Never force-push with `--force`, `-f` or a `+<branch>` refspec, never delete a branch (a `:<branch>` refspec), and never push to the main branch. A rebased pull request branch is re-pushed only with `git push --force-with-lease=<branch>:<sha the remote has now> origin <branch>`, to that branch; a person approves each such push, and a run with no person never rewrites a branch.
 - Never merge: no `gh pr merge` and no merge through the web page. A maintainer merges.
 
 ## Permissions
 
-The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command, and deny the forbidden ones above.
+The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command.
 
-Run the loop under the Workspace Write preset, which new workspaces start on: commands write only inside the workspace, and Delorun asks before anything beyond it. A worktree keeps its git metadata in the main clone's `.git` folder, outside the workspace, so `git commit` asks; approve it, checking each command against the list above.
+Deny these patterns, where `*` stands for any text: `git commit -n*`, `git commit * -n*`, `git * --no-verify*`, `git push --force *`, `git push * --force *`, `git push -f *`, `git push * -f *`, `git push * +*`, `git push * :*`, `git push origin main`, `git push origin main *`, `git push *:main`, `git push *:main *`, `gh pr merge *`. Make these ask a person, so that no allow rule passes them and a run with no person refuses them: `git push *--force-with-lease*`.
+
+Run the loop under the Workspace Write preset, which new workspaces start on: commands write only inside the workspace, and Delorun asks before anything beyond it. A worktree keeps its git metadata in the main clone's `.git` folder, outside the workspace, so `git commit` asks; approve it. Check each command Delorun asks about against the lists above: approve the allowed ones, refuse one that matches a deny pattern, and approve a `--force-with-lease` push only to your own pull request's branch.
 
 ## From a task to a merged pull request
 

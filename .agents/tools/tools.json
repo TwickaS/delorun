@@ -23,9 +23,28 @@
     "node_modules/.bin/vitest",
     "pnpm check"
   ],
+  "deny": [
+    "git commit -n*",
+    "git commit * -n*",
+    "git * --no-verify*",
+    "git push --force *",
+    "git push * --force *",
+    "git push -f *",
+    "git push * -f *",
+    "git push * +*",
+    "git push * :*",
+    "git push origin main",
+    "git push origin main *",
+    "git push *:main",
+    "git push *:main *",
+    "gh pr merge *"
+  ],
+  "ask": [
+    "git push *--force-with-lease*"
+  ],
   "forbidden": [
     "Never skip a git hook: no `--no-verify`, no `git commit -n` (its short form), no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.",
-    "Never force-push or delete a branch, in any form: no `--force`, `--force-with-lease` or `-f`, no `+<branch>` refspec (a force push) and no `:<branch>` refspec (a delete). Never push to the main branch.",
+    "Never force-push with `--force`, `-f` or a `+<branch>` refspec, never delete a branch (a `:<branch>` refspec), and never push to the main branch. A rebased pull request branch is re-pushed only with `git push --force-with-lease=<branch>:<sha the remote has now> origin <branch>`, to that branch; a person approves each such push, and a run with no person never rewrites a branch.",
     "Never merge: no `gh pr merge` and no merge through the web page. A maintainer merges."
   ],
   "loop": [
@@ -76,10 +95,10 @@
       ],
       "bypass": "Never use the mode that skips permission checks: `bypassPermissions`, `--dangerously-skip-permissions` or `--allow-dangerously-skip-permissions`.",
       "permissions": [
-        "In the default mode Claude Code asks before each command. Allow each command above as a `Bash` rule, in `permissions.allow` of `.claude/settings.local.json` or with `--allowedTools`, such as `Bash(git commit *)` and `Bash(git push origin *)`. Because those allows also match forbidden forms, put the forbidden commands in `permissions.deny`: `Bash(git commit -n*)`, `Bash(git commit * -n*)`, `Bash(git * --no-verify*)`, `Bash(git push *--force*)`, `Bash(git push * -f*)`, `Bash(git push * +*)`, `Bash(git push *:*)`, `Bash(git push origin main *)` and `Bash(gh pr merge *)`. A deny rule wins over every allow rule and holds in every mode. A rule matches the command as written, so `Bash(git push *)` does not match `git -C . push`. Give a long check or a push a long timeout, or run it in the background."
+        "In the default mode Claude Code asks before each command. Write each command above as an allow rule `Bash(<command> *)`, such as `Bash(git commit *)` and `Bash(git push origin *)`, in `permissions.allow` of `.claude/settings.local.json` or with `--allowedTools`; each deny pattern as `Bash(<pattern>)` in `permissions.deny`; and the ask pattern in `permissions.ask`. Rules are read deny first, then ask, then allow, and a deny rule holds in every mode, so an allow rule cannot reopen a forbidden form. A pattern ending in ` *` also matches the bare command. A rule matches the command as written, so `Bash(git push *)` does not match `git -C . push`. Give a long check or a push a long timeout, or run it in the background."
       ],
       "headless": [
-        "`claude -p \"<prompt>\" --permission-mode dontAsk --allowedTools \"Edit,Write,Bash(git commit *),…\"` runs one prompt with no person. `dontAsk` refuses every call that would otherwise ask, so only the reads and the tools and commands you list run; list `Edit` and `Write` with the commands above. `acceptEdits` instead accepts file edits without listing them, and also runs `mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp` and `sed` on paths in the working folders without asking; pair it with the same `--allowedTools`. The deny rules above still hold. Start the run in a worktree prepared beforehand (steps 2 and 3 of the loop), because `git worktree add ../<short-name>` writes outside the working folder and nobody can approve it. `-p` loads `CLAUDE.md` and the skills as a session does; `--bare` skips them, so do not use it here."
+        "`claude -p \"<prompt>\" --permission-mode dontAsk --allowedTools \"Edit,Write,Bash(git commit *),…\"` runs one prompt with no person. `dontAsk` refuses every call that would otherwise ask, so only the reads and the tools and commands you list run; list `Edit` and `Write` with the commands above. `acceptEdits` instead accepts file edits without listing them, and also runs `mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp` and `sed` on paths in the working folders without asking; pair it with the same `--allowedTools`. The deny and ask rules above still hold, and `dontAsk` refuses what would ask, so the run never rewrites a branch. Start the run in a worktree prepared beforehand (steps 2 and 3 of the loop), because `git worktree add ../<short-name>` writes outside the working folder and nobody can approve it. `-p` loads `CLAUDE.md` and the skills as a session does; `--bare` skips them, so do not use it here."
       ],
       "sources": [
         {
@@ -145,7 +164,7 @@
       ],
       "bypass": "Never bypass the sandbox or the approvals: no `--dangerously-bypass-approvals-and-sandbox` (also `--yolo`), no `--sandbox danger-full-access`, and no `-a never` in an interactive session.",
       "permissions": [
-        "Run Codex with `-a on-request` in the `workspace-write` sandbox. Approval is the gate: Codex asks before each command that leaves the sandbox, so approve only the commands above. That covers a command that needs the network (`git fetch`, `git push`, `gh`) and `git commit`, because `.git` is read-only in the sandbox and a worktree keeps its git metadata in the main clone's `.git` folder. Codex's experimental rules add a refusal for a command prefix that leaves the sandbox: `prefix_rule(pattern = [\"gh\", \"pr\", \"merge\"], decision = \"forbidden\")` in `~/.codex/rules/default.rules`; a prefix rule does not catch a flag later in the command, so approval stays the gate. The setup step installs the dependencies over the network: approve it, or start Codex for that step only with `-c sandbox_workspace_write.network_access=true`, and keep the network off for the rest of the loop."
+        "Run Codex with `-a on-request` in the `workspace-write` sandbox. Approval is the gate: Codex asks before each command that leaves the sandbox, so approve only the commands above, never one that matches a deny pattern, and a `--force-with-lease` push only to your own pull request's branch with the sha the remote has now. That covers a command that needs the network (`git fetch`, `git push`, `gh`) and `git commit`, because `.git` is read-only in the sandbox and a worktree keeps its git metadata in the main clone's `.git` folder. Codex's experimental rules add a refusal for a command prefix that leaves the sandbox: `prefix_rule(pattern = [\"gh\", \"pr\", \"merge\"], decision = \"forbidden\")` in `~/.codex/rules/default.rules`; a prefix rule does not catch a flag later in the command, so approval stays the gate. The setup step installs the dependencies over the network: approve it, or start Codex for that step only with `-c sandbox_workspace_write.network_access=true`, and keep the network off for the rest of the loop."
       ],
       "headless": [
         "`codex exec \"<prompt>\" --sandbox workspace-write` runs one prompt with no person and edits files in the workspace. No one can approve a command that leaves the sandbox, and this loop does not open the sandbox's write or network settings (`--add-dir`, `writable_roots`, `network_access`) for a run with no person. So in such a run, commit, push and open the pull request outside Codex, as Codex's own continuous-integration example does: the run makes the change, and a person or a separate step commits and pushes it."
@@ -226,10 +245,10 @@
       ],
       "bypass": "Never allow every command: no rule that allows all shell commands (`\"resource\": \"*\"` with `\"effect\": \"allow\"`), which is what OpenCode's base policy does until your rules override it.",
       "permissions": [
-        "Every agent starts from a base policy whose first rule allows everything, and the last matching rule wins, so write your own list under the `permissions` key of `opencode.json` or `opencode.jsonc`. Put `{ \"action\": \"shell\", \"resource\": \"*\", \"effect\": \"ask\" }` first; then an `allow` rule for each command above, such as `\"resource\": \"git commit *\"`; then a `deny` rule for each forbidden form: `\"git commit -n*\"`, `\"git commit * -n*\"`, `\"git * --no-verify*\"`, `\"git push *--force*\"`, `\"git push * -f*\"`, `\"git push * +*\"`, `\"git push *:*\"`, `\"git push origin main *\"` and `\"gh pr merge *\"`. A pattern ending in ` *` also matches the bare command, and a compound command must pass for each part."
+        "Every agent starts from a base policy whose first rule allows everything, and the last matching rule wins, so write your own list under the `permissions` key of `opencode.json` or `opencode.jsonc`. Put `{ \"action\": \"shell\", \"resource\": \"*\", \"effect\": \"ask\" }` first; then an `allow` rule `\"<command> *\"` for each command above, such as `\"resource\": \"git commit *\"`; then the ask pattern with `\"effect\": \"ask\"`; then a `deny` rule for each deny pattern. A pattern ending in ` *` also matches the bare command, and a compound command must pass for each part."
       ],
       "headless": [
-        "`opencode run \"<prompt>\"` runs one prompt without the interface; `--model` picks the model. OpenCode's documentation does not say what `run` does with a rule whose effect is `ask` (a non-interactive client \"must decide\"), so give such a run no `ask` rule to reach: start the `permissions` list with `{ \"action\": \"shell\", \"resource\": \"*\", \"effect\": \"deny\" }` instead, then the same allows and denies. Start it in a worktree prepared beforehand, as for any run with no person."
+        "`opencode run \"<prompt>\"` runs one prompt without the interface; `--model` picks the model. OpenCode's documentation does not say what `run` does with a rule whose effect is `ask` (a non-interactive client \"must decide\"), so give such a run no `ask` rule to reach: start the `permissions` list with `{ \"action\": \"shell\", \"resource\": \"*\", \"effect\": \"deny\" }` instead, then the same allows, then the ask pattern and the deny patterns, all as `deny`. Start it in a worktree prepared beforehand, as for any run with no person."
       ],
       "sources": [
         {
@@ -299,7 +318,7 @@
       ],
       "bypass": "Never use full access: no Full access preset (`--permission-mode danger-full-access`), no `--permission-mode auto`, which is full-access execution with no file sandbox, and no `delorun workspace full-access <folder> on` for this loop.",
       "permissions": [
-        "Run the loop under the Workspace Write preset, which new workspaces start on: commands write only inside the workspace, and Delorun asks before anything beyond it. A worktree keeps its git metadata in the main clone's `.git` folder, outside the workspace, so `git commit` asks; approve it, checking each command against the list above."
+        "Run the loop under the Workspace Write preset, which new workspaces start on: commands write only inside the workspace, and Delorun asks before anything beyond it. A worktree keeps its git metadata in the main clone's `.git` folder, outside the workspace, so `git commit` asks; approve it. Check each command Delorun asks about against the lists above: approve the allowed ones, refuse one that matches a deny pattern, and approve a `--force-with-lease` push only to your own pull request's branch."
       ],
       "headless": [
         "`delorun headless --permission-mode workspace-write --add-dir <main clone>/.git \"<task>\"` answers one task and exits under the same protections. Workspace Write is enough for the loop, and `--add-dir` lets it write the shared git metadata of a worktree. Start it in a worktree prepared beforehand (steps 2 and 3 of the loop), because `git worktree add ../<short-name>` writes outside the workspace and is refused with no one to approve it. With no one to answer, a request that would ask is refused; `--approval-policy never` refuses every such request outright, before anything could answer it. Full access is not for this loop, and headless refuses it in a folder without a full-access grant. The command needs a DeepSeek key in `DEEPSEEK_API_KEY` or from `delorun setup key`."
