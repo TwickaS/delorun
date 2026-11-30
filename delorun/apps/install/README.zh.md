@@ -83,6 +83,8 @@ description: "Delorun 的安装路径：启动器通过 HTTPS 获取的发布文
 | `TRUST_STATE_INVALID` | `trust/` 下的某个文件无法读取或无法写入 |
 | `NO_TRUSTED_ROOT` | 启动器未提供任何根，因此什么都无法校验 |
 
+`fileSystemDescriber` 为没有 `InstallError` 承载的失败读取 `NO_SPACE` 和 `NOT_WRITABLE`，启动器和 `delorun` 把它排在所有其他描述器之后。任何命令写入时遇到没有剩余空间或配额已用完，打印为带 `writeFailure` 原因的 `NO_SPACE`。它写明错误所指路径所在的文件夹，或 Delorun home；临时文件夹位于另一块剩余空间更少的磁盘上时，写明临时文件夹。在只读文件系统上写入，打印为 `NOT_WRITABLE`。两者都带安装拒绝的补救方法。`EACCES` 和 `EPERM` 仍按普通报告打印，因为读取、信号或端口也会引发它们。
+
 <a id="development"></a>
 
 ## 开发
