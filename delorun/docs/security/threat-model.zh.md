@@ -316,7 +316,7 @@ Delorun 没有自己的遥测。在 CLI profile 中，DeepSeek 的会话日志�
 
 ## 变更如何保持本页成立
 
-- 改变批准、拒绝或提权的变更，在[差异台账](../../upstream-patches.json)中是一条 `security` 类条目，附带负责人的结论，并包含一项在变更前失败、变更后通过的拒绝测试（[决策](../../../.agents/notes/implemented/process/2026-11-06-delorun-never-less-safe-than-stock.zh.md)）。Delorun 对 stock 检查的豁免范围很窄，写明它覆盖的检查与情形，并置于 C16 注册表中的一个开关之后。
+- 改变批准、拒绝或提权的变更附带负责人的结论，并包含一项在变更前失败、变更后通过的拒绝测试（[决策](../../../.agents/notes/implemented/process/2026-11-06-delorun-never-less-safe-than-stock.zh.md)）。当它触及 [`security-core.yml`](../../security-core.yml) 中的路径时，由该文件生成的代码所有者会把它留给所有者审查。[差异台账](../../upstream-patches.json)仍把对上游文件的此类变更记为带摘要的 `security` 类条目，但自 `boundary` 检查退役（#160）以来，没有检查强制执行台账。Delorun 对 stock 检查的豁免范围很窄，写明它覆盖的检查与情形，并置于 C16 注册表中的一个开关之后。
 - 涉及信任边界的变更（登录、设备、中继、运行时、导出文件、更新或签名）在其 brief 中标记为 Lead，并接受逐行审查；安全路径由人类代码所有者批准（[规则](../../../AGENTS.md)）。
 - 拒绝测试针对本地替身运行，从不联系真实服务。
 - 本页与它所陈述的边界、某一方的权限或某项局限在同一次变更中修改，某次变更构建的防护也在该次变更中于本页从未构建改为已构建。

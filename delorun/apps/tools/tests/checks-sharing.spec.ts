@@ -38,13 +38,13 @@ describe('the sharing rules', () => {
   it('share an audited check and refuse one that reads history, naming the reason', () => {
     expect(policy.unshared(check('gates:package-states'))).toBeUndefined()
     expect(policy.unshared(check('gates:plugin-sentences'))).toBeUndefined()
-    expect(policy.unshared(check('boundary'))).toMatch(/^reads git history/)
+    expect(policy.unshared(check('gates:dco'))).toMatch(/^reads the range's commits/)
     expect(policy.unshared(check('typecheck:upstream'))).toMatch(/^writes the declarations/)
   })
 
   it('mark the security-class checks, and the unscoped suites, which run the security packages', () => {
     const security = Object.keys(SHARE_RULES).filter(id => policy.security(check(id)))
-    expect(security).toEqual(['boundary', 'gates:secrets', 'gates:personal-data', 'gates:infrastructure', 'gates:fundamentals', 'tests:fork', 'tests:upstream-changed'])
+    expect(security).toEqual(['gates:secrets', 'gates:personal-data', 'gates:infrastructure', 'gates:fundamentals', 'tests:fork', 'tests:upstream-changed'])
   })
 
   it('share a Delorun program\'s typecheck unless the program reads emitted declarations', () => {

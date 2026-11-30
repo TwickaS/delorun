@@ -59,8 +59,8 @@ export interface QueueHost {
 export const LIGHT_MEMORY_BYTES = 4 * 1024 ** 3
 /**
  * Whether a plan is small enough to run without taking slots: every check keeps one CPU busy and neither runs alone nor
- * only at the merge, and the checks' memory sums to at most 4 GiB, as the repository gates, the boundary check and the JSDoc
- * rules do. An empty plan is light.
+ * only at the merge, and the checks' memory sums to at most 4 GiB, as the repository gates and the JSDoc rules do. An
+ * empty plan is light.
  * @param plan - the checks the run will start.
  * @returns true when the run takes no slots.
  */

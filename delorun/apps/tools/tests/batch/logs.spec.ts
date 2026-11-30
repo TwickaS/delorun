@@ -66,7 +66,7 @@ describe('failuresOf', () => {
       { check: 'gates:dco', status: 'failed', reason: 'exit 1', logPath: 'logs/dco.log' },
       { check: 'tests:fork', status: 'failed', reason: null, logPath: 'logs/missing.log' },
       { check: 'jsdoc', status: 'failed', reason: null, logPath: null },
-      { check: 'boundary', status: 'passed', reason: null, logPath: null },
+      { check: 'gates:commits', status: 'passed', reason: null, logPath: null },
     ])).toEqual([
       { check: 'gates:dco', reason: 'exit 1', logPath: 'logs/dco.log', excerpt: ['abc1234 has no Signed-off-by'], specs: [], commits: ['abc1234'] },
       { check: 'tests:fork', reason: null, logPath: 'logs/missing.log', excerpt: [], specs: [], commits: [] },

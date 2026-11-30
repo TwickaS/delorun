@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/reference/parity-with-deepseek-harness/divergence/README.md
 /:
-  en: 7696b0772bf1930c
-  zh: 38b7d609601d54a3
+  en: 36758bbc2d59f24d
+  zh: 6cd3a9fcfd6b9545
 /divergence-index:
   en: 81bcc8170e96ce9d
   zh: 89c9738b3a881290
@@ -12,8 +12,8 @@
   en: e49567ee6e2cf256
   zh: 690a7049d70d6889
 /divergence-index/the-ledger:
-  en: 9acb4bee6bbba9cb
-  zh: 4366efca54890bae
+  en: b1d08504a4cd2496
+  zh: 917e2a4cf67084eb
 /divergence-index/classes:
   en: 39dab957a74c45d0
   zh: 1121a6881ee6042f
@@ -21,14 +21,14 @@
   en: 2cb7ea7aa9740ea0
   zh: 0e5bebbf51a3a48a
 /divergence-index/measuring-the-ledger:
-  en: 89bccde91c20dbe4
-  zh: bb273f1bc22b9545
+  en: 4aa53688ebda2b48
+  zh: cc123b14d6effeb8
 /divergence-index/divergence-budget:
-  en: d80af21a096e3e8c
-  zh: 945b987176583781
+  en: 1f5b18f26ef63aab
+  zh: 4c6f245498b1e4c0
 /divergence-index/divergence-records:
-  en: f8da37986d6e05bc
-  zh: 971f6b58abec1650
+  en: e6b1018cfe2bd517
+  zh: 28de5c02e2b41e2f
 /divergence-index/where-to-go-next:
   en: 89d2a3bc60afd8c6
   zh: 3b0ff0ad20b6bec0

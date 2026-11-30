@@ -198,7 +198,8 @@ owner-merge:
       - delorun/apps/tools/tests/security-core.integration.spec.ts
       # Runs git for every check above; a wrong file listing lets a missing path pass.
       - delorun/apps/tools/src/git.ts
-      # Compares each security-class upstream file with the digest the ledger records, for the boundary check.
+      # Compares each security-class upstream file with the digest the ledger records, for ledger-record.ts and the
+      # ledger library the retired boundary check used.
       - delorun/apps/tools/src/ledger-digests.ts
       - scripts/run-gates.ts
       - scripts/verify-*.ts
