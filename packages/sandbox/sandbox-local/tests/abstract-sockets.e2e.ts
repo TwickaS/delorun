@@ -3,16 +3,18 @@
  * open-network wrap refuse and name it, the same listener is reachable from a command that was allowed to run with the
  * risk accepted, and an `off` command cannot reach it. Linux only; on a Linux CI host without a usable bwrap the
  * suite fails instead of skipping.
+ *
+ * The cases run in [`abstract-sockets-cases.ts`](./abstract-sockets-cases.ts), which this spec starts inside a user and
+ * network namespace of its own (`unshare --user --map-current-user --net`). Abstract names belong to the network
+ * namespace, so the cases' listeners never refuse another process's open-network wrap on the same machine. Where
+ * `unshare` cannot make that namespace the cases are skipped rather than run in the host's namespace.
  */
 
-import { spawn, spawnSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
-import { createServer, type Server } from 'node:net'
-import { afterEach, describe, expect, it } from 'vitest'
-import { Context } from '@deepseek-ai/cordis'
-import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
-import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { bwrapProfileArgs } from '../src/profiles.ts'
+import type { AbstractSocketReport } from './abstract-sockets-cases.ts'
 
 const linux = process.platform === 'linux'
 const probe = linux
@@ -21,42 +23,21 @@ const probe = linux
 const bwrapUsable = probe?.status === 0
 /** CI hosts run Linux with bubblewrap, so a missing one is a failure there. */
 const required = linux && process.env['CI'] !== undefined
+/** The command that gives the cases a user and network namespace of their own. */
+const ISOLATE = ['unshare', '--user', '--map-current-user', '--net']
+const isolated = linux && spawnSync(ISOLATE[0] as string, [...ISOLATE.slice(1), 'true'], { timeout: 5_000, stdio: 'ignore' }).status === 0
 
-let ctx: Context | undefined
-let server: Server | undefined
-
-afterEach(async () => {
-  await ctx?.fiber.dispose()
-  ctx = undefined
-  await new Promise((resolve) => { if (server === undefined) resolve(undefined); else server.close(resolve) })
-  server = undefined
-})
-
-async function listenAbstract(): Promise<string> {
-  const name = `@dsh-abstract-check-${randomBytes(8).toString('hex')}`
-  server = createServer(socket => socket.end('reached\n'))
-  // A leading NUL byte makes the kernel bind an abstract name.
-  await new Promise<void>(resolve => server?.listen(`\0${name.slice(1)}`, resolve))
-  return name
+/**
+ * Run the cases in their own process, inside a user and network namespace of their own.
+ * @returns their report.
+ * @throws Error when the process fails.
+ */
+function runCases(): AbstractSocketReport {
+  const argv = [...ISOLATE, process.execPath, '--import', import.meta.resolve('tsx/esm'), fileURLToPath(new URL('./abstract-sockets-cases.ts', import.meta.url))]
+  const result = spawnSync(argv[0] as string, argv.slice(1), { encoding: 'utf8', timeout: 120_000 })
+  if (result.status !== 0) throw new Error(`the abstract-socket cases failed (${String(result.status ?? result.signal)}): ${result.stderr}`)
+  return JSON.parse(result.stdout.trim().split('\n').at(-1) ?? '') as AbstractSocketReport
 }
-
-async function sandbox(): Promise<LocalSandboxProvider> {
-  ctx = new Context()
-  await ctx.plugin(LocalSandboxProvider, {})
-  return ctx.sandbox as LocalSandboxProvider
-}
-
-async function run(policy: SandboxPolicy, program: string): Promise<string> {
-  const confined = await (await sandbox()).confine([process.execPath, '-e', program], policy)
-  return await new Promise((resolve) => {
-    const child = spawn(confined.argv[0] as string, confined.argv.slice(1), { stdio: ['ignore', 'pipe', 'inherit'] })
-    let out = ''
-    child.stdout.on('data', (chunk: Buffer) => { out += chunk.toString() })
-    child.on('close', () => { resolve(out) })
-  })
-}
-
-const connect = (name: string): string => `const s = require('node:net').connect('\\0' + ${JSON.stringify(name.slice(1))}); let out = ''; s.on('data', d => { out += d }); s.on('end', () => { process.stdout.write(out) }); s.on('error', e => { process.stdout.write('error ' + e.code + '\\n') })`
 
 describe.runIf(required)('sandbox-local: the platform must support bwrap', () => {
   it('has a usable bwrap', () => {
@@ -64,26 +45,27 @@ describe.runIf(required)('sandbox-local: the platform must support bwrap', () =>
   })
 })
 
-describe.skipIf(!bwrapUsable)('sandbox-local: the abstract socket check under real bwrap', () => {
-  const open: SandboxPolicy = { mode: 'read-only', workspaceRoot: '/' }
+describe.runIf(bwrapUsable && !isolated)('sandbox-local: the abstract socket check under real bwrap', () => {
+  it.skip('is skipped: unshare cannot make a user and network namespace here, and the cases never bind an abstract socket in the host\'s namespace', () => {})
+})
 
-  it('refuses an open-network wrap while a listener this test owns exists, and names it', async () => {
-    const name = await listenAbstract()
-    await expect((await sandbox()).confine(['true'], open)).rejects.toMatchObject({
+describe.skipIf(!bwrapUsable || !isolated)('sandbox-local: the abstract socket check under real bwrap, in a network namespace of its own', () => {
+  let report: AbstractSocketReport
+
+  beforeAll(() => { report = runCases() }, 150_000)
+
+  it('refuses an open-network wrap while a listener this test owns exists, and names it', () => {
+    expect(report.refused).toMatchObject({
       code: 'SANDBOX_UNSUPPORTED_POLICY',
-      message: expect.stringContaining(name) as string,
+      message: expect.stringContaining(report.refused.name) as string,
     })
   })
 
-  it('runs the command with the risk accepted, and the command reaches the listener', async () => {
-    const name = await listenAbstract()
-    const policy: SandboxPolicy = { ...open, network: { mode: 'host', abstractSockets: 'accepted' } }
-    expect(await run(policy, connect(name))).toBe('reached\n')
+  it('runs the command with the risk accepted, and the command reaches the listener', () => {
+    expect(report.accepted).toBe('reached\n')
   })
 
-  it('does not refuse an `off` wrap, whose network namespace cannot reach the listener', async () => {
-    const name = await listenAbstract()
-    const out = await run({ ...open, network: { mode: 'off' } }, connect(name))
-    expect(out).toBe('error ECONNREFUSED\n')
+  it('does not refuse an `off` wrap, whose network namespace cannot reach the listener', () => {
+    expect(report.off).toBe('error ECONNREFUSED\n')
   })
 })
