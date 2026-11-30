@@ -171,7 +171,7 @@ export interface Rule {
   /**
    * The directory the failing spec lives in. A run reaches it only when its explicit paths, or else its changed paths,
    * fall under it; a run that does not reports the check passed while it selects other Delorun apps' specs, and leaves
-   * the check out when it selects none, as the runner's selection does.
+   * the check out when it selects none, as the runner's selection does. The full gate, a run with neither, reaches it.
    */
   readonly scope?: string
 }
@@ -398,14 +398,16 @@ export function fakeExec(root: string, rules: readonly Rule[], options: FakeOpti
       if (['--only', '--base', '--tier'].includes(arg)) index += 1
       else if (!arg.startsWith('--')) explicit.push(relative(root, arg))
     }
-    const base = args[args.indexOf('--base') + 1]
+    const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : undefined
+    // A run with neither a base nor paths is the full gate: each named check runs over the whole tree, whatever changed.
+    const full = base === undefined && explicit.length === 0
     const paths = explicit.length > 0 ? explicit : base === undefined ? [] : git(root, ['diff', '--name-only', base, 'HEAD']).split('\n').filter(path => path.length > 0)
     const selectsApps = paths.some(path => path.startsWith('delorun/apps/'))
-    const chosen = rules.filter(rule => (ids.length === 0 || ids.includes(rule.check)) && (rule.scope === undefined || selectsApps || paths.some(path => path.startsWith(rule.scope ?? ''))))
+    const chosen = rules.filter(rule => (ids.length === 0 || ids.includes(rule.check)) && (full || rule.scope === undefined || selectsApps || paths.some(path => path.startsWith(rule.scope ?? ''))))
     const logDir = join(root, 'node_modules/.cache/delorun-checks/logs')
     mkdirSync(logDir, { recursive: true })
     const checks = chosen.map(rule => {
-      const reached = rule.scope === undefined || paths.some(path => path.startsWith(rule.scope ?? ''))
+      const reached = full || rule.scope === undefined || paths.some(path => path.startsWith(rule.scope ?? ''))
       const failed = reached && rule.fails(read)
       const logPath = `node_modules/.cache/delorun-checks/logs/${rule.check}.log`
       const log = typeof rule.log === 'function' ? rule.log() : rule.log

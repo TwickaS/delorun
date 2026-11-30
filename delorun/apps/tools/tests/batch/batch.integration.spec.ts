@@ -234,6 +234,20 @@ describe('attribution', () => {
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: other\nfeat: app\nchore: the trunk\n')
   })
 
+  it('runs a failing check by name on a candidate whose changes no longer select it, so the lane that alone selects it is found', { timeout: TIMEOUT }, () => {
+    const sandbox = makeSandbox()
+    sandbox.lane('lane/app', [{ files: { [A]: 'broken\n' }, message: 'feat: app' }])
+    sandbox.lane('lane/docs', [{ files: { 'docs/notes.md': 'notes\n' }, message: 'feat: docs' }])
+    // Only app a's changes select the check, as only the installed release's code selects the journey: a candidate
+    // without lane/app selects nothing for it, so a trial that went by the changes would be no evidence.
+    const journey: Rule = { check: 'journey', scope: 'delorun/apps/a/', fails: read => read(A) === 'broken\n', log: 'Error: the journey failed at setup\n' }
+    const { code, fake } = runIn(sandbox, start(['lane/app', 'lane/docs']), [passing, journey])
+    expect(code).toBe(0)
+    expect(report(sandbox, 'summary.md')).toContain('- lane/app: journey (removal-fixes)')
+    expect(fake.runs).toContainEqual(['--only', 'journey', '--no-cache'])
+    expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: docs\nchore: the trunk\n')
+  })
+
   it('makes every lane a suspect when the suspects do not explain a failure the trunk itself passes', { timeout: TIMEOUT }, () => {
     const sandbox = makeSandbox()
     sandbox.lane('lane/app', [{ files: { [A]: 'a2\n' }, message: 'feat: app' }])
