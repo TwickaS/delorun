@@ -297,7 +297,11 @@ async function pluginClient(home: InstalledHome, repository: string, stub: Model
           observer.observe(document.body, { childList: true, subtree: true })
           setTimeout(() => { observer.disconnect(); resolve(count) }, 2_000)
         }))
-        console.error(`edit-live: plugin-client could not click "${label}" (attempt ${String(attempt)}); ${String(mutations)} DOM mutations in 2 s`)
+        const matches = page.getByText(label, { exact: true })
+        const visible = await Promise.all((await matches.all()).map(match => match.isVisible()))
+        console.error(`edit-live: plugin-client could not click "${label}" (attempt ${String(attempt)}); ${String(mutations)} DOM mutations in 2 s; ${String(visible.length)} matches, visible: ${visible.join(',')}`)
+        clicked = await matches.locator('visible=true').first().click({ timeout: 5_000 }).then(() => true, () => false)
+        if (clicked) console.error(`edit-live: plugin-client clicked the first visible "${label}"`)
       }
     }
     if (!clicked) await navEntry.click({ force: true, timeout: 5_000 })
