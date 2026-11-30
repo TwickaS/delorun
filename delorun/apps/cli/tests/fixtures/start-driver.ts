@@ -100,8 +100,11 @@ async function disposeWhileHeld(ctx: Context, gate: ReconcileGate): Promise<void
   const unloaded = ctx.fiber.state !== before
   held = { ...held, rootUnloadedWhileReloadHeld: unloaded }
   // A dispose that did not wait goes on into the `hmr` row's teardown, which waits for the held recomposition: the gate
-  // opens only once that row is unloading, the order in which the teardown never settled (#205).
-  if (unloaded) while (hmrRow !== undefined && hmrRow.state === hmrState) await new Promise(resolve => setImmediate(resolve))
+  // opens only once that row is unloading, the order in which the teardown never settled (#205). A row that never
+  // changes state opens it after 10 seconds, past the refused start's own bound, and the line says so.
+  const deadline = performance.now() + 10_000
+  if (unloaded) while (hmrRow !== undefined && hmrRow.state === hmrState && performance.now() < deadline) await new Promise(resolve => setImmediate(resolve))
+  if (unloaded && hmrRow?.state === hmrState) held = { ...held, hmrRowNeverUnloaded: true }
   gate.release()
   await disposing
 }
