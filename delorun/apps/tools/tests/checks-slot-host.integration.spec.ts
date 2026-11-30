@@ -322,6 +322,11 @@ describe('what a run asks for', () => {
     // Temporary files on a memory file system come out of the grant, and a run keeps at least 1 GiB.
     expect(runShare(plan, { slots: 4, memoryBytes: 8 * GIB }, { ...machine, scratchBytes: 2 * GIB }).memoryBytes).toBe(6 * GIB)
     expect(runShare(plan, { slots: 4, memoryBytes: 2 * GIB }, { ...machine, scratchBytes: 2 * GIB }).memoryBytes).toBe(GIB)
+    // A runner budgeted per worker runs with no more workers than the share's memory holds (`fitRun`), not only the slots:
+    // 3 GiB holds two workers of 1.5 GiB. A grant naming no memory is fitted at its slots' share, 5.1 GiB here, so three.
+    const fork = check('tests:fork', { command: ['vitest', '--maxWorkers=8'], cpus: 8, memoryBytes: 12 * GIB, budget: { memoryGiB: 1.5, perWorker: true } })
+    expect(runShare([fork], { slots: 6, memoryBytes: 3 * GIB }, machine).plan[0]).toMatchObject({ command: ['vitest', '--maxWorkers=2'], cpus: 2, memoryBytes: 3 * GIB })
+    expect(runShare([fork], { slots: 16, memoryBytes: 0 }, machine).plan[0]).toMatchObject({ command: ['vitest', '--maxWorkers=3'], cpus: 3 })
   })
 })
 
