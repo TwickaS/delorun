@@ -213,7 +213,16 @@ describe('the checks workflow on the self-hosted runner', () => {
     const context = { github: { repository: 'TwickaS/delorun' } }
     expect(evaluate("${{ github.repository == 'twickas/delorun' && 'self-hosted' || 'ubuntu-latest' }}", context)).toBe('self-hosted')
     expect(() => evaluate("${{ github.repository_owner == 'twickas' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow(/repository_owner/u)
-    expect(() => evaluate("${{ runner.os == 'linux' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow()
+    // The expression runs in its own realm, so its ReferenceError is matched by message, not by class.
+    expect(() => evaluate("${{ runner.os == 'linux' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow(/runner is not defined/u)
+    expect(() => evaluate("${{ github['repository_owner'] == 'twickas' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow(/repository_owner/u)
+  })
+
+  it('refuses an expression that calls a function the spec does not model', () => {
+    const context = { github: { repository: 'TwickaS/delorun' } }
+    for (const call of ["contains(github.repository, 'delorun')", "startsWith(github.repository, 'twickas')", "endsWith(github.repository, 'delorun')", "format('{0}', github.repository) == 'twickas/delorun'", "join(github.repository) == 'twickas/delorun'", 'toJSON(github)', "hashFiles('**') != ''", 'success()', 'always()', 'failure()', 'cancelled()']) {
+      expect(() => evaluate(`\${{ ${call} && 'self-hosted' || 'ubuntu-latest' }}`, context), call).toThrow(/is not defined/u)
+    }
   })
 
   it('skips a run from a fork or from Dependabot that leaves the job as it is', () => {
