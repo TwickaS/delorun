@@ -276,19 +276,19 @@
       "path": "packages/boot/app-boot/README.i18n.yaml",
       "class": "security",
       "reason": "Re-records the `/use-this-package/profiles` section hashes of both README sides after the `.env` refusal bullet changed in each, so the bilingual pairing gate reports the pair consistent. Lead verdict (2026-11-11): kept; re-recorded translation hashes for the home `.env` bullet. Lead verdict (2026-11-11): kept; re-recorded section hashes of both sides for the `PATHEXT` and `COMSPEC` bullet. Lead verdict (2026-11-13): kept; re-recorded section hashes of both sides for the bullet that adds the loader, OpenSSL, C library and Node data names.",
-      "sha256": "047e5e87534c204477eb1c6d8f9ab310af77e8bd76853edc6b980d4f334f0f63"
+      "sha256": "018095e2e8a04a8e440a54f5fecc7bf8b415c5d94843a425562469d036dd7ec6"
     },
     {
       "path": "packages/boot/app-boot/README.md",
       "class": "security",
-      "reason": "Documents the Harness-home `.env` refusal beside the existing layer rules: the file must be the user's own owner-only regular file, and the bullet names the `chmod 600` fix. The refused names include `PATHEXT` and `COMSPEC`. Lead verdict (2026-11-11): kept; the home `.env` bullet adds `PATHEXT` and `COMSPEC` to the names a discovered file may not set, matching `BOOTSTRAP_NAMES`. Lead verdict (2026-11-13): kept; the bullet also names `LD_*`, `OPENSSL_CONF`, `GCONV_PATH` and Node's ICU data among the names a discovered file may not set, matching `BOOTSTRAP_NAMES` and `BOOTSTRAP_PREFIXES`. The profile launch data names `bootRead`, the boot's reading of the files HMR watches, and `readBootProfilePatches()` (#209).",
-      "sha256": "da7f75110364f58a094c8dbf84b4669d6be948401e58713ae8aead5dbf14defb"
+      "reason": "Documents the Harness-home `.env` refusal beside the existing layer rules: the file must be the user's own owner-only regular file, and the bullet names the `chmod 600` fix. The refused names include `PATHEXT` and `COMSPEC`. Lead verdict (2026-11-11): kept; the home `.env` bullet adds `PATHEXT` and `COMSPEC` to the names a discovered file may not set, matching `BOOTSTRAP_NAMES`. Lead verdict (2026-11-13): kept; the bullet also names `LD_*`, `OPENSSL_CONF`, `GCONV_PATH` and Node's ICU data among the names a discovered file may not set, matching `BOOTSTRAP_NAMES` and `BOOTSTRAP_PREFIXES`. The profile launch data names `bootRead`, the boot's reading of the files HMR watches, and `readBootProfilePatches()` (#209). It also names `onlyBundles`, the bundles a launcher kept, the only ones `readBundlePatches()` reads (#237).",
+      "sha256": "0c1cbc884030ceed4c671c720b4e4e5617638033a59a88e64b12229f599dde0a"
     },
     {
       "path": "packages/boot/app-boot/README.zh.md",
       "class": "security",
-      "reason": "The Chinese counterpart of the Harness-home `.env` refusal bullet. Lead verdict (2026-11-11): kept; the Chinese twin of the home `.env` refusal bullet. Lead verdict (2026-11-11): kept; the Chinese twin of the bullet that adds `PATHEXT` and `COMSPEC`. Lead verdict (2026-11-13): kept; the Chinese twin of the bullet that adds the loader, OpenSSL, C library and Node data names. The profile launch data names `bootRead`, the boot's reading of the files HMR watches, and `readBootProfilePatches()` (#209).",
-      "sha256": "6411ba1592884c3720aefd5d08e8807c2f49003998d8846b25bb008d8c144d01"
+      "reason": "The Chinese counterpart of the Harness-home `.env` refusal bullet. Lead verdict (2026-11-11): kept; the Chinese twin of the home `.env` refusal bullet. Lead verdict (2026-11-11): kept; the Chinese twin of the bullet that adds `PATHEXT` and `COMSPEC`. Lead verdict (2026-11-13): kept; the Chinese twin of the bullet that adds the loader, OpenSSL, C library and Node data names. The profile launch data names `bootRead`, the boot's reading of the files HMR watches, and `readBootProfilePatches()` (#209). It also names `onlyBundles`, the bundles a launcher kept, the only ones `readBundlePatches()` reads (#237).",
+      "sha256": "f93112f01bbc9f3fa6edd8f174e5045b8e8ffb96a4df3f4d14c4007988bd779e"
     },
     {
       "path": "packages/boot/app-boot/src/index.ts",
@@ -1878,7 +1878,7 @@
       "path": "apps/cli/src/profile-boot.ts",
       "class": "delorun-feature",
       "feature": "home-process-signals",
-      "reason": "runProfile's optional signals and failLoud flags, both true by default, let a caller that owns the process's termination signals and its last-resort error handler boot a profile without the per-run SIGTERM and SIGINT handlers and fail-loud listeners, so one handler of each serves the process across several Host boots in it. The optional `prepare` callback receives the root context before the first config-tree entry mounts, so a caller's listeners, such as Delorun's refusal of a secret-role value (C1), also see the edits plugins save while the profile boots; without it boot is unchanged. The boot's patches come from app-boot's `readBootProfilePatches`, and what it read goes into `profileContext.bootRead`, so hot reload's first report of unchanged files recomposes nothing (#209)."
+      "reason": "runProfile's optional signals and failLoud flags, both true by default, let a caller that owns the process's termination signals and its last-resort error handler boot a profile without the per-run SIGTERM and SIGINT handlers and fail-loud listeners, so one handler of each serves the process across several Host boots in it. The optional `prepare` callback receives the root context before the first config-tree entry mounts, so a caller's listeners, such as Delorun's refusal of a secret-role value (C1), also see the edits plugins save while the profile boots; without it boot is unchanged. The boot's patches come from app-boot's `readBootProfilePatches`, and what it read goes into `profileContext.bootRead`, so hot reload's first report of unchanged files recomposes nothing (#209). `ResolvedProfileRuntime` gains the optional `onlyBundles`, which the runner puts in `profileContext.onlyBundles`, so a launcher that boots a subset of the profile's bundles, as Delorun's safe mode does, keeps every recomposition to that subset (#237)."
     },
     {
       "path": "packages/sandbox/sandbox-local/src/seccomp.ts",
@@ -3726,7 +3726,7 @@
       "path": "packages/boot/app-boot/src/profile-context.ts",
       "class": "generic-fix",
       "feature": "profile-boot-read",
-      "reason": "`ProfileContext` gains the optional `bootRead`, the bundle list and both user patch files as the boot read them, and `readBootProfilePatches` returns the boot's patches together with that reading, reading the home patch once; `readProfilePatches` is unchanged. Hot reload compares its watchers' first reports with it, so an unchanged start no longer recomposes the profile about two seconds in (#209). Offer upstream."
+      "reason": "`ProfileContext` gains the optional `bootRead`, the bundle list and both user patch files as the boot read them, and `readBootProfilePatches` returns the boot's patches together with that reading, reading the home patch once; `readProfilePatches` is unchanged. Hot reload compares its watchers' first reports with it, so an unchanged start no longer recomposes the profile about two seconds in (#209). Offer upstream. `ProfileContext` also gains the optional `onlyBundles`, the bundles a launcher that boots a subset kept, and `readBundlePatches` reads layers only from those, whichever profile it is given, so no composition from the context, hot reload's recomposition, Plugin Manager's or Config Editor's included, brings back a bundle a safe-mode start left out or loads one added since (#237)."
     },
     {
       "path": "packages/boot/app-boot/src/profile.ts",

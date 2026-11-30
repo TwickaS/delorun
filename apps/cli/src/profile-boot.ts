@@ -241,6 +241,8 @@ export interface ResolvedProfileRuntime {
   profile: Profile
   /** Absolute package.json path of the application's dsh installation. */
   installAnchor: string
+  /** The only bundles the Host composes from, at boot and at every recomposition, when the launcher left some out. */
+  onlyBundles?: readonly string[]
 }
 
 /** Options for {@link runProfile}. */
@@ -353,6 +355,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
       startedBundles: composed.profile.layers.map(layer => layer.packageName),
       cwd: process.cwd(), home: resolveDshHome(),
       overlays: composed.overlays, telemetryDisabledEnv: process.env.DSH_TELEMETRY_DISABLED,
+      ...(options.resolvedProfile?.onlyBundles === undefined ? {} : { onlyBundles: options.resolvedProfile.onlyBundles }),
     }
     // What the boot read goes to hot reload, whose watchers' first report of unchanged files then recomposes nothing.
     const { patches, read } = readBootProfilePatches(NAME, launch, composed.profile)

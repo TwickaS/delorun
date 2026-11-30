@@ -22,6 +22,7 @@ import {
   PROFILE_COMPATIBILITY_FILENAME,
   PROFILE_PATCH_FILENAME,
   readBootProfilePatches,
+  readBundlePatches,
   readProfileManifest,
   readProfilePatches,
   removeLinkProjections,
@@ -250,6 +251,28 @@ it('reads the boot\'s patches together with the watched files exactly as it read
   expect(present.read).toEqual({ bundles: ['base'], profilePatch: profileText, homePatch: homeText })
   expect(composeEntries([present.patches]).find(row => row.id === 'probe')?.config).toEqual({ value: 'home' })
   expect(readBootProfilePatches('test', context, loadProfileDirectory('test', dir, installAnchor, { userLayer: false })).read).toBeUndefined()
+})
+
+it('reads only the bundles a launcher kept, from a supplied profile and from the current files alike', () => {
+  const home = tmp()
+  const installAnchor = stageInstallation({
+    kept: { patch: '- insert:\n  - id: kept-row\n    name: kept\n' },
+    left: { patch: '- insert:\n  - id: left-row\n    name: left\n' },
+  })
+  const dir = resolveProfileDir('test', home)
+  initProfile(dir, ['kept', 'left'])
+  const loaded = loadProfileDirectory('test', dir, installAnchor)
+  const context = {
+    name: 'test', dir, patchPath: loaded.patchPath, installAnchor, home, cwd: home,
+    startedBundles: ['kept'], overlays: [], telemetryDisabledEnv: undefined,
+  }
+  const ids = (patches: readonly { insert?: readonly { id?: string }[] }[]) =>
+    patches.flatMap(patch => patch.insert ?? []).map(row => row.id)
+  expect(ids(readBundlePatches('test', context))).toEqual(['kept-row', 'left-row'])
+  const kept = { ...context, onlyBundles: ['kept'] }
+  expect(ids(readBundlePatches('test', kept))).toEqual(['kept-row'])
+  expect(ids(readBundlePatches('test', kept, loaded))).toEqual(['kept-row'])
+  expect(composeEntries([readProfilePatches('test', kept)]).map(row => row.id)).not.toContain('left-row')
 })
 
 describe('initProfile', () => {
