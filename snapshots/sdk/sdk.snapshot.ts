@@ -153,6 +153,12 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     environment: { DSH_PERMISSION_MODE: 'workspace-write' },
     patches: [fileURLToPath(new URL('./approval/runtime.cordis.yml', import.meta.url))],
   },
+  'background-wait-steer': {
+    patches: [fileURLToPath(new URL('./background-wait-steer/runtime.cordis.yml', import.meta.url))],
+  },
+  'bash-tool': {
+    patches: [fileURLToPath(new URL('./bash-tool/runtime.cordis.yml', import.meta.url))],
+  },
 
   'desktop-context': {
     expectedFinalResponse: 'SDK snapshot OK',

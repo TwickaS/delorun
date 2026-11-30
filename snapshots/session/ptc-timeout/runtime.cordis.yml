@@ -7,3 +7,9 @@
 - insert:
     - id: ptc-pending-tool-fixture
       name: './pending-tool.mjs'
+
+# Each confined command gets a network namespace of its own, so an abstract Unix socket on the host does not refuse it;
+# no command of this scenario reaches the network.
+- insert:
+    - id: sandbox-network-off
+      name: '../sandbox-network-off.mjs'
