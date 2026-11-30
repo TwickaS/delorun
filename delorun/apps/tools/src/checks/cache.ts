@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { git } from '../git.ts'
-import type { Check, GateTier } from './plan.ts'
+import { WORKER_OPTIONS, type Check, type GateTier } from './plan.ts'
 import type { SharedStore } from './shared-cache.ts'
 import type { SharingPolicy } from './sharing.ts'
 import { commandFor, type Unit } from './units.ts'
@@ -235,6 +235,15 @@ export function keyedEnvironment(env: NodeJS.ProcessEnv, root: string): Array<[s
 }
 
 /**
+ * A command without its worker count ({@link WORKER_OPTIONS}), so a pass stored at one count serves a run at another.
+ * @param command - the check's command.
+ * @returns the command less any worker-count argument.
+ */
+function withoutWorkerCount(command: readonly string[]): string[] {
+  return command.filter(arg => !WORKER_OPTIONS.some(option => arg.startsWith(option)))
+}
+
+/**
  * The pass cache over a directory: one `<id>.json` per check, holding its id and the key of its last pass, and the
  * machine-wide store when the run shares.
  * @param options - the repository, the directory, the environment, the versions a key records and the sharing.
@@ -290,10 +299,10 @@ export function createPassCache(options: PassCacheOptions): PassCache {
   return {
     keyOf(check) {
       if (check.inputs === undefined || check.inputs.length === 0) return undefined
-      return keyFrom(check, check.id, check.inputs, check.command.filter(arg => !arg.startsWith('--maxWorkers=')), check.history === true)
+      return keyFrom(check, check.id, check.inputs, withoutWorkerCount(check.command), check.history === true)
     },
     unitKey(check, unit) {
-      const command = commandFor(check, []).filter(arg => !arg.startsWith('--maxWorkers='))
+      const command = withoutWorkerCount(commandFor(check, []))
       return keyFrom(check, unitId(check, unit), unit.inputs, command, unit.local === true)
     },
     lookupUnit(check, unit, key) {

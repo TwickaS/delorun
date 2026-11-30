@@ -230,6 +230,14 @@ describe('the pass cache', () => {
     expect(cachedFlags(await runWith(root, plan, undefined))).toEqual([['a', false], ['b', false], ['c', false]])
   })
 
+  it('keys a check without its worker count, in either runner\'s option, but with the rest of its command', () => {
+    const cache = cacheFor(root)
+    const keyed = (...args: string[]) => cache.keyOf(markedCheck('w', join(markers, 'w'), { inputs: ['src/**'], command: ['runner', 'run', ...args] }))
+    for (const option of ['--maxWorkers=', '--workers=']) expect(keyed(`${option}2`), option).toBe(keyed(`${option}8`))
+    expect(keyed('--workers=2')).toBe(keyed())
+    expect(keyed('--project=a')).not.toBe(keyed('--project=b'))
+  })
+
   it('computes no key for a check whose inputs are empty, so it always runs', () => {
     expect(cacheFor(root).keyOf(markedCheck('empty', join(markers, 'empty'), { inputs: [] }))).toBeUndefined()
   })

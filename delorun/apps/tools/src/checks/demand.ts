@@ -17,7 +17,7 @@
  * @module @delorun/tools/checks/demand
  */
 import type { PassCache } from './cache.ts'
-import type { Check } from './plan.ts'
+import { WORKER_OPTIONS, type Check } from './plan.ts'
 import type { SlotBudget, SlotDemand, SlotNeed } from './slots.ts'
 import { isForkSuite, type WithUnits } from './units.ts'
 
@@ -76,9 +76,6 @@ export function withoutIdleNeeds<T extends Check & { readonly reason: string }>(
   const dropped = new Set(plan.filter(check => !kept.includes(check)).map(check => check.id))
   return kept.map(check => check.needs.some(need => dropped.has(need)) ? { ...check, needs: check.needs.filter(need => !dropped.has(need)) } : check)
 }
-
-/** The command-line options by which a test runner takes its worker count: Vitest's, and the moved-clock runner's. */
-const WORKER_OPTIONS = ['--maxWorkers=', '--workers='] as const
 
 /**
  * The option by which a check's runner takes its worker count, when its command has one.
