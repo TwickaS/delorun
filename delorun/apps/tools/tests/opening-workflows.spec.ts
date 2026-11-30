@@ -1,7 +1,6 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { runInNewContext } from 'node:vm'
 import * as yaml from 'js-yaml'
 import { describe, expect, it } from 'vitest'
 import { classify, KEPT, KEPT_CI_JOBS, keepJobs, REMOVED, workflowFiles } from '../src/opening/workflows.ts'
@@ -129,36 +128,241 @@ function step(name: string): Record<string, unknown> {
   return found
 }
 
+/** A value of GitHub's expression language. */
+type ExpressionValue = null | boolean | number | string | readonly ExpressionValue[] | { readonly [key: string]: ExpressionValue }
+
+/** A parsed expression. */
+type ExpressionNode =
+  | { readonly kind: 'literal'; readonly value: ExpressionValue }
+  | { readonly kind: 'context'; readonly name: string }
+  | { readonly kind: 'property'; readonly of: ExpressionNode; readonly key: ExpressionNode }
+  | { readonly kind: 'call'; readonly name: string; readonly args: readonly ExpressionNode[] }
+  | { readonly kind: 'not'; readonly operand: ExpressionNode }
+  | { readonly kind: 'binary'; readonly operator: '&&' | '||' | '==' | '!='; readonly left: ExpressionNode; readonly right: ExpressionNode }
+
 /**
- * A view of a value with every string in lower case, objects included as they are read. Reading a property the value does
- * not have throws, so an expression that reads any context the spec does not model fails rather than seeing `undefined`.
- * @param value - a context value.
- * @returns the value, lower-cased.
+ * Split an expression into tokens: string and number literals, names, and the operators the spec models.
+ * @param source - the expression, without `${{ }}`.
+ * @returns the tokens; any other character throws.
  */
-function lowered(value: unknown): unknown {
-  if (typeof value === 'string') return value.toLowerCase()
-  if (typeof value === 'object' && value !== null) {
-    return new Proxy(value, {
-      get: (target, key) => {
-        if (typeof key === 'string' && !Reflect.has(target, key)) throw new Error(`the expression reads ${key}, which the spec does not model`)
-        return lowered(Reflect.get(target, key))
-      },
-    })
+function expressionTokens(source: string): { readonly kind: 'string' | 'number' | 'name' | 'operator'; readonly text: string }[] {
+  const out: { kind: 'string' | 'number' | 'name' | 'operator'; text: string }[] = []
+  let at = 0
+  while (at < source.length) {
+    const rest = source.slice(at)
+    const match = /^\s+/u.exec(rest) ?? /^'(?:[^']|'')*'/u.exec(rest) ?? /^\d+(?:\.\d+)?/u.exec(rest) ?? /^[A-Za-z_][A-Za-z0-9_-]*/u.exec(rest) ?? /^(?:==|!=|&&|\|\||[!().[\],])/u.exec(rest)
+    if (match === null) throw new Error(`the spec does not model the expression text ${rest.slice(0, 12)}`)
+    const text = match[0]
+    at += text.length
+    if (/^\s/u.test(text)) continue
+    if (text.startsWith("'")) out.push({ kind: 'string', text: text.slice(1, -1).replaceAll("''", "'") })
+    else if (/^\d/u.test(text)) out.push({ kind: 'number', text })
+    else if (/^[A-Za-z_]/u.test(text)) out.push({ kind: 'name', text })
+    else out.push({ kind: 'operator', text })
   }
-  return value
+  return out
 }
 
 /**
- * Evaluate a GitHub expression made only of context values, string literals, `fromJSON`, `==`, `!=`, `&&`, `||` and
- * parentheses, which JavaScript reads the same way. GitHub compares strings ignoring case, so every string literal and
- * context string is read in lower case; a string the expression selects comes back in lower case too.
+ * Parse an expression with GitHub's precedence: `!`, then `==` and `!=`, then `&&`, then `||`.
+ * @param source - the expression, without `${{ }}`.
+ * @returns the parsed expression; any other operator or a trailing token throws.
  */
-function evaluate(expression: string, context: Record<string, unknown>): unknown {
-  const script = expression.trim().replace(/^\$\{\{([\s\S]*)\}\}$/u, '$1')
-    .replace(/'([^']*)'/gu, (_literal, text: string) => `'${text.toLowerCase()}'`)
-    .replaceAll(' == ', ' === ').replaceAll(' != ', ' !== ')
-  const values = Object.fromEntries(Object.entries(context).map(([key, value]) => [key, lowered(value)]))
-  return runInNewContext(script, { fromJSON: JSON.parse, ...values }, { timeout: 1000 })
+function parseExpression(source: string): ExpressionNode {
+  const list = expressionTokens(source)
+  let at = 0
+  const isOperator = (text: string): boolean => list[at]?.kind === 'operator' && list[at]?.text === text
+  const expect = (text: string): void => {
+    if (!isOperator(text)) throw new Error(`expected ${text} in ${source}`)
+    at += 1
+  }
+  const binary = (operators: readonly ('&&' | '||' | '==' | '!=')[], next: () => ExpressionNode) => (): ExpressionNode => {
+    let left = next()
+    for (let operator = operators.find(isOperator); operator !== undefined; operator = operators.find(isOperator)) {
+      at += 1
+      left = { kind: 'binary', operator, left, right: next() }
+    }
+    return left
+  }
+  const primary = (): ExpressionNode => {
+    const token = list[at]
+    if (token === undefined) throw new Error(`the expression ${source} ends early`)
+    at += 1
+    let node: ExpressionNode
+    if (token.kind === 'string') node = { kind: 'literal', value: token.text }
+    else if (token.kind === 'number') node = { kind: 'literal', value: Number(token.text) }
+    else if (token.kind === 'name' && ['true', 'false', 'null'].includes(token.text)) node = { kind: 'literal', value: token.text === 'null' ? null : token.text === 'true' }
+    else if (token.kind === 'name' && isOperator('(')) {
+      at += 1
+      const args: ExpressionNode[] = []
+      while (!isOperator(')')) {
+        if (args.length > 0) expect(',')
+        args.push(or())
+      }
+      at += 1
+      node = { kind: 'call', name: token.text, args }
+    } else if (token.kind === 'name') node = { kind: 'context', name: token.text }
+    else if (token.text === '(') {
+      node = or()
+      expect(')')
+    } else if (token.text === '!') return { kind: 'not', operand: primary() }
+    else throw new Error(`the spec does not model ${token.text} in ${source}`)
+    for (;;) {
+      if (isOperator('.')) {
+        at += 1
+        const key = list[at]
+        if (key?.kind !== 'name') throw new Error(`expected a property name in ${source}`)
+        at += 1
+        node = { kind: 'property', of: node, key: { kind: 'literal', value: key.text } }
+      } else if (isOperator('[')) {
+        at += 1
+        const key = or()
+        expect(']')
+        node = { kind: 'property', of: node, key }
+      } else return node
+    }
+  }
+  const equality = binary(['==', '!='], primary)
+  const and = binary(['&&'], equality)
+  const or = binary(['||'], and)
+  const tree = or()
+  if (at !== list.length) throw new Error(`the expression ${source} has text after its end`)
+  return tree
+}
+
+/** GitHub's truth: `false`, `0`, `-0`, `''`, `null` and `NaN` are false, everything else true. */
+function truthy(value: ExpressionValue): boolean {
+  return !(value === null || value === false || value === 0 || value === '' || (typeof value === 'number' && Number.isNaN(value)))
+}
+
+/** GitHub's number for a value of another type: `null` is 0, a boolean 0 or 1, a string its number (`''` is 0), else NaN. */
+function expressionNumber(value: ExpressionValue): number {
+  if (value === null) return 0
+  if (typeof value === 'boolean') return value ? 1 : 0
+  if (typeof value === 'number') return value
+  if (typeof value === 'string') return value.trim() === '' ? 0 : Number(value)
+  return Number.NaN
+}
+
+/** GitHub's `==`: strings ignoring case, objects and arrays by identity, and values of two types as numbers. */
+function expressionEqual(left: ExpressionValue, right: ExpressionValue): boolean {
+  if (typeof left === 'string' && typeof right === 'string') return left.toLowerCase() === right.toLowerCase()
+  if (typeof left === 'object' && typeof right === 'object') return left === right
+  if (typeof left === typeof right) return left === right
+  return expressionNumber(left) === expressionNumber(right)
+}
+
+/**
+ * Evaluate a parsed expression against a context, short-circuiting `&&` and `||` as GitHub does. A read of a name or
+ * property the context does not have, a property of anything but an object or array index, and any function but
+ * `fromJSON` throw: the spec models GitHub's semantics only for what its pinned expressions use.
+ */
+function runExpression(node: ExpressionNode, context: Readonly<Record<string, ExpressionValue>>): ExpressionValue {
+  switch (node.kind) {
+    case 'literal': return node.value
+    case 'context':
+      if (!Object.hasOwn(context, node.name)) throw new Error(`the expression reads ${node.name}, which the spec does not model`)
+      return context[node.name]!
+    case 'property': {
+      const of = runExpression(node.of, context)
+      const key = String(runExpression(node.key, context))
+      if (typeof of !== 'object' || of === null) throw new Error(`the expression reads ${key} of ${of === null ? 'null' : `a ${typeof of}`}, which the spec does not model`)
+      if ((Array.isArray(of) && !/^\d+$/u.test(key)) || !Object.hasOwn(of, key)) throw new Error(`the expression reads ${key}, which the spec does not model`)
+      return (of as Readonly<Record<string, ExpressionValue>>)[key]!
+    }
+    case 'call': {
+      if (node.name !== 'fromJSON' || node.args.length !== 1) throw new Error(`the expression calls ${node.name}, which the spec does not model`)
+      const text = runExpression(node.args[0]!, context)
+      if (typeof text !== 'string') throw new Error('fromJSON takes a string')
+      return JSON.parse(text) as ExpressionValue
+    }
+    case 'not': return !truthy(runExpression(node.operand, context))
+    case 'binary': {
+      const left = runExpression(node.left, context)
+      if (node.operator === '&&') return truthy(left) ? runExpression(node.right, context) : left
+      if (node.operator === '||') return truthy(left) ? left : runExpression(node.right, context)
+      const equal = expressionEqual(left, runExpression(node.right, context))
+      return node.operator === '==' ? equal : !equal
+    }
+  }
+}
+
+/**
+ * Evaluate a GitHub expression, with or without `${{ }}` around it.
+ * @param expression - the text of a job's `if` or `runs-on`.
+ * @param context - the contexts the expression may read.
+ * @returns its value under GitHub's semantics.
+ */
+function evaluate(expression: string, context: Readonly<Record<string, ExpressionValue>>): ExpressionValue {
+  const text = expression.trim()
+  const wrapped = /^\$\{\{([\s\S]*)\}\}$/u.exec(text)
+  if (wrapped === null && text.includes('${{')) throw new Error(`the spec does not model text around an expression: ${text}`)
+  return runExpression(parseExpression(wrapped === null ? text : wrapped[1]!), context)
+}
+
+/** Upstream's runner expression in `ci.yml`, which picks a self-hosted pool only in upstream's repository. */
+const upstreamRunner = (blacksmith: string, pool: string): string => normalised(`\${{ github.repository == 'deepseek-ai/deepseek-harness' && (
+  vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && '${blacksmith}' || vars.DSH_CI_FAILOVER_LINUX == 'selfhosted'
+  && github.event.pull_request.user.login != 'dependabot[bot]' && fromJSON('["self-hosted", "linux", "x64", "vm-backup"]') || ${pool}
+  ) || 'ubuntu-latest' }}`)
+
+/**
+ * The exact runner text of every job outside `checks.yml`, whitespace normalised. A change to any of them fails the spec
+ * until a reviewer reads it and updates this list, so no expression the spec has not seen reaches the evaluator.
+ */
+const RUNS_ON_PINS: Readonly<Record<string, string>> = {
+  'ci.yml node-24': upstreamRunner('blacksmith-8vcpu-ubuntu-2404', "'dsh-ubuntu-24-04-16core'"),
+  'ci.yml node-24-lint': upstreamRunner('blacksmith-8vcpu-ubuntu-2404', "'dsh-ubuntu-24-04-16core'"),
+  'ci.yml all-checks-passed': upstreamRunner('blacksmith-4vcpu-ubuntu-2404', "'ubuntu-latest'"),
+  'expected-filenames.yml expected-filenames': "${{ vars.DSH_CI_FAILOVER_LINUX == 'blacksmith' && 'blacksmith-4vcpu-ubuntu-2404' || 'ubuntu-latest' }}",
+  'gates.yml gates': 'ubuntu-latest',
+}
+
+/** The hosted runners a job may select in this repository, where it is not just `ubuntu-latest`. */
+const HOSTED_RUNNERS: Readonly<Record<string, readonly string[]>> = {
+  'expected-filenames.yml expected-filenames': ['ubuntu-latest', 'blacksmith-4vcpu-ubuntu-2404'],
+}
+
+/** The checks job's guard, whitespace normalised. */
+const GUARD_PIN = "github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]'"
+
+/** A text with each run of whitespace made one space, and none at either end. */
+function normalised(text: string): string {
+  return text.replace(/\s+/gu, ' ').replace(/\( /gu, '(').replace(/ \)/gu, ')').trim()
+}
+
+/**
+ * Every context a pinned expression is evaluated in: this repository, upstream's and a fork's; a login of someone,
+ * Dependabot and a maintainer as the pull request's author and as the actor; a head branch in the repository or in a
+ * fork; each event the workflow runs on; and each value the expression compares a repository variable with, or unset.
+ * @param text - the expression.
+ * @param events - the events its workflow runs on, of `pull_request` and `push`.
+ * @returns the contexts.
+ */
+function matrix(text: string, events: readonly string[]): Record<string, ExpressionValue>[] {
+  const compared = new Map<string, Set<string>>()
+  for (const [, key, value] of text.matchAll(/\bvars\.([A-Z0-9_]+) == '([^']*)'/gu)) compared.set(key!, new Set([...compared.get(key!) ?? [], value!, '']))
+  let variables: Record<string, string>[] = [{}]
+  for (const [key, values] of compared) variables = variables.flatMap(set => [...values].map(value => ({ ...set, [key]: value })))
+  const logins = ['someone', 'dependabot[bot]', 'a-maintainer']
+  const contexts: Record<string, ExpressionValue>[] = []
+  for (const repository of ['TwickaS/delorun', 'deepseek-ai/deepseek-harness', 'someone/delorun']) {
+    for (const actor of logins) {
+      for (const eventName of events) {
+        const heads = eventName === 'pull_request' ? [repository, 'a-fork/delorun'] : [undefined]
+        const authors = eventName === 'pull_request' ? logins : [undefined]
+        for (const head of heads) {
+          for (const author of authors) {
+            const event = head === undefined || author === undefined
+              ? { before: '0'.repeat(40), after: '1'.repeat(40) }
+              : { pull_request: { head: { repo: { full_name: head } }, user: { login: author } } }
+            for (const vars of variables) contexts.push({ github: { repository, actor, event_name: eventName, event }, vars })
+          }
+        }
+      }
+    }
+  }
+  return contexts
 }
 
 describe('the checks workflow on the self-hosted runner', () => {
@@ -184,63 +388,76 @@ describe('the checks workflow on the self-hosted runner', () => {
     expect(job['runs-on']).toEqual(['self-hosted', 'linux', 'x64', 'delorun'])
   })
 
-  it('runs every other job on a hosted runner: an allow-list of the runners each expression can select here', () => {
-    // GitHub routes a job by any label, so the check names the runners allowed, not the labels refused.
-    const allowed = (name: string) => name === 'expected-filenames.yml' ? ['ubuntu-latest', 'blacksmith-4vcpu-ubuntu-2404'] : ['ubuntu-latest']
-    const settings = ['', 'selfhosted', 'blacksmith', 'delorun', '["self-hosted","delorun"]', '{"group":"delorun"}']
+  it("pins every other job's runner text, so no expression reaches the evaluator unread", () => {
+    const found: Record<string, string> = {}
     for (const name of workflowFiles(workflowDirectory).filter(file => file !== 'checks.yml')) {
       const jobs = record(loadWorkflow(readFileSync(join(workflowDirectory, name), 'utf8'), name).jobs, `${name} jobs`)
       for (const [key, value] of Object.entries(jobs)) {
         const job = record(value, `${name} ${key}`)
         expect(job, `${name} ${key} calls a reusable workflow`).not.toHaveProperty('uses')
-        const runsOn = job['runs-on']
-        expect(typeof runsOn, `${name} ${key} runs-on is a string`).toBe('string')
-        const text = String(runsOn)
-        expect(text, `${name} ${key} picks its runner from a matrix`).not.toMatch(/\bmatrix\b/u)
-        // A repository variable may only be compared with a literal; it never supplies the runner itself.
-        expect(text.replace(/\bvars\.[A-Z0-9_]+ == '[^']*'/gu, ''), `${name} ${key} takes its runner from a variable`).not.toMatch(/\bvars\b/u)
-        const event = { pull_request: { user: { login: 'someone' } } }
-        for (const setting of settings) {
-          const vars = new Proxy({}, { get: () => setting, has: () => true })
-          const selected = text.startsWith('${{') ? evaluate(text, { github: { repository: 'TwickaS/delorun', event }, vars }) : text
-          expect(allowed(name), `${name} ${key} with every variable '${setting}'`).toContain(selected)
-        }
+        expect(typeof job['runs-on'], `${name} ${key} runs-on is a string`).toBe('string')
+        found[`${name} ${key}`] = normalised(String(job['runs-on']))
+      }
+    }
+    const message = 'a runner text changed: a reviewer must read the change and update RUNS_ON_PINS in this spec'
+    expect(Object.keys(found).sort(), message).toEqual(Object.keys(RUNS_ON_PINS).sort())
+    for (const [job, text] of Object.entries(found)) expect(text, `${job}: ${message}`).toBe(RUNS_ON_PINS[job])
+  })
+
+  it('runs every other job on a hosted runner here, for every repository, login, event and compared variable', () => {
+    for (const [job, text] of Object.entries(RUNS_ON_PINS)) {
+      const name = job.split(' ')[0]!
+      const on = loadWorkflow(readFileSync(join(workflowDirectory, name), 'utf8'), name).on
+      const events = ['pull_request', 'push'].filter(event => isRecord(on) ? event in on : on === event)
+      expect(events.length, `${job} has a modelled trigger`).toBeGreaterThan(0)
+      // A repository variable is only ever compared with a literal; it never supplies the runner itself.
+      expect(text.replace(/\bvars\.[A-Z0-9_]+ == '[^']*'/gu, ''), `${job} takes its runner from a variable`).not.toMatch(/\bvars\b/u)
+      for (const context of matrix(text, events)) {
+        const selected = text.startsWith('${{') ? evaluate(text, context) : text
+        const github = record(context.github, 'github')
+        if (github.repository === 'TwickaS/delorun') expect(HOSTED_RUNNERS[job] ?? ['ubuntu-latest'], `${job} in ${JSON.stringify(context)}`).toContainEqual(selected)
       }
     }
   })
 
-  it('refuses an expression that reads context the spec does not model', () => {
-    const context = { github: { repository: 'TwickaS/delorun' } }
-    expect(evaluate("${{ github.repository == 'twickas/delorun' && 'self-hosted' || 'ubuntu-latest' }}", context)).toBe('self-hosted')
-    expect(() => evaluate("${{ github.repository_owner == 'twickas' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow(/repository_owner/u)
-    // The expression runs in its own realm, so its ReferenceError is matched by message, not by class.
-    expect(() => evaluate("${{ runner.os == 'linux' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow(/runner is not defined/u)
-    expect(() => evaluate("${{ github['repository_owner'] == 'twickas' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow(/repository_owner/u)
-  })
-
-  it('refuses an expression that calls a function the spec does not model', () => {
-    const context = { github: { repository: 'TwickaS/delorun' } }
-    for (const call of ["contains(github.repository, 'delorun')", "startsWith(github.repository, 'twickas')", "endsWith(github.repository, 'delorun')", "format('{0}', github.repository) == 'twickas/delorun'", "join(github.repository) == 'twickas/delorun'", 'toJSON(github)', "hashFiles('**') != ''", 'success()', 'always()', 'failure()', 'cancelled()']) {
-      expect(() => evaluate(`\${{ ${call} && 'self-hosted' || 'ubuntu-latest' }}`, context), call).toThrow(/is not defined/u)
+  it('selects the self-hosted runner only under its guard: a run from a branch of this repository by anyone but Dependabot', () => {
+    const guard = String(checksJob().if)
+    expect(normalised(guard), 'the guard changed: a reviewer must read the change and update GUARD_PIN in this spec').toBe(GUARD_PIN)
+    for (const context of matrix(guard, ['pull_request'])) {
+      const github = record(context.github, 'github')
+      const pullRequest = record(record(github.event, 'event').pull_request, 'pull_request')
+      const head = String(record(record(pullRequest.head, 'head').repo, 'repo').full_name)
+      const author = String(record(pullRequest.user, 'user').login)
+      const expected = head.toLowerCase() === String(github.repository).toLowerCase() && author.toLowerCase() !== 'dependabot[bot]' && String(github.actor).toLowerCase() !== 'dependabot[bot]'
+      expect(evaluate(guard, context), JSON.stringify(context)).toBe(expected)
     }
   })
 
-  it('skips a run from a fork or from Dependabot that leaves the job as it is', () => {
-    const guard = checksJob().if
-    expect(guard).toBe([
-      'github.event.pull_request.head.repo.full_name == github.repository',
-      "&& github.event.pull_request.user.login != 'dependabot[bot]'",
-      "&& github.actor != 'dependabot[bot]'",
-    ].join(' '))
-    const context = (headRepository: string, author: string, actor: string) => ({
-      github: { repository: 'TwickaS/delorun', actor, event: { pull_request: { head: { repo: { full_name: headRepository } }, user: { login: author } } } },
-    })
-    expect(evaluate(String(guard), context('TwickaS/delorun', 'a-maintainer', 'a-maintainer'))).toBe(true)
-    expect(evaluate(String(guard), context('someone/delorun', 'someone', 'someone'))).toBe(false)
-    expect(evaluate(String(guard), context('twickas/DELORUN', 'a-maintainer', 'a-maintainer'))).toBe(true)
-    expect(evaluate(String(guard), context('TwickaS/delorun', 'Dependabot[bot]', 'a-maintainer'))).toBe(false)
-    expect(evaluate(String(guard), context('TwickaS/delorun', 'dependabot[bot]', 'a-maintainer'))).toBe(false)
-    expect(evaluate(String(guard), context('TwickaS/delorun', 'a-maintainer', 'dependabot[bot]'))).toBe(false)
+  it("evaluates GitHub's semantics, not JavaScript's, for the shapes that differ", () => {
+    const event = { pull_request: { user: { login: 'someone' } } }
+    const context = { github: { repository: 'TwickaS/delorun', event } }
+    expect(evaluate('${{ null == false }}', context)).toBe(true)
+    expect(evaluate("${{ '' == 0 }}", context)).toBe(true)
+    expect(evaluate("${{ github.repository == 'twickas/DELORUN' }}", context)).toBe(true)
+    expect(evaluate("${{ github.repository=='twickas/delorun' }}", context)).toBe(true)
+    expect(evaluate('${{ github.event == github.event }}', context)).toBe(true)
+    expect(evaluate('${{ fromJSON(\'{"A":1}\').A }}', context)).toBe(1)
+    expect(evaluate("${{ false && github.missing || 'ubuntu-latest' }}", context)).toBe('ubuntu-latest')
+    expect(evaluate("${{ !github.repository == false }}", context)).toBe(true)
+  })
+
+  it('refuses a read the spec does not model: unknown context, prototype members, properties of a string', () => {
+    const context = { github: { repository: 'TwickaS/delorun', event: { pull_request: { user: { login: 'someone' } } } } }
+    for (const read of ['github.repository_owner', "github['repository_owner']", 'github.event.repository.owner.login', 'runner.os', 'env.X', 'github.constructor', 'github.repository.length', "fromJSON('[1]').length", "fromJSON('{}').constructor"]) {
+      expect(() => evaluate(`\${{ ${read} && 'ubuntu-latest' || 'self-hosted' }}`, context), read).toThrow(/does not model/u)
+    }
+  })
+
+  it('refuses a function the spec does not model', () => {
+    const context = { github: { repository: 'TwickaS/delorun' } }
+    for (const call of ["contains(github.repository, 'delorun')", "startsWith(github.repository, 'twickas')", "endsWith(github.repository, 'delorun')", "format('{0}', github.repository)", 'join(github.repository)', 'toJSON(github)', "hashFiles('**')", 'success()', 'always()', 'failure()', 'cancelled()']) {
+      expect(() => evaluate(`\${{ ${call} && 'self-hosted' || 'ubuntu-latest' }}`, context), call).toThrow(/calls [a-zA-Z]+, which the spec does not model/u)
+    }
   })
 
   it('has exactly the listed steps, no continue-on-error, and an `if` only on the upload and the last cleanup', () => {
