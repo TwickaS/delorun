@@ -1,15 +1,17 @@
 /**
- * The nightly job's command line, its notes and the refusals its build phase makes before it writes anything, against
- * fake git, fake check runs and an empty scratch channel. The phases' signing, logging and hand-off run on test keys and
- * a stand-in log in `nightly-job.integration.spec.ts`.
+ * The nightly job's command line, its notes, the refusals its build phase makes before it writes anything, and publish's
+ * copy of the hand-off and its work directory, against fake git, fake check runs, an empty scratch channel and scratch
+ * folders. The phases' signing, logging and hand-off run on test keys and a stand-in log in
+ * `nightly-job.integration.spec.ts`.
  */
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { chmodSync, closeSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { isValidNotes, RELEASE_FILE_SIZE_LIMITS, TIMESTAMP_RESIGN_INTERVAL_SECONDS } from '@delorun/contract-release-manifest'
-import { buildPhase, EXIT_INSTALL, flagLines, lockfilePackages, main, parseNightlyJobArgs, pullRequestNumber, renderNotes, RESIGN_DUE_SECONDS, unpassedChecks, type BuildRequest, type CheckRun, type JobDeps, type MergedChange } from '../../scripts/nightly.ts'
-import { closedSigner } from './job-views.ts'
+import { MAX_ARCHIVE_BYTES } from '@delorun/release-formats/archive/entry'
+import { buildPhase, CLOSURE_ENTRIES_LIMIT, CLOSURE_TOTAL_LIMIT, copyHandoff, EXIT_INSTALL, flagLines, handoffText, lockfilePackages, main, openHandoff, parseNightlyJobArgs, parseRequiredCheck, publishPhase, pullRequestNumber, renderNotes, RESIGN_DUE_SECONDS, unpassedChecks, workRefusal, type BuildRequest, type CheckRun, type HandoffCopies, type JobDeps, type MergedChange, type PublishRequest } from '../../scripts/nightly.ts'
+import { closedSigner, signerView } from './job-views.ts'
 
 const A = 'a'.repeat(40)
 const B = 'b'.repeat(40)
@@ -58,7 +60,7 @@ describe('the nightly job\'s command line', () => {
   })
 
   it('takes no log flag in the build phase, which contacts no log', () => {
-    expect(parseNightlyJobArgs(BUILD)).toMatchObject({ phase: 'build', repository: 'example/delorun', requiredChecks: ['gates'], platforms: ['linux-x64'], dryRun: false })
+    expect(parseNightlyJobArgs(BUILD)).toMatchObject({ phase: 'build', repository: 'example/delorun', requiredChecks: [{ name: 'gates', app: undefined }], platforms: ['linux-x64'], dryRun: false })
     expect(parseNightlyJobArgs(BUILD)).not.toHaveProperty('log')
     expect(() => parseNightlyJobArgs([...BUILD, LOG[0]!, LOG[1]!])).toThrow(/Unknown option '--log-submit'/u)
   })
@@ -85,13 +87,26 @@ describe('re-signing and exit codes', () => {
 describe('picking the commit and the pull request', () => {
   const run = (id: number, name: string, status: string, conclusion: string | null): CheckRun => ({ id, name, status, conclusion })
 
+  const gates = [parseRequiredCheck('gates')]
+
   it('takes the latest run of each required check, and wants every one completed with success', () => {
-    expect(unpassedChecks([run(1, 'gates', 'completed', 'success')], ['gates'])).toEqual([])
-    expect(unpassedChecks([run(1, 'gates', 'completed', 'success'), run(2, 'gates', 'completed', 'failure')], ['gates'])).toEqual(['gates'])
-    expect(unpassedChecks([run(2, 'gates', 'completed', 'success'), run(1, 'gates', 'completed', 'failure')], ['gates'])).toEqual([])
-    expect(unpassedChecks([run(1, 'gates', 'in_progress', null)], ['gates'])).toEqual(['gates'])
-    expect(unpassedChecks([run(1, 'gates', 'completed', 'success')], ['gates', 'docker'])).toEqual(['docker'])
-    expect(unpassedChecks([], ['gates'])).toEqual(['gates'])
+    expect(unpassedChecks([run(1, 'gates', 'completed', 'success')], gates)).toEqual([])
+    expect(unpassedChecks([run(1, 'gates', 'completed', 'success'), run(2, 'gates', 'completed', 'failure')], gates)).toEqual(['gates'])
+    expect(unpassedChecks([run(2, 'gates', 'completed', 'success'), run(1, 'gates', 'completed', 'failure')], gates)).toEqual([])
+    expect(unpassedChecks([run(1, 'gates', 'in_progress', null)], gates)).toEqual(['gates'])
+    expect(unpassedChecks([run(1, 'gates', 'completed', 'success')], [...gates, parseRequiredCheck('docker')])).toEqual(['docker'])
+    expect(unpassedChecks([], gates)).toEqual(['gates'])
+  })
+
+  it('counts only the named GitHub App\'s runs when a required check names one', () => {
+    expect(parseRequiredCheck('Delorun gates@15368')).toEqual({ name: 'Delorun gates', app: 15368 })
+    expect(parseRequiredCheck('gates')).toEqual({ name: 'gates', app: undefined })
+    const byActions = [parseRequiredCheck('gates@15368')]
+    expect(unpassedChecks([{ ...run(1, 'gates', 'completed', 'success'), app: 99 }], byActions)).toEqual(['gates@15368'])
+    expect(unpassedChecks([run(1, 'gates', 'completed', 'success')], byActions)).toEqual(['gates@15368'])
+    const both = [{ ...run(1, 'gates', 'completed', 'success'), app: 15368 }, { ...run(2, 'gates', 'completed', 'failure'), app: 99 }]
+    expect(unpassedChecks(both, byActions)).toEqual([])
+    expect(unpassedChecks(both, gates)).toEqual(['gates'])
   })
 
   it('reads the pull request a squash merge or a merge commit names', () => {
@@ -192,7 +207,7 @@ describe('the nightly\'s notes', () => {
 
 describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the build phase\'s refusals before it writes anything', () => {
   /** Fake dependencies that record every git call and fail on any command, signing or re-signing. */
-  function fakes(test: TestContext, answers: { readonly runs?: (commit: string) => readonly CheckRun[] | Error, readonly view?: 'reaches-signer' } = {}): { readonly deps: JobDeps, readonly request: BuildRequest, readonly git: string[][], readonly lines: string[] } {
+  function fakes(test: TestContext, answers: { readonly runs?: (commit: string) => readonly CheckRun[] | Error, readonly view?: 'reaches-signer', readonly revList?: string } = {}): { readonly deps: JobDeps, readonly request: BuildRequest, readonly git: string[][], readonly lines: string[] } {
     const directory = scratchDirectory(test)
     const closed = closedSigner(test, directory)
     const [git, lines] = [[] as string[][], [] as string[]]
@@ -203,7 +218,7 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the b
       repository: directory,
       git: async (args) => {
         git.push([...args])
-        if (args[0] === 'rev-list') return { status: 0, stdout: `${B}\n${A}\n` }
+        if (args[0] === 'rev-list') return { status: 0, stdout: answers.revList ?? `${B}\n${A}\n` }
         if (args[0] === 'show') return { status: 0, stdout: '' }
         return { status: 0, stdout: '' }
       },
@@ -235,11 +250,28 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the b
     expect(existsSync(request.work)).toBe(false)
   })
 
-  it('names GitHub Actions when no commit reports a check run', async (test) => {
+  it('says that the last commits report no check runs, without claiming why', async (test) => {
     const { deps, request, lines } = fakes(test, { runs: () => [] })
     expect(await buildPhase({ ...request, dryRun: false }, deps)).toBe(1)
-    expect(lines.join('\n')).toContain('GitHub reports no check run for the newest 2 commits of main, so none passed gates; check runs need GitHub Actions on')
+    expect(lines.join('\n')).toContain('nightly build: refused: no check runs on the last 2 commits of main, so none passed gates; GitHub Actions makes check runs, and switching it on is the owner\'s')
     expect(existsSync(join(request.handoff, 'handoff.json'))).toBe(false)
+  })
+
+  it('takes only full commit ids from git, so the closure is built and stamped at a full commit', async (test) => {
+    const { deps, request, lines } = fakes(test, { revList: `${B.slice(0, 12)}\n${A.slice(0, 7)}\n` })
+    expect(await buildPhase(request, deps)).toBe(1)
+    expect(lines.join('\n')).toContain('nightly build: refused: origin/main lists no commit')
+  })
+
+  it.runIf(existsSync('/dev/shm') && statSync('/dev/shm').dev !== statSync(tmpdir()).dev)('refuses a --handoff on another file system than --work, before the checkout', async (test) => {
+    const { deps, request, git, lines } = fakes(test)
+    const elsewhere = mkdtempSync('/dev/shm/delorun-nightly-job-')
+    test.onTestFinished(() => rmSync(elsewhere, { recursive: true, force: true }))
+    const handoff = join(elsewhere, 'handoff')
+    expect(await buildPhase({ ...request, handoff, dryRun: false }, deps)).toBe(1)
+    expect(lines.join('\n')).toContain(`nightly build: refused: --work ${request.work} and --handoff ${handoff} are on different file systems`)
+    expect(git.map(args => args[0])).not.toContain('checkout')
+    expect(existsSync(handoff)).toBe(false)
   })
 
   it('refuses when no commit passed the required checks, and when the check runs cannot be read', async (test) => {
@@ -264,5 +296,227 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the b
     expect(git.map(args => args[0])).toEqual(['fetch', 'rev-list'])
     expect(existsSync(request.work)).toBe(false)
     expect(existsSync(request.handoff)).toBe(false)
+  })
+})
+
+describe.skipIf(process.platform !== 'linux' || process.getuid?.() === 0)('publish\'s copy of the hand-off', () => {
+  /** The signer's account number here; this process's account owns the hand-off, as the build account would. */
+  const SIGNER = 2002
+  const KEY = Buffer.from('-----BEGIN PRIVATE KEY-----\nthe nightly targets key\n-----END PRIVATE KEY-----\n')
+  const VERSION = '1.0.0-nightly.1'
+  const STAMP = `closure-${VERSION}.built.json`
+
+  /** A release hand-off as the build account writes one, the signer's key directory and its work directory. */
+  interface Folders {
+    readonly directory: string
+    readonly keys: string
+    readonly handoff: string
+    readonly closure: string
+    readonly work: string
+  }
+
+  /**
+   * Write the folders. The closure holds a large file, copied first, and an empty `targets.pem`, a name the key directory holds too.
+   * @param test - the running test.
+   * @returns them.
+   */
+  function folders(test: TestContext): Folders {
+    const directory = realpathSync(scratchDirectory(test))
+    const keys = join(directory, 'keys')
+    mkdirSync(keys, { mode: 0o700 })
+    writeFileSync(join(keys, 'targets.pem'), KEY, { mode: 0o600 })
+    const handoff = join(directory, 'handoff')
+    const closure = join(handoff, `closure-${VERSION}`)
+    mkdirSync(closure, { recursive: true, mode: 0o755 })
+    writeFileSync(join(handoff, 'handoff.json'), handoffText({ kind: 'release', version: VERSION, commit: A, previous: null, platforms: ['linux-x64'] }))
+    writeFileSync(join(closure, 'a.tar.gz'), Buffer.alloc(256 * 1024, 7))
+    writeFileSync(join(closure, 'targets.pem'), '')
+    writeFileSync(join(handoff, STAMP), '{"stamp":true}\n')
+    writeFileSync(join(handoff, 'notes.txt'), 'Delorun 1.0.0-nightly.1.\n')
+    const work = join(directory, 'work')
+    mkdirSync(work, { mode: 0o700 })
+    return { directory, keys, handoff, closure, work }
+  }
+
+  /**
+   * Open the hand-off once, copy it into the work directory and close it.
+   * @param from - the folders.
+   * @param afterEach - called after each copied file.
+   * @returns the copies.
+   */
+  function copy(from: Folders, afterEach?: (name: string) => void): HandoffCopies {
+    const opened = openHandoff(from.handoff, SIGNER)
+    try {
+      return copyHandoff(opened, from.work, SIGNER, afterEach)
+    } finally {
+      closeSync(opened.fd)
+    }
+  }
+
+  /**
+   * The files under a directory that hold the key.
+   * @param directory - the directory.
+   * @returns their paths.
+   */
+  function holdingKey(directory: string): string[] {
+    return readdirSync(directory, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name)).filter(path => readFileSync(path).includes(KEY))
+  }
+
+  /**
+   * Put a link to the key where a hand-off file was.
+   * @param path - the file.
+   * @param from - the folders.
+   */
+  function keyLink(path: string, from: Folders): void {
+    rmSync(path, { recursive: true, force: true })
+    symlinkSync(join(from.keys, 'targets.pem'), path)
+  }
+
+  it('copies the closure, its stamp and the notes, 0600 in a closure directory made 0700', (test) => {
+    const from = folders(test)
+    const copies = copy(from)
+    expect(statSync(copies.closure).mode & 0o777).toBe(0o700)
+    for (const path of [join(copies.closure, 'a.tar.gz'), join(copies.closure, 'targets.pem'), copies.stamp, copies.notes]) expect(statSync(path).mode & 0o777).toBe(0o600)
+    expect(readFileSync(join(copies.closure, 'a.tar.gz'))).toEqual(Buffer.alloc(256 * 1024, 7))
+    expect(readFileSync(copies.stamp, 'utf8')).toBe('{"stamp":true}\n')
+    expect(readFileSync(copies.notes, 'utf8')).toBe('Delorun 1.0.0-nightly.1.\n')
+  })
+
+  it('keeps reading the closure directory it opened when the build account swaps it for a link to the key directory mid-copy, so the key never leaves its folder', (test) => {
+    const from = folders(test)
+    const copies = copy(from, (name) => {
+      if (name !== 'a.tar.gz') return
+      renameSync(from.closure, `${from.closure}.aside`)
+      symlinkSync(from.keys, from.closure)
+    })
+    expect(readFileSync(join(copies.closure, 'targets.pem'))).toEqual(Buffer.alloc(0))
+    expect(holdingKey(from.work)).toEqual([])
+  })
+
+  it('keeps reading the hand-off folder it opened when the build account swaps it for a link mid-copy', (test) => {
+    const from = folders(test)
+    const decoy = join(from.directory, 'decoy')
+    const copies = copy(from, (name) => {
+      if (name !== 'a.tar.gz') return
+      mkdirSync(decoy)
+      symlinkSync(from.keys, join(decoy, `closure-${VERSION}`))
+      symlinkSync(join(from.keys, 'targets.pem'), join(decoy, STAMP))
+      symlinkSync(join(from.keys, 'targets.pem'), join(decoy, 'notes.txt'))
+      renameSync(from.handoff, `${from.handoff}.aside`)
+      symlinkSync(decoy, from.handoff)
+    })
+    expect(readFileSync(join(copies.closure, 'targets.pem'))).toEqual(Buffer.alloc(0))
+    expect(readFileSync(copies.stamp, 'utf8')).toBe('{"stamp":true}\n')
+    expect(readFileSync(copies.notes, 'utf8')).toBe('Delorun 1.0.0-nightly.1.\n')
+    expect(holdingKey(from.work)).toEqual([])
+  })
+
+  it.for([
+    { what: 'the hand-off folder is a link', change: (from: Folders) => {
+      renameSync(from.handoff, `${from.handoff}.real`)
+      symlinkSync(`${from.handoff}.real`, from.handoff)
+    }, reason: 'handoff is a link or not a directory' },
+    { what: 'handoff.json is a link', change: (from: Folders) => keyLink(join(from.handoff, 'handoff.json'), from), reason: 'handoff.json is a link; a hand-off holds regular files only' },
+    { what: 'the closure directory is a link', change: (from: Folders) => {
+      rmSync(from.closure, { recursive: true })
+      symlinkSync(from.keys, from.closure)
+    }, reason: `closure-${VERSION} is a link or not a directory` },
+    { what: 'a closure file is a link', change: (from: Folders) => keyLink(join(from.closure, 'targets.pem'), from), reason: 'targets.pem is a link; a hand-off holds regular files only' },
+    { what: 'a closure entry is a directory', change: (from: Folders) => mkdirSync(join(from.closure, 'nested')), reason: 'nested is not a regular file; a hand-off holds regular files only' },
+    { what: 'the stamp is a link', change: (from: Folders) => keyLink(join(from.handoff, STAMP), from), reason: `${STAMP} is a link; a hand-off holds regular files only` },
+    { what: 'the notes are a link', change: (from: Folders) => keyLink(join(from.handoff, 'notes.txt'), from), reason: 'notes.txt is a link; a hand-off holds regular files only' },
+  ])('refuses the copy when $what, and copies no key', ({ change, reason }, test) => {
+    const from = folders(test)
+    change(from)
+    expect(() => copy(from)).toThrow(reason)
+    expect(holdingKey(from.work)).toEqual([])
+  })
+
+  it('refuses a closure file, a closure or notes over their limits, and writes nothing of an oversized closure', (test) => {
+    const large = folders(test)
+    truncateSync(join(large.closure, 'targets.pem'), MAX_ARCHIVE_BYTES + 1)
+    expect(() => copy(large)).toThrow(`targets.pem holds ${String(MAX_ARCHIVE_BYTES + 1)} bytes, more than ${String(MAX_ARCHIVE_BYTES)}`)
+    expect(readdirSync(large.work)).toEqual([])
+
+    const heavy = folders(test)
+    for (let index = 0; index < CLOSURE_TOTAL_LIMIT / MAX_ARCHIVE_BYTES; index++) {
+      writeFileSync(join(heavy.closure, `part-${String(index)}`), '')
+      truncateSync(join(heavy.closure, `part-${String(index)}`), MAX_ARCHIVE_BYTES)
+    }
+    expect(() => copy(heavy)).toThrow(`more than ${String(CLOSURE_TOTAL_LIMIT)}`)
+    expect(readdirSync(heavy.work)).toEqual([])
+
+    const many = folders(test)
+    for (let index = 0; index < CLOSURE_ENTRIES_LIMIT; index++) writeFileSync(join(many.closure, `entry-${String(index)}`), '')
+    expect(() => copy(many)).toThrow(`holds ${String(CLOSURE_ENTRIES_LIMIT + 2)} entries, more than ${String(CLOSURE_ENTRIES_LIMIT)}`)
+
+    const long = folders(test)
+    writeFileSync(join(long.handoff, 'notes.txt'), 'x'.repeat(RELEASE_FILE_SIZE_LIMITS.notes + 1))
+    expect(() => copy(long)).toThrow(`notes.txt holds ${String(RELEASE_FILE_SIZE_LIMITS.notes + 1)} bytes, more than ${String(RELEASE_FILE_SIZE_LIMITS.notes)}`)
+  })
+
+  it('refuses a hand-off folder or closure directory that is the signer\'s own or that every account may write', (test) => {
+    const from = folders(test)
+    expect(() => openHandoff(from.handoff, process.getuid!())).toThrow(`${from.handoff} belongs to this account; a hand-off is the build account's, never the signer's own`)
+    chmodSync(from.handoff, 0o757)
+    expect(() => openHandoff(from.handoff, SIGNER)).toThrow(`${from.handoff} is writable by every account`)
+    chmodSync(from.handoff, 0o755)
+    chmodSync(from.closure, 0o757)
+    expect(() => copy(from)).toThrow(`closure-${VERSION} is writable by every account`)
+  })
+})
+
+describe.skipIf(process.platform !== 'linux' || process.getuid?.() === 0)('publish\'s work directory', () => {
+  it('is this account\'s directory, which no other account can write or enter, under directories no other account can write', (test) => {
+    const directory = realpathSync(scratchDirectory(test))
+    const work = join(directory, 'work')
+    mkdirSync(work, { mode: 0o700 })
+    const uid = process.getuid!()
+    expect(workRefusal(work, uid)).toBeUndefined()
+    expect(workRefusal(work, uid + 1)).toBe(`${work} belongs to account ${String(uid)}, not to this account`)
+    chmodSync(work, 0o755)
+    expect(workRefusal(work, uid)).toBe(`${work} has mode 755, so another account can write or enter it`)
+    chmodSync(work, 0o700)
+    chmodSync(directory, 0o777)
+    test.onTestFinished(() => chmodSync(directory, 0o700))
+    expect(workRefusal(work, uid)).toBe(`${directory}, above --work, has mode 777, so another account could replace --work`)
+    chmodSync(directory, 0o700)
+    const link = join(directory, 'link')
+    symlinkSync(work, link)
+    expect(workRefusal(link, uid)).toBe(`${link} is a link; --work and every directory above it must be directories, not links`)
+  })
+
+  it('refuses an unsafe --work before publish takes its lock or reads the hand-off', async (test) => {
+    const directory = realpathSync(scratchDirectory(test))
+    const keys = join(directory, 'keys')
+    mkdirSync(keys, { mode: 0o700 })
+    const work = join(directory, 'work')
+    mkdirSync(work, { mode: 0o755 })
+    const lines: string[] = []
+    const forbidden = (what: string) => () => {
+      throw new Error(`publish ${what}`)
+    }
+    const deps: JobDeps = {
+      repository: directory,
+      git: forbidden('ran git'),
+      run: forbidden('ran a command'),
+      view: () => signerView(keys),
+      checkRuns: forbidden('read check runs'),
+      labelled: forbidden('read labels'),
+      clearStages: forbidden('cleared build stages'),
+      refusedRoots: forbidden('read refused roots'),
+      refusedKeys: forbidden('read refused keys'),
+      installedLockfile: forbidden('read the installed lockfile'),
+      resign: forbidden('re-signed'),
+      say: line => lines.push(line),
+      now: () => 0,
+    }
+    const request = parseNightlyJobArgs(['publish', '--handoff', join(directory, 'handoff'), '--channel', join(directory, 'channel'), '--root', join(keys, '1.root.json'), '--keys', keys, '--state', join(keys, 'state.json'), '--work', work, '--signer-dir', keys, ...LOG]) as PublishRequest
+    expect(await publishPhase(request, deps)).toBe(1)
+    expect(lines).toEqual([
+      `nightly publish: refused: ${work} has mode 755, so another account can write or enter it`,
+      'nightly publish: next: make --work a 0700 directory of this account, under directories that only this account or root can write',
+    ])
+    expect(readdirSync(work)).toEqual([])
   })
 })

@@ -2,8 +2,9 @@
  * The nightly job's two phases on throwaway keys, a stand-in log and a scratch nightly channel. The build phase picks
  * the newest commit whose checks passed, writes the notes, builds and smokes the closure and hands it off without
  * contacting the log; the publish phase checks the hand-off and runs the real cut, which signs and logs into the
- * channel. A new commit produces the next nightly with its notes and flags, nothing new only re-signs the timestamp, a
- * hand-off whose stamp names another commit is refused, and a failed isolation check stops either phase before it signs.
+ * channel. A new commit produces the next nightly with its notes and flags, nothing new only re-signs the timestamp,
+ * every refusal of a release hand-off re-signs a due timestamp and signs nothing new, a hand-off that is not what the
+ * build wrote is refused, and a failed isolation check stops either phase before it signs.
  *
  * Git, GitHub's check runs and labels, the closure build and the installed smoke are stood in: git answers from a
  * scripted history of `main`, the stand-in build writes a fixture closure where `build-closure.ts` would, and the smoke
@@ -12,16 +13,18 @@
  * directory and the signer's key directory are two scratch directories.
  */
 import { execFile } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash, createPrivateKey } from 'node:crypto'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { builderNeedles, currentBuilder } from '@delorun/release-formats/gate/home-paths'
+import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { readEnvelope } from '@delorun/release-formats/sign/schemas'
-import { cutNightly, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, type NightlyDeps } from '../../scripts/cut-nightly.ts'
+import { createRecord } from '../../src/closure/build-root.ts'
+import { cutNightly, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, type NightlyDeps, type RefusedKey } from '../../scripts/cut-nightly.ts'
 import type { RunResult } from '../../scripts/cut-rc.ts'
 import { resignChannel } from '../../scripts/local-channel.ts'
-import { buildPhase, EXIT_INSTALL, HANDOFF_FILE, NOTES_FILE, parseNightlyJobArgs, publishPhase, readHandoff, RESIGN_DUE_SECONDS, type BuildRequest, type JobDeps, type PublishRequest } from '../../scripts/nightly.ts'
+import { buildPhase, EXIT_INSTALL, HANDOFF_FILE, handoffText, NOTES_FILE, parseNightlyJobArgs, publishPhase, readHandoff, RESIGN_DUE_SECONDS, type BuildRequest, type Handoff, type JobDeps, type PublishRequest } from '../../scripts/nightly.ts'
 import type { AccountView } from '../../scripts/runner-isolation.ts'
 import { REPO, scratch } from '../support.ts'
 import { closedSigner, signerView } from './job-views.ts'
@@ -66,6 +69,8 @@ interface PhaseOptions {
   readonly extra?: readonly string[]
   /** Seconds the phase's clock runs ahead of this process's; 0 by default. */
   readonly later?: number
+  /** The key ids publish refuses to sign with; the real list by default. */
+  readonly refusedKeys?: readonly RefusedKey[]
 }
 
 /** A scratch nightly channel, a scripted `main`, and the two phases of the job over them. */
@@ -74,6 +79,7 @@ interface Job {
   readonly keys: string
   readonly handoff: string
   readonly buildWork: string
+  readonly publishWork: string
   readonly trusted: Trust
   /** The build account's view, which passes the runner check unless a case changes it. */
   readonly builderView: (overrides?: Partial<AccountView>) => AccountView
@@ -92,6 +98,8 @@ interface Job {
   readonly cutRan: string[]
   /** How many times the timestamp was re-signed. */
   resigned: number
+  /** Answers git gives, by subcommand, in place of the scripted ones; a case sets and clears them. */
+  readonly gitAnswers: Map<string, RunResult>
   /** The lockfile each phase's clone was installed from; the first commit's at the start. */
   readonly installed: { build: string, publish: string }
   build(options?: PhaseOptions): Promise<number>
@@ -125,8 +133,11 @@ async function job(test: TestContext): Promise<Job> {
   const lockfileAt = (at: number): string => history.slice(0, at + 1).reverse().find(entry => entry.lockfile !== undefined)?.lockfile ?? LOCKFILE
   const answer = (stdout: string, status = 0): RunResult => ({ status, stdout })
 
+  const gitAnswers = new Map<string, RunResult>()
   // Git as the job's clone answers it, from the scripted history.
   const git = async (args: readonly string[]): Promise<RunResult> => {
+    const given = gitAnswers.get(args[0]!)
+    if (given !== undefined) return given
     if (args[0] === 'rev-list') return answer(`${history.map(entry => entry.sha).reverse().join('\n')}\n`)
     if (args[0] === 'merge-base') {
       const [ancestor, descendant] = [index(args[2]!), index(args[3]!)]
@@ -169,7 +180,7 @@ async function job(test: TestContext): Promise<Job> {
   })
 
   const checkedOut = { build: history[0]!.sha, publish: history[0]!.sha }
-  const deps = (phase: 'build' | 'publish', view: AccountView, smoke: number, later: number): JobDeps => ({
+  const deps = (phase: 'build' | 'publish', view: AccountView, smoke: number, later: number, refusedKeys: () => readonly RefusedKey[] = nightlyRefusedKeys): JobDeps => ({
     repository: REPO,
     // A checkout is recorded among the phase's commands, so a case sees what ran before and after it.
     git: (args) => {
@@ -216,7 +227,7 @@ async function job(test: TestContext): Promise<Job> {
     labelled: async () => labelled,
     clearStages: () => [],
     refusedRoots: () => nightlyRefusedRoots(REPO),
-    refusedKeys: nightlyRefusedKeys,
+    refusedKeys,
     installedLockfile: () => Buffer.from(state.installed[phase]),
     resign: (request) => {
       state.resigned++
@@ -232,6 +243,7 @@ async function job(test: TestContext): Promise<Job> {
     keys,
     handoff,
     buildWork,
+    publishWork,
     trusted,
     commits,
     builderView: closed.view,
@@ -242,6 +254,7 @@ async function job(test: TestContext): Promise<Job> {
     ran,
     cutRan,
     resigned: 0,
+    gitAnswers,
     installed: { build: LOCKFILE, publish: LOCKFILE },
     build: (options = {}) => {
       const request = parseNightlyJobArgs(['build', '--channel', channel, '--work', buildWork, '--handoff', handoff, '--signer-dir', closed.keys, '--repository', 'example/delorun', '--required-check', 'gates', ...options.extra ?? []]) as BuildRequest
@@ -253,7 +266,7 @@ async function job(test: TestContext): Promise<Job> {
         '--log-submit', log.submit, '--log-checkpoint', log.checkpoint, '--log-tiles', log.tiles, '--log-poll-seconds', '0',
         ...existsSync(join(keys, 'state.json')) ? [] : ['--first'], ...options.extra ?? [],
       ]) as PublishRequest
-      return publishPhase(request, deps('publish', options.view ?? signerView(keys), 0, options.later ?? 0))
+      return publishPhase(request, deps('publish', options.view ?? signerView(keys), 0, options.later ?? 0, options.refusedKeys === undefined ? undefined : () => options.refusedKeys!))
     },
   }
   return state
@@ -288,6 +301,34 @@ function scripts(run: Job, phase: 'build' | 'publish'): string[] {
   return run.ran.filter(entry => entry[0] === phase).map(entry => entry[1]!)
 }
 
+/**
+ * Rewrite a hand-off's record, as the build account could.
+ * @param run - the job.
+ * @param change - the fields to change.
+ */
+function rewriteRecord(run: Job, change: Partial<Handoff>): void {
+  writeFileSync(join(run.handoff, HANDOFF_FILE), handoffText({ ...readHandoff(run.handoff), ...change }))
+}
+
+/**
+ * The files under a directory that hold some bytes.
+ * @param directory - the directory.
+ * @param bytes - the bytes.
+ * @returns their paths.
+ */
+function holding(directory: string, bytes: Buffer): string[] {
+  return existsSync(directory) ? readdirSync(directory, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name)).filter(path => readFileSync(path).includes(bytes)) : []
+}
+
+/**
+ * Make a FIFO.
+ * @param path - where.
+ * @returns when it is made.
+ */
+function fifo(path: string): Promise<void> {
+  return new Promise((done, failed) => execFile('mkfifo', [path], { timeout: 10_000 }, error => error === null ? done() : failed(error)))
+}
+
 describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the nightly job', () => {
   it('hands off and publishes the first nightly, then the next with its notes and flags, then only re-signs when nothing is new', async (test) => {
     const run = await job(test)
@@ -303,6 +344,11 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     expect(readHandoff(run.handoff)).toEqual({ kind: 'release', version: '1.0.0-nightly.1', commit: first.sha, previous: null, platforms: ['linux-x64'] })
     expect(readFileSync(join(run.handoff, NOTES_FILE), 'utf8')).toBe(`Delorun 1.0.0-nightly.1, built at ${first.sha}.\nThe first nightly: there is no earlier nightly to list changes since.\n`)
     expect(scripts(run, 'build')).toEqual(['checkout', 'build-closure.ts', 'local-smoke.ts'])
+    // The closure is built and stamped at the full commit id, as the cut builds it at its resolved commit.
+    expect(first.sha).toMatch(/^[0-9a-f]{40}$/u)
+    const built = run.ran.find(entry => entry[1] === 'build-closure.ts')!
+    expect(built[built.indexOf('--commit') + 1]).toBe(first.sha)
+    expect(JSON.parse(readFileSync(join(run.handoff, 'closure-1.0.0-nightly.1.built.json'), 'utf8'))).toMatchObject({ version: '1.0.0-nightly.1', commit: first.sha })
     expect(run.ran.find(entry => entry[1] === 'local-smoke.ts')).not.toContain('--previous-closure')
     expect(run.trusted.log.submitted).toEqual([])
     expect(existsSync(run.channel)).toBe(false)
@@ -386,6 +432,9 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     const releaseDirectory = join(run.channel, 'releases', 'download', 'v1.0.0-nightly.2')
     expect(readFileSync(join(releaseDirectory, 'delorun-1.0.0-nightly.2.notes.txt'), 'utf8')).toBe(expectedNotes)
     expect(readEnvelope('manifest', readFileSync(join(releaseDirectory, 'delorun-1.0.0-nightly.2.manifest.json'))).signed.source.commit).toBe(flagged.sha)
+    // The signer copied the closure 0600; the channel serves it readable once the stamp check passed.
+    expect(statSync(join(releaseDirectory, 'delorun-1.0.0-nightly.2-linux-x64.tar.gz')).mode & 0o777).toBe(0o644)
+    expect(existsSync(join(run.publishWork, 'closure-1.0.0-nightly.2'))).toBe(false)
 
     // Nothing new: the build hands off nothing new, and the publish only re-signs the timestamp once it is due.
     const [timestamp, logAfter] = [timestampVersion(run.channel), run.trusted.log.submitted.length]
@@ -467,7 +516,111 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     expect(existsSync(run.handoff)).toBe(false)
     expect(existsSync(`${run.handoff}.partial`)).toBe(false)
     expect(await run.publish()).toBe(1)
-    expect(run.lines.join('\n')).toContain(`${join(run.handoff, HANDOFF_FILE)}`)
+    expect(run.lines.join('\n')).toContain(`nightly publish: refused: ${run.handoff} does not exist`)
     expect(run.trusted.log.submitted).toEqual([])
+  })
+
+  it('re-signs a due timestamp on every refusal of a release hand-off, and signs nothing new', async (test) => {
+    const run = await job(test)
+    const [first] = run.history as [Commit]
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(await run.publish(), run.lines.join('\n')).toBe(0)
+    const next = commit(run.commits[1]!, 'docs: a clearer page (#301)', { files: ['docs/page.md'] })
+    run.history.push(next)
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(readHandoff(run.handoff)).toMatchObject({ kind: 'release', version: '1.0.0-nightly.2', commit: next.sha })
+    const [record, stamp, closure] = [join(run.handoff, HANDOFF_FILE), join(run.handoff, 'closure-1.0.0-nightly.2.built.json'), join(run.handoff, 'closure-1.0.0-nightly.2')]
+    const [recordText, archive] = [readFileSync(record), join(closure, 'delorun-1.0.0-nightly.2-linux-x64.tar.gz')]
+    const archiveBytes = readFileSync(archive)
+    const [timestamp, logBefore] = [timestampVersion(run.channel), run.trusted.log.submitted.length]
+    const dead = 'http://127.0.0.1:1/api/v2/'
+    const other = createHash('sha1').update('another commit').digest('hex')
+
+    // Each case breaks one thing, publishes 13 hours after the last re-signing, and puts the thing back.
+    const cases: { readonly what: string, readonly reason: string, readonly cut?: true, readonly extra?: readonly string[], readonly change: () => void | Promise<void>, readonly undo: () => void }[] = [
+      { what: 'the release log is out', reason: 'nightly publish: refused: cut-nightly.ts stopped (exit 1)', cut: true, extra: ['--log-submit', `${dead}log/entries`, '--log-checkpoint', `${dead}checkpoint`, '--log-tiles', dead], change: () => undefined, undo: () => undefined },
+      { what: 'git fetch fails', reason: 'nightly publish: refused: git fetch origin main failed: fatal: unable to access origin', change: () => run.gitAnswers.set('fetch', { status: 128, stdout: 'fatal: unable to access origin\n' }), undo: () => run.gitAnswers.clear() },
+      { what: 'the signer\'s clone is modified', reason: 'nightly publish: refused: the clone\'s tracked files are modified', change: () => run.gitAnswers.set('status', { status: 0, stdout: ' M package.json\n' }), undo: () => run.gitAnswers.clear() },
+      { what: 'the commit left main', reason: `nightly publish: refused: ${next.sha} is not on main`, change: () => void run.history.pop(), undo: () => void run.history.push(next) },
+      { what: 'the latest nightly is not an ancestor of the commit', reason: `nightly publish: refused: the channel's latest nightly, 1.0.0-nightly.1, was built at ${first.sha}, which is not an ancestor of ${next.sha}`, change: () => void run.history.reverse(), undo: () => void run.history.reverse() },
+      { what: 'the record is not a hand-off', reason: `nightly publish: refused: ${record} is not a nightly hand-off`, change: () => writeFileSync(record, '{"schema":"delorun.nightly-handoff/1"}\n'), undo: () => writeFileSync(record, recordText) },
+      { what: 'the version is not the channel\'s next', reason: 'nightly publish: refused: the hand-off is 1.0.0-nightly.3, but the channel\'s next nightly is 1.0.0-nightly.2', change: () => rewriteRecord(run, { version: '1.0.0-nightly.3' }), undo: () => writeFileSync(record, recordText) },
+      { what: 'the previous nightly is not the channel\'s latest', reason: `nightly publish: refused: the hand-off was built after 1.0.0-nightly.1 at ${other}, but the channel's latest nightly is 1.0.0-nightly.1 at ${first.sha}`, change: () => rewriteRecord(run, { previous: { version: '1.0.0-nightly.1', commit: other } }), undo: () => writeFileSync(record, recordText) },
+      { what: 'nothing new names another commit than the latest nightly\'s', reason: `nightly publish: refused: the hand-off says nothing is new after 1.0.0-nightly.1 at ${other}, but the channel's latest nightly is 1.0.0-nightly.1 at ${first.sha}`, change: () => rewriteRecord(run, { kind: 'nothing-new', version: '1.0.0-nightly.1', commit: other }), undo: () => writeFileSync(record, recordText) },
+      { what: 'the closure holds a file the stamp does not list', reason: 'extra.txt is not in the stamp', change: () => writeFileSync(join(closure, 'extra.txt'), 'more\n'), undo: () => rmSync(join(closure, 'extra.txt')) },
+      { what: 'the closure lacks a file the stamp lists', reason: 'delorun-1.0.0-nightly.2-linux-x64.tar.gz is missing', change: () => rmSync(archive), undo: () => writeFileSync(archive, archiveBytes) },
+      { what: 'the closure holds a FIFO', reason: 'pipe is not a regular file; a hand-off holds regular files only', change: () => fifo(join(closure, 'pipe')), undo: () => rmSync(join(closure, 'pipe')) },
+      { what: 'the stamp is gone', reason: `${stamp} cannot be opened (ENOENT)`, change: () => rmSync(stamp), undo: () => undefined },
+    ]
+    for (const [index, entry] of cases.entries()) {
+      await entry.change()
+      const [linesBefore, ranBefore] = [run.lines.length, run.ran.length]
+      expect(await run.publish({ later: (index + 1) * 13 * 3600, ...entry.extra === undefined ? {} : { extra: entry.extra } }), `${entry.what}:\n${run.lines.slice(linesBefore).join('\n')}`).toBe(1)
+      const printed = run.lines.slice(linesBefore)
+      expect(printed.join('\n'), entry.what).toContain(entry.reason)
+      expect(printed.at(-1), entry.what).toMatch(/^nightly publish: re-signed the timestamp \(version \d+, expires /u)
+      expect(run.resigned, entry.what).toBe(index + 1)
+      expect(timestampVersion(run.channel), entry.what).toBe(timestamp + index + 1)
+      expect(run.ran.slice(ranBefore).filter(ran => ran[1] === 'cut-nightly.ts'), entry.what).toHaveLength(entry.cut === true ? 1 : 0)
+      entry.undo()
+    }
+    expect(released(run.channel)).toEqual(['1.0.0-nightly.1'])
+    expect(run.trusted.log.submitted.length).toBe(logBefore)
+  })
+
+  it('refuses to re-sign with a refused key, and re-signs nothing', async (test) => {
+    const run = await job(test)
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(await run.publish(), run.lines.join('\n')).toBe(0)
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(readHandoff(run.handoff)).toMatchObject({ kind: 'nothing-new' })
+    const timestamp = timestampVersion(run.channel)
+    const { keyid } = publicKeyEntry(createPrivateKey(readFileSync(join(run.keys, 'timestamp.pem'))))
+    expect(await run.publish({ later: 13 * 3600, refusedKeys: [{ keyid, what: 'a timestamp key of root 2' }] })).toBe(1)
+    expect(run.lines.join('\n')).toContain(`nightly publish: refused: ${join(run.keys, 'timestamp.pem')} is a timestamp key of root 2 (key id ${keyid}); a nightly is signed with the nightly's own keys only`)
+    expect(run.resigned).toBe(0)
+    expect(timestampVersion(run.channel)).toBe(timestamp)
+  })
+
+  it('refuses while another publish holds the lock, and touches nothing', async (test) => {
+    const run = await job(test)
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    mkdirSync(run.publishWork, { mode: 0o700 })
+    const lock = join(run.publishWork, 'nightly-publish.lock')
+    createRecord(lock)
+    expect(await run.publish()).toBe(1)
+    expect(run.lines.join('\n')).toContain(`nightly publish: refused: ${lock} names process ${String(process.pid)}, which runs: another run of this phase holds the work directory`)
+    expect(readdirSync(run.publishWork)).toEqual(['nightly-publish.lock'])
+    expect(scripts(run, 'publish')).toEqual([])
+    expect(existsSync(run.channel)).toBe(false)
+  })
+
+  it('refuses a build whose commit does not descend from the latest nightly', async (test) => {
+    const run = await job(test)
+    const [first] = run.history as [Commit]
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(await run.publish(), run.lines.join('\n')).toBe(0)
+    const rewritten = commit(run.commits[1]!, 'feat: a history without the first nightly (#304)')
+    run.history.splice(0, run.history.length, rewritten)
+    const handoffBefore = readFileSync(join(run.handoff, HANDOFF_FILE))
+    expect(await run.build()).toBe(1)
+    expect(run.lines.join('\n')).toContain(`nightly build: refused: the channel's latest nightly, 1.0.0-nightly.1, was built at ${first.sha}, which is not an ancestor of ${rewritten.sha} on main`)
+    expect(scripts(run, 'build')).toEqual(['checkout', 'build-closure.ts', 'local-smoke.ts'])
+    expect(readFileSync(join(run.handoff, HANDOFF_FILE))).toEqual(handoffBefore)
+  })
+
+  it('copies no key into the signer\'s work directory, whatever the hand-off links to', async (test) => {
+    const run = await job(test)
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    const closure = join(run.handoff, 'closure-1.0.0-nightly.1')
+    const key = readFileSync(join(run.keys, 'targets.pem'))
+    for (const name of readdirSync(closure)) {
+      rmSync(join(closure, name))
+      symlinkSync(join(run.keys, 'targets.pem'), join(closure, name))
+    }
+    expect(await run.publish()).toBe(1)
+    expect(run.lines.join('\n')).toContain('is a link; a hand-off holds regular files only')
+    expect(holding(run.publishWork, key)).toEqual([])
+    expect(scripts(run, 'publish')).toEqual([])
   })
 })

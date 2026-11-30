@@ -11,8 +11,8 @@
  * **build** runs under an account that holds no key. It refuses unless `runner-isolation.ts`'s runner check passes for
  * that account over the `--signer-dir` directories. It fetches `origin` and picks the newest of the last
  * {@link COMMITS_SEARCHED} first-parent commits of `origin/main` on which every `--required-check` completed with
- * success, as GitHub's public API reports the commit's check runs; when none of the newest commits reports a check run
- * at all, it refuses and says that check runs need GitHub Actions on. When the channel's latest nightly was built at
+ * success, as GitHub's public API reports the commit's check runs (`<name>@<app id>` counts only the runs that GitHub App
+ * reported); when the newest commits report no check run at all, it refuses and says so. When the channel's latest nightly was built at
  * that commit or after it, the hand-off says nothing is new; when that nightly's commit is not an ancestor of it, the
  * build refuses. Otherwise it writes the release notes ({@link renderNotes}), checks the commit out (the clone's
  * tracked files must be unmodified), runs `pnpm install --frozen-lockfile` when the clone was not installed from the
@@ -24,35 +24,43 @@
  * notes, or that nothing is new; it writes nothing, not even the lock.
  *
  * **publish** runs as the signer. It refuses unless the signer check (`runner-isolation.ts --expect-signer`) passes over
- * the `--signer-dir` directories. When the hand-off says nothing is new, or the channel's latest nightly is already the
- * hand-off's commit, it only re-signs the channel's timestamp (`resignChannel`, with `--keys`'s `timestamp.pem`), once
- * the timestamp is {@link RESIGN_DUE_SECONDS} old.
- * Otherwise it refuses a hand-off whose version is not the channel's next nightly or whose previous nightly is not the
- * channel's latest; copies the closure, its stamp and the notes into `--work`, regular files only and never through a
- * link, and refuses the copies unless the stamp names this version and the commit and lists exactly the copied files;
- * fetches `origin` and refuses a commit that is not on `main` or does not descend from the latest nightly; checks the
- * commit out, unless its clone was not installed from the commit's lockfile (pnpm's exact copy in
- * `node_modules/.pnpm/lock.yaml`): publish never installs, because an install runs third-party scripts, so it then re-signs
- * the timestamp when due, names the owner's step and exits {@link EXIT_INSTALL}. It runs the cut's start refusal; then
- * runs `cut-nightly.ts` on the copied closure with the log flags exactly
- * as given, which signs, logs, publishes and verifies. The log flags have no default, so the cut's own default never
- * applies through this command. Publishing signs the closure the build account built: the stamp check catches a
- * hand-off of another commit or version, not a build account that lies.
+ * the `--signer-dir` directories, and unless `--work` is this account's own directory, which no other account can write
+ * or enter, under directories no other account can write ({@link workRefusal}). It opens the hand-off folder once and
+ * reads every file of it through that descriptor ({@link openHandoff}, {@link copyHandoff}), so a build account that
+ * swaps a directory for a link changes nothing publish reads. When the hand-off says nothing is new, or the channel's
+ * latest nightly is already the hand-off's commit, it signs nothing new. Otherwise it refuses a hand-off whose version is
+ * not the channel's next nightly or whose previous nightly is not the channel's latest; copies the closure, its stamp
+ * and the notes into `--work`, regular files only, within their size limits, 0600 in a closure directory made 0700; and
+ * refuses the copies unless the stamp names this version and the commit and lists exactly the copied files. It fetches
+ * `origin` and refuses a commit that is not on `main` or does not descend from the latest nightly. Publish never
+ * installs, because an install runs third-party scripts: when its clone was not installed from the commit's lockfile
+ * (pnpm's exact copy in `node_modules/.pnpm/lock.yaml`), it names the owner's step and exits {@link EXIT_INSTALL}.
+ * Otherwise it checks the commit out, runs the cut's start refusal, and runs `cut-nightly.ts` on the copied closure
+ * with the log flags exactly as given, which signs, logs, publishes and verifies. The log flags have no default, so the
+ * cut's own default never applies through this command. Publishing signs the closure the build account built: the
+ * stamp check catches a hand-off of another commit or version, not a build account that lies.
  *
- * Each phase holds a lock file in its work directory, and removes a lock whose process has ended. Exit codes: 0 done
- * (the hand-off written, the nightly published, the timestamp re-signed or not yet due, or the plan printed), 1 refused or
- * failed, 2 a wrong command line, {@link EXIT_INSTALL} the signer's clone needs an install.
+ * Whenever publish signs nothing new, because nothing is new or because it refused after the signer check and the lock,
+ * it re-signs the channel's timestamp (`resignChannel`, with `--keys`'s `timestamp.pem`) once the timestamp is
+ * {@link RESIGN_DUE_SECONDS} old, in one place ({@link keepTimestamp}), so no refusal lets the channel expire.
+ *
+ * Each phase holds a lock file in its own work directory, and removes a lock whose process has ended. The two phases
+ * run as two accounts with no directory both may write, so they hold two locks, and two are safe: the build replaces
+ * the hand-off folder by renaming a finished one into place, and publish reads one folder through one descriptor, so a
+ * publish beside a build copies one whole hand-off, or finds none or a half-removed one and refuses, re-signing when due.
+ * Exit codes: 0 done (the hand-off written, the nightly published, the timestamp re-signed or not yet due, or the plan
+ * printed), 1 refused or failed, 2 a wrong command line, {@link EXIT_INSTALL} the signer's clone needs an install.
  *
  * @module nightly
  */
 import { execFile } from 'node:child_process'
 import { createPrivateKey } from 'node:crypto'
-import { closeSync, constants, createReadStream, createWriteStream, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { pipeline } from 'node:stream/promises'
+import { chmodSync, closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
+import { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { isValidNotes, RELEASE_FILE_SIZE_LIMITS, RUNTIME_PLATFORMS, TIMESTAMP_RESIGN_INTERVAL_SECONDS, type RuntimePlatform } from '@delorun/contract-release-manifest'
+import { MAX_ARCHIVE_BYTES } from '@delorun/release-formats/archive/entry'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { parseStrictJson } from '@delorun/release-formats/sign/json'
 import { readEnvelope } from '@delorun/release-formats/sign/schemas'
@@ -103,6 +111,21 @@ export const NOTES_FILE = 'notes.txt'
 /** The largest `handoff.json` the publish phase reads, in bytes. */
 const HANDOFF_LIMIT = 64 * 1024
 
+/** Where Linux lists a process's open descriptors: a path through `<this>/<fd>/` resolves inside that open directory. */
+const OPEN_DESCRIPTORS = '/proc/self/fd'
+
+/** The most files a hand-off's closure directory may hold: each platform's archive and file list, and the packs. */
+export const CLOSURE_ENTRIES_LIMIT = 256
+
+/** The most bytes the files of a hand-off's closure may hold together; each file holds at most the largest archive a release publishes. */
+export const CLOSURE_TOTAL_LIMIT = 8 * MAX_ARCHIVE_BYTES
+
+/** The largest closure stamp publish copies, in bytes. */
+const STAMP_LIMIT = 1024 * 1024
+
+/** The bytes publish copies at a time. */
+const COPY_CHUNK = 1024 * 1024
+
 /** The pull request label that flags a change. */
 export const SECURITY_LABEL = 'security'
 
@@ -148,7 +171,7 @@ export interface BuildRequest {
   /** The GitHub repository whose check runs and labels are read, as `owner/name`. */
   readonly repository: string
   /** The check runs that must have completed with success on the commit. */
-  readonly requiredChecks: readonly string[]
+  readonly requiredChecks: readonly RequiredCheck[]
   /** The platforms the closure carries. */
   readonly platforms: readonly RuntimePlatform[]
   /** Print the plan without building. */
@@ -229,7 +252,7 @@ export function parseNightlyJobArgs(argv: readonly string[]): NightlyJobRequest 
       handoff: resolve(required(values, 'handoff')),
       signerDirectories: some(values, 'signer-dir').map(directory => resolve(directory)),
       repository,
-      requiredChecks: some(values, 'required-check'),
+      requiredChecks: some(values, 'required-check').map(parseRequiredCheck),
       platforms,
       dryRun: values['dry-run'],
     }
@@ -280,19 +303,50 @@ export interface CheckRun {
   readonly status: string
   /** `success`, `failure` and so on once completed; null before. */
   readonly conclusion: string | null
+  /** The id of the GitHub App that reported it, when GitHub names one. */
+  readonly app?: number
+}
+
+/** A check that must have passed on the commit. */
+export interface RequiredCheck {
+  /** The check run's name. */
+  readonly name: string
+  /** The id of the GitHub App whose run counts; a run of any app with the name counts when undefined. */
+  readonly app: number | undefined
 }
 
 /**
- * Whether every required check passed on a commit: the latest run of each named check completed with success.
- * @param runs - the commit's check runs.
- * @param required - the names that must have passed.
- * @returns the names that did not pass; empty when all did.
+ * Parse a `--required-check`: `<name>`, or `<name>@<app id>` to count only the runs that GitHub App reported, so another
+ * app with permission to write check runs cannot pass the check by posting a run of the same name.
+ * @param text - the flag's value.
+ * @returns the check.
  */
-export function unpassedChecks(runs: readonly CheckRun[], required: readonly string[]): string[] {
-  return required.filter((name) => {
-    const latest = runs.filter(run => run.name === name).sort((a, b) => b.id - a.id)[0]
+export function parseRequiredCheck(text: string): RequiredCheck {
+  const match = /^(.+)@(\d+)$/u.exec(text)
+  return match === null ? { name: text, app: undefined } : { name: match[1]!, app: Number(match[2]) }
+}
+
+/**
+ * A required check as the command line names it.
+ * @param check - the check.
+ * @returns `<name>` or `<name>@<app id>`.
+ */
+function checkLabel(check: RequiredCheck): string {
+  return check.app === undefined ? check.name : `${check.name}@${String(check.app)}`
+}
+
+/**
+ * Whether every required check passed on a commit: the latest run of each check, by its name and its app when one is
+ * named, completed with success.
+ * @param runs - the commit's check runs.
+ * @param required - the checks that must have passed.
+ * @returns the checks that did not pass, as the command line names them; empty when all did.
+ */
+export function unpassedChecks(runs: readonly CheckRun[], required: readonly RequiredCheck[]): string[] {
+  return required.filter((check) => {
+    const latest = runs.filter(run => run.name === check.name && (check.app === undefined || run.app === check.app)).sort((a, b) => b.id - a.id)[0]
     return latest === undefined || latest.status !== 'completed' || latest.conclusion !== 'success'
-  })
+  }).map(checkLabel)
 }
 
 /**
@@ -428,14 +482,25 @@ export function latestNightly(channel: string): { readonly version: string, read
 }
 
 /**
- * Read a hand-off folder's record.
+ * Read a hand-off folder's record by its path, as the build reads its own last hand-off.
  * @param handoff - the hand-off folder.
  * @returns the record.
  * @throws Error when `handoff.json` is missing, larger than 64 KiB, not strict JSON or not a hand-off.
  */
 export function readHandoff(handoff: string): Handoff {
-  const parsed = HandoffSchema.safeParse(parseStrictJson(readRegularFile(join(handoff, HANDOFF_FILE), HANDOFF_LIMIT), HANDOFF_LIMIT))
-  if (!parsed.success) throw new Error(`${join(handoff, HANDOFF_FILE)} is not a nightly hand-off: ${z.prettifyError(parsed.error).replaceAll('\n', '; ')}`)
+  return handoffRecord(readRegularFile(join(handoff, HANDOFF_FILE), HANDOFF_LIMIT), join(handoff, HANDOFF_FILE))
+}
+
+/**
+ * Parse a hand-off record.
+ * @param bytes - the bytes of `handoff.json`.
+ * @param shown - its path, for messages.
+ * @returns the record.
+ * @throws Error when it is not strict JSON or not a hand-off.
+ */
+function handoffRecord(bytes: Buffer, shown: string): Handoff {
+  const parsed = HandoffSchema.safeParse(parseStrictJson(bytes, HANDOFF_LIMIT))
+  if (!parsed.success) throw new Error(`${shown} is not a nightly hand-off: ${z.prettifyError(parsed.error).replaceAll('\n', '; ')}`)
   const { kind, version, commit, previous, platforms } = parsed.data
   return { kind, version, commit, previous, platforms }
 }
@@ -478,37 +543,262 @@ function openRegular(path: string): number {
   try {
     fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ELOOP') throw new Error(`${path} is a link; a hand-off holds regular files only`)
+    if ((error as NodeJS.ErrnoException).code === 'ELOOP') throw new Error(`${path} is a link, not a regular file`)
     throw error
   }
   if (!fstatSync(fd).isFile()) {
     closeSync(fd)
-    throw new Error(`${path} is not a regular file; a hand-off holds regular files only`)
+    throw new Error(`${path} is not a regular file`)
   }
   return fd
 }
 
-/**
- * Copy a closure directory, which holds regular files only, refusing a link or anything else in it and never following
- * one, so a hand-off written by another account cannot make the signer copy a file of its own.
- * @param source - the closure directory to copy.
- * @param target - the new directory; it must not exist.
- * @throws Error naming the first entry that is not a regular file.
- */
-async function copyClosure(source: string, target: string): Promise<void> {
-  if (!lstatSync(source).isDirectory()) throw new Error(`${source} is not a directory`)
-  mkdirSync(target, { mode: 0o755 })
-  for (const entry of readdirSync(source)) await copyRegularFile(join(source, entry), join(target, entry))
+/** A hand-off folder publish has opened: every file it reads from the folder is opened through this descriptor. */
+export interface OpenedHandoff {
+  /** The folder's descriptor. */
+  readonly fd: number
+  /** The folder's path, for messages. */
+  readonly path: string
+  /** Its `handoff.json`, read through the descriptor. */
+  readonly record: Handoff
+}
+
+/** A regular file of a hand-off, open, and its size when it was opened. */
+interface OpenedFile {
+  readonly fd: number
+  readonly size: number
+}
+
+/** The signer's copies of a release hand-off, in its work directory. */
+export interface HandoffCopies {
+  /** The closure directory, made 0700. */
+  readonly closure: string
+  /** The closure's stamp. */
+  readonly stamp: string
+  /** The release notes. */
+  readonly notes: string
 }
 
 /**
- * Copy one regular file, refusing a link or any other kind of file at the source.
- * @param from - the source file.
+ * The path of an entry inside an open directory, which resolves in that directory whatever its path now names.
+ * @param directory - the directory's descriptor.
+ * @param name - the entry's name, which holds no `/`.
+ * @returns the path.
+ */
+function inside(directory: number, name: string): string {
+  return `${OPEN_DESCRIPTORS}/${String(directory)}/${name}`
+}
+
+/**
+ * Open a directory of the hand-off without following a link at it, and check what was opened: the path still names
+ * it, it is not the signer's own, and not every account may write it.
+ * @param path - the directory: an absolute path, or an entry inside an open directory ({@link inside}).
+ * @param shown - its path, for messages.
+ * @param signer - the signer's account number, as the signer check knows it.
+ * @returns the open descriptor.
+ * @throws Error when it is missing, a link, not a directory, replaced while it was opened, the signer's own or
+ *   writable by every account.
+ */
+function openHandoffDirectory(path: string, shown: string, signer: number): number {
+  let fd: number
+  try {
+    fd = openSync(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW)
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code
+    if (code === 'ENOENT') throw new Error(`${shown} does not exist`)
+    if (code === 'ELOOP' || code === 'ENOTDIR') throw new Error(`${shown} is a link or not a directory; a hand-off is a directory of regular files`)
+    throw new Error(`${shown} cannot be opened (${code ?? message(error)})`)
+  }
+  try {
+    const [opened, named] = [fstatSync(fd), lstatSync(path)]
+    if (opened.dev !== named.dev || opened.ino !== named.ino) throw new Error(`${shown} was replaced while it was opened`)
+    // A link in a parent could lead the path into the signer's own files; the build account writes every hand-off.
+    if (opened.uid === signer) throw new Error(`${shown} belongs to this account; a hand-off is the build account's, never the signer's own`)
+    if ((opened.mode & 0o002) !== 0) throw new Error(`${shown} is writable by every account`)
+    return fd
+  } catch (error) {
+    closeSync(fd)
+    throw error
+  }
+}
+
+/**
+ * Open a regular file inside an open directory, without following a link at it or blocking on a FIFO.
+ * @param directory - the directory's descriptor.
+ * @param name - the file's name in it.
+ * @param shown - the file's path, for messages.
+ * @param limit - the most bytes it may hold.
+ * @returns the descriptor and the file's size.
+ * @throws Error when it is missing, a link, not a regular file or larger than the limit.
+ */
+function openEntry(directory: number, name: string, shown: string, limit: number): OpenedFile {
+  let fd: number
+  try {
+    fd = openSync(inside(directory, name), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code
+    if (code === 'ELOOP') throw new Error(`${shown} is a link; a hand-off holds regular files only`)
+    throw new Error(`${shown} cannot be opened (${code ?? message(error)}); a hand-off holds regular files only`)
+  }
+  const stat = fstatSync(fd)
+  const problem = !stat.isFile() ? 'is not a regular file; a hand-off holds regular files only' : stat.size > limit ? `holds ${String(stat.size)} bytes, more than ${String(limit)}` : undefined
+  if (problem !== undefined) {
+    closeSync(fd)
+    throw new Error(`${shown} ${problem}`)
+  }
+  return { fd, size: stat.size }
+}
+
+/**
+ * Read an open file, at most the bytes it had when it was opened, and close it.
+ * @param file - the open file.
+ * @returns its bytes.
+ */
+function readOpened(file: OpenedFile): Buffer {
+  try {
+    const bytes = Buffer.alloc(file.size)
+    let done = 0
+    while (done < file.size) {
+      const read = readSync(file.fd, bytes, done, file.size - done, done)
+      if (read === 0) break
+      done += read
+    }
+    return bytes.subarray(0, done)
+  } finally {
+    closeSync(file.fd)
+  }
+}
+
+/**
+ * Copy an open file into a new file made 0600, at most the bytes it had when it was opened, and close it. A file that
+ * grows or shrinks meanwhile is copied short or cut, and the stamp check refuses the copy.
+ * @param file - the open file.
  * @param to - the new file; it must not exist.
  */
-async function copyRegularFile(from: string, to: string): Promise<void> {
-  const fd = openRegular(from)
-  await pipeline(createReadStream('', { fd }), createWriteStream(to, { flags: 'wx', mode: 0o644 }))
+function copyOpened(file: OpenedFile, to: string): void {
+  try {
+    const output = openSync(to, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600)
+    try {
+      const buffer = Buffer.allocUnsafe(Math.max(1, Math.min(COPY_CHUNK, file.size)))
+      let done = 0
+      while (done < file.size) {
+        const read = readSync(file.fd, buffer, 0, Math.min(buffer.length, file.size - done), done)
+        if (read === 0) break
+        for (let written = 0; written < read;) written += writeSync(output, buffer, written, read - written)
+        done += read
+      }
+    } finally {
+      closeSync(output)
+    }
+  } finally {
+    closeSync(file.fd)
+  }
+}
+
+/**
+ * Open a hand-off folder once and read its record through that descriptor.
+ * @param path - the hand-off folder.
+ * @param signer - the signer's account number; the folder may not be its own.
+ * @returns the open folder and its record; the caller closes `fd`.
+ * @throws Error when the folder or its record breaks a rule of {@link openHandoffDirectory} or {@link openEntry}, or the
+ *   record is not a hand-off, or this system has no `/proc/self/fd`.
+ */
+export function openHandoff(path: string, signer: number): OpenedHandoff {
+  if (!existsSync(OPEN_DESCRIPTORS)) throw new Error(`${OPEN_DESCRIPTORS} is missing; publish reads the hand-off through a directory descriptor, which needs Linux`)
+  const fd = openHandoffDirectory(path, path, signer)
+  try {
+    return { fd, path, record: handoffRecord(readOpened(openEntry(fd, HANDOFF_FILE, join(path, HANDOFF_FILE), HANDOFF_LIMIT)), join(path, HANDOFF_FILE)) }
+  } catch (error) {
+    closeSync(fd)
+    throw error
+  }
+}
+
+/**
+ * Copy a release hand-off's closure, stamp and notes into the signer's work directory. Every file is opened through the
+ * descriptor of the hand-off folder, or of its closure directory opened through that one, never by its path, so a
+ * build account that swaps a directory for a link while the copy runs changes nothing that is read. Regular files only:
+ * each closure file at most {@link MAX_ARCHIVE_BYTES}, the closure at most {@link CLOSURE_ENTRIES_LIMIT} files and
+ * {@link CLOSURE_TOTAL_LIMIT} bytes, the stamp at most 1 MiB and the notes within their limit. The copies are made
+ * 0600, the closure's in a directory made 0700; the stamp check then decides whether they are the build's closure.
+ * @param opened - the open hand-off.
+ * @param work - the publish phase's work directory, which {@link workRefusal} accepted.
+ * @param signer - the signer's account number; the closure directory may not be its own.
+ * @param afterEach - called with each file's name once it is copied; the denial spec swaps a directory there.
+ * @returns the copies.
+ * @throws Error naming the first file or directory that breaks a rule.
+ */
+export function copyHandoff(opened: OpenedHandoff, work: string, signer: number, afterEach: (name: string) => void = () => undefined): HandoffCopies {
+  const { version } = opened.record
+  const copies: HandoffCopies = { closure: builtClosureDirectory({ work, version }), stamp: closureStampPath({ work, version }), notes: join(work, `notes-${version}.txt`) }
+  for (const path of [copies.closure, copies.stamp, copies.notes]) rmSync(path, { recursive: true, force: true })
+  const closureName = basename(builtClosureDirectory({ work: opened.path, version }))
+  const shownClosure = join(opened.path, closureName)
+  const closure = openHandoffDirectory(inside(opened.fd, closureName), shownClosure, signer)
+  try {
+    const names = readdirSync(inside(closure, '.')).sort()
+    if (names.length > CLOSURE_ENTRIES_LIMIT) throw new Error(`${shownClosure} holds ${String(names.length)} entries, more than ${String(CLOSURE_ENTRIES_LIMIT)}`)
+    // Sizes first, so a closure over its limits is refused before a byte is written; the copy checks them again.
+    const tooLarge = (total: number): Error => new Error(`${shownClosure} holds ${String(total)} bytes or more, more than ${String(CLOSURE_TOTAL_LIMIT)}`)
+    let total = 0
+    for (const name of names) {
+      const file = openEntry(closure, name, join(shownClosure, name), MAX_ARCHIVE_BYTES)
+      closeSync(file.fd)
+      total += file.size
+    }
+    if (total > CLOSURE_TOTAL_LIMIT) throw tooLarge(total)
+    mkdirSync(copies.closure, { mode: 0o700 })
+    total = 0
+    for (const name of names) {
+      const file = openEntry(closure, name, join(shownClosure, name), MAX_ARCHIVE_BYTES)
+      total += file.size
+      if (total > CLOSURE_TOTAL_LIMIT) {
+        closeSync(file.fd)
+        throw tooLarge(total)
+      }
+      copyOpened(file, join(copies.closure, name))
+      afterEach(name)
+    }
+  } finally {
+    closeSync(closure)
+  }
+  const stampName = basename(closureStampPath({ work: opened.path, version }))
+  copyOpened(openEntry(opened.fd, stampName, join(opened.path, stampName), STAMP_LIMIT), copies.stamp)
+  afterEach(stampName)
+  copyOpened(openEntry(opened.fd, NOTES_FILE, join(opened.path, NOTES_FILE), RELEASE_FILE_SIZE_LIMITS.notes), copies.notes)
+  afterEach(NOTES_FILE)
+  return copies
+}
+
+/**
+ * Why publish's work directory cannot hold the hand-off's copy, which must stay where only this account can read or
+ * change it: the work directory must be this account's own, a directory and not a link, and no other account may write
+ * or enter it. Every directory above it must be this account's or root's and writable by no other account, except a
+ * root-owned directory with the sticky bit, such as `/tmp`, in which no account can move another's entry.
+ * @param work - the work directory, an absolute path.
+ * @param uid - this process's account number, which a real run's signer check names too.
+ * @returns the reason, or undefined when the directory is safe.
+ */
+export function workRefusal(work: string, uid: number): string | undefined {
+  for (let path = work; ; path = dirname(path)) {
+    let stat
+    try {
+      stat = lstatSync(path)
+    } catch (error) {
+      return `${path} cannot be read (${message(error)})`
+    }
+    const mode = (stat.mode & 0o7777).toString(8)
+    if (!stat.isDirectory()) return `${path} is ${stat.isSymbolicLink() ? 'a link' : 'not a directory'}; --work and every directory above it must be directories, not links`
+    if (path === work) {
+      if (stat.uid !== uid) return `${work} belongs to account ${String(stat.uid)}, not to this account`
+      if ((stat.mode & 0o033) !== 0) return `${work} has mode ${mode}, so another account can write or enter it`
+    } else if (stat.uid !== uid && stat.uid !== 0) {
+      return `${path}, above --work, belongs to account ${String(stat.uid)}, which could replace --work`
+    } else if ((stat.mode & 0o022) !== 0 && !(stat.uid === 0 && (stat.mode & 0o1000) !== 0)) {
+      return `${path}, above --work, has mode ${mode}, so another account could replace --work`
+    }
+    if (dirname(path) === path) return undefined
+  }
 }
 
 
@@ -625,7 +915,7 @@ function isolated(report: Report, say: (line: string) => void): boolean {
   return report.findings.length === 0
 }
 
-/** How many of the newest commits of `main` may report no check run at all before the build says Actions is off. */
+/** How many of the newest commits of `main` may report no check run at all before the build stops looking. */
 const SILENT_COMMITS = 5
 
 /**
@@ -638,8 +928,8 @@ async function pickCommit(request: BuildRequest, deps: JobDeps): Promise<{ reado
   const listed = await deps.git(['rev-list', '--first-parent', `--max-count=${String(COMMITS_SEARCHED)}`, MAIN])
   const candidates = listed.stdout.split('\n').filter(line => COMMIT.test(line))
   if (listed.status !== 0 || candidates.length === 0) return { reason: `${MAIN} lists no commit` }
-  const checks = request.requiredChecks.join(', ')
-  const actionsOff = (count: number): string => `GitHub reports no check run for the newest ${String(count)} commits of main, so none passed ${checks}; check runs need GitHub Actions on, which is the owner's to switch on`
+  const checks = request.requiredChecks.map(checkLabel).join(', ')
+  const actionsOff = (count: number): string => `no check runs on the last ${String(count)} commits of main, so none passed ${checks}; GitHub Actions makes check runs, and switching it on is the owner's`
   let reported = false
   let silent = 0
   for (const commit of candidates) {
@@ -895,56 +1185,103 @@ function writeNothingNew(request: BuildRequest, latest: { readonly version: stri
  */
 export async function publishPhase(request: PublishRequest, deps: JobDeps): Promise<JobExit> {
   const refuse = refuser('publish', deps.say)
-  if (!isolated(checkSigner(request.signerDirectories, deps.view()), deps.say)) {
+  const view = deps.view()
+  if (!isolated(checkSigner(request.signerDirectories, view), deps.say)) {
     return refuse('the signer\'s directories are not this account\'s own, as the signer check needs them', 'fix each finding above, then run again')
   }
-  return locked(request.work, 'nightly-publish.lock', refuse, () => publishLocked(request, deps, refuse))
+  try {
+    mkdirSync(request.work, { recursive: true, mode: 0o700 })
+  } catch (error) {
+    return refuse(`--work cannot be made (${message(error)})`, 'check --work')
+  }
+  const unsafe = workRefusal(request.work, process.getuid?.() ?? -1)
+  if (unsafe !== undefined) return refuse(unsafe, 'make --work a 0700 directory of this account, under directories that only this account or root can write')
+  return locked(request.work, 'nightly-publish.lock', refuse, () => publishLocked(request, view.account.uid, deps, refuse))
 }
+
+/** What became of a hand-off publish did not sign: refused, nothing new, or refused until the owner installs at a commit. */
+type Unpublished = 1 | 'nothing-new' | { readonly install: string }
 
 /**
  * The publish phase, its lock held.
  * @param request - the request.
+ * @param signer - the signer's account number, as the signer check knows it.
  * @param deps - what it runs through.
  * @param refuse - prints a refusal.
  * @returns the exit code.
  */
-async function publishLocked(request: PublishRequest, deps: JobDeps, refuse: Refuse): Promise<JobExit> {
-  const { say } = deps
-  let handoff: Handoff
+async function publishLocked(request: PublishRequest, signer: number, deps: JobDeps, refuse: Refuse): Promise<JobExit> {
   let latest: { readonly version: string, readonly commit: string } | undefined
   let next: string
   try {
-    handoff = readHandoff(request.handoff)
     latest = latestNightly(request.channel)
     next = nextNightly(knownVersions(request.channel))
   } catch (error) {
-    return refuse(message(error), 'run the build phase, and check --handoff and --channel')
+    return refuse(`the channel's latest nightly does not read (${message(error)})`, 'check --channel')
   }
-  if (handoff.kind === 'nothing-new' || latest?.commit === handoff.commit) {
-    if (latest?.commit !== handoff.commit) {
+  const outcome = await publishHandoff(request, signer, latest, next, deps, refuse)
+  return outcome === 0 ? 0 : keepTimestamp(request, latest, outcome, deps, refuse)
+}
+
+/**
+ * Open the hand-off, check its record against the channel and copy a release into the work directory.
+ * @param request - the publish phase's request.
+ * @param signer - the signer's account number.
+ * @param latest - the channel's latest nightly.
+ * @param next - the channel's next nightly.
+ * @param refuse - prints a refusal.
+ * @returns the record and the copies, `nothing-new`, or 1 when refused.
+ */
+function takeHandoff(request: PublishRequest, signer: number, latest: { readonly version: string, readonly commit: string } | undefined, next: string, refuse: Refuse): { readonly handoff: Handoff, readonly copies: HandoffCopies } | 1 | 'nothing-new' {
+  let opened: OpenedHandoff
+  try {
+    opened = openHandoff(request.handoff, signer)
+  } catch (error) {
+    return refuse(message(error), 'run the build phase again, and check --handoff')
+  }
+  try {
+    const handoff = opened.record
+    if (handoff.kind === 'nothing-new' || latest?.commit === handoff.commit) {
+      if (latest?.commit === handoff.commit) return 'nothing-new'
       return refuse(`the hand-off says nothing is new after ${handoff.version} at ${handoff.commit}, but the channel's latest nightly is ${latest === undefined ? 'none' : `${latest.version} at ${latest.commit}`}`, 'run the build phase again')
     }
-    return resignOnly(request, latest, deps, refuse)
+    const after = handoff.previous ?? undefined
+    if (after?.version !== latest?.version || after?.commit !== latest?.commit) {
+      return refuse(`the hand-off was built after ${after === undefined ? 'no nightly' : `${after.version} at ${after.commit}`}, but the channel's latest nightly is ${latest === undefined ? 'none' : `${latest.version} at ${latest.commit}`}`, 'run the build phase again')
+    }
+    if (handoff.version !== next) return refuse(`the hand-off is ${handoff.version}, but the channel's next nightly is ${next}`, 'run the build phase again')
+    // The build account wrote the hand-off, so the signer checks and signs its own copy, which that account cannot change.
+    try {
+      return { handoff, copies: copyHandoff(opened, request.work, signer) }
+    } catch (error) {
+      return refuse(`the hand-off cannot be copied (${message(error)})`, 'run the build phase again')
+    }
+  } finally {
+    closeSync(opened.fd)
   }
-  const after = handoff.previous ?? undefined
-  if (after?.version !== latest?.version || after?.commit !== latest?.commit) {
-    return refuse(`the hand-off was built after ${after === undefined ? 'no nightly' : `${after.version} at ${after.commit}`}, but the channel's latest nightly is ${latest === undefined ? 'none' : `${latest.version} at ${latest.commit}`}`, 'run the build phase again')
-  }
-  if (handoff.version !== next) return refuse(`the hand-off is ${handoff.version}, but the channel's next nightly is ${next}`, 'run the build phase again')
-  // The build account wrote the hand-off, so the signer checks and signs its own copy, which that account cannot change.
-  const copy = { work: request.work, version: handoff.version }
-  const [closure, stamp, notes] = [builtClosureDirectory(copy), closureStampPath(copy), join(request.work, `notes-${handoff.version}.txt`)]
-  try {
-    for (const path of [closure, stamp, notes]) rmSync(path, { recursive: true, force: true })
-    await copyClosure(builtClosureDirectory({ work: request.handoff, version: handoff.version }), closure)
-    await copyRegularFile(closureStampPath({ work: request.handoff, version: handoff.version }), stamp)
-    await copyRegularFile(join(request.handoff, NOTES_FILE), notes)
-  } catch (error) {
-    return refuse(`the hand-off cannot be copied (${message(error)})`, 'run the build phase again')
-  }
-  const notBuilt = await closuresFromRefusal({ closuresFrom: closure, work: request.work, version: handoff.version }, handoff.commit)
+}
+
+/**
+ * Check and sign the hand-off's release.
+ * @param request - the publish phase's request.
+ * @param signer - the signer's account number.
+ * @param latest - the channel's latest nightly.
+ * @param next - the channel's next nightly.
+ * @param deps - what it runs through.
+ * @param refuse - prints a refusal.
+ * @returns 0 when published, or what became of the hand-off otherwise.
+ */
+async function publishHandoff(request: PublishRequest, signer: number, latest: { readonly version: string, readonly commit: string } | undefined, next: string, deps: JobDeps, refuse: Refuse): Promise<0 | Unpublished> {
+  const { say } = deps
+  const taken = takeHandoff(request, signer, latest, next, refuse)
+  if (taken === 1 || taken === 'nothing-new') return taken
+  const { handoff, copies } = taken
+  const notBuilt = await closuresFromRefusal({ closuresFrom: copies.closure, work: request.work, version: handoff.version }, handoff.commit)
   if (notBuilt !== undefined) return refuse(notBuilt, 'run the build phase again')
-  if (!isValidNotes(readFileSync(notes))) return refuse(`${join(request.handoff, NOTES_FILE)} is not valid release notes`, 'run the build phase again')
+  // The stamp check proved the copies the build's closure; the cut copies them into the served channel with their mode,
+  // so they become readable there. Their directory stays 0700.
+  for (const name of readdirSync(copies.closure)) chmodSync(join(copies.closure, name), 0o644)
+  if (!isValidNotes(readFileSync(copies.notes))) return refuse(`${join(request.handoff, NOTES_FILE)} is not valid release notes`, 'run the build phase again')
   const fetched = await deps.git(['fetch', '--quiet', 'origin', `+refs/heads/main:refs/remotes/${MAIN}`])
   if (fetched.status !== 0) return refuse(`git fetch origin main failed: ${fetched.stdout.trim()}`, 'check the clone\'s origin and the network, then run again')
   if ((await deps.git(['merge-base', '--is-ancestor', handoff.commit, MAIN])).status !== 0) return refuse(`${handoff.commit} is not on main`, 'run the build phase again')
@@ -955,15 +1292,18 @@ async function publishLocked(request: PublishRequest, deps: JobDeps, refuse: Ref
   const wanted = await deps.git(['show', `${handoff.commit}:pnpm-lock.yaml`])
   if (wanted.status !== 0) return refuse(`git show ${handoff.commit}:pnpm-lock.yaml failed`, 'check the clone')
   const installed = deps.installedLockfile()
-  if (!sameLockfile(installed, wanted.stdout)) return needsInstall(request, handoff.commit, latest, installed === undefined, deps)
+  if (!sameLockfile(installed, wanted.stdout)) {
+    say(`nightly publish: refused: ${installed === undefined ? `the signer's clone has no ${INSTALLED_LOCKFILE}` : `the signer's clone was installed from another lockfile than ${handoff.commit}'s`}, and publish never installs beside the key, so it signs nothing new`)
+    return { install: handoff.commit }
+  }
   const dirty = await deps.git(['status', '--porcelain', '--untracked-files=no'])
   if (dirty.status !== 0 || dirty.stdout.trim() !== '') return refuse(`the clone's tracked files are modified:\n${dirty.stdout.trim()}`, 'keep the job\'s clone for the job alone, revert the changes, then run again')
   const checkout = await deps.git(['checkout', '--quiet', '--detach', handoff.commit])
   if (checkout.status !== 0) return refuse(`git checkout ${handoff.commit} failed: ${checkout.stdout.trim()}`, 'check the clone')
   const cutArgs = [
     '--version', handoff.version, '--channel', request.channel, '--state', request.state, '--keys', request.keys,
-    ...request.roots.flatMap(root => ['--root', root]), '--commit', handoff.commit, '--notes', notes, '--work', request.work,
-    '--closures-from', closure, ...handoff.platforms.flatMap(platform => ['--platform', platform]),
+    ...request.roots.flatMap(root => ['--root', root]), '--commit', handoff.commit, '--notes', copies.notes, '--work', request.work,
+    '--closures-from', copies.closure, ...handoff.platforms.flatMap(platform => ['--platform', platform]),
     '--log-submit', request.log.submit, '--log-checkpoint', request.log.checkpoint, '--log-tiles', request.log.tiles,
     ...request.logPollSeconds === undefined ? [] : ['--log-poll-seconds', request.logPollSeconds], ...request.first ? ['--first'] : [],
   ]
@@ -978,9 +1318,55 @@ async function publishLocked(request: PublishRequest, deps: JobDeps, refuse: Ref
   const cut = await deps.run(join(deps.repository, 'node_modules/.bin/tsx'), ['delorun/apps/release/scripts/cut-nightly.ts', ...cutArgs], logFile)
   for (const line of cut.stdout.trim().split('\n').filter(entry => entry !== '')) say(`  ${line}`)
   if (cut.status !== 0) return refuse(`cut-nightly.ts stopped (exit ${String(cut.status)})`, `read its lines above and ${logFile}`)
-  rmSync(closure, { recursive: true, force: true })
+  rmSync(copies.closure, { recursive: true, force: true })
   say(`nightly publish: published ${handoff.version}`)
   return 0
+}
+
+/**
+ * The one place a publish that signed nothing new ends, whatever stopped it: the served timestamp is re-signed when it is
+ * due, so no refusal lets the channel expire while the timestamp key is at hand. The first nightly has no timestamp to
+ * re-sign, and a run in which the channel's latest nightly changed, a cut that published and then stopped, re-signs
+ * nothing.
+ * @param request - the publish phase's request.
+ * @param latest - the channel's latest nightly when the run started.
+ * @param outcome - what became of the hand-off.
+ * @param deps - what it runs through.
+ * @param refuse - prints a refusal.
+ * @returns 0 when nothing was new, {@link EXIT_INSTALL} when the owner must install, and 1 for any other refusal or a
+ *   refused re-signing.
+ */
+async function keepTimestamp(request: PublishRequest, latest: { readonly version: string, readonly commit: string } | undefined, outcome: Unpublished, deps: JobDeps, refuse: Refuse): Promise<JobExit> {
+  const { say } = deps
+  const code = outcome === 'nothing-new' ? 0 : outcome === 1 ? 1 : EXIT_INSTALL
+  const owner = (): JobExit => {
+    if (typeof outcome === 'object') say(`nightly publish: owner: in the signer's clone, run git checkout --detach ${outcome.install} && pnpm install --frozen-lockfile (with its scripts), then run publish again`)
+    return code
+  }
+  if (latest === undefined) return owner()
+  const now = latestOrNone(request.channel)
+  if (now?.version !== latest.version || now.commit !== latest.commit) {
+    say(`nightly publish: the channel's latest nightly is no longer ${latest.version} at ${latest.commit}, so this run re-signs nothing`)
+    return owner()
+  }
+  const result = await resignIfDue(request, deps, refuse)
+  if (result === 1) return 1
+  say(outcome === 'nothing-new' ? `nightly publish: nothing new since ${latest.version}; ${resignedText(result)}` : `nightly publish: ${resignedText(result)}`)
+  return owner()
+}
+
+/**
+ * The channel's latest nightly, or undefined when it does not read.
+ * @param channel - the channel folder.
+ * @returns the latest nightly, or undefined.
+ */
+function latestOrNone(channel: string): { readonly version: string, readonly commit: string } | undefined {
+  try {
+    return latestNightly(channel)
+  } catch {
+    // A channel that no longer reads is not the channel the run started with.
+    return undefined
+  }
 }
 
 /**
@@ -1037,45 +1423,7 @@ function resignedText(result: { readonly version: number, readonly expires: stri
     : `re-signed the timestamp (version ${String(result.version)}, expires ${result.expires})`
 }
 
-/**
- * Nothing is new: re-sign the channel's timestamp when it is due.
- * @param request - the publish phase's request.
- * @param latest - the channel's latest nightly.
- * @param deps - what it runs through.
- * @param refuse - prints a refusal.
- * @returns the exit code.
- */
-async function resignOnly(request: PublishRequest, latest: { readonly version: string }, deps: JobDeps, refuse: Refuse): Promise<JobExit> {
-  const result = await resignIfDue(request, deps, refuse)
-  if (result === 1) return 1
-  deps.say(`nightly publish: nothing new since ${latest.version}; ${resignedText(result)}`)
-  return 0
-}
-
-/**
- * The signer's clone was not installed from the commit's lockfile: sign nothing new, re-sign the timestamp when it is
- * due, and name the owner's step.
- * @param request - the publish phase's request.
- * @param commit - the hand-off's commit.
- * @param latest - the channel's latest nightly; undefined before the first, when there is no timestamp to re-sign.
- * @param missing - whether the clone has no installed lockfile at all.
- * @param deps - what it runs through.
- * @returns {@link EXIT_INSTALL}, or 1 when the re-signing was refused.
- */
-async function needsInstall(request: PublishRequest, commit: string, latest: { readonly version: string } | undefined, missing: boolean, deps: JobDeps): Promise<JobExit> {
-  const { say } = deps
-  say(`nightly publish: refused: ${missing ? `the signer's clone has no ${INSTALLED_LOCKFILE}` : `the signer's clone was installed from another lockfile than ${commit}'s`}, and publish never installs beside the key, so it signs nothing new`)
-  if (latest === undefined) say('nightly publish: the channel holds no nightly yet, so there is no timestamp to re-sign')
-  else {
-    const result = await resignIfDue(request, deps, refuser('publish', say))
-    if (result === 1) return 1
-    say(`nightly publish: ${resignedText(result)}`)
-  }
-  say(`nightly publish: owner: in the signer's clone, run git checkout --detach ${commit} && pnpm install --frozen-lockfile (with its scripts), then run publish again`)
-  return EXIT_INSTALL
-}
-
-const CheckRunsAnswer = z.object({ check_runs: z.array(z.object({ id: z.number(), name: z.string(), status: z.string(), conclusion: z.string().nullable() })) })
+const CheckRunsAnswer = z.object({ check_runs: z.array(z.object({ id: z.number(), name: z.string(), status: z.string(), conclusion: z.string().nullable(), app: z.object({ id: z.number() }).nullish() })) })
 const IssuesAnswer = z.array(z.object({ number: z.number() }))
 
 /** How many issues GitHub's API lists in one page at most. */
@@ -1111,7 +1459,7 @@ export function systemDeps(repository: string): JobDeps {
     }),
     run: (executable, args, logFile) => runLogged(executable, args, logFile, repository),
     view: systemView,
-    checkRuns: async (name, commit) => CheckRunsAnswer.parse(await github(`repos/${name}/commits/${commit}/check-runs?per_page=${String(PAGE)}`)).check_runs,
+    checkRuns: async (name, commit) => CheckRunsAnswer.parse(await github(`repos/${name}/commits/${commit}/check-runs?per_page=${String(PAGE)}`)).check_runs.map(run => ({ id: run.id, name: run.name, status: run.status, conclusion: run.conclusion, ...run.app == null ? {} : { app: run.app.id } })),
     labelled: async (name, label, since) => {
       const numbers = new Set<number>()
       for (let page = 1; page <= 10; page++) {
