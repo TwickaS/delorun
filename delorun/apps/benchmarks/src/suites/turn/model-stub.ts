@@ -18,9 +18,15 @@ import type { AddressInfo } from 'node:net'
 export const SIDE_TEXT = 'Benchmark chat'
 
 /** One scripted reply of a turn request. */
-export type ScriptedReply =
-  | { readonly kind: 'tool', readonly id: string, readonly name: string, readonly input: string }
+export type ScriptedReply = (
+  | { readonly kind: 'tool', readonly id: string, readonly name: string, readonly input: string, readonly preamble?: readonly string[] }
   | { readonly kind: 'text', readonly chunks: readonly string[] }
+) & {
+  /** Prototype (proto/resume): milliseconds before the reply's first event, a model that thinks. */
+  readonly delayMs?: number
+  /** Prototype (proto/resume): milliseconds between text deltas, a slow stream. */
+  readonly gapMs?: number
+}
 
 /** One Messages stream event. */
 export interface MessageStreamEvent {
@@ -89,6 +95,20 @@ export function replyEvents(reply: ScriptedReply): readonly MessageStreamEvent[]
     { type: 'message_delta', delta: { stop_reason: reason, stop_sequence: null }, usage: { output_tokens: tokens } },
     { type: 'message_stop' },
   ]
+  if (reply.kind === 'tool' && reply.preamble !== undefined) {
+    // Prototype (proto/resume): text before the call, so a slow stream sits in the middle of a turn.
+    return [
+      start,
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      ...reply.preamble.map((text): MessageStreamEvent => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })),
+      { type: 'content_block_stop', index: 0 },
+      { type: 'content_block_start', index: 1, content_block: { type: 'tool_use', id: reply.id, name: reply.name, input: {} } },
+      { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: reply.input } },
+      { type: 'content_block_stop', index: 1 },
+      { type: 'message_delta', delta: { stop_reason: 'tool_use', stop_sequence: null }, usage: { output_tokens: reply.preamble.length + 1 } },
+      { type: 'message_stop' },
+    ]
+  }
   if (reply.kind === 'tool') {
     return [
       start,
@@ -211,9 +231,13 @@ export async function startModelStub(): Promise<ModelStub> {
       return
     }
     response.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache' })
+    if (reply.delayMs !== undefined) await new Promise((resolve) => { setTimeout(resolve, reply.delayMs) })
     for (const event of replyEvents(reply)) {
+      if (response.destroyed) break
       if (event.type === 'content_block_delta' && exchange.firstTextAt === undefined && reply.kind === 'text') exchange.firstTextAt = Date.now()
       response.write(sseFrame(event))
+      const delta = event.delta as { type?: string } | undefined
+      if (reply.gapMs !== undefined && event.type === 'content_block_delta' && delta?.type === 'text_delta') await new Promise((resolve) => { setTimeout(resolve, reply.gapMs) })
     }
     response.end()
     exchange.endedAt = Date.now()

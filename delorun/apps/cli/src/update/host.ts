@@ -25,6 +25,7 @@ import type { BootRow, CountingChatGate, HealthExpectations, HealthVerdict, Host
 import { bundleListOf, readInventory } from '@delorun/profile-safety'
 import { canonicalJson, previousConfigsOf, settingsNote, type RowSettingsChange } from '@delorun/update'
 import type { BootedRow } from '../delorun-bundles.ts'
+import { TurnSuspender } from './suspend.ts'
 import { hostProtectionOf, protectionWeakenings, SANDBOX_ROW, settingsBeyondProtection } from '../sandbox-protection.ts'
 
 /** How long the Host's health route has to answer H2's request. */
@@ -48,6 +49,9 @@ export const STOP_REASON = 'Delorun is stopping or updating'
  * @returns nothing; the listeners and the attachment are effects of `ctx` and go with it.
  */
 export function watchChats(ctx: Context, gate: CountingChatGate): void {
+  // Prototype (proto/resume): the restart's `resumeChats` pauses turns at safe points through this suspender.
+  const suspender = new TurnSuspender(ctx)
+  ctx.effect(() => gate.attachSuspender({ suspend: signal => suspender.suspend(signal), resume: ids => suspender.resume(ids) }), 'delorun turn suspender')
   const ends = new Map<Agent, () => void>()
   const jobs = new Map<JobId, () => void>()
   ctx.on('agent/status', ({ agent, status }) => {

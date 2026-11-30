@@ -51,11 +51,13 @@ function restartOf(restart: ChangesRestartHost | undefined): ChangesRestartHost 
  * @throws {RouteRefusal} `409 RESTART_IN_PROGRESS`, `409 UPDATE_IN_PROGRESS` or `409 RESTART_UNAVAILABLE`, before anything changed.
  */
 async function beginRestart(body: Readonly<Record<string, unknown>>, restart: ChangesRestartHost | undefined, waitSeconds: number): Promise<RestartBegunView> {
-  onlyFields(body, ['stopChats'])
+  onlyFields(body, ['stopChats', 'resumeChats'])
   const stopChats = flag(body, 'stopChats', false)
+  // Prototype (proto/resume): pause running chats at safe points and continue them on the new Host.
+  const resumeChats = flag(body, 'resumeChats', false)
   const host = restartOf(restart)
   try {
-    const { runningChats } = await host.begin({ stopChats, drainTimeoutS: waitSeconds })
+    const { runningChats } = await host.begin({ stopChats, drainTimeoutS: waitSeconds, ...resumeChats ? { resumeChats } : {} })
     return { kind: 'restarting', runningChats }
   } catch (error) {
     const code = error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined

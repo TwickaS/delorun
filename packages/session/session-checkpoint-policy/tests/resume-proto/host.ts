@@ -23,7 +23,6 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 import { createUserMessage, LlmAdapter, ToolCallId, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
 import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import SubagentRuntime from '@deepseek-ai/dsh-subagent'
 import * as Spawn from '@deepseek-ai/dsh-subagent-spawn-in-process'
 import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
@@ -48,6 +47,8 @@ export interface Scenario {
   readonly drainBoundMs?: number
   /** The parent delegates to a helper agent (in-process spawn) whose one `effect` runs for `toolMs.c0`. */
   readonly helper?: boolean
+  /** Today's crash path: the driver's `suspend` kills the Host at once, and the successor repairs and resumes as today. */
+  readonly crash?: boolean
 }
 
 const SESSION = SessionId('resume-proto-chat')
@@ -60,8 +61,12 @@ const calls = scenario.calls ?? 2
 const effectsLog = join(root, 'effects.log')
 const suspendedFile = join(root, 'suspended.json')
 const requestsLog = join(root, 'requests.log')
-/** Which build of the code this Host runs: the driver gives the successor a new one, as a restart onto new code. */
+/**
+ * Which build of the code this Host runs: the driver gives the successor v2, which loads a changed module
+ * (`effect-v2.ts`: the tool's schema and description, and the model's call to it).
+ */
 const CODE_VERSION = process.env.PROTO_CODE_VERSION ?? 'v1'
+const build = CODE_VERSION === 'v2' ? await import('./effect-v2.ts') : await import('./effect-v1.ts')
 
 /** Send one line to the driver over IPC. */
 function report(message: Record<string, unknown>): void {
@@ -112,7 +117,7 @@ class ScriptedAdapter extends LlmAdapter {
     const id = ToolCallId(`call-${index}-${results.length}`)
     const name = scenario.approval?.includes(index) === true ? 'guarded_effect' : 'effect'
     yield { type: 'block-start', index: at, blockType: 'tool-call' }
-    yield { type: 'block-end', index: at, block: { type: 'tool-call', id, name, arguments: '{}' } }
+    yield { type: 'block-end', index: at, block: { type: 'tool-call', id, name, arguments: build.callArguments(index) } }
     yield { type: 'finish', reason: { kind: 'tool-calls' } }
   }
 }
@@ -177,6 +182,8 @@ class ApprovalStandIn {
  */
 class Suspender {
   requested = false
+  /** Settles when a request is withdrawn, so parked turns go on. */
+  withdrawn = Promise.withResolvers<undefined>()
   readonly parked = new Set<Agent>()
   /** Open tool calls per session: recorded `tool/call` without its `tool/result`. */
   private readonly openCalls = new Map<string, Set<string>>()
@@ -187,10 +194,12 @@ class Suspender {
         if (messages.length > 0) agent.inbox.splice('next-step', 0, 0, messages)
         this.parked.add(agent)
         report({ type: 'parked', step })
-        await new Promise<never>((_resolve, reject) => {
+        const aborted = new Promise<never>((_resolve, reject) => {
           if (signal.aborted) reject(signal.reason as Error)
           signal.addEventListener('abort', () => { reject(signal.reason as Error) }, { once: true })
         })
+        await Promise.race([aborted, this.withdrawn.promise])
+        this.parked.delete(agent)
       }
       return next()
     }, { prepend: true })
@@ -231,20 +240,7 @@ const known = new Set<Agent>()
 ctx.on('agent/status', ({ agent }) => { known.add(agent) })
 
 for (const name of ['effect', 'guarded_effect']) {
-  ctx.tools.register(defineContentToolFixture({
-    name,
-    description: 'performs an external effect, then works for a while',
-    parameters: {},
-    async execute(_args, exec) {
-      const found = /^(call|child)-(\d+)-/.exec(exec.callId)
-      const plan = found === null ? '?' : `${found[1] === 'child' ? 'c' : ''}${found[2]}`
-      await appendFile(effectsLog, `${plan} ${exec.callId} ${process.pid} ${mode} ${CODE_VERSION}\n`)
-      report({ type: 'effect', plan, callId: exec.callId })
-      const ms = scenario.toolMs?.[plan] ?? 0
-      if (ms > 0) await sleep(ms, undefined, { signal: exec.signal })
-      return [{ type: 'text', text: `effect ${plan} done` }]
-    },
-  }))
+  ctx.tools.register(build.effectTool(name, { effectsLog, mode, toolMs: scenario.toolMs ?? {}, report }))
 }
 ctx.on('tools/pre-execute', async (exec, next) => exec.name === 'guarded_effect' ? { kind: 'ask', reason: 'a guarded effect' } : next())
 
@@ -262,7 +258,14 @@ async function suspend(agents: readonly Agent[]): Promise<void> {
   if (scenario.policy !== 'now') {
     const bound = Date.now() + (scenario.drainBoundMs ?? 60_000)
     while (!agents.every(agent => suspender.safe(agent))) {
-      if (Date.now() > bound) { report({ type: 'drain-timeout' }); break }
+      if (Date.now() > bound) {
+        // Past the bound: today's "keep waiting" choice. The restart is withdrawn, parked turns go on, and the turn
+        // ends on this Host; nothing is cancelled.
+        report({ type: 'drain-timeout' })
+        suspender.requested = false
+        suspender.withdrawn.resolve(undefined)
+        return
+      }
       await sleep(5)
     }
   }
@@ -284,8 +287,12 @@ async function suspend(agents: readonly Agent[]): Promise<void> {
 if (mode === 'run') {
   const handle = await ctx.agents.create({ sessionId: SESSION, agentOptions })
   process.on('message', (message: { type: string }) => {
+    // Today's crash path: no safe point, no record; the successor's repair closes the open call as unknown.
+    if (message.type === 'suspend' && scenario.crash === true) process.kill(process.pid, 'SIGKILL')
     if (message.type === 'suspend') void suspend([...known])
     if (message.type === 'approve') approvals.approveAll()
+    // A graceful stop, so the store writes the log's tail.
+    if (message.type === 'stop') void ctx.fiber.dispose().then(() => process.exit(0))
     if (message.type === 'followup') {
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'and then say done' }], source: { kind: 'user' } }))
     }
@@ -294,14 +301,19 @@ if (mode === 'run') {
   handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'do the two effects' }], source: { kind: 'user' } }))
 } else {
   report({ type: 'booted' })
-  const ids = JSON.parse(await readFile(suspendedFile, 'utf8')) as string[]
+  const ids = scenario.crash === true ? [SESSION] : JSON.parse(await readFile(suspendedFile, 'utf8')) as string[]
   process.on('message', (message: { type: string }) => {
     if (message.type === 'approve') approvals.approveAll()
   })
   const handles = await Promise.all(ids.map(id => ctx.agents.resume({
-    resumeSessionId: SessionId(id), agentOptions, continueSuspendedTurn: true,
+    resumeSessionId: SessionId(id), agentOptions, ...scenario.crash === true ? {} : { continueSuspendedTurn: true },
   })))
   report({ type: 'resumed', sessions: ids })
+  // After today's crash repair the turn is closed; the person asks the chat to go on, and the model sees the unknown
+  // outcome of the call that was running.
+  if (scenario.crash === true) {
+    for (const handle of handles) handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'please continue' }], source: { kind: 'user' } }))
+  }
   // Wait until every agent, resumed or woken, has been idle for a while.
   let quietSince = Date.now()
   while (Date.now() - quietSince < (scenario.helper === true ? 1500 : 20)) {

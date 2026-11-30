@@ -36,6 +36,7 @@
  */
 import { spawn } from 'node:child_process'
 import { closeSync, existsSync, fstatSync, openSync, readSync, rmSync } from 'node:fs'
+import { readFile, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -49,7 +50,7 @@ import { START_WAIT_MS, type ChangesReloadOutcome } from '@delorun/contract-home
 import { localDeviceApproval } from './devices/host.ts'
 import { localConsents } from './consents/host.ts'
 import { localAgentAccounts } from './agents/host.ts'
-import { CountingChatGate, HomeProcess, HostNotStoppedError, listenProcessSignals, openHomeLog, captureHomeOutput, queryHomeStatus, refuseBootedHost, updateChannelProbe, type HandoverPipe, type HomeLog, type HomeProcessOptions, type LocalAgentAccounts, type LocalConsents, type LocalDeviceApproval, type LocalReach, type RestartControl, type RunningHost, type StudioLinkResult, type UpdateChannelAccess, type UpdateSupport } from '@delorun/home-process'
+import { CountingChatGate, HomeProcess, suspendedChatsPath, HostNotStoppedError, listenProcessSignals, openHomeLog, captureHomeOutput, queryHomeStatus, refuseBootedHost, updateChannelProbe, type HandoverPipe, type HomeLog, type HomeProcessOptions, type LocalAgentAccounts, type LocalConsents, type LocalDeviceApproval, type LocalReach, type RestartControl, type RunningHost, type StudioLinkResult, type UpdateChannelAccess, type UpdateSupport } from '@delorun/home-process'
 import { appliedReachConfig, localReach } from './reach/host.ts'
 import { readReachRow } from './reach/row.ts'
 import { REACH_ROW_ID, reachRowsOf, type TailscalePrivateRow } from '@delorun/setup-apply'
@@ -94,6 +95,7 @@ import { configSchemasOf, guardSecretFields, reportSecretSettlement, settleSecre
 import { secretFieldAdmission, type ConfigSchemasOf } from '@delorun/profile-safety'
 import type { VersionAdmission } from '@deepseek-ai/dsh-plugin-manager/history'
 import { bootProtectionOf, bootRowsOf, checkHealth, inactiveRows, personRowsOf, serveHealth, watchChats, withAppliedConfig, type HostHealthFacts } from './update/host.ts'
+import { resumeSuspendedChats } from './update/suspend.ts'
 import { signedSettingChanges } from './update/release-settings.ts'
 import { inheritedHandover, runtimeOfFile, type RunningRuntime } from './update/runtime.ts'
 import { checkStoredRuntime, fullCheckDaysOf, storeUpdateSupport, successorStartCheckRecord } from './update/store-support.ts'
@@ -254,6 +256,8 @@ export interface BootedProfile {
    * passed it. A Host without the `delorunTurnGate` service holds no turn, and this does nothing.
    */
   readonly releaseTurns: () => void
+  /** Prototype (proto/resume): continue chats a restart suspended. */
+  readonly resumeChats?: (ids: readonly string[]) => Promise<void>
   /**
    * Dispose the application and let the process end with this code, through upstream's bounded shutdown: it ends the
    * process at once when the teardown fails or overruns its 5 seconds.
@@ -508,6 +512,7 @@ export async function runUpstreamProfile(options: RunProfileOptions, handlers: U
     watchTrust: (options) => { watchTrust(ctx, options, TRUST_STAGES) },
     // The CLI profile's invariants require the service, so it is absent only in a profile that holds no turn.
     releaseTurns: () => { ctx.get('delorunTurnGate')?.release() },
+    resumeChats: ids => resumeSuspendedChats(ctx, ids),
     studio: () => {
       const server = ctx.get('webServer')
       return server?.port === undefined ? undefined : { host: server.host, port: server.port }
@@ -891,6 +896,8 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
   }
   await settleSecrets(booted, request.home, request.profile, request.output, logger)
   booted.releaseTurns()
+  // Prototype (proto/resume): continue the chats a restart suspended, once turns may start.
+  void continueSuspendedChats(booted, request.home, request.profile, logger)
   if (stored !== undefined) {
     await booted.watchUpdates({ home: request.home, profile: request.profile, platform: runtimePlatformOf(process.platform, process.arch), running: stored.version, anchor: launcherAnchor(request.home, request.env), line: (text) => { request.output.stdout(`${text}\n`) }, log: (text) => { logger.warn(text) } })
     booted.watchTrust?.(hostTrustOptions({ home: request.home, profile: request.profile, platform: `${process.platform}-${process.arch}`, running: stored.version, env: request.env, logger, node: process.execPath, fetch: PROCESS_FETCH, now: () => Math.floor(Date.now() / 1000), elapsed: () => performance.now() }))
@@ -901,6 +908,25 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
     version: stored.version,
     settings: previous => signedSettingChanges({ home: request.home, bundles: DELORUN_PROFILE_BUNDLES, running: stored.version, check: version => checkStoredRuntime(request.home, version, logger, launcherAnchor(request.home, request.env).root, fullCheckDaysOf(request.env)) }, previous),
   })
+}
+
+/**
+ * Prototype (proto/resume): read and remove the profile's suspended-chats record and continue those chats.
+ * @param booted - the booted profile.
+ * @param home - the Delorun home.
+ * @param profile - the profile.
+ * @param logger - the start's logger.
+ */
+async function continueSuspendedChats(booted: BootedProfile, home: string, profile: string, logger: DelorunLogger): Promise<void> {
+  const path = suspendedChatsPath(home, profile)
+  let ids: readonly string[]
+  try {
+    ids = JSON.parse(await readFile(path, 'utf8')) as string[]
+  } catch {
+    return
+  }
+  await rm(path, { force: true })
+  await booted.resumeChats?.(ids).catch((error: unknown) => { logger.error('the suspended chats did not continue', { err: error }) })
 }
 
 /**

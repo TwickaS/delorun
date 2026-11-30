@@ -19,6 +19,8 @@
  * @module @delorun/home-process/restart
  */
 import { randomBytes } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { RuntimeVersion, StartId } from '@delorun/contract-home-layout'
 import type { HomeProcessState } from '@delorun/contract-home-process'
@@ -85,6 +87,23 @@ export interface RestartRequest {
   readonly stopChats: boolean
   /** The longest wait for running chats, in seconds, and the bound of the Host's stop. */
   readonly drainTimeoutS: number
+  /**
+   * Prototype (proto/resume): pause running turns at their next safe point and continue them on the new Host, instead
+   * of waiting for them to end. Helpers and background jobs are still waited for.
+   */
+  readonly resumeChats?: boolean
+}
+
+/** Prototype (proto/resume): the profile's record of the chats a restart suspended, which the next Host continues. */
+export const SUSPENDED_CHATS_FILE = 'suspended-chats.json'
+
+/**
+ * @param home - the Delorun home.
+ * @param profile - the profile.
+ * @returns the path of the profile's suspended-chats record.
+ */
+export function suspendedChatsPath(home: string, profile: string): string {
+  return join(home, 'profiles', profile, SUSPENDED_CHATS_FILE)
 }
 
 /** How a restart ended. */
@@ -221,6 +240,8 @@ export class Restart implements RestartControl {
   private current: RestartView = { kind: 'idle' }
   private waiting: AbortController | undefined
   private settled: Promise<unknown> = Promise.resolve()
+  /** Prototype (proto/resume): the chats the current wait suspended. */
+  private suspended: readonly string[] = []
 
   private readonly subject: RestartSubject
   private readonly support: RestartSupport | undefined
@@ -294,6 +315,16 @@ export class Restart implements RestartControl {
       const gate = this.subject.chats()
       release = gate?.hold()
       const ended = gate === undefined ? undefined : await this.drain(gate, request, cancellation)
+      // Prototype (proto/resume): a wait that ends without a new Host continues the suspended chats here.
+      const suspended = this.suspended
+      this.suspended = []
+      if ((ended !== undefined || cancellation.aborted) && suspended.length > 0) {
+        await gate?.resumeSuspended?.(suspended).catch((error: unknown) => { logger.error('restart: the suspended chats did not continue', { err: error }) })
+      }
+      if (ended === undefined && suspended.length > 0) {
+        await writeFile(suspendedChatsPath(this.subject.home, this.subject.profile), JSON.stringify(suspended), { mode: 0o600 })
+        logger.info('restart: suspended running chats at safe points', { data: { chats: suspended.length } })
+      }
       // A cancel that came once the wait had ended still counts: nothing has stopped yet.
       if (ended === 'cancelled' || cancellation.aborted) {
         this.end('running', { kind: 'idle' }, release)
@@ -361,6 +392,7 @@ export class Restart implements RestartControl {
     const signal = AbortSignal.any([cancellation, timeout.signal])
     try {
       if (request.stopChats) await gate.cancelAll()
+      else if (request.resumeChats === true) this.suspended = await gate.suspendAll?.(signal) ?? []
       while (gate.running() > 0) await gate.idle(signal)
       if (signal.aborted) throw signal.reason as Error
       return undefined

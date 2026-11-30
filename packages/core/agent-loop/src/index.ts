@@ -310,6 +310,8 @@ export class AgentLoop extends Service implements AgentFactory {
   /** Validated configuration owned by the agent-loop service. */
   readonly config: Config
   private readonly ownership: FactoryOwnership
+  /** Prototype (proto/resume): sessions whose next resume continues a suspended turn, set by the restart's successor. */
+  private readonly continueIds = new Set<SessionId>()
   /** Plain holder prevents Cordis from re-tracing the factory's dependency context through a caller shadow. */
   private readonly runtime: { ctx: Context }
   private modelProjectionHandle!: ProjectionHandle<ModelSelectionProjectionState>
@@ -757,6 +759,15 @@ export class AgentLoop extends Service implements AgentFactory {
    * @param options - persisted identity, optional live parent, loop options, setup, and cancellation.
    * @returns the published handle.
    */
+  /**
+   * Prototype (proto/resume): make the next resume of a session continue the turn a restart suspended, for a resume
+   * started by a caller that cannot pass {@link ResumeAgentOptions.continueSuspendedTurn} (the session controller).
+   * @param id - the session.
+   */
+  continueOnResume(id: SessionId): void {
+    this.continueIds.add(id)
+  }
+
   async resume(ownerCtx: Context, options: ResumeAgentOptions): Promise<AgentHandle> {
     const persistence = this.runtime.ctx.get('sessionPersistence')
     if (persistence === undefined) {
@@ -807,7 +818,8 @@ export class AgentLoop extends Service implements AgentFactory {
           fused.throwIfAborted()
           const persisted = coldRead.events
           // Prototype (proto/resume): a turn suspended at a step boundary is continued, not closed.
-          continuation = options.continueSuspendedTurn === true ? suspendedTurnTail(persisted) : undefined
+          const continuing = options.continueSuspendedTurn === true || this.continueIds.delete(id)
+          continuation = continuing ? suspendedTurnTail(persisted) : undefined
           const closers = continuation === undefined ? interruptedTurnClosers(persisted) : []
           if (closers.length > 0) await handle.append(closers)
           preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(id, {

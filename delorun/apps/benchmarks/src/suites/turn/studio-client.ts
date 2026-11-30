@@ -224,6 +224,21 @@ export interface StudioClient {
    * @returns when the prompt left and what the client saw of the turn.
    */
   turn(sessionId: string, text: string, timeoutMs: number): Promise<{ readonly sentAt: number, readonly times: TurnTimes }>
+  /**
+   * Prototype (proto/resume): send a prompt without waiting for its turn's end.
+   * @returns when it was sent, and the recorder of the turn's frames.
+   */
+  prompt(sessionId: string, text: string): Promise<{ readonly sentAt: number, readonly recorder: TurnRecorder }>
+  /**
+   * Prototype (proto/resume): record the frames from now on, for a turn that continues after a reconnection.
+   * @returns the recorder.
+   */
+  record(): TurnRecorder
+  /**
+   * Prototype (proto/resume): POST a JSON body to one of the studio's own routes, with the sign-in cookie.
+   * @returns the HTTP status and the parsed answer.
+   */
+  post(path: string, body: JsonRecord): Promise<{ readonly status: number, readonly body: unknown }>
   /** Close the WebSocket. */
   close(): void
 }
@@ -283,6 +298,24 @@ export async function openStudio(link: string): Promise<StudioClient> {
       await call('session/prompt', { requestId: randomUUID(), sessionId, mode: 'queue', content: [{ type: 'text', text }] })
       await within(current.ended, timeoutMs, 'the turn\'s end')
       return { sentAt, times: current.times() }
+    },
+    async prompt(sessionId, text) {
+      recorder = new TurnRecorder()
+      const current = recorder
+      const sentAt = Date.now()
+      await call('session/prompt', { requestId: randomUUID(), sessionId, mode: 'queue', content: [{ type: 'text', text }] })
+      return { sentAt, recorder: current }
+    },
+    record() {
+      recorder = new TurnRecorder()
+      return recorder
+    },
+    async post(path, body) {
+      const response = await fetch(`${origin}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) })
+      const text = await response.text()
+      let parsed: unknown = text
+      try { parsed = JSON.parse(text) } catch { /* not JSON */ }
+      return { status: response.status, body: parsed }
     },
     close() {
       recorder = new TurnRecorder()

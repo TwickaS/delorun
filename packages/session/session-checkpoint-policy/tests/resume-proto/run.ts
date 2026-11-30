@@ -12,7 +12,7 @@
  */
 import { fork } from 'node:child_process'
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { loadavg, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Scenario } from './host.ts'
@@ -42,7 +42,11 @@ const CASES: readonly Case[] = [
   { name: 'mid-stream', scenario: { streamChunks: { 1: 30 }, chunkGapMs: 100 }, trigger: { on: 'chunk', match: { index: 1, i: 5 }, afterMs: 0 } },
   { name: 'mid-stream-now', scenario: { streamChunks: { 1: 30 }, chunkGapMs: 100, policy: 'now' }, trigger: { on: 'chunk', match: { index: 1, i: 5 }, afterMs: 0 } },
   { name: 'mid-tool', scenario: { toolMs: { 0: 3000 } }, trigger: { on: 'effect', match: { plan: 0 }, afterMs: 500 } },
-  // No 'abort a running tool' case: a tool is never cancelled and run again (lead, 2026-11-30).
+  // No 'abort a running tool' case with resume: a tool is never cancelled and run again (lead, 2026-11-30).
+  // Today's crash path instead (method review P2.1): kill the Host mid-tool, repair, the person says "continue".
+  { name: 'kill-mid-tool', scenario: { toolMs: { 0: 3000 }, crash: true }, trigger: { on: 'effect', match: { plan: 0 }, afterMs: 500 } },
+  // The drain's bound passes while a tool runs: the restart is withdrawn and the turn ends on the old Host.
+  { name: 'drain-bound', scenario: { toolMs: { 0: 3000 }, drainBoundMs: 1000 }, trigger: { on: 'effect', match: { plan: 0 }, afterMs: 500 } },
   { name: 'approval', scenario: { approval: [0] }, trigger: { on: 'approval-asked', afterMs: 300 } },
   { name: 'helper-mid-tool', scenario: { helper: true, toolMs: { c0: 3000 } }, trigger: { on: 'effect', match: { plan: 'c0' }, afterMs: 500 } },
   // A long turn: 400 quick tool steps, suspended near the end, so the resume reads a large log.
@@ -74,11 +78,15 @@ function host(mode: 'run' | 'resume', root: string, test: Case, reports: Report[
   })
   let armed = false
   let sentFollowup = false
+  let timedOut = false
   child.on('message', (message: Report) => {
     reports.push(message)
     if (mode === 'run' && test.trigger !== undefined && !armed && matches(message, test.trigger)) {
       armed = true
-      setTimeout(() => { child.send({ type: 'suspend' }) }, test.trigger.afterMs)
+      setTimeout(() => {
+        reports.push({ type: 'suspend-sent', t: Date.now(), mode: 'run' })
+        child.send({ type: 'suspend' })
+      }, test.trigger.afterMs)
     }
     if (mode === 'run' && test.name === 'queued-followup' && message.type === 'effect' && !sentFollowup) {
       sentFollowup = true
@@ -94,6 +102,8 @@ function host(mode: 'run' | 'resume', root: string, test: Case, reports: Report[
       console.error(`${test.name}: the trigger never fired`)
       child.kill('SIGTERM')
     }
+    if (message.type === 'drain-timeout') timedOut = true
+    if (mode === 'run' && timedOut && message.type === 'event' && message.event === 'turn/end') child.send({ type: 'stop' })
     if (mode === 'run' && test.trigger === undefined && message.type === 'event' && message.event === 'turn/end') {
       setTimeout(() => { child.kill('SIGTERM') }, 50)
     }
@@ -139,7 +149,8 @@ async function once(test: Case): Promise<Record<string, unknown>> {
     const first = (type: string, mode?: string, after = 0): Report | undefined =>
       reports.find(report => report.type === type && (mode === undefined || report.mode === mode) && report.t >= after)
     let resumeExit: number | null = null
-    if (test.trigger !== undefined) resumeExit = await host('resume', root, test, reports)
+    const withdrawn = first('drain-timeout', 'run')
+    if (test.trigger !== undefined && withdrawn === undefined) resumeExit = await host('resume', root, test, reports)
     const lines = (name: string): Promise<string[]> => readFile(join(root, name), 'utf8')
       .then(text => text.split('\n').filter(line => line !== '').map(line => line.replace(/^plan=/, '')), () => [])
     const effectLines = await lines('effects.log')
@@ -148,7 +159,8 @@ async function once(test: Case): Promise<Record<string, unknown>> {
     const effects = Object.keys(perPlan).length > 10
       ? { steps: Object.keys(perPlan).length, mostRunsOfOneStep: Math.max(...Object.values(perPlan)) }
       : perPlan
-    const versions = [...new Set(effectLines.map(line => line.split(' ').at(-1)))]
+    const versions = [...new Set(effectLines.map(line => line.split(' ')[4]))]
+    const notes = effectLines.filter(line => line.includes(' note=')).map(line => line.split(' note=')[1])
     const requestsPerPlan = countBy((await lines('requests.log')).map(line => line.split(' ')[2]!.replace('plan=', '')))
     const requests = Object.keys(requestsPerPlan).length > 10
       ? { steps: Object.keys(requestsPerPlan).length, mostOfOneStep: Math.max(...Object.values(requestsPerPlan)) }
@@ -163,6 +175,7 @@ async function once(test: Case): Promise<Record<string, unknown>> {
       const own = events.filter(event => event.session === session)
       return {
         session,
+        turnStarts: own.filter(event => event.type === 'turn/start').length,
         turnEnds: own.filter(event => event.type === 'turn/end').map(event => (event.data.reason as { kind: string }).kind),
         texts: own.filter(event => event.type === 'assistant/message').flatMap(event =>
           ((event.data.message as { content: Array<{ type: string; text?: string }> }).content).filter(block => block.type === 'text').map(block => block.text)),
@@ -177,7 +190,7 @@ async function once(test: Case): Promise<Record<string, unknown>> {
         effects, requests, turnEnds,
       }
     }
-    const requested = first('suspend-requested', 'run')
+    const requested = first(test.scenario.crash === true ? 'suspend-sent' : 'suspend-requested', 'run')
     const safe = first('safe-point', 'run')
     const suspended = first('suspended', 'run')
     const stopped = first('host-stopped', 'run')
@@ -190,6 +203,10 @@ async function once(test: Case): Promise<Record<string, unknown>> {
       case: test.name,
       runExit,
       resumeExit,
+      ...withdrawn === undefined ? {} : {
+        withdrawnAtMs: ms(requested, withdrawn),
+        endedOnOldHostMs: ms(requested, reports.find(report => report.mode === 'run' && report.type === 'event' && report.event === 'turn/end')),
+      },
       resumed: finalText && turnEnds.length >= 1 && turnEnds.every(kind => kind === 'completed'),
       pauseMs: ms(requested, stepAfter),
       drainMs: ms(requested, safe),
@@ -201,6 +218,7 @@ async function once(test: Case): Promise<Record<string, unknown>> {
       finishMs: ms(stepAfter, finished),
       effects,
       versions,
+      notes,
       requests,
       turnStarts: events.filter(event => event.type === 'turn/start').length,
       logEvents: events.length,
@@ -222,6 +240,7 @@ const names = args.filter((arg, index) => !arg.startsWith('--') && (runsAt === -
 for (const test of CASES.filter(candidate => names.length === 0 || names.includes(candidate.name))) {
   for (let run = 1; run <= runs; run++) {
     const result = await once(test)
-    console.log(JSON.stringify({ run, ...result }))
+    // The one-minute load average as the run ends: the machine is shared, so each run carries its own reading.
+    console.log(JSON.stringify({ run, ...result, load1: Math.round(loadavg()[0]! * 10) / 10 }))
   }
 }
