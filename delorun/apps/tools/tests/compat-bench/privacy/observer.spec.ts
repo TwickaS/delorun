@@ -119,7 +119,7 @@ describe('the privacy observer', () => {
     const out = await folder()
     const { docker, calls } = fakeDocker()
     const observer = createPrivacyObserver({ docker, baselineDir: await folder() })
-    await expect(observer.prepare(context(out))).rejects.toThrow('no privacy baseline for delorun: run `bench baseline --host delorun` first')
+    await expect(observer.prepare(context(out))).rejects.toThrow('no privacy baseline for delorun recorded with this watch list: run `bench baseline --host delorun` first')
     expect(calls).toEqual([])
   })
 

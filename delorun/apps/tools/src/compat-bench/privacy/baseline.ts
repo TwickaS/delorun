@@ -1,7 +1,9 @@
 /**
  * The no-plugin baseline (`bench baseline`): a run with no plugin records its connects, listens, programs, environment
  * names read, file changes and model request. Each plugin run subtracts it, so Delorun's own start-up does not show as
- * the plugin's behaviour. One baseline file per host kind.
+ * the plugin's behaviour. One baseline file per host kind. It keeps the watch list it was recorded with, because it
+ * subtracts opens by path: a baseline recorded before a path was watched never saw Delorun open it, so a plugin run
+ * against it would count Delorun's own opens of that path as the plugin's. Such a baseline loads as none.
  *
  * @module @delorun/tools/compat-bench/privacy/baseline
  */
@@ -34,6 +36,8 @@ type StoredBaseline = Readonly<{
   schema: 'delorun.privacy-baseline/1'
   host: string
   recordedAt: string
+  /** The watched paths of the run (`watchList`), absent from a baseline recorded before they were kept. */
+  watched?: ReadonlyArray<string>
   hooks: Readonly<{
     connects: ReadonlyArray<{ host: string; port: string; name?: string; udp?: true }>
     listens: ReadonlyArray<{ host: string; port: string }>
@@ -69,11 +73,12 @@ function storeHooks(summary: EventSummary): StoredBaseline['hooks'] {
  * @param host - the host kind.
  * @param facts - the baseline run's facts.
  * @param recordedAt - the time, as an ISO string.
+ * @param watched - the watched paths of the baseline run.
  * @returns the file written.
  */
-export async function saveBaseline(dir: string, host: string, facts: RunFacts, recordedAt: string): Promise<string> {
+export async function saveBaseline(dir: string, host: string, facts: RunFacts, recordedAt: string, watched: ReadonlyArray<string>): Promise<string> {
   const stored: StoredBaseline = {
-    schema: 'delorun.privacy-baseline/1', host, recordedAt, hooks: storeHooks(facts.hooks),
+    schema: 'delorun.privacy-baseline/1', host, recordedAt, watched: [...watched], hooks: storeHooks(facts.hooks),
     ...facts.helper === undefined ? {} : { helper: facts.helper }, fileChanges: facts.fileChanges, leftCanaries: facts.leftCanaries,
     ...facts.request === undefined ? {} : { request: facts.request },
   }
@@ -87,9 +92,11 @@ export async function saveBaseline(dir: string, host: string, facts: RunFacts, r
  * Read the baseline of a host kind.
  * @param dir - the baseline folder.
  * @param host - the host kind.
- * @returns its facts, or undefined when none was recorded or the file is not a baseline.
+ * @param watched - the watched paths of the run it is for.
+ * @returns its facts, or undefined when none was recorded, the file is not a baseline, or it was recorded with other
+ *   watched paths.
  */
-export async function loadBaseline(dir: string, host: string): Promise<RunFacts | undefined> {
+export async function loadBaseline(dir: string, host: string, watched: ReadonlyArray<string>): Promise<RunFacts | undefined> {
   let stored: StoredBaseline
   try {
     stored = JSON.parse(await readFile(baselinePath(dir, host), 'utf8')) as StoredBaseline
@@ -97,6 +104,7 @@ export async function loadBaseline(dir: string, host: string): Promise<RunFacts 
     return undefined
   }
   if (stored.schema !== 'delorun.privacy-baseline/1') return undefined
+  if (stored.watched === undefined || stored.watched.length !== watched.length || stored.watched.some((path, index) => path !== watched[index])) return undefined
   return {
     hooks: {
       connects: new Map(stored.hooks.connects.map(connect => [`${connect.host}:${connect.port}`, connect])),

@@ -120,6 +120,8 @@ export function createPrivacyObserver(options: PrivacyObserverOptions = {}): Obs
   const now = options.now ?? (() => new Date())
   const states = new Map<string, RunState>()
   const paths = containerPaths(layout)
+  /** The run's watched paths, which the layout alone decides: a canary's value is random, its path is not. */
+  const watchedPaths = (canaries: Canaries): string[] => watchList(canaries, layout).map(entry => entry.path)
 
   /** Take the after-uninstall snapshot: `docker diff`, and a search of the changed paths for each canary. */
   async function takeSnapshot(state: RunState, container: string): Promise<NonNullable<RunState['snapshot']>> {
@@ -143,8 +145,8 @@ export function createPrivacyObserver(options: PrivacyObserverOptions = {}): Obs
 
     async prepare(ctx) {
       const run = ctx as PrivacyRunContext
-      if (!run.baseline && await loadBaseline(baselineDir, run.host) === undefined) throw new Error(`no privacy baseline for ${run.host}: run \`bench baseline --host ${run.host}\` first`)
       const canaries = makeCanaries(run.runId, layout)
+      if (!run.baseline && await loadBaseline(baselineDir, run.host, watchedPaths(canaries)) === undefined) throw new Error(`no privacy baseline for ${run.host} recorded with this watch list: run \`bench baseline --host ${run.host}\` first`)
       await removeStaleHelpers(docker)
       const image = await buildHelperImage(docker)
       // Nothing is published unless the runner asks: the studio and the browser both run inside the plugin container.
@@ -218,10 +220,10 @@ export function createPrivacyObserver(options: PrivacyObserverOptions = {}): Obs
         ...request === undefined ? {} : { request },
       }
       if (run.baseline) {
-        await saveBaseline(baselineDir, run.host, facts, now().toISOString())
+        await saveBaseline(baselineDir, run.host, facts, now().toISOString(), watchedPaths(state.canaries))
         return undefined
       }
-      const baseline = await loadBaseline(baselineDir, run.host)
+      const baseline = await loadBaseline(baselineDir, run.host, watchedPaths(state.canaries))
       const manifest: unknown = await readFile(join(run.outDir, 'plugin-package.json'), 'utf8').then((text): unknown => JSON.parse(text)).catch(() => undefined)
       const access = readDeclaredAccess(manifest)
       const report: PrivacyReport = buildPrivacy(assemble(facts, baseline), access.declared, layout)
