@@ -7,7 +7,11 @@
  *
  * Each load writes the marker of [`./sandbox-network-marker.ts`](./sandbox-network-marker.ts) to the DSH home,
  * recording whether the resolver was mounted; the harnesses fail a scenario that loads this fixture when the marker is
- * missing.
+ * missing, and name a failed probe when a mounted-false run meets the refusal.
+ *
+ * The local provider probes bwrap again on its own. When that probe times out or hits a resource limit under load,
+ * the provider confines that command with the next runner in its chain, which cannot express a network, and refuses
+ * the `off` policy (`the policy asks for no network`); the scenario fails, and a rerun clears it.
  */
 import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
@@ -41,6 +45,7 @@ export function apply(ctx: Context): void {
   const home = process.env['DSH_HOME']
   if (home === undefined) throw new Error(`${name}: DSH_HOME is not set, so the fixture cannot record that it loaded`)
   const mounted = bwrapRunsWithoutNetwork()
-  writeFileSync(join(home, SANDBOX_NETWORK_MARKER), `${JSON.stringify({ mounted })}\n`)
+  // Written after the resolver is provided, so a provide that throws leaves no marker and the harness reports it.
   if (mounted) ctx.provide('sandboxNetwork', () => OFF)
+  writeFileSync(join(home, SANDBOX_NETWORK_MARKER), `${JSON.stringify({ mounted })}\n`)
 }

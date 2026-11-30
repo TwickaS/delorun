@@ -20,7 +20,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxNetwork, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
 import { launcherPath } from '@deepseek-ai/node-addon-system/landlock-run'
 import { READ_EXEMPTIONS } from '@delorun/contract-home-layout'
@@ -83,6 +83,22 @@ const SCRIPT_NOTE = scriptUsable ? '' : NOT_RUN('util-linux script, which gives 
 const LANDLOCK_NOTE = landlockUsable ? '' : NOT_RUN(`upstream's landlock-run launcher is not usable here: ${landlockProbe.error?.message ?? String(landlockProbe.stderr).trim()}`)
 
 let base: string | undefined
+/**
+ * The network the cases confine with: the host's, with the abstract-socket risk accepted. For the host's network the
+ * provider expresses the same protection and no network arguments, so the wrap is the default policy's, and an abstract
+ * socket held elsewhere on the machine, such as a running `docker build`'s, does not refuse it.
+ */
+const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
+
+/** The abstract name {@link LISTENING} lists. */
+const LISTENER = '@dsh-changes-confinement-listener'
+
+/** The header line of `/proc/net/unix` alone: no Unix socket at all. */
+const NO_SOCKETS = 'Num       RefCount Protocol Flags    Type St Inode Path\n'
+
+/** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
+const LISTENING = `${NO_SOCKETS}0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
+
 let ctx: Context | undefined
 afterEach(async () => {
   await ctx?.fiber.dispose()
@@ -125,13 +141,21 @@ async function provider(dialect: 'bwrap' | 'landlock', home: string | undefined)
 }
 
 /**
+ * The policy the cases confine a workspace command with.
+ * @param workspace - the workspace the command may write.
+ * @returns the policy, on {@link NETWORK}.
+ */
+function casePolicy(workspace: string): SandboxPolicy {
+  return { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK }
+}
+
+/**
  * @param sandbox - the provider.
  * @param workspace - the workspace the command may write.
  * @returns the argv prefix that confines a command.
  */
 async function confinedPrefix(sandbox: LocalSandboxProvider, workspace: string): Promise<string[]> {
-  const policy: SandboxPolicy = { mode: 'workspace-write', workspaceRoot: workspace }
-  const confined = await sandbox.confine(['--'], policy)
+  const confined = await sandbox.confine(['--'], casePolicy(workspace))
   // confine() appends the given argv after its own `--`; the prefix is everything before that argv.
   return confined.argv.slice(0, -1)
 }
@@ -225,6 +249,21 @@ async function confinedCannotLower(dialect: 'bwrap' | 'landlock'): Promise<void>
 }
 
 describe.skipIf(!scriptUsable || !bwrapUsable)(`F16 under upstream's sandbox provider (bwrap)${SCRIPT_NOTE}${bwrapUsable ? '' : NOT_RUN('bwrap is not usable here')}`, { timeout: 180_000 }, () => {
+  it('wraps with the cases\' policy exactly as the default policy, and still wraps while the host lists a listening abstract socket, which refuses the default', async () => {
+    const paths = await setUp()
+    const sandbox = await provider('bwrap', paths.home)
+    const dialect = sandbox.internals
+    sandbox.internals = { ...dialect, readUnixSockets: () => NO_SOCKETS }
+    const own = await sandbox.confine(['true'], casePolicy(paths.workspace))
+    const stock = await sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: paths.workspace })
+    expect(own.argv).toEqual(stock.argv)
+    expect(own.enforcement).toBe(stock.enforcement)
+    sandbox.internals = { ...dialect, readUnixSockets: () => LISTENING }
+    await expect(sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: paths.workspace }))
+      .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
+    expect(await confinedPrefix(sandbox, paths.workspace)).toContain('bwrap')
+  })
+
   it('a confined command inside a pseudo-terminal cannot lower protection', async () => {
     await confinedCannotLower('bwrap')
   })
