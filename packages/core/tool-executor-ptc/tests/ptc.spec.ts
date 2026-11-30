@@ -305,7 +305,9 @@ describe('mode-aware wire contribution', () => {
       const prompt = renderPrompt(assembly)
       expect(prompt).toContain(description)
       expect(prompt).toContain(sdk!.text)
-      expect(prompt).not.toContain('actual-model')
+      // The SDK keeps its literal braces; the identity line names the model through the same variable on purpose.
+      expect(sdk!.text).toContain('{{model}}')
+      expect(sdk!.text).not.toContain('actual-model')
     } finally {
       await ctx.fiber.dispose()
     }
