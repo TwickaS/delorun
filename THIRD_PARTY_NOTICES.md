@@ -581,7 +581,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`fast-sha256`](https://www.npmjs.com/package/fast-sha256/v/1.3.0) | 1.3.0 | Unlicense |
 | [`fast-string-truncated-width`](https://www.npmjs.com/package/fast-string-truncated-width/v/3.0.3) | 3.0.3 | MIT |
 | [`fast-string-width`](https://www.npmjs.com/package/fast-string-width/v/3.0.2) | 3.0.2 | MIT |
-| [`fast-uri`](https://www.npmjs.com/package/fast-uri/v/3.1.8) | 3.1.8 | BSD-3-Clause |
+| [`fast-uri`](https://www.npmjs.com/package/fast-uri/v/3.1.9) | 3.1.9 | BSD-3-Clause |
 | [`fast-wrap-ansi`](https://www.npmjs.com/package/fast-wrap-ansi/v/0.2.2) | 0.2.2 | MIT |
 | [`fast-xml-builder`](https://www.npmjs.com/package/fast-xml-builder/v/1.2.0) | 1.2.0 | MIT |
 | [`fast-xml-parser`](https://www.npmjs.com/package/fast-xml-parser/v/5.11.1) | 5.11.1 | MIT |
