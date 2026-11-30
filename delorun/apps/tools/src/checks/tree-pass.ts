@@ -56,7 +56,7 @@ export interface TreeState {
   readonly tree: string
   /** HEAD's commit, which the history-reading checks depend on. */
   readonly head: string
-  /** The ref the range gates compare HEAD with, from `rangeBase`. */
+  /** The ref the range gates compare HEAD with: in a run, the commit or ref from `runRangeBase`. */
   readonly rangeRef: string
   /** The commit the range gates compare HEAD with, or null when the clone has no such ref. */
   readonly rangeBase: string | null
@@ -119,7 +119,7 @@ export function treePassEnabled(options: { readonly noCache: boolean }, env: Nod
 /**
  * The repository state a record is keyed on, read from the repository.
  * @param root - the repository root.
- * @param rangeRef - the range base ref, from `rangeBase`.
+ * @param rangeRef - the range base: in a run, the commit or ref from `runRangeBase`.
  * @returns HEAD's tree and commit, the range base's commit, and whether the working tree equals HEAD.
  */
 export function treeState(root: string, rangeRef: string): TreeState {
@@ -223,7 +223,7 @@ function uncovered(record: TreePass, state: TreeState, plan: readonly Check[], f
     if (check.declined !== undefined) return `${check.id} is declined on this host`
     if (!record.checks.includes(check.id)) return `the record has no ${check.id}`
     if (!scopeCovers(record.scopes[check.id], check.scope)) return `the record does not cover the scope of ${check.id}`
-    if (check.history === true && !sameHistory(record, state)) return `${check.id} reads commits, and HEAD or ${state.rangeRef} differs from the record`
+    if (check.history === true && !sameHistory(record, state)) return `${check.id} reads commits, and HEAD or the range base (${state.rangeRef}) differs from the record`
   }
   return record.pnpm === facts.pnpm() ? undefined : 'the pnpm version changed'
 }

@@ -61,7 +61,7 @@ import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } from './checks/cache.ts'
-import { FUNDAMENTALS_INPUTS, gatesFor, rangeBase, rangeBaseOverridden, unresolvedRangeBase } from './checks/gates/index.ts'
+import { FUNDAMENTALS_INPUTS, gatesFor, rangeBaseOverridden, runRangeBase, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
 import { catalog, criticalPath, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
 import { checksToRun, givingBack, runDemand, runShare, withoutIdleNeeds, type RunShare } from './checks/demand.ts'
@@ -302,6 +302,17 @@ function commitExists(root: string, ref: string): boolean {
 }
 
 /**
+ * The commit a revision names; a run pins its range base with it ({@link runRangeBase}).
+ * @param root - the repository root.
+ * @param ref - the revision.
+ * @returns the full commit id, or undefined when `ref^{commit}` does not resolve.
+ */
+export function commitOf(root: string, ref: string): string | undefined {
+  const found = runGit(root, ['rev-parse', '--verify', '-q', `${ref}^{commit}`])
+  return found.status === 0 ? found.stdout.trim() : undefined
+}
+
+/**
  * The merge base of a ref and HEAD.
  * @param root - the repository root.
  * @param ref - the ref to merge with HEAD.
@@ -509,14 +520,19 @@ function commandText(check: Check): string {
 }
 
 /**
- * The run's results for tools and agents: one entry per check with its status, reason, log, duration and peak memory.
+ * The run's results for tools and agents: the range base it used, and one entry per check with its status, reason, log,
+ * duration and peak memory.
  * @param root - the repository root.
  * @param results - the run's results.
+ * @param sharedDir - the machine-wide pass store's directory, when the run used one.
+ * @param machine - the run's machine figures.
+ * @param rangeBase - the range base the run used from start to end (`runRangeBase`).
  */
-function writeReport(root: string, results: readonly Result[], sharedDir: string | undefined, machine: Readonly<Record<string, number | null>>): void {
+export function writeReport(root: string, results: readonly Result[], sharedDir: string | undefined, machine: Readonly<Record<string, number | null>>, rangeBase: string): void {
   const memory = memoryReport()
   const report = {
     ...machine,
+    rangeBase,
     peakBytes: memory?.peakBytes ?? null,
     oomKills: memory?.oomKills ?? null,
     passCache: { ...cacheCounts(results), sharedDir: sharedDir ?? null },
@@ -682,7 +698,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   const workers = workerCounts(cpus, memory, { fork: workerGiB(budgets, 'tests:fork') * GIB, upstream: workerGiB(budgets, 'tests:upstream-changed') * GIB })
   const forkWorkers = values.workers === undefined ? workers.fork : Number(values.workers)
   if (!Number.isSafeInteger(forkWorkers) || forkWorkers < 1) throw new Error(`--workers must be a positive integer, got ${String(values.workers)}`)
-  const rangeRef = rangeBase(env)
+  const rangeRef = runRangeBase(env, ref => commitOf(root, ref))
   const tree = readTree(root)
   const checks = catalog(tree, { workers: { ...workers, fork: forkWorkers }, cacheDir: CACHE_DIR, budgets, staleRuntime: staleRuntime(root, tree.upstream), staleDelorunBuilds: staleDelorunBuilds(tree.packages, { exists: path => existsSync(join(root, path)), newestOutput: dir => newestFile(join(root, dir, 'lib'), true), newestSource: dir => newestFile(join(root, dir, 'src'), false) }), gates: gatesFor(rangeRef) })
   // A name that selects or skips nothing would turn a typo into a pass, so the run stops before any check starts.
@@ -834,7 +850,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   mkdirSync(logDir, { recursive: true })
   mkdirSync(join(root, CACHE_DIR, 'tsbuildinfo'), { recursive: true })
   console.log(`delorun checks: ${String(plan.length)} checks, ${mode}, ${header}${granted}; temporary files in ${scratch}`)
-  if (rangeBaseOverridden(env)) console.log(`delorun checks: range base: ${rangeRef} (DELORUN_RANGE_BASE)`)
+  console.log(`delorun checks: range base: ${rangeRef} (${rangeBaseOverridden(env) ? 'DELORUN_RANGE_BASE' : commitOf(root, rangeRef) === undefined ? 'origin/main, which names no commit in this clone' : 'origin/main when the run started'})`)
   if (left.length > 0) console.log(`delorun checks: left for the merge tier: ${left.join(', ')}`)
 
   // As checks end, the run gives back the part of its grant that its remaining checks can no longer use, temporary files on
@@ -881,7 +897,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   writeDurations(root, durations, results)
   const ioAtEnd = ioPressure(name => readFileSync(name, 'utf8'))
   const machine = { waitedSeconds: Math.round((grant?.waitedMs ?? 0) / 100) / 10, slots: grant?.slots ?? null, ioPressureAtStart: ioAtStart ?? null, ioPressureAtEnd: ioAtEnd ?? null }
-  writeReport(root, results, shared?.store.dir, machine)
+  writeReport(root, results, shared?.store.dir, machine, rangeRef)
   if (before !== undefined && !results.some(result => gateFailure(result, gateTier))) {
     const written = recordTreePass(treeRecords, { before, after: treeState(root, rangeRef), base: changed === undefined ? null : treeOfRef(root, changed.base), plan, results }, facts, new Date())
     console.log(written.recorded ? `delorun checks: this tree's pass is recorded in ${treePassPath(treeRecords, before.tree, process.version)}` : `delorun checks: this tree's pass is not recorded: ${written.reason}`)
