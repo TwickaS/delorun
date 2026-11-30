@@ -4,7 +4,7 @@
  * re-recorded beside a lane with a real conflict, which is set aside; a record that does not check, and a document
  * conflict, set the lane aside; a lane built on an earlier one drops the earlier lane's commit, by id or as an equal patch,
  * while a lane's own repeated change, and a change the trunk made and reverted, replay; `--land-prs` squash-merges the pull requests in order, pointing a conflicting one's branch
- * at the candidate's tree, stops at a missing message, a pull request for another branch, a moved lane or a trunk that moved
+ * at the candidate's tree (predicted with the clone's merge drivers off, or reported conflicting by GitHub), stops at a missing message, a pull request for another branch, a moved lane or a trunk that moved
  * beside the batch, and resumes after an interrupted push or merge without repeating it.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -69,13 +69,14 @@ function withPair(): { sandbox: Sandbox, tips: Record<string, string> } {
  * @param options - the batch's options.
  * @param fakeOptions - the stand-ins' behaviour.
  * @param second - the second of the clock's first reading, which names the batch.
- * @returns the exit status, the stand-in's record and the recorded state.
+ * @returns the exit status, the stand-in's record, the recorded state and what the batch said.
  */
-function runIn(sandbox: Sandbox, options: BatchOptions, fakeOptions: FakeOptions = {}, second = 0): { code: number, fake: ReturnType<typeof fakeExec>, state: BatchState } {
+function runIn(sandbox: Sandbox, options: BatchOptions, fakeOptions: FakeOptions = {}, second = 0): { code: number, fake: ReturnType<typeof fakeExec>, state: BatchState, said: string[] } {
   const fake = fakeExec(sandbox.root, [passing], fakeOptions)
-  const code = runBatch(options, depsFor(sandbox.root, fake, [], second))
+  const said: string[] = []
+  const code = runBatch(options, depsFor(sandbox.root, fake, said, second))
   const path = join(batchDirOf(sandbox.root, ID), 'state.json')
-  return { code, fake, state: parseState(readFileSync(path, 'utf8'), path) }
+  return { code, fake, state: parseState(readFileSync(path, 'utf8'), path), said }
 }
 
 /**
@@ -255,6 +256,33 @@ describe('landing as pull requests', () => {
       ['pr', 'merge', '12', '--squash', '--match-head-commit', pushedB.commit],
     ])
     expect(git(sandbox.remote, ['log', '-1', '--format=%B', 'main']).trim()).toBe(`feat: pull 12 (#12)\n\nThe body of 12.${SIGNED}`)
+  })
+
+  it('predicts the merge with the clone\'s merge drivers off, as GitHub\'s text merge makes it', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const github = openPulls(sandbox)
+    // A clone-side driver that resolves the record as the candidate has it, where git's text merge, GitHub's, conflicts.
+    const expected = join(tempDir('delorun-batch-driver-'), 'record.yaml')
+    writeFileSync(expected, pairRecord(doc('one A', 'two B'), doc('一 A', '二 B')))
+    writeFileSync(join(sandbox.root, '.git', 'info', 'attributes'), '*.i18n.yaml merge=records\n')
+    git(sandbox.root, ['config', 'merge.records.driver', `cp '${expected}' %A`])
+    const { code, state, said } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(code).toBe(0)
+    expect(state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
+    expect(state.steps['land:lane/b:pushed']).toMatchObject({ kind: 'lane-pushed', pr: 12 })
+    expect(said.some(line => line.includes('#12 does not merge as the candidate did'))).toBe(true)
+  })
+
+  it('points a branch GitHub reports conflicting, though git merges it as the candidate did', { timeout: TIMEOUT }, () => {
+    const { sandbox, tips } = withPair()
+    const github: FakeGitHub = { ...openPulls(sandbox), conflictingAt: [tips['lane/a'] ?? ''] }
+    const { code, state, said } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(code).toBe(0)
+    expect(state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
+    const pushedA = state.steps['land:lane/a:pushed']
+    expect(pushedA).toMatchObject({ kind: 'lane-pushed', pr: 11 })
+    expect(state.steps['land:lane/a:merged']).toMatchObject({ kind: 'merged', pr: 11, head: pushedA?.kind === 'lane-pushed' ? pushedA.commit : '' })
+    expect(said.some(line => line.includes('#11 conflicts on GitHub, though git merges it here as the candidate did'))).toBe(true)
   })
 
   it('stops before anything changes when a message is missing, and lands on --resume once it is written', { timeout: TIMEOUT }, () => {

@@ -222,6 +222,8 @@ export interface FakeGitHub {
   readonly beforeList?: () => void
   /** Throw once after a merge is made, as an interruption before the batch records it would. */
   interruptAfterMerge?: boolean
+  /** Heads GitHub reports conflicting and will not merge, whatever git's merge of them gives. */
+  readonly conflictingAt?: readonly string[]
 }
 
 /**
@@ -247,6 +249,7 @@ function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[
   const ok = (value: unknown): ProcessRun => ({ status: 0, stdout: JSON.stringify(value), stderr: '' })
   const head = (pull: FakePull): string => inRemote(remote, ['rev-parse', `refs/heads/${pull.branch}`]).stdout.trim()
   const merged = (commit: string): { status: number | null, tree: string } => {
+    if (github.conflictingAt?.includes(commit) === true) return { status: 1, tree: '' }
     const run = inRemote(remote, ['merge-tree', '--write-tree', 'main', commit])
     return { status: run.status, tree: run.stdout.split('\n')[0] ?? '' }
   }

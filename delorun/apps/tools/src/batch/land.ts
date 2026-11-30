@@ -7,7 +7,10 @@
  *    conflict included), its branch is pointed at one commit whose tree is that tree and whose parent is the current
  *    trunk, pushed only while the branch still points at the head the batch knows (`--force-with-lease`); the pre-push
  *    hook runs as for any lane branch. The commit carries the lane tip's message and author, whose sign-off it holds.
+ *    The merge is predicted as GitHub makes it, with git's text merge: every merge driver the clone configures, such as
+ *    the translation records' and the ledger's, is turned off, so a file one of them would merge counts as a conflict.
  * 3. GitHub must report the pull request open and mergeable at that head, and the trunk must not have moved since step 1.
+ *    When GitHub reports a head the batch has not pushed as conflicting, the branch is pointed as in step 2 instead.
  * 4. The pull request is squash-merged at that head (`--match-head-commit`), with the subject and body from
  *    `<messages>/<number>.txt`, which the integrator writes: the first line is the subject and the text after the first
  *    blank line the body. The tool never writes a message itself.
@@ -23,7 +26,7 @@
  */
 import { join } from 'node:path'
 import { z } from 'zod'
-import { commitOf, gitText } from './candidate.ts'
+import { commitOf, gitText, lines } from './candidate.ts'
 import type { Ports } from './process.ts'
 import type { Application, Files, Lane, Outcome, Step } from './state.ts'
 
@@ -148,6 +151,16 @@ export function landPullRequests(plan: LandingPlan, deps: LandingDeps, steps: La
     gitText(git, ['fetch', '--quiet', plan.remote, plan.trunk])
     return commitOf(git, `refs/remotes/${plan.remote}/${plan.trunk}`) ?? stop(`${plan.remote}/${plan.trunk} is gone after a fetch`)
   }
+  /**
+   * The configuration that turns off every merge driver this clone sets, so git merges as GitHub does, with its text
+   * merge: a driver set to `false` fails, and the file counts as a conflict.
+   * @returns the `-c` arguments.
+   */
+  const withoutDrivers = (): string[] => {
+    // Status 1 when the clone sets no driver.
+    const listed = git(['config', '--name-only', '--get-regexp', '^merge\\..+\\.driver$'])
+    return lines(listed.stdout).flatMap(name => ['-c', `${name}=false`])
+  }
   const treeOf = (commit: string): string => gitText(git, ['rev-parse', `${commit}^{tree}`]).trim()
   const rebuilt = (tip: string, tree: string, parent: string): string => {
     const [name = '', email = ''] = gitText(git, ['log', '-1', '--format=%an%x00%ae', tip]).trim().split('\0')
@@ -211,22 +224,36 @@ export function landPullRequests(plan: LandingPlan, deps: LandingDeps, steps: La
       const trunk = trunkNow()
       const beside = (at: string): string => `${pr}: ${plan.remote}/${plan.trunk} at ${at.slice(0, 12)} does not hold the candidate's tree before ${lane.name}; something landed beside the batch`
       if (treeOf(trunk) !== treeOf(application.before)) stop(beside(trunk))
-      // The head merges into the trunk as the candidate did only when git's own merge of the two gives the candidate's
-      // tree after the lane; otherwise, conflicting or not, the branch becomes that tree on the trunk.
       let head = entry.head
-      const local = git(['merge-tree', '--write-tree', trunk, head])
-      if (local.status !== 0 || local.stdout.split('\n')[0] !== treeOf(application.after)) {
-        if (entry.pushed) stop(`${pr} no longer merges as the candidate did after its branch was pointed at the candidate's tree`)
+      let pointed = entry.pushed
+      /**
+       * Point the lane's branch at one commit with the candidate's tree after the lane on this trunk.
+       * @param why - what the batch saw, for the log.
+       */
+      const point = (why: string): void => {
         // A push recorded but not made is made with the same commit, when that commit still sits on this trunk.
         const reuse = entry.planned !== undefined && gitText(git, ['rev-parse', `${entry.planned}^`]).trim() === trunk ? entry.planned : undefined
         const commit = reuse ?? rebuilt(lane.tip, treeOf(application.after), trunk)
-        deps.say(`delorun batch: ${pr} does not merge as the candidate did; pointing ${entry.branch} at ${commit.slice(0, 12)}, the candidate's tree after it on ${trunk.slice(0, 12)}`)
+        deps.say(`delorun batch: ${pr} ${why}; pointing ${entry.branch} at ${commit.slice(0, 12)}, the candidate's tree after it on ${trunk.slice(0, 12)}`)
         steps.record(`land:${lane.name}:pushed`, { kind: 'lane-pushed', lane: lane.name, pr: entry.pr, commit })
         const push = deps.ports.pushLane({ remote: plan.remote, trunk: plan.trunk, branch: entry.branch, commit, expected: head })
         if (push.status !== 0) stop(`${pr}: pushing ${entry.branch} was refused: ${push.stderr.trim().split('\n').slice(-2).join(' ')}`)
         head = commit
+        pointed = true
       }
-      const seen = poll(entry.pr, state => state.headRefOid === head && state.mergeable !== 'UNKNOWN', `whether ${head.slice(0, 12)} merges`)
+      // The head merges into the trunk as the candidate did only when git's text merge of the two, the merge GitHub makes,
+      // gives the candidate's tree after the lane; otherwise, conflicting or not, the branch becomes that tree on the trunk.
+      const local = git([...withoutDrivers(), 'merge-tree', '--write-tree', trunk, head])
+      if (local.status !== 0 || local.stdout.split('\n')[0] !== treeOf(application.after)) {
+        if (entry.pushed) stop(`${pr} no longer merges as the candidate did after its branch was pointed at the candidate's tree`)
+        point('does not merge as the candidate did')
+      }
+      const merges = (state: z.infer<typeof ViewedSchema>): boolean => state.headRefOid === head && state.mergeable !== 'UNKNOWN'
+      let seen = poll(entry.pr, merges, `whether ${head.slice(0, 12)} merges`)
+      if (seen.state === 'OPEN' && seen.mergeable === 'CONFLICTING' && !pointed) {
+        point('conflicts on GitHub, though git merges it here as the candidate did')
+        seen = poll(entry.pr, merges, `whether ${head.slice(0, 12)} merges`)
+      }
       if (seen.state !== 'OPEN') stop(`${pr} is ${seen.state.toLowerCase()}, not open`)
       if (seen.mergeable !== 'MERGEABLE') stop(`${pr}: GitHub reports it ${seen.mergeable.toLowerCase()}, though it merges into the trunk as the candidate did`)
       // The trunk again, just before the merge: GitHub merges into whatever the trunk is then.
