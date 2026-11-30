@@ -17,7 +17,7 @@ import { FiberState, type Context } from '@deepseek-ai/cordis'
 import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
 import {
   boot,
-  readProfilePatches,
+  readBootProfilePatches,
   createRuntimeResolution,
   initProfile,
   installFailLoud,
@@ -345,7 +345,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
     }
 
     const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME)
-    const profileContext: ProfileContext = {
+    const launch: ProfileContext = {
       name: options.profile,
       ...(options.packageManager === undefined ? {} : { packageManager: options.packageManager }),
       dir: composed.profile.dir, patchPath: composed.profile.patchPath,
@@ -354,7 +354,10 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
       cwd: process.cwd(), home: resolveDshHome(),
       overlays: composed.overlays, telemetryDisabledEnv: process.env.DSH_TELEMETRY_DISABLED,
     }
-    const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) => {
+    // What the boot read goes to hot reload, whose watchers' first report of unchanged files then recomposes nothing.
+    const { patches, read } = readBootProfilePatches(NAME, launch, composed.profile)
+    const profileContext: ProfileContext = read === undefined ? launch : { ...launch, bootRead: read }
+    const ctx = await boot(NAME, rootConfig, patches, async (hostCtx) => {
       app.current = hostCtx
       hostCtx.provide('profileContext', profileContext)
       // Before any config-tree entry mounts, so plugins resolve all launch-time

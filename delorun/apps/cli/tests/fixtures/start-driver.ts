@@ -12,15 +12,21 @@
  * then also holds that command's outcome, and the same command's outcome
  * unconfined.
  *
- * With `--hold-first-reconcile`, the boot returns only once upstream's hot reload
- * has started its first recomposition, which its configuration watchers run about
- * two seconds after they start, and that recomposition waits, just before
+ * With `--hold-first-reconcile`, the driver edits the profile's patch file once
+ * the boot has read it, so upstream's hot reload recomposes the profile when its
+ * configuration watchers report the file, about two seconds after they start. The
+ * runner returns only once that recomposition has started, and it waits, just before
  * app-boot's `recomposeProfile`, on a gate this driver holds. The Host's dispose starts while it waits; the driver records
  * whether the root started to unload before it opens the gate, and the line holds
  * `reconcileHeld` and `rootUnloadedWhileReloadHeld`.
+ *
+ * With `--count-first-reports`, the driver waits after the start until hot reload's
+ * watchers have reported each of the profile's existing files once, and the line holds
+ * `firstReportsSettled` and `recompositions`, the number of recompositions hot reload
+ * ran by then.
  */
 import { execFile } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
@@ -31,6 +37,7 @@ import { updateSocketPath } from '@delorun/home-process'
 import { prepareHome } from '../../src/command.ts'
 import { CliError } from '../../src/exit.ts'
 import type {} from '@delorun/bundle-local/update-gate'
+import type {} from '@deepseek-ai/dsh-app-boot'
 import { bootedRows, disposeOutsideReload, serviceProvider, startForeground, upstreamDependencies, type BootedProfile } from '../../src/start.ts'
 import { configSchemasOf, settleSecretValues } from '../../src/secret-fields.ts'
 
@@ -50,6 +57,9 @@ const report = (outcome: Record<string, unknown>): void => {
   process.stdout.write(`${JSON.stringify({ ...outcome, ...held, rows: rowsAtBoot, sessionLogEnabled })}\n`)
 }
 
+/** The path of upstream's hot reload module, which the profile's Loader imports from this checkout's package. */
+const HMR_MODULE = pathToFileURL(join(import.meta.dirname, '..', '..', '..', '..', '..', 'packages', 'boot', 'hmr', 'lib', 'index.js')).href
+
 /** The gate on upstream's first recomposition, for `--hold-first-reconcile`. */
 interface ReconcileGate {
   /** Settles true once the first recomposition waits on the gate, or false when none started within 20 seconds. */
@@ -64,8 +74,7 @@ interface ReconcileGate {
  * @returns the gate.
  */
 async function holdFirstReconcile(): Promise<ReconcileGate> {
-  const hmrModule = join(import.meta.dirname, '..', '..', '..', '..', '..', 'packages', 'boot', 'hmr', 'lib', 'index.js')
-  const { default: Hmr } = await import(pathToFileURL(hmrModule).href) as { default: { prototype: { contained: (step: string, ...args: unknown[]) => Promise<unknown> } } }
+  const { default: Hmr } = await import(HMR_MODULE) as { default: { prototype: { contained: (step: string, ...args: unknown[]) => Promise<unknown> } } }
   const entered = Promise.withResolvers<boolean>()
   const gate = Promise.withResolvers<undefined>()
   const contained = Hmr.prototype.contained
@@ -109,7 +118,66 @@ async function disposeWhileHeld(ctx: Context, gate: ReconcileGate): Promise<void
   await disposing
 }
 
+/**
+ * Edit the profile's patch file after the boot read it, with a comment that changes no row, so hot reload's watchers
+ * report a file that differs from what the boot read and recompose.
+ * @param ctx - the booted root context.
+ */
+function editProfilePatch(ctx: Context): void {
+  const { patchPath } = ctx.get('profileContext') ?? {}
+  if (patchPath === undefined) throw new Error('the booted profile has no profile context')
+  const text = existsSync(patchPath) ? readFileSync(patchPath, 'utf8') : '[]\n'
+  writeFileSync(patchPath, `${text}\n# Edited by the test start driver so hot reload recomposes.\n`)
+}
+
+/** Hot reload's first reports of the profile's files, for `--count-first-reports`. */
+interface FirstReports {
+  /** Settles once each profile file that existed when its watch started has been reported and handled, or after 20 seconds. */
+  readonly settled: Promise<{ firstReportsSettled: boolean, recompositions: number }>
+}
+
+/**
+ * Count hot reload's recompositions and wait for its watchers' first report of each profile file that exists.
+ * @returns the count's promise.
+ */
+async function countFirstReports(): Promise<FirstReports> {
+  interface HmrPrototype {
+    watchConfig: (this: HmrInstance, filename: string, refresh: () => Promise<void>) => Promise<unknown>
+    reconcileProfile: (this: HmrInstance, ...args: unknown[]) => Promise<unknown>
+  }
+  interface HmrInstance { ctx: Context }
+  const { default: Hmr } = await import(HMR_MODULE) as { default: { prototype: HmrPrototype } }
+  const { watchConfig, reconcileProfile } = Hmr.prototype
+  const waiting = new Set<string>()
+  let manifestWatched = false
+  let recompositions = 0
+  const done = Promise.withResolvers<boolean>()
+  Hmr.prototype.reconcileProfile = async function (...args) {
+    recompositions++
+    return reconcileProfile.apply(this, args)
+  }
+  Hmr.prototype.watchConfig = async function (filename, refresh) {
+    const profile = this.ctx.get('profileContext')
+    const manifest = profile === undefined ? undefined : join(profile.dir, 'package.json')
+    const own = profile !== undefined && [profile.patchPath, join(profile.home, 'cordis.patch.yml'), manifest].includes(filename)
+    if (!own || !existsSync(filename)) return watchConfig.call(this, filename, refresh)
+    waiting.add(filename)
+    if (filename === manifest) manifestWatched = true
+    return watchConfig.call(this, filename, async () => {
+      try { await refresh() }
+      finally {
+        waiting.delete(filename)
+        // Hot reload watches the manifest last, so once it is watched no other own file is still to come.
+        if (waiting.size === 0 && manifestWatched) done.resolve(true)
+      }
+    })
+  }
+  setTimeout(() => { done.resolve(false) }, 20_000).unref()
+  return { settled: done.promise.then(firstReportsSettled => ({ firstReportsSettled, recompositions })) }
+}
+
 const gate = process.argv.includes('--hold-first-reconcile') ? await holdFirstReconcile() : undefined
+const firstReports = process.argv.includes('--count-first-reports') ? await countFirstReports() : undefined
 
 /**
  * The workspace command: it reads a file under the home and the start token, and sends `status` with what it read.
@@ -158,7 +226,10 @@ try {
       const { runProfile } = await import('@deepseek-ai/dsh/profile-boot')
       const { ctx, shutdown } = await runProfile({ ...options, args: [...options.args, '--port', '0'] })
       root = ctx
-      if (gate !== undefined) held = { reconcileHeld: await gate.entered }
+      if (gate !== undefined) {
+        editProfilePatch(ctx)
+        held = { reconcileHeld: await gate.entered }
+      }
       const row = [...ctx.get('loader')?.entries() ?? []].find(entry => entry.options.id === 'session-log-deepseek')
       sessionLogEnabled = (row?.options.config as { enabled?: unknown } | undefined)?.enabled
       const profile: BootedProfile = { configSchemas: configSchemasOf(ctx), settleSecretValues: (home, profile) => settleSecretValues(ctx, home, profile, configSchemasOf(ctx)), rows: () => (rowsAtBoot = bootedRows(ctx)), providerOf: name => serviceProvider(ctx, name), releaseTurns: () => { ctx.get('delorunTurnGate')?.release() }, shutdown: code => shutdown.shutdown(code), dispose: () => gate === undefined ? disposeOutsideReload(ctx) : disposeWhileHeld(ctx, gate), watchChats: () => {}, watchUpdates: () => Promise.resolve(), studio: () => undefined, studioLink: () => ({ kind: 'unavailable', reason: 'the Host serves no studio' }), reload: async () => Promise.resolve({ ok: true }) }
@@ -167,7 +238,8 @@ try {
     },
   })
   const confinement = process.argv.includes('--probe-confinement') && root !== undefined ? await probeConfinement(root) : {}
-  report({ outcome: 'started', ...confinement })
+  const reports = firstReports === undefined ? {} : await firstReports.settled
+  report({ outcome: 'started', ...confinement, ...reports })
   await booted?.shutdown(0)
   process.exit(0)
 } catch (error) {

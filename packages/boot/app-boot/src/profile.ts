@@ -32,7 +32,7 @@ import { INSTALLATION_OWNED_PROFILE_TUPLES, PROFILE_TEMPLATES, RETIRED_BUNDLES }
 import { assertBundlePlatform } from './bundle-platform.ts'
 import { evaluatePluginCompatibility, pluginCompatibilityWarning } from './plugin-compatibility.ts'
 import { readProfileVersionExemptions } from './profile-compatibility.ts'
-import { loadOverlayPatches } from './index.ts'
+import { loadOverlayPatches, readOptionalPatchFile } from './index.ts'
 import { realModuleDirectory } from './profile-resolution/legacy-links.ts'
 
 /** Directory under the Harness home holding every profile. */
@@ -96,6 +96,16 @@ export interface Profile {
   patches: PatchOptions[]
   /** Selected bundles that contributed no layer, in `dsh.profile.bundles` order, with why. */
   skippedBundles: SkippedBundle[]
+  /** The profile's own files as this load read them; absent when the load skipped the user layer. */
+  filesRead?: ProfileFilesRead
+}
+
+/** A profile's own files as one load read them, so a later reader can tell the same contents from an edit. */
+export interface ProfileFilesRead {
+  /** `dsh.profile.bundles` as the manifest listed them, after retired bundles were dropped from the file. */
+  readonly bundles: readonly string[]
+  /** The profile patch file's text, or `null` when it was absent. */
+  readonly patch: string | null
 }
 
 /** A selected bundle the profile could not load, or whose own DSH requirements the profile does not exempt. */
@@ -706,10 +716,10 @@ export function loadProfileDirectory(
     }
   }
   const patchPath = join(dir, PROFILE_PATCH_FILENAME)
-  const patches = options.userLayer !== false && existsSync(patchPath)
-    ? loadOverlayPatches(binName, patchPath)
-    : []
-  return { name: basename(dir), dir, layers, patchPath, patches, skippedBundles }
+  if (options.userLayer === false) return { name: basename(dir), dir, layers, patchPath, patches: [], skippedBundles }
+  const userLayer = readOptionalPatchFile(binName, patchPath, false, 'overlay')
+  const filesRead: ProfileFilesRead = { bundles: [...bundles], patch: userLayer?.text ?? null }
+  return { name: basename(dir), dir, layers, patchPath, patches: userLayer?.patches ?? [], skippedBundles, filesRead }
 }
 
 /**

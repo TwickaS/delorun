@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import Timer from '@deepseek-ai/cordis-plugin-timer'
-import { boot, initProfile, readProfileManifest, readProfilePatches, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
+import { boot, initProfile, loadProfileDirectory, readBootProfilePatches, readProfileManifest, readProfilePatches, type ProfileContext } from '@deepseek-ai/dsh-app-boot'
 import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
 import { FSWatcher } from 'chokidar'
 import { expect, it, onTestFinished, vi } from 'vitest'
@@ -23,7 +23,13 @@ vi.mock('chokidar', async (original) => {
   } }
 })
 
-async function fixture(beforeWatch?: (profile: ProfileContext) => void) {
+/**
+ * How a fixture boots: `seeded` hands hot reload what the boot read, as the CLI's launcher does; `homePatch` is the home
+ * patch file's text at the boot.
+ */
+interface FixtureOptions { seeded?: boolean; homePatch?: string }
+
+async function fixture(beforeWatch?: (profile: ProfileContext) => void, options: FixtureOptions = {}) {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'hmr-profile-')))
   const dir = join(home, 'profiles', 'test')
   initProfile(dir, [])
@@ -38,11 +44,15 @@ async function fixture(beforeWatch?: (profile: ProfileContext) => void) {
     { id: 'probe', name: 'cordis:probe', config: { value: 'initial' } },
   ] }]
   writeFileSync(profile.patchPath, JSON.stringify(rows))
+  if (options.homePatch !== undefined) writeFileSync(join(home, 'cordis.patch.yml'), options.homePatch)
   let commit: (() => void) | undefined
   const start = watchers.length
-  const ctx = await boot('test', join(dir, 'cordis.yml'), readProfilePatches('test', profile), (host) => {
-    beforeWatch?.(profile)
-    host.provide('profileContext', profile)
+  const booted = options.seeded === true ? readBootProfilePatches('test', profile, loadProfileDirectory('test', dir, profile.installAnchor)) : undefined
+  const context: ProfileContext = booted?.read === undefined ? profile : { ...profile, bootRead: booted.read }
+  const ctx = await boot('test', join(dir, 'cordis.yml'), booted?.patches ?? readProfilePatches('test', profile), (host) => {
+    // The boot has read its files; a write here lands before hot reload's watchers start.
+    beforeWatch?.(context)
+    host.provide('profileContext', context)
     host.provide('appReady', { onReady(listener) { commit = listener; return () => { commit = undefined } } })
     host.loader.builtins.timer = Timer
     host.loader.builtins.hmr = Hmr
@@ -51,8 +61,9 @@ async function fixture(beforeWatch?: (profile: ProfileContext) => void) {
   onTestFinished(async () => { await ctx.fiber.dispose(); rmSync(home, { recursive: true, force: true }) })
   const configWatches = watchers.slice(start, start + 3)
   const emit = (index: number, filename: string) => { configWatches[index]!.emit('change', filename) }
+  const report = (index: number, filename: string) => { configWatches[index]!.emit('add', filename) }
   const drain = () => ctx.hmr.runExclusive(async () => {})
-  return { ctx, profile, dir, home, emit, drain, commit: () => commit?.() }
+  return { ctx, profile: context, dir, home, emit, report, drain, commit: () => commit?.() }
 }
 
 it('waits for application readiness and applies profile, home and manifest changes', async () => {
@@ -84,6 +95,81 @@ it('waits for application readiness and applies profile, home and manifest chang
   f.emit(2, manifest)
   await f.drain()
   expect(f.ctx.get('profileProbe')).toBe('edited')
+})
+
+const HOME_PATCH = '- id: probe\n  config: { value: home }\n'
+
+it('recomposes nothing at the watchers\' first report of the files the boot read', async () => {
+  const f = await fixture(undefined, { seeded: true, homePatch: HOME_PATCH })
+  const reconcile = vi.spyOn(f.ctx.hmr, 'reconcileProfile')
+  f.commit()
+  // The watchers report each existing file once when they start.
+  f.report(0, f.profile.patchPath)
+  f.report(1, join(f.home, 'cordis.patch.yml'))
+  f.report(2, join(f.dir, 'package.json'))
+  await f.drain()
+  expect(reconcile).not.toHaveBeenCalled()
+  expect(f.ctx.get('profileProbe')).toBe('home')
+})
+
+it('recomposes at the manifest\'s first report when its bundles changed after the boot read them', async () => {
+  const f = await fixture((profile) => {
+    const manifestPath = join(profile.dir, 'package.json')
+    const manifest = readProfileManifest('test', profile.dir)
+    writeFileSync(manifestPath, JSON.stringify({ ...manifest, dsh: { ...manifest.dsh, profile: { ...manifest.dsh?.profile, bundles: ['@test/missing-bundle'] } } }))
+  }, { seeded: true })
+  const reconcile = vi.spyOn(f.ctx.hmr, 'reconcileProfile')
+  f.commit()
+  f.report(2, join(f.dir, 'package.json'))
+  await f.drain()
+  expect(reconcile).toHaveBeenCalledTimes(1)
+})
+
+it.each([
+  { change: 'the profile patch edited', homePatch: undefined, probe: 'during-boot', reported: 0,
+    edit: (f: ProfileContext) => { writeFileSync(f.patchPath, readFileSync(f.patchPath, 'utf8').replace('initial', 'during-boot')) } },
+  { change: 'the home patch created', homePatch: undefined, probe: 'home', reported: 1,
+    edit: (f: ProfileContext) => { writeFileSync(join(f.home, 'cordis.patch.yml'), HOME_PATCH) } },
+  // A removed file gets no report of its own; with no other patch file left to report, the manifest's carries it.
+  { change: 'the home patch removed', homePatch: HOME_PATCH, probe: 'initial', reported: 2,
+    edit: (f: ProfileContext) => { rmSync(join(f.home, 'cordis.patch.yml')) } },
+])('recomposes at the first report after $change since the boot read it', async ({ homePatch, probe, reported, edit }) => {
+  const f = await fixture(edit, { seeded: true, ...(homePatch === undefined ? {} : { homePatch }) })
+  const reconcile = vi.spyOn(f.ctx.hmr, 'reconcileProfile')
+  expect(f.ctx.get('profileProbe')).toBe(homePatch === undefined ? 'initial' : 'home')
+  f.commit()
+  const filenames = [f.profile.patchPath, join(f.home, 'cordis.patch.yml'), join(f.dir, 'package.json')]
+  f.report(reported, filenames[reported]!)
+  await f.drain()
+  expect(reconcile).toHaveBeenCalledTimes(1)
+  expect(f.ctx.get('profileProbe')).toBe(probe)
+})
+
+it('recomposes for an edit after the watchers started, whether the first report or a change carries it', async () => {
+  const f = await fixture(undefined, { seeded: true })
+  const reconcile = vi.spyOn(f.ctx.hmr, 'reconcileProfile')
+  f.commit()
+  const original = readFileSync(f.profile.patchPath, 'utf8')
+  writeFileSync(f.profile.patchPath, original.replace('initial', 'after-start'))
+  f.report(0, f.profile.patchPath)
+  await f.drain()
+  expect(reconcile).toHaveBeenCalledTimes(1)
+  expect(f.ctx.get('profileProbe')).toBe('after-start')
+  writeFileSync(f.profile.patchPath, original.replace('initial', 'edited'))
+  f.emit(0, f.profile.patchPath)
+  await f.drain()
+  expect(reconcile).toHaveBeenCalledTimes(2)
+  expect(f.ctx.get('profileProbe')).toBe('edited')
+})
+
+it('recomposes at the first report when the launcher supplies no reading of the boot\'s files', async () => {
+  const f = await fixture()
+  const reconcile = vi.spyOn(f.ctx.hmr, 'reconcileProfile')
+  f.commit()
+  f.report(0, f.profile.patchPath)
+  await f.drain()
+  expect(reconcile).toHaveBeenCalledTimes(1)
+  expect(f.ctx.get('profileProbe')).toBe('initial')
 })
 
 it('applies configuration while a CLI operation holds the package writer lock', async () => {

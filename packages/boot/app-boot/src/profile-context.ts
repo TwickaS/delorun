@@ -1,7 +1,7 @@
 /** Launcher-owned profile locations and composition inputs. */
 import { join } from 'node:path'
 import { composeEntries, loadProfileDirectory, PROFILE_PATCH_FILENAME, type Profile } from './profile.ts'
-import { loadOptionalPatches } from './index.ts'
+import { loadOptionalPatches, readOptionalPatchFile } from './index.ts'
 import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
 
 /** Application-owned package manager executable; environment applies only to package operations. */
@@ -27,6 +27,21 @@ export interface ProfileContext {
   readonly overlays: readonly PatchOptions[]
   /** Launch-time DSH_TELEMETRY_DISABLED value; any non-empty value opts out. */
   readonly telemetryDisabledEnv: string | undefined
+  /** The watched profile files as the boot read them; absent when the launcher does not supply them. */
+  readonly bootRead?: ProfileBootRead
+}
+
+/**
+ * The files hot reload watches, as the boot read them: a watcher's first report of the same contents is no edit, and a
+ * report of anything else is one.
+ */
+export interface ProfileBootRead {
+  /** `dsh.profile.bundles` as the boot read the manifest. */
+  readonly bundles: readonly string[]
+  /** The profile patch file's text, or `null` when it was absent. */
+  readonly profilePatch: string | null
+  /** The home patch file's text, or `null` when it was absent. */
+  readonly homePatch: string | null
 }
 
 declare module '@deepseek-ai/cordis' {
@@ -72,10 +87,33 @@ export function readBundlePatches(binName: string, context: ProfileContext, init
  * @returns Detached ordered patches; this function does not update the Loader.
  */
 export function readProfilePatches(binName: string, context: ProfileContext, initialProfile?: Profile): PatchOptions[] {
+  return composePatches(binName, context, initialProfile, loadOptionalPatches(binName, join(context.home, PROFILE_PATCH_FILENAME)))
+}
+
+/** Read the boot's patches, as {@link readProfilePatches} does from a loaded startup profile, and what it read.
+ * @param binName Diagnostic prefix for malformed or missing configuration.
+ * @param context Data supplied by the profile launcher.
+ * @param initialProfile The loaded startup profile.
+ * @returns The ordered patches, and the watched files as read: `read` is absent when the profile's load skipped its
+ * user layer, so it holds no reading of the profile patch.
+ */
+export function readBootProfilePatches(
+  binName: string, context: ProfileContext, initialProfile: Profile,
+): { patches: PatchOptions[]; read: ProfileBootRead | undefined } {
+  const home = readOptionalPatchFile(binName, join(context.home, PROFILE_PATCH_FILENAME))
+  const patches = composePatches(binName, context, initialProfile, home?.patches)
+  const files = initialProfile.filesRead
+  const read = files === undefined ? undefined : { bundles: files.bundles, profilePatch: files.patch, homePatch: home?.text ?? null }
+  return { patches, read }
+}
+
+function composePatches(
+  binName: string, context: ProfileContext, initialProfile: Profile | undefined, homePatches: PatchOptions[] | undefined,
+): PatchOptions[] {
   const patches = structuredClone([
     ...readBundlePatches(binName, context, initialProfile),
     ...(initialProfile?.patches ?? loadOptionalPatches(binName, context.patchPath) ?? []),
-    ...(loadOptionalPatches(binName, join(context.home, PROFILE_PATCH_FILENAME)) ?? []),
+    ...(homePatches ?? []),
     ...context.overlays,
   ])
   const telemetryPatch = resolveTelemetryPatch(context.telemetryDisabledEnv,
