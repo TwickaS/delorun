@@ -4,13 +4,13 @@
  * folders. The phases' signing, logging and hand-off run on test keys and a stand-in log in
  * `nightly-job.integration.spec.ts`.
  */
-import { chmodSync, closeSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, constants, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { isValidNotes, RELEASE_FILE_SIZE_LIMITS, TIMESTAMP_RESIGN_INTERVAL_SECONDS } from '@delorun/contract-release-manifest'
 import { MAX_ARCHIVE_BYTES } from '@delorun/release-formats/archive/entry'
-import { buildPhase, CLOSURE_ENTRIES_LIMIT, CLOSURE_TOTAL_LIMIT, copyHandoff, EXIT_INSTALL, flagLines, handoffText, lockfilePackages, main, openHandoff, parseNightlyJobArgs, parseRequiredCheck, publishPhase, pullRequestNumber, renderNotes, RESIGN_DUE_SECONDS, unpassedChecks, workRefusal, type BuildRequest, type CheckRun, type HandoffCopies, type JobDeps, type MergedChange, type PublishRequest } from '../../scripts/nightly.ts'
+import { buildPhase, CLOSURE_ENTRIES_LIMIT, CLOSURE_TOTAL_LIMIT, copyHandoff, EXIT_INSTALL, flagLines, handoffText, lockfilePackages, main, openEntry, openHandoff, parseNightlyJobArgs, parseRequiredCheck, publishPhase, pullRequestNumber, renderNotes, RESIGN_DUE_SECONDS, unpassedChecks, workRefusal, type BuildRequest, type CheckRun, type HandoffCopies, type JobDeps, type MergedChange, type PublishRequest } from '../../scripts/nightly.ts'
 import { closedSigner, signerView } from './job-views.ts'
 
 const A = 'a'.repeat(40)
@@ -453,6 +453,20 @@ describe.skipIf(process.platform !== 'linux' || process.getuid?.() === 0)('publi
     const long = folders(test)
     writeFileSync(join(long.handoff, 'notes.txt'), 'x'.repeat(RELEASE_FILE_SIZE_LIMITS.notes + 1))
     expect(() => copy(long)).toThrow(`notes.txt holds ${String(RELEASE_FILE_SIZE_LIMITS.notes + 1)} bytes, more than ${String(RELEASE_FILE_SIZE_LIMITS.notes)}`)
+  })
+
+  it('refuses a hand-off file that is the signer\'s own, as a hard link to one would be', (test) => {
+    const from = folders(test)
+    const directory = openSync(from.handoff, constants.O_RDONLY | constants.O_DIRECTORY)
+    try {
+      const shown = join(from.handoff, 'notes.txt')
+      expect(() => openEntry(directory, 'notes.txt', shown, RELEASE_FILE_SIZE_LIMITS.notes, process.getuid!())).toThrow(`${shown} belongs to this account; a hand-off file is the build account's, never the signer's own`)
+      const opened = openEntry(directory, 'notes.txt', shown, RELEASE_FILE_SIZE_LIMITS.notes, SIGNER)
+      closeSync(opened.fd)
+      expect(opened.size).toBe(Buffer.byteLength('Delorun 1.0.0-nightly.1.\n'))
+    } finally {
+      closeSync(directory)
+    }
   })
 
   it('refuses a hand-off folder or closure directory that is the signer\'s own or that every account may write', (test) => {

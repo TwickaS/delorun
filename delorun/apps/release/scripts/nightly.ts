@@ -564,7 +564,7 @@ export interface OpenedHandoff {
 }
 
 /** A regular file of a hand-off, open, and its size when it was opened. */
-interface OpenedFile {
+export interface OpenedFile {
   readonly fd: number
   readonly size: number
 }
@@ -623,15 +623,17 @@ function openHandoffDirectory(path: string, shown: string, signer: number): numb
 }
 
 /**
- * Open a regular file inside an open directory, without following a link at it or blocking on a FIFO.
+ * Open a regular file of the hand-off inside an open directory, without following a link at it or blocking on a FIFO.
+ * Exported for its spec.
  * @param directory - the directory's descriptor.
  * @param name - the file's name in it.
  * @param shown - the file's path, for messages.
  * @param limit - the most bytes it may hold.
+ * @param signer - the signer's account number; a hand-off file is never the signer's own, as a hard link to one would be.
  * @returns the descriptor and the file's size.
- * @throws Error when it is missing, a link, not a regular file or larger than the limit.
+ * @throws Error when it is missing, a link, not a regular file, the signer's own or larger than the limit.
  */
-function openEntry(directory: number, name: string, shown: string, limit: number): OpenedFile {
+export function openEntry(directory: number, name: string, shown: string, limit: number, signer: number): OpenedFile {
   let fd: number
   try {
     fd = openSync(inside(directory, name), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
@@ -641,7 +643,11 @@ function openEntry(directory: number, name: string, shown: string, limit: number
     throw new Error(`${shown} cannot be opened (${code ?? message(error)}); a hand-off holds regular files only`)
   }
   const stat = fstatSync(fd)
-  const problem = !stat.isFile() ? 'is not a regular file; a hand-off holds regular files only' : stat.size > limit ? `holds ${String(stat.size)} bytes, more than ${String(limit)}` : undefined
+  const problem = !stat.isFile()
+    ? 'is not a regular file; a hand-off holds regular files only'
+    : stat.uid === signer
+      ? 'belongs to this account; a hand-off file is the build account\'s, never the signer\'s own'
+      : stat.size > limit ? `holds ${String(stat.size)} bytes, more than ${String(limit)}` : undefined
   if (problem !== undefined) {
     closeSync(fd)
     throw new Error(`${shown} ${problem}`)
@@ -707,7 +713,7 @@ export function openHandoff(path: string, signer: number): OpenedHandoff {
   if (!existsSync(OPEN_DESCRIPTORS)) throw new Error(`${OPEN_DESCRIPTORS} is missing; publish reads the hand-off through a directory descriptor, which needs Linux`)
   const fd = openHandoffDirectory(path, path, signer)
   try {
-    return { fd, path, record: handoffRecord(readOpened(openEntry(fd, HANDOFF_FILE, join(path, HANDOFF_FILE), HANDOFF_LIMIT)), join(path, HANDOFF_FILE)) }
+    return { fd, path, record: handoffRecord(readOpened(openEntry(fd, HANDOFF_FILE, join(path, HANDOFF_FILE), HANDOFF_LIMIT, signer)), join(path, HANDOFF_FILE)) }
   } catch (error) {
     closeSync(fd)
     throw error
@@ -723,7 +729,7 @@ export function openHandoff(path: string, signer: number): OpenedHandoff {
  * 0600, the closure's in a directory made 0700; the stamp check then decides whether they are the build's closure.
  * @param opened - the open hand-off.
  * @param work - the publish phase's work directory, which {@link workRefusal} accepted.
- * @param signer - the signer's account number; the closure directory may not be its own.
+ * @param signer - the signer's account number; no directory or file of the hand-off may be its own.
  * @param afterEach - called with each file's name once it is copied; the denial spec swaps a directory there.
  * @returns the copies.
  * @throws Error naming the first file or directory that breaks a rule.
@@ -742,7 +748,7 @@ export function copyHandoff(opened: OpenedHandoff, work: string, signer: number,
     const tooLarge = (total: number): Error => new Error(`${shownClosure} holds ${String(total)} bytes or more, more than ${String(CLOSURE_TOTAL_LIMIT)}`)
     let total = 0
     for (const name of names) {
-      const file = openEntry(closure, name, join(shownClosure, name), MAX_ARCHIVE_BYTES)
+      const file = openEntry(closure, name, join(shownClosure, name), MAX_ARCHIVE_BYTES, signer)
       closeSync(file.fd)
       total += file.size
     }
@@ -750,7 +756,7 @@ export function copyHandoff(opened: OpenedHandoff, work: string, signer: number,
     mkdirSync(copies.closure, { mode: 0o700 })
     total = 0
     for (const name of names) {
-      const file = openEntry(closure, name, join(shownClosure, name), MAX_ARCHIVE_BYTES)
+      const file = openEntry(closure, name, join(shownClosure, name), MAX_ARCHIVE_BYTES, signer)
       total += file.size
       if (total > CLOSURE_TOTAL_LIMIT) {
         closeSync(file.fd)
@@ -763,9 +769,9 @@ export function copyHandoff(opened: OpenedHandoff, work: string, signer: number,
     closeSync(closure)
   }
   const stampName = basename(closureStampPath({ work: opened.path, version }))
-  copyOpened(openEntry(opened.fd, stampName, join(opened.path, stampName), STAMP_LIMIT), copies.stamp)
+  copyOpened(openEntry(opened.fd, stampName, join(opened.path, stampName), STAMP_LIMIT, signer), copies.stamp)
   afterEach(stampName)
-  copyOpened(openEntry(opened.fd, NOTES_FILE, join(opened.path, NOTES_FILE), RELEASE_FILE_SIZE_LIMITS.notes), copies.notes)
+  copyOpened(openEntry(opened.fd, NOTES_FILE, join(opened.path, NOTES_FILE), RELEASE_FILE_SIZE_LIMITS.notes, signer), copies.notes)
   afterEach(NOTES_FILE)
   return copies
 }

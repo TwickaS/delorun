@@ -71,6 +71,8 @@ interface PhaseOptions {
   readonly later?: number
   /** The key ids publish refuses to sign with; the real list by default. */
   readonly refusedKeys?: readonly RefusedKey[]
+  /** The exit status a cut that published reports instead of 0, as a cut that published and then failed its verify step would. */
+  readonly cutExit?: number
 }
 
 /** A scratch nightly channel, a scripted `main`, and the two phases of the job over them. */
@@ -180,7 +182,7 @@ async function job(test: TestContext): Promise<Job> {
   })
 
   const checkedOut = { build: history[0]!.sha, publish: history[0]!.sha }
-  const deps = (phase: 'build' | 'publish', view: AccountView, smoke: number, later: number, refusedKeys: () => readonly RefusedKey[] = nightlyRefusedKeys): JobDeps => ({
+  const deps = (phase: 'build' | 'publish', view: AccountView, smoke: number, later: number, refusedKeys: () => readonly RefusedKey[] = nightlyRefusedKeys, cutExit?: number): JobDeps => ({
     repository: REPO,
     // A checkout is recorded among the phase's commands, so a case sees what ran before and after it.
     git: (args) => {
@@ -218,7 +220,8 @@ async function job(test: TestContext): Promise<Job> {
           refusedKeys: nightlyRefusedKeys,
           run: (cutCommand, cutArgs, cutLog) => cutCommand === 'git' && cutArgs[0] === 'rev-parse' ? Promise.resolve(answer(`${checked}\n`)) : cutRun(cutCommand, cutArgs, cutLog),
         }
-        return answer('', (await cutNightly(parseNightlyArgs(args.slice(1)), cutDeps)).code)
+        const { code } = await cutNightly(parseNightlyArgs(args.slice(1)), cutDeps)
+        return answer('', code === 0 && cutExit !== undefined ? cutExit : code)
       }
       return answer('', 127)
     },
@@ -266,7 +269,7 @@ async function job(test: TestContext): Promise<Job> {
         '--log-submit', log.submit, '--log-checkpoint', log.checkpoint, '--log-tiles', log.tiles, '--log-poll-seconds', '0',
         ...existsSync(join(keys, 'state.json')) ? [] : ['--first'], ...options.extra ?? [],
       ]) as PublishRequest
-      return publishPhase(request, deps('publish', options.view ?? signerView(keys), 0, options.later ?? 0, options.refusedKeys === undefined ? undefined : () => options.refusedKeys!))
+      return publishPhase(request, deps('publish', options.view ?? signerView(keys), 0, options.later ?? 0, options.refusedKeys === undefined ? undefined : () => options.refusedKeys!, options.cutExit))
     },
   }
   return state
@@ -566,6 +569,25 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     }
     expect(released(run.channel)).toEqual(['1.0.0-nightly.1'])
     expect(run.trusted.log.submitted.length).toBe(logBefore)
+  })
+
+  it('re-signs nothing after a cut that published and then stopped, because the channel\'s latest nightly changed', async (test) => {
+    const run = await job(test)
+    const [first] = run.history as [Commit]
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(await run.publish(), run.lines.join('\n')).toBe(0)
+    run.history.push(commit(run.commits[1]!, 'docs: a clearer page (#301)', { files: ['docs/page.md'] }))
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    const linesBefore = run.lines.length
+    // The timestamp would be due 13 hours on, had the cut not just signed a new one with the release.
+    expect(await run.publish({ later: 13 * 3600, cutExit: 1 })).toBe(1)
+    expect(released(run.channel)).toEqual(['1.0.0-nightly.1', '1.0.0-nightly.2'])
+    expect(run.lines.slice(linesBefore).slice(-3)).toEqual([
+      'nightly publish: refused: cut-nightly.ts stopped (exit 1)',
+      expect.stringMatching(/^nightly publish: next: read its lines above and /u),
+      `nightly publish: the channel's latest nightly is no longer 1.0.0-nightly.1 at ${first.sha}, so this run re-signs nothing`,
+    ])
+    expect(run.resigned).toBe(0)
   })
 
   it('refuses to re-sign with a refused key, and re-signs nothing', async (test) => {
