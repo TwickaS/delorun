@@ -65,8 +65,11 @@ const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
 /** The abstract name {@link LISTENING} lists. */
 const LISTENER = '@dsh-supervisor-confinement-listener'
 
+/** The header line of `/proc/net/unix` alone: no Unix socket at all. */
+const NO_SOCKETS = 'Num       RefCount Protocol Flags    Type St Inode Path\n'
+
 /** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
-const LISTENING = `Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
+const LISTENING = `${NO_SOCKETS}0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
 
 let ctx: Context | undefined
 afterEach(async () => {
@@ -133,9 +136,17 @@ async function provider(dialect: 'bwrap' | 'landlock', home: string, socket: str
   return sandbox
 }
 
+/**
+ * The policy the cases confine a workspace command with.
+ * @param workspace - the workspace the command may write.
+ * @returns the policy, on {@link NETWORK}.
+ */
+function casePolicy(workspace: string): SandboxPolicy {
+  return { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK }
+}
+
 async function confinedPrefix(sandbox: LocalSandboxProvider, workspace: string): Promise<string[]> {
-  const policy: SandboxPolicy = { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK }
-  const confined = await sandbox.confine(['--'], policy)
+  const confined = await sandbox.confine(['--'], casePolicy(workspace))
   // confine() appends the given argv after its own `--`; the prefix is everything before that argv.
   return confined.argv.slice(0, -1)
 }
@@ -151,10 +162,16 @@ describe('supervisor-connect-denied: C1\'s bwrap mechanism over the supervisor\'
 })
 
 describe('supervisor-connect-denied through upstream\'s sandbox provider (bwrap)', () => {
-  it.skipIf(!bwrapUsable)('confines with the cases\' policy while the host lists a listening abstract socket, which refuses the default policy', async () => {
+  it.skipIf(!bwrapUsable)('wraps with the cases\' policy exactly as the default policy, and still wraps while the host lists a listening abstract socket, which refuses the default', async () => {
     const { home, socket, workspace } = await setUp()
     const sandbox = await provider('bwrap', home, socket)
-    sandbox.internals = { ...sandbox.internals, readUnixSockets: () => LISTENING }
+    const dialect = sandbox.internals
+    sandbox.internals = { ...dialect, readUnixSockets: () => NO_SOCKETS }
+    const own = await sandbox.confine(['true'], casePolicy(workspace))
+    const stock = await sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: workspace })
+    expect(own.argv).toEqual(stock.argv)
+    expect(own.enforcement).toBe(stock.enforcement)
+    sandbox.internals = { ...dialect, readUnixSockets: () => LISTENING }
     await expect(sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: workspace }))
       .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
     expect(await confinedPrefix(sandbox, workspace)).toContain('bwrap')

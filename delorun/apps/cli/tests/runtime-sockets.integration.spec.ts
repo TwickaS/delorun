@@ -47,8 +47,11 @@ function policy(mode: SandboxPolicy['mode'], workspaceRoot: string): SandboxPoli
 /** The abstract name {@link LISTENING} lists. */
 const LISTENER = '@dsh-runtime-sockets-listener'
 
+/** The header line of `/proc/net/unix` alone: no Unix socket at all. */
+const NO_SOCKETS = 'Num       RefCount Protocol Flags    Type St Inode Path\n'
+
 /** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
-const LISTENING = `Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
+const LISTENING = `${NO_SOCKETS}0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
 
 /** Why bwrap cannot run here. */
 function missingBwrap(): string | undefined {
@@ -316,6 +319,19 @@ describe('session-escape-landlock-refused: the Landlock sandbox where an escape 
 })
 
 describe('abstract-sockets-independent: the cases\' policy beside an abstract socket held elsewhere', { timeout: 120_000 }, () => {
+  it('wraps each mode with the cases\' policy exactly as the default policy, while no abstract socket listens', async (test) => {
+    requireService(test, undefined)
+    const sandbox = await provider()
+    sandbox.internals = { readUnixSockets: () => NO_SOCKETS }
+    const workspace = directory(tmpdir(), 'dsh-runtime-workspace-')
+    for (const mode of MODES) {
+      const own = await sandbox.confine(['true'], policy(mode, workspace))
+      const stock = await sandbox.confine(['true'], { mode, workspaceRoot: workspace })
+      expect(own.argv, mode).toEqual(stock.argv)
+      expect(own.enforcement, mode).toBe(stock.enforcement)
+    }
+  })
+
   it('runs a command in each mode while the host lists a listening abstract socket, which refuses the default policy', async (test) => {
     requireService(test, undefined)
     const sandbox = await provider()

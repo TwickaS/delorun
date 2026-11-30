@@ -20,7 +20,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { interpolate, type EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
 import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SandboxNetwork } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxNetwork, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
@@ -87,8 +87,11 @@ const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
 /** The abstract name {@link LISTENING} lists. */
 const LISTENER = '@dsh-protected-reads-listener'
 
+/** The header line of `/proc/net/unix` alone: no Unix socket at all. */
+const NO_SOCKETS = 'Num       RefCount Protocol Flags    Type St Inode Path\n'
+
 /** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
-const LISTENING = `Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
+const LISTENING = `${NO_SOCKETS}0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
 
 /** The temporary Harness home, which is the Delorun home of the composition's `sandbox` row. */
 const base = mkdtempSync(join(tmpdir(), 'delorun-protected-reads-'))
@@ -153,7 +156,8 @@ async function mount(config: Record<string, unknown>, sandbox: Record<string, un
 /**
  * Whether the local sandbox provider can confine a command on this host under the composed protection, which the
  * search tools need to run ripgrep under the protected home.
- * @returns true when a confined `true` exits 0.
+ * @returns true when a confined `true` exits 0; false only when no runner can confine on this host.
+ * @throws Error when the wrap fails for any other reason, or the confined `true` does not exit 0.
  */
 async function confinementUsable(): Promise<boolean> {
   const probe = new Context()
@@ -162,16 +166,20 @@ async function confinementUsable(): Promise<boolean> {
   try {
     argv = (await probe.sandbox.confine(['true'], { mode: 'read-only', workspaceRoot: workspace, network: NETWORK })).argv
   } catch (error) {
-    // A refused policy is a defect of this spec, not a host without a runner, so it fails the file instead of skipping.
-    if ((error as { readonly code?: unknown }).code === 'SANDBOX_UNSUPPORTED_POLICY') throw error
-    // SandboxUnavailableError: no runner can confine on this host, so the searches that run ripgrep are skipped.
+    // Only a host where no runner can confine skips the searches that run ripgrep; any other failure fails the file.
+    if ((error as { readonly code?: unknown }).code !== 'SANDBOX_UNAVAILABLE') throw error
     console.warn(`protected-reads: confinement unavailable: ${String(error)}`)
     return false
   } finally {
     await probe.fiber.dispose()
   }
   const [program, ...rest] = argv
-  return program !== undefined && spawnSync(program, rest, { stdio: 'ignore', timeout: 30_000 }).status === 0
+  if (program === undefined) throw new Error('protected-reads: the provider wrapped `true` to an empty command')
+  const result = spawnSync(program, rest, { encoding: 'utf8', timeout: 30_000 })
+  if (result.status !== 0) {
+    throw new Error(`protected-reads: a confined \`true\` failed after the provider wrapped it (status ${String(result.status)}, signal ${String(result.signal)}): ${result.stderr}`)
+  }
+  return true
 }
 
 /** Whether searches under the protected home can run here; they fail closed where no runner can confine them. */
@@ -307,14 +315,26 @@ describe.each(rows)('the search tools of $path', ({ config }) => {
     }
   })
 
-  it.skipIf(!CONFINED)('search the workspace while the host lists a listening abstract socket, which refuses the default network', async () => {
+  it.skipIf(!CONFINED)('search the workspace while the host lists a listening abstract socket, which refuses the default network, on a policy that wraps as the default does', async () => {
     await mount(config, composedSandboxConfig())
     if (ctx === undefined) throw new Error('no composition is mounted')
     const sandbox = ctx.sandbox as LocalSandboxProvider
+    const confine = vi.spyOn(sandbox, 'confine')
     sandbox.internals = { readUnixSockets: () => LISTENING }
     await expect(sandbox.confine(['true'], { mode: 'read-only', workspaceRoot: workspace }))
       .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
+    confine.mockClear()
     expect((await call('grep', { pattern: 'needle' })).text).toContain('needle work')
+    const searched = confine.mock.calls.map(([, policy]) => policy)
+    expect(searched.length).toBeGreaterThan(0)
+    for (const policy of searched) expect(policy.network).toEqual({ mode: 'host', abstractSockets: 'accepted' })
+    sandbox.internals = { readUnixSockets: () => NO_SOCKETS }
+    const own = searched[0] as SandboxPolicy
+    const stock = Object.fromEntries(Object.entries(own).filter(([key]) => key !== 'network')) as SandboxPolicy
+    const wrapped = await sandbox.confine(['true'], own)
+    const plain = await sandbox.confine(['true'], stock)
+    expect(wrapped.argv).toEqual(plain.argv)
+    expect(wrapped.enforcement).toBe(plain.enforcement)
   })
 
   it.skipIf(process.platform === 'win32')('fail closed when no runner can confine the search', async () => {

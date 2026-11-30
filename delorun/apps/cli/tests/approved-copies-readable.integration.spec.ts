@@ -28,8 +28,11 @@ const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
 /** The abstract name {@link LISTENING} lists. */
 const LISTENER = '@dsh-approved-copies-listener'
 
+/** The header line of `/proc/net/unix` alone: no Unix socket at all. */
+const NO_SOCKETS = 'Num       RefCount Protocol Flags    Type St Inode Path\n'
+
 /** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
-const LISTENING = `Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
+const LISTENING = `${NO_SOCKETS}0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
 
 /**
  * The policy the cases confine with.
@@ -121,10 +124,15 @@ describe.skipIf(!bwrapUsable)('approved-plugin-copies-readable under bwrap', { t
     expect(await confined(fixture, `'${fixture.files.script}'`)).toEqual({ status: 0, stdout: 'ran\n' })
   })
 
-  it('confines with the cases\' policy while the host lists a listening abstract socket, which refuses the default policy', async () => {
+  it('wraps with the cases\' policy exactly as the default policy, and still wraps while the host lists a listening abstract socket, which refuses the default', async () => {
     const fixture = await setUp()
     const sandbox = ctx?.sandbox as LocalSandboxProvider
-    sandbox.internals = { ...sandbox.internals, readUnixSockets: () => LISTENING }
+    sandbox.internals = { readUnixSockets: () => NO_SOCKETS }
+    const own = await sandbox.confine(['true'], policy(fixture.workspace))
+    const stock = await sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: fixture.workspace })
+    expect(own.argv).toEqual(stock.argv)
+    expect(own.enforcement).toBe(stock.enforcement)
+    sandbox.internals = { readUnixSockets: () => LISTENING }
     await expect(sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: fixture.workspace }))
       .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
     expect((await confined(fixture, 'true')).status).toBe(0)

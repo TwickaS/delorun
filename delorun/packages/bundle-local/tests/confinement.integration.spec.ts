@@ -44,8 +44,11 @@ const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
 /** The abstract name {@link LISTENING} lists. */
 const LISTENER = '@dsh-composed-confinement-listener'
 
+/** The header line of `/proc/net/unix` alone: no Unix socket at all. */
+const NO_SOCKETS = 'Num       RefCount Protocol Flags    Type St Inode Path\n'
+
 /** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
-const LISTENING = `Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
+const LISTENING = `${NO_SOCKETS}0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
 
 let ctx: Context | undefined
 
@@ -95,6 +98,14 @@ describe('the shipped composition\'s sandbox row', () => {
 })
 
 /**
+ * The policy the case confines a workspace command with.
+ * @returns the policy, on {@link NETWORK}.
+ */
+function casePolicy(): SandboxPolicy {
+  return { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK }
+}
+
+/**
  * Upstream's local sandbox provider configured with the composed `sandbox` row and nothing else, on the dialect this
  * host's lane runs: bwrap, with Landlock's probe off so the chain selects it.
  * @returns the provider.
@@ -113,13 +124,18 @@ async function composedProvider(): Promise<LocalSandboxProvider> {
 }
 
 describe('a confined command under the shipped composition\'s sandbox row', () => {
-  it.skipIf(!bwrapUsable)('is confined with the case\'s policy while the host lists a listening abstract socket, which refuses the default policy', { timeout: 60_000 }, async () => {
+  it.skipIf(!bwrapUsable)('wraps with the case\'s policy exactly as the default policy, and still wraps while the host lists a listening abstract socket, which refuses the default', { timeout: 60_000 }, async () => {
     const sandbox = await composedProvider()
-    sandbox.internals = { ...sandbox.internals, readUnixSockets: () => LISTENING }
+    const dialect = sandbox.internals
+    sandbox.internals = { ...dialect, readUnixSockets: () => NO_SOCKETS }
+    const own = await sandbox.confine(['true'], casePolicy())
+    const stock = await sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: workspace })
+    expect(own.argv).toEqual(stock.argv)
+    expect(own.enforcement).toBe(stock.enforcement)
+    sandbox.internals = { ...dialect, readUnixSockets: () => LISTENING }
     await expect(sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: workspace }))
       .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
-    const confined = await sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK })
-    expect(confined.argv).toContain('bwrap')
+    expect((await sandbox.confine(['true'], casePolicy())).argv).toContain('bwrap')
   })
 
   it.skipIf(!bwrapUsable)('cannot read a canary under the home\'s secrets, and reads a file under an exemption', { timeout: 60_000 }, async () => {
@@ -134,7 +150,7 @@ describe('a confined command under the shipped composition\'s sandbox row', () =
     writeFileSync(join(home.dir, 'runtimes', 'probe'), 'probe\n', { mode: 0o644 })
 
     const sandbox = await composedProvider()
-    const policy: SandboxPolicy = { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK }
+    const policy = casePolicy()
     const confined = await sandbox.confine([process.execPath, '-e', READ, canary], policy)
     // Where the kernel offers vsock, bwrap is started from the shell that hands it the seccomp filter.
     expect(confined.argv).toContain('bwrap')
