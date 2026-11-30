@@ -25,14 +25,15 @@ export interface LaneFacts {
 }
 
 /**
- * Whether a path a lane changed is a path a log names: the same path, or one of them a suffix of the other at a directory
- * boundary, since a log names paths from its own working directory or absolutely.
+ * Whether a path a lane changed is a path a log names: the same path, the changed path ending in the named one at a
+ * directory boundary (a log names paths from its own working directory), or an absolute named path ending in the
+ * changed one, so a root file such as `package.json` does not match every `<directory>/package.json`.
  * @param changed - the repository-relative path the lane changed.
  * @param named - the path the log names.
  * @returns true when they name one file.
  */
 export function namesPath(changed: string, named: string): boolean {
-  return changed === named || changed.endsWith(`/${named}`) || named.endsWith(`/${changed}`)
+  return changed === named || changed.endsWith(`/${named}`) || (named.startsWith('/') && named.endsWith(`/${changed}`))
 }
 
 /** The suspects of one failing check. */
@@ -81,10 +82,10 @@ export type TrialResult = 'passed' | 'failed' | 'inconclusive' | 'unbuildable'
  * 1. With no suspect, the suspects do not explain the failure.
  * 2. When removing exactly one suspect makes every failing check pass, that lane is at fault.
  * 3. When removing any one of several suspects does, each of them is run alone on the trunk: those that fail alone are
- *    at fault; when none does, they fail together and are faulted as one group.
+ *    at fault; when none does, they fail together and are faulted as one group if the trunk with just them fails.
  * 4. When no single removal does, every suspect is removed at once. When that passes, each suspect runs alone on the
- *    trunk: those that fail alone are at fault; when none does, the suspects fail together. Otherwise the suspects do not
- *    explain the failure.
+ *    trunk: those that fail alone are at fault; when none does, the suspects fail together if the trunk with just them
+ *    fails. Otherwise the suspects do not explain the failure.
  * @param included - the candidate's lanes, in batch order.
  * @param suspects - each failing check's suspects.
  * @param trial - reruns the failing checks on the trunk with the given lanes, in batch order.
@@ -95,9 +96,11 @@ function narrowAmong(included: readonly string[], suspects: readonly Suspects[],
   if (all.length === 0) return 'unexplained'
   const without = (removed: readonly string[]): string[] => included.filter(lane => !removed.includes(lane))
   const fault = (lanes: readonly string[], why: Fault['why']): Fault => ({ lanes: [...lanes], why, checks: suspects.filter(entry => entry.lanes.some(lane => lanes.includes(lane))).map(entry => entry.check) })
-  const aloneOrTogether = (group: readonly string[]): Verdict => {
+  const aloneOrTogether = (group: readonly string[]): Verdict | 'unexplained' => {
     const alone = group.filter(lane => trial([lane]) === 'failed')
-    return { kind: 'faulted', faults: alone.length > 0 ? alone.map(lane => fault([lane], 'fails-alone')) : [fault(group, 'together')] }
+    if (alone.length > 0) return { kind: 'faulted', faults: alone.map(lane => fault([lane], 'fails-alone')) }
+    // Lanes fail together only when the trunk with just them fails.
+    return trial(group) === 'failed' ? { kind: 'faulted', faults: [fault(group, 'together')] } : 'unexplained'
   }
   const fixers = all.filter(lane => trial(without([lane])) === 'passed')
   if (fixers.length === 1) return { kind: 'faulted', faults: [fault(fixers, 'removal-fixes')] }
@@ -107,10 +110,11 @@ function narrowAmong(included: readonly string[], suspects: readonly Suspects[],
 }
 
 /**
- * Find which lanes a failure belongs to: among the suspects first ({@link narrowAmong}); when they do not explain it, the
- * failing checks run on the trunk itself. When they pass there, every lane of the candidate is a suspect and the rules
- * run once more. The failure is not attributable (the trunk, the environment or a flake) only when the trunk itself
- * fails them or cannot run them, or every lane together still does not explain it.
+ * Find which lanes a failure belongs to. The trials must first fail on the whole candidate, or they do not reproduce
+ * the failure and say nothing about the lanes. Then among the suspects ({@link narrowAmong}); when they do not explain
+ * it, the failing checks run on the trunk itself. When they pass there, every lane of the candidate is a suspect and the
+ * rules run once more. The failure is not attributable when the trials do not reproduce it, when the trunk itself fails
+ * the checks or cannot run them, or when only every lane together explains it, which names no lane.
  * @param included - the candidate's lanes, in batch order.
  * @param suspects - each failing check's suspects.
  * @param trial - reruns the failing checks on the trunk with the given lanes, in batch order.
@@ -118,9 +122,13 @@ function narrowAmong(included: readonly string[], suspects: readonly Suspects[],
  */
 export function narrow(included: readonly string[], suspects: readonly Suspects[], trial: (lanes: readonly string[]) => TrialResult): Verdict {
   const checks = suspects.map(entry => entry.check)
+  const unattributable: Verdict = { kind: 'not-attributable', checks }
+  if (trial(included) !== 'failed') return unattributable
   const among = narrowAmong(included, suspects, trial)
   if (among !== 'unexplained') return among
-  if (trial([]) !== 'passed') return { kind: 'not-attributable', checks }
+  if (trial([]) !== 'passed') return unattributable
   const everyLane = narrowAmong(included, suspects.map(entry => ({ check: entry.check, lanes: [...included] })), trial)
-  return everyLane === 'unexplained' ? { kind: 'not-attributable', checks } : everyLane
+  if (everyLane === 'unexplained') return unattributable
+  const all = (fault: Fault): boolean => fault.why === 'together' && included.every(lane => fault.lanes.includes(lane))
+  return everyLane.kind === 'faulted' && everyLane.faults.some(all) ? unattributable : everyLane
 }
