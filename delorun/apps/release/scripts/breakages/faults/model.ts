@@ -72,12 +72,20 @@ export const invalidKey: Fault = {
     try {
       const client = await studioClient(home)
       const sent = await sendMessage(client, home.paths.home, 'Say hello.')
-      await settled(() => newestLog(home), 20_000)
+      await settled(() => newestLog(home), 30_000)
       const log = newestLog(home)
+      let page: string
+      try {
+        page = JSON.stringify(await client.rpc('session/page', { request: { address: { kind: 'session', sessionId: sent.sessionId }, maxMessages: 20 } })).slice(0, 1500)
+      } catch (error) {
+        page = `threw: ${error instanceof Error ? error.message.slice(0, 400) : String(error)}`
+      }
       return [
         `prompt answered: ${sent.answer.slice(0, 300)}`,
-        `model requests: ${String(model.requests.length)}`,
-        `chat log: ${log === undefined ? 'none' : eventSummary(log).slice(-8).join(' | ')}`,
+        // The stand-in counts only the requests it accepts; one with the wrong key gets its 401 before it is counted.
+        `model requests accepted: ${String(model.requests.length)}`,
+        `chat log: ${log === undefined ? 'none' : eventSummary(log).slice(-12).join(' | ')}`,
+        `chat page: ${page}`,
       ].join('\n')
     } finally {
       await model.close()

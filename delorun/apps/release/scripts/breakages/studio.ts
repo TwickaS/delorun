@@ -49,9 +49,10 @@ export interface PageView {
  * @param home - the home, running.
  * @param waitMs - how long to wait after the load; the boot page's own recovery timer is 30 s.
  * @param name - the screenshot's name under the results folder.
+ * @param link - the sign-in link, when it was read before a fault that stops `delorun open --print`.
  * @returns what the page showed.
  */
-export async function viewPage(home: BreakageHome, waitMs: number, name: string): Promise<PageView> {
+export async function viewPage(home: BreakageHome, waitMs: number, name: string, link?: string): Promise<PageView> {
   const require = createRequire(join(import.meta.dirname, '../../../tools/package.json'))
   const { chromium } = require('playwright') as typeof import('playwright')
   const browser = await chromium.launch()
@@ -60,7 +61,7 @@ export async function viewPage(home: BreakageHome, waitMs: number, name: string)
     const errors: string[] = []
     page.on('pageerror', error => errors.push(`pageerror: ${error.message}`))
     page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text().slice(0, 300)}`) })
-    await page.goto(await studioLink(home), { waitUntil: 'load', timeout: 60_000 })
+    await page.goto(link ?? await studioLink(home), { waitUntil: 'load', timeout: 60_000 })
     await page.waitForTimeout(waitMs)
     const screenshot = join(home.work, 'results', `${name}.png`)
     await page.screenshot({ path: screenshot })

@@ -34,7 +34,7 @@ export interface Trial {
    * Today's manual way past a broken start: `delorun recover safe-mode`, a start, the exercise again, and
    * `exit-safe-mode`. Absent for a fault with its own start, whose fault lives only inside that start.
    */
-  readonly safeMode: { readonly enter: string, readonly start: string, readonly health: string, readonly tail: string, readonly exercise: string | undefined, readonly exit: string } | undefined
+  readonly safeMode: { readonly enter: string, readonly start: string, readonly health: string, readonly tail: string, readonly logs: string, readonly exercise: string | undefined, readonly exit: string } | undefined
   /** Whether the fault was still in the home after the start, which a recovery would have taken out. */
   readonly afterStart: FaultCheck
   readonly undone: FaultCheck
@@ -67,6 +67,7 @@ async function safeModeStart(home: BreakageHome, fault: Fault, say: (line: strin
   const started = await delorun(home, ['start'], { timeoutMs: 300_000 })
   const reading = await health(home)
   const exercise = await exercised(home, fault)
+  const logs = await delorun(home, ['logs', '-n', '12'], { timeoutMs: 60_000 })
   await stopHome(home)
   const exit = await delorun(home, ['recover', 'exit-safe-mode'], { timeoutMs: 60_000 })
   return {
@@ -74,6 +75,7 @@ async function safeModeStart(home: BreakageHome, fault: Fault, say: (line: strin
     start: `exit ${String(started.status)} in ${String(started.milliseconds)} ms`,
     health: reading,
     tail: tail(started.output, 12),
+    logs: `exit ${String(logs.status)}: ${tail(logs.output, 12)}`,
     exercise,
     exit: `exit ${String(exit.status)}: ${tail(exit.output, 4)}`,
   }
