@@ -1063,8 +1063,10 @@ function narrowed(check: Check, selection: Selection, paths: readonly string[], 
 /**
  * How long each check's longest chain of dependents takes, from the last
  * run's durations: the check's own time plus the longest chain that waits for
- * it. The runner starts the longest chains first, so a check that gates a
- * long suite, or is one, does not wait behind short ones.
+ * it. The runner starts the longest chains first among the non-exclusive
+ * checks, then among the exclusive ones, which start after every other ready
+ * check; so a check that gates a long suite, or is one, does not wait behind
+ * short ones of its kind.
  * @param plan - the checks.
  * @param seconds - the last run's durations by id; a check without one counts one second.
  * @returns the chain time by id.

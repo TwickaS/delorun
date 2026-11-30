@@ -585,6 +585,14 @@ describe('the journey', () => {
     expect(journey?.memoryBytes).toBe(Math.round(BUDGETS.checks['journey']!.memoryGiB * GIB))
   })
 
+  it('is, like every exclusive check, needed by no other check, so starting exclusive checks last costs a run no time', () => {
+    const tree: ForkTree = { ...journeyTree, packages: journeyTree.packages.map(pkg => pkg.name === '@delorun/providers' ? { ...pkg, dockerSpecs: true } : pkg) }
+    const all = catalog(tree, { ...HOST, staleRuntime: ['apps/cli'], staleDelorunBuilds: [{ name: '@delorun/plugin-trash', reason: 'older' }] })
+    const exclusive = new Set(all.filter(each => each.exclusive === true).map(each => each.id))
+    expect([...exclusive]).toEqual(expect.arrayContaining(['journey', 'tests:closure', 'tests:snapshots']))
+    expect(all.filter(each => each.needs.some(need => exclusive.has(need))).map(each => each.id)).toEqual([])
+  })
+
   it('waits for the builds a stale tree needs, since it releases the tree\'s built artifacts', () => {
     const stale = catalog(journeyTree, { ...HOST, staleRuntime: ['apps/cli'], staleDelorunBuilds: [{ name: '@delorun/plugin-trash', reason: 'older' }] })
     expect(stale.find(check => check.id === 'journey')?.needs).toEqual(['build:artifacts', 'build:delorun'])
@@ -918,14 +926,16 @@ describe('the runner', () => {
     const order: string[] = []
     const plan = [
       check('journey', 'setTimeout(() => {}, 300)', [], { exclusive: true, memoryBytes: 600 }),
+      check('closure', 'setTimeout(() => {}, 100)', [], { exclusive: true, memoryBytes: 400 }),
       check('lint', 'setTimeout(() => {}, 100)', [], { memoryBytes: 1050 }),
     ]
     const needs: Array<{ readonly after: string, readonly memoryBytes: number }> = []
     const ended = givingBack(plan, 0, need => { needs.push({ after: order.at(-1) ?? '', memoryBytes: need.memoryBytes }) })
-    // The critical path ranks the long exclusive check first; it still starts after the short one.
-    await runPlan(plan, { root: process.cwd(), env: process.env, logDir, cpus: 4, memoryBytes: 2048, bail: false, priority: new Map([['journey', 1000], ['lint', 100]]), report: event => { order.push(`${event.kind}:${event.check.id}`); if (event.kind === 'end') ended(event.check.id) } })
-    expect(order).toEqual(['start:lint', 'end:lint', 'start:journey', 'end:journey'])
-    expect(needs).toEqual([{ after: 'end:lint', memoryBytes: 600 }])
+    // The critical path ranks the long exclusive check first; it still starts after the short one, and the exclusive checks
+    // start in priority order: closure, ranked higher here, before journey.
+    await runPlan(plan, { root: process.cwd(), env: process.env, logDir, cpus: 4, memoryBytes: 2048, bail: false, priority: new Map([['closure', 2000], ['journey', 1000], ['lint', 100]]), report: event => { order.push(`${event.kind}:${event.check.id}`); if (event.kind === 'end') ended(event.check.id) } })
+    expect(order).toEqual(['start:lint', 'end:lint', 'start:closure', 'end:closure', 'start:journey', 'end:journey'])
+    expect(needs).toEqual([{ after: 'end:lint', memoryBytes: 600 }, { after: 'end:closure', memoryBytes: 600 }])
   })
 
   it('keeps memory inside the ceiling, runs an exclusive check alone, and declines one that cannot fit, failing nothing', async () => {

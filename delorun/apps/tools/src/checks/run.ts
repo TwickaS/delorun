@@ -267,7 +267,9 @@ export async function runPlan(plan: readonly WithUnits<Planned>[], options: RunO
 
   // Every other ready check starts before an exclusive one. An exclusive check runs alone whenever it starts, so the run
   // takes about as long, but the checks that would wait behind it end first, and while it runs the run's remaining need
-  // (`remainingNeed` in demand.ts) is its own figure, which lets the run give the rest of its grant back.
+  // (`remainingNeed` in demand.ts) is its own figure, which lets the run give the rest of its grant back. No check needs an
+  // exclusive one (a catalogue spec holds it); one that did would wait for every other check before it, then the exclusive
+  // check, instead of running beside the others.
   const ordered = [...plan].sort((a, b) => Number(a.exclusive === true) - Number(b.exclusive === true) || (options.priority?.get(b.id) ?? 0) - (options.priority?.get(a.id) ?? 0))
   try {
     await new Promise<void>((resolve, reject) => {
