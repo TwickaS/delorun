@@ -1241,7 +1241,7 @@
     {
       "path": "packages/mcp/mcp-client/src/transport.ts",
       "class": "security",
-      "reason": "Ambient credential scrub (H3): the stdio child environment is built by one exported merge, `buildChildEnv`, over the subprocess seam's `scrubbedParentEnv()`, so an MCP server inherits the value-shape pass (URL user information, webhook URLs, PEM private key blocks, credential-file paths and agent sockets) and the explicit denylist. A credential reaches the child only through the configured `env`, which merges after the scrub. Adds `childSpawnEnv(extra)`, the environment the SDK's spawn builds, whose `PATH` the start resolution uses. Lead verdict (2026-11-11): kept; childSpawnEnv reproduces the SDK's spawn environment for the PATH lookup and does not change the scrub. Passes a reviewed start's `argv0` to the SDK stdio spawn (patched, see `patches/@modelcontextprotocol__client@2.2.0.patch`). Lead verdict (2026-11-13): approved after the lead review of the merged diff.",
+      "reason": "Ambient credential scrub (H3): the stdio child environment is built by one exported merge, `buildChildEnv`, over the subprocess seam's `scrubbedParentEnv()`, so an MCP server inherits the value-shape pass (URL user information, webhook URLs, PEM private key blocks, credential-file paths and agent sockets) and the explicit denylist. A credential reaches the child only through the configured `env`, which merges after the scrub. Adds `childSpawnEnv(extra)`, the environment the SDK's spawn builds, whose `PATH` the start resolution uses. Lead verdict (2026-11-11): kept; childSpawnEnv reproduces the SDK's spawn environment for the PATH lookup and does not change the scrub. Passes a reviewed start's `argv0` to the SDK stdio spawn (patched, see `patches/@modelcontextprotocol__client@2.4.0.patch`). Lead verdict (2026-11-13): approved after the lead review of the merged diff.",
       "sha256": "957949c5e74a59d01ff6ddc8d16cf5b922b380f6a13b0328e581111bb53eb6c2"
     },
     {
@@ -1547,8 +1547,8 @@
     {
       "path": "pnpm-workspace.yaml",
       "class": "security",
-      "reason": "Adds Delorun's workspace globs, the `!delorun/apps/docs` and `!delorun/apps/website` exclusions (each site installs as its own workspace), the `@simplewebauthn/server>@peculiar/asn1-schema` override that passkey signature checks need, and `allowBuilds: false` entries for Delorun's packages. Upstream's lines are unchanged. Lead verdict: kept; the allowBuilds additions are all false, so build scripts run no more than stock. Adds the `patchedDependencies` entry for the MCP SDK stdio `argv0` patch. Lead verdict (2026-11-13): approved after the lead review of the merged diff; the website exclusion only removes a package from the workspace and runs no code. Adds `minimumReleaseAgeExclude` entries for exactly `@opencode/browse@0.1.1` and its seven platform packages at 0.1.1, which the Your own browser pack pins: owner ruling A443 (2026-11-17), to remove after 2026-11-18 00:15Z, when 0.1.1 passes the release-age rule by itself. Adds `@botiverse/oar>undici` and `@earendil-works/pi-coding-agent>undici` overrides to undici 8.12.4: both pin undici 8.10.2 exactly, which carries the 2026-10 undici advisories, and only `subagent-oar` reaches them. The overrides change no build script or approval.",
-      "sha256": "546b295b25b7f677d66447004e5f7f34a4508e348a33a27b4a22090e735a5602"
+      "reason": "Adds Delorun's workspace globs, the `!delorun/apps/docs` and `!delorun/apps/website` exclusions (each site installs as its own workspace), the `@simplewebauthn/server>@peculiar/asn1-schema` override that passkey signature checks need, and `allowBuilds: false` entries for Delorun's packages. Upstream's lines are unchanged. Lead verdict: kept; the allowBuilds additions are all false, so build scripts run no more than stock. Adds the `patchedDependencies` entry for the MCP SDK stdio `argv0` patch. Lead verdict (2026-11-13): approved after the lead review of the merged diff; the website exclusion only removes a package from the workspace and runs no code. Adds `minimumReleaseAgeExclude` entries for exactly `@opencode/browse@0.1.1` and its seven platform packages at 0.1.1, which the Your own browser pack pins: owner ruling A443 (2026-11-17), to remove after 2026-11-18 00:15Z, when 0.1.1 passes the release-age rule by itself. Adds `@botiverse/oar>undici` and `@earendil-works/pi-coding-agent>undici` overrides to undici 8.12.4: both pin undici 8.10.2 exactly, which carries the 2026-10 undici advisories, and only `subagent-oar` reaches them. The overrides change no build script or approval. Dependency security update (#169): the `patchedDependencies` entry for the MCP SDK stdio `argv0` patch follows the client from 2.2.0 to 2.4.0; nothing else changes.",
+      "sha256": "cc0436e522b701c7be088818145c70055f3abc73b1d2bf8afa476558bd9d5fc6"
     },
     {
       "path": "scripts/check-workspace-constraints.ts",
@@ -2115,12 +2115,6 @@
       "sha256": "ecda20b89ad99921d4ce305e2d746ee8e10c53002ffa12541a2ad8210a2ff15c"
     },
     {
-      "path": "patches/@modelcontextprotocol__client@2.2.0.patch",
-      "class": "security",
-      "reason": "Adds `argv0` to the SDK's `StdioServerParameters` and passes it to `spawn`, so a pinned server runs the reviewed file while seeing its configured name as `argv[0]` (a virtual-environment `python` link still finds its environment). Absent, spawn is unchanged. Lead verdict (2026-11-13): approved after the lead review of the merged diff.",
-      "sha256": "d7144dda019c55ddbaa3a79bd9f518d65584f6cbb38841814af90006591c9ad4"
-    },
-    {
       "path": "packages/subagent/subagent/src/consent.ts",
       "class": "security",
       "reason": "External-agent delegation consent seam, new module: the optional `delegationConsent` service (`describe`, `review`), `assertExternalDelegationConsent` (only `allow` starts; a throw, a reasonless refusal or an invalid time limit refuses), `limitExternalRunTime` (disposes the run when the limit passes and reports a diagnostic), and `findDelegationConsent`, which waits for Loader rows whose plugin exports `providesDelegationConsent` and refuses with `DELEGATION_CONSENT_UNAVAILABLE` while such a row is not running. Without a declaring row behaviour is upstream's. Lead verdict (2026-11-13): approved after the lead review of the merged diff.",
@@ -2196,7 +2190,7 @@
       "path": "apps/desktop/scripts/runtime-patch-policy.ts",
       "class": "delorun-feature",
       "feature": "mcp-add-consent",
-      "reason": "Lists the MCP SDK stdio `argv0` patch (`patches/@modelcontextprotocol__client@2.2.0.patch`, a security entry) as `shared`, so a desktop runtime carries the same patched MCP client as the CLI and a reviewed server start keeps its configured `argv[0]`. Upstream's other patch scopes are unchanged."
+      "reason": "Lists the MCP SDK stdio `argv0` patch (`patches/@modelcontextprotocol__client@2.4.0.patch`, a security entry) as `shared`, so a desktop runtime carries the same patched MCP client as the CLI and a reviewed server start keeps its configured `argv[0]`. Upstream's other patch scopes are unchanged."
     },
     {
       "path": "scripts/tracked-delorun-files.ts",
@@ -3739,6 +3733,12 @@
       "class": "generic-fix",
       "feature": "stop-keeps-queued",
       "reason": "An agent's teardown cancelled its pending inbox whenever the agent had been published, so a Host stop or restart discarded the prompts a person had queued during a running turn, while a crash kept them. A teardown that comes from an unload (the owning context's, the loop's or the factory's) now keeps a top-level session's queue in the log, parked as a keepInbox cancel leaves it, so the next resume restores it pending and the next send runs it first. A child session's queue and a queue whose handle is disposed while the loop lives are still cancelled. Offer upstream."
+    },
+    {
+      "path": "patches/@modelcontextprotocol__client@2.4.0.patch",
+      "class": "security",
+      "reason": "Adds `argv0` to the SDK's `StdioServerParameters` and passes it to `spawn`, so a pinned server runs the reviewed file while seeing its configured name as `argv[0]` (a virtual-environment `python` link still finds its environment). Absent, spawn is unchanged. Lead verdict (2026-11-13): approved after the lead review of the merged diff. Dependency security update (#169): re-made for client 2.4.0 with the same added lines; the four patched files differ from 2.2.0 only in their bundler import names, so only the index lines and the version in the file name change.",
+      "sha256": "9432e22614cc276d5bc53552f3e6c7f35cf0ac99eaca26c24242d8ca375b0041"
     }
   ],
   "retired": []
