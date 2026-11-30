@@ -612,6 +612,8 @@ export function sideRootInstall(dir: string): string[] {
 export interface PnpmRun {
   readonly status: number | null
   readonly output: string
+  /** Why pnpm could not run or finish, such as a missing binary or a signal, when it did not exit by itself. */
+  readonly error?: string
 }
 
 /** One separate root the gate tried to install, and the lines its report carries when the install failed. */
@@ -632,12 +634,15 @@ const STORE_MISSES = ['ERR_PNPM_NO_OFFLINE_TARBALL', 'ERR_PNPM_NO_OFFLINE_META']
  */
 export function sideRootInstallErrors(dir: string, run: PnpmRun): string[] {
   if (run.status === 0) return []
-  const lines = run.output.split('\n').map(line => line.trim()).filter(line => line !== '')
+  // pnpm colours its output when the environment asks for it; the codes are not part of what it said.
+  const lines = run.output.replace(/\u001b\[[0-9;]*m/gu, '').split('\n').map(line => line.trim()).filter(line => line !== '')
   const named = lines.filter(line => line.includes('ERR_PNPM_'))
   const said = [...new Set(named.length > 0 ? named : lines.slice(-3))]
-  const errors = said.length > 0 ? said.map(line => `${dir}: the offline install failed: ${line}`) : [`${dir}: the offline install failed with status ${String(run.status)} and printed nothing`]
+  const errors = said.map(line => `${dir}: the offline install failed: ${line}`)
+  if (run.error !== undefined) errors.unshift(`${dir}: the offline install did not finish: ${run.error}`)
+  else if (errors.length === 0) errors.push(`${dir}: the offline install failed with status ${String(run.status)} and printed nothing`)
   if (STORE_MISSES.some(code => run.output.includes(code))) {
-    errors.push(`${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile once while online, which fills the store`)
+    errors.push(`${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile --ignore-scripts --ignore-pnpmfile once while online, which fills the store`)
   }
   return errors
 }
@@ -675,7 +680,8 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.a
     console.log(`gates:licence: installing ${args[1] ?? ''} from its lockfile and the pnpm store, offline, without install scripts`)
     // pnpm prints some of its errors on stdout, so both streams are kept for the report.
     const result = spawnSync('pnpm', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 })
-    return { status: result.status, output: `${result.stdout ?? ''}\n${result.stderr ?? ''}` }
+    const stopped = result.error?.message ?? (result.signal === null ? undefined : `pnpm was stopped by ${result.signal}`)
+    return { status: result.status, output: `${result.stdout ?? ''}\n${result.stderr ?? ''}`, ...stopped === undefined ? {} : { error: stopped } }
   }).flatMap(each => each.errors)
   if (process.argv.includes('--record')) {
     for (const error of installErrors) console.error(`gates:licence: ${error}`)

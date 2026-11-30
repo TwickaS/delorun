@@ -303,12 +303,14 @@ describe('gates:licence', () => {
     const tarball = 'Progress: resolved 1, reused 0\n ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode\n'
     expect(sideRootInstallErrors(dir, { status: 1, output: tarball })).toEqual([
       `${dir}: the offline install failed: ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode`,
-      `${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile once while online, which fills the store`,
+      `${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile --ignore-scripts --ignore-pnpmfile once while online, which fills the store`,
     ])
-    expect(sideRootInstallErrors(dir, { status: 1, output: '  ╰─▶ ERR_PNPM_NO_OFFLINE_META: Failed to resolve x in package mirror\n' })).toContain(`${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile once while online, which fills the store`)
+    expect(sideRootInstallErrors(dir, { status: 1, output: '  ╰─▶ ERR_PNPM_NO_OFFLINE_META: Failed to resolve x in package mirror\n' })).toContain(`${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile --ignore-scripts --ignore-pnpmfile once while online, which fills the store`)
     expect(sideRootInstallErrors(dir, { status: 1, output: ' ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed with the frozen installation\n' })).toEqual([`${dir}: the offline install failed: ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed with the frozen installation`])
     expect(sideRootInstallErrors(dir, { status: 1, output: 'one\ntwo\nthree\nfour\n' })).toEqual(['two', 'three', 'four'].map(line => `${dir}: the offline install failed: ${line}`))
-    expect(sideRootInstallErrors(dir, { status: null, output: '' })).toEqual([`${dir}: the offline install failed with status null and printed nothing`])
+    expect(sideRootInstallErrors(dir, { status: 1, output: '' })).toEqual([`${dir}: the offline install failed with status 1 and printed nothing`])
+    expect(sideRootInstallErrors(dir, { status: null, output: '\n', error: 'spawnSync pnpm ENOENT' })).toEqual([`${dir}: the offline install did not finish: spawnSync pnpm ENOENT`])
+    expect(sideRootInstallErrors(dir, { status: 1, output: '\u001b[31m ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed\u001b[39m\n' })).toEqual([`${dir}: the offline install failed: ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed`])
     expect(sideRootInstallErrors(dir, { status: 0, output: ' ERR_PNPM_NOTHING\n' })).toEqual([])
   })
 
@@ -327,7 +329,7 @@ describe('gates:licence', () => {
     const result = runTsx(repo.root, gatePath('licence'), [], { PATH: `${bin}:${process.env['PATH'] ?? ''}` })
     expect(result.status).toBe(1)
     expect(result.output).toContain('gates:licence: delorun/apps/docs: the offline install failed: ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode')
-    expect(result.output).toContain('gates:licence: delorun/apps/docs: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir delorun/apps/docs install --frozen-lockfile once while online, which fills the store')
+    expect(result.output).toContain('gates:licence: delorun/apps/docs: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir delorun/apps/docs install --frozen-lockfile --ignore-scripts --ignore-pnpmfile once while online, which fills the store')
   }, 60_000)
 
   it('keeps a registry package\'s id from its key, so an entry\'s own version cannot swap in a handwritten record', (test) => {
