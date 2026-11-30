@@ -320,7 +320,8 @@ function proceed(state: BatchState, deps: BatchDeps): number {
    */
   const stillFailing = (checks: readonly string[]): string[] => {
     deps.files.remove(reportPath)
-    const status = deps.ports.checks(['--only', checks.join(','), '--changed', '--base', state.start, '--tier', 'merge'])
+    // A rerun executes the checks again: a pass the cache holds from an earlier run is what a rerun must not trust.
+    const status = deps.ports.checks(['--only', checks.join(','), '--changed', '--base', state.start, '--tier', 'merge', '--no-cache'])
     const report = readReport(deps.files, deps.root)
     if (report === undefined) return status === 0 ? [] : [...checks]
     return checks.filter(check => !report.some(entry => entry.check === check && entry.status === 'passed'))
@@ -329,6 +330,7 @@ function proceed(state: BatchState, deps: BatchDeps): number {
   /**
    * Rerun failing checks on the worktree for a trial. A test lane that named its failing spec files runs them by path, so
    * the trial reaches them whatever the candidate's changes select; the other checks run over the candidate's changes.
+   * No cache serves a trial: a flaky check's earlier pass would read as evidence about the lanes.
    * @param failures - the failing checks.
    * @returns `failed` with the checks that failed, `inconclusive` when none failed but one was declined, skipped or left
    *   out of a run's report, otherwise `passed`.
@@ -338,9 +340,9 @@ function proceed(state: BatchState, deps: BatchDeps): number {
     // runner's working directory.
     const byPath = failures.filter(failure => failure.specs.length > 0 && failure.specs.every(spec => !spec.startsWith('-')))
     const runs = [
-      ...byPath.map(failure => ({ checks: [failure.check], args: ['--only', failure.check, '--tier', 'merge', ...failure.specs.map(spec => join(deps.root, spec))] })),
+      ...byPath.map(failure => ({ checks: [failure.check], args: ['--only', failure.check, '--tier', 'merge', '--no-cache', ...failure.specs.map(spec => join(deps.root, spec))] })),
       ...[failures.filter(failure => !byPath.includes(failure)).map(failure => failure.check)].filter(checks => checks.length > 0)
-        .map(checks => ({ checks, args: ['--only', checks.join(','), '--changed', '--base', state.start, '--tier', 'merge'] })),
+        .map(checks => ({ checks, args: ['--only', checks.join(','), '--changed', '--base', state.start, '--tier', 'merge', '--no-cache'] })),
     ]
     const outcomes = runs.flatMap(({ checks, args }) => {
       deps.files.remove(reportPath)
