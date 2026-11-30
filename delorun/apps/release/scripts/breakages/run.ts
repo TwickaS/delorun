@@ -28,6 +28,11 @@ export interface Trial {
   readonly start: { readonly status: number | null, readonly milliseconds: number, readonly tail: string }
   readonly recorded: Recorded
   readonly exercise: string | undefined
+  /**
+   * Today's manual way past a broken start: `delorun recover safe-mode`, a start, the exercise again, and
+   * `exit-safe-mode`. Absent for a fault with its own start, whose fault lives only inside that start.
+   */
+  readonly safeMode: { readonly enter: string, readonly start: string, readonly health: string, readonly tail: string, readonly exercise: string | undefined, readonly exit: string } | undefined
   /** Whether the fault was still in the home after the start, which a recovery would have taken out. */
   readonly afterStart: FaultCheck
   readonly undone: FaultCheck
@@ -39,6 +44,37 @@ async function cleanStart(home: BreakageHome): Promise<{ readonly start: string,
   const answer = { start: `exit ${String(started.status)} in ${String(started.milliseconds)} ms`, health: await health(home) }
   await stopHome(home)
   return answer
+}
+
+/** Run the exercise and turn a failure into its reading. */
+async function exercised(home: BreakageHome, fault: Fault): Promise<string | undefined> {
+  return fault.exercise?.(home).catch((error: unknown) => `exercise threw: ${error instanceof Error ? error.stack ?? error.message : String(error)}`)
+}
+
+/**
+ * Start the home in today's safe mode with the fault still in it, and leave safe mode again.
+ * @param home - the home, stopped.
+ * @param fault - the fault.
+ * @param say - prints one line.
+ * @returns what the safe-mode start saw.
+ */
+async function safeModeStart(home: BreakageHome, fault: Fault, say: (line: string) => void): Promise<NonNullable<Trial['safeMode']>> {
+  say(`${fault.id}: safe mode`)
+  const enter = await delorun(home, ['recover', 'safe-mode', '--reason', `breakages: ${fault.id}`], { timeoutMs: 60_000 })
+  // `delorun` and `health` settle with a reading and never throw, and `exercised` turns a failure into one.
+  const started = await delorun(home, ['start'], { timeoutMs: 300_000 })
+  const reading = await health(home)
+  const exercise = await exercised(home, fault)
+  await stopHome(home)
+  const exit = await delorun(home, ['recover', 'exit-safe-mode'], { timeoutMs: 60_000 })
+  return {
+    enter: `exit ${String(enter.status)}: ${tail(enter.output, 4)}`,
+    start: `exit ${String(started.status)} in ${String(started.milliseconds)} ms`,
+    health: reading,
+    tail: tail(started.output, 12),
+    exercise,
+    exit: `exit ${String(exit.status)}: ${tail(exit.output, 4)}`,
+  }
 }
 
 /**
@@ -53,7 +89,13 @@ export async function trial(home: BreakageHome, fault: Fault, say: (line: string
   const before = await cleanStart(home)
   if (!healthy(before.health)) throw new Error(`${fault.id}: the home does not start clean (${before.start}, health ${before.health}); undo the last fault first`)
   say(`${fault.id}: plant`)
-  await fault.plant(home)
+  try {
+    await fault.plant(home)
+  } catch (error) {
+    // A plant that failed halfway is taken out, so the next trial starts on a clean home.
+    await fault.undo(home).catch(() => {})
+    throw error
+  }
   const planted = await fault.check(home)
   if (!planted.present) throw new Error(`${fault.id}: plant left no fault: ${planted.detail}`)
   say(`${fault.id}: start with the fault`)
@@ -62,12 +104,19 @@ export async function trial(home: BreakageHome, fault: Fault, say: (line: string
   let exercise: string | undefined
   try {
     started = await (fault.start?.(home) ?? delorun(home, ['start'], { timeoutMs: 300_000 }))
+  } catch (error) {
+    await stopHome(home)
+    await fault.undo(home).catch(() => {})
+    throw error
+  }
+  try {
     // An exercise that fails is itself a reading; the rest of the trial still runs.
-    exercise = await fault.exercise?.(home).catch((error: unknown) => `exercise threw: ${error instanceof Error ? error.stack ?? error.message : String(error)}`)
+    exercise = await exercised(home, fault)
     readings = await recorded(home)
   } finally {
     await stopHome(home)
   }
+  const safeMode = fault.start === undefined ? await safeModeStart(home, fault, say) : undefined
   const afterStart = await fault.check(home)
   say(`${fault.id}: undo`)
   await fault.undo(home)
@@ -82,6 +131,7 @@ export async function trial(home: BreakageHome, fault: Fault, say: (line: string
     start: { status: started.status, milliseconds: started.milliseconds, tail: tail(started.output, 30) },
     recorded: readings,
     exercise,
+    safeMode,
     afterStart,
     undone,
     after,

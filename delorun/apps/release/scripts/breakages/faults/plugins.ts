@@ -15,16 +15,40 @@ import { join } from 'node:path'
 import type { Fault } from '../fault.ts'
 import { delorun, profileDirectory, tail, type BreakageHome } from '../home.ts'
 import { keepFolders, restoreFolders } from '../stash.ts'
+import { takenPort } from './taken-port.ts'
 
 /** The stand-in registry's port. */
 export const REGISTRY_PORT = 20202
 
 /**
- * Write a plugin package whose one row throws when it starts.
+ * How a planted plugin breaks: its row throws in `apply`; its module ends the process when it is imported; its bundle
+ * patch gives the required studio row a value its schema refuses, as a plugin's own settings for that row would; or not
+ * at all, for a healthy change beside another fault.
+ */
+export type PluginBreak = 'throws' | 'exits' | 'patches-studio' | 'none'
+
+/** The module and bundle patch of each {@link PluginBreak}. */
+function pluginFiles(name: string, kind: PluginBreak): { readonly index: string, readonly patch: string } {
+  const row = `- insert:\n    - id: '${name}'\n      name: '${name}'\n`
+  switch (kind) {
+    case 'throws':
+      return { index: `export const name = '${name}'\n\nexport function apply() {\n  throw new Error('planted breakage: ${name} throws when it starts')\n}\n`, patch: row }
+    case 'exits':
+      return { index: `console.error('planted breakage: ${name} ends the process when it is imported')\nprocess.exit(1)\n\nexport const name = '${name}'\nexport function apply() {}\n`, patch: row }
+    case 'none':
+      return { index: `export const name = '${name}'\n\nexport function apply() {}\n`, patch: row }
+    case 'patches-studio':
+      return { index: `export const name = '${name}'\n\nexport function apply() {}\n`, patch: `${row}- id: webserver\n  config:\n    compressionLevel: fastest\n` }
+  }
+}
+
+/**
+ * Write a plugin package that breaks the start.
  * @param folder - the package folder.
  * @param name - the package name.
+ * @param kind - how it breaks.
  */
-export function writeThrowingPlugin(folder: string, name: string): void {
+export function writeThrowingPlugin(folder: string, name: string, kind: PluginBreak = 'throws'): void {
   mkdirSync(join(folder, 'lib'), { recursive: true })
   writeFileSync(join(folder, 'package.json'), `${JSON.stringify({
     name,
@@ -38,8 +62,9 @@ export function writeThrowingPlugin(folder: string, name: string): void {
     engines: { delorun: '*' },
     license: 'MIT',
   }, undefined, 2)}\n`)
-  writeFileSync(join(folder, 'lib', 'index.js'), `export const name = '${name}'\n\nexport function apply() {\n  throw new Error('planted breakage: ${name} throws when it starts')\n}\n`)
-  writeFileSync(join(folder, 'cordis.patch.yml'), `- insert:\n    - id: '${name}'\n      name: '${name}'\n`)
+  const files = pluginFiles(name, kind)
+  writeFileSync(join(folder, 'lib', 'index.js'), files.index)
+  writeFileSync(join(folder, 'cordis.patch.yml'), files.patch)
 }
 
 /** The folders a plugin fault changes. */
@@ -127,19 +152,65 @@ export async function serveRegistry(tarball: string, manifest: { readonly name: 
   return server
 }
 
-const REGISTRY_PLUGIN = 'breakage-registry-throws'
+/**
+ * A fault that installs a breaking plugin from the stand-in registry.
+ * @param id - the fault's id.
+ * @param summary - its line.
+ * @param name - the package's name.
+ * @param kind - how the plugin breaks.
+ * @returns the fault.
+ */
+function registryFault(id: string, summary: string, name: string, kind: PluginBreak): Fault {
+  return pluginFault(id, summary, name, home => addFromRegistry(home, id, name, kind))
+}
 
-export const registryPlugin = pluginFault('registry-plugin', 'a plugin installed from a registry throws when it starts', REGISTRY_PLUGIN, async (home) => {
-  const source = join(home.stash, 'registry-plugin-registry', 'package')
-  writeThrowingPlugin(source, REGISTRY_PLUGIN)
+async function addFromRegistry(home: BreakageHome, id: string, name: string, kind: PluginBreak): Promise<void> {
+  const source = join(home.stash, `${id}-registry`, 'package')
+  writeThrowingPlugin(source, name, kind)
   const packed = execFileSync('npm', ['pack', '--json', '--pack-destination', join(source, '..')], { cwd: source, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: home.paths.home, npm_config_cache: home.paths.npm } })
   const tarball = join(source, '..', (JSON.parse(packed) as [{ filename: string }])[0].filename)
   const manifest = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8')) as { name: string, version: string }
   const server = await serveRegistry(tarball, manifest, REGISTRY_PORT)
   try {
-    const added = await delorun(home, ['plugin', 'add', REGISTRY_PLUGIN, `--registry=http://127.0.0.1:${String(REGISTRY_PORT)}/`], { timeoutMs: 300_000 })
+    const added = await delorun(home, ['plugin', 'add', name, `--registry=http://127.0.0.1:${String(REGISTRY_PORT)}/`], { timeoutMs: 300_000 })
     if (added.status !== 0) throw new Error(`plugin add from the registry exited ${String(added.status)}:\n${tail(added.output)}`)
   } finally {
     await new Promise<void>(settle => server.close(() => settle()))
   }
-})
+}
+
+export const registryPlugin = registryFault('registry-plugin', 'a plugin installed from a registry throws when it starts', 'breakage-registry-throws', 'throws')
+
+export const registryPluginPatch = registryFault('registry-plugin-patch', 'a plugin installed from a registry gives the required studio row a value its schema refuses', 'breakage-registry-patches', 'patches-studio')
+
+export const registryPluginExit = registryFault('registry-plugin-exit', 'a plugin installed from a registry ends the process when it is imported', 'breakage-registry-exits', 'exits')
+
+const HEALTHY_PLUGIN = 'breakage-healthy-change'
+
+/**
+ * A taken port beside a healthy change: a linked plugin that loads, added before another program takes the studio port.
+ * The question is whether a start that fails for the port leaves the healthy change out.
+ */
+export const takenPortWithChange: Fault = {
+  id: 'taken-port-with-change',
+  summary: 'another program listens on the studio port, and the newest change is a healthy linked plugin',
+  async plant(home) {
+    keepFolders(home, 'taken-port-with-change', changedFolders(home))
+    const folder = join(home.paths.home, 'plugins', HEALTHY_PLUGIN)
+    writeThrowingPlugin(folder, HEALTHY_PLUGIN, 'none')
+    const added = await delorun(home, ['plugin', 'add', `link:${folder}`], { timeoutMs: 300_000 })
+    if (added.status !== 0) throw new Error(`plugin add link: exited ${String(added.status)}:\n${tail(added.output)}`)
+    await takenPort.plant(home)
+  },
+  async check(home) {
+    const port = await takenPort.check(home)
+    const changes = await delorun(home, ['changes', 'list'], { timeoutMs: 60_000 })
+    const leftOut = /Left out because Delorun did not start/u.test(changes.output) && changes.output.includes(HEALTHY_PLUGIN)
+    return { present: port.present, detail: `${port.detail}; the healthy change is ${leftOut ? 'LEFT OUT' : 'not left out'}` }
+  },
+  async undo(home) {
+    await takenPort.undo(home)
+    restoreFolders(home, 'taken-port-with-change')
+    rmSync(join(home.paths.home, 'plugins', HEALTHY_PLUGIN), { recursive: true, force: true })
+  },
+}

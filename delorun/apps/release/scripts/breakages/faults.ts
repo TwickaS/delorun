@@ -9,7 +9,7 @@ import { damagedBuildCache } from './faults/damaged-build-cache.ts'
 import { fullDisk } from './faults/full-disk.ts'
 import { blankPage, coreEdit } from './faults/harness.ts'
 import { damagedChat, invalidKey } from './faults/model.ts'
-import { pluginThrows, registryPlugin } from './faults/plugins.ts'
+import { pluginThrows, registryPlugin, registryPluginExit, registryPluginPatch, takenPortWithChange } from './faults/plugins.ts'
 import { takenPort } from './faults/taken-port.ts'
 
 export const FAULTS: readonly Fault[] = [
@@ -19,8 +19,11 @@ export const FAULTS: readonly Fault[] = [
   coreEdit,
   blankPage,
   takenPort,
+  takenPortWithChange,
   damagedBuildCache,
   registryPlugin,
+  registryPluginPatch,
+  registryPluginExit,
   fullDisk,
   invalidKey,
   damagedChat,
