@@ -107,7 +107,8 @@ export function mergeRecordTexts(
   const base = baseText.trim() === '' ? new Map<string, TranslationSectionHashes>() : parseTranslationPairingRecord(baseText)
   const ours = parseTranslationPairingRecord(oursText)
   const theirs = parseTranslationPairingRecord(theirsText)
-  const unreadable = [['base', base], ['ours', ours], ['theirs', theirs]].flatMap(([side, record]) => record === undefined ? [side as string] : [])
+  const sides: readonly { readonly side: string, readonly record: ReadonlyMap<string, TranslationSectionHashes> | undefined }[] = [{ side: 'base', record: base }, { side: 'ours', record: ours }, { side: 'theirs', record: theirs }]
+  const unreadable = sides.flatMap(({ side, record }) => record === undefined ? [side] : [])
   if (base === undefined || ours === undefined || theirs === undefined) {
     return fallback(baseText, oursText, theirsText, lineMerge, [`${recordPath}: ${unreadable.join(', ')} is not a pairing record`])
   }
