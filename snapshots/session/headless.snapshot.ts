@@ -1479,8 +1479,8 @@ describe('headless recorded-session snapshots', () => {
             })
           },
           inspect: async (cwd) => {
-            expectSandboxNetworkFixture(patchSources, join(cwd, '.dsh'))
             actualLogs = await persistedSessions(cwd)
+            expectSandboxNetworkFixture(patchSources, join(cwd, '.dsh'), actualLogs)
             if (scenario.name === 'empty-response-retry-current') {
               const events = parseSessionLog(actualLogs[0]!.content)
               expect(events.filter(event => event.type === 'assistant/attempt' || event.type === 'llm/retry'

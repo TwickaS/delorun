@@ -1,2 +1,2 @@
-# The shipped profile supplies the workflow engine and native file sandbox.
+# The shipped profile supplies the workflow engine and native file sandbox; runtime.cordis.yml sets its network.
 []

@@ -7,8 +7,8 @@
       executable: !!js process.execPath
       bootstrapPath: !!js "decodeURIComponent(new URL('./runner.mjs', 'file://' + process.env.DSH_SNAPSHOT_FILE).pathname)"
 
-# Each confined command gets a network namespace of its own, so an abstract Unix socket on the host does not refuse it;
-# no command of this scenario reaches the network.
+# On a bwrap host each confined command gets a network namespace of its own, so an abstract Unix socket on the host
+# does not refuse it; no command of this scenario reaches the network.
 - insert:
     - id: sandbox-network-off
       name: '../sandbox-network-off.ts'
