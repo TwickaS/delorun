@@ -464,7 +464,7 @@ describe('the order of requests', () => {
 describe('a run that starts beside a blocked head', () => {
   const small: SlotBudget = { slots: 16, memoryBytes: 16 * GIB, diskRuns: 2 }
   const request = (pid: number, extra: { min?: number, want?: number, memoryBytes?: number, disk?: boolean, since: number }) => ({ file: String(pid), pid, want: extra.want ?? extra.min ?? 2, min: extra.min ?? 2, memoryBytes: extra.memoryBytes ?? 0, disk: extra.disk ?? false, priority: 1 as const, label: '', since: extra.since })
-  const holder = (pid: number, slots: number, since: number, extra: { memoryBytes?: number } = {}) => ({ file: `h${String(pid)}`, pid, slots, memoryBytes: extra.memoryBytes ?? 0, disk: false, priority: 1 as const, label: '', since, requested: since })
+  const holder = (pid: number, slots: number, since: number, extra: { memoryBytes?: number, requested?: number, priority?: 0 | 1 } = {}) => ({ file: `h${String(pid)}`, pid, slots, memoryBytes: extra.memoryBytes ?? 0, disk: false, priority: extra.priority ?? 1, label: '', since, requested: extra.requested ?? since })
   const head = request(1, { min: 8, since: 10 })
   const waits = { waits: 'the request of process 1 is ahead in the queue' }
 
@@ -510,17 +510,66 @@ describe('a run that starts beside a blocked head', () => {
     expect(decide({ ...state, holders: backfilled, waiting: [head] }, 1, small)).toEqual({ slots: 8, memoryBytes: 8 * GIB })
   })
 
-  it('leaves requests ahead of the head as they were, and counts what they take against the bound', () => {
+  it('leaves requests ahead of the head as they were, and counts only the later ones against the bound', () => {
     const state = { oldWaiting: [], holders: [holder(9, 10, 0)], waiting: [request(2, { since: 5 }), head, request(3, { since: 12 })] }
     // The earlier small request starts as it always did; the head waits for slots; the later one backfills beside both.
     expect(decide(state, 2, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
     expect(decide(state, 3, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
-    // A grant the earlier request takes counts against the bound, so no more slots go to later ones than the head can spare.
+    // A grant the earlier request takes is not late: the head waits for it in any case. 16 less the head's 10 leaves 6
+    // for later runs, and the two later 2-slot requests fit in the 4 slots the earlier one leaves free.
     const wideHead = request(1, { min: 10, since: 10 })
-    const wide = { ...state, holders: [holder(9, 8, 0)], waiting: [request(2, { min: 4, since: 5 }), wideHead, request(3, { since: 12 }), request(4, { since: 13 })] }
+    const wide = { ...state, holders: [holder(9, 8, 0)], waiting: [request(2, { min: 4, since: 5 }), wideHead, request(3, { since: 12 }), request(4, { since: 13 }), request(5, { since: 14 })] }
     expect(decide(wide, 2, small)).toEqual({ slots: 4, memoryBytes: 4 * GIB })
     expect(decide(wide, 3, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
-    expect(decide(wide, 4, small)).toEqual(waits)
+    expect(decide(wide, 4, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+    expect(decide(wide, 5, small)).toEqual(waits)
+    // The same earlier run, once granted, holds since after the head began to wait; its request is still ahead.
+    expect(decide({ ...wide, holders: [holder(9, 8, 0), holder(2, 4, 11, { requested: 5 })], waiting: [wideHead, request(3, { since: 12 }), request(4, { since: 13 })] }, 4, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+  })
+
+  it('counts a holder late when it was queued after the head and granted after the head began to wait', () => {
+    // A merge tier that asked before the head and was granted after it began to wait holds 10.5 GiB; with 8 slots and
+    // 3.5 GiB free, a 2-slot, 3 GiB request behind a 10.5 GiB head starts, since it delays the head by nothing.
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 2 }
+    const deps = request(1, { min: 4, memoryBytes: 10.5 * GIB, since: 7315 })
+    const agentsMd = holder(7, 4, 9655, { memoryBytes: 10.5 * GIB, requested: 7000 })
+    const state = { oldWaiting: [], holders: [holder(9, 6, 0, { memoryBytes: 6 * GIB }), agentsMd], waiting: [deps, request(2, { memoryBytes: 3 * GIB, since: 9700 })] }
+    expect(decide(state, 1, machine)).toEqual({ waits: '3.5 GiB of memory is free and it needs 10.5 GiB' })
+    expect(decide(state, 2, machine)).toEqual({ slots: 2, memoryBytes: 3 * GIB })
+    // A true backfill, a run whose request came after the head's, still counts. 6 GiB held from before and 5 GiB held by
+    // the backfill leave 9 GiB free, but the head can spare 9.5 GiB to later runs and 5 are taken, so a 6 GiB request
+    // waits; were the 5 GiB run queued before the head, it would start.
+    const later = { oldWaiting: [], holders: [holder(9, 6, 0, { memoryBytes: 6 * GIB }), holder(2, 2, 9701, { memoryBytes: 5 * GIB, requested: 9700 })], waiting: [deps, request(3, { memoryBytes: 6 * GIB, since: 9800 })] }
+    expect(decide(later, 3, machine)).toEqual(waits)
+    expect(decide({ ...later, holders: [holder(9, 6, 0, { memoryBytes: 6 * GIB }), holder(2, 2, 9701, { memoryBytes: 5 * GIB, requested: 7000 })] }, 3, machine)).toEqual({ slots: 2, memoryBytes: 6 * GIB })
+    // A trunk push that asked after the head went ahead of it in the queue, so its 6 GiB is not late: a 4 GiB request
+    // starts beside it, where counting the trunk run would leave 3.5 GiB for later runs.
+    const trunk = holder(8, 2, 9702, { memoryBytes: 6 * GIB, requested: 9690, priority: 0 })
+    const withTrunk = { oldWaiting: [], holders: [holder(9, 2, 0, { memoryBytes: 4 * GIB }), trunk], waiting: [deps, request(4, { memoryBytes: 4 * GIB, since: 9800 })] }
+    expect(decide(withTrunk, 4, machine)).toEqual({ slots: 2, memoryBytes: 4 * GIB })
+    // Behind a trunk head, a lane run that held before the trunk push asked is not late: the head gets its 8 GiB back when
+    // it finishes, so a 3 GiB lane request starts in the 6 GiB the 14 GiB head can spare.
+    const trunkHead = { ...request(5, { min: 4, memoryBytes: 14 * GIB, since: 200 }), priority: 0 as const }
+    const beforeTrunk = { oldWaiting: [], holders: [holder(9, 4, 100, { memoryBytes: 8 * GIB, requested: 50 })], waiting: [trunkHead, request(6, { memoryBytes: 3 * GIB, since: 300 })] }
+    expect(decide(beforeTrunk, 5, machine)).toEqual({ waits: '12.0 GiB of memory is free and it needs 14.0 GiB' })
+    expect(decide(beforeTrunk, 6, machine)).toEqual({ slots: 2, memoryBytes: 3 * GIB })
+    // A lane run granted beside the waiting trunk head is late, and a further 4 GiB request would pass the 6 GiB.
+    const besideTrunk = { ...beforeTrunk, holders: [holder(9, 4, 100, { memoryBytes: 5 * GIB, requested: 50 }), holder(6, 2, 301, { memoryBytes: 3 * GIB, requested: 300 })], waiting: [trunkHead, request(7, { memoryBytes: 4 * GIB, since: 400 })] }
+    expect(decide(besideTrunk, 7, machine)).toEqual({ waits: 'the request of process 5 is ahead in the queue' })
+  })
+
+  it('breaks a tie of request times by process id, as the queue orders them, and counts a grant in the head\'s millisecond', () => {
+    // The head (process 5) asked at 7315 for 10.5 GiB; 6 GiB is held from before. A 5 GiB holder that asked in the same
+    // millisecond is queued behind the head when its process id is higher, so it is late and a 6 GiB request waits; with
+    // a lower id it is queued ahead and the request starts.
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 2 }
+    const tiedHead = request(5, { min: 4, memoryBytes: 10.5 * GIB, since: 7315 })
+    const tied = (pid: number, since: number) => ({ oldWaiting: [], holders: [holder(9, 6, 0, { memoryBytes: 6 * GIB }), holder(pid, 2, since, { memoryBytes: 5 * GIB, requested: 7315 })], waiting: [tiedHead, request(3, { memoryBytes: 6 * GIB, since: 9800 })] })
+    const waitsForHead = { waits: 'the request of process 5 is ahead in the queue' }
+    expect(decide(tied(6, 7400), 3, machine)).toEqual(waitsForHead)
+    expect(decide(tied(4, 7400), 3, machine)).toEqual({ slots: 2, memoryBytes: 6 * GIB })
+    // A run queued behind the head and granted in the very millisecond the head asked counts as late, the safe side.
+    expect(decide(tied(6, 7315), 3, machine)).toEqual(waitsForHead)
   })
 
   it('grants a backfilled request through takeSlots, and the head then waits only for the earlier holder', async () => {

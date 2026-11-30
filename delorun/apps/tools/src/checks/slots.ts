@@ -9,9 +9,9 @@
  * requests; no holder is interrupted. A request is granted when its minimum fits beside the holders and every request ahead
  * of it has been granted, except that a request that touches no disk may pass one that waits only for a disk-heavy place, and
  * that a later request may start beside the head, the first waiting request that does not fit, when it fits, touches no disk
- * and is granted its minimum, and the slots and memory held by runs granted after the head began to wait, with this grant, stay
- * within the machine less the head's minimum and memory: so the head fits as soon as the holders that were there before it
- * have finished, whatever the runs that started beside it are doing.
+ * and is granted its minimum, and the slots and memory held by runs queued behind the head and granted after it began to wait,
+ * with this grant, stay within the machine less the head's minimum and memory: so the head fits as soon as the runs queued
+ * ahead of it, and those already running when it asked, have finished, whatever the runs that started beside it are doing.
  * The grant is elastic: the run gets what it asks for up to the free slots, and at most the machine less a reserve of a
  * quarter of the slots, so a small run can always start beside a large one. While another request waits (a later one, an
  * earlier one that does not start, or a run of an old worktree), the slots a grant takes above its minimum also leave a
@@ -156,6 +156,7 @@ export interface SlotNeed {
 const Request = z.strictObject({ pid: z.number().int(), start: z.string().optional(), want: z.number().int().positive(), min: z.number().int().positive(), memoryBytes: z.number().nonnegative(), disk: z.boolean(), priority: z.union([z.literal(0), z.literal(1)]), label: z.string(), since: z.number() })
 // The working directory of a waiting request lives in its own file, so the request file keeps the format older worktrees read.
 const Cwd = z.strictObject({ pid: z.number().int(), start: z.string().optional(), cwd: z.string() })
+// `since` is when the run was granted; `requested` is when it asked, its place in the queue.
 const Held = z.strictObject({ pid: z.number().int(), start: z.string().optional(), slots: z.number().int().positive(), memoryBytes: z.number().nonnegative(), disk: z.boolean(), priority: z.union([z.literal(0), z.literal(1)]), label: z.string(), since: z.number(), requested: z.number() })
 
 const MAX_DATE_MILLISECONDS = 8.64e15
@@ -363,6 +364,17 @@ export function readSlots(host: QueueHost, paths: SlotPaths, pressure?: () => Pr
 }
 
 /**
+ * Whether a holder's request came after a waiting request in the queue's order: a lower priority, or the same priority
+ * and a later request time, the process id breaking a tie as the queue does.
+ * @param holder - the holder, whose `requested` is its request's time.
+ * @param request - the waiting request.
+ * @returns true when the holder was queued behind the request.
+ */
+function requestedAfter(holder: SlotHolder, request: SlotRequest): boolean {
+  return holder.priority > request.priority || (holder.priority === request.priority && (holder.requested > request.since || (holder.requested === request.since && holder.pid > request.pid)))
+}
+
+/**
  * The grant a waiting request gets now, or undefined while it must wait.
  * @param state - the machine's state, which holds the request among the waiting ones.
  * @param pid - the requesting process.
@@ -410,18 +422,19 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
   let ahead: string | undefined
   let diskAhead: string | undefined
   let head: { readonly min: number, readonly need: number } | undefined
-  // Slots and memory held by runs granted after the head began to wait, and by earlier requests that start in this pass:
-  // what the head cannot count on getting back when the runs that were already there finish.
+  // Slots and memory held by runs queued after the head and granted after it began to wait, and by later requests that
+  // start beside it in this pass: what the head cannot count on getting back when the runs ahead of it finish. A run queued
+  // ahead of the head is not late however long it waited for its grant (its request's time, `requested`, gives its place;
+  // its grant time, `since`, does not): the head waits for it in any case. Nor is a run that held before the head asked,
+  // as a lane run is before a trunk push that goes ahead of it: the head gets its room back when it finishes.
   let lateSlots = 0
   let lateMemory = 0
-  let takenSlots = 0
-  let takenMemory = 0
   // A request is granted while another waits when one is behind it, an earlier one waits for a disk-heavy place, or a run
   // of an old worktree waits in the previous queue.
   const contended = (request: SlotRequest): boolean => nextOf(request) !== undefined || diskAhead !== undefined || state.oldWaiting.length > 0
-  // A later request may start beside the blocked head when it fits, touches no disk, and the runs granted after the head
-  // began to wait, with this one, leave room for the head's minimum and memory; so the head fits as soon as every holder
-  // that was there before it has finished, whatever the later runs are doing.
+  // A later request may start beside the blocked head when it fits, touches no disk, and the late runs, with this one, leave
+  // room for the head's minimum and memory; so the head fits as soon as every run queued ahead of it, and every run that
+  // held when it asked, has finished, whatever the later runs are doing.
   const backfills = (request: SlotRequest, need: number): boolean => head !== undefined
     && !request.disk
     && request.min <= slots
@@ -448,9 +461,10 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
     if (!fits) {
       if (head === undefined) {
         head = { min: request.min, need }
-        const later = state.holders.filter(holder => holder.since > request.since)
-        lateSlots = takenSlots + later.reduce((sum, holder) => sum + holder.slots, 0)
-        lateMemory = takenMemory + later.reduce((sum, holder) => sum + holder.memoryBytes, 0)
+        // A run granted in the very millisecond the head asked may have started beside it, so it counts: the safe side.
+        const later = state.holders.filter(holder => requestedAfter(holder, request) && holder.since >= request.since)
+        lateSlots = later.reduce((sum, holder) => sum + holder.slots, 0)
+        lateMemory = later.reduce((sum, holder) => sum + holder.memoryBytes, 0)
       }
       ahead ??= `the request of process ${String(request.pid)} is ahead in the queue`
       continue
@@ -468,8 +482,6 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
     const takesMemory = Math.min(memory, memoryOf(request, takes))
     slots -= takes
     memory -= takesMemory
-    takenSlots += takes
-    takenMemory += takesMemory
     if (!request.disk) continue
     if (diskFree) disk -= 1
     else diskAhead ??= `the request of process ${String(request.pid)} waits ahead for a disk-heavy place`
