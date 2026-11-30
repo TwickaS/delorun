@@ -16,7 +16,9 @@ import { promisify } from 'node:util'
 import { pathToFileURL } from 'node:url'
 
 const REPO = join(import.meta.dirname, '..', '..', '..', '..', '..')
-const CHAT_DIR = 'packages/client/ui-chat'
+// PROTO_CLIENT picks the swapped client package: ui-chat by default; ui-conversation owns the composer, so swapping it
+// shows whether a swapped plugin's own React state (the draft) survives.
+const CHAT_DIR = process.env.PROTO_CLIENT ?? 'packages/client/ui-chat'
 const CHAT_ENTRY = join(REPO, CHAT_DIR, 'src', 'client', 'index.ts')
 const DRAFT = 'draft kept across the swap?'
 const run = promisify(execFile)
@@ -45,10 +47,13 @@ const browser = await chromium.launch()
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   const markers = new Map<string, number>()
+  const pageErrors: string[] = []
   page.on('console', (message) => {
     const match = /^\[swap\] (\S+)/.exec(message.text())
     if (match?.[1] !== undefined) markers.set(match[1], now())
+    if (message.type() === 'error') pageErrors.push(message.text().slice(0, 300))
   })
+  page.on('pageerror', (error) => { pageErrors.push(`pageerror: ${error.message.slice(0, 300)}`) })
   const origin = new URL(link).origin
   await page.goto(origin)
   await page.evaluate((target) => { location.href = target }, link)
@@ -114,11 +119,17 @@ try {
     const ran = markers.get(marker)
     await page.waitForTimeout(500)
     const mutations = await page.evaluate(() => { (Reflect.get(window, 'swapObserver') as MutationObserver).disconnect(); return Reflect.get(window, 'swapCounts') as { removed: number, added: number } })
+    // Whether a composer is in the page again, and after how long: a swapped plugin remounts its components.
+    const composerSince = now()
+    const composerBack = await page.locator('[data-composer-input="true"]').first().waitFor({ state: 'attached', timeout: 10_000 }).then(() => now() - composerSince, () => undefined)
+    if (shot !== undefined && index === 0) await page.screenshot({ path: `${shot}-swap.png` })
+    const errors = pageErrors.splice(0)
     emit({
       part: 'ui-chat-swap', run: index, ...build,
       swapMs: ran === undefined ? undefined : Math.max(0, ran - built), editToLiveMs: ran === undefined ? undefined : ran - t0,
       pageReloaded: await page.evaluate(() => Reflect.get(window, 'swapProbe') !== 'page not reloaded'),
-      draftKept: (await draftOf())?.includes(DRAFT), tagged, nodesKept: await kept(), domRemoved: mutations.removed, domAdded: mutations.added,
+      draftKept: (await draftOf())?.includes(DRAFT), draftNow: await composer.textContent({ timeout: 1000 }).catch(() => 'no composer'), composerBackMs: composerBack, pageErrors: errors,
+      tagged, nodesKept: await kept(), domRemoved: mutations.removed, domAdded: mutations.added,
     })
   }
   // The shell has no hot reload: a changed shell reaches an open page only by reloading it.
