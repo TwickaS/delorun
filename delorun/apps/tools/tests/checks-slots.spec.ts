@@ -558,6 +558,20 @@ describe('a run that starts beside a blocked head', () => {
     expect(decide(besideTrunk, 7, machine)).toEqual({ waits: 'the request of process 5 is ahead in the queue' })
   })
 
+  it('breaks a tie of request times by process id, as the queue orders them, and counts a grant in the head\'s millisecond', () => {
+    // The head (process 5) asked at 7315 for 10.5 GiB; 6 GiB is held from before. A 5 GiB holder that asked in the same
+    // millisecond is queued behind the head when its process id is higher, so it is late and a 6 GiB request waits; with
+    // a lower id it is queued ahead and the request starts.
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 2 }
+    const tiedHead = request(5, { min: 4, memoryBytes: 10.5 * GIB, since: 7315 })
+    const tied = (pid: number, since: number) => ({ oldWaiting: [], holders: [holder(9, 6, 0, { memoryBytes: 6 * GIB }), holder(pid, 2, since, { memoryBytes: 5 * GIB, requested: 7315 })], waiting: [tiedHead, request(3, { memoryBytes: 6 * GIB, since: 9800 })] })
+    const waitsForHead = { waits: 'the request of process 5 is ahead in the queue' }
+    expect(decide(tied(6, 7400), 3, machine)).toEqual(waitsForHead)
+    expect(decide(tied(4, 7400), 3, machine)).toEqual({ slots: 2, memoryBytes: 6 * GIB })
+    // A run queued behind the head and granted in the very millisecond the head asked counts as late, the safe side.
+    expect(decide(tied(6, 7315), 3, machine)).toEqual(waitsForHead)
+  })
+
   it('grants a backfilled request through takeSlots, and the head then waits only for the earlier holder', async () => {
     const machine = new Machine()
     machine.hold(7, { slots: 12 })

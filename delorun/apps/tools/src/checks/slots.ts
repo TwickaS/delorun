@@ -9,9 +9,9 @@
  * requests; no holder is interrupted. A request is granted when its minimum fits beside the holders and every request ahead
  * of it has been granted, except that a request that touches no disk may pass one that waits only for a disk-heavy place, and
  * that a later request may start beside the head, the first waiting request that does not fit, when it fits, touches no disk
- * and is granted its minimum, and the slots and memory held by runs granted after the head began to wait, with this grant, stay
- * within the machine less the head's minimum and memory: so the head fits as soon as the holders that were there before it
- * have finished, whatever the runs that started beside it are doing.
+ * and is granted its minimum, and the slots and memory held by runs queued behind the head and granted after it began to wait,
+ * with this grant, stay within the machine less the head's minimum and memory: so the head fits as soon as the runs queued
+ * ahead of it, and those already running when it asked, have finished, whatever the runs that started beside it are doing.
  * The grant is elastic: the run gets what it asks for up to the free slots, and at most the machine less a reserve of a
  * quarter of the slots, so a small run can always start beside a large one. While another request waits (a later one, an
  * earlier one that does not start, or a run of an old worktree), the slots a grant takes above its minimum also leave a
@@ -461,7 +461,8 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
     if (!fits) {
       if (head === undefined) {
         head = { min: request.min, need }
-        const later = state.holders.filter(holder => requestedAfter(holder, request) && holder.since > request.since)
+        // A run granted in the very millisecond the head asked may have started beside it, so it counts: the safe side.
+        const later = state.holders.filter(holder => requestedAfter(holder, request) && holder.since >= request.since)
         lateSlots = later.reduce((sum, holder) => sum + holder.slots, 0)
         lateMemory = later.reduce((sum, holder) => sum + holder.memoryBytes, 0)
       }
