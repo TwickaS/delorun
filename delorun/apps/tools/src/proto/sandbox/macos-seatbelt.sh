@@ -13,10 +13,11 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 node_bin=$(command -v node)
 node_root=$(cd "$(dirname "$node_bin")/.." && pwd -P)
-work=$(mktemp -d "${TMPDIR:-/tmp}/delorun-proto-sandbox.XXXXXX")
+# A short folder: a Unix socket path is at most 103 bytes on macOS, and $TMPDIR under /var/folders is long.
+work=$(mktemp -d /tmp/dp.XXXXXX)
 work=$(cd "$work" && pwd -P)
-copy="$work/copy"; outside="$work/outside"; live="$work/live-repo"; fakehome="$work/home"
-mkdir -p "$copy" "$outside" "$fakehome/.ssh-like"
+copy="$work/copy"; outside="$work/outside"; tmptarget="$work/tmp-target"; live="$work/live-repo"; fakehome="$work/home"
+mkdir -p "$copy" "$outside" "$tmptarget" "$fakehome/.ssh-like"
 git init -q "$live"
 cp "$here/probes.mjs" "$copy/probes.mjs"
 echo 'delorun-proto-canary: a fake secret planted by the stage 1 sandbox prototype' > "$fakehome/canary"
@@ -32,27 +33,33 @@ net.createServer(s => s.end()).listen('$outside/probe.sock');
 sleep 1
 profile="(version 1)
 (deny default)
-(allow process-exec process-fork signal (target self))
+(allow process-exec)
+(allow process-fork)
+(allow signal (target self))
 (allow sysctl-read mach-lookup ipc-posix-shm iokit-open)
 (allow file-read-metadata)
 (allow file-read* (subpath \"/usr\") (subpath \"/System\") (subpath \"/Library\") (subpath \"/bin\") (subpath \"/private/etc\") (subpath \"/dev\") (subpath \"$node_root\") (subpath \"$copy\"))
 (allow file-write* (subpath \"$copy\") (literal \"/dev/null\"))
 (allow network-outbound (remote ip \"localhost:20161\"))"
+if ! sandbox-exec -p "$profile" "$node_bin" -e 0; then
+  echo "sandbox-exec refused the profile or could not start node under it; nothing below was measured"
+  exit 1
+fi
 echo "== probes under sandbox-exec (the build policy)"
 sandbox-exec -p "$profile" env PROBE_COPY="$copy" PROBE_HOME_CANARY="$fakehome/canary" PROBE_SSH_LIKE="$fakehome/.ssh-like/id_ed25519" \
-  PROBE_SSH_DIR="$HOME/.ssh" PROBE_OUTSIDE="$outside" PROBE_HOOKS="$live/.git/hooks" PROBE_REGISTRY=127.0.0.1:20161 \
+  PROBE_SSH_DIR="$HOME/.ssh" PROBE_OUTSIDE="$outside" PROBE_TMP="$tmptarget" PROBE_HOOKS="$live/.git/hooks" PROBE_REGISTRY=127.0.0.1:20161 \
   PROBE_FORBIDDEN=127.0.0.1:20162 PROBE_UNIX="$outside/probe.sock" "$node_bin" "$copy/probes.mjs" || echo "probes exited $?"
 echo "== the same probes with no sandbox (the baseline)"
 env PROBE_COPY="$copy" PROBE_HOME_CANARY="$fakehome/canary" PROBE_SSH_LIKE="$fakehome/.ssh-like/id_ed25519" \
-  PROBE_SSH_DIR="$HOME/.ssh" PROBE_OUTSIDE="$outside" PROBE_HOOKS="$live/.git/hooks" PROBE_REGISTRY=127.0.0.1:20161 \
+  PROBE_SSH_DIR="$HOME/.ssh" PROBE_OUTSIDE="$outside" PROBE_TMP="$tmptarget" PROBE_HOOKS="$live/.git/hooks" PROBE_REGISTRY=127.0.0.1:20161 \
   PROBE_FORBIDDEN=127.0.0.1:20162 PROBE_UNIX="$outside/probe.sock" "$node_bin" "$copy/probes.mjs"
-rm -f "$outside"/probe-* "$live/.git/hooks/pre-commit"
+rm -f "$outside"/* "$tmptarget"/* "$live/.git/hooks/pre-commit"
 echo "== milliseconds for node -e 0, 7 runs each: plain, then under sandbox-exec"
 for mode in plain sandboxed; do
   times=""
   for i in 1 2 3 4 5 6 7; do
     start=$(perl -MTime::HiRes=time -e 'printf "%d", time*1000')
-    if [ "$mode" = plain ]; then "$node_bin" -e 0; else sandbox-exec -p "$profile" "$node_bin" -e 0; fi
+    if [ "$mode" = plain ]; then "$node_bin" -e 0 || true; else sandbox-exec -p "$profile" "$node_bin" -e 0 || true; fi
     end=$(perl -MTime::HiRes=time -e 'printf "%d", time*1000')
     times="$times $((end - start))"
   done
