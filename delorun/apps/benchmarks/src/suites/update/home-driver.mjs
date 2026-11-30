@@ -67,7 +67,7 @@ function updates(homePath, profileName, running, logger, env) {
   const openChannel = async (line) => {
     mark('channel.open:start')
     const channel = await opener((text) => {
-      mark('install.line', { text: text.slice(0, 40) })
+      mark('install.line', { text: (typeof text === 'string' ? text : JSON.stringify(text)).slice(0, 40) })
       line(text)
     })
     mark('channel.open:end')
@@ -88,6 +88,7 @@ function updates(homePath, profileName, running, logger, env) {
     openChannel, sources: timedSources, now: () => new Date(),
   })
   return {
+    ...support,
     store: timed(support.store, 'store', ['prepare', 'switchTo', 'restore', 'reportRollback']),
     snapshots: timed(support.snapshots, 'snapshots', ['save']),
     copies: timed(support.copies, 'copies', ['plan', 'save', 'rollback', 'discard', 'commit']),
