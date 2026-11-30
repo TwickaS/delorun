@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LOCKFILE_ROOTS } from '../src/checks/gates/licence.ts'
-import { LEFTHOOK_LOCAL_CONTENT, nodeWarning, pinnedNodeMajor, separateRootInstalls, writeHooksFile } from '../src/setup-worktree.ts'
+import { LEFTHOOK_LOCAL_CONTENT, nodeWarning, pinnedNodeMajor, separateRootInstalls, setupSteps, writeHooksFile } from '../src/setup-worktree.ts'
 
 describe('setup-worktree', () => {
   it('installs every separate pnpm root the licence gate reads, the release channel\'s deploy tooling among them', () => {
@@ -14,7 +14,9 @@ describe('setup-worktree', () => {
       writeFileSync(join(root, dir, 'package.json'), '{}\n')
     }
     expect(separateRootInstalls(root)).toEqual(separate.map(dir => ['--dir', dir, 'install', '--frozen-lockfile']))
-    expect(separateRootInstalls(root)).toContainEqual(['--dir', 'delorun/apps/release-channel/deploy', 'install', '--frozen-lockfile'])
+    // The setup runs them, after the root install and before the hooks.
+    expect(setupSteps(root).filter(([command]) => command === 'pnpm').map(([, args]) => args)).toEqual([['install', '--frozen-lockfile'], ...separate.map(dir => ['--dir', dir, 'install', '--frozen-lockfile'])])
+    expect(setupSteps(root)).toContainEqual(['pnpm', ['--dir', 'delorun/apps/release-channel/deploy', 'install', '--frozen-lockfile']])
     // A checkout without one of them, such as an older branch, installs the others.
     expect(separateRootInstalls(mkdtempSync(join(tmpdir(), 'setup-worktree-')))).toEqual([])
   })

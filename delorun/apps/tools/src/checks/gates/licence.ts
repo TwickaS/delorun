@@ -4,8 +4,9 @@
  * - Delorun's own: every package manifest under `delorun/` declares `"license": "MIT"`, and the repository's root
  *   `LICENSE` is the MIT licence text.
  * - The dependencies of every pnpm root: the root workspace and the separate installs of the documentation site, the
- *   product website and the release channel's deploy tooling ({@link LOCKFILE_ROOTS}). Every package in each root's
- *   `pnpm-lock.yaml` declares a licence on the allowed list in `licence.allowlist.json`, or is listed there by name and
+ *   product website and the release channel's deploy tooling ({@link LOCKFILE_ROOTS}, kept in `lockfile-roots.ts`,
+ *   which the worktree setup also reads to install them). Every package in each root's `pnpm-lock.yaml` declares a
+ *   licence on the allowed list in `licence.allowlist.json`, or is listed there by name and
  *   version, with the licence it declares and a reason. Exceptions and records are keyed by name and version, so one
  *   entry covers a package in every root, and an entry is stale only when no root needs it.
  *   The licence is read from the installed manifest. A platform-only package (a build that declares an operating

@@ -93,6 +93,22 @@ export function separateRootInstalls(root: string): string[][] {
 }
 
 /**
+ * The commands the setup runs from the worktree's root, in order: the root install, each separate root's install, the
+ * hooks, and the two merge drivers.
+ * @param root - the worktree's root.
+ * @returns each command as the program and its arguments.
+ */
+export function setupSteps(root: string): (readonly [string, string[]])[] {
+  return [
+    ['pnpm', ['install', '--frozen-lockfile']],
+    ...separateRootInstalls(root).map(args => ['pnpm', args] as const),
+    ['node', ['scripts/install-lefthook.mjs']],
+    ['git', ['config', 'merge.delorun-ledger.driver', LEDGER_DRIVER]],
+    ['git', ['config', 'merge.delorun-i18n-record.driver', I18N_RECORD_DRIVER]],
+  ]
+}
+
+/**
  * Set up the worktree at `root`.
  * @param root - the worktree's root.
  */
@@ -100,11 +116,7 @@ export function setupWorktree(root: string): void {
   const warning = nodeWarning(process.version, pinnedNodeMajor(root))
   if (warning !== undefined) console.warn(warning)
   writeHooksFile(root)
-  step(root, 'pnpm', ['install', '--frozen-lockfile'])
-  for (const args of separateRootInstalls(root)) step(root, 'pnpm', args)
-  step(root, 'node', ['scripts/install-lefthook.mjs'])
-  step(root, 'git', ['config', 'merge.delorun-ledger.driver', LEDGER_DRIVER])
-  step(root, 'git', ['config', 'merge.delorun-i18n-record.driver', I18N_RECORD_DRIVER])
+  for (const [command, args] of setupSteps(root)) step(root, command, args)
   console.log('setup-worktree: done: hooks file, the install of every pnpm root, hooks, and the ledger and translation-record merge drivers are in place; `pnpm check` runs the checks a change reaches')
 }
 
