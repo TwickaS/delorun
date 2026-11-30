@@ -18,7 +18,7 @@ import { docker } from './docker.ts'
 import { imageTag, planImage, PREVIOUS_RELEASE_TAG, resolveCommit } from './images.ts'
 import type { ContainerAdditions, Observer, RunContext } from './observer.ts'
 import { imageExists } from './update.ts'
-import { handBackOut, handBackStale, handOverOut, type OutFolder } from './out-folder.ts'
+import { handBackOut, handBackStale, handOverOut, type OutFolder, type OutFolderDeps } from './out-folder.ts'
 
 /** What a run needs. */
 export interface RunRequest {
@@ -198,14 +198,22 @@ export async function endFailedStart(name: string, box: Box | undefined, folder:
  * @param box - the container.
  * @param folder - the run folder.
  * @param log - the run's log.
+ * @param deps - the docker command of the hand-back.
  * @returns nothing.
  */
-export async function endRunBox(box: Pick<Box, 'remove'>, folder: OutFolder, log: (line: string) => void): Promise<void> {
+export async function endRunBox(box: Pick<Box, 'remove'>, folder: OutFolder, log: (line: string) => void, deps: OutFolderDeps = {}): Promise<void> {
+  const reason = (error: unknown): string => error instanceof Error ? error.message : String(error)
   try {
     await box.remove()
-    await handBackOut(folder)
   } catch (error) {
-    log(`the run folder ${folder.outDir} was not handed back, so the next run hands it back: ${error instanceof Error ? error.message : String(error)}`)
+    log(`the container of run ${folder.runId} was not removed: ${reason(error)}`)
+  }
+  // Tried after a failed removal too: a container left fails it, and a failed hand-back releases the marker, so a
+  // later sweep retries it even from this process.
+  try {
+    await handBackOut(folder, deps)
+  } catch (error) {
+    log(`the run folder ${folder.outDir} was not handed back, so the next run hands it back: ${reason(error)}`)
   }
 }
 

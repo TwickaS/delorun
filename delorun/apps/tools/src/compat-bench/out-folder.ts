@@ -71,7 +71,7 @@ const NO_PROCESS = 0
  * @param marker - the marker's path.
  * @param recorded - what it records.
  */
-function writeMarker(marker: string, recorded: Readonly<Record<string, unknown>>): void {
+function writeMarker(marker: string, recorded: object): void {
   writeFileSync(`${marker}.${String(process.pid)}.tmp`, `${JSON.stringify(recorded)}\n`, { mode: 0o600 })
   renameSync(`${marker}.${String(process.pid)}.tmp`, marker)
 }
