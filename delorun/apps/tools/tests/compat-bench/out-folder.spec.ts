@@ -3,7 +3,6 @@
  * nothing on a rootful engine, no hand-back while a container of the run exists, and the stale sweep's checks of a
  * marker. `out-folder.docker.spec.ts` runs the same steps on the engine.
  */
-import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -114,8 +113,8 @@ describe('handBackOut', () => {
   })
 })
 
-/** The id of a process that has ended, as a killed run leaves in its marker. */
-const ENDED = spawnSync('true').pid ?? 1
+/** The id of a process that has ended, as a killed run leaves in its marker: above 2^22, Linux's largest `pid_max`, so no process has it. */
+const ENDED = 2 ** 22 + 1
 
 /** Write a folder's marker as a run of process `pid` would. */
 function mark(folder: OutFolder, pid: number): void {

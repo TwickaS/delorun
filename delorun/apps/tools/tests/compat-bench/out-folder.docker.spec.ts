@@ -118,7 +118,8 @@ describe.skipIf(!rootless)('the run folder handed to the plugin\'s group on a ro
     // marker naming a process that has ended.
     await docker(['rm', '--force', plugin])
     const marker = JSON.parse(readFileSync(markerPath(folder.outDir), 'utf8')) as Record<string, unknown>
-    writeFileSync(markerPath(folder.outDir), JSON.stringify({ ...marker, pid: spawnSync('true').pid }))
+    // Above 2^22, Linux's largest `pid_max`, so no process has it.
+    writeFileSync(markerPath(folder.outDir), JSON.stringify({ ...marker, pid: 2 ** 22 + 1 }))
     expect(() => { rmSync(folder.outDir, { recursive: true }) }).toThrow(/EACCES/)
     const lines: string[] = []
     expect(await handBackStale({ root, image: IMAGE, log: line => { lines.push(line) } })).toContain(folder.outDir)
