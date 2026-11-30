@@ -18,6 +18,8 @@ kind: "package-library"
 - [程序的提问](#questions-from-the-program)
 - [测试](#tests)
 
+<a id="configuration"></a>
+
 ## 配置
 
 Host 行 `delorun-agent-seats` 保存 `seats`，它是 `{ provider, route, preset, toolName, maxDepth, contextWindow }` 的列表。默认为 Claude Code（`claude_code`）和 Codex（`codex`）各一个席位。 The row also holds `enabled`, the C16 switch `live_agents`: off by default, which is the parity value, the row declares its preview flag and registers nothing else; every row Delorun ships sets it on, and the preview flag then decides whether live agents run. A patch that restates the row replaces its whole configuration, so it keeps `enabled: true` beside `seats`; without it the row mounts nothing. No Delorun command, setting or setup step writes such a patch.
@@ -33,6 +35,8 @@ Host 行 `delorun-agent-seats` 保存 `seats`，它是 `{ provider, route, prese
 
 两个席位不能共用同一个 provider、路由或工具名称。该行在加载时读取一次预览开关，因此开关改变后需要重新加载该行。它需要服务 `previewFlags`、`llm`、`sessions`、`sessionProjections`、`externalAgents`、`subagents`、`tools`、`agentPresets`、`connection` 和 `profileContext`；模型选择保存在配置档文件夹中的 `agent-seat-models.json`。
 
+<a id="contract"></a>
+
 ## 契约
 
 - **开关关闭。**该行声明开关，不注册其他任何东西。
@@ -46,11 +50,15 @@ Host 行 `delorun-agent-seats` 保存 `seats`，它是 `{ provider, route, prese
 - **尚未读取。**告知本人程序自己的会话在对话关闭期间已前进的检查，只有在条目提供 `tail` 读取器时才运行；对话中程序的版本和设置名称，只有在它提供 `info` 时才显示。两者都没有提供。
 - **转达接缝。**`mountSeats(ctx, config, { relay })` 以挂载状态和确切的席位提供方名称的函数形式接收提问转达器。没有它，程序的每个提问都被拒绝。
 
+<a id="questions-from-the-program"></a>
+
 ## 程序的提问
 
 席位的权限提问通过席位子对话上的批准服务交给本人，带有 `external-agent` 授权标记：电脑可以允许；手机只有在持有恰好针对该提问和该回答的回答授权时才可以允许（针对 `allowed-once` 的授权从不准入 `allowed-for-run`，反之亦然；回答它的设备持有的有效 Face ID 通行期则两者都准入，就像它准入允许一次一样），PIN 或代码解锁、批准宽限或危险模式都不能代替它；任何手机都可以拒绝。工作室的卡片在电脑上和已批准的手机上显示授予权限的回答，在手机上每个回答都先通过 reach 服务的 `confirm` 要求 Face ID（没有通行密钥的手机则用 PIN 键盘），由它签发该授权；没有调用 id 的提问无法确认，卡片会显示“未确认”。没有 reach 服务的页面只提供拒绝。在“完全访问”的对话中，提问不显示卡片就被允许，并记录为已允许。“为此次运行允许”以原始回答 `allowed-for-run` 到达 host，`approval/request` 上的监听者会把它变成允许一次加一个标记；门控在内存中保存程序的规则，直到席位的租约结束。一旦同意服务持有该规则，席位子对话的日志中就会出现一个 `external-agent/run-allowed` 事件，它指明该提问的 `approval/asked` 事件；当门控退回到允许一次时，不记录任何东西。
 
 提问会等到席位写下它的调用记录之后，因此日志按调用、询问、决定、结果的顺序读取。只有当该记录带有席位给该调用的名称（`claude_code.Bash`）时，转达器才会询问；否则它拒绝该提问并记录一条警告。卡片把程序的理由显示为智能体的话（“Claude Code says: ...”）。停止会在轮次结束之前结束一个待处理的提问。
+
+<a id="tests"></a>
 
 ## 测试
 

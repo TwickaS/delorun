@@ -10,31 +10,31 @@
   zh: 205e5582f7983d40
 /delorun-release-tooling/the-gate:
   en: 31588d8d146f4b6f
-  zh: 177b7b23e5ff9e49
+  zh: 7b1396d7b7def07a
 /delorun-release-tooling/assembly:
   en: 4bfa4c5a79c460ef
-  zh: 42c9244bb9bde5c5
+  zh: 267b317a39d4d975
 /delorun-release-tooling/runtime-closures:
   en: f37cdb2089626c69
-  zh: e0353e5119ef543a
+  zh: e198b6293228d527
 /delorun-release-tooling/runtime-closures/native-code:
   en: aa86e3790331912c
   zh: 62d66bf6d81380d4
 /delorun-release-tooling/runtime-closures/archive-format:
   en: 5b0d3c1b582731ee
-  zh: 218da2c15a4adef4
+  zh: 0face8c9c5b04730
 /delorun-release-tooling/local-release:
   en: cfa766f5d5341389
-  zh: 71a97ca64ad40c61
+  zh: b44b25f6622af562
 /delorun-release-tooling/the-journey:
   en: 15f762a0c2bd082b
   zh: 2029cd91ca602a8e
 /delorun-release-tooling/the-rehearsal:
   en: 68af993b5a910f46
-  zh: ce3822b6f95cc98e
+  zh: dc7a09071bb917ab
 /delorun-release-tooling/the-local-rc-channel:
   en: 1a4d37a33637e0c2
-  zh: 985b645c070af310
+  zh: 46cb377fe7b81b02
 /delorun-release-tooling/cutting-a-preview-or-release-candidate:
   en: b4e4602cbb7d1509
   zh: 19f61fc86bbb899f
@@ -55,10 +55,10 @@
   zh: c85e68647dd5a6c3
 /delorun-release-tooling/signing/the-runner-s-account:
   en: 260c3bf91930918e
-  zh: 8e2ff5882ab37521
+  zh: 975516fcab5ac528
 /delorun-release-tooling/signing/release-tag-signers:
   en: 01eaf2ac7cd9ee6c
-  zh: 9d5d6bc028d54ef2
+  zh: 070f18bed80275d3
 /delorun-release-tooling/signing/production-keys:
   en: bdced840c2f2756b
   zh: 54a5e4b7b1a0ebed
@@ -67,7 +67,7 @@
   zh: e67163715c409af7
 /delorun-release-tooling/signing/the-rebuild-attestation-key:
   en: f695af662d03d7a0
-  zh: b8d7a913fb7237ef
+  zh: 971b68b399558ef7
 /delorun-release-tooling/signing/root-and-timestamp-metadata:
   en: 0993823839b2e3d8
   zh: 46f38e706d31d22e

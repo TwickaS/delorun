@@ -63,17 +63,28 @@ describe('Markdown source discovery', () => {
     ])
   })
 
-  it('checks Delorun documentation under delorun/docs/ and its anchors, and leaves other Delorun files out', () => {
+  it('checks Delorun documentation, Delorun READMEs and the contributing pages, and leaves other Delorun files out', () => {
     const root = layout({
       'delorun/docs/guide/page.md': '# Page\n\n[missing](missing.md) [dead](other.md#nowhere)\n',
       'delorun/docs/guide/other.md': '# Other\n',
       'delorun/apps/tools/README.md': '[missing](missing.md)\n',
+      'delorun/packages/logs/README.zh.md': '[dead](#nowhere)\n',
+      'delorun/packages/logs/docs/notes.md': '[missing](missing.md)\n',
+      'CONTRIBUTING.zh.md': '[missing](missing.md)\n',
+      'GOVERNANCE.md': '[missing](missing.md)\n',
     })
-    const page = join('delorun', 'docs', 'guide', 'page.md')
     const found = markdownLinkSourcePaths(root)
       .flatMap(file => findViolations(join(root, file), markdownLinkCache(), root))
       .map(violation => `${violation.file} ${violation.reason}`)
-    expect(found).toEqual([`${page} target`, `${page} anchor`])
+      .sort()
+    expect(found).toEqual([
+      'CONTRIBUTING.zh.md target',
+      'GOVERNANCE.md target',
+      `${join('delorun', 'apps', 'tools', 'README.md')} target`,
+      `${join('delorun', 'docs', 'guide', 'page.md')} anchor`,
+      `${join('delorun', 'docs', 'guide', 'page.md')} target`,
+      `${join('delorun', 'packages', 'logs', 'README.zh.md')} anchor`,
+    ].sort())
   })
 })
 

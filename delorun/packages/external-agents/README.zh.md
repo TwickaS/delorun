@@ -19,6 +19,8 @@ kind: "package-bundle"
 - [已知限制](#known-limitations)
 - [测试](#tests)
 
+<a id="contract"></a>
+
 ## 契约
 
 - **驱动。**智能体包用 `registerDriver` 注册它的驱动；为同一智能体注册第二个驱动会抛出错误，返回的销毁函数会结束该驱动的各个程序。在驱动注册之前，每次启动都以 `not-installed` 被拒绝。驱动到达时，`onDriverRegistered` 会通知监听者。
@@ -34,9 +36,13 @@ kind: "package-bundle"
 - **Host 死亡。**程序运行期间，门控把它每个领导进程组的进程的身份保存在 Delorun home 下的 `secrets/external-agents/programs.json` 中：在 Linux 上是进程 id、内核启动时间、boot id、可执行文件路径和子进程所有者的 systemd scope，它们取自句柄，并在进程进入该 scope 且离开 `systemd-run` 之后读取一次（在 `graceMs` 内没有做到的进程不会被记录）；在 macOS 上是进程 id、启动时间和路径；对任一系统上的 Node 领导进程，还有它运行的脚本，读自它的命令行，因此指名另一个 Node 进程的记录永远不会匹配。下次启动时，它会停止每个身份仍完全匹配、且可执行文件是 Delorun 所定位的（运行 runner 的 Node 二进制、Claude Code 的原生程序或原生 Codex 程序）的已记录程序，对于 Node 二进制，其脚本也必须是 Delorun 所定位的（Codex 启动器或 Claude Code 的 watcher，按真实路径比较，因为伪造的记录可以复制一个存活进程的脚本）；有 scope 时停止该 scope，否则停止该进程组，先 SIGTERM，经过 `graceMs` 后 SIGKILL，并删除所有记录；现在指向另一个进程的进程 id 绝不会收到信号。
 - **停止。**销毁插件、该席位子智能体的 `agent/disposed` 事件以及驱动离开，都会结束相关的程序。
 
+<a id="accounts-and-limits"></a>
+
 ## 账户与限额
 
 `ctx.agentAccounts` 把每个智能体的登录、套餐和套餐限额窗口保存在 `secrets/external-agents/accounts.json`（权限 0600）。它只保存 `signedIn`、`plan`、每个窗口的 `kind`、`usedPercent`、`resetsAt`、`status`、`seenAt` 和 `source`、提供的模型，以及一次检查最近何时回答、失败或被请求；每条观测都逐字段重建，因此程序回复中的电子邮件、组织、账户 id 或令牌绝不会进入该文件。无法读取的文件按没有数据处理，不会因此拒绝任何东西。运行通过驱动的 `onLimits` 报告数据。限额检查是门控的 `probe`，只在关于该智能体的、`probeTriggers` 所列出的明确操作上运行：它的包刚被添加（没有已保存的条目）、登录完成（`delorun agents login`，或它为下次启动留下的标记）或“立即检查”；单单 Host 启动不检查任何东西，`probeMinIntervalMinutes` 是两次检查之间的下限，不是定时器。重置时间已过的窗口从不拒绝启动。`GET /api/delorunExternalAgents.accounts` 回答任何已批准的设备，且从不启动检查；`POST /api/delorunExternalAgents.refresh` 需要在电脑上进行，或对恰好该次调用的 Face ID 授权（没有通行密钥的手机用 PIN）；任何解锁、代码或批准宽限都不能代替它。`delorun agents status` 通过更新通道或该文件读取同样的数据。该存储在门控和连接都存在时挂载。
+
+<a id="configuration"></a>
 
 ## 配置
 
@@ -50,12 +56,16 @@ kind: "package-bundle"
 
 `@delorun/bundle-local` 插入行 `delorun-external-agents`。同意开启期间，它的 `plugin_manager` 守卫会拒绝模型按名称安装、启用或配置这个包和各智能体包。
 
+<a id="known-limitations"></a>
+
 ## 已知限制
 
 - `maxLivePrograms` 不计入一次性运行，它们由上游的子智能体运行时启动。
 - 限额拒绝可能在套餐升级之后持续到下一次限额检查。
 - 在 Windows 上不记录任何用于清理的内容；子进程所有者的关闭即终止 Job 会随 Host 结束这些程序。
 
+<a id="tests"></a>
+
 ## 测试
 
-[`tests/gate.spec.ts`](tests/gate.spec.ts) 针对 agent-loop testkit 的真实智能体和一个脚本化的驱动，证明启动顺序和每一种拒绝：同意关闭的情形、没有 `reviewSeat` 的席位启动、上限、时间限制、运行规则的转达、spawn 的环境，以及每个结束程序的事件。[`tests/reap.spec.ts`](tests/reap.spec.ts) 在一个假的进程表上证明被复用的进程 id 绝不会收到信号。[`tests/contract.spec.ts`](tests/contract.spec.ts) 证明 `probe` 不接受文件夹和子智能体，[`tests/locate.spec.ts`](tests/locate.spec.ts) 则针对夹具包证明定位器。
+[`tests/gate.spec.ts`](tests/gate.spec.ts) 针对 agent-loop testkit 的真实智能体和一个脚本化的驱动，证明启动顺序和每一种拒绝：同意关闭的情形、没有 `reviewSeat` 的席位启动、上限、时间限制、运行规则的转达、spawn 的环境，以及每个结束程序的事件。[`tests/reap.integration.spec.ts`](tests/reap.integration.spec.ts) 在一个假的进程表上证明被复用的进程 id 绝不会收到信号。[`tests/contract.spec.ts`](tests/contract.spec.ts) 证明 `probe` 不接受文件夹和子智能体，[`tests/locate.spec.ts`](tests/locate.spec.ts) 则针对夹具包证明定位器。

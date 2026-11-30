@@ -18,6 +18,8 @@ kind: "package-bundle"
 - [已知限制](#known-limitations)
 - [测试](#tests)
 
+<a id="contract"></a>
+
 ## 契约
 
 - **加载。**每次打开和限额检查时，驱动都用门控的 `locateCodex` 从 profile 的目录找到启动器。它只接受它测试过的 Codex 版本，即 [`protocol.ts`](src/protocol.ts) 中的 `TESTED_CODEX_VERSION`，它等于上游的包所固定的版本；启动器缺失或版本不同，会在任何东西启动之前以 `ProgramOpenError`（类别 `program`）使打开失败。
@@ -34,6 +36,8 @@ kind: "package-bundle"
 - **Harness 工具。**当席位提供 harness 工具时，驱动在回环 streamable-HTTP MCP 服务器上为该线程提供它们：绑定到 127.0.0.1 和内核选择的端口，使用随机服务器名称（`delorun_<12 hex>`），只回答带有该线程的 bearer 令牌和回环 `Host` 的请求。服务器、它的令牌和 `tool_timeout_sec` 只在 `thread/start` 和 `thread/resume` 上的线程配置中命名；Codex home 之下不写入任何内容，Codex 也不把令牌保存在它的任何文件中。服务器在进程结束时关闭，这会撤销令牌。该条目设置 `default_tools_approval_mode = "approve"`，因此 Codex 不经批准就运行该服务器的工具，其自动审查器也从不评判它们。如果 Codex 仍然询问，只有当提问的类型是 `mcp_tool_call`、指明本线程的服务器和线程，且打开调用的工具是所提供的之一时，驱动才回答；其他任何提问都交给本人。一次调用最多运行 `harnessToolTimeoutSeconds`，如同告知 Codex 的那样；之后驱动中止它，稍后到达的结果被丢弃并记录。
 - **限额。**`probe` 初始化 app-server，读取 `account/read`、`account/rateLimits/read` 和 `model/list`，不打开线程，不发送模型请求，然后关闭进程。运行期间的速率限制快照到达 `onLimits`，线程打开后所提供的模型也到达它。窗口的命名为：300 分钟是 `five_hour`，10080 分钟是 `seven_day`，其他是 `window_<minutes>m`；达到 100 % 或更多的窗口为 `reached`。套餐名称和登录状态被保留；电子邮件和账户 id 被丢弃。没有套餐限额的登录报告无窗口。
 
+<a id="configuration"></a>
+
 ## 配置
 
 | Field | Default | Meaning |
@@ -42,10 +46,14 @@ kind: "package-bundle"
 | `closeWaitSeconds` | 5 | app-server 在输入结束后有多长时间退出，超时则被终止。 |
 | `harnessToolTimeoutSeconds` | 900 | Codex 等待一次 harness 工具调用多久后使该调用失败，设为服务器的 `tool_timeout_sec`。 |
 
+<a id="known-limitations"></a>
+
 ## 已知限制
 
 - Codex 在每次启动时都会更新本人 Codex home 中它自己的状态数据库、日志和模型缓存，与在他们的终端中一样。
 - 沙箱清理看不到在同一运行文件夹中、在 Delorun 之外启动的 Codex：如果它的沙箱在挂载检查与 `rmdir` 之间启动，那里正在运行的命令会失去对 `.git` 的保护。
+
+<a id="tests"></a>
 
 ## 测试
 

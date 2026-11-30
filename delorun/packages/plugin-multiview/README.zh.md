@@ -23,6 +23,8 @@ Multiview 把固定的智能体（队友、子智能体、Claude Code 和 Codex�
 - [限制](#limits)
 - [测试](#tests)
 
+<a id="using-it"></a>
+
 ## 使用方式
 
 - **从智能体列表固定。**“N subagents”列表的每一行都有一个固定按钮。已固定的智能体显示实心图钉，同一个按钮可取消固定。当达到窗格上限，或窗口已没有空间再放一个窗格时，未固定智能体的按钮会被禁用，它的提示和说明会给出原因。
@@ -31,6 +33,8 @@ Multiview 把固定的智能体（队友、子智能体、Claude Code 和 Codex�
 - **布局菜单。**Multiview 显示期间，按钮旁的箭头会打开布局菜单：Main and column、Side by side、Grid、Main on top 和 Reset to default。预设会重新排列窗格，从不关闭任何一个。
 - **交接。**当打开的对话把工作交给队友、子智能体、Claude Code 或 Codex 时，只要还有空闲窗格，新智能体就会自行固定并打开 Multiview。对话打开时已经存在的智能体不会被固定。本人做出的关闭优先于此：只要本人在某个对话中关闭了 Multiview 且此后没有再次打开它，交接仍会固定它的智能体，但会让 Multiview 保持关闭。以任何方式再次打开它（切换按钮、页脚的“Open Multiview”、聚焦命令）都会清除这一状态，于是下一次交接会像以前一样打开它。`autoOpen` 设置仍然决定交接是否打开 Multiview；把它打开并不会覆盖本人的手动关闭。
 - **返回。**Multiview 的打开或关闭是按对话记录的，并且会被保留：打开过 Multiview 的对话，在本人回到它时会再次显示它，页面重新加载后也是如此，对其中一个智能体使用“Open full chat”之后也是如此。用按钮关闭 Multiview 会使它保持关闭，并且会阻止交接再次打开它。
+
+<a id="panes"></a>
 
 ## 窗格
 
@@ -41,6 +45,8 @@ Multiview 是 `conversation.main.body` Slot 中的一个层，该 Slot 包裹主
 - **Stop** 只停止那个对话。**Open full chat** 在主视图中打开该对话，因此原先拥有这个 Multiview 的对话不再显示在屏幕上。**Close** 会移除固定项和窗格，关闭最后一个窗格会回到普通对话。
 - **引用。**只要窗格还在布局中，每个窗格就用 `multiviewPane` 引用来源保留它的对话；引用由层持有，而不是由布局持有，因此拖动窗格、因空间不足而隐藏它，或在手机上翻过它，都不会关闭它的对话。关闭 Multiview 会释放所有引用。窗口小到放不下所有固定项时，会绘制放得下的前几个窗格，并说明有多少个被隐藏；它们仍保持固定。
 - **在手机上。**宽度低于 768 px 时，该层绘制来自 `src/phone` 的分页器，而不是布局：主对话是第一页，每个固定项按固定顺序依次排在后面。一页显示智能体的头部、对话、“Open full chat”和“Stop”按钮，以及回复框上方表示位置的圆点；这些圆点是对 `conversation.input.dock` 的贡献。
+
+<a id="layouts"></a>
 
 ## 布局
 
@@ -62,13 +68,19 @@ Multiview 是 `conversation.main.body` Slot 中的一个层，该 Slot 包裹主
 - **动态效果。** 布局变化只通过变换让每个窗格从旧位置滑到新位置，持续 240 ms，可中断（[`flip.ts`](src/layout/flip.ts)）。减少动态效果会关闭它，而 `mosaicMotion` 为 `reduced` 会为 mosaic 关闭它。
 - **Yours。** 移动窗格（以及调整大小，除非 `saveOn` 为 `move`）会把该排列保存为 `rememberScope` 的 Yours，并使其成为默认值。一条 toast 会说 “Saved as your default layout · Undo”，并为那些作用域指名工作区或对话；Undo 会恢复先前的默认值和对话先前的排列。当 Host 拒绝写入时（已配对的设备无需解锁即可写入这些设置，但仅限电脑的开关或失败的请求仍会拒绝），对话保留该排列，默认值保持原样，toast 会说明这一点，且没有 Undo。Reset to Auto 会清除 studio 和该对话工作区中的 Yours 与默认值。在选择器中选择某个布局也会使它成为新 Multiview 的默认值；已经排列过的对话保留自己的排列，直到本人为它选择。
 
+<a id="settings"></a>
+
 ## 设置
 
 “设置”中有一个 Multiview 页面（`settings.section` `delorun-multiview`，顺序 18，位于 Browser 之后），包含四个分组，每个选项配一句说明，默认布局配缩略图：**Layout**（`defaultLayout`、`mainSide`、`stackStyle`、`mainShare`、`autoColumns`、`mosaicMotion`）、**Your arrangement**（`rememberScope`、`saveOn` 与 Reset to Auto）、**Panes**（`maxPanes`、`minPaneWidth`、`minPaneHeight`、带数值的 `paneGap` 滑块、`compactComposer`）以及 **Behaviour**（`autoOpen`、`reopenOnReturn`、`keepChats`）。页面通过 `configForms` 写入，而 Plugins 页面的行表单编辑同样的字段。studio 与工作区的默认值是 Host 设置，因此 studio 的每台设备都共享它们；某个 chat 属于哪个工作区来自 `ctx.workspaces`。有值的最窄作用域胜出：先是 chat 自己的排列，然后是它所在工作区的，最后是 studio 的。
 
+<a id="keyboard"></a>
+
 ## 键盘
 
 这些命令在 `ctx.shortcuts` 中注册且不带按键，因此本人在“设置”的“键盘”中为它们绑定：`multiview.layout.next` 与 `.previous`、`multiview.focus.left`、`.right`、`.up` 与 `.down`、`multiview.pane.swapMain` 以及 `multiview.main.grow` 与 `.shrink`（[`src/panel/keys.ts`](src/panel/keys.ts)）。它们作用于最近打开的 Multiview，在没有打开时直接放行。它们随附时未绑定，因为在许多键盘上这些移动的每个常规组合键都会在 AltGr 下输入一个字符，或在常见的窗口系统中切换桌面。焦点移动到该方向上最近的窗格；放大与缩小把主对话的比例改变 5 个点，或在 Yours 中改变主对话自身的大小。
+
+<a id="configuration"></a>
 
 ## 配置
 
@@ -95,6 +107,8 @@ Host 行 `delorun-multiview` 有十八个易变字段（[`src/config.ts`](src/co
 | `yours` | `null` | 隐藏：studio 的 Yours 形状。 |
 | `workspaceLayouts` | `{}` | 隐藏：按工作区 id，其 `defaultLayout`、`yours`、`mainSide` 与 `stackStyle`。 |
 
+<a id="contract"></a>
+
 ## 契约
 
 - **Host 一半**（[`src/index.ts`](src/index.ts)）声明 `Config`，不挂载任何东西。设置服务把该行提供给浏览器。
@@ -107,12 +121,16 @@ Host 行 `delorun-multiview` 有十八个易变字段（[`src/config.ts`](src/co
 - **持久化**（[`src/store/persist.ts`](src/store/persist.ts)）是已保存的每个对话状态的唯一所有者，这是 `localStorage` 中的客户端偏好：每个对话一个键（`dsh.multiview.v1.<host>.<chat>`），值为 `{ v: 2, pins, layout, open }`，并且自布局选择器起还有可选的 `arrangement`（该对话所遵循的布局，或 `custom`）、`slots` 和 `shape`（该对话自己的 Yours 副本），自手动关闭起还有可选的 `closedByPerson`；在这些字段之前保存的值会原样加载并保留其布局，版本 1 的记录读作未记录手动关闭的记录。读取时用 zod 验证。不是 JSON、未通过验证、窗格数多于最大的 `maxPanes`（12）、嵌套深度超过这样的布局所能达到的深度，或布局不一致的值，会被丢弃、移除并以警告报告，该对话从没有任何固定项开始。布局中可以有固定项未列出的窗格；存储会把两者对齐。第二个键（`dsh.multiview-index.v1.<host>`）按最近优先列出已保存的对话；保存超出 `keepChats` 的对话会移除最久未用的那些对话的键。阻止 `localStorage` 的浏览器的表现就像没有保存任何东西。没有任何内容到达模型请求，因此不写入会话事件。
 - **文案**有英文和中文（[`src/entry/locales.ts`](src/entry/locales.ts)、[`src/panes/locales.ts`](src/panes/locales.ts) 和 [`src/layout/locales.ts`](src/layout/locales.ts)）；插件页面从 [`locale/`](locale/en.json) 为该行命名。
 
+<a id="limits"></a>
+
 ## 限制
 
 - 智能体弹出面板提供页脚而不是头部，所以已固定的数量和“Pin running”位于页脚，在“Open Multiview”旁边。
 - 固定是按对话进行的。对话的某个智能体所启动的智能体（嵌套行）会固定到顶层对话的 Multiview 中。
 - `reopenOnReturn` 关闭时，打开过 Multiview 的对话会在本人离开它时被关闭，页面加载时发现它是打开的也会关闭。那次关闭是该层自己的，因此不会抑制交接。
 - 手动关闭是按对话的，并一直持续到本人在该对话中再次打开 Multiview。它不是一项设置：`autoOpen` 决定交接是否打开 Multiview，而手动关闭决定它此刻在这个对话中是否打开。
+
+<a id="tests"></a>
 
 ## 测试
 
