@@ -238,7 +238,7 @@ export function gatesFor(base: string): readonly GateCheck[] {
       id: 'gates:brand-names',
       title: 'No old spelling of Delorun, no old npm scope and no upstream name presented as Delorun\'s own in the files Delorun owns',
       command: [TSX, `${GATE_DIR}/brand-names.ts`],
-      inputs: ['delorun/**', '.agents/skills/delorun-*/**', '.agents/notes/**/*-delorun-*', '.github/**', 'README*', 'BRAND_GUIDELINES*', 'CONTRIBUTING*', 'GOVERNANCE.md', 'LICENSE'],
+      inputs: ['delorun/**', '.agents/skills/**', '.agents/notes/**/*-delorun-*', '.github/**', 'README*', 'BRAND_GUIDELINES*', 'CONTRIBUTING*', 'GOVERNANCE.md', 'LICENSE'],
     },
     {
       id: 'gates:dco',

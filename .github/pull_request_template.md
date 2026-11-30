@@ -1,4 +1,4 @@
-<!-- Fill in this description following .agents/skills/dsh-pr-description/SKILL.md. -->
+<!-- Fill in this description following .agents/skills/make-a-change/references/pull-request.md. -->
 
 ## Problem
 

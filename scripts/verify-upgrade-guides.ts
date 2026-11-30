@@ -1,6 +1,6 @@
 /**
  * Enforce the `docs/upgrade-guide/v<version>/<item>/guide.md` layout, metadata,
- * sections, and word ceiling defined by the `dsh-create-upgrade-guide` skill.
+ * sections, and word ceiling defined in `.agents/skills/write-docs/templates/upgrade-guide.md`.
  * With `--base <ref>`, it also rejects guides added since that commit outside the root version's directory.
  * `verify-translation-pairing` owns the Chinese sibling's pairing record.
  * @module scripts/verify-upgrade-guides
@@ -135,7 +135,7 @@ if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
     violations.push(`cannot check guides added since ${values.base ?? ''}: ${error instanceof Error ? error.message : String(error)}`)
   }
   if (violations.length > 0) {
-    process.stderr.write('verify-upgrade-guides: violations found (see .agents/skills/dsh-create-upgrade-guide/SKILL.md):\n')
+    process.stderr.write('verify-upgrade-guides: violations found (see .agents/skills/write-docs/templates/upgrade-guide.md):\n')
     for (const violation of violations) process.stderr.write(`  ${violation}\n`)
     process.exit(1)
   }

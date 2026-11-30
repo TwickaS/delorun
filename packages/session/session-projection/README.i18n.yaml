@@ -16,10 +16,10 @@
   zh: 09388d293f9be9cb
 /deepseek-ai-dsh-session-projection/use-this-package:
   en: 3a15581f0b043e79
-  zh: 302fc8afe8fb45fa
+  zh: a11e84df84e15dc8
 /deepseek-ai-dsh-session-projection/use-this-package/when-to-choose-it:
   en: e16fd6f4fcace77c
-  zh: 4488f7f0b4751ea4
+  zh: ceb437606ce6f119
 /deepseek-ai-dsh-session-projection/use-this-package/define-a-projection-unit:
   en: afeb96d90f91de21
   zh: ceb09b13235bb9f3
@@ -31,13 +31,16 @@
   zh: 1cf3e5c7af5a5203
 /deepseek-ai-dsh-session-projection/use-this-package/deprecated-plugin-compatibility:
   en: bfbeab7e33fc7f8f
-  zh: 74e0b871f1639f14
+  zh: dd2b3e4f7a016908
 /deepseek-ai-dsh-session-projection/use-this-package/persisted-checkpoints:
   en: b8196b8cfcacefac
   zh: 4dd8e04fca04a580
 /deepseek-ai-dsh-session-projection/use-this-package/session-summaries:
-  en: ee868b44413a126f
-  zh: f98c66d8e4da9a72
+  en: 4c1fc4b15314b694
+  zh: 089c87372d3b232d
+/deepseek-ai-dsh-session-projection/use-this-package/rules-for-a-projection:
+  en: acc05e3cff53b16c
+  zh: ec17c3e578c10fb3
 /deepseek-ai-dsh-session-projection/understand-the-implementation:
   en: 3397f58d6f49bfda
   zh: efb85d382e25574d

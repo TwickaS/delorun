@@ -23,7 +23,7 @@ Delorun 修改了上游 DeepSeek Harness 的一些文件。差异台账记录其
 
 ## 台账
 
-台账是 [`delorun/upstream-patches.json`](../../../../upstream-patches.json)，其 [schema](../../../../upstream-patches.schema.json) 描述其结构。Delorun 自有目录之外、与其所固定的上游提交存在差异的每个文件，要么是 `patches` 之下的一条条目，要么被 `rules` 之下的路径规则涵盖。Delorun 自有的目录为 `delorun/`、`.agents/skills/delorun-*/` 技能与 `.agents/notes/**/*-delorun-*` 笔记。这些文件属于 Delorun，而不是上游修改，因此台账不记录它们。
+台账是 [`delorun/upstream-patches.json`](../../../../upstream-patches.json)，其 [schema](../../../../upstream-patches.schema.json) 描述其结构。Delorun 自有目录之外、与其所固定的上游提交存在差异的每个文件，要么是 `patches` 之下的一条条目，要么被 `rules` 之下的路径规则涵盖。Delorun 自有的目录为 `delorun/`、`.agents/skills/` 技能、`.agents/roles/` 角色卡、`.agents/tools/` 工具页与 `.agents/notes/**/*-delorun-*` 笔记。这些文件属于 Delorun，而不是上游修改，因此台账不记录它们。
 
 一条条目指名一个上游文件，附上其类别和修改原因，不论它有多少差异块。每个存在差异的上游源文件都是一条条目，每个其修改移动了某个闸门的文件也是。路径规则以一条原因涵盖一组不是上游源码的文件，例如规格、翻译和文档。上游吸收某项修改时，其条目移入 `retired`，记录吸收它的上游提交及其所含的差异块。退役条目保留在台账中，并在[差异预算](#divergence-budget)中被抵扣。
 
@@ -57,7 +57,7 @@ Delorun 修改了上游 DeepSeek Harness 的一些文件。差异台账记录其
 | `code-refusal-switch` | loader 的 `refuseCode` 选项以及引导对它的转发 | 一个开关，关闭；没有任何 Delorun 组合开启它 |
 | `settings-by-chat` | 配置编辑器的 `edited` 事件（C4）及其 `before-save` hook（C1） | 已发布的 `cli`，它拒绝密钥角色字段的值 |
 | `container-denial-marker` | 标记由环境造成的拒绝的沙箱、shell 和 PTC 字段 | 已发布的限制，位于 C16 开关之后 |
-| `contributor-templates` | The PR description skill's English text, the template's sections and a Receipt of models by role, in place of upstream's AI-DECLARATION block | the repository's pull request template |
+| `contributor-templates` | 指向 Delorun 精简并改名的 agent skill 的链接，以及按路径读取文档模板的脚本 | 仓库的贡献者文档与检查 |
 | `custom-chat-display` | 自定义工作详情模式，以及 chat 渲染器读取的呈现策略 | studio 通道 |
 | `default-workspace-directory` | 首次使用的 Workspace 的、由运营者指名的路径 | 已发布的 `bundle-local` 和 `cli`（`delorun start`），位于 C16 开关之后 |
 | `delorun-launcher` | `runCli` 从启动器获取其参数，并且 CLI 的参数解析器和插件命令被构建为启动器所导入的入口 | 已发布的 `cli` |

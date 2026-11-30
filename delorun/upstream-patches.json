@@ -7,7 +7,7 @@
   },
   "forkOwned": [
     "delorun/",
-    ".agents/skills/delorun-*/",
+    ".agents/skills/",
     ".agents/notes/**/*-delorun-*",
     ".agents/roles/",
     ".agents/tools/"
@@ -3255,12 +3255,6 @@
       "reason": "Reading the source commit in a directory that is not a Git checkout fails with an error that names DSH_CLIENT_COMMIT_HASH instead of git's own message. Offer upstream."
     },
     {
-      "path": ".agents/skills/dsh-pr-description/SKILL.md",
-      "class": "delorun-feature",
-      "feature": "contributor-templates",
-      "reason": "The PR description skill asks for English descriptions in the pull request template's sections, with a Receipt of models by role instead of upstream's AI-DECLARATION block and stage table."
-    },
-    {
       "path": "packages/typert/registry/src/service.ts",
       "class": "generic-fix",
       "feature": "typecheck-strictness",
@@ -3721,6 +3715,240 @@
       "class": "generic-fix",
       "feature": "flock-host-addon",
       "reason": "The addon probe asked for every binary in the platform's prebuilds.json, so on a Linux host without musl-gcc, where build:native-system makes only the glibc addon, the flock addon always looked missing. It now checks only the addon the flock entry loads on this host: bin/system.node on macOS, and the glibc or musl bin/<libc>/system.node by the running Node's libc on Linux. The build fallback ran npm_execpath through Node, which fails when it is pnpm's standalone executable; it now runs it through the shared pnpm invocation helper, Node for a .js, .cjs or .mjs entry and the file itself otherwise, and names npm_execpath when neither starts. Offer upstream."
+    },
+    {
+      "path": ".agents/notes/AGENTS.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/AGENTS.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/architecture/2026-08-23-client-derived-tool-presentation.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/architecture/2026-08-23-client-derived-tool-presentation.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/architecture/2026-08-23-client-derived-tool-presentation.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/architecture/2026-10-29-cua-dev-signing-identity.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/architecture/2026-10-29-cua-dev-signing-identity.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/architecture/2026-10-29-cua-dev-signing-identity.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-07-26-dependencies-over-hand-rolling.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-07-26-dependencies-over-hand-rolling.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-07-26-dependencies-over-hand-rolling.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-07-26-frozen-agent-note-archive.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-07-26-frozen-agent-note-archive.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-07-26-frozen-agent-note-archive.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-08-02-native-github-stacks-and-optional-rebases.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-08-02-native-github-stacks-and-optional-rebases.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-08-02-native-github-stacks-and-optional-rebases.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-08-26-ban-ambiguous-origin-label.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-08-26-ban-ambiguous-origin-label.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/process/2026-08-26-ban-ambiguous-origin-label.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/testing/2026-09-27-spreadsheet-selection-by-keyboard-before-reflow.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/testing/2026-09-27-spreadsheet-selection-by-keyboard-before-reflow.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/implemented/testing/2026-09-27-spreadsheet-selection-by-keyboard-before-reflow.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/architecture/2026-10-09-cordis-cleanup-dependency-lifetimes.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/architecture/2026-10-09-cordis-cleanup-dependency-lifetimes.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/architecture/2026-10-09-cordis-cleanup-dependency-lifetimes.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/process/2026-07-13-human-review-skill-maintenance.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/process/2026-07-13-human-review-skill-maintenance.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/process/2026-07-13-human-review-skill-maintenance.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/process/2026-08-20-audience-first-documentation-quality.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/process/2026-08-20-audience-first-documentation-quality.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/process/2026-08-20-audience-first-documentation-quality.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/testing/2026-06-11-deterministic-and-stress-testing.i18n.yaml",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/testing/2026-06-11-deterministic-and-stress-testing.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": ".agents/notes/proposed/testing/2026-06-11-deterministic-and-stress-testing.zh.md",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Links to the agent skills Delorun renamed or removed (#155) point to their successors; a removed skill is named in text without a link."
+    },
+    {
+      "path": "scripts/gen-translation-brief.ts",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Names the agent skills Delorun renamed (#155): the write-docs skill holds the documentation templates and the translation workflow."
+    },
+    {
+      "path": "scripts/translation-brief.ts",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Names the agent skills Delorun renamed (#155): the write-docs skill holds the documentation templates and the translation workflow."
+    },
+    {
+      "path": "scripts/verify-package-readme-summaries.ts",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Names the agent skills Delorun renamed (#155): the write-docs skill holds the documentation templates and the translation workflow."
+    },
+    {
+      "path": "scripts/verify-upgrade-guides.ts",
+      "class": "delorun-feature",
+      "feature": "contributor-templates",
+      "reason": "Names the agent skills Delorun renamed (#155): the write-docs skill holds the documentation templates and the translation workflow."
     }
   ],
   "retired": []

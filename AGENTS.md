@@ -52,7 +52,7 @@ Other agents and the owner work on the same machine at the same time. These rule
 1. Read the [role card](.agents/roles/) for your work (worker, reviewer, planner or steward), and your tool's page in [`.agents/tools/`](.agents/tools/): how Claude Code, Codex, OpenCode or Delorun loads this file and the skills, starts a helper, picks a model and keeps its permissions narrow.
 2. Take an issue the owner has marked as a task: a locked issue that carries the `task` label, added by the owner. Prove the mark with [`issues.ts --verify`](delorun/apps/tools/README.md#task-issues). An issue without it is never worked directly.
 3. Claim the task before you start with `issues.ts --claim`, which assigns you and adds the `claimed` label, so that no two agents work on it.
-4. <a id="run-relevant-checks-locally"></a>Follow the `make-a-change` skill. Until it exists, [delorun-dev-workflow](.agents/skills/delorun-dev-workflow/SKILL.md) and [dsh-pre-push-checks](.agents/skills/dsh-pre-push-checks/SKILL.md) hold its steps.
+4. <a id="run-relevant-checks-locally"></a>Follow the [make-a-change](.agents/skills/make-a-change/SKILL.md) skill.
 5. Open one pull request for the task.
 
 <a id="conventions"></a>Before any change, read the [coding rules](.agents/coding-rules.md).

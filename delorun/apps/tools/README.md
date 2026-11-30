@@ -245,7 +245,7 @@ The specs in `tests/issues/` run the tool in scratch repositories with a fake `g
 
 [`src/studio-browser.ts`](src/studio-browser.ts) runs a Playwright-style script against a studio on a loopback address, and can record the run to WebM: `node_modules/.bin/tsx delorun/apps/tools/src/studio-browser.ts check` and `... run --url <studio url> --code '<js>' [--record <out.webm>]`.
 The browser tool sits behind the `StudioBrowser` interface in [`src/studio-browser/adapter.ts`](src/studio-browser/adapter.ts); the default adapter, `playwright`, launches the repository's headless Chromium at a chosen viewport and colour scheme, runs steps and scripts and takes screenshots, while the `browse` adapter, chosen with `--adapter browse`, drives the person's own Chrome through the `browse` CLI. [`origin.ts`](src/studio-browser/origin.ts) refuses every non-loopback address with no way to widen it.
-The procedure is the [`delorun-studio-browser`](../../../.agents/skills/delorun-studio-browser/SKILL.md) skill.
+The procedure is the [`check-in-the-studio`](../../../.agents/skills/check-in-the-studio/SKILL.md) skill.
 
 ## The plugin compatibility bench
 
@@ -406,7 +406,7 @@ Reports and logs are under `node_modules/.cache/delorun-checks/`: `report.json` 
 
 The ledger check alone is `pnpm --filter @delorun/tools check`. One gate runs with `node_modules/.bin/tsx delorun/apps/tools/src/checks/gates/<name>.ts`, such as `licence`, and the range gates take `--base <rev>`. The specs run with `node_modules/.bin/vitest run --config delorun/vitest.config.ts`, and this package typechecks with `node_modules/.bin/tsc -p delorun/apps/tools/tsconfig.json --noEmit`.
 
-The [delorun-dev-workflow skill](../../../.agents/skills/delorun-dev-workflow/SKILL.md) states when to run each check.
+The [make-a-change skill](../../../.agents/skills/make-a-change/SKILL.md) states when to run each check.
 
 `~/delorun/code` is one checkout that every session and every lane shares, and a lane's stray write there once emptied `README.md` and broke four checks. A pre-push run from a linked worktree is therefore refused before any check starts while the clone's main worktree, the first entry of `git worktree list`, holds changes to tracked content ([`src/checks/shared-checkout.ts`](src/checks/shared-checkout.ts)). The refusal names the checkout and up to three changed paths, and it sits beside the trunk-narrowing refusal rather than in the gate catalogue, so `DELORUN_PUSH_SKIP` cannot leave it out and a tree pass recorded before the shared checkout was touched cannot cover it. A run inside the main worktree is never refused, because the checks already measure that tree. Untracked files there are named in a note and do not refuse the push: they cannot change what a commit contains, and build residue such as a Python bytecode cache would otherwise stop every push in the clone.
 

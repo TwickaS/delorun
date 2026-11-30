@@ -259,7 +259,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/ap
 
 [`src/studio-browser.ts`](src/studio-browser.ts) 针对回环地址上的 studio 运行 Playwright 风格的脚本，并可把运行录制为 WebM：`node_modules/.bin/tsx delorun/apps/tools/src/studio-browser.ts check` 与 `... run --url <studio url> --code '<js>' [--record <out.webm>]`。
 浏览器工具位于 [`src/studio-browser/adapter.ts`](src/studio-browser/adapter.ts) 中的 `StudioBrowser` 接口之后；默认适配器 `playwright` 会按所选视口和配色方案启动仓库自带的无头 Chromium，运行步骤和脚本并截图，而用 `--adapter browse` 选择的 `browse` 适配器则通过 `browse` CLI 驱动此人自己的 Chrome。[`origin.ts`](src/studio-browser/origin.ts) 拒绝每个非回环地址，且没有办法放宽。
-流程见 [`delorun-studio-browser`](../../../.agents/skills/delorun-studio-browser/SKILL.md) skill。
+流程见 [`check-in-the-studio`](../../../.agents/skills/check-in-the-studio/SKILL.md) skill。
 
 ## 插件兼容性测试台
 
@@ -422,7 +422,7 @@ fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts
 
 单独的台账检查是 `pnpm --filter @delorun/tools check`。一个门禁可用 `node_modules/.bin/tsx delorun/apps/tools/src/checks/gates/<name>.ts` 运行，例如 `licence`，范围门禁接受 `--base <rev>`。规范用 `node_modules/.bin/vitest run --config delorun/vitest.config.ts` 运行，本包用 `node_modules/.bin/tsc -p delorun/apps/tools/tsconfig.json --noEmit` 进行类型检查。
 
-[delorun-dev-workflow skill](../../../.agents/skills/delorun-dev-workflow/SKILL.md) 说明何时运行每个检查。
+[make-a-change skill](../../../.agents/skills/make-a-change/SKILL.md) 说明何时运行每个检查。
 
 `~/delorun/code` 是每个会话和每个 lane 共用的一个检出，而某个 lane 在那里的一次误写曾经清空了 `README.md` 并弄坏了四项检查。因此，当该克隆的主工作树（`git worktree list` 的第一项）持有对受跟踪内容的改动时，从链接工作树发起的 pre-push 运行会在任何检查开始之前被拒绝（[`src/checks/shared-checkout.ts`](src/checks/shared-checkout.ts)）。拒绝信息会指出该检出以及最多三个被改动的路径，它位于主干收窄的拒绝旁边，而不是在门禁目录中，所以 `DELORUN_PUSH_SKIP` 无法把它排除在外，而在共享检出被改动之前记录的树通过也无法覆盖它。在主工作树内进行的运行从不会被拒绝，因为检查本来就测量那棵树。那里的未跟踪文件会在一条说明中列出，不会拒绝推送：它们无法改变提交的内容，否则像 Python 字节码缓存这样的构建残留会让该克隆中的每次推送都停下。
 
