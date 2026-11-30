@@ -18,6 +18,7 @@ import { docker } from './docker.ts'
 import { imageTag, planImage, PREVIOUS_RELEASE_TAG, resolveCommit } from './images.ts'
 import type { ContainerAdditions, Observer, RunContext } from './observer.ts'
 import { imageExists } from './update.ts'
+import { handBackOut, handBackStale, handOverOut, type OutFolder } from './out-folder.ts'
 
 /** What a run needs. */
 export interface RunRequest {
@@ -151,17 +152,61 @@ function baselineDir(outRoot: string): string {
  * @param ctx - the run's facts, for the observers.
  * @param observers - the observers.
  * @param host - `delorun` or `stock`.
- * @returns the box.
+ * @param log - the run's log, for a clean-up that fails.
+ * @returns the box, and the folder to hand back with {@link endRunBox}.
  */
-async function startRunBox(image: string, name: string, runId: string, outDir: string, ctx: RunContext, observers: readonly Observer[], host: 'delorun' | 'stock', secretEnvFile?: string): Promise<{ readonly box: Box, readonly additions: readonly ContainerAdditions[] }> {
+async function startRunBox(image: string, name: string, runId: string, outDir: string, ctx: RunContext, observers: readonly Observer[], host: 'delorun' | 'stock', log: (line: string) => void, secretEnvFile?: string): Promise<{ readonly box: Box, readonly additions: readonly ContainerAdditions[], readonly folder: OutFolder }> {
+  const uid = process.getuid?.() ?? 1000
+  const gid = process.getgid?.() ?? 1000
+  const folder: OutFolder = { outDir, image, runId, group: gid }
   const additions: ContainerAdditions[] = await Promise.all(observers.map(async observer => await observer.prepare(ctx)))
   if (secretEnvFile !== undefined) additions.push({ files: [{ path: '/home/bench/.bench-secrets.env', content: readFileSync(secretEnvFile, 'utf8'), mode: 0o400 }] })
-  const box = await startBox({ name, image, runId, outDir, user: `${String(process.getuid?.() ?? 1000)}:${String(process.getgid?.() ?? 1000)}`, env: { BENCH_HOST: host, BENCH_RUN_ID: runId } }, additions)
-  const setup = await box.script('ctl', ['setup'], { timeoutMs: 600_000 })
-  if (!setup.ok) throw new Error(`setting the host up failed: ${String(setup.output ?? '')}`)
-  const mock = await box.script('ctl', ['mock-start'], { timeoutMs: 60_000 })
-  if (!mock.ok) throw new Error('the mock model did not start')
-  return { box, additions }
+  // Every folder the containers write into exists before the hand-over, so it carries the plugin's group.
+  for (const sub of ['logs', 'shots']) mkdirSync(join(outDir, sub), { recursive: true })
+  let box: Box | undefined
+  try {
+    await handOverOut(folder)
+    box = await startBox({ name, image, runId, outDir, user: `${String(uid)}:${String(gid)}`, env: { BENCH_HOST: host, BENCH_RUN_ID: runId } }, additions)
+    const setup = await box.script('ctl', ['setup'], { timeoutMs: 600_000 })
+    if (!setup.ok) throw new Error(`setting the host up failed: ${String(setup.output ?? '')}`)
+    const mock = await box.script('ctl', ['mock-start'], { timeoutMs: 60_000 })
+    if (!mock.ok) throw new Error('the mock model did not start')
+    return { box, additions, folder }
+  } catch (error) {
+    await endFailedStart(name, box, folder, log)
+    throw error
+  }
+}
+
+/**
+ * Clean up after a start that failed: remove the container by its name when `startBox` failed after `docker run` made
+ * it but before it returned the box, then hand the folder back, logging any failure as {@link endRunBox} does.
+ * @param name - the container's name.
+ * @param box - the container, when `startBox` returned it.
+ * @param folder - the run folder.
+ * @param log - the run's log.
+ * @returns nothing.
+ */
+export async function endFailedStart(name: string, box: Box | undefined, folder: OutFolder, log: (line: string) => void): Promise<void> {
+  await endRunBox(box ?? { remove: async () => { await docker(['rm', '--force', '--volumes', name]) } }, folder, log)
+}
+
+/**
+ * Remove a run's container and hand its folder back. A failure here is logged, never thrown, so it neither replaces
+ * the run's own error nor turns a finished run into a failed one; the folder's marker then stays for
+ * {@link handBackStale}.
+ * @param box - the container.
+ * @param folder - the run folder.
+ * @param log - the run's log.
+ * @returns nothing.
+ */
+export async function endRunBox(box: Pick<Box, 'remove'>, folder: OutFolder, log: (line: string) => void): Promise<void> {
+  try {
+    await box.remove()
+    await handBackOut(folder)
+  } catch (error) {
+    log(`the run folder ${folder.outDir} was not handed back, so the next run hands it back: ${error instanceof Error ? error.message : String(error)}`)
+  }
 }
 
 /**
@@ -195,6 +240,7 @@ export interface BaselineResult {
  */
 export async function runBaseline(request: { readonly repository: string, readonly host: 'delorun' | 'stock', readonly outRoot: string, readonly log: (line: string) => void, readonly commit?: string, readonly force?: boolean, readonly observers?: readonly Observer[] }): Promise<BaselineResult> {
   const image = hostImage(request)
+  await handBackStale({ root: request.outRoot, image, log: request.log })
   const observers = request.observers ?? []
   const path = join(baselineDir(request.outRoot), `${image.replace(/[:/]/g, '_')}.json`)
   if (existsSync(path) && request.force !== true) {
@@ -206,7 +252,7 @@ export async function runBaseline(request: { readonly repository: string, readon
   const outDir = join(request.outRoot, '_baseline', `${new Date().toISOString().replace(/[:.]/g, '-')}-${request.host}`)
   mkdirSync(outDir, { recursive: true, mode: 0o777 })
   const ctx: RunContext = { host: request.host, package: '(none)', outDir, runId, baseline: true, studioPort: 18590, container: `bench-${runId}` }
-  const { box, additions } = await startRunBox(image, `bench-${runId}`, runId, outDir, ctx, observers, request.host)
+  const { box, additions, folder } = await startRunBox(image, `bench-${runId}`, runId, outDir, ctx, observers, request.host, request.log)
   try {
     const marker = additions.map(add => add.testChatMarker).find(each => each !== undefined)
     const state = freshState(box, request.host, { kind: 'npm', spec: '(none)' }, undefined, request.log, { runId, outDir, image, ...(marker === undefined ? {} : { testChatMarker: marker }) })
@@ -224,7 +270,7 @@ export async function runBaseline(request: { readonly repository: string, readon
     writeFileSync(path, `${JSON.stringify(baseline, null, 2)}\n`)
     return { baseline, path }
   } finally {
-    await box.remove()
+    await endRunBox(box, folder, request.log)
   }
 }
 
@@ -247,7 +293,7 @@ export async function runBench(request: RunRequest): Promise<RunResult> {
   const stages: StageResult[] = []
   const notes: string[] = []
   const { baseline } = await runBaseline({ repository: request.repository, host: request.host, outRoot: request.outRoot, log, observers: request.observers, ...(request.commit === undefined ? {} : { commit: request.commit }) })
-  const { box, additions } = await startRunBox(image, `bench-${runId}`, runId, dir, ctx, request.observers, request.host, request.secretEnvFile)
+  const { box, additions, folder } = await startRunBox(image, `bench-${runId}`, runId, dir, ctx, request.observers, request.host, log, request.secretEnvFile)
   try {
     const marker = additions.map(add => add.testChatMarker).find(each => each !== undefined)
     const state = freshState(box, request.host, request.source, request.exercise ?? (existsSync(exercisePath(name)) ? exercisePath(name) : undefined), log, { runId, outDir: dir, image, ...(marker === undefined ? {} : { testChatMarker: marker }) })
@@ -294,7 +340,7 @@ export async function runBench(request: RunRequest): Promise<RunResult> {
     writeFileSync(join(dir, 'card.md'), renderCard(card))
     return { card, dir }
   } finally {
-    await box.remove()
+    await endRunBox(box, folder, log)
     await docker(['volume', 'prune', '-f', '--filter', 'label=delorun.bench=1'])
   }
 }

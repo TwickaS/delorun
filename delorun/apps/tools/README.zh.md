@@ -37,6 +37,7 @@
 - `src/compat-bench/` 是插件兼容性测试台，见下文的插件兼容性测试台一节。
 - `src/network-log.mjs` 是网络 fixture 用的 Node preload：设置 `NODE_OPTIONS="--import <path>"` 与 `DELORUN_NETWORK_LOG` 后，它把进程及其子进程打开的每个 TCP 连接的主机与端口追加写入该文件。
 - `src/git.ts` 为各模块运行 git，并报告退出状态。
+- `src/docker-engine.ts` 判断 Docker 引擎是否为 rootless，供发布的原生构建与兼容性测试台使用。
 - `src/issues/` 把维护者撰写的任务转为 GitHub Issue，证明任务是真实的并处理认领：`task.ts` 包含字段、规则与 Issue 正文，`references.ts` 包含任务可以携带的链接与路径，`labels.ts` 包含标签文件，`verify.ts` 包含证明，`claims.ts` 包含认领及其失效，`settings.ts` 包含所有者与失效时长，`gh.ts` 包含 `gh` 调用，`issues.ts` 为命令行。
 - `src/stack/` 是远程访问与登录测试所用的替身栈：`certificates.ts`（测试授权机构、证书与请求）、`loopback.ts`（回环 HTTPS 服务器与客户端）、`network-guard.ts`、`oidc-provider.ts`、`acme.ts` 与 `caa.ts`、`certificate-transparency.ts`，以及 `index.ts`，后者把它们一并启动；下文的替身栈一节描述它们。
 - `tests/` 包含测试规范。台账规则在临时 git 仓库中运行，`ledger-merge.integration.spec.ts` 还在其中让分支经由合并驱动完成变基。`rehearse/` 在临时目录中构建一个上游仓库及其 fork，并在二者之间预演合并。门禁规范在临时树中为每个门禁植入一处违规，文档规范则在植入违规的 fixture 树上运行上游脚本。`checks.spec.ts` 与 `checks-cache.spec.ts` 覆盖运行器的选择、层级、预算、通过缓存与 `--plan`。`parity/` 在真实仓库与植入违规的 fixture 上覆盖对等检查，并以植入的覆盖层运行上游的 headless 适配器。`stack/` 像 home 那样驱动每个替身，并配有规范端的 ACME 客户端（`acme-client.ts`）与 C14 的依赖方检查（`c14-relying-party.ts`），还在网络守卫下运行整个栈。
@@ -236,7 +237,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/compat-bench/cli.ts board <cards di
 
 通过 `with-slots.ts --disk` 运行镜像构建和运行。一次运行会把 `card.json`、`card.md`、`shots/` 和 `logs/` 写入 `~/.cache/delorun/compat-bench/runs/<package>/<time>-<host>/`。
 
-- **镜像：** `delorun-bench:<commit>`、`delorun-bench-prev:v0.1.0-preview.2.7` 和 `dsh-stock:<version>`，其中 stock 版本是 `delorun/upstream-patches.json` 的 `dsh-v` 引用。每个镜像都包含 Node、mock 模型、Playwright 的 Chromium 以及测试台的容器脚本。测试台启动的每个容器都带有标签 `delorun.bench=1`，丢弃所有能力，禁止新增特权，以调用者自己的用户身份运行并带有内存与进程限制，且只把该次运行的文件夹挂载到 `/out`。`tests/compat-bench/hardening.spec.ts` 对照示例 `docker inspect` 输出检查这些规则，`hardening.docker.spec.ts`（Docker lane）在运行中的容器上证明它们。
+- **镜像：** `delorun-bench:<commit>`、`delorun-bench-prev:v0.1.0-preview.2.7` 和 `dsh-stock:<version>`，其中 stock 版本是 `delorun/upstream-patches.json` 的 `dsh-v` 引用。每个镜像都包含 Node、mock 模型、Playwright 的 Chromium 以及测试台的容器脚本。测试台启动的每个容器都带有标签 `delorun.bench=1`，丢弃所有能力，禁止新增特权，以调用者自己的用户身份运行并带有内存与进程限制，且只把该次运行的文件夹挂载到 `/out`。在 rootless 引擎上，该用户在宿主机上是一个从属 uid，`src/compat-bench/out-folder.ts` 在运行期间把该文件夹交给该用户的组，并在该次运行的容器全部移除后交还给调用者。`tests/compat-bench/hardening.spec.ts` 对照示例 `docker inspect` 输出检查这些规则，`hardening.docker.spec.ts`（Docker lane）在运行中的容器上证明它们。
 - **插件代码只在容器中运行，** 使用 mock 模型且没有模型密钥。`--secret-env-file` 只把指定的值交给 studio 进程。
 - **阶段：** 安装、启动、harness 检查、1440 和 390 px 的截图、功能检查、重启与重新挂载、更新（home 放在运行范围内的 Docker 卷中，来自上一个发布的镜像）、冲突（侧栏、主题令牌和设置，对照无插件基线）、开销（每个方向三次运行，只在数值大且重复时报告）以及卸载。一个阶段是 `pipeline.ts` 中的一个 `Stage`；新增阶段就是一个导出 `Stage` 的文件。
 - **功能检查** 回放 `src/compat-bench/exercises/<package>.js`，即一个异步函数体，它像在 `studio-browser` 中那样接收 Playwright 的 `page`。
