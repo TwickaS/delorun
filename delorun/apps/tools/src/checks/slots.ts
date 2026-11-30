@@ -12,8 +12,7 @@
  * its minimum, and the slots, memory and disk-heavy places held by runs queued behind the head and granted after it began to
  * wait, with this grant, stay within the machine less the head's minimum, memory and disk-heavy place (when it needs one):
  * so the head fits as soon as the runs queued ahead of it, and those already running when it asked, have finished, whatever
- * the runs that started beside it are doing. A disk-heavy request starts beside the head only on a free place that no
- * earlier request waits for.
+ * the runs that started beside it are doing. A disk-heavy request starts beside the head only on a free place.
  * The grant is elastic: the run gets what it asks for up to the free slots, and at most the machine less a reserve of a
  * quarter of the slots, so a small run can always start beside a large one. While another request waits (a later one, an
  * earlier one that does not start, or a run of an old worktree), the slots a grant takes above its minimum also leave a
@@ -49,6 +48,13 @@
  * request is granted or the process ends, never into the request file: an older worktree's reader rejects a request file
  * with a key it does not know and removes it, while it skips every file that starts with neither `req-` nor `held-`. The
  * files of dead processes are removed like the others.
+ *
+ * Each request is marked the same way with the rule by which it starts beside the queue's head: `rule-<pid>.json`
+ * (`{ pid, start, backfill }`, {@link BACKFILL_RULE}), written before the request and removed with it. A run counts on a
+ * later request to start beside the head only when that request carries this rule's mark. A request of older code, which
+ * writes no mark, follows a stricter rule under which it may never start there, so counting on it would keep room for it
+ * that it never takes; it is treated as waiting instead. If it does start, the stricter rule keeps it within the bounds,
+ * and two claims at once are resolved by the later one stepping back.
  * Holders already running are never interrupted, and when the file goes the waiting requests proceed in their normal order.
  * A hold file that is not valid counts as a hold with the reason `hold file unreadable`, so a damaged file fails closed;
  * `run-checks --unhold` removes it. Runs of old worktrees do not read the hold: they take their turn in the previous queue
@@ -158,6 +164,14 @@ export interface SlotNeed {
 const Request = z.strictObject({ pid: z.number().int(), start: z.string().optional(), want: z.number().int().positive(), min: z.number().int().positive(), memoryBytes: z.number().nonnegative(), disk: z.boolean(), priority: z.union([z.literal(0), z.literal(1)]), label: z.string(), since: z.number() })
 // The working directory of a waiting request lives in its own file, so the request file keeps the format older worktrees read.
 const Cwd = z.strictObject({ pid: z.number().int(), start: z.string().optional(), cwd: z.string() })
+// So does the mark of the rule by which the request starts beside the queue's head.
+const Rule = z.strictObject({ pid: z.number().int(), start: z.string().optional(), backfill: z.number().int() })
+
+/**
+ * The rule by which a request of this code starts beside the queue's head, which its `rule-<pid>.json` names: within the
+ * slot, memory and disk-heavy place bounds of `decide`, a disk-heavy request included.
+ */
+export const BACKFILL_RULE = 1
 // `since` is when the run was granted; `requested` is when it asked, its place in the queue.
 const Held = z.strictObject({ pid: z.number().int(), start: z.string().optional(), slots: z.number().int().positive(), memoryBytes: z.number().nonnegative(), disk: z.boolean(), priority: z.union([z.literal(0), z.literal(1)]), label: z.string(), since: z.number(), requested: z.number() })
 
@@ -171,7 +185,12 @@ export type SlotHold = z.infer<typeof Hold>
 export const UNREADABLE_HOLD = 'hold file unreadable'
 
 /** A waiting request, as read from its file. */
-export type SlotRequest = z.infer<typeof Request> & { readonly file: string, readonly cwd?: string }
+export type SlotRequest = z.infer<typeof Request> & {
+  readonly file: string
+  readonly cwd?: string
+  /** Set when the request carries no mark of {@link BACKFILL_RULE}: older code, which `decide` never counts on to start beside the head. */
+  readonly oldRule?: true
+}
 /** A holder, as read from its file. */
 export type SlotHolder = z.infer<typeof Held> & { readonly file: string }
 
@@ -326,27 +345,30 @@ export function readSlots(host: QueueHost, paths: SlotPaths, pressure?: () => Pr
   const waiting: SlotRequest[] = []
   const holders: SlotHolder[] = []
   const directories = new Map<number, string>()
+  const rules = new Map<number, number>()
   // A process is the one that wrote the file when it runs, is not a thread of another process, and started when the file
   // says; a file without a start time counts only for a process that started before the file was last written.
   const holds = (pid: number, path: string, start?: string): boolean => pid === host.pid
     || (host.alive(pid) && !host.isThread(pid) && (start === undefined ? startedBefore(host, pid, fs.modified(path)) : host.startOf(pid) === start))
   for (const file of fs.list(paths.dir)) {
     const path = `${paths.dir}/${file}`
-    const schema = file.startsWith('req-') ? Request : file.startsWith('held-') ? Held : file.startsWith('cwd-') ? Cwd : undefined
+    const schema = file.startsWith('req-') ? Request : file.startsWith('held-') ? Held : file.startsWith('cwd-') ? Cwd : file.startsWith('rule-') ? Rule : undefined
     if (schema === undefined) continue
     const text = fs.read(path)
     if (text === undefined) continue
     const parsed = schema.safeParse(json(text))
     if (parsed.success && holds(parsed.data.pid, path, parsed.data.start)) {
-      if ('cwd' in parsed.data) directories.set(parsed.data.pid, parsed.data.cwd)
+      if ('backfill' in parsed.data) rules.set(parsed.data.pid, parsed.data.backfill)
+      else if ('cwd' in parsed.data) directories.set(parsed.data.pid, parsed.data.cwd)
       else if ('slots' in parsed.data) holders.push({ ...parsed.data, file })
       else waiting.push({ ...parsed.data, file })
     } else if (parsed.success || !file.endsWith('.tmp')) fs.remove(path)
   }
   // A request's working directory comes from the sidecar of the same process; a request without one records none.
+  // A request without this code's rule mark is older code's.
   for (const [index, request] of waiting.entries()) {
     const cwd = directories.get(request.pid)
-    if (cwd !== undefined) waiting[index] = { ...request, cwd }
+    waiting[index] = { ...request, ...cwd === undefined ? {} : { cwd }, ...rules.get(request.pid) === BACKFILL_RULE ? {} : { oldRule: true as const } }
   }
   waiting.sort((a, b) => a.priority - b.priority || a.since - b.since || a.pid - b.pid)
   // A new run holds a ticket in the previous queue too, waiting or held, so an old run keeps its place; it is not an old run.
@@ -437,14 +459,14 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
   const contended = (request: SlotRequest): boolean => nextOf(request) !== undefined || diskAhead !== undefined || state.oldWaiting.length > 0
   // A later request may start beside the blocked head when it fits and the late runs, with this one, leave room for the
   // head's minimum, memory and disk-heavy place; so the head fits as soon as every run queued ahead of it, and every run
-  // that held when it asked, has finished, whatever the later runs are doing. A disk-heavy request also needs a free place
-  // and no earlier request waiting for one.
+  // that held when it asked, has finished, whatever the later runs are doing. A disk-heavy request also needs a free place,
+  // which also means that no earlier request waits for one.
   const backfills = (request: SlotRequest, need: number): boolean => head !== undefined
     && request.min <= slots
     && need <= memory
     && lateSlots + request.min <= budget.slots - head.min
     && lateMemory + need <= budget.memoryBytes - head.need
-    && (!request.disk || (disk > 0 && diskAhead === undefined && lateDisk + 1 <= budget.diskRuns - head.disk))
+    && (!request.disk || (disk > 0 && lateDisk + 1 <= budget.diskRuns - head.disk))
   for (const request of state.waiting) {
     // A request the hold blocks starts nothing while it lasts, so it neither takes slots nor holds back a later request.
     if (state.hold !== undefined && !allowed(state.hold, request.cwd)) continue
@@ -475,7 +497,8 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
       continue
     }
     if (ahead !== undefined) {
-      if (backfills(request, need)) {
+      // A request of older code may never start beside the head, so no room is kept for it (see `BACKFILL_RULE`).
+      if (request.oldRule !== true && backfills(request, need)) {
         slots -= request.min
         memory -= need
         lateSlots += request.min
@@ -539,6 +562,7 @@ export async function takeSlots(host: QueueHost, paths: SlotPaths, budget: SlotB
   const request = `${paths.dir}/req-${stamp}.json`
   const held = `${paths.dir}/held-${String(host.pid)}.json`
   const directory = `${paths.dir}/cwd-${String(host.pid)}.json`
+  const rule = `${paths.dir}/rule-${String(host.pid)}.json`
   const waitingTicket = `${paths.oldQueue}/${stamp}`
   const ticket = `${waitingTicket}.held`
   // The rename replaces the file in one step, so a reader never finds it missing while it is rewritten.
@@ -551,10 +575,11 @@ export async function takeSlots(host: QueueHost, paths: SlotPaths, budget: SlotB
   const asked = { pid: host.pid, ...start === undefined ? {} : { start }, want, min, memoryBytes: demand.memoryBytes, disk: demand.disk, priority: demand.priority, label: demand.label, since }
   // The sidecar is written first, so a reader that finds the request finds its working directory.
   if (demand.cwd !== undefined) write(directory, { pid: host.pid, ...start === undefined ? {} : { start }, cwd: demand.cwd })
+  write(rule, { pid: host.pid, ...start === undefined ? {} : { start }, backfill: BACKFILL_RULE })
   write(request, asked)
   // The same ticket in the previous queue keeps an old run that arrived later behind this one.
   fs.create(waitingTicket, '')
-  host.guard(() => { fs.remove(request); fs.remove(directory); fs.remove(held); fs.remove(shrinkFile(paths, host.pid)); fs.remove(waitingTicket); fs.remove(ticket) })
+  host.guard(() => { fs.remove(request); fs.remove(directory); fs.remove(rule); fs.remove(held); fs.remove(shrinkFile(paths, host.pid)); fs.remove(waitingTicket); fs.remove(ticket) })
   let said: string | undefined
   let lastReport = since
   for (;;) {
@@ -567,6 +592,7 @@ export async function takeSlots(host: QueueHost, paths: SlotPaths, budget: SlotB
       const after = readSlots(host, paths, pressure)
       if (!stepsBack(after, host.pid, budget)) {
         fs.remove(directory)
+        fs.remove(rule)
         fs.rename(waitingTicket, ticket)
         return { slots: decision.slots, memoryBytes: decision.memoryBytes, waitedMs: host.now() - since }
       }
