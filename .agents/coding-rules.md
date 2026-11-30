@@ -30,7 +30,7 @@ Before pushing, follow [make-a-change](skills/make-a-change/SKILL.md); do not me
 - Never default to the full suite or repeat a passing check for commit or push. CI owns exhaustive coverage and the platform matrix; rehearse all locally only by explicit request, for CI diagnosis, or for an irreducibly repository-wide change.
 - `test:coverage`, not `test`, is the CI coverage gate ([why](../docs/testing.md)).
 - Develop with `build:artifacts`; before claiming completion, run `build:check` after the latest `build:artifacts`, or `build` ([layout](../docs/development.md#typescript-project-layout)).
-- **Web browser automation and GIF recording:** launch with `pnpm dsh web --patch apps/web/tests/pin-browse-picker.overlay.yml` to use the [in-page directory picker](../apps/web/tests/pin-browse-picker.overlay.yml); omit this override only when testing native picker behavior explicitly.
+- **Web browser automation:** launch with `pnpm dsh web --patch apps/web/tests/pin-browse-picker.overlay.yml` to use the [in-page directory picker](../apps/web/tests/pin-browse-picker.overlay.yml); omit this override only when testing native picker behavior explicitly.
 
 ### Host sandbox failures
 
@@ -82,8 +82,10 @@ Real-API tests/demos read `DEEPSEEK_API_KEY`, optional `DEEPSEEK_BASE_URL`, and 
 - **Plan unit, e2e, and snapshot coverage** for capability seams, lifecycle paths, and transcript output; include missing snapshot-harness support in the same change.
 - **Both SDKs project the loop.** Agent-loop, session-lifecycle, and `SessionEventMap` changes update the TypeScript and Python SDK expected outputs in the same PR; `pnpm run test` covers neither ([surfaces](../docs/testing.md#when-a-snapshot-test-is-required)).
 - **Branches.** `main` is the trunk and the released line; each task is one branch in its own worktree and reaches `main` by one pull request.
-- **Tasks.** Change only the task's owned paths and use [contracts](../delorun/docs/contracts/README.md) as written; a needed contract change goes to a maintainer. Delegate with [write-a-task](skills/write-a-task/SKILL.md).
-- **Commits** carry a Conventional Commits subject, a DCO `Signed-off-by` (pseudonyms accepted) and a fragment under `delorun/changelog/unreleased/` or a `Changelog: none (<reason>)` trailer ([procedure](skills/make-a-change/SKILL.md#4-commit-to-the-standard)); the root file holds the rules on the `Model:` line, `Co-Authored-By` and session links. Versions stay `0.x` until the maintainers approve `1.0.0`.
+- **Compatibility with stock.** Never remove or rename an upstream export, slot, tool action or public prop; add a deprecated alias instead.
+- **Model-visible additions.** A Delorun addition the model can see sits behind its own validated `Config` switch that defaults to its parity value and is registered in the parity composition's switch registry.
+- **Tasks.** Change only the task's owned paths and use [contracts](../delorun/docs/contracts/README.md) as written; a needed contract change goes to a maintainer. Draft a task with [write-a-task](skills/write-a-task/SKILL.md).
+- **Commits** carry a Conventional Commits subject, a DCO `Signed-off-by` (pseudonyms accepted) and a fragment under `delorun/changelog/unreleased/` or a `Changelog: none (<reason>)` trailer ([procedure](skills/make-a-change/SKILL.md#steps-only-this-repositorys-process-has)); the root file holds the rules on the `Model:` line, `Co-Authored-By` and session links. Versions stay `0.x` until the maintainers approve `1.0.0`.
 - **Choose PR history deliberately.** Split independent changes and fix the introducing PR before propagation. Standalone/stack branches may merge-forward or rebase. Rewrites follow the [conduct rules](../AGENTS.md#conduct-on-a-shared-machine) and abort on remote movement; preserve an in-progress merge-forward checkpoint before taking a newer base ([rationale](notes/implemented/process/2026-08-02-native-github-stacks-and-optional-rebases.md)).
 - **Labels:** one PR `kind/*`, all material `area/*`, and native Issue Type ([taxonomy](notes/implemented/process/2026-08-08-unified-github-label-taxonomy.md)).
 - **PR descriptions:** write and update every PR description with [pull request guide](skills/make-a-change/references/pull-request.md); cite the task it implements.

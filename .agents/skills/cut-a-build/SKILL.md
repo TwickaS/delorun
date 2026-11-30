@@ -9,7 +9,7 @@ The release tooling in `delorun/apps/release` turns a commit into signed, instal
 
 ## What is yours and what is the owner's
 
-You may build a closure, sign a local release into a scratch channel with throwaway keys, run the journey and the rehearsal, and run any cut command with `--dry-run`. Production keys, root ceremonies, signing a published release, publishing, deploying and the owner's own install are the owner's: [ask first](../../../AGENTS.md#rules-no-check-can-enforce), and follow only a runbook the owner approved for that release. The tooling refuses production trust material, and you never pass a key file from a person's own folders. Secrets are never printed or copied ([conduct](../../../AGENTS.md#conduct-on-a-shared-machine)).
+You may build a closure, run the journey and the rehearsal, and run any cut command with `--dry-run`. The rehearsal tools (`local-smoke.ts`, `rehearsal.ts`) sign with keys they generate themselves, for a scratch channel. Any other signing, any real key, production and publishing need the owner first ([rule 6](../../../AGENTS.md#rules-no-check-can-enforce)), and then only a runbook the owner approved for that release applies. The tooling refuses production trust material, and you never pass a key file from a person's own folders. Secrets are never printed or copied ([conduct](../../../AGENTS.md#conduct-on-a-shared-machine)).
 
 ## Before you build
 
@@ -27,7 +27,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts --slots 4 --disk -- \
 
 An inner tool's default is not the caller's. `build-closure.ts` builds every release platform when you name none, while `local-release.ts` and `cut-rc.ts` carry `linux-x64` alone when none is named and pass the list down. Name `--platform` on every call so the build and the signing agree on the platforms, and read the release's `runtime` list before you trust it.
 
-`--artifacts build` (the default of the closure build) builds in a fixed root so paths match on every builder. `--artifacts existing` copies the artifacts already built in the worktree: faster, and the closure then embeds the worktree's paths. That is for a local iteration only. `local-release.ts` refuses it before signing unless `--allow-builder-paths` says it is a local candidate, and a public cut never uses the flag. `node_modules/.bin/tsx delorun/apps/release/scripts/home-path-gate.ts <directory>...` names each file that carries a builder's path.
+`--artifacts build` (the default of the closure build) builds in a fixed root so paths match on every builder. `cut-rc.ts` defaults to `existing` instead, and signing refuses that without `--allow-builder-paths`, so pass `--artifacts build` on every cut and dry run (`cut-nightly.ts` takes only `build`). `--artifacts existing` copies the artifacts already built in the worktree: faster, and the closure then embeds the worktree's paths. That is for a local iteration only. `local-release.ts` refuses it before signing unless `--allow-builder-paths` says it is a local candidate, and a public cut never uses the flag. `node_modules/.bin/tsx delorun/apps/release/scripts/home-path-gate.ts <directory>...` names each file that carries a builder's path.
 
 ## Test what a person does
 

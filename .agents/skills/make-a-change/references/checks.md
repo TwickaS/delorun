@@ -17,7 +17,9 @@ Every behaviour change needs the narrowest test or purpose-built check that fail
 | Provider or agent behaviour | The matching `pnpm run test:e2e` target when credentials exist; never print them |
 | What people see | The user-interface workflow of the [`studio-ux`](../../studio-ux/SKILL.md) skill, with before and after pictures |
 
-Where a recorded session is the input and the expected output, [`snapshots/AGENTS.md`](../../../../snapshots/AGENTS.md) says where the test lives. [docs/testing.md](../../../../docs/testing.md) owns the test policy.
+Place a test by what it checks. A recorded-session round trip, where the recorded Session is replay input and the expected output is persisted, lives under top-level `snapshots/`; [`snapshots/AGENTS.md`](../../../../snapshots/AGENTS.md) says how. ARIA, geometry, generator, CLI and unit expectations without that round trip stay beside their owning test under `tests/expected/`, not in `snapshots/`. Cross-package behaviour of a shipped profile belongs under `apps/cli/tests/profiles/`. [docs/testing.md](../../../../docs/testing.md) owns the test policy.
+
+An unbuilt remote-mock `any` is a local fallback, not evidence: run `pnpm run typecheck` before you hand off a change to a Remote or its mock, and rebuild missing or stale generated declarations before you diagnose the errors left.
 
 ## The test lanes
 
@@ -27,6 +29,8 @@ Where a recorded session is the input and the expected output, [`snapshots/AGENT
 | `tests:fork:integration` | Delorun's `*.integration.spec.ts` specs, which start processes or write real file trees, after `tests:fork`, at 60 s per test on at most 4 workers | its packages or their dependencies change |
 | `tests:snapshots` | upstream's recorded-session replay | upstream-owned code changes, in the merge tier |
 | `tests:upstream-changed` | the specs of changed upstream packages and their direct dependents | an upstream package changes |
+
+Pass Vitest file and name filters straight after the script name with `pnpm run`; a standalone `--` reaches Vitest and can disable `-t` filtering. Do not use `--passWithNoTests`. When the owning tests are unclear, `pnpm exec vitest related <files> --run` finds candidates; read the selected tests before you treat the run as evidence, because it cannot see behaviour reached only through configuration, subprocesses, workers or built artifacts.
 
 Run one Delorun spec with `pnpm exec vitest run --config delorun/vitest.config.ts <spec>`; the root Vitest configuration does not include Delorun's specs, and a bare `vitest` can find a different pnpm than the workspace's. Integration specs and session readers load built `lib/`, so `--only build:delorun` rebuilds it first; a spec never builds a package itself.
 
@@ -46,7 +50,7 @@ pnpm exec vitest run packages/<group>/<package>/tests/<behaviour>.spec.ts --cove
 
 ## Skip a check
 
-`DELORUN_PUSH_SKIP=<check or group>,… git push` leaves checks out of the pre-push gate. Use it only for a check whose failure has an entry in [`harness-feedback.md`](../../../../delorun/docs/reference/harness-feedback.md) with its reason and the work that will fix it, and name the skipped check in the pull request.
+`DELORUN_PUSH_SKIP=<check or group>,… git push` names checks that a push leaves to a later tier. It is not a hook skip. Use it only when the task or the person running the work says so, and only for a check whose failure has an entry in [`harness-feedback.md`](../../../../delorun/docs/reference/harness-feedback.md) with its reason and the work that will fix it. Record why in the pull request and name the skipped check. When a hook blocks you, fix the cause or stop and report ([conduct](../../../../AGENTS.md#conduct-on-a-shared-machine)).
 
 ## Tiers
 

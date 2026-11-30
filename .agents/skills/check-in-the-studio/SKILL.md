@@ -18,9 +18,10 @@ Never point the studio you test at the home of a person's own install. `DELORUN_
 
 Then:
 
-1. Build what a studio from source needs: `pnpm run build:artifacts`, then `pnpm --filter "./delorun/packages/*" run build`. Without the second, the Delorun plugins fail to import and the studio starts without its sidebar, settings and onboarding. Run both [through the queue](../share-the-machine/SKILL.md) with `--disk`.
-2. Set the home up without questions on a free port: `delorun setup --yes --port <n>`, or give the answers with `--config <file>`. From source, `node --import tsx/esm delorun/apps/cli/src/bin.ts <command>` runs each `delorun` command in this list.
-3. Start it with `delorun start --foreground` and print the one-time sign-in link with `delorun open --print`. The link signs in once and belongs to the scratch home only; never paste it into a log, a pull request or a message.
+1. Once per machine, install the browser the `playwright` adapter drives: `pnpm exec playwright install chromium`. `studio-browser.ts check` reports when it is missing.
+2. Build what a studio from source needs: `pnpm run build:artifacts`, then `pnpm --filter "./delorun/packages/*" run build`. Without the second, the Delorun plugins fail to import and the studio starts without its sidebar, settings and onboarding. Run both [through the queue](../share-the-machine/SKILL.md) with `--disk`.
+3. Set the home up without questions on a free port: `delorun setup --yes --port <n>`, or give the answers with `--config <file>`. From source, `node --import tsx/esm delorun/apps/cli/src/bin.ts <command>` runs each `delorun` command in this list.
+4. Start it with `delorun start --foreground` and print the one-time sign-in link with `delorun open --print`. The link signs in once and belongs to the scratch home only; never paste it into a log, a pull request or a message.
 
 The [demonstration home](../../../delorun/apps/tools/README.md#the-demonstration-home-and-the-pictures) builds a home with invented chats and projects for the product's pictures, and says how to serve it with no model key and no outside request.
 

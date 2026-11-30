@@ -5,7 +5,7 @@ description: "Use when running builds, checks or tests for Delorun work toward `
 
 # Share the machine
 
-Other agents and the owner work on this machine while you do. Heavy commands wait their turn in one queue, and the [conduct rules for a shared machine](../../../AGENTS.md#conduct-on-a-shared-machine) hold whatever this skill says: no `sudo`, no stopping processes by a name pattern, no `git stash`, no scripts in a scratch folder. The queue's full rules are in the [tools README](../../../delorun/apps/tools/README.md#local-checks); this skill is how to live with it.
+Other agents and the owner work on this machine while you do. Heavy commands wait their turn in one queue, and the [conduct rules for a shared machine](../../../AGENTS.md#conduct-on-a-shared-machine) hold whatever this skill says. The queue's full rules are in the [tools README](../../../delorun/apps/tools/README.md#local-checks); this skill is how to live with it.
 
 ## Put every heavy command through the queue
 
@@ -35,13 +35,13 @@ node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --unhold
 
 Every request waits with `machine held: <reason>` unless it runs inside an allowed worktree (repeat `--allow`). Holders already running are not interrupted. Write the reason so a waiting agent can tell whose hold it is and what ends it.
 
-A message reaches an agent running in another process only between its tool calls; a hold it took can outlive the message asking it to stop, so stop it by process id. List the process ids first (`ps -eo pid,etime,args` and read the result), stop the one that runs the work by its id, and lift the hold with `--unhold` once the person who asked for it, or the lead, agrees. Never match by a name pattern.
+A message reaches an agent running in another process only between its tool calls; a hold it took can outlive the message asking it to stop, so stop it by process id. List the process ids first (`ps -eo pid,etime,args` and read the result), stop the one that runs the work by its id, and lift the hold with `--unhold` once the person who asked for it, or the person who runs the work, agrees. Never match by a name pattern.
 
 ## A stuck queue
 
 The check queue has no liveness check: a hung spec can hold slots for a long time, and a changed budget can leave a stale slot file behind. The queue removes the files of a dead process by itself, but not the files of a live one that has stopped making progress, and a file written under an older budget keeps its old figures.
 
-When a run waits far longer than the holders in `--queue` explain, compare each holder's age with the checks it runs. Open its log under `node_modules/.cache/delorun-checks/logs/`. If the process id is alive and the log has not moved, tell the lead or the owner with the holder's id, its age and the log's last line. Do not delete another run's slot files, and do not stop its process unless the person who owns the run, or the owner, asks. A budget change that strands a file is the owner's to clear.
+When a run waits far longer than the holders in `--queue` explain, compare each holder's age with the checks it runs. Open its log under `node_modules/.cache/delorun-checks/logs/`. If the process id is alive and the log has not moved, tell the person who runs the work, or the owner, with the holder's id, its age and the log's last line. Do not delete another run's slot files, and do not stop its process unless the person who owns the run, or the owner, asks. A budget change that strands a file is the owner's to clear.
 
 ## Shell start-up changes reach later processes only
 

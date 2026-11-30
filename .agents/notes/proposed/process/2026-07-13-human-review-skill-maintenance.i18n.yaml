@@ -2,39 +2,39 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-07-13-human-review-skill-maintenance.md
-/agent-note-periodic-human-review-maintenance-for-review-a-change:
-  en: 33c1afd5852b8763
-  zh: 5e9da7c303872f33
-/agent-note-periodic-human-review-maintenance-for-review-a-change/problem:
-  en: a024669110de5697
-  zh: eebe0ebbfe0b6a9d
-/agent-note-periodic-human-review-maintenance-for-review-a-change/proposal:
-  en: efd32ab9d37f3eb3
-  zh: 1a160df55ba92f7b
-/agent-note-periodic-human-review-maintenance-for-review-a-change/proposal/acquisition-contract:
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review:
+  en: 7c3dc085ce13a5e9
+  zh: e24659d5088e7e46
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/problem:
+  en: 7525ad5821b12c44
+  zh: 7daef3ed8aa176e9
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal:
+  en: 6dbde90b9fe77b67
+  zh: e439353ae11b115d
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/acquisition-contract:
   en: a95dea3f6b37af6f
   zh: 29cfc8f03a8b487b
-/agent-note-periodic-human-review-maintenance-for-review-a-change/proposal/adoption-evidence:
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/adoption-evidence:
   en: f61dfd9e11b1e5a5
   zh: c87f245097c39fc7
-/agent-note-periodic-human-review-maintenance-for-review-a-change/proposal/dual-reviewer-classification-and-drafting:
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/dual-reviewer-classification-and-drafting:
   en: fe1f6987e5a7d4f7
   zh: 74d990935316e69b
-/agent-note-periodic-human-review-maintenance-for-review-a-change/proposal/reviewer-adapter-protocol:
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/reviewer-adapter-protocol:
   en: baa824361e643e80
   zh: 15d5efb0a1ca2c11
-/agent-note-periodic-human-review-maintenance-for-review-a-change/proposal/promotion-contract:
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/promotion-contract:
   en: dd6810cf423430bc
   zh: 0c81e470f64af150
-/agent-note-periodic-human-review-maintenance-for-review-a-change/proposal/where-the-mechanism-lives:
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/proposal/where-the-mechanism-lives:
   en: 2f9ffbf8619445a9
   zh: 1dd0144e9a00d8fe
-/agent-note-periodic-human-review-maintenance-for-review-a-change/alternatives-considered:
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/alternatives-considered:
   en: 1673a2138ddd34c2
   zh: 81c91a50ea0703d6
-/agent-note-periodic-human-review-maintenance-for-review-a-change/acceptance-criteria:
-  en: a4a6ad6ac87aa725
-  zh: b2b0e30b74f1d321
-/agent-note-periodic-human-review-maintenance-for-review-a-change/risks:
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/acceptance-criteria:
+  en: a9354faa1dc793a3
+  zh: f0b8da665facaecc
+/agent-note-periodic-human-review-maintenance-for-dsh-code-review/risks:
   en: b26ffb43c1c35b3a
   zh: c2c8b81a8317cd55

@@ -35,7 +35,7 @@ What makes a task finishable in one pass:
 - **Commands that prove it.** Acceptance is a command and the result it must show, such as a named spec file passing, not "tests pass".
 - **What not to touch.** The owned paths, plus anything nearby that looks related and is not part of the task.
 - **Security notes.** For a change at a trust boundary, name the boundary and the denial cases the change must add.
-- **Documentation.** Name the pages and READMEs the change updates, and the changelog fragment or `Changelog: none` trailer it carries.
+- **Documentation.** Name the pages and READMEs the change updates, with each page's Chinese pair (`.zh.md`) kept in step, and the changelog fragment or `Changelog: none` trailer it carries.
 - **No overlap.** Tasks meant to run at the same time do not share owned paths.
 - **Grouped by feature.** A task that re-applies edits lists them by feature, not by file, because edits of one feature in different files depend on each other.
 

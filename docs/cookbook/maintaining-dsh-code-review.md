@@ -1,8 +1,8 @@
-# Maintaining the review-a-change skill
+# Maintaining the dsh-code-review skill
 
 English | [中文](maintaining-dsh-code-review.zh.md)
 
-The [`review-a-change`](../../.agents/skills/review-a-change/SKILL.md) skill is kept current by a single designated operator running a private periodic maintenance tool. This cookbook is the entry point for that operator — and for anyone taking over the role — and for repo contributors who want to understand why skill updates arrive as small periodic PRs rather than one-off audits. The workflow itself is specified in the [human-review skill-maintenance Agent Note](../../.agents/notes/proposed/process/2026-07-13-human-review-skill-maintenance.md).
+Upstream's `dsh-code-review` skill is kept current by a single designated operator running a private periodic maintenance tool. This cookbook is the entry point for that operator — and for anyone taking over the role — and for repo contributors who want to understand why skill updates arrive as small periodic PRs rather than one-off audits. The workflow itself is specified in the [human-review skill-maintenance Agent Note](../../.agents/notes/proposed/process/2026-07-13-human-review-skill-maintenance.md). Delorun replaced that skill with [`review-a-change`](../../.agents/skills/review-a-change/SKILL.md), which this tool does not maintain.
 
 ## What the maintainer receives
 
