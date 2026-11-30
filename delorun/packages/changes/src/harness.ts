@@ -270,6 +270,25 @@ function appFiles(signed: SignedRuntime): Map<string, SignedFile> {
 }
 
 /**
+ * The build outputs the writable copy omits: source maps (`.map`), type declarations (`.d.ts`, `.d.mts`, `.d.cts`),
+ * WebAssembly modules (`.wasm`), and shared libraries and Windows executables (`.so` with any version suffix, `.dylib`,
+ * `.dll`, `.exe`). Node addons (`.node`) stay, so a build run in the copy can load its own.
+ */
+const OMITTED_FROM_COPY = /(?:\.map|\.d\.[cm]?ts|\.wasm|\.so(?:\.\d+)*|\.dylib|\.dll|\.exe)$/iu
+
+/**
+ * Whether the writable copy omits a signed file: a build output a person does not edit ({@link OMITTED_FROM_COPY}),
+ * which keeps the copy of a full release within the limits of its scan. The copy still holds an omitted path whose
+ * approved content the record holds, and the person may put an omitted file in the copy, where it is read and compared
+ * as any other; a start runs every unedited signed file, omitted or not, from the installation.
+ * @param path - the file, relative to the runtime, under `app/`.
+ * @returns whether the copy omits it.
+ */
+export function harnessCopyOmits(path: string): boolean {
+  return OMITTED_FROM_COPY.test(path)
+}
+
+/**
  * What the runtime runs for a path.
  * @param home - the Delorun home.
  * @param record - the runtime's harness record.
@@ -357,9 +376,9 @@ export async function pathExists(path: string): Promise<boolean> {
 
 /**
  * Create the person's writable copy of the running runtime's `app/` directory, unless it exists: a copy of the signed
- * installation's `app/` with the record's approved files in place and its removed ones absent, never a link to the
- * installation. Files are 0600, executable ones 0700, directories 0700. Every signed byte is checked against the
- * verified list as it is read.
+ * installation's `app/` without the build outputs it omits ({@link harnessCopyOmits}), with the record's approved files
+ * in place and its removed ones absent, never a link to the installation. Files are 0600, executable ones 0700,
+ * directories 0700. Every signed byte is checked against the verified list as it is read.
  * @param ctx - the runtime.
  * @param presence - proof that the person is at their computer.
  * @returns the copy's `app/` directory and whether this call created it.
@@ -394,7 +413,7 @@ export async function createHarnessCopy(ctx: HarnessContext, presence: AtCompute
  */
 export async function checkHarnessCopySize(home: string, runtime: string, signed: SignedRuntime, record: HarnessRecord, limits: ScanLimits): Promise<void> {
   const sizes = new Map<string, number>()
-  for (const file of appFiles(signed).values()) if (!Object.hasOwn(record.files, file.path)) sizes.set(file.path, file.length)
+  for (const file of appFiles(signed).values()) if (!Object.hasOwn(record.files, file.path) && !harnessCopyOmits(file.path)) sizes.set(file.path, file.length)
   for (const [path, approved] of Object.entries(record.files)) {
     const content = await fileContentOf(home, approved.version)
     if (content !== undefined) sizes.set(path, content.size)
@@ -412,8 +431,9 @@ export async function checkHarnessCopySize(home: string, runtime: string, signed
 }
 
 /**
- * Write a runtime's writable copy where none exists: the signed installation's `app/` files with the record's approved
- * files in place and its removed ones absent, staged and renamed into `changes/harness/<runtime>/copy/`. The copy
+ * Write a runtime's writable copy where none exists: the signed installation's `app/` files but the build outputs it
+ * omits ({@link harnessCopyOmits}), with the record's approved files in place and its removed ones absent, staged and
+ * renamed into `changes/harness/<runtime>/copy/`. The copy
  * changes nothing a start runs; its files become changes only when the person applies them. The caller holds
  * {@link withHarnessLock}; {@link createHarnessCopy} and an update's carry ([harness merge](./harness-merge.ts)) call it.
  * @param home - the Delorun home.
@@ -432,7 +452,7 @@ export async function writeHarnessCopy(home: string, runtime: string, signed: Si
   await mkdir(staging, { mode: PRIVATE_DIR_MODE })
   try {
     for (const file of appFiles(signed).values()) {
-      if (Object.hasOwn(record.files, file.path)) continue
+      if (Object.hasOwn(record.files, file.path) || harnessCopyOmits(file.path)) continue
       await writeCopyFile(join(staging, ...file.path.split('/')), await readSignedFile(signed, file), file.executable)
     }
     for (const [path, approved] of Object.entries(record.files)) await putInCopy(home, staging, path, approved.version)
@@ -467,7 +487,8 @@ export interface HarnessReadOptions {
 }
 
 /**
- * Compute the pending changes of the running runtime's copy. Nothing is stored or logged.
+ * Compute the pending changes of the running runtime's copy. Nothing is stored or logged. A signed file the copy omits
+ * ({@link harnessCopyOmits}) is a change only when the copy holds it or the record holds approved content for it.
  * @param ctx - the runtime.
  * @param options - whether the scan cache is used.
  * @returns the changes with where their bytes come from, the skipped entries and the files kept beside.
@@ -488,7 +509,8 @@ async function locatePending(ctx: HarnessContext, options: HarnessReadOptions = 
   }
   const record = await readHarnessRecord(ctx.home, ctx.runtime)
   const signed = appFiles(await ctx.signed())
-  const expectedPaths = [...signed.keys()].filter(path => !Object.hasOwn(record.files, path))
+  // The copy is written without the files it omits, so their absence is no change.
+  const expectedPaths = [...signed.keys()].filter(path => !Object.hasOwn(record.files, path) && !harnessCopyOmits(path))
   for (const path of Object.keys(record.files)) expectedPaths.push(path)
   const skippedPaths = new Set(skipped)
   // The copy's files come from its scan in path order, so only the paths it lacks are sorted in.
@@ -603,8 +625,11 @@ async function locateNamed(ctx: HarnessContext, id: ChangeId): Promise<Located |
   }
   if (scanned === undefined || scanned.kind === 'skipped') return undefined
   const record = await readHarnessRecord(ctx.home, ctx.runtime)
+  const copied = scanned.kind === 'file' ? scanned.file : undefined
+  // As the whole copy's read: a file the copy omits is no change while the copy lacks it and the record holds nothing for it.
+  if (copied === undefined && !Object.hasOwn(record.files, path) && harnessCopyOmits(path)) return undefined
   const signed = appFiles(await ctx.signed())
-  const change = locatedOf(ctx, path, await expectedOf(ctx.home, record, signed, path), scanned.kind === 'file' ? scanned.file : undefined)
+  const change = locatedOf(ctx, path, await expectedOf(ctx.home, record, signed, path), copied)
   return change?.id === id ? change : undefined
 }
 

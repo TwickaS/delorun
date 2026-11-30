@@ -8,11 +8,15 @@
  * when it was built with `--artifacts existing`, whose client carries the worktree build's title). A second spec starts the
  * Host as the home process and requests the studio's index on loopback. A third runs `--version` and one command of each
  * top-level command `delorun --help` lists, with neither pnpm nor git on `PATH`, so a module the closure does not carry
- * or a command that crashes instead of refusing fails it.
+ * or a command that crashes instead of refusing fails it. A fourth counts, from the closure's signed file list, the copy
+ * `delorun changes edit-harness` makes of it, so a release that outgrows the limits of the copy's scan fails here rather
+ * than in a person's install.
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { checkHarnessCopySize, CONTENT_LIMITS, HARNESS_RECORD_SCHEMA, type HarnessRecord } from '@delorun/changes'
+import type { RuntimeFileList, SignedEnvelope } from '@delorun/contract-release-manifest'
 import { describe, expect, it } from 'vitest'
 import { readRecipe } from '../../src/closure/config.ts'
 import { scratch } from '../support.ts'
@@ -279,5 +283,16 @@ describe.runIf(ARCHIVE !== undefined)('an extracted runtime closure', { timeout:
     const setup = spawnSync(join(extracted, 'node/bin/node'), [join(extracted, 'app/node_modules/@delorun/cli/src/bin.js'), 'setup', '--yes'], { cwd: root, env, encoding: 'utf8', timeout: 300_000 })
     expect(setup.status, `signal ${String(setup.signal)}: ${setup.stderr}`).not.toBe(0)
     expect(`${setup.stdout}${setup.stderr}`).toContain('@delorun/bundle-local')
+  })
+
+  it('fits the copy delorun changes edit-harness makes of it within the limits of the copy\'s scan', async (test) => {
+    // `build-closure.ts` writes the signed file list beside the archive, as a release carries it.
+    const list = JSON.parse(readFileSync(ARCHIVE!.replace(/\.tar\.gz$/u, '.files.json'), 'utf8')) as SignedEnvelope<RuntimeFileList>
+    const { version } = list.signed
+    const home = scratch(test, 'delorun-closure-copy-')
+    const signed = { directory: join(home, 'runtimes', version), files: list.signed.files.map(file => ({ path: file.path, length: file.length, sha256: file.sha256, executable: file.mode === '0755' })) }
+    const record: HarnessRecord = { schema: HARNESS_RECORD_SCHEMA, runtime: version, files: {} }
+    // A fresh install's copy: no approved file, so nothing is read from the home.
+    await expect(checkHarnessCopySize(home, version, signed, record, CONTENT_LIMITS)).resolves.toBeUndefined()
   })
 })
