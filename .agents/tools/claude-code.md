@@ -42,15 +42,15 @@ The effort levels are `low`, `medium`, `high`, `xhigh` and `max`. The `effortLev
 ## What stays forbidden
 
 - Never use the mode that skips permission checks: `bypassPermissions`, `--dangerously-skip-permissions` or `--allow-dangerously-skip-permissions`.
-- Never skip a git hook: no `--no-verify`, no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.
-- Never force-push, in any form (`--force`, `--force-with-lease`, `-f`), and never push to the main branch.
+- Never skip a git hook: no `--no-verify`, no `git commit -n` (its short form), no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.
+- Never force-push or delete a branch, in any form: no `--force`, `--force-with-lease` or `-f`, no `+<branch>` refspec (a force push) and no `:<branch>` refspec (a delete). Never push to the main branch.
 - Never merge: no `gh pr merge` and no merge through the web page. A maintainer merges.
 
 ## Permissions
 
-The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command, and deny the forbidden ones above.
+The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command, and deny the forbidden ones above.
 
-In the default mode Claude Code asks before each command. Allow each command above as a `Bash` rule, in `permissions.allow` of `.claude/settings.local.json` or with `--allowedTools`, such as `Bash(git commit *)` and `Bash(git push origin *)`. Put the forbidden commands in `permissions.deny`, such as `Bash(git push *--force*)`, `Bash(git push * -f*)`, `Bash(git * --no-verify*)` and `Bash(gh pr merge *)`: a deny rule wins over every allow rule and holds in every mode. A rule matches the command as written, so `Bash(git push *)` does not match `git -C . push`. Give a long check or a push a long timeout, or run it in the background.
+In the default mode Claude Code asks before each command. Allow each command above as a `Bash` rule, in `permissions.allow` of `.claude/settings.local.json` or with `--allowedTools`, such as `Bash(git commit *)` and `Bash(git push origin *)`. Because those allows also match forbidden forms, put the forbidden commands in `permissions.deny`: `Bash(git commit -n*)`, `Bash(git commit * -n*)`, `Bash(git * --no-verify*)`, `Bash(git push *--force*)`, `Bash(git push * -f*)`, `Bash(git push * +*)`, `Bash(git push *:*)`, `Bash(git push origin main *)` and `Bash(gh pr merge *)`. A deny rule wins over every allow rule and holds in every mode. A rule matches the command as written, so `Bash(git push *)` does not match `git -C . push`. Give a long check or a push a long timeout, or run it in the background.
 
 ## From a task to a merged pull request
 
@@ -64,7 +64,7 @@ In the default mode Claude Code asks before each command. Allow each command abo
 
 ## Running with no person
 
-`claude -p "<prompt>" --permission-mode dontAsk --allowedTools "Edit,Write,Bash(git commit *),…"` runs one prompt with no person. `dontAsk` refuses every call that would otherwise ask, so only the reads and the tools and commands you list run; list `Edit` and `Write` with the commands above. (`acceptEdits` instead accepts file edits in the working folders without listing them; pair it with the same `--allowedTools`.) The deny rules above still hold. `-p` loads `CLAUDE.md` and the skills as a session does; `--bare` skips them, so do not use it here.
+`claude -p "<prompt>" --permission-mode dontAsk --allowedTools "Edit,Write,Bash(git commit *),…"` runs one prompt with no person. `dontAsk` refuses every call that would otherwise ask, so only the reads and the tools and commands you list run; list `Edit` and `Write` with the commands above. `acceptEdits` instead accepts file edits without listing them, and also runs `mkdir`, `touch`, `rm`, `rmdir`, `mv`, `cp` and `sed` on paths in the working folders without asking; pair it with the same `--allowedTools`. The deny rules above still hold. Start the run in a worktree prepared beforehand (steps 2 and 3 of the loop), because `git worktree add ../<short-name>` writes outside the working folder and nobody can approve it. `-p` loads `CLAUDE.md` and the skills as a session does; `--bare` skips them, so do not use it here.
 
 ## Sources
 

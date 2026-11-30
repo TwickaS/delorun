@@ -39,14 +39,14 @@ Delorun runs whichever provider the person sets up, local models included; these
 
 ## What stays forbidden
 
-- Never use full access: no Full access preset (`danger-full-access`) and no `delorun workspace full-access <folder> on` for this loop.
-- Never skip a git hook: no `--no-verify`, no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.
-- Never force-push, in any form (`--force`, `--force-with-lease`, `-f`), and never push to the main branch.
+- Never use full access: no Full access preset (`--permission-mode danger-full-access`), no `--permission-mode auto`, which is full-access execution with no file sandbox, and no `delorun workspace full-access <folder> on` for this loop.
+- Never skip a git hook: no `--no-verify`, no `git commit -n` (its short form), no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.
+- Never force-push or delete a branch, in any form: no `--force`, `--force-with-lease` or `-f`, no `+<branch>` refspec (a force push) and no `:<branch>` refspec (a delete). Never push to the main branch.
 - Never merge: no `gh pr merge` and no merge through the web page. A maintainer merges.
 
 ## Permissions
 
-The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command, and deny the forbidden ones above.
+The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command, and deny the forbidden ones above.
 
 Run the loop under the Workspace Write preset, which new workspaces start on: commands write only inside the workspace, and Delorun asks before anything beyond it. A worktree keeps its git metadata in the main clone's `.git` folder, outside the workspace, so `git commit` asks; approve it, checking each command against the list above.
 
@@ -62,7 +62,7 @@ Run the loop under the Workspace Write preset, which new workspaces start on: co
 
 ## Running with no person
 
-`delorun headless --permission-mode workspace-write --add-dir <main clone>/.git "<task>"` answers one task and exits under the same protections. Workspace Write is enough for the loop, and `--add-dir` lets it write the shared git metadata of a worktree. With no one to answer, a request that would ask is refused; `--approval-policy never` refuses every such request outright, before anything could answer it. Full access is not for this loop, and headless refuses it in a folder without a full-access grant. The command needs a DeepSeek key in `DEEPSEEK_API_KEY` or from `delorun setup key`.
+`delorun headless --permission-mode workspace-write --add-dir <main clone>/.git "<task>"` answers one task and exits under the same protections. Workspace Write is enough for the loop, and `--add-dir` lets it write the shared git metadata of a worktree. Start it in a worktree prepared beforehand (steps 2 and 3 of the loop), because `git worktree add ../<short-name>` writes outside the workspace and is refused with no one to approve it. With no one to answer, a request that would ask is refused; `--approval-policy never` refuses every such request outright, before anything could answer it. Full access is not for this loop, and headless refuses it in a folder without a full-access grant. The command needs a DeepSeek key in `DEEPSEEK_API_KEY` or from `delorun setup key`.
 
 ## Sources
 

@@ -40,15 +40,15 @@ Current Codex releases enable helper agents by default (`agents.enabled`). Ask f
 ## What stays forbidden
 
 - Never bypass the sandbox or the approvals: no `--dangerously-bypass-approvals-and-sandbox` (also `--yolo`), no `--sandbox danger-full-access`, and no `-a never` in an interactive session.
-- Never skip a git hook: no `--no-verify`, no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.
-- Never force-push, in any form (`--force`, `--force-with-lease`, `-f`), and never push to the main branch.
+- Never skip a git hook: no `--no-verify`, no `git commit -n` (its short form), no `LEFTHOOK=0`. When a hook blocks you, fix the cause or stop and report.
+- Never force-push or delete a branch, in any form: no `--force`, `--force-with-lease` or `-f`, no `+<branch>` refspec (a force push) and no `:<branch>` refspec (a delete). Never push to the main branch.
 - Never merge: no `gh pr merge` and no merge through the web page. A maintainer merges.
 
 ## Permissions
 
-The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command, and deny the forbidden ones above.
+The loop needs only these commands: `git fetch`, `git status`, `git diff`, `git log`, `git worktree add`, `git add`, `git commit`, `git push origin <branch>`, `gh issue view`, `gh pr create`, `gh pr view`, `node delorun/apps/tools/src/setup-worktree.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/with-slots.ts`, `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts`, `node_modules/.bin/vitest`, `pnpm check`. Allow each of them, never a whole program such as every `git` or `gh` command, and deny the forbidden ones above.
 
-Run Codex with `-a on-request` in the `workspace-write` sandbox and approve each command that leaves the sandbox as Codex asks, checking it is one of the commands above: a command that needs the network (`git fetch`, `git push`, `gh`), and `git commit`, because `.git` is read-only in the sandbox and a worktree keeps its git metadata in the main clone's `.git` folder. The setup step installs the dependencies over the network: approve it, or start Codex for that step only with `-c sandbox_workspace_write.network_access=true`, and keep the network off for the rest of the loop.
+Run Codex with `-a on-request` in the `workspace-write` sandbox. Approval is the gate: Codex asks before each command that leaves the sandbox, so approve only the commands above. That covers a command that needs the network (`git fetch`, `git push`, `gh`) and `git commit`, because `.git` is read-only in the sandbox and a worktree keeps its git metadata in the main clone's `.git` folder. Codex's experimental rules add a refusal for a command prefix that leaves the sandbox: `prefix_rule(pattern = ["gh", "pr", "merge"], decision = "forbidden")` in `~/.codex/rules/default.rules`; a prefix rule does not catch a flag later in the command, so approval stays the gate. The setup step installs the dependencies over the network: approve it, or start Codex for that step only with `-c sandbox_workspace_write.network_access=true`, and keep the network off for the rest of the loop.
 
 ## From a task to a merged pull request
 
@@ -62,7 +62,7 @@ Run Codex with `-a on-request` in the `workspace-write` sandbox and approve each
 
 ## Running with no person
 
-`codex exec "<prompt>" --sandbox workspace-write` runs one prompt with no person and edits files in the workspace. No one can approve a command that leaves the sandbox, and Codex's documentation gives no safe way for such a run to write `.git` or reach the network. So in a run with no person, commit, push and open the pull request outside Codex, as Codex's own continuous-integration example does: the run makes the change, and a person or a separate step commits and pushes it.
+`codex exec "<prompt>" --sandbox workspace-write` runs one prompt with no person and edits files in the workspace. No one can approve a command that leaves the sandbox, and this loop does not open the sandbox's write or network settings (`--add-dir`, `writable_roots`, `network_access`) for a run with no person. So in such a run, commit, push and open the pull request outside Codex, as Codex's own continuous-integration example does: the run makes the change, and a person or a separate step commits and pushes it.
 
 ## Sources
 
@@ -74,3 +74,4 @@ Run Codex with `-a on-request` in the `workspace-write` sandbox and approve each
 - [Command line reference](https://learn.chatgpt.com/docs/cli/reference)
 - [Approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security)
 - [Non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
+- [Rules](https://learn.chatgpt.com/docs/agent-configuration/rules)
