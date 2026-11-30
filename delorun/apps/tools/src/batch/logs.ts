@@ -40,6 +40,10 @@ export type ReportEntry = z.infer<typeof ReportSchema>['checks'][number]
 
 const SPEC_PATH = /\bFAIL\s+(?:\|[^|\s]+\|\s+)?(\S+?\.(?:spec|test)\.[cm]?[jt]sx?)\b/
 const COMMIT_ID = /\b[0-9a-f]{7,64}\b/g
+/** A file path with at least one directory and an extension, as a failure message names one. */
+const NAMED_PATH = /(?:[\w.@-]+\/)+[\w.@-]+\.[A-Za-z]\w*/g
+/** A passing line of a test run, whose paths say nothing about the failure. */
+const PASSING_LINE = /^\s*✓/
 
 /**
  * Read the runner's report.
@@ -96,6 +100,15 @@ export function namedCommits(check: string, log: string): string[] {
  * @param entries - the report's checks.
  * @returns the failed ones, in report order.
  */
+/**
+ * The file paths a failing check's log names outside its passing lines, such as the file a tree scan flagged.
+ * @param log - the log.
+ * @returns the paths, each once, in order.
+ */
+export function namedPaths(log: string): string[] {
+  return [...new Set(plainLines(log).filter(line => !PASSING_LINE.test(line)).flatMap(line => line.match(NAMED_PATH) ?? []))]
+}
+
 export function failuresOf(files: Files, root: string, entries: readonly ReportEntry[]): FailedCheck[] {
   return entries.filter(entry => entry.status === 'failed').map(entry => {
     const log = entry.logPath === null ? '' : files.read(join(root, entry.logPath)) ?? ''
@@ -106,6 +119,7 @@ export function failuresOf(files: Files, root: string, entries: readonly ReportE
       excerpt: excerpt(log),
       specs: failingSpecs(entry.check, log),
       commits: namedCommits(entry.check, log),
+      paths: namedPaths(log),
     }
   })
 }
