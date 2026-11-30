@@ -45,6 +45,8 @@ const CASES: readonly Case[] = [
   // No 'abort a running tool' case: a tool is never cancelled and run again (lead, 2026-11-30).
   { name: 'approval', scenario: { approval: [0] }, trigger: { on: 'approval-asked', afterMs: 300 } },
   { name: 'helper-mid-tool', scenario: { helper: true, toolMs: { c0: 3000 } }, trigger: { on: 'effect', match: { plan: 'c0' }, afterMs: 500 } },
+  // A long turn: 400 quick tool steps, suspended near the end, so the resume reads a large log.
+  { name: 'long-turn', scenario: { calls: 400 }, trigger: { on: 'effect', match: { plan: 390 }, afterMs: 0 } },
   { name: 'queued-followup', scenario: { toolMs: { 0: 1000 } }, trigger: { on: 'effect', match: { plan: 0 }, afterMs: 200 } },
   // Today's restart waits for the whole turn: the clock runs from the same moment to the turn's end.
   { name: 'wait-baseline-model', scenario: { modelDelayMs: { 1: 3000 } }, clockFrom: { on: 'model-request', match: { index: 1 }, afterMs: 500 } },
@@ -59,7 +61,7 @@ type Report = Record<string, unknown> & { type: string; t: number; mode: string 
 
 function matches(report: Report, trigger: Trigger): boolean {
   if (report.type !== trigger.on) return false
-  return Object.entries(trigger.match ?? {}).every(([key, value]) => report[key] === value)
+  return Object.entries(trigger.match ?? {}).every(([key, value]) => String(report[key]) === String(value))
 }
 
 /** Fork one Host; resolve with its reports once it exits. */
@@ -85,6 +87,13 @@ function host(mode: 'run' | 'resume', root: string, test: Case, reports: Report[
     // The person answers the successor's approval at once, so the pause excludes their reading time.
     if (mode === 'resume' && message.type === 'approval-asked') child.send({ type: 'approve' })
     if (mode === 'run' && test.trigger === undefined && message.type === 'approval-asked') child.send({ type: 'approve' })
+    // A trigger that never fired: stop the Host once its turn has ended, and the run reports no resume.
+    // Not for a helper case: the parent's turn ends while its helper still works.
+    if (mode === 'run' && test.trigger !== undefined && test.scenario.helper !== true && !armed
+      && message.type === 'event' && message.event === 'turn/end') {
+      console.error(`${test.name}: the trigger never fired`)
+      child.kill('SIGTERM')
+    }
     if (mode === 'run' && test.trigger === undefined && message.type === 'event' && message.event === 'turn/end') {
       setTimeout(() => { child.kill('SIGTERM') }, 50)
     }
@@ -134,9 +143,16 @@ async function once(test: Case): Promise<Record<string, unknown>> {
     const lines = (name: string): Promise<string[]> => readFile(join(root, name), 'utf8')
       .then(text => text.split('\n').filter(line => line !== '').map(line => line.replace(/^plan=/, '')), () => [])
     const effectLines = await lines('effects.log')
-    const effects = countBy(effectLines)
+    const perPlan = countBy(effectLines)
+    // A long turn reports its effects as the plan steps run and the most runs of any one step.
+    const effects = Object.keys(perPlan).length > 10
+      ? { steps: Object.keys(perPlan).length, mostRunsOfOneStep: Math.max(...Object.values(perPlan)) }
+      : perPlan
     const versions = [...new Set(effectLines.map(line => line.split(' ').at(-1)))]
-    const requests = countBy((await lines('requests.log')).map(line => line.split(' ')[2]!.replace('plan=', '')))
+    const requestsPerPlan = countBy((await lines('requests.log')).map(line => line.split(' ')[2]!.replace('plan=', '')))
+    const requests = Object.keys(requestsPerPlan).length > 10
+      ? { steps: Object.keys(requestsPerPlan).length, mostOfOneStep: Math.max(...Object.values(requestsPerPlan)) }
+      : requestsPerPlan
     const events = await sessionEvents(root)
     const turnEnds = events.filter(event => event.type === 'turn/end').map(event => (event.data.reason as { kind: string }).kind)
     const toolErrors = events.filter(event => event.type === 'tool/result' && event.data.error !== undefined)
@@ -187,6 +203,7 @@ async function once(test: Case): Promise<Record<string, unknown>> {
       versions,
       requests,
       turnStarts: events.filter(event => event.type === 'turn/start').length,
+      logEvents: events.length,
       turnEnds,
       toolErrors,
       ...test.scenario.helper === true ? { sessions } : {},
