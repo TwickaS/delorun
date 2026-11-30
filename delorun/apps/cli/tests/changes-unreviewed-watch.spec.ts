@@ -10,10 +10,12 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
+import { PROFILE_PATCH_FILENAME } from '@deepseek-ai/dsh-app-boot'
 import { activeDirectory, attestTerminal, ChangesError, enforceApprovedContent, prepareReload, readApproved, readChangeLog, setProtection, type ReloadHost, type ReloadOutcome, type UnreviewedSync } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
 import { openHistory } from '@delorun/profile-safety'
 import { watchUnreviewed, type UnreviewedWatch } from '../src/changes/unreviewed-watch.ts'
+import { addDevRoot } from '../src/plugin-dev.ts'
 
 /** Every watch opened, and whether it was closed. */
 const watched = vi.hoisted(() => ({ calls: [] as { readonly path: string, readonly watcher: FSWatcher, readonly listener: WatchListener<string>, closed: boolean }[] }))
@@ -292,6 +294,60 @@ describe('a save in a linked plugin\'s folder loads live while protection is off
     writeFileSync(join(source, 'index.js'), 'export default "two"\n')
     await vi.waitFor(() => { expect(messages('info')).toEqual([expect.stringMatching(/^Loaded plug from its folder without review, because protection is off \(c[0-9a-f]{10}\)\.$/u)]) }, WAIT)
     expect(activeIndex()).toBe('export default "two"\n')
+  })
+})
+
+describe('a folder `delorun plugin dev` builds loads once per edit', () => {
+  /**
+   * Make the plugin's folder one that `plugin dev` builds, or not.
+   * @param builds - whether its package has a build script.
+   * @param dev - whether `plugin dev` runs for it, listing it in the profile patch.
+   */
+  function devFolder(builds: boolean, dev: boolean): void {
+    writeFileSync(join(source, 'package.json'), `${JSON.stringify({ name: 'plug', version: '1.0.0', ...builds ? { scripts: { build: 'tsdown' } } : {} })}\n`)
+    if (dev) writeFileSync(join(profileDir, PROFILE_PATCH_FILENAME), addDevRoot('[]\n', source, PROFILE_PATCH_FILENAME))
+  }
+
+  /**
+   * Edit the plugin's source, as a person does under `plugin dev`.
+   * @param text - the new source.
+   */
+  function editSource(text: string): void {
+    mkdirSync(join(source, 'src'), { recursive: true })
+    writeFileSync(join(source, 'src', 'index.ts'), text)
+  }
+
+  it('leaves an edit under src/ to the build, and the build\'s output loads once, carrying the edit', async () => {
+    devFolder(true, true)
+    const watcherHost = host()
+    watching(watcherHost.reload)
+    await watchedFolder(source)
+    const [loads, reloads, entries] = [hooks.loads.length, watcherHost.calls(), (await unreviewedEntries()).length]
+    editSource('export default "two"\n')
+    await new Promise(resolve => setTimeout(resolve, DEBOUNCE_MS * 6))
+    expect(hooks.loads.length).toBe(loads)
+    // The build writes what the plugin loads.
+    writeFileSync(join(source, 'index.js'), 'export default "two"\n')
+    await vi.waitFor(() => { expect(hooks.settled).toBe(loads + 1) }, WAIT)
+    await new Promise(resolve => setTimeout(resolve, DEBOUNCE_MS * 6))
+    expect(hooks.loads.length).toBe(loads + 1)
+    expect(watcherHost.calls()).toBe(reloads + 1)
+    expect(await unreviewedEntries()).toHaveLength(entries + 1)
+    expect(activeIndex()).toBe('export default "two"\n')
+    expect(readFileSync(join(activeDirectory(home, PROFILE, 'plug'), 'src', 'index.ts'), 'utf8')).toBe('export default "two"\n')
+  })
+
+  it('loads an edit under src/ at once when the folder has no build script, or `plugin dev` does not run for it', async () => {
+    for (const [builds, dev] of [[false, true], [true, false]] as const) {
+      rmSync(join(profileDir, PROFILE_PATCH_FILENAME), { force: true })
+      devFolder(builds, dev)
+      const watcher = watching(host().reload)
+      await watchedFolder(source, hooks.settled + 1)
+      const loads = hooks.loads.length
+      editSource(`export default "${String(builds)} ${String(dev)}"\n`)
+      await vi.waitFor(() => { expect(hooks.loads.length).toBe(loads + 1) }, WAIT)
+      await watcher.close()
+    }
   })
 })
 

@@ -13,6 +13,7 @@ import { parse } from 'yaml'
 import type { CommandContext } from '../src/command.ts'
 import { CliError, EXIT } from '../src/exit.ts'
 import { addDevRoot, HMR_ROW, isSourceChange, linkState, removeDevRoot, runPluginDev, type DevDependencies } from '../src/plugin-dev.ts'
+import { devBuildsSource } from '../src/plugin-dev-patch.ts'
 
 /** How long a spec waits for the command's next step: it reads the installation's runtime resolution first. */
 const WAIT = { timeout: 10_000 }
@@ -142,6 +143,30 @@ describe('the HMR patch in the profile patch', () => {
     expect(() => addDevRoot('- id: hmr\n  config:\n    root: ["."]\n', '/work/a', path)).toThrow('already sets the hmr row')
     expect(() => addDevRoot('id: hmr\n', '/work/a', path)).toThrow('is not a YAML list of patches')
     expect(() => addDevRoot('- [\n', '/work/a', path)).toThrow('is not YAML')
+  })
+})
+
+describe('the folders `plugin dev` builds', () => {
+  it('are the folders its entry lists whose package has a build script, which the home process reads to leave their src/ changes to the build', () => {
+    const path = join(profileDir, 'cordis.patch.yml')
+    const manifest = (scripts: Record<string, string>): void => { writeFileSync(join(folder, 'package.json'), JSON.stringify({ name: 'my-plugin', scripts })) }
+    manifest({ build: 'tsdown' })
+    expect(devBuildsSource(profileDir, folder)).toBe(false)
+    writeFileSync(path, addDevRoot(TEMPLATE, folder, path))
+    expect(devBuildsSource(profileDir, folder)).toBe(true)
+    manifest({ test: 'vitest' })
+    expect(devBuildsSource(profileDir, folder)).toBe(false)
+    manifest({ build: 'tsdown' })
+    writeFileSync(path, removeDevRoot(readFileSync(path, 'utf8'), folder, path))
+    expect(devBuildsSource(profileDir, folder)).toBe(false)
+    // Another entry of the HMR row is the person's own, not a sign that `plugin dev` runs.
+    writeFileSync(path, `- id: hmr\n  config:\n    root: [${JSON.stringify(folder)}]\n`)
+    expect(devBuildsSource(profileDir, folder)).toBe(false)
+    writeFileSync(path, '- [\n')
+    expect(devBuildsSource(profileDir, folder)).toBe(false)
+    writeFileSync(path, addDevRoot(TEMPLATE, folder, path))
+    rmSync(join(folder, 'package.json'))
+    expect(devBuildsSource(profileDir, folder)).toBe(false)
   })
 })
 

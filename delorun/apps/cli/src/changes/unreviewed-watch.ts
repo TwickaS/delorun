@@ -17,6 +17,7 @@ import { mkdirSync, type FSWatcher } from 'node:fs'
 import { CHANGES_ENTRIES, changesDirectory, isChangesError, loadUnreviewed, unreviewedFolders, type ReloadHost, type UnreviewedSync } from '@delorun/changes'
 import { PRIVATE_DIR_MODE } from '@delorun/contract-home-layout'
 import type { DelorunLogger } from '@delorun/logs'
+import { devBuildsSource, isSourceChange } from '../plugin-dev-patch.ts'
 import { inGit, openWatch, WORK_DEBOUNCE_MS } from './work-watch.ts'
 
 /** The profile whose linked plugins the home process reloads while protection is off. */
@@ -71,7 +72,8 @@ function report(logger: DelorunLogger, sync: UnreviewedSync): void {
 
 /**
  * Follow the protection setting and the profile's linked plugins, and load each settled change of a linked plugin's
- * folder while protection is off.
+ * folder while protection is off. A change under `src/` of a folder `delorun plugin dev` builds is left to that build:
+ * it changes nothing the plugin loads, and the build's output, when it lands, loads with it, so each edit loads once.
  * @param options - the profile, the Host's reload, the logger and the debounce.
  * @returns the watcher.
  */
@@ -127,7 +129,13 @@ export function watchUnreviewed(options: UnreviewedWatchOptions): UnreviewedWatc
       if (folders.get(plugin)?.source === source) continue
       unwatch(plugin)
       try {
-        folders.set(plugin, { source, watcher: openWatch(logger, source, true, (_event, name) => { if (!inGit(name)) load(plugin) }) })
+        folders.set(plugin, {
+          source,
+          watcher: openWatch(logger, source, true, (_event, name) => {
+            // A change under src/ of a folder `plugin dev` builds waits for the build, whose output loads with it (#259).
+            if (!inGit(name) && !(isSourceChange(name) && devBuildsSource(profileDir, source))) load(plugin)
+          }),
+        })
       } catch (error) {
         logger.warn(`Delorun cannot watch ${source} to reload ${plugin} live: ${(error as Error).message}`)
         continue
