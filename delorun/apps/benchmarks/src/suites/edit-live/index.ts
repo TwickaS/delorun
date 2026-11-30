@@ -313,6 +313,16 @@ async function fileCarries(path: string, text: string, deadline: number): Promis
 }
 
 /**
+ * The tail of `plugin dev`'s output when it has exited within a second, for a failure message.
+ * @param dev - the running `plugin dev`.
+ * @returns the tail, or a note that it still runs.
+ */
+async function devOutput(dev: { readonly finished: Promise<Finished> }): Promise<string> {
+  const finished = await Promise.race([dev.finished, new Promise<undefined>(resolve => setTimeout(() => { resolve(undefined) }, 1000))])
+  return finished === undefined ? '(still running)' : outputTail(finished)
+}
+
+/**
  * The `own-plugin` repetition after the home started: `plugin dev`, the first load, the edit.
  * @param home - the home.
  * @param plugin - the plugin.
@@ -327,7 +337,7 @@ async function ownPlugin(home: InstalledHome, plugin: ToolPlugin, first: Chat, o
   try {
     const devStarted = Date.now()
     const loaded = await untilCarried(first, body => JSON.stringify(body).includes(plugin.original), devStarted + PLUGIN_DEADLINE_MS)
-    if (loaded === undefined) throw new Error(`the plugin's tool reached no request within ${String(PLUGIN_DEADLINE_MS / 1000)} seconds of \`delorun plugin dev\` starting; its output: ${outputTail(await Promise.race([dev.finished, new Promise<Finished>(resolve => setTimeout(() => { resolve({ lines: [] } as unknown as Finished) }, 1000))]))}`)
+    if (loaded === undefined) throw new Error(`the plugin's tool reached no request within ${String(PLUGIN_DEADLINE_MS / 1000)} seconds of \`delorun plugin dev\` starting; its output: ${await devOutput(dev)}`)
     items['own-plugin:first-load'] = loaded.request.arrivedAt - devStarted
     const marker = `Greet someone by name (measure-${tag}).`
     const source = join(plugin.folder, 'src', 'index.ts')

@@ -102,7 +102,11 @@ function median(values: readonly number[]): number {
 /** A source file that the benchmark changes by one trailing blank line on odd runs, and restores. */
 class Wobble {
   readonly #original: string
-  constructor(readonly path: string) { this.#original = readFileSync(path, 'utf8') }
+  readonly path: string
+  constructor(path: string) {
+    this.path = path
+    this.#original = readFileSync(path, 'utf8')
+  }
   /** Make the file differ from the previous run: with a trailing blank line on odd runs, as it was on even ones. */
   set(run: number): void { writeFileSync(this.path, run % 2 === 1 ? `${this.#original}\n` : this.#original) }
   restore(): void { writeFileSync(this.path, this.#original) }
