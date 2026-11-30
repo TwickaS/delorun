@@ -360,13 +360,6 @@
       "reason": "Artistic-2.0, which permits use and unmodified redistribution. Reaches only Delorun's repository tooling (@delorun/tools, through secretlint), a private package that is never published."
     },
     {
-      "package": "buffers",
-      "version": "0.1.1",
-      "licence": "none",
-      "scope": "shipped",
-      "reason": "Declares no licence and ships no licence text. Reaches users through exceljs, unzipper and binary in the document preview. Accepted only until it is replaced: the owner has ruled that the dependency chain that pulls it in is removed."
-    },
-    {
       "package": "caniuse-lite",
       "version": "1.0.30001806",
       "licence": "CC-BY-4.0",
