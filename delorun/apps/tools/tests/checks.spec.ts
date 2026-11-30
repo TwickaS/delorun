@@ -13,6 +13,7 @@ import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
 import { affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
+import { givingBack } from '../src/checks/demand.ts'
 import { gateFailure, probeDocker, runPlan, type DockerRun, type Result } from '../src/checks/run.ts'
 import type { GateCheck } from '../src/checks/types.ts'
 
@@ -910,6 +911,21 @@ describe('the runner', () => {
     const order: string[] = []
     await runPlan([check('short', 'process.exit(0)'), check('long', 'process.exit(0)')], { root: process.cwd(), env: process.env, logDir, cpus: 1, memoryBytes: 1024 ** 3, bail: false, priority: new Map([['long', 60], ['short', 1]]), report: event => { order.push(`${event.kind}:${event.check.id}`) } })
     expect(order[0]).toBe('start:long')
+  })
+
+  it('starts an exclusive check after the other ready checks, so the run gives back all but its need while it runs', async () => {
+    logDir = mkdtempSync(join(tmpdir(), 'delorun-checks-spec-'))
+    const order: string[] = []
+    const plan = [
+      check('journey', 'setTimeout(() => {}, 300)', [], { exclusive: true, memoryBytes: 600 }),
+      check('lint', 'setTimeout(() => {}, 100)', [], { memoryBytes: 1050 }),
+    ]
+    const needs: Array<{ readonly after: string, readonly memoryBytes: number }> = []
+    const ended = givingBack(plan, 0, need => { needs.push({ after: order.at(-1) ?? '', memoryBytes: need.memoryBytes }) })
+    // The critical path ranks the long exclusive check first; it still starts after the short one.
+    await runPlan(plan, { root: process.cwd(), env: process.env, logDir, cpus: 4, memoryBytes: 2048, bail: false, priority: new Map([['journey', 1000], ['lint', 100]]), report: event => { order.push(`${event.kind}:${event.check.id}`); if (event.kind === 'end') ended(event.check.id) } })
+    expect(order).toEqual(['start:lint', 'end:lint', 'start:journey', 'end:journey'])
+    expect(needs).toEqual([{ after: 'end:lint', memoryBytes: 600 }])
   })
 
   it('keeps memory inside the ceiling, runs an exclusive check alone, and declines one that cannot fit, failing nothing', async () => {
