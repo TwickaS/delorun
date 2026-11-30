@@ -46,6 +46,7 @@ export const SHARE_RULES: Readonly<Record<string, ShareRule>> = {
   'gates:whitespace': { share: false, reason: 'reads the files that differ from the merge base with origin/main, which history decides' },
   'gates:docs': { share: false, reason: 'compiles referenced projects under apps/, vendor/ and native/ that are not its inputs, reads and writes emitted declarations, and tests link targets anywhere in the tree' },
   'gates:fundamentals': { share: false, security: true, reason: 'security class: it keeps each enforced security fundamental traceable to its code and test' },
+  'gates:agent-pages': { share: true, note: 'reads .agents/tools and .agents/roles, which are its inputs, and its own module' },
   'jsdoc': { share: false, reason: 'resolves the built Delorun packages\' git-ignored declarations and reads git-ignored sources under src/' },
   'typecheck:upstream': { share: false, reason: 'writes the declarations that the fork\'s programs and gates read, and reads website/ and benchmarks/, which are not its inputs' },
   'typecheck:delorun': { share: 'program' },

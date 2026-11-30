@@ -16,6 +16,7 @@
 - `src/ledger-record.ts` 写入台账：桩条目、对不再有差异的条目的移除，以及安全摘要，如下文的差异台账一节所述。
 - `src/ledger-digests.ts` 计算并比较安全条目的摘要。
 - `src/security-core.ts` 读取安全核心清单 [`delorun/security-core.yml`](../../security-core.yml)，并据此写出 `.github/CODEOWNERS`；带 `--check` 时它就是 `gates:security-core` 门禁。它导出 `parseList`、`holdersOf` 与 `covers`，用来说明清单中哪些条目持有某个文件。
+- `src/agent-pages.ts` 依据 `.agents/tools/tools.json` 与 `.agents/roles/` 中的角色卡，为每个编码工具在 `.agents/tools/` 下渲染一页；带 `--check` 时它就是 `gates:agent-pages` 门禁。
 - `src/demo-home.ts` 建出用来拍摄图片的演示主目录，见下文“演示主目录与图片”一节。
 - `src/fresh-home-smoke.ts` 从全新的临时主目录启动已发布的 studio，端口在 18600–18619 之间；当它没有监听、日志报告启动失败，或新手引导的设置记录没有应答时，就判为失败。请在 `pnpm run build:artifacts` 和 `delorun/packages` 的构建之后运行它，并在每次合并进集成分支之后运行它。
 - `src/ledger-merge.ts` 是台账的 git 合并驱动。它按路径合并条目，按模式合并规则，规则见下文的差异台账一节。
@@ -128,6 +129,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/rehearse-upstream.ts --ref <ref>
 | `gates:<upstream id>` | 否 | [`scripts/run-gates.ts`](../../../scripts/run-gates.ts) 中上游的每个静态门禁，经由它自己的包脚本或规范文件，如 [`src/checks/gates/upstream.ts`](src/checks/gates/upstream.ts) 连同其层级所列：生成的目录与图、文档、Agent Note、README、locale、包、依赖、客户端与持久化规则、rescope、重复代码与 lint 检查、publint 以及 NodeNext 声明检查。其他 lane 已运行的检查不重复：`gates:docs` 运行预算、换行、链接与代码围栏检查，并在翻译完成之前仅报告配对检查，`typecheck:upstream` 运行类型检查，`tests:snapshots` 运行录制会话重放。上游的测试、覆盖率、基准、Node 兼容性、Windows 与已构建冒烟 lane 不是仓库门禁，也不在列。在 `main` 上失败的门禁列在[门禁欠账](#gate-debt)中。 |
 | `gates:fundamentals` | 否 | [`delorun/docs/security/fundamentals.md`](../../docs/security/fundamentals.zh.md) 的表格有 ID、Fundamental、Status、Enforced by 与 Proven by 这几列；id 不重复，且都是 `F` 加数字；每个状态是 `enforced` 或 `designed`。对 `enforced` 行，所指名的每个文件都存在且是该门禁声明的输入之一，所指名的每个规范文件都有一个 `it` 或 `test` 调用（包含 `.each` 与 `.concurrent`，不含被跳过的测试），其字面标题或 `.each` 模板等于所引用的标题。`designed` 行的路径不检查。它打印每种状态下的 fundamental 数量。 |
 | `gates:security-core` | 否 | [`delorun/security-core.yml`](../../security-core.yml) 有一个 `owner`、一个 `security-core` 清单和一个 `owner-merge` 清单，此外别无他物；每个条目有一行名称和至少一条路径，同一清单内名称不重复，任何地方路径都不重复。路径可以是以 `/` 结尾的目录、一个文件，或者带 `*` 或完整 `**` 段的模式；它只含字母、数字与 `. _ @ + - / *`，只由通配符组成的模式会被拒绝，所以没有路径能覆盖所有文件。每条路径都存在于 git 索引中仍在工作树里的文件之中。`.github/CODEOWNERS` 与 [`src/security-core.ts`](src/security-core.ts) 从清单渲染出的内容完全一致：每条路径一行，各自归清单的 owner 所有，且没有覆盖所有路径的行。[`delorun/docs/security/fundamentals.md`](../../docs/security/fundamentals.zh.md) 列为证明的每个规范文件，都被两个清单之一的某条路径覆盖；表格无法读取或未列出任何证明的页面判为失败。不带 `--check` 运行该工具会重写 `.github/CODEOWNERS`。它打印每个清单的条目数与路径数。 |
+| `gates:agent-pages` | 否 | `.agents/tools/` 下的每一页都与 [`src/agent-pages.ts`](src/agent-pages.ts) 依据 `.agents/tools/tools.json` 和 `.agents/roles/` 中四张角色卡渲染出的内容完全一致，且该目录中没有 `tools.json` 未列出的工具的页面。`tools.json` 能被解析，具备该模块 schema 所列的每个字段，且工具 id 不重复。每张角色卡以一个标题和一行不含 `\|` 的摘要开头，按 `wc -w` 的计法至多 200 词，且不提及 `tools.json` 中的任何工具、模型或模型 id（区分大小写匹配）。不带 `--check` 运行该工具会重写这些页面。 |
 
 网络测试的允许清单 [`network-requests.json`](src/checks/network-requests.json) 列出 Delorun 未经请求而发出的每个请求，包括其主机、目的、发送的内容、关闭它的开关和披露位置，以及仅在此人要求时才发出请求的文件；fork 套件中的 [`tests/gates/network-requests.integration.spec.ts`](tests/gates/network-requests.integration.spec.ts) 在以下情况下失败：已发布的源文件使用了对外网络原语却未列出，或列出的开关、披露位置或文件不存在。它发现不了在已列出的文件中新增的请求，也发现不了经由另一个包的客户端发出的请求。
 
