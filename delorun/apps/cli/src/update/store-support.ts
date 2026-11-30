@@ -18,7 +18,7 @@ import { checkPacksBundle } from '@delorun/release-verify'
 import { carryPacks, FULL_CHECK_DAYS_ENV, resolveFullCheckDays, RuntimeStore, RuntimeStoreError, START_CHECK_SCHEMA, startCheckHandoffText, type OpenUpdateChannel, type TrustedRootSource, type CheckedRuntime } from '@delorun/runtime-store'
 import { homeReleaseChannel, runtimePlatformOf } from './channel.ts'
 import { storeReportSources } from './sources.ts'
-import { homeUpdateSupport } from './support.ts'
+import { homeUpdateSupport, type UpdateSupportOptions } from './support.ts'
 import { releaseLogStartCheck } from './release-check.ts'
 import { launcherAnchor, type LauncherAnchor } from './trusted-root.ts'
 
@@ -52,6 +52,33 @@ export function storeChannelOpener(home: string, store: RuntimeStore, running: R
 }
 
 /**
+ * What the update support of a home process running from the store is built from: the store, the launcher's anchored
+ * roots, the release-log start check, the carry of plugin packs, the channel the installing launcher recorded, the
+ * report's sources and the clock. {@link storeUpdateSupport} builds the support from them; the update benchmark's home
+ * driver builds it from them too, timing the channel and the sources, so it measures the same update.
+ * @param home - the resolved Delorun home.
+ * @param profile - the CLI profile.
+ * @param running - the version this process runs.
+ * @param logger - the home process's logger.
+ * @param env - the environment `delorun` was started with, read for the launcher's roots and the interval of the start
+ *   check's full hash.
+ * @param admitVersion - decides whether an update's snapshot may be saved; every snapshot is saved without one.
+ * @returns the options for {@link homeUpdateSupport}.
+ * @throws {Error} when Delorun publishes no runtime for this machine's platform, or the interval is invalid.
+ */
+export function storeUpdateSupportOptions(home: string, profile: string, running: RuntimeVersion, logger: DelorunLogger, env: Readonly<Record<string, string | undefined>>, admitVersion?: VersionAdmission): UpdateSupportOptions {
+  const store = new RuntimeStore({ home, platform: runtimePlatformOf(process.platform, process.arch), logger })
+  const anchor = launcherAnchor(home, env)
+  const fullCheckDays = fullCheckDaysOf(env)
+  return {
+    home, profile, store, root: anchor.root, fullCheckDays,
+    carryPacks: (from, to) => carryPacks({ paths: store.paths, root: anchor.root, filesFor: version => packFilesFor(home, version), checkLog: checkPacksBundle }, from, to),
+    preLaunch: (version, root) => releaseLogStartCheck(home, store.paths.platform, version, root), openChannel: storeChannelOpener(home, store, running, anchor, fullCheckDays), sources: storeReportSources({ home, profile, store, running, root: anchor.root, fullCheckDays }), now: () => new Date(),
+    ...admitVersion === undefined ? {} : { admitVersion },
+  }
+}
+
+/**
  * The update support of a home process running from the store.
  * @param home - the resolved Delorun home.
  * @param profile - the CLI profile.
@@ -64,15 +91,7 @@ export function storeChannelOpener(home: string, store: RuntimeStore, running: R
  * @throws {Error} when Delorun publishes no runtime for this machine's platform, or the interval is invalid.
  */
 export function storeUpdateSupport(home: string, profile: string, running: RuntimeVersion, logger: DelorunLogger, env: Readonly<Record<string, string | undefined>>, admitVersion?: VersionAdmission): UpdateSupport {
-  const store = new RuntimeStore({ home, platform: runtimePlatformOf(process.platform, process.arch), logger })
-  const anchor = launcherAnchor(home, env)
-  const fullCheckDays = fullCheckDaysOf(env)
-  return homeUpdateSupport({
-    home, profile, store, root: anchor.root, fullCheckDays,
-    carryPacks: (from, to) => carryPacks({ paths: store.paths, root: anchor.root, filesFor: version => packFilesFor(home, version), checkLog: checkPacksBundle }, from, to),
-    preLaunch: (version, root) => releaseLogStartCheck(home, store.paths.platform, version, root), openChannel: storeChannelOpener(home, store, running, anchor, fullCheckDays), sources: storeReportSources({ home, profile, store, running, root: anchor.root, fullCheckDays }), now: () => new Date(),
-    ...admitVersion === undefined ? {} : { admitVersion },
-  })
+  return homeUpdateSupport(storeUpdateSupportOptions(home, profile, running, logger, env, admitVersion))
 }
 
 /**

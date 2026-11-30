@@ -40,7 +40,7 @@ description: "delorun update、update --check 和回滚要花多长时间，逐�
 
 ## 各步骤如何计时
 
-home 进程从已安装运行时自己的模块运行 `delorun start --foreground` 自己的函数，只替换一个启动依赖：它的更新支持读取这次运行的回环通道和替身日志，已发布的运行时以常量的形式写明它们，遵循为回环通道构建的启动器所用的下载规则。除此之外，该支持就是 CLI 自己的（运行时仓库之上的 `homeUpdateSupport`、CLI 的报告来源、profile 历史和数据副本）。围绕该支持的存储、通道、下载器、报告来源、profile 历史和副本的包装层，在每次调用的开始和结束各写一条计时记录，不改变任何参数或结果。更新所启动的后继，就是目标运行时自己的 `delorun start`。
+home 进程从已安装运行时自己的模块运行 `delorun start --foreground` 自己的函数。它的更新支持就是 CLI 自己的，由 `delorun start` 构建它时所用的选项（`storeUpdateSupportOptions`）构建：运行时仓库、启动器锚定的根、发布日志启动检查、插件包的携带、安装它的启动器所记录的通道（这次运行的回环通道）、CLI 的报告来源、profile 历史和数据副本。围绕该支持的存储、通道、报告来源、profile 历史和副本的包装层，在每次调用的开始和结束各写一条计时记录，不改变任何参数或结果；其余每个选项和成员都按 CLI 构建的样子原样传递。更新所启动的后继，就是目标运行时自己的 `delorun start`。
 
 三个来源给出步骤边界：这些计时记录、home 日志的 `update phase` 记录和后继的记录 `the Host booted on the new runtime; checking its health`（home 进程为此目的写入它），以及命令自己的各行到达 harness 的时间。`pnpm run benchmark:delorun -- --list` 写明每个项目；最重要的是 `cli-start`（启动器的启动检查、运行时启动、请求）、`running-check`、`download`、`unpack`、`store-install`、`report`、`stop-host`、`data-copy`、`switch`、`target-boot`、`health-check` 和 `total`（命令开始到提交）。
 
