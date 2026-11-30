@@ -142,7 +142,7 @@ DEEPSEEK_BASE_URL=https://... # optional
 
 ### Git 集成
 
-`.i18n.yaml` 记录使用 Git 默认文本合并。只有当两个分支都修改了同一标题分节中的语言特有内容时，记录才会冲突；先解决 Markdown 冲突，再重新运行 `pnpm run verify-translation-pairing --write <pair>`。如果 `pre-merge-commit` 拒绝原本能干净完成的合并，Git 会把完整结果留在暂存区但不创建提交；请修复失败后运行 `git commit`，或运行 `git merge --abort`。
+`.i18n.yaml` 记录通过 Delorun 的记录合并驱动合并：`.gitattributes` 把它们交给该驱动，`setup-worktree.ts` 为每个克隆配置一次；它逐个分节合并记录（[翻译记录](../delorun/apps/tools/README.zh.md#the-translation-records)）。只有当两个分支对同一分节重新记录出不同结果时，记录才会冲突；先解决 Markdown 冲突，再重新运行 `pnpm run verify-translation-pairing --write <pair>`。未配置该驱动时，Git 把记录当作文本合并。如果 `pre-merge-commit` 拒绝原本能干净完成的合并，Git 会把完整结果留在暂存区但不创建提交；请修复失败后运行 `git commit`，或运行 `git merge --abort`。
 
 lefthook 在 `lefthook.yml` 中配置，作为快速的本地检查点：
 

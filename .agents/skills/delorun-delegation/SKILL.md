@@ -73,7 +73,7 @@ A workstream is a coherent set of packages that one agent owns end to end: it im
 
 These answers apply to every brief without being restated:
 
-- Set up each worktree with `node delorun/apps/tools/src/setup-worktree.ts` (hooks, install, ledger merge driver, Node check), and run checks on the Node major `.nvmrc` pins.
+- Set up each worktree with `node delorun/apps/tools/src/setup-worktree.ts` (hooks, install, the ledger and translation-record merge drivers, Node check), and run checks on the Node major `.nvmrc` pins.
 - On a `pnpm-lock.yaml` conflict, take the base's version and run `pnpm install`; never hand-merge it.
 - Keep plugin compatibility with stock: never remove or rename an upstream export, slot, tool action or public prop; add a deprecated alias instead.
 - A Delorun addition the model can see sits behind its own validated `Config` switch that defaults to its parity value and is registered in the parity composition's switch registry.

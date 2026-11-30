@@ -137,7 +137,7 @@ DEEPSEEK_BASE_URL=https://... # optional
 
 ### Git integrations
 
-`.i18n.yaml` records use Git's default text merge. A record conflicts only when both branches changed language-specific content in the same heading section; resolve the Markdown, then rerun `pnpm run verify-translation-pairing --write <pair>`. If `pre-merge-commit` rejects an otherwise clean merge, Git leaves the complete result staged without a commit; repair the failure and run `git commit`, or run `git merge --abort`.
+`.i18n.yaml` records merge through Delorun's record merge driver, which `.gitattributes` routes them to and `setup-worktree.ts` configures once per clone; it merges a record section by section ([the translation records](../delorun/apps/tools/README.md#the-translation-records)). A record conflicts only in a section both branches re-recorded differently; resolve the Markdown, then rerun `pnpm run verify-translation-pairing --write <pair>`. Without the driver configured, Git merges a record as text. If `pre-merge-commit` rejects an otherwise clean merge, Git leaves the complete result staged without a commit; repair the failure and run `git commit`, or run `git merge --abort`.
 
 lefthook is configured in `lefthook.yml` as a fast local checkpoint:
 

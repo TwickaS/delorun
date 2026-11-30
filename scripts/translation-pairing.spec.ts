@@ -346,7 +346,7 @@ describe('translation pairing records', () => {
     )).toEqual(['section /gone is recorded but no longer has translated content'])
   })
 
-  it('merges records of edits to different sections with the default text merge', () => {
+  it('merges records of edits to different sections as text too, without the record merge driver', () => {
     const edit = (heading: string, english: string, chinese: string): string => renderTranslationPairingRecord(
       paths,
       record(en.replace(heading, english), zh.replace(heading === 'Intro.' ? '简介。' : '事件表。', chinese)),
