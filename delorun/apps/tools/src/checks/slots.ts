@@ -8,10 +8,12 @@
  * served first come, first served within a priority, and priority 0 (a push to the trunk) goes ahead of waiting priority 1
  * requests; no holder is interrupted. A request is granted when its minimum fits beside the holders and every request ahead
  * of it has been granted, except that a request that touches no disk may pass one that waits only for a disk-heavy place, and
- * that a later request may start beside the head, the first waiting request that does not fit, when it fits, touches no disk
- * and is granted its minimum, and the slots and memory held by runs queued behind the head and granted after it began to wait,
- * with this grant, stay within the machine less the head's minimum and memory: so the head fits as soon as the runs queued
- * ahead of it, and those already running when it asked, have finished, whatever the runs that started beside it are doing.
+ * that a later request may start beside the head, the first waiting request that does not fit, when it fits and is granted
+ * its minimum, and the slots, memory and disk-heavy places held by runs queued behind the head and granted after it began to
+ * wait, with this grant, stay within the machine less the head's minimum, memory and disk-heavy place (when it needs one):
+ * so the head fits as soon as the runs queued ahead of it, and those already running when it asked, have finished, whatever
+ * the runs that started beside it are doing. A disk-heavy request starts beside the head only on a free place that no
+ * earlier request waits for.
  * The grant is elastic: the run gets what it asks for up to the free slots, and at most the machine less a reserve of a
  * quarter of the slots, so a small run can always start beside a large one. While another request waits (a later one, an
  * earlier one that does not start, or a run of an old worktree), the slots a grant takes above its minimum also leave a
@@ -421,26 +423,28 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
   // place holds back the later disk-heavy ones. Each earlier request that would start keeps for itself the grant it would get.
   let ahead: string | undefined
   let diskAhead: string | undefined
-  let head: { readonly min: number, readonly need: number } | undefined
-  // Slots and memory held by runs queued after the head and granted after it began to wait, and by later requests that
+  let head: { readonly min: number, readonly need: number, readonly disk: number } | undefined
+  // Slots, memory and disk-heavy places held by runs queued after the head and granted after it began to wait, and by later requests that
   // start beside it in this pass: what the head cannot count on getting back when the runs ahead of it finish. A run queued
   // ahead of the head is not late however long it waited for its grant (its request's time, `requested`, gives its place;
   // its grant time, `since`, does not): the head waits for it in any case. Nor is a run that held before the head asked,
   // as a lane run is before a trunk push that goes ahead of it: the head gets its room back when it finishes.
   let lateSlots = 0
   let lateMemory = 0
+  let lateDisk = 0
   // A request is granted while another waits when one is behind it, an earlier one waits for a disk-heavy place, or a run
   // of an old worktree waits in the previous queue.
   const contended = (request: SlotRequest): boolean => nextOf(request) !== undefined || diskAhead !== undefined || state.oldWaiting.length > 0
-  // A later request may start beside the blocked head when it fits, touches no disk, and the late runs, with this one, leave
-  // room for the head's minimum and memory; so the head fits as soon as every run queued ahead of it, and every run that
-  // held when it asked, has finished, whatever the later runs are doing.
+  // A later request may start beside the blocked head when it fits and the late runs, with this one, leave room for the
+  // head's minimum, memory and disk-heavy place; so the head fits as soon as every run queued ahead of it, and every run
+  // that held when it asked, has finished, whatever the later runs are doing. A disk-heavy request also needs a free place
+  // and no earlier request waiting for one.
   const backfills = (request: SlotRequest, need: number): boolean => head !== undefined
-    && !request.disk
     && request.min <= slots
     && need <= memory
     && lateSlots + request.min <= budget.slots - head.min
     && lateMemory + need <= budget.memoryBytes - head.need
+    && (!request.disk || (disk > 0 && diskAhead === undefined && lateDisk + 1 <= budget.diskRuns - head.disk))
   for (const request of state.waiting) {
     // A request the hold blocks starts nothing while it lasts, so it neither takes slots nor holds back a later request.
     if (state.hold !== undefined && !allowed(state.hold, request.cwd)) continue
@@ -460,11 +464,12 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
     }
     if (!fits) {
       if (head === undefined) {
-        head = { min: request.min, need }
+        head = { min: request.min, need, disk: request.disk ? 1 : 0 }
         // A run granted in the very millisecond the head asked may have started beside it, so it counts: the safe side.
         const later = state.holders.filter(holder => requestedAfter(holder, request) && holder.since >= request.since)
         lateSlots = later.reduce((sum, holder) => sum + holder.slots, 0)
         lateMemory = later.reduce((sum, holder) => sum + holder.memoryBytes, 0)
+        lateDisk = later.filter(holder => holder.disk).length
       }
       ahead ??= `the request of process ${String(request.pid)} is ahead in the queue`
       continue
@@ -475,6 +480,10 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
         memory -= need
         lateSlots += request.min
         lateMemory += need
+        if (request.disk) {
+          disk -= 1
+          lateDisk += 1
+        }
       }
       continue
     }

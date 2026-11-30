@@ -464,7 +464,7 @@ describe('the order of requests', () => {
 describe('a run that starts beside a blocked head', () => {
   const small: SlotBudget = { slots: 16, memoryBytes: 16 * GIB, diskRuns: 2 }
   const request = (pid: number, extra: { min?: number, want?: number, memoryBytes?: number, disk?: boolean, since: number }) => ({ file: String(pid), pid, want: extra.want ?? extra.min ?? 2, min: extra.min ?? 2, memoryBytes: extra.memoryBytes ?? 0, disk: extra.disk ?? false, priority: 1 as const, label: '', since: extra.since })
-  const holder = (pid: number, slots: number, since: number, extra: { memoryBytes?: number, requested?: number, priority?: 0 | 1 } = {}) => ({ file: `h${String(pid)}`, pid, slots, memoryBytes: extra.memoryBytes ?? 0, disk: false, priority: extra.priority ?? 1, label: '', since, requested: extra.requested ?? since })
+  const holder = (pid: number, slots: number, since: number, extra: { memoryBytes?: number, requested?: number, priority?: 0 | 1, disk?: boolean } = {}) => ({ file: `h${String(pid)}`, pid, slots, memoryBytes: extra.memoryBytes ?? 0, disk: extra.disk ?? false, priority: extra.priority ?? 1, label: '', since, requested: extra.requested ?? since })
   const head = request(1, { min: 8, since: 10 })
   const waits = { waits: 'the request of process 1 is ahead in the queue' }
 
@@ -498,9 +498,43 @@ describe('a run that starts beside a blocked head', () => {
     expect(decide(state, 3, small)).toEqual(waits)
   })
 
-  it('still makes a disk-heavy request behind the head wait', () => {
-    const state = { oldWaiting: [], holders: [holder(9, 12, 0)], waiting: [head, request(2, { disk: true, since: 11 })] }
-    expect(decide(state, 2, small)).toEqual(waits)
+  it('starts a disk-heavy build beside a disk-heavy head that waits for memory, on a place the head does not need', () => {
+    // The live case: a merge tier holds 5 slots, 12.3 GiB and a place of 3; the next merge tier waits for 12.3 GiB of the 20.
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 3 }
+    const tier = request(1, { min: 4, want: 18, memoryBytes: 12.3 * GIB, disk: true, since: 10 })
+    const state = { oldWaiting: [], holders: [holder(9, 5, 0, { memoryBytes: 12.3 * GIB, disk: true })], waiting: [tier, request(2, { min: 4, memoryBytes: 5 * GIB, disk: true, since: 11 })] }
+    expect(decide(state, 1, machine)).toEqual({ waits: '7.7 GiB of memory is free and it needs 12.3 GiB' })
+    expect(decide(state, 2, machine)).toEqual({ slots: 4, memoryBytes: 5 * GIB })
+  })
+
+  it('makes a second disk-heavy request wait when it would take the place the head needs, though one is free', () => {
+    // Three places: a late run holds one and the build starts on the second; the third is the head's, so the setup waits.
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 3 }
+    const tier = request(1, { min: 4, memoryBytes: 12 * GIB, disk: true, since: 10 })
+    const holders = [holder(9, 4, 0, { memoryBytes: 10 * GIB }), holder(8, 2, 12, { memoryBytes: GIB, disk: true })]
+    const state = { oldWaiting: [], holders, waiting: [tier, request(2, { min: 2, memoryBytes: 2 * GIB, disk: true, since: 11 }), request(3, { min: 2, memoryBytes: GIB, disk: true, since: 13 })] }
+    expect(decide(state, 2, machine)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+    expect(decide(state, 3, machine)).toEqual(waits)
+    // The same request starts beside a head that needs no place, until the places run out.
+    const plainHead = { ...state, waiting: [{ ...tier, disk: false }, ...state.waiting.slice(1)] }
+    expect(decide(plainHead, 3, machine)).toEqual({ slots: 2, memoryBytes: GIB })
+    const full = { ...plainHead, waiting: [...plainHead.waiting, request(4, { min: 2, memoryBytes: GIB, disk: true, since: 14 })] }
+    expect(decide(full, 4, machine)).toEqual(waits)
+  })
+
+  it('keeps a disk-heavy request behind an earlier one that waits for a place, and behind an older ticket of the previous queue', () => {
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 2 }
+    // Both places are held from before; the first request fits but for a place, the head waits for memory.
+    const holders = [holder(9, 2, 0, { memoryBytes: 6 * GIB, disk: true }), holder(8, 2, 0, { memoryBytes: 6 * GIB, disk: true })]
+    const forPlace = request(5, { min: 2, memoryBytes: GIB, disk: true, since: 9 })
+    const tier = request(1, { min: 4, memoryBytes: 12 * GIB, since: 10 })
+    const late = request(2, { min: 2, memoryBytes: GIB, disk: true, since: 11 })
+    expect(decide({ oldWaiting: [], holders, waiting: [forPlace, tier, late] }, 2, machine)).toEqual(waits)
+    // A free place with an older ticket waiting in the previous queue: the old ticket goes first, as before.
+    const ticket = { pid: 77, priority: 1 as const, since: 5 }
+    const tierState = { oldWaiting: [ticket], holders: [holder(9, 5, 0, { memoryBytes: 12 * GIB, disk: true })], waiting: [tier, late] }
+    expect(decide(tierState, 2, machine)).toEqual({ waits: 'an old worktree\'s run in process 77 arrived earlier and waits in the previous queue' })
+    expect(decide({ ...tierState, oldWaiting: [] }, 2, machine)).toEqual({ slots: 2, memoryBytes: GIB })
   })
 
   it('starts the head as soon as the earlier holder leaves, with the backfilled runs still holding', () => {
