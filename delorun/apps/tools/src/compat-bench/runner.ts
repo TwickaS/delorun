@@ -240,6 +240,7 @@ export interface BaselineResult {
  */
 export async function runBaseline(request: { readonly repository: string, readonly host: 'delorun' | 'stock', readonly outRoot: string, readonly log: (line: string) => void, readonly commit?: string, readonly force?: boolean, readonly observers?: readonly Observer[] }): Promise<BaselineResult> {
   const image = hostImage(request)
+  // Before the cached baseline can return, so a run that reuses one still hands back the folders of runs that stopped.
   await handBackStale({ root: request.outRoot, image, log: request.log })
   const observers = request.observers ?? []
   const path = join(baselineDir(request.outRoot), `${image.replace(/[:/]/g, '_')}.json`)
@@ -340,6 +341,7 @@ export async function runBench(request: RunRequest): Promise<RunResult> {
     writeFileSync(join(dir, 'card.md'), renderCard(card))
     return { card, dir }
   } finally {
+    // endRunBox logs a failed hand-back and never throws (runner-end.spec.ts), so the prune runs after one too.
     await endRunBox(box, folder, log)
     await docker(['volume', 'prune', '-f', '--filter', 'label=delorun.bench=1'])
   }

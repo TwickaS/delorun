@@ -55,8 +55,40 @@ export interface OutFolderDeps {
 
 /** What a marker records: the folder and the process that handed it over. */
 interface Marker extends OutFolder {
-  /** The process that wrote the marker. */
+  /** The process that wrote the marker, or {@link NO_PROCESS} once a hand-back failed. */
   readonly pid: number
+}
+
+/**
+ * The pid a marker records once its hand-back failed: no process holds it any more, so a later sweep retries it, even
+ * one by the same long-lived process, whose own pid would read as running. `process.kill` would take 0 for this
+ * process's group, so {@link running} reads it as not running.
+ */
+const NO_PROCESS = 0
+
+/**
+ * Write a marker whole: to a temporary name, then renamed into place, so a reader never sees half of one.
+ * @param marker - the marker's path.
+ * @param recorded - what it records.
+ */
+function writeMarker(marker: string, recorded: Readonly<Record<string, unknown>>): void {
+  writeFileSync(`${marker}.${String(process.pid)}.tmp`, `${JSON.stringify(recorded)}\n`, { mode: 0o600 })
+  renameSync(`${marker}.${String(process.pid)}.tmp`, marker)
+}
+
+/**
+ * Record that no process holds a marker any more, after its hand-back failed. A marker that cannot be read is left as
+ * it is, for the sweep to log.
+ * @param marker - the marker's path.
+ */
+function releaseMarker(marker: string): void {
+  let recorded: unknown
+  try {
+    recorded = JSON.parse(readFileSync(marker, 'utf8'))
+  } catch {
+    return
+  }
+  if (typeof recorded === 'object' && recorded !== null && !Array.isArray(recorded)) writeMarker(marker, { ...recorded as Record<string, unknown>, pid: NO_PROCESS })
 }
 
 /**
@@ -113,8 +145,7 @@ export async function handOverOut(folder: OutFolder, deps: OutFolderDeps = {}): 
   // Written whole and renamed into place before the helper starts, so a marker that cannot be read was never followed by a hand-over.
   const marker = markerPath(folder.outDir)
   const recorded: Marker = { outDir: folder.outDir, image: folder.image, runId: folder.runId, group: folder.group, pid: process.pid }
-  writeFileSync(`${marker}.${String(process.pid)}.tmp`, `${JSON.stringify(recorded)}\n`, { mode: 0o600 })
-  renameSync(`${marker}.${String(process.pid)}.tmp`, marker)
+  writeMarker(marker, recorded)
   const result = await (deps.docker ?? realDocker)(helperArgs(folder, ['CHOWN'], ['sh', '-c', `chgrp -R -h ${String(folder.group)} /out && chmod -R g+rwX,o-rwx /out`]))
   if (result.code !== 0) throw new Error(`handing ${folder.outDir} to the plugin's group failed: ${result.stderr.trim()}`)
   return true
@@ -125,31 +156,39 @@ export async function handOverOut(folder: OutFolder, deps: OutFolderDeps = {}): 
  * @param folder - the folder.
  * @param deps - the docker command; the engine is not asked, since the marker records the hand-over.
  * @returns true when it was handed back; false when it was never handed over or the folder is gone.
- * @throws Error when a container of the run still exists or the helper container fails; the marker then stays.
+ * @throws Error when a container of the run still exists or the helper container fails; the marker then stays, released
+ * to {@link NO_PROCESS} so that a later sweep retries it.
  */
 export async function handBackOut(folder: OutFolder, deps: OutFolderDeps = {}): Promise<boolean> {
-  if (!existsSync(markerPath(folder.outDir))) return false
+  const marker = markerPath(folder.outDir)
+  if (!existsSync(marker)) return false
   // `docker run --volume` would create a missing folder; a folder already removed has nothing to hand back.
   if (!existsSync(folder.outDir)) {
-    rmSync(markerPath(folder.outDir), { force: true })
+    rmSync(marker, { force: true })
     return false
   }
   const run = deps.docker ?? realDocker
-  const left = await run(['ps', '--all', '--quiet', '--filter', `label=delorun.bench.run=${folder.runId}`])
-  if (left.code !== 0) throw new Error(`listing the containers of run ${folder.runId} failed: ${left.stderr.trim()}`)
-  if (left.stdout.trim() !== '') throw new Error(`a container of run ${folder.runId} still exists, so ${folder.outDir} stays with the plugin's group`)
-  const result = await run(helperArgs(folder, ['CHOWN', 'DAC_READ_SEARCH'], ['chown', '-R', '-h', '0:0', '/out']))
-  if (result.code !== 0) throw new Error(`handing ${folder.outDir} back failed: ${result.stderr.trim()}`)
-  rmSync(markerPath(folder.outDir), { force: true })
+  try {
+    const left = await run(['ps', '--all', '--quiet', '--filter', `label=delorun.bench.run=${folder.runId}`])
+    if (left.code !== 0) throw new Error(`listing the containers of run ${folder.runId} failed: ${left.stderr.trim()}`)
+    if (left.stdout.trim() !== '') throw new Error(`a container of run ${folder.runId} still exists, so ${folder.outDir} stays with the plugin's group`)
+    const result = await run(helperArgs(folder, ['CHOWN', 'DAC_READ_SEARCH'], ['chown', '-R', '-h', '0:0', '/out']))
+    if (result.code !== 0) throw new Error(`handing ${folder.outDir} back failed: ${result.stderr.trim()}`)
+  } catch (error) {
+    releaseMarker(marker)
+    throw error
+  }
+  rmSync(marker, { force: true })
   return true
 }
 
 /**
  * Whether a process runs.
- * @param pid - the process id.
+ * @param pid - the process id; {@link NO_PROCESS} or any other id below 1 names no process.
  * @returns true when it runs, as any user; a reused id reads as running, which only delays a hand-back.
  */
 function running(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false
   try {
     process.kill(pid, 0)
     return true

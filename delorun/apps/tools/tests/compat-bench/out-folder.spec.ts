@@ -184,6 +184,35 @@ describe('handBackStale', () => {
     expect(engine.calls).toEqual([])
   })
 
+  it('releases the marker of a failed hand-back to no process, so a later sweep by the same process hands it back', async () => {
+    const folder = folderIn()
+    mark(folder, process.pid)
+    await expect(handBackOut(folder, { docker: standIn({ code: 1 }).docker })).rejects.toThrow(`handing ${folder.outDir} back failed`)
+    expect(JSON.parse(readFileSync(markerPath(folder.outDir), 'utf8'))).toEqual({ ...folder, pid: 0 })
+    expect(await sweep(join(folder.outDir, '..'), standIn())).toEqual([folder.outDir])
+    expect(existsSync(markerPath(folder.outDir))).toBe(false)
+  })
+
+  it('releases the marker when a container of the run still exists, and the sweep still waits for that container', async () => {
+    const folder = folderIn()
+    mark(folder, process.pid)
+    await expect(handBackOut(folder, { docker: standIn({ containers: 'f00d\n' }).docker })).rejects.toThrow('a container of run run-1 still exists')
+    expect(JSON.parse(readFileSync(markerPath(folder.outDir), 'utf8'))).toEqual({ ...folder, pid: 0 })
+    const engine = standIn({ containers: 'f00d\n' })
+    expect(await sweep(join(folder.outDir, '..'), engine)).toEqual([])
+    expect(engine.calls.filter(call => call[0] === 'run')).toEqual([])
+  })
+
+  it('reads a marker naming no process, or a negative id, as ended, though process.kill would signal a group for either', async () => {
+    const folder = folderIn()
+    const root = join(folder.outDir, '..')
+    const other = { ...folder, outDir: join(root, 'run-2'), runId: 'run-2' }
+    mkdirSync(other.outDir)
+    mark(folder, 0)
+    mark(other, -1)
+    expect((await sweep(root, standIn())).sort()).toEqual([folder.outDir, other.outDir].sort())
+  })
+
   it('logs a hand-back that fails and keeps its marker for a later run', async () => {
     const folder = folderIn()
     mark(folder, ENDED)
