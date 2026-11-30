@@ -24,6 +24,9 @@ import { x as extractTar } from 'tar'
 import { RECIPE_DIR, type Toolchain } from './config.ts'
 import { fetchPinned } from './sources.ts'
 
+/** Whether the engine is rootless; it lives in `@delorun/tools`, which the compat bench shares. */
+export { engineIsRootless } from '@delorun/tools/src/docker-engine.ts'
+
 /** Upstream's native workspace, relative to the repository root. */
 export const NATIVE_SOURCE = 'native/system'
 
@@ -68,20 +71,6 @@ export const runDocker: Docker = (args, inherit) => {
 export function builderUser(rootless: boolean): string {
   if (rootless) return '0:0'
   return `${String(process.getuid?.())}:${String(process.getgid?.())}`
-}
-
-/**
- * Whether the engine is rootless: it lists `name=rootless` among its `SecurityOptions`, the test the supervisor's
- * capability inspection applies.
- * @param docker - the Docker command.
- * @returns true when the engine is rootless.
- * @throws Error when the engine does not answer.
- */
-export function engineIsRootless(docker: Docker): boolean {
-  const info = docker(['info', '--format', '{{json .SecurityOptions}}'], false)
-  if (info.status !== 0) throw new Error(`docker info failed with ${String(info.status)}${info.stderr.trim() === '' ? '' : `: ${info.stderr.trim()}`}`)
-  const options = JSON.parse(info.stdout) as readonly string[] | null
-  return (options ?? []).some(option => option.includes('name=rootless'))
 }
 
 /**
