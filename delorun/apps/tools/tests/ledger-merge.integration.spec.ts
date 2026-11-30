@@ -17,6 +17,9 @@ const PROCESS_TIMEOUT_MS = 60_000
 const UPSTREAM = { repository: 'https://example.invalid/upstream.git', ref: 'v1', commit: '0123456789abcdef0123456789abcdef01234567' }
 const MOVED_COMMIT = 'fedcba9876543210fedcba9876543210fedcba98'
 
+/** A patch entry with keys the current schema does not know, as a branch from before a schema change stores it. */
+type OldPatch = Patch & Readonly<Record<string, unknown>>
+
 /**
  * A patch entry whose reason names its path unless a reason is given.
  * @param path - the upstream path the entry lists.
@@ -54,7 +57,7 @@ function retired(path: string, hunks = 1): RetiredEntry {
  * @returns the ledger text with a final newline.
  */
 function ledgerText(
-  patches: readonly Patch[],
+  patches: readonly (Patch | OldPatch)[],
   options: {
     readonly retired?: readonly RetiredEntry[]
     readonly upstream?: typeof UPSTREAM
@@ -285,7 +288,7 @@ describe('mergeLedgerTexts', () => {
 })
 
 /** A patch entry as a branch cut before the parity checks' retirement stores it, with a non-model-visible hunk record. */
-const A_OLD = { ...A, nonModelVisibleHunks: [{ sha256: 'a'.repeat(64), reason: 'a hunk that no model reads' }] } as unknown as Patch
+const A_OLD: OldPatch = { ...A, nonModelVisibleHunks: [{ sha256: 'a'.repeat(64), reason: 'a hunk that no model reads' }] }
 
 /** A line that opens a conflict region. */
 const MARKER = /^<<<<<<< /mu
@@ -359,7 +362,7 @@ describe('driverMerge', () => {
 
   it('marks a clean line merge that would join one entry\'s fields from both sides, rather than accepting it', () => {
     // A key no schema knows, on entry B in base and theirs, sends the merge to the fallback; ours dropped it.
-    const legacy = { ...B, legacyKey: true } as unknown as Patch
+    const legacy: OldPatch = { ...B, legacyKey: true }
     const base = ledgerText([A, legacy])
     const ours = ledgerText([{ ...A, class: 'generic-fix' }, B])
     const theirs = ledgerText([{ ...A, reason: 'theirs' }, legacy])
