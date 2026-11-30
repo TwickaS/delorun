@@ -12,7 +12,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { contentId } from '../src/checks/cache.ts'
 import type { Planned } from '../src/checks/plan.ts'
 import { runPlan } from '../src/checks/run.ts'
-import { prePushBase } from '../src/run-checks.ts'
+import { runRangeBase } from '../src/checks/gates/index.ts'
+import { commitOf, prePushBase } from '../src/run-checks.ts'
 import { findTreePass, readTreePass, recordTreePass, treeOfRef, treePassEnabled, treePassPath, treeRecordsDir, treeState, type RunFacts, type TreePassWrite } from '../src/checks/tree-pass.ts'
 
 const temporary: string[] = []
@@ -223,7 +224,7 @@ describe('the tree pass record', () => {
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
     git(root, ['commit', '-q', '--allow-empty', '-m', 'the same tree with other history'])
-    expect(lookup(root, plan, facts)).toEqual({ hit: false, reason: 'boundary reads commits, and HEAD or origin/main differs from the record' })
+    expect(lookup(root, plan, facts)).toEqual({ hit: false, reason: 'boundary reads commits, and HEAD or the range base (origin/main) differs from the record' })
     expect(lookup(root, [check('a', PASS)], facts)).toMatchObject({ hit: true })
   })
 
@@ -248,7 +249,29 @@ describe('the tree pass record', () => {
     expect(treeState(root, 'does-not-exist')).toMatchObject({ rangeBase: null })
     expect((await runAndRecord(root, plan, facts, 'v-base')).recorded).toBe(true)
     git(root, ['commit', '-q', '--allow-empty', '-m', 'other history'])
-    expect(findTreePass(treesOf(root), treeState(root, 'v-base'), plan, facts)).toEqual({ hit: false, reason: 'boundary reads commits, and HEAD or v-base differs from the record' })
+    expect(findTreePass(treesOf(root), treeState(root, 'v-base'), plan, facts)).toEqual({ hit: false, reason: 'boundary reads commits, and HEAD or the range base (v-base) differs from the record' })
+  })
+
+  it('records a run whose origin/main moved while it ran, at the commit the run pinned when it started, and refuses it read live', () => {
+    const root = makeRepo()
+    const start = headOf(root)
+    const plan = [check('boundary', PASS, { history: true })]
+    const results = [{ id: 'boundary', outcome: 'passed' as const, seconds: 0 }]
+    const facts = factsFor(root)
+    const pinned = runRangeBase({}, ref => commitOf(root, ref))
+    expect(pinned).toBe(start)
+    const before = treeState(root, pinned)
+    const beforeLive = treeState(root, 'origin/main')
+    // Another worktree of the clone fetches during the run, and origin/main moves to a commit HEAD does not contain.
+    const fetched = git(root, ['commit-tree', `${start}^{tree}`, '-p', start, '-m', 'fetched']).trim()
+    git(root, ['update-ref', 'refs/remotes/origin/main', fetched])
+    const readLive = recordTreePass(treesOf(root), { before: beforeLive, after: treeState(root, 'origin/main'), base: null, plan, results }, facts, new Date())
+    expect(readLive).toEqual({ recorded: false, reason: 'HEAD, the range base or the working tree changed during the run' })
+    const written = recordTreePass(treesOf(root), { before, after: treeState(root, pinned), base: null, plan, results }, facts, new Date())
+    expect(written).toMatchObject({ recorded: true, record: { rangeBase: start } })
+    // The record covers a later run only at the same base: a push that names the pinned base, not one that reads origin/main.
+    expect(findTreePass(treesOf(root), treeState(root, start), plan, facts)).toMatchObject({ hit: true })
+    expect(lookup(root, plan, facts)).toMatchObject({ hit: false, reason: expect.stringContaining('boundary reads commits') })
   })
 
   it('leaves a different tree to the checks, since no record names it', async () => {

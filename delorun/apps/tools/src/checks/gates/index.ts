@@ -87,7 +87,8 @@ export const FUNDAMENTALS_INPUTS: readonly string[] = [
 
 /**
  * The ref the range gates and tree pass records compare HEAD with: `DELORUN_RANGE_BASE` when it is set and not empty,
- * else `origin/main`, the integration branch that pull requests merge into. This is the only place that names the default.
+ * else `origin/main`, the integration branch that pull requests merge into. This is the only place that names the default;
+ * a run resolves the default to a commit once, when it starts ({@link runRangeBase}).
  * @param env - the environment the run starts with.
  * @returns the ref, which {@link unresolvedRangeBase} checks against the repository.
  */
@@ -106,8 +107,23 @@ export function rangeBaseOverridden(env: NodeJS.ProcessEnv): boolean {
 }
 
 /**
+ * The range base one run uses from its start to its end: `DELORUN_RANGE_BASE` as given when it is set, else the commit
+ * that `origin/main` names when the run starts, read once. Another worktree's fetch during a long run moves `origin/main`;
+ * with the commit pinned, the range gates still compare HEAD with the base the run began with, and the tree pass record,
+ * which refuses a base that moved during the run, is still written for the push to reuse. A clone with no `origin/main`
+ * keeps the ref, which {@link unresolvedRangeBase} then names.
+ * @param env - the environment the run starts with.
+ * @param resolve - the commit a ref names, or undefined when it names none.
+ * @returns the variable's ref, or the commit.
+ */
+export function runRangeBase(env: NodeJS.ProcessEnv, resolve: (ref: string) => string | undefined): string {
+  const ref = rangeBase(env)
+  return rangeBaseOverridden(env) ? ref : resolve(ref) ?? ref
+}
+
+/**
  * The refusal for a range base that names no commit.
- * @param base - the range base from {@link rangeBase}.
+ * @param base - the range base: in a run, the commit or ref from {@link runRangeBase}.
  * @returns one actionable line naming the ref.
  */
 export function unresolvedRangeBase(base: string): string {
@@ -119,7 +135,7 @@ export function unresolvedRangeBase(base: string): string {
  * gate's command runs from the repository root and passes on exit 0; at pre-commit the runner appends the staged paths to
  * the command of each staged gate. A gate listed in `debt.json` runs through `debt.ts`, which reports its failure
  * without failing the run and fails the run once it passes.
- * @param base - the ref each range gate's `--base` names, from {@link rangeBase}.
+ * @param base - the commit or ref each range gate's `--base` names: in a run, from {@link runRangeBase}.
  * @returns the gates.
  */
 export function gatesFor(base: string): readonly GateCheck[] {

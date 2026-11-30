@@ -1,25 +1,55 @@
 /**
  * The runner against the repository it runs in: a range base that names no commit stops a run before any check
- * starts, one that does is accepted, and a plan prints whatever the base.
+ * starts, one that does is accepted, a plan prints whatever the base, and without the variable the run pins the commit
+ * `origin/main` names when it starts.
  */
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { writeReport } from '../src/run-checks.ts'
 import { REPO } from './gates/support.ts'
 
 /**
  * Runs the runner on the range gates with the environment's range base.
  * @param args - the runner's arguments before the `--only` selection.
- * @param rangeBase - the value of `DELORUN_RANGE_BASE`.
+ * @param rangeBase - the value of `DELORUN_RANGE_BASE`, or undefined to leave it unset.
+ * @param extra - further variables, such as a git directory of the spec's own.
  * @returns the exit status and both output streams.
  */
-function runner(args: readonly string[], rangeBase: string): { status: number | null, stdout: string, stderr: string } {
+function runner(args: readonly string[], rangeBase: string | undefined, extra: NodeJS.ProcessEnv = {}): { status: number | null, stdout: string, stderr: string } {
+  const { DELORUN_RANGE_BASE: _set, ...rest } = process.env
   const run = spawnSync('node_modules/.bin/tsx', ['delorun/apps/tools/src/run-checks.ts', ...args, '--only', 'gates:dco,gates:commits'], {
     cwd: REPO,
     encoding: 'utf8',
     timeout: 120_000,
-    env: { ...process.env, DELORUN_RANGE_BASE: rangeBase },
+    env: { ...rangeBase === undefined ? rest : { ...rest, DELORUN_RANGE_BASE: rangeBase }, ...extra },
   })
   return { status: run.status, stdout: run.stdout, stderr: run.stderr }
+}
+
+/**
+ * A git directory of the spec's own over this checkout's files: it borrows the clone's objects, has HEAD's commit and
+ * index, and an `origin/main` at a commit only it has, so a fetch in the shared clone cannot move the base the spec reads.
+ * @param dir - an empty temporary directory.
+ * @returns the variables that point git at it, and the commit its `origin/main` names.
+ */
+function ownGitDir(dir: string): { env: NodeJS.ProcessEnv, originMain: string } {
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')))
+  const git = (args: readonly string[], env: NodeJS.ProcessEnv = clean): string => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], { cwd: REPO, env, encoding: 'utf8', timeout: 60_000 }).trim()
+  const objects = git(['rev-parse', '--path-format=absolute', '--git-common-dir'])
+  const head = git(['rev-parse', 'HEAD'])
+  const gitDir = join(dir, 'git')
+  git(['init', '-q', '--bare', gitDir])
+  writeFileSync(join(gitDir, 'objects', 'info', 'alternates'), `${join(objects, 'objects')}\n`)
+  const env = { ...clean, GIT_DIR: gitDir, GIT_WORK_TREE: REPO }
+  git(['config', 'core.bare', 'false'], env)
+  git(['update-ref', 'HEAD', head], env)
+  git(['read-tree', 'HEAD'], env)
+  const originMain = git(['commit-tree', `${head}^{tree}`, '-p', head, '-m', 'origin/main of this spec only'], env)
+  git(['update-ref', 'refs/remotes/origin/main', originMain], env)
+  return { env: { GIT_DIR: gitDir, GIT_WORK_TREE: REPO }, originMain }
 }
 
 describe('DELORUN_RANGE_BASE', () => {
@@ -40,5 +70,28 @@ describe('DELORUN_RANGE_BASE', () => {
     const run = runner(['--plan'], 'HEAD')
     expect(run.status).toBe(0)
     expect(run.stdout).toMatch(/dco\.ts --base HEAD/)
+  })
+
+  it('without the variable, puts the commit origin/main names at the start into their commands, so a fetch during the run moves nothing', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'delorun-range-git-'))
+    try {
+      const own = ownGitDir(dir)
+      const run = runner(['--plan'], undefined, own.env)
+      expect(run.status).toBe(0)
+      expect(run.stdout).toContain(`dco.ts --base ${own.originMain}`)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('is recorded in the run\'s report, so the base a run used can be read after it', () => {
+    const root = mkdtempSync(join(tmpdir(), 'delorun-range-report-'))
+    try {
+      mkdirSync(join(root, 'node_modules/.cache/delorun-checks'), { recursive: true })
+      writeReport(root, [], undefined, {}, 'a'.repeat(40))
+      expect(JSON.parse(readFileSync(join(root, 'node_modules/.cache/delorun-checks/report.json'), 'utf8'))).toMatchObject({ rangeBase: 'a'.repeat(40), checks: [] })
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 })
