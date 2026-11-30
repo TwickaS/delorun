@@ -182,13 +182,18 @@ export function namedProfile(argv: readonly string[]): string | undefined {
  * The Delorun home a refusal names for a write that names no path: `DELORUN_HOME`, which a command that prepared the
  * home set to the home it resolved, or `~/.delorun`, as `resolveDelorunHome` selects it, without its checks.
  * @param env - the environment.
- * @returns the home as an absolute path, or undefined when the environment names none.
+ * @returns the home as an absolute path, or undefined when the environment names none or this user has no home folder.
  */
 export function refusalHome(env: Readonly<Record<string, string | undefined>>): string | undefined {
-  const configured = env[DELORUN_HOME_ENV]
-  const selected = configured !== undefined && configured.trim().length > 0 ? configured : join(homedir(), DELORUN_HOME_DIR_NAME)
-  const expanded = expandHomePath(selected)
-  return isAbsolute(expanded) ? resolve(expanded) : undefined
+  try {
+    const configured = env[DELORUN_HOME_ENV]
+    const selected = configured !== undefined && configured.trim().length > 0 ? configured : join(homedir(), DELORUN_HOME_DIR_NAME)
+    const expanded = expandHomePath(selected)
+    return isAbsolute(expanded) ? resolve(expanded) : undefined
+  } catch (_noHome) {
+    // `homedir()` throws when HOME is unset and this user has no entry in the passwd file; a refusal never throws.
+    return undefined
+  }
 }
 
 /**
