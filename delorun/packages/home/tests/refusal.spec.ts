@@ -36,6 +36,15 @@ describe('a refusal', () => {
     expect(describeFailure(new BaseFailure('x'), [sub, base]).lead).toBe('base')
   })
 
+  it('passes a describer that does not accept the instance, to the next one or the plain report', () => {
+    const coded = refusalDescriber(Error, error => ({ lead: `coded ${error.message}`, remedies: [] }), error => (error as NodeJS.ErrnoException).code === 'ECODE')
+    const failure = Object.assign(new Error('x'), { code: 'ECODE' })
+    expect(describeFailure(failure, [coded]).lead).toBe('coded x')
+    expect(describeFailure(new Error('y'), [coded])).toEqual({ lead: 'Delorun stopped: y', remedies: [] })
+    expect(describeFailure(new SubFailure('z'), [coded, refusalDescriber(SubFailure, () => ({ lead: 'sub', remedies: [] }))]).lead).toBe('sub')
+    expect(Object.keys(refusalDescriber(Error, () => ({ lead: '', remedies: [] })))).toEqual(['type', 'describe'])
+  })
+
   it('reports any other value with its message, no stack and no remedy', () => {
     expect(describeFailure(new TypeError('x is undefined'), [homeLayoutDescriber])).toEqual({ lead: 'Delorun stopped: x is undefined', remedies: [] })
     expect(describeFailure('plain text', [])).toEqual({ lead: 'Delorun stopped: plain text', remedies: [] })
