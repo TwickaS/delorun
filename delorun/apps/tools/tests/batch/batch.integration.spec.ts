@@ -436,6 +436,26 @@ describe('refusals before anything changes', () => {
     expect(git(sandbox.remote, ['branch', '--list']).trim()).toBe('* main')
   })
 
+  it('refuses a lane name git would read as an option or a refspec before any fetch is given it', { timeout: TIMEOUT }, () => {
+    const sandbox = makeSandbox()
+    sandbox.lane('lane/one', [{ files: { [A]: 'a2\n' }, message: 'feat: one' }])
+    git(sandbox.root, ['push', '-q', 'origin', 'lane/one'])
+    const marker = join(sandbox.root, '..', 'upload-pack-ran')
+    const refs = (): string => git(sandbox.root, ['for-each-ref', '--format=%(refname) %(objectname)'])
+    const known = refs()
+    for (const lane of [`--upload-pack=touch ${marker}; git-upload-pack`, 'lane/one:refs/heads/main', '+lane/one:refs/heads/stolen']) {
+      let refused: unknown
+      try {
+        runIn(sandbox, start([lane]), [passing])
+      } catch (error) {
+        refused = error
+      }
+      expect(refused instanceof BatchError && refused.code).toBe('unknown-lane')
+    }
+    expect(existsSync(marker)).toBe(false)
+    expect(refs()).toBe(known)
+  })
+
   it('refuses a local lane branch that the remote\'s branch moved past, and batches the remote one by its name', { timeout: TIMEOUT }, () => {
     const sandbox = makeSandbox()
     const local = sandbox.lane('lane/one', [{ files: { [A]: 'a2\n' }, message: 'feat: one' }])
@@ -451,7 +471,7 @@ describe('refusals before anything changes', () => {
     }
     expect(refused).toBeInstanceOf(BatchError)
     expect(refused instanceof BatchError && refused.code).toBe('stale-lane')
-    expect(String(refused)).toContain(`the lane lane/one is ${local} here and ${pushed} on origin; name origin/lane/one`)
+    expect(String(refused)).toContain(`the lane lane/one is ${local} here and ${pushed} on origin; push it, or pass origin/lane/one`)
     expect(git(sandbox.root, ['branch', '--list', 'batch/*']).trim()).toBe('')
     // The fetch at the start brought the remote branch; named so, it is the one batched.
     const { code } = runIn(sandbox, start(['origin/lane/one'], ['--no-land']), [passing], {}, 1)

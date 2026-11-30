@@ -4,10 +4,10 @@
  * (`*.i18n.yaml`), with every document merged, keeps the merged documents and re-records each such record from them with
  * the pairing tool (`--write` for that pair); the pair must then pass the tool's check. A lane whose commit conflicts in
  * any other way, or whose records do not re-record and check, is undone to the candidate before it and set aside with
- * the conflicting paths; a commit that the candidate already holds becomes empty and is dropped. A commit an earlier lane
- * already replayed, by its id or as an equal patch, is dropped before it is picked: lanes built on one another (a chain)
- * each reach back to the trunk, and picking an earlier lane's commit again onto records that lanes since re-recorded
- * would conflict where its documents come out empty.
+ * the conflicting paths; a commit that the candidate already holds becomes empty and is dropped. Lanes built on one another
+ * (a chain) each reach back to the trunk, and picking an earlier lane's commit again onto records that lanes since
+ * re-recorded conflicts where its documents come out empty: a commit that conflicts only in records, that an earlier lane
+ * replayed (by its id or as an equal patch), and whose other files the pick leaves as they were, is dropped too.
  *
  * @module @delorun/tools/batch/candidate
  */
@@ -98,6 +98,22 @@ export function commitOf(git: Git, revision: string): string | undefined {
   return run.status === 0 ? run.stdout.trim() : undefined
 }
 
+/** A branch name of word characters, dots, slashes and hyphens, starting with neither a hyphen nor a slash. */
+const PLAIN_BRANCH = /^[\w.][\w./-]*$/
+
+/**
+ * Refuse a lane name that is not a branch name, such as one git would read as an option or a refspec, before git is given
+ * it anywhere else.
+ * @param git - the git port.
+ * @param name - the lane's branch, local or remote-tracking.
+ * @throws BatchError with code `unknown-lane`.
+ */
+export function assertLaneName(git: Git, name: string): void {
+  if (!PLAIN_BRANCH.test(name) || git(['check-ref-format', '--branch', name]).status !== 0) {
+    throw new BatchError('unknown-lane', `the lane ${name} is not a branch name; correct --lanes`)
+  }
+}
+
 /**
  * A lane's tip, refusing a name that is not a branch name or names no commit.
  * @param git - the git port.
@@ -106,8 +122,8 @@ export function commitOf(git: Git, revision: string): string | undefined {
  * @throws BatchError with code `unknown-lane`.
  */
 export function laneTip(git: Git, name: string): string {
-  const valid = !name.startsWith('-') && git(['check-ref-format', '--branch', name]).status === 0
-  const tip = valid ? commitOf(git, name) : undefined
+  assertLaneName(git, name)
+  const tip = commitOf(git, name)
   if (tip === undefined) throw new BatchError('unknown-lane', `the lane branch ${name} does not exist; fetch it or correct --lanes`)
   return tip
 }
@@ -126,7 +142,7 @@ export function assertCurrentLane(git: Git, name: string, tip: string, remote: s
   if (name.startsWith(`${remote}/`)) return
   const tracking = commitOf(git, `refs/remotes/${remote}/${name}`)
   if (tracking !== undefined && tracking !== tip) {
-    throw new BatchError('stale-lane', `the lane ${name} is ${tip} here and ${tracking} on ${remote}; name ${remote}/${name} to batch the pushed branch, or push this one first`)
+    throw new BatchError('stale-lane', `the lane ${name} is ${tip} here and ${tracking} on ${remote}; push it, or pass ${remote}/${name} to batch the pushed branch`)
   }
 }
 
@@ -165,20 +181,26 @@ export type LaneResult =
   | { readonly kind: 'set-aside', readonly reason: SetAside }
 
 /**
- * Whether an earlier lane already brought a commit onto the candidate: it replayed that very commit, or `git cherry`
- * finds a commit with an equal patch between the commit and the candidate before this lane. The lane's own commits do not
- * count, so a lane that makes, reverts and makes again one change replays all three.
+ * Whether a commit whose pick conflicted only in pairing records is one the candidate already holds, so dropping it loses
+ * nothing: an earlier lane replayed that very commit, or `git cherry` finds a commit with an equal patch between it and
+ * the candidate before this lane; and the pick's merge leaves every other file it changes as the candidate has it, so
+ * only the records, derived from the documents and re-recorded since, would change. The lane's own commits do not count,
+ * and a change an earlier lane or the trunk made and then reverted is not held, since the pick brings it back.
  * @param git - the git port.
- * @param original - the lane's commit.
+ * @param original - the lane's commit, mid-pick.
  * @param before - the candidate before this lane.
  * @param earlier - the commits earlier lanes replayed, by their ids on their lanes.
  * @returns whether the candidate holds the commit already.
  */
-function heldBefore(git: Git, original: string, before: string, earlier: ReadonlySet<string>): boolean {
-  if (earlier.has(original)) return true
-  // A failure, such as a commit with no parent, reads as not held: the pick then decides.
-  const cherry = git(['cherry', before, original, `${original}^`])
-  return cherry.status === 0 && lines(cherry.stdout).some(line => line === `- ${original}`)
+function heldAlready(git: Git, original: string, before: string, earlier: ReadonlySet<string>): boolean {
+  if (!earlier.has(original)) {
+    // A failure, such as a commit with no parent, reads as not held.
+    const cherry = git(['cherry', before, original, `${original}^`])
+    if (cherry.status !== 0 || !lines(cherry.stdout).includes(`- ${original}`)) return false
+  }
+  const changed = lines(gitText(git, ['diff-tree', '--no-commit-id', '--name-only', '-r', '--no-renames', `${original}^`, original]))
+  const documents = changed.filter(path => !PAIRING_RECORD.test(path))
+  return documents.length === 0 || git(['diff', '--cached', '--quiet', 'HEAD', '--', ...documents]).status === 0
 }
 
 /**
@@ -197,10 +219,6 @@ export function applyLane(git: Git, lane: Lane, pairing?: Pairing, earlier: Read
   const commits: Application['commits'] = []
   const rerecorded = new Set<string>()
   for (const original of lane.commits) {
-    if (heldBefore(git, original, before, earlier)) {
-      commits.push({ original, applied: null })
-      continue
-    }
     const pick = git(['cherry-pick', '--allow-empty', original])
     if (pick.status === 0) {
       commits.push({ original, applied: gitText(git, ['rev-parse', 'HEAD']).trim() })
@@ -213,9 +231,16 @@ export function applyLane(git: Git, lane: Lane, pairing?: Pairing, earlier: Read
       commits.push({ original, applied: null })
       continue
     }
+    // A commit an earlier lane already brought, picked again onto records re-recorded since: drop it, as an empty pick is.
+    const recordsOnly = conflicts.length > 0 && conflicts.every(path => PAIRING_RECORD.test(path))
+    if (recordsOnly && heldAlready(git, original, before, earlier)) {
+      gitText(git, ['cherry-pick', '--abort'])
+      commits.push({ original, applied: null })
+      continue
+    }
     // A conflict only in pairing records, with every document merged: re-record them and finish the pick.
     let finished: ProcessRun | undefined
-    if (pairing !== undefined && conflicts.length > 0 && conflicts.every(path => PAIRING_RECORD.test(path)) && rerecord(git, pairing, conflicts)) {
+    if (pairing !== undefined && recordsOnly && rerecord(git, pairing, conflicts)) {
       // The commit hooks run here as for any commit; a hook that refuses sets the lane aside with its first line.
       finished = git(['-c', 'core.editor=true', 'cherry-pick', '--continue'])
       if (finished.status === 0) {

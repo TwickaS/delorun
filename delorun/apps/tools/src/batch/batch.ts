@@ -32,7 +32,7 @@ import { parseArgs } from 'node:util'
 import { treeOfRef, treeRecordsDir, readTreePass } from '../checks/tree-pass.ts'
 import { repositoryRoot } from '../git.ts'
 import { narrow, suspectsOf, type LaneFacts, type TrialResult } from './attribute.ts'
-import { applyLane, assemble, assertCurrentLane, commitOf, currentBranch, gitText, inspectLane, isClean, laneTip, lines, resetTo } from './candidate.ts'
+import { applyLane, assemble, assertCurrentLane, assertLaneName, commitOf, currentBranch, gitText, inspectLane, isClean, laneTip, lines, resetTo } from './candidate.ts'
 import { BatchError } from './errors.ts'
 import { assertHooksInstalled } from './hooks.ts'
 import { branchOf, landPullRequests } from './land.ts'
@@ -205,9 +205,11 @@ function begin(options: Extract<BatchOptions, { kind: 'start' }>, deps: BatchDep
   if (currentBranch(git) === undefined) throw new BatchError('detached', 'HEAD is detached; check out a branch in the integrator worktree first')
   if (!isClean(git)) throw new BatchError('dirty-tree', 'the integrator worktree has uncommitted or untracked changes; commit, stash or remove them first')
   gitText(git, ['fetch', '--quiet', options.remote, options.trunk])
-  // Each lane's branch on the remote too, so a local branch that fell behind it is found. The status is ignored: a lane that
-  // exists only here has none to fetch.
-  for (const name of options.lanes) git(['fetch', '--quiet', options.remote, branchOf(name, options.remote)])
+  // Each lane's branch on the remote too, so a local branch that fell behind it is found; the clone's own fetch refspec
+  // updates its remote-tracking branch. The names are checked first and passed after `--` as a full ref name, so none reads
+  // as an option or a refspec. The status is ignored: a lane that exists only here has none to fetch.
+  for (const name of options.lanes) assertLaneName(git, name)
+  for (const name of options.lanes) git(['fetch', '--quiet', '--', options.remote, `refs/heads/${branchOf(name, options.remote)}`])
   const start = trunkCommit(deps.ports, options.remote, options.trunk)
   const tips = options.lanes.map(name => ({ name, tip: laneTip(git, name) }))
   for (const { name, tip } of tips) assertCurrentLane(git, name, tip, options.remote)
