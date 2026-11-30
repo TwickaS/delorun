@@ -32,7 +32,7 @@ This page shows the commands you use every day and the choices you make about wh
 | `delorun open` | Opens the studio in your browser with a link that signs in once. `--print` prints the link instead ([A computer without a browser](../get-started/install.md#a-computer-without-a-browser)). |
 | `delorun status` | Shows whether Delorun runs, the studio's address, the running release and the number of running chats. `--verbose` adds the process id, the start id and the previous release. `--json` prints it as JSON. |
 | `delorun stop` | Stops Delorun once running chats end their turns. |
-| `delorun stop --now` | Stops at once. It cancels running turns and background jobs. |
+| `delorun stop --now` | Stops at once. It cancels running turns and background jobs; messages queued in a chat stay queued. |
 
 `delorun` and `delorun start` run Delorun in the background, so it keeps running after you close the terminal, unless you turned that off. The first start, at the end of setup, runs in the terminal and says how to keep it running: `delorun start --background`. Settings → General → How Delorun runs, or `delorun setup background`, changes the default. A background start prints `Delorun is running in the background for the profile default at <address>; it keeps running after this terminal closes.`, then how to see, follow and stop it.
 

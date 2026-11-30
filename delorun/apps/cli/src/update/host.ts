@@ -42,7 +42,7 @@ export const STOP_REASON = 'Delorun is stopping or updating'
  * events; either is counted from the event that reports it, so work that began before this call is not. While the
  * `delorunTurnGate` service is present, its held state is the gate's, so the first step of a new turn is refused with
  * `UPDATE_PENDING`; without the service a turn that starts while the gate is held is counted and the wait lasts until
- * it ends.
+ * it ends. Cancelling all chats aborts each running turn and keeps its queued prompts.
  * @param ctx - the booted profile's root context.
  * @param gate - the home process's gate.
  * @returns nothing; the listeners and the attachment are effects of `ctx` and go with it.
@@ -52,7 +52,9 @@ export function watchChats(ctx: Context, gate: CountingChatGate): void {
   const jobs = new Map<JobId, () => void>()
   ctx.on('agent/status', ({ agent, status }) => {
     if (status === 'running') {
-      if (!ends.has(agent)) ends.set(agent, gate.track(() => { agent.cancel({ kind: 'hook', reason: STOP_REASON }) }))
+      // A stop that cancels running turns first (`delorun stop --now`, a restart with stopChats, an update in cancel
+      // mode) still parks the chat's queued prompts, as every stop does: the next send answers them first.
+      if (!ends.has(agent)) ends.set(agent, gate.track(() => { agent.cancel({ kind: 'hook', reason: STOP_REASON }, { keepInbox: true }) }))
       return
     }
     ends.get(agent)?.()

@@ -488,8 +488,9 @@ export class AgentLoop extends Service implements AgentFactory {
     let publication: ReturnType<typeof Promise.withResolvers<void>> | undefined
     let ready = false
     // An unload (the owner's, the loop's or the factory's: a Host stop) keeps a top-level session's queued input in the
-    // log, parked as a keepInbox cancel leaves it, so the next resume restores it pending. A child session's parent link
-    // ends with the Host, so its queue is cancelled, as is any session's when its handle is disposed.
+    // log, parked as a keepInbox cancel leaves it, so the next resume restores it pending. An owner context that closes
+    // while the Host lives parks it the same way, which is as harmless. A child session's parent link ends with the
+    // Host, so its queue is cancelled, as is any session's when its handle is disposed while the loop lives.
     let unloading = false
     const machineReady = Promise.withResolvers<void>()
     // Reverse teardown, memoized so every racing owner awaits one quiescence:

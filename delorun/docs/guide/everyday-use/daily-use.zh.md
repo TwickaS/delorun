@@ -36,7 +36,7 @@ description: "日常使用 Delorun：启动、打开和停止 studio，status、
 | `delorun open` | 用一次性登录链接在浏览器中打开 studio。`--print` 改为打印该链接（见[没有浏览器的电脑](../get-started/install.zh.md#a-computer-without-a-browser)）。 |
 | `delorun status` | 显示 Delorun 是否在运行、studio 的地址、正在运行的发布版本以及正在运行的 chat 数量。`--verbose` 会加上进程 id、启动 id 和上一个发布版本。`--json` 以 JSON 格式打印。 |
 | `delorun stop` | 在正在运行的 chat 结束各自的轮次之后停止 Delorun。 |
-| `delorun stop --now` | 立即停止。它会取消正在运行的轮次和后台任务。 |
+| `delorun stop --now` | 立即停止。它会取消正在运行的轮次和后台任务；对话中排队的消息仍保留在队列中。 |
 
 `delorun` 和 `delorun start` 在后台运行 Delorun，所以你关闭终端之后它仍会继续运行，除非你在 setup 的“更多设置”下对后台问题回答了“否”。`delorun setup background` 会再次询问。后台启动会打印 `Delorun is running in the background for the profile default at <address>; it keeps running after this terminal closes.`，然后说明如何查看、跟踪和停止它。
 
