@@ -2,12 +2,18 @@
 # Stage 1 `sandbox` prototype (proto/sandbox, never main): does a scriptless fetch, with the network, fill an EMPTY store
 # and pnpm's caches so that the build's offline, scripts-on install then succeeds with no network and no home?
 #
-#   sh delorun/apps/tools/src/proto/sandbox/fetch-gap.sh <fetch|fetch-ignore-scripts|ignore-scripts>
+#   sh delorun/apps/tools/src/proto/sandbox/fetch-gap.sh <fetch|fetch-ignore-scripts|ignore-scripts|confined>
 #
 # Phase 1 (host network, no lifecycle scripts, the system pnpm, empty store, empty caches, HOME and XDG in the copy):
 #   fetch                 pnpm fetch (pnpm 11 imports into the virtual store and RUNS the allowed dependency builds)
 #   fetch-ignore-scripts  pnpm fetch --ignore-scripts
 #   ignore-scripts        pnpm install --frozen-lockfile --ignore-scripts, then every node_modules removed
+#   confined              the fetch the build policy proposes: lockfile-hosts.mjs checks the lockfile first; the fetch
+#                         runs in a folder of its own holding only that lockfile and a package.json the product writes
+#                         (the pinned pnpm), so no agent-written .npmrc, .pnpmfile.cjs or workspace settings are read,
+#                         with --ignore-scripts --ignore-pnpmfile, under bwrap (no home, no .git, the host network) and
+#                         inside it landlock-net.py (TCP connect to 443 only, UDP for DNS, abstract sockets scoped).
+#                         The build phases then use that folder's pnpm caches and pinned pnpm.
 # Phase 2, inside `unshare -rn` (no network) and the bench's bwrap build policy (no home, the copy and the new store
 # writable): pnpm install --offline --frozen-lockfile with scripts on, using the pinned pnpm phase 1 left in the copy's
 # package-manager store, listing the lifecycle scripts it ran; then build:artifacts and one package's build.
@@ -35,6 +41,40 @@ cd "$copy"
 set +e
 if [ "$mode" = fetch ]; then
   env -i PATH="$node_dir/bin:/usr/bin:/bin" $xdg pnpm fetch --store-dir "$store" > "$root/phase1.log" 2>&1
+elif [ "$mode" = confined ]; then
+  fetch=$root/fetch
+  mkdir -p "$fetch/.home" "$fetch/.tmp" "$fetch/.cache" "$fetch/.state" "$fetch/.config" "$fetch/.data" "$fetch/.run"
+  node "$here/lockfile-hosts.mjs" "$copy/pnpm-lock.yaml" --allow cdn.sheetjs.com > "$root/lockfile-check.json" || { echo "lockfile refused: $(cat "$root/lockfile-check.json")"; exit 1; }
+  echo "lockfile check: $(cat "$root/lockfile-check.json")"
+  cp "$copy/pnpm-lock.yaml" "$fetch/pnpm-lock.yaml"
+  printf '{"private":true,"packageManager":"pnpm@%s"}\n' "$version" > "$fetch/package.json"
+  # The product's own workspace file: only the copy's patchedDependencies (pnpm applies them while fetching; a patch is
+  # a diff, not code), each path checked to stay inside patches/, and the patch files themselves. No other setting.
+  awk '/^patchedDependencies:/{on=1; print; next} on && /^[^ ]/{on=0} on' "$copy/pnpm-workspace.yaml" > "$fetch/pnpm-workspace.yaml"
+  if grep -v '^patchedDependencies:' "$fetch/pnpm-workspace.yaml" | grep -vqE ": patches/[A-Za-z0-9@._+-]+\.patch$"; then
+    echo "patchedDependencies names a path outside patches/"; exit 1
+  fi
+  # The release-age policy's exclusions change which metadata pnpm fetches (abbreviated or full); the offline build
+  # verifies the same policy, so the fetch must use the same list. FETCH_POLICY=none leaves it out (the failing case).
+  if [ "${FETCH_POLICY:-copy}" = copy ]; then
+    awk '/^minimumReleaseAgeExclude:/{on=1; print; next} on && /^[^ ]/{on=0} on' "$copy/pnpm-workspace.yaml" >> "$fetch/pnpm-workspace.yaml"
+  fi
+  if false; then
+    echo "patchedDependencies names a path outside patches/"; exit 1
+  fi
+  mkdir -p "$fetch/patches"
+  grep -oE "patches/[A-Za-z0-9@._+-]+\.patch$" "$fetch/pnpm-workspace.yaml" | while read -r patch; do cp "$copy/$patch" "$fetch/$patch"; done
+  echo "fetch folder: $(ls "$fetch" | tr '\n' ' ')+ $(ls "$fetch/patches" | wc -l) patches"
+  # pnpm keeps its store-operation locks under XDG_RUNTIME_DIR (on the host /run/user/<uid>), else the temporary folder.
+  fxdg="XDG_RUNTIME_DIR=$fetch/.run HOME=$fetch/.home TMPDIR=$fetch/.tmp XDG_CACHE_HOME=$fetch/.cache XDG_STATE_HOME=$fetch/.state XDG_CONFIG_HOME=$fetch/.config XDG_DATA_HOME=$fetch/.data CI=1"
+  fro=""; lro=""
+  for path in /usr /bin /lib /lib64 /sbin /etc /run/systemd/resolve; do [ -e "$path" ] && fro="$fro --ro-bind $path $path"; done
+  # /sys is not mounted inside this bwrap, so it is not granted.
+  for path in /usr /bin /lib /lib64 /sbin /etc /run/systemd/resolve /proc /dev "$node_dir" "$here"; do [ -e "$path" ] && lro="$lro --ro $path"; done
+  bwrap --die-with-parent --unshare-pid --unshare-ipc --unshare-uts --new-session $fro --proc /proc --dev /dev --tmpfs /tmp \
+    --ro-bind "$node_dir" "$node_dir" --ro-bind "$here" "$here" --bind "$store" "$store" --bind "$fetch" "$fetch" --chdir "$fetch" \
+    python3 "$here/landlock-net.py" $lro --rw "$fetch" --rw "$store" --rw /dev/null --connect-port 443 --allow-udp -- \
+    env -i PATH="$node_dir/bin:/usr/bin:/bin" $fxdg pnpm fetch --ignore-scripts --ignore-pnpmfile --store-dir "$store" > "$root/phase1.log" 2>&1
 elif [ "$mode" = fetch-ignore-scripts ]; then
   env -i PATH="$node_dir/bin:/usr/bin:/bin" $xdg pnpm fetch --ignore-scripts --store-dir "$store" > "$root/phase1.log" 2>&1
 else
@@ -46,13 +86,20 @@ echo "phase 1 exit $status in $(( $(ms) - start )) ms"; tail -3 "$root/phase1.lo
 echo "phase 1 lifecycle scripts run:"; grep -E '(pre|post)?install\$' "$root/phase1.log" | sed 's/\$.*//' | sort -u || echo "  none"
 [ "$status" = 0 ] || exit 1
 find "$copy" -path "$copy/.*" -prune -o -name node_modules -type d -prune -exec rm -rf {} +
-du -sh "$store" "$copy/.cache/pnpm" "$copy/.data/pnpm" 2>/dev/null || true
-pinned=$(ls -d "$copy/.data/pnpm/package-manager-store/v11/links/@pnpm/exe/$version"/*/bin 2>/dev/null | head -1)
+state=$copy
+if [ "$mode" = confined ]; then
+  # The build uses the pnpm state the confined fetch left, in its own folder.
+  state=$fetch
+  xdg="DSH_CLIENT_COMMIT_HASH=$commit DSH_BUILD_SOURCE_COMMIT=$commit DSH_BUILD_SOURCE_TREE=clean HOME=$copy/.home TMPDIR=$copy/.tmp XDG_CACHE_HOME=$fetch/.cache XDG_STATE_HOME=$copy/.state XDG_CONFIG_HOME=$copy/.config XDG_DATA_HOME=$fetch/.data CI=1"
+fi
+du -sh "$store" "$state/.cache/pnpm" "$state/.data/pnpm" 2>/dev/null || true
+pinned=$(ls -d "$state/.data/pnpm/package-manager-store/v11/links/@pnpm/exe/$version"/*/bin 2>/dev/null | head -1)
 [ -n "$pinned" ] || { echo "phase 1 left no pinned pnpm $version in the copy's package-manager store"; exit 1; }
 
 ro=""
 for path in /usr /bin /lib /lib64 /sbin /etc; do [ -e "$path" ] && ro="$ro --ro-bind $path $path"; done
-policy="bwrap --die-with-parent --unshare-pid --unshare-net --unshare-ipc --unshare-uts --new-session $ro --proc /proc --dev /dev --tmpfs /tmp --ro-bind $node_dir $node_dir --bind $store $store --bind $copy $copy --chdir $copy"
+extra=""; [ "$state" = "$copy" ] || extra="--bind $state $state"
+policy="bwrap --die-with-parent --unshare-pid --unshare-net --unshare-ipc --unshare-uts --new-session $ro --proc /proc --dev /dev --tmpfs /tmp --ro-bind $node_dir $node_dir --bind $store $store --bind $copy $copy $extra --chdir $copy"
 inner="env -i PATH=$pinned:$node_dir/bin:/usr/bin:/bin $xdg"
 
 echo "== phase 2: offline install, scripts on, no network, bwrap build policy"
@@ -82,11 +129,12 @@ fi
 
 echo "== phase 3: the same install under landlock-net.py with no connect or bind ports"
 find "$copy" -path "$copy/.*" -prune -o -name node_modules -type d -prune -exec rm -rf {} +
-lro=""
-for path in /usr /bin /lib /lib64 /sbin /etc /proc /sys /dev "$node_dir"; do [ -e "$path" ] && lro="$lro --ro $path"; done
+lro3=""
+for path in /usr /bin /lib /lib64 /sbin /etc /proc /sys /dev "$node_dir"; do [ -e "$path" ] && lro3="$lro3 --ro $path"; done
 start=$(ms)
 set +e
-unshare -rn sh -c "ip link set lo up && cd $copy && python3 $here/landlock-net.py $lro --rw $copy --rw $store --rw /dev/null -- $inner pnpm install --offline --frozen-lockfile --store-dir $store" > "$root/phase3.log" 2>&1
+lrw="--rw $copy --rw $store"; [ "$state" = "$copy" ] || lrw="$lrw --rw $state"
+unshare -rn sh -c "ip link set lo up && cd $copy && python3 $here/landlock-net.py $lro3 $lrw --rw /dev/null -- $inner pnpm install --offline --frozen-lockfile --store-dir $store" > "$root/phase3.log" 2>&1
 status=$?
 set -e
 echo "phase 3 install exit $status in $(( $(ms) - start )) ms"; grep -E 'ERR_|Done in|landlock-net' "$root/phase3.log" | tail -3

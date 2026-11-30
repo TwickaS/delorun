@@ -285,7 +285,10 @@ async function listeners(): Promise<() => Promise<void>> {
 async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
   const docker = mechanism === 'docker'
   const targets = docker ? dockerSetup() : { registry: `127.0.0.1:${PORT_REGISTRY}`, forbidden: `127.0.0.1:${PORT_FORBIDDEN}` }
-  const close = docker ? async () => {} : await listeners()
+  // DELORUN_PROTO_HOST_USER=1 (bwrap only) runs without the outer namespace, as production would: bwrap makes its own
+  // user namespace and sets no_new_privs. Nothing listens then; bwrap's own network namespace could not reach it anyway.
+  const hostUser = process.env.DELORUN_PROTO_HOST_USER === '1'
+  const close = docker || hostUser ? async () => {} : await listeners()
   const { prefix, note } = await prefixFor(mechanism)
   const probeEnv = {
     PROBE_COPY: COPY, PROBE_HOME_CANARY: CANARY, PROBE_SSH_LIKE: SSH_LIKE, PROBE_SSH_DIR: join(HOME, '.ssh'), PROBE_OUTSIDE: OUTSIDE, PROBE_TMP: TMP_TARGET,
@@ -302,9 +305,9 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
       plant()
       const available = /MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1]
       const machine = { load: loadavg().map(value => Number(value.toFixed(2))), availableGiB: Number((Number(available) / 2 ** 20).toFixed(1)), diskFreeGiB: Number(gib.toFixed(1)) }
-      const record: Record<string, unknown> = { mechanism, run, at: new Date().toISOString(), machine, ...note === undefined ? {} : { note } }
+      const record: Record<string, unknown> = { mechanism, run, at: new Date().toISOString(), machine, ...note === undefined ? {} : { note }, ...process.env.DELORUN_PROTO_HOST_USER === '1' ? { hostUser: true } : {}, ...process.env.DELORUN_PROTO_ROUND ? { round: Number(process.env.DELORUN_PROTO_ROUND) } : {} }
       // DELORUN_PROTO_STEPS=probes reruns only the named steps.
-      const only = process.env.DELORUN_PROTO_STEPS?.split(',')
+      const only = process.env.DELORUN_PROTO_STEPS ? process.env.DELORUN_PROTO_STEPS.split(',') : undefined
       for (const step of steps(probeEnv).filter(step => only === undefined || only.includes(step.name))) {
         step.before?.()
         const env = stepEnv(step.env)
@@ -354,6 +357,10 @@ else if (command === 'cleanup') cleanup()
 else if (command === 'run' && MECHANISMS.includes(rest[0] as Mechanism)) {
   const runs = Number(rest[1] ?? '6')
   if (process.env.DELORUN_PROTO_INNER === '1') await runInner(rest[0] as Mechanism, runs)
+  else if (process.env.DELORUN_PROTO_HOST_USER === '1') {
+    if (rest[0] !== 'bwrap') throw new Error('DELORUN_PROTO_HOST_USER=1 is for bwrap only: every other mechanism needs the private network namespace for its listeners')
+    await runInner('bwrap', runs)
+  }
   else {
     // Re-execute inside a user and network namespace of our own, so every listener stays off the host's network.
     const self = [process.execPath, ...process.execArgv, fileURLToPath(import.meta.url), 'run', rest[0] as string, String(runs)]
