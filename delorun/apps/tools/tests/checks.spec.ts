@@ -8,10 +8,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { GATES } from '../src/checks/gates/index.ts'
+import { GATES, gatesFor } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
+import { affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
 import { givingBack } from '../src/checks/demand.ts'
 import { gateFailure, probeDocker, runPlan, type DockerRun, type Result } from '../src/checks/run.ts'
@@ -69,6 +69,18 @@ function ids(plan: readonly Planned[]): string[] {
 }
 
 describe('the catalog', () => {
+  it('passes a worker-count option only a whole number of workers, in the checks pinned here', () => {
+    // The pass cache leaves these options out of a check's key, since a count changes how fast the specs run and not
+    // what they prove; a check that gave one any other meaning would be served a pass it did not earn.
+    const checks = catalog(TREE, { ...HOST, gates: gatesFor('origin/main') })
+    const counts = checks.flatMap(check => check.command.flatMap((arg) => {
+      const option = WORKER_OPTIONS.find(each => arg.startsWith(each))
+      return option === undefined ? [] : [{ id: check.id, count: arg.slice(option.length) }]
+    }))
+    for (const { id, count } of counts) expect(count, id).toMatch(/^[1-9]\d*$/)
+    expect([...new Set(counts.map(each => each.id))].sort()).toEqual(['tests:fork', 'tests:fork:integration', 'tests:moved-clock', 'tests:upstream-changed'])
+  })
+
   it('names each program by its directory and its config suffix', () => {
     expect(programLabel('delorun/apps/control/tsconfig.json')).toBe('control')
     expect(programLabel('delorun/apps/control/tsconfig.tests.json')).toBe('control-tests')
