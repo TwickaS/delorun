@@ -28,8 +28,9 @@ export function failing(outcome: Outcome): boolean {
 }
 
 /**
- * Whether a result fails a run of a tier: a failed check, and in the merge tier a merge-only check this host could not run
+ * Whether a result fails a run of a tier: a failed check, and in the merge tier a check that was selected but never ran
  * (`Result.unrun`), because only the merge tier's pass lets a commit reach the trunk and it passes nothing it did not run.
+ * A check the run should leave out is named in `--skip`, which keeps it out of the plan.
  * @param result - one check's result.
  * @param tier - the run's gate tier; absent (the full gate) counts as the merge tier.
  * @returns true when the run fails.
@@ -74,7 +75,10 @@ export interface Result {
   readonly peakBytes?: number
   /** Whether the kernel's out-of-memory killer stopped one of its processes. */
   readonly oomKilled?: boolean
-  /** True when a merge-only check was declined for a limit of this host and never ran; {@link gateFailure} fails the merge tier for it. */
+  /**
+   * True when a selected check never ran: a merge-only check declined for a limit of this host, or any check larger than the
+   * run's memory ceiling; {@link gateFailure} fails the merge tier for it.
+   */
   readonly unrun?: true
   /** For a unitised suite: how many packages it covered, how many ran, and how many stored passes served. */
   readonly units?: UnitCounts
@@ -299,7 +303,7 @@ export async function runPlan(plan: readonly WithUnits<Planned>[], options: RunO
           continue
         }
         if (check.memoryBytes > options.memoryBytes) {
-          finish(check, { id: check.id, outcome: 'declined', seconds: 0, detail: `it needs ${gib(check.memoryBytes)} and the run's ceiling is ${gib(options.memoryBytes)}; run it on a bigger host`, ...check.mergeOnly === true ? { unrun: true } : {} })
+          finish(check, { id: check.id, outcome: 'declined', seconds: 0, detail: `it needs ${gib(check.memoryBytes)} and the run's ceiling is ${gib(options.memoryBytes)}; run it on a bigger host`, unrun: true })
           continue
         }
         if (unmet.length > 0) continue

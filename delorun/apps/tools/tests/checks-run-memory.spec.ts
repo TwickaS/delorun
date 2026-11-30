@@ -46,7 +46,7 @@ describe('runPlan records a check\'s memory', () => {
     const dir = mkdtempSync(join(tmpdir(), 'checks-run-memory-'))
     try {
       writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'held', private: true, scripts: { held: `node -e ${JSON.stringify(HOLD)}` } }))
-      const check = { id: 'held', needs: [], cpus: 1, memoryBytes: 1, cwd: '.', command: ['pnpm', 'run', '--silent', 'held'], environment: {}, reason: 'test', tiers: [] } as Planned
+      const check: Planned = { id: 'held', group: 'tests', title: 'held', needs: [], cpus: 1, memoryBytes: 1, budget: { memoryGiB: 0.001 }, cwd: '.', command: ['pnpm', 'run', '--silent', 'held'], environment: {}, reason: 'test', tiers: [] }
       const [result] = await runPlan([check], { root: dir, env: process.env, logDir: dir, cpus: 1, memoryBytes: 4 * 1024 * MIB, bail: false, report: () => undefined })
       expect(result?.outcome).toBe('passed')
       expect(result?.peakBytes).toBeGreaterThan(300 * MIB)

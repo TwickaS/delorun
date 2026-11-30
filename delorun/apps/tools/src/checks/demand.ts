@@ -124,22 +124,31 @@ export function runDemand(running: readonly Check[], budget: SlotBudget, priorit
   return { want, min, memoryBytes, disk: running.some(diskHeavy), priority, label }
 }
 
+/** The command-line options by which a test runner takes its worker count: Vitest's, and the moved-clock runner's. */
+const WORKER_OPTIONS = ['--maxWorkers=', '--workers='] as const
+
 /**
- * A plan fitted to a grant: a test runner whose `--maxWorkers` exceeds the slots it may use runs with that many workers,
+ * A plan fitted to a grant: a test runner whose worker count exceeds the slots it may use runs with that many workers,
  * and its CPUs and per-worker memory follow. A runner keeps two slots for the compilers beside it when the grant has more
- * than eight.
+ * than eight. A runner budgeted per worker also runs with no more workers than the run's memory ceiling holds, so it is
+ * never declined for a size the grant gave it: its figure at the fewest workers is what set the ceiling.
  * @param plan - the plan.
  * @param slots - the granted slots.
+ * @param memoryBytes - the run's memory ceiling.
  * @returns the plan, with the workers of each test runner at most the grant allows.
  */
-export function fitToGrant<T extends Check>(plan: readonly T[], slots: number): T[] {
-  const allowed = Math.max(1, slots > 8 ? slots - COMPILER_SLOTS : slots)
+export function fitToGrant<T extends Check>(plan: readonly T[], slots: number, memoryBytes: number): T[] {
+  const bySlots = Math.max(1, slots > 8 ? slots - COMPILER_SLOTS : slots)
   return plan.map((check) => {
-    const at = check.command.findIndex(arg => arg.startsWith('--maxWorkers='))
-    const workers = Number(check.command[at]?.slice('--maxWorkers='.length))
-    if (at < 0 || workers <= allowed) return check
-    const command = check.command.map((arg, index) => index === at ? `--maxWorkers=${String(allowed)}` : arg)
-    return { ...check, command, cpus: Math.min(check.cpus, allowed), memoryBytes: check.budget.perWorker === true ? Math.round(check.budget.memoryGiB * GIB * allowed) : check.memoryBytes }
+    const at = check.command.findIndex(arg => WORKER_OPTIONS.some(option => arg.startsWith(option)))
+    const option = WORKER_OPTIONS.find(each => check.command[at]?.startsWith(each) === true)
+    if (option === undefined) return check
+    const workers = Number(check.command[at]?.slice(option.length))
+    const perWorkerBytes = check.budget.perWorker === true ? check.budget.memoryGiB * GIB : undefined
+    const allowed = perWorkerBytes === undefined ? bySlots : Math.max(1, Math.min(bySlots, Math.floor(memoryBytes / perWorkerBytes)))
+    if (workers <= allowed) return check
+    const command = check.command.map((arg, index) => index === at ? `${option}${String(allowed)}` : arg)
+    return { ...check, command, cpus: Math.min(check.cpus, allowed), memoryBytes: perWorkerBytes === undefined ? check.memoryBytes : Math.round(perWorkerBytes * allowed) }
   })
 }
 

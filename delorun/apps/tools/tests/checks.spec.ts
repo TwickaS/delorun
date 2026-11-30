@@ -549,10 +549,14 @@ describe('the Docker lane', () => {
     expect(gateFailure({ id: 'x', outcome: 'passed', seconds: 0 }, 'merge')).toBe(false)
   })
 
-  it('fails the merge tier for a merge-only check too large for the run\'s memory, and leaves other checks declined without failing', async () => {
+  it('fails the merge tier for any check too large for the run\'s memory, merge-only or not, and no other tier', async () => {
     const huge = (extra: Partial<Planned>): Planned => ({ id: 'huge', group: 'tests', title: 'huge', cwd: '', command: [process.execPath, '-e', ''], needs: [], cpus: 1, memoryBytes: 5000, tiers: ['changed'], budget: { memoryGiB: 0.001 }, reason: 'test', ...extra })
     const { results } = await runDeclined([huge({ id: 'merge-only', mergeOnly: true }), huge({ id: 'plain' })])
-    expect(results.map(result => [result.id, result.outcome, result.unrun])).toEqual([['merge-only', 'declined', true], ['plain', 'declined', undefined]])
+    expect(results.map(result => [result.id, result.outcome, result.unrun])).toEqual([['merge-only', 'declined', true], ['plain', 'declined', true]])
+    // A merge tier that passed without a selected check would let a commit reach the trunk untested; a lane's own run
+    // reports the decline and goes on.
+    expect(results.map(result => gateFailure(result, 'merge'))).toEqual([true, true])
+    expect(results.map(result => gateFailure(result, 'lane'))).toEqual([false, false])
   })
 })
 
@@ -788,9 +792,12 @@ describe('the machine budget', () => {
   })
 
   it('sizes the fork suite by the CPUs less two and the memory left beside the compilers, and the changed-upstream lane by its CPUs and memory', () => {
-    expect(workerCounts(22, 13 * GIB)).toEqual({ fork: 20, upstream: 13 })
-    expect(workerCounts(4, 13 * GIB)).toEqual({ fork: 2, upstream: 3 })
-    expect(workerCounts(64, 4 * GIB)).toEqual({ fork: 2, upstream: 4 })
+    const perWorker = { fork: 0.5 * GIB, upstream: GIB }
+    expect(workerCounts(22, 13 * GIB, perWorker)).toEqual({ fork: 20, upstream: 13 })
+    expect(workerCounts(4, 13 * GIB, perWorker)).toEqual({ fork: 2, upstream: 3 })
+    expect(workerCounts(64, 4 * GIB, perWorker)).toEqual({ fork: 2, upstream: 4 })
+    // budgets.json's figures: 0.7 GiB a fork worker, 1.7 GiB an upstream one.
+    expect(workerCounts(22, 13 * GIB, { fork: BUDGETS.checks['tests:fork']!.memoryGiB * GIB, upstream: BUDGETS.checks['tests:upstream-changed']!.memoryGiB * GIB })).toEqual({ fork: 14, upstream: 7 })
   })
 
   it('lowers the machine\'s CPUs and memory to the cgroup\'s limits, which nproc and free do not report', () => {

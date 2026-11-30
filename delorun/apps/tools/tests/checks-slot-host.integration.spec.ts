@@ -247,13 +247,29 @@ describe('what a run asks for', () => {
     const upstream = check('tests:upstream-changed', { command: ['vitest', '--maxWorkers=8'], cpus: 8, memoryBytes: 8 * GIB, budget: { memoryGiB: 1 } })
     const small = check('tests:x', { command: ['vitest', '--maxWorkers=2'], cpus: 2 })
     const plain = check('jsdoc')
-    const [fitFork, fitUpstream, fitSmall, fitPlain] = fitToGrant([fork, upstream, small, plain], 6)
+    const [fitFork, fitUpstream, fitSmall, fitPlain] = fitToGrant([fork, upstream, small, plain], 6, 100 * GIB)
     expect(fitFork).toMatchObject({ command: ['vitest', 'run', '--maxWorkers=6', 'a/'], cpus: 6, memoryBytes: 3 * GIB })
     expect(fitUpstream).toMatchObject({ command: ['vitest', '--maxWorkers=6'], cpus: 6, memoryBytes: 8 * GIB })
     expect(fitSmall).toBe(small)
     expect(fitPlain).toBe(plain)
-    expect(fitToGrant([fork], 12)[0]?.command[2]).toBe('--maxWorkers=10')
-    expect(fitToGrant([fork], 0)[0]?.command[2]).toBe('--maxWorkers=1')
+    expect(fitToGrant([fork], 12, 100 * GIB)[0]?.command[2]).toBe('--maxWorkers=10')
+    expect(fitToGrant([fork], 0, 100 * GIB)[0]?.command[2]).toBe('--maxWorkers=1')
+  })
+
+  it('runs a per-worker runner with no more workers than the run\'s memory ceiling holds, so the grant never declines it', () => {
+    // A merge tier's ceiling is its largest check's figure; eight changed-upstream workers at 1.7 GiB would need 13.6.
+    const upstream = check('tests:upstream-changed', { command: ['vitest', 'run', '--maxWorkers=8'], cpus: 8, memoryBytes: Math.round(8 * 1.7 * GIB), budget: { memoryGiB: 1.7, perWorker: true } })
+    const [fitted] = fitToGrant([upstream], 18, 12.25 * GIB)
+    expect(fitted).toMatchObject({ command: ['vitest', 'run', '--maxWorkers=7'], cpus: 7 })
+    expect(fitted!.memoryBytes).toBeLessThanOrEqual(12.25 * GIB)
+    // The moved-clock runner takes its count as --workers=, and is fitted the same way.
+    const clock = check('tests:moved-clock', { command: ['tsx', 'moved-clock.ts', '--workers=8'], cpus: 8, memoryBytes: Math.round(8 * 0.8 * GIB), budget: { memoryGiB: 0.8, perWorker: true } })
+    expect(fitToGrant([clock], 18, 3.2 * GIB)[0]).toMatchObject({ command: ['tsx', 'moved-clock.ts', '--workers=4'], cpus: 4 })
+    // A ceiling below one worker still runs one: the runner then declines it, and the merge tier fails for that.
+    expect(fitToGrant([upstream], 18, GIB)[0]?.command.at(-1)).toBe('--maxWorkers=1')
+    // A runner with no per-worker figure follows the slots alone.
+    const flat = check('tests:x', { command: ['vitest', '--maxWorkers=8'], cpus: 8, memoryBytes: GIB, budget: { memoryGiB: 1 } })
+    expect(fitToGrant([flat], 18, GIB)[0]).toBe(flat)
   })
 })
 

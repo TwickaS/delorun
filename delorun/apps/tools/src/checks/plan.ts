@@ -54,7 +54,7 @@ export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>): boole
 
 /** One check's budget from `budgets.json`. */
 export interface BudgetEntry {
-  /** Resident memory at the check's peak, in GiB; multiplied by its CPUs when `perWorker` is set. */
+  /** Unreclaimable memory at the check's peak (anonymous, shared and kernel, with the containers it starts), in GiB; multiplied by its CPUs when `perWorker` is set. */
   readonly memoryGiB: number
   readonly perWorker?: boolean | undefined
   /** Run with no other check beside it. */
@@ -95,7 +95,7 @@ export interface Check {
   readonly tiers: readonly Tier[]
   /** The CPUs it keeps busy, which the runner budgets. */
   readonly cpus: number
-  /** Its resident memory at its peak, in bytes, which the runner budgets against the run's ceiling. */
+  /** Its memory at its peak, in bytes, as `BudgetEntry.memoryGiB` counts it, which the runner budgets against the run's ceiling. */
   readonly memoryBytes: number
   /** Run with no other check beside it. */
   readonly exclusive?: boolean
