@@ -15,7 +15,7 @@ import { CREDENTIAL, grantWorld, fromDevice, get, json, post, routeHarness, rout
 
 /** A stand-in for the home process's restart that records what it was asked. */
 class FakeRestart implements ChangesRestartHost {
-  readonly begun: { readonly stopChats: boolean, readonly drainTimeoutS: number }[] = []
+  readonly begun: { readonly stopChats: boolean, readonly drainTimeoutS: number, readonly resumeChats?: boolean }[] = []
   cancels = 0
   cleared = 0
   current: HarnessRestartView = { kind: 'idle' }
@@ -35,7 +35,7 @@ class FakeRestart implements ChangesRestartHost {
     return 2
   }
 
-  async begin(request: { readonly stopChats: boolean, readonly drainTimeoutS: number }): Promise<{ readonly runningChats: number }> {
+  async begin(request: { readonly stopChats: boolean, readonly drainTimeoutS: number, readonly resumeChats?: boolean }): Promise<{ readonly runningChats: number }> {
     if (this.refusal !== undefined) throw Object.assign(new Error('refused'), { code: this.refusal })
     this.begun.push(request)
     return Promise.resolve({ runningChats: 2 })
@@ -132,6 +132,14 @@ describe('the studio\'s Restart', () => {
     expect(json(await post(server.port, RESTART_PATHS.restart, { now: true }))).toMatchObject({ code: 'BAD_REQUEST' })
     expect(json(await post(server.port, RESTART_PATHS.cancel, {}))).toEqual({ cancelled: true })
     expect(restart?.cancels).toBe(1)
+  })
+
+  it('at the computer asks the restart to pause and continue running chats only when the body says so', async () => {
+    const { server, restart } = await restartServer()
+    expect(json(await post(server.port, RESTART_PATHS.restart, { resumeChats: true }))).toEqual({ kind: 'restarting', runningChats: 2 })
+    expect(json(await post(server.port, RESTART_PATHS.restart, { resumeChats: false }))).toEqual({ kind: 'restarting', runningChats: 2 })
+    expect(restart?.begun).toEqual([{ stopChats: false, drainTimeoutS: 600, resumeChats: true }, { stopChats: false, drainTimeoutS: 600 }])
+    expect((await post(server.port, RESTART_PATHS.restart, { resumeChats: 'yes' })).status).toBe(400)
   })
 
   it('answers the home process\'s refusals with their codes, and a Host without a restart with RESTART_UNAVAILABLE', async () => {
