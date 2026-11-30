@@ -37,7 +37,7 @@ import { CliError, EXIT } from './exit.ts'
 import { useHomeShared } from './home-exclusion.ts'
 import { shippedPackageManager } from './package-manager.ts'
 import { readPluginManifest } from './plugin-check.ts'
-import { DEV_MARKER, HMR_ROW, hasBuildScript, isDevEntry, isSourceChange, patchList, rootsOf } from './plugin-dev-patch.ts'
+import { DEV_MARKER, HMR_ROW, hasBuildScript, isDevEntry, isSourceChange, patchList, PLUGIN_DEV_COMMAND, rootsOf } from './changes/plugin-dev-patch.ts'
 import { installationShips, RESERVED_SCOPES, runningInstallation } from '@delorun/plugin-scaffold'
 import { hasCliProfile, profileDirectory } from './profile.ts'
 import { printable } from './terminal-text.ts'
@@ -306,7 +306,7 @@ export async function runPluginDev(args: readonly string[], context: CommandCont
   } else if (!bundleListed(profileDir, name)) {
     context.stderr(`delorun plugin dev: ${printable(name)} is linked but its bundle is off in the profile ${profile}; turn it on in the studio's Plugins page to load it.\n`)
   }
-  const release = await useHomeShared(home.path, 'plugin dev')
+  const release = await useHomeShared(home.path, PLUGIN_DEV_COMMAND)
   try {
     try {
       await changeProfilePatch(profileDir, (text, path) => addDevRoot(text, folder, path))

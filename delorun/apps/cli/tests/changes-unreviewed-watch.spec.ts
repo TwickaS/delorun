@@ -14,8 +14,13 @@ import { PROFILE_PATCH_FILENAME } from '@deepseek-ai/dsh-app-boot'
 import { activeDirectory, attestTerminal, ChangesError, enforceApprovedContent, prepareReload, readApproved, readChangeLog, setProtection, type ReloadHost, type ReloadOutcome, type UnreviewedSync } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
 import { openHistory } from '@delorun/profile-safety'
-import { watchUnreviewed, type UnreviewedWatch } from '../src/changes/unreviewed-watch.ts'
+import { PLUGIN_DEV_COMMAND } from '../src/changes/plugin-dev-patch.ts'
+import { DEV_BUILD_WAIT_MS, watchUnreviewed, type UnreviewedWatch } from '../src/changes/unreviewed-watch.ts'
+import { registerDataUser } from '../src/home-exclusion.ts'
 import { addDevRoot } from '../src/plugin-dev.ts'
+
+/** A process id no process has: above the largest Linux allows (`PID_MAX_LIMIT`), as a plugin dev that has ended. */
+const ENDED_PID = 4_194_305
 
 /** Every watch opened, and whether it was closed. */
 const watched = vi.hoisted(() => ({ calls: [] as { readonly path: string, readonly watcher: FSWatcher, readonly listener: WatchListener<string>, closed: boolean }[] }))
@@ -103,6 +108,8 @@ let source: string
 let logged: { readonly level: string, readonly message: string }[]
 let logger: DelorunLogger
 let open: UnreviewedWatch[]
+/** Registrations of a running `plugin dev`, released after each case. */
+let sessions: (() => void)[]
 
 beforeEach(async () => {
   base = realpathSync(mkdtempSync(join(tmpdir(), 'delorun-unreviewed-watch-')))
@@ -122,6 +129,7 @@ beforeEach(async () => {
     debug: () => {},
   }
   open = []
+  sessions = []
   watched.calls = []
   hooks.loads = []
   hooks.settled = 0
@@ -132,6 +140,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   for (const watcher of open.splice(0)) await watcher.close()
+  for (const release of sessions.splice(0)) release()
   rmSync(base, { recursive: true, force: true })
 })
 
@@ -174,10 +183,11 @@ function host(...outcomes: (ReloadOutcome | undefined)[]): { readonly reload: Re
  * Start a watcher that the spec closes afterwards.
  * @param reload - the Host's reload.
  * @param debounceMs - how long events settle.
+ * @param buildWaitMs - how long a deferred change waits for its build; longer than any case by default.
  * @returns the watcher.
  */
-function watching(reload: ReloadHost, debounceMs = DEBOUNCE_MS): UnreviewedWatch {
-  const watcher = watchUnreviewed({ home, profile: PROFILE, profileDir, reload, logger, debounceMs })
+function watching(reload: ReloadHost, debounceMs = DEBOUNCE_MS, buildWaitMs = 600_000): UnreviewedWatch {
+  const watcher = watchUnreviewed({ home, profile: PROFILE, profileDir, reload, logger, debounceMs, buildWaitMs })
   open.push(watcher)
   return watcher
 }
@@ -298,14 +308,27 @@ describe('a save in a linked plugin\'s folder loads live while protection is off
 })
 
 describe('a folder `delorun plugin dev` builds loads once per edit', () => {
+  /** A second linked plugin whose loads show that the watcher has handled every earlier event. */
+  let sentinel: string
+  let sentinelEdits: number
+
+  beforeEach(async () => {
+    sentinel = linkFolder('sentinel')
+    sentinelEdits = 0
+    // A start brings the newly linked folder under Changes, so the watcher watches it.
+    await enforceApprovedContent({ home, profile: PROFILE, profileDir })
+  })
+
   /**
    * Make the plugin's folder one that `plugin dev` builds, or not.
    * @param builds - whether its package has a build script.
-   * @param dev - whether `plugin dev` runs for it, listing it in the profile patch.
+   * @param listed - whether the profile patch's `plugin dev` entry lists it.
+   * @param running - whether a `plugin dev` runs in the home: the parent of this spec's process, registered as one.
    */
-  function devFolder(builds: boolean, dev: boolean): void {
+  function devFolder(builds: boolean, listed: boolean, running = listed): void {
     writeFileSync(join(source, 'package.json'), `${JSON.stringify({ name: 'plug', version: '1.0.0', ...builds ? { scripts: { build: 'tsdown' } } : {} })}\n`)
-    if (dev) writeFileSync(join(profileDir, PROFILE_PATCH_FILENAME), addDevRoot('[]\n', source, PROFILE_PATCH_FILENAME))
+    if (listed) writeFileSync(join(profileDir, PROFILE_PATCH_FILENAME), addDevRoot('[]\n', source, PROFILE_PATCH_FILENAME))
+    if (running) sessions.push(registerDataUser(home, 'shared', PLUGIN_DEV_COMMAND, process.ppid))
   }
 
   /**
@@ -317,37 +340,144 @@ describe('a folder `delorun plugin dev` builds loads once per edit', () => {
     writeFileSync(join(source, 'src', 'index.ts'), text)
   }
 
-  it('leaves an edit under src/ to the build, and the build\'s output loads once, carrying the edit', async () => {
-    devFolder(true, true)
-    const watcherHost = host()
-    watching(watcherHost.reload)
-    await watchedFolder(source)
-    const [loads, reloads, entries] = [hooks.loads.length, watcherHost.calls(), (await unreviewedEntries()).length]
-    editSource('export default "two"\n')
-    await new Promise(resolve => setTimeout(resolve, DEBOUNCE_MS * 6))
-    expect(hooks.loads.length).toBe(loads)
-    // The build writes what the plugin loads.
-    writeFileSync(join(source, 'index.js'), 'export default "two"\n')
-    await vi.waitFor(() => { expect(hooks.settled).toBe(loads + 1) }, WAIT)
-    await new Promise(resolve => setTimeout(resolve, DEBOUNCE_MS * 6))
-    expect(hooks.loads.length).toBe(loads + 1)
-    expect(watcherHost.calls()).toBe(reloads + 1)
-    expect(await unreviewedEntries()).toHaveLength(entries + 1)
-    expect(activeIndex()).toBe('export default "two"\n')
-    expect(readFileSync(join(activeDirectory(home, PROFILE, 'plug'), 'src', 'index.ts'), 'utf8')).toBe('export default "two"\n')
+  /** @returns the text of `src/index.ts` in plug's active directory. */
+  function activeSource(): string {
+    return readFileSync(join(activeDirectory(home, PROFILE, 'plug'), 'src', 'index.ts'), 'utf8')
+  }
+
+  /** @returns how many loads of plug have started. */
+  function plugLoads(): number {
+    return hooks.loads.filter(plugin => plugin === 'plug').length
+  }
+
+  /** @returns how many of plug's changes are logged as loaded without review. */
+  async function plugEntries(): Promise<number> {
+    return (await unreviewedEntries()).filter(entry => entry.subject.plugin === 'plug').length
+  }
+
+  /**
+   * Edit the sentinel and wait for its load to finish. Events reach the watcher in the order they happen and settle
+   * after the same debounce, and loads run one at a time, so every earlier event of plug has been handled by then.
+   */
+  async function handled(): Promise<void> {
+    const from = hooks.loads.length
+    sentinelEdits += 1
+    writeFileSync(join(sentinel, 'index.js'), `export default ${String(sentinelEdits)}\n`)
+    await vi.waitFor(() => {
+      const at = hooks.loads.indexOf('sentinel', from)
+      expect(at).toBeGreaterThanOrEqual(0)
+      expect(hooks.settled).toBeGreaterThan(at)
+    }, WAIT)
+  }
+
+  /**
+   * Start a watcher and wait until both folders are watched and their first loads have finished.
+   * @param buildWaitMs - how long a deferred change waits for its build; longer than any case by default.
+   * @returns the watcher.
+   */
+  async function started(buildWaitMs?: number): Promise<UnreviewedWatch> {
+    const settled = hooks.settled
+    const watcher = watching(host().reload, DEBOUNCE_MS, buildWaitMs)
+    await watchedFolder(source, settled + 2)
+    await watchedFolder(sentinel, settled + 2)
+    return watcher
+  }
+
+  it('waits 10 seconds at most for the build', () => {
+    expect(DEV_BUILD_WAIT_MS).toBe(10_000)
   })
 
-  it('loads an edit under src/ at once when the folder has no build script, or `plugin dev` does not run for it', async () => {
-    for (const [builds, dev] of [[false, true], [true, false]] as const) {
+  it('leaves an edit under src/ to the build, and the build\'s output loads once, carrying the edit and ending the wait', async () => {
+    devFolder(true, true)
+    const waitMs = 1_500
+    await started(waitMs)
+    const [loads, entries] = [plugLoads(), await plugEntries()]
+    editSource('export default "two"\n')
+    const edited = Date.now()
+    await handled()
+    expect(plugLoads()).toBe(loads)
+    // The build writes what the plugin loads.
+    writeFileSync(join(source, 'index.js'), 'export default "two"\n')
+    await vi.waitFor(() => { expect(plugLoads()).toBe(loads + 1) }, WAIT)
+    await handled()
+    expect(activeIndex()).toBe('export default "two"\n')
+    expect(activeSource()).toBe('export default "two"\n')
+    expect(await plugEntries()).toBe(entries + 1)
+    // The wait the edit started ends with that load: past it, nothing loads again.
+    await vi.waitFor(() => { expect(Date.now() - edited).toBeGreaterThan(waitMs + DEBOUNCE_MS * 4) }, WAIT)
+    await handled()
+    expect(plugLoads()).toBe(loads + 1)
+  })
+
+  it('loads a deferred edit once the build wait ends when no build output comes: a build that failed, wrote nothing outside src/, or never ran', async () => {
+    devFolder(true, true)
+    const waitMs = 1_500
+    await started(waitMs)
+    const [loads, entries] = [plugLoads(), await plugEntries()]
+    editSource('export default "unbuilt"\n')
+    const edited = Date.now()
+    await handled()
+    expect(plugLoads()).toBe(loads)
+    await vi.waitFor(() => {
+      expect(plugLoads()).toBe(loads + 1)
+      expect(hooks.settled).toBeGreaterThan(hooks.loads.lastIndexOf('plug'))
+    }, WAIT)
+    expect(Date.now() - edited).toBeGreaterThanOrEqual(waitMs)
+    expect(activeSource()).toBe('export default "unbuilt"\n')
+    expect(await plugEntries()).toBe(entries + 1)
+  })
+
+  it('loads an edit under src/ at once when the folder has no build script, its entry does not list it, or no plugin dev runs', async () => {
+    // No build script; no entry for the folder; an entry left by a plugin dev that did not end cleanly; one whose process has ended.
+    const ended = (): void => { sessions.push(registerDataUser(home, 'shared', PLUGIN_DEV_COMMAND, ENDED_PID)) }
+    for (const [builds, listed, running, extra] of [[false, true, true], [true, false, true], [true, true, false], [true, true, false, ended]] as const) {
       rmSync(join(profileDir, PROFILE_PATCH_FILENAME), { force: true })
-      devFolder(builds, dev)
-      const watcher = watching(host().reload)
-      await watchedFolder(source, hooks.settled + 1)
-      const loads = hooks.loads.length
-      editSource(`export default "${String(builds)} ${String(dev)}"\n`)
-      await vi.waitFor(() => { expect(hooks.loads.length).toBe(loads + 1) }, WAIT)
+      for (const release of sessions.splice(0)) release()
+      devFolder(builds, listed, running)
+      extra?.()
+      const watcher = await started()
+      const loads = plugLoads()
+      editSource(`export default "${String(builds)} ${String(listed)} ${String(running)} ${String(extra !== undefined)}"\n`)
+      await vi.waitFor(() => { expect(plugLoads()).toBe(loads + 1) }, WAIT)
       await watcher.close()
     }
+  })
+
+  it('loads an edit under src/ at once when an hmr entry lists the folder without the plugin dev marker', async () => {
+    devFolder(true, false, true)
+    writeFileSync(join(profileDir, PROFILE_PATCH_FILENAME), `- id: hmr\n  config:\n    root: [${JSON.stringify(source)}]\n`)
+    await started()
+    const loads = plugLoads()
+    editSource('export default "unmarked"\n')
+    await vi.waitFor(() => { expect(plugLoads()).toBe(loads + 1) }, WAIT)
+  })
+
+  it('carries a deferred edit in the load a save outside src/ makes', async () => {
+    devFolder(true, true)
+    await started()
+    const [loads, entries] = [plugLoads(), await plugEntries()]
+    editSource('export default "carried"\n')
+    await handled()
+    expect(plugLoads()).toBe(loads)
+    writeFileSync(join(source, 'package.json'), `${JSON.stringify({ name: 'plug', version: '1.0.1', scripts: { build: 'tsdown' } })}\n`)
+    await vi.waitFor(() => { expect(plugLoads()).toBe(loads + 1) }, WAIT)
+    await handled()
+    expect(activeSource()).toBe('export default "carried"\n')
+    expect(await plugEntries()).toBe(entries + 1)
+  })
+
+  it('leaves a deferred edit that never loaded to the next start, which records it as loaded without review', async () => {
+    devFolder(true, true)
+    const watcher = await started()
+    const [loads, entries] = [plugLoads(), await plugEntries()]
+    editSource('export default "at the next start"\n')
+    await handled()
+    expect(plugLoads()).toBe(loads)
+    // Delorun stops before the build's output or the wait.
+    await watcher.close()
+    await enforceApprovedContent({ home, profile: PROFILE, profileDir })
+    expect(activeSource()).toBe('export default "at the next start"\n')
+    expect(await plugEntries()).toBe(entries + 1)
   })
 })
 

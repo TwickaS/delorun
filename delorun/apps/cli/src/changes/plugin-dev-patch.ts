@@ -1,12 +1,19 @@
 /**
  * The part of the profile patch `delorun plugin dev` owns: its entry of upstream's HMR row, which lists the folders it
  * watches, and the rule for which changes of a folder it builds. `plugin dev` edits the entry; the unreviewed watcher of
- * the home process reads it, so that a folder `plugin dev` builds loads once per edit, with the build's output.
+ * the home process ([unreviewed watch](./unreviewed-watch.ts)) reads it, so that a folder a running `plugin dev` builds
+ * loads once per edit, with the build's output. The rule decides what that watcher defers, so it lives with the gate.
+ *
+ * @module @delorun/cli/changes/plugin-dev-patch
  */
 import { readFileSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { PROFILE_PATCH_FILENAME } from '@deepseek-ai/dsh-app-boot'
 import { isMap, isScalar, isSeq, parseDocument, type Document, type YAMLMap, type YAMLSeq } from 'yaml'
+import { otherDataUsers } from '../home-exclusion.ts'
+
+/** The command `plugin dev` registers with as a shared user of the home ([home exclusion](../home-exclusion.ts)). */
+export const PLUGIN_DEV_COMMAND = 'plugin dev'
 
 /** The id of upstream's HMR row, which `@deepseek-ai/dsh-base` inserts with `root: []`. */
 export const HMR_ROW = 'hmr'
@@ -70,22 +77,35 @@ export function hasBuildScript(manifest: unknown): boolean {
 }
 
 /**
- * Whether `plugin dev` builds a folder's changes under `src/` for a profile: it runs for the folder, so its entry of the
- * profile patch lists the folder, and the folder's package has a build script. Such a change alone changes nothing the
- * plugin loads; the build that follows writes what does.
+ * Whether a `delorun plugin dev` runs in a home: a live process other than this one is registered as its shared user with
+ * {@link PLUGIN_DEV_COMMAND}. A registration is live while its process exists and is still the one that registered, so
+ * a `plugin dev` that was killed or whose terminal closed counts as gone.
+ * @param home - the Delorun home.
+ * @returns whether one runs.
+ */
+export function devRunning(home: string): boolean {
+  return otherDataUsers(home).some(user => user.command === PLUGIN_DEV_COMMAND)
+}
+
+/**
+ * Whether a running `plugin dev` builds a folder's changes under `src/` for a profile: its entry of the profile patch
+ * lists the folder, the folder's package has a build script, and a `plugin dev` runs in the home ({@link devRunning}),
+ * so an entry a `plugin dev` left behind when it did not end cleanly counts for nothing. Such a change alone changes
+ * nothing the plugin loads; the build that follows writes what does.
+ * @param home - the Delorun home.
  * @param profileDir - the profile's directory.
  * @param folder - the plugin's folder.
- * @returns true when both hold; false when either does not, or the patch or the package cannot be read.
+ * @returns true when all three hold; false when any does not, or the patch or the package cannot be read.
  */
-export function devBuildsSource(profileDir: string, folder: string): boolean {
+export function devBuildsSource(home: string, profileDir: string, folder: string): boolean {
   try {
     const owned = patchList(readFileSync(join(profileDir, PROFILE_PATCH_FILENAME), 'utf8'), PROFILE_PATCH_FILENAME).list.items.find(isDevEntry)
     // `plugin dev` lists the folder by its real path.
     const real = realpathSync(folder)
     if (owned === undefined || !rootsOf(owned).includes(real)) return false
-    return hasBuildScript(JSON.parse(readFileSync(join(real, 'package.json'), 'utf8')))
+    return hasBuildScript(JSON.parse(readFileSync(join(real, 'package.json'), 'utf8'))) && devRunning(home)
   } catch {
-    // A patch or a package that cannot be read leaves every change to load, as without `plugin dev`.
+    // A patch, a package or a registration that cannot be read leaves every change to load, as without `plugin dev`.
     return false
   }
 }

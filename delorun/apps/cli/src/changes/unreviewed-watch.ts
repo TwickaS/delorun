@@ -11,14 +11,23 @@
  * session's are ([work watch](./work-watch.ts)), and loads run one at a time under the profile write lock. A plugin in a
  * work session is left to that session.
  *
+ * One exception defers a load, never drops it: when every change that settled is under `src/` of a folder a running
+ * `delorun plugin dev` builds ([plugin dev patch](./plugin-dev-patch.ts)), the change alone changes nothing the plugin
+ * loads, so the watcher waits for the build's output, whose load carries the edit, and the plugin loads once per edit.
+ * Any load of the plugin ends the wait; when none comes within {@link DEV_BUILD_WAIT_MS}, because the build failed,
+ * wrote nothing outside `src/` or never ran, the plugin loads then.
+ *
  * @module @delorun/cli/changes/unreviewed-watch
  */
 import { mkdirSync, type FSWatcher } from 'node:fs'
 import { CHANGES_ENTRIES, changesDirectory, isChangesError, loadUnreviewed, unreviewedFolders, type ReloadHost, type UnreviewedSync } from '@delorun/changes'
 import { PRIVATE_DIR_MODE } from '@delorun/contract-home-layout'
 import type { DelorunLogger } from '@delorun/logs'
-import { devBuildsSource, isSourceChange } from '../plugin-dev-patch.ts'
+import { devBuildsSource, isSourceChange } from './plugin-dev-patch.ts'
 import { inGit, openWatch, WORK_DEBOUNCE_MS } from './work-watch.ts'
+
+/** How long a settled change under `src/` of a folder `plugin dev` builds waits for the build's output before it loads anyway. */
+export const DEV_BUILD_WAIT_MS = 10_000
 
 /** The profile whose linked plugins the home process reloads while protection is off. */
 export interface UnreviewedWatchOptions {
@@ -34,6 +43,8 @@ export interface UnreviewedWatchOptions {
   readonly logger: DelorunLogger
   /** How long events settle before a load; {@link WORK_DEBOUNCE_MS} by default. */
   readonly debounceMs?: number
+  /** How long a deferred change under `src/` waits for its build; {@link DEV_BUILD_WAIT_MS} by default. */
+  readonly buildWaitMs?: number
 }
 
 /** A running watcher. */
@@ -72,17 +83,23 @@ function report(logger: DelorunLogger, sync: UnreviewedSync): void {
 
 /**
  * Follow the protection setting and the profile's linked plugins, and load each settled change of a linked plugin's
- * folder while protection is off. A change under `src/` of a folder `delorun plugin dev` builds is left to that build:
- * it changes nothing the plugin loads, and the build's output, when it lands, loads with it, so each edit loads once.
- * @param options - the profile, the Host's reload, the logger and the debounce.
+ * folder while protection is off. A settled change that lies wholly under `src/` of a folder a running `delorun plugin
+ * dev` builds is deferred to that build, whose output loads with it, so each edit loads once; any load of the plugin ends
+ * the wait, and the plugin loads when none comes within the build wait.
+ * @param options - the profile, the Host's reload, the logger, the debounce and the build wait.
  * @returns the watcher.
  */
 export function watchUnreviewed(options: UnreviewedWatchOptions): UnreviewedWatch {
   const { home, profile, profileDir, reload, logger } = options
   const debounceMs = options.debounceMs ?? WORK_DEBOUNCE_MS
+  const buildWaitMs = options.buildWaitMs ?? DEV_BUILD_WAIT_MS
   const ctx = { home, profile, profileDir }
   const folders = new Map<string, { readonly source: string, readonly watcher: FSWatcher }>()
   const timers = new Map<string, NodeJS.Timeout>()
+  /** Per plugin whose events are settling, whether each of them lies under `src/`. */
+  const sourceOnly = new Map<string, boolean>()
+  /** Per plugin whose change waits for its build, the load that ends the wait. */
+  const waits = new Map<string, NodeJS.Timeout>()
   let queue = Promise.resolve()
   let closed = false
   let refreshTimer: NodeJS.Timeout | undefined
@@ -90,18 +107,41 @@ export function watchUnreviewed(options: UnreviewedWatchOptions): UnreviewedWatc
   const run = (work: () => Promise<void>): void => {
     queue = queue.then(work)
   }
-  const load = (plugin: string): void => {
+  // The load reads the whole folder, so it carries every change a wait deferred and ends the wait.
+  const loadNow = (plugin: string): void => {
+    clearTimeout(waits.get(plugin))
+    waits.delete(plugin)
+    run(async () => {
+      if (closed) return
+      try {
+        report(logger, await loadUnreviewed(ctx, plugin, reload))
+      } catch (error) {
+        logger.warn(`Delorun could not load ${plugin} from its folder: ${isChangesError(error) ? error.detail : String(error)}`)
+      }
+    })
+  }
+  // Load once the plugin's events settle; changed names the path an event gave, and undefined loads whatever it is.
+  const settle = (plugin: string, changed?: string | null): void => {
+    sourceOnly.set(plugin, (sourceOnly.get(plugin) ?? true) && changed !== undefined && isSourceChange(changed))
     clearTimeout(timers.get(plugin))
     const timer = setTimeout(() => {
       timers.delete(plugin)
-      run(async () => {
-        if (closed) return
-        try {
-          report(logger, await loadUnreviewed(ctx, plugin, reload))
-        } catch (error) {
-          logger.warn(`Delorun could not load ${plugin} from its folder: ${isChangesError(error) ? error.detail : String(error)}`)
-        }
-      })
+      const deferred = sourceOnly.get(plugin) === true
+      sourceOnly.delete(plugin)
+      const source = folders.get(plugin)?.source
+      // Decided once per settle: the patch, the package and the registrations are read here, not on each event.
+      if (!deferred || source === undefined || !devBuildsSource(home, profileDir, source)) {
+        loadNow(plugin)
+        return
+      }
+      // The wait runs from the first deferred change, so no edit waits longer than the build wait.
+      if (waits.has(plugin)) return
+      const wait = setTimeout(() => {
+        waits.delete(plugin)
+        loadNow(plugin)
+      }, buildWaitMs)
+      wait.unref()
+      waits.set(plugin, wait)
     }, debounceMs)
     timer.unref()
     timers.set(plugin, timer)
@@ -111,6 +151,9 @@ export function watchUnreviewed(options: UnreviewedWatchOptions): UnreviewedWatc
     folders.delete(plugin)
     clearTimeout(timers.get(plugin))
     timers.delete(plugin)
+    sourceOnly.delete(plugin)
+    clearTimeout(waits.get(plugin))
+    waits.delete(plugin)
   }
   const refresh = async (): Promise<void> => {
     if (closed) return
@@ -131,17 +174,14 @@ export function watchUnreviewed(options: UnreviewedWatchOptions): UnreviewedWatc
       try {
         folders.set(plugin, {
           source,
-          watcher: openWatch(logger, source, true, (_event, name) => {
-            // A change under src/ of a folder `plugin dev` builds waits for the build, whose output loads with it (#259).
-            if (!inGit(name) && !(isSourceChange(name) && devBuildsSource(profileDir, source))) load(plugin)
-          }),
+          watcher: openWatch(logger, source, true, (_event, name) => { if (!inGit(name)) settle(plugin, name) }),
         })
       } catch (error) {
         logger.warn(`Delorun cannot watch ${source} to reload ${plugin} live: ${(error as Error).message}`)
         continue
       }
       // A folder newly watched may have changed since it was last loaded.
-      load(plugin)
+      settle(plugin)
     }
   }
   const scheduleRefresh = (): void => {
