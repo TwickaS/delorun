@@ -336,8 +336,18 @@ describe('gates:licence', () => {
     // The lockfile moved on, and the install was not run again: pnpm's record still lists the old package.
     repo.write({ 'pnpm-lock.yaml': installedTree([dep('plain', '1.0.0', 'MIT')])['pnpm-lock.yaml'] ?? '' })
     expect(dependencyLicenceErrors(repo.root)).toEqual(['stale@1.0.0: installed under node_modules, but no entry in pnpm-lock.yaml maps to it, so its licence is not judged; run pnpm install'])
+    const unknown = 'node_modules: 1 installed package(s) that no entry in pnpm-lock.yaml maps to (stale@1.0.0), and pnpm\'s record of the install, node_modules/.pnpm/lock.yaml, is missing or unreadable, so they cannot be told from packages pnpm left behind; remove node_modules and run pnpm install'
+    repo.write({ 'node_modules/.pnpm/lock.yaml': JSON.stringify({ packages: 'not a map' }) })
+    expect(dependencyLicenceErrors(repo.root)).toEqual([unknown])
     rmSync(join(repo.root, 'node_modules/.pnpm/lock.yaml'))
-    expect(dependencyLicenceErrors(repo.root)).toEqual(['node_modules: 1 installed package(s) that no entry in pnpm-lock.yaml maps to, and pnpm\'s record of the install, node_modules/.pnpm/lock.yaml, is missing, so they cannot be told from packages pnpm left behind; remove node_modules and run pnpm install'])
+    expect(dependencyLicenceErrors(repo.root)).toEqual([unknown])
+  })
+
+  it('judges a package the lockfile locks even when pnpm\'s record of the install leaves it out', (test) => {
+    const repo = scratchRepo(test)
+    const tree = installedTree([dep('plain', '1.0.0', 'MIT'), dep('copyleft', '2.1.0', 'GPL-3.0-only')])
+    repo.write({ ...tree, 'node_modules/.pnpm/lock.yaml': installedTree([dep('plain', '1.0.0', 'MIT')])['pnpm-lock.yaml'] ?? '' })
+    expect(dependencyLicenceErrors(repo.root)).toEqual(['copyleft@2.1.0: declares GPL-3.0-only, which is not an allowed licence; add an exception with its reason to delorun/apps/tools/src/checks/gates/licence.allowlist.json, or drop the package'])
   })
 
   it('refuses one name and version installed twice with different licences, and a store manifest without a name and version', (test) => {

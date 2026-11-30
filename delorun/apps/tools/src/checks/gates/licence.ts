@@ -378,7 +378,7 @@ interface RootState {
   readonly installed: ReadonlyMap<string, string>
   /** How many packages pnpm left in its store that its record of the install no longer lists. */
   readonly leftBehind: number
-  /** The store's record of the install (`lock.yaml` in the virtual store), relative to the repository root, when it is missing. */
+  /** The store's record of the install (`lock.yaml` in the virtual store), relative to the repository root, when it is missing or unreadable. */
   readonly missingRecord?: string
   /** What makes the root's virtual store ambiguous: a package installed twice with different licences, or a manifest without a name and version. */
   readonly storeProblems: readonly string[]
@@ -424,9 +424,9 @@ function readRootState(root: string, dir: string): RootState | string {
   // pnpm keeps a package an earlier install needed in its store until it ages out, and neither `pnpm install` nor
   // `pnpm prune` removes it; its record of the install lists only what the install reaches, so the rest is skipped.
   const recordPath = join(storeDir, CURRENT_LOCKFILE)
-  if (!existsSync(join(root, recordPath))) return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, leftBehind: 0, missingRecord: recordPath, storeProblems: store.problems }
-  const record = lockfile.parse(yaml.load(readFileSync(join(root, recordPath), 'utf8')))
-  const reached = new Set(Object.entries(record.packages ?? {}).map(([key, entry]) => {
+  const record = existsSync(join(root, recordPath)) ? lockfile.safeParse(yaml.load(readFileSync(join(root, recordPath), 'utf8'))) : undefined
+  if (record?.success !== true) return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, leftBehind: 0, missingRecord: recordPath, storeProblems: store.problems }
+  const reached = new Set(Object.entries(record.data.packages ?? {}).map(([key, entry]) => {
     const { name, version } = lockfilePackage(key, entry?.version)
     return `${name}@${version}`
   }))
@@ -509,7 +509,8 @@ export function dependencyLicenceErrors(root: string, dirs: readonly string[] = 
     if (each.leftBehind > 0) note(`${modules}: skipped ${String(each.leftBehind)} package(s) pnpm left in its store that the install no longer reaches`)
     const unmapped = [...each.installed.keys()].filter(id => !each.locked.has(id))
     if (each.missingRecord !== undefined) {
-      if (unmapped.length > 0) errors.add(`${modules}: ${String(unmapped.length)} installed package(s) that no entry in ${each.lockfile} maps to, and pnpm's record of the install, ${each.missingRecord}, is missing, so they cannot be told from packages pnpm left behind; remove ${modules} and run ${installCommand(each.dir)}`)
+      const named = `${unmapped.slice(0, 3).join(', ')}${unmapped.length > 3 ? ', …' : ''}`
+      if (unmapped.length > 0) errors.add(`${modules}: ${String(unmapped.length)} installed package(s) that no entry in ${each.lockfile} maps to (${named}), and pnpm's record of the install, ${each.missingRecord}, is missing or unreadable, so they cannot be told from packages pnpm left behind; remove ${modules} and run ${installCommand(each.dir)}`)
     } else {
       for (const id of unmapped) errors.add(`${id}: installed under ${modules}, but no entry in ${each.lockfile} maps to it, so its licence is not judged; run ${installCommand(each.dir)}`)
     }
