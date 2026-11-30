@@ -315,6 +315,7 @@ function validatedTurnEndReason(value: unknown): TurnEndReason {
       case 'user':
       case 'parent':
       case 'disposed':
+      case 'suspended':
       case 'legacy':
         break
       case 'hook':

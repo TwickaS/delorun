@@ -99,6 +99,7 @@ function abortedCancelCause(signal: AbortSignal): AgentCancelCause | undefined {
     case 'user':
     case 'parent':
     case 'disposed':
+    case 'suspended':
       return { kind: cause.kind }
     case 'hook':
       return { kind: 'hook', reason: cause.reason }
@@ -133,6 +134,10 @@ export class ReactLoopAgent implements Agent {
   private readonly systemPrompt: SystemPromptProjection
   /** Identities fully frozen by this loop; weak references do not retain replaced history. */
   private readonly frozenMessages = new WeakSet<Message>()
+  /** Prototype (proto/resume): the open turn and closed step the next driver continues instead of opening a turn. */
+  private continuation: { turn: number; step: number } | undefined
+  /** Prototype (proto/resume): where the last turn stopped for a `suspended` cancel, leaving the turn open. */
+  suspendedAt: { readonly turn: number; readonly step: number } | undefined
 
   constructor(
     private loopCtx: Context,
@@ -199,6 +204,16 @@ export class ReactLoopAgent implements Agent {
         this.phase.abort.abort(cause)
       }
     }
+  }
+
+  /**
+   * Prototype (proto/resume): continue a turn the log leaves open at a closed step, as a resume of a suspended turn.
+   * @param at - the open turn and its last closed step.
+   */
+  continueTurn(at: { readonly turn: number; readonly step: number }): void {
+    if (this.phase.kind !== 'idle') throw new Error(`agent "${this.id}" already has active work`)
+    this.continuation = { turn: at.turn, step: at.step }
+    this.wakeDriver()
   }
 
   runMaintenance<T>(job: (signal: AbortSignal) => Promise<T>): Promise<T> {
@@ -337,15 +352,22 @@ export class ReactLoopAgent implements Agent {
     const phase = this.phase
     const { signal } = phase.abort
     signal.throwIfAborted()
-    const turn = phase.turn + 1
-    try {
-      this.session.append('turn/start', { turn })
-    } catch (error: unknown) {
-      this.throwError(error)
+    const resuming = this.continuation
+    this.continuation = undefined
+    const turn = resuming?.turn ?? phase.turn + 1
+    if (resuming === undefined) {
+      try {
+        this.session.append('turn/start', { turn })
+      } catch (error: unknown) {
+        this.throwError(error)
+      }
+    } else {
+      phase.step = resuming.step
     }
     phase.turn = turn
+    this.suspendedAt = undefined
     let turnEnds: TurnEndReason | null = null
-    let target: InboxTarget = 'next-turn'
+    let target: InboxTarget = resuming === undefined ? 'next-turn' : 'next-step'
     try {
       while (true) {
         signal.throwIfAborted()
@@ -424,8 +446,13 @@ export class ReactLoopAgent implements Agent {
       this.throwError(error)
     } finally {
       try {
+        // Prototype (proto/resume): a suspended turn stays open for a resume to continue.
+        if (turnEnds?.kind === 'aborted' && turnEnds.reason.kind === 'suspended') {
+          this.suspendedAt = { turn, step: phase.step }
+        } else {
         // oxlint-disable-next-line typescript/no-non-null-assertion -- every exit assigns a turn ending
-        this.session.append('turn/end', { turn, reason: turnEnds! })
+          this.session.append('turn/end', { turn, reason: turnEnds! })
+        }
       } catch (error: unknown) {
         this.throwError(error)
       }

@@ -25,7 +25,7 @@ import type {
 } from '@deepseek-ai/dsh-agent'
 import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
 import { errorChain, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { interruptedTurnClosers, SessionLogOffset, SessionPreparation } from '@deepseek-ai/dsh-session'
+import { interruptedTurnClosers, suspendedTurnTail, SessionLogOffset, SessionPreparation } from '@deepseek-ai/dsh-session'
 import type { Session, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-tools'
@@ -170,6 +170,8 @@ interface AgentInitializationOptions {
   readonly stored?: StoredSession | undefined
   readonly setup?: AgentSetup | undefined
   readonly signal?: AbortSignal | undefined
+  /** Prototype (proto/resume): the open turn and closed step to continue once the Agent is published. */
+  readonly continuation?: { readonly turn: number; readonly step: number }
 }
 
 declare module '@deepseek-ai/cordis' {
@@ -465,7 +467,7 @@ export class AgentLoop extends Service implements AgentFactory {
     ownerCtx: Context,
     options: AgentInitializationOptions,
   ): Promise<AgentHandle> {
-    const { session, agentOptions, source, stored, setup, signal: callerSignal } = options
+    const { session, agentOptions, source, stored, setup, signal: callerSignal, continuation } = options
     const id = session.id
     const loopCtx = this.runtime.ctx
 
@@ -512,7 +514,8 @@ export class AgentLoop extends Service implements AgentFactory {
         /* v8 ignore next -- setup failure untracks this disposer before resolving without a machine. */
         if (machine !== undefined) {
           try {
-            machine.cancel({ kind: 'disposed' }, { keepInbox: !ready })
+            // Prototype (proto/resume): a suspended agent keeps its queued input for the resume.
+            machine.cancel({ kind: 'disposed' }, { keepInbox: !ready || machine.suspendedAt !== undefined })
           } catch (error: unknown) {
             failures.push(error)
           }
@@ -619,7 +622,7 @@ export class AgentLoop extends Service implements AgentFactory {
       const agent = machine
       assertLive()
 
-      return await agent.runMaintenance(async () => {
+      const published = await agent.runMaintenance(async () => {
         publication = Promise.withResolvers<void>()
         try {
           assertLive()
@@ -649,6 +652,8 @@ export class AgentLoop extends Service implements AgentFactory {
           publication = undefined
         }
       })
+      if (continuation !== undefined) agent.continueTurn(continuation)
+      return published
     } catch (error: unknown) {
       await dispose().catch((_disposeError: unknown) => {
         // Initialization failure remains primary after cleanup reaches quiescence.
@@ -783,6 +788,7 @@ export class AgentLoop extends Service implements AgentFactory {
       let handle: SessionHandle | undefined
       let stored: StoredSession | undefined
       let preparation: SessionPreparation | undefined
+      let continuation: { turn: number; step: number } | undefined
       try {
         try {
           // Taking write ownership FIRST excludes a concurrent resume of the
@@ -800,7 +806,9 @@ export class AgentLoop extends Service implements AgentFactory {
           const coldRead = await handle.read(0, undefined, { signal: fused })
           fused.throwIfAborted()
           const persisted = coldRead.events
-          const closers = interruptedTurnClosers(persisted)
+          // Prototype (proto/resume): a turn suspended at a step boundary is continued, not closed.
+          continuation = options.continueSuspendedTurn === true ? suspendedTurnTail(persisted) : undefined
+          const closers = continuation === undefined ? interruptedTurnClosers(persisted) : []
           if (closers.length > 0) await handle.append(closers)
           preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(id, {
             seed: [...persisted, ...closers],
@@ -824,6 +832,7 @@ export class AgentLoop extends Service implements AgentFactory {
           setup: options.setup,
           signal: options.signal,
           source: 'resume',
+          ...continuation === undefined ? {} : { continuation },
         })
       } finally {
         preparation?.[Symbol.dispose]()

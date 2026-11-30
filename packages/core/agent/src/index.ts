@@ -141,6 +141,11 @@ export interface ResumeAgentOptions {
    * or owner disposal unwinds the transaction while preserving pending inbox input.
    */
   readonly setup?: AgentSetup
+  /**
+   * Prototype (proto/resume): when the log ends inside an open turn at a closed, balanced step (a turn suspended with
+   * the `suspended` cancel cause), continue that turn with its next step instead of closing it as interrupted.
+   */
+  readonly continueSuspendedTurn?: boolean
 }
 
 /**

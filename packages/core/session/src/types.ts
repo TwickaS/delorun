@@ -196,6 +196,11 @@ export type AgentCancelCause =
   | { readonly kind: 'parent' }
   | { readonly kind: 'hook'; readonly reason: string }
   | { readonly kind: 'disposed' }
+  /**
+   * Prototype (proto/resume): the driver stops at a safe point so the Host can restart and a later resume continues
+   * the open turn. The turn is left open: no `turn/end` is written for this cause.
+   */
+  | { readonly kind: 'suspended' }
 
 /** Durable cancellation cause, including imports whose original coarse record carried no cause. */
 export type TurnEndCancelCause = AgentCancelCause | { readonly kind: 'legacy' }
