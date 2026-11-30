@@ -51,10 +51,10 @@
  *
  * Each request is marked the same way with the rule by which it starts beside the queue's head: `rule-<pid>.json`
  * (`{ pid, start, backfill }`, {@link BACKFILL_RULE}), written before the request and removed with it. A run counts on a
- * later request to start beside the head only when that request carries this rule's mark. A request of older code, which
- * writes no mark, follows a stricter rule under which it may never start there, so counting on it would keep room for it
- * that it never takes; it is treated as waiting instead. If it does start, the stricter rule keeps it within the bounds,
- * and two claims at once are resolved by the later one stepping back.
+ * later request to start beside the head only when that request carries this rule's mark. A request of older code writes
+ * no mark and follows a stricter rule, under which a disk-heavy request never starts there; a run does not count on an
+ * unmarked request to start there, and treats it as waiting, so it keeps no room the request may never take. If it does
+ * start, the stricter rule keeps it within the bounds, and two claims at once are resolved by the later one stepping back.
  * Holders already running are never interrupted, and when the file goes the waiting requests proceed in their normal order.
  * A hold file that is not valid counts as a hold with the reason `hold file unreadable`, so a damaged file fails closed;
  * `run-checks --unhold` removes it. Runs of old worktrees do not read the hold: they take their turn in the previous queue
@@ -497,7 +497,7 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
       continue
     }
     if (ahead !== undefined) {
-      // A request of older code may never start beside the head, so no room is kept for it (see `BACKFILL_RULE`).
+      // A run does not count on an unmarked request, of older code, to start beside the head, so it keeps no room for it (see `BACKFILL_RULE`).
       if (request.oldRule !== true && backfills(request, need)) {
         slots -= request.min
         memory -= need
