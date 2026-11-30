@@ -78,4 +78,30 @@ describe('the moved-clock setup', () => {
     ])
     expect(pace.status, pace.output).toBe(0)
   })
+
+  it('lets a spec spy on Date.now or replace it, and a spy that calls through reads the moved time', () => {
+    const spied = plantedRun(400, [
+      "import { expect, it, vi } from 'vitest'",
+      'const MOVED = 399 * 86_400_000',
+      "it('sees its own Date.now', () => {",
+      "  const fixed = vi.spyOn(Date, 'now').mockReturnValue(5)",
+      '  expect(Date.now()).toBe(5)',
+      '  fixed.mockRestore()',
+      '  expect(Date.now() - (performance.timeOrigin + performance.now())).toBeGreaterThan(MOVED)',
+      "  const through = vi.spyOn(Date, 'now')",
+      '  expect(Date.now() - (performance.timeOrigin + performance.now())).toBeGreaterThan(MOVED)',
+      '  expect(through).toHaveBeenCalled()',
+      '  through.mockRestore()',
+      '  const own = Date.now',
+      '  Date.now = () => 7',
+      '  expect(Date.now()).toBe(7)',
+      '  Date.now = own',
+      '  expect(Date.now() - (performance.timeOrigin + performance.now())).toBeGreaterThan(MOVED)',
+      '})',
+      "it('reads the moved time again in the next test', () => {",
+      '  expect(Date.now() - (performance.timeOrigin + performance.now())).toBeGreaterThan(MOVED)',
+      '})',
+    ])
+    expect(spied.status, spied.output).toBe(0)
+  })
 })
