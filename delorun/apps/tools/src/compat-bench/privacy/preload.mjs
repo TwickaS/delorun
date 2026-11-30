@@ -3,7 +3,7 @@
  * `NODE_OPTIONS`), the TCP and UDP connects (host, port, and the address the name resolved to), the listens, the child
  * processes started, the environment names read, and the opens of watched files, one JSON line each, appended to the
  * file named by `DELORUN_PRIVACY_LOG`. `DELORUN_PRIVACY_WATCH` holds a JSON list of `{ label, path }`; a path ending in
- * `/` matches everything below it. Load it with `NODE_OPTIONS="--import <absolute path>"`; without the log variable it
+ * `/` matches everything below it, and one ending in `*` every path that starts with what comes before it. Load it with `NODE_OPTIONS="--import <absolute path>"`; without the log variable it
  * changes nothing. It extends the idea of `src/network-log.mjs` (a connect log) with the other four kinds of event, and
  * does not import it, so the two preloads can run side by side. A hook never throws into the code it observes.
  *
@@ -133,7 +133,9 @@ function install(path) {
       else return
       const absolute = resolve(name)
       for (const entry of watch) {
-        const hit = entry.path.endsWith('/') ? absolute.startsWith(entry.path) || `${absolute}/` === entry.path : absolute === entry.path
+        const hit = entry.path.endsWith('/') ? absolute.startsWith(entry.path) || `${absolute}/` === entry.path
+          : entry.path.endsWith('*') ? absolute.startsWith(entry.path.slice(0, -1))
+            : absolute === entry.path
         if (hit && !reported.has(absolute)) { reported.add(absolute); log({ t: 'open', label: entry.label, path: absolute }) }
       }
     } catch { /* ignore */ }

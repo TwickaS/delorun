@@ -22,7 +22,7 @@ import type { PrivacyAdditions, PrivacyRunContext } from '../../../src/compat-be
 
 const NODE_IMAGE = 'node:24.21.0-bookworm'
 const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url))
-const LAYOUT = { userHome: '/home/node', workspace: '/home/node/workspace', delorunHome: '/home/node/home/delorun' }
+const LAYOUT = { userHome: '/home/node', workspace: '/home/node/workspace', delorunHome: '/home/node/home/delorun', profile: 'default', invocationDir: '/' }
 const required = process.env['DELORUN_DOCKER_SPECS'] === '1'
 const engine = spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { stdio: 'ignore', timeout: 120_000 }).status === 0
 const runnable = engine && spawnSync('docker', ['image', 'inspect', NODE_IMAGE], { stdio: 'ignore', timeout: 120_000 }).status === 0

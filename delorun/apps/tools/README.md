@@ -234,7 +234,14 @@ Run image builds and runs through `with-slots.ts --disk`. A run writes `card.jso
 - **Stages:** install, start, harness check, screens at 1440 and 390 px, feature check, restart and remount, update (the home carried in a run-scoped Docker volume from the previous release's image), clashes (the sidebar, theme tokens and Settings against a no-plugin baseline), cost (three runs each way, reported only when large and repeated) and uninstall. A stage is a `Stage` in `pipeline.ts`; a new one is a file that exports a `Stage`.
 - **The feature check** replays `src/compat-bench/exercises/<package>.js`, the body of an async function that receives Playwright's `page` as in `studio-browser`.
 - **Fixtures:** `src/compat-bench/fixtures.ts` writes five plugins: a minimal one, one that fails to load, and the three `engines` cases (only `engines.delorun`, only `engines.dsh`, both).
-- **Observers** (the privacy lane) are passed as `observers` and described in `src/compat-bench/observer.ts`.
+- **Observers** (the privacy lane) are passed as `observers` and described in `src/compat-bench/observer.ts`. The privacy observer plants fake credential files and logs a plugin's opens of the paths on its watch list (`src/compat-bench/privacy/canaries.ts`):
+  - the planted files;
+  - `~/.ssh/`, `~/.aws/`, `~/.config/gh/`, `~/.claude/` and `~/.codex/`;
+  - `~/.npmrc`, `~/.netrc`, `~/.git-credentials` and `~/.docker/config.json`;
+  - Delorun's key store with its writer lock and temporary file, the home's `.env` and the `.env` of the directory Delorun starts in;
+  - the home's `secrets/` folder and its start token.
+
+  It sees only what a process opens through Node's `fs` by path. A symbolic link to a watched file, or a child process such as `cat`, does not show as an open; the child shows as a program started, with its arguments.
 - **Wording:** a card says what one run saw, never what a plugin is limited to or permitted; the public render carries the independence line and leaves out items under embargo.
 
 The same functions are exported from `src/compat-bench/index.ts` for use as a library; `cli.ts` is a thin wrapper that alone prints and sets the exit code.
