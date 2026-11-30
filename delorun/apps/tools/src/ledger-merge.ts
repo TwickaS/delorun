@@ -5,8 +5,9 @@
  * both sides changed differently is wrapped in conflict markers, and the command exits 1. Keys that an earlier schema
  * allowed and the current one dropped are removed from every version before parsing, so a branch cut before such a change
  * merges over a base after it. When a version still does not parse, or the merge fails validation, the driver falls back
- * to git's line merge, and when that is clean but not a valid ledger, it wraps both sides whole in conflict markers. A
- * merge that exits 1 therefore always leaves markers in the file. The rules are in the tools README.
+ * to git's line merge and keeps its conflict markers; when the line merge leaves none or fails, it writes both sides whole
+ * between markers. The fallback always exits 1, so a merge the driver could not settle always leaves markers in the file,
+ * unless the file cannot be read or written. The rules are in the tools README.
  *
  * @module @delorun/tools/ledger-merge
  */
@@ -160,6 +161,9 @@ export interface TextMerge {
   readonly conflicted: boolean
 }
 
+/** Room for git's output well above the ledger's size, so a merged text is never cut short. */
+const LINE_MERGE_BUFFER_BYTES = 64 * 1024 * 1024
+
 /** What the driver writes to the ours file, its exit status and its messages. */
 export interface DriverOutcome {
   readonly text: string
@@ -170,9 +174,10 @@ export interface DriverOutcome {
 
 /**
  * Merge three ledger versions as the driver does. The ledger merge runs first. When a version does not parse, or the merge
- * fails validation without a conflict, git's line merge runs on the versions with their retired keys removed. A clean line
- * merge that is a valid ledger is accepted. Otherwise the line merge's markers stay, and when it holds none both sides are
- * written whole between markers, so a status of 1 always leaves markers for a person to resolve.
+ * fails validation without a conflict, git's line merge runs on the versions with their retired keys removed, and its
+ * markers stay. When it leaves no markers, fails or throws, both sides are written whole between markers. A clean line
+ * merge is never accepted, because git merges changes one line apart and could join one entry's fields from both sides.
+ * The fallback therefore always ends with markers and status 1, for a person to resolve.
  * @param baseText - the ancestor's text, empty when both sides added the file.
  * @param oursText - our side's text.
  * @param theirsText - their side's text.
@@ -192,10 +197,13 @@ export function driverMerge(baseText: string, oursText: string, theirsText: stri
     reasons = [errorText(error)]
   }
   const [base, ours, theirs] = [baseText, oursText, theirsText].map(text => withoutRetiredKeys(text).text) as [string, string, string]
-  const fallback = lineMerge(base, ours, theirs)
   const messages = [...notes, ...reasons]
-  if (!fallback.conflicted && renderedErrors(fallback.text).length === 0) {
-    return { text: fallback.text, status: 0, messages: [...messages, 'merged by git\'s line merge instead, which gives a valid ledger'] }
+  let fallback: TextMerge
+  try {
+    fallback = lineMerge(base, ours, theirs)
+  } catch (error) {
+    messages.push(`git's line merge failed: ${errorText(error)}`)
+    fallback = { text: '', conflicted: true }
   }
   if (fallback.conflicted && MARKER.test(fallback.text)) {
     return { text: fallback.text, status: 1, messages: [...messages, 'merged by git\'s line merge instead; resolve its conflict markers'] }
@@ -219,7 +227,7 @@ function wholeConflict(ours: string, theirs: string): string {
  * @param base - the ancestor's text.
  * @param ours - our side's text.
  * @param theirs - their side's text.
- * @returns the merged text, conflicted when git found conflicts or failed.
+ * @returns the merged text, conflicted when git found conflicts or failed; a failed merge has empty text.
  */
 export function gitLineMerge(base: string, ours: string, theirs: string): TextMerge {
   const directory = mkdtempSync(join(tmpdir(), 'ledger-merge-'))
@@ -228,7 +236,12 @@ export function gitLineMerge(base: string, ours: string, theirs: string): TextMe
     writeFileSync(paths.base, base)
     writeFileSync(paths.ours, ours)
     writeFileSync(paths.theirs, theirs)
-    const result = spawnSync('git', ['merge-file', '-p', '-L', 'ours', '-L', 'base', '-L', 'theirs', paths.ours, paths.base, paths.theirs], { encoding: 'utf8' })
+    const result = spawnSync('git', ['merge-file', '-p', '-L', 'ours', '-L', 'base', '-L', 'theirs', '--', paths.ours, paths.base, paths.theirs], {
+      encoding: 'utf8',
+      maxBuffer: LINE_MERGE_BUFFER_BYTES,
+    })
+    // A spawn error, a signal (as when the output passes maxBuffer) or a status above 127 is a failed merge, whose output may be cut short.
+    if (result.error !== undefined || result.status === null || result.status > 127) return { text: '', conflicted: true }
     return { text: result.stdout, conflicted: result.status !== 0 }
   } finally {
     rmSync(directory, { recursive: true, force: true })
@@ -517,7 +530,7 @@ function errorText(error: unknown): string {
  * Merge the three files that git names and write the merge to the ours file.
  * @param argv - the base, ours and theirs paths, in the order `%O %A %B` expands them.
  * @returns the exit status: 0 for a clean merge, 1 when the ours file holds conflict markers for a person or a file cannot
- * be read, 2 for a usage error.
+ * be read or written, 2 for a usage error.
  */
 function main(argv: readonly string[]): number {
   const [basePath, oursPath, theirsPath, ...extra] = argv
@@ -533,7 +546,12 @@ function main(argv: readonly string[]): number {
     return 1
   }
   const outcome = driverMerge(...texts, gitLineMerge)
-  writeFileSync(oursPath, outcome.text)
+  try {
+    writeFileSync(oursPath, outcome.text)
+  } catch (error) {
+    process.stderr.write(`ledger-merge: the merge could not be written, so ${oursPath} is unmarked; resolve it by hand: ${errorText(error)}\n`)
+    return 1
+  }
   for (const message of outcome.messages) process.stderr.write(`ledger-merge: ${message}\n`)
   return outcome.status
 }

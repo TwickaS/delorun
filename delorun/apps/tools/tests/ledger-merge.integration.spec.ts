@@ -1,4 +1,5 @@
-import { readFileSync, symlinkSync } from 'node:fs'
+import { chmodSync, mkdirSync, readFileSync, symlinkSync } from 'node:fs'
+import { userInfo } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { parseManifest, type Patch, type PathRule, type RetiredEntry } from '../src/fork-boundary.ts'
@@ -356,10 +357,28 @@ describe('driverMerge', () => {
     expect(outcome.messages).toContain('docs/a.md: listed more than once')
   })
 
-  it('accepts a clean line merge that is a valid ledger', () => {
-    const line = (): TextMerge => ({ text: ledgerText([A, B, C]), conflicted: false })
-    const outcome = driverMerge(BASE, '{', BASE, line)
-    expect(outcome).toEqual({ text: ledgerText([A, B, C]), status: 0, messages: [expect.stringMatching(/^ours: /u), 'merged by git\'s line merge instead, which gives a valid ledger'] })
+  it('marks a clean line merge that would join one entry\'s fields from both sides, rather than accepting it', () => {
+    // A key no schema knows, on entry B in base and theirs, sends the merge to the fallback; ours dropped it.
+    const legacy = { ...B, legacyKey: true } as unknown as Patch
+    const base = ledgerText([A, legacy])
+    const ours = ledgerText([{ ...A, class: 'generic-fix' }, B])
+    const theirs = ledgerText([{ ...A, reason: 'theirs' }, legacy])
+    const line = gitLineMerge(base, ours, theirs)
+    expect(line.conflicted).toBe(false)
+    expect(parseManifest(line.text).patches[0]).toEqual({ ...A, class: 'generic-fix', reason: 'theirs' })
+    const outcome = driverMerge(base, ours, theirs, gitLineMerge)
+    expect(outcome.status).toBe(1)
+    expect(outcome.text).toBe(`<<<<<<< ours\n${ours}=======\n${theirs}>>>>>>> theirs\n`)
+  })
+
+  it('writes both sides whole when the line merge throws, as when no temporary directory can be made', () => {
+    const throwing = (): TextMerge => {
+      throw new Error('ENOSPC: no space left on device')
+    }
+    const outcome = driverMerge(BASE, '{', ledgerText([A]), throwing)
+    expect(outcome.status).toBe(1)
+    expect(outcome.text).toBe(`<<<<<<< ours\n{\n=======\n${ledgerText([A])}>>>>>>> theirs\n`)
+    expect(outcome.messages).toContain('git\'s line merge failed: ENOSPC: no space left on device')
   })
 
   it('writes both sides whole when the line merge reports a conflict without markers, as when git fails', () => {
@@ -399,6 +418,24 @@ describe('the driver command line', () => {
     expect(result.status).toBe(1)
     expect(result.output).toContain('ledger-merge: theirs: ')
     expect(readFileSync(files.ours, 'utf8')).toMatch(MARKER)
+  }, PROCESS_TIMEOUT_MS)
+
+  it('writes both sides whole and exits 1 when the temporary directory cannot be made', (test) => {
+    const repo = scratchRepo(test)
+    const files = writeVersions(repo, { base: BASE, ours: ledgerText([A, B, C]), theirs: '{ "broken": \n' })
+    // A read-only TMPDIR that already holds tsx's own directory, so tsx starts and only the driver's mkdtemp fails.
+    const tmp = join(repo.root, 'ro')
+    mkdirSync(join(tmp, `tsx-${String(userInfo().uid)}`), { recursive: true })
+    chmodSync(tmp, 0o555)
+    let result: { status: number; output: string }
+    try {
+      result = runTsx(REPO, DRIVER, [files.base, files.ours, files.theirs], { TMPDIR: tmp })
+    } finally {
+      chmodSync(tmp, 0o755)
+    }
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('ledger-merge: git\'s line merge failed: ')
+    expect(readFileSync(files.ours, 'utf8')).toBe(`<<<<<<< ours\n${ledgerText([A, B, C])}=======\n{ "broken": \n>>>>>>> theirs\n`)
   }, PROCESS_TIMEOUT_MS)
 
   it('exits 2 with a usage line when it is not given three paths', (test) => {
@@ -487,18 +524,20 @@ describe('the driver in git', () => {
     repo.run(['rebase', '--abort'])
   }, PROCESS_TIMEOUT_MS)
 
-  it('rebases a branch cut before a key was retired onto a base after it, keeping the branch\'s reword', (test) => {
+  it('rebases a branch cut before a key was retired onto a base after it, keeping the branch\'s reword and new entry', (test) => {
     const repo = scratchRepo(test)
     repo.commit({ '.gitattributes': `${LEDGER} merge=delorun-ledger\n`, [LEDGER]: ledgerText([A_OLD, B]) })
     repo.run(['config', 'merge.delorun-ledger.driver', DRIVER_COMMAND])
     repo.run(['checkout', '-q', '-b', 'old-lane'])
     repo.commit({ [LEDGER]: ledgerText([A_OLD, { ...B, reason: 'reworded on the lane' }]) })
+    repo.commit({ [LEDGER]: ledgerText([A_OLD, { ...B, reason: 'reworded on the lane' }, D]) })
     repo.run(['checkout', '-q', 'main'])
     repo.commit({ [LEDGER]: ledgerText([A, B, C]) })
     repo.run(['checkout', '-q', 'old-lane'])
     repo.run(['rebase', 'main'])
+    expect(parseManifest(repo.run(['show', `HEAD~1:${LEDGER}`])).patches).toEqual([A, { ...B, reason: 'reworded on the lane' }, C])
     const ledger = repo.run(['show', `HEAD:${LEDGER}`])
-    expect(parseManifest(ledger).patches).toEqual([A, { ...B, reason: 'reworded on the lane' }, C])
+    expect(parseManifest(ledger).patches).toEqual([A, { ...B, reason: 'reworded on the lane' }, C, D])
     expect(ledger).not.toContain('nonModelVisibleHunks')
   }, PROCESS_TIMEOUT_MS)
 
