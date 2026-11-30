@@ -13,6 +13,8 @@ import { join } from 'node:path'
 import type { KeyId, RootMetadata, Sha256Hex } from '@delorun/contract-release-manifest'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { z } from 'zod'
+import { entryPublicKey } from '@delorun/release-formats/log/entry-keys'
+import { keyIdOf, rawPublicKey } from '@delorun/release-formats/sign/envelope'
 import { parseStrictJson } from '@delorun/release-formats/sign/json'
 
 /** The registry's `schema` value. */
@@ -75,7 +77,8 @@ export function readProductionKeysFile(path: string): ProductionKeys {
 
 /**
  * Every key id a root lists: in each role, whatever the role's name, then in its `keys`, then each log-entry key's id
- * (the SHA-256 of its DER public key) in its `logEntryKeys`.
+ * (the SHA-256 of its DER public key) in its `logEntryKeys`, followed for an Ed25519 log-entry key by the id the roles
+ * would give the same key (the SHA-256 of its raw public key), so a role key listed as a log-entry key is found too.
  * @param root - the root metadata.
  * @returns the key ids, each with where the root lists it.
  */
@@ -87,7 +90,11 @@ export function rootKeyIds(root: RootMetadata): Array<{ readonly keyid: KeyId, r
   }
   for (const keyid of Object.keys(root.keys)) listed.push({ keyid: brandString<KeyId>(keyid), where: 'keys' })
   for (const [position, key] of (root.logEntryKeys ?? []).entries()) {
-    listed.push({ keyid: brandString<KeyId>(createHash('sha256').update(Buffer.from(key.public, 'base64')).digest('hex')), where: `logEntryKeys[${String(position)}]` })
+    const der = Buffer.from(key.public, 'base64')
+    const where = `logEntryKeys[${String(position)}]`
+    listed.push({ keyid: brandString<KeyId>(createHash('sha256').update(der).digest('hex')), where })
+    const ed25519 = key.keyDetails === 'PKIX_ED25519_PH' ? entryPublicKey('PKIX_ED25519_PH', der) : undefined
+    if (ed25519 !== undefined) listed.push({ keyid: keyIdOf(rawPublicKey(ed25519)), where })
   }
   return listed
 }

@@ -1641,6 +1641,9 @@ importers:
       '@delorun/home':
         specifier: workspace:*
         version: link:../../packages/home
+      '@delorun/install':
+        specifier: workspace:*
+        version: link:../install
       '@delorun/release-formats':
         specifier: workspace:*
         version: link:../../packages/release-formats

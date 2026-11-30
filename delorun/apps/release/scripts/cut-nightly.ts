@@ -1,0 +1,804 @@
+/**
+ * Cuts the next nightly in one command: checks the version against the nightly channel folder, checks the tree, builds
+ * the runtime closure, signs and logs the release into the nightly channel with `local-release.ts`, and verifies the
+ * channel as a client does. See "Cutting a nightly" in `delorun/apps/release/README.md`.
+ *
+ * `tsx delorun/apps/release/scripts/cut-nightly.ts --version 1.0.0-nightly.<n> --channel <dir> --state <signer state file> --keys <dir>
+ * --root <root file>... --commit <sha> [--notes <file>] [--summary <text>] [--work <dir>] [--closures-from <dir>]
+ * [--artifacts build] [--platform <platform>]... [--log-submit <url> --log-checkpoint <url> --log-tiles <url>]
+ * [--log-poll-seconds <n>] [--first] [--dry-run]`
+ *
+ * A nightly is `1.0.0-nightly.<n>`, with `<n>` from 1, rising by one and never used twice, because a signed version is
+ * never signed again. The command reads the highest `<n>` from the channel folder's release directories, from the
+ * release its `timestamp.json` names and from the release the timestamp signer's `--state` last signed, and refuses
+ * any `--version` but the next: a repeat, a gap, a first nightly that is not `.1`, and every version that is not a
+ * nightly, a preview or a release candidate included. It refuses a channel folder that holds or serves anything but
+ * nightlies, and one whose `root/` holds a root file that is not one of the `--root` files, so the nightly channel is
+ * a folder of its own, signed under its own root. A number whose release directory, timestamp and signer state are all
+ * gone is not remembered here; the release log keeps every entry, so a number signed twice is visible publicly. The
+ * channel is not a third channel name: a launcher built with `npm-launcher/src/build.ts --root <nightly root>
+ * --channel-origin <nightly origin>` fetches only from that origin and trusts only that root.
+ *
+ * The nightly's root, keys and state must never be a preview's, a release candidate's or production's. Before anything
+ * runs, the command refuses a `--state` that does not read or whose last timestamp names a release that is not a
+ * nightly; a `--state` that has signed nothing (it does not exist yet, or records no timestamp) unless `--first` says
+ * this is the first nightly, and `--first` when the state has signed a release or the channel folder holds one; a
+ * `--root` file whose bytes have the SHA-256 of the pinned preview root file, root 2 (`PREVIEW_ROOT_SHA256` of
+ * `@delorun/install/local-builder`, the root production launchers pin), or of a production root in
+ * `delorun/release/production-keys.json` (the registry `local-release.ts` reads); a `--root` file that lists, in a
+ * role, in its `keys` or in its `logEntryKeys`, any of root 2's six key ids (`PREVIEW_ROOT_KEY_IDS`: its root, active
+ * targets, timestamp and catalogue keys, the targets key as an Ed25519 log-entry key, and its ECDSA P-256 log-entry
+ * key); and a `--keys` `targets.pem`, `timestamp.pem` or `log-entry-ecdsa.pem` whose key id is one of them. An Ed25519
+ * log-entry key is matched by its DER id and by its raw key's id, so a role key listed as a log-entry key is found, and
+ * a `log-entry-ecdsa.pem` that holds no EC key is refused. A copy of root 2 written with other whitespace, and a later
+ * root that keeps any of root 2's keys, are refused by the key ids; a later preview root that replaces every one of
+ * them is not recognised.
+ *
+ * `--commit` must be `HEAD`, with clean tracked files, and an ancestor of `origin/main`: a nightly starts from a commit
+ * on `main`, with no release pull request, no changelog entry and no tag. `--notes` is a plain-text notes file that the
+ * manifest signs as `notes`, as `local-release.ts --notes` takes it; without it the manifest has none.
+ *
+ * `--root`, `--keys`, `--state`, `--work`, `--closures-from`, `--artifacts`, `--platform` and the log endpoints are
+ * `cut-rc.ts`'s flags, except that `--artifacts` takes only `build`, its default, and `--artifacts existing` and
+ * `--allow-builder-paths` are refused: every nightly is written to the public log, a release there names none of the
+ * building user's paths, and a closure built from the worktree's artifacts names the worktree's. The closure is built
+ * from the checked commit's exported tree. After its own closure build, the command writes
+ * `closure-<version>.built.json` beside `<work>/closure-<version>`, naming the version, the checked commit and the
+ * name, length and SHA-256 of every file in that directory; `--closures-from` is accepted only for that directory, with
+ * that stamp naming this version and the checked commit, and files that match it exactly, and otherwise refused at the
+ * tree check, before the log is asked anything. The stamp guards against a mistake, such as a closure of another commit
+ * or a hand-edited file, not against someone who can write the work directory. Before anything is built, `probe-log.ts`
+ * asks the log which entry key types it accepts.
+ *
+ * The command never tags, pushes, serves the channel or touches an installed home. It exits 0 when the nightly is in
+ * the channel, 1 when a step failed or refused, and 2 for a wrong command line. `--dry-run` runs the refusals that come
+ * before the first step and, when none refuses, prints the plan; it runs no command and writes nothing.
+ *
+ * @module cut-nightly
+ */
+import { createHash, createPrivateKey, type KeyObject } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
+import { RUNTIME_PLATFORMS, type FileRef, type RootMetadata, type RuntimePlatform } from '@delorun/contract-release-manifest'
+import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
+import { entryKeyId } from '@delorun/release-formats/log/entry-keys'
+import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
+import { parseStrictJson } from '@delorun/release-formats/sign/json'
+import { readEnvelope } from '@delorun/release-formats/sign/schemas'
+import { repositoryRoot } from '@delorun/tools/src/git.ts'
+import { z } from 'zod'
+import { readRecipe } from '../src/closure/config.ts'
+import { PRODUCTION_KEYS_PATH, readProductionKeysFile, rootKeyIds } from '../src/local/production-keys.ts'
+import { outputRefs } from '../src/rebuild/record.ts'
+import { readTimestampState } from '../src/sign/timestamp.ts'
+import { clearStaleStages, closureDirectory, LOG_ENTRY_ECDSA_KEY, localReleaseArgs, probeArgs, PUBLIC_LOG, releasedVersions, runLogged, took, verifyChannel, type CutDeps, type VerifiedChannel } from './cut-rc.ts'
+
+/** A nightly version; group 1 is its number. The core is fixed: nightlies lead to 1.0.0. */
+const NIGHTLY = /^1\.0\.0-nightly\.([1-9]\d*)$/u
+
+/** The branch a nightly's commit lies on. */
+const NIGHTLY_BRANCH = 'origin/main'
+
+/**
+ * The number of a nightly version.
+ * @param version - a version, without a leading `v`.
+ * @returns `<n>` of `1.0.0-nightly.<n>`, or undefined for any other version.
+ */
+export function nightlyNumber(version: string): number | undefined {
+  const match = NIGHTLY.exec(version)
+  if (match === null) return undefined
+  const number = Number(match[1])
+  return Number.isSafeInteger(number) ? number : undefined
+}
+
+/**
+ * The nightly that follows the ones a channel folder holds.
+ * @param released - the versions the channel folder holds, without the leading `v`.
+ * @returns the next version: `1.0.0-nightly.1` for an empty channel, and one above the highest number otherwise.
+ * @throws {Error} when the channel holds a version that is not a nightly.
+ */
+export function nextNightly(released: readonly string[]): string {
+  let highest = 0
+  for (const version of released) {
+    const number = nightlyNumber(version)
+    if (number === undefined) throw new Error(`the channel holds ${version}, which is not a nightly; the nightly channel is a folder of its own, with its own root and origin`)
+    highest = Math.max(highest, number)
+  }
+  return `1.0.0-nightly.${String(highest + 1)}`
+}
+
+/**
+ * Why a version cannot be the next nightly of a channel.
+ * @param version - the version asked for.
+ * @param released - the versions the channel folder holds, without the leading `v`.
+ * @returns the refusal, or undefined when the version is the next nightly.
+ */
+export function nightlyRefusal(version: string, released: readonly string[]): string | undefined {
+  const number = nightlyNumber(version)
+  if (number === undefined) return `${version} is not a nightly such as 1.0.0-nightly.3`
+  let next: string
+  try {
+    next = nextNightly(released)
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error)
+  }
+  if (version === next) return undefined
+  if (released.includes(version)) return `the channel already holds ${version}; a signed version is never signed again, and the next nightly is ${next}`
+  const expected = nightlyNumber(next)!
+  if (number < expected) return `${version} is below the channel's newest nightly; nightly numbers only rise, and the next nightly is ${next}`
+  return expected === 1
+    ? `the channel holds no nightly, so the first is ${next}, not ${version}`
+    : `the channel's newest nightly is 1.0.0-nightly.${String(expected - 1)}, so the next is ${next}, not ${version}; nightly numbers rise by one`
+}
+
+/** What the command needs. */
+export interface NightlyRequest {
+  /** The nightly's version, `1.0.0-nightly.<n>`. */
+  readonly version: string
+  /** The nightly's number `<n>`. */
+  readonly number: number
+  /** The nightly channel directory `local-release.ts` writes. */
+  readonly channel: string
+  /** The timestamp signer's state file. */
+  readonly state: string
+  /** The directory holding `targets.pem` and `timestamp.pem`. */
+  readonly keys: string
+  /** The signed nightly root files, oldest first: the chain a client walks. */
+  readonly roots: readonly string[]
+  /** The commit to release. */
+  readonly commit: string
+  /** The notes file the manifest signs; undefined for a nightly without notes. */
+  readonly notes: string | undefined
+  /** The release's one-line summary. */
+  readonly summary: string
+  /** The directory for the closure, cache and log. */
+  readonly work: string
+  /** Closure files to sign instead of building. */
+  readonly closuresFrom: string | undefined
+  /** The platforms to carry. */
+  readonly platforms: readonly RuntimePlatform[]
+  /** The release log endpoints. */
+  readonly log: { readonly submit: string, readonly checkpoint: string, readonly tiles: string }
+  /** Seconds between checkpoint polls. */
+  readonly logPollSeconds: string
+  /** Whether this is the first nightly, signed with a `--state` that has signed nothing yet. */
+  readonly first: boolean
+  /** Run the refusals and print the plan, and run nothing else. */
+  readonly dryRun: boolean
+}
+
+/**
+ * Parse the command line.
+ * @param argv - the arguments after the script.
+ * @returns the request.
+ * @throws Error naming the first wrong or missing flag; a `--version` that is not a nightly, `--artifacts existing` and
+ *   `--allow-builder-paths` are three.
+ */
+export function parseNightlyArgs(argv: readonly string[]): NightlyRequest {
+  const { values } = parseArgs({
+    args: [...argv],
+    strict: true,
+    options: {
+      'version': { type: 'string' },
+      'channel': { type: 'string' },
+      'state': { type: 'string' },
+      'keys': { type: 'string' },
+      'root': { type: 'string', multiple: true },
+      'commit': { type: 'string' },
+      'notes': { type: 'string' },
+      'summary': { type: 'string' },
+      'work': { type: 'string' },
+      'closures-from': { type: 'string' },
+      'artifacts': { type: 'string', default: 'build' },
+      'platform': { type: 'string', multiple: true },
+      'log-submit': { type: 'string', default: PUBLIC_LOG.submit },
+      'log-checkpoint': { type: 'string', default: PUBLIC_LOG.checkpoint },
+      'log-tiles': { type: 'string', default: PUBLIC_LOG.tiles },
+      'log-poll-seconds': { type: 'string', default: '30' },
+      'allow-builder-paths': { type: 'boolean', default: false },
+      'first': { type: 'boolean', default: false },
+      'dry-run': { type: 'boolean', default: false },
+    },
+  })
+  if (values['allow-builder-paths']) throw new Error('--allow-builder-paths is not taken by a nightly: every nightly is written to the public log, and a release there names none of the building user\'s paths')
+  const required = (name: 'version' | 'channel' | 'state' | 'keys' | 'commit'): string => {
+    const value = values[name]
+    if (value === undefined || value === '') throw new Error(`pass --${name}`)
+    return value
+  }
+  const roots = values.root ?? []
+  if (roots.length === 0 || roots.some(root => root === '')) throw new Error('pass --root')
+  const version = required('version')
+  const number = nightlyNumber(version)
+  if (number === undefined) throw new Error(`--version ${version} is not a nightly such as 1.0.0-nightly.3; previews and release candidates are cut with cut-rc.ts into their own channel`)
+  if (values.artifacts === 'existing') throw new Error('--artifacts existing is not taken by a nightly: a closure built from the worktree\'s artifacts names the worktree\'s paths, which a release in the public log may not; leave --artifacts out, and the cut builds the closure from the checked commit\'s exported tree')
+  if (values.artifacts !== 'build') throw new Error(`--artifacts is build, not ${values.artifacts}`)
+  const platforms = [...new Set(values.platform ?? ['linux-x64'])].map((platform) => {
+    const known = RUNTIME_PLATFORMS.find(candidate => candidate === platform)
+    if (known === undefined) throw new Error(`--platform ${platform} is not one of ${RUNTIME_PLATFORMS.join(', ')}`)
+    return known
+  })
+  const channel = resolve(required('channel'))
+  return {
+    version,
+    number,
+    channel,
+    state: resolve(required('state')),
+    keys: resolve(required('keys')),
+    roots: roots.map(root => resolve(root)),
+    commit: required('commit'),
+    notes: values.notes === undefined ? undefined : resolve(values.notes),
+    summary: values.summary ?? `Nightly ${String(number)}.`,
+    work: resolve(values.work ?? dirname(channel)),
+    closuresFrom: values['closures-from'] === undefined ? undefined : resolve(values['closures-from']),
+    platforms,
+    log: { submit: values['log-submit'], checkpoint: values['log-checkpoint'], tiles: values['log-tiles'] },
+    logPollSeconds: values['log-poll-seconds'],
+    first: values.first,
+    dryRun: values['dry-run'],
+  }
+}
+
+/** One step of the plan. */
+export interface NightlyStep {
+  /** A short name, stable for specs. */
+  readonly id: 'tree' | 'probe' | 'clear-stages' | 'closure' | 'sign' | 'verify'
+  /** What the step does, for the log. */
+  readonly title: string
+  /** The commands it runs, as printable lines; key files appear by path only. */
+  readonly commands: readonly string[]
+}
+
+/**
+ * The arguments of the closure build for `tsx`.
+ * @param request - the request.
+ * @returns the arguments of `build-closure.ts`.
+ */
+function buildArgs(request: NightlyRequest): string[] {
+  return ['delorun/apps/release/src/build-closure.ts', '--version', request.version, '--commit', request.commit, '--out', closureDirectory(request), '--cache', join(request.work, 'cache'), '--artifacts', 'build', ...request.platforms.flatMap(platform => ['--platform', platform])]
+}
+
+/**
+ * The arguments of the signing step for `tsx`.
+ * @param request - the request.
+ * @returns the arguments of `local-release.ts`.
+ */
+export function nightlyReleaseArgs(request: NightlyRequest): string[] {
+  return localReleaseArgs({ ...request, highlights: request.notes, allowBuilderPaths: false })
+}
+
+/** The closure stamp's `schema` value. */
+export const CLOSURE_STAMP_SCHEMA = 'delorun.nightly-closure-stamp/1'
+
+/** The largest closure stamp the reader accepts, in bytes. */
+const CLOSURE_STAMP_LIMIT = 1024 * 1024
+
+const ClosureStampSchema = z.strictObject({
+  schema: z.literal(CLOSURE_STAMP_SCHEMA),
+  version: z.string().min(1),
+  commit: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/u),
+  files: z.array(z.strictObject({ name: z.string().min(1), length: z.number().int().min(0), sha256: z.string().regex(/^[0-9a-f]{64}$/u) })),
+})
+
+/** What the stamp beside a closure this command built records. */
+export interface ClosureStamp {
+  /** The nightly the closure was built for. */
+  readonly version: string
+  /** The checked commit it was built at. */
+  readonly commit: string
+  /** Every file in the closure directory, by name, length and SHA-256, in `outputRefs` order. */
+  readonly files: readonly { readonly name: string, readonly length: number, readonly sha256: string }[]
+}
+
+/**
+ * The closure directory this command builds into: `closure-<version>` in the work directory, whatever `--closures-from`
+ * names.
+ * @param request - the request.
+ * @returns the directory.
+ */
+export function builtClosureDirectory(request: Pick<NightlyRequest, 'work' | 'version'>): string {
+  return closureDirectory({ work: request.work, version: request.version, closuresFrom: undefined })
+}
+
+/**
+ * The stamp file of the closure this command builds, beside the closure directory and not in it, so the stamp is not
+ * one of the files it lists.
+ * @param request - the request.
+ * @returns `closure-<version>.built.json` in the work directory.
+ */
+export function closureStampPath(request: Pick<NightlyRequest, 'work' | 'version'>): string {
+  return join(request.work, `closure-${request.version}.built.json`)
+}
+
+/**
+ * The text of a closure stamp.
+ * @param stamp - what it records.
+ * @returns the JSON text, with a trailing newline.
+ */
+export function closureStampText(stamp: ClosureStamp): string {
+  return `${JSON.stringify({ schema: CLOSURE_STAMP_SCHEMA, version: stamp.version, commit: stamp.commit, files: stamp.files.map(file => ({ name: file.name, length: file.length, sha256: file.sha256 })) }, undefined, 2)}\n`
+}
+
+/**
+ * Read a closure stamp.
+ * @param bytes - the stamp file's bytes.
+ * @returns what it records.
+ * @throws Error when the file exceeds 1 MiB, is not strict JSON or does not match the stamp schema.
+ */
+export function readClosureStamp(bytes: Uint8Array): ClosureStamp {
+  const parsed = ClosureStampSchema.safeParse(parseStrictJson(bytes, CLOSURE_STAMP_LIMIT))
+  if (!parsed.success) throw new Error(z.prettifyError(parsed.error).replaceAll('\n', '; '))
+  return parsed.data
+}
+
+/**
+ * Why a `--closures-from` directory is not a closure this command built for this nightly at the checked commit.
+ * @param request - the request.
+ * @param commit - the checked commit, as the tree check resolved it.
+ * @returns the refusal, or undefined without `--closures-from` and when the directory is this command's closure
+ *   directory, its stamp names this version and the commit, and its files are exactly the stamp's, by name, length
+ *   and SHA-256.
+ */
+export async function closuresFromRefusal(request: Pick<NightlyRequest, 'closuresFrom' | 'work' | 'version'>, commit: string): Promise<string | undefined> {
+  if (request.closuresFrom === undefined) return undefined
+  const own = builtClosureDirectory(request)
+  if (request.closuresFrom !== own) return `--closures-from ${request.closuresFrom} is not ${own}, the directory this command builds the closure into; a nightly signs only a closure this command built at the checked commit`
+  const path = closureStampPath(request)
+  if (!existsSync(path)) return `${path} does not exist, so nothing records that this command built ${own} at ${commit}`
+  let stamp: ClosureStamp
+  try {
+    stamp = readClosureStamp(readFileSync(path))
+  } catch (error) {
+    return `${path} does not read as a closure stamp (${error instanceof Error ? error.message : String(error)})`
+  }
+  if (stamp.version !== request.version) return `${path} records a closure of ${stamp.version}, not of ${request.version}`
+  if (stamp.commit !== commit) return `${own} was built at ${stamp.commit}, not at the checked commit ${commit}`
+  let found: FileRef[]
+  try {
+    found = await outputRefs(own)
+  } catch (error) {
+    return `${own} cannot be read (${error instanceof Error ? error.message : String(error)})`
+  }
+  const problems: string[] = []
+  for (const file of stamp.files) {
+    const present = found.find(candidate => candidate.name === file.name)
+    if (present === undefined) problems.push(`${file.name} is missing`)
+    else if (present.length !== file.length || present.sha256 !== file.sha256) problems.push(`${file.name} has changed`)
+  }
+  for (const file of found) if (!stamp.files.some(listed => listed.name === file.name)) problems.push(`${file.name} is not in the stamp`)
+  return problems.length === 0 ? undefined : `${own} is not the closure this command built at ${commit}: ${problems.join('; ')}`
+}
+
+/**
+ * The plan for a request.
+ * @param request - the request.
+ * @returns the steps in order; the clearing and building steps only without `--closures-from`.
+ */
+export function nightlySteps(request: NightlyRequest): NightlyStep[] {
+  const tsx = 'node_modules/.bin/tsx'
+  const stampCheck = request.closuresFrom === undefined ? [] : [`check that ${request.closuresFrom} is ${builtClosureDirectory(request)} and holds exactly the files ${closureStampPath(request)} records for ${request.version} at the checked commit`]
+  return [
+    { id: 'tree', title: `check a clean tracked tree at ${request.commit}, a commit on ${NIGHTLY_BRANCH}`, commands: [`git rev-parse --verify ${request.commit}^{commit}`, 'git rev-parse HEAD', 'git status --porcelain --untracked-files=no', `git merge-base --is-ancestor ${request.commit} ${NIGHTLY_BRANCH}`, ...stampCheck] },
+    { id: 'probe', title: `ask ${request.log.submit} which entry key types it accepts`, commands: [`${tsx} ${probeArgs(request).join(' ')}`] },
+    ...request.closuresFrom === undefined
+      ? [
+          { id: 'clear-stages', title: 'clear stale closure build stages', commands: ['remove stale build stages beside the build root, and a build-root lock whose process no longer runs'] } as const,
+          { id: 'closure', title: 'build the runtime closure', commands: [`remove ${builtClosureDirectory(request)} and ${closureStampPath(request)}`, `${tsx} ${buildArgs(request).join(' ')}`, `write ${closureStampPath(request)}`] } as const,
+        ]
+      : [],
+    { id: 'sign', title: `sign, log and publish ${request.version} into ${request.channel}`, commands: [`${tsx} ${nightlyReleaseArgs(request).join(' ')}`] },
+    { id: 'verify', title: 'verify the channel as a client does', commands: ['timestamp, root chain, manifest, notes and every other nightly in the channel'] },
+  ]
+}
+
+/**
+ * Print the commands that follow a cut and are not this command's.
+ * @param request - the request.
+ * @param say - prints one line.
+ */
+function printHandOff(request: NightlyRequest, say: (line: string) => void): void {
+  say('Not done by this command:')
+  say(`  serve ${request.channel} at the nightly origin, and keep its timestamp signed before it expires`)
+  say(`  a launcher follows the nightly channel only when built for it: npm-launcher/src/build.ts ${request.roots.map(root => `--root ${root}`).join(' ')} --channel-origin <nightly origin> --out <dir>`)
+}
+
+/**
+ * Print the plan.
+ * @param request - the request.
+ * @param say - prints one line.
+ */
+export function printNightlyPlan(request: NightlyRequest, say: (line: string) => void): void {
+  say(`cut-nightly plan for ${request.version} at ${request.commit} (nothing runs)`)
+  nightlySteps(request).forEach((step, index, all) => {
+    say(`[${String(index + 1)}/${String(all.length)}] ${step.title}`)
+    for (const command of step.commands) say(`      ${command}`)
+  })
+  printHandOff(request, say)
+}
+
+/**
+ * The versions a nightly channel folder knows: each release directory's, and the release its timestamp names, which
+ * stays known when its directory has been removed.
+ * @param channel - the channel directory.
+ * @returns the versions, without the leading `v`, each once.
+ * @throws {Error} when `timestamp.json` exists and does not read as a timestamp.
+ */
+export function knownVersions(channel: string): string[] {
+  const path = join(channel, 'timestamp.json')
+  const served = existsSync(path) ? [String(readEnvelope('timestamp', readFileSync(path)).signed.channels.stable.release)] : []
+  return [...new Set([...releasedVersions(channel), ...served])]
+}
+
+/**
+ * Why a channel folder's roots are not the nightly's own: a root file it serves that is not one of the `--root` files.
+ * @param channel - the channel directory.
+ * @param roots - the `--root` files.
+ * @returns the refusal, or undefined when every root file the channel serves is a `--root` file, byte for byte.
+ */
+function foreignRoot(channel: string, roots: readonly string[]): string | undefined {
+  const directory = join(channel, 'root')
+  if (!existsSync(directory)) return undefined
+  const given = roots.map(root => readFileSync(root))
+  // The names a channel serves roots under, as `verifyChannel` reads them.
+  for (const name of readdirSync(directory).filter(entry => /^\d+\.root\.json$/u.test(entry)).sort()) {
+    const served = readFileSync(join(directory, name))
+    if (!given.some(bytes => bytes.equals(served))) return `the channel serves root/${name}, which is none of the --root files; the nightly channel is signed under its own root chain only`
+  }
+  return undefined
+}
+
+/**
+ * The release the timestamp signer's state last signed, as its last timestamp's `stable` channel names it.
+ * @param state - the state file.
+ * @returns the release, or undefined when the file does not exist or records no timestamp yet.
+ * @throws {Error} when the file exists and does not read as a state, or its last timestamp does not read.
+ */
+export function stateRelease(state: string): string | undefined {
+  if (!existsSync(state)) return undefined
+  const { timestamp } = readTimestampState(readFileSync(state))
+  if (timestamp === null) return undefined
+  return String(readEnvelope('timestamp', Buffer.from(timestamp.file, 'base64')).signed.channels.stable.release)
+}
+
+/** A root file digest the nightly refuses, with what that root is. */
+export interface RefusedRoot {
+  /** The SHA-256 of the root file's bytes, lowercase hex. */
+  readonly sha256: string
+  /** What the root is, for the refusal. */
+  readonly what: string
+}
+
+/**
+ * The root files a nightly refuses: the pinned preview root, whose digest production launchers carry
+ * (`PREVIEW_ROOT_SHA256`), and each production root `delorun/release/production-keys.json` lists, the registry
+ * `local-release.ts` reads.
+ * @param repository - the repository root.
+ * @returns the refused digests, the pinned preview root's first.
+ * @throws {Error} when the registry cannot be read, as `readProductionKeysFile` throws.
+ */
+export function nightlyRefusedRoots(repository: string): RefusedRoot[] {
+  const production = [...readProductionKeysFile(join(repository, PRODUCTION_KEYS_PATH)).rootDigests].map(sha256 => ({ sha256, what: `a production root that ${PRODUCTION_KEYS_PATH} lists` }))
+  return [{ sha256: PREVIEW_ROOT_SHA256, what: 'the pinned preview root, which production launchers trust' }, ...production]
+}
+
+/**
+ * Why a `--root` file is not one a nightly is signed under: its digest is a refused root's.
+ * @param roots - the `--root` files, each with the SHA-256 of its bytes.
+ * @param refused - the refused digests, as {@link nightlyRefusedRoots} returns them.
+ * @returns the refusal naming the first refused file, or undefined when none is refused.
+ */
+export function refusedRootProblem(roots: readonly { readonly path: string, readonly sha256: string }[], refused: readonly RefusedRoot[]): string | undefined {
+  for (const root of roots) {
+    const match = refused.find(candidate => candidate.sha256 === root.sha256)
+    if (match !== undefined) return `${root.path} is ${match.what} (SHA-256 ${root.sha256}); a nightly is signed under the nightly's own root only`
+  }
+  return undefined
+}
+
+/** A key id the nightly refuses, with what that key is. */
+export interface RefusedKey {
+  /** The key id: the hex SHA-256 of the raw public key. */
+  readonly keyid: string
+  /** What the key is, for the refusal. */
+  readonly what: string
+}
+
+/**
+ * The keys a nightly refuses: every key the pinned preview root lists (`PREVIEW_ROOT_KEY_IDS`), which sign and log
+ * previews and 0.x production releases.
+ * @returns the refused key ids: the role keys' by their raw public keys, the log-entry keys' by their DER public keys.
+ */
+export function nightlyRefusedKeys(): RefusedKey[] {
+  return [
+    { keyid: PREVIEW_ROOT_KEY_IDS.root, what: 'the pinned preview root\'s root key' },
+    { keyid: PREVIEW_ROOT_KEY_IDS.targets, what: 'the pinned preview root\'s active targets key' },
+    { keyid: PREVIEW_ROOT_KEY_IDS.timestamp, what: 'the pinned preview root\'s timestamp key' },
+    { keyid: PREVIEW_ROOT_KEY_IDS.catalogue, what: 'the pinned preview root\'s catalogue key' },
+    { keyid: PREVIEW_ROOT_KEY_IDS.logEntryEd25519, what: 'the pinned preview root\'s targets key as an Ed25519 log-entry key' },
+    { keyid: PREVIEW_ROOT_KEY_IDS.logEntryEcdsa, what: 'the pinned preview root\'s ECDSA P-256 log-entry key' },
+  ]
+}
+
+/** The signing key files in `--keys` whose ids are checked, each with how its id is computed. */
+const SIGNING_KEY_FILES: ReadonlyArray<{ readonly name: string, readonly required: boolean, readonly keyid: (key: KeyObject) => string }> = [
+  { name: 'targets.pem', required: true, keyid: key => publicKeyEntry(key).keyid },
+  { name: 'timestamp.pem', required: true, keyid: key => publicKeyEntry(key).keyid },
+  { name: LOG_ENTRY_ECDSA_KEY, required: false, keyid: ecdsaKeyId },
+]
+
+/**
+ * The id of the ECDSA log-entry key file's key, as a root's `logEntryKeys` names it.
+ * @param key - the key the file holds.
+ * @returns the SHA-256 of its DER public key.
+ * @throws Error when the key is not an EC key.
+ */
+function ecdsaKeyId(key: KeyObject): string {
+  if (key.asymmetricKeyType !== 'ec') throw new Error(`the key is ${String(key.asymmetricKeyType)}, not ECDSA`)
+  return entryKeyId(key)
+}
+
+/**
+ * Why the `--root` files or the `--keys` keys are not ones a nightly is signed with: a root lists a refused key, in a
+ * role, in its `keys` or in its `logEntryKeys`, or a signing key is one.
+ * @param roots - the `--root` files, each read as root metadata without verifying it.
+ * @param keys - the `--keys` signing key files, each with its key id.
+ * @param refused - the refused key ids, as {@link nightlyRefusedKeys} returns them.
+ * @returns the refusal, or undefined when no refused key appears.
+ */
+export function refusedKeyProblem(roots: readonly { readonly path: string, readonly metadata: RootMetadata }[], keys: readonly { readonly path: string, readonly keyid: string }[], refused: readonly RefusedKey[]): string | undefined {
+  for (const root of roots) {
+    for (const { keyid, where } of rootKeyIds(root.metadata)) {
+      const match = refused.find(candidate => candidate.keyid === keyid)
+      if (match !== undefined) return `${root.path} lists ${match.what} (key id ${keyid}) in ${where}; a nightly is signed under the nightly's own root and keys only`
+    }
+  }
+  for (const key of keys) {
+    const match = refused.find(candidate => candidate.keyid === key.keyid)
+    if (match !== undefined) return `${key.path} is ${match.what} (key id ${key.keyid}); a nightly is signed with the nightly's own keys only`
+  }
+  return undefined
+}
+
+/**
+ * What the command runs through, so a spec can stand in for git, the closure build, the log and the clearing of stale
+ * closure build stages.
+ */
+export type NightlyDeps = Pick<CutDeps, 'repository' | 'run' | 'say' | 'now'> & {
+  /** Remove stale closure build stages beside the fixed build root, as `clearStaleStages` does, and return the paths removed. */
+  readonly clearStages: () => readonly string[]
+  /** The root digests a nightly refuses, as {@link nightlyRefusedRoots} reads them; throws when they cannot be read. */
+  readonly refusedRoots: () => readonly RefusedRoot[]
+  /** The key ids a nightly refuses, as {@link nightlyRefusedKeys} returns them. */
+  readonly refusedKeys: () => readonly RefusedKey[]
+}
+
+/** Why a cut stops before its first step, and what to do next. */
+export interface StartRefusal {
+  /** The refusal. */
+  readonly reason: string
+  /** What to check or run instead. */
+  readonly next: string
+}
+
+/**
+ * The refusals that come before a cut's first step: the signer state, the version rule, `--first`, the key and root
+ * files, the refused roots and keys, the notes file and the channel's served roots. They read files and write nothing,
+ * so `--dry-run` runs them too.
+ * @param request - the request.
+ * @param deps - where the refused roots and keys come from.
+ * @returns the first refusal, or undefined when the cut may start.
+ */
+export function startRefusal(request: NightlyRequest, deps: Pick<NightlyDeps, 'refusedRoots' | 'refusedKeys'>): StartRefusal | undefined {
+  const refuse = (reason: string, next: string): StartRefusal => ({ reason, next })
+  let signedLast: string | undefined
+  try {
+    signedLast = stateRelease(request.state)
+  } catch (error) {
+    return refuse(`the timestamp signer's state ${request.state} does not read (${error instanceof Error ? error.message : String(error)}), so the release it last signed cannot be told`, 'check --state')
+  }
+  if (signedLast !== undefined && nightlyNumber(signedLast) === undefined) {
+    return refuse(`the timestamp signer's state ${request.state} last signed ${signedLast}, which is not a nightly; the nightly's root, keys and state are never a preview's or a release candidate's`, 'pass the nightly signer\'s own --state, --keys and --root')
+  }
+  let inFolder: string[]
+  try {
+    inFolder = knownVersions(request.channel)
+  } catch (error) {
+    return refuse(`the channel's timestamp.json does not read (${error instanceof Error ? error.message : String(error)}), so the newest nightly cannot be told`, 'check --channel')
+  }
+  const known = signedLast === undefined ? inFolder : [...new Set([...inFolder, signedLast])]
+  const refusal = nightlyRefusal(request.version, known)
+  if (refusal !== undefined) {
+    const fromState = signedLast !== undefined && !inFolder.includes(signedLast) ? `; ${signedLast} is the release the timestamp signer's state ${request.state} last signed` : ''
+    return refuse(`${refusal}${fromState}`, 'check --version, --channel and --state')
+  }
+  if (signedLast === undefined && !request.first) {
+    return refuse(`the timestamp signer's state ${request.state} ${existsSync(request.state) ? 'records no timestamp yet' : 'does not exist'}, so it has signed nothing`, 'pass --first for the first nightly; every later nightly passes the state the earlier ones wrote')
+  }
+  if (request.first && signedLast !== undefined) return refuse(`--first is for the first nightly, but the timestamp signer's state ${request.state} last signed ${signedLast}`, 'leave --first out')
+  if (request.first && inFolder.length > 0) return refuse(`--first is for the first nightly, but the channel folder holds ${inFolder.join(', ')}`, 'pass the state the earlier nightlies wrote, and leave --first out')
+  for (const key of ['targets.pem', 'timestamp.pem']) if (!existsSync(join(request.keys, key))) return refuse(`${join(request.keys, key)} does not exist`, 'check --keys')
+  for (const root of request.roots) if (!existsSync(root)) return refuse(`${root} does not exist`, 'check --root')
+  let refusedRoots: readonly RefusedRoot[]
+  try {
+    refusedRoots = deps.refusedRoots()
+  } catch (error) {
+    return refuse(`the roots a nightly refuses cannot be read (${error instanceof Error ? error.message : String(error)})`, `restore ${PRODUCTION_KEYS_PATH} from the checkout`)
+  }
+  let rootDigests: Array<{ readonly path: string, readonly sha256: string }>
+  try {
+    rootDigests = request.roots.map(path => ({ path, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') }))
+  } catch (error) {
+    return refuse(`a --root file does not read (${error instanceof Error ? error.message : String(error)})`, 'check --root')
+  }
+  const refusedRoot = refusedRootProblem(rootDigests, refusedRoots)
+  if (refusedRoot !== undefined) return refuse(refusedRoot, 'pass the nightly root chain as --root, with the nightly\'s own --keys and --state')
+  let rootFiles: Array<{ readonly path: string, readonly metadata: RootMetadata }>
+  try {
+    rootFiles = request.roots.map(path => ({ path, metadata: readEnvelope('root', readFileSync(path)).signed }))
+  } catch (error) {
+    return refuse(`a --root file does not read as a root (${error instanceof Error ? error.message : String(error)})`, 'check --root')
+  }
+  const keyFiles: Array<{ readonly path: string, readonly keyid: string }> = []
+  for (const file of SIGNING_KEY_FILES) {
+    const path = join(request.keys, file.name)
+    if (!file.required && !existsSync(path)) continue
+    try {
+      keyFiles.push({ path, keyid: file.keyid(createPrivateKey(readFileSync(path))) })
+    } catch (error) {
+      return refuse(`${path} does not read as a signing key of its kind (${error instanceof Error ? error.message : String(error)})`, 'check --keys')
+    }
+  }
+  const refusedKey = refusedKeyProblem(rootFiles, keyFiles, deps.refusedKeys())
+  if (refusedKey !== undefined) return refuse(refusedKey, 'pass the nightly root chain as --root, with the nightly\'s own --keys and --state')
+  if (request.notes !== undefined && !existsSync(request.notes)) return refuse(`${request.notes} does not exist`, 'check --notes')
+  const foreign = foreignRoot(request.channel, request.roots)
+  if (foreign !== undefined) return refuse(foreign, 'check --channel and --root; after a rotation pass the whole chain, oldest first')
+  return undefined
+}
+
+/** How a finished cut ended. */
+export interface NightlyOutcome {
+  /** 0 done, 1 a step failed or refused. */
+  readonly code: 0 | 1
+  /** What the channel's verification found; present when it ran. */
+  readonly verified?: VerifiedChannel
+}
+
+/**
+ * Cut one nightly.
+ * @param request - the request.
+ * @param deps - what the command runs through.
+ * @returns how it ended.
+ */
+export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Promise<NightlyOutcome> {
+  const { say } = deps
+  const steps = nightlySteps(request)
+  const tsx = join(deps.repository, 'node_modules/.bin/tsx')
+  let stepNumber = 0
+  function failed(reason: string, next: string): NightlyOutcome {
+    say(`cut-nightly: stopped${stepNumber === 0 ? ' before the first step' : ` at step ${String(stepNumber)}`}: ${reason}`)
+    say(`cut-nightly: next: ${next}`)
+    return { code: 1 }
+  }
+
+  const refused = startRefusal(request, deps)
+  if (refused !== undefined) return failed(refused.reason, refused.next)
+
+  mkdirSync(request.work, { recursive: true })
+  const logFile = join(request.work, `cut-nightly-${request.version}.log`)
+  const command = (executable: string, args: readonly string[]): ReturnType<NightlyDeps['run']> => deps.run(executable, args, logFile)
+  const begin = (id: NightlyStep['id']): number => {
+    stepNumber = steps.findIndex(step => step.id === id) + 1
+    say(`[${String(stepNumber)}/${String(steps.length)}] ${steps[stepNumber - 1]!.title} ...`)
+    return deps.now()
+  }
+  const done = (started: number, note = ''): void => say(`[${String(stepNumber)}/${String(steps.length)}] done in ${took(deps.now() - started)}${note}`)
+  say(`cut-nightly ${request.version}: log in ${logFile}`)
+
+  let started = begin('tree')
+  const resolved = (await command('git', ['rev-parse', '--verify', `${request.commit}^{commit}`])).stdout.trim()
+  const head = (await command('git', ['rev-parse', 'HEAD'])).stdout.trim()
+  if (resolved === '' || resolved !== head) return failed(`HEAD (${head}) is not ${request.commit}`, `check out ${request.commit} (detached) in a worktree and run again`)
+  const dirty = (await command('git', ['status', '--porcelain', '--untracked-files=no'])).stdout.trim()
+  if (dirty !== '') return failed(`tracked files are modified:\n${dirty}`, 'commit or revert them, then run again')
+  const onBranch = await command('git', ['merge-base', '--is-ancestor', resolved, NIGHTLY_BRANCH])
+  if (onBranch.status !== 0) return failed(`${request.commit} is not on ${NIGHTLY_BRANCH}; a nightly is cut from a commit on main`, 'git fetch origin main, check out a commit of it, and run again')
+  // The build and the signing take the commit that was checked, so a branch name that moves meanwhile changes nothing.
+  const checked = { ...request, commit: resolved }
+  const notBuiltHere = await closuresFromRefusal(request, resolved)
+  if (notBuiltHere !== undefined) return failed(notBuiltHere, `run again without --closures-from, which builds the closure at ${resolved}`)
+  done(started)
+
+  started = begin('probe')
+  const probed = await command(tsx, probeArgs(request))
+  for (const line of probed.stdout.trim().split('\n').filter(answer => answer.startsWith('probe-log:'))) say(`      ${line}`)
+  if (probed.status !== 0) return failed('the log accepts none of the entry key types the root lists, so the nightly could not be logged', `read ${logFile}`)
+  done(started)
+
+  if (request.closuresFrom === undefined) {
+    started = begin('clear-stages')
+    try {
+      const removed = deps.clearStages()
+      done(started, removed.length === 0 ? ' (none)' : ` (${String(removed.length)} removed)`)
+    } catch (error) {
+      return failed(error instanceof Error ? error.message : String(error), 'wait for that build or stop it yourself, then run again')
+    }
+    started = begin('closure')
+    // Only the files this build writes are stamped, so the directory and any earlier stamp go first.
+    const [directory, stamp] = [builtClosureDirectory(checked), closureStampPath(checked)]
+    rmSync(stamp, { force: true })
+    rmSync(directory, { recursive: true, force: true })
+    const built = await command(tsx, buildArgs(checked))
+    if (built.status !== 0) return failed('the closure build failed', `read ${logFile}; after a fix run again (the build starts clean)`)
+    try {
+      writeFileSync(stamp, closureStampText({ version: checked.version, commit: resolved, files: await outputRefs(directory) }))
+    } catch (error) {
+      return failed(`the closure was built, but ${stamp} could not be written (${error instanceof Error ? error.message : String(error)})`, `read ${logFile}; run again without --closures-from`)
+    }
+    done(started)
+  }
+
+  started = begin('sign')
+  const signed = await command(tsx, nightlyReleaseArgs(checked))
+  if (signed.status !== 0) {
+    return failed('signing or logging failed; the channel still serves what it served', `read ${logFile}. If the entry reached the log (a checkpoint wait timed out), run log-release.ts with the same endpoints rather than submitting again; otherwise run again at ${resolved} with --closures-from ${builtClosureDirectory(request)}, which signs the closure this command built and stamped`)
+  }
+  done(started)
+
+  started = begin('verify')
+  let verified: VerifiedChannel
+  try {
+    verified = verifyChannel(request.channel, request.version, Math.floor(deps.now() / 1000), request.roots)
+    if (request.notes === undefined ? verified.notes !== undefined : verified.notes?.equals(readFileSync(request.notes)) !== true) throw new Error('the manifest does not sign the notes this nightly was given, and nothing else')
+    const previous = `1.0.0-nightly.${String(request.number - 1)}`
+    if (request.number > 1 && !verified.others.includes(previous)) throw new Error(`${previous} is no longer in the channel`)
+  } catch (error) {
+    return failed(`${error instanceof Error ? error.message : String(error)}; ${request.version} is already in the channel folder`, 'do not serve the channel; inspect it and the log')
+  }
+  done(started, ` (timestamp ${String(verified.timestampVersion)}${verified.notes === undefined ? ', no notes' : ', signed notes'}; also in the channel: ${verified.others.join(', ') || 'nothing'})`)
+  printHandOff(request, say)
+  return { code: 0, verified }
+}
+
+/**
+ * Run the command.
+ * @param argv - the arguments after the script.
+ * @returns the exit code: 0 done (with `--dry-run`, the plan printed), 1 a step failed or refused, 2 a wrong command line.
+ */
+export async function main(argv: readonly string[]): Promise<number> {
+  let request: NightlyRequest
+  try {
+    request = parseNightlyArgs(argv)
+  } catch (error) {
+    console.error(`cut-nightly: ${error instanceof Error ? error.message : String(error)}`)
+    return 2
+  }
+  const repository = repositoryRoot(process.cwd())
+  const refusedRoots = (): RefusedRoot[] => nightlyRefusedRoots(repository)
+  if (request.dryRun) {
+    const refused = startRefusal(request, { refusedRoots, refusedKeys: nightlyRefusedKeys })
+    if (refused !== undefined) {
+      console.log(`cut-nightly: refused before the first step: ${refused.reason}`)
+      console.log(`cut-nightly: next: ${refused.next}`)
+      return 1
+    }
+    printNightlyPlan(request, line => console.log(line))
+    return 0
+  }
+  const outcome = await cutNightly(request, {
+    repository,
+    run: (command, args, logFile) => runLogged(command, args, logFile, repository),
+    say: line => console.log(line),
+    now: () => Date.now(),
+    clearStages: () => clearStaleStages(readRecipe().closure.buildRoot),
+    refusedRoots,
+    refusedKeys: nightlyRefusedKeys,
+  })
+  return outcome.code
+}
+
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await main(process.argv.slice(2))
+}

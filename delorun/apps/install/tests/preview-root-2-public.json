@@ -1,0 +1,39 @@
+{
+  "description": "The public keys of release root 2 (2.root.json, SHA-256 9a8bc63834317c6c99901ec501325de9b2bf524b116b919b4b8443766d79ed03), copied from its keys, roles and logEntryKeys; the file's signatures and other fields are left out.",
+  "keys": {
+    "d8cb882168a05fe18b7139ad904de8634bcac2e8b3bebad3776b7efb008be734": {
+      "algorithm": "ed25519",
+      "public": "VwgMuUaaLTKhPfOv008xKxYaWsOlE7w2i227Hw2Rg+A="
+    },
+    "cd269895db6714d341b1fe23e6d290e42e141da44789d754f3729543fdc9d769": {
+      "algorithm": "ed25519",
+      "public": "oNFyrNRf5Sc1Q+d7s0C/8YmWmNmD2rLqaOAT7u+XYSE="
+    },
+    "df07a99c3eab87eb0428a3f17ac561cafc7f3bf13444a10a66885d342662a971": {
+      "algorithm": "ed25519",
+      "public": "NYRLJ0NQYOLuWVfvXsiXf7knr0cko5FGb42MUFBjK7Y="
+    },
+    "cee603433150c5d96ac52e886af0e3d502a9910de3d4efb994d078ab2de5d446": {
+      "algorithm": "ed25519",
+      "public": "6q/3JOU3i3sGtz/gw+/rQ5GVaz0OFeuoSFrrU+tUFgQ="
+    }
+  },
+  "roles": {
+    "root": "d8cb882168a05fe18b7139ad904de8634bcac2e8b3bebad3776b7efb008be734",
+    "targets": "cd269895db6714d341b1fe23e6d290e42e141da44789d754f3729543fdc9d769",
+    "timestamp": "df07a99c3eab87eb0428a3f17ac561cafc7f3bf13444a10a66885d342662a971",
+    "catalogue": "cee603433150c5d96ac52e886af0e3d502a9910de3d4efb994d078ab2de5d446"
+  },
+  "logEntryKeys": [
+    {
+      "keyDetails": "PKIX_ECDSA_P256_SHA_256",
+      "public": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErOp3+D9BqlRHi6WKSfZLVtBYZcrNQBvKlS1CUzdKjs+Bm9y4NLzNTjeRLjhuQnoEi+YNq0LdwDk10/LUhRDNZA==",
+      "status": "active"
+    },
+    {
+      "keyDetails": "PKIX_ED25519_PH",
+      "public": "MCowBQYDK2VwAyEAoNFyrNRf5Sc1Q+d7s0C/8YmWmNmD2rLqaOAT7u+XYSE=",
+      "status": "active"
+    }
+  ]
+}

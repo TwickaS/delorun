@@ -22,6 +22,30 @@ import type { TrustedRoot } from '@delorun/release-formats/sign/verify'
 export const PREVIEW_ROOT_SHA256 = '9a8bc63834317c6c99901ec501325de9b2bf524b116b919b4b8443766d79ed03'
 
 /**
+ * The ids of every key the pinned preview root lists, which previews and 0.x production releases are signed and logged
+ * with. Each role key's id is the SHA-256 of its raw Ed25519 public key; each log-entry key's id is the SHA-256 of its
+ * DER public key, and the Ed25519 log-entry key is the targets key. They are copied from the `keys`, `roles` and
+ * `logEntryKeys` of `2.root.json`, the file whose SHA-256 is {@link PREVIEW_ROOT_SHA256}, which the preview channel
+ * origin serves at `root/2.root.json`; the trust page publishes all but the Ed25519 log-entry key's id. The nightly cut
+ * refuses a root that lists one and a signing key that is one.
+ */
+export const PREVIEW_ROOT_KEY_IDS: {
+  readonly root: string
+  readonly targets: string
+  readonly timestamp: string
+  readonly catalogue: string
+  readonly logEntryEd25519: string
+  readonly logEntryEcdsa: string
+} = {
+  root: 'd8cb882168a05fe18b7139ad904de8634bcac2e8b3bebad3776b7efb008be734',
+  targets: 'cd269895db6714d341b1fe23e6d290e42e141da44789d754f3729543fdc9d769',
+  timestamp: 'df07a99c3eab87eb0428a3f17ac561cafc7f3bf13444a10a66885d342662a971',
+  catalogue: 'cee603433150c5d96ac52e886af0e3d502a9910de3d4efb994d078ab2de5d446',
+  logEntryEd25519: 'd075c73f609d8a8839fea37870614e9fecccec2b580e4df78000337eceef769f',
+  logEntryEcdsa: '27932e520626819cb536992fa705d9f7a53749a5b6cbae437f6fcbae77ad6eba',
+}
+
+/**
  * The key ids of a root's `active` targets keys, sorted.
  * @param root - the root.
  * @returns the key ids.
