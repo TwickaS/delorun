@@ -13,10 +13,10 @@ import { Context, type Fiber } from '@deepseek-ai/cordis'
 import type { ReachOptionStatus } from '@delorun/contract-home-process'
 import type { ReachConfigRows } from '@delorun/contract-reach-providers'
 import { FAIL_CLOSED_STUB } from '@delorun/home'
-import type { RunningHost } from '@delorun/home-process'
+import { HostNotStoppedError, refuseBootedHost, type RunningHost } from '@delorun/home-process'
 import type { BootedRow } from '../src/delorun-bundles.ts'
 import { sandboxOverlayPath } from '../src/sandbox-protection.ts'
-import { bootedRows, FIBER_STATES, runningHost, serviceProvider, type BootedProfile } from '../src/start.ts'
+import { bootedRows, disposeOutsideReload, FIBER_STATES, runningHost, serviceProvider, type BootedProfile } from '../src/start.ts'
 import { bootRowsOf } from '../src/update/host.ts'
 
 
@@ -78,6 +78,82 @@ describe('bootedRows', () => {
     root.provide('scheduleConsent', { [FAIL_CLOSED_STUB]: true })
     expect(serviceProvider(root, 'scheduleConsent')).toEqual({ row: undefined, failClosed: true })
     await root.fiber.dispose()
+  })
+})
+
+describe('disposeOutsideReload', () => {
+  /**
+   * A root context with one row that records its teardown, and a queue in the place of upstream's `hmr` service that
+   * runs each operation after the one before it, as `runExclusive` does.
+   * @param refuse - whether the queue refuses every call before running it, as a disposed `hmr` row's does.
+   * @returns the root, what happened in order, and a way to hold the queue.
+   */
+  async function hostWithReloadQueue(refuse = false): Promise<{ readonly root: Context, readonly events: string[], readonly hold: () => () => void }> {
+    const root = new Context()
+    const events: string[] = []
+    await root.plugin({ name: 'row', apply: (ctx: Context) => { ctx.effect(() => () => { events.push('row disposed') }) } })
+    let tail: Promise<unknown> = Promise.resolve()
+    const runExclusive = <T>(operation: () => Promise<T>): Promise<T> => {
+      if (refuse) return Promise.reject(new Error('HMR is disposed'))
+      const task = tail.then(operation)
+      tail = task.catch(() => {})
+      return task
+    }
+    root.provide('hmr', { runExclusive })
+    // A recomposition that runs until the test lets it go on.
+    const hold = (): () => void => {
+      const gate = Promise.withResolvers<undefined>()
+      void runExclusive(async () => { events.push('recomposition started'); await gate.promise; events.push('recomposition ended') })
+      return () => { gate.resolve(undefined) }
+    }
+    return { root, events, hold }
+  }
+
+  it('disposes the root only after the recomposition running in the reload\'s queue ends', async () => {
+    const { root, events, hold } = await hostWithReloadQueue()
+    const release = hold()
+    let settled = false
+    const disposing = disposeOutsideReload(root).then(() => { settled = true })
+    // However long the recomposition runs, the root keeps its rows and the dispose waits.
+    for (let turn = 0; turn < 20; turn++) await new Promise(resolve => setImmediate(resolve))
+    expect(events).toEqual(['recomposition started'])
+    expect(settled).toBe(false)
+    release()
+    await disposing
+    expect(events).toEqual(['recomposition started', 'recomposition ended', 'row disposed'])
+  })
+
+  it('disposes the root directly without a reload queue, and when the queue refuses before running the dispose', async () => {
+    const plain = new Context()
+    const plainEvents: string[] = []
+    await plain.plugin({ name: 'row', apply: (ctx: Context) => { ctx.effect(() => () => { plainEvents.push('row disposed') }) } })
+    await disposeOutsideReload(plain)
+    expect(plainEvents).toEqual(['row disposed'])
+    const { root, events } = await hostWithReloadQueue(true)
+    await disposeOutsideReload(root)
+    expect(events).toEqual(['row disposed'])
+  })
+
+  it('keeps a refused start\'s bound when the running recomposition never ends: the refusal reports a Host that did not stop', async () => {
+    const { root, events, hold } = await hostWithReloadQueue()
+    hold()
+    const refusal = new Error('a Delorun row did not start')
+    // The bound is the refused start's own (`refuseBootedHost`); a short one keeps the spec quick, and nothing ever
+    // releases the recomposition, so the outcome does not depend on how long it is.
+    const failure = await refuseBootedHost(() => disposeOutsideReload(root), refusal, 0.05).catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(HostNotStoppedError)
+    expect(failure).toMatchObject({ cause: refusal, outcome: { kind: 'overran' } })
+    expect(events).toEqual(['recomposition started'])
+  })
+
+  it('reports a failure of the queued dispose once, without disposing again', async () => {
+    const root = new Context()
+    const events: string[] = []
+    await root.plugin({ name: 'row', apply: (ctx: Context) => { ctx.effect(() => () => { events.push('row disposed') }) } })
+    // A queue whose operation ran and then failed: the dispose is not run a second time outside it.
+    root.provide('hmr', { runExclusive: async (operation: () => Promise<unknown>) => { await operation(); throw new Error('the queue failed after the dispose') } })
+    await expect(disposeOutsideReload(root)).rejects.toThrow('the queue failed after the dispose')
+    expect(events).toEqual(['row disposed'])
   })
 })
 

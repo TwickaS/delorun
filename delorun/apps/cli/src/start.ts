@@ -437,6 +437,39 @@ export interface UpstreamProcessHandlers {
 }
 
 /**
+ * Dispose the application's root context once no hot reload is running. Upstream's hot reload recomposes the profile
+ * through its own queue, from a configuration watcher, `changes.reload` or a run setting, and the watchers also
+ * reconcile once about two seconds after they start. A recomposition that is running when the root starts to unload
+ * never settles: the `hmr` row's teardown waits for it, and it waits for the rows the root is unloading. Run inside that
+ * queue, the dispose waits for the recomposition, and the row's teardown, inside the queue's own transaction, waits for
+ * nothing. Every caller bounds the dispose (a refused start's and an update's five seconds, the last-resort handler's
+ * timeout), so a recomposition that never ends delays nothing past those bounds. Upstream's bounded shutdown does not
+ * come here: it arms its exit timer before it disposes.
+ * @param ctx - the booted root context.
+ * @returns when the root was disposed.
+ * @throws what the root's dispose threw.
+ */
+export async function disposeOutsideReload(ctx: Context): Promise<void> {
+  const hmr = ctx.get('hmr')
+  if (hmr === undefined) {
+    await ctx.fiber.dispose()
+    return
+  }
+  let entered = false
+  try {
+    await hmr.runExclusive(async () => {
+      entered = true
+      await ctx.fiber.dispose()
+    })
+  } catch (error) {
+    if (entered) throw error
+    // The queue refuses a call made inside one of its own operations, and every call once the row is disposed, before
+    // the work starts; neither can wait for a recomposition, so the root is disposed directly.
+    await ctx.fiber.dispose()
+  }
+}
+
+/**
  * Boot a profile with upstream's profile runner and read it as the start reads a booted profile, with H2's health route
  * on its web server ({@link serveHealth}) and the refusals that keep secret-role values out of its patch files and
  * history ({@link guardSecretFields}).
@@ -465,7 +498,7 @@ export async function runUpstreamProfile(options: RunProfileOptions, handlers: U
     rows: () => bootedRows(ctx),
     providerOf: name => serviceProvider(ctx, name),
     shutdown: code => shutdown.shutdown(code),
-    dispose: async () => { await ctx.fiber.dispose() },
+    dispose: () => disposeOutsideReload(ctx),
     watchChats: (gate) => { watchChats(ctx, gate) },
     devices: () => localDeviceApproval(ctx),
     consents: () => localConsents(ctx),
