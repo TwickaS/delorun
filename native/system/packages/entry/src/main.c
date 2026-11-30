@@ -21,6 +21,8 @@
  *   --bind-port <n>     allow TCP bind to port n (repeatable); implies --no-tcp for every other port
  *   --no-tcp            govern TCP connect and bind: only listed ports (none if none listed). Needs Landlock ABI 4;
  *                       an older kernel fails closed
+ *   --scope             scope abstract Unix sockets and signals to the sandbox (ABI 6); an older kernel runs with a
+ *                       stderr notice that they stay open
  *
  * `--ro` grants read+execute beneath the path; `--rw` grants full filesystem
  * access beneath the path. Everything else is denied (Landlock is an
@@ -45,6 +47,7 @@
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,6 +68,7 @@
 struct landlock_ruleset_attr {
   uint64_t handled_access_fs;
   uint64_t handled_access_net; /* ABI 4 */
+  uint64_t scoped;             /* ABI 6 */
 };
 
 struct landlock_net_port_attr {
@@ -75,6 +79,8 @@ struct landlock_net_port_attr {
 #define LANDLOCK_RULE_NET_PORT 2
 #define LL_NET_BIND_TCP    (UINT64_C(1) << 0) /* ABI 4 */
 #define LL_NET_CONNECT_TCP (UINT64_C(1) << 1)
+#define LL_SCOPE_ABSTRACT_UNIX_SOCKET (UINT64_C(1) << 0) /* ABI 6 */
+#define LL_SCOPE_SIGNAL               (UINT64_C(1) << 1)
 
 struct landlock_path_beneath_attr {
   uint64_t allowed_access;
@@ -187,6 +193,7 @@ struct cli {
   uint16_t *bind_ports;
   size_t bind_count;
   int no_tcp;
+  int scope;
 };
 
 /* A TCP port: decimal, 1 to 65535, nothing else. */
@@ -247,6 +254,9 @@ static int parse(int argc, char **argv, struct cli *cli) {
       index += 2;
     } else if (strcmp(arg, "--no-tcp") == 0) {
       cli->no_tcp = 1;
+      index += 1;
+    } else if (strcmp(arg, "--scope") == 0) {
+      cli->scope = 1;
       index += 1;
     } else if (strcmp(arg, "--") == 0) {
       cli->command = &argv[index + 1];
@@ -330,7 +340,15 @@ static int restrict_self(const struct cli *cli, int *partial) {
       return fail("TCP port rules need Landlock ABI 4", detail);
     }
     attr.handled_access_net = LL_NET_BIND_TCP | LL_NET_CONNECT_TCP;
-    attr_size = sizeof attr;
+    attr_size = offsetof(struct landlock_ruleset_attr, scoped);
+  }
+  if (cli->scope) {
+    if (abi >= 6) {
+      attr.scoped = LL_SCOPE_ABSTRACT_UNIX_SOCKET | LL_SCOPE_SIGNAL;
+      attr_size = sizeof attr;
+    } else {
+      fprintf(stderr, "landlock-run: partial enforcement: abstract Unix sockets and signals are not scoped (Landlock ABI %ld, scoping needs 6)\n", abi);
+    }
   }
   int ruleset_fd = (int)syscall(__NR_landlock_create_ruleset, &attr, attr_size, 0);
   if (ruleset_fd < 0) return fail("landlock ruleset error", strerror(errno));

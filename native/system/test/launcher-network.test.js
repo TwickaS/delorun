@@ -1,7 +1,7 @@
 /**
  * The launcher's network options against the real kernel (stage 2 `sandbox` groundwork under L388,
- * proto/sandbox-copyback): Landlock TCP port rules (ABI 4). Every case runs `test/fixtures/net-probe.c` under the
- * launcher and reads its verdict.
+ * proto/sandbox-copyback): Landlock TCP port rules (ABI 4) and abstract-socket and signal scoping (ABI 6). Every
+ * case runs `test/fixtures/net-probe.c` under the launcher and reads its verdict.
  *
  * It re-runs itself inside `unshare -rn` (its own user and network namespace, loopback only), so every listener and
  * connection stays off the host's network. Skips when that namespace or the launcher is unavailable, unless
@@ -107,6 +107,16 @@ if (abi >= 4) {
   const result = usage(['--ro', '/', '--no-tcp', '--', 'true']);
   assert.equal(result.status, 125);
   assert.match(result.stderr, /TCP port rules need Landlock ABI 4/);
+}
+
+if (abi >= 6) {
+  await is([], 'abstract', ABSTRACT, 'allowed');
+  await is([], 'signal', process.pid, 'allowed');
+  await is(['--scope'], 'abstract', ABSTRACT, 'denied:EPERM');
+  await is(['--scope'], 'signal', process.pid, 'denied:EPERM');
+} else {
+  const result = await under(['--scope'], 'signal', process.pid);
+  assert.match(result.stderr, /partial enforcement: abstract Unix sockets and signals are not scoped/);
 }
 
 for (const server of servers) server.close();

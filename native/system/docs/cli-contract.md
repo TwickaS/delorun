@@ -17,6 +17,7 @@ landlock-run --probe
 - Network options (prototype on `proto/sandbox-copyback` under the lead's decision L388, not yet released; a call without them behaves as before):
   - `--connect-port <n>` / `--bind-port <n>` (repeatable, 1 to 65535): allow TCP connect or bind to that port. Either one makes every other TCP connect and bind refused (`EACCES`).
   - `--no-tcp`: govern TCP with only the listed ports (none when none are listed). Landlock's TCP rules need ABI 4; on an older kernel the launcher exits `125` with `TCP port rules need Landlock ABI 4` rather than run with the network open.
+  - `--scope`: scope abstract Unix sockets and signals to the sandbox (ABI 6): a connect to an abstract socket made outside, or a signal to a process outside, is refused (`EPERM`). On an older kernel the run proceeds with one stderr notice that they are not scoped.
 - `--`: mandatory separator; everything after it is the command argv, exec'd via `execvp` with the launcher's environment unchanged.
 - `--probe`: mutually exclusive with grants and a command.
 - No other flags, no environment-variable inputs.
