@@ -377,6 +377,62 @@ describe('a running Delorun whose installed runtime changed on disk (#269)', () 
     expect(world.started).toHaveLength(started)
   })
 
+  it('sends no signal to an unrelated live process that a rewritten lock record names', async () => {
+    const world = await surroundings()
+    await changedRuntime(world)
+    const { child: home } = await standInHome(world.home)
+    // A process the person runs that has nothing to do with Delorun.
+    const unrelated = spawn('sleep', ['60'], { stdio: 'ignore' })
+    children.push(unrelated)
+    await once(unrelated, 'spawn')
+    const lockFile = join(world.home, 'run', 'default', 'home.lock')
+    const record = JSON.parse(await readFile(lockFile, 'utf8')) as Record<string, unknown>
+    const { processStart: _start, ...withoutStart } = record
+    const cases: [string, Record<string, unknown>, number, string][] = [
+      // The changed runtime rewrote the pid and kept its own start identity: the live process's differs, so the
+      // recorded holder counts as exited.
+      ['another start identity', { ...record, pid: unrelated.pid }, 0, 'Delorun isn\'t running for the profile default.'],
+      ['no start identity', { ...withoutStart, pid: unrelated.pid }, 1, 'HOLDER_UNCONFIRMED'],
+      ['another pid namespace', { ...record, pid: unrelated.pid, pidNamespace: 'pid:[1]' }, 1, 'HOLDER_UNCONFIRMED'],
+    ]
+    for (const [name, rewritten, status, text] of cases) {
+      await writeFile(lockFile, `${JSON.stringify(rewritten)}\n`)
+      world.stdout.length = 0
+      world.stderr.length = 0
+      expect(await main(['stop', '--now'], world.context()), name).toBe(status)
+      expect(`${world.stdout.join('')}${world.stderr.join('')}`, name).toContain(text)
+      expect([unrelated.exitCode, unrelated.signalCode], name).toEqual([null, null])
+      expect([home.exitCode, home.signalCode], name).toEqual([null, null])
+    }
+  })
+
+  it('redacts what status, logs and doctor print, and prints no start token or socket path', async () => {
+    const world = await surroundings()
+    await changedRuntime(world)
+    await standInHome(world.home)
+    const run = join(world.home, 'run', 'default')
+    await writeFile(join(run, 'start-token'), 'a-start-token-value-0123456789', { mode: 0o600 })
+    const logs = join(world.home, 'logs', 'home-default')
+    await mkdir(logs, { recursive: true, mode: 0o700 })
+    await writeFile(join(logs, 'home.log'), 'a line the Host wrote: Authorization: Bearer abcdefghijklmnop0123456789\n', { mode: 0o600 })
+    const printed: Record<string, string> = {}
+    for (const command of ['status', 'logs', 'doctor']) {
+      world.stdout.length = 0
+      world.stderr.length = 0
+      await main([command], world.context())
+      printed[command] = `${world.stdout.join('')}${world.stderr.join('')}`
+    }
+    expect(printed.logs).toContain('a line the Host wrote')
+    expect(printed.logs).toContain('[redacted')
+    for (const [command, text] of Object.entries(printed)) {
+      expect(text, command).not.toContain('abcdefghijklmnop0123456789')
+      expect(text, command).not.toContain('a-start-token-value')
+      expect(text, command).not.toContain('start-token')
+      expect(text, command).not.toContain('.sock')
+    }
+    for (const command of ['status', 'doctor']) expect(printed[command], command).not.toContain(run)
+  })
+
   it('lets delorun repair stop the running home process after the person agrees, and go on', async () => {
     const world = await surroundings()
     await changedRuntime(world)

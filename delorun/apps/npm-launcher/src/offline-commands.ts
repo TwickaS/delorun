@@ -253,11 +253,14 @@ const REDACTOR = new Redactor()
 
 /**
  * Answer a command without running a release.
- * @param run - the command and what it needs.
+ * @param original - the command and what it needs.
  * @returns the exit code.
  * @throws {Error} when the profile's lock file is not a lock record, for the launcher to print.
  */
-export async function runOfflineCommand(run: OfflineRun): Promise<number> {
+export async function runOfflineCommand(original: OfflineRun): Promise<number> {
+  // Everything an answer prints passes the redactor, whatever the home's records or logs hold. No answer prints the
+  // start token or the update channel's socket path: they are read by no command here.
+  const run: OfflineRun = { ...original, output: { stdout: text => original.output.stdout(REDACTOR.text(text)), stderr: text => original.output.stderr(REDACTOR.text(text)) } }
   switch (run.command.name) {
     case 'stop':
       return stopCommand(run, run.command.now)
