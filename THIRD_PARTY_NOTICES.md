@@ -913,8 +913,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`type-is`](https://www.npmjs.com/package/type-is/v/2.1.0) | 2.1.0 | MIT |
 | [`typebox`](https://www.npmjs.com/package/typebox/v/1.3.27) | 1.3.27 | MIT |
 | [`typescript`](https://www.npmjs.com/package/typescript/v/6.0.3) | 6.0.3 | Apache-2.0 |
-| [`undici`](https://www.npmjs.com/package/undici/v/8.10.2) | 8.10.2 | MIT |
-| [`undici`](https://www.npmjs.com/package/undici/v/8.11.2) | 8.11.2 | MIT |
+| [`undici`](https://www.npmjs.com/package/undici/v/8.12.4) | 8.12.4 | MIT |
 | [`undici-types`](https://www.npmjs.com/package/undici-types/v/5.26.5) | 5.26.5 | MIT |
 | [`undici-types`](https://www.npmjs.com/package/undici-types/v/6.21.0) | 6.21.0 | MIT |
 | [`unicode-properties`](https://www.npmjs.com/package/unicode-properties/v/1.4.1) | 1.4.1 | MIT |

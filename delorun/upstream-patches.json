@@ -1547,8 +1547,8 @@
     {
       "path": "pnpm-workspace.yaml",
       "class": "security",
-      "reason": "Adds Delorun's workspace globs, the `!delorun/apps/docs` and `!delorun/apps/website` exclusions (each site installs as its own workspace), the `@simplewebauthn/server>@peculiar/asn1-schema` override that passkey signature checks need, and `allowBuilds: false` entries for Delorun's packages. Upstream's lines are unchanged. Lead verdict: kept; the allowBuilds additions are all false, so build scripts run no more than stock. Adds the `patchedDependencies` entry for the MCP SDK stdio `argv0` patch. Lead verdict (2026-11-13): approved after the lead review of the merged diff; the website exclusion only removes a package from the workspace and runs no code. Adds `minimumReleaseAgeExclude` entries for exactly `@opencode/browse@0.1.1` and its seven platform packages at 0.1.1, which the Your own browser pack pins: owner ruling A443 (2026-11-17), to remove after 2026-11-18 00:15Z, when 0.1.1 passes the release-age rule by itself.",
-      "sha256": "9ad8becd6e3704c3a24b6b8ba78ce7857aadecd3082aa5fbd790bc08953a32b0"
+      "reason": "Adds Delorun's workspace globs, the `!delorun/apps/docs` and `!delorun/apps/website` exclusions (each site installs as its own workspace), the `@simplewebauthn/server>@peculiar/asn1-schema` override that passkey signature checks need, and `allowBuilds: false` entries for Delorun's packages. Upstream's lines are unchanged. Lead verdict: kept; the allowBuilds additions are all false, so build scripts run no more than stock. Adds the `patchedDependencies` entry for the MCP SDK stdio `argv0` patch. Lead verdict (2026-11-13): approved after the lead review of the merged diff; the website exclusion only removes a package from the workspace and runs no code. Adds `minimumReleaseAgeExclude` entries for exactly `@opencode/browse@0.1.1` and its seven platform packages at 0.1.1, which the Your own browser pack pins: owner ruling A443 (2026-11-17), to remove after 2026-11-18 00:15Z, when 0.1.1 passes the release-age rule by itself. Adds `@botiverse/oar>undici` and `@earendil-works/pi-coding-agent>undici` overrides to undici 8.12.4: both pin undici 8.10.2 exactly, which carries the 2026-10 undici advisories, and only `subagent-oar` reaches them. The overrides change no build script or approval.",
+      "sha256": "546b295b25b7f677d66447004e5f7f34a4508e348a33a27b4a22090e735a5602"
     },
     {
       "path": "scripts/check-workspace-constraints.ts",
@@ -1751,8 +1751,8 @@
     {
       "path": "packages/web/web-fetch-http/package.json",
       "class": "security",
-      "reason": "web_fetch guard pin (B3): promotes `@deepseek-ai/dsh-http-proxy` from a development dependency to a dependency, because the provider now asks the installed proxy policy whether a hop is tunnelled before it pins the guard's approved addresses; the dependency itself was already there. Lead verdict (2026-11-11): kept; dsh-http-proxy moves to runtime dependencies because the provider chooses between the proxy and the pinned agent at runtime.",
-      "sha256": "e8bf142f6d2afdd4cb998a8d19d9ba4b0eb80b69d85fc99be8fbf53bd5c973ec"
+      "reason": "web_fetch guard pin (B3): promotes `@deepseek-ai/dsh-http-proxy` from a development dependency to a dependency, because the provider now asks the installed proxy policy whether a hop is tunnelled before it pins the guard's approved addresses; the dependency itself was already there. Lead verdict (2026-11-11): kept; dsh-http-proxy moves to runtime dependencies because the provider chooses between the proxy and the pinned agent at runtime. Moves the exact undici pin from 8.11.2 to 8.12.4, the patched release for the 2026-10 undici advisories; the guard pin code is unchanged.",
+      "sha256": "a9145c26dcdec15c4a77241e34df520c4a05592b19841e9f5cab691065b426a7"
     },
     {
       "path": "packages/web/web-fetch-http/tests/proxy.spec.ts",

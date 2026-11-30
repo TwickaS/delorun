@@ -20,7 +20,7 @@
     "@deepseek-ai/dsh-web": "workspace:*",
     "@deepseek-ai/dsh-web-fetch-http": "workspace:*",
     "@deepseek-ai/schemastery": "workspace:~",
-    "undici": "8.11.2"
+    "undici": "8.12.4"
   },
   "delorun": {
     "state": "shipped"
