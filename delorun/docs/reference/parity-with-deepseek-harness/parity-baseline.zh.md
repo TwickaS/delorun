@@ -246,7 +246,7 @@ DSH_EXAMPLE_MODE=lib node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts 
 
 | ID | 设定 | 缺少它时失败的文件 | 规范为何需要它 |
 | --- | --- | --- | --- |
-| P1 | `npm_execpath` 指定仓库的 pnpm | `apps/desktop/tests/macos-notarization-proxy.spec.ts`，15 个测试 | 该规范运行的桌面打包脚本通过 `npm_execpath` 所指定的 pnpm 构建 flock addon；缺少它时，脚本会以 `flock addon is not built` 停止。 |
+| P1 | `npm_execpath` 指定仓库的 pnpm | `apps/desktop/tests/macos-notarization-proxy.spec.ts`，15 个测试 | 当宿主的 flock addon 或入口的 JavaScript 缺失时，该规范运行的桌面打包脚本通过 `npm_execpath` 所指定的 pnpm 构建它们；缺少它时，脚本会以 `flock addon is not built` 停止。 |
 | P2 | 取消设置 `NoDefaultCurrentDirectoryInExePath` | `packages/subprocess/subprocess-local/tests/spawn-runner.spec.ts`，1 个测试 | 上游在 `runner-launch.ts` 中的 Windows 命令查找，无论在哪个平台，都从进程环境读取该变量，然后把当前目录排除在规范所期望的搜索根之外。 |
 | P3 | 固定版本的 pnpm 11.28.5，即 `packageManager` 所固定的版本，置于 `PATH` 首位 | `packages/boot/plugin-manager/tests/manager.spec.ts`，1 个测试 | 规范的 fixture（测试前置数据）会启动 `pnpm`；主机上的全局 pnpm 10.34.7 会对构建批准返回 `restart-required`，而固定版本则使该批准失败。 |
 | P4 | `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` | `scripts/release/pack.spec.ts`，1 个测试 | pnpm 11 在 `pnpm exec` 之前校验工作区的依赖；依赖看似过期时，它会运行 fixture 的 `prepare` 钩子，而规范断言这不会发生。`pnpm run` 为其脚本及脚本的子进程设定 `pnpm_config_verify_deps_before_run=false`。 |
