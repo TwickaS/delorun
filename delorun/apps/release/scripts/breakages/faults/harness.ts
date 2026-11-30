@@ -5,8 +5,11 @@
  * - `core-edit`: a host bundle every start loads throws when it is imported.
  * - `blank-page`: the studio shell's main script throws before it does anything, so the page stays blank.
  *
- * `edit-harness` needs the person at a terminal, so it runs under `script`, which gives it one. `plant` keeps the Changes
- * records, the profile and its run folder first; `undo` puts them back, which removes the copy.
+ * `edit-harness` needs the person at a terminal, so it runs under `script`, which gives it one. It asks nothing, so
+ * `script`'s standard input is closed: util-linux 2.39's `script` keeps reading its input after the child exits and
+ * queues what the terminal does not take in memory, so an endless input such as `yes y` grows it without bound (it
+ * reached 12 to 14 GiB and the kernel's out-of-memory killer twice on 2026-11-30). `plant` keeps the Changes records,
+ * the profile and its run folder first; `undo` puts them back, which removes the copy.
  *
  * @module breakages/faults/harness
  */
@@ -25,14 +28,14 @@ function quoted(word: string): string {
 }
 
 /**
- * Make the writable copy as a person at a terminal does, answering yes to any question.
+ * Make the writable copy as a person at a terminal does.
  * @param home - the home, stopped.
  * @returns the copy's `app/` directory.
  */
 async function harnessCopy(home: BreakageHome): Promise<string> {
   const npx = join(dirname(process.execPath), 'npx')
   const command = `${quoted(npx)} --yes --package=${quoted(home.launcher)} -- delorun changes edit-harness`
-  const made = await runIn(home, 'sh', ['-c', `yes y | script -qec ${quoted(command)} /dev/null`], { timeoutMs: 900_000 })
+  const made = await runIn(home, 'sh', ['-c', `script -qec ${quoted(command)} /dev/null </dev/null`], { timeoutMs: 900_000 })
   const copy = findCopy(join(home.paths.delorun, 'changes'), 0)
   if (copy === undefined) throw new Error(`edit-harness made no copy (exit ${String(made.status)}):\n${tail(made.output, 30)}`)
   return copy
