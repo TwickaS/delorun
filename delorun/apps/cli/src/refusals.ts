@@ -7,9 +7,13 @@
  *
  * @module @delorun/cli/refusals
  */
+import { homedir } from 'node:os'
+import { isAbsolute, join, resolve } from 'node:path'
+import { expandHomePath } from '@deepseek-ai/dsh-home-paths'
 import { changesDescriber } from '@delorun/changes'
 import { archiveDescriber, dshImportDescriber } from '@delorun/archive'
 import { StartCheckPendingError, UpdatePendingError } from '@delorun/bundle-local/update-gate'
+import { DELORUN_HOME_DIR_NAME, DELORUN_HOME_ENV } from '@delorun/contract-home-layout'
 import { codedReason, describeFailure, homeLayoutDescriber, profileOption, refusalDescriber, renderRefusal, type Refusal, type RefusalContext, type RefusalDescriber, type TextRedactor } from '@delorun/home'
 import { HomeProcessError, homeProcessDescriber, HostNotStoppedError, hostStopFailure, openedHomeLog } from '@delorun/home-process'
 import { fileSystemDescriber, installDescriber } from '@delorun/install'
@@ -175,13 +179,29 @@ export function namedProfile(argv: readonly string[]): string | undefined {
 }
 
 /**
- * What a remedy may name for a command line.
- * @param argv - the arguments after the script.
- * @returns the profile the command line names, when it names one.
+ * The Delorun home a refusal names for a write that names no path: `DELORUN_HOME`, which a command that prepared the
+ * home set to the home it resolved, or `~/.delorun`, as `resolveDelorunHome` selects it, without its checks.
+ * @param env - the environment.
+ * @returns the home as an absolute path, or undefined when the environment names none.
  */
-export function refusalContext(argv: readonly string[]): RefusalContext {
+export function refusalHome(env: Readonly<Record<string, string | undefined>>): string | undefined {
+  const configured = env[DELORUN_HOME_ENV]
+  const selected = configured !== undefined && configured.trim().length > 0 ? configured : join(homedir(), DELORUN_HOME_DIR_NAME)
+  const expanded = expandHomePath(selected)
+  return isAbsolute(expanded) ? resolve(expanded) : undefined
+}
+
+/**
+ * What a refusal may name for a command line: the profile it names, for a remedy's command, and the home, whose disk a
+ * full-disk refusal names.
+ * @param argv - the arguments after the script.
+ * @param env - the environment the home is read from; this process's by default.
+ * @returns the profile the command line names, when it names one, and the home.
+ */
+export function refusalContext(argv: readonly string[], env: Readonly<Record<string, string | undefined>> = process.env): RefusalContext {
   const profile = namedProfile(argv)
-  return profile === undefined ? {} : { profile }
+  const home = refusalHome(env)
+  return { ...profile === undefined ? {} : { profile }, ...home === undefined ? {} : { home } }
 }
 
 /** The redactor of a `delorun` process that opened no home log: `@delorun/logs`'s listed secret forms. */

@@ -4,6 +4,7 @@
  * that never reaches `delorun`'s entry point.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
@@ -19,10 +20,10 @@ import { RELEASE_VERIFY_DESCRIBERS } from '@delorun/release-verify/refusal'
 import { runtimeStoreDescriber } from '@delorun/runtime-store'
 import { TrashError } from '@delorun/trash'
 import { DataSafetyError, UpdateReportError, type DataSafetyErrorCode } from '@delorun/update'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CliError, EXIT } from '../src/exit.ts'
 import { DataInUseError } from '../src/home-exclusion.ts'
-import { CLI_DESCRIBERS, cliRefusal, namedProfile } from '../src/refusals.ts'
+import { CLI_DESCRIBERS, cliRefusal, namedProfile, refusalContext } from '../src/refusals.ts'
 import { SetupCancelled } from '../src/setup/prompts.ts'
 import { BundleReadError } from '../src/update/bundle-layers.ts'
 import { DelorunVersionError } from '../src/version.ts'
@@ -332,6 +333,26 @@ describe('a delorun refusal', () => {
   it('names the full disk a write met and the remedy the launcher gives, not the raw error (#270)', () => {
     const full = Object.assign(new Error('ENOSPC: no space left on device, open \'/h/.delorun/logs/x\''), { code: 'ENOSPC', syscall: 'open', path: '/h/.delorun/logs/x' })
     expect(refusalOf(full)).toMatchObject({ lead: 'Delorun stopped because there is no room left to write to /h/.delorun/logs.', remedies: installRemedies('NO_SPACE') })
+  })
+
+  describe('for a write that names no path', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs()
+    })
+
+    it('names the home the command resolved, as the launcher does (#270)', () => {
+      // On the same disk as the temporary folder, so the home is the folder named whatever room the disk has.
+      const home = join(tmpdir(), 'delorun-cli-full-disk', '.delorun')
+      expect(refusalContext(['start', '--profile', 'work'], { DELORUN_HOME: home })).toEqual({ profile: 'work', home })
+      expect(refusalContext([], { DELORUN_HOME: '~/elsewhere' })).toEqual({ home: join(homedir(), 'elsewhere') })
+      expect(refusalContext([], {})).toEqual({ home: join(homedir(), '.delorun') })
+      expect(refusalContext([], { DELORUN_HOME: 'relative' })).toEqual({})
+      vi.stubEnv('DELORUN_HOME', home)
+      const write = Object.assign(new Error('ENOSPC: no space left on device, write'), { errno: -28, code: 'ENOSPC', syscall: 'write' })
+      const [lead, why] = cliRefusal(write, []).text.split('\n')
+      expect(lead).toBe(`Delorun stopped because there is no room left to write to ${home}.`)
+      expect(why).toMatch(/^Why: NO_SPACE: the disk that holds .+(is full|refused a file there as full|has no free file entries left)/u)
+    })
   })
 
   it('prints a CliError as it is and exits with its code', () => {

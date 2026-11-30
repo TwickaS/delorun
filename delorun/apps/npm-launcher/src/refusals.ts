@@ -73,6 +73,20 @@ export function refusalFor(error: unknown, context: RemedyContext): LauncherRefu
   return { text: renderLauncherRefusal(refusal), exit: LAUNCHER_EXIT.failed, remedies: refusal.remedies }
 }
 
+/**
+ * What the launcher's last-resort refusals may name: the home, once the launcher has resolved it
+ * ({@link noteLauncherHome}), so a write that names no path names that home's disk.
+ */
+const lastResortContext: { home?: string } = {}
+
+/**
+ * Give the launcher's last-resort handler the home the launcher resolved.
+ * @param home - the resolved Delorun home.
+ */
+export function noteLauncherHome(home: string): void {
+  lastResortContext.home = home
+}
+
 /** The last remedy of the launcher's fatal report: the launcher keeps no log. */
 export const LAUNCHER_NO_LOG_POINTER = 'The launcher keeps no log, so this report is all it recorded; run the same command again, and report this if it repeats.'
 
@@ -88,8 +102,8 @@ export interface LauncherFatalIo {
 
 /**
  * Install `@delorun/home`'s last-resort handler for the launcher's process, once, before its main module loads: a failure
- * the launcher did not catch prints as a redacted refusal with the launcher's describers and exits 1. The runtime the
- * launcher starts is a child process with a handler of its own.
+ * the launcher did not catch prints as a redacted refusal with the launcher's describers and exits 1, naming the home
+ * once the launcher has resolved it. The runtime the launcher starts is a child process with a handler of its own.
  * @param io - the process, standard error and the exit.
  * @returns the uninstaller.
  * @throws {Error} when a handler is already installed on the process.
@@ -99,5 +113,5 @@ export function installLauncherLastResort(io: LauncherFatalIo = {
   stderr: text => void process.stderr.write(text),
   exit: code => process.exit(code),
 }): () => void {
-  return installLastResort({ ...io, describers: LAUNCHER_DESCRIBERS, context: {}, redactor: REDACTOR, record: () => ({ pointer: LAUNCHER_NO_LOG_POINTER }) })
+  return installLastResort({ ...io, describers: LAUNCHER_DESCRIBERS, context: lastResortContext, redactor: REDACTOR, record: () => ({ pointer: LAUNCHER_NO_LOG_POINTER }) })
 }
