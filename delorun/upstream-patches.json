@@ -3721,6 +3721,12 @@
       "class": "generic-fix",
       "feature": "flock-host-addon",
       "reason": "The addon probe asked for every binary in the platform's prebuilds.json, so on a Linux host without musl-gcc, where build:native-system makes only the glibc addon, the flock addon always looked missing. It now checks only the addon the flock entry loads on this host: bin/system.node on macOS, and the glibc or musl bin/<libc>/system.node by the running Node's libc on Linux. The build fallback ran npm_execpath through Node, which fails when it is pnpm's standalone executable; it now runs it through the shared pnpm invocation helper, Node for a .js, .cjs or .mjs entry and the file itself otherwise, and names npm_execpath when neither starts. Offer upstream."
+    },
+    {
+      "path": "apps/desktop/scripts/desktop-publish-targets.ts",
+      "class": "delorun-feature",
+      "feature": "fork-gates",
+      "reason": "Its JSDoc says Delorun's repository does not carry the three packaging workflows whose paths it names, which upstream's repository runs; the paths are unchanged, because the publish route matches a run's path against them (A555, L131)."
     }
   ],
   "retired": []
