@@ -286,6 +286,12 @@ export function gatesFor(base: string): readonly GateCheck[] {
       // A rename anywhere can remove a listed path, so every file is an input.
       inputs: ['**/*'],
     },
+    {
+      id: 'gates:agent-pages',
+      title: 'Each tool page under .agents/tools is what agent-pages.ts renders from tools.json and the role cards, and each role card is short and names no tool or model',
+      command: [TSX, 'delorun/apps/tools/src/agent-pages.ts', '--check'],
+      inputs: ['.agents/roles/**', '.agents/tools/**', 'delorun/apps/tools/src/agent-pages.ts'],
+    },
     ...UPSTREAM_GATES,
   ], readDebt())
 }

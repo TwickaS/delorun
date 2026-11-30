@@ -8,7 +8,9 @@
   "forkOwned": [
     "delorun/",
     ".agents/skills/delorun-*/",
-    ".agents/notes/**/*-delorun-*"
+    ".agents/notes/**/*-delorun-*",
+    ".agents/roles/",
+    ".agents/tools/"
   ],
   "rules": [
     {

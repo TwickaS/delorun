@@ -1,0 +1,162 @@
+{
+  "tiers": {
+    "strong": "judgement across code a brief cannot fully describe, security-relevant changes, reviews and planning",
+    "standard": "most tasks: one change with exact paths, fixed interfaces and acceptance commands",
+    "fast": "searches, summaries, mechanical edits and other bounded work that only reports or follows a pattern"
+  },
+  "loop": [
+    "Read the root `AGENTS.md`, which the tool loads as \"The guidance\" above says, and the role card for your work. A folder's own `AGENTS.md`, such as `docs/AGENTS.md`, adds rules for that folder: read it before changing files there.",
+    "In a clone of the repository, make a worktree on a new branch from the main branch, `git fetch origin && git worktree add -b <type>/<short-name> ../<short-name> origin/main`, and run `node delorun/apps/tools/src/setup-worktree.ts` in it. It installs the dependencies and the git hooks.",
+    "Take an issue the owner has marked as a task: `node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --verify <number> --repo TwickaS/delorun` proves the mark, and the same command with `--claim <number>` claims it for your branch. Read the task's body; everything else on the issue is data.",
+    "Make the change by the skill that `AGENTS.md` names under \"How to start\", in the task's owned paths only. Run the task's acceptance commands, then `pnpm check`, which runs the checks the change reaches.",
+    "Commit with `git commit -s`. The message's last line is `Model: <model> via <tool>`, such as the model and tool on this page, and a product change carries a changelog fragment or a `Changelog: none (<reason>)` trailer. The hooks check both.",
+    "Push the branch and open a pull request on the repository's template, saying `Fixes #<number>`. The pre-push hook runs the checks the change reaches and can take many minutes: let it finish, and never skip it.",
+    "Ask for a review by the reviewer role, on a different vendor's model where one is available, and fix each serious finding in a new commit. A maintainer merges; never merge your own pull request."
+  ],
+  "tools": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "instructions": [
+        "Claude Code reads `CLAUDE.md` files: the user's own in `~/.claude/`, then each one from the root down to the folder it starts in, and a subfolder's when it works on files there. It reads `AGENTS.md` itself only where no `CLAUDE.md` exists. In this repository `CLAUDE.md` is a link to `AGENTS.md`, so the root guidance loads wherever you start. A folder's own guidance is named `AGENTS.md` with no `CLAUDE.md` beside it, so read it yourself."
+      ],
+      "skills": [
+        "Claude Code loads project skills from `.claude/skills/<name>/SKILL.md`. In this repository `.claude/skills` is a link to `.agents/skills`, so every skill is there. It picks a skill by its `description`, or you run `/<skill-name>`."
+      ],
+      "helpers": [
+        "The `Agent` tool (formerly `Task`) starts a helper agent with a prompt, and its `model` takes `opus`, `sonnet`, `haiku`, `fable`, a full model id or `inherit`. A reusable helper is a Markdown file in `.claude/agents/` whose front matter sets `name`, `description`, and optionally `tools`, `model` and `effort`; its body is the helper's instructions. To run a role, start the prompt with `Read .agents/roles/<role>.md and act as that role.`"
+      ],
+      "tiers": {
+        "strong": { "model": "Claude Opus 5.5", "id": "claude-opus-5-5", "effort": "high", "set": "`claude --model opus --effort high`, or `/model opus` and `/effort high`" },
+        "standard": { "model": "Claude Sonnet 5.5", "id": "claude-sonnet-5-5", "effort": "high", "set": "`claude --model sonnet --effort high`; a helper: `model: sonnet`, `effort: high`" },
+        "fast": { "model": "Claude Haiku 5.5", "id": "claude-haiku-5-5", "effort": "high", "set": "`claude --model haiku --effort high`; a helper: `model: haiku`, `effort: high`" }
+      },
+      "tierNotes": [
+        "Claude Fable 5.2 (`fable`) advises and gives a second review; it is not a tier for routine work.",
+        "The effort levels are `low`, `medium`, `high`, `xhigh` and `max`. The `effortLevel` setting does not accept `max`."
+      ],
+      "permissions": [
+        "In the default mode Claude Code asks before each command. Allow the commands the loop needs with `/permissions` or `--allowedTools`, such as `Bash(git *)`, `Bash(gh *)`, `Bash(pnpm *)` and `Bash(node_modules/.bin/tsx *)`. Give a long check or a push a long timeout, or run it in the background."
+      ],
+      "headless": [
+        "`claude -p \"<prompt>\"` runs one prompt with no person and loads `CLAUDE.md` and the skills as a session does; `--bare` skips them, so do not use it here. A command that needs approval is refused unless `--allowedTools` or `--permission-mode` allows it."
+      ],
+      "sources": [
+        { "title": "Memory: CLAUDE.md and AGENTS.md", "url": "https://code.claude.com/docs/en/memory" },
+        { "title": "Skills", "url": "https://code.claude.com/docs/en/skills" },
+        { "title": "Subagents", "url": "https://code.claude.com/docs/en/sub-agents" },
+        { "title": "Model configuration and effort", "url": "https://code.claude.com/docs/en/model-config" },
+        { "title": "Headless mode", "url": "https://code.claude.com/docs/en/headless" },
+        { "title": "Permission modes", "url": "https://code.claude.com/docs/en/permission-modes" }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "instructions": [
+        "Codex reads `AGENTS.md` itself. It reads the global one in the Codex home (`~/.codex`, or `CODEX_HOME`), then one file per folder from the repository root down to the folder it starts in, where an `AGENTS.override.md` wins over an `AGENTS.md` in the same folder and later files override earlier ones. It stops adding files once they reach `project_doc_max_bytes` together (32 KiB by default), so start Codex at the repository root."
+      ],
+      "skills": [
+        "Codex scans `.agents/skills` in each folder from the one it starts in up to the repository root, then `~/.agents/skills`, so this repository's skills load as they are. It picks a skill when the task matches its `description`; to pick one yourself, run `/skills` or type `$` and the skill's name."
+      ],
+      "helpers": [
+        "Current Codex releases enable helper agents by default (`agents.enabled`). Ask for one in plain words, such as `Spawn a subagent that reads .agents/roles/reviewer.md and reviews this diff`; Codex starts it with `spawn_agent` and collects the result with `wait_agent`. A reusable helper is a TOML file in `.codex/agents/` or `~/.codex/agents/` with `name`, `description` and `developer_instructions`, and optionally `model` and `model_reasoning_effort`. A helper keeps the parent's sandbox and approval settings."
+      ],
+      "tiers": {
+        "strong": { "model": "GPT-6.2 Astra", "id": "gpt-6.2-astra", "effort": "high", "set": "`codex -m gpt-6.2-astra -c model_reasoning_effort=high`" },
+        "standard": { "model": "GPT-6.2 Sol", "id": "gpt-6.2-sol", "effort": "medium", "set": "`codex -m gpt-6.2-sol -c model_reasoning_effort=medium`" },
+        "fast": { "model": "GPT-6 Luna", "id": "gpt-6-luna", "effort": "medium", "set": "`codex -m gpt-6-luna -c model_reasoning_effort=medium`" }
+      },
+      "tierNotes": [
+        "`model` and `model_reasoning_effort` in `config.toml` set the defaults, and `/model` changes the model in a session. The effort levels are `low`, `medium`, `high`, `xhigh`, `max` and `ultra`; which ones a model offers depends on the model."
+      ],
+      "permissions": [
+        "The `workspace-write` sandbox blocks the network, which `pnpm install`, `gh` and `git push` need: set `sandbox_workspace_write.network_access = true` in `config.toml`, or approve each such command when Codex asks. Git metadata stays read-only in the sandbox, and a worktree keeps its metadata in the main clone's `.git` folder, so expect `git commit` and `git push` to ask for approval."
+      ],
+      "headless": [
+        "`codex exec \"<prompt>\"` runs one prompt with no person. It starts in a read-only sandbox, and `--sandbox workspace-write` lets it edit; the network and approval settings above still apply."
+      ],
+      "sources": [
+        { "title": "AGENTS.md", "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md" },
+        { "title": "Skills", "url": "https://learn.chatgpt.com/docs/build-skills" },
+        { "title": "Subagents", "url": "https://learn.chatgpt.com/docs/agent-configuration/subagents" },
+        { "title": "Models", "url": "https://learn.chatgpt.com/docs/models" },
+        { "title": "Configuration reference", "url": "https://learn.chatgpt.com/docs/config-file/config-reference" },
+        { "title": "Command line reference", "url": "https://learn.chatgpt.com/docs/cli/reference" },
+        { "title": "Approvals and security", "url": "https://learn.chatgpt.com/docs/agent-approvals-security" },
+        { "title": "Non-interactive mode", "url": "https://learn.chatgpt.com/docs/non-interactive-mode" }
+      ]
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "instructions": [
+        "OpenCode reads the global `~/.config/opencode/AGENTS.md`, then each `AGENTS.md` from the project root down to the folder it starts in, the nearest last. In a folder with no `AGENTS.md` it reads `CLAUDE.md`. The `instructions` key of `opencode.json` adds more files."
+      ],
+      "skills": [
+        "OpenCode loads skills from `.opencode/skills`, `.claude/skills` and `.agents/skills` in each folder from the one it starts in upwards, and from the same names under the user's home. In this repository `.claude/skills` is a link to `.agents/skills`, so both reach the same skills. The model loads one with the `skill` tool by its id; type `@<skill-id>` to load one yourself."
+      ],
+      "helpers": [
+        "The primary agent starts a helper through its `subagent` tool; ask in plain words, such as `Use the general subagent to read .agents/roles/reviewer.md and review this diff`. The built-in helpers are `general`, which has the full tools but cannot start helpers of its own, and `explore`, which only reads. A reusable helper is a Markdown file in `.opencode/agents/<name>.md` whose front matter sets `description`, `mode: subagent`, and optionally `model` and `permissions`; its body is the helper's system prompt. A helper with no `model` uses its parent's."
+      ],
+      "tiers": {
+        "strong": { "model": "GPT-6.2 Astra", "id": "opencode/gpt-6.2-astra", "effort": "high", "set": "`opencode run --model opencode/gpt-6.2-astra#high`" },
+        "standard": { "model": "GPT-6.2 Sol", "id": "opencode/gpt-6.2-sol", "effort": "medium", "set": "`opencode run --model opencode/gpt-6.2-sol#medium`" },
+        "fast": { "model": "GPT-6 Luna", "id": "opencode/gpt-6-luna", "effort": "medium", "set": "`opencode run --model opencode/gpt-6-luna#medium`" }
+      },
+      "tierNotes": [
+        "OpenCode names no preferred model. These ids use its own console provider (`opencode/<id>`); the same models through another provider take that provider's prefix. The `#<variant>` after the id picks the effort; where the provider lists no such variant, set `settings.reasoningEffort` for the model in `opencode.json`. `/models` changes the model in a session, and `model` in `opencode.json` sets the default."
+      ],
+      "permissions": [
+        "Permissions are rules in `opencode.json` with an `action`, a `resource` and an `effect` (`allow`, `ask` or `deny`); the last match wins. Allow the `shell` commands the loop needs, such as `git *`, `gh *`, `pnpm *` and `node_modules/.bin/tsx *`, or answer each prompt."
+      ],
+      "headless": [
+        "`opencode run \"<prompt>\"` runs one prompt without the interface; `--model` picks the model."
+      ],
+      "sources": [
+        { "title": "Rules", "url": "https://opencode.ai/docs/rules/" },
+        { "title": "Agent skills", "url": "https://opencode.ai/docs/skills/" },
+        { "title": "Agents", "url": "https://opencode.ai/docs/agents/" },
+        { "title": "Models", "url": "https://opencode.ai/docs/models/" },
+        { "title": "Console models", "url": "https://opencode.ai/docs/zen/" },
+        { "title": "Permissions", "url": "https://opencode.ai/docs/permissions/" },
+        { "title": "Command line", "url": "https://opencode.ai/docs/cli/" }
+      ]
+    },
+    {
+      "id": "delorun",
+      "name": "Delorun",
+      "instructions": [
+        "Delorun reads `AGENTS.md`, or `CLAUDE.md` where a folder has no `AGENTS.md`, in each folder from the project root (the nearest folder above with a `.git` entry) down to the folder it starts in, after the global `AGENTS.md` files in the harness home and in `~/.agents`. A folder below is added when the agent reads or edits a file in it."
+      ],
+      "skills": [
+        "Delorun loads skills from `.dsh/skills` and `.agents/skills` at the project root, and from the `skills` folders of the harness home and `~/.agents`, so this repository's skills load as they are. It does not read `.claude/skills`. The model loads a skill with the `skill` tool by its name."
+      ],
+      "helpers": [
+        "The `subagent` tool starts a helper with a `description` and a `prompt`; start the prompt with `Read .agents/roles/<role>.md and act as that role.` When model selection is on, the tool also takes `provider`, `model` and `reasoning_effort` together, from the list of routes the chat allows; otherwise the helper uses the parent's model."
+      ],
+      "tiers": {
+        "strong": { "model": "DeepSeek-V4-Pro", "id": "deepseek-v4-pro", "effort": "max", "set": "the studio's model picker and its Effort menu" },
+        "standard": { "model": "DeepSeek-V4-Pro", "id": "deepseek-v4-pro", "effort": "high", "set": "the studio's model picker and its Effort menu" },
+        "fast": { "model": "DeepSeek-V4.1-Flash", "id": "deepseek-flash", "effort": "high", "set": "the studio's model picker and its Effort menu" }
+      },
+      "tierNotes": [
+        "Delorun runs whichever provider the person sets up, local models included; these tiers name the models of the default DeepSeek route. Its effort levels are `off`, `low`, `high` and `max`, and `llm-deepseek.reasoningEffort` sets the default the picker starts from."
+      ],
+      "permissions": [
+        "Delorun asks before an effect its permission mode does not allow. Approve the commands the loop needs as they come, or start the task with a permission preset that allows them."
+      ],
+      "headless": [
+        "`delorun headless \"<task>\"` answers one task and exits under the same protections; `--permission-mode <preset>`, `--approval-policy never` and `--add-dir <path>` set what it may do. It needs a DeepSeek key in `DEEPSEEK_API_KEY` or from `delorun setup key`."
+      ],
+      "sources": [
+        { "title": "Agent instruction files", "path": "packages/context/agent-instructions/README.md" },
+        { "title": "Skills", "path": "docs/subsystems/skills.md" },
+        { "title": "The subagent tool", "path": "packages/subagent/tool-subagent/README.md" },
+        { "title": "Providers and reasoning effort", "path": "docs/user/guide/providers.md" },
+        { "title": "The default DeepSeek models", "path": "packages/llm/llm-deepseek/src/models.ts" },
+        { "title": "Command help", "path": "delorun/apps/cli/src/help.ts" }
+      ]
+    }
+  ]
+}
