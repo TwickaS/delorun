@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { zstdDecompressSync } from 'node:zlib'
-import { copyHome, delorunRequest, killLeftovers, stopHome, type InstalledHome } from '../../fixtures/home.ts'
+import { copyHome, delorunRequest, killLeftovers, PROFILE, stopHome, type InstalledHome } from '../../fixtures/home.ts'
 import { installedChannel, templateHome } from '../../fixtures/releases.ts'
 import { run } from '../../harness/processes.ts'
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
@@ -29,9 +29,23 @@ const PROJECT = 'project'
 
 /** The suite's items. */
 export const RESUME_ITEMS: Readonly<Record<string, string>> = {
-  'pause': 'From asking for the restart to the new Host\'s first model request: the pause the turn takes',
-  'wait': 'Today\'s restart (`wait`): from asking for it to the turn\'s last model reply ending on the old Host',
-  'restart-done': 'From asking for the restart to `delorun open --print` giving a link on the new Host',
+  'pause': 'From asking for the restart to the turn\'s next model request: the pause the turn takes (`resumeChats` only)',
+  'drain': 'From the restart beginning to wait to the old Host suspending the chat at a safe point (home log)',
+  'successor-resume': 'From the suspension to the new Host continuing the chat (home log)',
+  'takeover': 'From asking for the restart to the old Host logging that the successor took over: the span new turns are refused',
+  'turn-end': 'From asking for the restart to the turn\'s last model reply ending, on whichever Host ran it',
+}
+
+/** One home-log line's time, by a part of its message. */
+function logTime(root: BenchRoot, part: string): number | undefined {
+  const path = join(root.delorunHome, 'logs', `home-${PROFILE}`, 'home.log')
+  if (!existsSync(path)) return undefined
+  for (const line of readFileSync(path, 'utf8').split('\n')) {
+    if (!line.includes(part)) continue
+    const parsed = JSON.parse(line) as { ts?: string }
+    if (parsed.ts !== undefined) return Date.parse(parsed.ts)
+  }
+  return undefined
 }
 
 interface Scenario {
@@ -155,6 +169,7 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
     client.close()
   }
   const before = turnRequests().filter(exchange => exchange.arrivedAt <= askedAt).length
+  await until(() => logTime(home.root, 'restart: the successor took over') !== undefined, 120_000, 'the successor\'s takeover')
   const opened = await linkAfterRestart(home, 120_000)
   const after = await openStudio(opened.link)
   try {
@@ -171,7 +186,10 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
   const effects = existsSync(effectsPath) ? readFileSync(effectsPath, 'utf8').split('\n').filter(line => line !== '') : []
   const requests = turnRequests()
   const firstAfter = requests[before]
-  const lastBefore = requests.slice(0, before).at(-1)
+  const since = (at: number | undefined): number | undefined => at === undefined ? undefined : at - askedAt
+  const began = logTime(home.root, 'restart: waiting for running chats')
+  const suspendedAt = logTime(home.root, 'restart: suspended running chats')
+  const continuedAt = logTime(home.root, 'turn suspender: continued chat')
   const detail = {
     scenario: scenario.id,
     turnRequests: requests.length,
@@ -182,9 +200,14 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
     turnEnds: events.filter(event => event.type === 'turn/end').map(event => (event.data.reason as { kind?: string } | undefined)?.kind),
     stepStarts: events.filter(event => event.type === 'step/start').length,
     toolErrors: events.filter(event => event.type === 'tool/result' && event.data.error !== undefined).map(event => (event.data.error as { code?: string }).code),
-    pauseMs: firstAfter === undefined ? undefined : firstAfter.arrivedAt - askedAt,
-    restartDoneMs: opened.at - askedAt,
-    waitMs: lastBefore?.endedAt === undefined ? undefined : lastBefore.endedAt - askedAt,
+    suspendedAt: suspendedAt === undefined ? undefined : 'old Host',
+    continuedAt: continuedAt === undefined ? undefined : 'new Host',
+    pauseMs: since(firstAfter?.arrivedAt),
+    drainMs: began === undefined || suspendedAt === undefined ? undefined : suspendedAt - began,
+    successorResumeMs: suspendedAt === undefined || continuedAt === undefined ? undefined : continuedAt - suspendedAt,
+    takeoverMs: since(logTime(home.root, 'restart: the successor took over')),
+    turnEndMs: since(requests.at(-1)?.endedAt),
+    signInAfterMs: since(opened.at),
   }
   context.log(`resume/${scenario.id}: ${JSON.stringify(detail)}`)
   const repeated = new Set(effects).size !== effects.length
@@ -193,12 +216,17 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
   if (!completed || stub.unscripted > 0 || requests.length !== scenario.replies.length) {
     throw new Error(`the turn did not continue as one: ${JSON.stringify(detail)}`)
   }
-  return {
-    'restart-done': detail.restartDoneMs,
-    ...scenario.resumeChats
-      ? detail.pauseMs === undefined ? {} : { pause: detail.pauseMs }
-      : detail.waitMs === undefined ? {} : { wait: detail.waitMs },
+  const items: Record<string, number | undefined> = {
+    'pause': scenario.resumeChats ? detail.pauseMs : undefined,
+    'drain': detail.drainMs,
+    'successor-resume': detail.successorResumeMs,
+    'takeover': detail.takeoverMs,
+    'turn-end': detail.turnEndMs,
   }
+  if (scenario.resumeChats && (detail.suspendedAt === undefined || detail.continuedAt === undefined)) {
+    throw new Error(`the chat was not suspended and continued: ${JSON.stringify(detail)}`)
+  }
+  return Object.fromEntries(Object.entries(items).filter((entry): entry is [string, number] => entry[1] !== undefined))
 }
 
 /** The template home: the installed home with the chat's folder. */
