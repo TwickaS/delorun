@@ -16,6 +16,7 @@ import {
   manifestPatterns,
   parsePyprojectRequirements,
   parseVendoredRows,
+  parseShippedRows,
   render,
   tierExternalDeps,
   virtualManifest,
@@ -516,5 +517,15 @@ describe('manifestPatterns', () => {
       'native/system/package.json',
       'native/system/packages/*/package.json',
     ])
+  })
+})
+
+describe('parseShippedRows', () => {
+  it('reads the rows the shipped-package module prints', () => {
+    expect(parseShippedRows('[{"name":"plain","version":"1.0.0","license":"MIT"}]\n')).toEqual([{ name: 'plain', version: '1.0.0', license: 'MIT' }])
+  })
+
+  it('refuses a row without a name, version and licence', () => {
+    expect(() => parseShippedRows('[{"name":"plain","version":"1.0.0"}]')).toThrow('printed a row without a name, version and licence')
   })
 })

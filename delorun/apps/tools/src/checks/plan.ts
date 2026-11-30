@@ -309,6 +309,15 @@ export const WEBSITE_PICTURES_VARIABLE = 'SITE_PICTURES_DIR'
 
 /** The check that the committed `THIRD_PARTY_NOTICES.md` matches what upstream's generator writes from the installed manifests. */
 export const NOTICES_ID = 'generated:notices'
+/** The files that decide which packages the notices' shipped-package table lists, and the platform builds' licences. */
+const NOTICES_SHIPPED_INPUTS = [
+  'delorun/apps/release/closure.json',
+  'delorun/apps/tools/src/checks/gates/licence.allowlist.json',
+  'delorun/apps/tools/src/checks/gates/licence.ts',
+  'delorun/apps/release/src/closure/plugin-set.ts',
+  'delorun/apps/release/src/closure/shipped-packages.ts',
+  'scripts/product-package-policy.ts',
+]
 
 /** The check that builds the Delorun packages whose output is missing or older than their sources. */
 export const DELORUN_BUILD_ID = 'build:delorun'
@@ -377,7 +386,7 @@ export function staleDelorunBuilds(packages: readonly ForkPackage[], probe: Buil
  * @returns whether the notices check must run.
  */
 export function affectsNotices(path: string): boolean {
-  return path === 'pnpm-lock.yaml' || path === 'package.json' || path.endsWith('/package.json') || path === 'THIRD_PARTY_NOTICES.md' || path.startsWith('scripts/gen-third-party-notices')
+  return path === 'pnpm-lock.yaml' || path === 'package.json' || path.endsWith('/package.json') || path === 'THIRD_PARTY_NOTICES.md' || path.startsWith('scripts/gen-third-party-notices') || NOTICES_SHIPPED_INPUTS.includes(path)
 }
 /**
  * The name a program's check carries: its directory, and the config's own suffix when it has one.
@@ -545,7 +554,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       cwd: '',
       command: ['node_modules/.bin/tsx', 'scripts/gen-third-party-notices.ts', '--check'],
       needs: [],
-      inputs: ['pnpm-lock.yaml', '**/package.json', 'THIRD_PARTY_NOTICES.md', 'scripts/gen-third-party-notices.ts'],
+      inputs: ['pnpm-lock.yaml', '**/package.json', 'THIRD_PARTY_NOTICES.md', 'scripts/gen-third-party-notices.ts', ...NOTICES_SHIPPED_INPUTS],
       tiers: ['changed', 'full'],
       cpus: 1,
     },

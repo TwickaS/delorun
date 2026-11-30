@@ -1,5 +1,5 @@
 {
-  "$comment": "The licences any dependency in the root pnpm-lock.yaml may declare (an SPDX expression passes when OR offers one of them and AND names only them); the packages allowed by exact name and version despite another licence, each with the licence it declares and the reason it is accepted; and under platforms, the licence each platform-only package declares (a build for one operating system, processor or C library, or a package only such builds depend on), which the gate judges on machines that do not install it. Rewrite platforms with `licence.ts --record` and review the diff.",
+  "$comment": "The licences any dependency of a pnpm root the licence gate reads (the root workspace, the documentation site, the product website and the release channel's deploy tooling) may declare (an SPDX expression passes when OR offers one of them and AND names only them); the packages allowed by exact name and version despite another licence, each with the licence it declares, whether it ships in a release or only runs as development and build tooling (scope), and the reason it is accepted; and under platforms, the licence each platform-only package declares (a build for one operating system, processor or C library, or a package only such builds depend on), which the gate judges on machines that do not install it. Rewrite platforms with `licence.ts --record` and review the diff.",
   "licences": [
     "MIT",
     "ISC",
@@ -20,420 +20,595 @@
       "package": "@anthropic-ai/claude-agent-sdk",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN README.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@anthropic-ai/claude-agent-sdk-darwin-arm64",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN LICENSE.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@anthropic-ai/claude-agent-sdk-darwin-x64",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN LICENSE.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@anthropic-ai/claude-agent-sdk-linux-arm64",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN LICENSE.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@anthropic-ai/claude-agent-sdk-linux-arm64-musl",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN LICENSE.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@anthropic-ai/claude-agent-sdk-linux-x64",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN LICENSE.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@anthropic-ai/claude-agent-sdk-linux-x64-musl",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN LICENSE.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@anthropic-ai/claude-agent-sdk-win32-arm64",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN LICENSE.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@anthropic-ai/claude-agent-sdk-win32-x64",
       "version": "0.3.263",
       "licence": "SEE LICENSE IN LICENSE.md",
+      "scope": "shipped",
       "reason": "The official Claude Agent SDK and its Claude Code platform payloads, under Anthropic's own terms. The owner authorises distributing every version of them (THIRD_PARTY_NOTICES.md, \"Official Claude Code platform payloads\"); Delorun's Claude Code driver and upstream's Claude Code subagent use them."
     },
     {
       "package": "@deepseek-ai/libreoffice-kit",
       "version": "0.2.3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "The LibreOffice conversion kit, MPL-2.0 (file-level copyleft), shipped unmodified. Accepted by the recorded distribution decision in .agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.md; the kit repository publishes the corresponding source."
     },
     {
       "package": "@deepseek-ai/libreoffice-kit-darwin-arm64",
       "version": "0.2.3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "The LibreOffice conversion kit, MPL-2.0 (file-level copyleft), shipped unmodified. Accepted by the recorded distribution decision in .agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.md; the kit repository publishes the corresponding source."
     },
     {
       "package": "@deepseek-ai/libreoffice-kit-darwin-x64",
       "version": "0.2.3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "The LibreOffice conversion kit, MPL-2.0 (file-level copyleft), shipped unmodified. Accepted by the recorded distribution decision in .agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.md; the kit repository publishes the corresponding source."
     },
     {
       "package": "@deepseek-ai/libreoffice-kit-wasm",
       "version": "0.2.3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "The LibreOffice conversion kit, MPL-2.0 (file-level copyleft), shipped unmodified. Accepted by the recorded distribution decision in .agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.md; the kit repository publishes the corresponding source."
     },
     {
       "package": "@deepseek-ai/libreoffice-kit-win32-arm64",
       "version": "0.2.3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "The LibreOffice conversion kit, MPL-2.0 (file-level copyleft), shipped unmodified. Accepted by the recorded distribution decision in .agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.md; the kit repository publishes the corresponding source."
     },
     {
       "package": "@deepseek-ai/libreoffice-kit-win32-x64",
       "version": "0.2.3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "The LibreOffice conversion kit, MPL-2.0 (file-level copyleft), shipped unmodified. Accepted by the recorded distribution decision in .agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.md; the kit repository publishes the corresponding source."
     },
     {
       "package": "@img/sharp-libvips-darwin-arm64",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-darwin-x64",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-linux-arm",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-linux-arm64",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-linux-ppc64",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-linux-riscv64",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-linux-s390x",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-linux-x64",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-linuxmusl-arm64",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-libvips-linuxmusl-x64",
       "version": "1.3.4",
       "licence": "LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "libvips, LGPL-3.0-or-later, shipped unmodified as a separate shared library that sharp loads at run time, which the LGPL permits. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-wasm32",
       "version": "0.35.5",
       "licence": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+      "scope": "shipped",
       "reason": "sharp's build for this platform, which carries libvips (LGPL-3.0-or-later, unmodified) beside sharp's own code; the same terms as the libvips packages. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-win32-arm64",
       "version": "0.35.5",
       "licence": "Apache-2.0 AND LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "sharp's build for this platform, which carries libvips (LGPL-3.0-or-later, unmodified) beside sharp's own code; the same terms as the libvips packages. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-win32-ia32",
       "version": "0.35.5",
       "licence": "Apache-2.0 AND LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "sharp's build for this platform, which carries libvips (LGPL-3.0-or-later, unmodified) beside sharp's own code; the same terms as the libvips packages. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@img/sharp-win32-x64",
       "version": "0.35.5",
       "licence": "Apache-2.0 AND LGPL-3.0-or-later",
+      "scope": "shipped",
       "reason": "sharp's build for this platform, which carries libvips (LGPL-3.0-or-later, unmodified) beside sharp's own code; the same terms as the libvips packages. Reaches users through sharp in the attachment package."
     },
     {
       "package": "@modelcontextprotocol/server-everything",
       "version": "2026.8.31",
       "licence": "SEE LICENSE IN LICENSE",
+      "scope": "development",
       "reason": "Points to a licence file the package does not ship, so the licence of its source repository (modelcontextprotocol/servers) governs. Development only: the MCP client's specs start it as a test server."
     },
     {
       "package": "@modelcontextprotocol/server-filesystem",
       "version": "2026.8.31",
       "licence": "SEE LICENSE IN LICENSE",
+      "scope": "development",
       "reason": "Points to a licence file the package does not ship, so the licence of its source repository (modelcontextprotocol/servers) governs. Development only: the MCP client's specs start it as a test server."
     },
     {
       "package": "@trycua/cua-driver-darwin-arm64",
       "version": "0.28.0",
       "licence": "MIT AND MPL-2.0",
+      "scope": "shipped",
       "reason": "The computer-use driver's native binary, MIT with MPL-2.0 parts, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md lists @trycua/cua-driver as MIT and does not name these terms."
     },
     {
       "package": "@trycua/cua-driver-darwin-x64",
       "version": "0.28.0",
       "licence": "MIT AND MPL-2.0",
+      "scope": "shipped",
       "reason": "The computer-use driver's native binary, MIT with MPL-2.0 parts, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md lists @trycua/cua-driver as MIT and does not name these terms."
     },
     {
       "package": "@trycua/cua-driver-linux-arm64-gnu",
       "version": "0.28.0",
       "licence": "MIT AND MPL-2.0",
+      "scope": "shipped",
       "reason": "The computer-use driver's native binary, MIT with MPL-2.0 parts, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md lists @trycua/cua-driver as MIT and does not name these terms."
     },
     {
       "package": "@trycua/cua-driver-linux-x64-gnu",
       "version": "0.28.0",
       "licence": "MIT AND MPL-2.0",
+      "scope": "shipped",
       "reason": "The computer-use driver's native binary, MIT with MPL-2.0 parts, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md lists @trycua/cua-driver as MIT and does not name these terms."
     },
     {
       "package": "@trycua/cua-driver-win32-arm64-msvc",
       "version": "0.28.0",
       "licence": "MIT AND MPL-2.0",
+      "scope": "shipped",
       "reason": "The computer-use driver's native binary, MIT with MPL-2.0 parts, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md lists @trycua/cua-driver as MIT and does not name these terms."
     },
     {
       "package": "@trycua/cua-driver-win32-x64-msvc",
       "version": "0.28.0",
       "licence": "MIT AND MPL-2.0",
+      "scope": "shipped",
       "reason": "The computer-use driver's native binary, MIT with MPL-2.0 parts, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md lists @trycua/cua-driver as MIT and does not name these terms."
     },
     {
       "package": "@ubjs/core",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node-darwin-arm64",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node-darwin-x64",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node-linux-arm64-gnu",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node-linux-arm64-musl",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node-linux-x64-gnu",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node-linux-x64-musl",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node-win32-arm64-msvc",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
     },
     {
       "package": "@ubjs/node-win32-x64-msvc",
       "version": "0.31.0-3",
       "licence": "MPL-2.0",
+      "scope": "shipped",
       "reason": "MPL-2.0 (file-level copyleft) runtime of the computer-use driver @trycua/cua-driver, used unmodified. Reaches users only through the experimental computer-use-cua-driver-native package. THIRD_PARTY_NOTICES.md does not list it, because it is not a direct dependency."
+    },
+    {
+      "package": "axe-core",
+      "version": "4.11.4",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 accessibility engine in the product website's dev dependencies. The website's review audit (delorun/apps/website/review/audit.ts) loads it into a headless browser to check the built pages; it is not in the site's output."
     },
     {
       "package": "binaryextensions",
       "version": "6.11.0",
       "licence": "Artistic-2.0",
+      "scope": "development",
       "reason": "Artistic-2.0, which permits use and unmodified redistribution. Reaches only Delorun's repository tooling (@delorun/tools, through secretlint), a private package that is never published."
     },
     {
       "package": "buffers",
       "version": "0.1.1",
       "licence": "none",
+      "scope": "shipped",
       "reason": "Declares no licence and ships no licence text. Reaches users through exceljs, unzipper and binary in the document preview. Accepted only until it is replaced: the owner has ruled that the dependency chain that pulls it in is removed."
     },
     {
       "package": "caniuse-lite",
       "version": "1.0.30001806",
       "licence": "CC-BY-4.0",
+      "scope": "development",
       "reason": "Browser support data under CC-BY-4.0, an attribution licence. Browserslist reads it at build time only; it is not shipped."
+    },
+    {
+      "package": "caniuse-lite",
+      "version": "1.0.30001819",
+      "licence": "CC-BY-4.0",
+      "scope": "development",
+      "reason": "Can I Use's browser support data under CC-BY-4.0, an attribution licence. browserslist reads it when the documentation site and the product website are built, to choose the JavaScript and CSS targets; the data is not in either site's output."
+    },
+    {
+      "package": "caniuse-lite",
+      "version": "1.0.30001820",
+      "licence": "CC-BY-4.0",
+      "scope": "development",
+      "reason": "Can I Use's browser support data under CC-BY-4.0, an attribution licence. browserslist reads it when the documentation site and the product website are built, to choose the JavaScript and CSS targets; the data is not in either site's output."
     },
     {
       "package": "editions",
       "version": "6.22.0",
       "licence": "Artistic-2.0",
+      "scope": "development",
       "reason": "Artistic-2.0, which permits use and unmodified redistribution. Reaches only Delorun's repository tooling (@delorun/tools, through secretlint), a private package that is never published."
     },
     {
       "package": "eslint-plugin-sonarjs",
       "version": "4.2.0",
       "licence": "LGPL-3.0-only",
+      "scope": "development",
       "reason": "Lint rules, LGPL-3.0-only, run only as development tooling; not linked into or shipped with Delorun (THIRD_PARTY_NOTICES.md says so)."
     },
     {
       "package": "istextorbinary",
       "version": "9.5.0",
       "licence": "Artistic-2.0",
+      "scope": "development",
       "reason": "Artistic-2.0, which permits use and unmodified redistribution. Reaches only Delorun's repository tooling (@delorun/tools, through secretlint), a private package that is never published."
     },
     {
       "package": "khroma",
       "version": "2.1.0",
       "licence": "none",
-      "reason": "Declares no licence in its manifest; the licence file it ships is the MIT licence. Development only: mermaid in the documentation tooling."
+      "scope": "development",
+      "reason": "Declares no licence in its manifest; the licence file it ships is the MIT licence. Development only: mermaid, a root development dependency for scripts/verify-mermaid.ts and for upstream's VitePress website/, which Delorun builds only as a check and never publishes; Delorun's own sites do not use mermaid."
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-android-arm64",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-android-arm64",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-darwin-arm64",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-darwin-arm64",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-darwin-x64",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-darwin-x64",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-freebsd-x64",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-freebsd-x64",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-linux-arm-gnueabihf",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-linux-arm64-gnu",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-linux-arm64-gnu",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-linux-arm64-musl",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-linux-arm64-musl",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-linux-x64-gnu",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-linux-x64-musl",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-linux-x64-musl",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-win32-arm64-msvc",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-win32-arm64-msvc",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
+    },
+    {
+      "package": "lightningcss-win32-x64-msvc",
+      "version": "1.32.0",
+      "licence": "MPL-2.0",
+      "scope": "development",
+      "reason": "MPL-2.0 CSS compiler that Tailwind and Vite run when the documentation site and the product website are built; its code is not in either site's output."
     },
     {
       "package": "lightningcss-win32-x64-msvc",
       "version": "1.33.0",
       "licence": "MPL-2.0",
+      "scope": "development",
       "reason": "MPL-2.0 CSS compiler that Vite and the root tooling run at build time only; its code is not shipped (THIRD_PARTY_NOTICES.md says so)."
     },
     {
       "package": "spdx-exceptions",
       "version": "2.5.0",
       "licence": "CC-BY-3.0",
+      "scope": "development",
       "reason": "The SPDX list of licence exceptions under CC-BY-3.0, an attribution licence. Development only: the third-party notices generator reads it."
     },
     {
       "package": "textextensions",
       "version": "6.11.0",
       "licence": "Artistic-2.0",
+      "scope": "development",
       "reason": "Artistic-2.0, which permits use and unmodified redistribution. Reaches only Delorun's repository tooling (@delorun/tools, through secretlint), a private package that is never published."
     },
     {
       "package": "union",
       "version": "0.5.0",
       "licence": "none",
+      "scope": "development",
       "reason": "Declares no licence in its manifest; the LICENSE file it ships is the MIT licence. Development only: http-server in the web app's tests."
     },
     {
       "package": "version-range",
       "version": "4.15.0",
       "licence": "Artistic-2.0",
+      "scope": "development",
       "reason": "Artistic-2.0, which permits use and unmodified redistribution. Reaches only Delorun's repository tooling (@delorun/tools, through secretlint), a private package that is never published."
     }
   ],
@@ -446,6 +621,11 @@
     "@anthropic-ai/claude-agent-sdk-linux-x64@0.3.263": "SEE LICENSE IN LICENSE.md",
     "@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.263": "SEE LICENSE IN LICENSE.md",
     "@anthropic-ai/claude-agent-sdk-win32-x64@0.3.263": "SEE LICENSE IN LICENSE.md",
+    "@cloudflare/workerd-darwin-64@1.20261012.1": "Apache-2.0",
+    "@cloudflare/workerd-darwin-arm64@1.20261012.1": "Apache-2.0",
+    "@cloudflare/workerd-linux-64@1.20261012.1": "Apache-2.0",
+    "@cloudflare/workerd-linux-arm64@1.20261012.1": "Apache-2.0",
+    "@cloudflare/workerd-windows-64@1.20261012.1": "Apache-2.0",
     "@deepseek-ai/libreoffice-kit-darwin-arm64@0.2.3": "MPL-2.0",
     "@deepseek-ai/libreoffice-kit-darwin-x64@0.2.3": "MPL-2.0",
     "@deepseek-ai/libreoffice-kit-win32-arm64@0.2.3": "MPL-2.0",
@@ -669,35 +849,80 @@
     "@oxlint/binding-win32-arm64-msvc@1.81.0": "MIT",
     "@oxlint/binding-win32-ia32-msvc@1.81.0": "MIT",
     "@oxlint/binding-win32-x64-msvc@1.81.0": "MIT",
+    "@rolldown/binding-android-arm-eabi@1.2.13": "MIT",
+    "@rolldown/binding-android-arm-eabi@1.2.15": "MIT",
+    "@rolldown/binding-android-arm-eabi@1.2.16": "MIT",
     "@rolldown/binding-android-arm-eabi@1.2.7": "MIT",
     "@rolldown/binding-android-arm64@1.1.1": "MIT",
+    "@rolldown/binding-android-arm64@1.2.13": "MIT",
+    "@rolldown/binding-android-arm64@1.2.15": "MIT",
+    "@rolldown/binding-android-arm64@1.2.16": "MIT",
     "@rolldown/binding-android-arm64@1.2.7": "MIT",
     "@rolldown/binding-darwin-arm64@1.1.1": "MIT",
+    "@rolldown/binding-darwin-arm64@1.2.13": "MIT",
+    "@rolldown/binding-darwin-arm64@1.2.15": "MIT",
+    "@rolldown/binding-darwin-arm64@1.2.16": "MIT",
     "@rolldown/binding-darwin-arm64@1.2.7": "MIT",
     "@rolldown/binding-darwin-x64@1.1.1": "MIT",
+    "@rolldown/binding-darwin-x64@1.2.13": "MIT",
+    "@rolldown/binding-darwin-x64@1.2.15": "MIT",
+    "@rolldown/binding-darwin-x64@1.2.16": "MIT",
     "@rolldown/binding-darwin-x64@1.2.7": "MIT",
     "@rolldown/binding-freebsd-x64@1.1.1": "MIT",
+    "@rolldown/binding-freebsd-x64@1.2.13": "MIT",
+    "@rolldown/binding-freebsd-x64@1.2.15": "MIT",
+    "@rolldown/binding-freebsd-x64@1.2.16": "MIT",
     "@rolldown/binding-freebsd-x64@1.2.7": "MIT",
     "@rolldown/binding-linux-arm-gnueabihf@1.1.1": "MIT",
+    "@rolldown/binding-linux-arm-gnueabihf@1.2.13": "MIT",
+    "@rolldown/binding-linux-arm-gnueabihf@1.2.15": "MIT",
+    "@rolldown/binding-linux-arm-gnueabihf@1.2.16": "MIT",
     "@rolldown/binding-linux-arm-gnueabihf@1.2.7": "MIT",
     "@rolldown/binding-linux-arm64-gnu@1.1.1": "MIT",
+    "@rolldown/binding-linux-arm64-gnu@1.2.13": "MIT",
+    "@rolldown/binding-linux-arm64-gnu@1.2.15": "MIT",
+    "@rolldown/binding-linux-arm64-gnu@1.2.16": "MIT",
     "@rolldown/binding-linux-arm64-gnu@1.2.7": "MIT",
     "@rolldown/binding-linux-arm64-musl@1.1.1": "MIT",
+    "@rolldown/binding-linux-arm64-musl@1.2.13": "MIT",
+    "@rolldown/binding-linux-arm64-musl@1.2.15": "MIT",
+    "@rolldown/binding-linux-arm64-musl@1.2.16": "MIT",
     "@rolldown/binding-linux-arm64-musl@1.2.7": "MIT",
     "@rolldown/binding-linux-ppc64-gnu@1.1.1": "MIT",
+    "@rolldown/binding-linux-ppc64-gnu@1.2.13": "MIT",
+    "@rolldown/binding-linux-ppc64-gnu@1.2.15": "MIT",
+    "@rolldown/binding-linux-ppc64-gnu@1.2.16": "MIT",
     "@rolldown/binding-linux-ppc64-gnu@1.2.7": "MIT",
     "@rolldown/binding-linux-s390x-gnu@1.1.1": "MIT",
+    "@rolldown/binding-linux-s390x-gnu@1.2.13": "MIT",
+    "@rolldown/binding-linux-s390x-gnu@1.2.15": "MIT",
+    "@rolldown/binding-linux-s390x-gnu@1.2.16": "MIT",
     "@rolldown/binding-linux-s390x-gnu@1.2.7": "MIT",
     "@rolldown/binding-linux-x64-gnu@1.1.1": "MIT",
+    "@rolldown/binding-linux-x64-gnu@1.2.13": "MIT",
+    "@rolldown/binding-linux-x64-gnu@1.2.15": "MIT",
+    "@rolldown/binding-linux-x64-gnu@1.2.16": "MIT",
     "@rolldown/binding-linux-x64-gnu@1.2.7": "MIT",
     "@rolldown/binding-linux-x64-musl@1.1.1": "MIT",
+    "@rolldown/binding-linux-x64-musl@1.2.13": "MIT",
+    "@rolldown/binding-linux-x64-musl@1.2.15": "MIT",
+    "@rolldown/binding-linux-x64-musl@1.2.16": "MIT",
     "@rolldown/binding-linux-x64-musl@1.2.7": "MIT",
     "@rolldown/binding-openharmony-arm64@1.1.1": "MIT",
+    "@rolldown/binding-openharmony-arm64@1.2.13": "MIT",
+    "@rolldown/binding-openharmony-arm64@1.2.15": "MIT",
+    "@rolldown/binding-openharmony-arm64@1.2.16": "MIT",
     "@rolldown/binding-openharmony-arm64@1.2.7": "MIT",
     "@rolldown/binding-wasm32-wasi@1.1.1": "MIT",
     "@rolldown/binding-win32-arm64-msvc@1.1.1": "MIT",
+    "@rolldown/binding-win32-arm64-msvc@1.2.13": "MIT",
+    "@rolldown/binding-win32-arm64-msvc@1.2.15": "MIT",
+    "@rolldown/binding-win32-arm64-msvc@1.2.16": "MIT",
     "@rolldown/binding-win32-arm64-msvc@1.2.7": "MIT",
     "@rolldown/binding-win32-x64-msvc@1.1.1": "MIT",
+    "@rolldown/binding-win32-x64-msvc@1.2.13": "MIT",
+    "@rolldown/binding-win32-x64-msvc@1.2.15": "MIT",
+    "@rolldown/binding-win32-x64-msvc@1.2.16": "MIT",
     "@rolldown/binding-win32-x64-msvc@1.2.7": "MIT",
     "@rollup/rollup-android-arm-eabi@4.62.2": "MIT",
     "@rollup/rollup-android-arm64@4.62.2": "MIT",
@@ -724,6 +949,18 @@
     "@rollup/rollup-win32-ia32-msvc@4.62.2": "MIT",
     "@rollup/rollup-win32-x64-gnu@4.62.2": "MIT",
     "@rollup/rollup-win32-x64-msvc@4.62.2": "MIT",
+    "@tailwindcss/oxide-android-arm64@4.3.3": "MIT",
+    "@tailwindcss/oxide-darwin-arm64@4.3.3": "MIT",
+    "@tailwindcss/oxide-darwin-x64@4.3.3": "MIT",
+    "@tailwindcss/oxide-freebsd-x64@4.3.3": "MIT",
+    "@tailwindcss/oxide-linux-arm-gnueabihf@4.3.3": "MIT",
+    "@tailwindcss/oxide-linux-arm64-gnu@4.3.3": "MIT",
+    "@tailwindcss/oxide-linux-arm64-musl@4.3.3": "MIT",
+    "@tailwindcss/oxide-linux-x64-gnu@4.3.3": "MIT",
+    "@tailwindcss/oxide-linux-x64-musl@4.3.3": "MIT",
+    "@tailwindcss/oxide-wasm32-wasi@4.3.3": "MIT",
+    "@tailwindcss/oxide-win32-arm64-msvc@4.3.3": "MIT",
+    "@tailwindcss/oxide-win32-x64-msvc@4.3.3": "MIT",
     "@trycua/cua-driver-darwin-arm64@0.28.0": "MIT AND MPL-2.0",
     "@trycua/cua-driver-darwin-x64@0.28.0": "MIT AND MPL-2.0",
     "@trycua/cua-driver-linux-arm64-gnu@0.28.0": "MIT AND MPL-2.0",
@@ -751,6 +988,18 @@
     "@vscode/ripgrep-win32-arm64@1.18.0": "MIT",
     "@vscode/ripgrep-win32-ia32@1.18.0": "MIT",
     "@vscode/ripgrep-win32-x64@1.18.0": "MIT",
+    "@yuku-core/binding-android-arm64@0.19.0": "MIT",
+    "@yuku-core/binding-darwin-arm64@0.19.0": "MIT",
+    "@yuku-core/binding-darwin-x64@0.19.0": "MIT",
+    "@yuku-core/binding-freebsd-x64@0.19.0": "MIT",
+    "@yuku-core/binding-linux-arm-gnu@0.19.0": "MIT",
+    "@yuku-core/binding-linux-arm-musl@0.19.0": "MIT",
+    "@yuku-core/binding-linux-arm64-gnu@0.19.0": "MIT",
+    "@yuku-core/binding-linux-arm64-musl@0.19.0": "MIT",
+    "@yuku-core/binding-linux-x64-gnu@0.19.0": "MIT",
+    "@yuku-core/binding-linux-x64-musl@0.19.0": "MIT",
+    "@yuku-core/binding-win32-arm64@0.19.0": "MIT",
+    "@yuku-core/binding-win32-x64@0.19.0": "MIT",
     "cross-dirname@0.1.0": "MIT",
     "fsevents@2.3.2": "MIT",
     "fsevents@2.3.3": "MIT",
@@ -772,16 +1021,27 @@
     "lefthook-openbsd-x64@2.1.12": "MIT",
     "lefthook-windows-arm64@2.1.12": "MIT",
     "lefthook-windows-x64@2.1.12": "MIT",
+    "lightningcss-android-arm64@1.32.0": "MPL-2.0",
     "lightningcss-android-arm64@1.33.0": "MPL-2.0",
+    "lightningcss-darwin-arm64@1.32.0": "MPL-2.0",
     "lightningcss-darwin-arm64@1.33.0": "MPL-2.0",
+    "lightningcss-darwin-x64@1.32.0": "MPL-2.0",
     "lightningcss-darwin-x64@1.33.0": "MPL-2.0",
+    "lightningcss-freebsd-x64@1.32.0": "MPL-2.0",
     "lightningcss-freebsd-x64@1.33.0": "MPL-2.0",
+    "lightningcss-linux-arm-gnueabihf@1.32.0": "MPL-2.0",
     "lightningcss-linux-arm-gnueabihf@1.33.0": "MPL-2.0",
+    "lightningcss-linux-arm64-gnu@1.32.0": "MPL-2.0",
     "lightningcss-linux-arm64-gnu@1.33.0": "MPL-2.0",
+    "lightningcss-linux-arm64-musl@1.32.0": "MPL-2.0",
     "lightningcss-linux-arm64-musl@1.33.0": "MPL-2.0",
+    "lightningcss-linux-x64-gnu@1.32.0": "MPL-2.0",
     "lightningcss-linux-x64-gnu@1.33.0": "MPL-2.0",
+    "lightningcss-linux-x64-musl@1.32.0": "MPL-2.0",
     "lightningcss-linux-x64-musl@1.33.0": "MPL-2.0",
+    "lightningcss-win32-arm64-msvc@1.32.0": "MPL-2.0",
     "lightningcss-win32-arm64-msvc@1.33.0": "MPL-2.0",
+    "lightningcss-win32-x64-msvc@1.32.0": "MPL-2.0",
     "lightningcss-win32-x64-msvc@1.33.0": "MPL-2.0",
     "node-addon-require-builtin-darwin-arm64@0.1.9": "MIT",
     "node-addon-require-builtin-darwin-x64@0.1.9": "MIT",
@@ -797,6 +1057,7 @@
     "sherpa-onnx-linux-arm64@1.13.8": "Apache-2.0",
     "sherpa-onnx-linux-x64@1.13.8": "Apache-2.0",
     "sherpa-onnx-win-ia32@1.13.8": "Apache-2.0",
-    "sherpa-onnx-win-x64@1.13.8": "Apache-2.0"
+    "sherpa-onnx-win-x64@1.13.8": "Apache-2.0",
+    "tslib@2.8.1": "0BSD"
   }
 }

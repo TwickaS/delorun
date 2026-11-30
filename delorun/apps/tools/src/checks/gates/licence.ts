@@ -3,26 +3,39 @@
  *
  * - Delorun's own: every package manifest under `delorun/` declares `"license": "MIT"`, and the repository's root
  *   `LICENSE` is the MIT licence text.
- * - The root workspace's dependencies: every package in the root `pnpm-lock.yaml` declares a licence on the allowed list
- *   in `licence.allowlist.json`, or is listed there by name and version, with the licence it declares and a reason.
+ * - The dependencies of every pnpm root: the root workspace and the separate installs of the documentation site, the
+ *   product website and the release channel's deploy tooling ({@link LOCKFILE_ROOTS}). Every package in each root's
+ *   `pnpm-lock.yaml` declares a licence on the allowed list in `licence.allowlist.json`, or is listed there by name and
+ *   version, with the licence it declares and a reason. Exceptions and records are keyed by name and version, so one
+ *   entry covers a package in every root, and an entry is stale only when no root needs it.
  *   The licence is read from the installed manifest. A platform-only package (a build that declares an operating
  *   system, processor or C library, or a package only such builds depend on) also has its declared licence recorded
  *   under `platforms`, because pnpm installs it only on a matching machine: the gate judges the record where the
- *   package is not installed, and refuses a record that differs from the installed manifest where it is.
+ *   package is not installed, and refuses a record that differs from the installed manifest where it is. Every
+ *   manifest in a root's virtual store must map to a lockfile entry, and one `name@version` installed twice must
+ *   declare one licence. A package's bundled dependencies (its own `node_modules`, outside the lockfile) are not judged.
  *
  * Run from anywhere inside the repository: `node_modules/.bin/tsx delorun/apps/tools/src/checks/gates/licence.ts`. It
- * prints one line per violation and exits 1. `--record` rewrites `platforms` instead: it keeps the records that still
- * apply, adds the missing ones from the installed manifests and, for packages this machine does not install, from the
- * npm registry, and drops the rest. Review the diff before committing it.
+ * prints one line per violation and exits 1. A separate root that has no `node_modules` (the root workspace's setup
+ * installs only the documentation site and the product website) is first installed with
+ * {@link sideRootInstall}: only from packages already in the pnpm store, never from the network, never changing the
+ * root's lockfile, and running no dependency's install script or `.pnpmfile.cjs` hook, because the gate reads only manifests. It writes that
+ * root's `node_modules` and pnpm's own bookkeeping in the store (which projects use it); it adds no package to the store.
+ * When the store lacks a package the install fails, nothing is used from it, and the gate reports the install command
+ * to run. Every tracked `pnpm-lock.yaml` outside a test fixture must belong to a root in {@link LOCKFILE_ROOTS}, so a new
+ * pnpm root is not skipped silently. `--record` rewrites `platforms` instead: it keeps the records that still apply,
+ * adds the missing ones from the installed manifests and, for packages this machine does not install, from the npm
+ * registry (a network request), and drops the rest. Review the diff before committing it.
  *
  * @module @delorun/tools/checks/gates/licence
  */
+import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, posix, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import yaml from 'js-yaml'
 import { z } from 'zod'
-import { repositoryRoot } from '../../git.ts'
+import { git, repositoryRoot } from '../../git.ts'
 
 /** The licence every Delorun package and the root `LICENSE` must carry. */
 const LICENCE = 'MIT'
@@ -31,11 +44,20 @@ const LICENCE = 'MIT'
 const MIT_FIRST_LINE = 'MIT License'
 const MIT_GRANT = 'Permission is hereby granted, free of charge'
 
+/** The gate's own path from the repository root, named in its messages. */
+export const GATE_PATH = 'delorun/apps/tools/src/checks/gates/licence.ts'
+
 /** The allowed licences and the documented exceptions, relative to the repository root. */
 export const ALLOWLIST_PATH = 'delorun/apps/tools/src/checks/gates/licence.allowlist.json'
 
-/** The root workspace's lockfile, whose packages the dependency check reads, relative to the repository root. */
+/** The lockfile's name in each pnpm root. */
 const LOCKFILE = 'pnpm-lock.yaml'
+
+/**
+ * The repository's pnpm roots, each with its own lockfile, relative to the repository root: the root workspace, and
+ * the installs `pnpm-workspace.yaml` keeps out of it.
+ */
+export const LOCKFILE_ROOTS = ['.', 'delorun/apps/docs', 'delorun/apps/website', 'delorun/apps/release-channel/deploy'] as const
 
 /** What a package declares when its manifest names no licence at all. */
 export const NO_LICENCE = 'none'
@@ -43,7 +65,7 @@ export const NO_LICENCE = 'none'
 /** What the gate prints for a manifest whose licence field it cannot read. */
 export const UNREADABLE_LICENCE = 'an unreadable licence field'
 
-const manifestFields = z.looseObject({ license: z.string().optional() })
+const manifestFields = z.looseObject({ license: z.unknown().optional() })
 
 const legacyLicence = z.looseObject({ type: z.string() })
 
@@ -76,10 +98,20 @@ const modulesState = z.looseObject({
   skipped: z.array(z.string()).optional(),
 })
 
+/**
+ * Where an excepted package runs: `shipped` when a Delorun release (the runtime closure, the plugin packs and the
+ * browser bundles) carries it, `development` when only development and build tooling does. The separate roots'
+ * dependencies count as development tooling even where they build a published site, because a site carries its built
+ * output, not the packages. `scripts/gen-third-party-notices.ts` refuses a `development` exception for a package a
+ * release ships.
+ */
+export const EXCEPTION_SCOPES = ['development', 'shipped'] as const
+
 const exception = z.strictObject({
   package: z.string().min(1),
   version: z.string().min(1),
   licence: z.string().min(1),
+  scope: z.enum(EXCEPTION_SCOPES),
   reason: z.string().min(1),
 })
 
@@ -116,9 +148,10 @@ export function licenceErrors(root: string): string[] {
   const errors: string[] = []
   if (!existsSync(join(root, 'delorun'))) errors.push('delorun/: no Delorun tree at the repository root, so there are no packages to check')
   for (const manifest of existsSync(join(root, 'delorun')) ? packageManifests(join(root, 'delorun')) : []) {
-    const fields = manifestFields.parse(JSON.parse(readFileSync(manifest, 'utf8')))
-    if (fields.license !== LICENCE) {
-      errors.push(`${relative(root, manifest)}: declares ${fields.license ?? 'no licence'}, not ${LICENCE}`)
+    const { license } = manifestFields.parse(JSON.parse(readFileSync(manifest, 'utf8')))
+    if (license !== LICENCE) {
+      const declared = typeof license === 'string' ? license : license === undefined ? 'no licence' : UNREADABLE_LICENCE
+      errors.push(`${relative(root, manifest)}: declares ${declared}, not ${LICENCE}`)
     }
   }
   const text = readFileSync(join(root, 'LICENSE'), 'utf8')
@@ -197,9 +230,13 @@ export function declaredLicence(manifest: { readonly license?: unknown, readonly
   return manifest.license === null ? UNREADABLE_LICENCE : NO_LICENCE
 }
 
+/** A plain semantic version, as pnpm writes in a registry package's key. */
+const PLAIN_SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
+
 /**
  * The name and version of a lockfile package key, such as `@scope/name@1.2.3` or `name@https://host/name-1.2.3.tgz`.
- * A version the entry records itself, as a tarball dependency's does, wins over the key's.
+ * The version the entry records itself counts only when the key holds no plain semantic version, as a tarball
+ * dependency's key does, so an entry cannot rename a registry package's id.
  * @param key - the key under the lockfile's `packages`.
  * @param recorded - the entry's own `version` field, when it has one.
  * @returns the package's name and version.
@@ -207,7 +244,8 @@ export function declaredLicence(manifest: { readonly license?: unknown, readonly
 function lockfilePackage(key: string, recorded: string | undefined): { name: string; version: string } {
   const bare = key.replace(/\(.*$/, '')
   const split = bare.indexOf('@', 1)
-  return { name: bare.slice(0, split), version: recorded ?? bare.slice(split + 1) }
+  const keyed = bare.slice(split + 1)
+  return { name: bare.slice(0, split), version: PLAIN_SEMVER.test(keyed) ? keyed : recorded ?? keyed }
 }
 
 /**
@@ -260,19 +298,36 @@ export function platformOnlyPackages(lock: z.infer<typeof lockfile>): Set<string
   return new Set(Object.keys(packages).filter(key => !reached.has(key)))
 }
 
+/** What pnpm's virtual store holds: each installed package's licence, and what the store makes ambiguous. */
+interface StoreContents {
+  /** The declared licence of each installed package, keyed by `name@version`. */
+  readonly licences: Map<string, string>
+  /** One line per `name@version` installed twice with different licences, or manifest without a name and version. */
+  readonly problems: string[]
+}
+
 /**
- * The licence of every package installed in pnpm's virtual store, keyed by `name@version`. Each store entry holds its
- * own package as a directory and its dependencies as links, so only directories count.
+ * Read every package manifest in pnpm's virtual store. Each store entry holds its own package as a directory and its
+ * dependencies as links, so only directories count.
  * @param store - the virtual store directory.
- * @returns the declared licence of each installed package.
+ * @returns the licences and the problems.
  */
-function installedLicences(store: string): Map<string, string> {
+function readStore(store: string): StoreContents {
   const licences = new Map<string, string>()
+  const problems: string[] = []
   const read = (dir: string): void => {
     const path = join(dir, 'package.json')
     if (!existsSync(path)) return
     const manifest = installedManifest.safeParse(JSON.parse(readFileSync(path, 'utf8')))
-    if (manifest.success) licences.set(`${manifest.data.name}@${manifest.data.version}`, declaredLicence(manifest.data))
+    if (!manifest.success) {
+      problems.push(`${path}: an installed manifest without a name and version, so its licence cannot be judged`)
+      return
+    }
+    const id = `${manifest.data.name}@${manifest.data.version}`
+    const licence = declaredLicence(manifest.data)
+    const earlier = licences.get(id)
+    if (earlier !== undefined && earlier !== licence) problems.push(`${id}: installed twice, declaring ${earlier} and ${licence}`)
+    licences.set(id, earlier ?? licence)
   }
   const realDirectories = (dir: string): string[] =>
     readdirSync(dir).map(name => join(dir, name)).filter(path => lstatSync(path).isDirectory())
@@ -284,7 +339,16 @@ function installedLicences(store: string): Map<string, string> {
       else read(dir)
     }
   }
-  return licences
+  return { licences, problems }
+}
+
+/**
+ * The licence of every package installed in pnpm's virtual store, keyed by `name@version`.
+ * @param store - the virtual store directory.
+ * @returns the declared licence of each installed package.
+ */
+export function installedLicences(store: string): Map<string, string> {
+  return readStore(store).licences
 }
 
 /**
@@ -297,29 +361,49 @@ export function readLicenceAllowlist(path: string): LicenceAllowlist {
   return allowlistFile.parse(JSON.parse(readFileSync(path, 'utf8')))
 }
 
-/** What the dependency check reads from a repository: the policy, the lockfile and what this machine installed. */
-interface DependencyState {
-  readonly policy: LicenceAllowlist
+/** What the dependency check reads from one pnpm root: its lockfile and what this machine installed. */
+interface RootState {
+  /** The pnpm root, relative to the repository root. */
+  readonly dir: string
+  /** The root's lockfile, relative to the repository root. */
+  readonly lockfile: string
   /** Each locked package by `name@version`, with whether it is platform-only. */
   readonly locked: ReadonlyMap<string, { readonly platformOnly: boolean }>
   /** The `name@version` of each package pnpm skipped on this machine. */
   readonly skipped: ReadonlySet<string>
   /** The declared licence of each installed package, by `name@version`. */
   readonly installed: ReadonlyMap<string, string>
+  /** What makes the root's virtual store ambiguous: a package installed twice with different licences, or a manifest without a name and version. */
+  readonly storeProblems: readonly string[]
+}
+
+/** What the dependency check reads from a repository: the policy and each pnpm root. */
+interface DependencyState {
+  readonly policy: LicenceAllowlist
+  readonly roots: readonly RootState[]
 }
 
 /**
- * Read the policy, the lockfile and the install, or say what is missing.
+ * The command that installs a pnpm root.
+ * @param dir - the root, relative to the repository root.
+ * @returns the command to print.
+ */
+function installCommand(dir: string): string {
+  return dir === '.' ? 'pnpm install' : `pnpm --dir ${dir} install --frozen-lockfile`
+}
+
+/**
+ * Read one pnpm root's lockfile and install, or say what is missing.
  * @param root - the repository root.
+ * @param dir - the pnpm root, relative to the repository root.
  * @returns the state, or the one message that stops the check.
  */
-function readDependencyState(root: string): DependencyState | string {
-  if (!existsSync(join(root, ALLOWLIST_PATH))) return `${ALLOWLIST_PATH}: missing, so no licence is allowed`
-  if (!existsSync(join(root, LOCKFILE))) return `${LOCKFILE}: missing, so the dependencies cannot be read`
-  const modulesFile = join(root, 'node_modules', '.modules.yaml')
-  if (!existsSync(modulesFile)) return 'node_modules: the dependencies are not installed; run pnpm install'
-  const policy = readLicenceAllowlist(join(root, ALLOWLIST_PATH))
-  const lock = lockfile.parse(yaml.load(readFileSync(join(root, LOCKFILE), 'utf8')))
+function readRootState(root: string, dir: string): RootState | string {
+  const lockPath = dir === '.' ? LOCKFILE : `${dir}/${LOCKFILE}`
+  if (!existsSync(join(root, lockPath))) return `${lockPath}: missing, so the dependencies cannot be read`
+  const modulesFile = join(root, dir, 'node_modules', '.modules.yaml')
+  if (!existsSync(modulesFile)) return `${dir === '.' ? '' : `${dir}/`}node_modules: the dependencies are not installed; run ${installCommand(dir)}`
+  const lock = lockfile.parse(yaml.load(readFileSync(join(root, lockPath), 'utf8')))
   const platformOnly = platformOnlyPackages(lock)
   const locked = new Map<string, { platformOnly: boolean }>()
   for (const [key, entry] of Object.entries(lock.packages ?? {})) {
@@ -328,77 +412,122 @@ function readDependencyState(root: string): DependencyState | string {
   }
   const modules = modulesState.parse(yaml.load(readFileSync(modulesFile, 'utf8')))
   const skipped = new Set((modules.skipped ?? []).map(id => id.replace(/\(.*$/, '')))
-  const installed = installedLicences(join(root, 'node_modules', modules.virtualStoreDir ?? '.pnpm'))
-  return { policy, locked, skipped, installed }
+  const store = readStore(join(root, dir, 'node_modules', modules.virtualStoreDir ?? '.pnpm'))
+  return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, storeProblems: store.problems }
 }
 
 /**
- * Whether a locked package needs a recorded licence: it is platform-only, or this machine skipped it.
- * @param state - the dependency state.
+ * The pnpm roots present in a repository: the root workspace, and each separate root whose `package.json` exists.
+ * @param root - the repository root.
+ * @returns the roots, relative to the repository root.
+ */
+export function presentRoots(root: string): string[] {
+  return LOCKFILE_ROOTS.filter(dir => dir === '.' || existsSync(join(root, dir, 'package.json')))
+}
+
+/**
+ * Read the policy and every pnpm root, or say what is missing.
+ * @param root - the repository root.
+ * @param dirs - the pnpm roots to read.
+ * @returns the state, or the messages that stop the check.
+ */
+function readDependencyState(root: string, dirs: readonly string[]): DependencyState | string[] {
+  if (!existsSync(join(root, ALLOWLIST_PATH))) return [`${ALLOWLIST_PATH}: missing, so no licence is allowed`]
+  const policy = readLicenceAllowlist(join(root, ALLOWLIST_PATH))
+  const read = dirs.map(dir => readRootState(root, dir))
+  const missing = read.filter(each => typeof each === 'string')
+  return missing.length > 0 ? missing : { policy, roots: read.filter(each => typeof each !== 'string') }
+}
+
+/**
+ * Whether a root's package needs a recorded licence: it is platform-only there, or this machine skipped it there.
+ * @param state - the root's state.
  * @param id - the package's `name@version`.
  * @returns whether `platforms` must record it.
  */
-function needsRecord(state: DependencyState, id: string): boolean {
+function needsRecord(state: RootState, id: string): boolean {
   return state.locked.get(id)?.platformOnly === true || state.skipped.has(id)
 }
 
 /**
- * The licence violations of the root workspace's dependencies: each lockfile package that is neither installed nor
- * skipped, each platform-only or skipped package with no recorded licence or a record that differs from its installed
+ * The `name@version` of each package some root needs a record for.
+ * @param state - the dependency state.
+ * @returns the ids.
+ */
+function recordsNeeded(state: DependencyState): Set<string> {
+  return new Set(state.roots.flatMap(each => [...each.locked.keys()].filter(id => needsRecord(each, id))))
+}
+
+/**
+ * The licence violations of the pnpm roots' dependencies: each lockfile package that is neither installed nor skipped,
+ * each platform-only or skipped package with no recorded licence or a record that differs from its installed
  * manifest, each package whose licence is not allowed and has no exception, each exception that no longer matches (its
- * package is gone, declares other terms, or no longer needs it) and each record that no longer applies.
- * @param root - the repository root, holding `pnpm-lock.yaml` and an installed `node_modules`.
+ * package is in no lockfile, declares other terms, or no longer needs it) and each record no root needs.
+ * @param root - the repository root, holding each root's lockfile and installed `node_modules`.
+ * @param dirs - the pnpm roots to read, relative to the repository root; by default every root present.
  * @returns one message per violation; empty when every dependency's licence is allowed or excepted.
  */
-export function dependencyLicenceErrors(root: string): string[] {
-  const state = readDependencyState(root)
-  if (typeof state === 'string') return [state]
-  const { policy, installed } = state
+export function dependencyLicenceErrors(root: string, dirs: readonly string[] = presentRoots(root)): string[] {
+  const state = readDependencyState(root, dirs)
+  if (Array.isArray(state)) return state
+  const { policy } = state
   const allowed = new Set(policy.licences)
+  const needed = recordsNeeded(state)
 
-  const errors: string[] = []
+  const errors = new Set<string>()
   const exceptions = new Map<string, z.infer<typeof exception>>()
   for (const entry of policy.exceptions) {
     const id = `${entry.package}@${entry.version}`
-    if (exceptions.has(id)) errors.push(`${ALLOWLIST_PATH}: ${id} is listed twice`)
+    if (exceptions.has(id)) errors.add(`${ALLOWLIST_PATH}: ${id} is listed twice`)
     exceptions.set(id, entry)
   }
-  for (const id of state.locked.keys()) {
-    const recorded = policy.platforms[id]
-    let licence = installed.get(id)
-    if (needsRecord(state, id)) {
-      if (recorded === undefined) {
-        errors.push(`${id}: pnpm installs it only on some platforms, and ${ALLOWLIST_PATH} records no licence for it under platforms; run the gate with --record`)
+  const installedAnywhere = (id: string): string | undefined => state.roots.map(each => each.installed.get(id)).find(licence => licence !== undefined)
+  const lockedAnywhere = new Set<string>()
+  for (const each of state.roots) {
+    for (const problem of each.storeProblems) errors.add(problem)
+    for (const id of each.installed.keys()) {
+      if (!each.locked.has(id)) errors.add(`${id}: installed under ${each.dir === '.' ? '' : `${each.dir}/`}node_modules, but no entry in ${each.lockfile} maps to it, so its licence is not judged; run ${installCommand(each.dir)}`)
+    }
+    for (const id of each.locked.keys()) {
+      lockedAnywhere.add(id)
+      const recorded = policy.platforms[id]
+      let licence = each.installed.get(id)
+      if (needsRecord(each, id)) {
+        if (recorded === undefined) {
+          errors.add(`${id}: pnpm installs it only on some platforms, and ${ALLOWLIST_PATH} records no licence for it under platforms; run the gate with --record`)
+          continue
+        }
+        const declared = licence ?? installedAnywhere(id)
+        if (declared !== undefined && declared !== recorded) {
+          errors.add(`${id}: declares ${declared}, but ${ALLOWLIST_PATH} records ${recorded} under platforms; review the new terms and run the gate with --record`)
+          continue
+        }
+        licence = recorded
+      } else if (recorded !== undefined && !needed.has(id)) {
+        errors.add(`${ALLOWLIST_PATH}: ${id} is installed on every platform, so its record under platforms is not needed; run the gate with --record`)
+      }
+      if (licence === undefined) {
+        errors.add(`${id}: in ${each.lockfile} but not installed; run ${installCommand(each.dir)}`)
         continue
       }
-      if (licence !== undefined && licence !== recorded) {
-        errors.push(`${id}: declares ${licence}, but ${ALLOWLIST_PATH} records ${recorded} under platforms; review the new terms and run the gate with --record`)
-        continue
+      const excepted = exceptions.get(id)
+      if (licenceAllowed(licence, allowed)) {
+        if (excepted !== undefined) errors.add(`${id}: declares ${licence}, which is allowed, so its exception in ${ALLOWLIST_PATH} is not needed`)
+      } else if (excepted === undefined) {
+        errors.add(`${id}: declares ${licence}, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`)
+      } else if (excepted.licence !== licence) {
+        errors.add(`${id}: declares ${licence}, but its exception in ${ALLOWLIST_PATH} records ${excepted.licence}; review the new terms`)
       }
-      licence = recorded
-    } else if (recorded !== undefined) {
-      errors.push(`${ALLOWLIST_PATH}: ${id} is installed on every platform, so its record under platforms is not needed; run the gate with --record`)
-    }
-    if (licence === undefined) {
-      errors.push(`${id}: in ${LOCKFILE} but not installed; run pnpm install`)
-      continue
-    }
-    const excepted = exceptions.get(id)
-    if (licenceAllowed(licence, allowed)) {
-      if (excepted !== undefined) errors.push(`${id}: declares ${licence}, which is allowed, so its exception in ${ALLOWLIST_PATH} is not needed`)
-    } else if (excepted === undefined) {
-      errors.push(`${id}: declares ${licence}, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`)
-    } else if (excepted.licence !== licence) {
-      errors.push(`${id}: declares ${licence}, but its exception in ${ALLOWLIST_PATH} records ${excepted.licence}; review the new terms`)
     }
   }
+  const lockfiles = state.roots.map(each => each.lockfile).join(', ')
   for (const id of exceptions.keys()) {
-    if (!state.locked.has(id)) errors.push(`${ALLOWLIST_PATH}: the exception for ${id} names no package in ${LOCKFILE}; remove it`)
+    if (!lockedAnywhere.has(id)) errors.add(`${ALLOWLIST_PATH}: the exception for ${id} names no package in ${lockfiles}; remove it`)
   }
   for (const id of Object.keys(policy.platforms)) {
-    if (!state.locked.has(id)) errors.push(`${ALLOWLIST_PATH}: the record for ${id} under platforms names no package in ${LOCKFILE}; run the gate with --record`)
+    if (!lockedAnywhere.has(id)) errors.add(`${ALLOWLIST_PATH}: the record for ${id} under platforms names no package in ${lockfiles}; run the gate with --record`)
   }
-  return errors
+  return [...errors]
 }
 
 /**
@@ -422,17 +551,18 @@ async function registryLicence(id: string): Promise<string> {
  * @throws Error when the repository cannot be read or the registry does not answer.
  */
 export async function recordPlatformLicences(root: string): Promise<{ added: number, dropped: number }> {
-  const state = readDependencyState(root)
-  if (typeof state === 'string') throw new Error(state)
+  const state = readDependencyState(root, presentRoots(root))
+  if (Array.isArray(state)) throw new Error(state.join('\n'))
+  const installedAnywhere = (id: string): string | undefined => state.roots.map(each => each.installed.get(id)).find(licence => licence !== undefined)
   const records: Record<string, string> = {}
   let added = 0
-  for (const id of [...state.locked.keys()].filter(each => needsRecord(state, each)).sort()) {
+  for (const id of [...recordsNeeded(state)].sort()) {
     const kept = state.policy.platforms[id]
-    if (kept !== undefined && (state.installed.get(id) ?? kept) === kept) {
+    if (kept !== undefined && (installedAnywhere(id) ?? kept) === kept) {
       records[id] = kept
       continue
     }
-    records[id] = state.installed.get(id) ?? await registryLicence(id)
+    records[id] = installedAnywhere(id) ?? await registryLicence(id)
     added++
   }
   const dropped = Object.keys(state.policy.platforms).filter(id => !(id in records)).length
@@ -442,13 +572,56 @@ export async function recordPlatformLicences(root: string): Promise<{ added: num
   return { added, dropped }
 }
 
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href && process.argv.includes('--record')) {
-  const { added, dropped } = await recordPlatformLicences(repositoryRoot(process.cwd()))
-  console.log(`gates:licence: recorded ${String(added)} platform licence(s) and dropped ${String(dropped)} in ${ALLOWLIST_PATH}`)
-} else if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/**
+ * The pnpm arguments that install a separate root for the gate: from the pnpm store only, with the lockfile as it is,
+ * without running any dependency's install script and without loading the root's `.pnpmfile.cjs`.
+ * @param dir - the root's directory, relative to the repository root.
+ * @returns the arguments after `pnpm`.
+ */
+export function sideRootInstall(dir: string): string[] {
+  return ['--dir', dir, 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile']
+}
+
+/**
+ * Install each present separate root that has no `node_modules`, with {@link sideRootInstall}. A failed install leaves no
+ * `.modules.yaml`, so {@link dependencyLicenceErrors} then reports the root as not installed, with the command to run.
+ * @param root - the repository root.
+ * @param run - runs `pnpm` with the given arguments from the repository root.
+ * @returns the directories it tried to install.
+ */
+export function installSideRoots(root: string, run: (args: readonly string[]) => void): string[] {
+  const missing = presentRoots(root).filter(dir => dir !== '.' && !existsSync(join(root, dir, 'node_modules', '.modules.yaml')))
+  for (const dir of missing) run(sideRootInstall(dir))
+  return missing
+}
+
+/**
+ * Report each tracked `pnpm-lock.yaml` whose directory is not in {@link LOCKFILE_ROOTS}. A path with a `tests` or
+ * `fixtures` segment is a test fixture and is not reported.
+ * @param root - the repository root, a git checkout.
+ * @returns one line per unread lockfile.
+ */
+export function unreadLockfileErrors(root: string): string[] {
+  const listed = new Set<string>(LOCKFILE_ROOTS)
+  return git(root, ['ls-files', '-z', '--', ':(glob)**/pnpm-lock.yaml']).split('\0')
+    .filter(path => path !== '' && !path.split('/').some(part => part === 'tests' || part === 'fixtures'))
+    .filter(path => !listed.has(posix.dirname(path)))
+    .map(path => `${path}: a pnpm root the licence gate does not read; add ${posix.dirname(path)} to LOCKFILE_ROOTS in ${GATE_PATH}`)
+}
+
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = repositoryRoot(process.cwd())
-  const errors = [...licenceErrors(root), ...dependencyLicenceErrors(root)]
-  for (const error of errors) console.error(`gates:licence: ${error}`)
-  if (errors.length === 0) console.log('gates:licence: every package under delorun/ and the root LICENSE are MIT, and every dependency of the root workspace has an allowed or excepted licence')
-  process.exitCode = errors.length === 0 ? 0 : 1
+  installSideRoots(root, (args) => {
+    console.log(`gates:licence: installing ${args[1] ?? ''} from its lockfile and the pnpm store, offline, without install scripts`)
+    spawnSync('pnpm', args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
+  })
+  if (process.argv.includes('--record')) {
+    const { added, dropped } = await recordPlatformLicences(root)
+    console.log(`gates:licence: recorded ${String(added)} platform licence(s) and dropped ${String(dropped)} in ${ALLOWLIST_PATH}`)
+  } else {
+    const errors = [...licenceErrors(root), ...unreadLockfileErrors(root), ...dependencyLicenceErrors(root)]
+    for (const error of errors) console.error(`gates:licence: ${error}`)
+    if (errors.length === 0) console.log('gates:licence: every package under delorun/ and the root LICENSE are MIT, and every dependency of every pnpm root has an allowed or excepted licence')
+    process.exitCode = errors.length === 0 ? 0 : 1
+  }
 }
