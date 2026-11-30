@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, GATE_PATH, installSideRoots, licenceAllowed, licenceErrors, sideRootInstall, UNREADABLE_LICENCE, unreadLockfileErrors } from '../../src/checks/gates/licence.ts'
@@ -44,8 +44,8 @@ const split = (key: string): [string, string] => [key.slice(0, key.indexOf('@', 
 
 /**
  * The files of an installed pnpm tree: the lockfile, whose root importer names every package that is not a build or
- * needed only by one; pnpm's state file with the skipped ids; one virtual-store entry per installed package; and the
- * allow-list.
+ * needed only by one; pnpm's state file with the skipped ids and its record of the install, matching the lockfile; one
+ * virtual-store entry per installed package; and the allow-list.
  * @param installed - the packages present in the virtual store.
  * @param options - the rest of the tree.
  * @returns the files to write into a scratch repository.
@@ -65,6 +65,8 @@ function installedTree(installed: readonly Installed[], options: TreeOptions = {
     'LICENSE': MIT_LICENSE,
     'delorun/packages/core/package.json': JSON.stringify({ name: '@delorun/core', license: 'MIT' }),
     'pnpm-lock.yaml': JSON.stringify(lock),
+    // pnpm's record of what the install holds, which it rewrites on every install.
+    'node_modules/.pnpm/lock.yaml': JSON.stringify(lock),
     'node_modules/.modules.yaml': JSON.stringify({ virtualStoreDir: '.pnpm', skipped: options.skipped ?? [] }),
     [ALLOWLIST_PATH]: JSON.stringify({ licences: ALLOWED, exceptions: (options.exceptions ?? []).map(each => ({ scope: 'development', ...each })), platforms: options.platforms ?? {} }),
   }
@@ -314,16 +316,28 @@ describe('gates:licence', () => {
     expect(dependencyLicenceErrors(repo.root)).toEqual([])
   })
 
-  it('refuses an installed package no lockfile entry maps to, also under a lockfile with no packages', (test) => {
+  it('skips a package pnpm left in its store after an install that no longer reaches it, and says how many', (test) => {
     const repo = scratchRepo(test)
     repo.write({
       ...installedTree([dep('plain', '1.0.0', 'MIT')]),
-      'node_modules/.pnpm/orphan@1.0.0/node_modules/orphan/package.json': JSON.stringify({ name: 'orphan', version: '1.0.0', license: 'GPL-3.0-only' }),
+      // The version an earlier lockfile installed: pnpm keeps it in the store, but its record of the install drops it.
+      'node_modules/.pnpm/plain@0.9.0/node_modules/plain/package.json': JSON.stringify({ name: 'plain', version: '0.9.0', license: 'GPL-3.0-only' }),
+      'node_modules/.pnpm/gone@1.0.0/node_modules/gone/package.json': JSON.stringify({ name: 'gone', version: '1.0.0', license: 'GPL-3.0-only' }),
     })
-    const orphan = 'orphan@1.0.0: installed under node_modules, but no entry in pnpm-lock.yaml maps to it, so its licence is not judged; run pnpm install'
-    expect(dependencyLicenceErrors(repo.root)).toEqual([orphan])
-    repo.write({ 'pnpm-lock.yaml': JSON.stringify({ lockfileVersion: '9.0', importers: { '.': {} } }) })
-    expect(dependencyLicenceErrors(repo.root).sort()).toEqual([orphan, orphan.replace(/^orphan/, 'plain')].sort())
+    const notes: string[] = []
+    expect(dependencyLicenceErrors(repo.root, undefined, note => notes.push(note))).toEqual([])
+    expect(notes).toEqual(['node_modules: skipped 2 package(s) pnpm left in its store that the install no longer reaches'])
+  })
+
+  it('refuses an installed package the install reaches but no lockfile entry maps to, or any unmapped one without pnpm\'s record of the install', (test) => {
+    const repo = scratchRepo(test)
+    const tree = installedTree([dep('plain', '1.0.0', 'MIT'), dep('stale', '1.0.0', 'GPL-3.0-only')])
+    repo.write(tree)
+    // The lockfile moved on, and the install was not run again: pnpm's record still lists the old package.
+    repo.write({ 'pnpm-lock.yaml': installedTree([dep('plain', '1.0.0', 'MIT')])['pnpm-lock.yaml'] ?? '' })
+    expect(dependencyLicenceErrors(repo.root)).toEqual(['stale@1.0.0: installed under node_modules, but no entry in pnpm-lock.yaml maps to it, so its licence is not judged; run pnpm install'])
+    rmSync(join(repo.root, 'node_modules/.pnpm/lock.yaml'))
+    expect(dependencyLicenceErrors(repo.root)).toEqual(['node_modules: 1 installed package(s) that no entry in pnpm-lock.yaml maps to, and pnpm\'s record of the install, node_modules/.pnpm/lock.yaml, is missing, so they cannot be told from packages pnpm left behind; remove node_modules and run pnpm install'])
   })
 
   it('refuses one name and version installed twice with different licences, and a store manifest without a name and version', (test) => {
