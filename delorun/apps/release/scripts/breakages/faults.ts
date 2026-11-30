@@ -10,13 +10,14 @@ import { fullDisk } from './faults/full-disk.ts'
 import { blankPage, coreEdit } from './faults/harness.ts'
 import { damagedChat, invalidKey } from './faults/model.ts'
 import { blankPageLive, coreEditByHand } from './faults/runtime-edits.ts'
-import { pluginThrows, registryPlugin, registryPluginExit, registryPluginPatch, takenPortWithChange } from './faults/plugins.ts'
+import { pluginExitLinked, pluginThrows, registryPlugin, registryPluginExit, registryPluginPatch, takenPortWithChange } from './faults/plugins.ts'
 import { takenPort } from './faults/taken-port.ts'
 
 export const FAULTS: readonly Fault[] = [
   badSetting,
   badSettingYaml,
   pluginThrows,
+  pluginExitLinked,
   coreEdit,
   coreEditByHand,
   blankPage,

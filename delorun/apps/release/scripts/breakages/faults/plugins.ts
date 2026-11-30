@@ -1,8 +1,10 @@
 /**
- * Two plugins that throw at start: `plugin-throws` is linked from a local folder (`delorun plugin add link:<folder>`,
+ * Plugins that break the start: `plugin-throws` is linked from a local folder (`delorun plugin add link:<folder>`,
  * as `delorun plugin dev` links one), and `registry-plugin` is installed from a registry (`delorun plugin add <name>`),
  * served by a stand-in registry on loopback for the install only. Each plugin is a bundle with one row whose `apply`
- * throws. `plant` keeps the profile, the Changes records and the profile's run folder first; `undo` puts them back and
+ * throws. `plugin-exit-linked` and `registry-plugin-exit` are the same two ways in for a module that ends the process
+ * when it is imported, so the pair tells "not leavable" (a registry install) apart from "the Host died before the
+ * leave-out's hooks ran". `plant` keeps the profile, the Changes records and the profile's run folder first; `undo` puts them back and
  * removes the plugin's files.
  *
  * @module breakages/faults/plugins
@@ -101,12 +103,19 @@ function pluginFault(id: string, summary: string, name: string, add: (home: Brea
 
 const FOLDER_PLUGIN = 'breakage-throws-at-start'
 
-export const pluginThrows = pluginFault('plugin-throws', 'a plugin linked from a local folder throws when it starts', FOLDER_PLUGIN, async (home) => {
-  const folder = join(home.paths.home, 'plugins', FOLDER_PLUGIN)
-  writeThrowingPlugin(folder, FOLDER_PLUGIN)
-  const added = await delorun(home, ['plugin', 'add', `link:${folder}`], { timeoutMs: 300_000 })
-  if (added.status !== 0) throw new Error(`plugin add link: exited ${String(added.status)}:\n${tail(added.output)}`)
-})
+/** A plugin written into the home's `plugins/` folder and linked from there, as `delorun plugin dev` links one. */
+function linkedFault(id: string, summary: string, name: string, kind: PluginBreak): Fault {
+  return pluginFault(id, summary, name, async (home) => {
+    const folder = join(home.paths.home, 'plugins', name)
+    writeThrowingPlugin(folder, name, kind)
+    const added = await delorun(home, ['plugin', 'add', `link:${folder}`], { timeoutMs: 300_000 })
+    if (added.status !== 0) throw new Error(`plugin add link: exited ${String(added.status)}:\n${tail(added.output)}`)
+  })
+}
+
+export const pluginThrows = linkedFault('plugin-throws', 'a plugin linked from a local folder throws when it starts', FOLDER_PLUGIN, 'throws')
+
+export const pluginExitLinked = linkedFault('plugin-exit-linked', 'a plugin linked from a local folder ends the process when it is imported', 'breakage-linked-exits', 'exits')
 
 /**
  * Serve one package as an npm registry does: its packument, its tarball, and an empty answer to an advisory query.
