@@ -30,3 +30,17 @@
 - id: tool-fs
   config:
     applyPatch: false
+
+# Fixed-budget compaction scenario: keep the recorded tool set, whose token counts the thresholds were tuned to.
+- id: tool-subagent
+  config:
+    provider: spawn
+    toolName: subagent
+    modelSelection: false
+
+# Fixed-budget compaction scenario: keep the recorded tool set, whose token counts the thresholds were tuned to.
+- id: tool-subagent-fork
+  config:
+    provider: fork
+    toolName: subagent_fork
+    modelSelection: false
