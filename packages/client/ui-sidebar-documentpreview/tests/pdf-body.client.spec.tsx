@@ -21,6 +21,7 @@ import { en } from '../src/client/pdf/locales.ts'
 import { LoadingIndicator } from '../src/client/LoadingIndicator.tsx'
 import { PdfWorkerFailure } from '../src/client/pdf/errors.ts'
 import { ZoomViewport, zoomSurfaceClass } from '../src/client/zoom/ZoomViewport.tsx'
+import { Button } from '@delorun/brand'
 
 const loads: Array<{
   deferred: ReturnType<typeof Promise.withResolvers<PdfDocument>>
@@ -96,7 +97,7 @@ function harness() {
       useStore, actions: instance.actions, retainTab: vi.fn(), t: makeTranslate(en),
     } as unknown as PdfBodyProps
     return <PdfBody {...props} loading={<LoadingIndicator label={en.loading} />} scrollportRef={scrollportRef}
-      ZoomViewport={ZoomViewport} zoomSurfaceClass={zoomSurfaceClass} workerScriptUrl={(url: string) => url} />
+      ZoomViewport={ZoomViewport} zoomSurfaceClass={zoomSurfaceClass} workerScriptUrl={(url: string) => url} Button={Button} />
   }
   return { instance, controller, tabId, scrollportRef, View }
 }
