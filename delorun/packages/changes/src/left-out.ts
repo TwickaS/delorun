@@ -180,13 +180,15 @@ export function boundedFailure(failure: string): string {
  * @param ctx - the profile, the clock and the lock wait.
  * @param failure - the failed start's error message, without a stack; kept to {@link FAILURE_LIMIT_BYTES}.
  * @param runtime - the runtime version the start runs from the runtime store; undefined outside it.
+ * @param decidedBy - when the failed start began to load, ISO 8601, for a start judged after its process ended: a change
+ *   decided later did not run in it, so the start then leaves nothing out.
  * @returns the entry as it now stands, or undefined when the failed start leaves nothing out.
  * @throws {ChangesError} `RECORD_UNREADABLE` when a record of Changes or the profile's manifest is not one Delorun wrote.
  */
-export async function leaveOutNewestChange(ctx: ChangesContext, failure: string, runtime?: string): Promise<ChangeEntry | undefined> {
+export async function leaveOutNewestChange(ctx: ChangesContext, failure: string, runtime?: string, decidedBy?: string): Promise<ChangeEntry | undefined> {
   return locked(ctx, async () => withHarnessLock(ctx.home, async () => {
     const entry = await newestLeavableChange(ctx, runtime)
-    if (entry === undefined) return undefined
+    if (entry === undefined || (decidedBy !== undefined && !(Date.parse(entry.decidedAt!) <= Date.parse(decidedBy)))) return undefined
     const left = leftOutEntry(entry, timeOf(ctx), failure)
     if (entry.kind === 'harness-edit') await writeHarnessLog(ctx.home, withEntry(await readHarnessLog(ctx.home), left))
     else await writeChangeLog(ctx.home, ctx.profile, withEntry(await readChangeLog(ctx.home, ctx.profile), left))

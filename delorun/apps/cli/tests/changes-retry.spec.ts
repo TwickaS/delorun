@@ -8,9 +8,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { activeDirectory, ACTIVE_RECORD_SCHEMA, APPROVED_RECORD_SCHEMA, CHANGE_LOG_SCHEMA, readChangeLog, writeActiveRecord, writeApproved, writeChangeLog, type ChangeEntry, type ChangeId, type ContentVersion } from '@delorun/changes'
+import { activeDirectory, ACTIVE_RECORD_SCHEMA, APPROVED_RECORD_SCHEMA, CHANGE_LOG_SCHEMA, readChangeLog, writeActiveRecord, writeApproved, writeBootRecord, writeChangeLog, type ChangeEntry, type ChangeId, type ContentVersion, type LeftOutFact } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
-import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, retryDetached, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
+import { readBootMarker, recordBootExit, writeBootMarker } from '../src/changes/boot-marker.ts'
+import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, endedWhileLoading, failedWhileLoading, leaveOutEndedBoot, retryDetached, retryEndedHandOff, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
 import { CliError, EXIT } from '../src/exit.ts'
 import { profileDirectory } from '../src/profile.ts'
 
@@ -186,5 +187,193 @@ describe('the second start in the background', () => {
     expect(await retryDetached({ home, profile: PROFILE, output }, launch)).toBe(EXIT.ok)
     expect(seen).toHaveLength(2)
     expect(printed.join('')).toMatch(/^Delorun left a change out but could not read which: .*log\.json is not a record Delorun wrote: it is not JSON\.\n$/)
+  })
+})
+
+/** A process id no process has: above Linux's and macOS's largest. */
+const ENDED = 999_999_999
+
+/**
+ * Write the record of a start whose Host loads, and its exit code, as the start and its `exit` listener do.
+ * @param marker - the process, its parent, when its Host began to load and the code it ended with, if any.
+ * @param marker.pid - the process.
+ * @param marker.parent - its parent.
+ * @param marker.at - when its Host began to load.
+ * @param marker.exit - the code it ended with.
+ */
+async function endedStart(marker: { readonly pid: number, readonly parent?: number, readonly at?: Date, readonly exit?: number }): Promise<void> {
+  await writeBootMarker(home, PROFILE, { pid: marker.pid, parent: marker.parent ?? 1 }, marker.at ?? new Date())
+  if (marker.exit !== undefined) recordBootExit(home, PROFILE, marker.pid, marker.exit)
+}
+
+/**
+ * @param child - the process that started the start, when this process did.
+ * @returns what the judgement left out, if anything.
+ */
+function judged(child?: Parameters<typeof leaveOutEndedBoot>[0]['child']): ReturnType<typeof leaveOutEndedBoot> {
+  return leaveOutEndedBoot({ home, profile: PROFILE, warn: (what, error) => { warnings.push(`${what}: ${String(error)}`) }, child })
+}
+
+/** The failure recorded for a start that ended with code 1 while its Host loaded. */
+const ENDED_FAILURE = 'Delorun ended with exit code 1 while it loaded its plugins'
+
+describe('a start that ended while its Host loaded (#276)', () => {
+  it('counts an exit as a failure unless it is success, a change already left out, or a signal the home process answers', () => {
+    expect([1, 2, 3, 9, 137].map(failedWhileLoading)).toEqual([true, true, true, true, true])
+    expect([EXIT.ok, EXIT.changeLeftOut, 130].map(failedWhileLoading)).toEqual([false, false, false])
+    expect(endedWhileLoading(1)).toBe(ENDED_FAILURE)
+  })
+
+  it('is judged by the process that started it only when the record names its child, came after it, and holds the code it saw', async () => {
+    await profileWithAppliedChange()
+    const since = new Date(Date.now() - 1000)
+    await endedStart({ pid: 4242, parent: 4241, exit: 1 })
+    // Another process's record, one written before this child was started, and one with another code are not this child's.
+    await expect(judged({ pid: 9999, since, code: 1 })).resolves.toBeUndefined()
+    await expect(judged({ pid: 4242, since: new Date(Date.now() + 60_000), code: 1 })).resolves.toBeUndefined()
+    await expect(judged({ pid: 4242, since, code: 3 })).resolves.toBeUndefined()
+    expect((await readChangeLog(home, PROFILE)).entries).toEqual([APPLIED])
+    expect(await readBootMarker(home, PROFILE)).toMatchObject({ pid: 4242, exit: 1 })
+    // The signed installation that handed off is named as the record's parent.
+    expect(await judged({ pid: 4241, since, code: 1 })).toMatchObject({ id: ID, state: 'left-out-at-start', decidedFrom: 'start', leftOut: { failure: ENDED_FAILURE } })
+    await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
+  })
+
+  it('is judged by a later start only when its process no longer runs and no start booted after it', async () => {
+    await profileWithAppliedChange()
+    const profileDir = profileDirectory(home, PROFILE)
+    // A process that runs, a record from the future, and a record older than the last recorded boot are not judged.
+    await endedStart({ pid: process.pid, exit: 1 })
+    await expect(judged()).resolves.toBeUndefined()
+    await endedStart({ pid: ENDED, at: new Date(Date.now() + 60_000), exit: 1 })
+    await expect(judged()).resolves.toBeUndefined()
+    const booted = new Date(Date.now() - 30_000)
+    await writeBootRecord({ home, profile: PROFILE, profileDir, rows: [], now: () => booted })
+    await endedStart({ pid: ENDED, at: new Date(booted.getTime() - 30_000), exit: 1 })
+    await expect(judged()).resolves.toBeUndefined()
+    // Nor is a start that may still be loading, with no code.
+    await endedStart({ pid: ENDED })
+    await expect(judged()).resolves.toBeUndefined()
+    expect((await readChangeLog(home, PROFILE)).entries).toEqual([APPLIED])
+    expect(await readBootMarker(home, PROFILE)).toMatchObject({ pid: ENDED })
+
+    // A start that ended with success or a signal's code leaves nothing out, and its record goes.
+    for (const code of [EXIT.ok, 130, EXIT.changeLeftOut]) {
+      await endedStart({ pid: ENDED, exit: code })
+      await expect(judged()).resolves.toBeUndefined()
+      await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
+    }
+    await endedStart({ pid: ENDED, exit: 1 })
+    expect(await judged()).toMatchObject({ id: ID, state: 'left-out-at-start', leftOut: { failure: ENDED_FAILURE } })
+    expect(warnings).toEqual([])
+  })
+
+  it('leaves out at most the newest change decided before a forged record, once, with the words, and no more for a second', async () => {
+    await profileWithAppliedChange()
+    // A change decided after the record did not run in the start it names.
+    await endedStart({ pid: ENDED, at: new Date(Date.parse(APPLIED.decidedAt!) - 1000), exit: 1 })
+    await expect(judged()).resolves.toBeUndefined()
+    await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
+
+    // A plugin writes a record of an ended start: the next start leaves the newest change out and names it.
+    await endedStart({ pid: ENDED, exit: 1 })
+    const first = retryOf()
+    await first.afterEndedBoot()
+    expect(first.role).toBe('retry')
+    expect(printed.join('')).toBe(`Delorun did not start with your latest change to plug (${ID}): ${ENDED_FAILURE}.\nIt starts without it now; your files are unchanged.\nTo try it again: delorun changes apply ${ID}. To undo it: delorun changes undo ${ID}.\n`)
+    // That start runs as the second start: it records no load of its own.
+    await first.beforeBoot()
+    await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
+
+    // It writes another, at every start: nothing more is left out, since the newest decision is the change left out.
+    printed.length = 0
+    for (let start = 0; start < 3; start += 1) {
+      await endedStart({ pid: ENDED, exit: 1 })
+      const next = retryOf()
+      await next.afterEndedBoot()
+      expect(next.role).toBe('first')
+    }
+    expect(printed).toEqual([])
+    expect((await readChangeLog(home, PROFILE)).entries).toEqual([expect.objectContaining({ id: ID, state: 'left-out-at-start' })])
+  })
+
+  it('records that the Host loads only in a fresh first start, and the exit code only while the record names the process', async () => {
+    const listeners: Array<(code: number) => void> = []
+    const first = startRetry({ home, profile: PROFILE, env: {}, successor: false, output, logger, onExit: (listener) => { listeners.push(listener) } })
+    await first.beforeBoot()
+    await first.beforeBoot()
+    expect(listeners).toHaveLength(1)
+    expect(await readBootMarker(home, PROFILE)).toEqual({ schema: 'delorun.changes-booting/1', pid: process.pid, parent: process.ppid, at: expect.any(String) })
+    await first.afterBoot()
+    await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
+    // Once the start has judged its boot, an exit records nothing.
+    listeners[0]!(1)
+    await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
+    await first.beforeBoot()
+    listeners[0]!(1)
+    expect(await readBootMarker(home, PROFILE)).toMatchObject({ pid: process.pid, exit: 1 })
+    // A second code does not replace the first, and another process's exit records nothing.
+    listeners[0]!(7)
+    recordBootExit(home, PROFILE, process.pid + 1, 9)
+    expect(await readBootMarker(home, PROFILE)).toMatchObject({ pid: process.pid, exit: 1 })
+
+    for (const retry of [retryOf({ [CHANGES_RETRY_ENV]: '1' }), retryOf({}, true)]) {
+      await first.afterBoot()
+      await retry.beforeBoot()
+      await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
+    }
+  })
+
+  it('is judged by the signed installation after the composed tree\'s start, in the terminal only and once', async () => {
+    await profileWithAppliedChange()
+    const since = new Date(Date.now() - 1000)
+    await endedStart({ pid: 4243, parent: process.pid, exit: 1 })
+    const request = { home, profile: PROFILE, env: { HOME: '/home/person' }, output, runtime: () => undefined }
+    for (const [env, code] of [[{ [CHANGES_RETRY_ENV]: '1' }, 1], [{ [CHANGES_STARTER_ENV]: 'detached' }, 1], [{}, EXIT.ok], [{}, 130], [{}, undefined]] as const) {
+      await expect(retryEndedHandOff({ ...request, env }, code, since)).resolves.toBeUndefined()
+    }
+    expect(printed).toEqual([])
+    expect(await retryEndedHandOff(request, 1, since)).toEqual({ HOME: '/home/person', [CHANGES_RETRY_ENV]: '1' })
+    expect(printed.join('')).toContain(`Delorun did not start with your latest change to plug (${ID}): ${ENDED_FAILURE}.`)
+  })
+})
+
+describe('a background start whose home process ended while its Host loaded (#276)', () => {
+  const fact: LeftOutFact = { id: ID, plugin: 'plug', kind: 'plugin-edit', at: '2026-11-30T12:00:00.000Z', failure: ENDED_FAILURE }
+  const words = `Delorun did not start with your latest change to plug (${ID}): ${ENDED_FAILURE}.\nIt starts without it now; your files are unchanged.\nTo try it again: delorun changes apply ${ID}. To undo it: delorun changes undo ${ID}.\n`
+
+  it('judges an earlier start first, and then starts as the second start', async () => {
+    const outcomes: DetachedOutcome[] = [{ kind: 'running' }]
+    const seen: Readonly<Record<string, string>>[] = []
+    const judge = vi.fn((_child?: unknown) => Promise.resolve(seen.length === 0 ? fact : undefined))
+    expect(await retryDetached({ home, profile: PROFILE, output }, (variables) => { seen.push(variables); return Promise.resolve(outcomes[seen.length - 1]!) }, judge)).toBe(EXIT.ok)
+    expect(judge).toHaveBeenCalledExactlyOnceWith()
+    expect(seen).toEqual([{ [CHANGES_STARTER_ENV]: 'detached', [CHANGES_RETRY_ENV]: '1' }])
+    expect(printed.join('')).toBe(words)
+  })
+
+  it('judges its own child after it exited, and prints the failed start\'s words only when it leaves nothing out', async () => {
+    const started = { pid: 4244, since: new Date() }
+    const exited: DetachedOutcome = { kind: 'exited', code: 1, report: 'delorun start: Delorun did not start.\n', started }
+    const judge = vi.fn((child?: unknown) => Promise.resolve(child === undefined ? undefined : fact))
+    let seen: Readonly<Record<string, string>>[] = []
+    const launch = (outcomes: readonly DetachedOutcome[]) => (variables: Readonly<Record<string, string>>): Promise<DetachedOutcome> => { seen.push(variables); return Promise.resolve(outcomes[seen.length - 1]!) }
+    expect(await retryDetached({ home, profile: PROFILE, output }, launch([exited, { kind: 'running' }]), judge)).toBe(EXIT.ok)
+    expect(judge.mock.calls).toEqual([[], [{ ...started, code: 1 }]])
+    expect(seen).toEqual([{ [CHANGES_STARTER_ENV]: 'detached' }, { [CHANGES_STARTER_ENV]: 'detached', [CHANGES_RETRY_ENV]: '1' }])
+    expect(printed.join('')).toBe(words)
+
+    // The second start fails too: its words, then the safe-mode line.
+    printed.length = 0
+    seen = []
+    expect(await retryDetached({ home, profile: PROFILE, output }, launch([exited, exited]), judge)).toBe(EXIT.failed)
+    expect(printed.join('')).toBe(`${words}delorun start: Delorun did not start.\n${SECOND_FAILURE_LINE}\n`)
+
+    // Nothing to leave out: the failed start's words, and no second start.
+    printed.length = 0
+    seen = []
+    expect(await retryDetached({ home, profile: PROFILE, output }, launch([exited]), () => Promise.resolve(undefined))).toBe(EXIT.failed)
+    expect(seen).toHaveLength(1)
+    expect(printed).toEqual(['delorun start: Delorun did not start.\n'])
   })
 })

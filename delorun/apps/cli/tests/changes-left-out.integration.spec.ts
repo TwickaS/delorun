@@ -4,6 +4,8 @@
  * and the child process of the second start replaced by a second start in this process. The child process itself is
  * started for real by {@link relaunchForeground}'s spec at the end.
  */
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -12,6 +14,7 @@ import type { RunProfileOptions } from '@deepseek-ai/dsh/profile-boot'
 import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import { activeDirectory, applyChange, attestTerminal, enforceApprovedContent, listChanges, readChangeLog, setProtection, type ChangeEntry } from '@delorun/changes'
 import { isCarriedPackage } from '../src/changes/start.ts'
+import { readBootMarker, recordBootExit, writeBootMarker } from '../src/changes/boot-marker.ts'
 import { CHANGES_RETRY_ENV, relaunchForeground, SECOND_FAILURE_LINE } from '../src/changes/retry.ts'
 import type { CommandContext } from '../src/command.ts'
 import { NO_APPROVED_CONTENT } from '../src/compose.ts'
@@ -226,6 +229,89 @@ describe('a start that fails right after a change', { timeout: 120_000 }, () => 
     const failing = breakingDependencies(['plug'], () => true)
     await expect(startForeground(request(), failing.dependencies)).rejects.toThrow('failed to start: SyntaxError')
     expect(failing.runs.relaunches).toHaveLength(0)
+  })
+})
+
+/** The repository's root, where `tsx` resolves. */
+const REPOSITORY = join(import.meta.dirname, '../../../..')
+
+/** A fresh first start whose process ends while its Host loads, as a plugin that calls `process.exit` makes it. */
+const ENDS_WHILE_LOADING = join(import.meta.dirname, 'fixtures/ends-while-loading.ts')
+
+/**
+ * Run a start of the CLI profile in its own process that ends with this code while its Host loads.
+ * @param code - the exit code.
+ * @returns the process id it had.
+ */
+async function startEndingWhileLoading(code: number): Promise<number> {
+  const child = spawn(process.execPath, ['--import', 'tsx/esm', ENDS_WHILE_LOADING, delorunHome, PROFILE, String(code)], { cwd: REPOSITORY, stdio: ['ignore', 'ignore', 'pipe'] })
+  let errors = ''
+  child.stderr.on('data', (chunk: Buffer) => { errors += chunk.toString('utf8') })
+  const [exit] = await once(child, 'exit') as [number | null]
+  expect(exit, errors).toBe(code)
+  return child.pid!
+}
+
+/** A process id no process has: above Linux's and macOS's largest. */
+const NO_PROCESS = 999_999_999
+
+describe('a start whose process ended while its Host loaded (#276, stage 1 breakages fault plugin-exit-linked)', { timeout: 120_000 }, () => {
+  it('is left out by the next start, which names it and loads without it', async () => {
+    // Plant: a linked plugin whose new content ends the process as it is imported.
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { exits } = await linkedPlugins('exits')
+    const change = await applyEdit(exits!, new Date())
+    stdout.length = 0
+    stderr.length = 0
+    const pid = await startEndingWhileLoading(1)
+    // Check: the start's record names the process that ended, and the code its exit listener saw.
+    expect(await readBootMarker(delorunHome, PROFILE)).toMatchObject({ pid, exit: 1 })
+    expect((await readChangeLog(delorunHome, PROFILE)).entries.find(entry => entry.id === change.id)?.state).toBe('applied')
+
+    // The next start judges it before its pre-start steps, so its Host loads the content from before the change.
+    const { dependencies, runs } = breakingDependencies(['exits'])
+    expect(await startForeground(request(), dependencies)).toBeUndefined()
+    expect(runs.boots).toEqual([{ exits: 'export default "one"\n' }])
+    expect(runs.relaunches).toHaveLength(0)
+    const failure = 'Delorun ended with exit code 1 while it loaded its plugins'
+    expect(stderr.join('')).toContain(`Delorun did not start with your latest change to exits (${change.id}): ${failure}.\nIt starts without it now; your files are unchanged.\n`)
+    expect((await readChangeLog(delorunHome, PROFILE)).entries.find(entry => entry.id === change.id)).toMatchObject({ state: 'left-out-at-start', decidedFrom: 'start', leftOut: { failure } })
+    await expect(readBootMarker(delorunHome, PROFILE)).resolves.toBeUndefined()
+    // Undo: the person's folder still holds the change.
+    expect(readFileSync(join(exits!, 'index.js'), 'utf8')).toBe('export default "two"\n')
+  })
+
+  it('leaves nothing more out for a forged record, for one naming a process that runs, or for a start ended by success', async () => {
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { exits } = await linkedPlugins('exits')
+    const change = await applyEdit(exits!, new Date())
+    stderr.length = 0
+    // A start that ended with success leaves nothing out, and a record naming this process, which runs, is not a start
+    // that ended.
+    const records = [async () => { await startEndingWhileLoading(0) }, async () => {
+      await writeBootMarker(delorunHome, PROFILE, { pid: process.pid, parent: process.ppid }, new Date())
+      recordBootExit(delorunHome, PROFILE, process.pid, 1)
+    }]
+    for (const record of records) {
+      await record()
+      const plain = breakingDependencies(['exits'], () => false)
+      expect(await startForeground(request(), plain.dependencies)).toBeUndefined()
+      expect(plain.runs.boots).toEqual([{ exits: 'export default "two"\n' }])
+      rmSync(join(delorunHome, 'run', PROFILE, 'home.lock'), { force: true })
+    }
+    expect(stderr.join('')).not.toContain('Delorun did not start with')
+
+    // A plugin forges the record of an ended start, at every start: the newest change is left out once, and named.
+    for (let start = 0; start < 3; start += 1) {
+      await writeBootMarker(delorunHome, PROFILE, { pid: NO_PROCESS, parent: 1 }, new Date())
+      recordBootExit(delorunHome, PROFILE, NO_PROCESS, 1)
+      const forged = breakingDependencies(['exits'], () => false)
+      expect(await startForeground(request(), forged.dependencies)).toBeUndefined()
+      expect(forged.runs.boots).toEqual([{ exits: 'export default "one"\n' }])
+      rmSync(join(delorunHome, 'run', PROFILE, 'home.lock'), { force: true })
+    }
+    expect(stderr.join('').split(`Delorun did not start with your latest change to exits (${change.id})`)).toHaveLength(2)
+    expect((await readChangeLog(delorunHome, PROFILE)).entries.filter(entry => entry.state === 'left-out-at-start').map(entry => entry.id)).toEqual([change.id])
   })
 })
 
