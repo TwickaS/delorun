@@ -2,7 +2,7 @@
 
 ## Maintainers
 
-Delorun is its own product, and it has one maintainer, called the owner in Delorun's [charter](CHARTER.md). The owner holds the release keys, signs and publishes every release, and answers the support address. The owner handles reports under the [Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). [CODEOWNERS](.github/CODEOWNERS) names the owner's account for the paths that only the owner merges, so GitHub asks for the owner's review on a pull request that touches one.
+Delorun is its own product, and it has one maintainer, called the owner in Delorun's [charter](CHARTER.md). The owner holds the release keys, signs and publishes every release, and answers the support address. The owner handles reports under the [Code of Conduct](CODE_OF_CONDUCT.md) and the [security policy](SECURITY.md). [CODEOWNERS](.github/CODEOWNERS) names the owner's account for the paths that only the owner merges, so GitHub requests the owner's review on a pull request that touches one. The review becomes a condition of merging only once branch protection requires code-owner review, which `main` does not yet.
 
 ## What only the owner does
 
