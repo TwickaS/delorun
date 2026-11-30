@@ -198,7 +198,7 @@
       "path": "native/system/packages/entry/src/main.c",
       "class": "security",
       "reason": "Protected home (C1), review of #66: `landlock-run` opens every grant root with `openat2(RESOLVE_NO_SYMLINKS)` instead of `open(O_PATH)`, so a grant path swapped for a symbolic link between the caller's check and the launch fails the run (exit 125, `cannot open rule path`) instead of granting the link's target; the review won a write grant on the home in 1 of 52 races without it. `struct open_how` and the flag are defined locally, as the Landlock UAPI is. Callers must pass resolved paths; sandbox-local does. Stricter only; the CLI contract changes, so the native package family moves to 0.2.0 with a release note (lead decision on #66). Review of #66: takes `struct open_how` and `RESOLVE_NO_SYMLINKS` from <linux/openat2.h> when the toolchain has it and defines them otherwise, guarded. Lead verdict (2026-11-11): kept; grant roots open through openat2 with RESOLVE_NO_SYMLINKS, so a link anywhere in the path stops the command with 125 before it starts; a host whose seccomp blocks openat2 refuses every confined command, which fails closed.",
-      "sha256": "d939cf1642f8e1af87c2b356535b918a668f9582e6fa9e8365595e4d83e7feb1"
+      "sha256": "0aa86aba6d4df8b2e0a80ccf74c4200b412fd9f731ee43daf021771ddbc4ff97"
     },
     {
       "path": "native/system/packages/linux-arm64/package.json",
@@ -3721,6 +3721,12 @@
       "class": "generic-fix",
       "feature": "flock-host-addon",
       "reason": "The addon probe asked for every binary in the platform's prebuilds.json, so on a Linux host without musl-gcc, where build:native-system makes only the glibc addon, the flock addon always looked missing. It now checks only the addon the flock entry loads on this host: bin/system.node on macOS, and the glibc or musl bin/<libc>/system.node by the running Node's libc on Linux. The build fallback ran npm_execpath through Node, which fails when it is pnpm's standalone executable; it now runs it through the shared pnpm invocation helper, Node for a .js, .cjs or .mjs entry and the file itself otherwise, and names npm_execpath when neither starts. Offer upstream."
+    },
+    {
+      "path": "native/system/test/fixtures/net-probe.c",
+      "class": "delorun-feature",
+      "feature": "build-sandbox",
+      "reason": "The one-operation network and process probe `launcher-network.test.js` builds and runs under `landlock-run` (TCP, UDP, SCTP, MPTCP, vsock, netlink sock_diag, io_uring, the i386 entry, abstract sockets, signals). Stage 2 sandbox groundwork under L388 (proto/sandbox-copyback, not merged)."
     }
   ],
   "retired": []

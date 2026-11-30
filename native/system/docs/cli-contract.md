@@ -5,7 +5,7 @@ This file pins the launcher's externally observable behavior — the cross-repo 
 ## Invocation grammar
 
 ```text
-landlock-run [--ro <path>]... [--rw <path>]... -- <argv>...
+landlock-run [--ro <path>]... [--rw <path>]... [<network option>]... -- <argv>...
 landlock-run --probe
 ```
 
@@ -14,9 +14,13 @@ landlock-run --probe
 - Everything not granted is denied — Landlock rulesets are allow-lists.
 - A grant on a non-directory keeps only its file-compatible access bits (this is how a `--rw /dev/null` grant works).
 - Each grant path must be absolute or relative to the launcher's working directory with no symbolic link in any component, the last included: the launcher opens it with `openat2(RESOLVE_NO_SYMLINKS)` and refuses one that names a link (exit `125`, `cannot open rule path`). A caller resolves its grants first; a path swapped for a link after that check makes the run fail instead of granting the link's target.
+- Network options (prototype on `proto/sandbox-copyback` under the lead's decision L388, not yet released; a call without them behaves as before):
+  - `--connect-port <n>` / `--bind-port <n>` (repeatable, 1 to 65535): allow TCP connect or bind to that port. Either one makes every other TCP connect and bind refused (`EACCES`).
+  - `--no-tcp`: govern TCP with only the listed ports (none when none are listed). Landlock's TCP rules need ABI 4; on an older kernel the launcher exits `125` with `TCP port rules need Landlock ABI 4` rather than run with the network open.
 - `--`: mandatory separator; everything after it is the command argv, exec'd via `execvp` with the launcher's environment unchanged.
 - `--probe`: mutually exclusive with grants and a command.
 - No other flags, no environment-variable inputs.
+- These options are additive to the released contract above; releasing them needs the version bump and release note this file asks for.
 
 ## Exit codes
 

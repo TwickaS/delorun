@@ -12,8 +12,15 @@
  *
  * CLI contract (mirrors the `bwrap` runner argv shape the executor wraps):
  *
- *   landlock-run [--ro <path>]... [--rw <path>]... -- <argv>...
+ *   landlock-run [--ro <path>]... [--rw <path>]... [network options] -- <argv>...
  *   landlock-run --probe
+ *
+ * Network options (stage 2 `sandbox` groundwork under L388, proto/sandbox-copyback; additive, so a call without
+ * them behaves exactly as before):
+ *   --connect-port <n>  allow TCP connect to port n (repeatable); implies --no-tcp for every other port
+ *   --bind-port <n>     allow TCP bind to port n (repeatable); implies --no-tcp for every other port
+ *   --no-tcp            govern TCP connect and bind: only listed ports (none if none listed). Needs Landlock ABI 4;
+ *                       an older kernel fails closed
  *
  * `--ro` grants read+execute beneath the path; `--rw` grants full filesystem
  * access beneath the path. Everything else is denied (Landlock is an
@@ -57,7 +64,17 @@
  */
 struct landlock_ruleset_attr {
   uint64_t handled_access_fs;
+  uint64_t handled_access_net; /* ABI 4 */
 };
+
+struct landlock_net_port_attr {
+  uint64_t allowed_access;
+  uint64_t port;
+};
+
+#define LANDLOCK_RULE_NET_PORT 2
+#define LL_NET_BIND_TCP    (UINT64_C(1) << 0) /* ABI 4 */
+#define LL_NET_CONNECT_TCP (UINT64_C(1) << 1)
 
 struct landlock_path_beneath_attr {
   uint64_t allowed_access;
@@ -165,7 +182,25 @@ struct cli {
   const char **rw;
   size_t rw_count;
   char **command; /* NULL-terminated tail of main's argv */
+  uint16_t *connect_ports;
+  size_t connect_count;
+  uint16_t *bind_ports;
+  size_t bind_count;
+  int no_tcp;
 };
+
+/* A TCP port: decimal, 1 to 65535, nothing else. */
+static int parse_port(const char *text, uint16_t *port) {
+  if (text == NULL || *text == '\0' || strlen(text) > 5) return -1;
+  unsigned long value = 0;
+  for (const char *c = text; *c != '\0'; c++) {
+    if (*c < '0' || *c > '9') return -1;
+    value = value * 10 + (unsigned long)(*c - '0');
+  }
+  if (value < 1 || value > 65535) return -1;
+  *port = (uint16_t)value;
+  return 0;
+}
 
 /*
  * Hand-rolled argv parsing — four flags do not justify a parsing library.
@@ -175,7 +210,9 @@ static int parse(int argc, char **argv, struct cli *cli) {
   /* argc bounds each grant list; the launcher execs or exits, so no free. */
   cli->ro = calloc(argc > 0 ? (size_t)argc : 1, sizeof *cli->ro);
   cli->rw = calloc(argc > 0 ? (size_t)argc : 1, sizeof *cli->rw);
-  if (cli->ro == NULL || cli->rw == NULL) return fail("out of memory", NULL);
+  cli->connect_ports = calloc(argc > 0 ? (size_t)argc : 1, sizeof *cli->connect_ports);
+  cli->bind_ports = calloc(argc > 0 ? (size_t)argc : 1, sizeof *cli->bind_ports);
+  if (cli->ro == NULL || cli->rw == NULL || cli->connect_ports == NULL || cli->bind_ports == NULL) return fail("out of memory", NULL);
 
   int index = 1;
   while (index < argc) {
@@ -196,6 +233,21 @@ static int parse(int argc, char **argv, struct cli *cli) {
         cli->rw[cli->rw_count++] = argv[index + 1];
       }
       index += 2;
+    } else if (strcmp(arg, "--connect-port") == 0 || strcmp(arg, "--bind-port") == 0) {
+      uint16_t port = 0;
+      if (index + 1 >= argc || parse_port(argv[index + 1], &port) != 0) {
+        return fail_usage(arg, " requires a port from 1 to 65535");
+      }
+      if (strcmp(arg, "--connect-port") == 0) {
+        cli->connect_ports[cli->connect_count++] = port;
+      } else {
+        cli->bind_ports[cli->bind_count++] = port;
+      }
+      cli->no_tcp = 1;
+      index += 2;
+    } else if (strcmp(arg, "--no-tcp") == 0) {
+      cli->no_tcp = 1;
+      index += 1;
     } else if (strcmp(arg, "--") == 0) {
       cli->command = &argv[index + 1];
       break;
@@ -267,9 +319,32 @@ static int restrict_self(const struct cli *cli, int *partial) {
   *partial = abi < MAX_ABI;
   uint64_t handled = fs_mask_for_abi(abi < MAX_ABI ? abi : MAX_ABI);
 
+  /* The attribute grows with the ABI; pass only the part a request needs, so a plain filesystem run still works on
+   * every Landlock kernel. */
   struct landlock_ruleset_attr attr = { .handled_access_fs = handled };
-  int ruleset_fd = (int)syscall(__NR_landlock_create_ruleset, &attr, sizeof attr, 0);
+  size_t attr_size = sizeof attr.handled_access_fs;
+  if (cli->no_tcp) {
+    if (abi < 4) {
+      char detail[64];
+      snprintf(detail, sizeof detail, "the kernel has Landlock ABI %ld", abi);
+      return fail("TCP port rules need Landlock ABI 4", detail);
+    }
+    attr.handled_access_net = LL_NET_BIND_TCP | LL_NET_CONNECT_TCP;
+    attr_size = sizeof attr;
+  }
+  int ruleset_fd = (int)syscall(__NR_landlock_create_ruleset, &attr, attr_size, 0);
   if (ruleset_fd < 0) return fail("landlock ruleset error", strerror(errno));
+
+  for (size_t i = 0; i < cli->connect_count + cli->bind_count; i++) {
+    int connect = i < cli->connect_count;
+    struct landlock_net_port_attr port = {
+      .allowed_access = connect ? LL_NET_CONNECT_TCP : LL_NET_BIND_TCP,
+      .port = connect ? cli->connect_ports[i] : cli->bind_ports[i - cli->connect_count],
+    };
+    if (syscall(__NR_landlock_add_rule, ruleset_fd, LANDLOCK_RULE_NET_PORT, &port, 0) != 0) {
+      return fail("landlock ruleset error", strerror(errno));
+    }
+  }
 
   const uint64_t read_side = LL_FS_EXECUTE | LL_FS_READ_FILE | LL_FS_READ_DIR;
   for (size_t i = 0; i < cli->ro_count; i++) {
