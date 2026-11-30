@@ -109,7 +109,7 @@ CLI 提供 `dsh plugin --profile <profile> version-exemptions`、`allow-version 
 | `detailNpmFileSources` | `['jsdelivr', 'unpkg', 'npmmirror']` | 读取当前安装提供、尚未安装的组合包时按顺序使用的 npm 文件 CDN；一次读取的 `npmFileSources` 把其中列出的 CDN 移到最前。 |
 | `protectedPlugins` | `[]` | 与管理组件一样受保护的插件模块名，以 `management-required` 拒绝：任何插件开关、设置修改、组合包选择或安装、撤销或恢复，都不得停用、改配置、替换或删除其中某个模块的行，不得添加其中某个模块的行，也不得把其 id 给另一行，判断依据是改动前后 profile 组合后的行；携带此类行的组合包或提供此类模块的包既不能取消选择也不能移除，不安装或恢复提供此类模块的包，任何撤销、恢复或吊销都不会去掉此类包或管理组合包的版本豁免。这些名称追加到内置列表；针对其中某个名称的拒绝带有指明它的 `diagnostic`，工具的 `nextStep` 随后说明该 profile 保护它。Delorun 的 `@delorun/bundle-local` 设置其同意与防护插件、更新闸门、更新检查、插件安装检查，以及 `dsh-sandbox-local` 和 `dsh-sandbox-policy`。 |
 
-`plugin_manager` 工具（`@deepseek-ai/dsh-plugin-manager/tools`）有两个自己的选项。每个选项都是 Delorun 合约 C16 中的一个开关，开关名写在其所在行。两者默认关闭，即它们的对等值，因此工具的描述、参数与审批都与上游相同；标准和 Creator agent 预设设置 `readActionsExempt`，没有任何交付的行设置 `profileHistory`。
+`plugin_manager` 工具（`@deepseek-ai/dsh-plugin-manager/tools`）有两个自己的选项。每个选项都是 Delorun 合约 C16 中的一个开关，开关名写在其所在行。两者默认关闭，即它们的对等值，因此工具的描述、参数与审批都与上游相同；`standard` 与 `cordis` agent 预设设置 `readActionsExempt`，没有任何交付的行设置 `profileHistory`。
 
 | 字段 | 默认值 | 含义 |
 |---|---|---|

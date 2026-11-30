@@ -43,7 +43,7 @@
 - `src/docker-engine.ts` 判断 Docker 引擎是否为 rootless，供发布的原生构建与兼容性测试台使用。
 - `src/issues/` 把维护者撰写的任务转为 GitHub Issue，证明任务是真实的并处理认领：`task.ts` 包含字段、规则与 Issue 正文，`references.ts` 包含任务可以携带的链接与路径，`labels.ts` 包含标签文件，`verify.ts` 包含证明，`claims.ts` 包含认领及其失效，`settings.ts` 包含所有者与失效时长，`gh.ts` 包含 `gh` 调用，`issues.ts` 为命令行。
 - `src/stack/` 是远程访问与登录测试所用的替身栈：`certificates.ts`（测试授权机构、证书与请求）、`loopback.ts`（回环 HTTPS 服务器与客户端）、`network-guard.ts`、`oidc-provider.ts`、`acme.ts` 与 `caa.ts`、`certificate-transparency.ts`，以及 `index.ts`，后者把它们一并启动；下文的替身栈一节描述它们。
-- `tests/` 包含测试规范。台账规则在临时 git 仓库中运行，`ledger-merge.integration.spec.ts` 还在其中让分支经由合并驱动完成变基。`rehearse/` 在临时目录中构建一个上游仓库及其 fork，并在二者之间预演合并。门禁规范在临时树中为每个门禁植入一处违规，文档规范则在植入违规的 fixture 树上运行上游脚本。`checks.spec.ts` 与 `checks-cache.spec.ts` 覆盖运行器的选择、层级、预算、通过缓存与 `--plan`。`parity/` 在真实仓库与植入违规的 fixture 上覆盖对等检查，并以植入的覆盖层运行上游的 headless 适配器。`stack/` 像 home 那样驱动每个替身，并配有规范端的 ACME 客户端（`acme-client.ts`）与 C14 的依赖方检查（`c14-relying-party.ts`），还在网络守卫下运行整个栈。
+- `tests/` 包含测试规范。台账规则在临时 git 仓库中运行，`ledger-merge.integration.spec.ts` 还在其中让分支经由合并驱动完成变基。`rehearse/` 在临时目录中构建一个上游仓库及其 fork，并在二者之间预演合并。门禁规范在临时树中为每个门禁植入一处违规，文档规范则在植入违规的 fixture 树上运行上游脚本。`checks.spec.ts` 与 `checks-cache.spec.ts` 覆盖运行器的选择、层级、预算、通过缓存与 `--plan`。`stack/` 像 home 那样驱动每个替身，并配有规范端的 ACME 客户端（`acme-client.ts`）与 C14 的依赖方检查（`c14-relying-party.ts`），还在网络守卫下运行整个栈。
 
 <a id="the-divergence-ledger"></a>
 ## 差异台账
