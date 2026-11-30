@@ -20,8 +20,9 @@
  * rerun once on the same candidate, the ones that pass are reported flaky, and the rest are attributed to lanes by rerunning
  * only them on candidates without some lanes (`attribute.ts`); the candidate is then rebuilt without the faulted lanes and
  * gated again. Every step's outcome is recorded in `<git common dir>/delorun-batch/<id>/state.json` before the next starts, and
- * the reports are written beside it (`report.ts`). The only process that can change the remote is the push, and every
- * process passes through the guard in `process.ts`.
+ * the reports are written beside it (`report.ts`). The only processes that can change the remote are the push to the trunk
+ * and, under `--land-prs`, the lease-guarded lane push and the squash merge; every process passes through a guard in
+ * `process.ts`.
  *
  * @module @delorun/tools/batch
  */

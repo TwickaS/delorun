@@ -205,6 +205,8 @@ export interface FakePull {
   readonly number: number
   readonly branch: string
   state: 'OPEN' | 'MERGED'
+  /** The branch it targets; `main` when not given. */
+  readonly base?: string
 }
 
 /** The stand-in GitHub: pull requests over the sandbox's bare remote, and what was asked of it. */
@@ -216,6 +218,8 @@ export interface FakeGitHub {
   unknown?: number
   /** Runs before each `gh pr view`, such as another integrator moving the trunk. */
   readonly beforeView?: () => void
+  /** Throw once after a merge is made, as an interruption before the batch records it would. */
+  interruptAfterMerge?: boolean
 }
 
 /**
@@ -247,7 +251,7 @@ function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[
   const pull = github.pulls.find(candidate => String(candidate.number) === args[2])
   if (args[1] === 'list') {
     const branch = args[args.indexOf('--head') + 1]
-    return ok(github.pulls.filter(each => each.branch === branch && each.state === 'OPEN').map(each => ({ number: each.number, headRefName: each.branch, headRefOid: head(each) })))
+    return ok(github.pulls.filter(each => each.branch === branch && each.state === 'OPEN').map(each => ({ number: each.number, headRefName: each.branch, headRefOid: head(each), baseRefName: each.base ?? 'main' })))
   }
   if (pull === undefined) return { status: 1, stdout: '', stderr: `no pull request ${args[2] ?? ''}` }
   if (args[1] === 'view') {
@@ -265,6 +269,10 @@ function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[
   const commit = execFileSync('git', ['commit-tree', result.tree, '-p', 'main', '-m', message], { cwd: remote, env: { ...gitEnv(), GIT_AUTHOR_NAME: 'GitHub', GIT_AUTHOR_EMAIL: 'noreply@github.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' }, encoding: 'utf8', timeout: 30_000 }).trim()
   inRemote(remote, ['update-ref', 'refs/heads/main', commit])
   pull.state = 'MERGED'
+  if (github.interruptAfterMerge === true) {
+    github.interruptAfterMerge = false
+    throw new Error('interrupted')
+  }
   return { status: 0, stdout: '', stderr: '' }
 }
 

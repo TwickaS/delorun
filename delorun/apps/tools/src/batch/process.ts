@@ -47,8 +47,8 @@ export const PAIRING = 'scripts/verify-translation-pairing.ts'
 const SHA = /^[0-9a-f]{40,64}$/
 /** A branch name the landing passes to git and GitHub: no option and no refspec syntax. */
 const BRANCH = /^[\w.][\w./-]*$/
-/** The pull request subcommands the landing uses. */
-const GITHUB_COMMANDS = ['list', 'view', 'merge']
+/** The fields a pull request listing or view asks for. */
+const JSON_FIELDS = /^[a-zA-Z]+(?:,[a-zA-Z]+)*$/
 
 /** Arguments that force a push or skip its hook, whatever the process. */
 const FORBIDDEN = new Set(['--force', '-f', '--no-verify', '--force-if-includes'])
@@ -109,9 +109,9 @@ export function childEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return Object.fromEntries(Object.entries(env).filter(([name]) => !OVERRIDES.includes(name) && !name.startsWith('GIT_CONFIG')))
 }
 
-/** The three kinds of process the batch starts, each in the repository root and through {@link assertGated}. */
 /**
  * Refuse a lane push other than a lease-guarded replacement of one lane branch, never the trunk.
+ * @param remote - the remote.
  * @param branch - the lane branch.
  * @param trunk - the trunk, which this push may not name.
  * @param commit - the commit the branch is to point at.
@@ -119,10 +119,11 @@ export function childEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
  * @param env - the push's environment.
  * @throws BatchError with code `forbidden-argument`.
  */
-export function assertLanePush(branch: string, trunk: string, commit: string, expected: string, env: NodeJS.ProcessEnv): void {
+export function assertLanePush(remote: string, branch: string, trunk: string, commit: string, expected: string, env: NodeJS.ProcessEnv): void {
   const refuse = (what: string): never => {
     throw new BatchError('forbidden-argument', `refusing to push a lane branch: ${what}`)
   }
+  if (!BRANCH.test(remote)) refuse(`${remote} is not a plain remote name`)
   if (!BRANCH.test(branch) || branch.includes('..')) refuse(`${branch} is not a plain branch name`)
   if (branch === trunk) refuse(`${branch} is the trunk, which only the merge of a pull request moves`)
   if (!SHA.test(commit) || !SHA.test(expected)) refuse('the commit and the lease must be full commit ids')
@@ -136,17 +137,19 @@ export function assertLanePush(branch: string, trunk: string, commit: string, ex
  * @throws BatchError with code `forbidden-argument`.
  */
 export function assertGitHub(args: readonly string[]): void {
-  const refuse = (what: string): never => {
-    throw new BatchError('forbidden-argument', `refusing to run gh ${args.join(' ')}: ${what}`)
-  }
-  if (args[0] !== 'pr' || !GITHUB_COMMANDS.includes(args[1] ?? '')) refuse('the landing only lists, views and merges pull requests')
-  if (args[1] === 'merge') {
-    const head = args[args.indexOf('--match-head-commit') + 1] ?? ''
-    if (!args.includes('--squash') || !args.includes('--match-head-commit') || !SHA.test(head)) refuse('a merge squashes, at a full head commit (--squash --match-head-commit <sha>)')
-    if (args.some(arg => ['--admin', '--auto', '--delete-branch', '-d'].includes(arg))) refuse('a merge takes no admin, auto or branch-deleting option')
-  }
+  const [group, command, target = '', ...rest] = args
+  const number = /^[1-9]\d*$/.test(target)
+  const shaped = group === 'pr' && (
+    (command === 'list' && args.length === 8 && args[2] === '--head' && BRANCH.test(args[3] ?? '') && args[4] === '--state' && args[5] === 'open' && args[6] === '--json' && JSON_FIELDS.test(args[7] ?? ''))
+    || (command === 'view' && number && rest.length === 2 && rest[0] === '--json' && JSON_FIELDS.test(rest[1] ?? ''))
+    || (command === 'merge' && number && rest.length === 7 && rest[0] === '--squash' && rest[1] === '--match-head-commit' && SHA.test(rest[2] ?? '') && rest[3] === '--subject' && rest[5] === '--body'))
+  if (!shaped) throw new BatchError('forbidden-argument', `refusing to run gh ${args.join(' ')}: the landing only lists a branch's open pull requests, views one, and squash-merges one at a full head commit with a subject and a body`)
 }
 
+/**
+ * The processes the batch starts, each in the repository root: git, the check runner, the push and the pairing tool through
+ * {@link assertGated}, and the landing's lane push and GitHub commands through {@link assertLanePush} and {@link assertGitHub}.
+ */
 export interface Ports {
   /**
    * Run git with both streams captured.
@@ -206,7 +209,7 @@ export function processPorts(exec: Exec, root: string, env: NodeJS.ProcessEnv): 
     checks: args => gated(TSX, [RUN_CHECKS, ...args], { cwd: root, env: inherited, output: 'show' }).status ?? 1,
     push: (remote, refspec) => gated('git', ['push', remote, refspec], { cwd: root, env: { ...inherited, DELORUN_TIER: 'merge' }, output: 'show' }),
     pushLane: ({ remote, trunk, branch, commit, expected }) => {
-      assertLanePush(branch, trunk, commit, expected, inherited)
+      assertLanePush(remote, branch, trunk, commit, expected, inherited)
       return exec('git', ['push', `--force-with-lease=refs/heads/${branch}:${expected}`, remote, `${commit}:refs/heads/${branch}`], { cwd: root, env: inherited, output: 'show' })
     },
     pairing: args => gated(TSX, [PAIRING, ...args], { cwd: root, env: inherited, output: 'capture' }),

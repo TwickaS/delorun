@@ -103,7 +103,11 @@ describe('the landing\'s doors', () => {
     ['lane', HEAD, LEASE, { LEFTHOOK: '0' }, /LEFTHOOK/],
     ['lane', HEAD, LEASE, { DELORUN_PUSH_SKIP: 'tests' }, /DELORUN_PUSH_SKIP/],
   ] as const)('refuses to push the lane branch %j', (branch, commit, expected, env, message) => {
-    expect(() => { assertLanePush(branch, 'main', commit, expected, env) }).toThrow(message)
+    expect(() => { assertLanePush('origin', branch, 'main', commit, expected, env) }).toThrow(message)
+  })
+
+  it('refuses a remote that is not a plain name', () => {
+    expect(() => { assertLanePush('--receive-pack=x', 'lane', 'main', HEAD, LEASE, {}) }).toThrow(/not a plain remote name/)
   })
 
   it('pushes one commit to a lane branch under a lease, with the hook in its default tier', () => {
@@ -134,6 +138,12 @@ describe('the landing\'s doors', () => {
     [['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--admin']],
     [['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--auto']],
     [['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--delete-branch']],
+    [['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--subject', 's', '--body', 'b', '--admin=true']],
+    [['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--subject', 's', '--admin', 'b']],
+    [['pr', 'merge', 'https://example.com/pull/12', '--squash', '--match-head-commit', HEAD, '--subject', 's', '--body', 'b']],
+    [['pr', 'view', '12', '--json', 'state', '-R', 'other/repo']],
+    [['pr', 'list', '--head', '-x', '--state', 'open', '--json', 'number']],
+    [['pr', 'list', '--head', 'fix/x', '--state', 'all', '--json', 'number']],
   ])('refuses gh %j', args => {
     expect(() => { assertGitHub(args) }).toThrow(BatchError)
   })

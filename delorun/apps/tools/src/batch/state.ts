@@ -115,8 +115,10 @@ const StepSchema = z.discriminatedUnion('kind', [
   /** The failing checks on a candidate of some lanes; `unbuildable` when a lane no longer applies without the others. */
   z.object({ kind: z.literal('trial'), lanes: z.array(z.string()), result: z.enum(['passed', 'failed', 'unbuildable']), failing: z.array(z.string()) }),
   z.object({ kind: z.literal('verdict'), verdict: VerdictSchema }),
-  /** A conflicting pull request's branch, pointed at the candidate's tree after its lane on the trunk of the time. */
+  /** A pull request's branch to be pointed at the candidate's tree after its lane on the trunk of the time, recorded before the push. */
   z.object({ kind: z.literal('lane-pushed'), lane: z.string(), pr: z.number().int().positive(), commit: Sha }),
+  /** A pull request's squash merge asked for at its head, recorded before the request. */
+  z.object({ kind: z.literal('merging'), lane: z.string(), pr: z.number().int().positive(), head: Sha }),
   /** A pull request squash-merged at its head, and the trunk commit the merge made. */
   z.object({ kind: z.literal('merged'), lane: z.string(), pr: z.number().int().positive(), head: Sha, trunk: Sha }),
 ])

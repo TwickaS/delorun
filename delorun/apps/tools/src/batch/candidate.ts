@@ -9,7 +9,7 @@
  * @module @delorun/tools/batch/candidate
  */
 import { BatchError } from './errors.ts'
-import type { Ports } from './process.ts'
+import type { Ports, ProcessRun } from './process.ts'
 import type { Application, Lane, SetAside } from './state.ts'
 
 /** Runs git in the integrator worktree. */
@@ -30,6 +30,10 @@ const PAIRING_RECORD = /\.i18n\.yaml$/
  */
 function rerecord(git: Git, pairing: Pairing, records: readonly string[]): boolean {
   for (const record of records) {
+    // Only a conflict in the record's content, with both sides present: a record one side deleted or renamed is not
+    // re-recorded.
+    const stages = new Set(lines(gitText(git, ['ls-files', '-u', '--', record])).map(line => line.split(/\s+/)[2]))
+    if (!stages.has('2') || !stages.has('3')) return false
     // Either side's record serves as the file to overwrite: `--write` records the pair as the merged documents stand. The
     // tool names a pair by any of its files.
     if (git(['checkout', '--theirs', '--', record]).status !== 0) return false
@@ -167,18 +171,23 @@ export function applyLane(git: Git, lane: Lane, pairing?: Pairing): LaneResult {
       continue
     }
     // A conflict only in pairing records, with every document merged: re-record them and finish the pick.
-    if (pairing !== undefined && conflicts.length > 0 && conflicts.every(path => PAIRING_RECORD.test(path)) && rerecord(git, pairing, conflicts)
-      && git(['-c', 'core.editor=true', 'cherry-pick', '--continue']).status === 0) {
-      commits.push({ original, applied: gitText(git, ['rev-parse', 'HEAD']).trim() })
-      for (const path of conflicts) rerecorded.add(path)
-      continue
+    let finished: ProcessRun | undefined
+    if (pairing !== undefined && conflicts.length > 0 && conflicts.every(path => PAIRING_RECORD.test(path)) && rerecord(git, pairing, conflicts)) {
+      // The commit hooks run here as for any commit; a hook that refuses sets the lane aside with its first line.
+      finished = git(['-c', 'core.editor=true', 'cherry-pick', '--continue'])
+      if (finished.status === 0) {
+        commits.push({ original, applied: gitText(git, ['rev-parse', 'HEAD']).trim() })
+        for (const path of conflicts) rerecorded.add(path)
+        continue
+      }
     }
     // The status is ignored: a pick that failed before it started leaves no cherry-pick to abort.
     git(['cherry-pick', '--abort'])
     resetTo(git, before)
+    const failed = (run: ProcessRun, what: string): SetAside => ({ kind: 'pick-failed', commit: original, detail: `${what}${lines(run.stderr)[0] ?? `exit ${String(run.status)}`}` })
     return {
       kind: 'set-aside',
-      reason: conflicts.length > 0 ? { kind: 'conflict', commit: original, paths: conflicts } : { kind: 'pick-failed', commit: original, detail: lines(pick.stderr)[0] ?? `exit ${String(pick.status)}` },
+      reason: finished !== undefined ? failed(finished, 'the pairing records were re-recorded, but git cherry-pick --continue failed: ') : conflicts.length > 0 ? { kind: 'conflict', commit: original, paths: conflicts } : failed(pick, ''),
     }
   }
   const after = gitText(git, ['rev-parse', 'HEAD']).trim()

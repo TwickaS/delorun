@@ -3,9 +3,10 @@
  * a stand-in pairing tool and a stand-in GitHub: a lane whose only conflict is a pairing record replays with the record
  * re-recorded beside a lane with a real conflict, which is set aside; a record that does not check, and a document
  * conflict, set the lane aside; `--land-prs` squash-merges the pull requests in order, pointing a conflicting one's branch
- * at the candidate's tree, and stops at a missing message, a moved lane or a trunk that moved beside the batch.
+ * at the candidate's tree, stops at a missing message, a pull request for another branch, a moved lane or a trunk that moved
+ * beside the batch, and resumes after an interrupted push or merge without repeating it.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseOptions, runBatch, type BatchOptions } from '../../src/batch/batch.ts'
@@ -13,7 +14,6 @@ import { BatchError } from '../../src/batch/errors.ts'
 import { branchOf, squashMessage } from '../../src/batch/land.ts'
 import { parseState, type BatchState } from '../../src/batch/state.ts'
 import { batchDirOf, cleanUp, depsFor, fakeExec, git, makeSandbox, pairRecord, tempDir, type FakeGitHub, type FakeOptions, type Rule, type Sandbox } from './fixtures.ts'
-import { readFileSync } from 'node:fs'
 
 afterEach(cleanUp)
 
@@ -111,6 +111,16 @@ describe('a conflict only in pairing records', () => {
     const { state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--no-land']), { pairingFails: true })
     expect(state.steps['lane:lane/b']).toEqual({ kind: 'set-aside', lane: 'lane/b', reason: { kind: 'conflict', commit: tips['lane/b'], paths: ['README.i18n.yaml'] } })
     expect(show(sandbox, state.candidate, 'README.md')).toBe(doc('one A', 'two'))
+  })
+
+  it('sets the lane aside when the trunk deleted the record it changes', { timeout: TIMEOUT }, () => {
+    const { sandbox, tips } = withPair()
+    git(sandbox.root, ['checkout', '-q', '-b', 'lane/x', 'origin/main'])
+    git(sandbox.root, ['rm', '-q', 'README.i18n.yaml'])
+    git(sandbox.root, ['commit', '-q', '-m', `chore: x${SIGNED}`], { GIT_AUTHOR_NAME: 'Lane Author', GIT_AUTHOR_EMAIL: 'lane@example.com' })
+    git(sandbox.root, ['checkout', '-q', 'main'])
+    const { state } = runIn(sandbox, parseOptions(['--lanes=lane/x,lane/b', '--no-land']))
+    expect(state.steps['lane:lane/b']).toEqual({ kind: 'set-aside', lane: 'lane/b', reason: { kind: 'conflict', commit: tips['lane/b'], paths: ['README.i18n.yaml'] } })
   })
 
   it('sets the lane aside when a document conflicts too', { timeout: TIMEOUT }, () => {
@@ -224,8 +234,67 @@ describe('landing as pull requests', () => {
     const { code, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
     expect(code).toBe(1)
     expect(state.outcome).toMatchObject({ kind: 'land-stopped', merged: [] })
-    expect(state.outcome?.kind === 'land-stopped' && state.outcome.detail).toMatch(/^#11: after its merge origin\/main at [0-9a-f]{12} does not hold the candidate's tree after lane\/a$/)
+    expect(state.outcome?.kind === 'land-stopped' && state.outcome.detail).toMatch(/^#11: origin\/main at [0-9a-f]{12} does not hold the candidate's tree before lane\/a; something landed beside the batch$/)
+    expect(github.merges).toEqual([])
+  })
+
+  it('stops before anything changes when a pull request targets another branch', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const github = openPulls(sandbox)
+    github.pulls[1] = { number: 12, branch: 'lane/b', state: 'OPEN', base: 'release' }
+    const { state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(state.outcome).toEqual({ kind: 'land-stopped', detail: '#12: it targets release, not main', merged: [] })
+    expect(github.merges).toEqual([])
+  })
+
+  it('stops when the lane branch moved before its push, after merging the lanes before it', { timeout: TIMEOUT }, () => {
+    const { sandbox, tips } = withPair()
+    const github: FakeGitHub = { ...openPulls(sandbox), beforeView: () => { git(sandbox.root, ['push', '-q', '--force', 'origin', `${tips['lane/a'] ?? ''}:refs/heads/lane/b`]) } }
+    const { state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(state.outcome).toMatchObject({ kind: 'land-stopped', merged: ['lane/a'] })
+    expect(state.outcome?.kind === 'land-stopped' && state.outcome.detail).toMatch(/^#12: pushing lane\/b was refused: /)
     expect(github.merges).toHaveLength(1)
+  })
+
+  it('resumes after an interrupted push without pushing again', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const github = openPulls(sandbox)
+    const dir = messages([11, 12])
+    expect(() => runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', dir]), { github: { fake: github, remote: sandbox.remote }, interruptAfterGit: args => args[0] === 'push' })).toThrow('interrupted')
+    const { code, fake, state } = runIn(sandbox, { kind: 'resume', id: ID }, { github: { fake: github, remote: sandbox.remote } }, 1)
+    expect(code).toBe(0)
+    expect(fake.calls.filter(call => call.args[0] === 'push')).toEqual([])
+    expect(state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
+    expect(github.merges).toHaveLength(2)
+  })
+
+  it('makes a refused push again on resume with the commit it recorded', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const github = openPulls(sandbox)
+    const dir = messages([11, 12])
+    const refused = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', dir]), { github: { fake: github, remote: sandbox.remote }, pushError: 'error: failed to push some refs\n' })
+    expect(refused.state.outcome).toEqual({ kind: 'land-stopped', detail: '#12: pushing lane/b was refused: error: failed to push some refs', merged: ['lane/a'] })
+    const planned = refused.state.steps['land:lane/b:pushed']
+    if (planned?.kind !== 'lane-pushed') throw new Error('expected the push recorded before it was made')
+    const { code, state } = runIn(sandbox, { kind: 'resume', id: ID }, { github: { fake: github, remote: sandbox.remote } }, 1)
+    expect(code).toBe(0)
+    expect(state.steps['land:lane/b:pushed']).toEqual(planned)
+    expect(git(sandbox.remote, ['rev-parse', 'refs/heads/lane/b']).trim()).toBe(planned.commit)
+    expect(state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
+  })
+
+  it('confirms an interrupted merge on resume instead of asking for it again', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const github = openPulls(sandbox)
+    github.interruptAfterMerge = true
+    const dir = messages([11, 12])
+    expect(() => runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', dir]), { github: { fake: github, remote: sandbox.remote } })).toThrow('interrupted')
+    expect(github.merges).toHaveLength(1)
+    const { code, state } = runIn(sandbox, { kind: 'resume', id: ID }, { github: { fake: github, remote: sandbox.remote } }, 1)
+    expect(code).toBe(0)
+    expect(state.steps['land:lane/a:merged']).toMatchObject({ kind: 'merged', pr: 11 })
+    expect(github.merges).toHaveLength(2)
+    expect(state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
   })
 })
 

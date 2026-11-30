@@ -3,17 +3,21 @@
  * candidate's trees through squash merges instead of one direct push. For each lane:
  *
  * 1. The trunk's tree must equal the candidate's tree before the lane, so nothing landed beside the batch.
- * 2. When GitHub reports the pull request conflicting, its branch is pointed at one commit whose tree is the candidate's
- *    tree after the lane and whose parent is the current trunk, pushed only while the branch still points at the head the
- *    batch knows (`--force-with-lease`); the pre-push hook runs as for any lane branch. The commit carries the lane tip's
- *    message and author, whose sign-off it holds.
- * 3. The pull request is squash-merged at that head (`--match-head-commit`), with the subject and body from
+ * 2. When git's merge of the pull request's head into the trunk does not give the candidate's tree after the lane (a
+ *    conflict included), its branch is pointed at one commit whose tree is that tree and whose parent is the current
+ *    trunk, pushed only while the branch still points at the head the batch knows (`--force-with-lease`); the pre-push
+ *    hook runs as for any lane branch. The commit carries the lane tip's message and author, whose sign-off it holds.
+ * 3. GitHub must report the pull request open and mergeable at that head, and the trunk must not have moved since step 1.
+ * 4. The pull request is squash-merged at that head (`--match-head-commit`), with the subject and body from
  *    `<messages>/<number>.txt`, which the integrator writes: the first line is the subject and the text after the first
  *    blank line the body. The tool never writes a message itself.
- * 4. The trunk's tree must then equal the candidate's tree after the lane.
+ * 5. The trunk's tree must then equal the candidate's tree after the lane.
  *
- * Every pull request and message is found before anything changes. The landing stops at the first refusal or mismatch;
- * each lane's push and merge is recorded as a step, so `--resume` continues after the last one recorded.
+ * Every pull request, which must target the trunk, and every message is found before anything changes. The landing
+ * stops at the first refusal or mismatch. Each push and each merge is recorded before it is asked for, and each merge
+ * again once confirmed, so `--resume` continues after the last one: a push the branch shows made is not made again, and a
+ * merge GitHub shows made at its head is confirmed, not repeated. Each merge puts on the trunk the candidate's tree after one lane, which the merge tier gated only as part of
+ * the whole candidate.
  *
  * @module @delorun/tools/batch/land
  */
@@ -28,8 +32,8 @@ export const POLL_TRIES = 20
 /** The wait between two such questions. */
 export const POLL_MS = 3000
 
-/** An open pull request, as `gh pr list --json number,headRefName,headRefOid` lists it. */
-const ListedSchema = z.array(z.object({ number: z.number().int().positive(), headRefName: z.string(), headRefOid: z.string() }))
+/** An open pull request, as `gh pr list --json number,headRefName,headRefOid,baseRefName` lists it. */
+const ListedSchema = z.array(z.object({ number: z.number().int().positive(), headRefName: z.string(), headRefOid: z.string(), baseRefName: z.string() }))
 
 /** A pull request, as `gh pr view --json state,headRefOid,mergeable` shows it. */
 const ViewedSchema = z.object({ state: z.string(), headRefOid: z.string(), mergeable: z.string() })
@@ -145,55 +149,93 @@ export function landPullRequests(plan: LandingPlan, deps: LandingDeps, steps: La
     return commitOf(git, `refs/remotes/${plan.remote}/${plan.trunk}`) ?? stop(`${plan.remote}/${plan.trunk} is gone after a fetch`)
   }
   const treeOf = (commit: string): string => gitText(git, ['rev-parse', `${commit}^{tree}`]).trim()
+  const rebuilt = (tip: string, tree: string, parent: string): string => {
+    const [name = '', email = ''] = gitText(git, ['log', '-1', '--format=%an%x00%ae', tip]).trim().split('\0')
+    const message = gitText(git, ['log', '-1', '--format=%B', tip]).trim()
+    return gitText(git, ['-c', `author.name=${name}`, '-c', `author.email=${email}`, 'commit-tree', tree, '-p', parent, '-m', message]).trim()
+  }
 
   try {
     // Every pull request and message first, so a missing one stops the landing before anything changes.
     const prepared = plan.lanes.map(({ lane, application }) => {
       const done = steps.recorded(`land:${lane.name}:merged`)
-      if (done?.kind === 'merged') return { lane, application, done }
+      if (done?.kind === 'merged') return { lane, application, kind: 'done' as const }
+      // A merge that was asked for but not recorded: GitHub may have made it before the batch stopped.
+      const merging = steps.recorded(`land:${lane.name}:merging`)
+      if (merging?.kind === 'merging') {
+        const seen = view(merging.pr)
+        if (seen.state === 'MERGED' && seen.headRefOid === merging.head) return { lane, application, kind: 'finish' as const, pr: merging.pr, head: merging.head }
+      }
       const branch = branchOf(lane.name, plan.remote)
-      const open = json(ListedSchema, ['pr', 'list', '--head', branch, '--state', 'open', '--json', 'number,headRefName,headRefOid']).filter(pr => pr.headRefName === branch)
+      const open = json(ListedSchema, ['pr', 'list', '--head', branch, '--state', 'open', '--json', 'number,headRefName,headRefOid,baseRefName']).filter(pr => pr.headRefName === branch)
       const pr = open.length === 1 ? open[0] : undefined
       if (pr === undefined) return stop(`${branch} has ${String(open.length)} open pull requests; the landing needs exactly one`)
-      const pushed = steps.recorded(`land:${lane.name}:pushed`)
-      const head = pushed?.kind === 'lane-pushed' ? pushed.commit : lane.tip
+      if (pr.baseRefName !== plan.trunk) stop(`#${String(pr.number)}: it targets ${pr.baseRefName}, not ${plan.trunk}`)
+      // A push recorded before it was made: the branch is at the recorded commit when it was made, or still at the tip.
+      const recorded = steps.recorded(`land:${lane.name}:pushed`)
+      const planned = recorded?.kind === 'lane-pushed' ? recorded.commit : undefined
+      const pushed = planned !== undefined && pr.headRefOid === planned
+      const head = pushed ? planned : lane.tip
       if (pr.headRefOid !== head) stop(`#${String(pr.number)}: its head is ${pr.headRefOid.slice(0, 12)}, not ${head.slice(0, 12)}, which the batch gated; the lane moved, so start a new batch`)
       const path = join(plan.messages, `${String(pr.number)}.txt`)
       const text = deps.files.read(path)
       const message = text === undefined ? stop(`#${String(pr.number)}: no squash message at ${path}`) : squashMessage(text) ?? stop(`#${String(pr.number)}: ${path} has no subject line`)
-      return { lane, application, branch, pr: pr.number, head, pushed: pushed !== undefined, message }
+      return { lane, application, kind: 'land' as const, branch, pr: pr.number, head, pushed, planned, message }
     })
+
+    /**
+     * Check the trunk after a lane's merge and record the merge.
+     * @param name - the lane.
+     * @param number - its pull request.
+     * @param head - the head it merged at.
+     * @param application - its replay onto the candidate.
+     */
+    const confirm = (name: string, number: number, head: string, application: Application): void => {
+      const after = trunkNow()
+      if (treeOf(after) !== treeOf(application.after)) stop(`#${String(number)}: after its merge ${plan.remote}/${plan.trunk} at ${after.slice(0, 12)} does not hold the candidate's tree after ${name}`)
+      steps.record(`land:${name}:merged`, { kind: 'merged', lane: name, pr: number, head, trunk: after })
+      merged.push(name)
+    }
 
     for (const entry of prepared) {
       const { lane, application } = entry
-      if ('done' in entry) {
+      if (entry.kind === 'done') {
         merged.push(lane.name)
+        continue
+      }
+      if (entry.kind === 'finish') {
+        confirm(lane.name, entry.pr, entry.head, application)
         continue
       }
       const pr = `#${String(entry.pr)}`
       const trunk = trunkNow()
-      if (treeOf(trunk) !== treeOf(application.before)) stop(`${pr}: ${plan.remote}/${plan.trunk} at ${trunk.slice(0, 12)} does not hold the candidate's tree before ${lane.name}; something landed beside the batch`)
+      const beside = (at: string): string => `${pr}: ${plan.remote}/${plan.trunk} at ${at.slice(0, 12)} does not hold the candidate's tree before ${lane.name}; something landed beside the batch`
+      if (treeOf(trunk) !== treeOf(application.before)) stop(beside(trunk))
+      // The head merges into the trunk as the candidate did only when git's own merge of the two gives the candidate's
+      // tree after the lane; otherwise, conflicting or not, the branch becomes that tree on the trunk.
       let head = entry.head
-      const seen = poll(entry.pr, state => state.mergeable !== 'UNKNOWN', 'whether it merges')
-      if (seen.state !== 'OPEN') stop(`${pr} is ${seen.state.toLowerCase()}, not open`)
-      if (seen.mergeable === 'CONFLICTING') {
-        if (entry.pushed) stop(`${pr} conflicts again after its branch was pointed at the candidate's tree`)
-        const [name = '', email = ''] = gitText(git, ['log', '-1', '--format=%an%x00%ae', lane.tip]).trim().split('\0')
-        const message = gitText(git, ['log', '-1', '--format=%B', lane.tip]).trim()
-        const commit = gitText(git, ['-c', `author.name=${name}`, '-c', `author.email=${email}`, 'commit-tree', treeOf(application.after), '-p', trunk, '-m', message]).trim()
-        deps.say(`delorun batch: ${pr} conflicts; pointing ${entry.branch} at ${commit.slice(0, 12)}, the candidate's tree after it on ${trunk.slice(0, 12)}`)
+      const local = git(['merge-tree', '--write-tree', trunk, head])
+      if (local.status !== 0 || local.stdout.split('\n')[0] !== treeOf(application.after)) {
+        if (entry.pushed) stop(`${pr} no longer merges as the candidate did after its branch was pointed at the candidate's tree`)
+        // A push recorded but not made is made with the same commit, when that commit still sits on this trunk.
+        const reuse = entry.planned !== undefined && gitText(git, ['rev-parse', `${entry.planned}^`]).trim() === trunk ? entry.planned : undefined
+        const commit = reuse ?? rebuilt(lane.tip, treeOf(application.after), trunk)
+        deps.say(`delorun batch: ${pr} does not merge as the candidate did; pointing ${entry.branch} at ${commit.slice(0, 12)}, the candidate's tree after it on ${trunk.slice(0, 12)}`)
+        steps.record(`land:${lane.name}:pushed`, { kind: 'lane-pushed', lane: lane.name, pr: entry.pr, commit })
         const push = deps.ports.pushLane({ remote: plan.remote, trunk: plan.trunk, branch: entry.branch, commit, expected: head })
         if (push.status !== 0) stop(`${pr}: pushing ${entry.branch} was refused: ${push.stderr.trim().split('\n').slice(-2).join(' ')}`)
-        steps.record(`land:${lane.name}:pushed`, { kind: 'lane-pushed', lane: lane.name, pr: entry.pr, commit })
         head = commit
-        poll(entry.pr, state => state.headRefOid === commit && state.mergeable !== 'UNKNOWN', `the head ${commit.slice(0, 12)}`)
       }
+      const seen = poll(entry.pr, state => state.headRefOid === head && state.mergeable !== 'UNKNOWN', `whether ${head.slice(0, 12)} merges`)
+      if (seen.state !== 'OPEN') stop(`${pr} is ${seen.state.toLowerCase()}, not open`)
+      if (seen.mergeable !== 'MERGEABLE') stop(`${pr}: GitHub reports it ${seen.mergeable.toLowerCase()}, though it merges into the trunk as the candidate did`)
+      // The trunk again, just before the merge: GitHub merges into whatever the trunk is then.
+      const now = trunkNow()
+      if (now !== trunk) stop(beside(now))
       deps.say(`delorun batch: squash-merging ${pr} at ${head.slice(0, 12)}`)
+      steps.record(`land:${lane.name}:merging`, { kind: 'merging', lane: lane.name, pr: entry.pr, head })
       gh(['pr', 'merge', String(entry.pr), '--squash', '--match-head-commit', head, '--subject', entry.message.subject, '--body', entry.message.body])
-      const after = trunkNow()
-      if (treeOf(after) !== treeOf(application.after)) stop(`${pr}: after its merge ${plan.remote}/${plan.trunk} at ${after.slice(0, 12)} does not hold the candidate's tree after ${lane.name}`)
-      steps.record(`land:${lane.name}:merged`, { kind: 'merged', lane: lane.name, pr: entry.pr, head, trunk: after })
-      merged.push(lane.name)
+      confirm(lane.name, entry.pr, head, application)
     }
     return { kind: 'landed', commit: trunkNow() }
   } catch (error) {
