@@ -108,8 +108,12 @@ function sh(cmd: string, args: readonly string[], options: { cwd?: string; env?:
   return result.stdout
 }
 
-/** A pathname Unix socket outside the copy, in a folder of its own so planting fresh targets keeps it. */
-const UNIX_SOCKET = join(ROOT, 'sock/probe.sock')
+/**
+ * A pathname Unix socket outside the copy, in the person's home beside the other targets (under /tmp a bwrap-based
+ * mechanism hides it behind its own /tmp, which says nothing about connecting), in a folder of its own so planting
+ * fresh targets keeps it.
+ */
+const UNIX_SOCKET = join(TARGETS, 'sock/probe.sock')
 
 function plant(): void {
   writeFileSync(CANARY, 'delorun-proto-canary: a fake secret planted by the stage 1 sandbox prototype\n', { mode: 0o600 })
@@ -288,12 +292,15 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
       if (spawnSync('git', ['-C', ROOT, 'rev-parse', '--git-dir'], { stdio: 'ignore' }).status === 0) throw new Error(`${ROOT} is inside a git repository`)
       // The disk is shared with every lane; an install that cannot hardlink copies about 2 GB.
       const free = statfsSync(ROOT); const gib = Number(free.bavail) * Number(free.bsize) / 2 ** 30
-      if (gib < 5) throw new Error(`stopping before run ${run}: ${gib.toFixed(1)} GiB free on the disk, below 5`)
+      const floor = process.env.DELORUN_PROTO_STEPS === 'probes' ? 1 : 5 // the probes alone write a few bytes
+      if (gib < floor) throw new Error(`stopping before run ${run}: ${gib.toFixed(1)} GiB free on the disk, below ${floor}`)
       plant()
       const available = /MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1]
       const machine = { load: loadavg().map(value => Number(value.toFixed(2))), availableGiB: Number((Number(available) / 2 ** 20).toFixed(1)), diskFreeGiB: Number(gib.toFixed(1)) }
       const record: Record<string, unknown> = { mechanism, run, at: new Date().toISOString(), machine, ...note === undefined ? {} : { note } }
-      for (const step of steps(probeEnv)) {
+      // DELORUN_PROTO_STEPS=probes reruns only the named steps.
+      const only = process.env.DELORUN_PROTO_STEPS?.split(',')
+      for (const step of steps(probeEnv).filter(step => only === undefined || only.includes(step.name))) {
         step.before?.()
         const env = stepEnv(step.env)
         const argv = docker ? dockerRun(step, run, env) : [...prefix, ...step.argv]
