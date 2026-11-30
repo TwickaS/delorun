@@ -172,7 +172,8 @@ async function providerPrefix(landlock: boolean): Promise<{ prefix: string[]; en
   const ctx = new Context()
   await ctx.plugin(LocalSandboxProvider, {})
   const sandbox = ctx.sandbox as InstanceType<typeof LocalSandboxProvider>
-  if (landlock) (sandbox as unknown as { internals: { chain: string[] } }).internals.chain = ['landlock']
+  // The provider's runner chain is internal; the prototype reaches it to force the Landlock runner.
+  if (landlock) (Reflect.get(sandbox, 'internals') as { chain: string[] }).chain = ['landlock']
   const marker = '__DELORUN_PROTO_COMMAND__'
   const confined = await sandbox.confine([marker], {
     mode: 'workspace-write',
