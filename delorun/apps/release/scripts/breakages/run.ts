@@ -15,7 +15,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { FAULTS } from './faults.ts'
-import { delorun, health, openHome, recorded, stopHome, tail, type BreakageHome, type Finished, type Recorded } from './home.ts'
+import { delorun, health, healthy, openHome, recorded, stopHome, tail, type BreakageHome, type Finished, type Recorded } from './home.ts'
 import type { Fault, FaultCheck } from './fault.ts'
 
 /** What one trial saw. */
@@ -51,7 +51,7 @@ async function cleanStart(home: BreakageHome): Promise<{ readonly start: string,
 export async function trial(home: BreakageHome, fault: Fault, say: (line: string) => void): Promise<Trial> {
   say(`${fault.id}: clean start first`)
   const before = await cleanStart(home)
-  if (before.health !== 'HTTP 200') throw new Error(`${fault.id}: the home does not start clean (${before.start}, health ${before.health}); undo the last fault first`)
+  if (!healthy(before.health)) throw new Error(`${fault.id}: the home does not start clean (${before.start}, health ${before.health}); undo the last fault first`)
   say(`${fault.id}: plant`)
   await fault.plant(home)
   const planted = await fault.check(home)

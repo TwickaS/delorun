@@ -16,8 +16,21 @@ export const MODEL_PORT = 20203
 /** The variable the profile's provider reads the model key from (setup records the name, not the key). */
 export const MODEL_KEY_VARIABLE = 'DEEPSEEK_API_KEY'
 
-/** A placeholder model key: no provider knows it, and only the stand-in model is ever asked. */
-export const MODEL_KEY = 'breakages-placeholder-key'
+/**
+ * A placeholder model key in DeepSeek's format, so the doctor's format check passes as it does for a key the provider has
+ * since revoked: no provider knows it, and only the stand-in model is ever asked.
+ */
+export const MODEL_KEY = 'sk-breakages-placeholder-0000000000'
+
+/**
+ * The model variables of every command: the placeholder key, and DeepSeek's provider pointed at the stand-in (setup takes
+ * a base URL for the openai-compatible provider only; the shipped DeepSeek adapter reads `DEEPSEEK_BASE_URL`, as the turn
+ * benchmark and the journey spec use it).
+ */
+export const MODEL_ENVIRONMENT: Readonly<Record<string, string>> = {
+  [MODEL_KEY_VARIABLE]: MODEL_KEY,
+  DEEPSEEK_BASE_URL: `http://127.0.0.1:${String(MODEL_PORT)}`,
+}
 
 /** The record `install.ts` writes in the work directory. */
 export const HOME_FILE = 'home.json'
@@ -76,13 +89,13 @@ export interface CommandOptions {
 }
 
 /**
- * The environment of every command: the home's folders and the placeholder model key, and nothing of this process's but
+ * The environment of every command: the home's folders and {@link MODEL_ENVIRONMENT}, and nothing of this process's but
  * `USER` and the system `PATH`.
  * @param home - the home.
  * @returns the environment.
  */
 export function homeEnvironment(home: BreakageHome): NodeJS.ProcessEnv {
-  return { ...smokeEnvironment(home.paths), [MODEL_KEY_VARIABLE]: MODEL_KEY }
+  return { ...smokeEnvironment(home.paths), ...MODEL_ENVIRONMENT }
 }
 
 /**
@@ -135,6 +148,15 @@ export async function health(home: BreakageHome): Promise<string> {
 }
 
 /**
+ * Whether a health reading is a healthy answer: the route answers 204 with no body.
+ * @param reading - what {@link health} returned.
+ * @returns whether it is a 2xx status.
+ */
+export function healthy(reading: string): boolean {
+  return /^HTTP 2\d\d$/u.test(reading)
+}
+
+/**
  * Stop the home: `delorun stop`, then the home process by its confirmed pid if it is still there.
  * @param home - the home.
  * @returns the stop command's result.
@@ -158,10 +180,12 @@ export interface Recorded {
   readonly changes: string
   readonly recover: string
   readonly doctor: string
+  readonly logs: string
 }
 
 /**
- * Read what Delorun recorded: `status`, the health route, the safe-mode marker, `changes list`, `recover status` and `doctor`.
+ * Read what Delorun recorded: `status`, the health route, the safe-mode marker, `changes list`, `recover status`, `doctor`
+ * and the last lines of `logs`.
  * @param home - the home.
  * @returns the readings, each cut to its last lines.
  */
@@ -172,6 +196,7 @@ export async function recorded(home: BreakageHome): Promise<Recorded> {
     await delorun(home, ['recover', 'status'], { timeoutMs: 60_000 }),
     await delorun(home, ['doctor', '--port', String(home.studioPort)], { timeoutMs: 120_000 }),
   ]
+  const logs = await delorun(home, ['logs', '-n', '20'], { timeoutMs: 60_000 })
   return {
     status: `exit ${String(status.status)}: ${tail(status.output, 6)}`,
     health: await health(home),
@@ -179,5 +204,6 @@ export async function recorded(home: BreakageHome): Promise<Recorded> {
     changes: `exit ${String(changes.status)}: ${tail(changes.output, 15)}`,
     recover: `exit ${String(recover.status)}: ${tail(recover.output, 15)}`,
     doctor: `exit ${String(doctor.status)}: ${tail(doctor.output, 30)}`,
+    logs: `exit ${String(logs.status)}: ${tail(logs.output, 20)}`,
   }
 }

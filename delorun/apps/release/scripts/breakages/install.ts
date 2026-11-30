@@ -19,7 +19,7 @@ import { repositoryRoot } from '@delorun/tools/src/git.ts'
 import { keyFile, serveLog, trust } from '../../tests/local/support.ts'
 import { serveChannel } from '../local-channel.ts'
 import { smokeEnvironment } from '../installed-smoke.ts'
-import { HOME_FILE, MODEL_KEY, MODEL_KEY_VARIABLE, MODEL_PORT, type BreakageHomeRecord } from './home.ts'
+import { HOME_FILE, MODEL_ENVIRONMENT, MODEL_KEY_VARIABLE, type BreakageHomeRecord } from './home.ts'
 
 /**
  * The setup answers: the installed smoke's (no reach, no stock import, protection as setup leaves it, no update check),
@@ -31,7 +31,7 @@ export function setupAnswers(studioPort: number): string {
   return `${JSON.stringify({
     schemaVersion: 5,
     useCase: 'local',
-    modelProvider: { id: 'deepseek-official', credential: { source: 'environment', name: MODEL_KEY_VARIABLE }, baseURL: `http://127.0.0.1:${String(MODEL_PORT)}/v1`, model: null },
+    modelProvider: { id: 'deepseek-official', credential: { source: 'environment', name: MODEL_KEY_VARIABLE }, baseURL: null, model: null },
     prompts: 'safer',
     background: true,
     profile: { name: null, port: studioPort },
@@ -95,7 +95,7 @@ export async function installHome(options: { readonly closure: string, readonly 
     writeFileSync(answers, setupAnswers(options.studioPort))
     const record: BreakageHomeRecord = { version: options.version, launcher, paths, studioPort: options.studioPort, profile: 'default' }
     writeFileSync(join(work, HOME_FILE), `${JSON.stringify(record, undefined, 2)}\n`)
-    await run(join(process.execPath, '..', 'npx'), ['--yes', `--package=${launcher}`, '--', 'delorun', 'setup', '--config', answers], paths.home, { ...environment, [MODEL_KEY_VARIABLE]: MODEL_KEY })
+    await run(join(process.execPath, '..', 'npx'), ['--yes', `--package=${launcher}`, '--', 'delorun', 'setup', '--config', answers], paths.home, { ...environment, ...MODEL_ENVIRONMENT })
     return record
   } finally {
     for (const cleanup of cleanups.reverse()) await cleanup()
