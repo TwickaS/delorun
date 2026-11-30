@@ -16,7 +16,7 @@ import { promisify } from 'node:util'
 import { Context } from '@deepseek-ai/cordis'
 import { interpolate } from '@deepseek-ai/cordis-plugin-loader'
 import { dshHomePath } from '@deepseek-ai/dsh-home-paths'
-import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxNetwork, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { READ_EXEMPTIONS } from '@delorun/contract-home-layout'
@@ -34,6 +34,19 @@ const execFileAsync = promisify(execFile)
 let home: TestHome
 /** The workspace the confined command runs in, outside the protected home the provider refuses to write inside. */
 let workspace: string
+/**
+ * The network the cases confine with: the host's, with the abstract-socket risk accepted. For the host's network the
+ * provider expresses the same protection and no network arguments, so the wrap is the default policy's, and an abstract
+ * socket held elsewhere on the machine, such as a running `docker build`'s, does not refuse it.
+ */
+const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
+
+/** The abstract name {@link LISTENING} lists. */
+const LISTENER = '@dsh-composed-confinement-listener'
+
+/** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
+const LISTENING = `Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
+
 let ctx: Context | undefined
 
 beforeAll(() => {
@@ -81,7 +94,34 @@ describe('the shipped composition\'s sandbox row', () => {
   })
 })
 
+/**
+ * Upstream's local sandbox provider configured with the composed `sandbox` row and nothing else, on the dialect this
+ * host's lane runs: bwrap, with Landlock's probe off so the chain selects it.
+ * @returns the provider.
+ */
+async function composedProvider(): Promise<LocalSandboxProvider> {
+  vi.stubEnv('DSH_HOME', home.dir)
+  try {
+    ctx = new Context()
+    await ctx.plugin(LocalSandboxProvider, composedSandboxConfig() as { protectedHome: string, protectedHomeReadable: string[], protectedHomeToolReadable: string[] })
+  } finally {
+    vi.unstubAllEnvs()
+  }
+  const sandbox = ctx.sandbox as LocalSandboxProvider
+  sandbox.internals = { probeLandlock: () => 'unusable' }
+  return sandbox
+}
+
 describe('a confined command under the shipped composition\'s sandbox row', () => {
+  it.skipIf(!bwrapUsable)('is confined with the case\'s policy while the host lists a listening abstract socket, which refuses the default policy', { timeout: 60_000 }, async () => {
+    const sandbox = await composedProvider()
+    sandbox.internals = { ...sandbox.internals, readUnixSockets: () => LISTENING }
+    await expect(sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: workspace }))
+      .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
+    const confined = await sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK })
+    expect(confined.argv).toContain('bwrap')
+  })
+
   it.skipIf(!bwrapUsable)('cannot read a canary under the home\'s secrets, and reads a file under an exemption', { timeout: 60_000 }, async () => {
     // C1's protected parsing state: the stores of the MCP add-time and permission consents live under `secrets/`.
     const secrets = join(home.dir, 'secrets')
@@ -93,17 +133,8 @@ describe('a confined command under the shipped composition\'s sandbox row', () =
     mkdirSync(join(home.dir, 'runtimes'), { recursive: true })
     writeFileSync(join(home.dir, 'runtimes', 'probe'), 'probe\n', { mode: 0o644 })
 
-    vi.stubEnv('DSH_HOME', home.dir)
-    try {
-      ctx = new Context()
-      await ctx.plugin(LocalSandboxProvider, composedSandboxConfig() as { protectedHome: string, protectedHomeReadable: string[], protectedHomeToolReadable: string[] })
-    } finally {
-      vi.unstubAllEnvs()
-    }
-    const sandbox = ctx.sandbox as LocalSandboxProvider
-    // The dialect this host's lane runs: bwrap, with Landlock's probe off so the chain selects it.
-    sandbox.internals = { probeLandlock: () => 'unusable' }
-    const policy: SandboxPolicy = { mode: 'workspace-write', workspaceRoot: workspace }
+    const sandbox = await composedProvider()
+    const policy: SandboxPolicy = { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK }
     const confined = await sandbox.confine([process.execPath, '-e', READ, canary], policy)
     // Where the kernel offers vsock, bwrap is started from the shell that hands it the seccomp filter.
     expect(confined.argv).toContain('bwrap')

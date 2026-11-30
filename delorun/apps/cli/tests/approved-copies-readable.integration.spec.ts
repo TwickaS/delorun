@@ -11,11 +11,34 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
+import type { SandboxNetwork, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
 import { activeCopiesEntry } from '@delorun/changes'
 import { sandboxProtection } from '../src/sandbox-protection.ts'
 
 const bwrapUsable = spawnSync('bwrap', ['--ro-bind', '/', '/', '--dev', '/dev', '--unshare-pid', '--proc', '/proc', '--', 'true'], { timeout: 5_000, stdio: 'ignore' }).status === 0
+
+/**
+ * The network the cases confine with: the host's, with the abstract-socket risk accepted. For the host's network the
+ * provider expresses the same protection and no network arguments, so the wrap is the default policy's, and an abstract
+ * socket held elsewhere on the machine, such as a running `docker build`'s, does not refuse it.
+ */
+const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
+
+/** The abstract name {@link LISTENING} lists. */
+const LISTENER = '@dsh-approved-copies-listener'
+
+/** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
+const LISTENING = `Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
+
+/**
+ * The policy the cases confine with.
+ * @param workspace - the workspace the command may write.
+ * @returns the policy, on {@link NETWORK}.
+ */
+function policy(workspace: string): SandboxPolicy {
+  return { mode: 'workspace-write', workspaceRoot: workspace, network: NETWORK }
+}
 
 let base: string | undefined
 let ctx: Context | undefined
@@ -69,7 +92,7 @@ async function setUp(): Promise<Fixture> {
     privateTmp: protection.privateTmp,
   })
   const sandbox = ctx.sandbox as LocalSandboxProvider
-  return { home, workspace, files, confine: async argv => (await sandbox.confine(['sh', '-c', `echo started; ${argv.join(' ')}`], { mode: 'workspace-write', workspaceRoot: workspace })).argv }
+  return { home, workspace, files, confine: async argv => (await sandbox.confine(['sh', '-c', `echo started; ${argv.join(' ')}`], policy(workspace))).argv }
 }
 
 /**
@@ -96,6 +119,15 @@ describe.skipIf(!bwrapUsable)('approved-plugin-copies-readable under bwrap', { t
     const fixture = await setUp()
     expect(await confined(fixture, `cat '${fixture.files.active}'`)).toEqual({ status: 0, stdout: 'visible\n' })
     expect(await confined(fixture, `'${fixture.files.script}'`)).toEqual({ status: 0, stdout: 'ran\n' })
+  })
+
+  it('confines with the cases\' policy while the host lists a listening abstract socket, which refuses the default policy', async () => {
+    const fixture = await setUp()
+    const sandbox = ctx?.sandbox as LocalSandboxProvider
+    sandbox.internals = { ...sandbox.internals, readUnixSockets: () => LISTENING }
+    await expect(sandbox.confine(['true'], { mode: 'workspace-write', workspaceRoot: fixture.workspace }))
+      .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
+    expect((await confined(fixture, 'true')).status).toBe(0)
   })
 
   it('refuses a write into an approved copy, and leaves its files as they were', async () => {
