@@ -1,7 +1,7 @@
-import { existsSync, rmSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, GATE_PATH, installSideRoots, licenceAllowed, licenceErrors, sideRootInstall, UNREADABLE_LICENCE, unreadLockfileErrors } from '../../src/checks/gates/licence.ts'
+import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, GATE_PATH, installSideRoots, licenceAllowed, licenceErrors, sideRootInstall, sideRootInstallErrors, UNREADABLE_LICENCE, unreadLockfileErrors } from '../../src/checks/gates/licence.ts'
 import { scratchRepo, runTsx, gatePath } from './support.ts'
 
 const MIT_LICENSE = 'MIT License\n\nCopyright (c) 2026 Fixture\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n'
@@ -290,10 +290,45 @@ describe('gates:licence', () => {
       'delorun/apps/docs/node_modules/.modules.yaml': JSON.stringify({ virtualStoreDir: '.pnpm', skipped: [] }),
     })
     const calls: (readonly string[])[] = []
-    expect(installSideRoots(repo.root, args => calls.push(args))).toEqual(['delorun/apps/website'])
+    expect(installSideRoots(repo.root, (args) => {
+      calls.push(args)
+      return { status: 0, output: 'Done\n' }
+    })).toEqual([{ dir: 'delorun/apps/website', errors: [] }])
     expect(calls).toEqual([['--dir', 'delorun/apps/website', 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile']])
     expect(sideRootInstall('delorun/apps/docs')).toEqual(['--dir', 'delorun/apps/docs', 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile'])
   })
+
+  it('keeps pnpm\'s own error lines from a failed offline install, and names the online install a store miss needs', () => {
+    const dir = 'delorun/apps/docs'
+    const tarball = 'Progress: resolved 1, reused 0\n ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode\n'
+    expect(sideRootInstallErrors(dir, { status: 1, output: tarball })).toEqual([
+      `${dir}: the offline install failed: ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode`,
+      `${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile once while online, which fills the store`,
+    ])
+    expect(sideRootInstallErrors(dir, { status: 1, output: '  ╰─▶ ERR_PNPM_NO_OFFLINE_META: Failed to resolve x in package mirror\n' })).toContain(`${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile once while online, which fills the store`)
+    expect(sideRootInstallErrors(dir, { status: 1, output: ' ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed with the frozen installation\n' })).toEqual([`${dir}: the offline install failed: ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed with the frozen installation`])
+    expect(sideRootInstallErrors(dir, { status: 1, output: 'one\ntwo\nthree\nfour\n' })).toEqual(['two', 'three', 'four'].map(line => `${dir}: the offline install failed: ${line}`))
+    expect(sideRootInstallErrors(dir, { status: null, output: '' })).toEqual([`${dir}: the offline install failed with status null and printed nothing`])
+    expect(sideRootInstallErrors(dir, { status: 0, output: ' ERR_PNPM_NOTHING\n' })).toEqual([])
+  })
+
+  it('reports an offline install error pnpm prints only on stdout, from the command line', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')]),
+      'delorun/apps/docs/package.json': JSON.stringify({ name: '@delorun/docs', license: 'MIT', private: true }),
+      'delorun/apps/docs/pnpm-lock.yaml': installedTree([dep('plain', '1.0.0', 'MIT')])['pnpm-lock.yaml'] ?? '',
+    })
+    // A stand-in pnpm that fails the way a store without the root's tarballs does, writing its error to stdout only.
+    const bin = join(repo.root, 'stand-in-bin')
+    mkdirSync(bin)
+    writeFileSync(join(bin, 'pnpm'), '#!/bin/sh\necho " ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode"\nexit 1\n')
+    chmodSync(join(bin, 'pnpm'), 0o755)
+    const result = runTsx(repo.root, gatePath('licence'), [], { PATH: `${bin}:${process.env['PATH'] ?? ''}` })
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('gates:licence: delorun/apps/docs: the offline install failed: ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode')
+    expect(result.output).toContain('gates:licence: delorun/apps/docs: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir delorun/apps/docs install --frozen-lockfile once while online, which fills the store')
+  }, 60_000)
 
   it('keeps a registry package\'s id from its key, so an entry\'s own version cannot swap in a handwritten record', (test) => {
     const repo = scratchRepo(test)

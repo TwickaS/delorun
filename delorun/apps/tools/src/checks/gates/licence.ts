@@ -608,17 +608,51 @@ export function sideRootInstall(dir: string): string[] {
   return ['--dir', dir, 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile']
 }
 
+/** What a pnpm run ended with: its exit status, and what it printed on stdout and stderr together. */
+export interface PnpmRun {
+  readonly status: number | null
+  readonly output: string
+}
+
+/** One separate root the gate tried to install, and the lines its report carries when the install failed. */
+export interface SideRootInstall {
+  readonly dir: string
+  readonly errors: readonly string[]
+}
+
+/** The pnpm errors of a store that lacks a package or its metadata, which an offline install cannot fetch. */
+const STORE_MISSES = ['ERR_PNPM_NO_OFFLINE_TARBALL', 'ERR_PNPM_NO_OFFLINE_META']
+
+/**
+ * The report lines of a failed offline install: pnpm's own error lines, from stdout and stderr alike, or its last lines
+ * when none names an error; and, when the store lacks what the root locks, the one online install that fills it.
+ * @param dir - the root, relative to the repository root.
+ * @param run - how the install ended.
+ * @returns the lines; empty when the install succeeded.
+ */
+export function sideRootInstallErrors(dir: string, run: PnpmRun): string[] {
+  if (run.status === 0) return []
+  const lines = run.output.split('\n').map(line => line.trim()).filter(line => line !== '')
+  const named = lines.filter(line => line.includes('ERR_PNPM_'))
+  const said = [...new Set(named.length > 0 ? named : lines.slice(-3))]
+  const errors = said.length > 0 ? said.map(line => `${dir}: the offline install failed: ${line}`) : [`${dir}: the offline install failed with status ${String(run.status)} and printed nothing`]
+  if (STORE_MISSES.some(code => run.output.includes(code))) {
+    errors.push(`${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile once while online, which fills the store`)
+  }
+  return errors
+}
+
 /**
  * Install each present separate root that has no `node_modules`, with {@link sideRootInstall}. A failed install leaves no
- * `.modules.yaml`, so {@link dependencyLicenceErrors} then reports the root as not installed, with the command to run.
+ * `.modules.yaml`, so {@link dependencyLicenceErrors} then reports the root as not installed; the install's own errors
+ * come back here, as {@link sideRootInstallErrors} words them.
  * @param root - the repository root.
- * @param run - runs `pnpm` with the given arguments from the repository root.
- * @returns the directories it tried to install.
+ * @param run - runs `pnpm` with the given arguments from the repository root and says how it ended.
+ * @returns each directory it tried to install, with the lines a failed install adds to the report.
  */
-export function installSideRoots(root: string, run: (args: readonly string[]) => void): string[] {
+export function installSideRoots(root: string, run: (args: readonly string[]) => PnpmRun): SideRootInstall[] {
   const missing = presentRoots(root).filter(dir => dir !== '.' && !existsSync(join(root, dir, 'node_modules', '.modules.yaml')))
-  for (const dir of missing) run(sideRootInstall(dir))
-  return missing
+  return missing.map(dir => ({ dir, errors: sideRootInstallErrors(dir, run(sideRootInstall(dir))) }))
 }
 
 /**
@@ -637,15 +671,18 @@ export function unreadLockfileErrors(root: string): string[] {
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = repositoryRoot(process.cwd())
-  installSideRoots(root, (args) => {
+  const installErrors = installSideRoots(root, (args) => {
     console.log(`gates:licence: installing ${args[1] ?? ''} from its lockfile and the pnpm store, offline, without install scripts`)
-    spawnSync('pnpm', args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
-  })
+    // pnpm prints some of its errors on stdout, so both streams are kept for the report.
+    const result = spawnSync('pnpm', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 })
+    return { status: result.status, output: `${result.stdout ?? ''}\n${result.stderr ?? ''}` }
+  }).flatMap(each => each.errors)
   if (process.argv.includes('--record')) {
+    for (const error of installErrors) console.error(`gates:licence: ${error}`)
     const { added, dropped } = await recordPlatformLicences(root)
     console.log(`gates:licence: recorded ${String(added)} platform licence(s) and dropped ${String(dropped)} in ${ALLOWLIST_PATH}`)
   } else {
-    const errors = [...licenceErrors(root), ...unreadLockfileErrors(root), ...dependencyLicenceErrors(root, undefined, line => { console.log(`gates:licence: ${line}`) })]
+    const errors = [...installErrors, ...licenceErrors(root), ...unreadLockfileErrors(root), ...dependencyLicenceErrors(root, undefined, line => { console.log(`gates:licence: ${line}`) })]
     for (const error of errors) console.error(`gates:licence: ${error}`)
     if (errors.length === 0) console.log('gates:licence: every package under delorun/ and the root LICENSE are MIT, and every dependency of every pnpm root has an allowed or excepted licence')
     process.exitCode = errors.length === 0 ? 0 : 1
