@@ -3,7 +3,7 @@
  * narrowing rules over a stand-in trial.
  */
 import { describe, expect, it } from 'vitest'
-import { narrow, suspectsFor, suspectsOf, type LaneFacts, type TrialResult } from '../../src/batch/attribute.ts'
+import { namesPath, narrow, suspectsFor, suspectsOf, type LaneFacts, type TrialResult } from '../../src/batch/attribute.ts'
 import type { FailedCheck } from '../../src/batch/state.ts'
 
 /**
@@ -17,10 +17,10 @@ function failure(check: string, more: Partial<FailedCheck> = {}): FailedCheck {
 }
 
 const lanes: LaneFacts[] = [
-  { name: 'a', selected: [{ id: 'tests:fork', scope: ['delorun/apps/a/'] }, { id: 'gates:dco' }], commits: ['aaaa1111aaaa'] },
-  { name: 'b', selected: [{ id: 'tests:fork', scope: ['delorun/apps/b/'] }, { id: 'gates:dco' }], commits: ['bbbb2222bbbb'] },
-  { name: 'wide', selected: [{ id: 'tests:fork' }, { id: 'gates:dco' }], commits: ['cccc3333cccc'] },
-  { name: 'docs', selected: [{ id: 'docs-site' }], commits: ['dddd4444dddd'] },
+  { name: 'a', selected: [{ id: 'tests:fork', scope: ['delorun/apps/a/'] }, { id: 'gates:dco' }], commits: ['aaaa1111aaaa'], paths: ['delorun/apps/a/src/a.ts'] },
+  { name: 'b', selected: [{ id: 'tests:fork', scope: ['delorun/apps/b/'] }, { id: 'gates:dco' }], commits: ['bbbb2222bbbb'], paths: ['delorun/apps/b/src/b.ts'] },
+  { name: 'wide', selected: [{ id: 'tests:fork' }, { id: 'gates:dco' }], commits: ['cccc3333cccc'], paths: ['package.json'] },
+  { name: 'docs', selected: [{ id: 'docs-site' }], commits: ['dddd4444dddd'], paths: ['delorun/apps/tools/src/compat-bench/privacy/canaries.ts'] },
 ]
 
 describe('suspectsFor', () => {
@@ -43,6 +43,21 @@ describe('suspectsFor', () => {
     expect(suspectsFor(failure('tests:fork', { specs: ['delorun/apps/z/tests/x.spec.ts'] }), scoped)).toEqual(['a', 'b'])
   })
 
+  it('adds a lane whose changed file the log names, whatever its selection picks', () => {
+    const named = failure('tests:fork', { specs: ['delorun/packages/contract-home-layout/tests/home-entries.spec.ts'], paths: ['apps/tools/src/compat-bench/privacy/canaries.ts'] })
+    expect(suspectsFor(named, lanes)).toEqual(['wide', 'docs'])
+    expect(suspectsFor(failure('gates:dco', { commits: ['bbbb222'], paths: ['/home/x/delorun/apps/a/src/a.ts'] }), lanes)).toEqual(['a', 'b'])
+    // A state recorded before paths were read names none.
+    expect(suspectsFor(failure('docs-site'), lanes)).toEqual(['docs'])
+  })
+
+  it('matches a named path as the same file at a directory boundary', () => {
+    expect(namesPath('delorun/apps/a/src/a.ts', 'apps/a/src/a.ts')).toBe(true)
+    expect(namesPath('delorun/apps/a/src/a.ts', '/work/delorun/apps/a/src/a.ts')).toBe(true)
+    expect(namesPath('delorun/apps/a/src/a.ts', 'pps/a/src/a.ts')).toBe(false)
+    expect(namesPath('delorun/apps/a/src/a.ts', 'delorun/apps/a/src/b.ts')).toBe(false)
+  })
+
   it('lists each failing check\'s suspects', () => {
     expect(suspectsOf([failure('docs-site'), failure('tests:fork', { specs: ['delorun/apps/a/tests/x.spec.ts'] })], lanes)).toEqual([{ check: 'docs-site', lanes: ['docs'] }, { check: 'tests:fork', lanes: ['a', 'wide'] }])
   })
@@ -62,10 +77,23 @@ const all = ['a', 'b', 'c']
 const everyone = [{ check: 'x', lanes: all }]
 
 describe('narrow', () => {
-  it('reports no suspect as not attributable without a trial', () => {
+  it('reports no suspect as not attributable after the trunk itself fails', () => {
     const { trial, seen } = trialOf(() => 'failed')
     expect(narrow(all, [{ check: 'x', lanes: [] }], trial)).toEqual({ kind: 'not-attributable', checks: ['x'] })
-    expect(seen).toEqual([])
+    expect(seen).toEqual([''])
+  })
+
+  it('makes every lane a suspect when the trunk itself passes what the suspects do not explain', () => {
+    const { trial, seen } = trialOf(lanes => lanes.includes('c') ? 'failed' : 'passed')
+    expect(narrow(all, [{ check: 'x', lanes: ['a'] }], trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['c'], why: 'removal-fixes', checks: ['x'] }] })
+    expect(seen).toEqual(['b,c', 'b,c', '', 'b,c', 'a,c', 'a,b'])
+  })
+
+  it('counts an inconclusive trial as no evidence, and blames the trunk only when it is inconclusive there too', () => {
+    const { trial } = trialOf(lanes => lanes.includes('b') ? 'failed' : 'inconclusive')
+    expect(narrow(all, [{ check: 'x', lanes: ['b'] }], trial)).toEqual({ kind: 'not-attributable', checks: ['x'] })
+    const fixed = trialOf(lanes => lanes.includes('b') ? 'failed' : lanes.length === 0 ? 'passed' : 'inconclusive')
+    expect(narrow(all, [{ check: 'x', lanes: ['a'] }], fixed.trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['b'], why: 'fails-alone', checks: ['x'] }] })
   })
 
   it('faults the one lane whose removal fixes every failing check', () => {
@@ -94,7 +122,7 @@ describe('narrow', () => {
     expect(seen).toEqual(['b,c', 'a,c', 'a,b', '', 'a', 'b', 'c'])
   })
 
-  it('reports a failure that persists without every suspect as not attributable', () => {
+  it('reports a failure that persists without every suspect and on the trunk as not attributable', () => {
     const { trial } = trialOf(() => 'failed')
     expect(narrow(all, [{ check: 'x', lanes: ['a'] }], trial)).toEqual({ kind: 'not-attributable', checks: ['x'] })
   })

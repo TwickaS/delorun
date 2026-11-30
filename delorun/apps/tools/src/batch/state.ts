@@ -61,6 +61,8 @@ const FailedCheckSchema = z.object({
   specs: z.array(z.string()),
   /** Commit ids, full or abbreviated, the log names. */
   commits: z.array(z.string()),
+  /** The file paths the log names outside its passing lines; absent in a state recorded before they were read. */
+  paths: z.array(z.string()).optional(),
 })
 
 /** One failing check of a gate. */
@@ -112,8 +114,11 @@ const StepSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('gate'), commit: Sha, gate: GateSchema }),
   /** The failing checks rerun once on the same candidate: those still failing, and those that passed. */
   z.object({ kind: z.literal('rerun'), failing: z.array(z.string()), flaky: z.array(z.string()) }),
-  /** The failing checks on a candidate of some lanes; `unbuildable` when a lane no longer applies without the others. */
-  z.object({ kind: z.literal('trial'), lanes: z.array(z.string()), result: z.enum(['passed', 'failed', 'unbuildable']), failing: z.array(z.string()) }),
+  /**
+   * The failing checks on a candidate of some lanes: `inconclusive` when one of them was declined, skipped or not selected
+   * there, `unbuildable` when a lane no longer applies without the others.
+   */
+  z.object({ kind: z.literal('trial'), lanes: z.array(z.string()), result: z.enum(['passed', 'failed', 'inconclusive', 'unbuildable']), failing: z.array(z.string()) }),
   z.object({ kind: z.literal('verdict'), verdict: VerdictSchema }),
   /** A pull request's branch to be pointed at the candidate's tree after its lane on the trunk of the time, recorded before the push. */
   z.object({ kind: z.literal('lane-pushed'), lane: z.string(), pr: z.number().int().positive(), commit: Sha }),

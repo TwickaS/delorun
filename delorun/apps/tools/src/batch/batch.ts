@@ -326,6 +326,36 @@ function proceed(state: BatchState, deps: BatchDeps): number {
     return checks.filter(check => !report.some(entry => entry.check === check && entry.status === 'passed'))
   }
 
+  /**
+   * Rerun failing checks on the worktree for a trial. A test lane that named its failing spec files runs them by path, so
+   * the trial reaches them whatever the candidate's changes select; the other checks run over the candidate's changes.
+   * @param failures - the failing checks.
+   * @returns `failed` with the checks that failed, `inconclusive` when none failed but one was declined, skipped or left
+   *   out of a run's report, otherwise `passed`.
+   */
+  const trialRun = (failures: readonly FailedCheck[]): { result: 'passed' | 'failed' | 'inconclusive', failing: string[] } => {
+    const runs = [
+      ...failures.filter(failure => failure.specs.length > 0).map(failure => ({ checks: [failure.check], args: ['--only', failure.check, '--tier', 'merge', ...failure.specs] })),
+      ...[failures.filter(failure => failure.specs.length === 0).map(failure => failure.check)].filter(checks => checks.length > 0)
+        .map(checks => ({ checks, args: ['--only', checks.join(','), '--changed', '--base', state.start, '--tier', 'merge'] })),
+    ]
+    const outcomes = runs.flatMap(({ checks, args }) => {
+      deps.files.remove(reportPath)
+      const status = deps.ports.checks(args)
+      const report = readReport(deps.files, deps.root)
+      return checks.map(check => {
+        // A run that left no report is read by its exit status, as a rerun is; a report without the check did not run it.
+        if (report === undefined) return { check, outcome: status === 0 ? 'passed' : 'failed' }
+        const entry = report.find(found => found.check === check)
+        if (entry === undefined) return { check, outcome: 'inconclusive' }
+        return { check, outcome: entry.status === 'passed' || entry.status === 'failed' ? entry.status : 'inconclusive' }
+      })
+    })
+    const failing = outcomes.filter(({ outcome }) => outcome === 'failed').map(({ check }) => check)
+    if (failing.length > 0) return { result: 'failed', failing }
+    return { result: outcomes.some(({ outcome }) => outcome === 'inconclusive') ? 'inconclusive' : 'passed', failing }
+  }
+
   const gateOf = (detail: string): Gate => {
     const report = readReport(deps.files, deps.root)
     const failing = report === undefined ? [] : failuresOf(deps.files, deps.root, report)
@@ -398,8 +428,7 @@ function proceed(state: BatchState, deps: BatchDeps): number {
       deps.say(`delorun batch: ${rerun.failing.join(', ')} on the trunk with ${lanes.join(', ') || 'no lane'}`)
       const assembly = assemble(git, state.start, state.lanes.filter(lane => lanes.includes(lane.name)), deps.ports.pairing)
       if (assembly.setAside.length > 0) return { kind: 'trial', lanes: [...lanes], result: 'unbuildable', failing: [] }
-      const failing = stillFailing(rerun.failing)
-      return { kind: 'trial', lanes: [...lanes], result: failing.length === 0 ? 'passed' : 'failed', failing }
+      return { kind: 'trial', lanes: [...lanes], ...trialRun(still) }
     }).result
     const verdict = step(`round:${String(round)}:verdict`, ofKind('verdict'), () => {
       const facts: LaneFacts[] = state.lanes.flatMap(lane => {
@@ -407,7 +436,7 @@ function proceed(state: BatchState, deps: BatchDeps): number {
         const current = build.applied.find(application => application.lane === lane.name)
         if (first === undefined || current === undefined) return []
         const commits = [...first.commits, ...current.commits].flatMap(commit => [commit.original, ...commit.applied === null ? [] : [commit.applied]])
-        return [{ name: lane.name, selected: selected(first), commits }]
+        return [{ name: lane.name, selected: selected(first), commits, paths: first.paths }]
       })
       return { kind: 'verdict', verdict: narrow(included, suspectsOf(still, facts), trial) }
     }).verdict
