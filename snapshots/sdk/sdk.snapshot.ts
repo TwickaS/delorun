@@ -66,6 +66,7 @@ import {
 } from '@deepseek-ai/dsh-sdk-client'
 import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { deriveReplayScript, parseSessionLog } from '@deepseek-ai/dsh-llm-replay'
+import { expectSandboxNetworkFixture } from '../session/sandbox-network-marker.ts'
 
 const corpusRoot = fileURLToPath(new URL('../', import.meta.url))
 
@@ -152,6 +153,12 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
     approvalOutcomes: ['allowed-once', 'rejected'],
     environment: { DSH_PERMISSION_MODE: 'workspace-write' },
     patches: [fileURLToPath(new URL('./approval/runtime.cordis.yml', import.meta.url))],
+  },
+  'background-wait-steer': {
+    patches: [fileURLToPath(new URL('./background-wait-steer/runtime.cordis.yml', import.meta.url))],
+  },
+  'bash-tool': {
+    patches: [fileURLToPath(new URL('./bash-tool/runtime.cordis.yml', import.meta.url))],
   },
 
   'desktop-context': {
@@ -1035,6 +1042,7 @@ async function runScenario(scenario: CorpusScenario): Promise<{
       titleSubscription?.close()
     }
     await harness.close()
+    expectSandboxNetworkFixture(patches, dshHome)
     const logs = (await Promise.all([
       persistedLogs(sessionsRoot),
       ...(childSessionsRoot === undefined ? [] : [persistedLogs(childSessionsRoot)]),
