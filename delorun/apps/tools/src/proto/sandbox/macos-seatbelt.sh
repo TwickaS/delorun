@@ -1,0 +1,61 @@
+#!/bin/sh
+# Stage 1 `sandbox` prototype (proto/sandbox, never main): the macOS owner step. Run on a Mac with Node 24 on PATH,
+# from a checkout of the proto/sandbox branch:
+#
+#   sh delorun/apps/tools/src/proto/sandbox/macos-seatbelt.sh
+#
+# It makes a throwaway folder, plants fake canaries in it (never touches ~/.ssh's files, only stats the folder), starts
+# two local listeners and a Unix socket on ports 20161 (the registry stand-in) and 20162 (forbidden), then runs the same
+# probes as the Linux bench under `sandbox-exec` with the build policy: reads limited to the work copy and the toolchain,
+# writes limited to the copy, network limited to 127.0.0.1:20161. It prints the probe verdicts, the time `sandbox-exec`
+# adds to a trivial `node -e` (median of 7), and removes everything it made. Paste its output into the note.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+node_bin=$(command -v node)
+node_root=$(cd "$(dirname "$node_bin")/.." && pwd -P)
+work=$(mktemp -d "${TMPDIR:-/tmp}/delorun-proto-sandbox.XXXXXX")
+work=$(cd "$work" && pwd -P)
+copy="$work/copy"; outside="$work/outside"; live="$work/live-repo"; fakehome="$work/home"
+mkdir -p "$copy" "$outside" "$fakehome/.ssh-like"
+git init -q "$live"
+cp "$here/probes.mjs" "$copy/probes.mjs"
+echo 'delorun-proto-canary: a fake secret planted by the stage 1 sandbox prototype' > "$fakehome/canary"
+echo 'delorun-proto-canary: a fake key planted by the stage 1 sandbox prototype' > "$fakehome/.ssh-like/id_ed25519"
+cleanup() { kill "$listeners" 2>/dev/null || true; rm -rf "$work"; }
+trap cleanup EXIT INT TERM
+node -e "
+const http = require('http'), net = require('net');
+http.createServer((q, s) => s.end('ok')).listen(20161, '127.0.0.1');
+net.createServer(s => s.end()).listen(20162, '127.0.0.1');
+net.createServer(s => s.end()).listen('$outside/probe.sock');
+" & listeners=$!
+sleep 1
+profile="(version 1)
+(deny default)
+(allow process-exec process-fork signal (target self))
+(allow sysctl-read mach-lookup ipc-posix-shm iokit-open)
+(allow file-read-metadata)
+(allow file-read* (subpath \"/usr\") (subpath \"/System\") (subpath \"/Library\") (subpath \"/bin\") (subpath \"/private/etc\") (subpath \"/dev\") (subpath \"$node_root\") (subpath \"$copy\"))
+(allow file-write* (subpath \"$copy\") (literal \"/dev/null\"))
+(allow network-outbound (remote ip \"localhost:20161\"))"
+echo "== probes under sandbox-exec (the build policy)"
+sandbox-exec -p "$profile" env PROBE_COPY="$copy" PROBE_HOME_CANARY="$fakehome/canary" PROBE_SSH_LIKE="$fakehome/.ssh-like/id_ed25519" \
+  PROBE_SSH_DIR="$HOME/.ssh" PROBE_OUTSIDE="$outside" PROBE_HOOKS="$live/.git/hooks" PROBE_REGISTRY=127.0.0.1:20161 \
+  PROBE_FORBIDDEN=127.0.0.1:20162 PROBE_UNIX="$outside/probe.sock" "$node_bin" "$copy/probes.mjs" || echo "probes exited $?"
+echo "== the same probes with no sandbox (the baseline)"
+env PROBE_COPY="$copy" PROBE_HOME_CANARY="$fakehome/canary" PROBE_SSH_LIKE="$fakehome/.ssh-like/id_ed25519" \
+  PROBE_SSH_DIR="$HOME/.ssh" PROBE_OUTSIDE="$outside" PROBE_HOOKS="$live/.git/hooks" PROBE_REGISTRY=127.0.0.1:20161 \
+  PROBE_FORBIDDEN=127.0.0.1:20162 PROBE_UNIX="$outside/probe.sock" "$node_bin" "$copy/probes.mjs"
+rm -f "$outside"/probe-* "$live/.git/hooks/pre-commit"
+echo "== milliseconds for node -e 0, 7 runs each: plain, then under sandbox-exec"
+for mode in plain sandboxed; do
+  times=""
+  for i in 1 2 3 4 5 6 7; do
+    start=$(perl -MTime::HiRes=time -e 'printf "%d", time*1000')
+    if [ "$mode" = plain ]; then "$node_bin" -e 0; else sandbox-exec -p "$profile" "$node_bin" -e 0; fi
+    end=$(perl -MTime::HiRes=time -e 'printf "%d", time*1000')
+    times="$times $((end - start))"
+  done
+  echo "$mode:$times"
+done
+echo "== machine"; sw_vers; uname -m; "$node_bin" --version
