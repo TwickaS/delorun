@@ -4,7 +4,10 @@
  * (`*.i18n.yaml`), with every document merged, keeps the merged documents and re-records each such record from them with
  * the pairing tool (`--write` for that pair); the pair must then pass the tool's check. A lane whose commit conflicts in
  * any other way, or whose records do not re-record and check, is undone to the candidate before it and set aside with
- * the conflicting paths; a commit that the candidate already holds becomes empty and is dropped.
+ * the conflicting paths; a commit that the candidate already holds becomes empty and is dropped. A commit an earlier lane
+ * already replayed, by its id or as an equal patch, is dropped before it is picked: lanes built on one another (a chain)
+ * each reach back to the trunk, and picking an earlier lane's commit again onto records that lanes since re-recorded
+ * would conflict where its documents come out empty.
  *
  * @module @delorun/tools/batch/candidate
  */
@@ -162,20 +165,42 @@ export type LaneResult =
   | { readonly kind: 'set-aside', readonly reason: SetAside }
 
 /**
+ * Whether an earlier lane already brought a commit onto the candidate: it replayed that very commit, or `git cherry`
+ * finds a commit with an equal patch between the commit and the candidate before this lane. The lane's own commits do not
+ * count, so a lane that makes, reverts and makes again one change replays all three.
+ * @param git - the git port.
+ * @param original - the lane's commit.
+ * @param before - the candidate before this lane.
+ * @param earlier - the commits earlier lanes replayed, by their ids on their lanes.
+ * @returns whether the candidate holds the commit already.
+ */
+function heldBefore(git: Git, original: string, before: string, earlier: ReadonlySet<string>): boolean {
+  if (earlier.has(original)) return true
+  // A failure, such as a commit with no parent, reads as not held: the pick then decides.
+  const cherry = git(['cherry', before, original, `${original}^`])
+  return cherry.status === 0 && lines(cherry.stdout).some(line => line === `- ${original}`)
+}
+
+/**
  * Replay a lane onto HEAD. A lane with merge commits or no commits is set aside before anything changes; a lane that
  * fails to apply leaves HEAD where it was.
  * @param git - the git port.
  * @param lane - the lane.
  * @param pairing - the pairing tool, which resolves a conflict only in pairing records; without it such a lane is set aside.
+ * @param earlier - the commits the lanes before this one replayed, by their ids on their lanes; dropped here.
  * @returns the replayed commits and the paths they change, or why the lane was set aside.
  */
-export function applyLane(git: Git, lane: Lane, pairing?: Pairing): LaneResult {
+export function applyLane(git: Git, lane: Lane, pairing?: Pairing, earlier: ReadonlySet<string> = new Set()): LaneResult {
   if (lane.merges.length > 0) return { kind: 'set-aside', reason: { kind: 'merge-commits', commits: lane.merges } }
   if (lane.commits.length === 0) return { kind: 'set-aside', reason: { kind: 'no-commits' } }
   const before = gitText(git, ['rev-parse', 'HEAD']).trim()
   const commits: Application['commits'] = []
   const rerecorded = new Set<string>()
   for (const original of lane.commits) {
+    if (heldBefore(git, original, before, earlier)) {
+      commits.push({ original, applied: null })
+      continue
+    }
     const pick = git(['cherry-pick', '--allow-empty', original])
     if (pick.status === 0) {
       commits.push({ original, applied: gitText(git, ['rev-parse', 'HEAD']).trim() })
@@ -235,10 +260,15 @@ export function assemble(git: Git, start: string, lanes: readonly Lane[], pairin
   resetTo(git, start)
   const applied: Application[] = []
   const setAside: { lane: string, reason: SetAside }[] = []
+  const earlier = new Set<string>()
   for (const lane of lanes) {
-    const result = applyLane(git, lane, pairing)
-    if (result.kind === 'applied') applied.push(result.application)
-    else setAside.push({ lane: lane.name, reason: result.reason })
+    const result = applyLane(git, lane, pairing, earlier)
+    if (result.kind === 'set-aside') {
+      setAside.push({ lane: lane.name, reason: result.reason })
+      continue
+    }
+    applied.push(result.application)
+    for (const { original } of result.application.commits) earlier.add(original)
   }
   return { commit: gitText(git, ['rev-parse', 'HEAD']).trim(), applied, setAside }
 }

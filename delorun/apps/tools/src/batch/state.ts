@@ -30,7 +30,7 @@ const SetAsideSchema = z.discriminatedUnion('kind', [
 /** Why a lane was set aside without running a check. */
 export type SetAside = z.infer<typeof SetAsideSchema>
 
-/** One replayed commit: its id on the lane and on the candidate, or null when it became empty and was dropped. */
+/** One replayed commit: its id on the lane and on the candidate, or null when the candidate already held it and it was dropped. */
 const ReplayedSchema = z.object({ original: Sha, applied: Sha.nullable() })
 
 /** A lane replayed onto a candidate. */

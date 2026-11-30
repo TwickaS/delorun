@@ -292,7 +292,7 @@ function proceed(state: BatchState, deps: BatchDeps): number {
     const result = step(`lane:${lane.name}`, ofKind('applied', 'set-aside'), () => {
       deps.say(`delorun batch: replaying ${lane.name} (${String(lane.commits.length)} commit(s))`)
       resetTo(git, state.candidate)
-      const applied = applyLane(git, lane, deps.ports.pairing)
+      const applied = applyLane(git, lane, deps.ports.pairing, new Set([...own.values()].flatMap(({ commits }) => commits.map(({ original }) => original))))
       if (applied.kind === 'set-aside') return { kind: 'set-aside', lane: lane.name, reason: applied.reason }
       state.candidate = applied.application.after
       return { kind: 'applied', application: applied.application }

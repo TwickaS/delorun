@@ -2,7 +2,8 @@
  * The batch's handling of translation pairing records and its landing of pull requests, against a temporary bare remote,
  * a stand-in pairing tool and a stand-in GitHub: a lane whose only conflict is a pairing record replays with the record
  * re-recorded beside a lane with a real conflict, which is set aside; a record that does not check, and a document
- * conflict, set the lane aside; `--land-prs` squash-merges the pull requests in order, pointing a conflicting one's branch
+ * conflict, set the lane aside; a lane built on an earlier one drops the earlier lane's commit, by id or as an equal patch,
+ * while a lane's own repeated change replays; `--land-prs` squash-merges the pull requests in order, pointing a conflicting one's branch
  * at the candidate's tree, stops at a missing message, a pull request for another branch, a moved lane or a trunk that moved
  * beside the batch, and resumes after an interrupted push or merge without repeating it.
  */
@@ -128,6 +129,48 @@ describe('a conflict only in pairing records', () => {
     const tip = sandbox.lane('lane/d', [{ files: pair(doc('one D', 'two'), doc('一 D', '二')), message: `feat: d${SIGNED}` }])
     const { state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/d', '--no-land']))
     expect(state.steps['lane:lane/d']).toEqual({ kind: 'set-aside', lane: 'lane/d', reason: { kind: 'conflict', commit: tip, paths: ['README.i18n.yaml', 'README.md', 'README.zh.md'] } })
+  })
+})
+
+describe('lanes built on one another', () => {
+  it('drops an earlier lane\'s commit from a lane built on it, instead of picking it again onto a re-recorded record', { timeout: TIMEOUT }, () => {
+    const { sandbox, tips } = withPair()
+    // `lane/e` is built on `lane/a`, as a chain is, so its range from the trunk holds `lane/a`'s commit too. `lane/b` goes
+    // first, so `lane/a`'s commit is re-recorded on the candidate and no longer an equal patch: only its id finds it.
+    const e = sandbox.lane('lane/e', [{ files: { 'e.txt': 'e\n' }, message: `feat: e${SIGNED}` }], 'lane/a')
+    const { code, state } = runIn(sandbox, parseOptions(['--lanes=lane/b,lane/a,lane/e', '--no-land']))
+    expect(state.steps['lane:lane/a']?.kind === 'applied' && state.steps['lane:lane/a'].application.rerecorded).toEqual(['README.i18n.yaml'])
+    expect(code).toBe(0)
+    const step = state.steps['lane:lane/e']
+    expect(step?.kind).toBe('applied')
+    if (step?.kind !== 'applied') return
+    expect(step.application.commits.map(({ original, applied }) => [original, applied === null])).toEqual([[tips['lane/a'], true], [e, false]])
+    expect(step.application.rerecorded).toBeUndefined()
+    expect(step.application.paths).toEqual(['e.txt'])
+    expect(show(sandbox, state.candidate, 'README.i18n.yaml')).toBe(pairRecord(doc('one A', 'two B'), doc('一 A', '二 B')))
+  })
+
+  it('drops a copy of an earlier lane\'s commit with an equal patch, but replays a lane\'s own repeated change', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const files = { ...pair(doc('one A', 'two'), doc('一 A', '二')), 'shared.txt': 'one\ntwo A\nthree\n' }
+    // The same change as `lane/a`'s under another message, as a rebase of the chain would make it.
+    const copy = sandbox.lane('lane/f', [{ files, message: `feat: a, rebased${SIGNED}` }, { files: { 'f.txt': 'f\n' }, message: `feat: f${SIGNED}` }])
+    // The second and fourth commits are equal patches, both the lane's own.
+    const own = sandbox.lane('lane/g', [
+      { files: { 'g.txt': 'base\n' }, message: `feat: g base${SIGNED}` },
+      { files: { 'g.txt': 'g\n' }, message: `feat: g${SIGNED}` },
+      { files: { 'g.txt': 'base\n' }, message: `revert: g${SIGNED}` },
+      { files: { 'g.txt': 'g\n' }, message: `feat: g again${SIGNED}` },
+    ])
+    const { code, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b,lane/f,lane/g', '--no-land']))
+    expect(code).toBe(0)
+    const f = state.steps['lane:lane/f']
+    const g = state.steps['lane:lane/g']
+    expect(f?.kind === 'applied' && f.application.commits[0]).toEqual({ original: git(sandbox.root, ['rev-parse', `${copy}^`]).trim(), applied: null })
+    expect(f?.kind === 'applied' && f.application.paths).toEqual(['f.txt'])
+    expect(g?.kind === 'applied' && g.application.commits.every(({ applied }) => applied !== null)).toBe(true)
+    expect(show(sandbox, state.candidate, 'g.txt')).toBe('g\n')
+    expect(own).toBe(g?.kind === 'applied' ? g.application.commits[3]?.original : undefined)
   })
 })
 
