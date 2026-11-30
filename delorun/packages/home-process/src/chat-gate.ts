@@ -80,6 +80,29 @@ export class CountingChatGate implements ChatGate {
     })
   }
 
+  private suspender: { suspend: (signal: AbortSignal) => Promise<readonly string[]>, resume: (ids: readonly string[]) => Promise<void> } | undefined
+
+  /**
+   * Attach the Host's turn suspender, which {@link suspendAll} and {@link resumeSuspended} use; without one, a
+   * suspension suspends nothing and the restart waits for running chats as it does without `resumeChats`.
+   * @param suspender - pauses turns at safe points, and continues them.
+   * @returns the detach function.
+   */
+  attachSuspender(suspender: { suspend: (signal: AbortSignal) => Promise<readonly string[]>, resume: (ids: readonly string[]) => Promise<void> }): () => void {
+    this.suspender = suspender
+    return () => { if (this.suspender === suspender) this.suspender = undefined }
+  }
+
+  /** @inheritdoc */
+  async suspendAll(signal: AbortSignal): Promise<readonly string[] | undefined> {
+    return this.suspender?.suspend(signal)
+  }
+
+  /** @inheritdoc */
+  async resumeSuspended(ids: readonly string[]): Promise<void> {
+    await this.suspender?.resume(ids)
+  }
+
   /** @inheritdoc */
   cancelAll(): Promise<void> {
     for (const cancel of [...this.chats]) cancel()
