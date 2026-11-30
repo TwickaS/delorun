@@ -3739,6 +3739,12 @@
       "class": "delorun-feature",
       "feature": "build-sandbox",
       "reason": "Checks `seccomp_policy.h`'s program for x86-64 and arm64 with a classic-BPF interpreter on any host, so the arm64 table is tested where no arm64 kernel runs. Stage 2 sandbox groundwork under L388 (proto/sandbox-copyback, not merged)."
+    },
+    {
+      "path": "native/system/test/arm64-owner-step.sh",
+      "class": "delorun-feature",
+      "feature": "build-sandbox",
+      "reason": "The owner step that checks landlock-run on an arm64 Linux kernel: builds the launcher, runs the seccomp policy table, the kernel network test and the reap test, and prints each result. This machine runs arm64 only under qemu-user, which has no Landlock. Stage 2 sandbox groundwork under L388 (proto/sandbox-copyback, not merged)."
     }
   ],
   "retired": []
