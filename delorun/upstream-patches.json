@@ -3733,6 +3733,12 @@
       "class": "generic-fix",
       "feature": "profile-boot-read",
       "reason": "A profile's load records `filesRead`, the manifest's bundle list and the profile patch file's text exactly as it read them (`null` when absent), and reads the user layer once through `readOptionalPatchFile` instead of an existence test and a second read, so a file removed between the two is absent rather than an error. The launcher hands that reading to hot reload, whose watchers' first report of unchanged files then recomposes nothing (#209). Offer upstream."
+    },
+    {
+      "path": "packages/core/agent-loop/src/index.ts",
+      "class": "generic-fix",
+      "feature": "stop-keeps-queued",
+      "reason": "An agent's teardown cancelled its pending inbox whenever the agent had been published, so a Host stop or restart discarded the prompts a person had queued during a running turn, while a crash kept them. A teardown that comes from an unload (the owning context's, the loop's or the factory's) now keeps a top-level session's queue in the log, parked as a keepInbox cancel leaves it, so the next resume restores it pending and the next send runs it first. A child session's queue and a queue whose handle is disposed while the loop lives are still cancelled. Offer upstream."
     }
   ],
   "retired": []
