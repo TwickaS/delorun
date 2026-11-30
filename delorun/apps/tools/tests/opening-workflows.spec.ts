@@ -77,8 +77,24 @@ describe('opening workflows', () => {
 /** The longest merge-tier run recorded, in minutes; the job's timeout stays above it. */
 const LONGEST_MERGE_TIER_MINUTES = 49
 
-const checksPath = join(workflowDirectory, 'checks.yml')
-const checksText = readFileSync(checksPath, 'utf8')
+const RUN_CHECKS = 'exec node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge'
+const REMOVE_CONTAINERS = 'docker ps -aq | xargs -r docker rm -f'
+
+/** Every step of the job, in order: its name, or the action it uses, and its keys. */
+const STEPS: readonly { readonly label: string; readonly keys: readonly string[] }[] = [
+  { label: "Use the account's user session and rootless Docker", keys: ['name', 'run'] },
+  { label: "Remove the account's containers", keys: ['name', 'run'] },
+  { label: 'Empty the workspace', keys: ['name', 'run'] },
+  { label: 'actions/checkout', keys: ['uses', 'with'] },
+  { label: "Check the runner's toolchain", keys: ['name', 'run'] },
+  { label: 'Check the queue settings, the memory ceiling and Docker', keys: ['name', 'run'] },
+  { label: 'Install', keys: ['name', 'run'] },
+  { label: 'Run the merge tier', keys: ['name', 'run'] },
+  { label: "Upload the run's report", keys: ['name', 'if', 'uses', 'with'] },
+  { label: "Remove the run's containers", keys: ['name', 'if', 'run'] },
+]
+
+const checksText = readFileSync(join(workflowDirectory, 'checks.yml'), 'utf8')
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -89,13 +105,16 @@ function record(value: unknown, what: string): Record<string, unknown> {
   return value
 }
 
+function loadWorkflow(text: string, what: string): Record<string, unknown> {
+  return record(yaml.load(text), what)
+}
+
 function checksWorkflow(): Record<string, unknown> {
-  return record(yaml.load(checksText), 'checks.yml')
+  return loadWorkflow(checksText, 'checks.yml')
 }
 
 function checksJob(): Record<string, unknown> {
-  const jobs = record(checksWorkflow().jobs, 'checks.yml jobs')
-  return record(jobs.merge, 'the merge job')
+  return record(record(checksWorkflow().jobs, 'checks.yml jobs').merge, 'the merge job')
 }
 
 function checksSteps(): Record<string, unknown>[] {
@@ -104,9 +123,19 @@ function checksSteps(): Record<string, unknown>[] {
   return steps.map((step, index) => record(step, `step ${String(index)}`))
 }
 
-/** Evaluate a GitHub expression that only compares context values with `==`. GitHub compares strings ignoring case, which changes nothing here: no two accounts' names differ only in case. */
-function evaluateGuard(expression: string, context: Record<string, unknown>): unknown {
-  return runInNewContext(expression.replaceAll(' == ', ' === '), context, { timeout: 1000 })
+function step(name: string): Record<string, unknown> {
+  const found = checksSteps().find(candidate => candidate.name === name)
+  if (found === undefined) throw new TypeError(`no step named ${name}`)
+  return found
+}
+
+/**
+ * Evaluate a GitHub expression made only of context values, string literals, `==`, `!=` and `&&`. GitHub compares strings
+ * ignoring case, which changes nothing here: no two accounts' names differ only in case.
+ */
+function evaluate(expression: string, context: Record<string, unknown>): unknown {
+  const script = expression.trim().replace(/^\$\{\{([\s\S]*)\}\}$/u, '$1').replaceAll(' == ', ' === ').replaceAll(' != ', ' !== ')
+  return runInNewContext(script, { fromJSON: JSON.parse, ...context }, { timeout: 1000 })
 }
 
 describe('the checks workflow on the self-hosted runner', () => {
@@ -127,56 +156,96 @@ describe('the checks workflow on the self-hosted runner', () => {
   it('has one job, named for a branch rule, on the self-hosted Linux runner', () => {
     expect(Object.keys(record(checksWorkflow().jobs, 'jobs'))).toEqual(['merge'])
     const job = checksJob()
+    expect(Object.keys(job).sort()).toEqual(['env', 'if', 'name', 'runs-on', 'steps', 'timeout-minutes'])
     expect(job.name).toBe('checks / merge')
     expect(job['runs-on']).toEqual(['self-hosted', 'linux', 'x64', 'delorun'])
-    expect(job).not.toHaveProperty('container')
-    expect(job).not.toHaveProperty('uses')
-    expect(job).not.toHaveProperty('strategy')
   })
 
-  it('skips a pull request from a fork at job level, before any step reaches the runner', () => {
+  it('no other workflow can reach a self-hosted runner in this repository', () => {
+    for (const name of workflowFiles(workflowDirectory).filter(file => file !== 'checks.yml')) {
+      const jobs = loadWorkflow(readFileSync(join(workflowDirectory, name), 'utf8'), name).jobs
+      for (const [key, job] of Object.entries(record(jobs, `${name} jobs`))) {
+        const runsOn = record(job, `${name} ${key}`)['runs-on']
+        if (!JSON.stringify(runsOn).includes('self-hosted')) continue
+        // Upstream's runner expressions name a self-hosted pool only for upstream's repository, whatever the failover says.
+        if (typeof runsOn !== 'string') throw new TypeError(`${name} ${key} names a self-hosted runner outright`)
+        const event = { pull_request: { user: { login: 'someone' } } }
+        for (const failover of ['', 'selfhosted', 'blacksmith']) {
+          const selected = evaluate(runsOn, { github: { repository: 'TwickaS/delorun', event }, vars: { DSH_CI_FAILOVER_LINUX: failover } })
+          expect(JSON.stringify(selected), `${name} ${key} with failover '${failover}'`).not.toContain('self-hosted')
+        }
+      }
+    }
+  })
+
+  it('skips a run from a fork or from Dependabot that leaves the job as it is', () => {
     const guard = checksJob().if
-    expect(guard).toBe('github.event.pull_request.head.repo.full_name == github.repository')
-    if (typeof guard !== 'string') throw new TypeError('the guard must be a string')
-    const event = (fullName: string) => ({ pull_request: { head: { repo: { full_name: fullName } } } })
-    expect(evaluateGuard(guard, { github: { repository: 'TwickaS/delorun', event: event('TwickaS/delorun') } })).toBe(true)
-    expect(evaluateGuard(guard, { github: { repository: 'TwickaS/delorun', event: event('someone/delorun') } })).toBe(false)
+    expect(guard).toBe([
+      'github.event.pull_request.head.repo.full_name == github.repository',
+      "&& github.event.pull_request.user.login != 'dependabot[bot]'",
+      "&& github.actor != 'dependabot[bot]'",
+    ].join(' '))
+    const context = (headRepository: string, author: string, actor: string) => ({
+      github: { repository: 'TwickaS/delorun', actor, event: { pull_request: { head: { repo: { full_name: headRepository } }, user: { login: author } } } },
+    })
+    expect(evaluate(String(guard), context('TwickaS/delorun', 'a-maintainer', 'a-maintainer'))).toBe(true)
+    expect(evaluate(String(guard), context('someone/delorun', 'someone', 'someone'))).toBe(false)
+    expect(evaluate(String(guard), context('TwickaS/delorun', 'dependabot[bot]', 'a-maintainer'))).toBe(false)
+    expect(evaluate(String(guard), context('TwickaS/delorun', 'a-maintainer', 'dependabot[bot]'))).toBe(false)
+  })
+
+  it('has exactly the listed steps, no continue-on-error, and an `if` only on the upload and the last cleanup', () => {
+    const steps = checksSteps()
+    expect(steps.map(each => ({ label: each.name ?? String(each.uses).split('@')[0], keys: Object.keys(each).sort() })))
+      .toEqual(STEPS.map(each => ({ label: each.label, keys: [...each.keys].sort() })))
+    expect(checksJob()).not.toHaveProperty('continue-on-error')
+    for (const each of steps) expect(each).not.toHaveProperty('continue-on-error')
+    expect(steps.filter(each => 'if' in each).map(each => [each.name, each.if])).toEqual([
+      ["Upload the run's report", '${{ !cancelled() }}'],
+      ["Remove the run's containers", '${{ always() }}'],
+    ])
+  })
+
+  it('removes every container of the account before and after the run, and empties the workspace before the checkout', () => {
+    expect(step("Remove the account's containers").run).toBe(REMOVE_CONTAINERS)
+    expect(step("Remove the run's containers").run).toBe(REMOVE_CONTAINERS)
+    expect(step('Empty the workspace').run).toBe('find "${GITHUB_WORKSPACE:?}" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +')
+    const labels = checksSteps().map(each => each.name ?? each.uses)
+    expect(labels.indexOf('Empty the workspace')).toBeLessThan(labels.findIndex(label => String(label).startsWith('actions/checkout@')))
   })
 
   it('checks out the pull request head with full history and leaves no credential behind', () => {
-    const checkout = checksSteps()[0]!
+    const checkout = checksSteps().find(each => typeof each.uses === 'string' && each.uses.startsWith('actions/checkout@'))!
     expect(checkout.uses).toMatch(/^actions\/checkout@[0-9a-f]{40}$/u)
     expect(checkout.with).toEqual({ 'ref': '${{ github.event.pull_request.head.sha }}', 'fetch-depth': 0, 'persist-credentials': false })
   })
 
   it('pins every action by full commit sha', () => {
-    const actions = checksSteps().flatMap(step => typeof step.uses === 'string' ? [step.uses] : [])
-    expect(actions.length).toBeGreaterThan(0)
+    const actions = checksSteps().flatMap(each => typeof each.uses === 'string' ? [each.uses] : [])
+    expect(actions).toHaveLength(2)
     for (const uses of actions) expect(uses).toMatch(/^[a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40}$/u)
   })
 
   it('reads no secret and passes no token', () => {
     const parsed = JSON.stringify(checksWorkflow())
-    expect(parsed).not.toMatch(/secrets\./u)
+    expect(parsed).not.toMatch(/\bsecrets\b/u)
     expect(parsed).not.toMatch(/github\.token/u)
     expect(parsed).not.toMatch(/GITHUB_TOKEN/u)
     expect(checksJob().env).toEqual({ TMPDIR: '/tmp' })
     expect(checksWorkflow()).not.toHaveProperty('env')
-    for (const step of checksSteps()) {
-      expect(step).not.toHaveProperty('env')
-      if (isRecord(step.with)) expect(Object.keys(step.with).filter(key => /token|key|password|secret/iu.test(key))).toEqual([])
+    for (const each of checksSteps()) {
+      expect(each).not.toHaveProperty('env')
+      if (isRecord(each.with)) expect(Object.keys(each.with).filter(key => /token|key|password|secret/iu.test(key))).toEqual([])
     }
   })
 
   it('puts no expression inside a shell script', () => {
-    for (const step of checksSteps()) if (typeof step.run === 'string') expect(step.run, String(step.name)).not.toContain('${{')
+    for (const each of checksSteps()) if (typeof each.run === 'string') expect(each.run, String(each.name)).not.toContain('${{')
   })
 
   it('runs the merge tier, which takes its slots through the checks queue, and sets nothing that steers the queue', () => {
-    const runs = checksSteps().flatMap(step => typeof step.run === 'string' ? [step.run.trim()] : [])
-    const checks = runs.filter(run => run.includes('run-checks.ts'))
-    expect(checks).toHaveLength(1)
-    expect(checks[0]!.split('\n').at(-1)).toBe('exec node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge')
+    const runs = checksSteps().flatMap(each => typeof each.run === 'string' ? [each.run.trim()] : [])
+    expect(runs.filter(run => run.includes('run-checks.ts'))).toEqual([`echo 500 > /proc/self/oom_score_adj || true\n${RUN_CHECKS}`])
     for (const run of runs) {
       expect(run).not.toMatch(/(?:export\s+|^|\s)DELORUN_[A-Z_]*=/mu)
       expect(run).not.toMatch(/--(?:preflight|no-cache|skip|only)\b/u)
@@ -186,31 +255,23 @@ describe('the checks workflow on the self-hosted runner', () => {
     expect(timeout).toBeGreaterThan(LONGEST_MERGE_TIER_MINUTES)
   })
 
-  it("shares the account's checks queue: the same temporary directory, and a warning when a budget setting is unset", () => {
-    expect(record(checksJob().env, 'job env').TMPDIR).toBe('/tmp')
-    const queueStep = checksSteps().find(step => typeof step.run === 'string' && step.run.includes('DELORUN_CHECKS_SLOTS'))
-    expect(queueStep, 'a step checks the queue settings').toBeDefined()
-    const script = String(queueStep!.run)
+  it("refuses to run without the account's queue budget, from the runner's environment", () => {
+    const script = String(step('Check the queue settings, the memory ceiling and Docker').run)
     expect(script).toContain('for name in DELORUN_CHECKS_SLOTS DELORUN_CHECKS_MEMORY_GIB DELORUN_CHECKS_DISK_RUNS; do')
-    expect(script).toContain('if [ -z "${!name:-}" ]; then echo "::warning::')
+    expect(script).toMatch(/if \[ -z "\$\{!name:-\}" \]; then echo "::error::[^"]*"; exit 1; fi/u)
   })
 
   it('makes the run and its checks the first the kernel kills when memory runs out', () => {
-    const run = checksSteps().find(step => typeof step.run === 'string' && step.run.includes('run-checks.ts'))
-    expect(String(run!.run).trim().split('\n')).toEqual([
-      'echo 500 > /proc/self/oom_score_adj || true',
-      'exec node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --changed --base origin/main --tier merge',
-    ])
+    expect(String(step('Run the merge tier').run).trim().split('\n')).toEqual(['echo 500 > /proc/self/oom_score_adj || true', RUN_CHECKS])
   })
 
   it('cancels a superseded run of the same pull request', () => {
     expect(checksWorkflow().concurrency).toEqual({ 'group': 'checks-${{ github.ref }}', 'cancel-in-progress': true })
   })
 
-  it("uploads only the run's report, not the check logs, even when the checks fail", () => {
-    const upload = checksSteps().at(-1)!
+  it("uploads only the run's report, not the check logs, unless the run is cancelled", () => {
+    const upload = step("Upload the run's report")
     expect(upload.uses).toMatch(/^actions\/upload-artifact@[0-9a-f]{40}$/u)
-    expect(upload.if).toBe('${{ !cancelled() }}')
     expect(record(upload.with, 'upload inputs').path).toBe('node_modules/.cache/delorun-checks/report.json')
   })
 })

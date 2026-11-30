@@ -1,10 +1,12 @@
 name: checks
 
-# Delorun's own check runner (delorun/apps/tools/src/run-checks.ts) at the merge tier, on a self-hosted Linux runner.
-# The runner runs this repository's code, so only a pull request whose branch lives in this repository reaches it: the
-# job-level `if` skips a pull request from a fork before any step runs. The workflow reads no secret, its token can only
-# read the repository, and the checkout leaves no credential behind. The run waits for its slots in the machine's
-# checks queue like every other run on the runner's account. What the runner needs is in the tools README, section
+# Delorun's own check runner (delorun/apps/tools/src/run-checks.ts) at the merge tier, on a self-hosted Linux runner
+# under a dedicated account. A `pull_request` run uses the workflow file from the pull request itself, so nothing in
+# this file keeps a fork's code off the runner: a fork can delete the job's `if` or add a job of its own. The barriers
+# are the repository setting that requires approval before an outside contributor's run, and an approver who reads the
+# whole diff, `.github/` first, knowing that approving runs that code on the runner. The job's `if` only skips a run
+# from a fork or from Dependabot that leaves this file as it is. The workflow reads no secret, its token can only read
+# the repository, and the checkout leaves no credential behind. What the runner needs is in the tools README, section
 # "Workflows"; delorun/apps/tools/tests/opening-workflows.spec.ts pins these settings.
 on:
   pull_request:
@@ -14,7 +16,7 @@ permissions:
   contents: read
 
 # A newer push cancels the older run. A cancelled run may be holding slots; the queue drops the grant file of a process
-# that has ended, so its slots go back to the machine.
+# that has ended, so its slots go back to the account's budget.
 concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
@@ -22,15 +24,33 @@ concurrency:
 jobs:
   merge:
     name: checks / merge
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && github.actor != 'dependabot[bot]'
     runs-on: [self-hosted, linux, x64, delorun]
     # The longest merge-tier run recorded took 49 minutes with a warm cache, and runs have waited up to 45 minutes in
     # the queue. Here the pass cache is off (CI is set) and the runtime bundles are built cold.
     timeout-minutes: 180
-    # The checks queue lives under the temporary directory, so the job uses the one the account's other runs use.
+    # The checks queue lives under the temporary directory, where `run-checks --queue` in the account's shells looks.
     env:
       TMPDIR: /tmp
     steps:
+      - name: Use the account's user session and rootless Docker
+        run: |
+          runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+          {
+            echo "XDG_RUNTIME_DIR=$runtime_dir"
+            echo "DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=$runtime_dir/bus}"
+            echo "DOCKER_HOST=${DOCKER_HOST:-unix://$runtime_dir/docker.sock}"
+          } >> "$GITHUB_ENV"
+
+      - name: Remove the account's containers
+        run: docker ps -aq | xargs -r docker rm -f
+
+      - name: Empty the workspace
+        run: find "${GITHUB_WORKSPACE:?}" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
@@ -47,22 +67,13 @@ jobs:
           if [ "$have_node" != "$want_node" ]; then echo "::error::the runner has Node $have_node; delorun/apps/release/toolchain.json pins $want_node"; exit 1; fi
           if [ "$have_pnpm" != "$want_pnpm" ]; then echo "::error::the runner has pnpm $have_pnpm; package.json pins $want_pnpm"; exit 1; fi
 
-      - name: Use the runner account's user session and rootless Docker
-        run: |
-          runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-          {
-            echo "XDG_RUNTIME_DIR=$runtime_dir"
-            echo "DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=$runtime_dir/bus}"
-            echo "DOCKER_HOST=${DOCKER_HOST:-unix://$runtime_dir/docker.sock}"
-          } >> "$GITHUB_ENV"
-
       - name: Check the queue settings, the memory ceiling and Docker
         run: |
           for name in DELORUN_CHECKS_SLOTS DELORUN_CHECKS_MEMORY_GIB DELORUN_CHECKS_DISK_RUNS; do
-            if [ -z "${!name:-}" ]; then echo "::warning::$name is unset in the runner's environment, so this run reckons its own budget rather than the machine's"; fi
+            if [ -z "${!name:-}" ]; then echo "::error::$name is unset in the runner's environment; its service .env sets the account's share of the machine"; exit 1; fi
           done
           if ! systemd-run --user --scope --quiet true; then echo "::warning::no systemd user session: the checks run without a memory ceiling"; fi
-          if ! docker info --format '{{json .SecurityOptions}}' | grep -q rootless; then echo "::error::the merge tier needs the runner account's rootless Docker at $DOCKER_HOST"; exit 1; fi
+          if ! docker info --format '{{json .SecurityOptions}}' | grep -q rootless; then echo "::error::the merge tier needs the account's rootless Docker at $DOCKER_HOST"; exit 1; fi
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -81,3 +92,7 @@ jobs:
           path: node_modules/.cache/delorun-checks/report.json
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Remove the run's containers
+        if: ${{ always() }}
+        run: docker ps -aq | xargs -r docker rm -f
