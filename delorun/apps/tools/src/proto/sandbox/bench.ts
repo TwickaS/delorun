@@ -16,7 +16,7 @@
  * through main's `with-slots.ts`.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, writeFileSync, appendFileSync, copyFileSync, statfsSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync, appendFileSync, copyFileSync, cpSync, statfsSync } from 'node:fs'
 import { createServer as createHttp } from 'node:http'
 import { createServer } from 'node:net'
 import { homedir } from 'node:os'
@@ -27,7 +27,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '../../../../../..')
 // The work copy must sit outside every git repository: the repository's own postinstall (scripts/install-lefthook.mjs)
 // rewrites the hooks of whatever repository encloses it. The default is under the system's temporary folder.
-const ROOT = resolve(process.env.DELORUN_PROTO_SANDBOX_ROOT ?? join(process.env.TMPDIR ?? '/tmp', 'delorun-proto-sandbox'))
+const ROOT = resolve(process.env.DELORUN_PROTO_SANDBOX_ROOT ?? '/tmp/delorun-proto-sandbox')
 const COPY = join(ROOT, 'copy')
 const TOOLS = join(COPY, '.proto-tools')
 const TRIAL_HOME = join(COPY, '.trial-home')
@@ -53,6 +53,9 @@ const DOCKER_PREFIX = 'delorun-proto-sandbox'
 type Mechanism = 'none' | 'bwrap' | 'confine' | 'confine-landlock' | 'landlock-net' | 'docker'
 const MECHANISMS: readonly Mechanism[] = ['none', 'bwrap', 'confine', 'confine-landlock', 'landlock-net', 'docker']
 
+/** The commit the copy is archived from. */
+const SOURCE_COMMIT = execFileSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+
 /** The environment every step gets: state and caches inside the copy, the toolchain on PATH. */
 function stepEnv(extra: Record<string, string> = {}): Record<string, string> {
   return {
@@ -62,7 +65,12 @@ function stepEnv(extra: Record<string, string> = {}): Record<string, string> {
     XDG_CACHE_HOME: join(COPY, '.cache'),
     XDG_STATE_HOME: join(COPY, '.state'),
     XDG_CONFIG_HOME: join(COPY, '.config'),
+    XDG_DATA_HOME: join(COPY, '.data'),
     CI: '1',
+    // The copy is a `git archive`, not a checkout; the artifact build names its source commit from this instead.
+    DSH_CLIENT_COMMIT_HASH: SOURCE_COMMIT,
+    DSH_BUILD_SOURCE_COMMIT: SOURCE_COMMIT,
+    DSH_BUILD_SOURCE_TREE: 'clean',
     ...extra,
   }
 }
@@ -84,20 +92,30 @@ function plant(): void {
   sh('git', ['init', '-q', LIVE])
 }
 
-/** pnpm's metadata of itself, which it reads to resolve the `packageManager` version; seeded into the copy's cache. */
-const PNPM_METADATA = 'pnpm/v12/metadata/https%3A+registry.npmjs.org/pnpm.jsonl'
+/**
+ * pnpm's own state beyond the content store. pnpm 11 resolves its `packageManager` version and that version's config
+ * dependencies (`@pnpm/exe`, `@pnpm/linux-x64`, `detect-libc`) from its metadata caches even offline, and runs that
+ * version from the package-manager store under its data folder. The copy gets a copy of both (never hardlinks: a write
+ * inside a sandbox must not reach the real ones), at the places its XDG folders point to.
+ */
+const PNPM_STATE = [['.cache/pnpm', '.cache/pnpm'], ['.local/share/pnpm/package-manager-store', '.data/pnpm/package-manager-store']]
 
 function prepare(): void {
   mkdirSync(ROOT, { recursive: true })
   if (spawnSync('git', ['-C', ROOT, 'rev-parse', '--git-dir'], { stdio: 'ignore' }).status === 0) throw new Error(`${ROOT} is inside a git repository; the copy's postinstall would rewrite that repository's hooks`)
+  // tsx makes its IPC socket under TMPDIR (the copy's .tmp); a Unix socket path is at most 107 bytes.
+  if (ROOT.length > 48) throw new Error(`${ROOT} is ${ROOT.length} characters; keep the root at most 48 so the build's Unix sockets fit`)
   if (!existsSync(join(COPY, 'package.json'))) {
     mkdirSync(COPY, { recursive: true })
     execFileSync('sh', ['-c', `git -C '${REPO}' archive HEAD | tar -x -C '${COPY}'`])
   }
   for (const dir of ['.home', '.tmp', '.cache', '.state', '.config', '.proto-tools']) mkdirSync(join(COPY, dir), { recursive: true })
   for (const file of ['probes.mjs', 'trial-start.mjs', 'landlock-net.py']) copyFileSync(join(HERE, file), join(TOOLS, file))
-  mkdirSync(dirname(join(COPY, '.cache', PNPM_METADATA)), { recursive: true })
-  copyFileSync(join(HOME, '.cache', PNPM_METADATA), join(COPY, '.cache', PNPM_METADATA))
+  for (const [from, to] of PNPM_STATE) {
+    rmSync(join(COPY, to), { recursive: true, force: true })
+    mkdirSync(dirname(join(COPY, to)), { recursive: true })
+    cpSync(join(HOME, from), join(COPY, to), { recursive: true })
+  }
   sh('pnpm', ['install', '--offline', '--frozen-lockfile', '--store-dir', STORE], { cwd: COPY, env: { ...process.env, ...stepEnv() } })
   sh('pnpm', ['run', 'build:artifacts'], { cwd: COPY, env: { ...process.env, ...stepEnv() } })
   if (!existsSync(join(TRIAL_HOME, 'profiles'))) {
