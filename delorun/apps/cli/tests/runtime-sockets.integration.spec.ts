@@ -8,6 +8,10 @@
  * such as WSLg's. Each case first shows that the same command unconfined reaches the service, and skips by name with
  * its reason where this machine has no such service or no bwrap. Under Landlock, which cannot hide them, the provider
  * refuses the wrap. The commands only list, connect, ask an agent for its key list or start `true`.
+ *
+ * Every case confines on the host's network with the abstract-socket risk accepted, whose bwrap arguments are the
+ * default's, so each denial comes from the mounts alone and an abstract socket held elsewhere on the machine, such as a
+ * running `docker build`'s, does not refuse the wrap; `abstract-sockets-independent` pins that.
  */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -15,13 +19,36 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, type TestContext } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxNetwork, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
 import { escapeDirectories, sandboxProtection } from '../src/sandbox-protection.ts'
 
 const UID = process.getuid?.()
 const RUNTIME = `/run/user/${String(UID)}`
 const MODES: readonly SandboxPolicy['mode'][] = ['read-only', 'workspace-write']
+
+/**
+ * The network every case confines with: the host's, with the abstract-socket risk accepted, as the start gives a person
+ * who accepted it. For the host's network the provider expresses the same protection and no network arguments, so the
+ * bwrap arguments are the default policy's; the abstract-socket check itself is `dsh-sandbox-local`'s to test.
+ */
+const NETWORK: SandboxNetwork = { mode: 'host', abstractSockets: 'accepted' }
+
+/**
+ * The policy a case confines with.
+ * @param mode - the file mode.
+ * @param workspaceRoot - the workspace.
+ * @returns the policy, on {@link NETWORK}.
+ */
+function policy(mode: SandboxPolicy['mode'], workspaceRoot: string): SandboxPolicy {
+  return { mode, workspaceRoot, network: NETWORK }
+}
+
+/** The abstract name {@link LISTENING} lists. */
+const LISTENER = '@dsh-runtime-sockets-listener'
+
+/** A `/proc/net/unix` that lists one listening abstract socket, as a running `docker build` leaves `@docker_cli_<hex>`. */
+const LISTENING = `Num       RefCount Protocol Flags    Type St Inode Path\n0000000000000000: 00000002 00000000 00010000 0001 01 4242 ${LISTENER}\n`
 
 /** Why bwrap cannot run here. */
 function missingBwrap(): string | undefined {
@@ -104,7 +131,7 @@ async function confinedEach(sandbox: LocalSandboxProvider, command: string): Pro
   const runs: Array<Run & { readonly mode: SandboxPolicy['mode'] }> = []
   for (const mode of MODES) {
     const workspace = directory(tmpdir(), 'dsh-runtime-workspace-')
-    const wrapped = await sandbox.confine(['sh', '-c', `echo '${STARTED}'; ${command}`], { mode, workspaceRoot: workspace })
+    const wrapped = await sandbox.confine(['sh', '-c', `echo '${STARTED}'; ${command}`], policy(mode, workspace))
     expect(wrapped.argv.join(' ')).toContain('bwrap')
     const result = run(wrapped.argv, workspace)
     expect(result.stdout.startsWith(`${STARTED}\n`), `${mode}: bwrap did not start the command: ${result.stderr}`).toBe(true)
@@ -269,7 +296,7 @@ describe('private-tmp: the host\'s /tmp under bwrap', { timeout: 120_000 }, () =
     const workspace = directory('/tmp', 'dsh-runtime-workspace-')
     writeFileSync(join(workspace, 'note.txt'), 'inside')
     const command = `cat note.txt; echo; test -e ${sibling} || echo hidden; touch /tmp/x 2>/dev/null || echo read-only`
-    const wrapped = await (await provider()).confine(['sh', '-c', command], { mode: 'read-only', workspaceRoot: workspace })
+    const wrapped = await (await provider()).confine(['sh', '-c', command], policy('read-only', workspace))
     const result = run(wrapped.argv, workspace)
     expect(result.stdout, result.stderr).toBe('inside\nhidden\nread-only\n')
     expect(unconfined(`test -e ${sibling} && echo visible`).stdout).toBe('visible\n')
@@ -283,7 +310,22 @@ describe('session-escape-landlock-refused: the Landlock sandbox where an escape 
     const sandbox = await provider()
     // Landlock is the rung the Linux chain takes where bwrap cannot run.
     sandbox.internals = { platform: 'linux', probeBwrap: () => false, probeLandlock: () => 'full' }
-    await expect(sandbox.confine(['true'], { mode: 'read-only', workspaceRoot: directory(tmpdir(), 'dsh-runtime-workspace-') }))
+    await expect(sandbox.confine(['true'], policy('read-only', directory(tmpdir(), 'dsh-runtime-workspace-'))))
       .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(JSON.stringify(present)) })
+  })
+})
+
+describe('abstract-sockets-independent: the cases\' policy beside an abstract socket held elsewhere', { timeout: 120_000 }, () => {
+  it('runs a command in each mode while the host lists a listening abstract socket, which refuses the default policy', async (test) => {
+    requireService(test, undefined)
+    const sandbox = await provider()
+    sandbox.internals = { readUnixSockets: () => LISTENING }
+    const workspace = directory(tmpdir(), 'dsh-runtime-workspace-')
+    await expect(sandbox.confine(['true'], { mode: 'read-only', workspaceRoot: workspace }))
+      .rejects.toMatchObject({ code: 'SANDBOX_UNSUPPORTED_POLICY', message: expect.stringContaining(LISTENER) })
+    for (const mode of MODES) {
+      const wrapped = await sandbox.confine(['true'], policy(mode, workspace))
+      expect(run(wrapped.argv, workspace).status, mode).toBe(0)
+    }
   })
 })
