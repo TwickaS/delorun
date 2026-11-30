@@ -15,6 +15,8 @@ export type BatchErrorCode =
   | 'detached'
   /** A lane branch names no commit. */
   | 'unknown-lane'
+  /** A lane named by its local branch, which differs from the remote's branch of that name. */
+  | 'stale-lane'
   /** The candidate branch of a new batch already exists. */
   | 'branch-exists'
   /** `--resume` names a batch with no readable state. */

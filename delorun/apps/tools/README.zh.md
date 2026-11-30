@@ -428,7 +428,7 @@ fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts
 
 ## 批量集成
 
-[`src/batch/batch.ts`](src/batch/batch.ts) 一次落地多个 lane：`node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] [--trunk main] [--remote origin] [--no-land | --land-prs <directory>]`，在某个分支上的干净集成者工作树的根目录运行。它拒绝有未提交改动的工作树、分离的 HEAD、没有指名任何提交的 lane 分支，以及不是分支名的 lane 名。`--plan` 打印顺序、每个 lane 的提交数和包，以及每个检查会怀疑哪些 lane，不获取也不改变任何内容。
+[`src/batch/batch.ts`](src/batch/batch.ts) 一次落地多个 lane：`node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] [--trunk main] [--remote origin] [--no-land | --land-prs <directory>]`，在某个分支上的干净集成者工作树的根目录运行。它拒绝有未提交改动的工作树、分离的 HEAD、没有指名任何提交的 lane 分支，以及不是分支名的 lane 名。它从远程获取每个 lane 的分支，并拒绝用本地分支指名、且与远程同名分支不同的 lane，同时指出两个提交（`stale-lane`）：当 lane 从别处推送时，lane 工作树的分支会落后，而 `<remote>/<branch>` 指名已推送的那个。`--plan` 打印顺序、每个 lane 的提交数和包，以及每个检查会怀疑哪些 lane，不获取也不改变任何内容。
 
 该工具获取 `<remote>/<trunk>`，在那里创建候选分支 `batch/<id>`（id 是 UTC 开始时间，`YYYYMMDD-HHMMSS`），并用 `git cherry-pick` 一次一个地重放每个 lane 自其与主干的合并基准起的提交，保留作者、作者日期、消息和签名。候选分支已有的提交会被丢弃。有合并提交或没有提交的 lane 在应用之前就被放到一边，冲突的 lane 会被撤销并连同冲突路径一起放到一边。某个提交若只在翻译配对记录（`*.i18n.yaml`）中冲突、其文档已合并，则改为保留合并后的文档：每个这样的记录都用 `scripts/verify-translation-pairing.ts --write` 为其配对重新记录，并且该配对必须通过该工具的检查，否则该 lane 照旧被放到一边（[`src/batch/candidate.ts`](src/batch/candidate.ts)）。
 

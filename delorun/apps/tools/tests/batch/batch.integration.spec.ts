@@ -435,6 +435,29 @@ describe('refusals before anything changes', () => {
     expect(refusal(start(['lane/one'], ['--trunk', 'missing', '--plan'])).code).toBe('git')
     expect(git(sandbox.remote, ['branch', '--list']).trim()).toBe('* main')
   })
+
+  it('refuses a local lane branch that the remote\'s branch moved past, and batches the remote one by its name', { timeout: TIMEOUT }, () => {
+    const sandbox = makeSandbox()
+    const local = sandbox.lane('lane/one', [{ files: { [A]: 'a2\n' }, message: 'feat: one' }])
+    git(sandbox.root, ['push', '-q', 'origin', 'lane/one'])
+    // The lane is rebuilt and pushed from elsewhere, as an integrator's chain is; this clone's branch stays behind.
+    const pushed = sandbox.lane('lane/rebuilt', [{ files: { [A]: 'a3\n' }, message: 'feat: one, rebuilt' }])
+    git(sandbox.root, ['push', '-q', '--force', 'origin', 'lane/rebuilt:refs/heads/lane/one'])
+    let refused: unknown
+    try {
+      runIn(sandbox, start(['lane/one']), [passing])
+    } catch (error) {
+      refused = error
+    }
+    expect(refused).toBeInstanceOf(BatchError)
+    expect(refused instanceof BatchError && refused.code).toBe('stale-lane')
+    expect(String(refused)).toContain(`the lane lane/one is ${local} here and ${pushed} on origin; name origin/lane/one`)
+    expect(git(sandbox.root, ['branch', '--list', 'batch/*']).trim()).toBe('')
+    // The fetch at the start brought the remote branch; named so, it is the one batched.
+    const { code } = runIn(sandbox, start(['origin/lane/one'], ['--no-land']), [passing], {}, 1)
+    expect(code).toBe(0)
+    expect(git(sandbox.root, ['show', '-s', '--format=%s', 'HEAD']).trim()).toBe('feat: one, rebuilt')
+  })
 })
 
 describe('--plan', () => {

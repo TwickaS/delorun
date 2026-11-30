@@ -110,6 +110,24 @@ export function laneTip(git: Git, name: string): string {
 }
 
 /**
+ * Refuse a lane named by a local branch that differs from the remote's branch of the same name. The local branch is often
+ * a lane worktree's checkout, which falls behind when the lane's branch is pushed from elsewhere, such as an integrator's
+ * rebase; batching it would replay commits nobody gated.
+ * @param git - the git port.
+ * @param name - the lane, local or remote-tracking.
+ * @param tip - the lane's tip as named.
+ * @param remote - the remote.
+ * @throws BatchError with code `stale-lane`, naming both commits.
+ */
+export function assertCurrentLane(git: Git, name: string, tip: string, remote: string): void {
+  if (name.startsWith(`${remote}/`)) return
+  const tracking = commitOf(git, `refs/remotes/${remote}/${name}`)
+  if (tracking !== undefined && tracking !== tip) {
+    throw new BatchError('stale-lane', `the lane ${name} is ${tip} here and ${tracking} on ${remote}; name ${remote}/${name} to batch the pushed branch, or push this one first`)
+  }
+}
+
+/**
  * A lane as the batch replays it: the commits from its merge base with the trunk to its tip.
  * @param git - the git port.
  * @param name - the lane's branch.

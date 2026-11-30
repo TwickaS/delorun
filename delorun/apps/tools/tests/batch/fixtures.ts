@@ -218,6 +218,8 @@ export interface FakeGitHub {
   unknown?: number
   /** Runs before each `gh pr view`, such as another integrator moving the trunk. */
   readonly beforeView?: () => void
+  /** Runs before each `gh pr list`, such as a lane pushing after the batch started. */
+  readonly beforeList?: () => void
   /** Throw once after a merge is made, as an interruption before the batch records it would. */
   interruptAfterMerge?: boolean
 }
@@ -250,6 +252,7 @@ function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[
   }
   const pull = github.pulls.find(candidate => String(candidate.number) === args[2])
   if (args[1] === 'list') {
+    github.beforeList?.()
     const branch = args[args.indexOf('--head') + 1]
     return ok(github.pulls.filter(each => each.branch === branch && each.state === 'OPEN').map(each => ({ number: each.number, headRefName: each.branch, headRefOid: head(each), baseRefName: each.base ?? 'main' })))
   }

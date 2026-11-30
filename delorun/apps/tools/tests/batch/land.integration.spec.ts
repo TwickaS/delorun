@@ -216,8 +216,12 @@ describe('landing as pull requests', () => {
 
   it('stops before anything changes when a pull request\'s head is not the lane the batch gated', { timeout: TIMEOUT }, () => {
     const { sandbox, tips } = withPair()
-    const github = openPulls(sandbox)
-    git(sandbox.root, ['push', '-q', '--force', 'origin', 'lane/a:refs/heads/lane/b'])
+    let moved = false
+    // The lane pushes after the batch started, so the head GitHub reports is not the one the batch gated.
+    const github: FakeGitHub = { ...openPulls(sandbox), beforeList: () => {
+      if (!moved) git(sandbox.root, ['push', '-q', '--force', 'origin', 'lane/a:refs/heads/lane/b'])
+      moved = true
+    } }
     const { code, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
     expect(code).toBe(1)
     expect(state.outcome).toEqual({ kind: 'land-stopped', detail: `#12: its head is ${(tips['lane/a'] ?? '').slice(0, 12)}, not ${(tips['lane/b'] ?? '').slice(0, 12)}, which the batch gated; the lane moved, so start a new batch`, merged: [] })

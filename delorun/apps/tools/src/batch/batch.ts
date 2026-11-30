@@ -32,10 +32,10 @@ import { parseArgs } from 'node:util'
 import { treeOfRef, treeRecordsDir, readTreePass } from '../checks/tree-pass.ts'
 import { repositoryRoot } from '../git.ts'
 import { narrow, suspectsOf, type LaneFacts, type TrialResult } from './attribute.ts'
-import { applyLane, assemble, commitOf, currentBranch, gitText, inspectLane, isClean, laneTip, lines, resetTo } from './candidate.ts'
+import { applyLane, assemble, assertCurrentLane, commitOf, currentBranch, gitText, inspectLane, isClean, laneTip, lines, resetTo } from './candidate.ts'
 import { BatchError } from './errors.ts'
 import { assertHooksInstalled } from './hooks.ts'
-import { landPullRequests } from './land.ts'
+import { branchOf, landPullRequests } from './land.ts'
 import { failuresOf, readReport, REPORT_PATH } from './logs.ts'
 import { readPlanSource, type PlanSource, type SelectedCheck } from './plan-source.ts'
 import { processPorts, spawnExec, type Ports } from './process.ts'
@@ -192,8 +192,9 @@ function printPlan(options: Extract<BatchOptions, { kind: 'start' }>, deps: Batc
 }
 
 /**
- * Start a batch: refuse a worktree that is dirty or detached, fetch the trunk, resolve the lanes, create the candidate
- * branch at the trunk and record the state.
+ * Start a batch: refuse a worktree that is dirty or detached, fetch the trunk and the lanes' branches, resolve the lanes,
+ * refusing a local lane branch that differs from the remote's, create the candidate branch at the trunk and record the
+ * state.
  * @param options - the lanes, trunk, remote and landing.
  * @param deps - the side effects.
  * @returns the recorded state.
@@ -204,8 +205,12 @@ function begin(options: Extract<BatchOptions, { kind: 'start' }>, deps: BatchDep
   if (currentBranch(git) === undefined) throw new BatchError('detached', 'HEAD is detached; check out a branch in the integrator worktree first')
   if (!isClean(git)) throw new BatchError('dirty-tree', 'the integrator worktree has uncommitted or untracked changes; commit, stash or remove them first')
   gitText(git, ['fetch', '--quiet', options.remote, options.trunk])
+  // Each lane's branch on the remote too, so a local branch that fell behind it is found. The status is ignored: a lane that
+  // exists only here has none to fetch.
+  for (const name of options.lanes) git(['fetch', '--quiet', options.remote, branchOf(name, options.remote)])
   const start = trunkCommit(deps.ports, options.remote, options.trunk)
   const tips = options.lanes.map(name => ({ name, tip: laneTip(git, name) }))
+  for (const { name, tip } of tips) assertCurrentLane(git, name, tip, options.remote)
   const id = batchId(deps.now())
   if (commitOf(git, `refs/heads/batch/${id}`) !== undefined) throw new BatchError('branch-exists', `the branch batch/${id} exists already; wait a second and start again`)
   const lanes = tips.map(({ name, tip }) => inspectLane(git, name, tip, start))
