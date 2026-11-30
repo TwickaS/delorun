@@ -55,7 +55,7 @@ export const UPDATE_ITEMS: Readonly<Record<string, string>> = {
   'target-boot': 'Starting the target\'s home process and booting its Host',
   'health-check': 'The target\'s health check, from its Host booting to the update committing',
   'handover': 'From the commit to the target taking over the lock and the update channel',
-  'check': '`delorun update --check` from start to exit, which fetches, verifies and installs the target without applying it',
+  'check': '`delorun update --report` from start to exit, which fetches, verifies and installs the target and prints its report without applying it',
   'rollback': '`delorun recover rollback` from start to exit',
   'rollback-switch': 'The rollback from its switching phase to its health check: Host stop, data and profile restore, switch',
   'rollback-target': 'The rollback from its health check to the command exiting: the previous release starting and passing its check',
@@ -83,7 +83,7 @@ export const UPDATE_SCENARIOS: readonly UpdateScenario[] = [
   { id: 'changed-format', description: 'Changed data format, so the copy is taken; small chat set; cold store; then a rollback that restores the copy', chats: 'small', plugins: 'none', format: 'changed', store: 'cold', rollback: true },
   { id: 'changed-format-large', description: 'Changed data format with the large chat set, so the copy dominates; cold store; then a rollback that restores the copy', chats: 'large', plugins: 'none', format: 'changed', store: 'cold', rollback: true },
   { id: 'many-plugins', description: 'Same data format with many installed plugins, so the report reads each; cold store', chats: 'small', plugins: 'many', format: 'same', store: 'cold', rollback: false },
-  { id: 'warm-store', description: '`update --check` first (cold store), then the update finds the target already installed', chats: 'small', plugins: 'none', format: 'same', store: 'warm', rollback: false },
+  { id: 'warm-store', description: '`update --report` first (cold store), then the update finds the target already installed', chats: 'small', plugins: 'none', format: 'same', store: 'warm', rollback: false },
 ]
 
 /** One driver timing record. */
@@ -394,7 +394,8 @@ async function repetitionItems(home: InstalledHome, scenario: UpdateScenario): P
   await waitReady(timings, driver.finished)
   const items: Record<string, number> = {}
   if (scenario.store === 'warm') {
-    const check = expectSuccess(await run(delorunRequest(home, ['update', '--check'], COMMAND_TIMEOUT_MS)), '`delorun update --check`')
+    // `update --check` only asks the channel; `--report` fetches, verifies and installs the target, as an update would.
+    const check = expectSuccess(await run(delorunRequest(home, ['update', '--report'], COMMAND_TIMEOUT_MS)), '`delorun update --report`')
     items.check = check.endedAt - check.startedAt
   }
   const update = expectSuccess(await run(delorunRequest(home, ['update', '--yes'], COMMAND_TIMEOUT_MS)), '`delorun update --yes`')

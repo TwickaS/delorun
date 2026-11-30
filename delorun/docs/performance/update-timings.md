@@ -1,5 +1,5 @@
 ---
-description: "How long delorun update, update --check and a rollback take, step by step: the update suite's scenarios, how each step is timed, and the first measured record with the defects that stopped it."
+description: "How long delorun update, update --report and a rollback take, step by step: the update suite's scenarios, how each step is timed, and the first measured record with the defects that stopped it."
 ---
 
 # Update timings
@@ -8,7 +8,7 @@ English | [中文](update-timings.zh.md)
 
 ## Summary
 
-The `update` suite times a real `delorun update` from one local release to the next, step by step, and the ways back: `delorun update --check`, a rollback with no data copy to restore and a rollback that restores one. Since an update runs the launcher's start check instead of hashing whole runtimes, and unpacks several files at once, a 400-chat update commits in about 46 seconds on a loaded machine, against about 92 before. Unpacking the new runtime and the time before the store's prepare begins take most of what remains; the checks, stopping the Host, downloading, verifying the release, the report, the copy and the switch take about seven seconds together.
+The `update` suite times a real `delorun update` from one local release to the next, step by step, and the ways back: `delorun update --report`, a rollback with no data copy to restore and a rollback that restores one. Since an update runs the launcher's start check instead of hashing whole runtimes, and unpacks several files at once, a 400-chat update commits in about 46 seconds on a loaded machine, against about 92 before. Unpacking the new runtime and the time before the store's prepare begins take most of what remains; the checks, stopping the Host, downloading, verifying the release, the report, the copy and the switch take about seven seconds together.
 
 ## Contents
 
@@ -28,7 +28,7 @@ The `update` suite times a real `delorun update` from one local release to the n
 | `changed-format` | Changed data format, so the copy is taken; small chat set; then a rollback that restores the copy |
 | `changed-format-large` | The same with the large chat set (`--chats-large`), so the copy dominates |
 | `many-plugins` | Same format with `--plugins` installed plugin packages, so the report reads each |
-| `warm-store` | `update --check` first, so the update finds the target already in the store |
+| `warm-store` | `update --report` first, so the update finds the target already in the store (`update --check` now only asks the channel; in the 2026-11-11 record it still filled the store) |
 
 A file-system clone needs roots on a file system that clones (`--root-base`); the result records whether the roots' file system clones, and the suite lists the clone scenario as skipped where it does not.
 
