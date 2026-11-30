@@ -3739,6 +3739,12 @@
       "class": "security",
       "reason": "Adds `argv0` to the SDK's `StdioServerParameters` and passes it to `spawn`, so a pinned server runs the reviewed file while seeing its configured name as `argv[0]` (a virtual-environment `python` link still finds its environment). Absent, spawn is unchanged. Lead verdict (2026-11-13): approved after the lead review of the merged diff. Dependency security update (#169): re-made for client 2.4.0 with the same added lines; the four patched files differ from 2.2.0 only in their bundler import names, so only the index lines and the version in the file name change.",
       "sha256": "9432e22614cc276d5bc53552f3e6c7f35cf0ac99eaca26c24242d8ca375b0041"
+    },
+    {
+      "path": "scripts/primary-runtime/lock.json",
+      "class": "generic-fix",
+      "feature": "dependency-security-updates",
+      "reason": "Dependency security update (#169): the bundled Python payload moves Pillow from 12.3.0 to 13.0.0, which fixes the advisories against 12.3.0, with the cp312 wheel url and sha256 for each of the five targets from PyPI. Dependabot cannot see this lock, so no alert tracks it."
     }
   ],
   "retired": []
