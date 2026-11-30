@@ -66,7 +66,7 @@ async function until(check: () => boolean, timeoutMs: number): Promise<number | 
 /** One scripted reply, held open after its first event for `holdMs`. */
 interface HeldReply { readonly reply: ScriptedReply, readonly holdMs?: number }
 /** What the stub saw of one turn request. */
-interface SeenRequest { readonly at: number, readonly toolDescription: string | undefined, readonly toolErrors: readonly boolean[], ended: boolean, aborted: boolean }
+interface SeenRequest { readonly at: number, readonly toolDescription: string | undefined, readonly toolErrors: readonly boolean[], readonly toolText: string, ended: boolean, aborted: boolean }
 
 /** A loopback Messages stub whose replies can hold their stream open, so a swap lands while a turn is running. */
 async function startHoldingStub() {
@@ -83,7 +83,7 @@ async function startHoldingStub() {
       const turn = isTurnRequest(body)
       const held = turn ? queue.shift() : { reply: { kind: 'text', chunks: ['Swap chat'] } as const }
       const tools = (body as { tools?: { name?: string, description?: string }[] } | undefined)?.tools ?? []
-      const entry: SeenRequest = { at: now(), toolDescription: tools.find(tool => tool.name === 'working_directory')?.description, toolErrors: toolResultsOf(body).map(result => result.isError), ended: false, aborted: false }
+      const entry: SeenRequest = { at: now(), toolDescription: tools.find(tool => tool.name === 'working_directory')?.description, toolErrors: toolResultsOf(body).map(result => result.isError), toolText: JSON.stringify((body as { messages?: { content?: unknown }[] } | undefined)?.messages?.at(-1)?.content ?? '').slice(0, 300), ended: false, aborted: false }
       if (turn) seen.push(entry)
       if (held === undefined) {
         response.writeHead(500, { 'content-type': 'application/json' }).end('{"error":{"type":"api_error","message":"no reply scripted"}}')
@@ -286,9 +286,24 @@ const EXPERIMENTS: Record<string, Experiment> = {
       emit({
         experiment: 'tool-during-turn', mode: MODE, run: index, swapMs: live, turn: ended,
         heldStreamAborted: requests[0]?.aborted, followUpRequests: requests.length - 1,
-        followUpCarriesNewDescription: requests[1]?.toolDescription?.includes(marker), toolResultErrors: requests[1]?.toolErrors,
+        followUpCarriesNewDescription: requests[1]?.toolDescription?.includes(marker), toolResultErrors: requests[1]?.toolErrors, toolResultText: requests[1]?.toolText,
         state: await stateOf(ctx, sessionId),
       })
+    }
+  },
+
+  /** E2 baseline: the same held turn calling the tool, with no swap, to tell a swap's effect from the tool's own result. */
+  async 'tool-turn-baseline'(ctx, stub, project) {
+    for (let index = 0; index < 2; index++) {
+      const { sessionId } = await sessionsOf(ctx).create({ cwd: project })
+      const before = stub.seen.length
+      stub.script(
+        { reply: { kind: 'tool', id: `toolu_base_${String(index)}`, name: 'working_directory', input: '{}' }, holdMs: 1000 },
+        { reply: { kind: 'text', chunks: ['done'] } },
+      )
+      const ended = await turn(ctx, sessionId, `baseline turn ${String(index)}`)
+      const requests = stub.seen.slice(before)
+      emit({ experiment: 'tool-turn-baseline', mode: MODE, run: index, turn: ended, toolResultErrors: requests[1]?.toolErrors, toolResultText: requests[1]?.toolText })
     }
   },
 
