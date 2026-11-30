@@ -1,8 +1,10 @@
 /**
  * The candidate branch: lanes found and replayed onto `<remote>/<trunk>` with `git cherry-pick`, one commit at a time,
- * keeping each commit's author, author date and message. A lane whose commit conflicts is undone to the candidate
- * before it and set aside with the conflicting paths; a commit that the candidate already holds becomes empty and is
- * dropped.
+ * keeping each commit's author, author date and message. A commit whose only conflicts are in translation pairing records
+ * (`*.i18n.yaml`), with every document merged, keeps the merged documents and re-records each such record from them with
+ * the pairing tool (`--write` for that pair); the pair must then pass the tool's check. A lane whose commit conflicts in
+ * any other way, or whose records do not re-record and check, is undone to the candidate before it and set aside with
+ * the conflicting paths; a commit that the candidate already holds becomes empty and is dropped.
  *
  * @module @delorun/tools/batch/candidate
  */
@@ -12,6 +14,30 @@ import type { Application, Lane, SetAside } from './state.ts'
 
 /** Runs git in the integrator worktree. */
 export type Git = Ports['git']
+
+/** Runs the translation pairing tool in the integrator worktree. */
+export type Pairing = Ports['pairing']
+
+/** A translation pairing record, which a batch may re-record when it is a commit's only kind of conflict. */
+const PAIRING_RECORD = /\.i18n\.yaml$/
+
+/**
+ * Re-record the pairing records a cherry-pick left conflicting, from the documents it merged, and stage them.
+ * @param git - the git port.
+ * @param pairing - the pairing tool.
+ * @param records - the conflicting records, each `<name>.i18n.yaml` for `<name>.md` and `<name>.zh.md`.
+ * @returns true when every record was written and its pair passes the check.
+ */
+function rerecord(git: Git, pairing: Pairing, records: readonly string[]): boolean {
+  for (const record of records) {
+    // Either side's record serves as the file to overwrite: `--write` records the pair as the merged documents stand. The
+    // tool names a pair by any of its files.
+    if (git(['checkout', '--theirs', '--', record]).status !== 0) return false
+    if (pairing(['--write', record]).status !== 0 || pairing([record]).status !== 0) return false
+    if (git(['add', '--', record]).status !== 0) return false
+  }
+  return true
+}
 
 /**
  * Run git and return its standard output.
@@ -118,13 +144,15 @@ export type LaneResult =
  * fails to apply leaves HEAD where it was.
  * @param git - the git port.
  * @param lane - the lane.
+ * @param pairing - the pairing tool, which resolves a conflict only in pairing records; without it such a lane is set aside.
  * @returns the replayed commits and the paths they change, or why the lane was set aside.
  */
-export function applyLane(git: Git, lane: Lane): LaneResult {
+export function applyLane(git: Git, lane: Lane, pairing?: Pairing): LaneResult {
   if (lane.merges.length > 0) return { kind: 'set-aside', reason: { kind: 'merge-commits', commits: lane.merges } }
   if (lane.commits.length === 0) return { kind: 'set-aside', reason: { kind: 'no-commits' } }
   const before = gitText(git, ['rev-parse', 'HEAD']).trim()
   const commits: Application['commits'] = []
+  const rerecorded = new Set<string>()
   for (const original of lane.commits) {
     const pick = git(['cherry-pick', '--allow-empty', original])
     if (pick.status === 0) {
@@ -138,6 +166,13 @@ export function applyLane(git: Git, lane: Lane): LaneResult {
       commits.push({ original, applied: null })
       continue
     }
+    // A conflict only in pairing records, with every document merged: re-record them and finish the pick.
+    if (pairing !== undefined && conflicts.length > 0 && conflicts.every(path => PAIRING_RECORD.test(path)) && rerecord(git, pairing, conflicts)
+      && git(['-c', 'core.editor=true', 'cherry-pick', '--continue']).status === 0) {
+      commits.push({ original, applied: gitText(git, ['rev-parse', 'HEAD']).trim() })
+      for (const path of conflicts) rerecorded.add(path)
+      continue
+    }
     // The status is ignored: a pick that failed before it started leaves no cherry-pick to abort.
     git(['cherry-pick', '--abort'])
     resetTo(git, before)
@@ -148,7 +183,7 @@ export function applyLane(git: Git, lane: Lane): LaneResult {
   }
   const after = gitText(git, ['rev-parse', 'HEAD']).trim()
   const paths = lines(gitText(git, ['diff', '--name-only', '--no-renames', before, after]))
-  return { kind: 'applied', application: { lane: lane.name, before, after, commits, paths } }
+  return { kind: 'applied', application: { lane: lane.name, before, after, commits, paths, ...rerecorded.size === 0 ? {} : { rerecorded: [...rerecorded].sort() } } }
 }
 
 /** A candidate built from the start commit. */
@@ -166,14 +201,15 @@ export interface Assembly {
  * @param git - the git port.
  * @param start - the trunk commit.
  * @param lanes - the lanes, in batch order.
+ * @param pairing - the pairing tool, for a lane that conflicts only in pairing records.
  * @returns the candidate.
  */
-export function assemble(git: Git, start: string, lanes: readonly Lane[]): Assembly {
+export function assemble(git: Git, start: string, lanes: readonly Lane[], pairing?: Pairing): Assembly {
   resetTo(git, start)
   const applied: Application[] = []
   const setAside: { lane: string, reason: SetAside }[] = []
   for (const lane of lanes) {
-    const result = applyLane(git, lane)
+    const result = applyLane(git, lane, pairing)
     if (result.kind === 'applied') applied.push(result.application)
     else setAside.push({ lane: lane.name, reason: result.reason })
   }

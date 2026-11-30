@@ -1,0 +1,247 @@
+/**
+ * The batch's handling of translation pairing records and its landing of pull requests, against a temporary bare remote,
+ * a stand-in pairing tool and a stand-in GitHub: a lane whose only conflict is a pairing record replays with the record
+ * re-recorded beside a lane with a real conflict, which is set aside; a record that does not check, and a document
+ * conflict, set the lane aside; `--land-prs` squash-merges the pull requests in order, pointing a conflicting one's branch
+ * at the candidate's tree, and stops at a missing message, a moved lane or a trunk that moved beside the batch.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { parseOptions, runBatch, type BatchOptions } from '../../src/batch/batch.ts'
+import { BatchError } from '../../src/batch/errors.ts'
+import { branchOf, squashMessage } from '../../src/batch/land.ts'
+import { parseState, type BatchState } from '../../src/batch/state.ts'
+import { batchDirOf, cleanUp, depsFor, fakeExec, git, makeSandbox, pairRecord, tempDir, type FakeGitHub, type FakeOptions, type Rule, type Sandbox } from './fixtures.ts'
+import { readFileSync } from 'node:fs'
+
+afterEach(cleanUp)
+
+const ID = '20261110-120000'
+// The specs run git many times; on a loaded host a run takes longer, so the limit leaves room above the usual few seconds.
+const TIMEOUT = 30_000
+const SIGNED = '\n\nSigned-off-by: Lane Author <lane@example.com>'
+const passing: Rule = { check: 'gates:dco', fails: () => false }
+
+/**
+ * A document of two sections far enough apart that changes to each merge cleanly.
+ * @param one - the first section's text.
+ * @param two - the second section's text.
+ * @returns the document.
+ */
+function doc(one: string, two: string): string {
+  return `# Doc\n\n## One\n\n${one}\n\na\nb\nc\nd\n\n## Two\n\n${two}\n`
+}
+
+/**
+ * A pair's three files with its record.
+ * @param english - the English document.
+ * @param chinese - the Chinese document.
+ * @returns the files.
+ */
+function pair(english: string, chinese: string): Record<string, string> {
+  return { 'README.md': english, 'README.zh.md': chinese, 'README.i18n.yaml': pairRecord(english, chinese) }
+}
+
+/**
+ * A sandbox whose trunk holds a recorded README pair, and three lanes: `lane/a` changes the first section and a line of
+ * `shared.txt`, `lane/b` the second section (so only the record conflicts with `lane/a`), and `lane/c` the same line of
+ * `shared.txt` as `lane/a`.
+ * @returns the sandbox and the lanes' tips.
+ */
+function withPair(): { sandbox: Sandbox, tips: Record<string, string> } {
+  const sandbox = makeSandbox()
+  sandbox.moveTrunk(pair(doc('one', 'two'), doc('一', '二')))
+  git(sandbox.root, ['fetch', '-q', 'origin'])
+  git(sandbox.root, ['merge', '-q', '--ff-only', 'origin/main'])
+  const tips = {
+    'lane/a': sandbox.lane('lane/a', [{ files: { ...pair(doc('one A', 'two'), doc('一 A', '二')), 'shared.txt': 'one\ntwo A\nthree\n' }, message: `feat: a${SIGNED}` }]),
+    'lane/b': sandbox.lane('lane/b', [{ files: pair(doc('one', 'two B'), doc('一', '二 B')), message: `feat: b${SIGNED}` }]),
+    'lane/c': sandbox.lane('lane/c', [{ files: { 'shared.txt': 'one\ntwo C\nthree\n' }, message: `feat: c${SIGNED}` }]),
+  }
+  return { sandbox, tips }
+}
+
+/**
+ * Run a batch in the sandbox.
+ * @param sandbox - the sandbox.
+ * @param options - the batch's options.
+ * @param fakeOptions - the stand-ins' behaviour.
+ * @param second - the second of the clock's first reading, which names the batch.
+ * @returns the exit status, the stand-in's record and the recorded state.
+ */
+function runIn(sandbox: Sandbox, options: BatchOptions, fakeOptions: FakeOptions = {}, second = 0): { code: number, fake: ReturnType<typeof fakeExec>, state: BatchState } {
+  const fake = fakeExec(sandbox.root, [passing], fakeOptions)
+  const code = runBatch(options, depsFor(sandbox.root, fake, [], second))
+  const path = join(batchDirOf(sandbox.root, ID), 'state.json')
+  return { code, fake, state: parseState(readFileSync(path, 'utf8'), path) }
+}
+
+/**
+ * A file at a commit of the integrator clone.
+ * @param sandbox - the sandbox.
+ * @param commit - the commit.
+ * @param path - the file.
+ * @returns its text.
+ */
+function show(sandbox: Sandbox, commit: string, path: string): string {
+  return git(sandbox.root, ['show', `${commit}:${path}`])
+}
+
+describe('a conflict only in pairing records', () => {
+  it('re-records the pair from the merged documents, beside a real conflict that sets its lane aside', { timeout: TIMEOUT }, () => {
+    const { sandbox, tips } = withPair()
+    const { code, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b,lane/c', '--no-land']))
+    expect(code).toBe(0)
+    const b = state.steps['lane:lane/b']
+    expect(b?.kind === 'applied' && b.application.rerecorded).toEqual(['README.i18n.yaml'])
+    expect(state.steps['lane:lane/a']).toMatchObject({ kind: 'applied' })
+    expect(state.steps['lane:lane/a']?.kind === 'applied' && state.steps['lane:lane/a'].application.rerecorded).toBeUndefined()
+    expect(state.steps['lane:lane/c']).toEqual({ kind: 'set-aside', lane: 'lane/c', reason: { kind: 'conflict', commit: tips['lane/c'], paths: ['shared.txt'] } })
+    // The candidate holds both sections and a record of the merged pair, and keeps the lane's author and message.
+    expect(show(sandbox, state.candidate, 'README.md')).toBe(doc('one A', 'two B'))
+    expect(show(sandbox, state.candidate, 'README.zh.md')).toBe(doc('一 A', '二 B'))
+    expect(show(sandbox, state.candidate, 'README.i18n.yaml')).toBe(pairRecord(doc('one A', 'two B'), doc('一 A', '二 B')))
+    expect(git(sandbox.root, ['log', '-1', '--format=%an%n%B', state.candidate]).trim()).toBe(`Lane Author\nfeat: b${SIGNED}`)
+    expect(state.outcome).toEqual({ kind: 'passed', commit: state.candidate })
+  })
+
+  it('sets the lane aside when the re-recorded pair does not pass the check', { timeout: TIMEOUT }, () => {
+    const { sandbox, tips } = withPair()
+    const { state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--no-land']), { pairingFails: true })
+    expect(state.steps['lane:lane/b']).toEqual({ kind: 'set-aside', lane: 'lane/b', reason: { kind: 'conflict', commit: tips['lane/b'], paths: ['README.i18n.yaml'] } })
+    expect(show(sandbox, state.candidate, 'README.md')).toBe(doc('one A', 'two'))
+  })
+
+  it('sets the lane aside when a document conflicts too', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const tip = sandbox.lane('lane/d', [{ files: pair(doc('one D', 'two'), doc('一 D', '二')), message: `feat: d${SIGNED}` }])
+    const { state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/d', '--no-land']))
+    expect(state.steps['lane:lane/d']).toEqual({ kind: 'set-aside', lane: 'lane/d', reason: { kind: 'conflict', commit: tip, paths: ['README.i18n.yaml', 'README.md', 'README.zh.md'] } })
+  })
+})
+
+/**
+ * Push `lane/a` and `lane/b` and open their pull requests, #11 and #12, on the stand-in GitHub.
+ * @param sandbox - the sandbox.
+ * @returns the stand-in.
+ */
+function openPulls(sandbox: Sandbox): FakeGitHub {
+  git(sandbox.root, ['push', '-q', 'origin', 'lane/a', 'lane/b'])
+  return { pulls: [{ number: 11, branch: 'lane/a', state: 'OPEN' }, { number: 12, branch: 'lane/b', state: 'OPEN' }], merges: [] }
+}
+
+/**
+ * A directory of squash messages.
+ * @param numbers - the pull requests that get one.
+ * @returns the directory.
+ */
+function messages(numbers: readonly number[]): string {
+  const dir = tempDir('delorun-batch-messages-')
+  for (const number of numbers) writeMessage(dir, number)
+  return dir
+}
+
+/**
+ * Write one pull request's squash message.
+ * @param dir - the directory.
+ * @param number - the pull request.
+ */
+function writeMessage(dir: string, number: number): void {
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, `${String(number)}.txt`), `feat: pull ${String(number)} (#${String(number)})\n\nThe body of ${String(number)}.${SIGNED}\n`)
+}
+
+describe('landing as pull requests', () => {
+  it('squash-merges each pull request in order, pointing a conflicting branch at the candidate\'s tree on the trunk', { timeout: TIMEOUT }, () => {
+    const { sandbox, tips } = withPair()
+    const github = openPulls(sandbox)
+    github.unknown = 1
+    const { code, fake, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(code).toBe(0)
+    expect(state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
+    const tree = (commit: string, cwd = sandbox.root): string => git(cwd, ['rev-parse', `${commit}^{tree}`]).trim()
+    expect(tree('main', sandbox.remote)).toBe(tree(state.candidate))
+    // #11 merged as it was; #12 conflicted in the record only, so its branch became one commit on the trunk of the time.
+    const mergedA = state.steps['land:lane/a:merged']
+    const pushedB = state.steps['land:lane/b:pushed']
+    expect(mergedA).toMatchObject({ kind: 'merged', pr: 11, head: tips['lane/a'] })
+    expect(state.steps['land:lane/a:pushed']).toBeUndefined()
+    if (pushedB?.kind !== 'lane-pushed' || mergedA?.kind !== 'merged') throw new Error('expected a pushed and a merged step')
+    expect(state.steps['land:lane/b:merged']).toMatchObject({ kind: 'merged', pr: 12, head: pushedB.commit, trunk: sandbox.trunk() })
+    const branchB = git(sandbox.remote, ['rev-parse', 'refs/heads/lane/b']).trim()
+    expect(branchB).toBe(pushedB.commit)
+    expect(git(sandbox.remote, ['rev-parse', `${branchB}^`]).trim()).toBe(mergedA.trunk)
+    expect(git(sandbox.remote, ['log', '-1', '--format=%an <%ae>%n%B', branchB]).trim()).toBe(`Lane Author <lane@example.com>\nfeat: b${SIGNED}`)
+    const applicationB = state.steps['lane:lane/b']
+    if (applicationB?.kind !== 'applied') throw new Error('expected lane/b applied')
+    expect(tree(branchB, sandbox.remote)).toBe(tree(applicationB.application.after))
+    // The branch moved only under the lease, and the trunk only through the merges, each at its stated head.
+    const pushes = fake.calls.filter(call => call.command === 'git' && call.args[0] === 'push')
+    expect(pushes.map(call => call.args)).toEqual([['push', `--force-with-lease=refs/heads/lane/b:${tips['lane/b'] ?? ''}`, 'origin', `${pushedB.commit}:refs/heads/lane/b`]])
+    expect(github.merges.map(args => args.slice(0, 6))).toEqual([
+      ['pr', 'merge', '11', '--squash', '--match-head-commit', tips['lane/a']],
+      ['pr', 'merge', '12', '--squash', '--match-head-commit', pushedB.commit],
+    ])
+    expect(git(sandbox.remote, ['log', '-1', '--format=%B', 'main']).trim()).toBe(`feat: pull 12 (#12)\n\nThe body of 12.${SIGNED}`)
+  })
+
+  it('stops before anything changes when a message is missing, and lands on --resume once it is written', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const github = openPulls(sandbox)
+    const trunk = sandbox.trunk()
+    const dir = messages([11])
+    const stopped = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', dir]), { github: { fake: github, remote: sandbox.remote } })
+    expect(stopped.code).toBe(1)
+    expect(stopped.state.outcome).toEqual({ kind: 'land-stopped', detail: `#12: no squash message at ${join(dir, '12.txt')}`, merged: [] })
+    expect(sandbox.trunk()).toBe(trunk)
+    expect(github.merges).toEqual([])
+    expect(readFileSync(join(batchDirOf(sandbox.root, ID), 'summary.md'), 'utf8')).toContain('stopped landing the pull requests (#12: no squash message')
+    writeMessage(dir, 12)
+    const resumed = runIn(sandbox, { kind: 'resume', id: ID }, { github: { fake: github, remote: sandbox.remote } }, 1)
+    expect(resumed.code).toBe(0)
+    expect(resumed.state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
+    expect(github.merges).toHaveLength(2)
+  })
+
+  it('stops before anything changes when a pull request\'s head is not the lane the batch gated', { timeout: TIMEOUT }, () => {
+    const { sandbox, tips } = withPair()
+    const github = openPulls(sandbox)
+    git(sandbox.root, ['push', '-q', '--force', 'origin', 'lane/a:refs/heads/lane/b'])
+    const { code, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(code).toBe(1)
+    expect(state.outcome).toEqual({ kind: 'land-stopped', detail: `#12: its head is ${(tips['lane/a'] ?? '').slice(0, 12)}, not ${(tips['lane/b'] ?? '').slice(0, 12)}, which the batch gated; the lane moved, so start a new batch`, merged: [] })
+    expect(github.merges).toEqual([])
+  })
+
+  it('stops at the first merge whose trunk does not hold the candidate\'s tree', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    let moved = false
+    const github: FakeGitHub = { ...openPulls(sandbox), beforeView: () => {
+      if (!moved) sandbox.moveTrunk({ 'delorun/apps/c/src/c.ts': 'c\n' })
+      moved = true
+    } }
+    const { code, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(code).toBe(1)
+    expect(state.outcome).toMatchObject({ kind: 'land-stopped', merged: [] })
+    expect(state.outcome?.kind === 'land-stopped' && state.outcome.detail).toMatch(/^#11: after its merge origin\/main at [0-9a-f]{12} does not hold the candidate's tree after lane\/a$/)
+    expect(github.merges).toHaveLength(1)
+  })
+})
+
+describe('the landing\'s options and messages', () => {
+  it('takes a message directory, lands nothing directly, and refuses --no-land beside it', () => {
+    expect(parseOptions(['--lanes=lane/a', '--land-prs', 'msgs'])).toEqual({ kind: 'start', lanes: ['lane/a'], trunk: 'main', remote: 'origin', land: false, plan: false, prs: { messages: 'msgs' } })
+    expect(() => parseOptions(['--lanes=lane/a', '--land-prs', 'msgs', '--no-land'])).toThrow(BatchError)
+    expect(() => parseOptions(['--lanes=lane/a', '--land-prs='])).toThrow('--land-prs takes the directory')
+    expect(() => parseOptions(['--resume', ID, '--land-prs', 'msgs'])).toThrow('give it alone')
+  })
+
+  it('reads a subject and a body, and names the branch without its remote', () => {
+    expect(squashMessage('feat: x (#1)\r\n\r\nBody\nmore\n')).toEqual({ subject: 'feat: x (#1)', body: 'Body\nmore' })
+    expect(squashMessage('feat: x')).toEqual({ subject: 'feat: x', body: '' })
+    expect(squashMessage('\nbody')).toBeUndefined()
+    expect(branchOf('origin/fix/x', 'origin')).toBe('fix/x')
+    expect(branchOf('fix/x', 'origin')).toBe('fix/x')
+  })
+})

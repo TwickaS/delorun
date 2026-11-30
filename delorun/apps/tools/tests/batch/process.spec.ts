@@ -1,10 +1,11 @@
 /**
  * The batch's process guard: every argument and variable that would let a commit reach the trunk without the merge tier is
  * refused before a process starts, the runner's overrides never reach a process, and the push always runs the merge tier.
+ * The landing's narrower doors admit only a lease-guarded push of a lane branch and the pull request commands it uses.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { BatchError } from '../../src/batch/errors.ts'
-import { assertGated, childEnvironment, processPorts, RUN_CHECKS, spawnExec, TSX, type Exec } from '../../src/batch/process.ts'
+import { assertGated, assertGitHub, assertLanePush, childEnvironment, PAIRING, processPorts, RUN_CHECKS, spawnExec, TSX, type Exec } from '../../src/batch/process.ts'
 
 describe('assertGated', () => {
   it.each([
@@ -85,6 +86,61 @@ describe('processPorts', () => {
 
   it('keeps the integrator\'s other variables', () => {
     expect(childEnvironment({ HOME: '/h', DELORUN_FULL_GATE: '1', DELORUN_TIER: 'merge' })).toEqual({ HOME: '/h', DELORUN_FULL_GATE: '1' })
+  })
+})
+
+const HEAD = 'a'.repeat(40)
+const LEASE = 'b'.repeat(40)
+
+describe('the landing\'s doors', () => {
+  it.each([
+    ['main', HEAD, LEASE, {}, /is the trunk/],
+    ['-x', HEAD, LEASE, {}, /not a plain branch name/],
+    ['a..b', HEAD, LEASE, {}, /not a plain branch name/],
+    ['+lane', HEAD, LEASE, {}, /not a plain branch name/],
+    ['lane', 'HEAD', LEASE, {}, /full commit ids/],
+    ['lane', HEAD, 'main', {}, /full commit ids/],
+    ['lane', HEAD, LEASE, { LEFTHOOK: '0' }, /LEFTHOOK/],
+    ['lane', HEAD, LEASE, { DELORUN_PUSH_SKIP: 'tests' }, /DELORUN_PUSH_SKIP/],
+  ] as const)('refuses to push the lane branch %j', (branch, commit, expected, env, message) => {
+    expect(() => { assertLanePush(branch, 'main', commit, expected, env) }).toThrow(message)
+  })
+
+  it('pushes one commit to a lane branch under a lease, with the hook in its default tier', () => {
+    const seen: { command: string, args: readonly string[], env: NodeJS.ProcessEnv }[] = []
+    const exec: Exec = (command, args, options) => {
+      seen.push({ command, args, env: options.env })
+      return { status: 0, stdout: '', stderr: '' }
+    }
+    const ports = processPorts(exec, '/repo', { DELORUN_TIER: 'merge', HOME: '/h' })
+    ports.pushLane({ remote: 'origin', trunk: 'main', branch: 'fix/x', commit: HEAD, expected: LEASE })
+    ports.pairing(['--write', 'README.md'])
+    ports.gh(['pr', 'view', '12', '--json', 'state'])
+    expect(seen).toEqual([
+      { command: 'git', args: ['push', `--force-with-lease=refs/heads/fix/x:${LEASE}`, 'origin', `${HEAD}:refs/heads/fix/x`], env: { HOME: '/h' } },
+      { command: TSX, args: [PAIRING, '--write', 'README.md'], env: { HOME: '/h' } },
+      { command: 'gh', args: ['pr', 'view', '12', '--json', 'state'], env: { HOME: '/h' } },
+    ])
+    expect(() => ports.pushLane({ remote: 'origin', trunk: 'main', branch: 'main', commit: HEAD, expected: LEASE })).toThrow(BatchError)
+    expect(seen).toHaveLength(3)
+  })
+
+  it.each([
+    [['repo', 'delete']],
+    [['pr', 'close', '12']],
+    [['pr', 'merge', '12', '--squash']],
+    [['pr', 'merge', '12', '--match-head-commit', HEAD]],
+    [['pr', 'merge', '12', '--squash', '--match-head-commit', 'main']],
+    [['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--admin']],
+    [['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--auto']],
+    [['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--delete-branch']],
+  ])('refuses gh %j', args => {
+    expect(() => { assertGitHub(args) }).toThrow(BatchError)
+  })
+
+  it('admits listing, viewing and a squash merge at a full head commit', () => {
+    expect(() => { assertGitHub(['pr', 'list', '--head', 'fix/x', '--state', 'open', '--json', 'number']) }).not.toThrow()
+    expect(() => { assertGitHub(['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--subject', 's', '--body', 'b']) }).not.toThrow()
   })
 })
 

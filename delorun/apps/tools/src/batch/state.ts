@@ -43,6 +43,8 @@ const ApplicationSchema = z.object({
   commits: z.array(ReplayedSchema),
   /** The paths the replayed commits change, old and new names of a rename included. */
   paths: z.array(z.string()),
+  /** The pairing records the batch re-recorded because they were the lane's only conflict. */
+  rerecorded: z.array(z.string()).optional(),
 })
 
 /** A lane replayed onto a candidate. */
@@ -113,6 +115,10 @@ const StepSchema = z.discriminatedUnion('kind', [
   /** The failing checks on a candidate of some lanes; `unbuildable` when a lane no longer applies without the others. */
   z.object({ kind: z.literal('trial'), lanes: z.array(z.string()), result: z.enum(['passed', 'failed', 'unbuildable']), failing: z.array(z.string()) }),
   z.object({ kind: z.literal('verdict'), verdict: VerdictSchema }),
+  /** A conflicting pull request's branch, pointed at the candidate's tree after its lane on the trunk of the time. */
+  z.object({ kind: z.literal('lane-pushed'), lane: z.string(), pr: z.number().int().positive(), commit: Sha }),
+  /** A pull request squash-merged at its head, and the trunk commit the merge made. */
+  z.object({ kind: z.literal('merged'), lane: z.string(), pr: z.number().int().positive(), head: Sha, trunk: Sha }),
 ])
 
 /** The result of one recorded step. */
@@ -131,6 +137,8 @@ const OutcomeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('flaky'), checks: z.array(z.string()) }),
   /** Every lane was set aside or faulted. */
   z.object({ kind: z.literal('nothing-to-land') }),
+  /** The landing of pull requests stopped at a refusal or a mismatch; `merged` names the lanes merged before it. */
+  z.object({ kind: z.literal('land-stopped'), detail: z.string(), merged: z.array(z.string()) }),
 ])
 
 /** How the batch ended. */
@@ -157,7 +165,10 @@ const StateSchema = z.object({
   id: z.string(),
   trunk: z.string(),
   remote: z.string(),
+  /** Whether a passing candidate is pushed to the trunk directly. */
   land: z.boolean(),
+  /** Land a passing candidate as its lanes' pull requests instead, with the squash messages in this directory (`land.ts`). */
+  prs: z.object({ messages: z.string() }).optional(),
   /** `<remote>/<trunk>` when the batch started: every candidate is built on it and every gate measures from it. */
   start: Sha,
   lanes: z.array(LaneSchema),
