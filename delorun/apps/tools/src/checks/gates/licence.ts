@@ -312,11 +312,16 @@ interface StoreContents {
 /** The folder pnpm keeps inside its virtual store for hoisted links; it is not a store entry. */
 const HOISTED_LINKS = 'node_modules'
 
+/** The folder of executable links pnpm writes beside packages; it holds no package. */
+const BIN_LINKS = '.bin'
+
 /**
  * Read every package manifest in pnpm's virtual store. Each store entry is a directory holding its own package as a
- * directory and its dependencies as links to other entries, so links are not read. Anything that would leave an
- * installed package unread is a problem instead: a store entry that is a link, an entry with no package directory of
- * its own, and a package directory without a manifest.
+ * directory and its dependencies as links to other entries, so links are not read; the hoisting folder holds links
+ * only, and any directory in it is read as a package too. Anything that would leave an installed package unread is a
+ * problem instead: a store entry or scope folder that is a link, an entry with no package directory of its own, and a
+ * package directory without a manifest. A link in place of an entry's own package beside another real package
+ * directory looks like a dependency link, so only an entry with no real package directory at all shows it.
  * @param store - the virtual store directory.
  * @returns the licences and the problems.
  */
@@ -342,19 +347,30 @@ function readStore(store: string): StoreContents {
   }
   const realDirectories = (dir: string): string[] =>
     readdirSync(dir).map(name => join(dir, name)).filter(path => lstatSync(path).isDirectory())
+  // The package directories in a node_modules folder; pnpm always writes a scope folder as a directory.
+  const packageDirectories = (modules: string): string[] => {
+    if (!existsSync(modules)) return []
+    return readdirSync(modules).filter(name => name !== BIN_LINKS).flatMap((name) => {
+      const path = join(modules, name)
+      const kind = lstatSync(path)
+      if (!name.startsWith('@')) return kind.isDirectory() ? [path] : []
+      if (kind.isSymbolicLink()) problems.push(`${path}: a link where pnpm's store holds a scope folder, so the packages behind it are not judged`)
+      return kind.isDirectory() ? realDirectories(path) : []
+    })
+  }
   for (const name of existsSync(store) ? readdirSync(store) : []) {
     const entry = join(store, name)
-    if (name === HOISTED_LINKS) continue
+    if (name === HOISTED_LINKS) {
+      packageDirectories(entry).forEach(read)
+      continue
+    }
     const kind = lstatSync(entry)
     if (kind.isSymbolicLink()) {
       problems.push(`${entry}: a link where pnpm's store holds a directory, so the packages behind it are not judged`)
       continue
     }
     if (!kind.isDirectory()) continue
-    const modules = join(entry, 'node_modules')
-    const own = existsSync(modules)
-      ? realDirectories(modules).flatMap(dir => dir.slice(modules.length + 1).startsWith('@') ? realDirectories(dir) : [dir])
-      : []
+    const own = packageDirectories(join(entry, 'node_modules'))
     if (own.length === 0) problems.push(`${entry}: a store entry with no package directory of its own, only links, so its package is not judged`)
     own.forEach(read)
   }
