@@ -206,6 +206,31 @@ describe('attribution', () => {
     expect(git(sandbox.remote, ['log', '-1', '--format=%s', 'main'])).toBe('fix: x restores the line\n')
   })
 
+  it('faults a lane its selection never suspects when the failure names a file it changed, and runs the failing spec by path', { timeout: TIMEOUT }, () => {
+    const sandbox = makeSandbox()
+    sandbox.lane('lane/app', [{ files: { [A]: 'a2\n' }, message: 'feat: app' }])
+    sandbox.lane('lane/scan', [{ files: { 'tools/canaries.ts': 'canary\n' }, message: 'feat: scan' }])
+    const scan: Rule = { check: 'tests:fork', fails: read => read('tools/canaries.ts') !== undefined, log: ' FAIL  |fork| apps/a/tests/entries.spec.ts > lists every entry\nAssertionError: unexpected entry tools/canaries.ts\n' }
+    const { code, fake, said } = runIn(sandbox, start(['lane/app', 'lane/scan']), [passing, scan])
+    expect(code).toBe(0)
+    expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:fork (removal-fixes)')
+    expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: app\nchore: the trunk\n')
+    // The named file made the lane a suspect at once: the trunk itself never had to be tried.
+    expect(said.some(line => line.includes('on the trunk with no lane'))).toBe(false)
+    expect(fake.runs).toContainEqual(['--only', 'tests:fork', '--tier', 'merge', 'delorun/apps/a/tests/entries.spec.ts'])
+  })
+
+  it('makes every lane a suspect when the suspects do not explain a failure the trunk itself passes', { timeout: TIMEOUT }, () => {
+    const sandbox = makeSandbox()
+    sandbox.lane('lane/app', [{ files: { [A]: 'a2\n' }, message: 'feat: app' }])
+    sandbox.lane('lane/scan', [{ files: { 'tools/canaries.ts': 'canary\n' }, message: 'feat: scan' }])
+    const scan: Rule = { check: 'tests:fork', fails: read => read('tools/canaries.ts') !== undefined, log: ' FAIL  |fork| apps/a/tests/entries.spec.ts > lists every entry\nAssertionError: an entry nobody declared\n' }
+    const { code, said } = runIn(sandbox, start(['lane/app', 'lane/scan']), [passing, scan])
+    expect(code).toBe(0)
+    expect(said.some(line => line.includes('on the trunk with no lane'))).toBe(true)
+    expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:fork (removal-fixes)')
+  })
+
   it('lands nothing when the failure persists with every suspect removed', { timeout: TIMEOUT }, () => {
     const sandbox = makeSandbox()
     const before = sandbox.trunk()
@@ -214,7 +239,7 @@ describe('attribution', () => {
     const { code, said } = runIn(sandbox, start(['lane/one']), [broken])
     expect(code).toBe(1)
     expect(sandbox.trunk()).toBe(before)
-    expect(report(sandbox, 'summary.md')).toContain('gates:dco fail with every suspect lane removed')
+    expect(report(sandbox, 'summary.md')).toContain('gates:dco fail on the trunk itself or cannot be run there')
     expect(said.some(line => line.includes('on the trunk with no lane'))).toBe(true)
   })
 
@@ -223,8 +248,9 @@ describe('attribution', () => {
     sandbox.lane('lane/one', [{ files: { [A]: 'a2\n' }, message: 'feat: one' }])
     const { code, fake } = runIn(sandbox, start(['lane/one']), [{ check: 'elsewhere', fails: () => true }])
     expect(code).toBe(1)
-    expect(fake.runs).toHaveLength(2)
-    expect(report(sandbox, 'summary.md')).toContain('elsewhere fail with every suspect lane removed')
+    // The gate, the rerun, and the run on the trunk itself before the trunk is blamed.
+    expect(fake.runs).toHaveLength(3)
+    expect(report(sandbox, 'summary.md')).toContain('elsewhere fail on the trunk itself or cannot be run there')
   })
 })
 

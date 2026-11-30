@@ -3,7 +3,7 @@
  * the spec files a test lane names and the commits a range gate names.
  */
 import { describe, expect, it } from 'vitest'
-import { excerpt, failingSpecs, failuresOf, namedCommits, readReport, REPORT_PATH } from '../../src/batch/logs.ts'
+import { excerpt, failingSpecs, failuresOf, namedCommits, namedPaths, readReport, REPORT_PATH } from '../../src/batch/logs.ts'
 import type { Files } from '../../src/batch/state.ts'
 
 /**
@@ -59,6 +59,19 @@ describe('namedCommits', () => {
   })
 })
 
+describe('namedPaths', () => {
+  it('names the file paths of a log outside its passing lines, each once', () => {
+    const log = [
+      ' ✓ |fork| apps/b/tests/b.spec.ts (3 tests) 12ms',
+      ' FAIL  |fork| packages/contract-home-layout/tests/home-entries.spec.ts > lists every entry',
+      'AssertionError: unexpected entry apps/tools/src/compat-bench/privacy/canaries.ts',
+      ' ❯ packages/contract-home-layout/tests/home-entries.spec.ts:40:7',
+      'see README.md, not.a/path, and v1.2/x',
+    ].join('\n')
+    expect(namedPaths(log)).toEqual(['packages/contract-home-layout/tests/home-entries.spec.ts', 'apps/tools/src/compat-bench/privacy/canaries.ts'])
+  })
+})
+
 describe('failuresOf', () => {
   it('reads each failed check\'s log, and an absent or unnamed log as empty', () => {
     const files = memory({ '/r/logs/dco.log': 'abc1234 has no Signed-off-by' })
@@ -68,9 +81,9 @@ describe('failuresOf', () => {
       { check: 'jsdoc', status: 'failed', reason: null, logPath: null },
       { check: 'boundary', status: 'passed', reason: null, logPath: null },
     ])).toEqual([
-      { check: 'gates:dco', reason: 'exit 1', logPath: 'logs/dco.log', excerpt: ['abc1234 has no Signed-off-by'], specs: [], commits: ['abc1234'] },
-      { check: 'tests:fork', reason: null, logPath: 'logs/missing.log', excerpt: [], specs: [], commits: [] },
-      { check: 'jsdoc', reason: null, logPath: null, excerpt: [], specs: [], commits: [] },
+      { check: 'gates:dco', reason: 'exit 1', logPath: 'logs/dco.log', excerpt: ['abc1234 has no Signed-off-by'], specs: [], commits: ['abc1234'], paths: [] },
+      { check: 'tests:fork', reason: null, logPath: 'logs/missing.log', excerpt: [], specs: [], commits: [], paths: [] },
+      { check: 'jsdoc', reason: null, logPath: null, excerpt: [], specs: [], commits: [], paths: [] },
     ])
   })
 })
