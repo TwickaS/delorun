@@ -364,9 +364,14 @@ type AgentCancelCause =
   | { readonly kind: 'parent' }
   | { readonly kind: 'hook'; readonly reason: string }
   | { readonly kind: 'disposed' }
+  /**
+   * The driver stops at a safe point so the Host can restart and a later resume continues the open turn. The turn is
+   * left open: no `turn/end` is written for this cause.
+   */
+  | { readonly kind: 'suspended' }
 ```
 
-The cause is a TypeScript-enforced same-process input. An active cancellation holder exposes that same object as the runtime-only `AbortSignal.reason`; a signal grants cooperating listeners no classification authority. Durable `turn/end` records the outcome as `{ kind: 'aborted', reason: TurnEndCancelCause }`, so the cancel cause lands in the terminal result.
+The cause is a TypeScript-enforced same-process input. An active cancellation holder exposes that same object as the runtime-only `AbortSignal.reason`; a signal grants cooperating listeners no classification authority. Durable `turn/end` records the outcome as `{ kind: 'aborted', reason: TurnEndCancelCause }`, so the cancel cause lands in the terminal result. The `suspended` cause writes no `turn/end`: the turn stays open for a resume to continue ([agent loop](../../packages/core/agent-loop/README.md)).
 
 The [event taxonomy](../architecture.md#events) owns the `agent/*` lifecycle, checkpoint, and waterfall contracts. Turn and step boundaries are durable session events rather than agent emits.
 
