@@ -52,6 +52,9 @@ describe('the privacy observer', () => {
     expect(additions.preloads).toEqual(['/home/bench/.bench-privacy/privacy-preload.mjs'])
     expect(additions.caCertPath).toBe('/home/bench/.bench-privacy/ca.pem')
     expect(additions.env?.DELORUN_PRIVACY_LOG).toBe('/out/privacy/events.jsonl')
+    // The host makes the logs it reads back, so it owns them before a rootless engine's hand-over (`out-folder.ts`).
+    expect(await readFile(join(out, 'privacy', 'events.jsonl'), 'utf8')).toBe('')
+    expect(await readFile(join(out, 'logs', 'mock-requests.jsonl'), 'utf8')).toBe('')
     expect(additions.env?.NODE_EXTRA_CA_CERTS).toBe('/home/bench/.bench-privacy/ca.pem')
     expect(additions.env?.DEEPSEEK_API_KEY).toMatch(/^sk-bench-canary-/)
     expect(additions.testChatMarker).toMatch(/^quokka-/)

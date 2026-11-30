@@ -155,6 +155,9 @@ export function createPrivacyObserver(options: PrivacyObserverOptions = {}): Obs
       // owns it and reads it back whatever mode the plugin's processes would create it with; on a rootless engine the
       // folder's hand-over then lets the plugin's group append to it (`../out-folder.ts`).
       await writeFile(join(folder, 'events.jsonl'), '', { flag: 'a' })
+      // The mock model's request log, read back by `finish`, is the host's for the same reason.
+      await mkdir(join(run.outDir, 'logs'), { recursive: true })
+      await writeFile(join(run.outDir, 'logs', 'mock-requests.jsonl'), '', { flag: 'a' })
       const helper = await startHelper(docker, image, { runId: run.runId, outDir: run.outDir, canaries: canaries.values, ...publish === undefined ? {} : { publish }, ...options.proxyArgs === undefined ? {} : { proxyArgs: options.proxyArgs } })
       states.set(run.runId, { canaries, helper: helper.name })
       const preload = await readFile(new URL('./preload.mjs', import.meta.url), 'utf8')

@@ -32,12 +32,13 @@ const id = randomBytes(3).toString('hex')
 let root = ''
 const folders: OutFolder[] = []
 
-/** A run folder as the runner leaves it before the hand-over: the folders the containers write into, and the hooks' log. */
+/** A run folder as the runner leaves it before the hand-over: the folders the containers write into, and the logs the host reads back. */
 function runFolder(name: string): OutFolder {
   const outDir = join(root, name)
   mkdirSync(join(outDir, 'logs'), { recursive: true, mode: 0o755 })
   mkdirSync(join(outDir, 'privacy'), { mode: 0o755 })
   writeFileSync(join(outDir, 'privacy', 'events.jsonl'), '')
+  writeFileSync(join(outDir, 'logs', 'mock-requests.jsonl'), '')
   writeFileSync(join(outDir, 'privacy', 'stages.jsonl'), 'host\n')
   const folder: OutFolder = { outDir, image: IMAGE, runId: `out-folder-${id}-${name}`, group: gid }
   folders.push(folder)
@@ -91,7 +92,7 @@ describe.skipIf(!rootless)('the run folder handed to the plugin\'s group on a ro
     const folder = runFolder('writes')
     await handOverOut(folder)
     const plugin = await startPlugin(folder)
-    // The hooks run with whatever umask the plugin sets; the host made the log, so it still reads it.
+    // The container's processes write with whatever umask they set; the host made the logs it reads, so it still reads them.
     await inPlugin(plugin, 'umask 077 && echo \'{"t":"open"}\' >> /out/privacy/events.jsonl && mkdir -p /out/shots/a /out/logs && echo req >> /out/logs/mock-requests.jsonl && echo shot > /out/shots/a/1.png')
     appendFileSync(join(folder.outDir, 'privacy', 'stages.jsonl'), 'mark\n')
     writeFileSync(join(folder.outDir, 'privacy', 'report.json'), '{}\n')
