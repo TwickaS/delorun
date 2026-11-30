@@ -99,6 +99,8 @@ describe('serial creation listener integrations', () => {
     // An empty list is valid since #102 (it narrows nothing), so a repeated route is the setting capture refuses.
     const route = { provider: 'review-provider', model: 'review-model' }
     await ctx.plugin(Selection, { enabled: true, allowedModels: [route, { ...route }] })
+    // The repeated route must reach creation: a plugin that refused it at mount would make the rejection below vacuous.
+    expect(ctx.get('subagentModelSelection')).toBeDefined()
     try {
       await expect(ctx.agents.create({
         sessionId: SessionId('review-tool'),
