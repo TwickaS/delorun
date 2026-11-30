@@ -19,6 +19,11 @@
  * - `plugin-client`: a `ui` plugin under `delorun plugin dev`, its Settings section open in headless Chromium, then the
  *   section's text edited in `src/client/index.tsx`; `plugin dev` rebuilds `lib/client.js` and the studio's client HMR
  *   swaps it into the open page. Live when the page shows the new text, with no page reload.
+ * - `harness-copy`: today's path for a core edit. `delorun changes edit-harness` run under `script`, which gives it the
+ *   terminal its at-computer check asks for (the lane plays the person at the keyboard), timed and its outcome recorded.
+ *   When the copy is made, the `read` tool's description is edited in the copy's host bundle and the home restarted
+ *   (`delorun stop`, `delorun start`; with protection off a start applies the copy's pending files without review),
+ *   live when a new chat's request carries it.
  *
  * @module @delorun/benchmarks/suites/edit-live
  */
@@ -26,7 +31,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { copyHome, delorunRequest, killLeftovers, PROFILE, stopHome, type InstalledHome } from '../../fixtures/home.ts'
-import { outputTail, start, type Finished } from '../../harness/processes.ts'
+import { outputTail, run, start, type Finished } from '../../harness/processes.ts'
 import { installedChannel, templateHome } from '../../fixtures/releases.ts'
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
 import { childEnvironment, type BenchRoot } from '../../harness/roots.ts'
@@ -65,6 +70,9 @@ export const EDIT_LIVE_ITEMS: Readonly<Record<string, string>> = {
   'own-plugin:new-chat': 'The same, from the write to a new chat\'s first request carrying it',
   'plugin-client:build': 'A `ui` plugin\'s Settings section text edited in `src/client/index.tsx`, from the write to `lib/client.js` carrying it',
   'plugin-client:page': 'The same edit, from the write to the open page showing it, with no reload',
+  'harness-copy:make': '`delorun changes edit-harness`, from start to exit, when it succeeds',
+  'harness-copy:restart': '`delorun stop` then `delorun start` after the core edit, to Delorun running',
+  'harness-copy:live': 'A core edit (the read tool\'s description in the copy\'s host bundle), from the write to a new chat\'s request carrying it, through the restart',
 }
 
 /** The scenarios. */
@@ -73,6 +81,7 @@ export const EDIT_LIVE_SCENARIOS: readonly { readonly id: string, readonly descr
   { id: 'skill', description: 'A skill, SKILL.md, written under the project folder\'s .agents/skills/' },
   { id: 'setting', description: 'A volatile setting (llm-deepseek.maxTokens) written to the profile patch, as the studio\'s settings save it' },
   { id: 'own-plugin', description: 'Your own tool plugin under `delorun plugin dev`: its tool\'s description edited in src/index.ts' },
+  { id: 'harness-copy', description: 'A core edit by today\'s path: the person\'s copy of the harness (delorun changes edit-harness), then a restart' },
   { id: 'plugin-client', description: 'Your own ui plugin\'s browser half under `delorun plugin dev`: its Settings section\'s text edited in src/client/index.tsx, in an open page' },
 ]
 
@@ -344,6 +353,52 @@ async function ownPlugin(home: InstalledHome, plugin: ToolPlugin, first: Chat, o
   }
 }
 
+/** What the `harness-copy` scenario saw. */
+export const harnessCopyOutcomes: string[] = []
+
+/**
+ * The `harness-copy` repetition after the home started and a chat answered.
+ * @param home - the home.
+ * @param stub - the model stub.
+ * @param baseline - a request from before the edit, whose tool list names the read tool's description.
+ * @param tag - unique to the repetition.
+ * @returns the items.
+ */
+async function harnessCopy(home: InstalledHome, stub: ModelStub, baseline: StubExchange, tag: string): Promise<Record<string, number>> {
+  const request = delorunRequest(home, ['changes', 'edit-harness'], 1_800_000)
+  const quoted = [request.command, ...request.args].map(part => `'${part.replaceAll("'", "'\\''")}'`).join(' ')
+  const made = await run({ ...request, command: 'script', args: ['-qec', quoted, '/dev/null'] })
+  const output = made.lines.map(line => line.text).join('\n')
+  harnessCopyOutcomes.push(`exit ${String(made.code)} after ${String(made.endedAt - made.startedAt)} ms: ${output.replace(/\s+/gu, ' ').slice(0, 300)}`)
+  if (made.code !== 0) return {}
+  const items: Record<string, number> = { 'harness-copy:make': made.endedAt - made.startedAt }
+  const tools = (baseline.body as { tools?: { name?: string, description?: string }[] } | undefined)?.tools ?? []
+  const description = tools.find(tool => tool.name === 'read')?.description
+  if (description === undefined) throw new Error('the baseline request lists no read tool')
+  const needle = description.slice(0, 60)
+  const copies = join(home.root.delorunHome, 'changes', 'harness')
+  const found = await run({ command: 'grep', args: ['-rlF', '--include=index.js', needle, copies], env: { PATH: '/usr/bin:/bin' }, cwd: '/', timeoutMs: 300_000 })
+  const file = found.lines.map(line => line.text).find(path => path.includes('/copy/app/node_modules/') && path.endsWith('/lib/index.js'))
+  if (file === undefined) throw new Error(`no host bundle in the copy holds the read tool's description: ${outputTail(found, 5)}`)
+  const marker = `measure-core-${tag}`
+  const writtenAt = Date.now()
+  writeFileSync(file, readFileSync(file, 'utf8').replace(needle, `${marker} ${needle}`))
+  const stopped = await run(delorunRequest(home, ['stop'], 300_000))
+  if (stopped.code !== 0) throw new Error(`\`delorun stop\` exited ${String(stopped.code)}`)
+  const { link } = await startForLink(home, { DEEPSEEK_BASE_URL: stub.baseURL })
+  items['harness-copy:restart'] = Date.now() - stopped.startedAt
+  const after = await openStudio(link)
+  try {
+    const chat = await openChat(after, stub, join(home.root.home, PROJECT_DIRECTORY))
+    const carried = await chat.turn()
+    if (!JSON.stringify(carried.body).includes(marker)) throw new Error('after the restart, a new chat\'s request does not carry the core edit')
+    items['harness-copy:live'] = carried.arrivedAt - writtenAt
+  } finally {
+    after.close()
+  }
+  return items
+}
+
 /**
  * One repetition of a scenario.
  * @param scenario - the scenario id.
@@ -365,6 +420,7 @@ async function repetition(scenario: string, home: InstalledHome, stub: ModelStub
     const baselineSent = Date.now()
     const baseline = await first.turn()
     const baselineItem = { 'baseline:turn': baseline.arrivedAt - baselineSent }
+    if (scenario === 'harness-copy') return { items: { ...baselineItem, ...await harnessCopy(home, stub, baseline, tag) }, seen: { sameChat: false, turns: undefined, newChat: false } }
     if (plugin !== undefined) {
       const result = await ownPlugin(home, plugin, first, () => openChat(client, stub, project), tag)
       return { items: { ...baselineItem, ...result.items }, seen: result.seen }
@@ -441,7 +497,7 @@ export const editLiveSuite: Suite = {
       results.push({
         scenario: scenario.id,
         description: scenario.description,
-        parameters: { chats: context.options.chatsSmall, sameChatDeadlineSeconds: (scenario.id === 'own-plugin' ? PLUGIN_DEADLINE_MS : SAME_CHAT_DEADLINE_MS) / 1000, sameChatSeen: counts.sameChat, newChatSeen: counts.newChat, sameChatTurns: counts.turns.join(' ') || 'none' },
+        parameters: { ...scenario.id === 'harness-copy' ? { outcomes: harnessCopyOutcomes.splice(0).join(' | ') } : {}, chats: context.options.chatsSmall, sameChatDeadlineSeconds: (scenario.id === 'own-plugin' ? PLUGIN_DEADLINE_MS : SAME_CHAT_DEADLINE_MS) / 1000, sameChatSeen: counts.sameChat, newChatSeen: counts.newChat, sameChatTurns: counts.turns.join(' ') || 'none' },
         completed,
         phases: samples.results(Object.keys(EDIT_LIVE_ITEMS)),
         failures,
