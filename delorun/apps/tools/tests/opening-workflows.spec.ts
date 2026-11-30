@@ -130,13 +130,27 @@ function step(name: string): Record<string, unknown> {
 }
 
 /**
+ * A view of a value with every string in lower case, objects included as they are read.
+ * @param value - a context value.
+ * @returns the value, lower-cased.
+ */
+function lowered(value: unknown): unknown {
+  if (typeof value === 'string') return value.toLowerCase()
+  if (typeof value === 'object' && value !== null) return new Proxy(value, { get: (target, key) => lowered(Reflect.get(target, key)) })
+  return value
+}
+
+/**
  * Evaluate a GitHub expression made only of context values, string literals, `fromJSON`, `==`, `!=`, `&&`, `||` and
- * parentheses, which JavaScript reads the same way. GitHub compares strings ignoring case, which changes nothing here: no
- * two accounts' names differ only in case.
+ * parentheses, which JavaScript reads the same way. GitHub compares strings ignoring case, so every string literal and
+ * context string is read in lower case; a string the expression selects comes back in lower case too.
  */
 function evaluate(expression: string, context: Record<string, unknown>): unknown {
-  const script = expression.trim().replace(/^\$\{\{([\s\S]*)\}\}$/u, '$1').replaceAll(' == ', ' === ').replaceAll(' != ', ' !== ')
-  return runInNewContext(script, { fromJSON: JSON.parse, ...context }, { timeout: 1000 })
+  const script = expression.trim().replace(/^\$\{\{([\s\S]*)\}\}$/u, '$1')
+    .replace(/'([^']*)'/gu, (_literal, text: string) => `'${text.toLowerCase()}'`)
+    .replaceAll(' == ', ' === ').replaceAll(' != ', ' !== ')
+  const values = Object.fromEntries(Object.entries(context).map(([key, value]) => [key, lowered(value)]))
+  return runInNewContext(script, { fromJSON: JSON.parse, ...values }, { timeout: 1000 })
 }
 
 describe('the checks workflow on the self-hosted runner', () => {
@@ -199,6 +213,8 @@ describe('the checks workflow on the self-hosted runner', () => {
     })
     expect(evaluate(String(guard), context('TwickaS/delorun', 'a-maintainer', 'a-maintainer'))).toBe(true)
     expect(evaluate(String(guard), context('someone/delorun', 'someone', 'someone'))).toBe(false)
+    expect(evaluate(String(guard), context('twickas/DELORUN', 'a-maintainer', 'a-maintainer'))).toBe(true)
+    expect(evaluate(String(guard), context('TwickaS/delorun', 'Dependabot[bot]', 'a-maintainer'))).toBe(false)
     expect(evaluate(String(guard), context('TwickaS/delorun', 'dependabot[bot]', 'a-maintainer'))).toBe(false)
     expect(evaluate(String(guard), context('TwickaS/delorun', 'a-maintainer', 'dependabot[bot]'))).toBe(false)
   })
