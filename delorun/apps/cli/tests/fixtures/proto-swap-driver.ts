@@ -307,6 +307,19 @@ const EXPERIMENTS: Record<string, Experiment> = {
     }
   },
 
+  /** The packages in the process entry's static import graph: a change to any of them takes hot reload's restart path. */
+  async 'host-graph'(ctx) {
+    const hmr = ctx.get('hmr') as { externals?: Set<string> } | undefined
+    const packages = new Map<string, number>()
+    for (const url of hmr?.externals ?? []) {
+      const match = /\/(packages\/[^/]+\/[^/]+|vendor\/[^/]+|delorun\/(?:packages|apps)\/[^/]+|apps\/[^/]+)\//.exec(url) ?? /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(url)
+      const key = match?.[1] ?? 'other'
+      packages.set(key, (packages.get(key) ?? 0) + 1)
+    }
+    const rows = [...ctx.loader.entries()].map(entry => entry.options.name)
+    emit({ experiment: 'host-graph', mode: MODE, modules: hmr?.externals?.size, packages: Object.fromEntries([...packages].sort()), loaderRows: rows.length })
+  },
+
   /** E3: the tool's built entry copied under built/<sha>/ and its row pointed at it through the profile patch. */
   async 'tool-by-hash'(ctx) {
     const home = process.env.HOME ?? ''
