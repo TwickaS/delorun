@@ -8,6 +8,8 @@ description: "在专用 macOS 和 Windows runner 上发布留存的 Desktop 安�
 
 ## 概述
 
+本仓库不包含下文的打包、发布与灰度工作流，它们在上游仓库中运行；本页按上游的写法描述它们。
+
 在原打包机器上发布完整安装包，无需再次下载安装包。test 和 production 都先发布二进制文件，再更新 YAML。两种环境都需要 GitHub Environment 审批；只有 production 通过 GitHub App 创建 tag。真实 COS、CDN 和管理员权限仍需部署验收；本地 fixture 不证明这些权限可用。
 
 ## 目录
