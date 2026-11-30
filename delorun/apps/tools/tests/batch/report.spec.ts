@@ -58,7 +58,9 @@ describe('outcomeLine and summaryText', () => {
     [{ kind: 'passed', commit: SHA }, 'nothing was pushed (--no-land)'],
     [{ kind: 'trunk-moved', detail: 'rejected' }, 'moved while the batch ran'],
     [{ kind: 'gate-error', detail: 'boom' }, 'rerun with --resume 20261110-120000'],
-    [{ kind: 'not-attributable', checks: ['x'] }, 'x fail on the trunk itself or cannot be run there, and no lane explains them'],
+    [{ kind: 'not-attributable', checks: ['x'], reason: 'unexplained' }, 'x fail on the trunk itself or cannot be run there, and no lane explains them'],
+    [{ kind: 'not-attributable', checks: ['x'] }, 'x fail on the trunk itself or cannot be run there'],
+    [{ kind: 'not-attributable', checks: ['x'], reason: 'not-reproduced' }, 'x failed twice on the candidate but did not fail again when the trials ran it whole, so a flake or the environment is at fault; nothing landed, rerun with --resume'],
     [{ kind: 'flaky', checks: ['x'] }, 'x failed again after passing on a rerun'],
     [{ kind: 'nothing-to-land' }, 'every lane was set aside or faulted'],
   ]

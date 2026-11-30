@@ -96,10 +96,13 @@ const FaultSchema = z.object({
 export type Fault = z.infer<typeof FaultSchema>
 
 /** What narrowing concluded. */
+/** Why no lane is at fault: the trials did not fail on the whole candidate, or no lane explains a failure they reproduce. */
+const NOT_ATTRIBUTABLE = z.enum(['not-reproduced', 'unexplained'])
+
 const VerdictSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('faulted'), faults: z.array(FaultSchema) }),
   /** The failure persists without every suspect: the trunk, the environment or a flake. */
-  z.object({ kind: z.literal('not-attributable'), checks: z.array(z.string()) }),
+  z.object({ kind: z.literal('not-attributable'), checks: z.array(z.string()), reason: NOT_ATTRIBUTABLE.optional() }),
 ])
 
 /** What narrowing concluded. */
@@ -139,7 +142,7 @@ const OutcomeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('passed'), commit: Sha }),
   z.object({ kind: z.literal('trunk-moved'), detail: z.string() }),
   z.object({ kind: z.literal('gate-error'), detail: z.string() }),
-  z.object({ kind: z.literal('not-attributable'), checks: z.array(z.string()) }),
+  z.object({ kind: z.literal('not-attributable'), checks: z.array(z.string()), reason: NOT_ATTRIBUTABLE.optional() }),
   /** A second round failed only on checks that passed when rerun. */
   z.object({ kind: z.literal('flaky'), checks: z.array(z.string()) }),
   /** Every lane was set aside or faulted. */
