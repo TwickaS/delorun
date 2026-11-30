@@ -15,7 +15,7 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { checkHarnessCopySize, CONTENT_LIMITS, HARNESS_RECORD_SCHEMA, type HarnessRecord } from '@delorun/changes'
+import { checkHarnessCopySize, CONTENT_LIMITS, HARNESS_RECORD_SCHEMA, harnessCopyOmits, type HarnessRecord } from '@delorun/changes'
 import type { RuntimeFileList, SignedEnvelope } from '@delorun/contract-release-manifest'
 import { describe, expect, it } from 'vitest'
 import { readRecipe } from '../../src/closure/config.ts'
@@ -292,6 +292,9 @@ describe.runIf(ARCHIVE !== undefined)('an extracted runtime closure', { timeout:
     const home = scratch(test, 'delorun-closure-copy-')
     const signed = { directory: join(home, 'runtimes', version), files: list.signed.files.map(file => ({ path: file.path, length: file.length, sha256: file.sha256, executable: file.mode === '0755' })) }
     const record: HarnessRecord = { schema: HARNESS_RECORD_SCHEMA, runtime: version, files: {} }
+    // The count is of a real release: thousands of files the copy holds, which a low limit refuses.
+    expect(signed.files.filter(file => file.path.startsWith('app/') && !harnessCopyOmits(file.path)).length).toBeGreaterThan(10_000)
+    await expect(checkHarnessCopySize(home, version, signed, record, { entries: 1_000, bytes: CONTENT_LIMITS.bytes })).rejects.toMatchObject({ code: 'CONTENT_TOO_LARGE' })
     // A fresh install's copy: no approved file, so nothing is read from the home.
     await expect(checkHarnessCopySize(home, version, signed, record, CONTENT_LIMITS)).resolves.toBeUndefined()
   })

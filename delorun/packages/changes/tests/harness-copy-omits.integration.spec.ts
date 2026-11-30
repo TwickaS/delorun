@@ -1,10 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { applyHarnessChange, createHarnessCopy, findHarnessChange, harnessChanges, harnessCopyOmits, HARNESS_PENDING_SCHEMA, showHarnessChange, type HarnessContext } from '../src/harness.ts'
+import { applyHarnessChange, applyUnreviewedHarnessChanges, createHarnessCopy, findHarnessChange, harnessChanges, harnessCopyOmits, HARNESS_PENDING_SCHEMA, showHarnessChange, type HarnessContext } from '../src/harness.ts'
 import { changeId } from '../src/ids.ts'
 import { harnessCopyDirectory, harnessPendingPath } from '../src/paths.ts'
-import { readHarnessRecord } from '../src/records.ts'
+import { readHarnessLog, readHarnessRecord } from '../src/records.ts'
 import { versionOf } from '../src/tree.ts'
 import type { ObjectDigest } from '../src/types.ts'
 import { harnessFixture, RUNTIME, SIGNED_FILES, terminal } from './harness-fixture.ts'
@@ -73,8 +73,8 @@ function countsOf(files: ReadonlyArray<readonly [string, string]>): { readonly e
 describe('the build outputs the writable copy omits', () => {
   it('are source maps, declarations, WebAssembly, shared libraries and Windows executables, by name', () => {
     for (const path of Object.keys(OMITTED)) expect(harnessCopyOmits(path), path).toBe(true)
-    for (const path of ['app/a.css.map', 'app/a.d.ts.map', 'app/a.d.cts', 'app/lib/libonnxruntime.so', 'app/LIB.DLL']) expect(harnessCopyOmits(path), path).toBe(true)
-    for (const path of [...Object.keys(HELD), ...Object.keys(SIGNED_FILES), 'app/a.mapping.js', 'app/a.d.ts.txt', 'app/lib.so.js']) expect(harnessCopyOmits(path), path).toBe(false)
+    for (const path of ['app/a.css.map', 'app/a.d.ts.map', 'app/a.d.cts', 'app/lib/libonnxruntime.so']) expect(harnessCopyOmits(path), path).toBe(true)
+    for (const path of [...Object.keys(HELD), ...Object.keys(SIGNED_FILES), 'app/a.mapping.js', 'app/a.d.ts.txt', 'app/lib.so.js', 'app/LIB.DLL', 'app/a.D.TS']) expect(harnessCopyOmits(path), path).toBe(false)
   })
 
   it('edit-harness leaves them out of the copy, and the copy as written holds no change', async () => {
@@ -83,6 +83,14 @@ describe('the build outputs the writable copy omits', () => {
     for (const path of Object.keys(OMITTED)) expect(existsSync(inCopy(ctx, path)), path).toBe(false)
     for (const [path, text] of Object.entries(FILES).filter(([path]) => path.startsWith('app/') && !Object.hasOwn(OMITTED, path))) expect(readFileSync(inCopy(ctx, path), 'utf8'), path).toBe(text)
     expect((await harnessChanges(ctx, { cache: false })).changes).toEqual([])
+  })
+
+  it('a start with protection off applies nothing from a fresh copy: no omitted file is removed without review', async () => {
+    const { ctx } = harnessFixture(undefined, FILES)
+    await createHarnessCopy(ctx, terminal())
+    expect(await applyUnreviewedHarnessChanges(ctx)).toEqual({ applied: [] })
+    expect((await readHarnessRecord(ctx.home, RUNTIME)).files).toEqual({})
+    expect((await readHarnessLog(ctx.home)).entries).toEqual([])
   })
 
   it('the limits count the copy edit-harness writes, not the installation', async () => {

@@ -272,9 +272,10 @@ function appFiles(signed: SignedRuntime): Map<string, SignedFile> {
 /**
  * The build outputs the writable copy omits: source maps (`.map`), type declarations (`.d.ts`, `.d.mts`, `.d.cts`),
  * WebAssembly modules (`.wasm`), and shared libraries and Windows executables (`.so` with any version suffix, `.dylib`,
- * `.dll`, `.exe`). Node addons (`.node`) stay, so a build run in the copy can load its own.
+ * `.dll`, `.exe`). Node addons (`.node`) stay, so a build run in the copy can load its own. Names match as written:
+ * a release's paths are lower-case.
  */
-const OMITTED_FROM_COPY = /(?:\.map|\.d\.[cm]?ts|\.wasm|\.so(?:\.\d+)*|\.dylib|\.dll|\.exe)$/iu
+const OMITTED_FROM_COPY = /(?:\.map|\.d\.[cm]?ts|\.wasm|\.so(?:\.\d+)*|\.dylib|\.dll|\.exe)$/u
 
 /**
  * Whether the writable copy omits a signed file: a build output a person does not edit ({@link OMITTED_FROM_COPY}),
@@ -467,16 +468,24 @@ export async function writeHarnessCopy(home: string, runtime: string, signed: Si
 
 /**
  * Keep the person's content of a file an update could not merge beside the file in a runtime's writable copy, as
- * `<file>.mine`, 0600 and never executable; a `*.mine` file is never a change ({@link KEPT_BESIDE_SUFFIX}).
+ * `<file>.mine`, 0600 and never executable; a `*.mine` file is never a change ({@link KEPT_BESIDE_SUFFIX}). When the
+ * copy omits the file ({@link harnessCopyOmits}) and lacks it, the runtime's signed file is written at its path as well,
+ * so the person's content lies beside what runs; written as the signed file, it is no change.
  * @param home - the Delorun home.
  * @param runtime - the runtime whose copy holds it.
  * @param file - the file's path relative to the runtime, under `app/`.
  * @param bytes - the person's content.
+ * @param signed - the runtime's signed installation, every byte read from it checked against the list.
  * @returns the kept file's path relative to the runtime.
+ * @throws {ChangesError} `RUNTIME_CHANGED` when the signed file differs from the list.
  */
-export async function keepBeside(home: string, runtime: string, file: string, bytes: Buffer): Promise<string> {
+export async function keepBeside(home: string, runtime: string, file: string, bytes: Buffer, signed: SignedRuntime): Promise<string> {
+  const copy = harnessCopyDirectory(home, runtime)
   const kept = `${file}${KEPT_BESIDE_SUFFIX}`
-  await writeCopyFile(join(harnessCopyDirectory(home, runtime), ...kept.split('/')), bytes, false)
+  await writeCopyFile(join(copy, ...kept.split('/')), bytes, false)
+  const own = harnessCopyOmits(file) ? appFiles(signed).get(file) : undefined
+  const beside = join(copy, ...file.split('/'))
+  if (own !== undefined && !await pathExists(beside)) await writeCopyFile(beside, await readSignedFile(signed, own), own.executable)
   return kept
 }
 
