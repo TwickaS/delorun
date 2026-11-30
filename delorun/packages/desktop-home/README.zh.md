@@ -20,6 +20,8 @@ kind: "package-library"
 - [调用点](#call-sites)
 - [测试](#tests)
 
+<a id="the-answer"></a>
+
 ## 答案
 
 `atComputer(fallback)` 返回：
@@ -35,9 +37,13 @@ kind: "package-library"
 
 每个调用方都传入它此前使用的判断：页面的主机名，或连接的 `isLoopback`。因此，缺失、未知或恶意的值，以及 Web 页面上的任何值，都不会改变 Web 的行为。`desktopHomeKind()` 在同样的规则下返回该类型本身，或 `undefined`。
 
+<a id="what-it-decides-and-what-it-does-not"></a>
+
 ## 它决定什么、不决定什么
 
 只决定页面显示或隐藏什么。客户端门控显示一个仅限电脑的控件，或指向电脑；它不授予任何权限。home 的服务端检查仍是权威：没有到达电脑自己的监听器的请求会被拒绝（`403 LOOPBACK_REQUIRED`），无论页面显示或声称了什么，而 preload 的值是页面读取的标签，绝不是凭据。谎报自己 home 类型的页面会看到 home 随后拒绝的控件。
+
+<a id="call-sites"></a>
 
 ## 调用点
 
@@ -53,6 +59,8 @@ kind: "package-library"
 新的门控若问“在电脑上吗？”，就使用这个包并被加入该表；没有任何一处自己读取 `location.hostname`。
 
 上游的 `ConnectionHandle.isLoopback` 未被改动：它还驱动连接的离线处理和设置页面的主机信息，并且它仍是每个调用方作为 `fallback` 传入的 Web 答案。
+
+<a id="tests"></a>
 
 ## 测试
 

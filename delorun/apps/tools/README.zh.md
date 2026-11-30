@@ -133,9 +133,13 @@ node_modules/.bin/tsx delorun/apps/tools/src/rehearse-upstream.ts --ref <ref>
 
 [门禁工作流](../../../.github/workflows/gates.yml)在拉取请求和对 `main` 的推送上运行每个门禁，并把每个拉取请求的基点或每次推送的上一个顶端作为范围传入。它的个人数据步骤只对照已提交的哈希，检查范围所新增的行和提交元数据。
 
+<a id="gate-debt"></a>
+
 ### 门禁欠账
 
 [`src/checks/gates/debt.json`](src/checks/gates/debt.json) 列出在 `main` 上失败的门禁，每个带一行理由；[`src/checks/gates/debt.ts`](src/checks/gates/debt.ts) 读取它。运行器通过 `debt.ts` 运行列出的门禁，后者在门禁通常的层级中运行该门禁自己的命令：失败时打印该门禁的发现和 `reported, not failing`，并算作通过；通过时则让这次运行带着 `passes, so remove its entry` 失败，因此修复某个门禁的变更同时移除其条目，列表只会缩短。无法启动或被信号终止的门禁会使运行失败，因为它什么也没有报告。当条目没有指名任何门禁时加载目录失败；当条目没有理由或理由跨多行时，列表的 JSON 被拒绝，所以条目只有连同理由才能添加。该列表是每个所列门禁的输入之一，所以编辑它会重新运行该门禁。
+
+<a id="translation-command-specified-not-built"></a>
 
 ## 翻译命令（已规定，尚未构建）
 
@@ -224,8 +228,6 @@ node_modules/.bin/tsx delorun/apps/tools/src/issues/issues.ts --input delorun/ap
 浏览器工具位于 [`src/studio-browser/adapter.ts`](src/studio-browser/adapter.ts) 中的 `StudioBrowser` 接口之后；默认适配器 `playwright` 会按所选视口和配色方案启动仓库自带的无头 Chromium，运行步骤和脚本并截图，而用 `--adapter browse` 选择的 `browse` 适配器则通过 `browse` CLI 驱动此人自己的 Chrome。[`origin.ts`](src/studio-browser/origin.ts) 拒绝每个非回环地址，且没有办法放宽。
 流程见 [`delorun-studio-browser`](../../../.agents/skills/delorun-studio-browser/SKILL.md) skill。
 
-<a id="local-checks"></a>
-
 ## 插件兼容性测试台
 
 [`src/compat-bench/`](src/compat-bench/) 每次运行测试一个第三方 DeepSeek Harness 插件，在本机的 Docker 容器中，分别在 Delorun 和 stock DSH 上运行，并写出一张卡片：什么能用、什么失败以及原因、studio 检查，以及观察器运行时的隐私标记。计划是 `ops/plans/compat-bench.md`；卡片是 `delorun.compat-card/1`。
@@ -274,6 +276,8 @@ node_modules/.bin/tsx delorun/apps/tools/src/demo-home.ts --home /tmp/delorun-fr
 | 手机上的 studio | `delorun/docs/guide/pictures/phone-chat.webp` | [远程访问](../../docs/guide/everyday-use/reach.zh.md) | 390 × 844，倍率 2，移动端；`--scale css` | 演示主目录。用 `"deviceScaleFactor":2,"mobile":true` 运行 `browse emulate`，重新加载，打开“Lay out four raised beds”。 |
 
 更新报告是 `delorun update --report` 的输出，它需要两个版本和一个正在运行的已安装 Delorun，所以“更新”页改为展示设置版本。指南的图片放在 `delorun/docs/guide/pictures/`；页面用 `pictures/phone-chat.webp` 这样的相对路径引用图片，文档站点的构建会带内容哈希地把它打包进页面，并把该文件夹复制到 `/guide/pictures/`，供 Markdown 路由使用。
+
+<a id="local-checks"></a>
 
 ## 本地检查
 

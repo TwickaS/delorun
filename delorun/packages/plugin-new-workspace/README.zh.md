@@ -32,6 +32,8 @@ Delorun 的新建工作区流程。Host 端提供流程各屏调用的路由：�
 
 `create` 和 `clone` 运行 Git 时关闭钩子、LFS 过滤器和个人模板，不读取系统或全局配置，没有 askpass 程序，也不在终端提示。克隆接受不含用户名或密码的 `https` 地址，以及 `ssh` 和 scp 风格的地址；它跳过子模块，检出时取消所有 `filter` 属性，完成后删除 `.git/info/attributes`。分支名在 Git 运行前按 Git 的规则检查。`@delorun/plugin-workspaces` 的导入克隆使用同一套 `cloneArguments` 和 `createCloneTemplate` 构建参数。
 
+<a id="each-workspaces-model-and-browser"></a>
+
 ## 每个工作区的模型和浏览器
 
 `.setDefaults` 把单个工作区的模型（`provider`、`model`，可选 `reasoningEffort`）和浏览器选择保存在 `<Delorun 主目录>/secrets/new-workspace/defaults.json`，权限 0600，以文件夹的真实路径为键，并使用锁文件。同一文件还记录上一次新文件夹或克隆所在的文件夹，`.places` 会把它作为下一次的位置。

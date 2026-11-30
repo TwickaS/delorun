@@ -26,6 +26,8 @@
 
 `node_modules/.bin/tsx delorun/apps/release/src/changelog/check.ts --base <rev>` 检查 `<rev>` 之后的每个提交。修改了产品文件的提交，要么在 `delorun/changelog/unreleased/` 下新增一个片段，要么带有 `Changelog: none (<reason>)` 尾注。产品文件是文档、工具、发布、工作流与变更日志目录树之外的所有路径，但 Markdown 文件与双语配对记录（`*.i18n.yaml`）除外，它们无论位于何处都属于文档。门禁还会拒绝没有原因的尾注，以及每个无法解析的片段。它为每个违规打印一行，并以退出码 1 退出。
 
+<a id="assembly"></a>
+
 ## 汇总
 
 `node_modules/.bin/tsx delorun/apps/release/src/changelog/assemble.ts --version <version> [--date <YYYY-MM-DD>] [--dry-run] [--first-public-release]` 把未发布的片段汇总为一个版本。版本可以是预览子版本 `0.x.y-preview.N`（N 从 1 开始）、位于 `N` 与 `N+1` 之间的私有测试版本 `0.x.y-preview.N.M`（M 从 1 开始）、正式版本 `0.x.y`，或 `-alpha.N`、`-beta.N`、`-rc.N` 预发布版本；除非传入 `--first-public-release`，否则 `1.0.0` 会被拒绝。汇总 `0.x.y` 时，会把它各个预览版本与测试版本的条目并入其中。
@@ -33,6 +35,8 @@
 汇总会写入 `delorun/changelog/changelog.json`（与 `delorun/upstream-patches.json` 中 `upstream.ref` 所指上游发布的常设比较，以及每个版本），据此在仓库根目录渲染 `CHANGELOG.md`，把发布说明写入 `delorun/changelog/releases/<version>.md`，并把每个已用片段移入 `delorun/changelog/releases/<version>/`。待定的片段从不会被汇总。已经汇总过的版本会被拒绝。把 `CHANGELOG.md` 加入仓库的发布提交，同时也加入它的分歧台账条目。
 
 `--dry-run` 打印条目和说明，不写入任何内容；`--list-unreleased` 按领域打印未发布的片段，并打印待定的片段及其各自等待的条件。片段格式、领域与数据文件见 [`delorun/changelog/README.md`](../../changelog/README.zh.md)。
+
+<a id="runtime-closures"></a>
 
 ## 运行时发行包
 
@@ -60,6 +64,8 @@
 
 `--artifacts existing` 用工作树中已经构建好的产物为本地发布构建发行包，而不是在导出的目录树中运行 `pnpm run build:artifacts`。仅当工作树位于 `--commit`、其受跟踪文件干净，并且每个 `main` 指向 `lib/` 下文件的包都有该文件、其 `lib/` 比 `src/` 更新时，它才会运行（通过检查运行器 `run-checks.ts --only build:artifacts` 构建产物即可使它们保持最新）。随后，被忽略的 `lib/` 目录与客户端 bundle 会被复制到导出的目录树中，原生步骤像发布构建那样在其中编译原生插件，替换随之复制的所有二进制文件，因此发行包的原生文件同样要对照 `prebuilt-pins.json` 检查。这样的发行包嵌入了工作树的路径，所以只用于本地发布，绝不用于签名。由于它的路径本来就是本地的，它在自己专属的新目录 `/var/tmp/delorun-release-build-<suffix>` 中构建，构建结束时删除该目录，并且不持有锁，因此多个工作树的本地构建可以并行运行。
 
+<a id="native-code"></a>
+
 ### 原生代码
 
 上游 `native/system` 中的原生系统插件，即静态 Landlock 启动器 `landlock-run`，以及适用于 glibc 与 musl 的 flock Node-API 插件 `system.node`，由配方为 `toolchain.json` 的 `native.platforms` 中路径为 `source` 的每个平台编译：`linux-x64` 与 `linux-arm64`。它是只针对 C 库、内核头文件与 Node 头文件编译的 C 代码，因此没有需要锁定的第三方源码。
@@ -81,6 +87,8 @@
 
 归档最大为 1 GiB，即 [C1](../../docs/contracts/c01-home-layout.zh.md) 的下载上限。
 
+<a id="local-release"></a>
+
 ## 本地发布
 
 `node_modules/.bin/tsx delorun/apps/release/src/local-release.ts --version <version> --summary <text> [--security] --out <channel dir> --root <root file>... --targets-key <targets.pem> --timestamp-key <timestamp.pem> --state <state.json> --log-submit <url> --log-checkpoint <url> --log-tiles <url> [--platform <platform>]... [--commit <rev>] [--closures-from <dir>] [--cache <dir>] [--production-keys <file>] [--allow-builder-paths]` 从某个提交构建并签署一次发布，输出到按发布渠道布局的目录中，供以该目录的来源作为渠道来源构建的启动器使用（`delorun/apps/npm-launcher`）。它组合上述各步骤，不增加任何密码学：
@@ -94,6 +102,8 @@
 此后渠道目录中包含 `timestamp.json`、每个 `--root` 对应的 `root/<n>.root.json`，以及每个版本的 `releases/download/v<version>/`，其中有 manifest、它的日志 bundle 和条目请求，以及每个平台的归档与签名文件列表。发布文件先写入，时间戳最后写入，因此构建失败时渠道仍提供原来所提供的内容，已在渠道中的版本绝不会被替换。用任意静态服务器提供该目录，并把 `--channel-origin` 设置为它的来源来构建启动器，如[启动器的 README](../npm-launcher/README.zh.md#building-the-package) 所述。
 
 本地发布不是已发布的发布：没有第二个构建者重建过它，没有运行过安全公告检查，其密钥就是 `--root`、`--targets-key` 与 `--timestamp-key` 所指定的那些，只是生产密钥会被拒绝。`tests/local/e2e.integration.spec.ts` 用一次性密钥和本地服务器运行整条路径：用本命令签署一次发布，为它构建并打包一个启动器，在日志不可达的情况下通过 `npm exec` 安装该发布，并检查打印的步骤与警告、`trust/release-log.json` 中的记录，以及运行时的启动。它的运行时是一个 fixture，其入口文件打印它被写入的版本。当 `DELORUN_CLOSURE_FILES` 指向一个目录，其中有 `build-closure.ts --version 0.1.0` 运行所写的 `delorun-0.1.0-linux-x64` 归档和文件列表时，另一个规格会通过打包的启动器安装这个真实的发行包，并运行它的 `delorun --version`。`tests/closure/boot.closure.integration.spec.ts` 在 `DELORUN_CLOSURE_ARCHIVE` 指向该归档时（由现有产物构建时再加 `DELORUN_CLOSURE_EXISTING_ARTIFACTS=1`），用发行包设置一个 home，在每个 Delorun 行都处于活动状态的情况下启动 CLI 配置，并把 Host 作为 home 进程启动，在回环地址上请求 studio 的索引页。
+
+<a id="the-journey"></a>
 
 ## 旅程
 
@@ -136,6 +146,8 @@
 
 `--windows` 从 WSL 运行一个更短的 Windows 探测：打包的启动器在 Windows 的 `node.exe` 下运行（`REHEARSAL_WINDOWS_NODE` 可覆盖 `/mnt/c/nvm4w/nodejs/node.exe`），home 位于 Windows 临时目录下的新文件夹中。发布不发布 Windows 运行时，所以该探测不需要发行包，它唯一的场景 `win-refuses` 检查启动器在下载之前停止，说明 Delorun 0.1.0 在 WSL2 中运行，并且不向 home 写入任何内容。这是手动检查；它不演练原生 Windows 运行时需要的命名管道，而发布目前还不支持这一点。该文件夹原样留着，由你自行删除。演练不覆盖 macOS、公共发布日志、npm 注册表或生产主机。
 
+<a id="the-local-rc-channel"></a>
+
 ## 本地 RC 渠道
 
 `node_modules/.bin/tsx delorun/apps/release/scripts/local-channel.ts serve --channel <dir> --port <n> --state <state.json> --timestamp-key <timestamp.pem> [--host 127.0.0.1] [--resign-hours 24]` 从这台计算机提供一个发布渠道目录，使发布候选版本通过真实的更新器更新。它不增加签名代码：它提供 [`local-release.ts`](#local-release) 的输出，并用 `sign/timestamp.ts` 的签名者重新签署时间戳。
@@ -161,6 +173,8 @@ Restart=on-failure
 [Install]
 WantedBy=default.target
 ```
+
+<a id="cutting-a-preview-or-release-candidate"></a>
 
 ## 切出预览版或发布候选版
 
@@ -239,9 +253,13 @@ WantedBy=default.target
 
 该检查并不能证明它所提到的一切。它不探测指名目录的父目录以上的任何目录。签名者的运行时目录只在签名者有会话时存在，所以没有可探测的目录时，运行结果会说明。它不探测任何程序：运行器账户能运行的 setuid 或 setgid 程序，或带有可越过权限读取的文件能力（`cap_dac_read_search`、`cap_dac_override`）的程序，不会被发现，该命令通过时打印的那一行会说明这一点。它以所在进程的能力进行探测，所以要按运行器作业的运行方式来运行它。它在指名的目录之下最多读取 10,000 个条目，超过时失败。目前还没有签名命令运行它：在发布密钥到达运行检查的机器之前，所有者用相同的目录运行两种形式并记录其输出。创建账户和移动密钥是所有者的操作。`tests/runner-isolation.spec.ts` 针对两个替身账户所见的临时目录布局，为每项发现提供一个用例；`tests/runner-isolation.integration.spec.ts` 从机器的账户数据库读取运行它的账户。
 
+<a id="release-tag-signers"></a>
+
 ### 发布标签签名者
 
 `delorun/release/allowed-signers` 列出允许为发布标签签名的 SSH 密钥，每行一个，格式为 `<principal> namespaces="git" <key type> <base64 key>`，即 git 的 `gpg.ssh.allowedSignersFile` 格式（见 `man ssh-keygen` 的“ALLOWED SIGNERS”）。它没有列出任何密钥，所以 `sign-release.ts` 会拒绝每一个标签，直到所有者添加每个发布签名者 SSH 签名密钥的公钥；对该文件的修改需要 CODEOWNERS 评审。签名者用 `git -c gpg.format=ssh -c user.signingkey=<private key file> tag -s -m "Delorun <version>" v<version>` 为发布提交打标签。
+
+<a id="production-keys"></a>
 
 ### 生产密钥
 
@@ -269,6 +287,8 @@ openssl rand -out ~/.config/delorun/rebuild-attestation.key 32
 ```
 
 `build-closure.ts --attestation-key` 对发布版本、提交，以及 `--out` 中每个文件的长度和 SHA-256 写入一个 HMAC-SHA256，`sign-release.ts` 检查它。它能防止把 `--rebuild` 指向并非这台机器的构建所写目录的错误，例如下载下来的发布工作流输出副本。它无法阻止蓄意作弊的持有者，因为持有者掌握密钥，可以为任何目录出具证明；C2 已经说明，重建的独立性无法被证明。
+
+<a id="root-and-timestamp-metadata"></a>
 
 ### 根元数据与时间戳元数据
 

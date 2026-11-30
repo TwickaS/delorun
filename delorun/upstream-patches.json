@@ -1624,7 +1624,7 @@
       "path": "scripts/verify-md-links.ts",
       "class": "delorun-feature",
       "feature": "fork-gates",
-      "reason": "Scans Delorun's documentation under delorun/docs/ with upstream's relative-link rules, so a broken link in a Delorun page fails the documentation checks."
+      "reason": "Scans Delorun's documentation under delorun/docs/, the READMEs under delorun/apps/ and delorun/packages/, CONTRIBUTING and GOVERNANCE with upstream's relative-link rules, so a broken link in a Delorun page fails the documentation checks."
     },
     {
       "path": "scripts/verify-md-wrap.ts",

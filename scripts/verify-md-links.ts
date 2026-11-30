@@ -28,6 +28,11 @@ const PATTERNS = [
   // Plugin detail documents that locale `meta.detail` names.
   'packages/*/*/docs/*.md',
   'AGENTS.md',
+  'CONTRIBUTING.md',
+  'CONTRIBUTING.zh.md',
+  'GOVERNANCE.md',
+  'delorun/apps/*/README*.md',
+  'delorun/packages/*/README*.md',
   '.agents/skills/**/*.md',
 ]
 

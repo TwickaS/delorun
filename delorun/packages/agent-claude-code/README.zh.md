@@ -18,6 +18,8 @@ kind: "package-bundle"
 - [已知限制](#known-limitations)
 - [测试](#tests)
 
+<a id="contract"></a>
+
 ## 契约
 
 - **加载。**驱动只接受它测试过的 SDK 版本，即 [`sdk.ts`](src/sdk.ts) 中的 `TESTED_SDK_VERSION`，它等于上游的包所固定的版本。`open` 和 `probe` 在缺少包或 SDK、或版本不同时，以契约的 `ProgramOpenError`（类别 `program`）拒绝，其详细信息告诉本人该怎么做。只有 [`sdk.ts`](src/sdk.ts) 把 SDK 作为值加载；其他每个文件只在 `import type` 中引用它。
@@ -34,16 +36,22 @@ kind: "package-bundle"
 - **Harness 工具。**门控的 harness 工具通过一个进程内 MCP 服务器提供，每个会话使用随机名称，格式为 `delorun_` 加 12 个十六进制数字。每个工具的 JSON Schema 必须描述一个对象，其名称只能使用字母、数字、`_` 和 `-`，否则 `open` 失败。驱动只对 `mcp__<that server>__<an offered tool>` 自行回答 Claude Code 的权限提问；其他所有提问，包括另一个服务器上相同的工具名称，都交给席位。当 Claude Code 在 `MCP_TOOL_TIMEOUT` 放弃或会话关闭时，调用的中止信号触发，程序随后读到该调用已停止。
 - **限额。**`probe` 在没有消息、没有任务且 `settingSources: []` 的情况下启动 Claude Code，读取 `accountInfo()` 和 SDK 的实验性用量调用，然后关闭进程。运行期间的速率限制事件到达 `onLimits`。两者都报告套餐名称、每个窗口的百分比、重置时间和状态，以及登录状态；电子邮件、组织和令牌来源被丢弃。用量调用失败时，检查报告登录状态而不报告窗口。
 
+<a id="configuration"></a>
+
 ## 配置
 
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `harnessToolTimeoutSeconds` | 900 | Claude Code 等待一次 harness 工具调用多久后放弃，设为 `MCP_TOOL_TIMEOUT`。 |
 
+<a id="known-limitations"></a>
+
 ## 已知限制
 
 - 与 Host 一起被直接杀死的看守者，会把程序留给门控在下次启动时回收。
 - 看守者在 SIGTERM 与 SIGKILL 之间的五秒是固定的。
+
+<a id="tests"></a>
 
 ## 测试
 

@@ -69,6 +69,8 @@ node_modules/.bin/tsx delorun/apps/docs/scripts/preview-record.ts 0.1.0 /tmp/doc
 
 本地检查 `pnpm check` 在变更涉及站点、其页面或发布版本时，将构建作为 `docs-site` 检查运行。在安装命令成功执行之前，该检查拒绝运行。
 
+<a id="deployment"></a>
+
 ## 部署
 
 构建输出是静态目录 `out/`：上表中的每个路由都是预渲染的文件，构建之后站点不运行任何服务器代码。页面路由是位于其目录旁的 HTML 文件，例如 `guide/` 旁的 `guide.html`，因此主机用 `guide.html` 提供 `/guide`。站点地址 `https://docs.delorun.com`（每个页面将其作为规范 URL）以及导航栏链接的产品站点，都在 [`src/site/config.ts`](src/site/config.ts) 中设置。
