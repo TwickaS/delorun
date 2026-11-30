@@ -158,15 +158,33 @@ node_modules/.bin/tsx delorun/apps/tools/src/rehearse-upstream.ts --ref <ref>
 <a id="workflows"></a>
 ## 工作流
 
-本仓库在 [`.github/workflows`](../../../.github/workflows) 中保留三个工作流，并移除上游编写的其他每个工作流：它们各自需要 DeepSeek 的密钥、运行器或账户，构建或发布一个发布，或部署一个站点。[`src/opening/workflows.ts`](src/opening/workflows.ts) 列出每个保留和移除的工作流及其原因，而两个列表都不包含的工作流会使检查失败，直到有人对它分类。`node delorun/apps/tools/src/opening/workflows.ts --repo <checkout> --apply` 删除被移除的文件，并去掉 `ci.yml` 中除 `node-24`、`node-24-lint` 与 `all-checks-passed` 之外的每个作业。这里的任何东西都不会启用工作流：只有当仓库的 Actions 设置允许时 GitHub 才会运行一个工作流，而该设置属于所有者。
+本仓库在 [`.github/workflows`](../../../.github/workflows) 中保留四个工作流，并移除上游编写的其他每个工作流：它们各自需要 DeepSeek 的密钥、运行器或账户，构建或发布一个发布，或部署一个站点。[`src/opening/workflows.ts`](src/opening/workflows.ts) 列出每个保留和移除的工作流及其原因，而两个列表都不包含的工作流会使检查失败，直到有人对它分类。`node delorun/apps/tools/src/opening/workflows.ts --repo <checkout> --apply` 删除被移除的文件，并去掉 `ci.yml` 中除 `node-24`、`node-24-lint` 与 `all-checks-passed` 之外的每个作业。这里的任何东西都不会启用工作流：只有当仓库的 Actions 设置允许时 GitHub 才会运行一个工作流，而该设置属于所有者。
 
 | 工作流 | 触发条件 | 需要 DeepSeek 的密钥或基础设施 | 它检查什么 |
 |---|---|---|---|
 | [`gates.yml`](../../../.github/workflows/gates.yml) | `pull_request`、对 `main` 的 `push` | 无；GitHub 托管的运行器 | Delorun 的门禁，如[门禁](#the-gates)所述 |
 | [`expected-filenames.yml`](../../../.github/workflows/expected-filenames.yml) | `pull_request`，按路径 | 无；GitHub 托管的运行器 | 没有任何受跟踪的文件名包含 “golden” |
 | [`ci.yml`](../../../.github/workflows/ci.yml) | `pull_request` | 不需要。上游的运行器标签只在上游的仓库中适用（见下面的说明） | `node-24` 运行上游的静态门禁，`node-24-lint` 运行其 lint 与重复代码检查，而 `all-checks-passed` 是等待两者的那一个结论 |
+| [`checks.yml`](../../../.github/workflows/checks.yml) | 指向 `main` 的 `pull_request`；对保持该文件不变的派生仓库或 Dependabot 跳过 | 无；本项目的自托管 Linux 运行器，使用专用账户（见下文） | `checks / merge` 在拉取请求的头部提交上运行 `run-checks.ts --changed --base origin/main --tier merge`，并上传本次运行的 `report.json` |
 
 `ci.yml` 不需要任何密钥，因此被保留。每个作业都保留上游的运行器表达式，作为在上游仓库中适用的分支，那里仍在使用 DeepSeek 的运行器标签（例如 `dsh-ubuntu-24-04-16core`）。其他每个仓库都在 `ubuntu-latest` 上运行该作业，因此本仓库从不等待 DeepSeek 的运行器。台账的 `.github/**` 路径规则覆盖该文件。[`scripts/ci-workflow.spec.ts`](../../../scripts/ci-workflow.spec.ts) 固定这三个作业、它们的运行器路由以及它们的临时存储与 pnpm 设置。
+
+`checks.yml` 在本项目运行的机器上执行拉取请求的代码。`pull_request` 运行使用拉取请求自身中的工作流文件，因此该文件中没有任何内容能把派生仓库的代码挡在运行器之外：派生仓库可以删除作业的 `if`，或添加一个自己的自托管作业。真正的屏障是要求在每个外部贡献者的运行之前先获得批准的仓库设置，以及一位阅读完整差异（先看 `.github/`）、并清楚批准即会在运行器上执行该代码的批准者；批准者在批准的那一刻还要在头部提交上重新阅读一遍，因为审阅之后的推送会把新代码放进待批准的运行。只有当拉取请求保持该文件不变时，作业的 `if` 才会跳过来自派生仓库或 Dependabot 的运行。被跳过的作业在必需检查中算作通过，因此对于来自派生仓库的拉取请求，维护者会在合并之前在本地运行合并层。触发条件是 `pull_request`，从不是 `pull_request_target`；令牌只能读取仓库，工作流不读取任何密钥，检出不保留任何凭据，并且每个 action 都按其完整的提交 sha 固定。
+
+GitHub 会设置 `CI`，这会关闭通过缓存与树通过记录，因此每次运行都会运行其计划选中的每项检查，并在运行时包缺失时自行构建它们。在检出之前，作业会删除该账户的容器并清空工作区（包括 `.git`），并在结束时无论结果如何再次删除这些容器。同一拉取请求的较新推送会取消较早的运行，队列会收回已结束运行的槽位。作业的控制台日志与上传的 `report.json` 对任何能读取仓库的人公开；两者中失败检查的开头几行可能显示运行器的路径，作业不上传完整的检查日志。[`tests/opening-workflows.spec.ts`](tests/opening-workflows.spec.ts) 解析该文件并固定上述每项设置，其中包括确切的步骤列表。
+
+运行器带有标签 `self-hosted`、`linux`、`x64` 与 `delorun`，并需要：
+
+- [`toolchain.json`](../release/toolchain.json) 中所列版本的 Node、根 `package.json` 中 `packageManager` 所列版本的 pnpm，以及 git，均位于运行器的 `PATH` 上；任一版本不同时，作业立即停止。
+- 一个名称中性的专用账户，以及一个名称中性的运行器。该账户不持有任何 GitHub 令牌或 SSH 密钥，不持有任何发布密钥、签名密钥、发布文件夹或部署凭据，不属于其他用户的任何组，并且不运行其他任何东西。
+- 该账户的 systemd 用户会话，并在无人登录时保持运行。没有它，运行会在没有内存上限的情况下继续，作业会发出警告。
+- 该账户自己的 rootless Docker 守护进程，而不是 `docker` 组的成员身份，供 Docker 通道、旅程测试与运行时闭包使用。作业使用运行器环境中的 `DOCKER_HOST`，否则使用 rootless 的默认套接字 `unix://$XDG_RUNTIME_DIR/docker.sock`，并在该守护进程不是 rootless 时停止。
+- 账户缓存中的 Playwright 浏览器，供 Web 通道使用。没有 Docker 或这些浏览器时，合并层会失败，而不是在缺少这些检查的情况下通过。
+- 账户下用于 pnpm 存储、浏览器与 Docker 镜像的磁盘空间。
+
+在两次运行之间，该账户会保留 pnpm 存储、Playwright 浏览器、Docker 的镜像、卷与构建缓存、运行器自身的 action 与工具缓存，以及运行写入账户主目录的任何内容，因此一次运行可以给后来的运行留下状态：这也是批准者要阅读完整差异的另一个原因。
+
+检查队列按账户保存其槽位，因此运行器的账户有自己的队列。运行器的服务不读取任何 shell 配置文件：其 `.env` 将 `DELORUN_CHECKS_SLOTS`、`DELORUN_CHECKS_MEMORY_GIB` 与 `DELORUN_CHECKS_DISK_RUNS` 设为机器所有者为运行器选定的机器份额，其他用户的预算相应调低，并且其中任一项未设置时作业会停止。作业将 `TMPDIR` 设为 `/tmp`，账户 shell 中的 `run-checks --queue` 会在那里找到该队列。在账户内部，运行会像其他任何运行一样等待其槽位、内存与磁盘密集位置；安装是队列之外的唯一步骤，因为队列自身的代码需要它。运行会提高自身的 `oom_score_adj`，因此内存耗尽时内核会先终止这些检查，而不是运行器。作业的超时为 180 分钟，高于最长的合并层运行，并留有在队列中等待的时间。开启 Actions、创建该账户、注册运行器、要求批准每个外部贡献者的运行，以及在 `main` 上要求 `checks / merge`，都属于所有者。
 
 <a id="task-issues"></a>
 
