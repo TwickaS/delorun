@@ -162,6 +162,8 @@ node_modules/.bin/tsx delorun/apps/tools/src/rehearse-upstream.ts --ref <ref>
 
 `ci.yml` 不需要任何密钥，因此被保留。每个作业都保留上游的运行器表达式，作为在上游仓库中适用的分支，那里仍在使用 DeepSeek 的运行器标签（例如 `dsh-ubuntu-24-04-16core`）。其他每个仓库都在 `ubuntu-latest` 上运行该作业，因此本仓库从不等待 DeepSeek 的运行器。台账的 `.github/**` 路径规则覆盖该文件。[`scripts/ci-workflow.spec.ts`](../../../scripts/ci-workflow.spec.ts) 固定这三个作业、它们的运行器路由以及它们的临时存储与 pnpm 设置。
 
+<a id="task-issues"></a>
+
 ## 任务 Issue
 
 `src/issues/issues.ts` 把任务文件转为任务 Issue，证明某个 Issue 是真实的任务，并处理认领。
