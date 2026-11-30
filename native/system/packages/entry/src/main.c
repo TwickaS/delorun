@@ -26,6 +26,10 @@
  *   --seccomp           install the allow-list seccomp filter of seccomp_policy.h (UDP, other socket families and
  *                       protocols, io_uring and foreign-architecture syscalls refused)
  *   --allow-udp         with --seccomp, allow UDP sockets (a fetch needs DNS)
+ *   --reap              stay as the command's parent (a child subreaper), and when the command exits, kill every
+ *                       process it left behind before exiting with its status. Landlock has no pid namespace; this
+ *                       is how a build's copy-back knows no build process is still writing. It holds only while the
+ *                       sandbox cannot signal the launcher: pass --scope (ABI 6), or the run proceeds with a notice
  *
  * `--ro` grants read+execute beneath the path; `--rw` grants full filesystem
  * access beneath the path. Everything else is denied (Landlock is an
@@ -55,7 +59,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <dirent.h>
+#include <signal.h>
 #include <sys/prctl.h>
+#include <sys/wait.h>
+#include <time.h>
 #include "seccomp_policy.h"
 #include <sys/stat.h>
 #include <sys/syscall.h>
@@ -205,6 +213,7 @@ struct cli {
   int scope;
   int seccomp;
   int allow_udp;
+  int reap;
 };
 
 /* A TCP port: decimal, 1 to 65535, nothing else. */
@@ -271,6 +280,9 @@ static int parse(int argc, char **argv, struct cli *cli) {
       index += 1;
     } else if (strcmp(arg, "--seccomp") == 0) {
       cli->seccomp = 1;
+      index += 1;
+    } else if (strcmp(arg, "--reap") == 0) {
+      cli->reap = 1;
       index += 1;
     } else if (strcmp(arg, "--allow-udp") == 0) {
       cli->allow_udp = 1;
@@ -422,6 +434,89 @@ static int restrict_self(const struct cli *cli, int *partial) {
   return 0;
 }
 
+/* The command's pid while --reap waits on it, for forwarding signals. */
+static volatile pid_t reap_child = 0;
+
+static void forward_signal(int sig) {
+  if (reap_child > 0) kill(reap_child, sig);
+}
+
+/* SIGKILL every process whose parent is this one; returns how many were signalled. */
+static int kill_children(pid_t self) {
+  DIR *proc = opendir("/proc");
+  if (proc == NULL) return 0;
+  int killed = 0;
+  struct dirent *entry;
+  while ((entry = readdir(proc)) != NULL) {
+    char *end = NULL;
+    long pid = strtol(entry->d_name, &end, 10);
+    if (end == entry->d_name || *end != '\0' || pid <= 0) continue;
+    char path[64];
+    snprintf(path, sizeof path, "/proc/%ld/stat", pid);
+    FILE *stat = fopen(path, "r");
+    if (stat == NULL) continue;
+    char line[1024];
+    size_t length = fread(line, 1, sizeof line - 1, stat);
+    fclose(stat);
+    line[length] = '\0';
+    /* The command name sits in parentheses and may hold any byte, so read after the last ')'. */
+    char *close_paren = strrchr(line, ')');
+    char state = 0;
+    long parent = 0;
+    if (close_paren == NULL || sscanf(close_paren + 1, " %c %ld", &state, &parent) != 2) continue;
+    if (parent == (long)self && kill((pid_t)pid, SIGKILL) == 0) killed++;
+  }
+  closedir(proc);
+  return killed;
+}
+
+/*
+ * --reap: fork; the child restricts itself and execs the command; this process stays unconfined as a child
+ * subreaper, so every orphan the command leaves comes back to it. When the command exits, kill and collect every
+ * remaining descendant, then exit with the command's status (128 + the signal when a signal ended it).
+ */
+static int run_reaping(const struct cli *cli) {
+  if (prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0) return fail("reap error", strerror(errno));
+  pid_t self = getpid();
+  pid_t child = fork();
+  if (child < 0) return fail("reap error", strerror(errno));
+  if (child == 0) {
+    if (prctl(PR_SET_PDEATHSIG, SIGKILL, 0, 0, 0) != 0 || getppid() != self) _exit(EXIT_LAUNCHER_FAILURE);
+    int partial = 0;
+    int code = restrict_self(cli, &partial);
+    if (code != 0) _exit(code);
+    if (partial) fprintf(stderr, "landlock-run: partial enforcement (older Landlock ABI)\n");
+    execvp(cli->command[0], cli->command);
+    _exit(fail("exec failed", strerror(errno)));
+  }
+  reap_child = child;
+  struct sigaction action = { .sa_handler = forward_signal };
+  sigemptyset(&action.sa_mask);
+  for (int sig = 1; sig < 32; sig++) {
+    if (sig == SIGKILL || sig == SIGSTOP || sig == SIGCHLD) continue;
+    sigaction(sig, &action, NULL);
+  }
+  int status = 0;
+  while (waitpid(child, &status, 0) < 0) {
+    if (errno != EINTR) return fail("reap error", strerror(errno));
+  }
+  reap_child = 0;
+  int reaped = 0;
+  const struct timespec pause = { 0, 10 * 1000 * 1000 };
+  for (;;) {
+    reaped += kill_children(self);
+    pid_t done;
+    int other;
+    while ((done = waitpid(-1, &other, WNOHANG)) > 0) {}
+    if (done < 0 && errno == ECHILD) break;
+    nanosleep(&pause, NULL);
+  }
+  if (reaped > 0) fprintf(stderr, "landlock-run: reaped %d process%s the command left running\n", reaped, reaped == 1 ? "" : "es");
+  if (WIFEXITED(status)) return WEXITSTATUS(status);
+  if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);
+  return EXIT_LAUNCHER_FAILURE;
+}
+
 int main(int argc, char **argv) {
   struct cli cli = { 0 };
   int code = parse(argc, argv, &cli);
@@ -441,6 +536,11 @@ int main(int argc, char **argv) {
     if (code != 0) return code;
     printf("landlock: %s\n", partial ? "partially enforced (older ABI)" : "fully enforced");
     return 0;
+  }
+
+  if (cli.reap) {
+    if (!cli.scope) fprintf(stderr, "landlock-run: --reap without --scope: the command can signal the launcher and escape the reap\n");
+    return run_reaping(&cli);
   }
 
   int partial = 0;
