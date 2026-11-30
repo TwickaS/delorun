@@ -205,6 +205,23 @@ function pnpmVersionOf(root: string): string {
 const ZERO = /^0+$/
 
 /**
+ * The reporter of a run's tree-record misses. A run looks its record up before it waits for slots and again after; the
+ * reporter names a miss with the short tree id and the reason, and says it again only when the tree or the reason changed.
+ * A lookup that does not announce, the first one of a run re-executed in its memory scope, whose parent named the miss,
+ * still sets what was said.
+ * @param print - writes one line.
+ * @returns the function a lookup calls with the tree, the miss's reason (undefined for none) and whether to announce it.
+ */
+export function treeMissReporter(print: (line: string) => void): (tree: string, reason: string | undefined, announce: boolean) => void {
+  let said: string | undefined
+  return (tree, reason, announce) => {
+    const miss = reason === undefined ? undefined : `${tree}\0${reason}`
+    if (announce && reason !== undefined && miss !== said) print(`delorun checks: the record for this tree (${tree.slice(0, 10)}) does not cover this run (${reason}); the checks run`)
+    said = miss
+  }
+}
+
+/**
  * The commit a push's checks start from, from the lines git's pre-push hook reads (`<local ref> <local sha> <remote ref> <remote sha>`).
  * A push of `main` starts from the remote `main` tip. A push of any other branch starts from the older of its remote tip and its
  * merge base with `origin/main`, so the record it leaves covers the later fast-forward of `main` to the same tree.
@@ -803,8 +820,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   const treeRecords = treeRecordsDir(root)
   const treeRecordsOn = measuresHead && treePassEnabled({ noCache: values['no-cache'] }, env)
   const facts: RunFacts = { lockfile: contentId(root, 'pnpm-lock.yaml'), node: process.version, pnpm: () => pnpmVersionOf(root), env, tier: gateTier ?? 'merge' }
-  // Why the run's checks are not served by a tree record, said once and again only when it changes.
-  let missed: string | undefined
+  const reportMiss = treeMissReporter(line => { console.log(line) })
   // Whether the record covers this run, which then starts nothing. A miss is named before the run waits for slots, so a
   // run that will repeat its checks says why before it queues behind other runs; `announce` is false for the lookup a run
   // re-executed in its memory scope repeats, which the parent has already named.
@@ -816,8 +832,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
       console.log(`delorun checks: this tree passed these checks at ${lookup.record.passedAt}: ${selectedChecks(plan).map(check => check.id).join(', ')}; nothing ran`)
       return true
     }
-    if (announce && lookup.reason !== undefined && lookup.reason !== missed) console.log(`delorun checks: the record for this tree does not cover this run (${lookup.reason}); the checks run`)
-    missed = lookup.reason
+    reportMiss(state.tree, lookup.reason, announce)
     return false
   }
   if (!scoped && measuresHead && !treeRecordsOn) console.log(`delorun checks: no tree record serves this run (${values['no-cache'] ? '--no-cache' : env['DELORUN_FULL_GATE'] === '1' ? 'DELORUN_FULL_GATE=1' : 'CI is set'}); the checks run`)

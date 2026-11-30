@@ -18,7 +18,7 @@
  *
  * @module @delorun/tools/checks/tree-pass
  */
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { git, runGit } from '../git.ts'
@@ -62,6 +62,8 @@ export interface TreeState {
   readonly rangeBase: string | null
   /** Whether the working tree equals HEAD: no tracked file differs and no untracked file outside git's ignore rules exists. */
   readonly clean: boolean
+  /** The first path `git status` lists when the tree is not clean, for a miss to name. */
+  readonly firstChange?: string
 }
 
 /** The facts a record must still match, beyond the tree. */
@@ -124,12 +126,15 @@ export function treePassEnabled(options: { readonly noCache: boolean }, env: Nod
  */
 export function treeState(root: string, rangeRef: string): TreeState {
   const base = runGit(root, ['rev-parse', '--verify', '-q', `${rangeRef}^{commit}`])
+  const status = git(root, ['status', '--porcelain', '-z', '--untracked-files=all'])
   return {
     tree: git(root, ['rev-parse', 'HEAD^{tree}']).trim(),
     head: git(root, ['rev-parse', 'HEAD^{commit}']).trim(),
     rangeRef,
     rangeBase: base.status === 0 ? base.stdout.trim() : null,
-    clean: git(root, ['status', '--porcelain', '-z', '--untracked-files=all']) === '',
+    clean: status === '',
+    // A `-z` record is `XY <path>`; a rename adds the old path as the next record.
+    ...status === '' ? {} : { firstChange: status.slice(3, status.indexOf('\0') === -1 ? undefined : status.indexOf('\0')) },
   }
 }
 
@@ -187,6 +192,27 @@ export function readTreePass(dir: string, tree: string, node: string): TreePass 
 }
 
 /**
+ * Why no record answers for a tree under a Node version: a record file that cannot be read or names another tree, or no
+ * file for this Node major, with the majors whose records for the tree do exist, so a miss tells another tree from another
+ * Node.
+ * @param dir - the directory of tree records.
+ * @param tree - the tree.
+ * @param node - the run's Node version.
+ * @returns the reason.
+ */
+function missingRecord(dir: string, tree: string, node: string): string {
+  if (existsSync(treePassPath(dir, tree, node))) return `the record for this tree under Node ${node} cannot be read, or names another tree`
+  let names: string[] = []
+  try {
+    names = readdirSync(dir)
+  } catch {
+    // No records directory yet: no record for any Node.
+  }
+  const majors = names.flatMap(name => name.startsWith(`${tree}-node`) && name.endsWith('.json') ? [name.slice(tree.length + 5, -5)] : []).sort()
+  return `no record names this tree for Node ${node}${majors.length === 0 ? ', nor for any other Node' : `; records of it exist for Node ${majors.join(', ')}`}`
+}
+
+/**
  * The record that covers a run of the planned checks on HEAD's tree. A dirty working tree and an empty plan never hit. A
  * miss of a plan with checks carries its reason, a dirty tree and a tree no record names included, so the caller can say
  * why the checks run again before it waits for slots.
@@ -198,9 +224,9 @@ export function readTreePass(dir: string, tree: string, node: string): TreePass 
  */
 export function findTreePass(dir: string, state: TreeState, plan: readonly Check[], facts: RunFacts): TreePassLookup {
   if (plan.length === 0) return { hit: false }
-  if (!state.clean) return { hit: false, reason: 'the working tree differs from HEAD: a changed or untracked file' }
+  if (!state.clean) return { hit: false, reason: `the working tree differs from HEAD, first at ${JSON.stringify(state.firstChange ?? '?')}` }
   const record = readTreePass(dir, state.tree, facts.node)
-  if (record === undefined) return { hit: false, reason: `no record names this tree for Node ${facts.node}` }
+  if (record === undefined) return { hit: false, reason: missingRecord(dir, state.tree, facts.node) }
   const reason = uncovered(record, state, plan, facts)
   return reason === undefined ? { hit: true, record } : { hit: false, reason }
 }
