@@ -2,16 +2,18 @@
  * Run one planted breakage against the throwaway home `install.ts` made, or one of its steps:
  *
  * `tsx delorun/apps/release/scripts/breakages/run.ts --work <dir> <fault> [trial|plant|check|undo]`
+ * `tsx delorun/apps/release/scripts/breakages/run.ts --work <dir> --trials <fault>...`
  *
  * `trial` (the default) checks the home starts clean, plants the fault, starts the home and records what Delorun did
  * (the start's exit code and last lines, `status`, the health route, the safe-mode marker, `changes list`,
  * `recover status`, `doctor`, and what the fault's own exercise saw), stops it, undoes the fault, and checks the home
  * starts clean again. It writes `<work>/results/<fault>.json` and prints a summary. `plant`, `check` and `undo` run one
- * step on a stopped home.
+ * step on a stopped home. `--trials` runs several faults' trials one after another, each fault's output in
+ * `<work>/results/<fault>.log`, a trial that throws recorded there and the next one run, and prints one line per fault.
  *
  * @module breakages/run
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { FAULTS } from './faults.ts'
@@ -138,26 +140,60 @@ export async function trial(home: BreakageHome, fault: Fault, say: (line: string
   }
 }
 
+/**
+ * Run one trial and write its result.
+ * @param home - the home, stopped.
+ * @param fault - the fault.
+ * @param say - prints one line.
+ * @returns the result.
+ */
+async function recordTrial(home: BreakageHome, fault: Fault, say: (line: string) => void): Promise<Trial> {
+  const result = await trial(home, fault, say)
+  mkdirSync(join(home.work, 'results'), { recursive: true })
+  writeFileSync(join(home.work, 'results', `${fault.id}.json`), `${JSON.stringify(result, undefined, 2)}\n`)
+  return result
+}
+
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
   const workAt = args.indexOf('--work')
   const work = workAt === -1 ? undefined : args[workAt + 1]
   const rest = args.filter((_, index) => index !== workAt && index !== workAt + 1)
-  const [id, step = 'trial'] = rest
-  const fault = FAULTS.find(candidate => candidate.id === id)
-  if (work === undefined || fault === undefined || !['trial', 'plant', 'check', 'undo'].includes(step)) {
-    console.error(`usage: run.ts --work <dir> <${FAULTS.map(each => each.id).join('|')}> [trial|plant|check|undo]`)
-    process.exitCode = 2
-  } else {
-    const home = openHome(resolve(work))
-    if (step === 'plant') await fault.plant(home)
-    else if (step === 'undo') await fault.undo(home)
-    else if (step === 'check') console.log(JSON.stringify(await fault.check(home)))
-    else {
-      const result = await trial(home, fault, line => console.log(line))
+  const usage = `usage: run.ts --work <dir> <${FAULTS.map(each => each.id).join('|')}> [trial|plant|check|undo]\n       run.ts --work <dir> --trials <fault>...`
+  if (work !== undefined && rest[0] === '--trials') {
+    const faults = rest.slice(1).map(id => FAULTS.find(candidate => candidate.id === id))
+    if (faults.length === 0 || faults.includes(undefined)) {
+      console.error(usage)
+      process.exitCode = 2
+    } else {
+      const home = openHome(resolve(work))
       mkdirSync(join(home.work, 'results'), { recursive: true })
-      writeFileSync(join(home.work, 'results', `${fault.id}.json`), `${JSON.stringify(result, undefined, 2)}\n`)
-      console.log(JSON.stringify(result, undefined, 2))
+      for (const fault of faults as Fault[]) {
+        const log = join(home.work, 'results', `${fault.id}.log`)
+        writeFileSync(log, '')
+        const say = (line: string): void => appendFileSync(log, `${new Date().toISOString()} ${line}\n`)
+        try {
+          await recordTrial(home, fault, say)
+          console.log(`${fault.id}: done`)
+        } catch (error) {
+          say(`trial threw: ${error instanceof Error ? error.stack ?? error.message : String(error)}`)
+          console.log(`${fault.id}: threw (${log})`)
+          process.exitCode = 1
+        }
+      }
+    }
+  } else {
+    const [id, step = 'trial'] = rest
+    const fault = FAULTS.find(candidate => candidate.id === id)
+    if (work === undefined || fault === undefined || !['trial', 'plant', 'check', 'undo'].includes(step)) {
+      console.error(usage)
+      process.exitCode = 2
+    } else {
+      const home = openHome(resolve(work))
+      if (step === 'plant') await fault.plant(home)
+      else if (step === 'undo') await fault.undo(home)
+      else if (step === 'check') console.log(JSON.stringify(await fault.check(home)))
+      else console.log(JSON.stringify(await recordTrial(home, fault, line => console.log(line)), undefined, 2))
     }
   }
 }

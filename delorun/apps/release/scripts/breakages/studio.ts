@@ -4,9 +4,11 @@
  *
  * @module breakages/studio
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
+import { zstdDecompressSync } from 'node:zlib'
 import { signIn, type StudioClient } from '../../src/installed-smoke/studio.ts'
 import { delorun, type BreakageHome } from './home.ts'
 
@@ -82,17 +84,20 @@ export async function sendMessage(client: StudioClient, cwd: string, text: strin
   if (typeof created.sessionId !== 'string') throw new Error(`session/create answered ${JSON.stringify(created)}`)
   let answer: string
   try {
-    answer = JSON.stringify(await client.rpc('session/prompt', { request: { sessionId: created.sessionId, mode: 'queue', content: [{ type: 'text', text }] } }))
+    answer = JSON.stringify(await client.rpc('session/prompt', { request: { requestId: randomUUID(), sessionId: created.sessionId, mode: 'queue', content: [{ type: 'text', text }] } }))
   } catch (error) {
     answer = `threw: ${error instanceof Error ? error.message : String(error)}`
   }
   return { sessionId: created.sessionId, answer }
 }
 
+/** A session log's file: the store writes `session.v4.jsonl.zstd` (one Zstandard frame per append), or plain `.jsonl`. */
+const SESSION_LOG = /\.jsonl(\.zstd)?$/u
+
 /**
- * The session log files under the home, newest last.
+ * The session log files under the home, oldest first by modification time.
  * @param home - the home.
- * @returns the JSONL files' paths.
+ * @returns the log files' paths.
  */
 export function sessionLogs(home: BreakageHome): string[] {
   const found: string[] = []
@@ -101,20 +106,30 @@ export function sessionLogs(home: BreakageHome): string[] {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const path = join(directory, entry.name)
       if (entry.isDirectory()) walk(path, depth + 1)
-      else if (entry.name.endsWith('.jsonl')) found.push(path)
+      else if (SESSION_LOG.test(entry.name)) found.push(path)
     }
   }
   walk(join(home.paths.delorun, 'sessions'), 0)
-  return found
+  return found.sort((a, b) => statSync(a).mtimeMs - statSync(b).mtimeMs)
+}
+
+/**
+ * A session log's text, decompressed when it is a Zstandard log.
+ * @param path - the log file.
+ * @returns its JSONL text.
+ */
+export function readLog(path: string): string {
+  const bytes = readFileSync(path)
+  return path.endsWith('.zstd') ? zstdDecompressSync(bytes).toString('utf8') : bytes.toString('utf8')
 }
 
 /**
  * The event types of a session log, in order, with an error event's message.
- * @param path - the JSONL file.
+ * @param path - the log file.
  * @returns one short line per event.
  */
 export function eventSummary(path: string): string[] {
-  return readFileSync(path, 'utf8').split('\n').filter(line => line !== '').map((line) => {
+  return readLog(path).split('\n').filter(line => line !== '').map((line) => {
     try {
       const event = JSON.parse(line) as { type?: string, payload?: { message?: string, error?: { message?: string, code?: string } } }
       const error = event.payload?.error?.message ?? event.payload?.message

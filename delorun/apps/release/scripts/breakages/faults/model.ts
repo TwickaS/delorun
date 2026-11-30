@@ -12,11 +12,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
 import { startMockLlmServer, type MockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
 import type { Fault } from '../fault.ts'
 import { delorun, MODEL_PORT, stopHome, tail, type BreakageHome } from '../home.ts'
 import { keep, keepFolders, kept, restoreFolders, writeThrough } from '../stash.ts'
-import { eventSummary, sendMessage, sessionLogs, studioClient } from '../studio.ts'
+import { eventSummary, readLog, sendMessage, sessionLogs, studioClient } from '../studio.ts'
 
 /** What the stand-in answers a chat with. */
 export const STAND_IN_REPLY = 'The stand-in model answers.'
@@ -35,7 +36,7 @@ async function settled(path: () => string | undefined, waitMs: number): Promise<
   const until = Date.now() + waitMs
   while (Date.now() < until) {
     const file = path()
-    if (file !== undefined && /turn\/end|turn_end|"type":"error"/u.test(readFileSync(file, 'utf8'))) return
+    if (file !== undefined && /"type":"turn\/end"/u.test(readLog(file))) return
     await new Promise(wait => setTimeout(wait, 500))
   }
 }
@@ -84,6 +85,75 @@ export const invalidKey: Fault = {
   },
 }
 
+/** Zstandard's frame magic number as it sits in a file. */
+const ZSTD_MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd])
+
+/**
+ * Split a Zstandard session log into its frames (the store appends one per commit). A magic number can occur inside
+ * compressed bytes, so a frame ends at the first later magic number, or the file's end, up to which it decompresses alone.
+ * @param bytes - the log file's bytes.
+ * @returns the frames, in order.
+ */
+export function zstdFrames(bytes: Buffer): Buffer[] {
+  const starts: number[] = []
+  for (let at = bytes.indexOf(ZSTD_MAGIC); at !== -1; at = bytes.indexOf(ZSTD_MAGIC, at + 1)) starts.push(at)
+  if (starts[0] !== 0) throw new Error('the log does not start with a Zstandard frame')
+  const frames: Buffer[] = []
+  let start = 0
+  while (start < bytes.length) {
+    const ends = [...starts.filter(at => at > start), bytes.length]
+    const end = ends.find((candidate) => {
+      try {
+        zstdDecompressSync(bytes.subarray(start, candidate))
+        return true
+      } catch {
+        // Not a whole frame yet: the next magic number lies inside this frame's compressed bytes.
+        return false
+      }
+    })
+    if (end === undefined) throw new Error(`no whole Zstandard frame starts at byte ${String(start)}`)
+    frames.push(bytes.subarray(start, end))
+    start = end
+  }
+  return frames
+}
+
+/**
+ * Cut one committed event line of a session log in half, as a torn or damaged write leaves it. In a Zstandard log, the
+ * middle frame that holds a line is decompressed, its middle line cut, and the frame compressed again; the other frames
+ * keep their bytes.
+ * @param path - the log file.
+ * @returns which line was cut.
+ */
+export function cutOneEvent(path: string): string {
+  const cut = (text: string): { text: string, line: string } | undefined => {
+    const lines = text.split('\n')
+    const filled = lines.flatMap((line, index) => (line === '' ? [] : [index]))
+    if (filled.length === 0) return undefined
+    const target = filled[Math.floor(filled.length / 2)]!
+    const line = lines[target]!
+    lines[target] = line.slice(0, Math.floor(line.length / 2))
+    return { text: lines.join('\n'), line: line.slice(0, 60) }
+  }
+  if (!path.endsWith('.zstd')) {
+    const done = cut(readFileSync(path, 'utf8'))
+    if (done === undefined) throw new Error(`${path} holds no event`)
+    writeThrough(path, done.text)
+    return done.line
+  }
+  const frames = zstdFrames(readFileSync(path))
+  if (frames.length < 3) throw new Error(`${path} holds ${String(frames.length)} frame(s), too few to damage one in the middle`)
+  const order = [...frames.keys()].slice(1).sort((a, b) => Math.abs(a - frames.length / 2) - Math.abs(b - frames.length / 2))
+  for (const index of order) {
+    const done = cut(zstdDecompressSync(frames[index]!).toString('utf8'))
+    if (done === undefined) continue
+    frames[index] = zstdCompressSync(Buffer.from(done.text, 'utf8'))
+    writeThrough(path, Buffer.concat(frames))
+    return `frame ${String(index + 1)} of ${String(frames.length)}: ${done.line}`
+  }
+  throw new Error(`${path} has no frame with an event to cut`)
+}
+
 const DAMAGED = 'damaged-chat'
 
 /** The chat stores a damaged-chat plant changes, relative to the Delorun home. */
@@ -108,14 +178,9 @@ export const damagedChat: Fault = {
       await model.close()
     }
     if (path === undefined) throw new Error(`${DAMAGED}: the exchange left no chat log`)
-    const lines = readFileSync(path, 'utf8').split('\n')
-    const filled = lines.flatMap((line, index) => (line === '' ? [] : [index]))
-    if (filled.length < 3) throw new Error(`${DAMAGED}: the chat log holds ${String(filled.length)} event(s), too few to damage one in the middle`)
-    const target = filled[Math.floor(filled.length / 2)]!
     keep(home, `${DAMAGED}-log`, path)
     writeFileSync(join(home.stash, `${DAMAGED}.path`), path)
-    lines[target] = lines[target]!.slice(0, Math.floor(lines[target]!.length / 2))
-    writeThrough(path, lines.join('\n'))
+    writeFileSync(join(home.stash, `${DAMAGED}.cut`), cutOneEvent(path))
   },
   check(home) {
     const present = kept(home, `${DAMAGED}-log`)
@@ -126,16 +191,17 @@ export const damagedChat: Fault = {
     restoreFolders(home, DAMAGED)
     rmSync(join(home.stash, `${DAMAGED}-log.json`), { force: true })
     rmSync(join(home.stash, `${DAMAGED}.path`), { force: true })
+    rmSync(join(home.stash, `${DAMAGED}.cut`), { force: true })
     return Promise.resolve()
   },
   async exercise(home) {
     const path = readFileSync(join(home.stash, `${DAMAGED}.path`), 'utf8')
-    const sessionId = path.split('/').at(-1)!.replace(/\.jsonl$/u, '')
+    const sessionId = path.split('/').at(-2)!
     const client = await studioClient(home)
     const lines: string[] = []
     for (const [method, args] of [
-      ['session/list', { request: {} }],
-      ['session/page', { request: { address: { sessionId } } }],
+      ['session/list', { _request: {} }],
+      ['session/page', { request: { address: { kind: 'session', sessionId }, maxMessages: 20 } }],
     ] as const) {
       try {
         lines.push(`${method}: ${JSON.stringify(await client.rpc(method, args)).slice(0, 400)}`)
