@@ -217,7 +217,7 @@ describe('attribution', () => {
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: app\nchore: the trunk\n')
     // The named file made the lane a suspect at once: the trunk itself never had to be tried.
     expect(said.some(line => line.includes('on the trunk with no lane'))).toBe(false)
-    expect(fake.runs).toContainEqual(['--only', 'tests:fork', '--tier', 'merge', join(sandbox.root, 'delorun/apps/a/tests/entries.spec.ts')])
+    expect(fake.runs).toContainEqual(['--only', 'tests:fork', '--tier', 'merge', '--no-cache', join(sandbox.root, 'delorun/apps/a/tests/entries.spec.ts')])
   })
 
   it('runs the failing spec by path on a candidate whose changes no longer select it, so its passing there is not a false pass', { timeout: TIMEOUT }, () => {
@@ -274,10 +274,13 @@ describe('flaky checks', () => {
     sandbox.lane('lane/one', [{ files: { [A]: 'a2\n' }, message: 'feat: one' }])
     let calls = 0
     const once: Rule = { check: 'gates:dco', fails: () => (calls += 1) === 1 }
+    const trunk = sandbox.trunk()
     const { code, fake } = runIn(sandbox, start(['lane/one']), [once])
     expect(code).toBe(0)
     expect(fake.pushes).toBe(1)
     expect(report(sandbox, 'summary.md')).toContain('## Flaky\n\n- gates:dco')
+    // The rerun executes the check again: no cached pass from an earlier run may answer it.
+    expect(fake.runs[1]).toEqual(['--only', 'gates:dco', '--changed', '--base', trunk, '--tier', 'merge', '--no-cache'])
   })
 
   it('stops when a second round fails only on checks that pass when rerun', { timeout: TIMEOUT }, () => {
