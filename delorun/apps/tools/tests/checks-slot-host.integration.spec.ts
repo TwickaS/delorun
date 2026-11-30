@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PassCache } from '../src/checks/cache.ts'
-import { checksToRun, concurrencyWithin, diskHeavy, fitToGrant, givingBack, MIN_RUN_SLOTS, runDemand, withoutIdleNeeds } from '../src/checks/demand.ts'
+import { checksToRun, concurrencyWithin, diskHeavy, fitRun, fitToGrant, givingBack, MIN_RUN_SLOTS, runDemand, withoutIdleNeeds } from '../src/checks/demand.ts'
 import { ioPressure, overloadOf, parsePressure, pressureOf, readPressure } from '../src/checks/machine.ts'
 import type { Planned } from '../src/checks/plan.ts'
 import { budgetWarning, diskRotational, diskRunsFor, machineBudget, nodeSlotHost, privateSlotPaths, processAlive, processIsThread, processStart, processStartedAt, slotPaths } from '../src/checks/slot-host.ts'
@@ -214,7 +214,7 @@ describe('what a run asks for', () => {
   })
 
   it('asks for the slots its checks keep busy, at least four of them when it can use them, its largest check\'s memory and a disk place when it needs one', () => {
-    const running = [check('tests:fork', { cpus: 20, memoryBytes: 10 * GIB, budget: { memoryGiB: 0.5, perWorker: true } }), check('typecheck:upstream', { cpus: 2, memoryBytes: 2.5 * GIB, budget: { memoryGiB: 2.5 } })]
+    const running = [check('tests:fork', { command: ['vitest', 'run', '--maxWorkers=20'], cpus: 20, memoryBytes: 10 * GIB, budget: { memoryGiB: 0.5, perWorker: true } }), check('typecheck:upstream', { cpus: 2, memoryBytes: 2.5 * GIB, budget: { memoryGiB: 2.5 } })]
     // The ceiling is the typecheck's 2.5 GiB, which holds the fork suite at its four-worker figure (2 GiB) and not the
     // typecheck beside it, so the run asks for the fork suite's 20 CPUs rather than the 22 the two sum to.
     expect(runDemand(running, budget, 1, 'lane')).toEqual({ want: 20, min: MIN_RUN_SLOTS, memoryBytes: 2.5 * GIB, disk: true, priority: 1, label: 'lane' })
@@ -264,12 +264,45 @@ describe('what a run asks for', () => {
     expect(fitted!.memoryBytes).toBeLessThanOrEqual(12.25 * GIB)
     // The moved-clock runner takes its count as --workers=, and is fitted the same way.
     const clock = check('tests:moved-clock', { command: ['tsx', 'moved-clock.ts', '--workers=8'], cpus: 8, memoryBytes: Math.round(8 * 0.8 * GIB), budget: { memoryGiB: 0.8, perWorker: true } })
-    expect(fitToGrant([clock], 18, 3.2 * GIB)[0]).toMatchObject({ command: ['tsx', 'moved-clock.ts', '--workers=4'], cpus: 4 })
+    // Its ceiling is its own four-worker figure, rounded up to whole bytes as the demand asks for it.
+    const clockCeiling = Math.ceil(4 * 0.8 * GIB)
+    const fittedClock = fitToGrant([clock], 18, clockCeiling)[0]
+    expect(fittedClock).toMatchObject({ command: ['tsx', 'moved-clock.ts', '--workers=4'], cpus: 4 })
+    expect(fittedClock!.memoryBytes).toBeLessThanOrEqual(clockCeiling)
     // A ceiling below one worker still runs one: the runner then declines it, and the merge tier fails for that.
     expect(fitToGrant([upstream], 18, GIB)[0]?.command.at(-1)).toBe('--maxWorkers=1')
     // A runner with no per-worker figure follows the slots alone.
     const flat = check('tests:x', { command: ['vitest', '--maxWorkers=8'], cpus: 8, memoryBytes: GIB, budget: { memoryGiB: 1 } })
     expect(fitToGrant([flat], 18, GIB)[0]).toBe(flat)
+  })
+
+  it('asks for a ceiling that holds each check as the run will start it', () => {
+    const snapshots = check('tests:snapshots', { command: ['pnpm', 'run', '--silent', 'test:snapshot'], cpus: 5, memoryBytes: 5 * GIB, budget: { memoryGiB: 1, perWorker: true }, exclusive: true })
+    // The snapshot suite takes no worker count, so it always runs its five workers: it counts at its full figure.
+    expect(runDemand([snapshots], budget, 1, 'lane').memoryBytes).toBe(5 * GIB)
+    expect(fitRun([snapshots], { slots: 4, memoryBytes: 5 * GIB }, 64 * GIB, 0).plan[0]!.memoryBytes).toBeLessThanOrEqual(5 * GIB)
+    // The demand rounds up as the catalogue does, so the moved-clock runner fitted to its own ceiling still fits it.
+    const clock = check('tests:moved-clock', { command: ['tsx', 'moved-clock.ts', '--workers=8'], cpus: 8, memoryBytes: Math.round(8 * 0.8 * GIB), budget: { memoryGiB: 0.8, perWorker: true } })
+    const asked = runDemand([clock], budget, 1, 'lane').memoryBytes
+    expect(Number.isInteger(asked)).toBe(true)
+    const run = fitRun([clock], { slots: 18, memoryBytes: asked }, 64 * GIB, 0)
+    expect(run.plan[0]!.memoryBytes).toBeLessThanOrEqual(run.memoryBytes)
+    // Temporary files on a memory file system: the run asks for their cap on top, so its ceiling still holds its largest check.
+    const lint = check('gates:lint', { memoryBytes: 12.25 * GIB, budget: { memoryGiB: 12.25 } })
+    const scratch = 4 * GIB
+    const withScratch = runDemand([lint], budget, 1, 'lane', scratch)
+    expect(withScratch.memoryBytes).toBe(12.25 * GIB + scratch)
+    expect(fitRun([lint], { slots: 4, memoryBytes: withScratch.memoryBytes }, 64 * GIB, scratch).memoryBytes).toBe(12.25 * GIB)
+  })
+
+  it('fits the runners to the run\'s ceiling, the grant less the memory file system\'s cap, not to the raw grant', () => {
+    const upstream = check('tests:upstream-changed', { command: ['vitest', 'run', '--maxWorkers=8'], cpus: 8, memoryBytes: Math.round(8 * 1.7 * GIB), budget: { memoryGiB: 1.7, perWorker: true } })
+    const run = fitRun([upstream], { slots: 18, memoryBytes: 12.25 * GIB }, 64 * GIB, 4 * GIB)
+    expect(run.memoryBytes).toBe(8.25 * GIB)
+    // 8.25 GiB holds four workers at 1.7; the raw grant of 12.25 would have given seven.
+    expect(run.plan[0]).toMatchObject({ command: ['vitest', 'run', '--maxWorkers=4'], cpus: 4 })
+    // Without a grant nothing is fitted, and the ceiling is the machine's less the cap.
+    expect(fitRun([upstream], undefined, 20 * GIB, 0)).toEqual({ plan: [upstream], memoryBytes: 20 * GIB })
   })
 })
 

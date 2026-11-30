@@ -64,7 +64,7 @@ import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } 
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBase, rangeBaseOverridden, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
 import { catalog, criticalPath, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
-import { checksToRun, fitToGrant, givingBack, runDemand, withoutIdleNeeds } from './checks/demand.ts'
+import { checksToRun, fitRun, givingBack, runDemand, withoutIdleNeeds } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
 import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotGrant } from './checks/slots.ts'
@@ -727,10 +727,12 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   plan = withoutIdleNeeds(plan, checksToRun(plan, cache))
   const running = checksToRun(plan, cache)
   const slotBudget = machineBudget(cpus, memory, env, diskRotational(tmpdir()))
+  // Temporary files on a memory file system take memory from the run's budget, so the run asks for their cap on top.
+  const place = scratchPlace(env, { tmpdir: tmpdir(), statfs: statfsOf })
   const inherited = grantFromEnv(env[GRANT_ENV])
   let grant: SlotGrant | undefined = inherited
   if (!light && !preflight && inherited === undefined && running.length > 0 && !isLightPlan(running)) {
-    const demand = runDemand(running, slotBudget, gatePriority(env, pushInput !== undefined && pushesTrunk(pushInput)), `${relative(dirname(root), root)}: ${running.map(check => check.id).slice(0, 6).join(', ')}${running.length > 6 ? ', ...' : ''}`)
+    const demand = runDemand(running, slotBudget, gatePriority(env, pushInput !== undefined && pushesTrunk(pushInput)), `${relative(dirname(root), root)}: ${running.map(check => check.id).slice(0, 6).join(', ')}${running.length > 6 ? ', ...' : ''}`, place.capBytes)
     grant = await takeSlots(nodeSlotHost(line => process.stderr.write(line)), privateSlotPaths(tmpdir(), process.getuid?.() ?? -1), slotBudget, { ...demand, cwd: process.cwd() }, () => readPressure(name => readFileSync(name, 'utf8')))
   }
   // The process whose `held-<pid>.json` records the grant: this one when it took the grant, or the parent that re-executed it.
@@ -741,11 +743,10 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     return child.status ?? 1
   }
   const runCpus = grant?.slots ?? cpus
-  // Temporary files on a memory file system take memory from the run's budget.
-  const place = scratchPlace(env, { tmpdir: tmpdir(), statfs: statfsOf })
-  const runMemory = Math.max(GIB, (grant === undefined ? memory : Math.min(memory, grant.memoryBytes)) - place.capBytes)
   // A granted run fits its test runners to its slots and its memory, and schedules its checks inside that share.
-  if (grant !== undefined) plan = fitToGrant(plan, grant.slots, runMemory)
+  const fitted = fitRun(plan, grant, memory, place.capBytes)
+  plan = [...fitted.plan]
+  const runMemory = fitted.memoryBytes
   const ioAtStart = ioPressure(name => readFileSync(name, 'utf8'))
   // A gate that ran while this run waited for the lock may have recorded the tree, so the record is read again here.
   const startState = treeRecordsOn ? treeState(root, rangeRef) : undefined

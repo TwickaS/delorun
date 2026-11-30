@@ -556,6 +556,7 @@ describe('the Docker lane', () => {
     // A merge tier that passed without a selected check would let a commit reach the trunk untested; a lane's own run
     // reports the decline and goes on.
     expect(results.map(result => gateFailure(result, 'merge'))).toEqual([true, true])
+    expect(results.map(result => gateFailure(result, undefined))).toEqual([true, true])
     expect(results.map(result => gateFailure(result, 'lane'))).toEqual([false, false])
   })
 })
