@@ -47,6 +47,8 @@ let context: CommandContext
 /** The installed packs' review copies and the patches appended to them, by bundle name. */
 const packExtras = new Map<string, { readonly active: string, readonly patch: readonly object[] }>()
 
+// This hook takes about 1.6 s alone (3.8 s at most with the machine at load 22), but a loaded merge tier runs ten fork
+// workers at once and once took it past 60 s; the bound is for that, not for a slow setup.
 beforeEach(async () => {
   osHome = realpathSync(mkdtempSync(join(tmpdir(), 'delorun-compose-')))
   delorunHome = join(osHome, '.delorun')
@@ -58,7 +60,7 @@ beforeEach(async () => {
   context = { env: { HOME: osHome, DSH_HOME: join(osHome, '.dsh'), DEEPSEEK_API_KEY: 'fixture-key' }, stdout: () => undefined, stderr: () => undefined }
   expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
   await prepareHome(context, undefined, true)
-}, 60_000)
+}, 180_000)
 
 afterEach(() => {
   packExtras.clear()
