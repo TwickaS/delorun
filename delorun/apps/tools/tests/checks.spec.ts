@@ -11,9 +11,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATES, gatesFor } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
+import { orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
-import { givingBack } from '../src/checks/demand.ts'
+import { artifactsRefusal, staleStamp } from '../src/checks/artifacts.ts'
+import { checksToRun, givingBack, withoutIdleNeeds } from '../src/checks/demand.ts'
 import { gateFailure, probeDocker, runPlan, type DockerRun, type Result } from '../src/checks/run.ts'
 import type { GateCheck } from '../src/checks/types.ts'
 
@@ -586,6 +587,95 @@ async function runDeclined(plan: Planned[]): Promise<{ results: Result[] }> {
     rmSync(logDir, { recursive: true, force: true })
   }
 }
+
+describe('the build stamp the journey and the closure lane build under', () => {
+  const journeyTree: ForkTree = { ...TREE, journey: true }
+  const HEAD = 'a'.repeat(40)
+  const OTHER = 'b'.repeat(40)
+  const change = { ...NONE, changed: { base: 'main', paths: ['delorun/apps/cli/src/main.ts'] }, tier: 'merge' as const }
+  const planFor = (stamp: string | undefined, selection: Selection = change): Planned[] => select(catalog(journeyTree, { ...HOST, ...stamp === undefined ? {} : { staleStamp: stamp } }), journeyTree, selection)
+  const needsOf = (plan: readonly Planned[], id: string): readonly string[] | undefined => plan.find(check => check.id === id)?.needs
+
+  it('reads a stamp of HEAD as current, and a stamp of another commit or none as stale, naming why', () => {
+    expect(staleStamp(HEAD, { commit: HEAD })).toBeUndefined()
+    expect(staleStamp(HEAD, { commit: OTHER })).toBe(`the build stamp names ${OTHER}, not HEAD ${HEAD}`)
+    expect(staleStamp(HEAD, undefined)).toMatch(/^no build stamp/)
+  })
+
+  it('plans no build under a stamp of HEAD, and builds before the journey and the closure lane, and only them, under another commit\'s stamp or none', () => {
+    const current = planFor(staleStamp(HEAD, { commit: HEAD }))
+    expect(ids(current)).toEqual(expect.arrayContaining(['journey', 'tests:closure']))
+    expect(ids(current)).not.toContain('build:artifacts')
+    for (const stamp of [{ commit: OTHER }, undefined]) {
+      const plan = planFor(staleStamp(HEAD, stamp))
+      expect(plan.find(check => check.id === 'build:artifacts')).toMatchObject({ reason: expect.stringMatching(/^needed by /), title: expect.stringContaining(staleStamp(HEAD, stamp) ?? '') })
+      expect(needsOf(plan, 'journey')).toContain('build:artifacts')
+      expect(needsOf(plan, 'tests:closure')).toContain('build:artifacts')
+      for (const check of plan.filter(each => each.id !== 'journey' && each.id !== 'tests:closure')) expect(check.needs, check.id).not.toContain('build:artifacts')
+    }
+  })
+
+  it('plans no build when the journey and the closure lane are skipped, declined or served from a stored pass', () => {
+    const stale = staleStamp(HEAD, undefined)
+    expect(ids(planFor(stale, { ...change, skip: ['journey', 'tests:closure'] }))).not.toContain('build:artifacts')
+    const plan = planFor(stale)
+    const served = new Set(['journey', 'tests:closure'])
+    const cache = { keyOf: (check: { id: string }) => check.id, lookup: (check: { id: string }) => served.has(check.id) ? 'local' as const : undefined, unitKey: () => 'unit', lookupUnit: () => undefined }
+    expect(ids(withoutIdleNeeds(plan, checksToRun(plan, cache)))).not.toContain('build:artifacts')
+    const declined = plan.map(check => served.has(check.id) ? { ...check, declined: 'no Docker engine answers' } : check)
+    expect(ids(withoutIdleNeeds(declined, checksToRun(declined, undefined)))).not.toContain('build:artifacts')
+  })
+
+  it('starts every check that reads the built output after a build the stamp alone brought in, though none of them brings it in', () => {
+    const tree: ForkTree = { ...journeyTree, packages: journeyTree.packages.map(pkg => pkg.name === '@delorun/providers' ? { ...pkg, dockerSpecs: true } : pkg) }
+    const host = { ...HOST, staleDelorunBuilds: [{ name: '@delorun/plugin-trash', reason: 'older' }], gates: [gate('gates:built', { builtArtifacts: true }), gate('gates:plain')] }
+    // The readers are the checks that wait for a build of stale bundles, the journey and the closure lane aside.
+    const readers = catalog(tree, { ...host, staleRuntime: ['apps/cli'] }).filter(check => check.needs.includes('build:artifacts') && check.id !== 'journey' && check.id !== 'tests:closure').map(check => check.id)
+    expect(readers).toEqual(expect.arrayContaining(['gates:built', 'build:delorun', 'website-site', 'tests:fork', 'tests:fork:integration', 'tests:docker', 'tests:upstream-changed', 'tests:snapshots']))
+    const stampOnly = catalog(tree, { ...host, staleStamp: staleStamp(HEAD, undefined) ?? '' })
+    expect(stampOnly.filter(check => check.after?.includes('build:artifacts')).map(check => check.id).sort()).toEqual([...readers].sort())
+    expect(stampOnly.find(check => check.id === 'gates:plain')?.after).toBeUndefined()
+    const everything = { ...NONE, tier: 'merge' as const }
+    const ordered = orderAfter(select(stampOnly, tree, everything))
+    expect(ids(ordered)).toContain('build:artifacts')
+    // Every reader the plan holds (the moved-clock check is in no tier) waits for the build.
+    const held = readers.filter(id => ordered.some(check => check.id === id))
+    expect(held).toEqual(expect.arrayContaining(['gates:built', 'build:delorun', 'website-site', 'tests:fork', 'tests:docker', 'tests:snapshots']))
+    for (const id of held) expect(ordered.find(check => check.id === id)?.needs, id).toContain('build:artifacts')
+    // Without the journey and the closure lane, the readers bring no build in, and wait for none.
+    const without = orderAfter(select(stampOnly, tree, { ...everything, skip: ['journey', 'tests:closure'] }))
+    expect(ids(without)).not.toContain('build:artifacts')
+    for (const check of without) expect(check.needs, check.id).not.toContain('build:artifacts')
+    // Under stale bundles the readers need the build as before, and no ordering edge is added.
+    expect(catalog(tree, { ...host, staleRuntime: ['apps/cli'], staleStamp: 'stale' }).some(check => check.after !== undefined)).toBe(false)
+  })
+
+  it('asks a tree record about the checks a plan selected, not the builds it planned as their needs', () => {
+    const plan = planFor(staleStamp(HEAD, undefined))
+    expect(plan.find(check => check.id === 'build:artifacts')?.reason).toMatch(/^needed by /)
+    expect(ids(selectedChecks(plan))).not.toContain('build:artifacts')
+    expect(ids(selectedChecks(plan))).toEqual(expect.arrayContaining(['journey', 'tests:closure']))
+    // A need that the selection picks too keeps its own reason, so it stays in the question.
+    const picked = select(catalog(journeyTree, { ...HOST, staleStamp: 'stale' }), journeyTree, { ...change, only: ['build:artifacts', 'journey'] })
+    expect(ids(selectedChecks(picked))).toEqual(expect.arrayContaining(['build:artifacts', 'journey']))
+  })
+
+  it('refuses up front only a run whose journey or closure lane cannot build from the artifacts: tracked files differ, or the build is skipped under a stale stamp', () => {
+    const stale = staleStamp(HEAD, { commit: OTHER })
+    const clean = { head: HEAD, stale, trackedClean: () => true }
+    const journey = [{ id: 'journey' }]
+    const withBuild = [{ id: 'build:artifacts' }, { id: 'journey' }, { id: 'tests:closure' }]
+    expect(artifactsRefusal(withBuild, clean)).toBeUndefined()
+    expect(artifactsRefusal(journey, { ...clean, stale: undefined })).toBeUndefined()
+    expect(artifactsRefusal([{ id: 'tests:fork' }], { ...clean, trackedClean: () => false })).toBeUndefined()
+    expect(artifactsRefusal(journey, clean)).toBe(`journey builds a release from this worktree's artifacts, and ${stale ?? ''}; this run does not build them (build:artifacts is skipped), so run \`pnpm run build:artifacts\` at ${HEAD} first`)
+    expect(artifactsRefusal(withBuild, { ...clean, trackedClean: () => false })).toBe('journey and tests:closure build a release from this worktree\'s artifacts, which the closure build accepts only when no tracked file differs from HEAD; commit or restore the changed files first')
+    // The plan a skipped build leaves: the journey without its need, which the refusal names before any slot is taken.
+    const skipped = planFor(stale, { ...change, skip: ['build:artifacts'] })
+    expect(needsOf(skipped, 'journey')).not.toContain('build:artifacts')
+    expect(artifactsRefusal(checksToRun(skipped, undefined), clean)).toMatch(/build:artifacts is skipped/)
+  })
+})
 
 describe('the journey', () => {
   const journeyTree: ForkTree = { ...TREE, journey: true }

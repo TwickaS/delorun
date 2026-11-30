@@ -63,12 +63,14 @@ import { z } from 'zod'
 import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } from './checks/cache.ts'
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBaseOverridden, runRangeBase, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
-import { catalog, criticalPath, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
+import { catalog, criticalPath, orderAfter, selectedChecks, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
 import { checksToRun, givingBack, runDemand, runShare, withoutIdleNeeds, type RunShare } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
 import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotBudget, type SlotGrant } from './checks/slots.ts'
 import { closureHostProblem } from './checks/closure.ts'
+import { artifactsRefusal, staleStamp } from './checks/artifacts.ts'
+import { readBuildStamp } from '../../../../scripts/build-stamp.ts'
 import { gateFailure, logTail, probeDocker, runPlan, type Outcome, type Result } from './checks/run.ts'
 import { sharedCheckoutNote, sharedCheckoutRefusal } from './checks/shared-checkout.ts'
 import { findTreePass, recordTreePass, treeOfRef, treePassEnabled, treePassPath, treeRecordsDir, treeState, type RunFacts, type TreeState } from './checks/tree-pass.ts'
@@ -700,7 +702,12 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   if (!Number.isSafeInteger(forkWorkers) || forkWorkers < 1) throw new Error(`--workers must be a positive integer, got ${String(values.workers)}`)
   const rangeRef = runRangeBase(env, ref => commitOf(root, ref))
   const tree = readTree(root)
-  const checks = catalog(tree, { workers: { ...workers, fork: forkWorkers }, cacheDir: CACHE_DIR, budgets, staleRuntime: staleRuntime(root, tree.upstream), staleDelorunBuilds: staleDelorunBuilds(tree.packages, { exists: path => existsSync(join(root, path)), newestOutput: dir => newestFile(join(root, dir, 'lib'), true), newestSource: dir => newestFile(join(root, dir, 'src'), false) }), gates: gatesFor(rangeRef) })
+  // The journey and the closure lane build from the artifacts under a stamp of HEAD; a stale stamp plans their build.
+  const headRun = runGit(root, ['rev-parse', '--verify', '-q', 'HEAD'])
+  // A repository with no commit yet has no HEAD to build, and no journey to run.
+  const head = headRun.status === 0 ? headRun.stdout.trim() : undefined
+  const stamp = head === undefined ? undefined : staleStamp(head, readBuildStamp(root))
+  const checks = catalog(tree, { workers: { ...workers, fork: forkWorkers }, cacheDir: CACHE_DIR, budgets, staleRuntime: staleRuntime(root, tree.upstream), ...stamp === undefined ? {} : { staleStamp: stamp }, staleDelorunBuilds: staleDelorunBuilds(tree.packages, { exists: path => existsSync(join(root, path)), newestOutput: dir => newestFile(join(root, dir, 'lib'), true), newestSource: dir => newestFile(join(root, dir, 'src'), false) }), gates: gatesFor(rangeRef) })
   // A name that selects or skips nothing would turn a typo into a pass, so the run stops before any check starts.
   const unknown = unknownSelectors(checks, [...list(values.only), ...list(values.skip)])
   if (unknown.length > 0) throw new Error(`--only and --skip name no check: ${unknown.join(', ')}; the catalogue is printed by --list`)
@@ -769,10 +776,13 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     ? createPassCache({ root, dir: join(root, CACHE_DIR, 'pass'), env, nodeVersion: process.version, pnpmVersion: () => pnpmVersionOf(root), platform: `${process.platform}-${process.arch}`, policy, shared, strict: use.strict, warn: line => { console.warn(line) } })
     : undefined
 
+  // The refusal for a run whose journey or closure lane cannot build from the artifacts; a plan prints it, a run stops on it.
+  const artifactsRefusalOf = (running: readonly Planned[]): string | undefined => head === undefined ? undefined : artifactsRefusal(running, { head, stale: stamp, trackedClean: () => git(root, ['status', '--porcelain', '--untracked-files=no']).trim() === '' })
+
   if (values.plan) {
     const durations = readDurations(root)
     console.log(`delorun checks (plan): ${String(plan.length)} checks, ${mode}, ${header}`)
-    for (const check of plan) {
+    for (const check of orderAfter(plan)) {
       console.log(`  ${check.id}${check.needs.length > 0 ? ` (after ${check.needs.join(', ')})` : ''}: ${check.title}`)
       console.log(`      why: ${check.reason}`)
       console.log(`      pass cache: ${cacheState(check, cache)}`)
@@ -781,6 +791,8 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
       console.log(`      ${commandText(check)}`)
     }
     if (left.length > 0) console.log(`  left for the merge tier: ${left.join(', ')}`)
+    const planRefusal = artifactsRefusalOf(checksToRun(plan, cache))
+    if (planRefusal !== undefined) console.log(`  a run of this plan stops before it starts: ${planRefusal}`)
     const tierSeconds = values['pre-commit'] ? budgets.tiers['pre-commit']?.seconds : undefined
     if (tierSeconds !== undefined) console.log(`  the pre-commit tier's budget: ${String(tierSeconds)} s`)
     return 0
@@ -794,9 +806,10 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   // Whether the record covers this run, which then starts nothing; `announce` names the reason a record does not cover it.
   const covered = (state: TreeState | undefined, announce: boolean): boolean => {
     if (state?.clean !== true) return false
-    const lookup = findTreePass(treeRecords, state, plan, facts)
+    // A record answers for the checks the run selected, not for the builds it plans as their needs (`selectedChecks`).
+    const lookup = findTreePass(treeRecords, state, selectedChecks(plan), facts)
     if (lookup.hit) {
-      console.log(`delorun checks: this tree passed these checks at ${lookup.record.passedAt}: ${plan.map(check => check.id).join(', ')}; nothing ran`)
+      console.log(`delorun checks: this tree passed these checks at ${lookup.record.passedAt}: ${selectedChecks(plan).map(check => check.id).join(', ')}; nothing ran`)
       return true
     }
     if (announce && lookup.reason !== undefined) console.log(`delorun checks: the record for this tree does not cover this run (${lookup.reason}); the checks run`)
@@ -809,7 +822,11 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   // plan whose every check a stored pass serves take none.
   // A check planned only as a need of checks that stored passes serve does not run, and the run asks for slots only for
   // what will really run.
-  plan = withoutIdleNeeds(plan, checksToRun(plan, cache))
+  // The checks that read upstream's built output then start after a build that is still in the plan (`orderAfter`).
+  plan = orderAfter(withoutIdleNeeds(plan, checksToRun(plan, cache)))
+  // A run whose journey or closure lane cannot build from the artifacts stops here, before it waits for slots, not last.
+  const refusal = artifactsRefusalOf(checksToRun(plan, cache))
+  if (refusal !== undefined) throw new Error(`run-checks: ${refusal}`)
   const slotBudget = machineBudget(cpus, memory, env, diskRotational(tmpdir()))
   // Temporary files on a memory file system take memory from the run's budget, so the run asks for their cap on top.
   const place = scratchPlace(env, { tmpdir: tmpdir(), statfs: statfsOf })

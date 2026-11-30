@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { contentId } from '../src/checks/cache.ts'
-import type { Planned } from '../src/checks/plan.ts'
+import { selectedChecks, type Planned } from '../src/checks/plan.ts'
 import { runPlan } from '../src/checks/run.ts'
 import { runRangeBase } from '../src/checks/gates/index.ts'
 import { commitOf, prePushBase } from '../src/run-checks.ts'
@@ -304,6 +304,16 @@ describe('the tree pass record', () => {
     expect(lookup(root, [check('a', PASS)], facts)).toEqual({ hit: false, reason: 'the record does not cover the scope of a' })
     expect(lookup(root, [check('a', PASS, { scope: ['delorun/apps/y/'] })], facts)).toEqual({ hit: false, reason: 'the record does not cover the scope of a' })
     expect(lookup(root, [check('a', PASS, { scope: ['delorun/apps/x/tests/a.spec.ts'] })], facts)).toMatchObject({ hit: true })
+  })
+
+  it('covers a plan to which a stale build stamp added a build, from a record made without it, since a build is no result about the tree', async () => {
+    const root = makeRepo()
+    const journey = check('journey', PASS)
+    const facts = factsFor(root)
+    expect((await runAndRecord(root, [journey], facts)).recorded).toBe(true)
+    const withBuild = [check('build:artifacts', PASS, { reason: 'needed by journey' }), { ...journey, needs: ['build:artifacts'] }]
+    expect(findTreePass(treesOf(root), treeState(root, 'origin/main'), selectedChecks(withBuild), facts)).toMatchObject({ hit: true })
+    expect(lookup(root, withBuild, facts)).toEqual({ hit: false, reason: 'the record has no build:artifacts' })
   })
 
   it('stores nothing for a failing run, and nothing when HEAD moves while the run is under way', async () => {
