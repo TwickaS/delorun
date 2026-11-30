@@ -4,16 +4,17 @@
  * the record does not cover, a dirty tree, a failing run or a changed fact leaves the checks to run. Records are shared by
  * the worktrees of a clone, and a record of one Node major never serves another.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { contentId } from '../src/checks/cache.ts'
 import { selectedChecks, type Planned } from '../src/checks/plan.ts'
 import { runPlan } from '../src/checks/run.ts'
 import { runRangeBase } from '../src/checks/gates/index.ts'
-import { commitOf, prePushBase } from '../src/run-checks.ts'
+import { commitOf, prePushBase, treeMissReporter } from '../src/run-checks.ts'
 import { findTreePass, readTreePass, recordTreePass, treeOfRef, treePassEnabled, treePassPath, treeRecordsDir, treeState, type RunFacts, type TreePassWrite } from '../src/checks/tree-pass.ts'
 
 const temporary: string[] = []
@@ -281,7 +282,7 @@ describe('the tree pass record', () => {
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
     writeFileSync(join(root, 'src', 'a.txt'), 'changed\n')
     git(root, ['commit', '-q', '-am', 'change'])
-    expect(lookup(root, plan, facts)).toEqual({ hit: false })
+    expect(lookup(root, plan, facts)).toEqual({ hit: false, reason: 'no record names this tree for Node v24.9.0, nor for any other Node' })
   })
 
   it('runs the checks when the lockfile, the Node or pnpm version, or a listed environment variable differs', async () => {
@@ -334,8 +335,17 @@ describe('the tree pass record', () => {
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
     writeFileSync(join(root, 'scratch.txt'), 'untracked\n')
-    expect(lookup(root, plan, facts)).toEqual({ hit: false })
+    expect(lookup(root, plan, facts)).toEqual({ hit: false, reason: 'the working tree differs from HEAD, first at "scratch.txt"' })
     expect(await runAndRecord(root, plan, facts)).toEqual({ recorded: false, reason: 'the working tree differed from HEAD before the run' })
+  })
+
+  it('names the first changed path of a dirty tree, escaped as a string literal', async () => {
+    const root = makeRepo()
+    const plan = [check('a', PASS)]
+    const facts = factsFor(root)
+    expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
+    writeFileSync(join(root, 'odd "name"\n.txt'), 'untracked\n')
+    expect(lookup(root, plan, facts)).toEqual({ hit: false, reason: `the working tree differs from HEAD, first at ${JSON.stringify('odd "name"\n.txt')}` })
   })
 
   it('treats a corrupt record as absent, so its checks run again', async () => {
@@ -343,8 +353,14 @@ describe('the tree pass record', () => {
     const plan = [check('a', PASS)]
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
-    writeFileSync(treePassPath(treesOf(root), treeOf(root), 'v24.9.0'), '{ not json')
-    expect(lookup(root, plan, facts)).toEqual({ hit: false })
+    const path = treePassPath(treesOf(root), treeOf(root), 'v24.9.0')
+    const good = readFileSync(path, 'utf8')
+    writeFileSync(path, '{ not json')
+    const unreadable = { hit: false, reason: 'the record for this tree under Node v24.9.0 cannot be read, or names another tree' }
+    expect(lookup(root, plan, facts)).toEqual(unreadable)
+    // A record whose own tree field names another tree is not this tree's either.
+    writeFileSync(path, good.replace(treeOf(root), 'f'.repeat(40)))
+    expect(lookup(root, plan, facts)).toEqual(unreadable)
   })
 
   it('stores records in the git common directory, so a record written in one worktree of the clone covers another worktree', async () => {
@@ -364,7 +380,7 @@ describe('the tree pass record', () => {
     const root = makeRepo()
     const plan = [check('a', PASS)]
     expect((await runAndRecord(root, plan, factsFor(root, { node: 'v26.0.0' }))).recorded).toBe(true)
-    expect(lookup(root, plan, factsFor(root))).toEqual({ hit: false })
+    expect(lookup(root, plan, factsFor(root))).toEqual({ hit: false, reason: 'no record names this tree for Node v24.9.0; records of it exist for Node 26' })
     expect(lookup(root, plan, factsFor(root, { node: 'v26.0.0' }))).toMatchObject({ hit: true })
     expect((await runAndRecord(root, plan, factsFor(root))).recorded).toBe(true)
     expect(readdirSync(treesOf(root)).sort()).toEqual([`${treeOf(root)}-node24.json`, `${treeOf(root)}-node26.json`])
@@ -383,7 +399,7 @@ describe('the tree pass record', () => {
     writeFileSync(join(other, 'src', 'a.txt'), 'changed\n')
     git(other, ['add', '-A'])
     git(other, ['commit', '-q', '-m', 'change two files'])
-    expect(lookup(other, plan, facts)).toEqual({ hit: false })
+    expect(lookup(other, plan, facts)).toEqual({ hit: false, reason: 'no record names this tree for Node v24.9.0, nor for any other Node' })
   })
 
   it('is off with --no-cache, in CI, and when DELORUN_FULL_GATE=1 asks for the full gate', () => {
@@ -417,5 +433,122 @@ describe('the main fast-forward after a branch push', () => {
     expect(prePushBase(root, `refs/heads/main ${head} refs/heads/main ${base}\n`, 'main', false)).toBe(base)
     expect(lookup(root, plan, facts)).toMatchObject({ hit: true })
     expect(lookup(root, [...plan, check('extra', PASS)], facts)).toEqual({ hit: false, reason: 'the record has no extra' })
+  })
+})
+
+const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
+
+/**
+ * A run of `run-checks.ts --pre-push`, as the pre-push hook starts it for a new branch, of the one check `gates:secrets`
+ * at the merge tier. The run is handed a malformed grant, which it reads only where it would wait for slots, and stops
+ * there: whatever it prints before that refusal it says before it queues, and a run that ends without the refusal never
+ * reached the queue.
+ * @param root - the repository.
+ * @param env - variables to add.
+ * @returns the run's status and output.
+ */
+function prePush(root: string, env: NodeJS.ProcessEnv = {}): { status: number | null; stdout: string; stderr: string } {
+  const inherited = Object.fromEntries(Object.entries(gitEnv()).filter(([name]) => !name.startsWith('DELORUN_') && name !== 'CI'))
+  const run = spawnSync(join(repoRoot, 'node_modules', '.bin', 'tsx'), [join(repoRoot, 'delorun', 'apps', 'tools', 'src', 'run-checks.ts'), '--pre-push', '--only', 'gates:secrets', '--no-scope', 'origin', 'https://example.invalid/repository.git'], {
+    cwd: root,
+    env: { ...inherited, DELORUN_TIER: 'merge', DELORUN_CHECKS_GRANT: 'malformed', ...env },
+    input: `refs/heads/lane ${headOf(root)} refs/heads/lane ${'0'.repeat(40)}\n`,
+    encoding: 'utf8',
+    timeout: 120_000,
+  })
+  return { status: run.status, stdout: run.stdout, stderr: run.stderr }
+}
+
+/**
+ * A repository with one commit on branch `lane` past `origin/main`, as a lane has before its first push.
+ * @returns its root.
+ */
+function laneRepo(): string {
+  const root = makeRepo()
+  git(root, ['checkout', '-q', '-b', 'lane'])
+  writeFileSync(join(root, 'src', 'a.txt'), 'lane\n')
+  git(root, ['commit', '-q', '-am', 'lane'])
+  return root
+}
+
+/**
+ * Record a pass of `gates:secrets` for the repository's tree, with the facts a run there computes.
+ * @param root - the repository.
+ * @param tier - the tier the pass is for.
+ */
+async function recordSecretsPass(root: string, tier: RunFacts['tier']): Promise<void> {
+  const pnpm = execFileSync('pnpm', ['--version'], { cwd: root, encoding: 'utf8', timeout: 30_000 }).trim().split('\n').at(-1) ?? ''
+  const facts: RunFacts = { lockfile: contentId(root, 'pnpm-lock.yaml'), node: process.version, pnpm: () => pnpm, env: {}, tier }
+  expect((await runAndRecord(root, [check('gates:secrets', PASS)], facts)).recorded).toBe(true)
+}
+
+const REFUSED = 'DELORUN_CHECKS_GRANT must be <slots>:<memory bytes>:<milliseconds>[:<holder pid>], got malformed'
+
+describe('a pre-push run and the tree record', { timeout: 120_000 }, () => {
+  it('starts nothing and takes no slots for a tree whose record covers it, and says so', async () => {
+    const root = laneRepo()
+    await recordSecretsPass(root, 'merge')
+    const run = prePush(root)
+    expect(run.stdout).toMatch(/this tree passed these checks at .*: gates:secrets; nothing ran/u)
+    expect(`${run.stdout}${run.stderr}`).not.toContain(REFUSED)
+    expect(run.status).toBe(0)
+  })
+
+  it('says why the record does not cover it before it would wait for slots', async () => {
+    const root = laneRepo()
+    await recordSecretsPass(root, 'lane')
+    const run = prePush(root)
+    expect(run.stdout).toContain(`the record for this tree (${treeOf(root).slice(0, 10)}) does not cover this run (the record passed the lane tier and this run needs the merge tier); the checks run`)
+    expect(`${run.stdout}${run.stderr}`).toContain(REFUSED)
+    expect(run.status).not.toBe(0)
+  })
+
+  it('says before it would wait for slots that no record names the tree, that the tree differs from HEAD, or that records are off', async () => {
+    const fresh = laneRepo()
+    const unrecorded = prePush(fresh)
+    expect(unrecorded.stdout).toContain(`the record for this tree (${treeOf(fresh).slice(0, 10)}) does not cover this run (no record names this tree for Node ${process.version}, nor for any other Node); the checks run`)
+    expect(`${unrecorded.stdout}${unrecorded.stderr}`).toContain(REFUSED)
+
+    const dirty = laneRepo()
+    await recordSecretsPass(dirty, 'merge')
+    writeFileSync(join(dirty, 'notes.txt'), 'untracked\n')
+    const untracked = prePush(dirty)
+    expect(untracked.stdout).toContain(`the record for this tree (${treeOf(dirty).slice(0, 10)}) does not cover this run (the working tree differs from HEAD, first at "notes.txt"); the checks run`)
+    expect(`${untracked.stdout}${untracked.stderr}`).toContain(REFUSED)
+
+    const ci = laneRepo()
+    await recordSecretsPass(ci, 'merge')
+    const off = prePush(ci, { CI: '1' })
+    expect(off.stdout).toContain('no tree record serves this run (CI is set); the checks run')
+    expect(off.stdout).not.toContain('nothing ran')
+    expect(`${off.stdout}${off.stderr}`).toContain(REFUSED)
+  })
+
+  it('says a miss once across the lookups before and after the grant, and again only when the tree or the reason changes', () => {
+    const lines: string[] = []
+    const report = treeMissReporter(line => { lines.push(line) })
+    const tree = 'a'.repeat(40)
+    report(tree, 'the lockfile changed', true)
+    report(tree, 'the lockfile changed', true)
+    expect(lines).toEqual([`delorun checks: the record for this tree (${'a'.repeat(10)}) does not cover this run (the lockfile changed); the checks run`])
+    report(tree, 'the Node version changed', true)
+    report('b'.repeat(40), 'the Node version changed', true)
+    expect(lines).toHaveLength(3)
+    // A silent lookup, the scoped child's first, still sets what was said, so the lookup after the grant repeats nothing.
+    const child: string[] = []
+    const inChild = treeMissReporter(line => { child.push(line) })
+    inChild(tree, 'the lockfile changed', false)
+    inChild(tree, 'the lockfile changed', true)
+    expect(child).toEqual([])
+    inChild(tree, undefined, true)
+    expect(child).toEqual([])
+  })
+
+  it('leaves the reason to the parent in the run it re-executes inside its memory scope, so the reason is said once', async () => {
+    const root = laneRepo()
+    await recordSecretsPass(root, 'lane')
+    const child = prePush(root, { DELORUN_CHECKS_SCOPE: '1' })
+    expect(child.stdout).not.toContain('does not cover this run')
+    expect(`${child.stdout}${child.stderr}`).toContain(REFUSED)
   })
 })
