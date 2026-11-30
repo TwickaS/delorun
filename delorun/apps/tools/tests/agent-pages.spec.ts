@@ -44,6 +44,14 @@ describe('the committed agent pages', () => {
     expect([...real.pages.keys()].sort()).toEqual(['claude-code.md', 'codex.md', 'delorun.md', 'opencode.md'])
   })
 
+  it('each say what stays forbidden: the shared list and the tool\'s own bypass line', () => {
+    const tools = parseTools(real.tools ?? '').tools as ToolsFile
+    for (const entry of tools.tools) {
+      const page = real.pages.get(`${entry.id}.md`) ?? ''
+      for (const item of [entry.bypass, ...tools.forbidden]) expect(page, entry.id).toContain(`- ${item}`)
+    }
+  })
+
   it('link only to files and folders that exist', () => {
     for (const [name, text] of real.pages) {
       const targets = [...text.matchAll(/\]\(([^)]+)\)/g)].map(match => match[1] ?? '').filter(target => !target.startsWith('https://'))

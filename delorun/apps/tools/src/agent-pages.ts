@@ -68,14 +68,20 @@ const tool = z.strictObject({
   helpers: paragraphs,
   tiers: z.strictObject({ strong: tier, standard: tier, fast: tier }),
   tierNotes: z.array(line),
+  bypass: line,
   permissions: paragraphs,
   headless: paragraphs,
   sources: z.array(source).min(1),
 })
 
-/** The fields of `tools.json`: what each tier is for, the loop every page lists, and the tools. */
+/**
+ * The fields of `tools.json`: what each tier is for, the commands the loop needs, what stays forbidden in every tool
+ * (each tool adds its own `bypass` line), the loop every page lists, and the tools.
+ */
 export const toolsFileSchema = z.strictObject({
   tiers: z.strictObject({ strong: cell, standard: cell, fast: cell }),
+  allow: z.array(cell.refine(text => !text.includes('`'), 'holds a backtick')).min(1),
+  forbidden: paragraphs,
   loop: paragraphs,
   tools: z.array(tool).min(1),
 })
@@ -195,7 +201,11 @@ export function renderPage(tools: ToolsFile, entry: Tool, cards: readonly RoleCa
       })].join('\n'),
       ...entry.tierNotes,
     ]),
-    ...section('Permissions', entry.permissions),
+    ...section('What stays forbidden', [[entry.bypass, ...tools.forbidden].map(item => `- ${item}`).join('\n')]),
+    ...section('Permissions', [
+      `The loop needs only these commands: ${tools.allow.map(command => `\`${command}\``).join(', ')}. Allow each of them, never a whole program such as every \`git\` or \`gh\` command, and deny the forbidden ones above.`,
+      ...entry.permissions,
+    ]),
     ...section('From a task to a merged pull request', [tools.loop.map((step, index) => `${String(index + 1)}. ${step}`).join('\n')]),
     ...section('Running with no person', entry.headless),
     ...section('Sources', [entry.sources.map(item => 'url' in item ? `- [${item.title}](${item.url})` : `- [${item.title}](../../${item.path})`).join('\n')]),
