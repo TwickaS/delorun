@@ -22,8 +22,17 @@ describe.skipIf(!available)('config denial: a container with no plugin, read bac
   afterAll(async () => { await removeRun(runId) })
 
   it('is hardened as the plan lists, and the kernel agrees', async () => {
-    const port = await pickBenchPort()
-    const run = await docker(hardenedRunArgs({ name, image, runId, outDir: out, user: `${String(process.getuid?.() ?? 1000)}:${String(process.getgid?.() ?? 1000)}`, publish: { host: port, container: 3080 }, command: ['sleep', '120'] }), { timeoutMs: 600_000 })
+    // Another run may take the port between the free check and the engine binding it ("driver failed programming
+    // external connectivity", exit 125); the container is then started again on a fresh port, at most three times.
+    const taken: number[] = []
+    let run = { code: 1, stdout: '', stderr: 'not started' }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const port = await pickBenchPort(taken)
+      run = await docker(hardenedRunArgs({ name, image, runId, outDir: out, user: `${String(process.getuid?.() ?? 1000)}:${String(process.getgid?.() ?? 1000)}`, publish: { host: port, container: 3080 }, command: ['sleep', '120'] }), { timeoutMs: 600_000 })
+      if (run.code === 0 || !run.stderr.includes('failed programming external connectivity')) break
+      taken.push(port)
+      await docker(['rm', '--force', name])
+    }
     expect(run.code, run.stderr).toBe(0)
     const inspected = await inspectContainer(name)
     expect(inspectProblems(inspected, { outDir: out })).toEqual([])
