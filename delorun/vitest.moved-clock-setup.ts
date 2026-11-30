@@ -32,7 +32,7 @@ const nowOf = (own: unknown): unknown => own === realNow ? now : own
 const MovedDate = new Proxy(RealDate, {
   construct: (target, args: unknown[], newTarget: new (...rest: unknown[]) => object) => Reflect.construct(target, args.length === 0 ? [now()] : args, newTarget) as object,
   apply: () => new RealDate(now()).toString(),
-  get: (target, key, receiver) => key === 'now' ? nowOf(Reflect.get(target, key, receiver)) : Reflect.get(target, key, receiver) as unknown,
+  get: (target, key, receiver) => key === 'now' ? nowOf(Reflect.get(target, key, receiver)) : Reflect.get(target, key, receiver),
   // A spy reads the property's descriptor to find the function it wraps, so it wraps the moved `now`.
   getOwnPropertyDescriptor: (target, key) => {
     const descriptor = Reflect.getOwnPropertyDescriptor(target, key)
