@@ -41,7 +41,7 @@ import { BatchError } from './errors.ts'
 import { assertHooksInstalled } from './hooks.ts'
 import { branchOf, landPullRequests } from './land.ts'
 import { landWithMerge } from './land-merge.ts'
-import { failuresOf, readReport, REPORT_PATH } from './logs.ts'
+import { failuresOf, readReport, REPORT_PATH, trialOutcomes } from './logs.ts'
 import { readPlanSource, type PlanSource, type SelectedCheck } from './plan-source.ts'
 import { processPorts, spawnExec, type Ports } from './process.ts'
 import { laneReports, outcomeLine, planText, summaryText, type FaultedGroup, type SetAsideLane } from './report.ts'
@@ -343,22 +343,18 @@ function proceed(state: BatchState, deps: BatchDeps): number {
    *   out of a run's report, otherwise `passed`.
    */
   const trialRun = (failures: readonly FailedCheck[]): { result: 'passed' | 'failed' | 'inconclusive', failing: string[] } => {
+    // Spec paths come from a log, so one that could read as an option is not passed; absolute paths do not depend on the
+    // runner's working directory.
+    const byPath = failures.filter(failure => failure.specs.length > 0 && failure.specs.every(spec => !spec.startsWith('-')))
     const runs = [
-      ...failures.filter(failure => failure.specs.length > 0).map(failure => ({ checks: [failure.check], args: ['--only', failure.check, '--tier', 'merge', ...failure.specs] })),
-      ...[failures.filter(failure => failure.specs.length === 0).map(failure => failure.check)].filter(checks => checks.length > 0)
+      ...byPath.map(failure => ({ checks: [failure.check], args: ['--only', failure.check, '--tier', 'merge', ...failure.specs.map(spec => join(deps.root, spec))] })),
+      ...[failures.filter(failure => !byPath.includes(failure)).map(failure => failure.check)].filter(checks => checks.length > 0)
         .map(checks => ({ checks, args: ['--only', checks.join(','), '--changed', '--base', state.start, '--tier', 'merge'] })),
     ]
     const outcomes = runs.flatMap(({ checks, args }) => {
       deps.files.remove(reportPath)
       const status = deps.ports.checks(args)
-      const report = readReport(deps.files, deps.root)
-      return checks.map(check => {
-        // A run that left no report is read by its exit status, as a rerun is; a report without the check did not run it.
-        if (report === undefined) return { check, outcome: status === 0 ? 'passed' : 'failed' }
-        const entry = report.find(found => found.check === check)
-        if (entry === undefined) return { check, outcome: 'inconclusive' }
-        return { check, outcome: entry.status === 'passed' || entry.status === 'failed' ? entry.status : 'inconclusive' }
-      })
+      return trialOutcomes(checks, readReport(deps.files, deps.root), status)
     })
     const failing = outcomes.filter(({ outcome }) => outcome === 'failed').map(({ check }) => check)
     if (failing.length > 0) return { result: 'failed', failing }
