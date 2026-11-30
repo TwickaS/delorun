@@ -43,7 +43,7 @@ export interface StubExchange {
   /** The tool results the request carried, by tool call id. */
   readonly toolResults: readonly ToolResult[]
   /** The request's body as JSON (stage 1 prototype: the edit-live suite reads what reached the model). */
-  readonly body: unknown
+  readonly body?: unknown
 }
 
 /** One tool result a request carried back to the model. */
