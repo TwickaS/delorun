@@ -3726,7 +3726,7 @@
       "path": "apps/desktop/scripts/desktop-publish-targets.ts",
       "class": "delorun-feature",
       "feature": "fork-gates",
-      "reason": "Its JSDoc says Delorun's repository does not carry the three packaging workflows whose paths it names, which upstream's repository runs; the paths are unchanged, because the publish route matches a run's path against them."
+      "reason": "Its JSDoc says Delorun's repository does not carry the three packaging workflows whose paths it names, which upstream's repository runs; the paths are unchanged, because the publish route matches a run's path against them (A555, L131)."
     }
   ],
   "retired": []
