@@ -73,7 +73,7 @@ import { readRecipe } from '../src/closure/config.ts'
 import { PRODUCTION_KEYS_PATH, readProductionKeysFile, rootKeyIds } from '../src/local/production-keys.ts'
 import { outputRefs } from '../src/rebuild/record.ts'
 import { readTimestampState } from '../src/sign/timestamp.ts'
-import { clearStaleStages, closureDirectory, LOG_ENTRY_ECDSA_KEY, localReleaseArgs, probeArgs, PUBLIC_LOG, releasedVersions, runLogged, took, verifyChannel, type CutDeps, type VerifiedChannel } from './cut-rc.ts'
+import { clearStaleStages, closureDirectory, LOG_ENTRY_ECDSA_KEY, localReleaseArgs, probeArgs, PUBLIC_LOG, releasedVersions, runLogged, took, verifyChannel, type CutDeps, type RunResult, type VerifiedChannel } from './cut-rc.ts'
 
 /** A nightly version; group 1 is its number. The core is fixed: nightlies lead to 1.0.0. */
 const NIGHTLY = /^1\.0\.0-nightly\.([1-9]\d*)$/u
@@ -256,7 +256,7 @@ export interface NightlyStep {
  * @param request - the request.
  * @returns the arguments of `build-closure.ts`.
  */
-function buildArgs(request: NightlyRequest): string[] {
+function buildArgs(request: Pick<NightlyRequest, 'version' | 'commit' | 'work' | 'platforms' | 'closuresFrom'>): string[] {
   return ['delorun/apps/release/src/build-closure.ts', '--version', request.version, '--commit', request.commit, '--out', closureDirectory(request), '--cache', join(request.work, 'cache'), '--artifacts', 'build', ...request.platforms.flatMap(platform => ['--platform', platform])]
 }
 
@@ -331,6 +331,34 @@ export function readClosureStamp(bytes: Uint8Array): ClosureStamp {
   const parsed = ClosureStampSchema.safeParse(parseStrictJson(bytes, CLOSURE_STAMP_LIMIT))
   if (!parsed.success) throw new Error(z.prettifyError(parsed.error).replaceAll('\n', '; '))
   return parsed.data
+}
+
+/** What building a nightly's closure reads of its request: the commit is the one already checked. */
+export type NightlyClosureRequest = Pick<NightlyRequest, 'version' | 'commit' | 'work' | 'platforms'>
+
+/**
+ * Build a nightly's closure at a checked commit and stamp it: the closure directory and any earlier stamp are removed,
+ * so only the files this build writes are stamped, then `build-closure.ts` builds `closure-<version>` in the work
+ * directory from the commit's exported tree and the stamp is written beside it. The cut runs it as its closure step;
+ * `nightly.ts build` runs it with no signing after it.
+ * @param request - the request, with the checked commit.
+ * @param run - runs a command, its output going to the log file.
+ * @param tsx - the `tsx` executable.
+ * @param logFile - the log file, which the reasons name.
+ * @returns undefined when the closure and its stamp are written; otherwise why not and what to do next.
+ */
+export async function buildNightlyClosure(request: NightlyClosureRequest, run: (executable: string, args: readonly string[]) => Promise<RunResult>, tsx: string, logFile: string): Promise<StartRefusal | undefined> {
+  const [directory, stamp] = [builtClosureDirectory(request), closureStampPath(request)]
+  rmSync(stamp, { force: true })
+  rmSync(directory, { recursive: true, force: true })
+  const built = await run(tsx, buildArgs({ ...request, closuresFrom: undefined }))
+  if (built.status !== 0) return { reason: 'the closure build failed', next: `read ${logFile}; after a fix run again (the build starts clean)` }
+  try {
+    writeFileSync(stamp, closureStampText({ version: request.version, commit: request.commit, files: await outputRefs(directory) }))
+  } catch (error) {
+    return { reason: `the closure was built, but ${stamp} could not be written (${error instanceof Error ? error.message : String(error)})`, next: `read ${logFile}; run again without --closures-from` }
+  }
+  return undefined
 }
 
 /**
@@ -726,17 +754,8 @@ export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Pr
       return failed(error instanceof Error ? error.message : String(error), 'wait for that build or stop it yourself, then run again')
     }
     started = begin('closure')
-    // Only the files this build writes are stamped, so the directory and any earlier stamp go first.
-    const [directory, stamp] = [builtClosureDirectory(checked), closureStampPath(checked)]
-    rmSync(stamp, { force: true })
-    rmSync(directory, { recursive: true, force: true })
-    const built = await command(tsx, buildArgs(checked))
-    if (built.status !== 0) return failed('the closure build failed', `read ${logFile}; after a fix run again (the build starts clean)`)
-    try {
-      writeFileSync(stamp, closureStampText({ version: checked.version, commit: resolved, files: await outputRefs(directory) }))
-    } catch (error) {
-      return failed(`the closure was built, but ${stamp} could not be written (${error instanceof Error ? error.message : String(error)})`, `read ${logFile}; run again without --closures-from`)
-    }
+    const unbuilt = await buildNightlyClosure(checked, command, tsx, logFile)
+    if (unbuilt !== undefined) return failed(unbuilt.reason, unbuilt.next)
     done(started)
   }
 

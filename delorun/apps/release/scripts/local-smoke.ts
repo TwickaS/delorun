@@ -1,11 +1,12 @@
 /**
- * The installed smoke against closures built on this computer: signs two releases from closure directories that
+ * The installed smoke against closures built on this computer: signs the releases from closure directories that
  * `build-closure.ts` wrote, the previous one and the candidate, with throwaway keys and a stand-in release log
  * ({@link trust}), into a new channel directory, then runs the installed smoke of `installed-smoke.ts` on that channel,
- * so its step 6 updates the previous release to the candidate through the real updater. Nothing here signs with a
- * production key; the keys live in the run's directory and are removed with it unless `--keep` is given.
+ * so its step 6 updates the previous release to the candidate through the real updater. Without a previous release the
+ * channel holds the candidate alone and step 6 is skipped, as for a first release. Nothing here signs with a production
+ * key; the keys live in the run's directory and are removed with it unless `--keep` is given.
  *
- * `tsx delorun/apps/release/scripts/local-smoke.ts --previous-closure <dir> --previous-version <v> --closure <dir> --version <v>
+ * `tsx delorun/apps/release/scripts/local-smoke.ts [--previous-closure <dir> --previous-version <v>] --closure <dir> --version <v>
  * [--work <dir>] [--channel-port <n>] [--studio-port <n>] [--budget-minutes <n>] [--log <file>] [--keep]`
  *
  * Each closure directory holds `delorun-<version>-linux-x64.tar.gz`, its `.files.json`, and the packs file and pack
@@ -24,10 +25,10 @@ import { runSmoke } from './installed-smoke.ts'
 
 /** What the command needs. */
 export interface LocalSmokeRequest {
-  /** The closure directory of the release the update leaves. */
-  readonly previousClosure: string
-  /** That release's version. */
-  readonly previousVersion: string
+  /** The closure directory of the release the update leaves; undefined, with {@link previousVersion}, for none. */
+  readonly previousClosure: string | undefined
+  /** That release's version; undefined, with {@link previousClosure}, for none. */
+  readonly previousVersion: string | undefined
   /** The closure directory of the candidate. */
   readonly closure: string
   /** The candidate's version. */
@@ -50,7 +51,7 @@ export interface LocalSmokeRequest {
  * Parse the command line.
  * @param argv - the arguments after the script.
  * @returns the request.
- * @throws Error naming the first wrong or missing flag.
+ * @throws Error naming the first wrong or missing flag, or one previous-release flag without the other.
  */
 export function parseLocalSmokeArgs(argv: readonly string[]): LocalSmokeRequest {
   const { values } = parseArgs({
@@ -69,19 +70,19 @@ export function parseLocalSmokeArgs(argv: readonly string[]): LocalSmokeRequest 
       'keep': { type: 'boolean', default: false },
     },
   })
-  const required = (name: 'previous-closure' | 'previous-version' | 'closure' | 'version'): string => {
+  const required = (name: 'closure' | 'version'): string => {
     const value = values[name]
     if (value === undefined || value === '') throw new Error(`pass --${name}`)
     return value
   }
+  const [previousClosure, previousVersion] = [values['previous-closure'], values['previous-version']]
+  if ((previousClosure === undefined) !== (previousVersion === undefined)) throw new Error('pass --previous-closure and --previous-version together, or neither')
   const number = (name: 'channel-port' | 'studio-port' | 'budget-minutes'): number => {
     const value = Number(values[name])
     if (!Number.isInteger(value) || value < 1) throw new Error(`--${name} is a whole number, not ${values[name]!}`)
     return value
   }
   return {
-    previousClosure: resolve(required('previous-closure')),
-    previousVersion: required('previous-version'),
     closure: resolve(required('closure')),
     version: required('version'),
     work: values.work === undefined ? undefined : resolve(values.work),
@@ -90,6 +91,8 @@ export function parseLocalSmokeArgs(argv: readonly string[]): LocalSmokeRequest 
     budgetMinutes: number('budget-minutes'),
     log: values.log === undefined ? undefined : resolve(values.log),
     keep: values.keep,
+    previousClosure: previousClosure === undefined ? undefined : resolve(previousClosure),
+    previousVersion,
   }
 }
 
@@ -110,7 +113,7 @@ async function signed(executable: string, args: readonly string[], cwd: string):
 }
 
 /**
- * Sign the two releases into a new channel and run the installed smoke on it.
+ * Sign the previous release, when there is one, and the candidate into a new channel and run the installed smoke on it.
  * @param request - the request.
  * @param say - prints one line.
  * @returns the smoke's exit code.
@@ -132,7 +135,8 @@ export async function runLocalSmoke(request: LocalSmokeRequest, say: (line: stri
     const channel = join(work, 'channel')
     const state = join(work, 'timestamp-state.json')
     // The previous release is only the update's starting point, and a published one may carry its builder's paths; the candidate is refused if it does.
-    for (const [version, closure, starting] of [[request.previousVersion, request.previousClosure, true], [request.version, request.closure, false]] as const) {
+    const previous = request.previousVersion === undefined || request.previousClosure === undefined ? [] : [[request.previousVersion, request.previousClosure, true] as const]
+    for (const [version, closure, starting] of [...previous, [request.version, request.closure, false] as const]) {
       say(`local smoke: signing ${version} from ${closure}`)
       // The stand-in log runs in this process, so the signing command must not block its event loop.
       await signed(join(repository, 'node_modules/.bin/tsx'), [
