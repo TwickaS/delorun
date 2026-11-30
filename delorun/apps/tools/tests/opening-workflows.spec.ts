@@ -130,13 +130,21 @@ function step(name: string): Record<string, unknown> {
 }
 
 /**
- * A view of a value with every string in lower case, objects included as they are read.
+ * A view of a value with every string in lower case, objects included as they are read. Reading a property the value does
+ * not have throws, so an expression that reads any context the spec does not model fails rather than seeing `undefined`.
  * @param value - a context value.
  * @returns the value, lower-cased.
  */
 function lowered(value: unknown): unknown {
   if (typeof value === 'string') return value.toLowerCase()
-  if (typeof value === 'object' && value !== null) return new Proxy(value, { get: (target, key) => lowered(Reflect.get(target, key)) })
+  if (typeof value === 'object' && value !== null) {
+    return new Proxy(value, {
+      get: (target, key) => {
+        if (typeof key === 'string' && !Reflect.has(target, key)) throw new Error(`the expression reads ${key}, which the spec does not model`)
+        return lowered(Reflect.get(target, key))
+      },
+    })
+  }
   return value
 }
 
@@ -193,12 +201,19 @@ describe('the checks workflow on the self-hosted runner', () => {
         expect(text.replace(/\bvars\.[A-Z0-9_]+ == '[^']*'/gu, ''), `${name} ${key} takes its runner from a variable`).not.toMatch(/\bvars\b/u)
         const event = { pull_request: { user: { login: 'someone' } } }
         for (const setting of settings) {
-          const vars = new Proxy({}, { get: () => setting })
+          const vars = new Proxy({}, { get: () => setting, has: () => true })
           const selected = text.startsWith('${{') ? evaluate(text, { github: { repository: 'TwickaS/delorun', event }, vars }) : text
           expect(allowed(name), `${name} ${key} with every variable '${setting}'`).toContain(selected)
         }
       }
     }
+  })
+
+  it('refuses an expression that reads context the spec does not model', () => {
+    const context = { github: { repository: 'TwickaS/delorun' } }
+    expect(evaluate("${{ github.repository == 'twickas/delorun' && 'self-hosted' || 'ubuntu-latest' }}", context)).toBe('self-hosted')
+    expect(() => evaluate("${{ github.repository_owner == 'twickas' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow(/repository_owner/u)
+    expect(() => evaluate("${{ runner.os == 'linux' && 'self-hosted' || 'ubuntu-latest' }}", context)).toThrow()
   })
 
   it('skips a run from a fork or from Dependabot that leaves the job as it is', () => {
