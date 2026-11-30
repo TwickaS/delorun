@@ -80,7 +80,11 @@ function pinnedPnpmBin(): string {
   const version = (JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')) as { packageManager: string }).packageManager.replace(/^pnpm@/u, '')
   const links = join(COPY, '.data/pnpm/package-manager-store/v11/links/@pnpm/exe', version)
   const [hash] = existsSync(links) ? readdirSync(links) : []
-  if (hash === undefined) throw new Error(`the pinned pnpm ${version} is not in ${links}; run prepare`)
+  if (hash === undefined) {
+    // A probes-only copy has no pnpm; the probes need none.
+    if (process.env.DELORUN_PROTO_STEPS === 'probes') return join(NODE_DIR, 'bin')
+    throw new Error(`the pinned pnpm ${version} is not in ${links}; run prepare`)
+  }
   return join(links, hash, 'bin')
 }
 
@@ -137,6 +141,23 @@ function plant(): void {
  */
 const PNPM_STATE = [['.cache/pnpm', '.cache/pnpm'], ['.local/share/pnpm/package-manager-store', '.data/pnpm/package-manager-store']]
 
+/** The probe tools inside the copy: the scripts, the launcher and the static native probe. */
+function installTools(): void {
+  mkdirSync(TOOLS, { recursive: true })
+  for (const file of ['probes.mjs', 'trial-start.mjs', 'landlock-net.py']) copyFileSync(join(HERE, file), join(TOOLS, file))
+  sh('cc', ['-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror', '-static', '-o', join(TOOLS, 'probes-native'), join(HERE, 'probes-native.c')])
+}
+
+/** A copy holding only the probe tools, for `DELORUN_PROTO_STEPS=probes` runs: no source, install or build. */
+function prepareProbes(): void {
+  mkdirSync(ROOT, { recursive: true })
+  if (spawnSync('git', ['-C', ROOT, 'rev-parse', '--git-dir'], { stdio: 'ignore' }).status === 0) throw new Error(`${ROOT} is inside a git repository`)
+  for (const dir of ['.home', '.tmp', '.cache', '.state', '.config']) mkdirSync(join(COPY, dir), { recursive: true })
+  installTools()
+  plant()
+  process.stdout.write(`prepared the probe tools in ${COPY}\n`)
+}
+
 function prepare(): void {
   mkdirSync(ROOT, { recursive: true })
   if (spawnSync('git', ['-C', ROOT, 'rev-parse', '--git-dir'], { stdio: 'ignore' }).status === 0) throw new Error(`${ROOT} is inside a git repository; the copy's postinstall would rewrite that repository's hooks`)
@@ -147,8 +168,7 @@ function prepare(): void {
     execFileSync('sh', ['-c', `git -C '${REPO}' archive HEAD | tar -x -C '${COPY}'`])
   }
   for (const dir of ['.home', '.tmp', '.cache', '.state', '.config', '.proto-tools']) mkdirSync(join(COPY, dir), { recursive: true })
-  for (const file of ['probes.mjs', 'trial-start.mjs', 'landlock-net.py']) copyFileSync(join(HERE, file), join(TOOLS, file))
-  sh('cc', ['-std=gnu11', '-O2', '-Wall', '-Wextra', '-Werror', '-static', '-o', join(TOOLS, 'probes-native'), join(HERE, 'probes-native.c')])
+  installTools()
   for (const [from, to] of PNPM_STATE) {
     rmSync(join(COPY, to), { recursive: true, force: true })
     mkdirSync(dirname(join(COPY, to)), { recursive: true })
@@ -353,6 +373,7 @@ function cleanup(): void {
 
 const [command, ...rest] = process.argv.slice(2)
 if (command === 'prepare') prepare()
+else if (command === 'prepare-probes') prepareProbes()
 else if (command === 'cleanup') cleanup()
 else if (command === 'run' && MECHANISMS.includes(rest[0] as Mechanism)) {
   const runs = Number(rest[1] ?? '6')
