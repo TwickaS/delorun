@@ -10,8 +10,10 @@
  * The rules `--check` holds:
  *
  * 1. `tools.json` parses and has the fields {@link toolsFileSchema} names, with no tool id repeated.
- * 2. Every role card of {@link ROLES} exists, opens with a `# ` title and a summary paragraph, holds at most
- *    {@link CARD_WORD_LIMIT} words, counted as `wc -w` counts them, and names no tool and no model of `tools.json`.
+ * 2. Every role card of {@link ROLES} exists, opens with a `# ` title and a one-line summary paragraph without a `|`
+ *    (it fills a table cell), holds at most {@link CARD_WORD_LIMIT} words, counted as `wc -w` counts them, and names no
+ *    tool and no model of `tools.json`. Names match as case-sensitive substrings, so with Delorun a tool, no card says
+ *    "Delorun": the cards speak of the repository, not the product, and a lower-case path such as `delorun/apps` passes.
  * 3. Each tool's page is exactly what {@link renderPage} writes, and the folder holds no other Markdown page.
  *
  * @module @delorun/tools/agent-pages
@@ -53,7 +55,7 @@ const line = z.string().min(1).refine(text => !text.includes('\n'), 'holds a new
 /** A table cell, which a `|` would split. */
 const cell = line.refine(text => !text.includes('|'), 'holds a `|`')
 const paragraphs = z.array(line).min(1)
-const tier = z.strictObject({ model: cell, id: cell, effort: cell, set: cell })
+const tier = z.strictObject({ model: cell, id: cell.regex(/^[^/\s]+(?:\/[^/\s]+)?$/, 'is not a model id or a provider/model id'), effort: cell, set: cell })
 const source = z.union([
   z.strictObject({ title: cell, url: line.regex(/^https:\/\/\S+$/, 'is not an https address') }),
   z.strictObject({ title: cell, path: line.regex(/^[\w@.+-]+(?:\/[\w@.+-]+)*$/, 'is not a repository path') }),
@@ -127,7 +129,8 @@ export function parseTools(text: string): { readonly tools?: ToolsFile; readonly
 
 /**
  * The names a role card may not hold: each tool's name and each tier's model and id, with a provider-prefixed id's
- * bare id too. Matching is case-sensitive, so a lower-case path such as `delorun/apps` is not a tool's name.
+ * bare id too, and never an empty name, which every text holds. Matching is case-sensitive, so a lower-case path such as
+ * `delorun/apps` is not a tool's name.
  * @param tools - the parsed `tools.json`.
  * @returns the names, without repeats.
  */
@@ -136,7 +139,7 @@ export function forbiddenNames(tools: ToolsFile): string[] {
     const { model, id } = entry.tiers[name]
     return [model, id, id.slice(id.lastIndexOf('/') + 1)]
   })])
-  return [...new Set(names)]
+  return [...new Set(names)].filter(name => name !== '')
 }
 
 /**
@@ -154,6 +157,7 @@ export function parseCard(role: (typeof ROLES)[number], text: string | undefined
   const summary = blocks[1]
   const errors: string[] = []
   if (title === undefined || summary === undefined || summary.includes('\n') || summary.startsWith('#')) errors.push(`${path} does not open with a "# " title line and a one-line summary paragraph`)
+  else if (summary.includes('|')) errors.push(`${path}: the summary holds a \`|\`, which would split its cell in the pages' role table`)
   const words = text.split(/\s+/).filter(word => word !== '').length
   if (words > CARD_WORD_LIMIT) errors.push(`${path} holds ${String(words)} words; a role card holds at most ${String(CARD_WORD_LIMIT)}`)
   for (const name of forbidden) {

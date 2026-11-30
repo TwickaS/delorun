@@ -116,6 +116,24 @@ describe('agentPagesErrors', () => {
   })
 })
 
+describe('forbiddenNames', () => {
+  it('never holds an empty name, which every card would contain', () => {
+    const tools = parseTools(real.tools ?? '').tools as ToolsFile
+    const first = tools.tools[0]
+    if (first !== undefined) first.tiers.fast.id = 'provider/'
+    expect(forbiddenNames(tools)).not.toContain('')
+    expect(parseCard('worker', real.cards.worker, forbiddenNames(tools)).errors).toEqual([])
+  })
+
+  it('comes from a tools.json whose ids cannot end in a slash', () => {
+    const errors = agentPagesErrors(withTools((tools) => {
+      const first = tools.tools[0]
+      if (first !== undefined) first.tiers.fast.id = 'provider/'
+    }))
+    expect(errors).toEqual([`${TOOLS_FILE}: tools.0.tiers.fast.id is not a model id or a provider/model id`])
+  })
+})
+
 describe('parseCard', () => {
   const card = '# Worker\n\nThe worker takes one task to one pull request.\n\n**Never:** merges.\n'
 
@@ -134,6 +152,11 @@ describe('parseCard', () => {
       `${ROLES_DIR}/worker.md names Codex; a role card names no tool and no model (model names live only in ${TOOLS_FILE})`,
       `${ROLES_DIR}/worker.md names gpt-6.2-sol; a role card names no tool and no model (model names live only in ${TOOLS_FILE})`,
     ])
+  })
+
+  it('refuses a summary with a `|`, which would split its cell in the role table', () => {
+    const piped = card.replace('one task to one pull request', 'one task | one pull request')
+    expect(parseCard('worker', piped, []).errors).toEqual([`${ROLES_DIR}/worker.md: the summary holds a \`|\`, which would split its cell in the pages' role table`])
   })
 
   it('refuses a missing card and one without a title and summary', () => {
