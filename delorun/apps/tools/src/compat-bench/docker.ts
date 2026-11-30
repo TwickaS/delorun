@@ -44,7 +44,7 @@ export interface RunSpec {
   readonly runId: string
   /** The host folder mounted at `/out`: the only bind mount. */
   readonly outDir: string
-  /** The numeric user and group the container runs as (the caller's own, so the output folder is writable). */
+  /** The numeric user and group the container runs as: the caller's own, so the output folder is writable (on a rootless engine, after `out-folder.ts` hands it to this group). */
   readonly user: string
   /** Environment names and values; only {@link ENV_ALLOWLIST} names are accepted. */
   readonly env?: Readonly<Record<string, string>>

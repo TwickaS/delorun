@@ -151,7 +151,10 @@ export function createPrivacyObserver(options: PrivacyObserverOptions = {}): Obs
       const publish = run.publish
       const folder = join(run.outDir, 'privacy')
       await mkdir(folder, { recursive: true })
-      // The plugin container runs as the same user and writes the hooks' log here through the mounted output folder.
+      // The plugin container writes the hooks' log here through the mounted output folder. The host makes the file, so it
+      // owns it and reads it back whatever mode the plugin's processes would create it with; on a rootless engine the
+      // folder's hand-over then lets the plugin's group append to it (`../out-folder.ts`).
+      await writeFile(join(folder, 'events.jsonl'), '', { flag: 'a' })
       const helper = await startHelper(docker, image, { runId: run.runId, outDir: run.outDir, canaries: canaries.values, ...publish === undefined ? {} : { publish }, ...options.proxyArgs === undefined ? {} : { proxyArgs: options.proxyArgs } })
       states.set(run.runId, { canaries, helper: helper.name })
       const preload = await readFile(new URL('./preload.mjs', import.meta.url), 'utf8')
