@@ -2770,6 +2770,11 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Launch-time DSH_TELEMETRY_DISABLED value; any non-empty value opts out.',
         parameters: [],
       },
+      {
+        signature: 'readonly bootRead?: ProfileBootRead',
+        description: 'The watched profile files as the boot read them; absent when the launcher does not supply them.',
+        parameters: [],
+      },
     ],
   },
   {
@@ -8549,6 +8554,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type ProductTelemetryRecord = OTelEventRecord;',
   },
   {
+    name: 'ProfileBootRead',
+    declaration: 'export interface ProfileBootRead {\n    readonly bundles: readonly string[];\n    readonly profilePatch: string | null;\n    readonly homePatch: string | null;\n}',
+  },
+  {
     name: 'ProfileBuildChange',
     declaration: 'export interface ProfileBuildChange {\n    readonly name: string;\n    readonly from?: ProfileBuildDecision;\n    readonly to?: ProfileBuildDecision;\n}',
   },
@@ -8562,7 +8571,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ProfileContext',
-    declaration: 'export interface ProfileContext {\n    readonly name: string;\n    readonly packageManager?: ProfilePnpmInvocation;\n    readonly dir: string;\n    readonly patchPath: string;\n    readonly installAnchor: string;\n    readonly cwd: string;\n    readonly home: string;\n    readonly startedBundles: readonly string[];\n    readonly overlays: readonly PatchOptions[];\n    readonly telemetryDisabledEnv: string | undefined;\n}',
+    declaration: 'export interface ProfileContext {\n    readonly name: string;\n    readonly packageManager?: ProfilePnpmInvocation;\n    readonly dir: string;\n    readonly patchPath: string;\n    readonly installAnchor: string;\n    readonly cwd: string;\n    readonly home: string;\n    readonly startedBundles: readonly string[];\n    readonly overlays: readonly PatchOptions[];\n    readonly telemetryDisabledEnv: string | undefined;\n    readonly bootRead?: ProfileBootRead;\n}',
   },
   {
     name: 'ProfileExemptionChange',
