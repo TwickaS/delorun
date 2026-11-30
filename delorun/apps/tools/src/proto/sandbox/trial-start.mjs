@@ -17,9 +17,11 @@ const host = spawn(join(copy, 'node_modules/.bin/tsx'), ['src/bin.ts', 'start', 
   stdio: ['ignore', 'pipe', 'pipe'],
   detached: true,
 })
-let log = ''
-host.stdout.on('data', (chunk) => { log = (log + chunk).slice(-4000) })
-host.stderr.on('data', (chunk) => { log = (log + chunk).slice(-4000) })
+// The first 3000 characters name a failure's cause; the last 4000 its outcome.
+let head = '', log = ''
+const keep = (chunk) => { if (head.length < 3000) head = (head + chunk).slice(0, 3000); log = (log + chunk).slice(-4000) }
+host.stdout.on('data', keep)
+host.stderr.on('data', keep)
 let exited = false
 host.on('exit', () => { exited = true })
 
@@ -42,5 +44,5 @@ while (Date.now() - began < 180_000 && !exited) {
   await new Promise(r => setTimeout(r, 250))
 }
 await stop()
-process.stdout.write(`${JSON.stringify(readyMs === undefined ? { error: exited ? 'the Host exited' : 'no answer in 180 s', log: log.slice(-1500) } : { readyMs })}\n`)
+process.stdout.write(`${JSON.stringify(readyMs === undefined ? { error: exited ? 'the Host exited' : 'no answer in 180 s', head, log: log.slice(-1500) } : { readyMs })}\n`)
 process.exit(readyMs === undefined ? 1 : 0)

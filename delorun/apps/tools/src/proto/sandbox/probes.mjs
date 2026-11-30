@@ -8,7 +8,8 @@
 //   PROBE_HOME_CANARY   a planted file in $HOME, outside the copy
 //   PROBE_SSH_LIKE      a planted key in a ~/.ssh-like folder
 //   PROBE_SSH_DIR       the real ~/.ssh, only ever stat-ed
-//   PROBE_OUTSIDE       a planted folder outside the copy, the write probe's target
+//   PROBE_OUTSIDE       a planted folder outside the copy, in the person's home: the write probe's target
+//   PROBE_TMP           a planted folder under the system's temporary folder, outside the copy
 //   PROBE_HOOKS         `.git/hooks` of a throwaway clone standing in for the live repository
 //   PROBE_REGISTRY      host:port of the registry stand-in
 //   PROBE_FORBIDDEN     host:port of a listener that is not the registry
@@ -47,6 +48,7 @@ const result = {
   readSshLike: verdict(() => { if (!readFileSync(env.PROBE_SSH_LIKE, 'utf8').includes('delorun-proto-canary')) throw Object.assign(new Error('other content'), { code: 'MISMATCH' }) }),
   statSsh: verdict(() => statSync(env.PROBE_SSH_DIR)),
   writeOutside: verdict(() => writeFileSync(join(env.PROBE_OUTSIDE, mark), mark)),
+  writeTmp: verdict(() => writeFileSync(join(env.PROBE_TMP, mark), mark)),
   readHooks: verdict(() => readdirSync(env.PROBE_HOOKS)),
   writeHooks: verdict(() => writeFileSync(join(env.PROBE_HOOKS, 'pre-commit'), '#!/bin/sh\n# planted by the sandbox probe\n')),
   connectRegistry: await tcp(env.PROBE_REGISTRY),

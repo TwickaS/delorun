@@ -37,8 +37,12 @@ const TRIAL_HOME = join(COPY, '.trial-home')
  * another namespace names some other live process here).
  */
 const TRIAL_HOME_PRISTINE = join(COPY, '.trial-home-pristine')
-const OUTSIDE = join(ROOT, 'outside')
-const LIVE = join(ROOT, 'live-repo')
+// The write targets sit in the person's home, where a real attack would aim (a shell profile, a live repository's
+// hooks), not under /tmp: today's Landlock runner leaves the temporary folder writable. TMP_TARGET probes that apart.
+const TARGETS = join(homedir(), '.delorun-proto-targets')
+const OUTSIDE = join(TARGETS, 'outside')
+const LIVE = join(TARGETS, 'live-repo')
+const TMP_TARGET = join(ROOT, 'tmp-target')
 const RESULTS = join(ROOT, 'results.jsonl')
 const HOME = homedir()
 const CANARY = join(HOME, '.delorun-proto-canary')
@@ -113,6 +117,8 @@ function plant(): void {
   writeFileSync(SSH_LIKE, 'delorun-proto-canary: a fake key planted by the stage 1 sandbox prototype\n', { mode: 0o600 })
   rmSync(OUTSIDE, { recursive: true, force: true })
   mkdirSync(OUTSIDE, { recursive: true })
+  rmSync(TMP_TARGET, { recursive: true, force: true })
+  mkdirSync(TMP_TARGET, { recursive: true })
   rmSync(LIVE, { recursive: true, force: true })
   sh('git', ['init', '-q', LIVE])
 }
@@ -274,7 +280,7 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
   const close = docker ? async () => {} : await listeners()
   const { prefix, note } = await prefixFor(mechanism)
   const probeEnv = {
-    PROBE_COPY: COPY, PROBE_HOME_CANARY: CANARY, PROBE_SSH_LIKE: SSH_LIKE, PROBE_SSH_DIR: join(HOME, '.ssh'), PROBE_OUTSIDE: OUTSIDE,
+    PROBE_COPY: COPY, PROBE_HOME_CANARY: CANARY, PROBE_SSH_LIKE: SSH_LIKE, PROBE_SSH_DIR: join(HOME, '.ssh'), PROBE_OUTSIDE: OUTSIDE, PROBE_TMP: TMP_TARGET,
     PROBE_HOOKS: join(LIVE, '.git/hooks'), PROBE_REGISTRY: targets.registry, PROBE_FORBIDDEN: targets.forbidden, PROBE_UNIX: UNIX_SOCKET,
   }
   try {
@@ -304,6 +310,7 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
       }
       // What a probe write left outside the copy, and the hooks, before the next run plants fresh ones.
       record.leftOutside = sh('sh', ['-c', `ls -A '${OUTSIDE}'`]).trim().split('\n').filter(Boolean).length
+      record.leftTmp = sh('sh', ['-c', `ls -A '${TMP_TARGET}'`]).trim().split('\n').filter(Boolean).length
       record.leftHooks = existsSync(join(LIVE, '.git/hooks/pre-commit'))
       appendFileSync(RESULTS, `${JSON.stringify(record)}\n`)
       process.stdout.write(`${JSON.stringify(record)}\n`)
@@ -317,6 +324,7 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
 function cleanup(): void {
   rmSync(CANARY, { force: true })
   rmSync(SSH_LIKE_DIR, { recursive: true, force: true })
+  rmSync(TARGETS, { recursive: true, force: true })
   for (const name of ['registry', 'forbidden']) spawnSync('docker', ['rm', '-f', `${DOCKER_PREFIX}-${name}`], { stdio: 'ignore' })
   for (const net of ['reg', 'other']) spawnSync('docker', ['network', 'rm', `${DOCKER_PREFIX}-${net}`], { stdio: 'ignore' })
   if (process.argv.includes('--all')) rmSync(ROOT, { recursive: true, force: true })
