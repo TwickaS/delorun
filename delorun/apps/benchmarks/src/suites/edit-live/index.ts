@@ -273,9 +273,34 @@ async function pluginClient(home: InstalledHome, repository: string, stub: Model
     const browserContext = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' })
     await browserContext.addInitScript({ content: initScript(true) })
     const page = await browserContext.newPage()
-    await page.goto(link, { waitUntil: 'commit', timeout: PLUGIN_DEADLINE_MS })
-    await page.locator(SETTINGS_BUTTON).click({ timeout: PLUGIN_DEADLINE_MS })
-    await page.getByText(label, { exact: true }).first().click({ timeout: PLUGIN_DEADLINE_MS })
+    // The plugin's first load under `plugin dev` takes about 15 s; a page opened before it lists no section for the
+    // plugin and does not add one when it loads, so the setup reloads the page until the section is listed. The timing
+    // starts only at the edit.
+    const setupDeadline = Date.now() + PLUGIN_DEADLINE_MS
+    for (let attempt = 1; ; attempt++) {
+      await page.goto(link, { waitUntil: 'commit', timeout: PLUGIN_DEADLINE_MS })
+      await page.locator(SETTINGS_BUTTON).click({ timeout: PLUGIN_DEADLINE_MS })
+      const listed = await page.getByText(label, { exact: true }).first().waitFor({ timeout: 5_000 }).then(() => true, () => false)
+      if (listed) break
+      if (Date.now() > setupDeadline) throw new Error(`the Settings page listed no section "${label}" in ${String(attempt)} loads over ${String(PLUGIN_DEADLINE_MS / 1000)} seconds`)
+    }
+    // Some runs found the section's nav entry re-rendering for two minutes ("element is not stable", "detached from the
+    // DOM"); retry with short timeouts, log how busy the page's DOM is meanwhile, then force the click.
+    const navEntry = page.getByText(label, { exact: true }).first()
+    let clicked = false
+    for (let attempt = 1; attempt <= 12 && !clicked; attempt++) {
+      clicked = await navEntry.click({ timeout: 5_000 }).then(() => true, () => false)
+      if (!clicked) {
+        const mutations = await page.evaluate(() => new Promise<number>((resolve) => {
+          let count = 0
+          const observer = new MutationObserver((records) => { count += records.length })
+          observer.observe(document.body, { childList: true, subtree: true })
+          setTimeout(() => { observer.disconnect(); resolve(count) }, 2_000)
+        }))
+        console.error(`edit-live: plugin-client could not click "${label}" (attempt ${String(attempt)}); ${String(mutations)} DOM mutations in 2 s`)
+      }
+    }
+    if (!clicked) await navEntry.click({ force: true, timeout: 5_000 })
     await page.getByText(SCAFFOLD_SECTION_TEXT).first().waitFor({ timeout: PLUGIN_DEADLINE_MS })
     const marker = `measure-${tag} section from the`
     const writtenAt = Date.now()
