@@ -345,13 +345,14 @@ function proceed(state: BatchState, deps: BatchDeps): number {
    *   out of a run's report, otherwise `passed`.
    */
   const trialRun = (failures: readonly FailedCheck[]): { result: 'passed' | 'failed' | 'inconclusive', failing: string[] } => {
-    // Spec paths come from a log, so one that could read as an option is not passed; absolute paths do not depend on the
-    // runner's working directory.
-    const byPath = failures.filter(failure => failure.specs.length > 0 && failure.specs.every(spec => !spec.startsWith('-')))
+    // Spec paths are made absolute against the repository root, so none reads as an option and none depends on the
+    // runner's working directory. The other checks run by name as a full gate, whatever the lanes' changes select, so a
+    // check only a removed lane selected still runs and its result says something about the lanes.
+    const byPath = failures.filter(failure => failure.specs.length > 0)
     const runs = [
-      ...byPath.map(failure => ({ checks: [failure.check], args: ['--only', failure.check, '--tier', 'merge', '--no-cache', ...failure.specs.map(spec => join(deps.root, spec))] })),
+      ...byPath.map(failure => ({ checks: [failure.check], args: ['--only', failure.check, '--tier', 'merge', '--no-cache', ...failure.specs.map(spec => resolve(deps.root, spec))] })),
       ...[failures.filter(failure => !byPath.includes(failure)).map(failure => failure.check)].filter(checks => checks.length > 0)
-        .map(checks => ({ checks, args: ['--only', checks.join(','), '--changed', '--base', state.start, '--tier', 'merge', '--no-cache'] })),
+        .map(checks => ({ checks, args: ['--only', checks.join(','), '--no-cache'] })),
     ]
     const outcomes = runs.flatMap(({ checks, args }) => {
       deps.files.remove(reportPath)

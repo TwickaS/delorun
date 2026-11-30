@@ -122,8 +122,8 @@ function narrowAmong(included: readonly string[], suspects: readonly Suspects[],
  */
 export function narrow(included: readonly string[], suspects: readonly Suspects[], trial: (lanes: readonly string[]) => TrialResult): Verdict {
   const checks = suspects.map(entry => entry.check)
-  const unattributable: Verdict = { kind: 'not-attributable', checks }
-  if (trial(included) !== 'failed') return unattributable
+  const unattributable: Verdict = { kind: 'not-attributable', checks, reason: 'unexplained' }
+  if (trial(included) !== 'failed') return { kind: 'not-attributable', checks, reason: 'not-reproduced' }
   const among = narrowAmong(included, suspects, trial)
   if (among !== 'unexplained') return among
   if (trial([]) !== 'passed') return unattributable
