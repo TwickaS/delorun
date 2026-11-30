@@ -1,7 +1,7 @@
 /**
  * One-command setup for a Delorun checkout or worktree: the local hooks file, the install and the
- * documentation site's own install, the hooks, the divergence ledger's merge driver and the Node
- * major check. Each step is safe to repeat. Run from the worktree's
+ * documentation site's own install, the hooks, the merge drivers of the divergence ledger and the
+ * translation pairing records, and the Node major check. Each step is safe to repeat. Run from the worktree's
  * root after `git worktree add`: `node delorun/apps/tools/src/setup-worktree.ts`, or with tsx once
  * dependencies exist. It changes only git-ignored files and this clone's git configuration.
  *
@@ -20,6 +20,9 @@ export const LEFTHOOK_LOCAL_CONTENT = 'extends:\n  - delorun/lefthook.yml\n'
 
 /** The merge driver git uses for `delorun/upstream-patches.json` (`.gitattributes` names it `delorun-ledger`). */
 export const LEDGER_DRIVER = 'node_modules/.bin/tsx delorun/apps/tools/src/ledger-merge.ts %O %A %B'
+
+/** The merge driver git uses for the translation pairing records, `*.i18n.yaml` (`.gitattributes` names it `delorun-i18n-record`). */
+export const I18N_RECORD_DRIVER = 'node_modules/.bin/tsx delorun/apps/tools/src/i18n-record-merge.ts %O %A %B %P'
 
 /**
  * The Node major the repository pins in `.nvmrc`.
@@ -91,7 +94,8 @@ export function setupWorktree(root: string): void {
   step(join(root, 'delorun', 'apps'), 'pnpm', ['--dir', 'website', 'install', '--frozen-lockfile'])
   step(root, 'node', ['scripts/install-lefthook.mjs'])
   step(root, 'git', ['config', 'merge.delorun-ledger.driver', LEDGER_DRIVER])
-  console.log('setup-worktree: done: hooks file, install, documentation site and product website installs, hooks and ledger merge driver are in place; `pnpm check` runs the checks a change reaches')
+  step(root, 'git', ['config', 'merge.delorun-i18n-record.driver', I18N_RECORD_DRIVER])
+  console.log('setup-worktree: done: hooks file, install, documentation site and product website installs, hooks, and the ledger and translation-record merge drivers are in place; `pnpm check` runs the checks a change reaches')
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
