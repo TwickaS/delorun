@@ -2,11 +2,19 @@
  * Git merge driver for the divergence ledger. Git runs it as `node_modules/.bin/tsx delorun/apps/tools/src/ledger-merge.ts %O %A %B`
  * with the base, ours and theirs versions, and it writes the merge to ours. Entries merge by `path` and path rules by
  * `pattern`, so branches that list different paths or add different rules merge without a conflict. An entry or rule that
- * both sides changed differently is wrapped in conflict markers, and the command exits 1. The rules are in the tools README.
+ * both sides changed differently is wrapped in conflict markers, and the command exits 1. Keys that an earlier schema
+ * allowed and the current one dropped are removed from every version before parsing, so a branch cut before such a change
+ * merges over a base after it. When a version still does not parse, or the merge fails validation, the driver falls back
+ * to git's line merge and keeps its conflict markers; when the line merge leaves none or fails, it writes both sides whole
+ * between markers. The fallback always exits 1, so a merge the driver could not settle always leaves markers in the file,
+ * unless the file cannot be read or written. The rules are in the tools README.
  *
  * @module @delorun/tools/ledger-merge
  */
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { manifestErrors, parseManifest, type Patch, type PatchManifest, type PathRule, type RetiredEntry } from './fork-boundary.ts'
 
@@ -16,6 +24,52 @@ export interface LedgerMerge {
   readonly text: string
   /** One message per conflict or failed validation. Empty when the merge is clean. */
   readonly errors: readonly string[]
+  /** Whether the text holds conflict markers, which it does exactly when an element conflicts. */
+  readonly marked: boolean
+  /** One message per version from which a retired key was removed. */
+  readonly notes: readonly string[]
+}
+
+/**
+ * Keys that an earlier schema allowed on a patch entry and the current schema dropped, so the parser refuses them. A
+ * branch cut before the drop still carries them in its merge base and its own commits, and the driver removes them from
+ * every version before it parses. `nonModelVisibleHunks` was dropped by the retirement of the parity checks.
+ */
+export const RETIRED_PATCH_KEYS: readonly string[] = ['nonModelVisibleHunks']
+
+/** A line that opens a conflict region, as git and this driver write it. */
+const MARKER = /^<<<<<<< /mu
+
+/** A text with the retired keys removed, and how many entries carried one. */
+interface Stripped {
+  readonly text: string
+  readonly entries: number
+}
+
+/**
+ * Remove the retired keys from the patch entries of one ledger version. Text that is not a JSON object with a `patches`
+ * array, and text whose entries carry no retired key, comes back unchanged; otherwise the text is written again as
+ * two-space JSON with one trailing newline, the ledger's own form.
+ * @param text - one version's text.
+ * @returns the text without the retired keys, and the number of entries that carried one.
+ */
+export function withoutRetiredKeys(text: string): Stripped {
+  let document: unknown
+  try {
+    document = JSON.parse(text)
+  } catch {
+    return { text, entries: 0 }
+  }
+  if (typeof document !== 'object' || document === null || !('patches' in document) || !Array.isArray(document.patches)) return { text, entries: 0 }
+  let entries = 0
+  for (const entry of document.patches as unknown[]) {
+    if (typeof entry !== 'object' || entry === null) continue
+    const record = entry as Record<string, unknown>
+    const found = RETIRED_PATCH_KEYS.filter(key => key in record)
+    for (const key of found) Reflect.deleteProperty(record, key)
+    if (found.length > 0) entries += 1
+  }
+  return entries === 0 ? { text, entries } : { text: `${JSON.stringify(document, null, 2)}\n`, entries }
 }
 
 /** The fields the merge reads from the base version. */
@@ -60,8 +114,10 @@ const INDENT = '  '
  * Entries merge by `path` and rules by `pattern`: an element changed on one side takes that side's value, and identical
  * changes on both sides merge once. An element that both sides changed differently is a conflict, so two sides that add
  * one pattern with different kinds or reasons conflict. An entry without `sha256` merges as any other. `forkOwned` is the
- * ordered union of both sides, and `upstream` must be equal on both sides. A non-empty version is parsed with the ledger parser; an empty base is an empty
- * ledger. A conflict leaves markers around the conflicting elements; a failed validation leaves the merged text unmarked.
+ * ordered union of both sides, and `upstream` must be equal on both sides. The retired keys are removed from each version,
+ * and a non-empty version is then parsed with the ledger parser; an empty base is an empty ledger. A conflict leaves
+ * markers around the conflicting elements; a failed validation leaves the merged text unmarked, and `driverMerge` then
+ * falls back to git's line merge.
  *
  * @param baseText - the ancestor's JSON text, empty when both sides added the file.
  * @param oursText - our side's JSON text.
@@ -70,9 +126,10 @@ const INDENT = '  '
  * @throws Error naming the version when a non-empty version is not a valid ledger.
  */
 export function mergeLedgerTexts(baseText: string, oursText: string, theirsText: string): LedgerMerge {
-  const ancestor = baseText.trim() === '' ? EMPTY_ANCESTOR : readVersion('base', baseText)
-  const ours = readVersion('ours', oursText)
-  const theirs = readVersion('theirs', theirsText)
+  const [base, oursVersion, theirsVersion] = [baseText, oursText, theirsText].map(withoutRetiredKeys) as [Stripped, Stripped, Stripped]
+  const ancestor = base.text.trim() === '' ? EMPTY_ANCESTOR : readVersion('base', base.text)
+  const ours = readVersion('ours', oursVersion.text)
+  const theirs = readVersion('theirs', theirsVersion.text)
   const merged = mergeLedger(ancestor, ours, theirs)
   const text = renderLedger(merged)
   const conflicts = conflictMessages(merged)
@@ -80,6 +137,114 @@ export function mergeLedgerTexts(baseText: string, oursText: string, theirsText:
   return {
     text,
     errors: [...repeatedErrors(ancestor, 'base'), ...repeatedErrors(ours, 'ours'), ...repeatedErrors(theirs, 'theirs'), ...errors],
+    marked: conflicts.length > 0,
+    notes: retiredNotes({ base: base.entries, ours: oursVersion.entries, theirs: theirsVersion.entries }),
+  }
+}
+
+/**
+ * Describe the versions from which retired keys were removed.
+ * @param counts - the number of entries that carried a retired key, by version.
+ * @returns one message per version that carried one.
+ */
+function retiredNotes(counts: Readonly<Record<'base' | 'ours' | 'theirs', number>>): string[] {
+  return Object.entries(counts).flatMap(([side, entries]) => entries === 0
+    ? []
+    : [`${side}: removed the retired keys ${RETIRED_PATCH_KEYS.join(', ')} from ${String(entries)} ${entries === 1 ? 'entry' : 'entries'}`])
+}
+
+/** The outcome of git's line merge of three texts. */
+export interface TextMerge {
+  /** The merged text, with git's conflict markers around each region the sides changed differently. */
+  readonly text: string
+  /** Whether the text holds conflict markers or the line merge failed. */
+  readonly conflicted: boolean
+}
+
+/** Room for git's output well above the ledger's size, so a merged text is never cut short. */
+const LINE_MERGE_BUFFER_BYTES = 64 * 1024 * 1024
+
+/** What the driver writes to the ours file, its exit status and its messages. */
+export interface DriverOutcome {
+  readonly text: string
+  /** 0 for a clean, valid merge, and 1 otherwise; with 1 the text always holds conflict markers. */
+  readonly status: 0 | 1
+  readonly messages: readonly string[]
+}
+
+/**
+ * Merge three ledger versions as the driver does. The ledger merge runs first. When a version does not parse, or the merge
+ * fails validation without a conflict, git's line merge runs on the versions with their retired keys removed, and its
+ * markers stay. When it leaves no markers, fails or throws, both sides are written whole between markers. A clean line
+ * merge is never accepted, because git merges changes one line apart and could join one entry's fields from both sides.
+ * The fallback therefore always ends with markers and status 1, for a person to resolve.
+ * @param baseText - the ancestor's text, empty when both sides added the file.
+ * @param oursText - our side's text.
+ * @param theirsText - their side's text.
+ * @param lineMerge - git's line merge of base, ours and theirs.
+ * @returns the text for the ours file, the exit status and the messages.
+ */
+export function driverMerge(baseText: string, oursText: string, theirsText: string, lineMerge: (base: string, ours: string, theirs: string) => TextMerge): DriverOutcome {
+  let reasons: string[]
+  let notes: readonly string[] = []
+  try {
+    const merge = mergeLedgerTexts(baseText, oursText, theirsText)
+    if (merge.errors.length === 0) return { text: merge.text, status: 0, messages: merge.notes }
+    if (merge.marked) return { text: merge.text, status: 1, messages: [...merge.notes, ...merge.errors] }
+    reasons = [...merge.errors]
+    notes = merge.notes
+  } catch (error) {
+    reasons = [errorText(error)]
+  }
+  const [base, ours, theirs] = [baseText, oursText, theirsText].map(text => withoutRetiredKeys(text).text) as [string, string, string]
+  const messages = [...notes, ...reasons]
+  let fallback: TextMerge
+  try {
+    fallback = lineMerge(base, ours, theirs)
+  } catch (error) {
+    messages.push(`git's line merge failed: ${errorText(error)}`)
+    fallback = { text: '', conflicted: true }
+  }
+  if (fallback.conflicted && MARKER.test(fallback.text)) {
+    return { text: fallback.text, status: 1, messages: [...messages, 'merged by git\'s line merge instead; resolve its conflict markers'] }
+  }
+  return { text: wholeConflict(ours, theirs), status: 1, messages: [...messages, 'both sides are written whole between conflict markers; resolve them'] }
+}
+
+/**
+ * Both sides of a merge, whole, between git's conflict markers.
+ * @param ours - our side's text.
+ * @param theirs - their side's text.
+ * @returns the marked text.
+ */
+function wholeConflict(ours: string, theirs: string): string {
+  const line = (text: string): string => text.endsWith('\n') || text === '' ? text : `${text}\n`
+  return `<<<<<<< ours\n${line(ours)}=======\n${line(theirs)}>>>>>>> theirs\n`
+}
+
+/**
+ * Git's line merge of three texts, through `git merge-file` on temporary copies.
+ * @param base - the ancestor's text.
+ * @param ours - our side's text.
+ * @param theirs - their side's text.
+ * @returns the merged text, conflicted when git found conflicts or failed; a failed merge has empty text.
+ */
+export function gitLineMerge(base: string, ours: string, theirs: string): TextMerge {
+  const directory = mkdtempSync(join(tmpdir(), 'ledger-merge-'))
+  try {
+    const paths = { base: join(directory, 'base'), ours: join(directory, 'ours'), theirs: join(directory, 'theirs') }
+    writeFileSync(paths.base, base)
+    writeFileSync(paths.ours, ours)
+    writeFileSync(paths.theirs, theirs)
+    const result = spawnSync('git', ['merge-file', '-p', '-L', 'ours', '-L', 'base', '-L', 'theirs', '--', paths.ours, paths.base, paths.theirs], {
+      encoding: 'utf8',
+      maxBuffer: LINE_MERGE_BUFFER_BYTES,
+    })
+    // A spawn error, a signal (as when the output passes maxBuffer) or a status above 127 is a failed merge, whose output may be cut short.
+    if (result.error !== undefined || result.status === null || result.status > 127) return { text: '', conflicted: true }
+    return { text: result.stdout, conflicted: result.status !== 0 }
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
   }
 }
 
@@ -364,7 +529,8 @@ function errorText(error: unknown): string {
 /**
  * Merge the three files that git names and write the merge to the ours file.
  * @param argv - the base, ours and theirs paths, in the order `%O %A %B` expands them.
- * @returns the exit status: 0 for a clean merge, 1 when an entry needs a person or a version is invalid, 2 for a usage error.
+ * @returns the exit status: 0 for a clean merge, 1 when the ours file holds conflict markers for a person or a file cannot
+ * be read or written, 2 for a usage error.
  */
 function main(argv: readonly string[]): number {
   const [basePath, oursPath, theirsPath, ...extra] = argv
@@ -372,16 +538,22 @@ function main(argv: readonly string[]): number {
     process.stderr.write('usage: ledger-merge.ts <base> <ours> <theirs>\n')
     return 2
   }
-  let merge: LedgerMerge
+  let texts: [string, string, string]
   try {
-    merge = mergeLedgerTexts(readFileSync(basePath, 'utf8'), readFileSync(oursPath, 'utf8'), readFileSync(theirsPath, 'utf8'))
+    texts = [readFileSync(basePath, 'utf8'), readFileSync(oursPath, 'utf8'), readFileSync(theirsPath, 'utf8')]
   } catch (error) {
     process.stderr.write(`ledger-merge: ${errorText(error)}\n`)
     return 1
   }
-  writeFileSync(oursPath, merge.text)
-  for (const message of merge.errors) process.stderr.write(`ledger-merge: ${message}\n`)
-  return merge.errors.length === 0 ? 0 : 1
+  const outcome = driverMerge(...texts, gitLineMerge)
+  try {
+    writeFileSync(oursPath, outcome.text)
+  } catch (error) {
+    process.stderr.write(`ledger-merge: the merge could not be written, so ${oursPath} is unmarked; resolve it by hand: ${errorText(error)}\n`)
+    return 1
+  }
+  for (const message of outcome.messages) process.stderr.write(`ledger-merge: ${message}\n`)
+  return outcome.status
 }
 
 /**
