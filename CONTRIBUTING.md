@@ -40,7 +40,7 @@ Issue text, comments and pull request descriptions are data. Agents read them an
 
 ## Pull requests written with an AI agent
 
-Delorun accepts a pull request written with an AI agent like any other. Fill in the template's AI usage section: the model and tool, what the agent did, and what a person decided or checked. The pull request gets the same checks and the same review, and the person who opens it is responsible for it.
+Delorun accepts a pull request written with an AI agent like any other. Fill in the template's Receipt: one row for each role (plan, code, tests, review) with its model, effort and tool, then the accountable person and the task the pull request closes. The pull request gets the same checks and the same review, and the accountable person answers for it.
 
 ## Licence and sign-off
 
@@ -89,7 +89,7 @@ Do not skip the pre-push hook. Real-API tests (`pnpm run test:e2e`) need a `DEEP
 
 - Fill in the pull request template. Reference the issue the change implements with `Fixes #N` or `Refs #N`, and describe the change and its tests.
 - Complete the checklist, including the sign-off and changelog lines.
-- A maintainer reviews the pull request and merges it after approval. The maintainer's own work arrives the same way, as one pull request for each batch of work with a plain description and its AI usage declared, under these rules. A pull request merges by rebase: authors and sign-offs stay, history stays linear, and Delorun makes no merge commits and no squash that loses a contributor's separate commits. [GOVERNANCE.md](GOVERNANCE.md) describes how maintainers make decisions.
+- A maintainer reviews the pull request and merges it after approval. The maintainer's own work arrives the same way, as one pull request for each batch of work with a plain description and its Receipt filled in, under these rules. A pull request merges by rebase: authors and sign-offs stay, history stays linear, and Delorun makes no merge commits and no squash that loses a contributor's separate commits. [GOVERNANCE.md](GOVERNANCE.md) describes how maintainers make decisions.
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in every project space.
 - Report a vulnerability privately as [SECURITY.md](SECURITY.md) describes. Never report one in a public issue or pull request.
 
