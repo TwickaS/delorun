@@ -42,7 +42,9 @@ const TLS = 'it serves and verifies TLS certificates it makes with `Date`; OpenS
 /** The specs the check leaves out, each with its reason; `delorun/vitest.moved-clock.config.ts` excludes them. */
 export const MOVED_CLOCK_EXCLUDED: readonly ExcludedSpec[] = [
   { spec: 'apps/cli/tests/denial/admission/listeners.spec.ts', reason: TLS },
+  { spec: 'apps/npm-launcher/tests/repair-record.spec.ts', reason: 'the launcher compares `Date.now()` with the modification time of the repair mark the spec writes, which agree in a real run; the check moves `Date` and not the file times, so a mark written a moment ago reads as older than the grace and is taken for stale' },
   { spec: 'apps/relay/tests/node/end-to-end.spec.ts', reason: TLS },
+  { spec: 'apps/tools/tests/checks-shared-cache.spec.ts', reason: 'the machine-wide pass store prunes entries by comparing `Date.now()` with the modification times of the files it writes, which agree in a real run; the check moves `Date` and not the file times, so every new entry reads as past its lifetime' },
   { spec: 'apps/tools/tests/stack/acme.spec.ts', reason: TLS },
   { spec: 'apps/tools/tests/stack/certificate-transparency.spec.ts', reason: TLS },
   { spec: 'apps/tools/tests/stack/oidc-provider.spec.ts', reason: TLS },

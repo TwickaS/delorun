@@ -52,6 +52,13 @@ export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>): boole
   return (check.id === 'tests:fork' || check.id.startsWith('tests:fork:')) && touchedDirs.size > 0
 }
 
+/**
+ * The command-line options by which a test runner takes its worker count: Vitest's, and the moved-clock runner's. The
+ * grant fits them (`fitToGrant`), and the pass cache leaves them out of a check's key, since the count changes how fast the
+ * specs run and not what they prove.
+ */
+export const WORKER_OPTIONS = ['--maxWorkers=', '--workers='] as const
+
 /** One check's budget from `budgets.json`. */
 export interface BudgetEntry {
   /** Unreclaimable memory at the check's peak (anonymous, shared and kernel, with the containers it starts), in GiB; multiplied by its CPUs when `perWorker` is set. */
