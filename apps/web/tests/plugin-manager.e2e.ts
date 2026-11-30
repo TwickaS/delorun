@@ -1138,6 +1138,9 @@ describe('web e2e: plugin manager', () => {
     // The README detail document loads asynchronously after the description.
     const readmeHeading = panel.locator('[data-detail-document]').getByRole('heading', { name: 'Fixture bundle', exact: true })
     await readmeHeading.waitFor()
+    // A package that is not official keeps its npm name and version tag; official pages show neither.
+    expect(await panel.locator('[data-plugin-detail]').getByText('v0.0.1', { exact: true }).count()).toBe(1)
+    expect(await panel.locator('[data-plugin-name]').textContent()).toBe('@fixture/bundle')
     expect([...scaffold.ctx.loader.entries()].some(entry => entry.options.name.startsWith('@fixture/bundle'))).toBe(false)
     await compareOrRefreshGolden(EXPORTS_EXPECTED, await captureStableAria(page, '[data-plugin-panel]', scaffold.workspaceCwd, {
       replacements: [[FIXTURE_PLUGINS, '{{fixtures}}']],
@@ -1165,6 +1168,7 @@ describe('web e2e: plugin manager', () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-plugin-manager-locale'))
     const panel = await openPluginsPanel()
     await panel.getByRole('button', { name: '查看 语音输入', exact: true }).click()
+    await panel.locator('[data-plugin-detail]').getByRole('heading', { name: '语音输入', level: 3, exact: true }).waitFor()
     // An official package's page reads by its title alone, without the npm name under it.
     const packageName = panel.locator('[data-plugin-name]')
     expect(await packageName.count()).toBe(0)
