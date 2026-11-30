@@ -312,7 +312,8 @@ const SOCKET_PATH = /[^\s'"`<>|]*\.sock(?![\w.-])/gu
  * @returns the printable text.
  */
 export function terminalText(text: string): string {
-  return REDACTOR.text(text).replace(SOCKET_PATH, '[socket path]').replace(CONTROL, '')
+  // Control characters go first, so one placed inside a token or a socket path cannot hide it from the patterns.
+  return REDACTOR.text(text.replace(CONTROL, '')).replace(SOCKET_PATH, '[socket path]')
 }
 
 /** An ISO 8601 time as a lock record's `startedAt` carries it. */

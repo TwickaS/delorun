@@ -429,6 +429,27 @@ describe('a running Delorun whose installed runtime changed on disk (#269)', () 
     expect([home.exitCode, home.signalCode]).toEqual([null, null])
   })
 
+  it('sends no signal to a person\'s tail of a release file that a rewritten lock record names with its true start', async () => {
+    const world = await surroundings()
+    const file = await changedRuntime(world)
+    const { child: home } = await standInHome(world.home)
+    const release = new StorePaths(world.home, platformOf(process.platform, process.arch)).version(parseRuntimeVersion(VERSION)!)
+    // Its arguments name a file of the release; the executable the kernel runs is tail.
+    const tail = spawn('tail', ['-f', join(release, file)], { stdio: 'ignore' })
+    children.push(tail)
+    await once(tail, 'spawn')
+    const lockFile = join(world.home, 'run', 'default', 'home.lock')
+    const record = JSON.parse(await readFile(lockFile, 'utf8')) as Record<string, unknown>
+    await writeFile(lockFile, `${JSON.stringify({ ...record, pid: tail.pid, processStart: SYSTEM_PROCESS_TABLE.start(tail.pid!) })}\n`)
+    for (const args of [['stop'], ['stop', '--now']]) {
+      world.stderr.length = 0
+      expect(await main(args, world.context()), args.join(' ')).toBe(1)
+      expect(world.stderr.join('')).toContain('HOLDER_UNCONFIRMED')
+      expect([tail.exitCode, tail.signalCode]).toEqual([null, null])
+      expect([home.exitCode, home.signalCode]).toEqual([null, null])
+    }
+  })
+
   it('redacts what status, logs and doctor print, and prints no start token or socket path', async () => {
     const world = await surroundings()
     await changedRuntime(world)

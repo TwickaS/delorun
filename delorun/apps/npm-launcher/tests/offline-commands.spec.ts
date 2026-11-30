@@ -9,7 +9,7 @@ const NAMESPACE = 'pid:[4026531836]'
 const HOME = '/nonexistent/delorun-home'
 const UID = 1000
 /** What a home process of the profile `default` runs, from release 0.1.0's store directory. */
-const HOME_PROCESS: ProcessProgram = { uid: UID, argv: [`${HOME}/runtimes/0.1.0/node/bin/node`, `${HOME}/runtimes/0.1.0/app/node_modules/@delorun/cli/src/bin.js`, 'start', '--foreground', '--profile', 'default'] }
+const HOME_PROCESS: ProcessProgram = { uid: UID, argv: [`${HOME}/runtimes/0.1.0/node/bin/node`, `${HOME}/runtimes/0.1.0/app/node_modules/@delorun/cli/src/bin.js`, 'start', '--foreground', '--profile', 'default'], executable: `${HOME}/runtimes/0.1.0/node/bin/node` }
 
 /** A lock record of a home process, as the home process writes it. */
 function lockRecord(overrides: Partial<HomeLockRecord> = {}): HomeLockRecord {
@@ -183,6 +183,7 @@ describe('stopHomeProcess', () => {
       ['a home process of another home', { uid: UID, argv: HOME_PROCESS.argv.map(word => word.replace(HOME, '/elsewhere')) }, 'not-a-home-process'],
       ['an entry that climbs out of the release', { uid: UID, argv: [HOME_PROCESS.argv[0]!, `${HOME}/runtimes/0.1.0/../../../tmp/bin.js`, 'start', '--foreground'] }, 'not-a-home-process'],
       ['the release\'s own Node running another file', { uid: UID, argv: [HOME_PROCESS.argv[0]!, '/tmp/other.js'] }, 'not-a-home-process'],
+      ['a person\'s tail of a release file', { uid: UID, argv: ['tail', '-f', `${HOME}/runtimes/0.1.0/x.js`], executable: '/usr/bin/tail' }, 'not-a-home-process'],
       ['a home process of another user', { ...HOME_PROCESS, uid: 0 }, 'other-user'],
       ['a process whose program cannot be read', undefined, 'program-unreadable'],
     ]
@@ -222,7 +223,7 @@ describe('stopHomeProcess', () => {
   it('confirms a home process that runs from a composed tree of the recorded release', async () => {
     const home = fakeHome()
     const tree = `${HOME}/changes/harness/0.1.0/run/${'a'.repeat(64)}`
-    home.live = { start: START, program: { uid: UID, argv: [`${tree}/node/bin/node`, `${tree}/app/node_modules/@delorun/cli/src/bin.js`, 'start', '--foreground', '--profile=default'] } }
+    home.live = { start: START, program: { uid: UID, argv: [`${tree}/node/bin/node`, `${tree}/app/node_modules/@delorun/cli/src/bin.js`, 'start', '--foreground', '--profile=default'], executable: `${tree}/node/bin/node` } }
     expect(await stopHomeProcess(HOME, 'default', false, home.signals)).toEqual({ kind: 'stopped', pid: PID, killed: false })
   })
 })
@@ -240,5 +241,12 @@ describe('what the launcher prints', () => {
     expect(text).not.toContain('ghp_0123456789abcdefghijklmnopqrstuvwxyzAB')
     expect(text).toContain('[socket path]')
     expect(text.endsWith('\n')).toBe(true)
+  })
+
+  it('strips control characters before it redacts, so one inside a token or a socket path hides neither', () => {
+    const text = terminalText('ghp_0123456789abcdef\u0001ghijklmnopqrstuvwxyzAB and /home/x/run/default/update.so\u0001ck\n')
+    expect(text).not.toContain('ghp_0123456789abcdef')
+    expect(text).not.toContain('update.sock')
+    expect(text).toContain('[socket path]')
   })
 })

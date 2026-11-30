@@ -3,15 +3,17 @@
  * evidence from outside any record a process writes, so it can tell a home process from another process that a
  * rewritten lock record names (#269). A process can rewrite its own argument vector but not another's.
  * - **Linux.** The real and effective user ids from `/proc/<pid>/status` (both must be equal for the reading to count),
- *   and the argument vector from `/proc/<pid>/cmdline`, split at its NUL bytes.
- * - **macOS.** `ps -o uid=,args=`, read with `LC_ALL=C`. `ps` joins the arguments with spaces, so the vector is split at
- *   whitespace: an argument that holds a space, such as a home path with one, does not survive, and a check that needs
- *   it then fails closed.
+ *   the argument vector from `/proc/<pid>/cmdline`, split at its NUL bytes, and the executable the kernel runs, from
+ *   the `/proc/<pid>/exe` link, which the process cannot change.
+ * - **macOS.** `ps -ww -o uid=,args=`, read with `LC_ALL=C`; `-ww` keeps `ps` from cutting the line at its terminal
+ *   width, which it takes as 79 columns when no output is a terminal. `ps` joins the arguments with spaces, so the vector
+ *   is split at whitespace: an argument that holds a space, such as a home path with one, does not survive, and a check
+ *   that needs it then fails closed. No executable is read.
  * - **Elsewhere.** Nothing is read.
  * @module @delorun/home/program
  */
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readlinkSync } from 'node:fs'
 
 /** A live process's user and argument vector. */
 export interface ProcessProgram {
@@ -19,12 +21,15 @@ export interface ProcessProgram {
   readonly uid: number
   /** Its argument vector, the executable first. */
   readonly argv: readonly string[]
+  /** The executable the kernel runs, resolved, where the system reports it: Linux's `/proc/<pid>/exe`. */
+  readonly executable?: string
 }
 
 /**
  * Read a Linux process's user and argument vector from `/proc`.
  * @param pid - the process id.
- * @returns the program, or `undefined` when either file cannot be read or the real and effective user ids differ.
+ * @returns the program, or `undefined` when a file or the executable's link cannot be read, or the real and effective
+ *   user ids differ.
  */
 export function linuxProcessProgram(pid: number): ProcessProgram | undefined {
   try {
@@ -34,14 +39,15 @@ export function linuxProcessProgram(pid: number): ProcessProgram | undefined {
     const cmdline = readFileSync(`/proc/${String(pid)}/cmdline`, 'utf8')
     const argv = cmdline.split('\0')
     if (argv.at(-1) === '') argv.pop()
-    return argv.length === 0 ? undefined : { uid: Number(ids[1]), argv }
+    const executable = readlinkSync(`/proc/${String(pid)}/exe`)
+    return argv.length === 0 ? undefined : { uid: Number(ids[1]), argv, executable }
   } catch (_unreadable) {
     return undefined
   }
 }
 
 /**
- * Parse `ps -o uid=,args=`'s line for one process.
+ * Parse `ps -ww -o uid=,args=`'s line for one process.
  * @param text - what `ps` printed.
  * @returns the program, or `undefined` when the line does not read.
  */
@@ -52,13 +58,13 @@ export function parsePsProgram(text: string): ProcessProgram | undefined {
 }
 
 /**
- * Read a macOS process's user and argument vector with `ps`.
+ * Read a macOS process's user and argument vector with `ps -ww`.
  * @param pid - the process id.
  * @returns the program, or `undefined` when `ps` fails or prints nothing that reads.
  */
 export function darwinProcessProgram(pid: number): ProcessProgram | undefined {
   try {
-    return parsePsProgram(execFileSync('/bin/ps', ['-o', 'uid=,args=', '-p', String(pid)], { encoding: 'utf8', env: { LC_ALL: 'C' }, stdio: ['ignore', 'pipe', 'ignore'], timeout: 5_000 }))
+    return parsePsProgram(execFileSync('/bin/ps', ['-ww', '-o', 'uid=,args=', '-p', String(pid)], { encoding: 'utf8', env: { LC_ALL: 'C' }, stdio: ['ignore', 'pipe', 'ignore'], timeout: 5_000 }))
   } catch (_failed) {
     // `ps` exits with status 1 for a process that does not exist; any failure reads as unknown.
     return undefined

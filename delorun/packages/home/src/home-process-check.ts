@@ -8,10 +8,18 @@
  * - the process runs as the checking user (real and effective user id, `program.ts`);
  * - its argument vector runs an entry file under the release the record names: `<home>/runtimes/<runtime>/`, or a
  *   composed tree of that release, `<home>/changes/harness/<runtime>/run/<64 hex>/` (the harness hand-off), or the
- *   checking command's own entry file, which is how a source checkout's `delorun` starts its home process.
+ *   checking command's own entry file, which is how a source checkout's `delorun` starts its home process;
+ * - where the system reports the executable the kernel runs (Linux's `/proc/<pid>/exe`), it lies under the same
+ *   release roots, as the store's Node does, or is the checking command's own Node (`process.execPath` by default). A
+ *   person's `tail`, `vim` or `rsync` of a release file names that file in its arguments but runs another executable.
  *
  * Anything else is `unconfirmed`, and no caller signals an unconfirmed holder. A process can rewrite its own argument
  * vector but not another's, so a rewritten record cannot make an unrelated process pass.
+ *
+ * The checking command's own entry matches whatever home the process runs for: from one source checkout, a record in
+ * one home rewritten to name the home process of another home started from the same checkout is confirmed. That is a
+ * process of the same user, running the same code, and only a source checkout starts one this way; reading another
+ * process's environment to tell the homes apart is more than the check needs.
  *
  * What the check does not tell apart: the command words and the profile. A home process starts as `delorun`,
  * `delorun start`, `delorun start --foreground` or `delorun recover rollback`, and the launcher passes the profile in
@@ -42,6 +50,11 @@ export interface HomeProcessExpectation {
    * checkout's `delorun`. Absent for the launcher, whose home processes run only from the store.
    */
   readonly ownEntry?: string
+  /**
+   * The checking command's own Node, which a home process it started from a source checkout runs; `process.execPath`
+   * by default.
+   */
+  readonly ownExecutable?: string
 }
 
 const VERSION = new RegExp(RUNTIME_VERSION_PATTERN, 'u')
@@ -90,6 +103,20 @@ function releaseEntry(path: string, homes: readonly string[], runtime: string): 
 }
 
 /**
+ * Whether an executable the kernel reports is one a home process of the release runs: under the release's roots, or the
+ * checking command's own Node.
+ * @param executable - the resolved executable.
+ * @param expected - the home and the checking command's own Node.
+ * @param runtime - the release the record names.
+ * @returns `true` when it is.
+ */
+export function runsReleaseExecutable(executable: string, expected: HomeProcessExpectation, runtime: string): boolean {
+  if (!isRuntimeVersionText(runtime) || !isAbsolute(executable)) return false
+  const path = normalize(executable)
+  return path === normalize(expected.ownExecutable ?? process.execPath) || releaseEntry(path, homePaths(expected.home), runtime)
+}
+
+/**
  * Whether an argument vector runs Delorun from the release a record names, in the home.
  * @param argv - the live process's argument vector, the executable first.
  * @param expected - the home and the checking command's own entry.
@@ -126,5 +153,6 @@ export function checkHomeProcess(holder: ProcessHolder & { readonly runtime: str
   if (program === undefined || uid === undefined) return { kind: 'unconfirmed', reason: 'program-unreadable' }
   if (program.uid !== uid) return { kind: 'unconfirmed', reason: 'other-user' }
   if (!runsDelorunRelease(program.argv, expected, holder.runtime)) return { kind: 'unconfirmed', reason: 'not-a-home-process' }
+  if (program.executable !== undefined && !runsReleaseExecutable(program.executable, expected, holder.runtime)) return { kind: 'unconfirmed', reason: 'not-a-home-process' }
   return check
 }

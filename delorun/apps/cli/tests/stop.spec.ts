@@ -235,6 +235,7 @@ describe('delorun stop --now', () => {
     const cases: [string, ProcessProgram | undefined, string][] = [
       ['an unrelated program', { uid: UID, argv: ['/usr/bin/vim', 'notes.txt'] }, `process ${String(PID)} does not run delorun's recorded release from this home`],
       ['a process of another release', { uid: UID, argv: ['/n/node', join('{home}', 'runtimes/0.2.0/bin.js'), 'start', '--foreground'] }, `process ${String(PID)} does not run delorun's recorded release from this home`],
+      ['a person\'s tail of a release file', { uid: UID, argv: ['tail', '-f', join('{home}', 'runtimes/0.1.0/x.js')], executable: '/usr/bin/tail' }, `process ${String(PID)} does not run delorun's recorded release from this home`],
       ['a process of another user', { uid: 0, argv: ['/n/node', join('{home}', 'runtimes/0.1.0/bin.js'), 'start', '--foreground'] }, `process ${String(PID)} runs as another user`],
       ['a process whose program cannot be read', undefined, `what process ${String(PID)} runs cannot be read`],
     ]
