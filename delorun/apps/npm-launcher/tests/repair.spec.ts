@@ -6,7 +6,7 @@ import { join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { HOME_DATA_FORMAT_SCHEMA, DATA_FORMATS_FILE, DATA_FORMATS_SCHEMA, type DataFormats, type HomeDataFormat } from '@delorun/contract-update-report'
 import type { RuntimeVersion } from '@delorun/contract-home-layout'
-import { acquireHomeLock, newStartId, SYSTEM_PROCESS_TABLE, type HomeLock } from '@delorun/home'
+import { acquireHomeLock, newStartId, SYSTEM_PROCESS_TABLE, type HomeLock, type ProcessTable } from '@delorun/home'
 import { StorePaths, type ReleaseFileBytes, type VerifiedRuntime } from '@delorun/runtime-store'
 import { dataFormatsText, saveDataCopy, writeHomeDataFormat } from '@delorun/update'
 import { fixtureKeys, fixtureRelease, nextRoot, type Fixture } from '../../install/tests/support.ts'
@@ -143,6 +143,17 @@ describe('delorun repair', () => {
     return acquireHomeLock({ runDirectory: join(home, 'run/default'), runtime: version('0.1.0'), probe: () => Promise.resolve('answered'), startId: newStartId() })
   }
 
+  /**
+   * This system's processes, except that this test's own process reads as running release 0.1.0's home process of the
+   * profile `default`, as the lock it holds says. Everything else, the start identity and the user included, is read
+   * from the system.
+   * @returns the process table.
+   */
+  function homeProcessTable(): ProcessTable {
+    const entry = join(home, 'runtimes/0.1.0/app/node_modules/@delorun/cli/src/bin.js')
+    return { ...SYSTEM_PROCESS_TABLE, program: pid => pid === process.pid ? { uid: process.getuid?.() ?? 0, argv: [process.execPath, entry, 'start', '--foreground', '--profile', 'default'] } : SYSTEM_PROCESS_TABLE.program?.(pid) }
+  }
+
   it('asks before it stops a running home process; without a yes it refuses HOME_RUNNING, names delorun stop, signals nothing and moves nothing', async () => {
     for (const answer of [false, undefined]) {
       const lock = await runningHome()
@@ -152,7 +163,7 @@ describe('delorun repair', () => {
         err.length = 0
         const before = await tree(home)
         delete before['logs/repair.log']
-        expect(await runRepair(options({ answer, signals: { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`) } }))).toBe(1)
+        expect(await runRepair(options({ answer, signals: { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: homeProcessTable(), kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`) } }))).toBe(1)
         expect(err.join('')).toContain('HOME_RUNNING')
         expect(err.join('')).toContain('delorun stop')
         expect(asked).toEqual([`Delorun is running for the profile default (process ${String(process.pid)}). The repair replaces the program it runs, so it stops first, and running chats end without being waited for. Stop it and repair? [y/N]`])
@@ -171,7 +182,7 @@ describe('delorun repair', () => {
     const sent: string[] = []
     try {
       // The stand-in home process releases its lock on SIGTERM, as a real one does when its shutdown ends.
-      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: (pid, signal) => { sent.push(`${String(pid)} ${signal}`); lock.release() } }
+      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: homeProcessTable(), kill: (pid, signal) => { sent.push(`${String(pid)} ${signal}`); lock.release() } }
       expect(await runRepair(options({ signals }))).toBe(0)
       expect(sent).toEqual([`${String(process.pid)} SIGTERM`])
       expect(asked[0]).toContain('Stop it and repair? [y/N]')
@@ -201,13 +212,72 @@ describe('delorun repair', () => {
     }
   })
 
+  it('refuses before asking, and signals nothing, when the lock names a live process with its true start that is not a home process', async () => {
+    // The lock is held by this test's own process, whose start identity is true but which runs vitest, not Delorun's
+    // home process: a rewritten lock record naming an unrelated process reads the same (Fable's review P1).
+    const lock = await runningHome()
+    const sent: string[] = []
+    try {
+      const before = await tree(home)
+      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`) }
+      expect(await runRepair(options({ answer: true, signals }))).toBe(1)
+      expect(err.join('')).toContain('HOME_RUNNING')
+      expect(err.join('')).toContain('it does not run Delorun\'s recorded release from this home')
+      expect(err.join('')).toContain(`Check process ${String(process.pid)} yourself`)
+      expect(asked).toEqual([])
+      expect(sent).toEqual([])
+      const after = await tree(home)
+      delete after['logs/repair.log']
+      expect(after).toEqual(before)
+    } finally {
+      lock.release()
+    }
+  })
+
+  it('after a yes, refuses with the check-it-yourself remedy, not stop --now, when the holder can no longer be confirmed', async () => {
+    const lock = await runningHome()
+    const sent: string[] = []
+    let confirmed = true
+    try {
+      const table = homeProcessTable()
+      const processes: ProcessTable = { ...table, program: pid => confirmed ? table.program?.(pid) : undefined }
+      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes, kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`) }
+      const repair = options({ signals })
+      const ask = repair.confirm
+      expect(await runRepair({ ...repair, confirm: async (question) => { const answer = await ask(question); confirmed = false; return answer } })).toBe(1)
+      expect(sent).toEqual([])
+      expect(err.join('')).toContain('can no longer confirm')
+      expect(err.join('')).toContain(`Check process ${String(process.pid)} yourself`)
+      expect(err.join('')).not.toContain('stop --now')
+    } finally {
+      lock.release()
+    }
+  })
+
+  it('refuses a lock under a run/ name that is not a profile name before asking, printing no control character', async () => {
+    const name = 'bad\u001b[2Jname'
+    await mkdir(join(home, 'run', name), { recursive: true })
+    const lock = await acquireHomeLock({ runDirectory: join(home, 'run', name), runtime: version('0.1.0'), probe: () => Promise.resolve('answered'), startId: newStartId() })
+    const sent: string[] = []
+    try {
+      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: homeProcessTable(), kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`) }
+      expect(await runRepair(options({ signals }))).toBe(1)
+      expect(err.join('')).toContain('HOME_RUNNING')
+      expect(err.join('')).not.toContain('\u001b')
+      expect(asked).toEqual([])
+      expect(sent).toEqual([])
+    } finally {
+      lock.release()
+    }
+  })
+
   it('refuses, naming delorun stop --now, when the home process still runs after the wait, and sends no SIGKILL', async () => {
     const lock = await runningHome()
     const sent: string[] = []
     let clock = 0
     try {
       const before = await tree(home)
-      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`), now: () => clock, sleep: (ms) => { clock += ms; return Promise.resolve() } }
+      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: homeProcessTable(), kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`), now: () => clock, sleep: (ms) => { clock += ms; return Promise.resolve() } }
       expect(await runRepair(options({ signals }))).toBe(1)
       expect(sent).toEqual([`${String(process.pid)} SIGTERM`])
       expect(err.join('')).toContain('still runs 120 seconds after SIGTERM')

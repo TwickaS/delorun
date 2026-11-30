@@ -29,6 +29,7 @@ import {
   type VerifiedRuntime,
 } from '@delorun/runtime-store'
 import { failedStartText, fullCheckDaysFor, launcherProfile, ROLLBACK_ARGS, runLauncher, runtimeCommand, type LauncherOptions, type LauncherStartCheck, type LauncherStore } from '../src/launcher.ts'
+import { acquireHomeLock, newStartId, SYSTEM_PROCESS_TABLE } from '@delorun/home'
 import { SYSTEM_HOME_PROCESS_SIGNALS } from '../src/offline-commands.ts'
 import { LAUNCHER_EXIT, refusalFor } from '../src/refusals.ts'
 import { launchEnvironment, parseCommandLine, spawnRuntime, usage } from '../src/bin.ts'
@@ -1261,11 +1262,12 @@ describe('a current runtime that fails its start check', () => {
    * A store whose `current` fails its start check, with a `previous` that passes or fails its own.
    * @param asked - the record to add to.
    * @param previous - whether `previous` is installed, and whether it passes its start check.
+   * @param code - the code `current`'s start check fails with.
    * @returns the store.
    */
-  function brokenStore(asked: Asked, previous: 'none' | 'passes' | 'fails'): LauncherStore {
+  function brokenStore(asked: Asked, previous: 'none' | 'passes' | 'fails', code: RuntimeStoreError['code'] = 'RUNTIME_CHANGED'): LauncherStore {
     return {
-      prepareLaunch: () => Promise.reject(new RuntimeStoreError('RUNTIME_CHANGED', `/home/.delorun/runtimes/${CURRENT}`, `runtime ${CURRENT} differs from its signed file list: app/entry.js (sha256)`, ['reinstall', 'rollback'])),
+      prepareLaunch: () => Promise.reject(new RuntimeStoreError(code, `/home/.delorun/runtimes/${CURRENT}`, `runtime ${CURRENT} differs from its signed file list: app/entry.js (sha256)`, ['reinstall', 'rollback'])),
       install: () => Promise.reject(new Error('the launcher must not install')),
       retain: () => Promise.reject(new Error('the launcher must not retain')),
       pointers: () => Promise.resolve(previous === 'none' ? { current: CURRENT } : { current: CURRENT, previous: PREVIOUS }),
@@ -1411,6 +1413,58 @@ describe('a current runtime that fails its start check', () => {
     expect(sent).toEqual([])
     expect(asked.commands).toEqual([])
     expect(await homeTree(directory)).toEqual(before)
+  })
+
+  it.each(['RUNTIME_INCOMPATIBLE', 'ROOT_NOT_ANCHORED'] as const)('refuses stop, status, logs and doctor as before, signalling nothing, when the start check fails with %s', async (code) => {
+    // Only RUNTIME_CHANGED lets the launcher answer them (#269); the other start-check failures are #289.
+    const fixture = await fixtureRelease()
+    const directory = await home({ root: fixture.roots[0]! })
+    await mkdir(join(directory, 'run', 'default'), { recursive: true })
+    const lock = await acquireHomeLock({ runDirectory: join(directory, 'run', 'default'), runtime: CURRENT, probe: () => Promise.resolve('answered'), startId: newStartId() })
+    const sent: string[] = []
+    const signals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: { ...SYSTEM_PROCESS_TABLE, program: () => ({ uid: process.getuid?.() ?? 0, argv: [process.execPath, join(directory, 'runtimes', CURRENT, 'entry.js'), 'start', '--foreground'] }) }, kill: (pid: number, signal: string) => void sent.push(`${String(pid)} ${signal}`) }
+    try {
+      for (const args of [['stop'], ['stop', '--now'], ['status'], ['logs'], ['doctor']]) {
+        let err = ''
+        const started: LaunchCommand[] = []
+        expect(await runLauncher(launch({
+          home: directory, store: brokenStore({ checked: [], commands: [] }, 'none', code), roots: fixture.roots, args, signals,
+          channel: refusingChannel(new InstallError('INSTALL_VERIFY_FAILED', 'the channel', 'the channel must not be asked')),
+          spawn: (command) => { started.push(command); return Promise.resolve(7) },
+          stderr: (text) => { err += text },
+        })), args.join(' ')).toBe(LAUNCHER_EXIT.failed)
+        expect(err).toContain(code)
+        expect(err).not.toContain('The launcher answered')
+        expect(started).toEqual([])
+      }
+      expect(sent).toEqual([])
+    } finally {
+      lock.release()
+    }
+  })
+
+  it('leaves stop to the runtime when the store passes its check: it starts the runtime and signals nothing, though a home process holds the lock', async () => {
+    const fixture = await fixtureRelease()
+    const directory = await home({ root: fixture.roots[0]! })
+    await mkdir(join(directory, 'run', 'default'), { recursive: true })
+    const lock = await acquireHomeLock({ runDirectory: join(directory, 'run', 'default'), runtime: version('0.1.0'), probe: () => Promise.resolve('answered'), startId: newStartId() })
+    const sent: string[] = []
+    const signals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: { ...SYSTEM_PROCESS_TABLE, program: () => ({ uid: process.getuid?.() ?? 0, argv: [process.execPath, join(directory, 'runtimes', '0.1.0', 'entry.js'), 'start', '--foreground'] }) }, kill: (pid: number, signal: string) => void sent.push(`${String(pid)} ${signal}`) }
+    try {
+      for (const args of [['stop'], ['stop', '--now']]) {
+        const started: LaunchCommand[] = []
+        expect(await runLauncher(launch({
+          home: directory, store: recordingStore({ launches: [], installs: [], retentions: 0 }, { installed: true }), roots: fixture.roots, args, signals,
+          channel: refusingChannel(new InstallError('INSTALL_VERIFY_FAILED', 'the channel', 'the channel must not be asked')),
+          spawn: (command) => { started.push(command); return Promise.resolve(0) },
+        }))).toBe(0)
+        expect(started).toHaveLength(1)
+        expect(started[0]?.args.slice(-args.length)).toEqual(args)
+      }
+      expect(sent).toEqual([])
+    } finally {
+      lock.release()
+    }
   })
 
   it('refuses as before, starting nothing, when no previous is installed', async () => {

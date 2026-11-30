@@ -20,10 +20,10 @@
  */
 import { appendFile, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { DELORUN_HOME_ENTRIES, type RuntimeVersion } from '@delorun/contract-home-layout'
+import { DELORUN_HOME_ENTRIES, profileNameProblem, type RuntimeVersion } from '@delorun/contract-home-layout'
 import type { ReleaseChannel, RootMetadata } from '@delorun/contract-release-manifest'
 import { HOME_DATA_FORMAT_SCHEMA } from '@delorun/contract-update-report'
-import { acquireHomeLock, checkHolder, codedReason, newStartId, profileOption, readHomeLock, runDirectory, type HomeLock, type Refusal } from '@delorun/home'
+import { acquireHomeLock, checkHolder, checkHomeProcess, codedReason, newStartId, profileOption, readHomeLock, runDirectory, type HomeLock, type Refusal } from '@delorun/home'
 import { isInstallError, messageOf, type InstallerProgress, newestManifestVersion, readStoredRootBytes, readStoredRootChain, readStoredTimestamp, verifyStoredRoot, type UnconfirmedInstall } from '@delorun/install'
 import { Redactor } from '@delorun/logs'
 import { readRoot, verifySignedManifest } from '@delorun/release-formats/sign/verify'
@@ -32,7 +32,7 @@ import { readCopyRecord, readDataFormats, readHomeDataFormat, relateHomeData, re
 import semver from 'semver'
 import type { LauncherOutput } from './launcher.ts'
 import { beginRepairRecord, REPAIR_RECORD_FILE, stamp, staleRepairText, trustSetAsideName, type resolveRepairMarkGraceSeconds } from './repair-record.ts'
-import { SYSTEM_HOME_PROCESS_SIGNALS, stopHomeProcess, unconfirmedClause, type HomeProcessSignals } from './offline-commands.ts'
+import { SYSTEM_HOME_PROCESS_SIGNALS, stopHomeProcess, terminalText, unconfirmedClause, type HomeProcessSignals, type StopOutcome } from './offline-commands.ts'
 import { LAUNCHER_EXIT, refusalFor, renderLauncherRefusal } from './refusals.ts'
 
 /** The flags `delorun repair` reads, beside `--profile`. */
@@ -212,12 +212,14 @@ async function stopWhileRunning(options: RepairOptions, log: Record<string, unkn
       continue
     }
     if (record === undefined) continue
-    const check = checkHolder(record, signals.processes)
+    // A name under run/ that is not a profile name has no home process: its holder cannot be confirmed, and the name
+    // prints only through terminalText.
+    const check = profileNameProblem(name) === undefined ? checkHomeProcess(record, { home: options.home }, signals.processes) : checkHolder(record, signals.processes)
     if (check.kind === 'exited' || check.kind === 'replaced') continue
-    if (check.kind === 'unconfirmed') {
+    if (check.kind === 'unconfirmed' || profileNameProblem(name) !== undefined) {
       throw new RepairRefusal({
-        lead: `Delorun did not repair: process ${String(record.pid)} holds the lock of the profile ${name}, and the launcher cannot confirm it is Delorun's home process, so it stopped nothing.`,
-        reason: codedReason('HOME_RUNNING', unconfirmedClause(check.reason)),
+        lead: terminalText(`Delorun did not repair: process ${String(record.pid)} holds the lock of the profile ${name}, and the launcher cannot confirm it is Delorun's home process, so it stopped nothing.`),
+        reason: codedReason('HOME_RUNNING', unconfirmedClause(check.kind === 'unconfirmed' ? check.reason : 'not-a-home-process')),
         remedies: [`Check process ${String(record.pid)} yourself and end it if it is Delorun's home process, then run the repair again.`],
       })
     }
@@ -237,18 +239,48 @@ async function stopWhileRunning(options: RepairOptions, log: Record<string, unkn
     })
   }
   for (const home of running) {
-    const outcome = await stopHomeProcess(runDirectory(options.home, home.name), false, signals)
+    const outcome = await stopHomeProcess(options.home, home.name, false, signals)
     if (outcome.kind === 'not-running' || outcome.kind === 'stopped') {
       say(options, log, `Stopped Delorun for the profile ${home.name} (process ${String(home.pid)}).`)
       continue
     }
-    throw new RepairRefusal({
-      lead: outcome.kind === 'unconfirmed'
-        ? `Delorun did not repair: the launcher can no longer confirm process ${String(outcome.pid)} as the home process of the profile ${home.name}, so it sent no signal.`
-        : `Delorun did not repair: the home process of the profile ${home.name} (process ${String(outcome.pid)}) still runs ${String(outcome.waitedMs / 1000)} seconds after SIGTERM.`,
-      reason: outcome.kind === 'unconfirmed' ? codedReason('HOME_RUNNING', unconfirmedClause(outcome.reason)) : 'HOME_RUNNING',
-      remedies: [`End it at once, then run the repair again: delorun stop --now${profileOption({ profile: home.name })}`],
-    })
+    throw new RepairRefusal(stopRefusal(home.name, outcome))
+  }
+}
+
+/**
+ * The repair's refusal when stopping a running home process did not end it.
+ * @param profile - the profile, a valid profile name.
+ * @param outcome - how the stop ended.
+ * @returns the refusal.
+ */
+function stopRefusal(profile: string, outcome: Exclude<StopOutcome, { readonly kind: 'not-running' | 'stopped' }>): Refusal {
+  const check = `Check process ${String(outcome.pid)} yourself and end it if it is Delorun's home process, then run the repair again.`
+  switch (outcome.kind) {
+    case 'unconfirmed':
+      return {
+        lead: `Delorun did not repair: the launcher can no longer confirm process ${String(outcome.pid)} as the home process of the profile ${profile}, so it sent no signal.`,
+        reason: codedReason('HOME_RUNNING', unconfirmedClause(outcome.reason)),
+        remedies: [check],
+      }
+    case 'moved':
+      return {
+        lead: `Delorun did not repair: the lock of the profile ${profile} passed from process ${String(outcome.pid)} to process ${String(outcome.holder)}, another start of Delorun, which got no signal.`,
+        reason: 'HOME_RUNNING',
+        remedies: [`Stop it, then run the repair again: delorun stop${profileOption({ profile })}`],
+      }
+    case 'signal-failed':
+      return {
+        lead: `Delorun did not repair: SIGTERM could not be sent to process ${String(outcome.pid)} (kill ${outcome.code}).`,
+        reason: 'HOME_RUNNING',
+        remedies: [check],
+      }
+    case 'still-running':
+      return {
+        lead: `Delorun did not repair: the home process of the profile ${profile} (process ${String(outcome.pid)}) still runs ${String(outcome.waitedMs / 1000)} seconds after SIGTERM.`,
+        reason: 'HOME_RUNNING',
+        remedies: [`End it at once, then run the repair again: delorun stop --now${profileOption({ profile })}`],
+      }
   }
 }
 

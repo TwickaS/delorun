@@ -244,7 +244,7 @@ npx delorun@latest repair
 - **`RESET_TRUST_REFUSED`。**只有当你运行的启动器附带的发布密钥比这个 home 所信任的更新时，`--reset-trust` 才有效。请从 npm 安装最新的启动器并重试。
 - **`--reset-trust`。**把 home 的 `trust/` 移到 `trust.set-aside-<time>/`，使 home 只信任启动器中的密钥。请只在你自己从 npm 安装的启动器上使用它。
 - **`--from <folder or https address>`。**用你从发布页面下载的文件而不是渠道来验证发布版本；适用同样的签名、发布日志和摘要检查。如果渠道无法确认该发布版本是最新的，或者你指定的 `--release` 比这个 home 见过的更旧，Delorun 会先在终端中询问你；其他任何检查都不会放宽。关于 `delorun update` 上的同一个选项，见[用你下载的文件更新](../safety-and-updates/updates.zh.md#update-from-files-you-downloaded)。
-- **`HOME_RUNNING`：Delorun 仍在运行。**修复会替换正在运行的 Delorun 所用的程序，所以它会说出该 profile 并询问 `… Stop it and repair? [y/N]`。回答 yes 会先停止它（正在运行的 chat 不等待即结束），然后修复；回答 no 则不改变任何东西。当已安装的程序未通过检查时，`delorun stop`、`delorun status`、`delorun logs` 和 `delorun doctor` 仍然可用：启动器从 home 的记录直接回答它们，不启动该程序。
+- **`HOME_RUNNING`：Delorun 仍在运行。**修复会替换正在运行的 Delorun 所用的程序，所以它会说出该 profile 并询问 `… Stop it and repair? [y/N]`。回答 yes 会先停止它（正在运行的 chat 立即结束，不等待），然后修复；回答 no 则不改变任何东西。当已安装的程序因其某个文件被改动而未通过检查（`RUNTIME_CHANGED`）时，`delorun stop`、`delorun status`、`delorun logs` 和 `delorun doctor` 仍然可用：启动器从 home 的记录直接回答它们，不启动该程序。这时的 `delorun stop` 会立即结束正在运行的 chat，不同于[通常的 `delorun stop`](../everyday-use/daily-use.zh.md)（它最多等待 30 分钟），并且只停止它能确认在运行本 home 的 Delorun 的进程。其他未通过的检查仍会拒绝这四个命令。
 - **修复与启动同时进行。**修复会持有每个 profile 的锁直到完成，所以此时启动的 Delorun 会以该 profile 被持有的消息停止；修复结束后再次启动它。它从不运行被搁置的程序。
 - **没有数据格式记录。**在 Delorun 开始记录之前创建的 home 没有这项记录。修复会这样说明，假定你的 chat 采用它所安装的发布版本的格式，并继续进行。
 - 每次运行都会向 `logs/repair.log` 添加一行。

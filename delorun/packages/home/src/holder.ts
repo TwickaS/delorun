@@ -31,6 +31,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readlinkSync } from 'node:fs'
+import { readProcessProgram, type ProcessProgram } from './program.ts'
 
 /** A process recorded as holding a lock or registration. */
 export interface ProcessHolder {
@@ -263,6 +264,18 @@ export interface ProcessTable {
    * @returns the boot id, or `undefined` where it cannot be read or the platform has none.
    */
   bootId?(): string | undefined
+  /**
+   * What a live process runs: its user and argument vector, read from outside any record (see `program.ts`). Absent in
+   * a table that cannot read it, where `checkHomeProcess` confirms no holder.
+   * @param pid - the process id.
+   * @returns the program, or `undefined` when it cannot be read.
+   */
+  program?(pid: number): ProcessProgram | undefined
+  /**
+   * The checking process's own user id. Absent where there is none, as on Windows.
+   * @returns the user id, or `undefined`.
+   */
+  userId?(): number | undefined
 }
 
 /** This operating system's processes, read through {@link processExists}, {@link readProcessStart} and this process's pid namespace. */
@@ -272,6 +285,8 @@ export const SYSTEM_PROCESS_TABLE: ProcessTable = {
   start: pid => readProcessStart(pid),
   pidNamespace: ownPidNamespace,
   bootId: ownBootId,
+  program: readProcessProgram,
+  userId: () => process.getuid?.(),
 }
 
 /** The platforms {@link readProcessStart} reads a start identity on. */
@@ -287,6 +302,12 @@ export type UnconfirmedHolder =
   | 'other-namespace'
   /** The live process's start identity cannot be read now. */
   | 'start-unreadable'
+  /** What the live process runs, its user and argument vector, cannot be read, so it cannot be told to be a home process. */
+  | 'program-unreadable'
+  /** The live process runs as another user. */
+  | 'other-user'
+  /** The live process does not run Delorun from the release its record names, in this home: another program a record names. */
+  | 'not-a-home-process'
 
 /**
  * What a holder record names now (a closed union).

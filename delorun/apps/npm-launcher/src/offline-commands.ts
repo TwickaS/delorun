@@ -5,11 +5,15 @@
  * files changed on disk can still be seen, stopped and diagnosed.
  *
  * The stop sends signals and never uses the update channel: the channel's protocol belongs to the release the home
- * process runs, and its token is that release's. A signal goes only to a process that `checkHolder` confirms as the
- * lock record's holder (same process id, same start identity, same pid namespace), and only while the profile's lock
- * still holds that record. `SIGTERM` runs the home process's own orderly shutdown (contract C19, "The home process"),
- * which does not wait for running chats. `--now` adds `SIGKILL` once {@link OFFLINE_STOP_TERM_GRACE_MS} pass. A holder
- * the launcher cannot confirm gets no signal.
+ * process runs, and its token is that release's. A signal goes only to a process that `checkHomeProcess` confirms as
+ * running Delorun from this home's recorded release, with evidence from outside the lock record as well as inside it:
+ * the record's start identity and pid namespace, the user the process runs as, and its argument vector naming an entry
+ * file of the recorded release. It goes only while the profile's lock still holds that
+ * record. A record rewritten to name an unrelated process therefore gets no signal. The check and the signal are two
+ * steps, and without a pidfd a process can exit and its id be reused between them; `@delorun/home`'s
+ * `home-process-check` says what bounds that window. `SIGTERM` runs the home process's own orderly shutdown (contract
+ * C19, "The home process"), which does not wait for running chats. `--now` adds `SIGKILL` once
+ * {@link OFFLINE_STOP_TERM_GRACE_MS} pass. A holder the launcher cannot confirm gets no signal.
  *
  * `delorun repair` uses the same stop, after the person agrees, to stop a running home process before it replaces the
  * program.
@@ -19,7 +23,7 @@
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { HomeLockRecord, RuntimeVersion } from '@delorun/contract-home-layout'
-import { checkHolder, codedReason, profileOption, readHomeLock, runDirectory, SYSTEM_PROCESS_TABLE, type ProcessTable, type UnconfirmedHolder } from '@delorun/home'
+import { checkHolder, checkHomeProcess, codedReason, isRuntimeVersionText, profileOption, readHomeLock, runDirectory, SYSTEM_PROCESS_TABLE, type HomeProcessExpectation, type ProcessTable, type UnconfirmedHolder } from '@delorun/home'
 import { readLines, Redactor, resolveSurface } from '@delorun/logs'
 import type { RuntimeStoreError } from '@delorun/runtime-store'
 import type { LauncherOutput } from './launcher.ts'
@@ -93,14 +97,18 @@ export const SYSTEM_HOME_PROCESS_SIGNALS: HomeProcessSignals = {
 
 /** How a stop ended. */
 export type StopOutcome =
-  /** No home process held the profile's lock, or its holder had exited. */
+  /** No home process held the profile's lock, or its holder had exited before any signal. */
   | { readonly kind: 'not-running' }
-  /** The holder exited after the signal; `killed` when it took `SIGKILL`. */
+  /** The holder exited after the signal, or released the lock; `killed` when it took `SIGKILL`. */
   | { readonly kind: 'stopped', readonly pid: number, readonly killed: boolean }
-  /** A process may hold the lock, but whether it is the recorded holder cannot be told, so it got no signal. */
+  /** A process may hold the lock, but it cannot be confirmed as this home's home process, so it got no signal. */
   | { readonly kind: 'unconfirmed', readonly pid: number, readonly reason: UnconfirmedHolder }
+  /** The lock now names another start whose process runs, `holder`: a hand-over or a new start. It gets no signal. */
+  | { readonly kind: 'moved', readonly pid: number, readonly holder: number }
   /** The holder still ran when the wait after the last signal ended. */
   | { readonly kind: 'still-running', readonly pid: number, readonly signal: StopSignal, readonly waitedMs: number }
+  /** Sending the signal failed other than because the process had gone, such as `EPERM`. */
+  | { readonly kind: 'signal-failed', readonly pid: number, readonly signal: StopSignal, readonly code: string }
 
 /**
  * Which command of {@link OfflineCommand} the arguments run, with only `--profile` options around it, `--now` after
@@ -131,83 +139,117 @@ export function offlineCommand(args: readonly string[], passedThrough: readonly 
   return undefined
 }
 
+/** Where the profile's lock stands against the record a stop began with. */
+type LockState = 'held' | 'gone' | { readonly moved: number }
+
 /**
- * Whether the recorded holder still runs and still holds the profile's lock under the same start.
+ * Where the profile's lock stands: still the record's, with its process alive; gone, because the lock is absent, its
+ * record's process exited, or another start's record names a process that exited; or moved to another start whose
+ * process runs.
  * @param directory - the profile's run directory.
  * @param record - the record read when the stop began.
  * @param signals - the process table and lock reader.
- * @returns `true` while both hold.
+ * @returns the state.
  */
-function stillHolds(directory: string, record: HomeLockRecord, signals: HomeProcessSignals): boolean {
-  const check = checkHolder(record, signals.processes)
-  if (check.kind === 'exited' || check.kind === 'replaced') return false
-  return signals.readLock(directory)?.startId === record.startId
+function lockState(directory: string, record: HomeLockRecord, signals: HomeProcessSignals): LockState {
+  const lock = signals.readLock(directory)
+  if (lock === undefined) return 'gone'
+  const ended = (holder: HomeLockRecord): boolean => ['exited', 'replaced'].includes(checkHolder(holder, signals.processes).kind)
+  if (lock.startId !== record.startId) return ended(lock) ? 'gone' : { moved: lock.pid }
+  return ended(record) ? 'gone' : 'held'
 }
 
 /**
- * Send one signal to the recorded holder, only while the lock still holds its record and the process is confirmed as it.
+ * Send one signal to the recorded holder, only while the lock still holds its record and {@link checkHomeProcess}
+ * confirms the process as running Delorun from the recorded release in this home. The process can still exit and its
+ * id be reused between the check and the signal; see `@delorun/home`'s `home-process-check` for that window and what
+ * bounds it.
  * @param directory - the profile's run directory.
  * @param record - the record read when the stop began.
  * @param signal - the signal.
+ * @param expected - the home.
  * @param signals - the process table, lock reader and `kill`.
- * @returns `sent`, `gone` when the holder had exited or the lock moved on, or the reason the holder is unconfirmed.
+ * @returns `sent`; `gone`; the moved lock's holder; the reason the holder is unconfirmed; or the code `kill` failed with.
  */
-function signalHolder(directory: string, record: HomeLockRecord, signal: StopSignal, signals: HomeProcessSignals): 'sent' | 'gone' | { readonly unconfirmed: UnconfirmedHolder } {
-  if (signals.readLock(directory)?.startId !== record.startId) return 'gone'
-  const check = checkHolder(record, signals.processes)
+function signalHolder(directory: string, record: HomeLockRecord, signal: StopSignal, expected: HomeProcessExpectation, signals: HomeProcessSignals): 'sent' | 'gone' | { readonly moved: number } | { readonly unconfirmed: UnconfirmedHolder } | { readonly failed: string } {
+  const state = lockState(directory, record, signals)
+  if (state !== 'held') return state
+  const check = checkHomeProcess(record, expected, signals.processes)
   if (check.kind === 'exited' || check.kind === 'replaced') return 'gone'
   if (check.kind === 'unconfirmed') return { unconfirmed: check.reason }
   try {
     signals.kill(record.pid, signal)
   } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ESRCH') return 'gone'
-    throw error
+    const code = error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : 'UNKNOWN'
+    return code === 'ESRCH' ? 'gone' : { failed: code }
   }
   return 'sent'
 }
 
 /**
- * Wait until the holder no longer holds the lock, or the time is up.
+ * Wait until the holder no longer holds the lock, the lock moves to another running start, or the time is up.
  * @param directory - the profile's run directory.
  * @param record - the record read when the stop began.
  * @param limitMs - the longest wait.
  * @param signals - the process table, lock reader and clock.
- * @returns whether the holder is gone.
+ * @returns `gone`, the moved lock's holder, or `timeout`.
  */
-async function waitUntilGone(directory: string, record: HomeLockRecord, limitMs: number, signals: HomeProcessSignals): Promise<boolean> {
+async function waitUntilGone(directory: string, record: HomeLockRecord, limitMs: number, signals: HomeProcessSignals): Promise<'gone' | 'timeout' | { readonly moved: number }> {
   const deadline = signals.now() + limitMs
   for (;;) {
-    if (!stillHolds(directory, record, signals)) return true
-    if (signals.now() >= deadline) return false
+    const state = lockState(directory, record, signals)
+    if (state !== 'held') return state
+    if (signals.now() >= deadline) return 'timeout'
     await signals.sleep(EXIT_POLL_MS)
   }
 }
 
 /**
+ * The outcome of a signal that was not sent.
+ * @param record - the record the stop began with.
+ * @param result - what {@link signalHolder} returned.
+ * @param signal - the signal.
+ * @param gone - the outcome when the holder had gone.
+ * @returns the outcome.
+ */
+function notSent(record: HomeLockRecord, result: Exclude<ReturnType<typeof signalHolder>, 'sent'>, signal: StopSignal, gone: StopOutcome): StopOutcome {
+  if (result === 'gone') return gone
+  if ('moved' in result) return { kind: 'moved', pid: record.pid, holder: result.moved }
+  if ('unconfirmed' in result) return { kind: 'unconfirmed', pid: record.pid, reason: result.unconfirmed }
+  return { kind: 'signal-failed', pid: record.pid, signal, code: result.failed }
+}
+
+/**
  * Stop the home process that holds a profile's lock by signal: `SIGTERM`, then, with `now`, `SIGKILL` once
  * {@link OFFLINE_STOP_TERM_GRACE_MS} pass. Without `now` it waits {@link OFFLINE_STOP_WAIT_MS} and sends nothing more.
- * @param directory - the profile's run directory.
+ * Only a holder {@link checkHomeProcess} confirms gets a signal.
+ * @param home - the resolved Delorun home.
+ * @param profile - the CLI profile.
  * @param now - whether to end the process with `SIGKILL` when `SIGTERM` does not.
  * @param signals - the process table, lock reader, `kill` and clock.
  * @returns how the stop ended.
- * @throws {Error} when the lock file is not a lock record, or `kill` fails other than with `ESRCH`.
+ * @throws {Error} when the lock file is not a lock record.
  */
-export async function stopHomeProcess(directory: string, now: boolean, signals: HomeProcessSignals): Promise<StopOutcome> {
+export async function stopHomeProcess(home: string, profile: string, now: boolean, signals: HomeProcessSignals): Promise<StopOutcome> {
+  const directory = runDirectory(home, profile)
+  const expected: HomeProcessExpectation = { home }
   const record = signals.readLock(directory)
   if (record === undefined) return { kind: 'not-running' }
-  const first = checkHolder(record, signals.processes)
+  const first = checkHomeProcess(record, expected, signals.processes)
   if (first.kind === 'exited' || first.kind === 'replaced') return { kind: 'not-running' }
   if (first.kind === 'unconfirmed') return { kind: 'unconfirmed', pid: record.pid, reason: first.reason }
-  const term = signalHolder(directory, record, 'SIGTERM', signals)
-  if (term === 'gone') return { kind: 'stopped', pid: record.pid, killed: false }
-  if (term !== 'sent') return { kind: 'unconfirmed', pid: record.pid, reason: term.unconfirmed }
+  const term = signalHolder(directory, record, 'SIGTERM', expected, signals)
+  if (term !== 'sent') return notSent(record, term, 'SIGTERM', { kind: 'not-running' })
   const termWait = now ? OFFLINE_STOP_TERM_GRACE_MS : OFFLINE_STOP_WAIT_MS
-  if (await waitUntilGone(directory, record, termWait, signals)) return { kind: 'stopped', pid: record.pid, killed: false }
+  const afterTerm = await waitUntilGone(directory, record, termWait, signals)
+  if (afterTerm === 'gone') return { kind: 'stopped', pid: record.pid, killed: false }
+  if (afterTerm !== 'timeout') return { kind: 'moved', pid: record.pid, holder: afterTerm.moved }
   if (!now) return { kind: 'still-running', pid: record.pid, signal: 'SIGTERM', waitedMs: termWait }
-  const kill = signalHolder(directory, record, 'SIGKILL', signals)
-  if (kill === 'gone') return { kind: 'stopped', pid: record.pid, killed: false }
-  if (kill !== 'sent') return { kind: 'unconfirmed', pid: record.pid, reason: kill.unconfirmed }
-  if (await waitUntilGone(directory, record, OFFLINE_STOP_KILL_WAIT_MS, signals)) return { kind: 'stopped', pid: record.pid, killed: true }
+  const kill = signalHolder(directory, record, 'SIGKILL', expected, signals)
+  if (kill !== 'sent') return notSent(record, kill, 'SIGKILL', { kind: 'stopped', pid: record.pid, killed: false })
+  const afterKill = await waitUntilGone(directory, record, OFFLINE_STOP_KILL_WAIT_MS, signals)
+  if (afterKill === 'gone') return { kind: 'stopped', pid: record.pid, killed: true }
+  if (afterKill !== 'timeout') return { kind: 'moved', pid: record.pid, holder: afterKill.moved }
   return { kind: 'still-running', pid: record.pid, signal: 'SIGKILL', waitedMs: OFFLINE_STOP_KILL_WAIT_MS }
 }
 
@@ -226,6 +268,12 @@ export function unconfirmedClause(reason: UnconfirmedHolder): string {
       return 'it runs in another pid namespace, such as another container'
     case 'start-unreadable':
       return 'its start time cannot be read now'
+    case 'program-unreadable':
+      return 'what it runs cannot be read on this system'
+    case 'other-user':
+      return 'it runs as another user'
+    case 'not-a-home-process':
+      return 'it does not run Delorun\'s recorded release from this home'
   }
 }
 
@@ -251,6 +299,40 @@ export interface OfflineRun {
 
 const REDACTOR = new Redactor()
 
+/** C0 and C1 control characters other than newline and tab, and the bidirectional overrides and isolates. */
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu
+
+/** A path that names a Unix socket, such as the update channel's `run/<profile>/update.sock`. */
+const SOCKET_PATH = /[^\s'"`<>|]*\.sock(?![\w.-])/gu
+
+/**
+ * Text as the launcher prints it: redacted, with no socket path and no control character a terminal would act on.
+ * Whatever a home's records or logs hold, and whoever wrote them, prints as plain text.
+ * @param text - the text.
+ * @returns the printable text.
+ */
+export function terminalText(text: string): string {
+  return REDACTOR.text(text).replace(SOCKET_PATH, '[socket path]').replace(CONTROL, '')
+}
+
+/** An ISO 8601 time as a lock record's `startedAt` carries it. */
+const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/u
+
+/**
+ * A lock record's release and start time, each only when it reads as one, else `unreadable`: a rewritten record cannot
+ * put other text on the terminal through them.
+ * @param record - the record.
+ * @returns the two fields as printable text.
+ */
+export function recordFields(record: HomeLockRecord): { readonly runtime: string, readonly startedAt: string } {
+  const runtime = String(record.runtime)
+  const startedAt = record.startedAt
+  return {
+    runtime: isRuntimeVersionText(runtime) ? runtime : 'unreadable',
+    startedAt: ISO_TIME.test(startedAt) && !Number.isNaN(Date.parse(startedAt)) ? startedAt : 'unreadable',
+  }
+}
+
 /**
  * Answer a command without running a release.
  * @param original - the command and what it needs.
@@ -258,9 +340,9 @@ const REDACTOR = new Redactor()
  * @throws {Error} when the profile's lock file is not a lock record, for the launcher to print.
  */
 export async function runOfflineCommand(original: OfflineRun): Promise<number> {
-  // Everything an answer prints passes the redactor, whatever the home's records or logs hold. No answer prints the
-  // start token or the update channel's socket path: they are read by no command here.
-  const run: OfflineRun = { ...original, output: { stdout: text => original.output.stdout(REDACTOR.text(text)), stderr: text => original.output.stderr(REDACTOR.text(text)) } }
+  // Everything an answer prints passes terminalText, whatever the home's records or logs hold: redacted, with no
+  // socket path and no control character. No command here reads the start token.
+  const run: OfflineRun = { ...original, output: { stdout: text => original.output.stdout(terminalText(text)), stderr: text => original.output.stderr(terminalText(text)) } }
   switch (run.command.name) {
     case 'stop':
       return stopCommand(run, run.command.now)
@@ -315,10 +397,11 @@ function installationText(run: OfflineRun): string {
 function holderLine(run: OfflineRun): string {
   const record = run.signals.readLock(runDirectory(run.home, run.profile))
   if (record === undefined) return `Delorun isn't running for the profile ${run.profile}.`
-  const check = checkHolder(record, run.signals.processes)
+  const check = checkHomeProcess(record, { home: run.home }, run.signals.processes)
   if (check.kind === 'exited' || check.kind === 'replaced') return `Delorun isn't running for the profile ${run.profile}.`
   if (check.kind === 'unconfirmed') return `Process ${String(record.pid)} holds the lock of the profile ${run.profile}, and the launcher cannot confirm it is Delorun's home process: ${unconfirmedClause(check.reason)}.`
-  return `Delorun is running for the profile ${run.profile}: process ${String(record.pid)}, release ${String(record.runtime)}, since ${record.startedAt}.`
+  const fields = recordFields(record)
+  return `Delorun is running for the profile ${run.profile}: process ${String(record.pid)}, release ${fields.runtime}, since ${fields.startedAt}.`
 }
 
 /**
@@ -328,7 +411,7 @@ function holderLine(run: OfflineRun): string {
  * @returns 0 when no home process runs or it stopped, else 1.
  */
 async function stopCommand(run: OfflineRun, now: boolean): Promise<number> {
-  const outcome = await stopHomeProcess(runDirectory(run.home, run.profile), now, run.signals)
+  const outcome = await stopHomeProcess(run.home, run.profile, now, run.signals)
   const option = profileOption({ profile: run.profile })
   switch (outcome.kind) {
     case 'not-running':
@@ -344,6 +427,22 @@ async function stopCommand(run: OfflineRun, now: boolean): Promise<number> {
       run.output.stderr(renderLauncherRefusal({
         lead: `Delorun did not stop process ${String(outcome.pid)}: the launcher cannot confirm it is the home process of the profile ${run.profile}, so it sent no signal.`,
         reason: codedReason('HOLDER_UNCONFIRMED', unconfirmedClause(outcome.reason)),
+        remedies: [`Check process ${String(outcome.pid)} yourself and end it if it is Delorun's home process, then repair the installation.`],
+      }))
+      run.output.stderr(installationText(run))
+      return LAUNCHER_EXIT.failed
+    case 'moved':
+      run.output.stderr(renderLauncherRefusal({
+        lead: `Delorun did not stop: the lock of the profile ${run.profile} passed from process ${String(outcome.pid)} to process ${String(outcome.holder)}, another start of Delorun, which got no signal.`,
+        reason: codedReason('HOME_RUNNING', `process ${String(outcome.holder)} now holds the lock of the profile ${run.profile}`),
+        remedies: [`See what runs now, then stop it if you want to: delorun status${option}`],
+      }))
+      run.output.stderr(installationText(run))
+      return LAUNCHER_EXIT.failed
+    case 'signal-failed':
+      run.output.stderr(renderLauncherRefusal({
+        lead: `Delorun did not stop: ${outcome.signal} could not be sent to process ${String(outcome.pid)}.`,
+        reason: codedReason('SIGNAL_FAILED', `kill ${outcome.code}`),
         remedies: [`Check process ${String(outcome.pid)} yourself and end it if it is Delorun's home process, then repair the installation.`],
       }))
       run.output.stderr(installationText(run))
@@ -384,12 +483,12 @@ function logsCommand(run: OfflineRun): number {
     try {
       lines = readLines(location, OFFLINE_LOG_LINES, () => true)
     } catch (error) {
-      run.output.stdout(`  could not be read: ${REDACTOR.text(error instanceof Error ? error.message : String(error))}\n`)
+      run.output.stdout(`  could not be read: ${error instanceof Error ? error.message : String(error)}\n`)
       status = LAUNCHER_EXIT.failed
       continue
     }
     if (lines.length === 0) run.output.stdout('  no records\n')
-    for (const line of lines) run.output.stdout(`  ${REDACTOR.text(line.line)}\n`)
+    for (const line of lines) run.output.stdout(`  ${line.line}\n`)
   }
   run.output.stdout(`The repair log: ${join(run.home, 'logs', 'repair.log')}\n`)
   run.output.stderr(installationText(run))
@@ -405,7 +504,7 @@ function logsCommand(run: OfflineRun): number {
 function doctorCommand(run: OfflineRun): number {
   run.output.stdout([
     `Delorun doctor, from the launcher: ${failedRelease(run)} failed its start check, so these checks ran without it.`,
-    `✗ The installed program: ${REDACTOR.text(codedReason(run.error.code, run.error.detail))}`,
+    `✗ The installed program: ${codedReason(run.error.code, run.error.detail)}`,
     `• The home process: ${holderLine(run)}`,
     '',
   ].join('\n'))
