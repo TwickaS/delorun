@@ -13,10 +13,10 @@
  * Argument: `<timings file>`. The file sits in a directory whose `node_modules` links to the runtime's
  * `app/node_modules`, so every import resolves to the runtime's files; `DELORUN_LAUNCHER_ROOTS` names the launcher's
  * roots, as the launcher sets it for the runtime it starts. Imported rather than run, the module only exports
- * {@link timedUpdates}, which its spec checks with stand-ins for the CLI.
+ * {@link timedUpdates}, which its spec checks with stand-ins for the CLI. It needs a Node with `import.meta.main` (the
+ * runtime's pinned Node 24 has it).
  */
-import { appendFileSync, realpathSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { appendFileSync } from 'node:fs'
 
 /**
  * Time each call of the named async methods of an object, keeping its prototype and every other member.
@@ -83,8 +83,9 @@ export function timedUpdates(mark, cli) {
   }
 }
 
-// Run as the home process only when started as a script; its spec imports it.
-if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Run as the home process only when Node started this module (`import.meta.main`, which no path comparison can get
+// wrong); its spec imports it.
+if (import.meta.main) {
   const [timings] = process.argv.slice(2)
   if (timings === undefined) throw new Error('usage: home-driver.mjs <timings file>')
   const mark = (event, data = {}) => appendFileSync(timings, `${JSON.stringify({ event, at: Date.now(), ...data })}\n`)

@@ -184,12 +184,13 @@ describe('storeUpdateSupport', () => {
     await expect(support.store.reportRollback(v('9.9.9'))).rejects.toMatchObject({ code: 'ROLLBACK_TARGET_UNUSABLE', detail: expect.stringContaining('NOT_INSTALLED') })
   })
 
-  it('is built from options that carry plugin packs and the version admission, which the update benchmark times', () => {
+  it('is built from options that carry plugin packs and the version admission, and refuse an unanchored root, which the update benchmark times', async () => {
     const admit = (): string | undefined => undefined
     const options = storeUpdateSupportOptions(home, 'default', v('1.0.0'), SILENT, launched, admit)
     expect(options.admitVersion).toBe(admit)
     expect(options.carryPacks).toBeTypeOf('function')
     expect(storeUpdateSupportOptions(home, 'default', v('1.0.0'), SILENT, launched)).not.toHaveProperty('admitVersion')
+    await expect(storeUpdateSupportOptions(home, 'default', v('1.0.0'), SILENT, {}).root()).rejects.toMatchObject({ code: 'ROOT_NOT_ANCHORED' })
     expect(Object.keys(storeUpdateSupport(home, 'default', v('1.0.0'), SILENT, launched)).sort()).toEqual(['copies', 'harness', 'snapshots', 'store'])
   })
 

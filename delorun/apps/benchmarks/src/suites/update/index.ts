@@ -55,6 +55,7 @@ export const UPDATE_ITEMS: Readonly<Record<string, string>> = {
   'target-boot': 'Starting the target\'s home process and booting its Host',
   'health-check': 'The target\'s health check, from its Host booting to the update committing',
   'handover': 'From the commit to the target taking over the lock and the update channel',
+  // Still named `check`, which `budgets.json` keys on; it has timed `update --report` since `update --check` stopped installing.
   'check': '`delorun update --report` from start to exit, which fetches, verifies and installs the target and prints its report without applying it',
   'rollback': '`delorun recover rollback` from start to exit',
   'rollback-switch': 'The rollback from its switching phase to its health check: Host stop, data and profile restore, switch',

@@ -46,11 +46,15 @@ describe('the update driver', () => {
   it('passes every option to the support as the CLI built it, wrapping only the channel and the report\'s sources', () => {
     const openChannel = async () => ({})
     const now = () => new Date(0)
-    const options = { home: 'home', carryPacks: () => undefined, admitVersion: () => true, preLaunch: () => undefined, added: 'a later option', openChannel, sources: { target: async () => 'target', now } }
+    const options: Record<string, unknown> = {
+      home: 'home', profile: 'default', store: {}, root: async () => 'the anchored root', fullCheckDays: 7, carryPacks: () => undefined,
+      admitVersion: () => undefined, preLaunch: () => undefined, now: () => new Date(0), added: 'a later option', openChannel, sources: { target: async () => 'target', now },
+    }
     const { seen, updates } = standIns(options, PARTS)
     updates()
     const built = seen.options ?? {}
-    for (const name of ['home', 'carryPacks', 'admitVersion', 'preLaunch', 'added']) expect(built[name], name).toBe(options[name as keyof typeof options])
+    expect(Object.keys(built).sort()).toEqual(Object.keys(options).sort())
+    for (const name of Object.keys(options).filter(key => key !== 'openChannel' && key !== 'sources')) expect(built[name], name).toBe(options[name])
     expect(built.openChannel).not.toBe(openChannel)
     expect((built.sources as Record<string, unknown>).now).toBe(now)
   })
