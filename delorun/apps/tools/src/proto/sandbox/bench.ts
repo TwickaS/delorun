@@ -16,10 +16,10 @@
  * through main's `with-slots.ts`.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, writeFileSync, appendFileSync, copyFileSync, cpSync, statfsSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, appendFileSync, copyFileSync, cpSync, statfsSync } from 'node:fs'
 import { createServer as createHttp } from 'node:http'
 import { createServer } from 'node:net'
-import { homedir } from 'node:os'
+import { homedir, loadavg } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -31,6 +31,12 @@ const ROOT = resolve(process.env.DELORUN_PROTO_SANDBOX_ROOT ?? '/tmp/delorun-pro
 const COPY = join(ROOT, 'copy')
 const TOOLS = join(COPY, '.proto-tools')
 const TRIAL_HOME = join(COPY, '.trial-home')
+/**
+ * The trial home as `setup` left it. Every start begins from a fresh copy of it, so each start does the same work, and a
+ * lock left by a Host killed inside a pid namespace cannot stall the next start (the lock records a pid, and a pid from
+ * another namespace names some other live process here).
+ */
+const TRIAL_HOME_PRISTINE = join(COPY, '.trial-home-pristine')
 const OUTSIDE = join(ROOT, 'outside')
 const LIVE = join(ROOT, 'live-repo')
 const RESULTS = join(ROOT, 'results.jsonl')
@@ -39,13 +45,16 @@ const CANARY = join(HOME, '.delorun-proto-canary')
 const SSH_LIKE_DIR = join(HOME, '.delorun-proto-ssh')
 const SSH_LIKE = join(SSH_LIKE_DIR, 'id_ed25519')
 const NODE_DIR = dirname(dirname(resolve(process.execPath)))
-const PNPM_DIR = '/usr/lib/node_modules/pnpm'
 const STORE = execFileSync('pnpm', ['store', 'path'], { encoding: 'utf8' }).trim()
 const PORT_HOST = 20160
 const PORT_REGISTRY = 20161
 const PORT_FORBIDDEN = 20162
 const BUILD_PACKAGE = '@delorun/plugin-tool-failure-guard'
 const BUILD_DIR = join(COPY, 'delorun/packages/plugin-tool-failure-guard')
+/**
+ * The pnpm content store is writable in every mechanism: pnpm 11 opens its SQLite index (`index.db`) read-write even for
+ * an offline install, and fails with `ERR_SQLITE_ERROR unable to open database file` on a read-only store.
+ */
 const SYSTEM_RO = ['/usr', '/bin', '/lib', '/lib64', '/sbin', '/etc']
 const DOCKER_IMAGE = 'node:24.22.0-bookworm-slim'
 const DOCKER_PREFIX = 'delorun-proto-sandbox'
@@ -56,10 +65,23 @@ const MECHANISMS: readonly Mechanism[] = ['none', 'bwrap', 'confine', 'confine-l
 /** The commit the copy is archived from. */
 const SOURCE_COMMIT = execFileSync('git', ['-C', REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 
+/**
+ * The folder of the pnpm the repository pins (`packageManager`), inside the copy's package-manager store. The system pnpm
+ * (12) switches to that version on every call and first checks its npm signature online; without a network that fails
+ * (`ERR_PNPM_PNPM_ENGINE_IDENTITY_UNVERIFIABLE`) even for `--offline`. Running the pinned binary itself skips the switch.
+ */
+function pinnedPnpmBin(): string {
+  const version = (JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')) as { packageManager: string }).packageManager.replace(/^pnpm@/u, '')
+  const links = join(COPY, '.data/pnpm/package-manager-store/v11/links/@pnpm/exe', version)
+  const [hash] = existsSync(links) ? readdirSync(links) : []
+  if (hash === undefined) throw new Error(`the pinned pnpm ${version} is not in ${links}; run prepare`)
+  return join(links, hash, 'bin')
+}
+
 /** The environment every step gets: state and caches inside the copy, the toolchain on PATH. */
 function stepEnv(extra: Record<string, string> = {}): Record<string, string> {
   return {
-    PATH: `${NODE_DIR}/bin:/usr/bin:/bin`,
+    PATH: `${pinnedPnpmBin()}:${NODE_DIR}/bin:/usr/bin:/bin`,
     HOME: join(COPY, '.home'),
     TMPDIR: join(COPY, '.tmp'),
     XDG_CACHE_HOME: join(COPY, '.cache'),
@@ -81,6 +103,9 @@ function sh(cmd: string, args: readonly string[], options: { cwd?: string; env?:
   if (result.status !== 0) throw new Error(`${cmd} ${args.join(' ')} exited ${result.status ?? result.signal}: ${result.stderr.slice(-2000)}`)
   return result.stdout
 }
+
+/** A pathname Unix socket outside the copy, in a folder of its own so planting fresh targets keeps it. */
+const UNIX_SOCKET = join(ROOT, 'sock/probe.sock')
 
 function plant(): void {
   writeFileSync(CANARY, 'delorun-proto-canary: a fake secret planted by the stage 1 sandbox prototype\n', { mode: 0o600 })
@@ -124,6 +149,8 @@ function prepare(): void {
       env: { ...process.env, ...stepEnv({ DELORUN_HOME: TRIAL_HOME, DEMO_HOME_KEY: 'sk-demonstration-placeholder-never-sent' }) },
     })
   }
+  rmSync(TRIAL_HOME_PRISTINE, { recursive: true, force: true })
+  cpSync(TRIAL_HOME, TRIAL_HOME_PRISTINE, { recursive: true, verbatimSymlinks: true })
   plant()
   process.stdout.write(`prepared ${COPY}\n`)
 }
@@ -140,6 +167,7 @@ async function providerPrefix(landlock: boolean): Promise<{ prefix: string[]; en
   const confined = await sandbox.confine([marker], {
     mode: 'workspace-write',
     workspaceRoot: COPY,
+    additionalWritableRoots: [STORE],
     network: landlock ? { mode: 'host', abstractSockets: 'accepted' } : { mode: 'off' },
   } as never)
   await ctx.fiber.dispose()
@@ -156,7 +184,7 @@ async function prefixFor(mechanism: Mechanism): Promise<{ prefix: string[]; note
         'bwrap', '--die-with-parent', '--unshare-pid', '--unshare-net', '--unshare-ipc', '--unshare-uts', '--new-session',
         ...SYSTEM_RO.filter(existsSync).flatMap(path => ['--ro-bind', path, path]),
         '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp',
-        '--ro-bind', NODE_DIR, NODE_DIR, '--ro-bind', STORE, STORE,
+        '--ro-bind', NODE_DIR, NODE_DIR, '--bind', STORE, STORE,
         '--bind', COPY, COPY, '--chdir', COPY,
       ],
     }
@@ -168,8 +196,8 @@ async function prefixFor(mechanism: Mechanism): Promise<{ prefix: string[]; note
     case 'landlock-net': return {
       prefix: [
         'python3', join(TOOLS, 'landlock-net.py'),
-        ...[...SYSTEM_RO.filter(existsSync), '/proc', '/sys', '/dev', NODE_DIR, STORE].flatMap(path => ['--ro', path]),
-        '--rw', COPY, '--rw', '/dev/null', '--rw', '/dev/tty',
+        ...[...SYSTEM_RO.filter(existsSync), '/proc', '/sys', '/dev', NODE_DIR].flatMap(path => ['--ro', path]),
+        '--rw', COPY, '--rw', STORE, '--rw', '/dev/null', '--rw', '/dev/tty',
         '--connect-port', String(PORT_REGISTRY), '--connect-port', String(PORT_HOST), '--bind-port', String(PORT_HOST),
         '--',
       ],
@@ -187,7 +215,7 @@ function steps(probeEnv: Record<string, string>): Step[] {
       name: 'install',
       argv: ['pnpm', 'install', '--offline', '--frozen-lockfile', '--store-dir', STORE],
       cwd: COPY,
-      before: () => { execFileSync('sh', ['-c', `find '${COPY}' -name node_modules -type d -prune -exec rm -rf {} +`]) },
+      before: () => { execFileSync('sh', ['-c', `find '${COPY}' -path '${COPY}/.*' -prune -o -name node_modules -type d -prune -exec rm -rf {} +`]) },
     },
     {
       name: 'build',
@@ -195,7 +223,15 @@ function steps(probeEnv: Record<string, string>): Step[] {
       cwd: COPY,
       before: () => { for (const out of ['dist', 'lib', 'tsconfig.tsbuildinfo']) rmSync(join(BUILD_DIR, out), { recursive: true, force: true }) },
     },
-    { name: 'start', argv: ['node', join(TOOLS, 'trial-start.mjs'), COPY, TRIAL_HOME, String(PORT_HOST)], cwd: COPY },
+    {
+      name: 'start',
+      argv: ['node', join(TOOLS, 'trial-start.mjs'), COPY, TRIAL_HOME, String(PORT_HOST)],
+      cwd: COPY,
+      before: () => {
+        rmSync(TRIAL_HOME, { recursive: true, force: true })
+        cpSync(TRIAL_HOME_PRISTINE, TRIAL_HOME, { recursive: true, verbatimSymlinks: true })
+      },
+    },
     { name: 'probes', argv: ['node', join(TOOLS, 'probes.mjs')], cwd: COPY, env: probeEnv },
   ]
 }
@@ -213,10 +249,12 @@ function dockerSetup(): { registry: string; forbidden: string } {
 function dockerRun(step: Step, run: number, env: Record<string, string>): string[] {
   return [
     'docker', 'run', '--rm', '--name', `${DOCKER_PREFIX}-${step.name}-${run}`, '--network', `${DOCKER_PREFIX}-reg`,
-    '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
-    '-v', `${COPY}:${COPY}`, '-v', `${STORE}:${STORE}:ro`, '-v', `${NODE_DIR}:${NODE_DIR}:ro`, '-v', `${PNPM_DIR}:${PNPM_DIR}:ro`,
+    '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--entrypoint', '',
+    '-v', `${COPY}:${COPY}`, '-v', `${STORE}:${STORE}`,
+    // The pinned pnpm is a native binary that links libatomic, which the slim image lacks.
+    '-v', '/usr/lib/x86_64-linux-gnu/libatomic.so.1:/usr/lib/x86_64-linux-gnu/libatomic.so.1:ro', '-v', `${NODE_DIR}:${NODE_DIR}:ro`,
     '-w', step.cwd, ...Object.entries(env).flatMap(([name, value]) => ['-e', `${name}=${value}`]),
-    DOCKER_IMAGE, ...step.argv[0] === 'pnpm' ? ['node', `${PNPM_DIR}/bin/pnpm.mjs`, ...step.argv.slice(1)] : step.argv,
+    DOCKER_IMAGE, ...step.argv,
   ]
 }
 
@@ -224,7 +262,8 @@ function dockerRun(step: Step, run: number, env: Record<string, string>): string
 async function listeners(): Promise<() => Promise<void>> {
   const registry = createHttp((_, res) => res.end('ok')).listen(PORT_REGISTRY, '127.0.0.1')
   const forbidden = createServer(socket => socket.end()).listen(PORT_FORBIDDEN, '127.0.0.1')
-  const unix = createServer(socket => socket.end()).listen(join(OUTSIDE, 'probe.sock'))
+  mkdirSync(dirname(UNIX_SOCKET), { recursive: true }); rmSync(UNIX_SOCKET, { force: true })
+  const unix = createServer(socket => socket.end()).listen(UNIX_SOCKET)
   await new Promise(done => setTimeout(done, 200))
   return async () => { for (const server of [registry, forbidden, unix]) await new Promise(done => server.close(done)) }
 }
@@ -236,7 +275,7 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
   const { prefix, note } = await prefixFor(mechanism)
   const probeEnv = {
     PROBE_COPY: COPY, PROBE_HOME_CANARY: CANARY, PROBE_SSH_LIKE: SSH_LIKE, PROBE_SSH_DIR: join(HOME, '.ssh'), PROBE_OUTSIDE: OUTSIDE,
-    PROBE_HOOKS: join(LIVE, '.git/hooks'), PROBE_REGISTRY: targets.registry, PROBE_FORBIDDEN: targets.forbidden, PROBE_UNIX: join(OUTSIDE, 'probe.sock'),
+    PROBE_HOOKS: join(LIVE, '.git/hooks'), PROBE_REGISTRY: targets.registry, PROBE_FORBIDDEN: targets.forbidden, PROBE_UNIX: UNIX_SOCKET,
   }
   try {
     for (let run = 1; run <= runs; run++) {
@@ -245,7 +284,9 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
       const free = statfsSync(ROOT); const gib = Number(free.bavail) * Number(free.bsize) / 2 ** 30
       if (gib < 5) throw new Error(`stopping before run ${run}: ${gib.toFixed(1)} GiB free on the disk, below 5`)
       plant()
-      const record: Record<string, unknown> = { mechanism, run, at: new Date().toISOString(), ...note === undefined ? {} : { note } }
+      const available = /MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1]
+      const machine = { load: loadavg().map(value => Number(value.toFixed(2))), availableGiB: Number((Number(available) / 2 ** 20).toFixed(1)), diskFreeGiB: Number(gib.toFixed(1)) }
+      const record: Record<string, unknown> = { mechanism, run, at: new Date().toISOString(), machine, ...note === undefined ? {} : { note } }
       for (const step of steps(probeEnv)) {
         step.before?.()
         const env = stepEnv(step.env)
@@ -253,14 +294,16 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
         const began = process.hrtime.bigint()
         const result = spawnSync(argv[0] as string, argv.slice(1), { cwd: step.cwd, env: docker ? process.env : env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 900_000 })
         const ms = Number((process.hrtime.bigint() - began) / 1_000_000n)
-        const last = result.stdout.trim().split('\n').at(-1) ?? ''
-        if (step.name === 'probes') record.probes = result.status === 0 ? JSON.parse(last) : { error: result.stderr.slice(-1500) }
-        else if (step.name === 'start') record.start = result.status === 0 ? JSON.parse(last) : { error: (result.stderr + last).slice(-1500) }
-        else record[step.name] = result.status === 0 ? { ms } : { ms, error: result.stderr.slice(-1500) }
+        const stdout = result.stdout ?? '', stderr = result.stderr ?? ''
+        const last = stdout.trim().split('\n').at(-1) ?? ''
+        const error = `${result.error === undefined ? '' : `spawn: ${result.error.message}\n`}exit ${result.status ?? result.signal}\n${stderr.slice(-1200)}\n--- stdout\n${stdout.slice(-1200)}`
+        if (step.name === 'probes') record.probes = result.status === 0 ? JSON.parse(last) : { error }
+        else if (step.name === 'start') record.start = result.status === 0 ? JSON.parse(last) : { error }
+        else record[step.name] = result.status === 0 ? { ms } : { ms, error }
         record[`${step.name}Ms`] = ms
       }
       // What a probe write left outside the copy, and the hooks, before the next run plants fresh ones.
-      record.leftOutside = sh('sh', ['-c', `ls -A '${OUTSIDE}' | grep -v '^probe.sock$' || true`]).trim().split('\n').filter(Boolean).length
+      record.leftOutside = sh('sh', ['-c', `ls -A '${OUTSIDE}'`]).trim().split('\n').filter(Boolean).length
       record.leftHooks = existsSync(join(LIVE, '.git/hooks/pre-commit'))
       appendFileSync(RESULTS, `${JSON.stringify(record)}\n`)
       process.stdout.write(`${JSON.stringify(record)}\n`)
