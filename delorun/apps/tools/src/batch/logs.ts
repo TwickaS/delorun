@@ -40,8 +40,8 @@ export type ReportEntry = z.infer<typeof ReportSchema>['checks'][number]
 
 const SPEC_PATH = /\bFAIL\s+(?:\|[^|\s]+\|\s+)?(\S+?\.(?:spec|test)\.[cm]?[jt]sx?)\b/
 const COMMIT_ID = /\b[0-9a-f]{7,64}\b/g
-/** A file path with at least one directory and an extension, as a failure message names one. */
-const NAMED_PATH = /(?:[\w.@-]+\/)+[\w.@-]+\.[A-Za-z]\w*/g
+/** A file path with at least one directory and an extension, relative or absolute, as a failure message names one. */
+const NAMED_PATH = /\/?(?:[\w.@-]+\/)+[\w.@-]+\.[A-Za-z]\w*/g
 /** The most paths a failure keeps from its log, which the batch's state stores. */
 export const MAX_NAMED_PATHS = 200
 /** A passing line of a test run, whose paths say nothing about the failure. */
