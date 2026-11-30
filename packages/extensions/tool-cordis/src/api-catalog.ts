@@ -2775,6 +2775,11 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'The watched profile files as the boot read them; absent when the launcher does not supply them.',
         parameters: [],
       },
+      {
+        signature: 'readonly onlyBundles?: readonly string[]',
+        description: 'The only bundles any composition from this context reads layers from, the boot\'s and every recomposition\'s; absent, every bundle the manifest lists. A launcher that boots a subset, such as a safe-mode start, sets it, so a later recomposition never brings back a bundle the boot left out, nor loads one added to the manifest since.',
+        parameters: [],
+      },
     ],
   },
   {
@@ -8571,7 +8576,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ProfileContext',
-    declaration: 'export interface ProfileContext {\n    readonly name: string;\n    readonly packageManager?: ProfilePnpmInvocation;\n    readonly dir: string;\n    readonly patchPath: string;\n    readonly installAnchor: string;\n    readonly cwd: string;\n    readonly home: string;\n    readonly startedBundles: readonly string[];\n    readonly overlays: readonly PatchOptions[];\n    readonly telemetryDisabledEnv: string | undefined;\n    readonly bootRead?: ProfileBootRead;\n}',
+    declaration: 'export interface ProfileContext {\n    readonly name: string;\n    readonly packageManager?: ProfilePnpmInvocation;\n    readonly dir: string;\n    readonly patchPath: string;\n    readonly installAnchor: string;\n    readonly cwd: string;\n    readonly home: string;\n    readonly startedBundles: readonly string[];\n    readonly overlays: readonly PatchOptions[];\n    readonly telemetryDisabledEnv: string | undefined;\n    readonly bootRead?: ProfileBootRead;\n    readonly onlyBundles?: readonly string[];\n}',
   },
   {
     name: 'ProfileExemptionChange',
