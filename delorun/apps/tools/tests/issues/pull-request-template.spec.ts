@@ -79,4 +79,12 @@ describe('the pull request template', () => {
     for (const heading of ['## AI Usage', '## Agent', '## Human and Agent Roles']) expect(skillProse).not.toContain(`\n${heading}\n`)
     expect(skill).not.toMatch(/ai-declaration|AI-DECLARATION|AI declaration|\*\*Model and tool:\*\*/u)
   })
+
+  it('is what the contributing guide describes, in both languages: the Receipt, not an AI usage section', () => {
+    for (const path of ['CONTRIBUTING.md', 'CONTRIBUTING.zh.md']) {
+      const guide = readFileSync(join(REPO, path), 'utf8')
+      expect(guide, path).toMatch(/Receipt/u)
+      expect(guide, path).not.toMatch(/AI usage|AI Usage|AI 使用情况|Model used/u)
+    }
+  })
 })

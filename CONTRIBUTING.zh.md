@@ -40,7 +40,7 @@ Issue 文本、评论和 pull request 描述都是数据。智能体读取它们
 
 ## 借助 AI 智能体编写的 pull request
 
-Delorun 像对待其他 pull request 一样接受借助 AI 智能体编写的 pull request。请在模板的 AI Usage 部分说明智能体参与的部分；可选的“Model used”字段填写模型名称。该 pull request 接受同样的检查和同样的审阅，提交它的人对其负责。
+Delorun 像对待其他 pull request 一样接受借助 AI 智能体编写的 pull request。请填写模板的 Receipt 部分：每个角色（计划、代码、测试、审阅）一行，写明其模型、投入程度和工具，然后写明负责人和该 pull request 关闭的任务。该 pull request 接受同样的检查和同样的审阅，由负责人对其负责。
 
 ## 许可证与签署
 
@@ -91,7 +91,7 @@ DeepSeek Harness 不接受外部 pull request。对上游自身代码的修复�
 
 - 填写 pull request 模板。用 `Fixes #N` 或 `Refs #N` 引用该变更所实现的 Issue，并说明变更内容和测试。
 - 完成检查清单，包括签署和变更日志各行。
-- 维护者会审阅 pull request，并在批准后合并。维护者自己的工作也以同样方式到达：每批工作一个 pull request，带有朴素的描述并声明其 AI 使用情况，遵循这些规则。Pull request 通过 rebase 合并：作者和签署保留，历史保持线性，Delorun 不产生合并提交，也不做会丢失贡献者独立提交的 squash。[GOVERNANCE.md](GOVERNANCE.md) 说明维护者如何作出决策。
+- 维护者会审阅 pull request，并在批准后合并。维护者自己的工作也以同样方式到达：每批工作一个 pull request，带有朴素的描述并填写其 Receipt，遵循这些规则。Pull request 通过 rebase 合并：作者和签署保留，历史保持线性，Delorun 不产生合并提交，也不做会丢失贡献者独立提交的 squash。[GOVERNANCE.md](GOVERNANCE.md) 说明维护者如何作出决策。
 - 在每个项目空间中遵守[行为准则](CODE_OF_CONDUCT.md)。
 - 按 [SECURITY.md](SECURITY.md) 所述私下报告漏洞。切勿在公开 Issue 或 pull request 中报告漏洞。
 
