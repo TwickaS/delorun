@@ -198,7 +198,7 @@
       "path": "native/system/packages/entry/src/main.c",
       "class": "security",
       "reason": "Protected home (C1), review of #66: `landlock-run` opens every grant root with `openat2(RESOLVE_NO_SYMLINKS)` instead of `open(O_PATH)`, so a grant path swapped for a symbolic link between the caller's check and the launch fails the run (exit 125, `cannot open rule path`) instead of granting the link's target; the review won a write grant on the home in 1 of 52 races without it. `struct open_how` and the flag are defined locally, as the Landlock UAPI is. Callers must pass resolved paths; sandbox-local does. Stricter only; the CLI contract changes, so the native package family moves to 0.2.0 with a release note (lead decision on #66). Review of #66: takes `struct open_how` and `RESOLVE_NO_SYMLINKS` from <linux/openat2.h> when the toolchain has it and defines them otherwise, guarded. Lead verdict (2026-11-11): kept; grant roots open through openat2 with RESOLVE_NO_SYMLINKS, so a link anywhere in the path stops the command with 125 before it starts; a host whose seccomp blocks openat2 refuses every confined command, which fails closed.",
-      "sha256": "60f97ff555c99990359210167423ec5e2b828ee54055fceb765fa928d7d4675d"
+      "sha256": "0fe8dbd11250dd0702dc19d543bd05e1317e664af60c13a40849602758b70c91"
     },
     {
       "path": "native/system/packages/linux-arm64/package.json",
@@ -3727,6 +3727,18 @@
       "class": "delorun-feature",
       "feature": "build-sandbox",
       "reason": "The one-operation network and process probe `launcher-network.test.js` builds and runs under `landlock-run` (TCP, UDP, SCTP, MPTCP, vsock, netlink sock_diag, io_uring, the i386 entry, abstract sockets, signals). Stage 2 sandbox groundwork under L388 (proto/sandbox-copyback, not merged)."
+    },
+    {
+      "path": "native/system/packages/entry/src/seccomp_policy.h",
+      "class": "security",
+      "reason": "Stage 2 sandbox groundwork under L388 (proto/sandbox-copyback, not merged): the allow-list seccomp policy `landlock-run --seccomp` installs, with tables for x86-64 and arm64. socket() only for AF_UNIX, AF_NETLINK with NETLINK_ROUTE, and TCP over AF_INET and AF_INET6 (UDP with --allow-udp); io_uring, x32 and other-architecture syscalls refused with EACCES. Proposed by the lane; awaits the lead's review.",
+      "sha256": "62a74fa98b7c4e8a9c299027bb07119cec803cdcdac7955de4b89bb7209fd6c5"
+    },
+    {
+      "path": "native/system/test/seccomp-policy.test.c",
+      "class": "delorun-feature",
+      "feature": "build-sandbox",
+      "reason": "Checks `seccomp_policy.h`'s program for x86-64 and arm64 with a classic-BPF interpreter on any host, so the arm64 table is tested where no arm64 kernel runs. Stage 2 sandbox groundwork under L388 (proto/sandbox-copyback, not merged)."
     }
   ],
   "retired": []

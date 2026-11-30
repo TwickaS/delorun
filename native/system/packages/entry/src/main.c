@@ -23,6 +23,9 @@
  *                       an older kernel fails closed
  *   --scope             scope abstract Unix sockets and signals to the sandbox (ABI 6); an older kernel runs with a
  *                       stderr notice that they stay open
+ *   --seccomp           install the allow-list seccomp filter of seccomp_policy.h (UDP, other socket families and
+ *                       protocols, io_uring and foreign-architecture syscalls refused)
+ *   --allow-udp         with --seccomp, allow UDP sockets (a fetch needs DNS)
  *
  * `--ro` grants read+execute beneath the path; `--rw` grants full filesystem
  * access beneath the path. Everything else is denied (Landlock is an
@@ -53,6 +56,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/prctl.h>
+#include "seccomp_policy.h"
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -81,6 +85,11 @@ struct landlock_net_port_attr {
 #define LL_NET_CONNECT_TCP (UINT64_C(1) << 1)
 #define LL_SCOPE_ABSTRACT_UNIX_SOCKET (UINT64_C(1) << 0) /* ABI 6 */
 #define LL_SCOPE_SIGNAL               (UINT64_C(1) << 1)
+
+#ifndef PR_SET_SECCOMP
+#define PR_SET_SECCOMP 22
+#endif
+#define SECCOMP_MODE_FILTER_VALUE 2
 
 struct landlock_path_beneath_attr {
   uint64_t allowed_access;
@@ -194,6 +203,8 @@ struct cli {
   size_t bind_count;
   int no_tcp;
   int scope;
+  int seccomp;
+  int allow_udp;
 };
 
 /* A TCP port: decimal, 1 to 65535, nothing else. */
@@ -258,6 +269,12 @@ static int parse(int argc, char **argv, struct cli *cli) {
     } else if (strcmp(arg, "--scope") == 0) {
       cli->scope = 1;
       index += 1;
+    } else if (strcmp(arg, "--seccomp") == 0) {
+      cli->seccomp = 1;
+      index += 1;
+    } else if (strcmp(arg, "--allow-udp") == 0) {
+      cli->allow_udp = 1;
+      index += 1;
     } else if (strcmp(arg, "--") == 0) {
       cli->command = &argv[index + 1];
       break;
@@ -267,6 +284,9 @@ static int parse(int argc, char **argv, struct cli *cli) {
   }
   if (!cli->probe && (cli->command == NULL || cli->command[0] == NULL)) {
     return fail_usage("missing `-- <argv>...` command", NULL);
+  }
+  if (cli->allow_udp && !cli->seccomp) {
+    return fail_usage("--allow-udp needs --seccomp", NULL);
   }
   return 0;
 }
@@ -307,6 +327,23 @@ static int add_rule(int ruleset_fd, const char *path, uint64_t access) {
   }
   close(path_fd);
   return 0;
+}
+
+/* Install the allow-list seccomp filter for this build's architecture; no_new_privs is already set. */
+static int install_seccomp(int allow_udp) {
+#ifdef SP_ARCH_NATIVE
+  struct sock_filter program[SP_MAX];
+  size_t length = sp_build(SP_ARCH_NATIVE, allow_udp, program);
+  if (length == 0) return fail("seccomp policy error", "the program did not assemble");
+  struct sock_fprog fprog = { .len = (unsigned short)length, .filter = program };
+  if (prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER_VALUE, &fprog, 0, 0) != 0) {
+    return fail("seccomp filter error", strerror(errno));
+  }
+  return 0;
+#else
+  (void)allow_udp;
+  return fail("seccomp policy error", "no policy for this architecture");
+#endif
 }
 
 /*
@@ -381,6 +418,7 @@ static int restrict_self(const struct cli *cli, int *partial) {
     return fail("landlock ruleset error", strerror(errno));
   }
   close(ruleset_fd);
+  if (cli->seccomp) return install_seccomp(cli->allow_udp);
   return 0;
 }
 

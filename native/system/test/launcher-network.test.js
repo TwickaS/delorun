@@ -1,7 +1,7 @@
 /**
  * The launcher's network options against the real kernel (stage 2 `sandbox` groundwork under L388,
- * proto/sandbox-copyback): Landlock TCP port rules (ABI 4) and abstract-socket and signal scoping (ABI 6). Every
- * case runs `test/fixtures/net-probe.c` under the launcher and reads its verdict.
+ * proto/sandbox-copyback): Landlock TCP port rules (ABI 4), abstract-socket and signal scoping (ABI 6), and the
+ * allow-list seccomp filter. Every case runs `test/fixtures/net-probe.c` under the launcher and reads its verdict.
  *
  * It re-runs itself inside `unshare -rn` (its own user and network namespace, loopback only), so every listener and
  * connection stays off the host's network. Skips when that namespace or the launcher is unavailable, unless
@@ -83,12 +83,13 @@ const is = async (flags, op, arg, want) => {
   assert.equal(got, want, `${flags.join(' ') || '(no network options)'} ${op} ${arg ?? ''}`);
 };
 
-// Usage: the new options refuse bad input before any restriction.
+// Usage: the new options refuse bad input before any restriction, and --allow-udp means nothing without the filter.
 for (const args of [['--connect-port', '0', '--', 'true'], ['--connect-port', '65536', '--', 'true'], ['--bind-port', 'x', '--', 'true'], ['--connect-port']]) {
   const result = usage(args);
   assert.equal(result.status, 125, args.join(' '));
   assert.match(result.stderr, /^landlock-run: usage error: --(connect|bind)-port requires a port from 1 to 65535/);
 }
+assert.match(usage(['--allow-udp', '--', 'true']).stderr, /usage error: --allow-udp needs --seccomp/);
 
 // No network option: unchanged behaviour, the network is not governed.
 await is([], 'connect', OTHER_PORT, 'allowed');
@@ -107,6 +108,28 @@ if (abi >= 4) {
   const result = usage(['--ro', '/', '--no-tcp', '--', 'true']);
   assert.equal(result.status, 125);
   assert.match(result.stderr, /TCP port rules need Landlock ABI 4/);
+}
+
+const filter = ['--seccomp'];
+await is(filter, 'connect', ALLOWED_PORT, 'allowed');
+await is(filter, 'udp', OTHER_PORT, 'denied:EACCES');
+await is(filter, 'sctp', OTHER_PORT, 'denied:EACCES');
+await is(filter, 'mptcp', OTHER_PORT, 'denied:EACCES');
+await is(filter, 'vsock', undefined, 'denied:EACCES');
+await is(filter, 'netlink-diag', undefined, 'denied:EACCES');
+await is(filter, 'io-uring', undefined, 'denied:EACCES');
+if (arch === 'x64') await is(filter, 'i386', undefined, 'denied:EACCES');
+await is([...filter, '--allow-udp'], 'udp', OTHER_PORT, 'allowed');
+await is([...filter, '--allow-udp'], 'sctp', OTHER_PORT, 'denied:EACCES');
+
+// The fetch's profile from L388: TCP 443 only, UDP for DNS, scoped. 443 has no listener here, so a connect that
+// passes the sandbox is refused by the empty port (ECONNREFUSED), not by the sandbox (EACCES).
+if (abi >= 4) {
+  const fetch = ['--connect-port', '443', '--seccomp', '--allow-udp', '--scope'];
+  await is(fetch, 'connect', 443, 'denied:ECONNREFUSED');
+  await is(fetch, 'connect', ALLOWED_PORT, 'denied:EACCES');
+  await is(fetch, 'udp', OTHER_PORT, 'allowed');
+  await is(fetch, 'mptcp', OTHER_PORT, 'denied:EACCES');
 }
 
 if (abi >= 6) {

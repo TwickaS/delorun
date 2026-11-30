@@ -18,6 +18,8 @@ landlock-run --probe
   - `--connect-port <n>` / `--bind-port <n>` (repeatable, 1 to 65535): allow TCP connect or bind to that port. Either one makes every other TCP connect and bind refused (`EACCES`).
   - `--no-tcp`: govern TCP with only the listed ports (none when none are listed). Landlock's TCP rules need ABI 4; on an older kernel the launcher exits `125` with `TCP port rules need Landlock ABI 4` rather than run with the network open.
   - `--scope`: scope abstract Unix sockets and signals to the sandbox (ABI 6): a connect to an abstract socket made outside, or a signal to a process outside, is refused (`EPERM`). On an older kernel the run proceeds with one stderr notice that they are not scoped.
+  - `--seccomp`: install the allow-list filter of `packages/entry/src/seccomp_policy.h` after the ruleset. `socket()` is allowed for `AF_UNIX`, `AF_NETLINK` with `NETLINK_ROUTE`, and TCP over `AF_INET`/`AF_INET6`. `io_uring_setup`, `io_uring_enter`, `io_uring_register`, x32 and other-architecture syscalls are refused, as is every other socket family, type and protocol. Refusals return `EACCES`. The filter exists for x86-64 and arm64; elsewhere `--seccomp` exits `125`.
+  - `--allow-udp`: with `--seccomp`, also allow UDP sockets. Without `--seccomp` it is a usage error.
 - `--`: mandatory separator; everything after it is the command argv, exec'd via `execvp` with the launcher's environment unchanged.
 - `--probe`: mutually exclusive with grants and a command.
 - No other flags, no environment-variable inputs.
