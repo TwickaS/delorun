@@ -217,6 +217,8 @@ export const RUN_ENTRIES = {
   updateJournal: 'update.json',
   /** How the last update or rollback of the studio or terminal ended, until the person dismisses it (C19, "The outcome record"). */
   updateResult: 'update-result.json',
+  /** The chats a restart paused, which the next Host marks for continuation and removes (C19, "The restart"). */
+  suspendedChats: 'suspended-chats.json',
   /** The update check's record (C3, "Update check"). */
   updateCheck: 'update-check.json',
   /** The verified release notes of the update check's newest release (C3, "Update check"). */

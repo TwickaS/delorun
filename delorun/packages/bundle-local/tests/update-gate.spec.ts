@@ -5,7 +5,7 @@
  * provides no service.
  */
 import { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import type { Agent, ModelSelection, PreStepDecision } from '@deepseek-ai/dsh-agent'
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
 import { createUserMessage, LlmAdapter, ToolCallId, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
@@ -174,6 +174,20 @@ describe('the update gate\'s start hold', () => {
     expect(reached).toEqual([1])
     expect(endings()).toEqual([{ kind: 'completed' }])
     ctx.delorunTurnGate.release()
+  })
+
+  it('holds a later step until the release too, as when a turn a restart suspended continues on the new Host', async () => {
+    const { ctx, agent } = await setup(true, true)
+    const entered = vi.fn((): Promise<PreStepDecision> => Promise.resolve({ kind: 'enter', messages: [] }))
+    const modelSelection: ModelSelection = { provider: 'mock', model: 'mock' }
+    const step = ctx.waterfall('agent/pre-step', { agent, messages: [], turn: 1, step: 2, signal: new AbortController().signal, modelSelection }, entered)
+    await new Promise(resolve => setImmediate(resolve))
+    await new Promise(resolve => setImmediate(resolve))
+    expect(entered).not.toHaveBeenCalled()
+
+    ctx.delorunTurnGate.release()
+    await expect(step).resolves.toEqual({ kind: 'enter', messages: [] })
+    expect(entered).toHaveBeenCalledOnce()
   })
 
   it('refuses a turn still waiting when the plugin stops, and never asks the model', async () => {

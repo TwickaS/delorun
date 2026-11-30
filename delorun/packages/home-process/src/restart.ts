@@ -9,7 +9,9 @@
  * phase but `committed` (which it never reads further or writes), and while another restart runs.
  *
  * The order: `waiting` holds the gate (new turns are refused, as an update's `waiting` refuses them), cancels the
- * running chats when asked, and waits for none to run within its bound; `starting` stops the Host, starts the
+ * running chats when asked, or with `resumeChats` pauses them at safe points and writes them to the profile's
+ * `suspended-chats.json` for the next Host (L385), and waits for none to run within its bound; a wait that ends
+ * without a new Host continues the paused chats in this one; `starting` stops the Host, starts the
  * successor and holds it to H1 to H5 with no plugin named, against this Host's own failed rows, rows and sandbox
  * protection, so any plugin the successor disables at boot beyond those already disabled fails it. On `ready` the lock
  * goes to the successor and this process ends. On any failure the successor's process group is killed, this process's
@@ -19,9 +21,12 @@
  * @module @delorun/home-process/restart
  */
 import { randomBytes } from 'node:crypto'
+import { rm } from 'node:fs/promises'
+import { join } from 'node:path'
 import { brandString } from '@deepseek-ai/dsh-brand'
-import type { RuntimeVersion, StartId } from '@delorun/contract-home-layout'
+import { RUN_ENTRIES, type RuntimeVersion, type StartId } from '@delorun/contract-home-layout'
 import type { HomeProcessState } from '@delorun/contract-home-process'
+import { runDirectory, writeProtectedFile } from '@delorun/home'
 import type { DelorunLogger } from '@delorun/logs'
 import { HomeProcessError } from './errors.ts'
 import type { HandoverLine, Successor } from './handover.ts'
@@ -85,6 +90,21 @@ export interface RestartRequest {
   readonly stopChats: boolean
   /** The longest wait for running chats, in seconds, and the bound of the Host's stop. */
   readonly drainTimeoutS: number
+  /**
+   * Pause running top-level turns at their next safe point and continue them on the new Host, instead of waiting for
+   * them to end (L385). Helpers and background jobs are still waited for. Ignored with {@link stopChats}.
+   */
+  readonly resumeChats?: boolean
+}
+
+/**
+ * @param home - the Delorun home.
+ * @param profile - the profile.
+ * @returns the path of the profile's record of the chats a restart suspended, which the next Host reads, marks and
+ *   removes before its first row mounts.
+ */
+export function suspendedChatsPath(home: string, profile: string): string {
+  return join(runDirectory(home, profile), RUN_ENTRIES.suspendedChats)
 }
 
 /** How a restart ended. */
@@ -288,12 +308,23 @@ export class Restart implements RestartControl {
     const { logger } = this.subject
     const runtime = this.subject.running
     let release: (() => void) | undefined
+    let recorded: readonly string[] = []
     try {
       logger.info('restart: waiting for running chats', { data: { runtime, chats: this.runningChats(), stopChats: request.stopChats } })
       this.subject.setState('waiting')
       const gate = this.subject.chats()
       release = gate?.hold()
-      const ended = gate === undefined ? undefined : await this.drain(gate, request, cancellation)
+      const { ended, suspended } = gate === undefined ? { ended: undefined, suspended: [] } : await this.drain(gate, request, cancellation)
+      if (suspended.length > 0) {
+        // A wait that ends without a new Host continues the suspended chats in this one; otherwise the record carries
+        // them to the next Host, which this process boots whatever the restart's outcome.
+        if (ended !== undefined || cancellation.aborted) await this.continueHere(gate, suspended)
+        else {
+          recorded = suspended
+          await writeProtectedFile(suspendedChatsPath(this.subject.home, this.subject.profile), JSON.stringify(suspended))
+          logger.info('restart: suspended running chats at safe points', { data: { chats: suspended.length } })
+        }
+      }
       // A cancel that came once the wait had ended still counts: nothing has stopped yet.
       if (ended === 'cancelled' || cancellation.aborted) {
         this.end('running', { kind: 'idle' }, release)
@@ -343,6 +374,7 @@ export class Restart implements RestartControl {
       // An unexpected failure before the Host stopped: the Host still runs, so the restart ends with nothing changed.
       if (this.subject.state() === 'waiting') {
         logger.error('restart: stopped before the switch', { err: error })
+        if (recorded.length > 0) await this.continueHere(this.subject.chats(), recorded)
         return this.fail('host', FAILURE_WORDS.host, undefined, release)
       }
       throw error
@@ -355,21 +387,41 @@ export class Restart implements RestartControl {
    * Wait until no chat runs while new turns are refused.
    * @returns undefined once none runs, or why the wait ended first.
    */
-  private async drain(gate: ChatGate, request: RestartRequest, cancellation: AbortSignal): Promise<'cancelled' | 'timeout' | undefined> {
+  private async drain(gate: ChatGate, request: RestartRequest, cancellation: AbortSignal): Promise<{ readonly ended: 'cancelled' | 'timeout' | undefined, readonly suspended: readonly string[] }> {
     const timeout = new AbortController()
     const timer = setTimeout(() => { timeout.abort(new WaitEnded('timeout')) }, request.drainTimeoutS * 1000)
     const signal = AbortSignal.any([cancellation, timeout.signal])
+    let suspended: readonly string[] = []
     try {
       if (request.stopChats) await gate.cancelAll()
+      else if (request.resumeChats === true) suspended = await gate.suspendAll?.(signal) ?? []
       while (gate.running() > 0) await gate.idle(signal)
       if (signal.aborted) throw signal.reason as Error
-      return undefined
+      return { ended: undefined, suspended }
     } catch (error) {
-      if (error instanceof WaitEnded) return error.reason
+      if (error instanceof WaitEnded) return { ended: error.reason, suspended }
+      if (suspended.length > 0) await this.continueHere(gate, suspended)
       throw error
     } finally {
       clearTimeout(timer)
     }
+  }
+
+  /**
+   * Continue in the running Host the chats this restart suspended, once their record is gone: a record that cannot be
+   * removed leaves them to the next Host, so no turn continues twice.
+   * @param gate - the running Host's chats.
+   * @param ids - the suspended chats.
+   */
+  private async continueHere(gate: ChatGate | undefined, ids: readonly string[]): Promise<void> {
+    const { logger } = this.subject
+    try {
+      await rm(suspendedChatsPath(this.subject.home, this.subject.profile), { force: true })
+    } catch (error) {
+      logger.error('restart: the suspended chats\' record could not be removed; the next start continues them', { err: error })
+      return
+    }
+    await gate?.resumeSuspended?.(ids).catch((error: unknown) => { logger.error('restart: the suspended chats did not continue', { err: error }) })
   }
 
   /**

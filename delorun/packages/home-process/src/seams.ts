@@ -346,6 +346,18 @@ export interface ChatGate {
    * @returns when the cancellation has been requested; {@link idle} reports when they have ended.
    */
   cancelAll(): Promise<void>
+  /**
+   * Pause every running top-level turn at its next safe point (a step boundary, or a step whose open tool calls all
+   * wait for the person) and stop it there with the turn left open (L385). Helpers are not suspended.
+   * @param signal - stops the wait.
+   * @returns the ids of the suspended chats; undefined when the Host attached no suspender.
+   */
+  suspendAll?(signal: AbortSignal): Promise<readonly string[] | undefined>
+  /**
+   * Continue suspended chats in this Host, after a restart that ended without a new Host.
+   * @param ids - the chats.
+   */
+  resumeSuspended?(ids: readonly string[]): Promise<void>
 }
 
 /**
