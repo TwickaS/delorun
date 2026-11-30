@@ -46,7 +46,7 @@ A running board of friction met while working in this harness and this repositor
 
 **What it cost.** The check fails on a security fix that has no C16 switch to register, because the fix must hold in the parity composition too.
 
-**What to do instead.** Review the hunk, then record it with `node_modules/.bin/tsx delorun/apps/tools/src/ledger-record.ts --non-model-visible-hunk <path>:<line> --reason "<one line>"`, which adds its digest to the file's security entry under `nonModelVisibleHunks` and exits 3 for the lead's verdict; `parity-switches` then passes that exact hunk and fails again when it changes ([tools README](../../apps/tools/README.md)). A skip of `parity-switches` or of `tests:fork` needs the lead's authorisation for that push and is never available for the trunk.
+**What to do instead.** Nothing, since the retirement below: `parity-switches` no longer runs, and `ledger-record.ts` no longer records hunks ([tools README](../../apps/tools/README.md)). A skip of `tests:fork` needs the lead's authorisation for that push and is never available for the trunk.
 
 **Status:** `fixed`: retired with `parity-switches` and the ledger's hunk records (#162).
 
