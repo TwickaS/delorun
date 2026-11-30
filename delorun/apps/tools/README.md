@@ -146,15 +146,29 @@ The command is `node_modules/.bin/tsx delorun/apps/tools/src/translate-docs.ts [
 
 ## Workflows
 
-This repository keeps three workflows in [`.github/workflows`](../../../.github/workflows) and removes every other workflow upstream wrote: each needs DeepSeek's secrets, runners or accounts, builds or publishes a release, or deploys a site. [`src/opening/workflows.ts`](src/opening/workflows.ts) lists each kept and removed workflow with its reason, and a workflow in neither list fails the check until someone classifies it. `node delorun/apps/tools/src/opening/workflows.ts --repo <checkout> --apply` deletes the removed files and drops every job of `ci.yml` except `node-24`, `node-24-lint` and `all-checks-passed`. Nothing here enables a workflow: GitHub runs one only when the repository's Actions settings allow it, and that setting is the owner's.
+This repository keeps four workflows in [`.github/workflows`](../../../.github/workflows) and removes every other workflow upstream wrote: each needs DeepSeek's secrets, runners or accounts, builds or publishes a release, or deploys a site. [`src/opening/workflows.ts`](src/opening/workflows.ts) lists each kept and removed workflow with its reason, and a workflow in neither list fails the check until someone classifies it. `node delorun/apps/tools/src/opening/workflows.ts --repo <checkout> --apply` deletes the removed files and drops every job of `ci.yml` except `node-24`, `node-24-lint` and `all-checks-passed`. Nothing here enables a workflow: GitHub runs one only when the repository's Actions settings allow it, and that setting is the owner's.
 
 | Workflow | Triggers | Needs DeepSeek secrets or infrastructure | What it checks |
 |---|---|---|---|
 | [`gates.yml`](../../../.github/workflows/gates.yml) | `pull_request`, `push` to `main` | None; GitHub-hosted runner | Delorun's gates, as [the gates](#the-gates) describe |
 | [`expected-filenames.yml`](../../../.github/workflows/expected-filenames.yml) | `pull_request`, by path | None; GitHub-hosted runner | No tracked file name contains "golden" |
 | [`ci.yml`](../../../.github/workflows/ci.yml) | `pull_request` | None needed. Upstream's runner labels apply only in upstream's repository (see the note below) | `node-24` runs upstream's static gates, `node-24-lint` its lint and duplication checks, and `all-checks-passed` is the one verdict that waits for both |
+| [`checks.yml`](../../../.github/workflows/checks.yml) | `pull_request` to `main`, from a branch of this repository only | None; the project's self-hosted Linux runner (see below) | `checks / merge` runs `run-checks.ts --changed --base origin/main --tier merge` at the pull request's head and uploads the run's report |
 
 `ci.yml` needs no secret, so it is kept. Each job keeps upstream's runner expression as the branch that applies in upstream's repository, where DeepSeek's runner labels such as `dsh-ubuntu-24-04-16core` stay in use. Every other repository runs the job on `ubuntu-latest`, so this repository never waits for a DeepSeek runner. The ledger's `.github/**` path rule covers the file. [`scripts/ci-workflow.spec.ts`](../../../scripts/ci-workflow.spec.ts) pins the three jobs, their runner routing and their temporary-storage and pnpm settings.
+
+`checks.yml` runs this repository's code on a machine the project runs, so the job's own `if` skips a pull request whose branch lives in a fork before any step reaches the runner; the trigger is `pull_request`, never `pull_request_target`. The token can only read the repository, the workflow reads no secret, the checkout keeps no credential, and every action is pinned by its full commit sha. GitHub sets `CI`, which turns off the pass cache and the tree-pass records, so every run runs every check its plan selects, and builds the runtime bundles itself when they are missing. A newer push to the same pull request cancels the older run. [`tests/opening-workflows.spec.ts`](tests/opening-workflows.spec.ts) parses the file and pins each of these settings.
+
+The runner carries the labels `self-hosted`, `linux`, `x64` and `delorun`, and needs:
+
+- Node at the version in [`toolchain.json`](../release/toolchain.json), pnpm at the `packageManager` version in the root `package.json`, and git, on the runner's `PATH`; the job stops at once if either version differs.
+- An account that holds no release key, signing key or deployment credential, since the job runs any branch of this repository.
+- A systemd user session for that account, kept running without a login. Without it the run goes ahead with no memory ceiling, and the job warns.
+- The account's own rootless Docker daemon, not membership of the `docker` group, for the Docker lane, the journey and the runtime closure. The job uses `DOCKER_HOST` from the runner's environment, or else the rootless default socket, `unix://$XDG_RUNTIME_DIR/docker.sock`, and stops if that daemon is not rootless.
+- Playwright's browsers in the account's cache, for the web lane. Without Docker or the browsers the merge tier fails rather than passing without those checks.
+- Disk for the pnpm store, the browsers, the Docker images and the check logs under the account. The checkout is cleaned before every run, so the install comes from the store each time.
+
+The checks queue keeps its slots per account, so the runner runs under the same account as the other check runs on its machine: each run then waits in the same queue for its slots, memory and disk-heavy place like any other run, and the runner's environment carries the same `DELORUN_CHECKS_*` budget settings as that account's shells. The install is the one step outside the queue, since the queue's own code needs it. The job's timeout, 180 minutes, is above the longest merge-tier run with time to wait in the queue. Switching Actions on, registering the runner, requiring approval for pull requests from forks and requiring `checks / merge` on `main` are the repository's settings, which are the owner's.
 
 ## Task issues
 

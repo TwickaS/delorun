@@ -17,6 +17,7 @@ export const KEPT: Readonly<Record<string, string>> = {
   'gates.yml': "Delorun's own check gates; free hosted runner, no secrets.",
   'expected-filenames.yml': 'Cheap filename check; free hosted runner, no secrets.',
   'ci.yml': 'Static analysis and lint jobs only; the coverage, benchmark, consumer and compatibility jobs are removed (see KEPT_CI_JOBS).',
+  'checks.yml': "Delorun's check runner at the merge tier on the project's self-hosted Linux runner; pull requests from this repository only, no secrets, read-only token.",
 }
 
 /** Jobs of `ci.yml` that stay. */
