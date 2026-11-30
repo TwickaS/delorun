@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { namesPath, narrow, suspectsFor, suspectsOf, type LaneFacts, type TrialResult } from '../../src/batch/attribute.ts'
+import { namedPaths } from '../../src/batch/logs.ts'
 import type { FailedCheck } from '../../src/batch/state.ts'
 
 /**
@@ -49,6 +50,12 @@ describe('suspectsFor', () => {
     expect(suspectsFor(failure('gates:dco', { commits: ['bbbb222'], paths: ['/home/x/delorun/apps/a/src/a.ts'] }), lanes)).toEqual(['a', 'b'])
     // A state recorded before paths were read names none.
     expect(suspectsFor(failure('docs-site'), lanes)).toEqual(['docs'])
+  })
+
+  it('makes a root file\'s lane a suspect only for an absolute path the log names', () => {
+    const root: LaneFacts = { name: 'root', selected: [], commits: ['eeee5555eeee'], paths: ['package.json'] }
+    expect(suspectsFor(failure('tests:fork', { paths: namedPaths('Error reading /work/wt/package.json') }), [root])).toEqual(['root'])
+    expect(suspectsFor(failure('tests:fork', { paths: namedPaths('Error reading packages/x/package.json') }), [root])).toEqual([])
   })
 
   it('matches a named path as the same file at a directory boundary', () => {
