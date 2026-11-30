@@ -636,6 +636,8 @@ describe('starting a set-up home with the real profile runner', { timeout: 180_0
     readonly runner?: string
     readonly confined?: ConfinementAttempt
     readonly unconfined?: ConfinementAttempt
+    readonly reconcileHeld?: boolean
+    readonly rootUnloadedWhileReloadHeld?: boolean
   }
 
   /** What the workspace command of `--probe-confinement` reports. */
@@ -721,10 +723,13 @@ describe('starting a set-up home with the real profile runner', { timeout: 180_0
     expect(existsSync(join(delorunHome, 'run', 'default', 'sandbox.patch.yml'))).toBe(false)
   })
 
-  it('refuses to start when delorun-privacy fails to import, while the bundle\'s privacy rows still apply', () => {
+  /**
+   * Set the home up and link `@delorun/bundle-local` as an install whose Host half throws on import: the same manifest,
+   * patch and client, a broken lib/index.js. It lies inside this checkout, the Delorun packages directory, since a copy
+   * elsewhere is refused before boot as a stand-in.
+   */
+  function setUpWithBrokenPrivacyBundle(): void {
     expect(delorun(['setup', '--yes']).status).toBe(EXIT.ok)
-    // The bundle as an install whose Host half throws on import: the same manifest, patch and client, a broken lib/index.js.
-    // It lies inside this checkout, the Delorun packages directory, since a copy elsewhere is refused before boot as a stand-in.
     const cache = join(delorunPackagesRoot(), 'node_modules', '.cache')
     mkdirSync(cache, { recursive: true })
     const broken = mkdtempSync(join(cache, 'delorun-bundle-local-broken-'))
@@ -737,6 +742,10 @@ describe('starting a set-up home with the real profile runner', { timeout: 180_0
     const link = join(delorunHome, 'profiles', 'default', 'node_modules', LOCAL_BUNDLE)
     rmSync(link)
     symlinkSync(broken, link, 'junction')
+  }
+
+  it('refuses to start when delorun-privacy fails to import, while the bundle\'s privacy rows still apply', () => {
+    setUpWithBrokenPrivacyBundle()
     const refused = startDriver()
     expect(refused.status).toBe(1)
     expect(refused.report.outcome).toBe('refused')
@@ -745,6 +754,21 @@ describe('starting a set-up home with the real profile runner', { timeout: 180_0
     expect(refused.stderr).toContain('forced import failure')
     expect(refused.report.sessionLogEnabled).toBe(false)
     // The install queue's record is written at boot too, before the refusal.
+    expect(readdirSync(join(delorunHome, 'run', 'default')).sort()).toEqual(['changes-boot.json', 'installs.json'])
+  })
+
+  it('disposes a refused Host only after the hot reload\'s running recomposition, so the refusal is reported and no teardown deadlocks', () => {
+    setUpWithBrokenPrivacyBundle()
+    // The watchers' first recomposition waits on the driver's gate while the refused Host's dispose starts (#205).
+    const refused = startDriver('--hold-first-reconcile')
+    expect(refused.report.reconcileHeld).toBe(true)
+    // A dispose that started during the recomposition never settled, and the start reported a Host that did not stop.
+    expect(refused.report.message).not.toContain('did not stop')
+    // The dispose waited in the reload's queue: the root did not start to unload while the recomposition was held.
+    expect(refused.report.rootUnloadedWhileReloadHeld).toBe(false)
+    expect(refused.status).toBe(1)
+    expect(refused.report.outcome).toBe('refused')
+    expect(refused.report.message).toContain('so Delorun stopped:\n  delorun-privacy (@delorun/bundle-local) failed to import')
     expect(readdirSync(join(delorunHome, 'run', 'default')).sort()).toEqual(['changes-boot.json', 'installs.json'])
   })
 })
