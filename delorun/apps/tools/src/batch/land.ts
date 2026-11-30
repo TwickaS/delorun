@@ -14,7 +14,8 @@
  * 4. The pull request is squash-merged at that head (`--match-head-commit`), with the subject and body from
  *    `<messages>/<number>.txt`, which the integrator writes: the first line is the subject and the text after the first
  *    blank line the body. The tool never writes a message itself.
- * 5. The trunk's tree must then equal the candidate's tree after the lane.
+ * 5. The trunk's tree must then equal the candidate's tree after the lane. The trunk decides, not `gh`'s exit status:
+ *    GitHub can make the squash commit, fail the call and leave the pull request open.
  *
  * Every pull request, which must target the trunk, and every message is found before anything changes. The landing
  * stops at the first refusal or mismatch. Each push and each merge is recorded before it is asked for, and each merge
@@ -178,6 +179,8 @@ export function landPullRequests(plan: LandingPlan, deps: LandingDeps, steps: La
       if (merging?.kind === 'merging') {
         const seen = view(merging.pr)
         if (seen.state === 'MERGED' && seen.headRefOid === merging.head) return { lane, application, kind: 'finish' as const, pr: merging.pr, head: merging.head }
+        // GitHub can make the squash commit, fail the call and leave the pull request open: the trunk says it merged.
+        if (treeOf(trunkNow()) === treeOf(application.after)) return { lane, application, kind: 'finish' as const, pr: merging.pr, head: merging.head }
       }
       const branch = branchOf(lane.name, plan.remote)
       const open = json(ListedSchema, ['pr', 'list', '--head', branch, '--state', 'open', '--json', 'number,headRefName,headRefOid,baseRefName']).filter(pr => pr.headRefName === branch)
@@ -261,7 +264,15 @@ export function landPullRequests(plan: LandingPlan, deps: LandingDeps, steps: La
       if (now !== trunk) stop(beside(now))
       deps.say(`delorun batch: squash-merging ${pr} at ${head.slice(0, 12)}`)
       steps.record(`land:${lane.name}:merging`, { kind: 'merging', lane: lane.name, pr: entry.pr, head })
-      gh(['pr', 'merge', String(entry.pr), '--squash', '--match-head-commit', head, '--subject', entry.message.subject, '--body', entry.message.body])
+      const merge = deps.ports.gh(['pr', 'merge', String(entry.pr), '--squash', '--match-head-commit', head, '--subject', entry.message.subject, '--body', entry.message.body])
+      if (merge.status !== 0) {
+        // GitHub can make the squash commit and still fail the call, leaving the pull request open: the trunk, not the exit
+        // status, says whether the merge was made, so the landing goes on when the trunk holds the lane's tree.
+        const failure = `gh pr merge exited ${String(merge.status)}: ${(merge.stderr.trim().split('\n')[0] ?? '').replace(/\.$/, '')}`
+        const after = trunkNow()
+        if (treeOf(after) !== treeOf(application.after)) stop(`${pr}: ${failure}; ${plan.remote}/${plan.trunk} at ${after.slice(0, 12)} does not hold its tree, so it did not merge`)
+        deps.say(`delorun batch: ${pr}: ${failure}, but ${plan.remote}/${plan.trunk} holds the candidate's tree after it; going on (close the pull request by hand if GitHub left it open)`)
+      }
       confirm(lane.name, entry.pr, head, application)
     }
     return { kind: 'landed', commit: trunkNow() }

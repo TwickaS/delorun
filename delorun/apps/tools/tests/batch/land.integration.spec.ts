@@ -5,7 +5,8 @@
  * conflict, set the lane aside; a lane built on an earlier one drops the earlier lane's commit, by id or as an equal patch,
  * while a lane's own repeated change, and a change the trunk made and reverted, replay; `--land-prs` squash-merges the pull requests in order, pointing a conflicting one's branch
  * at the candidate's tree (predicted with the clone's merge drivers off, or reported conflicting by GitHub), stops at a missing message, a pull request for another branch, a moved lane or a trunk that moved
- * beside the batch, and resumes after an interrupted push or merge without repeating it.
+ * beside the batch, and resumes after an interrupted push or merge without repeating it; the trunk, not a failed merge
+ * call, says whether a pull request merged.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -383,6 +384,38 @@ describe('landing as pull requests', () => {
     const dir = messages([11, 12])
     expect(() => runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', dir]), { github: { fake: github, remote: sandbox.remote } })).toThrow('interrupted')
     expect(github.merges).toHaveLength(1)
+    const { code, state } = runIn(sandbox, { kind: 'resume', id: ID }, { github: { fake: github, remote: sandbox.remote } }, 1)
+    expect(code).toBe(0)
+    expect(state.steps['land:lane/a:merged']).toMatchObject({ kind: 'merged', pr: 11 })
+    expect(github.merges).toHaveLength(2)
+    expect(state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
+  })
+
+  it('goes on when a merge call fails but the trunk holds the lane\'s tree, and stops when it does not', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    // GitHub makes the squash commit, fails the call and leaves the pull request open.
+    const github: FakeGitHub = { ...openPulls(sandbox), failAfterMerge: true, leaveOpen: true }
+    const { code, state, said } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(code).toBe(0)
+    expect(state.outcome).toEqual({ kind: 'landed', commit: sandbox.trunk() })
+    expect(github.merges).toHaveLength(2)
+    expect(said.some(line => line.includes('#11: gh pr merge exited 1: GraphQL: Something went wrong') && line.includes('going on'))).toBe(true)
+  })
+
+  it('stops when a merge call fails and the trunk does not hold the lane\'s tree', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const before = sandbox.trunk()
+    const github: FakeGitHub = { ...openPulls(sandbox), refuseMerge: true }
+    const { state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', messages([11, 12])]), { github: { fake: github, remote: sandbox.remote } })
+    expect(state.outcome).toMatchObject({ kind: 'land-stopped', merged: [] })
+    expect(state.outcome?.kind === 'land-stopped' ? state.outcome.detail : '').toContain(`#11: gh pr merge exited 1: GraphQL: Base branch was modified. Review and try the merge again; origin/main at ${before.slice(0, 12)} does not hold its tree, so it did not merge`)
+  })
+
+  it('confirms by the trunk on resume a merge GitHub made but left open', { timeout: TIMEOUT }, () => {
+    const { sandbox } = withPair()
+    const github: FakeGitHub = { ...openPulls(sandbox), interruptAfterMerge: true, leaveOpen: true }
+    const dir = messages([11, 12])
+    expect(() => runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-prs', dir]), { github: { fake: github, remote: sandbox.remote } })).toThrow('interrupted')
     const { code, state } = runIn(sandbox, { kind: 'resume', id: ID }, { github: { fake: github, remote: sandbox.remote } }, 1)
     expect(code).toBe(0)
     expect(state.steps['land:lane/a:merged']).toMatchObject({ kind: 'merged', pr: 11 })

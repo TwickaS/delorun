@@ -222,6 +222,12 @@ export interface FakeGitHub {
   readonly beforeList?: () => void
   /** Throw once after a merge is made, as an interruption before the batch records it would. */
   interruptAfterMerge?: boolean
+  /** Make the squash commit, then fail the call, once, as GitHub's API sometimes does. */
+  failAfterMerge?: boolean
+  /** Fail every merge call without merging. */
+  readonly refuseMerge?: boolean
+  /** Leave a merged pull request open, as GitHub did when it failed a merge call it had made. */
+  readonly leaveOpen?: boolean
   /** Heads GitHub reports conflicting and will not merge, whatever git's merge of them gives. */
   readonly conflictingAt?: readonly string[]
 }
@@ -269,12 +275,17 @@ function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[
   github.merges.push([...args])
   const at = args[args.indexOf('--match-head-commit') + 1] ?? ''
   if (at !== head(pull)) return { status: 1, stdout: '', stderr: 'GraphQL: Head branch was modified. Review and try the merge again.' }
+  if (github.refuseMerge === true) return { status: 1, stdout: '', stderr: 'GraphQL: Base branch was modified. Review and try the merge again.' }
   const result = merged(at)
   if (result.status !== 0) return { status: 1, stdout: '', stderr: 'GraphQL: Pull Request is not mergeable' }
   const message = `${args[args.indexOf('--subject') + 1] ?? ''}\n\n${args[args.indexOf('--body') + 1] ?? ''}`
   const commit = execFileSync('git', ['commit-tree', result.tree, '-p', 'main', '-m', message], { cwd: remote, env: { ...gitEnv(), GIT_AUTHOR_NAME: 'GitHub', GIT_AUTHOR_EMAIL: 'noreply@github.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' }, encoding: 'utf8', timeout: 30_000 }).trim()
   inRemote(remote, ['update-ref', 'refs/heads/main', commit])
-  pull.state = 'MERGED'
+  if (github.leaveOpen !== true) pull.state = 'MERGED'
+  if (github.failAfterMerge === true) {
+    github.failAfterMerge = false
+    return { status: 1, stdout: '', stderr: 'GraphQL: Something went wrong while executing your query.' }
+  }
   if (github.interruptAfterMerge === true) {
     github.interruptAfterMerge = false
     throw new Error('interrupted')
