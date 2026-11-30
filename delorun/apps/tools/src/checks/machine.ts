@@ -51,10 +51,6 @@ export function runMemoryBytes(memoryBytes: number): number {
   return Math.max(MIN_RUN_BYTES, memoryBytes - headroomBytes(memoryBytes))
 }
 
-/** Memory a fork-suite worker holds at its peak: the whole fork suite peaked at 6.4 GiB with 17 workers. */
-const FORK_WORKER_BYTES = 0.5 * GIB
-/** Memory an upstream-suite worker holds at its peak, measured at about 0.7 GiB at 12 workers. */
-const UPSTREAM_WORKER_BYTES = GIB
 /** Memory kept for the compilers and generators that run beside the fork suite. */
 const COMPILERS_BYTES = 3 * GIB
 
@@ -72,12 +68,13 @@ export interface Workers {
  * {@link COMPILERS_BYTES}.
  * @param cpus - the CPU count.
  * @param memoryBytes - the run's memory ceiling.
+ * @param workerBytes - the memory one worker holds at its peak, from `budgets.json`: `tests:fork`'s and `tests:upstream-changed`'s per-worker figures.
  * @returns at least one worker each.
  */
-export function workerCounts(cpus: number, memoryBytes: number): Workers {
+export function workerCounts(cpus: number, memoryBytes: number, workerBytes: Workers): Workers {
   return {
-    fork: Math.max(1, Math.min(cpus - 2, Math.floor((memoryBytes - COMPILERS_BYTES) / FORK_WORKER_BYTES))),
-    upstream: Math.max(1, Math.min(cpus - 1, Math.floor(memoryBytes / UPSTREAM_WORKER_BYTES))),
+    fork: Math.max(1, Math.min(cpus - 2, Math.floor((memoryBytes - COMPILERS_BYTES) / workerBytes.fork))),
+    upstream: Math.max(1, Math.min(cpus - 1, Math.floor(memoryBytes / workerBytes.upstream))),
   }
 }
 

@@ -83,14 +83,14 @@ describe('the catalog', () => {
   })
 
   it('gives the fork suite its memory per worker, and the changed-upstream lane its own worker cap', () => {
-    expect(CHECKS.find(check => check.id === 'tests:fork')?.memoryBytes).toBe(12 * 0.5 * GIB)
-    expect(CHECKS.find(check => check.id === 'tests:fork:integration')).toMatchObject({ cpus: FORK_INTEGRATION_WORKERS, memoryBytes: FORK_INTEGRATION_WORKERS * GIB })
+    expect(CHECKS.find(check => check.id === 'tests:fork')?.memoryBytes).toBe(Math.round(12 * 0.7 * GIB))
+    expect(CHECKS.find(check => check.id === 'tests:fork:integration')).toMatchObject({ cpus: FORK_INTEGRATION_WORKERS, memoryBytes: Math.round(FORK_INTEGRATION_WORKERS * 0.95 * GIB) })
     expect(CHECKS.find(check => check.id === 'tests:upstream-changed')).toMatchObject({ cpus: 8, command: [expect.stringContaining('vitest'), 'run', '--config', 'vitest.config.ts', '--maxWorkers=8', '--passWithNoTests'] })
     expect(CHECKS.find(check => check.id === 'tests:snapshots')).toMatchObject({ command: ['pnpm', 'run', '--silent', 'test:snapshot'], environment: { DSH_SNAPSHOT_MAX_CONCURRENCY: '5' }, cpus: 5, exclusive: true })
   })
 
   it('budgets each check by its id, then its id family, then its group, and fails a check with no budget at all', () => {
-    expect(CHECKS.find(check => check.id === 'typecheck:upstream')?.budget).toEqual({ memoryGiB: 2.5 })
+    expect(CHECKS.find(check => check.id === 'typecheck:upstream')?.budget).toEqual({ memoryGiB: 9.25 })
     expect(CHECKS.find(check => check.id === 'typecheck:delorun:control')?.budget).toEqual({ memoryGiB: 1 })
     const grouped = catalog(TREE, { ...HOST, gates: [gate('secrets')] })
     expect(grouped.find(check => check.id === 'secrets')?.budget).toEqual({ memoryGiB: 0.5 })
@@ -222,7 +222,7 @@ describe('selection', () => {
 
   it('runs the moved-clock check only when --only names it, after the builds, on at most 8 workers', () => {
     const check = CHECKS.find(candidate => candidate.id === 'tests:moved-clock')
-    expect(check).toMatchObject({ group: 'tests', tiers: [], needs: ['generate:native'], cpus: 8, command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/checks/moved-clock.ts', '--workers=8'], budget: { memoryGiB: 0.5, perWorker: true } })
+    expect(check).toMatchObject({ group: 'tests', tiers: [], needs: ['generate:native'], cpus: 8, command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/checks/moved-clock.ts', '--workers=8'], budget: { memoryGiB: 0.8, perWorker: true } })
     expect(catalog(TREE, { ...HOST, workers: { ...HOST.workers, fork: 3 } }).find(candidate => candidate.id === 'tests:moved-clock')?.command.at(-1)).toBe('--workers=3')
     expect(ids(select(CHECKS, TREE, NONE))).not.toContain('tests:moved-clock')
     expect(ids(select(CHECKS, TREE, { ...NONE, changed: { base: 'main', paths: ['delorun/packages/update/tests/rollback.spec.ts'] } }))).not.toContain('tests:moved-clock')
@@ -549,10 +549,15 @@ describe('the Docker lane', () => {
     expect(gateFailure({ id: 'x', outcome: 'passed', seconds: 0 }, 'merge')).toBe(false)
   })
 
-  it('fails the merge tier for a merge-only check too large for the run\'s memory, and leaves other checks declined without failing', async () => {
+  it('fails the merge tier for any check too large for the run\'s memory, merge-only or not, and no other tier', async () => {
     const huge = (extra: Partial<Planned>): Planned => ({ id: 'huge', group: 'tests', title: 'huge', cwd: '', command: [process.execPath, '-e', ''], needs: [], cpus: 1, memoryBytes: 5000, tiers: ['changed'], budget: { memoryGiB: 0.001 }, reason: 'test', ...extra })
     const { results } = await runDeclined([huge({ id: 'merge-only', mergeOnly: true }), huge({ id: 'plain' })])
-    expect(results.map(result => [result.id, result.outcome, result.unrun])).toEqual([['merge-only', 'declined', true], ['plain', 'declined', undefined]])
+    expect(results.map(result => [result.id, result.outcome, result.unrun])).toEqual([['merge-only', 'declined', true], ['plain', 'declined', true]])
+    // A merge tier that passed without a selected check would let a commit reach the trunk untested; a lane's own run
+    // reports the decline and goes on.
+    expect(results.map(result => gateFailure(result, 'merge'))).toEqual([true, true])
+    expect(results.map(result => gateFailure(result, undefined))).toEqual([true, true])
+    expect(results.map(result => gateFailure(result, 'lane'))).toEqual([false, false])
   })
 })
 
@@ -583,6 +588,14 @@ describe('the journey', () => {
     expect(journey?.command).toEqual(['node_modules/.bin/vitest', 'run', '--config', 'delorun/vitest.docker.config.ts', '--reporter=verbose'])
     expect(journey?.inputs).toEqual(expect.arrayContaining(['delorun/**', 'packages/**']))
     expect(journey?.memoryBytes).toBe(Math.round(BUDGETS.checks['journey']!.memoryGiB * GIB))
+  })
+
+  it('is, like every exclusive check, needed by no other check, so starting exclusive checks last costs a run no time', () => {
+    const tree: ForkTree = { ...journeyTree, packages: journeyTree.packages.map(pkg => pkg.name === '@delorun/providers' ? { ...pkg, dockerSpecs: true } : pkg) }
+    const all = catalog(tree, { ...HOST, staleRuntime: ['apps/cli'], staleDelorunBuilds: [{ name: '@delorun/plugin-trash', reason: 'older' }] })
+    const exclusive = new Set(all.filter(each => each.exclusive === true).map(each => each.id))
+    expect([...exclusive]).toEqual(expect.arrayContaining(['journey', 'tests:closure', 'tests:snapshots']))
+    expect(all.filter(each => each.needs.some(need => exclusive.has(need))).map(each => each.id)).toEqual([])
   })
 
   it('waits for the builds a stale tree needs, since it releases the tree\'s built artifacts', () => {
@@ -780,9 +793,12 @@ describe('the machine budget', () => {
   })
 
   it('sizes the fork suite by the CPUs less two and the memory left beside the compilers, and the changed-upstream lane by its CPUs and memory', () => {
-    expect(workerCounts(22, 13 * GIB)).toEqual({ fork: 20, upstream: 13 })
-    expect(workerCounts(4, 13 * GIB)).toEqual({ fork: 2, upstream: 3 })
-    expect(workerCounts(64, 4 * GIB)).toEqual({ fork: 2, upstream: 4 })
+    const perWorker = { fork: 0.5 * GIB, upstream: GIB }
+    expect(workerCounts(22, 13 * GIB, perWorker)).toEqual({ fork: 20, upstream: 13 })
+    expect(workerCounts(4, 13 * GIB, perWorker)).toEqual({ fork: 2, upstream: 3 })
+    expect(workerCounts(64, 4 * GIB, perWorker)).toEqual({ fork: 2, upstream: 4 })
+    // budgets.json's figures: 0.7 GiB a fork worker, 1.7 GiB an upstream one.
+    expect(workerCounts(22, 13 * GIB, { fork: BUDGETS.checks['tests:fork']!.memoryGiB * GIB, upstream: BUDGETS.checks['tests:upstream-changed']!.memoryGiB * GIB })).toEqual({ fork: 14, upstream: 7 })
   })
 
   it('lowers the machine\'s CPUs and memory to the cgroup\'s limits, which nproc and free do not report', () => {
@@ -918,14 +934,16 @@ describe('the runner', () => {
     const order: string[] = []
     const plan = [
       check('journey', 'setTimeout(() => {}, 300)', [], { exclusive: true, memoryBytes: 600 }),
+      check('closure', 'setTimeout(() => {}, 100)', [], { exclusive: true, memoryBytes: 400 }),
       check('lint', 'setTimeout(() => {}, 100)', [], { memoryBytes: 1050 }),
     ]
     const needs: Array<{ readonly after: string, readonly memoryBytes: number }> = []
     const ended = givingBack(plan, 0, need => { needs.push({ after: order.at(-1) ?? '', memoryBytes: need.memoryBytes }) })
-    // The critical path ranks the long exclusive check first; it still starts after the short one.
-    await runPlan(plan, { root: process.cwd(), env: process.env, logDir, cpus: 4, memoryBytes: 2048, bail: false, priority: new Map([['journey', 1000], ['lint', 100]]), report: event => { order.push(`${event.kind}:${event.check.id}`); if (event.kind === 'end') ended(event.check.id) } })
-    expect(order).toEqual(['start:lint', 'end:lint', 'start:journey', 'end:journey'])
-    expect(needs).toEqual([{ after: 'end:lint', memoryBytes: 600 }])
+    // The critical path ranks the long exclusive check first; it still starts after the short one, and the exclusive checks
+    // start in priority order: closure, ranked higher here, before journey.
+    await runPlan(plan, { root: process.cwd(), env: process.env, logDir, cpus: 4, memoryBytes: 2048, bail: false, priority: new Map([['closure', 2000], ['journey', 1000], ['lint', 100]]), report: event => { order.push(`${event.kind}:${event.check.id}`); if (event.kind === 'end') ended(event.check.id) } })
+    expect(order).toEqual(['start:lint', 'end:lint', 'start:closure', 'end:closure', 'start:journey', 'end:journey'])
+    expect(needs).toEqual([{ after: 'end:lint', memoryBytes: 600 }, { after: 'end:closure', memoryBytes: 600 }])
   })
 
   it('keeps memory inside the ceiling, runs an exclusive check alone, and declines one that cannot fit, failing nothing', async () => {

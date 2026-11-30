@@ -64,7 +64,7 @@ import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } 
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBase, rangeBaseOverridden, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
 import { catalog, criticalPath, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
-import { checksToRun, fitToGrant, givingBack, runDemand, withoutIdleNeeds } from './checks/demand.ts'
+import { checksToRun, fitRun, givingBack, runDemand, withoutIdleNeeds } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
 import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotGrant } from './checks/slots.ts'
@@ -101,6 +101,18 @@ const BudgetsFile = z.strictObject({
 })
 
 const durationsSchema = z.record(z.string(), z.number())
+
+/**
+ * A per-worker check's memory per worker, which sizes its runner's worker count.
+ * @param budgets - the parsed `budgets.json`.
+ * @param id - the check's id.
+ * @returns the figure in GiB.
+ */
+function workerGiB(budgets: Budgets, id: string): number {
+  const entry = budgets.checks[id]
+  if (entry?.perWorker !== true) throw new Error(`run-checks: budgets.json has no per-worker figure for ${id}`)
+  return entry.memoryGiB
+}
 
 function lines(text: string): string[] {
   return text.split('\n').filter(line => line.length > 0)
@@ -597,12 +609,12 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     for (const line of describeSlots(readSlots(nodeSlotHost(text => process.stderr.write(text)), privateSlotPaths(tmpdir(), process.getuid?.() ?? -1), () => readPressure(name => readFileSync(name, 'utf8'))), budgetNow, Date.now(), budgetOrigin(budget, memory, cpus, env))) console.log(line)
     return 0
   }
-  const workers = workerCounts(cpus, memory)
+  const budgets: Budgets = BudgetsFile.parse(JSON.parse(readFileSync(new URL('./checks/budgets.json', import.meta.url), 'utf8')))
+  const workers = workerCounts(cpus, memory, { fork: workerGiB(budgets, 'tests:fork') * GIB, upstream: workerGiB(budgets, 'tests:upstream-changed') * GIB })
   const forkWorkers = values.workers === undefined ? workers.fork : Number(values.workers)
   if (!Number.isSafeInteger(forkWorkers) || forkWorkers < 1) throw new Error(`--workers must be a positive integer, got ${String(values.workers)}`)
   const rangeRef = rangeBase(env)
   const tree = readTree(root)
-  const budgets: Budgets = BudgetsFile.parse(JSON.parse(readFileSync(new URL('./checks/budgets.json', import.meta.url), 'utf8')))
   const checks = catalog(tree, { workers: { ...workers, fork: forkWorkers }, cacheDir: CACHE_DIR, budgets, staleRuntime: staleRuntime(root, tree.upstream), staleDelorunBuilds: staleDelorunBuilds(tree.packages, { exists: path => existsSync(join(root, path)), newestOutput: dir => newestFile(join(root, dir, 'lib'), true), newestSource: dir => newestFile(join(root, dir, 'src'), false) }), gates: gatesFor(rangeRef) })
   // A name that selects or skips nothing would turn a typo into a pass, so the run stops before any check starts.
   const unknown = unknownSelectors(checks, [...list(values.only), ...list(values.skip)])
@@ -715,10 +727,12 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   plan = withoutIdleNeeds(plan, checksToRun(plan, cache))
   const running = checksToRun(plan, cache)
   const slotBudget = machineBudget(cpus, memory, env, diskRotational(tmpdir()))
+  // Temporary files on a memory file system take memory from the run's budget, so the run asks for their cap on top.
+  const place = scratchPlace(env, { tmpdir: tmpdir(), statfs: statfsOf })
   const inherited = grantFromEnv(env[GRANT_ENV])
   let grant: SlotGrant | undefined = inherited
   if (!light && !preflight && inherited === undefined && running.length > 0 && !isLightPlan(running)) {
-    const demand = runDemand(running, slotBudget, gatePriority(env, pushInput !== undefined && pushesTrunk(pushInput)), `${relative(dirname(root), root)}: ${running.map(check => check.id).slice(0, 6).join(', ')}${running.length > 6 ? ', ...' : ''}`)
+    const demand = runDemand(running, slotBudget, gatePriority(env, pushInput !== undefined && pushesTrunk(pushInput)), `${relative(dirname(root), root)}: ${running.map(check => check.id).slice(0, 6).join(', ')}${running.length > 6 ? ', ...' : ''}`, place.capBytes)
     grant = await takeSlots(nodeSlotHost(line => process.stderr.write(line)), privateSlotPaths(tmpdir(), process.getuid?.() ?? -1), slotBudget, { ...demand, cwd: process.cwd() }, () => readPressure(name => readFileSync(name, 'utf8')))
   }
   // The process whose `held-<pid>.json` records the grant: this one when it took the grant, or the parent that re-executed it.
@@ -728,12 +742,11 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     const child = spawnSync(command, args, { stdio: [pushInput === undefined ? 'inherit' : 'pipe', 'inherit', 'inherit'], env: { ...env, [IN_SCOPE]: '1', ...grant === undefined ? {} : { [GRANT_ENV]: grantToEnv(holder === undefined ? grant : { ...grant, holder }) } }, ...pushInput === undefined ? {} : { input: pushInput } })
     return child.status ?? 1
   }
-  // A granted run fits its test runners to its slots and schedules its checks inside its share of the memory.
-  if (grant !== undefined) plan = fitToGrant(plan, grant.slots)
   const runCpus = grant?.slots ?? cpus
-  // Temporary files on a memory file system take memory from the run's budget.
-  const place = scratchPlace(env, { tmpdir: tmpdir(), statfs: statfsOf })
-  const runMemory = Math.max(GIB, (grant === undefined ? memory : Math.min(memory, grant.memoryBytes)) - place.capBytes)
+  // A granted run fits its test runners to its slots and its memory, and schedules its checks inside that share.
+  const fitted = fitRun(plan, grant, memory, place.capBytes)
+  plan = [...fitted.plan]
+  const runMemory = fitted.memoryBytes
   const ioAtStart = ioPressure(name => readFileSync(name, 'utf8'))
   // A gate that ran while this run waited for the lock may have recorded the tree, so the record is read again here.
   const startState = treeRecordsOn ? treeState(root, rangeRef) : undefined

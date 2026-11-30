@@ -77,15 +77,34 @@ export function withoutIdleNeeds<T extends Check & { readonly reason: string }>(
   return kept.map(check => check.needs.some(need => dropped.has(need)) ? { ...check, needs: check.needs.filter(need => !dropped.has(need)) } : check)
 }
 
+/** The command-line options by which a test runner takes its worker count: Vitest's, and the moved-clock runner's. */
+const WORKER_OPTIONS = ['--maxWorkers=', '--workers='] as const
+
+/**
+ * The option by which a check's runner takes its worker count, when its command has one.
+ * @param check - the check.
+ * @returns the option and its place in the command, or undefined.
+ */
+function workerOption(check: Check): { readonly option: string, readonly at: number } | undefined {
+  for (const [at, arg] of check.command.entries()) {
+    const option = WORKER_OPTIONS.find(each => arg.startsWith(each))
+    if (option !== undefined) return { option, at }
+  }
+  return undefined
+}
+
 /**
  * The memory a check is counted at when a run asks for slots: its own figure, and for a runner that scales with its workers
  * the figure at the fewest workers a run may be granted, which is also how the run's ceiling is measured. A runner's memory
- * follows the grant (`fitToGrant`), so counting it at its widest would understate what the ceiling can hold.
+ * follows the grant (`fitToGrant`), so counting it at its widest would understate what the ceiling can hold. A check
+ * budgeted per worker whose command takes no worker count, as the snapshot suite's, runs at its full size whatever the
+ * grant, so it counts at that. Rounded up, as the catalogue rounds, so the ceiling holds the fitted runner exactly.
  * @param check - the check.
  * @returns the bytes.
  */
 function demandMemoryOf(check: Check): number {
-  return check.budget.perWorker === true ? check.budget.memoryGiB * GIB * Math.min(check.cpus, MIN_RUN_SLOTS) : check.memoryBytes
+  if (check.budget.perWorker !== true || workerOption(check) === undefined) return check.memoryBytes
+  return Math.ceil(check.budget.memoryGiB * GIB * Math.min(check.cpus, MIN_RUN_SLOTS))
 }
 
 /**
@@ -115,32 +134,55 @@ export function concurrencyWithin(checks: readonly Check[], memoryBytes: number)
  * @param budget - the machine's budget, whose memory per slot sets the run's share.
  * @param priority - 0 for a push to the trunk, otherwise 1.
  * @param label - what the run is, for `--queue`.
+ * @param scratchBytes - the cap of temporary files on a memory file system, which the run's ceiling leaves out (`fitRun`), so the run asks for it on top.
  * @returns the demand.
  */
-export function runDemand(running: readonly Check[], budget: SlotBudget, priority: 0 | 1, label: string): SlotDemand {
-  const memoryBytes = Math.max(...running.map(demandMemoryOf))
-  const want = Math.max(1, Math.min(budget.slots, concurrencyWithin(running, memoryBytes)))
+export function runDemand(running: readonly Check[], budget: SlotBudget, priority: 0 | 1, label: string, scratchBytes = 0): SlotDemand {
+  const checksBytes = Math.max(...running.map(demandMemoryOf))
+  const memoryBytes = checksBytes + scratchBytes
+  const want = Math.max(1, Math.min(budget.slots, concurrencyWithin(running, checksBytes)))
   const min = Math.min(want, MIN_RUN_SLOTS)
   return { want, min, memoryBytes, disk: running.some(diskHeavy), priority, label }
 }
 
 /**
- * A plan fitted to a grant: a test runner whose `--maxWorkers` exceeds the slots it may use runs with that many workers,
+ * A plan fitted to a grant: a test runner whose worker count exceeds the slots it may use runs with that many workers,
  * and its CPUs and per-worker memory follow. A runner keeps two slots for the compilers beside it when the grant has more
- * than eight.
+ * than eight. A runner budgeted per worker also runs with no more workers than the run's memory ceiling holds, so it is
+ * never declined for a size the grant gave it: its figure at the fewest workers is what set the ceiling.
  * @param plan - the plan.
  * @param slots - the granted slots.
+ * @param memoryBytes - the run's memory ceiling.
  * @returns the plan, with the workers of each test runner at most the grant allows.
  */
-export function fitToGrant<T extends Check>(plan: readonly T[], slots: number): T[] {
-  const allowed = Math.max(1, slots > 8 ? slots - COMPILER_SLOTS : slots)
+export function fitToGrant<T extends Check>(plan: readonly T[], slots: number, memoryBytes: number): T[] {
+  const bySlots = Math.max(1, slots > 8 ? slots - COMPILER_SLOTS : slots)
   return plan.map((check) => {
-    const at = check.command.findIndex(arg => arg.startsWith('--maxWorkers='))
-    const workers = Number(check.command[at]?.slice('--maxWorkers='.length))
-    if (at < 0 || workers <= allowed) return check
-    const command = check.command.map((arg, index) => index === at ? `--maxWorkers=${String(allowed)}` : arg)
-    return { ...check, command, cpus: Math.min(check.cpus, allowed), memoryBytes: check.budget.perWorker === true ? Math.round(check.budget.memoryGiB * GIB * allowed) : check.memoryBytes }
+    const found = workerOption(check)
+    if (found === undefined) return check
+    const { option, at } = found
+    const workers = Number(check.command[at]?.slice(option.length))
+    const perWorkerBytes = check.budget.perWorker === true ? check.budget.memoryGiB * GIB : undefined
+    const allowed = perWorkerBytes === undefined ? bySlots : Math.max(1, Math.min(bySlots, Math.floor(memoryBytes / perWorkerBytes)))
+    if (workers <= allowed) return check
+    const command = check.command.map((arg, index) => index === at ? `${option}${String(allowed)}` : arg)
+    return { ...check, command, cpus: Math.min(check.cpus, allowed), memoryBytes: perWorkerBytes === undefined ? check.memoryBytes : Math.round(perWorkerBytes * allowed) }
   })
+}
+
+/**
+ * A run's memory ceiling and its plan fitted to it: the machine's memory, or the grant's when the queue granted one, less
+ * the cap of temporary files on a memory file system, at least 1 GiB; and with a grant, the test runners fitted to its slots
+ * and to that ceiling, not to the raw grant, so no runner is fitted larger than the run can hold.
+ * @param plan - the plan.
+ * @param grant - the queue's grant, or undefined for a run that took none.
+ * @param memoryBytes - the machine's memory ceiling.
+ * @param scratchBytes - the cap of temporary files on a memory file system, or 0.
+ * @returns the fitted plan and the ceiling in bytes.
+ */
+export function fitRun<T extends Check>(plan: readonly T[], grant: { readonly slots: number, readonly memoryBytes: number } | undefined, memoryBytes: number, scratchBytes: number): { readonly plan: readonly T[], readonly memoryBytes: number } {
+  const ceiling = Math.max(GIB, (grant === undefined ? memoryBytes : Math.min(memoryBytes, grant.memoryBytes)) - scratchBytes)
+  return { plan: grant === undefined ? plan : fitToGrant(plan, grant.slots, ceiling), memoryBytes: ceiling }
 }
 
 /**

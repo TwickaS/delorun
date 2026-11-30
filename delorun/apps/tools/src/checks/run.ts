@@ -28,8 +28,9 @@ export function failing(outcome: Outcome): boolean {
 }
 
 /**
- * Whether a result fails a run of a tier: a failed check, and in the merge tier a merge-only check this host could not run
+ * Whether a result fails a run of a tier: a failed check, and in the merge tier a check that was selected but never ran
  * (`Result.unrun`), because only the merge tier's pass lets a commit reach the trunk and it passes nothing it did not run.
+ * A check the run should leave out is named in `--skip`, which keeps it out of the plan.
  * @param result - one check's result.
  * @param tier - the run's gate tier; absent (the full gate) counts as the merge tier.
  * @returns true when the run fails.
@@ -70,11 +71,14 @@ export interface Result {
   readonly cached?: boolean
   /** Where the stored pass that served the result was kept: this worktree or the machine-wide store. */
   readonly cacheSource?: PassSource
-  /** The resident memory of its process group at its peak, sampled every half second. */
+  /** The resident memory of its processes at their peak ({@link checkResidentBytes}), sampled every half second; containers it starts are not included. */
   readonly peakBytes?: number
   /** Whether the kernel's out-of-memory killer stopped one of its processes. */
   readonly oomKilled?: boolean
-  /** True when a merge-only check was declined for a limit of this host and never ran; {@link gateFailure} fails the merge tier for it. */
+  /**
+   * True when a selected check never ran: a merge-only check declined for a limit of this host, or any check larger than the
+   * run's memory ceiling; {@link gateFailure} fails the merge tier for it.
+   */
   readonly unrun?: true
   /** For a unitised suite: how many packages it covered, how many ran, and how many stored passes served. */
   readonly units?: UnitCounts
@@ -158,32 +162,76 @@ function gib(bytes: number): string {
 
 const PAGE_BYTES = 4096
 
+/** One process, as `/proc/<pid>/stat` describes it. */
+export interface ProcessSample {
+  readonly pid: number
+  readonly ppid: number
+  /** Its process group. */
+  readonly pgrp: number
+  /** When it started, in clock ticks after boot, which tells a process from a later one given the same pid. */
+  readonly start: number
+  /** Its resident memory, in bytes. */
+  readonly residentBytes: number
+}
+
 /**
- * The resident memory of every process in a process group, from `/proc`.
- * @param group - the group's id, its leader's pid.
- * @returns the sum in bytes, or 0 where `/proc` cannot be read.
+ * Every process the system lists, from `/proc`.
+ * @returns the processes, or none where `/proc` cannot be read.
  */
-export function groupResidentBytes(group: number): number {
-  let total = 0
+export function readProcesses(): ProcessSample[] {
   let entries: string[]
   try {
     entries = readdirSync('/proc')
   } catch (error) {
     // Not Linux: no sample.
-    if (error instanceof Error) return 0
+    if (error instanceof Error) return []
     throw error
   }
+  const processes: ProcessSample[] = []
   for (const entry of entries) {
     if (!/^\d+$/.test(entry)) continue
     try {
-      // Fields after the command's closing parenthesis: state, ppid, pgrp, ... rss is the 22nd after it.
+      // Fields after the command's closing parenthesis: state, ppid, pgrp, ... starttime is the 20th after it, rss the 22nd.
       const stat = readFileSync(`/proc/${entry}/stat`, 'utf8')
       const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ')
-      if (Number(fields[2]) === group) total += Number(fields[21]) * PAGE_BYTES
+      processes.push({ pid: Number(entry), ppid: Number(fields[1]), pgrp: Number(fields[2]), start: Number(fields[19]), residentBytes: Number(fields[21]) * PAGE_BYTES })
     } catch (error) {
       // The process exited between the listing and the read.
       void error
     }
+  }
+  return processes
+}
+
+/**
+ * The resident memory of a check: its process, every member of its process group, every descendant of either, and every
+ * process an earlier sample counted that is still running. The process group alone misses most of a check's memory,
+ * because `pnpm run` starts each script in a process group of its own; a descendant that outlives its parent is
+ * adopted by another process and stays counted through `known`. Containers the check starts run under the container
+ * engine and are not counted here; the check's budget carries them.
+ * @param root - the check's process, which leads its process group.
+ * @param processes - every process now, from {@link readProcesses}.
+ * @param known - each process counted so far, pid to start time; updated with the processes this sample counts.
+ * @returns the sum in bytes.
+ */
+export function checkResidentBytes(root: number, processes: readonly ProcessSample[], known: Map<number, number>): number {
+  const children = new Map<number, ProcessSample[]>()
+  for (const each of processes) {
+    const siblings = children.get(each.ppid)
+    if (siblings === undefined) children.set(each.ppid, [each])
+    else siblings.push(each)
+  }
+  const counted = new Map<number, ProcessSample>()
+  const pending = processes.filter(each => each.pid === root || each.pgrp === root || known.get(each.pid) === each.start)
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    if (counted.has(next.pid)) continue
+    counted.set(next.pid, next)
+    pending.push(...children.get(next.pid) ?? [])
+  }
+  let total = 0
+  for (const each of counted.values()) {
+    known.set(each.pid, each.start)
+    total += each.residentBytes
   }
   return total
 }
@@ -223,7 +271,9 @@ export async function runPlan(plan: readonly WithUnits<Planned>[], options: RunO
 
   // Every other ready check starts before an exclusive one. An exclusive check runs alone whenever it starts, so the run
   // takes about as long, but the checks that would wait behind it end first, and while it runs the run's remaining need
-  // (`remainingNeed` in demand.ts) is its own figure, which lets the run give the rest of its grant back.
+  // (`remainingNeed` in demand.ts) is its own figure, which lets the run give the rest of its grant back. No check needs an
+  // exclusive one (a catalogue spec holds it); one that did would wait for every other check before it, then the exclusive
+  // check, instead of running beside the others.
   const ordered = [...plan].sort((a, b) => Number(a.exclusive === true) - Number(b.exclusive === true) || (options.priority?.get(b.id) ?? 0) - (options.priority?.get(a.id) ?? 0))
   try {
     await new Promise<void>((resolve, reject) => {
@@ -253,7 +303,7 @@ export async function runPlan(plan: readonly WithUnits<Planned>[], options: RunO
           continue
         }
         if (check.memoryBytes > options.memoryBytes) {
-          finish(check, { id: check.id, outcome: 'declined', seconds: 0, detail: `it needs ${gib(check.memoryBytes)} and the run's ceiling is ${gib(options.memoryBytes)}; run it on a bigger host`, ...check.mergeOnly === true ? { unrun: true } : {} })
+          finish(check, { id: check.id, outcome: 'declined', seconds: 0, detail: `it needs ${gib(check.memoryBytes)} and the run's ceiling is ${gib(options.memoryBytes)}; run it on a bigger host`, unrun: true })
           continue
         }
         if (unmet.length > 0) continue
@@ -294,7 +344,8 @@ export async function runPlan(plan: readonly WithUnits<Planned>[], options: RunO
       if (check.exclusive === true) alone = true
       const oomBefore = options.oomKills?.()
       let peakBytes = 0
-      const sampler = setInterval(() => { peakBytes = Math.max(peakBytes, child.pid === undefined ? 0 : groupResidentBytes(child.pid)) }, 500)
+      const known = new Map<number, number>()
+      const sampler = setInterval(() => { peakBytes = Math.max(peakBytes, child.pid === undefined ? 0 : checkResidentBytes(child.pid, readProcesses(), known)) }, 500)
       options.report({ kind: 'start', check })
       child.stdout.pipe(out, { end: false })
       child.stderr.pipe(out, { end: false })

@@ -54,7 +54,7 @@ export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>): boole
 
 /** One check's budget from `budgets.json`. */
 export interface BudgetEntry {
-  /** Resident memory at the check's peak, in GiB; multiplied by its CPUs when `perWorker` is set. */
+  /** Unreclaimable memory at the check's peak (anonymous, shared and kernel, with the containers it starts), in GiB; multiplied by its CPUs when `perWorker` is set. */
   readonly memoryGiB: number
   readonly perWorker?: boolean | undefined
   /** Run with no other check beside it. */
@@ -95,7 +95,7 @@ export interface Check {
   readonly tiers: readonly Tier[]
   /** The CPUs it keeps busy, which the runner budgets. */
   readonly cpus: number
-  /** Its resident memory at its peak, in bytes, which the runner budgets against the run's ceiling. */
+  /** Its memory at its peak, in bytes, as `BudgetEntry.memoryGiB` counts it, which the runner budgets against the run's ceiling. */
   readonly memoryBytes: number
   /** Run with no other check beside it. */
   readonly exclusive?: boolean
@@ -1063,8 +1063,10 @@ function narrowed(check: Check, selection: Selection, paths: readonly string[], 
 /**
  * How long each check's longest chain of dependents takes, from the last
  * run's durations: the check's own time plus the longest chain that waits for
- * it. The runner starts the longest chains first, so a check that gates a
- * long suite, or is one, does not wait behind short ones.
+ * it. The runner starts the longest chains first among the non-exclusive
+ * checks, then among the exclusive ones, which start after every other ready
+ * check; so a check that gates a long suite, or is one, does not wait behind
+ * short ones of its kind.
  * @param plan - the checks.
  * @param seconds - the last run's durations by id; a check without one counts one second.
  * @returns the chain time by id.
