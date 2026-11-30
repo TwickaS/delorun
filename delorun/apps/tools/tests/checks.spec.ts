@@ -852,7 +852,7 @@ describe('the machine budget', () => {
   })
 
   it('hands checks none of the variables that steer the runner, which the pass cache does not key', () => {
-    const env = checkEnvironment({ PATH: '/usr/bin', DELORUN_TIER: 'merge', DELORUN_GATE_PRIORITY: 'trunk', DELORUN_FULL_GATE: '1', DELORUN_PUSH_SKIP: 'tests', DELORUN_CHECKS_SCOPE: '1', DELORUN_DOCKER_SPECS: '1' }, '/dev/shm/run')
+    const env = checkEnvironment({ PATH: '/usr/bin', DELORUN_TIER: 'merge', DELORUN_GATE_PRIORITY: 'trunk', DELORUN_FULL_GATE: '1', DELORUN_PUSH_SKIP: 'tests', DELORUN_CHECKS_SCOPE: '1', DELORUN_CHECKS_GRANT: '4:8589934592:0', DELORUN_SLOTS: '4', DELORUN_DOCKER_SPECS: '1' }, '/dev/shm/run')
     expect(Object.keys(env).filter(name => name.startsWith('DELORUN_'))).toEqual(['DELORUN_DOCKER_SPECS'])
   })
 

@@ -18,7 +18,7 @@
  */
 import type { PassCache } from './cache.ts'
 import { WORKER_OPTIONS, type Check } from './plan.ts'
-import type { SlotBudget, SlotDemand, SlotNeed } from './slots.ts'
+import type { SlotBudget, SlotDemand, SlotGrant, SlotNeed } from './slots.ts'
 import { isForkSuite, type WithUnits } from './units.ts'
 
 const GIB = 1024 ** 3
@@ -165,6 +165,33 @@ export function fitToGrant<T extends Check>(plan: readonly T[], slots: number, m
     const command = check.command.map((arg, index) => index === at ? `${option}${String(allowed)}` : arg)
     return { ...check, command, cpus: Math.min(check.cpus, allowed), memoryBytes: perWorkerBytes === undefined ? check.memoryBytes : Math.round(perWorkerBytes * allowed) }
   })
+}
+
+/** What a run plans inside: its checks, as fitted to its grant, and the CPUs and memory it schedules them in. */
+export interface RunShare<T extends Check> {
+  readonly plan: T[]
+  readonly cpus: number
+  readonly memoryBytes: number
+}
+
+/**
+ * The share of the machine a run plans inside. A granted run, whether it took its grant or inherited it in
+ * `DELORUN_CHECKS_GRANT` from the process that started it (its own re-execution in a memory scope, or `with-slots.ts`, so a
+ * pre-flight, which takes no slots of its own, runs inside the wrapper's grant), starts checks on the granted CPUs and takes
+ * its memory ceiling and fitted plan from {@link fitRun}: the granted memory, never more than the machine's, less temporary
+ * files on a memory file system, at least 1 GiB, with its test runners fitted to the slots and that ceiling. Only a value
+ * set by hand names 0 bytes (`with-slots.ts` hands down what the queue holds, which is never 0); such a grant stands for its
+ * slots' share of the budget, what the queue reserves for a request that declares none, so a run never schedules inside
+ * 0 bytes. A run without a grant plans on the whole machine.
+ * @param plan - the plan.
+ * @param grant - the run's grant, if any.
+ * @param machine - the machine's CPUs and run memory, its slot budget, and the bytes temporary files may take from memory.
+ * @returns the plan fitted to the grant, and the CPUs and memory the run schedules in.
+ */
+export function runShare<T extends Check>(plan: readonly T[], grant: Pick<SlotGrant, 'slots' | 'memoryBytes'> | undefined, machine: { readonly cpus: number, readonly memoryBytes: number, readonly budget: SlotBudget, readonly scratchBytes: number }): RunShare<T> {
+  const granted = grant === undefined ? undefined : { slots: grant.slots, memoryBytes: grant.memoryBytes > 0 ? grant.memoryBytes : grant.slots * machine.budget.memoryBytes / machine.budget.slots }
+  const fitted = fitRun(plan, granted, machine.memoryBytes, machine.scratchBytes)
+  return { plan: [...fitted.plan], cpus: grant?.slots ?? machine.cpus, memoryBytes: fitted.memoryBytes }
 }
 
 /**

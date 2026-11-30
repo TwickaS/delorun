@@ -210,6 +210,13 @@ describe('the pass cache', () => {
     expect(cachedFlags(await runWith(root, listed, cacheFor(root, { env: {} })))).toEqual([['a', false], ['b', true], ['c', false]])
   })
 
+  it('serves a pass recorded inside with-slots to the same check outside it, and keys any other Delorun variable', async () => {
+    // The wrapper's worker count and grant steer only the runner, which fits its own runners to the grant.
+    await runWith(root, plan, cacheFor(root, { env: { DELORUN_SLOTS: '4', DELORUN_CHECKS_GRANT: `4:${String(8 * 1024 ** 3)}:0` } }))
+    expect(cachedFlags(await runWith(root, plan, cacheFor(root, { env: {} })))).toEqual([['a', true], ['b', true], ['c', false]])
+    expect(cachedFlags(await runWith(root, plan, cacheFor(root, { env: { DELORUN_OTHER: '1' } })))).toEqual([['a', false], ['b', false], ['c', false]])
+  })
+
   it('treats a corrupt or foreign pass entry as absent, so its check runs again', async () => {
     await runWith(root, plan, cacheFor(root))
     const passes = join(root, 'node_modules', '.cache', 'delorun-checks', 'pass')
