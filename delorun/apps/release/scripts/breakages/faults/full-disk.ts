@@ -42,6 +42,8 @@ export const fullDisk: Fault = {
   },
   undo(home) {
     rmSync(marker(home), { force: true })
+    // The mount point the start made; its tmpfs went with the namespace, so it is an empty folder.
+    rmSync(join(home.stash, `${ID}-mount`), { recursive: true, force: true })
     return Promise.resolve()
   },
   async start(home): Promise<Finished> {
