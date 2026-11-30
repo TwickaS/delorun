@@ -188,7 +188,8 @@ export function readTreePass(dir: string, tree: string, node: string): TreePass 
 
 /**
  * The record that covers a run of the planned checks on HEAD's tree. A dirty working tree and an empty plan never hit. A
- * miss carries a reason only when a record exists for the tree, so the caller can say why the checks run again.
+ * miss of a plan with checks carries its reason, a dirty tree and a tree no record names included, so the caller can say
+ * why the checks run again before it waits for slots.
  * @param dir - the directory of tree records.
  * @param state - the repository state, from {@link treeState}.
  * @param plan - the checks the run would start.
@@ -196,9 +197,10 @@ export function readTreePass(dir: string, tree: string, node: string): TreePass 
  * @returns the covering record on a hit, otherwise the miss.
  */
 export function findTreePass(dir: string, state: TreeState, plan: readonly Check[], facts: RunFacts): TreePassLookup {
-  if (!state.clean || plan.length === 0) return { hit: false }
+  if (plan.length === 0) return { hit: false }
+  if (!state.clean) return { hit: false, reason: 'the working tree differs from HEAD: a changed or untracked file' }
   const record = readTreePass(dir, state.tree, facts.node)
-  if (record === undefined) return { hit: false }
+  if (record === undefined) return { hit: false, reason: `no record names this tree for Node ${facts.node}` }
   const reason = uncovered(record, state, plan, facts)
   return reason === undefined ? { hit: true, record } : { hit: false, reason }
 }

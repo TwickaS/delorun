@@ -803,20 +803,26 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   const treeRecords = treeRecordsDir(root)
   const treeRecordsOn = measuresHead && treePassEnabled({ noCache: values['no-cache'] }, env)
   const facts: RunFacts = { lockfile: contentId(root, 'pnpm-lock.yaml'), node: process.version, pnpm: () => pnpmVersionOf(root), env, tier: gateTier ?? 'merge' }
-  // Whether the record covers this run, which then starts nothing; `announce` names the reason a record does not cover it.
+  // Why the run's checks are not served by a tree record, said once and again only when it changes.
+  let missed: string | undefined
+  // Whether the record covers this run, which then starts nothing. A miss is named before the run waits for slots, so a
+  // run that will repeat its checks says why before it queues behind other runs; `announce` is false for the lookup a run
+  // re-executed in its memory scope repeats, which the parent has already named.
   const covered = (state: TreeState | undefined, announce: boolean): boolean => {
-    if (state?.clean !== true) return false
+    if (state === undefined) return false
     // A record answers for the checks the run selected, not for the builds it plans as their needs (`selectedChecks`).
     const lookup = findTreePass(treeRecords, state, selectedChecks(plan), facts)
     if (lookup.hit) {
       console.log(`delorun checks: this tree passed these checks at ${lookup.record.passedAt}: ${selectedChecks(plan).map(check => check.id).join(', ')}; nothing ran`)
       return true
     }
-    if (announce && lookup.reason !== undefined) console.log(`delorun checks: the record for this tree does not cover this run (${lookup.reason}); the checks run`)
+    if (announce && lookup.reason !== undefined && lookup.reason !== missed) console.log(`delorun checks: the record for this tree does not cover this run (${lookup.reason}); the checks run`)
+    missed = lookup.reason
     return false
   }
+  if (!scoped && measuresHead && !treeRecordsOn) console.log(`delorun checks: no tree record serves this run (${values['no-cache'] ? '--no-cache' : env['DELORUN_FULL_GATE'] === '1' ? 'DELORUN_FULL_GATE=1' : 'CI is set'}); the checks run`)
   // Answered before the lock: a covered tree starts nothing, so it does not wait for a gate running on this machine.
-  if (covered(treeRecordsOn ? treeState(root, rangeRef) : undefined, false)) return 0
+  if (covered(treeRecordsOn ? treeState(root, rangeRef) : undefined, !scoped)) return 0
 
   // Heavy runs share the machine's slots, first come, first served (`checks/slots.ts`); a light plan, the pre-flight and a
   // plan whose every check a stored pass serves take none.
