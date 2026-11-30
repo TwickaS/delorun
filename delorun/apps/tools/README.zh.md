@@ -248,7 +248,15 @@ node_modules/.bin/tsx delorun/apps/tools/src/compat-bench/cli.ts board <cards di
 - **阶段：** 安装、启动、harness 检查、1440 和 390 px 的截图、功能检查、重启与重新挂载、更新（home 放在运行范围内的 Docker 卷中，来自上一个发布的镜像）、冲突（侧栏、主题令牌和设置，对照无插件基线）、开销（每个方向三次运行，只在数值大且重复时报告）以及卸载。一个阶段是 `pipeline.ts` 中的一个 `Stage`；新增阶段就是一个导出 `Stage` 的文件。
 - **功能检查** 回放 `src/compat-bench/exercises/<package>.js`，即一个异步函数体，它像在 `studio-browser` 中那样接收 Playwright 的 `page`。
 - **Fixture：** `src/compat-bench/fixtures.ts` 写出五个插件：一个最小的、一个加载失败的，以及三个 `engines` 情形（只有 `engines.delorun`、只有 `engines.dsh`、两者都有）。
-- **观察器**（隐私 lane）作为 `observers` 传入，并在 `src/compat-bench/observer.ts` 中描述。
+- **观察器**（隐私 lane）作为 `observers` 传入，并在 `src/compat-bench/observer.ts` 中描述。隐私观察器会植入假的凭据文件，并记录插件打开其监视列表（`src/compat-bench/privacy/canaries.ts`）中路径的操作：
+  - 植入的文件；
+  - `~/.ssh/`、`~/.aws/`、`~/.config/gh/`、`~/.claude/` 和 `~/.codex/`；
+  - `~/.npmrc`、`~/.netrc`、`~/.git-credentials` 和 `~/.docker/config.json`；
+  - Delorun 的密钥存储，以及上游写入器和 Delorun 受保护写入器在它旁边创建的锁文件和临时文件；
+  - 主目录的 `.env`，以及每个宿主启动所在目录的 `.env`（delorun 宿主的启动脚本会切换到 CLI 的文件夹，而 `dsh` 在 `/opt/bench` 中启动）；
+  - 主目录的 `secrets/` 文件夹及其启动令牌。
+
+  它只看到进程通过 Node 的 `fs` 按路径打开的文件。指向被监视文件的符号链接，或 `cat` 这样的子进程，不会显示为一次打开；子进程显示为一个启动的程序及其参数。
 - **措辞：** 卡片说的是某一次运行看到什么，绝不是某个插件被限制或允许做什么；公开渲染带有独立性声明，并略去处于禁发期的条目。
 
 同样的函数从 `src/compat-bench/index.ts` 导出，可作为库使用；`cli.ts` 是一个薄包装，只有它负责打印并设置退出码。

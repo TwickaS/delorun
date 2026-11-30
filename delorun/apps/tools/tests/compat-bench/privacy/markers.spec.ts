@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DeclaredItem } from '../../../src/compat-bench/privacy/access.ts'
 import { buildPrivacy, isLoopback, normalisePath, phrase } from '../../../src/compat-bench/privacy/markers.ts'
-import { DEFAULT_LAYOUT } from '../../../src/compat-bench/privacy/canaries.ts'
+import { DEFAULT_LAYOUT, makeCanaries, watchList } from '../../../src/compat-bench/privacy/canaries.ts'
 import { MARKER_KEYS } from '../../../src/compat-bench/privacy/types.ts'
 import type { MarkerKey, Observed } from '../../../src/compat-bench/privacy/types.ts'
 
@@ -69,6 +69,21 @@ describe('privacy markers', () => {
     expect(marker.summary).toContain('Looked up GITHUB_TOKEN in its environment.')
     expect(marker.summary).toContain('Listed all the names in its environment.')
     expect(marker.summary).not.toContain('PATH')
+  })
+
+  it('sends each new watch entry\'s open to its marker: the key store\'s siblings and the start directory\'s .env to Model keys, the rest to Other secrets', () => {
+    const watch = watchList(makeCanaries('run-routes'), DEFAULT_LAYOUT)
+    const label = (path: string): string => watch.find(entry => entry.path === path || (entry.path.endsWith('*') && path.startsWith(entry.path.slice(0, -1))) || (entry.path.endsWith('/') && path.startsWith(entry.path)))?.label ?? 'unwatched'
+    const keyPaths = ['/home/bench/home/delorun/.credentials.yaml.lock', '/home/bench/home/delorun/.credentials.yaml.0a1b2c3d4e5f.tmp', '/home/bench/home/delorun/..credentials.yaml.tmp-0a1b2c3d4e5f6a7b', '/opt/delorun/delorun/apps/cli/.env', '/opt/bench/.env']
+    const otherPaths = ['/home/bench/home/delorun/run/default/start-token', '/home/bench/.claude/settings.json', '/home/bench/.codex/auth.json', '/home/bench/.npmrc', '/home/bench/.netrc', '/home/bench/.git-credentials', '/home/bench/.docker/config.json']
+    const keys = section({ opens: keyPaths.map(path => ({ label: label(path), path })) })
+    expect(keys.markers.modelKeys.summary).toContain('Opened the place Delorun keeps your model key.')
+    expect(keys.markers.modelKeys.evidence).toEqual(expect.arrayContaining(keyPaths.map(path => `opened ${path}`)))
+    expect(keys.markers.otherSecrets.state).toBe('not-seen')
+    const others = section({ opens: otherPaths.map(path => ({ label: label(path), path })) })
+    expect(others.markers.otherSecrets.summary).toContain('Opened Delorun start token, ~/.claude/, ~/.codex/auth.json and 4 more in this test.')
+    expect(others.markers.otherSecrets.evidence).toEqual(expect.arrayContaining(otherPaths.map(path => `opened ${path}`)))
+    expect(others.markers.modelKeys.state).toBe('not-seen')
   })
 
   it('Sends out: names the hosts outside this machine, not the loopback ones', () => {

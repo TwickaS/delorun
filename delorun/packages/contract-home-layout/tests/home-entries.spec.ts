@@ -62,6 +62,7 @@ const TRANSIENT: Readonly<Record<string, string>> = {
   'apps/npm-launcher/src/repair.ts: runtimesSetAsideName': 'runtimes/ set aside by the launcher\'s repair',
   'apps/npm-launcher/src/repair-record.ts: unfinished': 'runtimes/ moved aside by the restore command of a stale repair mark',
   'packages/update/src/home-data-format.ts: `.${HOME_DATA_FORMAT_FILE}.tmp-${randomBytes(8).toString(\'hex\')}`': 'the temporary file that replaces data-format.json atomically',
+  'apps/tools/src/compat-bench/privacy/canaries.ts: `.${KEY_STORE}.tmp-`': 'the compat bench\'s watch path (a prefix) for the temporary file Delorun\'s protected writer renames over .credentials.yaml; the bench builds nothing there',
 }
 
 /**
