@@ -9,8 +9,9 @@
 #   fetch-ignore-scripts  pnpm fetch --ignore-scripts
 #   ignore-scripts        pnpm install --frozen-lockfile --ignore-scripts, then every node_modules removed
 #   confined              the fetch the build policy proposes: lockfile-hosts.mjs checks the lockfile first; the fetch
-#                         runs in a folder of its own holding only that lockfile and a package.json the product writes
-#                         (the pinned pnpm), so no agent-written .npmrc, .pnpmfile.cjs or workspace settings are read,
+#                         runs in a folder of its own holding only that lockfile, a package.json the product writes
+#                         (the pinned pnpm) and a pnpm-workspace.yaml with only the checked patchedDependencies and
+#                         minimumReleaseAgeExclude, plus the patches, so no agent-written .npmrc, .pnpmfile.cjs or workspace settings are read,
 #                         with --ignore-scripts --ignore-pnpmfile, under bwrap (no home, no .git, the host network) and
 #                         inside it landlock-net.py (TCP connect to 443 only, UDP for DNS, abstract sockets scoped).
 #                         The build phases then use that folder's pnpm caches and pinned pnpm.
@@ -49,18 +50,21 @@ elif [ "$mode" = confined ]; then
   cp "$copy/pnpm-lock.yaml" "$fetch/pnpm-lock.yaml"
   printf '{"private":true,"packageManager":"pnpm@%s"}\n' "$version" > "$fetch/package.json"
   # The product's own workspace file: only the copy's patchedDependencies (pnpm applies them while fetching; a patch is
-  # a diff, not code), each path checked to stay inside patches/, and the patch files themselves. No other setting.
+  # a diff, not code) and minimumReleaseAgeExclude, and the patch files themselves. No other setting.
   awk '/^patchedDependencies:/{on=1; print; next} on && /^[^ ]/{on=0} on' "$copy/pnpm-workspace.yaml" > "$fetch/pnpm-workspace.yaml"
-  if grep -v '^patchedDependencies:' "$fetch/pnpm-workspace.yaml" | grep -vqE ": patches/[A-Za-z0-9@._+-]+\.patch$"; then
-    echo "patchedDependencies names a path outside patches/"; exit 1
+  # Each line checked (fetch-hostile.sh case F): a patchedDependencies value names a file inside patches/, and a
+  # minimumReleaseAgeExclude line is a list item naming a package, so no other setting can be smuggled in.
+  if grep -v '^patchedDependencies:' "$fetch/pnpm-workspace.yaml" | grep -vqE "^  '?[@A-Za-z0-9._/+-]+'?: patches/[A-Za-z0-9@._+-]+\.patch$"; then
+    echo "patchedDependencies: a line that is not a package naming a file in patches/"; exit 1
   fi
   # The release-age policy's exclusions change which metadata pnpm fetches (abbreviated or full); the offline build
   # verifies the same policy, so the fetch must use the same list. FETCH_POLICY=none leaves it out (the failing case).
   if [ "${FETCH_POLICY:-copy}" = copy ]; then
-    awk '/^minimumReleaseAgeExclude:/{on=1; print; next} on && /^[^ ]/{on=0} on' "$copy/pnpm-workspace.yaml" >> "$fetch/pnpm-workspace.yaml"
-  fi
-  if false; then
-    echo "patchedDependencies names a path outside patches/"; exit 1
+    awk '/^minimumReleaseAgeExclude:/{on=1; print; next} on && /^[^ ]/{on=0} on' "$copy/pnpm-workspace.yaml" > "$root/exclude.yaml"
+    if grep -v '^minimumReleaseAgeExclude:' "$root/exclude.yaml" | grep -vqE "^  - '?@?[A-Za-z0-9._/-]+(@[A-Za-z0-9.^~<>=| -]+)?'?$|^ *#|^$"; then
+      echo "minimumReleaseAgeExclude: a line that is not a package name"; exit 1
+    fi
+    cat "$root/exclude.yaml" >> "$fetch/pnpm-workspace.yaml"
   fi
   mkdir -p "$fetch/patches"
   grep -oE "patches/[A-Za-z0-9@._+-]+\.patch$" "$fetch/pnpm-workspace.yaml" | while read -r patch; do cp "$copy/$patch" "$fetch/$patch"; done
