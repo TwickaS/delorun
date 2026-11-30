@@ -1,8 +1,79 @@
 import { describe, expect, it } from 'vitest'
-import { licenceErrors } from '../../src/checks/gates/licence.ts'
+import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, licenceAllowed, licenceErrors, UNREADABLE_LICENCE } from '../../src/checks/gates/licence.ts'
 import { scratchRepo, runTsx, gatePath } from './support.ts'
 
 const MIT_LICENSE = 'MIT License\n\nCopyright (c) 2026 Fixture\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n'
+
+const ALLOWED = ['MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', '0BSD', 'BlueOak-1.0.0', 'CC0-1.0', 'MIT-0', 'Python-2.0', 'Unlicense', 'WTFPL', 'Zlib']
+
+/** One installed dependency in a fixture: its lockfile key, the manifest pnpm installed, and the entry's own version. */
+interface Installed {
+  readonly key: string
+  readonly manifest: Record<string, unknown>
+  readonly recorded?: string
+}
+
+/** One documented exception in a fixture's allow-list. */
+interface Exception {
+  readonly package: string
+  readonly version: string
+  readonly licence: string
+  readonly reason: string
+}
+
+/** What a fixture tree holds besides its installed packages. */
+interface TreeOptions {
+  /** Lockfile packages that are not installed. */
+  readonly absent?: readonly string[]
+  /** The ids pnpm's state file lists as skipped. */
+  readonly skipped?: readonly string[]
+  readonly exceptions?: readonly Exception[]
+  /** Lockfile keys whose entry declares an operating system, so pnpm installs them only on a matching machine. */
+  readonly builds?: readonly string[]
+  /** For a build, the keys of the packages only it depends on: no importer names them. */
+  readonly buildOnly?: Readonly<Record<string, readonly string[]>>
+  /** The allow-list's recorded licences of platform-only packages. */
+  readonly platforms?: Readonly<Record<string, string>>
+}
+
+/** Split a lockfile key into the name and the resolved version a dependency section records. */
+const split = (key: string): [string, string] => [key.slice(0, key.indexOf('@', 1)), key.slice(key.indexOf('@', 1) + 1)]
+
+/**
+ * The files of an installed pnpm tree: the lockfile, whose root importer names every package that is not a build or
+ * needed only by one; pnpm's state file with the skipped ids; one virtual-store entry per installed package; and the
+ * allow-list.
+ * @param installed - the packages present in the virtual store.
+ * @param options - the rest of the tree.
+ * @returns the files to write into a scratch repository.
+ */
+function installedTree(installed: readonly Installed[], options: TreeOptions = {}): Record<string, string> {
+  const builds = new Set(options.builds ?? [])
+  const buildOnly = new Set(Object.values(options.buildOnly ?? {}).flat())
+  const keys = [...installed.map(each => each.key), ...(options.absent ?? [])]
+  const recorded = new Map(installed.map(each => [each.key, each.recorded]))
+  const lock = {
+    lockfileVersion: '9.0',
+    importers: { '.': { dependencies: Object.fromEntries(keys.filter(key => !builds.has(key) && !buildOnly.has(key)).map(key => [split(key)[0], { specifier: '*', version: split(key)[1] }])) } },
+    packages: Object.fromEntries(keys.map(key => [key, { resolution: { integrity: 'sha512-x' }, ...(recorded.get(key) === undefined ? {} : { version: recorded.get(key) }), ...(builds.has(key) ? { os: ['darwin'] } : {}) }])),
+    snapshots: Object.fromEntries(keys.map(key => [key, { dependencies: Object.fromEntries((options.buildOnly?.[key] ?? []).map(split)) }])),
+  }
+  const files: Record<string, string> = {
+    'LICENSE': MIT_LICENSE,
+    'delorun/packages/core/package.json': JSON.stringify({ name: '@delorun/core', license: 'MIT' }),
+    'pnpm-lock.yaml': JSON.stringify(lock),
+    'node_modules/.modules.yaml': JSON.stringify({ virtualStoreDir: '.pnpm', skipped: options.skipped ?? [] }),
+    [ALLOWLIST_PATH]: JSON.stringify({ licences: ALLOWED, exceptions: options.exceptions ?? [], platforms: options.platforms ?? {} }),
+  }
+  for (const dep of installed) {
+    const name = String(dep.manifest['name'])
+    files[`node_modules/.pnpm/${name.replace('/', '+')}@${String(dep.manifest['version'])}/node_modules/${name}/package.json`] = JSON.stringify(dep.manifest)
+  }
+  return files
+}
+
+const dep = (name: string, version: string, license?: unknown): Installed =>
+  ({ key: `${name}@${version}`, manifest: license === undefined ? { name, version } : { name, version, license } })
 
 describe('gates:licence', () => {
   it('passes a tree whose packages and root LICENSE are MIT', (test) => {
@@ -39,15 +110,165 @@ describe('gates:licence', () => {
     expect(licenceErrors(bare.root)).toEqual(['delorun/: no Delorun tree at the repository root, so there are no packages to check'])
   })
 
+  it('reads an SPDX expression: OR needs one allowed licence, AND needs all, and anything unfamiliar is refused', () => {
+    const allowed = new Set(ALLOWED)
+    expect(licenceAllowed('MIT', allowed)).toBe(true)
+    expect(licenceAllowed('(MIT OR GPL-3.0-or-later)', allowed)).toBe(true)
+    expect(licenceAllowed('MIT/X11', allowed)).toBe(true)
+    expect(licenceAllowed('(BSD-2-Clause OR MIT OR Apache-2.0)', allowed)).toBe(true)
+    expect(licenceAllowed('MIT AND (ISC OR GPL-2.0)', allowed)).toBe(true)
+    expect(licenceAllowed('GPL-3.0-only', allowed)).toBe(false)
+    expect(licenceAllowed('MIT AND MPL-2.0', allowed)).toBe(false)
+    expect(licenceAllowed('Apache-2.0 WITH LLVM-exception', allowed)).toBe(false)
+    expect(licenceAllowed('Apache-2.0+', allowed)).toBe(false)
+    expect(licenceAllowed('mit', allowed)).toBe(false)
+    expect(licenceAllowed('(MIT', allowed)).toBe(false)
+    expect(licenceAllowed('MIT OR', allowed)).toBe(false)
+    expect(licenceAllowed('MIT ISC', allowed)).toBe(false)
+    expect(licenceAllowed('SEE LICENSE IN LICENSE', allowed)).toBe(false)
+    expect(licenceAllowed('GPL-3.0-only AND MIT/ISC', allowed)).toBe(false)
+    expect(licenceAllowed('(MIT/ISC)', allowed)).toBe(false)
+  })
+
+  it('reads a licence field it cannot parse as unreadable, never as a licence or as absent', () => {
+    expect(declaredLicence({ license: { url: 'https://example.invalid' } })).toBe(UNREADABLE_LICENCE)
+    expect(declaredLicence({ license: null })).toBe(UNREADABLE_LICENCE)
+    expect(declaredLicence({ licenses: 'MIT' })).toBe(UNREADABLE_LICENCE)
+    expect(declaredLicence({ licenses: [{ type: 'MIT' }, { type: 'GPL-3.0-only' }] })).toBe('MIT AND GPL-3.0-only')
+    expect(declaredLicence({})).toBe('none')
+  })
+
+  it('passes dependencies whose installed or recorded licences are allowed or excepted', (test) => {
+    const repo = scratchRepo(test)
+    repo.write(installedTree([
+      dep('plain', '1.0.0', 'MIT'),
+      dep('@scope/choice', '2.0.0', '(MIT OR GPL-3.0-or-later)'),
+      dep('legacy', '0.1.0', { type: 'BSD-3-Clause', url: 'https://example.invalid/licence' }),
+      { key: 'listed@1.0.0', manifest: { name: 'listed', version: '1.0.0', licenses: [{ type: 'ISC' }] } },
+      { key: 'tarball@https://example.invalid/tarball-3.1.0.tgz', manifest: { name: 'tarball', version: '3.1.0', license: 'Apache-2.0' }, recorded: '3.1.0' },
+      dep('excepted', '4.0.0', 'MPL-2.0'),
+    ], {
+      absent: ['@scope/native-darwin-arm64@2.0.0', 'peered@1.0.0'],
+      skipped: ['@scope/native-darwin-arm64@2.0.0', 'peered@1.0.0(react@18.3.1)'],
+      builds: ['@scope/native-darwin-arm64@2.0.0'],
+      exceptions: [
+        { package: 'excepted', version: '4.0.0', licence: 'MPL-2.0', reason: 'used unmodified' },
+        { package: '@scope/native-darwin-arm64', version: '2.0.0', licence: 'MPL-2.0', reason: 'another platform\'s build' },
+      ],
+      platforms: { '@scope/native-darwin-arm64@2.0.0': 'MPL-2.0', 'peered@1.0.0': 'MIT' },
+    }))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([])
+  })
+
+  it('refuses a package pnpm skipped with no recorded licence, and judges a recorded licence like an installed one', (test) => {
+    const repo = scratchRepo(test)
+    repo.write(installedTree([dep('plain', '1.0.0', 'MIT')], {
+      absent: ['foo-darwin-arm64@1.0.0', 'peered@1.0.0', 'gpl-darwin-arm64@1.0.0'],
+      skipped: ['foo-darwin-arm64@1.0.0', 'peered@1.0.0', 'gpl-darwin-arm64@1.0.0'],
+      builds: ['foo-darwin-arm64@1.0.0', 'gpl-darwin-arm64@1.0.0'],
+      platforms: { 'gpl-darwin-arm64@1.0.0': 'GPL-3.0-only' },
+    }))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `foo-darwin-arm64@1.0.0: pnpm installs it only on some platforms, and ${ALLOWLIST_PATH} records no licence for it under platforms; run the gate with --record`,
+      `peered@1.0.0: pnpm installs it only on some platforms, and ${ALLOWLIST_PATH} records no licence for it under platforms; run the gate with --record`,
+      `gpl-darwin-arm64@1.0.0: declares GPL-3.0-only, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`,
+    ])
+  })
+
+  it('needs a record for a platform-only package where it is installed too, and refuses one that differs from its manifest', (test) => {
+    const repo = scratchRepo(test)
+    repo.write(installedTree([
+      dep('native-linux-x64', '1.0.0', 'MIT'),
+      dep('changed-linux-x64', '1.0.0', 'Apache-2.0 AND LGPL-3.0-or-later'),
+      dep('runtime-for-wasm', '1.0.0', 'MIT'),
+      dep('wasm-build', '1.0.0', 'MIT'),
+    ], {
+      builds: ['native-linux-x64@1.0.0', 'changed-linux-x64@1.0.0', 'wasm-build@1.0.0'],
+      buildOnly: { 'wasm-build@1.0.0': ['runtime-for-wasm@1.0.0'] },
+      platforms: { 'changed-linux-x64@1.0.0': 'Apache-2.0', 'wasm-build@1.0.0': 'MIT' },
+    }))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `native-linux-x64@1.0.0: pnpm installs it only on some platforms, and ${ALLOWLIST_PATH} records no licence for it under platforms; run the gate with --record`,
+      `changed-linux-x64@1.0.0: declares Apache-2.0 AND LGPL-3.0-or-later, but ${ALLOWLIST_PATH} records Apache-2.0 under platforms; review the new terms and run the gate with --record`,
+      `runtime-for-wasm@1.0.0: pnpm installs it only on some platforms, and ${ALLOWLIST_PATH} records no licence for it under platforms; run the gate with --record`,
+    ])
+  })
+
+  it('refuses a platform record for a package every platform installs, or for no locked package', (test) => {
+    const repo = scratchRepo(test)
+    repo.write(installedTree([dep('plain', '1.0.0', 'MIT')], { platforms: { 'plain@1.0.0': 'MIT', 'gone@1.0.0': 'MIT' } }))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `${ALLOWLIST_PATH}: plain@1.0.0 is installed on every platform, so its record under platforms is not needed; run the gate with --record`,
+      `${ALLOWLIST_PATH}: the record for gone@1.0.0 under platforms names no package in pnpm-lock.yaml; run the gate with --record`,
+    ])
+  })
+
+  it('refuses a dependency whose licence is not allowed, naming the package and its licence', (test) => {
+    const repo = scratchRepo(test)
+    repo.write(installedTree([dep('plain', '1.0.0', 'MIT'), dep('copyleft', '2.1.0', 'GPL-3.0-only'), dep('mixed', '1.0.0', 'MIT AND MPL-2.0'), dep('silent', '0.1.0')]))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `copyleft@2.1.0: declares GPL-3.0-only, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`,
+      `mixed@1.0.0: declares MIT AND MPL-2.0, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`,
+      `silent@0.1.0: declares none, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`,
+    ])
+  })
+
+  it('refuses a lockfile package that is neither installed nor skipped', (test) => {
+    const repo = scratchRepo(test)
+    repo.write(installedTree([dep('plain', '1.0.0', 'MIT')], { absent: ['missing@1.0.0'] }))
+    expect(dependencyLicenceErrors(repo.root)).toEqual(['missing@1.0.0: in pnpm-lock.yaml but not installed; run pnpm install'])
+  })
+
+  it('refuses an exception that records other terms, names no locked package, is not needed, or is listed twice', (test) => {
+    const repo = scratchRepo(test)
+    repo.write(installedTree([dep('changed', '1.0.0', 'GPL-3.0-only'), dep('plain', '1.0.0', 'MIT')], {
+      exceptions: [
+        { package: 'changed', version: '1.0.0', licence: 'MPL-2.0', reason: 'was MPL' },
+        { package: 'plain', version: '1.0.0', licence: 'MIT', reason: 'not needed' },
+        { package: 'gone', version: '1.0.0', licence: 'MPL-2.0', reason: 'removed since' },
+        { package: 'gone', version: '1.0.0', licence: 'MPL-2.0', reason: 'removed since' },
+      ],
+    }))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `${ALLOWLIST_PATH}: gone@1.0.0 is listed twice`,
+      `changed@1.0.0: declares GPL-3.0-only, but its exception in ${ALLOWLIST_PATH} records MPL-2.0; review the new terms`,
+      `plain@1.0.0: declares MIT, which is allowed, so its exception in ${ALLOWLIST_PATH} is not needed`,
+      `${ALLOWLIST_PATH}: the exception for gone@1.0.0 names no package in pnpm-lock.yaml; remove it`,
+    ])
+  })
+
+  it('refuses a tree with no allow-list, no lockfile or no install', (test) => {
+    const full = installedTree([dep('plain', '1.0.0', 'MIT')])
+    const without = (name: string): Record<string, string> => Object.fromEntries(Object.entries(full).filter(([path]) => path !== name))
+
+    const noAllowlist = scratchRepo(test)
+    noAllowlist.write(without(ALLOWLIST_PATH))
+    expect(dependencyLicenceErrors(noAllowlist.root)).toEqual([`${ALLOWLIST_PATH}: missing, so no licence is allowed`])
+
+    const noLockfile = scratchRepo(test)
+    noLockfile.write(without('pnpm-lock.yaml'))
+    expect(dependencyLicenceErrors(noLockfile.root)).toEqual(['pnpm-lock.yaml: missing, so the dependencies cannot be read'])
+
+    const notInstalled = scratchRepo(test)
+    notInstalled.write(without('node_modules/.modules.yaml'))
+    expect(dependencyLicenceErrors(notInstalled.root)).toEqual(['node_modules: the dependencies are not installed; run pnpm install'])
+  })
+
   it('exits 1 with the violation and 0 on a clean tree, from the command line', (test) => {
     const bad = scratchRepo(test)
-    bad.write({ 'LICENSE': MIT_LICENSE, 'delorun/packages/core/package.json': JSON.stringify({ license: 'ISC' }) })
+    bad.write({ ...installedTree([dep('plain', '1.0.0', 'MIT')]), 'delorun/packages/core/package.json': JSON.stringify({ license: 'ISC' }) })
     const failed = runTsx(bad.root, gatePath('licence'))
     expect(failed.status).toBe(1)
     expect(failed.output).toContain('delorun/packages/core/package.json: declares ISC, not MIT')
 
+    const gpl = scratchRepo(test)
+    gpl.write(installedTree([dep('plain', '1.0.0', 'MIT'), dep('copyleft', '2.1.0', 'GPL-3.0-only')]))
+    const refused = runTsx(gpl.root, gatePath('licence'))
+    expect(refused.status).toBe(1)
+    expect(refused.output).toContain('copyleft@2.1.0: declares GPL-3.0-only, which is not an allowed licence')
+
     const good = scratchRepo(test)
-    good.write({ 'LICENSE': MIT_LICENSE, 'delorun/packages/core/package.json': JSON.stringify({ license: 'MIT' }) })
+    good.write(installedTree([dep('plain', '1.0.0', 'MIT')]))
     expect(runTsx(good.root, gatePath('licence')).status).toBe(0)
   }, 60_000)
 })

@@ -1582,7 +1582,7 @@
       "path": "scripts/gen-third-party-notices.ts",
       "class": "delorun-feature",
       "feature": "fork-gates",
-      "reason": "Leaves out the workspace members that pnpm excludes with `!`, so the notices read the members pnpm installs."
+      "reason": "Leaves out the workspace members that pnpm excludes with `!`, so the notices read the members pnpm installs. Names Delorun, not DeepSeek Harness, as the artifact that development-only tooling never reaches."
     },
     {
       "path": "scripts/gen-tool-catalog.ts",
@@ -3701,6 +3701,12 @@
       "class": "generic-fix",
       "feature": "dependency-security-updates",
       "reason": "Dependency security update (#169): relocked with uv after the pyproject change. Pillow moves to 13.0.0, and the Python 3.10 backports exceptiongroup and tomli and the cp310 wheels drop out."
+    },
+    {
+      "path": "NOTICE",
+      "class": "delorun-feature",
+      "feature": "project-identity",
+      "reason": "Adds the notice that credits DeepSeek Harness, with its repository, its licence and upstream's copyright line, and says Delorun is independent and not a DeepSeek product."
     }
   ],
   "retired": []
