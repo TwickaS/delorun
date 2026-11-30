@@ -238,7 +238,8 @@ Run image builds and runs through `with-slots.ts --disk`. A run writes `card.jso
   - the planted files;
   - `~/.ssh/`, `~/.aws/`, `~/.config/gh/`, `~/.claude/` and `~/.codex/`;
   - `~/.npmrc`, `~/.netrc`, `~/.git-credentials` and `~/.docker/config.json`;
-  - Delorun's key store with its writer lock and temporary file, the home's `.env` and the `.env` of the directory Delorun starts in;
+  - Delorun's key store, with the lock and temporary files that upstream's writer and Delorun's protected writer make beside it;
+  - the home's `.env`, and the `.env` of the directory each host starts in (the delorun host's launcher changes to the CLI's folder, while `dsh` starts in `/opt/bench`);
   - the home's `secrets/` folder and its start token.
 
   It sees only what a process opens through Node's `fs` by path. A symbolic link to a watched file, or a child process such as `cat`, does not show as an open; the child shows as a program started, with its arguments.

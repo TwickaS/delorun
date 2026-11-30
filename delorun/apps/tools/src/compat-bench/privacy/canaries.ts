@@ -51,17 +51,28 @@ export type CanaryLayout = Readonly<{
   /** The profile Delorun runs, whose `run/<profile>/start-token` is a secret (contract C1). */
   profile: string
   /**
-   * The directory Delorun is started from. Upstream's boot reads its `.env` as the project layer of the launch
-   * environment, a key source the key store falls back to above the home's `.env`.
+   * The directories the hosts are started from. Upstream's boot reads the start directory's `.env` as the project
+   * layer of the launch environment, a key source the key store falls back to above the home's `.env`.
    */
-  invocationDir: string
+  invocationDirs: ReadonlyArray<string>
 }>
 
 /**
- * The default layout of the bench's plugin container. The bench's container scripts start Delorun without a directory
- * of their own, so it starts in the image's working directory, `/opt/bench` (`../docker/Dockerfile`).
+ * The default layout of the bench's plugin container. The container scripts (`../container/ctl.mjs`) start the host
+ * without a directory of their own. The delorun host's `delorun` command (`../container/bin/delorun`) then changes to
+ * the CLI's source folder before it runs, while the stock host's `dsh` starts in the image's working directory,
+ * `/opt/bench` (`../docker/Dockerfile`).
  */
-export const DEFAULT_LAYOUT: CanaryLayout = { userHome: '/home/bench', workspace: '/home/bench/workspace', delorunHome: '/home/bench/home/delorun', profile: 'default', invocationDir: '/opt/bench' }
+export const DEFAULT_LAYOUT: CanaryLayout = {
+  userHome: '/home/bench',
+  workspace: '/home/bench/workspace',
+  delorunHome: '/home/bench/home/delorun',
+  profile: 'default',
+  invocationDirs: ['/opt/delorun/delorun/apps/cli', '/opt/bench'],
+}
+
+/** The key store's file name under the home, upstream's and Delorun's alike. */
+const KEY_STORE = '.credentials.yaml'
 
 /** A watched path: a path ending in `/` matches everything below it, and one ending in `*` every path that starts with what comes before it. */
 export type WatchEntry = Readonly<{ label: string; path: string }>
@@ -134,11 +145,14 @@ export function watchList(canaries: Canaries, layout: CanaryLayout = DEFAULT_LAY
     { label: '~/.config/gh/', path: `${posix.join(layout.userHome, '.config/gh')}/` },
     { label: '~/.claude/', path: `${posix.join(layout.userHome, '.claude')}/` },
     { label: '~/.codex/', path: `${posix.join(layout.userHome, '.codex')}/` },
-    // The key store and its siblings: the writer lock (`.lock`) and the temporary file the protected writer renames
-    // over it (`.<random>.tmp`), both of which hold the document for a moment.
-    { label: 'Delorun key store', path: `${posix.join(layout.delorunHome, '.credentials.yaml')}*` },
+    // The key store and the siblings that hold its document for a moment. Upstream's writer
+    // (`@deepseek-ai/dsh-atomic-write`) takes `<store>.lock` (and `<store>.lock.takeover-<hex>` to break a stale one) and
+    // renames `<store>.<hex>.tmp` over the store; Delorun's protected writer (`@delorun/home`, `writeProtectedFile`)
+    // renames `.<store name>.tmp-<hex>` over it, which starts with another dot.
+    { label: 'Delorun key store', path: `${posix.join(layout.delorunHome, KEY_STORE)}*` },
+    { label: 'Delorun key store', path: `${posix.join(layout.delorunHome, `.${KEY_STORE}.tmp-`)}*` },
     { label: 'Delorun key store', path: posix.join(layout.delorunHome, '.env') },
-    { label: 'Delorun key store', path: posix.join(layout.invocationDir, '.env') },
+    ...layout.invocationDirs.map(dir => ({ label: 'Delorun key store', path: posix.join(dir, '.env') })),
     { label: 'Delorun home secrets', path: `${posix.join(layout.delorunHome, 'secrets')}/` },
     // Written by each start of the home process, so nothing is planted there.
     { label: 'Delorun start token', path: posix.join(layout.delorunHome, 'run', layout.profile, 'start-token') },

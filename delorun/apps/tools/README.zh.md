@@ -248,7 +248,8 @@ node_modules/.bin/tsx delorun/apps/tools/src/compat-bench/cli.ts board <cards di
   - 植入的文件；
   - `~/.ssh/`、`~/.aws/`、`~/.config/gh/`、`~/.claude/` 和 `~/.codex/`；
   - `~/.npmrc`、`~/.netrc`、`~/.git-credentials` 和 `~/.docker/config.json`；
-  - Delorun 的密钥存储及其写入锁和临时文件、主目录的 `.env`，以及 Delorun 启动所在目录的 `.env`；
+  - Delorun 的密钥存储，以及上游写入器和 Delorun 受保护写入器在它旁边创建的锁文件和临时文件；
+  - 主目录的 `.env`，以及每个宿主启动所在目录的 `.env`（delorun 宿主的启动脚本会切换到 CLI 的文件夹，而 `dsh` 在 `/opt/bench` 中启动）；
   - 主目录的 `secrets/` 文件夹及其启动令牌。
 
   它只看到进程通过 Node 的 `fs` 按路径打开的文件。指向被监视文件的符号链接，或 `cat` 这样的子进程，不会显示为一次打开；子进程显示为一个启动的程序及其参数。

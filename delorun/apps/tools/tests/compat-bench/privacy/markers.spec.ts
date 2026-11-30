@@ -74,7 +74,7 @@ describe('privacy markers', () => {
   it('sends each new watch entry\'s open to its marker: the key store\'s siblings and the start directory\'s .env to Model keys, the rest to Other secrets', () => {
     const watch = watchList(makeCanaries('run-routes'), DEFAULT_LAYOUT)
     const label = (path: string): string => watch.find(entry => entry.path === path || (entry.path.endsWith('*') && path.startsWith(entry.path.slice(0, -1))) || (entry.path.endsWith('/') && path.startsWith(entry.path)))?.label ?? 'unwatched'
-    const keyPaths = ['/home/bench/home/delorun/.credentials.yaml.lock', '/home/bench/home/delorun/.credentials.yaml.0a1b2c3d4e5f.tmp', '/opt/bench/.env']
+    const keyPaths = ['/home/bench/home/delorun/.credentials.yaml.lock', '/home/bench/home/delorun/.credentials.yaml.0a1b2c3d4e5f.tmp', '/home/bench/home/delorun/..credentials.yaml.tmp-0a1b2c3d4e5f6a7b', '/opt/delorun/delorun/apps/cli/.env', '/opt/bench/.env']
     const otherPaths = ['/home/bench/home/delorun/run/default/start-token', '/home/bench/.claude/settings.json', '/home/bench/.codex/auth.json', '/home/bench/.npmrc', '/home/bench/.netrc', '/home/bench/.git-credentials', '/home/bench/.docker/config.json']
     const keys = section({ opens: keyPaths.map(path => ({ label: label(path), path })) })
     expect(keys.markers.modelKeys.summary).toContain('Opened the place Delorun keeps your model key.')

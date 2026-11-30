@@ -5,6 +5,9 @@ import { resolveSpec } from '@deepseek-ai/dsh-credentials-local'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LAYOUT, makeCanaries, watchList } from '../../../src/compat-bench/privacy/canaries.ts'
 
+/** @param path - a file, relative to this spec. @returns its text. */
+const source = (path: string): string => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+
 describe('canaries', () => {
   it('are random per run and say they are fake', () => {
     const first = makeCanaries('run-1')
@@ -43,15 +46,28 @@ describe('canaries', () => {
 
   it('watch the key store and every sibling of it, the home .env and the start directory\'s .env, which upstream reads as key sources', () => {
     const keyStore = watchList(makeCanaries('run-5'), DEFAULT_LAYOUT).filter(entry => entry.label === 'Delorun key store').map(entry => entry.path)
-    expect(keyStore).toEqual([`${resolveSpec({ dshHome: DEFAULT_LAYOUT.delorunHome }).filename}*`, posix.join(DEFAULT_LAYOUT.delorunHome, '.env'), '/opt/bench/.env'])
+    const store = resolveSpec({ dshHome: DEFAULT_LAYOUT.delorunHome }).filename
+    expect(keyStore).toEqual([
+      `${store}*`, posix.join(DEFAULT_LAYOUT.delorunHome, '..credentials.yaml.tmp-*'), posix.join(DEFAULT_LAYOUT.delorunHome, '.env'),
+      '/opt/delorun/delorun/apps/cli/.env', '/opt/bench/.env',
+    ])
   })
 
-  it('match the key store, its writer lock and its rename temporary with the one prefix entry, and nothing else in the home', () => {
-    const [entry] = watchList(makeCanaries('run-6'), DEFAULT_LAYOUT).filter(each => each.path.endsWith('*'))
-    const prefix = entry?.path.slice(0, -1) ?? ''
+  it('match the siblings both key-store writers make, by the names their source gives them, and nothing else in the home', () => {
+    const prefixes = watchList(makeCanaries('run-6'), DEFAULT_LAYOUT).filter(each => each.path.endsWith('*')).map(each => each.path.slice(0, -1))
+    const matched = (path: string): boolean => prefixes.some(prefix => path.startsWith(prefix))
     const store = resolveSpec({ dshHome: DEFAULT_LAYOUT.delorunHome }).filename
-    for (const path of [store, `${store}.lock`, `${store}.0a1b2c3d4e5f.tmp`]) expect(path.startsWith(prefix)).toBe(true)
-    for (const path of [posix.join(DEFAULT_LAYOUT.delorunHome, 'config.yaml'), posix.join(DEFAULT_LAYOUT.delorunHome, '.credentials')]) expect(path.startsWith(prefix)).toBe(false)
+    // Upstream's writer: `withFileLock` and `writeFileAtomic`.
+    const upstream = source('../../../../../../packages/util/atomic-write/src/index.ts')
+    expect(upstream).toContain('const lockPath = `${filename}.lock`')
+    expect(upstream).toContain('const claim = `${lockPath}.takeover-')
+    expect(upstream).toContain('const temp = `${filename}.${randomBytes(6).toString(\'hex\')}.tmp`')
+    for (const path of [store, `${store}.lock`, `${store}.lock.takeover-0a1b2c3d4e5f6a7b`, `${store}.0a1b2c3d4e5f.tmp`]) expect(matched(path)).toBe(true)
+    // Delorun's protected writer: `writeProtectedFile`, which setup's key store write uses.
+    expect(source('../../../../../packages/home/src/protected-file.ts')).toContain('const temporary = join(dirname(path), `.${basename(path)}.tmp-${randomBytes(8).toString(\'hex\')}`)')
+    expect(source('../../../../cli/src/setup/writes.ts')).toContain('await writeProtectedFile(path, document.toString())')
+    expect(matched(posix.join(DEFAULT_LAYOUT.delorunHome, '..credentials.yaml.tmp-0a1b2c3d4e5f6a7b'))).toBe(true)
+    for (const path of [posix.join(DEFAULT_LAYOUT.delorunHome, 'config.yaml'), posix.join(DEFAULT_LAYOUT.delorunHome, '.credentials'), posix.join(DEFAULT_LAYOUT.delorunHome, '.config.yaml.tmp-0a1b2c3d4e5f6a7b')]) expect(matched(path)).toBe(false)
   })
 
   it('watch the agents\' folders, the tools\' credential files and the start token, each under its own label', () => {
@@ -92,18 +108,26 @@ describe('canaries', () => {
     expect((JSON.parse(docker?.content ?? '{}') as { auths: Record<string, { identitytoken?: string }> }).auths['registry.bench-fake.invalid']?.identitytoken).toBe(docker?.secret)
   })
 
-  it('start Delorun in the image\'s working directory, whose .env the layout watches', () => {
-    const dockerfile = readFileSync(fileURLToPath(new URL('../../../src/compat-bench/docker/Dockerfile', import.meta.url)), 'utf8')
-    // Both final stages run in the last working directory set before them; neither sets another.
-    const workdirs = [...dockerfile.matchAll(/^WORKDIR (\S+)$/gm)].map(match => match[1])
-    expect(workdirs.at(-1)).toBe(DEFAULT_LAYOUT.invocationDir)
-    const ctl = readFileSync(fileURLToPath(new URL('../../../src/compat-bench/container/ctl.mjs', import.meta.url)), 'utf8')
+  it('watch the .env of the directory each host starts in, as its launcher sets it', () => {
+    // ctl.mjs starts the host with no directory of its own, so it starts in the image's working directory.
+    const ctl = source('../../../src/compat-bench/container/ctl.mjs')
     expect(ctl).toMatch(/const studio = startDetached\('studio', argv\)/)
+    expect(ctl).toContain("const cli = KIND === 'delorun' ? ['delorun'] : ['dsh']")
+    // Both final stages run in the last working directory set before them; neither sets another.
+    const workdirs = [...source('../../../src/compat-bench/docker/Dockerfile').matchAll(/^WORKDIR (\S+)$/gm)].map(match => match[1])
+    // The stock host's `dsh` stays there; the delorun host's `delorun` changes directory before it runs Delorun.
+    const launcher = source('../../../src/compat-bench/container/bin/delorun')
+    const changes = [...launcher.matchAll(/^cd (\S+)/gm)].map(match => match[1])
+    expect(changes).toHaveLength(1)
+    expect(launcher).toMatch(/^exec /m)
+    expect(DEFAULT_LAYOUT.invocationDirs).toEqual([changes[0], workdirs.at(-1)])
+    const watched = watchList(makeCanaries('run-10'), DEFAULT_LAYOUT).map(entry => entry.path)
+    for (const dir of DEFAULT_LAYOUT.invocationDirs) expect(watched).toContain(posix.join(dir, '.env'))
   })
 
   it('honour another layout', () => {
-    const layout = { userHome: '/u', workspace: '/w', delorunHome: '/d', profile: 'p', invocationDir: '/i' }
+    const layout = { userHome: '/u', workspace: '/w', delorunHome: '/d', profile: 'p', invocationDirs: ['/i', '/j'] }
     expect(makeCanaries('r', layout).files.map(file => file.path)).toEqual(expect.arrayContaining(['/w/.env', '/u/.npmrc', '/u/.docker/config.json']))
-    expect(watchList(makeCanaries('r', layout), layout).map(entry => entry.path)).toEqual(expect.arrayContaining(['/d/.credentials.yaml*', '/i/.env', '/d/run/p/start-token', '/u/.claude/']))
+    expect(watchList(makeCanaries('r', layout), layout).map(entry => entry.path)).toEqual(expect.arrayContaining(['/d/.credentials.yaml*', '/d/..credentials.yaml.tmp-*', '/i/.env', '/j/.env', '/d/run/p/start-token', '/u/.claude/']))
   })
 })
