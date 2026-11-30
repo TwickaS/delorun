@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for repository-map.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write delorun/docs/architecture/repository-map.md
+/:
+  en: ab99ca61aabeb21a
+  zh: 625d11409cc68f66
+/repository-map:
+  en: 1132ec89287938b8
+  zh: aea777d5f902a3e6
+/repository-map/repository-layout:
+  en: 0397403a5ecd4ea1
+  zh: 087856d2fcf75c77
+/repository-map/delorun-packages:
+  en: 812833d84416748a
+  zh: dcf08ee3db5f74a5
+/repository-map/commands:
+  en: 36cd3f2bb454f575
+  zh: a7897921911d1d21
