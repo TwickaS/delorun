@@ -10,7 +10,7 @@
  */
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { join } from 'node:path'
@@ -22,7 +22,7 @@ import type {} from '@delorun/bundle-local/update-gate'
 import { prepareHome } from '../../src/command.ts'
 import { bootedRows, disposeOutsideReload, serviceProvider, startForeground, upstreamDependencies, type BootedProfile } from '../../src/start.ts'
 import { configSchemasOf, settleSecretValues } from '../../src/secret-fields.ts'
-import { isTurnRequest, replyEvents, sseFrame, type ScriptedReply } from '../../../benchmarks/src/suites/turn/model-stub.ts'
+import { isTurnRequest, replyEvents, sseFrame, toolResultsOf, type ScriptedReply } from '../../../benchmarks/src/suites/turn/model-stub.ts'
 
 const REPO = join(import.meta.dirname, '..', '..', '..', '..', '..')
 const TOOL_DIR = 'packages/session/tool-working-directory'
@@ -66,7 +66,7 @@ async function until(check: () => boolean, timeoutMs: number): Promise<number | 
 /** One scripted reply, held open after its first event for `holdMs`. */
 interface HeldReply { readonly reply: ScriptedReply, readonly holdMs?: number }
 /** What the stub saw of one turn request. */
-interface SeenRequest { readonly at: number, readonly toolDescription: string | undefined, ended: boolean, aborted: boolean }
+interface SeenRequest { readonly at: number, readonly toolDescription: string | undefined, readonly toolErrors: readonly boolean[], ended: boolean, aborted: boolean }
 
 /** A loopback Messages stub whose replies can hold their stream open, so a swap lands while a turn is running. */
 async function startHoldingStub() {
@@ -83,7 +83,7 @@ async function startHoldingStub() {
       const turn = isTurnRequest(body)
       const held = turn ? queue.shift() : { reply: { kind: 'text', chunks: ['Swap chat'] } as const }
       const tools = (body as { tools?: { name?: string, description?: string }[] } | undefined)?.tools ?? []
-      const entry: SeenRequest = { at: now(), toolDescription: tools.find(tool => tool.name === 'working_directory')?.description, ended: false, aborted: false }
+      const entry: SeenRequest = { at: now(), toolDescription: tools.find(tool => tool.name === 'working_directory')?.description, toolErrors: toolResultsOf(body).map(result => result.isError), ended: false, aborted: false }
       if (turn) seen.push(entry)
       if (held === undefined) {
         response.writeHead(500, { 'content-type': 'application/json' }).end('{"error":{"type":"api_error","message":"no reply scripted"}}')
@@ -116,9 +116,14 @@ type HoldingStub = Awaited<ReturnType<typeof startHoldingStub>>
 interface Sessions {
   create(request: { cwd: string }): Promise<{ sessionId: string }>
   prompt(request: { requestId: string, sessionId: string, mode: 'queue', content: { type: 'text', text: string }[] }, signal: AbortSignal): Promise<unknown>
-  wait(request: { sessionId: string, timeoutMs?: number }, signal: AbortSignal): Promise<{ reason: string, state: unknown }>
+  wait(request: { sessionId: string, timeoutMs?: number }, signal: AbortSignal): Promise<{ reason: string, state: unknown, output: unknown }>
 }
 const sessionsOf = (ctx: Context): Sessions => ctx.get('sessionController') as Sessions
+
+/** The fiber running a row: a restart of the row replaces it. */
+function rowFiber(ctx: Context, id: string): unknown {
+  return [...ctx.loader.entries()].find(entry => entry.options.id === id)?.fiber
+}
 
 /** A registered tool's description, as the Host's tool registry holds it. */
 function toolDescription(ctx: Context): string | undefined {
@@ -131,23 +136,33 @@ let requestIds = 0
  * Send a prompt and wait for the turn to end.
  * @returns how the wait ended and how long the turn took.
  */
-async function turn(ctx: Context, sessionId: string, text: string): Promise<{ reason: string, ms: number, error?: string }> {
+async function turn(ctx: Context, sessionId: string, text: string): Promise<{ reason: string, ms: number, output?: string, error?: string }> {
   const start = now()
   const signal = AbortSignal.timeout(120_000)
   try {
     await sessionsOf(ctx).prompt({ requestId: `swap-${String(++requestIds)}`, sessionId, mode: 'queue', content: [{ type: 'text', text }] }, signal)
     const waited = await sessionsOf(ctx).wait({ sessionId, timeoutMs: 110_000 }, signal)
-    return { reason: waited.reason, ms: now() - start }
+    return { reason: waited.reason, ms: now() - start, output: JSON.stringify(waited.output).slice(0, 400) }
   } catch (error) {
     return { reason: 'error', ms: now() - start, error: error instanceof Error ? error.message : String(error) }
   }
 }
 
-/** The text of the session's last stored events, for checking a turn's outcome. */
-async function lastEvents(ctx: Context, sessionId: string): Promise<string[]> {
-  const controller = ctx.get('sessionController') as { events(request: { sessionId: string, limit?: number }, signal: AbortSignal): Promise<{ events: { type: string, data?: unknown }[] }> }
-  const page = await controller.events({ sessionId, limit: 40 }, AbortSignal.timeout(10_000))
-  return page.events.slice(-12).map(event => `${event.type}${JSON.stringify(event.data ?? '').slice(0, 160)}`)
+/** The session's state after a turn, shortened, for checking how the turn ended. */
+async function stateOf(ctx: Context, sessionId: string): Promise<string> {
+  const controller = ctx.get('sessionController') as { state(request: { sessionId: string }, signal: AbortSignal): Promise<unknown> }
+  try { return JSON.stringify(await controller.state({ sessionId }, AbortSignal.timeout(10_000))).slice(0, 600) } catch (error) { return `state failed: ${error instanceof Error ? error.message : String(error)}` }
+}
+
+/** The types and failure text of a session's history records, for comparing how a turn failed. */
+async function eventsOf(ctx: Context, sessionId: string): Promise<string[]> {
+  const controller = ctx.get('sessionController') as { events(request: { address: { kind: 'session', sessionId: string } }, signal: AbortSignal): Promise<{ records: { type: string, event?: { type: string, data?: unknown } }[] }> }
+  try {
+    const page = await controller.events({ address: { kind: 'session', sessionId } }, AbortSignal.timeout(10_000))
+    return page.records.map(record => record.event).filter(event => event !== undefined)
+      .filter(event => /error|fail|turn\/end|retry|notice/i.test(event.type) || /error/i.test(JSON.stringify(event.data ?? '')))
+      .map(event => `${event.type} ${JSON.stringify(event.data ?? '').slice(0, 300)}`)
+  } catch (error) { return [`events failed: ${error instanceof Error ? error.message : String(error)}`] }
 }
 
 // ── building and placing ──────────────────────────────────────────────────────
@@ -188,25 +203,53 @@ function markDescription(marker: string): void {
  * copy of a shared package.
  * @returns the copy's file URL.
  */
-function placeByHash(dir: string): string {
+function placeByHash(dir: string): { url: string, sha: string } {
   const source = join(REPO, dir, 'lib', 'index.js')
   const sha = createHash('sha256').update(readFileSync(source)).digest('hex').slice(0, 16)
   const target = join(REPO, dir, 'built', sha)
   mkdirSync(target, { recursive: true })
   copyFileSync(source, join(target, 'index.js'))
-  return pathToFileURL(join(target, 'index.js')).href
+  return { url: pathToFileURL(join(target, 'index.js')).href, sha }
 }
 
-/** Point a row at a module URL through the profile's own patch, which hot reload reads again on change. */
-function pointRow(home: string, row: string, url: string): void {
+/**
+ * Copy a package's whole built `lib/` under `built/<sha>/lib/`, with a marker comment so each swap gets a new hash. Relative
+ * imports between its files keep working, and bare imports resolve from the package's own `node_modules`.
+ * @returns the copied entry's file URL and the hash.
+ */
+function placeLibByHash(dir: string, marker: string): { url: string, sha: string } {
+  const stage = join(REPO, dir, 'built', 'stage')
+  cpSync(join(REPO, dir, 'lib'), stage, { recursive: true, filter: source => !source.endsWith('.tsbuildinfo') })
+  appendFileSync(join(stage, 'index.js'), `\n// swap ${marker}\n`)
+  const sha = createHash('sha256').update(readFileSync(join(stage, 'index.js'))).digest('hex').slice(0, 16)
+  const target = join(REPO, dir, 'built', sha, 'lib')
+  cpSync(stage, target, { recursive: true })
+  // The build reads its own manifest (`../package.json`), so the copy is a package: manifest beside lib/.
+  copyFileSync(join(REPO, dir, 'package.json'), join(REPO, dir, 'built', sha, 'package.json'))
+  return { url: pathToFileURL(join(target, 'index.js')).href, sha }
+}
+
+/**
+ * Swap a row for one that loads a module URL, through the profile's own patch, which hot reload reads again on change.
+ * A patch cannot change a row's `name` (the Loader skips it with "name mismatch"), so the old row is switched off and a
+ * new row, named by the hash, is inserted; the previous swap's inserted row is replaced by the new one.
+ */
+function swapRow(home: string, row: string, url: string, sha: string): void {
   const patch = join(home, '.delorun', 'profiles', 'default', 'cordis.patch.yml')
   const text = readFileSync(patch, 'utf8').replace(/\n# swap-row-start[\s\S]*# swap-row-end\n/, '\n')
-  writeFileSync(patch, `${text.trimEnd()}\n# swap-row-start\n- id: ${row}\n  name: '${url}'\n# swap-row-end\n`)
+  writeFileSync(patch, `${text.trimEnd()}\n# swap-row-start\n- id: ${row}\n  disabled: true\n- insert:\n  - id: ${row}-${sha}\n    name: '${url}'\n# swap-row-end\n`)
+}
+
+/** Remove the swap rows from the profile's patch. */
+function unswapRows(home: string): void {
+  const patch = join(home, '.delorun', 'profiles', 'default', 'cordis.patch.yml')
+  writeFileSync(patch, readFileSync(patch, 'utf8').replace(/\n# swap-row-start[\s\S]*# swap-row-end\n/, '\n'))
 }
 
 // ── the experiments ───────────────────────────────────────────────────────────
 
-type Experiment = (ctx: Context, stub: HoldingStub, home: string) => Promise<void>
+/** One experiment: the root context, the stub, and the folder its chats work in. */
+type Experiment = (ctx: Context, stub: HoldingStub, project: string) => Promise<void>
 
 /** Rebuild the tool with a new marker and wait until the registry shows it. */
 async function toolSwap(ctx: Context, label: string, index: number): Promise<{ marker: string, live: number | undefined }> {
@@ -227,9 +270,9 @@ const EXPERIMENTS: Record<string, Experiment> = {
   },
 
   /** E2: the same swap while a turn is streaming; the held reply then calls the tool. Does the turn finish, and which code ran? */
-  async 'tool-during-turn'(ctx, stub, home) {
+  async 'tool-during-turn'(ctx, stub, project) {
     for (let index = 0; index < RUNS; index++) {
-      const { sessionId } = await sessionsOf(ctx).create({ cwd: home })
+      const { sessionId } = await sessionsOf(ctx).create({ cwd: project })
       const before = stub.seen.length
       stub.script(
         { reply: { kind: 'tool', id: `toolu_swap_${String(index)}`, name: 'working_directory', input: '{}' }, holdMs: 6000 },
@@ -243,33 +286,34 @@ const EXPERIMENTS: Record<string, Experiment> = {
       emit({
         experiment: 'tool-during-turn', mode: MODE, run: index, swapMs: live, turn: ended,
         heldStreamAborted: requests[0]?.aborted, followUpRequests: requests.length - 1,
-        followUpCarriesNewDescription: requests[1]?.toolDescription?.includes(marker),
-        tail: ended.reason === 'idle' ? undefined : await lastEvents(ctx, sessionId),
+        followUpCarriesNewDescription: requests[1]?.toolDescription?.includes(marker), toolResultErrors: requests[1]?.toolErrors,
+        state: await stateOf(ctx, sessionId),
       })
     }
   },
 
   /** E3: the tool's built entry copied under built/<sha>/ and its row pointed at it through the profile patch. */
-  async 'tool-by-hash'(ctx, _stub, home) {
+  async 'tool-by-hash'(ctx) {
+    const home = process.env.HOME ?? ''
     for (let index = 0; index < RUNS; index++) {
       const marker = `tool-by-hash-${String(Date.now())}-${String(index)}`
       const t0 = now()
       markDescription(marker)
       const build = await rebuild(TOOL_DIR)
       const t1 = now()
-      const url = placeByHash(TOOL_DIR)
+      const { url, sha } = placeByHash(TOOL_DIR)
       const t2 = now()
-      pointRow(home, 'tool-working-directory', url)
+      swapRow(home, 'tool-working-directory', url, sha)
       const live = await until(() => toolDescription(ctx)?.includes(marker) === true, 30_000)
       emit({ experiment: 'tool-by-hash', mode: MODE, run: index, ...build, placeMs: t2 - t1, swapMs: live, editToLiveMs: live === undefined ? undefined : t2 - t0 + live, url: url.slice(-40) })
     }
   },
 
   /** E4: the `llm` service package rebuilt in place while a turn streams (overlay hmr-root-llm.yml). */
-  async 'llm-during-turn'(ctx, stub, home) {
+  async 'llm-during-turn'(ctx, stub, project) {
     for (let index = 0; index < RUNS; index++) {
-      const service = ctx.get('llm')
-      const { sessionId } = await sessionsOf(ctx).create({ cwd: home })
+      const service = rowFiber(ctx, 'llm')
+      const { sessionId } = await sessionsOf(ctx).create({ cwd: project })
       const before = stub.seen.length
       stub.script({ reply: { kind: 'text', chunks: ['held answer'] }, holdMs: 6000 }, { reply: { kind: 'text', chunks: ['retried answer'] } })
       const running = turn(ctx, sessionId, `llm swap turn ${String(index)}`)
@@ -277,16 +321,78 @@ const EXPERIMENTS: Record<string, Experiment> = {
       const t0 = now()
       const build = await rebuild(LLM_DIR)
       const built = now()
-      const live = await until(() => ctx.get('llm') !== undefined && ctx.get('llm') !== service, 30_000)
+      const live = await until(() => rowFiber(ctx, 'llm') !== undefined && rowFiber(ctx, 'llm') !== service, 30_000)
       const ended = await running
       const requests = stub.seen.slice(before)
       emit({
         experiment: 'llm-during-turn', mode: MODE, run: index, ...build, swapMs: live, editToLiveMs: live === undefined ? undefined : built - t0 + live,
-        serviceReplaced: ctx.get('llm') !== service, turn: ended, heldStreamAborted: requests[0]?.aborted, requests: requests.length,
-        tail: await lastEvents(ctx, sessionId),
+        serviceReplaced: rowFiber(ctx, 'llm') !== service, turn: ended, heldStreamAborted: requests[0]?.aborted, requests: requests.length,
+        state: await stateOf(ctx, sessionId),
       })
       await sleep(1000)
     }
+  },
+
+  /**
+   * E5: the `llm` service package swapped by a hashed path while a turn streams: its row switched off, a row loading
+   * built/<sha>/lib/index.js inserted. The process already imported @deepseek-ai/dsh-llm statically, so this loads a
+   * second copy of it. Then a second turn on the new service.
+   */
+  async 'llm-by-hash'(ctx, stub, project) {
+    const home = process.env.HOME ?? ''
+    let previous = 'llm'
+    for (let index = 0; index < RUNS; index++) {
+      if (ctx.get('sessionController') === undefined) { emit({ experiment: 'llm-by-hash', run: index, stopped: 'no session controller' }); return }
+      const fiber = rowFiber(ctx, previous)
+      const before = ctx.get('llm') as object | undefined
+      const constructorBefore = before?.constructor
+      const { sessionId } = await sessionsOf(ctx).create({ cwd: project })
+      const seen = stub.seen.length
+      stub.script({ reply: { kind: 'text', chunks: ['held answer'] }, holdMs: 6000 })
+      const running = turn(ctx, sessionId, `llm hash turn ${String(index)}`)
+      await until(() => stub.seen.length > seen, 10_000)
+      const t0 = now()
+      const { url, sha } = placeLibByHash(LLM_DIR, `${String(Date.now())}-${String(index)}`)
+      const t1 = now()
+      swapRow(home, 'llm', url, sha)
+      const live = await until(() => rowFiber(ctx, `llm-${sha}`) !== undefined && ctx.get('llm') !== undefined, 30_000)
+      const ended = await running
+      const requests = stub.seen.slice(seen)
+      const after = ctx.get('llm') as object | undefined
+      stub.script({ reply: { kind: 'text', chunks: ['answer on the swapped service'] } })
+      const second = await turn(ctx, sessionId, `llm hash second turn ${String(index)}`)
+      const hmr = ctx.get('hmr') as { internal?: { loadCache?: Map<string, unknown> } } | undefined
+      const copies = [...Map.prototype.keys.call(hmr?.internal?.loadCache ?? new Map<string, unknown>()) as Iterable<string>]
+        .filter(entry => /\/llm\/llm\/(lib|built\/[0-9a-f]+\/lib)\/index\.js$/.test(entry)).map(entry => entry.replace(/.*\/llm\/llm\//, ''))
+      emit({
+        experiment: 'llm-by-hash', mode: MODE, run: index, placeMs: t1 - t0, swapMs: live, editToLiveMs: live === undefined ? undefined : t1 - t0 + live,
+        oldRowStopped: rowFiber(ctx, previous) === undefined || rowFiber(ctx, previous) !== fiber,
+        serviceAfter: after !== undefined, newClass: after !== undefined && after.constructor !== constructorBefore, llmCopiesLoaded: copies,
+        turn: ended, heldStreamAborted: requests[0]?.aborted, secondTurn: second, state: await stateOf(ctx, sessionId),
+      })
+      previous = `llm-${sha}`
+      await sleep(1000)
+    }
+  },
+
+  /**
+   * E6: module identity across copies. A turn whose model request fails (the stub answers HTTP 500 when nothing is
+   * scripted), before and after the `llm` row is swapped to a hashed copy, comparing how the failure is recorded.
+   */
+  async 'llm-error-identity'(ctx, _stub, project) {
+    const home = process.env.HOME ?? ''
+    const failure = async (label: string): Promise<Record<string, unknown>> => {
+      const { sessionId } = await sessionsOf(ctx).create({ cwd: project })
+      const ended = await turn(ctx, sessionId, `failing turn ${label}`)
+      return { label, reason: ended.reason, ms: Math.round(ended.ms), events: await eventsOf(ctx, sessionId) }
+    }
+    const before = await failure('before')
+    const { url, sha } = placeLibByHash(LLM_DIR, `${String(Date.now())}-identity`)
+    swapRow(home, 'llm', url, sha)
+    const live = await until(() => rowFiber(ctx, `llm-${sha}`) !== undefined && ctx.get('sessionController') !== undefined, 30_000)
+    await sleep(500)
+    const after = await failure('after')
+    emit({ experiment: 'llm-error-identity', mode: MODE, swapMs: live, before, after })
   },
 }
 
@@ -297,13 +403,15 @@ const body = EXPERIMENTS[experiment]
 if (body === undefined) throw new Error(`unknown experiment ${experiment}; one of ${Object.keys(EXPERIMENTS).join(', ')}`)
 const original = readFileSync(join(REPO, TOOL_SOURCE), 'utf8')
 const stub = await startHoldingStub()
+// The DeepSeek adapter reads its endpoint from the process environment, so the in-process Host needs it here.
+process.env.DEEPSEEK_BASE_URL = stub.baseURL
 const upstream = upstreamDependencies()
 let root: Context | undefined
 let booted: BootedProfile | undefined
-const { home, profile } = await prepareHome(output, undefined, true)
+const { home, profile } = await prepareHome({ ...output, env: { ...process.env } }, undefined, true)
 const startedAt = now()
 try {
-  await startForeground({ home: home.path, profile, open: false, output, env: { ...output.env, DEEPSEEK_BASE_URL: stub.baseURL }, patchFiles: flagValues('--patch') }, {
+  await startForeground({ home: home.path, profile, open: false, output, env: { ...process.env }, patchFiles: flagValues('--patch') }, {
     ...upstream,
     async runProfile(options) {
       const { runProfile } = await import('@deepseek-ai/dsh/profile-boot')
@@ -318,14 +426,22 @@ try {
   // Let hot reload's watchers report the files they found, so the first measurement is not a boot-window one.
   await sleep(4000)
   // Which URLs Node's module cache holds for the swapped packages: hot reload matches a changed file by its real path.
-  const hmr = root.get('hmr') as { internal?: { loadCache?: Map<string, unknown> } } | undefined
+  const hmr = root.get('hmr') as { internal?: { loadCache?: Map<string, unknown> }, externals?: Set<string> } | undefined
   const cached = [...Map.prototype.keys.call(hmr?.internal?.loadCache ?? new Map<string, unknown>()) as Iterable<string>]
-  emit({ experiment, cachedModules: cached.filter(url => /tool-working-directory|\/llm\/llm\/|dsh-llm\//.test(url)) })
-  await body(root, stub, process.env.HOME ?? '')
+  const swapped = cached.filter(url => /tool-working-directory|\/llm\/llm\//.test(url))
+  // A changed file in the entry's static import graph ("externals") takes hot reload's full-restart path, loader.exit().
+  emit({ experiment, cachedModules: swapped, inHostGraph: swapped.filter(url => hmr?.externals?.has(url) === true), hostGraphSize: hmr?.externals?.size })
+  const loader = root.loader as { exit?: (...args: unknown[]) => unknown }
+  const exit = loader.exit?.bind(loader)
+  loader.exit = (...args: unknown[]) => { emit({ experiment, loaderExit: true, at: now() }); return exit?.(...args) }
+  const project = join(process.env.HOME ?? '', 'project')
+  mkdirSync(project, { recursive: true })
+  await body(root, stub, project)
 } catch (error) {
   emit({ experiment, failed: error instanceof Error ? error.stack : String(error) })
 } finally {
   writeFileSync(join(REPO, TOOL_SOURCE), original)
+  unswapRows(process.env.HOME ?? '')
   await booted?.shutdown(0)
   // Leave lib/ built from the restored source.
   if (MODE === 'built') await rebuildHost(TOOL_DIR)
