@@ -17,20 +17,25 @@
  *   Live when a request's tool list carries the new description. The plugin's tsdown and typescript are the
  *   repository's own copies of the versions the scaffold pins, linked into its `node_modules`, because the run's
  *   network reaches no registry.
+ * - `plugin-client`: a `ui` plugin under `delorun plugin dev`, its Settings section open in headless Chromium, then the
+ *   section's text edited in `src/client/index.tsx`; `plugin dev` rebuilds `lib/client.js` and the studio's client HMR
+ *   swaps it into the open page. Live when the page shows the new text, with no page reload.
  *
  * @module @delorun/benchmarks/suites/edit-live
  */
 import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { chromium } from 'playwright'
 import { copyHome, delorunRequest, killLeftovers, PROFILE, stopHome, type InstalledHome } from '../../fixtures/home.ts'
 import { expectSuccess, outputTail, run, start, type Finished } from '../../harness/processes.ts'
 import { installedChannel, templateHome } from '../../fixtures/releases.ts'
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
-import type { BenchRoot } from '../../harness/roots.ts'
+import { childEnvironment, type BenchRoot } from '../../harness/roots.ts'
 import type { Suite, SuiteContext } from '../../harness/suite.ts'
 import { replaceFile } from '../plugins/index.ts'
 import { withRows } from '../plugins/packages.ts'
 import { startForLink } from '../start/index.ts'
+import { appendProfileRows, initScript, ONBOARDING_DONE_ROW, SETTINGS_BUTTON } from '../studio/index.ts'
 import { startModelStub, type ModelStub, type StubExchange } from '../turn/model-stub.ts'
 import { openStudio, sessionIdOf, type StudioClient } from '../turn/studio-client.ts'
 
@@ -59,6 +64,8 @@ export const EDIT_LIVE_ITEMS: Readonly<Record<string, string>> = {
   'own-plugin:build': 'The tool\'s description edited in `src/index.ts`, from the write to `lib/index.js` carrying it',
   'own-plugin:same-chat': 'The same edit, from the write to the first request of the open chat whose tool list carries it',
   'own-plugin:new-chat': 'The same, from the write to a new chat\'s first request carrying it',
+  'plugin-client:build': 'A `ui` plugin\'s Settings section text edited in `src/client/index.tsx`, from the write to `lib/client.js` carrying it',
+  'plugin-client:page': 'The same edit, from the write to the open page showing it, with no reload',
 }
 
 /** The scenarios. */
@@ -67,6 +74,7 @@ export const EDIT_LIVE_SCENARIOS: readonly { readonly id: string, readonly descr
   { id: 'skill', description: 'A skill, SKILL.md, written under the project folder\'s .agents/skills/' },
   { id: 'setting', description: 'A volatile setting (llm-deepseek.maxTokens) written to the profile patch, as the studio\'s settings save it' },
   { id: 'own-plugin', description: 'Your own tool plugin under `delorun plugin dev`: its tool\'s description edited in src/index.ts' },
+  { id: 'plugin-client', description: 'Your own ui plugin\'s browser half under `delorun plugin dev`: its Settings section\'s text edited in src/client/index.tsx, in an open page' },
 ]
 
 /** A change a scenario makes, and how a request shows it. */
@@ -195,8 +203,24 @@ const SCAFFOLD_DESCRIPTION = 'Greet someone by name.'
  * @returns the plugin.
  */
 async function makeToolPlugin(home: InstalledHome, repository: string): Promise<ToolPlugin> {
-  const folder = join(home.root.home, 'plugins', 'measure-tool')
-  expectSuccess(await run(delorunRequest(home, ['plugin', 'new', 'measure-tool', '--kind', 'tool', '--dir', folder], 120_000)), '`delorun plugin new`')
+  const folder = await makePlugin(home, repository, 'measure-tool', 'tool')
+  const source = readFileSync(join(folder, 'src', 'index.ts'), 'utf8')
+  if (!source.includes(SCAFFOLD_DESCRIPTION)) throw new Error('the scaffolded tool has another description than the suite expects')
+  return { folder, original: SCAFFOLD_DESCRIPTION }
+}
+
+/**
+ * Make a plugin with `delorun plugin new` and give it a toolchain without a registry: the repository's tsdown and
+ * typescript linked into its `node_modules`, with a `tsdown` command beside them.
+ * @param home - the home.
+ * @param repository - the repository root.
+ * @param name - the plugin's name.
+ * @param kind - its kind.
+ * @returns its folder.
+ */
+async function makePlugin(home: InstalledHome, repository: string, name: string, kind: 'tool' | 'ui'): Promise<string> {
+  const folder = join(home.root.home, 'plugins', name)
+  expectSuccess(await run(delorunRequest(home, ['plugin', 'new', name, '--kind', kind, '--dir', folder], 120_000)), '`delorun plugin new`')
   const modules = join(folder, 'node_modules')
   mkdirSync(join(modules, '.bin'), { recursive: true })
   for (const name of ['tsdown', 'typescript']) symlinkSync(realpathSync(join(repository, 'node_modules', name)), join(modules, name))
@@ -204,9 +228,53 @@ async function makeToolPlugin(home: InstalledHome, repository: string): Promise<
   const bin = typeof tsdown.bin === 'string' ? tsdown.bin : tsdown.bin?.['tsdown']
   if (bin === undefined) throw new Error('the repository\'s tsdown names no tsdown command')
   writeFileSync(join(modules, '.bin', 'tsdown'), `#!/bin/sh\nexec "${process.execPath}" "${join(modules, 'tsdown', bin)}" "$@"\n`, { mode: 0o755 })
-  const source = readFileSync(join(folder, 'src', 'index.ts'), 'utf8')
-  if (!source.includes(SCAFFOLD_DESCRIPTION)) throw new Error('the scaffolded tool has another description than the suite expects')
-  return { folder, original: SCAFFOLD_DESCRIPTION }
+  return folder
+}
+
+/** The sentence the scaffold's `ui` kind puts in its Settings section. */
+const SCAFFOLD_SECTION_TEXT = 'This page comes from the'
+
+/**
+ * The `plugin-client` repetition: `plugin dev` on a `ui` plugin, its Settings section open in a page, then the edit.
+ * @param home - the home, not yet started.
+ * @param repository - the repository root.
+ * @param stub - the model stub.
+ * @param tag - unique to the repetition.
+ * @returns the items.
+ */
+async function pluginClient(home: InstalledHome, repository: string, stub: ModelStub, tag: string): Promise<Record<string, number>> {
+  const folder = await makePlugin(home, repository, 'measure-ui', 'ui')
+  const clientSource = join(folder, 'src', 'client', 'index.tsx')
+  const scaffolded = readFileSync(clientSource, 'utf8')
+  const label = /label: '([^']+)'/u.exec(scaffolded)?.[1]
+  if (label === undefined || !scaffolded.includes(SCAFFOLD_SECTION_TEXT)) throw new Error('the scaffolded ui plugin has another section than the suite expects')
+  appendProfileRows(home.root.delorunHome, ONBOARDING_DONE_ROW)
+  const { link } = await startForLink(home, { DEEPSEEK_BASE_URL: stub.baseURL })
+  const dev = start(delorunRequest(home, ['plugin', 'dev', folder], 600_000))
+  const browser = await chromium.launch({ headless: true, env: childEnvironment(home.root, []) })
+  try {
+    if (await fileCarries(join(folder, 'lib', 'client.js'), 'ModuleLoader', Date.now() + PLUGIN_DEADLINE_MS) === undefined) throw new Error('`delorun plugin dev` wrote no lib/client.js in time')
+    const browserContext = await browser.newContext({ viewport: { width: 1680, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' })
+    await browserContext.addInitScript({ content: initScript(true) })
+    const page = await browserContext.newPage()
+    await page.goto(link, { waitUntil: 'commit', timeout: PLUGIN_DEADLINE_MS })
+    await page.locator(SETTINGS_BUTTON).click({ timeout: PLUGIN_DEADLINE_MS })
+    await page.getByText(label, { exact: true }).first().click({ timeout: PLUGIN_DEADLINE_MS })
+    await page.getByText(SCAFFOLD_SECTION_TEXT).first().waitFor({ timeout: PLUGIN_DEADLINE_MS })
+    const marker = `measure-${tag} section from the`
+    const writtenAt = Date.now()
+    writeFileSync(clientSource, scaffolded.replace(SCAFFOLD_SECTION_TEXT, marker))
+    const built = fileCarries(join(folder, 'lib', 'client.js'), marker, writtenAt + PLUGIN_DEADLINE_MS)
+    await page.waitForFunction(text => document.body.innerText.includes(text), marker, { timeout: PLUGIN_DEADLINE_MS, polling: 'raf' })
+    const shownAt = Date.now()
+    const builtAt = await built
+    return { 'plugin-client:page': shownAt - writtenAt, ...builtAt === undefined ? {} : { 'plugin-client:build': builtAt - writtenAt } }
+  } finally {
+    await browser.close()
+    dev.kill('SIGINT')
+    await Promise.race([dev.finished, new Promise(resolve => setTimeout(resolve, 10_000))])
+    dev.kill('SIGKILL')
+  }
 }
 
 /**
@@ -280,6 +348,7 @@ async function ownPlugin(home: InstalledHome, plugin: ToolPlugin, first: Chat, o
  */
 async function repetition(scenario: string, home: InstalledHome, stub: ModelStub, tag: string, repository: string): Promise<{ readonly items: Record<string, number>, readonly seen: Seen }> {
   const project = join(home.root.home, PROJECT_DIRECTORY)
+  if (scenario === 'plugin-client') return { items: await pluginClient(home, repository, stub, tag), seen: { sameChat: false, turns: undefined, newChat: false } }
   const plugin = scenario === 'own-plugin' ? await makeToolPlugin(home, repository) : undefined
   const { link } = await startForLink(home, { DEEPSEEK_BASE_URL: stub.baseURL })
   const client = await openStudio(link)
