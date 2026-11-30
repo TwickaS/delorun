@@ -1007,8 +1007,8 @@ describe('a run that needs less than it holds', () => {
     expect([journey.exclusive, closure.exclusive]).toEqual([true, true])
     const need = remainingNeed([journey, closure])
     expect(need).toEqual({ slots: Math.max(journey.cpus, closure.cpus), memoryBytes: Math.max(journey.memoryBytes, closure.memoryBytes), disk: false })
-    // Today's budgets: 4 CPUs each, 6 GiB for the journey and 4 GiB for the closure.
-    expect(need).toEqual({ slots: 4, memoryBytes: 6 * GIB, disk: false })
+    // Today's budgets: 4 CPUs each, 8.25 GiB for the journey and 4.25 GiB for the closure.
+    expect(need).toEqual({ slots: 4, memoryBytes: 8.25 * GIB, disk: false })
     // Checks that run together count summed beside the largest that runs alone, and a build keeps the disk-heavy place.
     const build = byId('build:artifacts')
     expect(remainingNeed([journey, build, byId('jsdoc')])).toEqual({ slots: Math.max(journey.cpus, build.cpus + 1), memoryBytes: Math.max(journey.memoryBytes, build.memoryBytes + byId('jsdoc').memoryBytes), disk: true })
@@ -1026,7 +1026,7 @@ describe('a run that needs less than it holds', () => {
     // once only the journey and the closure are left.
     const child = machine.host(2)
     machine.onSleep = (count) => {
-      if (count === 2) expect(shrinkHeld(child, paths, 1, remainingNeed([journey, closure]))).toMatchObject({ pid: 1, slots: 4, memoryBytes: 6 * GIB, disk: false })
+      if (count === 2) expect(shrinkHeld(child, paths, 1, remainingNeed([journey, closure]))).toMatchObject({ pid: 1, slots: 4, memoryBytes: 8.25 * GIB, disk: false })
     }
     const small = await takeSlots(machine.host(3), paths, devbox, { want: 2, min: 2, memoryBytes: 4 * GIB, disk: false, priority: 1, label: 'with-slots: vitest' })
     expect(machine.sleeps).toBe(2)
@@ -1034,7 +1034,7 @@ describe('a run that needs less than it holds', () => {
     expect(machine.said[0]).toMatch(/: 0 of 18 slots are free and it needs 2;/)
     // The merge tier's file records the tail's need beside the other merge tier and the small run.
     const state = readSlots(machine.host(4), paths)
-    expect(state.holders.map(each => [each.pid, each.slots, each.memoryBytes / GIB, each.disk]).sort((a, b) => Number(a[0]) - Number(b[0]))).toEqual([[1, 4, 6, false], [3, 2, 4, false], [7, 8, 10.5, true]])
+    expect(state.holders.map(each => [each.pid, each.slots, each.memoryBytes / GIB, each.disk]).sort((a, b) => Number(a[0]) - Number(b[0]))).toEqual([[1, 4, 8.25, false], [3, 2, 4, false], [7, 8, 10.5, true]])
   })
 
   it('starts the waiting small requests once the tail is all that is left of both merge tiers', () => {
@@ -1042,9 +1042,9 @@ describe('a run that needs less than it holds', () => {
     expect(granted(before, devbox)).toEqual([])
     const tail = remainingNeed([journey, closure])
     const after: SlotState = { ...before, holders: [holding(1, tail.slots, tail.memoryBytes), holding(2, tail.slots, tail.memoryBytes)] }
-    // 10 slots and 12 GiB are free: two small requests start in order, the third (8 GiB) does not fit and heads the
-    // queue, and two more start beside it within the backfill rule.
-    expect(granted(after, devbox)).toEqual([[100, 2], [101, 2], [103, 2], [105, 2]])
+    // 10 slots and 7.5 GiB are free: two small requests start in order, and the third (8 GiB) does not fit and heads the
+    // queue, with too little memory left beside it for the backfill rule to start another.
+    expect(granted(after, devbox)).toEqual([[100, 2], [101, 2]])
   })
 
   it('never grows a grant, keeps at least one slot, and keeps the disk-heavy place only while a check left needs it', () => {

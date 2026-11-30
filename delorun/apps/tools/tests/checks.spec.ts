@@ -83,14 +83,14 @@ describe('the catalog', () => {
   })
 
   it('gives the fork suite its memory per worker, and the changed-upstream lane its own worker cap', () => {
-    expect(CHECKS.find(check => check.id === 'tests:fork')?.memoryBytes).toBe(12 * 0.5 * GIB)
-    expect(CHECKS.find(check => check.id === 'tests:fork:integration')).toMatchObject({ cpus: FORK_INTEGRATION_WORKERS, memoryBytes: FORK_INTEGRATION_WORKERS * GIB })
+    expect(CHECKS.find(check => check.id === 'tests:fork')?.memoryBytes).toBe(Math.round(12 * 0.7 * GIB))
+    expect(CHECKS.find(check => check.id === 'tests:fork:integration')).toMatchObject({ cpus: FORK_INTEGRATION_WORKERS, memoryBytes: Math.round(FORK_INTEGRATION_WORKERS * 0.95 * GIB) })
     expect(CHECKS.find(check => check.id === 'tests:upstream-changed')).toMatchObject({ cpus: 8, command: [expect.stringContaining('vitest'), 'run', '--config', 'vitest.config.ts', '--maxWorkers=8', '--passWithNoTests'] })
     expect(CHECKS.find(check => check.id === 'tests:snapshots')).toMatchObject({ command: ['pnpm', 'run', '--silent', 'test:snapshot'], environment: { DSH_SNAPSHOT_MAX_CONCURRENCY: '5' }, cpus: 5, exclusive: true })
   })
 
   it('budgets each check by its id, then its id family, then its group, and fails a check with no budget at all', () => {
-    expect(CHECKS.find(check => check.id === 'typecheck:upstream')?.budget).toEqual({ memoryGiB: 2.5 })
+    expect(CHECKS.find(check => check.id === 'typecheck:upstream')?.budget).toEqual({ memoryGiB: 9.25 })
     expect(CHECKS.find(check => check.id === 'typecheck:delorun:control')?.budget).toEqual({ memoryGiB: 1 })
     const grouped = catalog(TREE, { ...HOST, gates: [gate('secrets')] })
     expect(grouped.find(check => check.id === 'secrets')?.budget).toEqual({ memoryGiB: 0.5 })
@@ -222,7 +222,7 @@ describe('selection', () => {
 
   it('runs the moved-clock check only when --only names it, after the builds, on at most 8 workers', () => {
     const check = CHECKS.find(candidate => candidate.id === 'tests:moved-clock')
-    expect(check).toMatchObject({ group: 'tests', tiers: [], needs: ['generate:native'], cpus: 8, command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/checks/moved-clock.ts', '--workers=8'], budget: { memoryGiB: 0.5, perWorker: true } })
+    expect(check).toMatchObject({ group: 'tests', tiers: [], needs: ['generate:native'], cpus: 8, command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/checks/moved-clock.ts', '--workers=8'], budget: { memoryGiB: 0.8, perWorker: true } })
     expect(catalog(TREE, { ...HOST, workers: { ...HOST.workers, fork: 3 } }).find(candidate => candidate.id === 'tests:moved-clock')?.command.at(-1)).toBe('--workers=3')
     expect(ids(select(CHECKS, TREE, NONE))).not.toContain('tests:moved-clock')
     expect(ids(select(CHECKS, TREE, { ...NONE, changed: { base: 'main', paths: ['delorun/packages/update/tests/rollback.spec.ts'] } }))).not.toContain('tests:moved-clock')
