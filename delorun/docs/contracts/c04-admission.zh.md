@@ -166,7 +166,7 @@ home 的 Host 运行一个回环监听器；在远程访问开启期间，还为
 <a id="launch-tokens"></a>
 ### 启动令牌
 
-启动令牌是浏览器一次出示以取得回环 cookie 的凭据。上游的连接在 Host 的生命期内持有一个随机启动令牌，并接受它任意多次。CLI profile 开启上游的 `oneTimeLaunchTokens`（C16 开关 `one_time_launch_tokens`，在 Delorun 默认组合中开启，在对等组合中关闭），随之：
+启动令牌是浏览器一次出示以取得回环 cookie 的凭据。上游的连接在 Host 的生命期内持有一个随机启动令牌，并接受它任意多次。CLI profile 开启上游的 `oneTimeLaunchTokens`（C16 开关 `one_time_launch_tokens`，在 Delorun 默认组合中开启，在上游的 profile 中关闭，即其对等值），随之：
 
 - **没有可重复使用的令牌。** Host 没有进程级启动令牌。上游的 `authenticatedUrl` 每次调用都为一次打开签发一个令牌：来自加密随机源的 32 字节，以 base64url 编码，绑定到它所加入的 URL 的协议和主机。
 - **谁来签发。** `delorun` 用 C19 操作 `studio.open-token` 向 home 进程请求链接，该操作只接受来自令牌文件的启动令牌（[C19](c19-home-process.zh.md#requests-and-responses)）；`delorun open`、`delorun start`、不带参数的 `delorun` 以及设置结束时都这样请求。没有 HTTP 路由签发令牌，携带 Host 自己通道令牌的通道请求在该操作上被拒绝。在 Host 中运行的代码不受限制：Host 插件可以自己调用 `authenticatedUrl`。
@@ -254,7 +254,7 @@ home 的 Host 运行一个回环监听器；在远程访问开启期间，还为
 <a id="compatibility"></a>
 ## 兼容性
 
-没有 `authenticator` 提供方时，上游的准入保持不变；使用 `@delorun/home-auth`（它在回环监听器上保持上游的准入）时，CLI profile 仍像 stock DSH 一样准入回环请求，区别在于 `@delorun/bundle-local` 在那里开启上游的一次性启动令牌；上游的 profile、桌面应用和对等组合保留可重复使用的启动令牌。远程访问在对等组合（[C16](c16-parity-composition.zh.md)）中处于关闭状态，因此那里不运行任何远程访问监听器。准入不增加任何模型可见的输入，也不增加任何会话事件。
+没有 `authenticator` 提供方时，上游的准入保持不变；使用 `@delorun/home-auth`（它在回环监听器上保持上游的准入）时，CLI profile 仍像 stock DSH 一样准入回环请求，区别在于 `@delorun/bundle-local` 在那里开启上游的一次性启动令牌；上游的 profile 和桌面应用保留可重复使用的启动令牌。远程访问在上游的 profile 中处于关闭状态，即它在 [C16](c16-parity-composition.zh.md) 注册表中的对等值，因此那里不运行任何远程访问监听器。准入不增加任何模型可见的输入，也不增加任何会话事件。
 
 cookie 名称 `__Host-delorun-session`、监听器 id、拒绝代码以及会话存储的格式（版本 1）是固定的。更改有效期、响应头的值或登录前允许列表，属于对本约定的变更。更新的会话存储格式是一个带新版本的新文件；读取到未知版本存储的提供方以没有远程访问会话的状态启动，并保留该文件。
 

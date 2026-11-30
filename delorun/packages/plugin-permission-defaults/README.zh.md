@@ -16,7 +16,7 @@ description: "Delorun 的按工作区权限默认值，供维护者修改新工�
 
 本插件还为每个工作区提供[沙箱命令的网络](#the-network-of-sandboxed-commands)，即 `open`、`allowlist` 或 `off`，`web_fetch` 也遵循它。
 
-一切（包括路由）都位于开关 `permission_defaults` 之后，默认关闭；`@delorun/bundle-local` 在 `delorun` 启动的 CLI profile 中开启它，`@delorun/bundle-headless` 在 `delorun headless` 运行的 profile 中开启它，因此在没有授权的文件夹中运行的 headless 任务无法切换到完全访问；桌面应用运行不含它的上游 profile。关闭时插件不挂载任何内容：部署默认值按上游播种的方式抵达每个新 chat，每次模式切换都被记录，这正是对等组合所断言的。
+一切（包括路由）都位于开关 `permission_defaults` 之后，默认关闭；`@delorun/bundle-local` 在 `delorun` 启动的 CLI profile 中开启它，`@delorun/bundle-headless` 在 `delorun headless` 运行的 profile 中开启它，因此在没有授权的文件夹中运行的 headless 任务无法切换到完全访问；桌面应用运行不含它的上游 profile。关闭时插件不挂载任何内容：部署默认值按上游播种的方式抵达每个新 chat，每次模式切换都像上游那样被记录。
 
 <a id="which-preset-applies"></a>
 
@@ -74,7 +74,7 @@ studio 与 CLI 自行询问同意，并通过该服务记录答复，且只在 h
 
 | 选项 | 默认 | 作用 |
 | --- | --- | --- |
-| `enabled` | `false` | Delorun 的 C16 开关 `permission_defaults`，在对等组合中关闭；开启时，插件按工作区为每个新 chat 播种，挂载拒绝无人同意的工作区使用完全访问的防护，并为每个工作区的沙箱命令提供其网络。 |
+| `enabled` | `false` | Delorun 的 C16 开关 `permission_defaults`，默认关闭，即其对等值；`@delorun/bundle-local` 和 `@delorun/bundle-headless` 开启它，setup 的“Ask less”回答关闭它。开启时，插件按工作区为每个新 chat 播种，挂载拒绝无人同意的工作区使用完全访问的防护，并为每个工作区的沙箱命令提供其网络。 |
 | `network` | `open` | 没有自己设置的工作区的网络：`open`、`allowlist` 或 `off`。 |
 | `acceptAbstractSockets` | `false` | 当 `network` 为 `open` 时，没有自己设置的工作区是否接受 host 的抽象 Unix 套接字对其命令保持可达。`false` 会在这类套接字监听期间拒绝命令。 |
 | `allowedHosts` | `[]` | 没有自己设置的工作区的列表，在 `allowlist` 下使用；无效的条目会使加载失败。 |

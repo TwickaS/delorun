@@ -227,7 +227,7 @@ Delorun 不包含 Delorun 中继（Delorun relay）客户端（[路线图](../gu
 
 关于 Tailscale serve 目标的 spike 结果未记录在本页，因此回退方案在每个平台上都是约定。通过的 spike 结果只为其报告所列的平台与 Tailscale 客户端版本采用套接字变体，方式是修改本节并记录该报告的证据。早于所记录版本的 Tailscale 客户端保持回退方案，并且每次启动时都会检查对端凭据条件。
 
-在对等组合（[C16](c16-parity-composition.zh.md)）中，每种远程访问方式都处于关闭状态，开启远程访问不会增加任何模型可见的输入。
+每种远程访问方式在本人开启之前（`delorun reach on tailscale` 或 setup）都处于关闭状态，上游的 profile 完全不挂载远程访问（关闭是 C16 开关 `reach` 的对等值，[C16](c16-parity-composition.zh.md)），开启远程访问不会增加任何模型可见的输入。
 
 <a id="security"></a>
 ## 安全

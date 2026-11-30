@@ -218,7 +218,7 @@ A file operation that a container's read-only root refuses is denied by the envi
 - **The marker.** The result of an environment denial carries exactly the line `[sandbox: file access denied by the environment the sandbox runs in; no sandbox mode allows it]`, from `environmentDenialMarker()`, and no escalation hint; `denialMarkers` returns that line alone.
 - **Executors.** The bash and PowerShell sandbox executors apply this classification and marker.
 - **PTC.** The PTC executor applies it too: the Node PTC runtime's worker classifies a failed program against both signature sets, `run_code`'s result carries `sandbox.deniedBy: 'environment'`, and its rendering appends the environment marker in place of the policy sentence and its escalation guidance.
-- **Native and parity.** Native runtimes declare no environment signatures, so the output of a native workspace and of the parity composition ([C16](c16-parity-composition.md)) does not change.
+- **Native, and the switch off.** Native runtimes declare no environment signatures, so the output of a native workspace does not change. With upstream's `containerDenialMarker` off, its Config default and the parity value of the C16 switch `container_denial_marker` ([C16](c16-parity-composition.md)), consumers ignore the environment signatures and classify every run as upstream does.
 
 ## Limits
 

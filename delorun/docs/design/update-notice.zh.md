@@ -64,7 +64,7 @@ description: "更新通知的设计：验证渠道最新发布版本且不发送
 
 15. 一个开关，即该行的 `enabled`，可以关闭检查：“设置”→“通用”→“更新”→“Check for new releases” 写入它，setup 的 `updateCheck` 答案也以同样的形式写入它（[C11](../contracts/c11-setup-answers.zh.md#profile-writes)）。关闭它会停止每一次计划的检查，`delorun` 会在下次启动时移除记录。
 16. setup 中显示的 setup 隐私说明陈述请求什么、发往哪里、这些主机能看到机器的地址，以及如何关闭检查。审阅界面的“更多设置”和 `delorun setup privacy` 随后询问是否检查，说明指出如何到达那个问题，而 `--no-update-check` 为整个 setup 运行（交互式的、`--yes` 或 `--config`）关闭检查；`delorun setup <section>` 会拒绝它，所以 `delorun setup privacy` 改为询问这个问题。setup 在 Delorun 第一次启动之前写入答案，所以在那里关闭的检查不会发出请求。
-17. 对等组合重述该行为关闭状态，因为 stock 不发出这样的请求（[C16](../contracts/c16-parity-composition.zh.md)）。
+17. 上游的 profile 不挂载该行，因此它们不发出这样的请求，与 stock 不发出任何此类请求一致；关闭是 C16 开关 `update_check` 的对等值（[C16](../contracts/c16-parity-composition.zh.md)）。
 
 ### 补丁规则
 
