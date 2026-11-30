@@ -62,7 +62,8 @@ export async function trial(home: BreakageHome, fault: Fault, say: (line: string
   let exercise: string | undefined
   try {
     started = await (fault.start?.(home) ?? delorun(home, ['start'], { timeoutMs: 300_000 }))
-    exercise = await fault.exercise?.(home)
+    // An exercise that fails is itself a reading; the rest of the trial still runs.
+    exercise = await fault.exercise?.(home).catch((error: unknown) => `exercise threw: ${error instanceof Error ? error.stack ?? error.message : String(error)}`)
     readings = await recorded(home)
   } finally {
     await stopHome(home)
