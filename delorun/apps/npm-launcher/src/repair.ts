@@ -23,7 +23,7 @@ import { join } from 'node:path'
 import { DELORUN_HOME_ENTRIES, type RuntimeVersion } from '@delorun/contract-home-layout'
 import type { ReleaseChannel, RootMetadata } from '@delorun/contract-release-manifest'
 import { HOME_DATA_FORMAT_SCHEMA } from '@delorun/contract-update-report'
-import { acquireHomeLock, holderAlive, newStartId, profileOption, readHomeLock, runDirectory, type HomeLock, type Refusal } from '@delorun/home'
+import { acquireHomeLock, checkHolder, codedReason, newStartId, profileOption, readHomeLock, runDirectory, type HomeLock, type Refusal } from '@delorun/home'
 import { isInstallError, messageOf, type InstallerProgress, newestManifestVersion, readStoredRootBytes, readStoredRootChain, readStoredTimestamp, verifyStoredRoot, type UnconfirmedInstall } from '@delorun/install'
 import { Redactor } from '@delorun/logs'
 import { readRoot, verifySignedManifest } from '@delorun/release-formats/sign/verify'
@@ -32,6 +32,7 @@ import { readCopyRecord, readDataFormats, readHomeDataFormat, relateHomeData, re
 import semver from 'semver'
 import type { LauncherOutput } from './launcher.ts'
 import { beginRepairRecord, REPAIR_RECORD_FILE, stamp, staleRepairText, trustSetAsideName, type resolveRepairMarkGraceSeconds } from './repair-record.ts'
+import { SYSTEM_HOME_PROCESS_SIGNALS, stopHomeProcess, unconfirmedClause, type HomeProcessSignals } from './offline-commands.ts'
 import { LAUNCHER_EXIT, refusalFor, renderLauncherRefusal } from './refusals.ts'
 
 /** The flags `delorun repair` reads, beside `--profile`. */
@@ -120,6 +121,8 @@ export interface RepairOptions {
   readonly now: () => Date
   /** The seconds a repair mark that does not parse still counts as a running repair; see {@link resolveRepairMarkGraceSeconds}. */
   readonly repairMarkGraceSeconds: number
+  /** The processes, signals, lock reader and clock that stop a running home process after the person agrees; this machine's by default. */
+  readonly signals?: HomeProcessSignals
   /** Whether the channel already asked the person about a release below the floor; {@link repairUnconfirmed}'s `asked`. */
   readonly belowFloorAsked?: () => boolean
   /**
@@ -186,27 +189,66 @@ class RepairRefusal extends Error {
 const REDACTOR = new Redactor()
 
 /**
- * Refuse while a home process runs, naming `delorun stop`.
- * @param home - the resolved Delorun home.
+ * Stop every home process that runs on this home before the repair replaces the program, after the person agrees
+ * (#269). A home process holds its profile's lock; one the launcher confirms as the lock's holder is asked about once,
+ * with the others, and then stopped by `SIGTERM` (see `offline-commands.ts`), with no `SIGKILL`. A holder the launcher
+ * cannot confirm is refused before the question, because no signal may reach it. The repair's mark is already written,
+ * so no start runs while the home processes stop.
+ * @param options - the repair's inputs, whose `confirm` asks and whose `signals` stop.
+ * @param log - the run's record.
  * @param entries - the names under the home's `run/`.
- * @throws {RepairRefusal} `HOME_RUNNING`.
+ * @throws {RepairRefusal} `HOME_RUNNING` when the person does not agree, there is no terminal to ask, a holder cannot be
+ *   confirmed, or a home process does not stop in time.
  */
-function refuseWhileRunning(home: string, entries: readonly string[]): void {
+async function stopWhileRunning(options: RepairOptions, log: Record<string, unknown>, entries: readonly string[]): Promise<void> {
+  const signals = options.signals ?? SYSTEM_HOME_PROCESS_SIGNALS
+  const running: { readonly name: string, readonly pid: number }[] = []
   for (const name of entries) {
     let record
     try {
-      record = readHomeLock(join(home, DELORUN_HOME_ENTRIES.run, name))
+      record = signals.readLock(join(options.home, DELORUN_HOME_ENTRIES.run, name))
     } catch (_notALock) {
       // A directory under run/ that holds no lock record of a home process, such as the data users' registrations.
       continue
     }
-    if (record !== undefined && holderAlive(record)) {
+    if (record === undefined) continue
+    const check = checkHolder(record, signals.processes)
+    if (check.kind === 'exited' || check.kind === 'replaced') continue
+    if (check.kind === 'unconfirmed') {
       throw new RepairRefusal({
-        lead: `Delorun did not repair: the home process of the profile ${name} is running (process ${String(record.pid)}), so the program cannot be replaced.`,
-        reason: 'HOME_RUNNING',
-        remedies: [`Stop it, then run the repair again: delorun stop${profileOption({ profile: name })}`],
+        lead: `Delorun did not repair: process ${String(record.pid)} holds the lock of the profile ${name}, and the launcher cannot confirm it is Delorun's home process, so it stopped nothing.`,
+        reason: codedReason('HOME_RUNNING', unconfirmedClause(check.reason)),
+        remedies: [`Check process ${String(record.pid)} yourself and end it if it is Delorun's home process, then run the repair again.`],
       })
     }
+    running.push({ name, pid: record.pid })
+  }
+  if (running.length === 0) return
+  const first = running[0]!
+  const named = running.map(home => `${home.name} (process ${String(home.pid)})`).join(', ')
+  const answer = await options.confirm(`Delorun is running for the profile${running.length === 1 ? '' : 's'} ${named}. The repair replaces the program it runs, so it stops first, and running chats end without being waited for. Stop it and repair? [y/N]`)
+  if (answer !== true) {
+    throw new RepairRefusal({
+      lead: answer === undefined
+        ? `Delorun did not repair: the home process of the profile ${first.name} is running (process ${String(first.pid)}), and there is no terminal to ask whether to stop it.`
+        : 'Delorun did not repair: you did not agree to stop the running home process, so nothing was changed.',
+      reason: 'HOME_RUNNING',
+      remedies: [`Stop it, then run the repair again: delorun stop${profileOption({ profile: first.name })}`],
+    })
+  }
+  for (const home of running) {
+    const outcome = await stopHomeProcess(runDirectory(options.home, home.name), false, signals)
+    if (outcome.kind === 'not-running' || outcome.kind === 'stopped') {
+      say(options, log, `Stopped Delorun for the profile ${home.name} (process ${String(home.pid)}).`)
+      continue
+    }
+    throw new RepairRefusal({
+      lead: outcome.kind === 'unconfirmed'
+        ? `Delorun did not repair: the launcher can no longer confirm process ${String(outcome.pid)} as the home process of the profile ${home.name}, so it sent no signal.`
+        : `Delorun did not repair: the home process of the profile ${home.name} (process ${String(outcome.pid)}) still runs ${String(outcome.waitedMs / 1000)} seconds after SIGTERM.`,
+      reason: outcome.kind === 'unconfirmed' ? codedReason('HOME_RUNNING', unconfirmedClause(outcome.reason)) : 'HOME_RUNNING',
+      remedies: [`End it at once, then run the repair again: delorun stop --now${profileOption({ profile: home.name })}`],
+    })
   }
 }
 
@@ -405,7 +447,7 @@ function say(options: RepairOptions, log: Record<string, unknown>, text: string)
 async function repair(options: RepairOptions, log: Record<string, unknown>, undo: Undo[], holds: HomeLock[], marks: Pick<Awaited<ReturnType<typeof beginRepairRecord>>, 'noteSetAside' | 'noteTrustSetAside'>): Promise<void> {
   const { home, line, store } = options
   const entries = await readdir(join(home, DELORUN_HOME_ENTRIES.run)).catch(() => [] as string[])
-  refuseWhileRunning(home, entries)
+  await stopWhileRunning(options, log, entries)
   holds.push(...await holdHomeLocks(options, entries))
   const runtimes = join(home, DELORUN_HOME_ENTRIES.runtimes)
   const trust = join(home, DELORUN_HOME_ENTRIES.trust)

@@ -6,10 +6,11 @@ import { join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { HOME_DATA_FORMAT_SCHEMA, DATA_FORMATS_FILE, DATA_FORMATS_SCHEMA, type DataFormats, type HomeDataFormat } from '@delorun/contract-update-report'
 import type { RuntimeVersion } from '@delorun/contract-home-layout'
-import { acquireHomeLock, newStartId } from '@delorun/home'
+import { acquireHomeLock, newStartId, SYSTEM_PROCESS_TABLE, type HomeLock } from '@delorun/home'
 import { StorePaths, type ReleaseFileBytes, type VerifiedRuntime } from '@delorun/runtime-store'
 import { dataFormatsText, saveDataCopy, writeHomeDataFormat } from '@delorun/update'
 import { fixtureKeys, fixtureRelease, nextRoot, type Fixture } from '../../install/tests/support.ts'
+import { SYSTEM_HOME_PROCESS_SIGNALS, type HomeProcessSignals } from '../src/offline-commands.ts'
 import { parseRepairLine, runRepair, type RepairChannel, type RepairLine, type RepairOptions, type RepairProgress, type RepairStore } from '../src/repair.ts'
 
 const version = (text: string): RuntimeVersion => text as RuntimeVersion
@@ -60,7 +61,7 @@ describe('delorun repair', () => {
   })
   afterEach(async () => { await rm(home, { recursive: true, force: true }) })
 
-  function options(overrides: { line?: RepairLine, answer?: boolean | undefined, install?: RepairStore['install'], startCheck?: RepairOptions['startCheck'], release?: string, dsh?: string, formats?: DataFormats | undefined, installed?: string, roots?: readonly Uint8Array[] } = {}): RepairOptions {
+  function options(overrides: { line?: RepairLine, answer?: boolean | undefined, install?: RepairStore['install'], startCheck?: RepairOptions['startCheck'], release?: string, dsh?: string, formats?: DataFormats | undefined, installed?: string, roots?: readonly Uint8Array[], signals?: HomeProcessSignals } = {}): RepairOptions {
     const paths = new StorePaths(home, 'linux-x64')
     const target = version(overrides.release ?? '0.1.1')
     const store: RepairStore = {
@@ -84,6 +85,8 @@ describe('delorun repair', () => {
       startCheck: overrides.startCheck ?? (() => Promise.resolve()),
       output: { stdout: text => void out.push(text), stderr: text => void err.push(text) },
       now: () => NOW, releaseChannel: 'stable', repairMarkGraceSeconds: 5,
+      // No spec signals a real process: the home lock a spec takes is held by the test's own process.
+      signals: overrides.signals ?? { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: () => { throw new Error('this spec sends no signal') } },
     }
   }
 
@@ -131,15 +134,84 @@ describe('delorun repair', () => {
     expect((await stat(join(home, 'logs/repair.log'))).mode & 0o777).toBe(0o600)
   })
 
-  it('refuses while a home process runs, names delorun stop, and moves nothing', async () => {
+  /**
+   * Hold the profile's home lock from this process, as a running home process holds it.
+   * @returns the lock.
+   */
+  async function runningHome(): Promise<HomeLock> {
     await mkdir(join(home, 'run/default'), { recursive: true })
-    const lock = await acquireHomeLock({ runDirectory: join(home, 'run/default'), runtime: version('0.1.0'), probe: () => Promise.resolve('answered'), startId: newStartId() })
+    return acquireHomeLock({ runDirectory: join(home, 'run/default'), runtime: version('0.1.0'), probe: () => Promise.resolve('answered'), startId: newStartId() })
+  }
+
+  it('asks before it stops a running home process; without a yes it refuses HOME_RUNNING, names delorun stop, signals nothing and moves nothing', async () => {
+    for (const answer of [false, undefined]) {
+      const lock = await runningHome()
+      const sent: string[] = []
+      try {
+        asked.length = 0
+        err.length = 0
+        const before = await tree(home)
+        delete before['logs/repair.log']
+        expect(await runRepair(options({ answer, signals: { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`) } }))).toBe(1)
+        expect(err.join('')).toContain('HOME_RUNNING')
+        expect(err.join('')).toContain('delorun stop')
+        expect(asked).toEqual([`Delorun is running for the profile default (process ${String(process.pid)}). The repair replaces the program it runs, so it stops first, and running chats end without being waited for. Stop it and repair? [y/N]`])
+        expect(sent).toEqual([])
+        const after = await tree(home)
+        delete after['logs/repair.log']
+        expect(after).toEqual(before)
+      } finally {
+        lock.release()
+      }
+    }
+  })
+
+  it('with a yes, stops the running home process by SIGTERM, then repairs', async () => {
+    const lock = await runningHome()
+    const sent: string[] = []
+    try {
+      // The stand-in home process releases its lock on SIGTERM, as a real one does when its shutdown ends.
+      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: (pid, signal) => { sent.push(`${String(pid)} ${signal}`); lock.release() } }
+      expect(await runRepair(options({ signals }))).toBe(0)
+      expect(sent).toEqual([`${String(process.pid)} SIGTERM`])
+      expect(asked[0]).toContain('Stop it and repair? [y/N]')
+      expect(out.join('')).toContain(`Stopped Delorun for the profile default (process ${String(process.pid)}).`)
+      expect(await readFile(join(home, 'runtimes/store.json'), 'utf8')).toBe('fresh store')
+    } finally {
+      lock.release()
+    }
+  })
+
+  it('refuses a holder it cannot confirm before asking, and signals nothing', async () => {
+    const lock = await runningHome()
+    const sent: string[] = []
     try {
       const before = await tree(home)
-      expect(await runRepair(options())).toBe(1)
+      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: { ...SYSTEM_PROCESS_TABLE, platform: 'win32' }, kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`) }
+      expect(await runRepair(options({ signals }))).toBe(1)
       expect(err.join('')).toContain('HOME_RUNNING')
-      expect(err.join('')).toContain('delorun stop')
+      expect(err.join('')).toContain('cannot confirm')
       expect(asked).toEqual([])
+      expect(sent).toEqual([])
+      const after = await tree(home)
+      delete after['logs/repair.log']
+      expect(after).toEqual(before)
+    } finally {
+      lock.release()
+    }
+  })
+
+  it('refuses, naming delorun stop --now, when the home process still runs after the wait, and sends no SIGKILL', async () => {
+    const lock = await runningHome()
+    const sent: string[] = []
+    let clock = 0
+    try {
+      const before = await tree(home)
+      const signals: HomeProcessSignals = { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: (pid, signal) => void sent.push(`${String(pid)} ${signal}`), now: () => clock, sleep: (ms) => { clock += ms; return Promise.resolve() } }
+      expect(await runRepair(options({ signals }))).toBe(1)
+      expect(sent).toEqual([`${String(process.pid)} SIGTERM`])
+      expect(err.join('')).toContain('still runs 120 seconds after SIGTERM')
+      expect(err.join('')).toContain('delorun stop --now')
       const after = await tree(home)
       delete after['logs/repair.log']
       expect(after).toEqual(before)

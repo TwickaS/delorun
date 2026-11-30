@@ -376,4 +376,17 @@ describe('a running Delorun whose installed runtime changed on disk (#269)', () 
     expect(world.stdout.join('')).toBe('Delorun isn\'t running for the profile default.\n')
     expect(world.started).toHaveLength(started)
   })
+
+  it('lets delorun repair stop the running home process after the person agrees, and go on', async () => {
+    const world = await surroundings()
+    await changedRuntime(world)
+    const { child, ended } = await standInHome(world.home)
+    const asked: string[] = []
+    const status = await main(['repair'], world.context({ confirm: (question) => { asked.push(question); return Promise.resolve(true) } }))
+    expect(asked[0]).toBe(`Delorun is running for the profile default (process ${String(child.pid)}). The repair replaces the program it runs, so it stops first, and running chats end without being waited for. Stop it and repair? [y/N]`)
+    expect(await ended).toEqual([0, null])
+    expect(world.stdout.join('')).toContain(`Stopped Delorun for the profile default (process ${String(child.pid)}).`)
+    expect(world.stderr.join('')).not.toContain('HOME_RUNNING')
+    expect(status).toBe(0)
+  })
 })
