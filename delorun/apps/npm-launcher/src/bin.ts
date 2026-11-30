@@ -523,7 +523,8 @@ export async function main(argv: readonly string[], context: LauncherContext = {
     })
   } catch (error) {
     progress.fail()
-    const refusal = refusalFor(error, { home: '~/.delorun', profile })
+    // The resolved home, once there is one: a full-disk refusal names its disk.
+    const refusal = refusalFor(error, { home: homePath === '' ? '~/.delorun' : homePath, profile })
     context.output.stderr(refusal.text)
     return refusal.exit
   }

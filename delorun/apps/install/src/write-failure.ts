@@ -12,10 +12,10 @@ import { InstallError, messageOf } from './errors.ts'
 import { formatSize } from './transfer.ts'
 
 /** The `errno` code of a file system with no room left. */
-const NO_ROOM = 'ENOSPC'
+export const NO_ROOM = 'ENOSPC'
 
 /** The `errno` code of a user whose disk quota is used up. */
-const QUOTA_USED = 'EDQUOT'
+export const QUOTA_USED = 'EDQUOT'
 
 /** The `errno` codes of a folder this user may not write, or a file system mounted read-only. */
 const NOT_WRITABLE_ERRORS: ReadonlySet<string> = new Set(['EACCES', 'EPERM', 'EROFS'])
@@ -35,7 +35,7 @@ export interface FailedWrite {
 }
 
 /** What the file system says about the room left on a folder's disk. */
-interface Room {
+export interface Room {
   /** The bytes free to this user. */
   readonly bytes: number
   /** The file entries (inodes) free. */
@@ -72,7 +72,7 @@ function sizeText(bytes: number): string {
  * @param room - the room left, when the file system says.
  * @returns the sentence that opens the detail.
  */
-function noRoomReason(write: FailedWrite, code: string, room: Room | undefined): string {
+export function noRoomReason(write: FailedWrite, code: string, room: Room | undefined): string {
   const needs = write.needs === undefined ? '' : `${write.step} needs ${sizeText(write.needs)} there, and `
   if (code === QUOTA_USED) return `this user's disk quota for ${write.folder} is used up: ${needs}the quota refused ${write.path}`
   if (room === undefined) return `the disk that holds ${write.folder} is full: ${needs}the file system did not say how much was free when ${write.path} could not be written`

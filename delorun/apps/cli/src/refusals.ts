@@ -12,7 +12,7 @@ import { archiveDescriber, dshImportDescriber } from '@delorun/archive'
 import { StartCheckPendingError, UpdatePendingError } from '@delorun/bundle-local/update-gate'
 import { codedReason, describeFailure, homeLayoutDescriber, profileOption, refusalDescriber, renderRefusal, type Refusal, type RefusalContext, type RefusalDescriber, type TextRedactor } from '@delorun/home'
 import { HomeProcessError, homeProcessDescriber, HostNotStoppedError, hostStopFailure, openedHomeLog } from '@delorun/home-process'
-import { installDescriber } from '@delorun/install'
+import { fileSystemDescriber, installDescriber } from '@delorun/install'
 import { logsDescriber, Redactor } from '@delorun/logs'
 import { ProfileSafetyError, type ProfileSafetyRemedy } from '@delorun/profile-safety'
 import { ReachError } from '@delorun/reach'
@@ -112,7 +112,8 @@ function updateReportRefusal(error: UpdateReportError): Refusal {
 
 /**
  * The describers of every typed error a `delorun` command can raise, its own and those of the packages it runs.
- * Subclasses come before their base classes; no class here extends another.
+ * Subclasses come before their base classes; no typed class here extends another. Last comes the file system's
+ * describer, which reads Node's own `Error` by its `errno` code when a write found its disk full or read-only.
  */
 export const CLI_DESCRIBERS: readonly RefusalDescriber[] = [
   refusalDescriber(CliError, error => ({ lead: error.message, remedies: [] })),
@@ -155,6 +156,7 @@ export const CLI_DESCRIBERS: readonly RefusalDescriber[] = [
   refusalDescriber(VerificationError, error => ({ lead: 'Delorun refused a release file that did not verify.', reason: error.message, remedies: ['See every check: delorun verify'] })),
   refusalDescriber(LogVerificationError, error => ({ lead: 'Delorun refused the release: its release-log bundle did not verify.', reason: codedReason(error.failure, error.message), remedies: ['See every check: delorun verify'] })),
   refusalDescriber(TileError, error => ({ lead: 'The release log served a tile that does not hold together.', reason: error.message, remedies: ['Report this if it repeats.'] })),
+  fileSystemDescriber,
 ]
 
 /**

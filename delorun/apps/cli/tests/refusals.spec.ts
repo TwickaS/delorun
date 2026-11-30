@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { UpdatePendingError } from '@delorun/bundle-local/update-gate'
 import { describeFailure, homeLayoutDescriber, type Refusal } from '@delorun/home'
-import { installDescriber } from '@delorun/install'
+import { fileSystemDescriber, installDescriber, installRemedies } from '@delorun/install'
 import { ProfileSafetyError, type ProfileSafetyRemedy } from '@delorun/profile-safety'
 import { ReachError } from '@delorun/reach'
 import { LogVerificationError } from '@delorun/release-formats/log/bundle'
@@ -288,7 +288,8 @@ describe('the gate\'s enumeration of exported error classes', () => {
 
 describe('the error classes the fork exports', () => {
   const classes = forkErrorClasses()
-  const described = new Set(CLI_DESCRIBERS.map(describer => describer.type.name))
+  // The file system's describer reads Node's own `Error` by its code; it is no class of the fork's.
+  const described = new Set(CLI_DESCRIBERS.filter(describer => describer !== fileSystemDescriber).map(describer => describer.type.name))
 
   it('finds the fork\'s error classes, each under one name', () => {
     expect(classes.length).toBeGreaterThan(40)
@@ -309,7 +310,11 @@ describe('the error classes the fork exports', () => {
   })
 
   it('include every describer the npm launcher composes, so both programs print the same refusal', () => {
-    for (const describer of [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS]) expect(CLI_DESCRIBERS).toContain(describer)
+    for (const describer of [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber]) expect(CLI_DESCRIBERS).toContain(describer)
+  })
+
+  it('end with the file system\'s describer, so a typed error is never read by its code', () => {
+    expect(CLI_DESCRIBERS.at(-1)).toBe(fileSystemDescriber)
   })
 })
 
@@ -324,6 +329,11 @@ function refusalOf(error: unknown, profile?: string): Refusal {
 }
 
 describe('a delorun refusal', () => {
+  it('names the full disk a write met and the remedy the launcher gives, not the raw error (#270)', () => {
+    const full = Object.assign(new Error('ENOSPC: no space left on device, open \'/h/.delorun/logs/x\''), { code: 'ENOSPC', syscall: 'open', path: '/h/.delorun/logs/x' })
+    expect(refusalOf(full)).toMatchObject({ lead: 'Delorun stopped because there is no room left to write to /h/.delorun/logs.', remedies: installRemedies('NO_SPACE') })
+  })
+
   it('prints a CliError as it is and exits with its code', () => {
     expect(cliRefusal(new CliError(EXIT.usage, 'delorun: unknown command "x"'), [])).toEqual({ text: 'delorun: unknown command "x"\n', exit: EXIT.usage })
     expect(cliRefusal(new SetupCancelled(), [])).toEqual({ text: 'Setup cancelled. Nothing was saved. Run delorun to start again.\n', exit: EXIT.interrupted })
