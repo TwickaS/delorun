@@ -140,12 +140,19 @@ describe('gates:security-digests', () => {
     ])
   })
 
-  it('passes a range whose start holds no ledger, and refuses a base that is not a commit', (test) => {
+  it('refuses a range whose start holds no ledger, a pin missing from the clone, and a base that is not a commit', (test) => {
     const repo = scratchRepo(test)
     const base = repo.commit({ [GATE]: 'upstream\n' })
     repo.commit({ [GATE]: 'reviewed\n', 'delorun/upstream-patches.json': ledger(base, patchDigest('reviewed\n')) })
-    expect(removedSecurityEntryErrors(repo.root, base)).toEqual([])
+    expect(() => removedSecurityEntryErrors(repo.root, base)).toThrow(`the range's merge base ${base} holds no delorun/upstream-patches.json`)
+    const run = runTsx(repo.root, gatePath('security-digests'), ['--base', base])
+    expect(run.status).toBe(1)
+    expect(run.output).toContain('holds no delorun/upstream-patches.json')
     expect(() => removedSecurityEntryErrors(repo.root, 'no-such-ref')).toThrow('the range base no-such-ref has no merge base with HEAD')
+
+    const start = repo.run(['rev-parse', 'HEAD'])
+    repo.commit({ 'delorun/upstream-patches.json': ledger('f'.repeat(40), patchDigest('reviewed\n')) })
+    expect(() => removedSecurityEntryErrors(repo.root, start)).toThrow(`upstream commit ${'f'.repeat(40)} (v1) is not in this clone`)
   })
 
   it('fails when the ledger is missing, or when no base is given', (test) => {

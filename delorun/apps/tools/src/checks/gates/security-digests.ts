@@ -59,16 +59,20 @@ function objectAt(root: string, commit: string, path: string): string | undefine
  * added, or restoring upstream's content, is not.
  * @param root - the repository root.
  * @param base - the range base, such as `origin/main`.
- * @returns one message per such entry; empty when the merge base holds no ledger.
- * @throws Error when the base is not a commit, or when either ledger does not parse.
+ * @returns one message per such entry; empty when the range removes none.
+ * @throws Error when the base is not a commit, when the merge base holds no ledger or either ledger does not parse, or
+ * when the pinned upstream commit is not in the clone, since each would let a removed entry pass unseen.
  */
 export function removedSecurityEntryErrors(root: string, base: string): string[] {
   const start = runGit(root, ['merge-base', base, 'HEAD'])
   if (start.status !== 0) throw new Error(`the range base ${base} has no merge base with HEAD in this clone; fetch it`)
   const from = start.stdout.trim()
   const before = runGit(root, ['show', `${from}:${MANIFEST_PATH}`])
-  if (before.status !== 0) return []
+  if (before.status !== 0) throw new Error(`the range's merge base ${from} holds no ${MANIFEST_PATH}, so the security entries the range removes cannot be read; rebase onto ${base}`)
   const head = readManifest(root)
+  if (runGit(root, ['cat-file', '-e', `${head.upstream.commit}^{commit}`]).status !== 0) {
+    throw new Error(`upstream commit ${head.upstream.commit} (${head.upstream.ref}) is not in this clone; fetch ${head.upstream.repository}`)
+  }
   const kept = new Set(head.patches.filter(patch => patch.class === 'security').map(patch => patch.path))
   const errors: string[] = []
   for (const patch of parseManifest(before.stdout).patches) {
