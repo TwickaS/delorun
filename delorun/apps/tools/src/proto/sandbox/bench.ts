@@ -16,7 +16,7 @@
  * through main's `with-slots.ts`.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, appendFileSync, copyFileSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync, appendFileSync, copyFileSync, statfsSync } from 'node:fs'
 import { createServer as createHttp } from 'node:http'
 import { createServer } from 'node:net'
 import { homedir } from 'node:os'
@@ -25,7 +25,9 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, '../../../../../..')
-const ROOT = join(REPO, '.proto/sandbox')
+// The work copy must sit outside every git repository: the repository's own postinstall (scripts/install-lefthook.mjs)
+// rewrites the hooks of whatever repository encloses it. The default is under the system's temporary folder.
+const ROOT = resolve(process.env.DELORUN_PROTO_SANDBOX_ROOT ?? join(process.env.TMPDIR ?? '/tmp', 'delorun-proto-sandbox'))
 const COPY = join(ROOT, 'copy')
 const TOOLS = join(COPY, '.proto-tools')
 const TRIAL_HOME = join(COPY, '.trial-home')
@@ -82,14 +84,20 @@ function plant(): void {
   sh('git', ['init', '-q', LIVE])
 }
 
+/** pnpm's metadata of itself, which it reads to resolve the `packageManager` version; seeded into the copy's cache. */
+const PNPM_METADATA = 'pnpm/v12/metadata/https%3A+registry.npmjs.org/pnpm.jsonl'
+
 function prepare(): void {
   mkdirSync(ROOT, { recursive: true })
+  if (spawnSync('git', ['-C', ROOT, 'rev-parse', '--git-dir'], { stdio: 'ignore' }).status === 0) throw new Error(`${ROOT} is inside a git repository; the copy's postinstall would rewrite that repository's hooks`)
   if (!existsSync(join(COPY, 'package.json'))) {
     mkdirSync(COPY, { recursive: true })
     execFileSync('sh', ['-c', `git -C '${REPO}' archive HEAD | tar -x -C '${COPY}'`])
   }
   for (const dir of ['.home', '.tmp', '.cache', '.state', '.config', '.proto-tools']) mkdirSync(join(COPY, dir), { recursive: true })
   for (const file of ['probes.mjs', 'trial-start.mjs', 'landlock-net.py']) copyFileSync(join(HERE, file), join(TOOLS, file))
+  mkdirSync(dirname(join(COPY, '.cache', PNPM_METADATA)), { recursive: true })
+  copyFileSync(join(HOME, '.cache', PNPM_METADATA), join(COPY, '.cache', PNPM_METADATA))
   sh('pnpm', ['install', '--offline', '--frozen-lockfile', '--store-dir', STORE], { cwd: COPY, env: { ...process.env, ...stepEnv() } })
   sh('pnpm', ['run', 'build:artifacts'], { cwd: COPY, env: { ...process.env, ...stepEnv() } })
   if (!existsSync(join(TRIAL_HOME, 'profiles'))) {
@@ -214,6 +222,10 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
   }
   try {
     for (let run = 1; run <= runs; run++) {
+      if (spawnSync('git', ['-C', ROOT, 'rev-parse', '--git-dir'], { stdio: 'ignore' }).status === 0) throw new Error(`${ROOT} is inside a git repository`)
+      // The disk is shared with every lane; an install that cannot hardlink copies about 2 GB.
+      const free = statfsSync(ROOT); const gib = Number(free.bavail) * Number(free.bsize) / 2 ** 30
+      if (gib < 5) throw new Error(`stopping before run ${run}: ${gib.toFixed(1)} GiB free on the disk, below 5`)
       plant()
       const record: Record<string, unknown> = { mechanism, run, at: new Date().toISOString(), ...note === undefined ? {} : { note } }
       for (const step of steps(probeEnv)) {
@@ -246,7 +258,7 @@ function cleanup(): void {
   rmSync(SSH_LIKE_DIR, { recursive: true, force: true })
   for (const name of ['registry', 'forbidden']) spawnSync('docker', ['rm', '-f', `${DOCKER_PREFIX}-${name}`], { stdio: 'ignore' })
   for (const net of ['reg', 'other']) spawnSync('docker', ['network', 'rm', `${DOCKER_PREFIX}-${net}`], { stdio: 'ignore' })
-  if (process.argv.includes('--all')) rmSync(join(REPO, '.proto'), { recursive: true, force: true })
+  if (process.argv.includes('--all')) rmSync(ROOT, { recursive: true, force: true })
   process.stdout.write('cleaned\n')
 }
 
