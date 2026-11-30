@@ -304,7 +304,12 @@ async function runInner(mechanism: Mechanism, runs: number): Promise<void> {
         const last = stdout.trim().split('\n').at(-1) ?? ''
         const error = `${result.error === undefined ? '' : `spawn: ${result.error.message}\n`}exit ${result.status ?? result.signal}\n${stderr.slice(-1200)}\n--- stdout\n${stdout.slice(-1200)}`
         if (step.name === 'probes') record.probes = result.status === 0 ? JSON.parse(last) : { error }
-        else if (step.name === 'start') record.start = result.status === 0 ? JSON.parse(last) : { error }
+        else if (step.name === 'start') {
+          // trial-start prints one JSON line, also on failure (with the Host's log head and tail); keep it whole.
+          let parsed: unknown
+          try { parsed = JSON.parse(last) } catch { parsed = undefined }
+          record.start = parsed ?? { error }
+        }
         else record[step.name] = result.status === 0 ? { ms } : { ms, error }
         record[`${step.name}Ms`] = ms
       }
