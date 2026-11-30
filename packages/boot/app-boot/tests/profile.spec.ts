@@ -21,6 +21,7 @@ import {
   loadProfileDirectory,
   PROFILE_COMPATIBILITY_FILENAME,
   PROFILE_PATCH_FILENAME,
+  readBootProfilePatches,
   readProfileManifest,
   readProfilePatches,
   removeLinkProjections,
@@ -223,6 +224,32 @@ it('composes current files from profile data and retains launch overlay and tele
   expect(composeEntries([readProfilePatches('test', { ...enabled, overlays: [] })])[0]?.disabled).toBe(true)
   writeFileSync(patchPath, '- id: session-telemetry-otel\n  disabled: false\n')
   expect(composeEntries([readProfilePatches('test', { ...enabled, overlays: [] })])[0]?.disabled).toBe(false)
+})
+
+it('reads the boot\'s patches together with the watched files exactly as it read them', () => {
+  const home = tmp()
+  const installAnchor = stageInstallation({ base: { patch: '- insert:\n  - id: probe\n    name: probe\n' } })
+  const dir = resolveProfileDir('test', home)
+  initProfile(dir, ['base'])
+  const profileText = '- id: probe\n  config: { value: profile }\n'
+  writeFileSync(join(dir, PROFILE_PATCH_FILENAME), profileText)
+  const loaded = loadProfileDirectory('test', dir, installAnchor)
+  expect(loaded.filesRead).toEqual({ bundles: ['base'], patch: profileText })
+  // A later write does not change what the load read.
+  writeFileSync(join(dir, PROFILE_PATCH_FILENAME), '[]\n')
+  const context = {
+    name: 'test', dir, patchPath: loaded.patchPath, installAnchor, home, cwd: home,
+    startedBundles: ['base'], overlays: [], telemetryDisabledEnv: undefined,
+  }
+  const absent = readBootProfilePatches('test', context, loaded)
+  expect(absent.read).toEqual({ bundles: ['base'], profilePatch: profileText, homePatch: null })
+  expect(absent.patches).toEqual(readProfilePatches('test', context, loaded))
+  const homeText = '- id: probe\n  config: { value: home }\n'
+  writeFileSync(join(home, PROFILE_PATCH_FILENAME), homeText)
+  const present = readBootProfilePatches('test', context, loaded)
+  expect(present.read).toEqual({ bundles: ['base'], profilePatch: profileText, homePatch: homeText })
+  expect(composeEntries([present.patches]).find(row => row.id === 'probe')?.config).toEqual({ value: 'home' })
+  expect(readBootProfilePatches('test', context, loadProfileDirectory('test', dir, installAnchor, { userLayer: false })).read).toBeUndefined()
 })
 
 describe('initProfile', () => {
