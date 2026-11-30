@@ -129,7 +129,7 @@ describe('the catalog', () => {
 
   it('marks the checks whose verdict reads commits beyond the tree: the range gates, and no other check', () => {
     const history = catalog(TREE, { ...HOST, gates: GATES }).filter(check => check.history === true).map(check => check.id)
-    expect(history).toEqual(['gates:personal-data', 'gates:dco', 'gates:commits', 'gates:changelog', 'gates:doc-times', 'gates:whitespace', 'gates:doc-pairs'])
+    expect(history).toEqual(['gates:personal-data', 'gates:security-digests', 'gates:dco', 'gates:commits', 'gates:changelog', 'gates:doc-times', 'gates:whitespace', 'gates:doc-pairs'])
     expect(CHECKS.find(check => check.id === 'tests:fork')?.scope).toBeUndefined()
   })
 

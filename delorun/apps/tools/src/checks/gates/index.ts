@@ -224,9 +224,10 @@ export function gatesFor(base: string): readonly GateCheck[] {
     {
       id: 'gates:security-digests',
       title: 'Every security-class ledger file at HEAD has the digest the lead reviewed',
-      command: [TSX, `${GATE_DIR}/security-digests.ts`],
-      // The ledger names the files, so any tracked file can be one of them.
+      command: [TSX, `${GATE_DIR}/security-digests.ts`, '--base', base],
+      // The ledger names the files, so any tracked file can be one of them; the range's start holds the entries it removes.
       inputs: ['**/*'],
+      history: true,
     },
     {
       id: 'gates:compiled-twins',
