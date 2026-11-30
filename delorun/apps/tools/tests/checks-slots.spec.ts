@@ -12,7 +12,7 @@ import type { QueueFs, QueueHost } from '../src/checks/run-queue.ts'
 import { describeOverload, overloadOf, type Pressure } from '../src/checks/machine.ts'
 import { remainingNeed } from '../src/checks/demand.ts'
 import { catalog, type Budgets, type Check } from '../src/checks/plan.ts'
-import { decide, describeSlots, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, SLOT_POLL_MILLISECONDS, stepsBack, takeSlots, unholdMachine, WAIT_REPORT_MILLISECONDS, type SlotBudget, type SlotDemand, type SlotGrant, type SlotHolder, type SlotPaths, type SlotRequest, type SlotState } from '../src/checks/slots.ts'
+import { BACKFILL_RULE, decide, describeSlots, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, SLOT_POLL_MILLISECONDS, stepsBack, takeSlots, unholdMachine, WAIT_REPORT_MILLISECONDS, type SlotBudget, type SlotDemand, type SlotGrant, type SlotHolder, type SlotPaths, type SlotRequest, type SlotState } from '../src/checks/slots.ts'
 
 const GIB = 1024 ** 3
 const paths: SlotPaths = { dir: '/s', oldQueue: '/q', oldLock: '/old.lock' }
@@ -464,7 +464,7 @@ describe('the order of requests', () => {
 describe('a run that starts beside a blocked head', () => {
   const small: SlotBudget = { slots: 16, memoryBytes: 16 * GIB, diskRuns: 2 }
   const request = (pid: number, extra: { min?: number, want?: number, memoryBytes?: number, disk?: boolean, since: number }) => ({ file: String(pid), pid, want: extra.want ?? extra.min ?? 2, min: extra.min ?? 2, memoryBytes: extra.memoryBytes ?? 0, disk: extra.disk ?? false, priority: 1 as const, label: '', since: extra.since })
-  const holder = (pid: number, slots: number, since: number, extra: { memoryBytes?: number, requested?: number, priority?: 0 | 1 } = {}) => ({ file: `h${String(pid)}`, pid, slots, memoryBytes: extra.memoryBytes ?? 0, disk: false, priority: extra.priority ?? 1, label: '', since, requested: extra.requested ?? since })
+  const holder = (pid: number, slots: number, since: number, extra: { memoryBytes?: number, requested?: number, priority?: 0 | 1, disk?: boolean } = {}) => ({ file: `h${String(pid)}`, pid, slots, memoryBytes: extra.memoryBytes ?? 0, disk: extra.disk ?? false, priority: extra.priority ?? 1, label: '', since, requested: extra.requested ?? since })
   const head = request(1, { min: 8, since: 10 })
   const waits = { waits: 'the request of process 1 is ahead in the queue' }
 
@@ -498,9 +498,43 @@ describe('a run that starts beside a blocked head', () => {
     expect(decide(state, 3, small)).toEqual(waits)
   })
 
-  it('still makes a disk-heavy request behind the head wait', () => {
-    const state = { oldWaiting: [], holders: [holder(9, 12, 0)], waiting: [head, request(2, { disk: true, since: 11 })] }
-    expect(decide(state, 2, small)).toEqual(waits)
+  it('starts a disk-heavy build beside a disk-heavy head that waits for memory, on a place the head does not need', () => {
+    // The live case: a merge tier holds 5 slots, 12.3 GiB and a place of 3; the next merge tier waits for 12.3 GiB of the 20.
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 3 }
+    const tier = request(1, { min: 4, want: 18, memoryBytes: 12.3 * GIB, disk: true, since: 10 })
+    const state = { oldWaiting: [], holders: [holder(9, 5, 0, { memoryBytes: 12.3 * GIB, disk: true })], waiting: [tier, request(2, { min: 4, memoryBytes: 5 * GIB, disk: true, since: 11 })] }
+    expect(decide(state, 1, machine)).toEqual({ waits: '7.7 GiB of memory is free and it needs 12.3 GiB' })
+    expect(decide(state, 2, machine)).toEqual({ slots: 4, memoryBytes: 5 * GIB })
+  })
+
+  it('makes a second disk-heavy request wait when it would take the place the head needs, though one is free', () => {
+    // Three places: a late run holds one and the build starts on the second; the third is the head's, so the setup waits.
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 3 }
+    const tier = request(1, { min: 4, memoryBytes: 12 * GIB, disk: true, since: 10 })
+    const holders = [holder(9, 4, 0, { memoryBytes: 10 * GIB }), holder(8, 2, 12, { memoryBytes: GIB, disk: true })]
+    const state = { oldWaiting: [], holders, waiting: [tier, request(2, { min: 2, memoryBytes: 2 * GIB, disk: true, since: 11 }), request(3, { min: 2, memoryBytes: GIB, disk: true, since: 13 })] }
+    expect(decide(state, 2, machine)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+    expect(decide(state, 3, machine)).toEqual(waits)
+    // The same request starts beside a head that needs no place, until the places run out.
+    const plainHead = { ...state, waiting: [{ ...tier, disk: false }, ...state.waiting.slice(1)] }
+    expect(decide(plainHead, 3, machine)).toEqual({ slots: 2, memoryBytes: GIB })
+    const full = { ...plainHead, waiting: [...plainHead.waiting, request(4, { min: 2, memoryBytes: GIB, disk: true, since: 14 })] }
+    expect(decide(full, 4, machine)).toEqual(waits)
+  })
+
+  it('keeps a disk-heavy request behind an earlier one that waits for a place, and behind an older ticket of the previous queue', () => {
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 2 }
+    // Both places are held from before; the first request fits but for a place, the head waits for memory.
+    const holders = [holder(9, 2, 0, { memoryBytes: 6 * GIB, disk: true }), holder(8, 2, 0, { memoryBytes: 6 * GIB, disk: true })]
+    const forPlace = request(5, { min: 2, memoryBytes: GIB, disk: true, since: 9 })
+    const tier = request(1, { min: 4, memoryBytes: 12 * GIB, since: 10 })
+    const late = request(2, { min: 2, memoryBytes: GIB, disk: true, since: 11 })
+    expect(decide({ oldWaiting: [], holders, waiting: [forPlace, tier, late] }, 2, machine)).toEqual(waits)
+    // A free place with an older ticket waiting in the previous queue: the old ticket goes first, as before.
+    const ticket = { pid: 77, priority: 1 as const, since: 5 }
+    const tierState = { oldWaiting: [ticket], holders: [holder(9, 5, 0, { memoryBytes: 12 * GIB, disk: true })], waiting: [tier, late] }
+    expect(decide(tierState, 2, machine)).toEqual({ waits: 'an old worktree\'s run in process 77 arrived earlier and waits in the previous queue' })
+    expect(decide({ ...tierState, oldWaiting: [] }, 2, machine)).toEqual({ slots: 2, memoryBytes: GIB })
   })
 
   it('starts the head as soon as the earlier holder leaves, with the backfilled runs still holding', () => {
@@ -570,6 +604,38 @@ describe('a run that starts beside a blocked head', () => {
     expect(decide(tied(4, 7400), 3, machine)).toEqual({ slots: 2, memoryBytes: 6 * GIB })
     // A run queued behind the head and granted in the very millisecond the head asked counts as late, the safe side.
     expect(decide(tied(6, 7315), 3, machine)).toEqual(waitsForHead)
+  })
+
+  it('keeps no room for a request of older code that would start beside the head, and keeps it for one of this code', () => {
+    // Behind the 8-slot head 4 slots are free: the two 2-slot requests of this code take them and a third waits. A request
+    // without this rule's mark may never start there, so the requests behind it are not held back for it.
+    const state = { oldWaiting: [], holders: [holder(9, 12, 0)], waiting: [head, request(2, { since: 11 }), request(3, { since: 12 }), request(4, { since: 13 })] }
+    expect(decide(state, 4, small)).toEqual(waits)
+    const older = { ...state, waiting: state.waiting.map(each => each.pid === 2 ? { ...each, oldRule: true as const } : each) }
+    expect(decide(older, 4, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+    // The older request itself is decided by this code's rule when it asks here; its own code decides for it otherwise.
+    expect(decide(older, 2, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+  })
+
+  it('takes a free place off the walk for each disk-heavy run that starts beside a head that needs none', () => {
+    // A run ahead holds one of three places: two disk-heavy requests start beside the head on the others, and a third waits
+    // because no place is left, though the late runs' places would still be within the bound.
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 3 }
+    const tier = request(1, { min: 4, memoryBytes: 12 * GIB, since: 10 })
+    const holders = [holder(9, 4, 0, { memoryBytes: 10 * GIB, disk: true })]
+    const disky = (pid: number, since: number) => request(pid, { min: 2, memoryBytes: GIB, disk: true, since })
+    const state = { oldWaiting: [], holders, waiting: [tier, disky(2, 11), disky(3, 12), disky(4, 13)] }
+    expect(decide(state, 3, machine)).toEqual({ slots: 2, memoryBytes: GIB })
+    expect(decide(state, 4, machine)).toEqual(waits)
+  })
+
+  it('starts a disk-heavy head on the place the late runs left it once the run ahead leaves', () => {
+    const machine: SlotBudget = { slots: 18, memoryBytes: 20 * GIB, diskRuns: 3 }
+    const tier = request(1, { min: 4, memoryBytes: 12 * GIB, disk: true, since: 10 })
+    const late = [holder(7, 2, 11, { memoryBytes: GIB, disk: true }), holder(8, 2, 12, { memoryBytes: GIB, disk: true })]
+    const ahead = holder(9, 4, 0, { memoryBytes: 10 * GIB, disk: true })
+    expect(decide({ oldWaiting: [], holders: [ahead, ...late], waiting: [tier] }, 1, machine)).toEqual({ waits: '8.0 GiB of memory is free and it needs 12.0 GiB' })
+    expect(decide({ oldWaiting: [], holders: late, waiting: [tier] }, 1, machine)).toMatchObject({ memoryBytes: 12 * GIB })
   })
 
   it('grants a backfilled request through takeSlots, and the head then waits only for the earlier holder', async () => {
@@ -734,6 +800,44 @@ describe('a machine hold', () => {
     }
     await takeSlots(machine.host(1), paths, budget, demand({ cwd: '/w/a' }))
     expect(seen).toEqual([true])
+  })
+
+  it('marks each request with the rule it starts beside the head by, beside the request, and removes the mark on the grant or when the process ends', async () => {
+    const machine = new Machine()
+    hold(machine)
+    let request: unknown
+    let mark: unknown
+    machine.onSleep = () => {
+      request = JSON.parse(machine.files.get('/s/req-1-000000000001000-1.json') ?? '{}')
+      mark = JSON.parse(machine.files.get('/s/rule-1.json') ?? '{}')
+      machine.files.delete('/s/hold.json')
+    }
+    await takeSlots(machine.host(1), paths, budget, demand())
+    expect(request).not.toHaveProperty('backfill')
+    expect(mark).toMatchObject({ pid: 1, backfill: BACKFILL_RULE })
+    expect(machine.files.has('/s/rule-1.json')).toBe(false)
+    // A run that ends while it waits leaves no mark.
+    const waiting = new Machine()
+    hold(waiting)
+    waiting.onSleep = () => { throw new Error('stopped while waiting') }
+    await expect(takeSlots(waiting.host(1), paths, budget, demand())).rejects.toThrow('stopped while waiting')
+    expect(waiting.files.has('/s/rule-1.json')).toBe(true)
+    waiting.end(1)
+    expect(waiting.files.has('/s/rule-1.json')).toBe(false)
+  })
+
+  it('reads a request without this rule\'s mark as older code\'s, and removes the mark of a dead process', () => {
+    const machine = new Machine()
+    ask(machine, 1)
+    ask(machine, 2, { since: 1001 })
+    ask(machine, 3, { since: 1002 })
+    machine.files.set('/s/rule-1.json', JSON.stringify({ pid: 1, backfill: BACKFILL_RULE }))
+    machine.files.set('/s/rule-3.json', JSON.stringify({ pid: 3, backfill: BACKFILL_RULE + 1 }))
+    machine.files.set('/s/rule-5.json', JSON.stringify({ pid: 5, backfill: BACKFILL_RULE }))
+    const state = readSlots(machine.host(9), paths)
+    expect(state.waiting.map(each => [each.pid, each.oldRule ?? false])).toEqual([[1, false], [2, true], [3, true]])
+    expect(machine.files.has('/s/rule-5.json')).toBe(false)
+    expect(machine.files.has('/s/rule-1.json')).toBe(true)
   })
 
   it('reads a request\'s working directory from its sidecar and removes the sidecar of a dead process', () => {
