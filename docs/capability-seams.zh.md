@@ -36,6 +36,7 @@ flowchart LR
   pkg_doctor["doctor"]
   svc_doctor["ctx.doctor<br/>Doctor check registry for the doctor profile"]
   svc_pluginAudit["ctx.pluginAudit<br/>Optional plugin audit before a bundle is selected or enabled"]
+  svc_profileHomePatch["ctx.profileHomePatch<br/>Optional home patch in a profile version"]
   pkg_plugin_market["plugin-market"]
   svc_pluginMarket["ctx.pluginMarket<br/>Plugin market index reader"]
   pkg_client_ui_plugin_market["client-ui-plugin-market"]
@@ -435,6 +436,7 @@ flowchart LR
   pkg_plan_mode --> svc_planMode
   pkg_plugin_manager --> svc_pluginAudit
   pkg_plugin_manager --> svc_pluginManager
+  pkg_plugin_manager --> svc_profileHomePatch
   pkg_plugin_market --> svc_pluginMarket
   pkg_plugin_package_inventory_deepseek --> svc_deepseekLlmApiExtensions
   pkg_plugin_recommendations --> svc_pluginRecommendations
@@ -583,6 +585,7 @@ flowchart LR
   svc_pluginRecommendations --> pkg_client_ui_plugin_recommendations
   svc_pluginRegistryProbe --> pkg_client_ui_plugin_manager
   svc_profileContext --> pkg_plugin_manager
+  svc_profileHomePatch --> pkg_plugin_manager
   svc_profileReconcileCheck --> pkg_hmr
   svc_ptcRuntime --> pkg_tool_executor_ptc
   svc_ptcRuntime --> pkg_workflow_ptc
@@ -705,6 +708,7 @@ flowchart LR
 | `ctx.pluginManager` | `core` | [`plugin-manager`](../packages/boot/plugin-manager) | - | [`plugin-manager`](../packages/boot/plugin-manager), `ui-settings-plugin-inventory` | - | 与 CLI 共享 profile 包操作，并向 Web 和 Agent 调用方分别报告持久状态与运行状态。 |
 | `ctx.doctor` | `bundle` | [`doctor`](../packages/boot/doctor) | - | - | - | 包通过 doctor 服务注册检查；doctor profile 在启动完成后运行它们，并为每项检查打印一行。 |
 | `ctx.pluginAudit` | `seam` | [`plugin-manager`](../packages/boot/plugin-manager) | - | [`plugin-manager`](../packages/boot/plugin-manager) | - | 由发行版提供；没有它时不审计任何内容。管理器拒绝改动，直到用户接受发现项；若审计拒绝，则始终拒绝。 |
+| `ctx.profileHomePatch` | `seam` | [`plugin-manager`](../packages/boot/plugin-manager) | - | [`plugin-manager`](../packages/boot/plugin-manager) | - | 由发行版提供；没有它时，一个版本只涵盖 profile 文件。管理器在保存版本之前把 home patch 镜像到 profile 中，并在恢复时把它写回。 |
 | `ctx.pluginMarket` | `core` | [`plugin-market`](../packages/boot/plugin-market) | - | [`client-ui-plugin-market`](../packages/client/ui-plugin-market), [`plugin-market`](../packages/boot/plugin-market) | - | 获取并校验用户配置的索引源；安装通过插件管理器完成。 |
 | `ctx.profileContext` | `core` | [`app-boot`](../packages/boot/app-boot) | - | [`plugin-manager`](../packages/boot/plugin-manager) | - | dsh launcher 提供纯数据形式的 profile 位置与组合输入；重载调度由 dsh-hmr 负责。 |
 | `ctx.connection` | `core` | [`client-connection`](../packages/client/connection) | - | [`api-gateway`](../packages/api/gateway), [`host-frontend-static`](../packages/host/frontend-static) | - | 负责浏览器认证与共享 HTTP 请求分发；API 适配器注册端点和流。 |
