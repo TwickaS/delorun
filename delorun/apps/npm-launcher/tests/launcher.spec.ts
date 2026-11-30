@@ -29,6 +29,7 @@ import {
   type VerifiedRuntime,
 } from '@delorun/runtime-store'
 import { failedStartText, fullCheckDaysFor, launcherProfile, ROLLBACK_ARGS, runLauncher, runtimeCommand, type LauncherOptions, type LauncherStartCheck, type LauncherStore } from '../src/launcher.ts'
+import { SYSTEM_HOME_PROCESS_SIGNALS } from '../src/offline-commands.ts'
 import { LAUNCHER_EXIT, refusalFor } from '../src/refusals.ts'
 import { launchEnvironment, parseCommandLine, spawnRuntime, usage } from '../src/bin.ts'
 import { fixtureRelease, nextRoot, VERSION, type Fixture } from '../../install/tests/support.ts'
@@ -224,6 +225,8 @@ function launch(options: {
   readonly args?: readonly string[]
   readonly passedThrough?: readonly string[]
   readonly startCheck?: LauncherOptions['startCheck']
+  readonly stdout?: (text: string) => void
+  readonly signals?: LauncherOptions['signals']
 }): LauncherOptions {
   return {
     home: options.home,
@@ -239,8 +242,9 @@ function launch(options: {
     roots: options.roots,
     logger: { error: () => undefined, warn: () => undefined, info: () => undefined, debug: () => undefined },
     spawn: options.spawn ?? (() => Promise.resolve(0)),
-    output: { stdout: () => undefined, stderr: options.stderr ?? (() => undefined) },
+    output: { stdout: options.stdout ?? (() => undefined), stderr: options.stderr ?? (() => undefined) },
     identity: { version: '0.3.0', path: '/launcher', now: () => 1_800_000_000_000 },
+    ...options.signals === undefined ? {} : { signals: options.signals },
     ...options.target === undefined ? {} : { target: options.target },
     ...options.startCheck === undefined ? {} : { startCheck: options.startCheck },
   }
@@ -1329,14 +1333,14 @@ describe('a current runtime that fails its start check', () => {
 
   it.each([
     [['verify']],
-    [['stop']],
-    [['status']],
+    [['stop', '--force']],
+    [['status', '--json']],
     [['update']],
-    [['logs']],
+    [['logs', 'home']],
     [['recover', 'status']],
     [['frobnicate']],
     [['--profile', 'default', 'verify']],
-    [['--profile=default', 'stop']],
+    [['--profile=default', 'stop', '--now', '--now']],
     [['--foreground']],
     [['start', '--foreground']],
     [['start', 'start']],
@@ -1378,6 +1382,35 @@ describe('a current runtime that fails its start check', () => {
     // `previous` passed the full check, which the record the runtime gets names.
     expect(parseStartCheckHandoff(result.started[0]?.env[DELORUN_START_CHECK_ENV])).toMatchObject({ release: PREVIOUS, full: true, hashed: 0, files: 0 })
     expect(result.printed).toBe(`Delorun did not start release ${CURRENT}: it failed its start check. Starting release ${PREVIOUS}, the version before the last update, to roll back to it: delorun recover rollback\n`)
+  })
+
+  it.each(['none', 'passes'] as const)('answers stop, status, logs and doctor itself, starting nothing and signalling nothing when no home process runs (previous %s)', async (previous) => {
+    const fixture = await fixtureRelease()
+    const asked: Asked = { checked: [], commands: [] }
+    const directory = await home({ root: fixture.roots[0]! })
+    const before = await homeTree(directory)
+    const sent: string[] = []
+    const signals = { ...SYSTEM_HOME_PROCESS_SIGNALS, kill: (pid: number, signal: string) => void sent.push(`${String(pid)} ${signal}`) }
+    for (const [args, status] of [[['stop'], 0], [['stop', '--now'], 0], [['status'], 0], [['logs'], 0], [['doctor'], 1]] as const) {
+      let out = ''
+      let err = ''
+      const started: LaunchCommand[] = []
+      expect(await runLauncher(launch({
+        home: directory, store: brokenStore(asked, previous), roots: fixture.roots, args, signals,
+        channel: refusingChannel(new InstallError('INSTALL_VERIFY_FAILED', 'the channel', 'the channel must not be asked')),
+        spawn: (command) => { started.push(command); return Promise.resolve(7) },
+        stdout: (text) => { out += text }, stderr: (text) => { err += text },
+      }))).toBe(status)
+      expect(started).toEqual([])
+      expect(err).toContain(`The launcher answered delorun ${args[0]} itself and ran no release: release ${CURRENT} failed its start check.`)
+      expect(err).toContain(`Why: RUNTIME_CHANGED: runtime ${CURRENT} differs from its signed file list: app/entry.js (sha256)`)
+      expect(err.includes(`Or start release ${PREVIOUS}, the version before the last update, to roll back to it: delorun recover rollback`)).toBe(previous === 'passes')
+      if (args[0] === 'doctor') expect(out).toContain(`✗ The installed program: RUNTIME_CHANGED: runtime ${CURRENT} differs from its signed file list: app/entry.js (sha256)`)
+      if (args[0] !== 'logs' && args[0] !== 'doctor') expect(out).toContain("Delorun isn't running for the profile default.")
+    }
+    expect(sent).toEqual([])
+    expect(asked.commands).toEqual([])
+    expect(await homeTree(directory)).toEqual(before)
   })
 
   it('refuses as before, starting nothing, when no previous is installed', async () => {

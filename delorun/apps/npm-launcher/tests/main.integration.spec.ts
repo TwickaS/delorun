@@ -3,8 +3,11 @@
  * installs and prints each step, an unreachable log warns and records, a later run starts without the network, and
  * every refusal before the install writes nothing. The release is the install path's own fixture.
  */
-import { execFileSync } from 'node:child_process'
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { once } from 'node:events'
+import { createRequire } from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { chmod, mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -300,5 +303,77 @@ describe('what a first install says comes next', () => {
     expect(installedNext(parseCommandLine(['status']), '/none', 'default')).toBeUndefined()
     expect(installedNext(parseCommandLine(['--foreground']), '/none', 'default')).toBe('a few setup questions')
     expect(installedNext(parseCommandLine(['--', 'setup']), '/none', 'default')).toBe('a few setup questions')
+  })
+})
+
+describe('a running Delorun whose installed runtime changed on disk (#269)', () => {
+  // tsx as an import hook, so the stand-in's own process is the child and holds the lock.
+  const TSX = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href
+  const STAND_IN = fileURLToPath(new URL('fixtures/stand-in-home.ts', import.meta.url))
+  const children: ChildProcess[] = []
+  afterEach(() => {
+    for (const child of children.splice(0)) if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL')
+  })
+
+  /**
+   * Start a stand-in home process that holds the profile's home lock, and wait until it holds it.
+   * @param home - the Delorun home.
+   * @returns the child and a promise of how it ended.
+   */
+  async function standInHome(home: string): Promise<{ readonly child: ChildProcess, readonly ended: Promise<[number | null, NodeJS.Signals | null]> }> {
+    const child = spawn(process.execPath, ['--import', TSX, STAND_IN, join(home, 'run', 'default'), VERSION], { stdio: ['ignore', 'pipe', 'inherit'] })
+    children.push(child)
+    const ended = once(child, 'exit') as Promise<[number | null, NodeJS.Signals | null]>
+    await new Promise<void>((resolve, reject) => {
+      child.stdout!.on('data', (chunk: Buffer) => { if (chunk.toString().includes('held')) resolve() })
+      child.on('exit', code => reject(new Error(`the stand-in home process ended with ${String(code)} before it held the lock`)))
+    })
+    return { child, ended }
+  }
+
+  /**
+   * Install the release, then change one file of it, as a hand edit or a disk error would.
+   * @param world - the surroundings.
+   * @returns the changed file, relative to the runtime's directory.
+   */
+  async function changedRuntime(world: Surroundings): Promise<string> {
+    expect(await main([], world.context())).toBe(0)
+    const directory = new StorePaths(world.home, platformOf(process.platform, process.arch)).version(parseRuntimeVersion(VERSION)!)
+    const files = (await readdir(join(directory, 'app'), { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())
+    const file = join(files[0]!.parentPath, files[0]!.name)
+    // The store installs its files read-only; a hand edit makes the file writable first.
+    await chmod(file, 0o644)
+    await writeFile(file, `${await readFile(file, 'utf8')}// changed\n`)
+    world.stdout.length = 0
+    world.stderr.length = 0
+    return file.slice(directory.length + 1)
+  }
+
+  it('answers status and doctor from the launcher, naming RUNTIME_CHANGED and the file, then stops the home process with delorun stop, running no release', async () => {
+    const world = await surroundings()
+    const file = await changedRuntime(world)
+    const { child, ended } = await standInHome(world.home)
+    const started = world.started.length
+
+    expect(await main(['status'], world.context())).toBe(0)
+    expect(world.stdout.join('')).toContain(`Delorun is running for the profile default: process ${String(child.pid)}, release ${VERSION}`)
+    expect(world.stderr.join('')).toContain('RUNTIME_CHANGED')
+    expect(world.stderr.join('')).toContain(file)
+
+    world.stdout.length = 0
+    expect(await main(['doctor'], world.context())).toBe(1)
+    expect(world.stdout.join('')).toContain('✗ The installed program: RUNTIME_CHANGED')
+    expect(world.stdout.join('')).toContain(file)
+    expect(world.stdout.join('')).toContain(`process ${String(child.pid)}`)
+
+    world.stdout.length = 0
+    expect(await main(['stop'], world.context())).toBe(0)
+    expect(await ended).toEqual([0, null])
+    expect(world.stdout.join('')).toContain(`Delorun stopped for the profile default (process ${String(child.pid)}).`)
+
+    world.stdout.length = 0
+    expect(await main(['stop'], world.context())).toBe(0)
+    expect(world.stdout.join('')).toBe('Delorun isn\'t running for the profile default.\n')
+    expect(world.started).toHaveLength(started)
   })
 })
