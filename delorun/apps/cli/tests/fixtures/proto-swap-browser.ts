@@ -54,6 +54,22 @@ try {
   await page.evaluate((target) => { location.href = target }, link)
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(2000)
+  // A first-run guide can cover the chat: record what is on screen, then close it through its own buttons, so the draft
+  // reaches the composer and the swapped plugin renders.
+  const dialogs = async (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll('[role="dialog"], [aria-modal="true"]')]
+    .map(dialog => `${dialog.getAttribute('aria-label') ?? ''} | ${[...dialog.querySelectorAll('button')].map(button => button.textContent?.trim() ?? '').join(' / ')}`))
+  const shot = process.env.PROTO_SHOT
+  if (shot !== undefined) await page.screenshot({ path: `${shot}-before.png` })
+  const before = await dialogs()
+  const dismissed: string[] = []
+  for (let attempt = 0; attempt < 4 && (await dialogs()).length > 0; attempt++) {
+    const button = page.locator('[role="dialog"] button, [aria-modal="true"] button')
+      .filter({ hasText: /skip|close|later|not now|dismiss|got it|done|跳过|关闭|稍后|知道了|完成/i }).first()
+    if (await button.count() === 0) { await page.keyboard.press('Escape'); dismissed.push('Escape') } else { dismissed.push((await button.textContent())?.trim() ?? ''); await button.click({ timeout: 5000 }).catch(() => undefined) }
+    await page.waitForTimeout(500)
+  }
+  if (shot !== undefined) await page.screenshot({ path: `${shot}-after.png` })
+  emit({ part: 'guide', before, dismissed, after: await dialogs() })
   // The composer is a Lexical editor; the first-run guide may cover it, so it is focused rather than clicked.
   const composer = page.locator('[data-composer-input="true"]').first()
   const hasComposer = await composer.count() > 0

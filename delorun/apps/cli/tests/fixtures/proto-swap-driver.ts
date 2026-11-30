@@ -263,6 +263,57 @@ async function toolSwap(ctx: Context, label: string, index: number): Promise<{ m
   return { marker, live }
 }
 
+
+/**
+ * Swap the row providing a service to a hashed copy of its package while a turn is held open, recording the
+ * recomposition's answer (hot reload's `reconcileProfile` result), whether the row was replaced and how the turn ended.
+ * @param callTool - whether the held reply then calls `working_directory`, which injects `workingDirectory`.
+ */
+async function serviceByHash(ctx: Context, stub: HoldingStub, project: string, service: string, dir: string, callTool: boolean): Promise<void> {
+  const home = process.env.HOME ?? ''
+  const hmr = ctx.get('hmr') as { reconcileProfile: (...args: unknown[]) => Promise<{ restartReason?: string, pending?: unknown[], warnings?: unknown[] }> }
+  const answers: unknown[] = []
+  const reconcile = hmr.reconcileProfile.bind(hmr)
+  hmr.reconcileProfile = async (...args: unknown[]) => {
+    const result = await reconcile(...args)
+    answers.push({ restartReason: result.restartReason, pending: result.pending?.length, warnings: result.warnings?.map(String).slice(0, 3) })
+    return result
+  }
+  const provider = () => [...ctx.loader.entries()].find(row => [...row.fiber?.provisions ?? []].some(impl => impl.name === service))
+  for (let index = 0; index < RUNS; index++) {
+    if (ctx.get('sessionController') === undefined) { emit({ experiment: service, run: index, stopped: 'no session controller' }); return }
+    const before = provider()
+    const rowId = before?.options.id ?? ''
+    const fiber = before?.fiber
+    const { sessionId } = await sessionsOf(ctx).create({ cwd: project })
+    const seen = stub.seen.length
+    stub.script(
+      callTool
+        ? { reply: { kind: 'tool', id: `toolu_svc_${String(index)}`, name: 'working_directory', input: '{}' }, holdMs: 6000 }
+        : { reply: { kind: 'text', chunks: ['held answer'] }, holdMs: 6000 },
+      ...callTool ? [{ reply: { kind: 'text', chunks: ['done'] } } as const] : [],
+    )
+    const running = turn(ctx, sessionId, `${service} swap turn ${String(index)}`)
+    await until(() => stub.seen.length > seen, 10_000)
+    answers.length = 0
+    const t0 = now()
+    const { url, sha } = placeLibByHash(dir, `${String(Date.now())}-${String(index)}`)
+    swapRow(home, rowId.replace(/-[0-9a-f]{16}$/, ''), url, sha)
+    const live = await until(() => answers.length > 0 && provider() !== undefined, 30_000)
+    const replaced = provider()?.fiber !== fiber
+    const ended = await running
+    const requests = stub.seen.slice(seen)
+    emit({
+      experiment: `${service}-by-hash`, mode: MODE, run: index, row: rowId, answeredMs: live, editToLiveMs: replaced && live !== undefined ? live : undefined,
+      answers: [...answers], rowReplaced: replaced, newRow: provider()?.options.id, turn: ended, heldStreamAborted: requests[0]?.aborted,
+      toolResultErrors: requests[1]?.toolErrors, toolResultText: requests[1]?.toolText?.slice(0, 160), elapsedMs: now() - t0,
+    })
+    unswapRows(home)
+    await until(() => answers.length > 1, 15_000)
+    await sleep(1500)
+  }
+}
+
 const EXPERIMENTS: Record<string, Experiment> = {
   /** E1: the tool package rebuilt in place, swapped by hot reload's watch of its `lib/` (overlay hmr-root-tool.yml). */
   async 'tool-in-place'(ctx) {
@@ -318,6 +369,83 @@ const EXPERIMENTS: Record<string, Experiment> = {
     }
     const rows = [...ctx.loader.entries()].map(entry => entry.options.name)
     emit({ experiment: 'host-graph', mode: MODE, modules: hmr?.externals?.size, packages: Object.fromEntries([...packages].sort()), loaderRows: rows.length })
+  },
+
+  /**
+   * The host graph from the CLI's real entry: imports `bin.ts` (it runs `main` only as the entry, `import.meta.main`) and
+   * walks its module job the way hot reload does: with `node_modules`, as `hostModules()` (the `host-module` reason),
+   * and without, as `externals` (the source watch's full-restart set).
+   */
+  async 'host-graph-real'(ctx) {
+    const bin = pathToFileURL(join(REPO, 'delorun/apps/cli/src/bin.ts')).href
+    await import(bin)
+    // Node's LoadCache answers `get(url)` with the module job itself, as hot reload's `esmJob` reads it.
+    const hmr = ctx.get('hmr') as { internal?: { loadCache?: { get(url: string): Job | undefined } } } | undefined
+    type Job = { url?: string, linked?: unknown }
+    const jobOf = (url: string): Job | undefined => hmr?.internal?.loadCache?.get(url)
+    const walk = async (root: Job, nodeModules: boolean): Promise<Set<string>> => {
+      const seen = new Set<string>()
+      const visit = async (job: Job | undefined): Promise<void> => {
+        if (job?.url === undefined) return
+        if (seen.has(job.url) || job.url.startsWith('node:') || (!nodeModules && job.url.includes('/node_modules/'))) return
+        seen.add(job.url)
+        const linked = await Promise.resolve(job.linked).catch(() => [])
+        await Promise.all(Array.from(linked as Iterable<Job | undefined>).map(visit))
+      }
+      await visit(root)
+      return seen
+    }
+    const root = jobOf(bin)
+    if (root === undefined) throw new Error('bin.ts is not in the module cache')
+    const packageOf = (url: string): string => (/\/node_modules\/\.pnpm\/[^/]+\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(url)
+      ?? /\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(url)
+      ?? /\/(packages\/[^/]+\/[^/]+|vendor\/[^/]+|delorun\/(?:packages|apps)\/[^/]+|apps\/[^/]+)\//.exec(url))?.[1] ?? 'other'
+    const summary = (urls: Set<string>) => {
+      const packages = [...new Set([...urls].map(packageOf))].sort()
+      return { modules: urls.size, packageCount: packages.length, packages }
+    }
+    const hostModules = await walk(root, true)
+    const externals = await walk(root, false)
+    const probe = ['packages/session/tool-working-directory', 'packages/session/working-directory', 'packages/api/session-controller', 'packages/llm/llm', 'packages/client/ui-chat']
+    emit({
+      experiment: 'host-graph-real', mode: MODE, hostModules: summary(hostModules), externals: summary(externals),
+      inHostModules: Object.fromEntries(probe.map(dir => [dir, [...hostModules].some(url => url.includes(`/${dir}/`))])),
+    })
+  },
+
+  /**
+   * The services a running turn holds: from the rows providing `sessionController`, `agents` and `sessions`, every service
+   * they inject, then every service those services' providers inject, and so on. Compared with CORE_SERVICES.
+   */
+  async 'held-services'(ctx) {
+    const rows = [...ctx.loader.entries()]
+    type Row = (typeof rows)[number]
+    const provides = (row: Row): string[] => [...row.fiber?.provisions ?? []].map(impl => impl.name)
+    // A fiber's inject is a dictionary keyed by service name.
+    const injects = (row: Row): string[] => Object.keys(row.fiber?.inject ?? {})
+    const providerOf = new Map<string, Row>()
+    for (const row of rows) for (const name of provides(row)) providerOf.set(name, row)
+    const held = new Set<string>()
+    const queue = ['sessionController', 'agents', 'sessions']
+    while (queue.length > 0) {
+      const service = queue.shift() ?? ''
+      if (held.has(service)) continue
+      held.add(service)
+      const row = providerOf.get(service)
+      if (row !== undefined) queue.push(...injects(row).filter(name => !held.has(name)))
+    }
+    const list = [...held].sort().map(service => ({ service, row: providerOf.get(service)?.options.id, package: providerOf.get(service)?.options.name }))
+    emit({ experiment: 'held-services', mode: MODE, count: list.length, services: list, providersWithAnyService: [...providerOf.keys()].length })
+  },
+
+  /** E7: the row providing `sessionController` swapped by hash during a held turn: what the recomposition answers. */
+  async 'controller-by-hash'(ctx, stub, project) {
+    await serviceByHash(ctx, stub, project, 'sessionController', 'packages/api/session-controller', false)
+  },
+
+  /** E8: a small service a tool injects (`workingDirectory`) swapped by hash during a turn that then calls the tool. */
+  async 'service-leaf-by-hash'(ctx, stub, project) {
+    await serviceByHash(ctx, stub, project, 'workingDirectory', 'packages/session/working-directory', true)
   },
 
   /** E3: the tool's built entry copied under built/<sha>/ and its row pointed at it through the profile patch. */
@@ -433,6 +561,13 @@ const original = readFileSync(join(REPO, TOOL_SOURCE), 'utf8')
 const stub = await startHoldingStub()
 // The DeepSeek adapter reads its endpoint from the process environment, so the in-process Host needs it here.
 process.env.DEEPSEEK_BASE_URL = stub.baseURL
+// PROTO_ENTRY=bin: hot reload takes the process entry from argv[1], so point it at the CLI's real entry and load that
+// first; its host graph and `externals` are then the ones `delorun start` has, not the driver's.
+if (process.env.PROTO_ENTRY === 'bin') {
+  const bin = join(REPO, 'delorun/apps/cli/src/bin.ts')
+  process.argv[1] = bin
+  await import(pathToFileURL(bin).href)
+}
 const upstream = upstreamDependencies()
 let root: Context | undefined
 let booted: BootedProfile | undefined
@@ -449,7 +584,7 @@ try {
       return booted
     },
   })
-  emit({ experiment, mode: MODE, started: true, startMs: now() - startedAt })
+  emit({ experiment, mode: MODE, entry: process.env.PROTO_ENTRY ?? 'driver', started: true, startMs: now() - startedAt })
   if (root === undefined) throw new Error('the Host did not boot')
   // Let hot reload's watchers report the files they found, so the first measurement is not a boot-window one.
   await sleep(4000)
