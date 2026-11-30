@@ -11,10 +11,11 @@
  */
 
 import { spawnSync } from 'node:child_process'
+import { readlinkSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { bwrapProfileArgs } from '../src/profiles.ts'
-import type { AbstractSocketReport } from './abstract-sockets-cases.ts'
+import { OUTER_NAMESPACE, type AbstractSocketReport } from './abstract-sockets-cases.ts'
 
 const linux = process.platform === 'linux'
 const probe = linux
@@ -34,7 +35,9 @@ const isolated = linux && spawnSync(ISOLATE[0] as string, [...ISOLATE.slice(1), 
  */
 function runCases(): AbstractSocketReport {
   const argv = [...ISOLATE, process.execPath, '--import', import.meta.resolve('tsx/esm'), fileURLToPath(new URL('./abstract-sockets-cases.ts', import.meta.url))]
-  const result = spawnSync(argv[0] as string, argv.slice(1), { encoding: 'utf8', timeout: 120_000 })
+  // The cases file refuses to bind unless its network namespace differs from this one.
+  const env = { ...process.env, [OUTER_NAMESPACE]: readlinkSync('/proc/self/ns/net') }
+  const result = spawnSync(argv[0] as string, argv.slice(1), { encoding: 'utf8', timeout: 120_000, env })
   if (result.status !== 0) throw new Error(`the abstract-socket cases failed (${String(result.status ?? result.signal)}): ${result.stderr}`)
   return JSON.parse(result.stdout.trim().split('\n').at(-1) ?? '') as AbstractSocketReport
 }

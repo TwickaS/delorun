@@ -4,10 +4,15 @@
  * the network namespace, so inside that namespace no other process on the machine sees the listener, and no other
  * process's open-network wrap is refused while the cases run. Writes one JSON {@link AbstractSocketReport} line to
  * standard output.
+ *
+ * It refuses to run, before binding anything, unless the spec started it in a network namespace other than the spec's
+ * own ({@link OUTER_NAMESPACE}): run by hand, its listeners would refuse every sandboxed command on the machine.
  */
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
+import { readlinkSync } from 'node:fs'
 import { createServer } from 'node:net'
+import { fileURLToPath } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import type { SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
@@ -23,6 +28,20 @@ export interface AbstractSocketReport {
 }
 
 const open: SandboxPolicy = { mode: 'read-only', workspaceRoot: '/' }
+
+/** The variable through which the spec names its own network namespace (`/proc/self/ns/net`'s link). */
+export const OUTER_NAMESPACE = 'DSH_ABSTRACT_SOCKET_CASES_OUTER_NET'
+
+/**
+ * Why the cases must not run here, if they must not: they run only in a network namespace other than the spec's.
+ * @returns the reason, or undefined when this process has a network namespace of its own.
+ */
+function sharedNamespace(): string | undefined {
+  const outer = process.env[OUTER_NAMESPACE]
+  if (outer === undefined || outer === '') return `${OUTER_NAMESPACE} is not set, so this is not abstract-sockets.e2e.ts's run`
+  const own = readlinkSync('/proc/self/ns/net')
+  return own === outer ? `this process shares the spec's network namespace (${own})` : undefined
+}
 
 /**
  * Run `use` while an abstract listener that answers `reached` exists.
@@ -100,10 +119,21 @@ async function cases(): Promise<AbstractSocketReport> {
   return { refused, accepted, off }
 }
 
-cases().then(
-  (report) => { process.stdout.write(`${JSON.stringify(report)}\n`) },
-  (error: unknown) => {
-    process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`)
+/** Run the cases when this file is the program; the spec imports it only for its names. */
+function main(): void {
+  const refusal = sharedNamespace()
+  if (refusal !== undefined) {
+    process.stderr.write(`abstract-sockets-cases: refusing to bind abstract listeners: ${refusal}. Every process in the same network namespace would see them and refuse its open-network wraps; run abstract-sockets.e2e.ts, which starts this file in a network namespace of its own.\n`)
     process.exitCode = 1
-  },
-)
+    return
+  }
+  cases().then(
+    (report) => { process.stdout.write(`${JSON.stringify(report)}\n`) },
+    (error: unknown) => {
+      process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`)
+      process.exitCode = 1
+    },
+  )
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main()
