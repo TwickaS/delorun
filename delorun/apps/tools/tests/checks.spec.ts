@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATES, gatesFor } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
+import { orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
 import { ARTIFACT_READERS, artifactsRefusal, staleStamp } from '../src/checks/artifacts.ts'
 import { checksToRun, givingBack, withoutIdleNeeds } from '../src/checks/demand.ts'
@@ -713,6 +713,21 @@ describe('shake', () => {
     expect(ids(select(checks, shakeTree, { ...NONE, changed, tier: 'agent' }))).not.toContain('shake')
     expect(leftForMerge(checks, shakeTree, { ...NONE, changed, tier: 'agent' })).toContain('shake')
     expect(ids(select(checks, shakeTree, { ...NONE, tier: 'merge' }))).toContain('shake')
+  })
+
+  it('shake-namespaces: is declined as a host limit where this user cannot make its namespaces, probing once and only when planned', () => {
+    let probes = 0
+    const refused = (): string => { probes++; return 'no namespaces' }
+    const plan = declineShakeWithoutNamespaces(merge(['delorun/apps/cli/src/main.ts']), refused)
+    expect(plan.find(check => check.id === 'shake')).toMatchObject({ declined: 'no namespaces', declinedByHost: true })
+    expect(plan.filter(check => check.declined !== undefined).map(check => check.id)).toEqual(['shake'])
+    expect(declineShakeWithoutNamespaces(merge(['delorun/docs/guide/index.md']), refused).some(check => check.declined !== undefined)).toBe(false)
+    expect(probes).toBe(1)
+    expect(declineShakeWithoutNamespaces(merge(['delorun/apps/cli/src/main.ts']), () => undefined).find(check => check.id === 'shake')?.declined).toBeUndefined()
+    const answered = (status: number | null, stderr: string) => () => ({ status, stderr })
+    expect(namespaceProblem(answered(0, ''))).toBeUndefined()
+    expect(namespaceProblem(answered(1, 'unshare: unshare failed: Operation not permitted\n'))).toBe('shake runs its scenarios in a user and network namespace of its own, and this user cannot make one here (unshare --user --map-root-user --net: unshare: unshare failed: Operation not permitted); allow unprivileged user namespaces, or run the merge tier on a host that does')
+    expect(namespaceProblem(answered(null, ''))).toContain('(unshare --user --map-root-user --net: exit null)')
   })
 
   it('is declined as a host limit off linux-x64, with the closure lane, and kept on linux-x64', () => {
