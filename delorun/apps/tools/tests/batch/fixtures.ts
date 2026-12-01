@@ -409,7 +409,11 @@ export function fakeExec(root: string, rules: readonly Rule[], options: FakeOpti
     const full = base === undefined && explicit.length === 0
     const paths = explicit.length > 0 ? explicit : base === undefined ? [] : git(root, ['diff', '--name-only', base, 'HEAD']).split('\n').filter(path => path.length > 0)
     const selectsApps = paths.some(path => path.startsWith('delorun/apps/'))
-    const underScope = (rule: Rule): boolean => rule.scope === undefined || paths.some(path => [rule.scope ?? []].flat().some(entry => path.startsWith(entry)))
+    const underScope = (rule: Rule): boolean => {
+      if (rule.scope === undefined) return true
+      const entries = typeof rule.scope === 'string' ? [rule.scope] : rule.scope
+      return paths.some(path => entries.some(entry => path.startsWith(entry)))
+    }
     const chosen = rules.filter(rule => (ids.length === 0 || ids.includes(rule.check)) && (full || selectsApps || underScope(rule)))
     const logDir = join(root, 'node_modules/.cache/delorun-checks/logs')
     mkdirSync(logDir, { recursive: true })
