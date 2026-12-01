@@ -457,7 +457,7 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
   }
   if (scenario.fault === 'failed-successor') {
     // The successor failed H3 and continued nothing; this process's Host booted again and continued the chat.
-    if (detail.tookOverLines !== 0 || detail.keptLines !== 1 || detail.healthFailure?.includes('H4') !== true || detail.healthFailure.includes(UNLOADABLE_ROW.id) !== true) problems.push('the successor did not fail H4 and leave this Host running')
+    if (detail.tookOverLines !== 0 || detail.keptLines !== 1 || detail.healthFailure?.includes('H4-unnamed-rows-load') !== true) problems.push('the successor did not fail H4 and leave this Host running')
     if (detail.continuedLines !== scenario.chats.length) problems.push(`${String(detail.continuedLines)} chat(s) continued`)
     if (!/^[0-9a-f]{32}$/u.test(detail.suspendedBy[0] ?? '')) problems.push(`the suspension line names no start id: ${JSON.stringify(detail.suspendedBy)}`)
     if (detail.continuedBy.some(id => id !== detail.suspendedBy[0]) || detail.continuedBy.some(id => detail.successorIds.includes(id))) problems.push(`the chats were continued by ${detail.continuedBy.join(', ')}, not by the process that suspended them`)

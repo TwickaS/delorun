@@ -242,6 +242,8 @@
     },
     "resume": {
       "tool": {
+        "preflight": 1400,
+        "recheck": 1300,
         "drain": 11000,
         "successor-resume": 19000,
         "takeover": 29000,
@@ -260,9 +262,16 @@
         "turn-end": 48000
       },
       "failed-successor": {
+        "preflight": 1400,
+        "recheck": 1300,
         "drain": 11000,
         "successor-resume": 23000,
         "turn-end": 35000
+      },
+      "protected-row": {
+        "preflight": 1000,
+        "refusal": 1000,
+        "turn-end": 11000
       },
       "in-body": {
         "drain": 13000,
