@@ -14,7 +14,8 @@
   "dependencies": {
     "@delorun/contract-update-report": "workspace:*",
     "@delorun/release": "workspace:*",
-    "@delorun/update": "workspace:*"
+    "@delorun/update": "workspace:*",
+    "playwright": "^1.49.0"
   },
   "delorun": {
     "state": "shipped"
