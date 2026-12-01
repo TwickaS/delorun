@@ -290,6 +290,12 @@ export function gatesFor(base: string): readonly GateCheck[] {
       tier: 'agent',
     },
     {
+      id: 'gates:doc-pairs',
+      title: 'A bilingual pair the range changed on both sides has its section record re-recorded',
+      command: [TSX, `${GATE_DIR}/doc-pairs.ts`, '--base', base],
+      history: true,
+    },
+    {
       id: 'gates:fundamentals',
       title: 'Each enforced security fundamental names code that exists and a test that exists with its exact title',
       command: [TSX, `${GATE_DIR}/fundamentals.ts`],

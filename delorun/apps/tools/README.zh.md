@@ -139,6 +139,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/rehearse-upstream.ts --ref <ref>
 | `gates:spec-lanes` | 否 | 单元规范（`delorun/apps/*/tests` 或 `delorun/packages/*/tests` 下的 `*.spec.ts` 或 `*.spec.tsx`，`*.integration.spec.ts` 与 `*.docker.spec.ts` 除外）不启动任何进程：它不导入 `child_process`，不调用 `git` 辅助函数，不传入 `tsx/esm` 加载器，也不导入会这样做的测试辅助模块；这样的规范命名为 `*.integration.spec.ts`。这些 `tests` 目录下文件中的每个 `spawnSync`、`execFileSync` 与 `execSync` 调用，都传入带 `timeout` 的字面量选项对象。位于 `// spec-lanes-allow: <reason>` 注释之下或带有该注释的行不受此限。 |
 | `gates:whitespace` | 否 | 变更所新增的行上没有行尾空白、缩进中制表符前的空格或结尾的空行（对照与 `origin/main` 的合并基准执行 `git diff --check`，无论是否已提交），并且每个变更的文本文件恰好以一个换行结尾。`--fix` 移除所报告的行尾空白并修复结尾换行；制表符前的空格留给人处理。 |
 | `gates:docs` | 否 | 上游对 `delorun/docs/` 的双语配对、字数预算、硬换行、相对链接与 TypeScript 代码围栏检查。当撰写只有英文时，双语配对检查只报告不阻断：它的发现会打印，但其失败不使门禁失败（[翻译命令](#translation-command-specified-not-built)）。 |
+| `gates:doc-pairs` | 否 | 自范围基准以来（在其提交或工作树中）英文页和中文页都改动过的双语配对，其分节记录（`<name>.i18n.yaml`）必须是最新的；过期的记录会失败，并给出重新记录它的 `verify-translation-pairing.ts --write` 命令。只有英文页改动的配对交给 `gates:docs`。 |
 | `gates:<upstream id>` | 否 | [`scripts/run-gates.ts`](../../../scripts/run-gates.ts) 中上游的每个静态门禁，经由它自己的包脚本或规范文件，如 [`src/checks/gates/upstream.ts`](src/checks/gates/upstream.ts) 连同其层级所列：生成的目录与图、文档、Agent Note、README、locale、包、依赖、客户端与持久化规则、rescope、重复代码与 lint 检查、publint 以及 NodeNext 声明检查。其他 lane 已运行的检查不重复：`gates:docs` 运行预算、换行、链接与代码围栏检查，并在翻译完成之前仅报告配对检查，`typecheck:upstream` 运行类型检查，`tests:snapshots` 运行录制会话重放。上游的测试、覆盖率、基准、Node 兼容性、Windows 与已构建冒烟 lane 不是仓库门禁，也不在列。在 `main` 上失败的门禁列在[门禁欠账](#gate-debt)中。 |
 | `gates:fundamentals` | 否 | [`delorun/docs/security/fundamentals.md`](../../docs/security/fundamentals.zh.md) 的表格有 ID、Fundamental、Status、Enforced by 与 Proven by 这几列；id 不重复，且都是 `F` 加数字；每个状态是 `enforced` 或 `designed`。对 `enforced` 行，所指名的每个文件都存在且是该门禁声明的输入之一，所指名的每个规范文件都有一个 `it` 或 `test` 调用（包含 `.each` 与 `.concurrent`，不含被跳过的测试），其字面标题或 `.each` 模板等于所引用的标题。`designed` 行的路径不检查。它打印每种状态下的 fundamental 数量。 |
 | `gates:security-core` | 否 | [`delorun/security-core.yml`](../../security-core.yml) 有一个 `owner`、一个 `security-core` 清单和一个 `owner-merge` 清单，此外别无他物；每个条目有一行名称和至少一条路径，同一清单内名称不重复，任何地方路径都不重复。路径可以是以 `/` 结尾的目录、一个文件，或者带 `*` 或完整 `**` 段的模式；它只含字母、数字与 `. _ @ + - / *`，只由通配符组成的模式会被拒绝，所以没有路径能覆盖所有文件。每条路径都存在于 git 索引中仍在工作树里的文件之中。`.github/CODEOWNERS` 与 [`src/security-core.ts`](src/security-core.ts) 从清单渲染出的内容完全一致：每条路径一行，各自归清单的 owner 所有，且没有覆盖所有路径的行。[`delorun/docs/security/fundamentals.md`](../../docs/security/fundamentals.zh.md) 列为证明的每个规范文件，都被两个清单之一的某条路径覆盖；表格无法读取或未列出任何证明的页面判为失败。不带 `--check` 运行该工具会重写 `.github/CODEOWNERS`。它打印每个清单的条目数与路径数。 |
@@ -158,7 +159,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/rehearse-upstream.ts --ref <ref>
 
 ## 翻译命令（已规定，尚未构建）
 
-撰写只用英文。页面的中文对应页（`*.zh.md`）及其一致性记录（`*.i18n.yaml`）在一次翻译中写成，因此 `gates:docs` 的双语配对检查只报告缺失或过期的配对，不使门禁失败。
+撰写只用英文。页面的中文对应页（`*.zh.md`）及其一致性记录（`*.i18n.yaml`）在一次翻译中写成，因此 `gates:docs` 的双语配对检查只报告缺失或过期的配对，不使门禁失败。一旦分支改动了某个配对的两个页面，翻译已经完成，只剩记录，因此 `gates:doc-pairs` 会失败，直到重新记录。
 
 该命令是 `node_modules/.bin/tsx delorun/apps/tools/src/translate-docs.ts [--check] [path…]`。它不在仓库中。
 
