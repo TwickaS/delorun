@@ -110,4 +110,42 @@ describe('the providers service', () => {
     expect(written.set).not.toHaveBeenCalled()
     expect(await remote({ discover: Promise.reject(new Error('down')) }).face.declareCustom(request)).toBe(false)
   })
+
+  it('declares a found local server with a placeholder Authorization header in place of a key, and stores no key', async () => {
+    const { face, set, mutate } = remote()
+    expect(await face.declareLocal({ kind: 'ollama', baseURL: 'http://127.0.0.1:11434/v1', models: ['llama3'] })).toBe(true)
+    // pi-ai's OpenAI-compatible protocol refuses a route with neither a key nor an Authorization header, before any request.
+    expect(mutate).toHaveBeenCalledWith('llm-pi-ai', [{
+      op: 'set', path: ['providers', 'ollama'],
+      value: { displayName: 'Ollama', api: 'openai-completions', baseURL: 'http://127.0.0.1:11434/v1', headers: { Authorization: 'Bearer local' }, models: [{ id: 'llama3', name: 'llama3' }] },
+    }], 7)
+    expect(set).not.toHaveBeenCalled()
+  })
+
+  it('declares no local server on another host, and leaves a route already declared as it is', async () => {
+    const remoteHost = remote()
+    expect(await remoteHost.face.declareLocal({ kind: 'ollama', baseURL: 'http://192.0.2.10:11434/v1', models: ['llama3'] })).toBe(false)
+    expect(remoteHost.mutate).not.toHaveBeenCalled()
+    const taken = remote({ settings: ok({ namespaces: [{ ns: 'llm-pi-ai', value: { providers: { ollama: { api: 'openai-completions' } } }, base: {}, revision: 2 }] }) })
+    expect(await taken.face.declareLocal({ kind: 'ollama', baseURL: 'http://127.0.0.1:11434/v1', models: ['llama3'] })).toBe(false)
+    expect(taken.mutate).not.toHaveBeenCalled()
+  })
+
+  it('drops a local route\'s placeholder header when the person stores a key for it, and keeps a header of their own', async () => {
+    const entry = { provider: 'ollama', displayName: 'Ollama', settingsNs: 'llm-pi-ai', settingsPath: ['providers', 'ollama'], declared: true, authEnv: [], baseURLEnv: [] }
+    const local = (authorization: string) => remote({ settings: ok({ namespaces: [{
+      ns: 'llm-pi-ai', value: { providers: { ollama: { api: 'openai-completions', headers: { Authorization: authorization } } } }, base: {}, revision: 3,
+    }] }) })
+    const placeholder = local('Bearer local')
+    expect(await placeholder.face.save(entry, 'k', undefined)).toBe(true)
+    // The SDK sends a route's headers after its key's, so the placeholder would otherwise replace the stored key.
+    expect(placeholder.mutate).toHaveBeenCalledWith('llm-pi-ai', [
+      { op: 'set', path: ['providers', 'ollama', 'apiKeyEnv'], value: 'OLLAMA_API_KEY' },
+      { op: 'unset', path: ['providers', 'ollama', 'headers', 'Authorization'] },
+    ], 3)
+    expect(placeholder.set).toHaveBeenCalledWith('OLLAMA_API_KEY', 'k')
+    const own = local('Bearer mine')
+    expect(await own.face.save(entry, 'k', undefined)).toBe(true)
+    expect(own.mutate).toHaveBeenCalledWith('llm-pi-ai', [{ op: 'set', path: ['providers', 'ollama', 'apiKeyEnv'], value: 'OLLAMA_API_KEY' }], 3)
+  })
 })

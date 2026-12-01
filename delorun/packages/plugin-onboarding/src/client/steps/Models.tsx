@@ -68,6 +68,10 @@ export function ModelsStep({ services, guide, next, back, remote = false, pinOn 
   const [expanded, setExpanded] = useState(false)
   // Coming back to the step starts from the cards, whatever phase it was left in.
   useEffect(() => { guide.setProvidersPhase('landing') }, [guide])
+  // An added local server is a new route, so the keys are tested again for the Ready step to count it (#380). Testing them
+  // while the landing shows would swap it for the loading line, so the test runs as the step is left, whichever way.
+  const localAdded = useRef(false)
+  useEffect(() => () => { if (localAdded.current) guide.testKeys() }, [guide])
   useEffect(() => {
     let live = true
     void providers.directory().then((entries) => { if (live) setDirectory(entries) })
@@ -228,7 +232,7 @@ export function ModelsStep({ services, guide, next, back, remote = false, pinOn 
           )}
         </>
       )}
-      <LocalServers services={services} taken={new Set(cards.map(card => card.provider))} />
+      <LocalServers services={services} taken={new Set(cards.map(card => card.provider))} onAdded={() => { localAdded.current = true }} />
       <p className={shared.hint}>{t('welcome.model.hint')}</p>
       <FooterPortal>
         <StepFooter back={{ label: t('back'), onClick: back }}
@@ -245,10 +249,10 @@ const LOCAL_NAMES: Readonly<Record<LocalServer['kind'], string>> = { 'ollama': '
 /**
  * Offer each local model server the host found, unless a route of that name already exists: its address and model count,
  * and an Add that asks for confirmation before anything is written. From a phone the write is left to the computer.
- * @param props - the services and the route ids that already exist.
+ * @param props - the services, the route ids that already exist, and what to do once a server is added.
  * @returns the offers, or nothing when no server was found.
  */
-function LocalServers({ services, taken }: { readonly services: StepServices; readonly taken: ReadonlySet<string> }): ReactNode {
+function LocalServers({ services, taken, onAdded }: { readonly services: StepServices; readonly taken: ReadonlySet<string>; readonly onAdded: () => void }): ReactNode {
   const { t, host, providers } = services
   const [servers, setServers] = useState<readonly LocalServer[]>([])
   const [asking, setAsking] = useState<string | undefined>()
@@ -262,7 +266,7 @@ function LocalServers({ services, taken }: { readonly services: StepServices; re
   const confirm = (server: LocalServer): void => {
     setFailed(false)
     void providers.declareLocal(server).then((ok) => {
-      if (ok) { setAsking(undefined); setAdded(held => new Set(held).add(server.kind)) } else setFailed(true)
+      if (ok) { setAsking(undefined); setAdded(held => new Set(held).add(server.kind)); onAdded() } else setFailed(true)
     })
   }
   const offers = servers.filter(server => !taken.has(server.kind) || added.has(server.kind))

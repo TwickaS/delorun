@@ -68,7 +68,8 @@ export function ReadyStep({ services, guide, reach, target, keepCurrent, first }
   const rowViews = useSyncExternalStore(useCallback(listener => bundles.rows.subscribe(listener), [bundles]), () => bundles.rows.getSnapshot())
   const extra = plugins.filter(added).length + optionalRows.filter(id => rowViews[id]?.state === 'installed' || rowViews[id]?.state === 'restart').length
   const all: CheckLine[] = [
-    working.length > 0
+    // While the keys are tested again, such as after the Models step added a local server, the line waits for the answer.
+    keys.status === 'loading' ? { key: 'model', label: t('ready.model'), value: t('keyStatus.testing'), tone: undefined } : working.length > 0
       ? { key: 'model', label: t('ready.model'), value: working.map(each => each.result === 'works' ? each.name : t('ready.model.unverified', { name: each.name })).join(', '), tone: undefined }
       : { key: 'model', label: t('ready.model'), value: t('ready.model.none'), tone: 'attention' },
     { key: 'look', label: t('ready.look'), value: [palette === 'custom' ? `${appearance('palette.custom')} · ${appearance(`accent.${settings.value?.accent ?? 'peach'}`)}` : appearance(`palette.${palette}`), appearance(`mode.${mode}`)].join(' · '), tone: undefined },
