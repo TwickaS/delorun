@@ -354,6 +354,7 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   WorkspaceFileDiff: 'deliverables.md',
   Reload: 'boot.md',
   ProfileReconciliation: 'boot.md',
+  RestartNeeded: 'boot.md',
   ProfileContext: 'boot.md',
   PluginInfo: 'boot.md',
   BundleInfo: 'boot.md',

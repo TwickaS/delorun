@@ -5661,6 +5661,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'reloads', description: 'Replaced plugins and their module locations.' }],
   },
   {
+    name: 'hmr/restart-needed',
+    mode: 'emit',
+    signature: '\'hmr/restart-needed\'(restart: RestartNeeded): void',
+    summary: 'A change cannot run until the process restarts: changed modules keep their previous code, or the whole profile waits.',
+    description: 'A change cannot run until the process restarts: changed modules keep their previous code, or the whole profile waits. Hot reload restarts nothing; the distribution decides how to tell the person.',
+    parameters: [{ name: 'restart', description: 'Why, and the changed modules\' URLs, which are empty for a profile-wide reason.' }],
+  },
+  {
     name: 'llm-pi-ai/request-headers',
     mode: 'waterfall',
     signature: '\'llm-pi-ai/request-headers\'(request: PiAiRequestHeaderContext, headers: Headers, next: () => Headers): Headers',
@@ -8971,6 +8979,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ResolvedToolSet',
     declaration: 'export interface ResolvedToolSet {\n    dispose(): void;\n    view(scope: ScopeKey | undefined): ReadonlyMap<string, ToolDefinition>;\n}',
+  },
+  {
+    name: 'RestartNeeded',
+    declaration: 'export interface RestartNeeded {\n    readonly reason: PendingModule[\'reason\'] | NonNullable<ProfileReconciliation[\'restartReason\']>;\n    readonly modules: readonly string[];\n}',
   },
   {
     name: 'RestartReason',
