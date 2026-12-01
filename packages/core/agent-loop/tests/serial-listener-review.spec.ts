@@ -96,11 +96,15 @@ describe('serial creation listener integrations', () => {
 
   it('rolls back creation when the Host settings service cannot capture model-selection policy', async () => {
     const ctx = await core()
-    await ctx.plugin(Selection, { enabled: true, allowedModels: [] })
+    // An empty list is valid since #102 (it narrows nothing), so a repeated route is the setting capture refuses.
+    const route = { provider: 'review-provider', model: 'review-model' }
+    await ctx.plugin(Selection, { enabled: true, allowedModels: [route, { ...route }] })
+    // The repeated route must reach creation: a plugin that refused it at mount would make the rejection below vacuous.
+    expect(ctx.get('subagentModelSelection')).toBeDefined()
     try {
       await expect(ctx.agents.create({
         sessionId: SessionId('review-tool'),
-      })).rejects.toThrow('subagent model selection requires at least one allowed model')
+      })).rejects.toThrow('subagent model selection repeats route "review-provider/review-model"')
       expect(ctx.agents.list()).toEqual([])
       expect(ctx.sessions.list()).toEqual([])
     } finally {
