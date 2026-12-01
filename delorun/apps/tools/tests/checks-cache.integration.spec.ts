@@ -15,7 +15,7 @@ import type { Planned } from '../src/checks/plan.ts'
 import { openSharedStore } from '../src/checks/shared-cache.ts'
 import { sharingPolicy } from '../src/checks/sharing.ts'
 import { runPlan, type Result } from '../src/checks/run.ts'
-import { cacheCounts, changedPaths, changeTier, commitOf, invocationDir, main, refuseTrunkNarrowing, prePushBase, pushesTrunk, pushTier, TRUNK_REF, withoutSeparator } from '../src/run-checks.ts'
+import { cacheCounts, changeBase, changeTier, commitOf, recordBase, invocationDir, main, refuseTrunkNarrowing, prePushBase, pushesTrunk, pushTier, TRUNK_REF, withoutSeparator } from '../src/run-checks.ts'
 
 const ZERO = '0'.repeat(40)
 const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -310,7 +310,7 @@ describe('the pre-push base', () => {
     expect(prePushBase(root, `refs/heads/other ${base} refs/heads/other ${ZERO}\n`, 'main', false, 'origin/main')).toBeUndefined()
   })
 
-  it('run-checks-pinned-base: measures a push from the commit origin/main named when the run started, after a fetch moves it', () => {
+  it('run-checks-pinned-base: measures a push, its paths and its record from the commit origin/main named when the run started, after a fetch moves it', () => {
     const root = makeRepo()
     git(root, ['update-ref', 'refs/remotes/origin/main', 'HEAD'])
     const base = git(root, ['rev-parse', 'HEAD']).trim()
@@ -318,18 +318,21 @@ describe('the pre-push base', () => {
     writeFileSync(join(root, 'src', 'a.txt'), 'feature\n')
     git(root, ['commit', '-q', '-am', 'feature'])
     const head = git(root, ['rev-parse', 'HEAD']).trim()
-    const pinned = commitOf(root, 'origin/main')!
+    const rangeRef = commitOf(root, 'origin/main')!
     // Another worktree's fetch, after the pin, brings the branch's own commit in as origin/main.
     git(root, ['update-ref', 'refs/remotes/origin/main', head])
-    const push = `refs/heads/feature ${head} refs/heads/feature ${ZERO}\n`
-    expect(prePushBase(root, push, 'main', false, pinned)).toBe(base)
-    // Read again, the ref would measure the push from its own head and select nothing.
-    expect(prePushBase(root, push, 'main', false, 'origin/main')).toBe(head)
+    const request = { pushInput: `refs/heads/feature ${head} refs/heads/feature ${ZERO}\n`, base: undefined, changed: false, fullGate: false }
+    const pinned = changeBase(root, { ...request, rangeRef })
+    expect(pinned.pushBase).toBe(base)
+    expect(pinned.changed).toEqual({ base, mergeBase: base, paths: ['src/a.txt'] })
+    expect(recordBase(root, pinned.changed)).toBe(git(root, ['rev-parse', `${base}^{tree}`]).trim())
+    // Read again by name, origin/main would measure the push from its own head and select nothing.
+    expect(changeBase(root, { ...request, rangeRef: 'origin/main' }).changed?.paths).toEqual([])
   })
 })
 
 describe('the changed paths', () => {
-  it('run-checks-pinned-base: come from the merge base, read once, which the pass record keeps rather than the branch tip', () => {
+  it('run-checks-pinned-base: come from the merge base with --base, and the record keeps its tree, not the tip\'s', () => {
     const root = makeRepo()
     const fork = git(root, ['rev-parse', 'HEAD']).trim()
     git(root, ['checkout', '-q', '-b', 'feature'])
@@ -340,15 +343,13 @@ describe('the changed paths', () => {
     writeFileSync(join(root, 'lib', 'b.txt'), 'main moved on\n')
     git(root, ['commit', '-q', '-am', 'main'])
     git(root, ['checkout', '-q', 'feature'])
-    const measured = changedPaths(root, 'main')
-    expect(measured).toEqual({ base: 'main', mergeBase: fork, paths: ['src/a.txt', 'src/new.txt'] })
-    // main moving again during the run changes nothing the run already measured.
-    git(root, ['checkout', '-q', 'main'])
-    writeFileSync(join(root, 'lib', 'b.txt'), 'again\n')
-    git(root, ['commit', '-q', '-am', 'again'])
-    git(root, ['checkout', '-q', 'feature'])
-    expect(measured.mergeBase).toBe(fork)
-    expect(git(root, ['rev-parse', 'main']).trim()).not.toBe(fork)
+    const { pushBase, changed } = changeBase(root, { pushInput: undefined, base: undefined, changed: true, fullGate: false, rangeRef: 'origin/main' })
+    expect(pushBase).toBeUndefined()
+    expect(changed).toEqual({ base: 'main', mergeBase: fork, paths: ['src/a.txt', 'src/new.txt'] })
+    const forkTree = git(root, ['rev-parse', `${fork}^{tree}`]).trim()
+    expect(recordBase(root, changed)).toBe(forkTree)
+    expect(git(root, ['rev-parse', 'main^{tree}']).trim()).not.toBe(forkTree)
+    expect(recordBase(root, undefined)).toBeNull()
   })
 })
 

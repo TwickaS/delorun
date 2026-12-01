@@ -351,6 +351,45 @@ export function changedPaths(root: string, base: string): MeasuredChange {
   return { base, mergeBase, paths }
 }
 
+/** What {@link changeBase} reads from the command line and the run. */
+export interface ChangeRequest {
+  /** The pre-push hook's standard input; undefined when the run is not a push. */
+  readonly pushInput: string | undefined
+  /** The `--base` option. */
+  readonly base: string | undefined
+  /** Whether `--changed` was given. */
+  readonly changed: boolean
+  /** Whether the environment asks for the full gate. */
+  readonly fullGate: boolean
+  /** The run's range base, pinned when it started (`runRangeBase`). */
+  readonly rangeRef: string
+}
+
+/**
+ * Where a change run measures from: a push's start, from the range base the run pinned and never from `origin/main` read
+ * again, and the changed paths with the merge base they were measured from.
+ * @param root - the repository root.
+ * @param request - the command line and the pinned range base.
+ * @returns the push's start (undefined for the full gate or a run that is not a push) and the change (undefined when the run
+ * does not select by change).
+ */
+export function changeBase(root: string, request: ChangeRequest): { pushBase: string | undefined, changed: MeasuredChange | undefined } {
+  const pushBase = request.pushInput === undefined ? undefined : prePushBase(root, request.pushInput, request.base ?? DEFAULT_BASE, request.fullGate, request.rangeRef)
+  const base = request.base ?? pushBase ?? DEFAULT_BASE
+  const changed = request.changed || request.base !== undefined || pushBase !== undefined ? changedPaths(root, base) : undefined
+  return { pushBase, changed }
+}
+
+/**
+ * The base a tree pass record keeps: the tree of the merge base the changed paths were measured from.
+ * @param root - the repository root.
+ * @param changed - the run's change, or undefined for a run that did not select by change.
+ * @returns the tree id, or null.
+ */
+export function recordBase(root: string, changed: MeasuredChange | undefined): string | null {
+  return changed === undefined ? null : treeOfRef(root, changed.mergeBase)
+}
+
 /**
  * The paths a commit would add, copy, modify or rename: what the pre-commit tier checks.
  * @param root - the repository root.
@@ -760,9 +799,9 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     mode = `pre-commit tier, ${String(staged.length)} staged path(s)`
   } else {
     // The push's start comes from the range base pinned before the queue wait, never from origin/main read again.
-    pushBase = values['pre-push'] ? prePushBase(root, pushInput ?? '', values.base ?? DEFAULT_BASE, fullGate, rangeRef) : undefined
-    const base = values.base ?? pushBase ?? DEFAULT_BASE
-    changed = values.changed || values.base !== undefined || pushBase !== undefined ? changedPaths(root, base) : undefined
+    const measured = changeBase(root, { pushInput: values['pre-push'] ? pushInput ?? '' : undefined, base: values.base, changed: values.changed === true, fullGate, rangeRef })
+    pushBase = measured.pushBase
+    changed = measured.changed
     const targets = positionals.map(path => relative(root, resolve(invocationDir(env, process.cwd()), path)))
     const fullRun = changed === undefined && targets.length === 0
     gateTier = fullRun || fullGate ? undefined : changeTier(values.tier, pushInput, env)
@@ -932,7 +971,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   const machine = { waitedSeconds: Math.round((grant?.waitedMs ?? 0) / 100) / 10, slots: grant?.slots ?? null, ioPressureAtStart: ioAtStart ?? null, ioPressureAtEnd: ioAtEnd ?? null }
   writeReport(root, results, shared?.store.dir, machine, rangeRef)
   if (before !== undefined && !results.some(result => gateFailure(result, gateTier))) {
-    const written = recordTreePass(treeRecords, { before, after: treeState(root, rangeRef), base: changed === undefined ? null : treeOfRef(root, changed.mergeBase), plan, results }, facts, new Date())
+    const written = recordTreePass(treeRecords, { before, after: treeState(root, rangeRef), base: recordBase(root, changed), plan, results }, facts, new Date())
     console.log(written.recorded ? `delorun checks: this tree's pass is recorded in ${treePassPath(treeRecords, before.tree, process.version)}` : `delorun checks: this tree's pass is not recorded: ${written.reason}`)
   }
   const elapsed = (performance.now() - started) / 1000
