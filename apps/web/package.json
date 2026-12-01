@@ -19,7 +19,13 @@
     "dist",
     "!dist/preview.html",
     "!dist/preview",
-    "src"
+    "src",
+    "public",
+    "index.html",
+    "katex-fonts.ts",
+    "vite.shared.ts",
+    "vite.install.config.ts",
+    ".dsh-build/client-build-defines.json"
   ],
   "scripts": {
     "build": "vite build",
@@ -33,14 +39,10 @@
   "devDependencies": {
     "@deepseek-ai/cordis-plugin-group": "workspace:~",
     "@deepseek-ai/dsh-client-modules": "workspace:*",
-    "@deepseek-ai/dsh-client-store": "workspace:*",
     "@deepseek-ai/dsh-llm-mock-server": "workspace:*",
     "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
     "@deepseek-ai/dsh-client-ui-deliverables": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-dockkit": "workspace:*",
     "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-    "@deepseek-ai/dsh-client-web": "workspace:*",
     "@deepseek-ai/dsh-cmdline": "workspace:*",
     "@deepseek-ai/dsh-pwsh-local": "workspace:*",
     "@deepseek-ai/dsh-agent-team": "workspace:*",
@@ -52,7 +54,6 @@
     "@deepseek-ai/dsh-util-values": "workspace:*",
     "@types/node": "^22.20.1",
     "@types/ws": "8.18.1",
-    "@vitejs/plugin-react": "^4.7.0",
     "http-server": "^14.1.1",
     "fflate": "^0.8.2",
     "playwright": "^1.49.0",
@@ -60,10 +61,8 @@
     "react-dom": "^18.2.0",
     "sharp": "0.35.5",
     "typescript": "^6.0.3",
-    "vite": "^6.4.3",
     "vitest": "^4.1.11",
     "ws": "8.21.3",
-    "@deepseek-ai/dsh-client-ui-theme": "workspace:*",
     "@deepseek-ai/dsh-launch-environment": "workspace:*",
     "@deepseek-ai/dsh-workspace-changes": "workspace:*",
     "@deepseek-ai/dsh-subprocess-local": "workspace:*",
@@ -76,6 +75,14 @@
     "@deepseek-ai/dsh-experimental-forge-bundle": "workspace:*"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-message-quotes": "workspace:*"
+    "@deepseek-ai/dsh-client-store": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-dockkit": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+    "@deepseek-ai/dsh-client-ui-theme": "workspace:*",
+    "@deepseek-ai/dsh-client-web": "workspace:*",
+    "@deepseek-ai/dsh-message-quotes": "workspace:*",
+    "@vitejs/plugin-react": "^4.7.0",
+    "lightningcss": "^1.33.0",
+    "vite": "^6.4.3"
   }
 }

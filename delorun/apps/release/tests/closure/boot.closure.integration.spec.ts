@@ -10,11 +10,14 @@
  * top-level command `delorun --help` lists, with neither pnpm nor git on `PATH`, so a module the closure does not carry
  * or a command that crashes instead of refusing fails it. A fourth counts, from the closure's signed file list, the copy
  * `delorun changes edit-harness` makes of it, so a release that outgrows the limits of the copy's scan fails here rather
- * than in a person's install.
+ * than in a person's install. A fifth makes that copy, edits the shell's page in it and rebuilds the shell there with
+ * the closure's Node and the shipped `vite.install.config.ts` (#326), so a release whose shell cannot rebuild in an
+ * install fails here.
  */
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { appendFileSync, chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 import { checkHarnessCopySize, CONTENT_LIMITS, HARNESS_RECORD_SCHEMA, harnessCopyOmits, type HarnessRecord } from '@delorun/changes'
 import type { RuntimeFileList, SignedEnvelope } from '@delorun/contract-release-manifest'
 import { describe, expect, it } from 'vitest'
@@ -283,6 +286,54 @@ describe.runIf(ARCHIVE !== undefined)('an extracted runtime closure', { timeout:
     const setup = spawnSync(join(extracted, 'node/bin/node'), [join(extracted, 'app/node_modules/@delorun/cli/src/bin.js'), 'setup', '--yes'], { cwd: root, env, encoding: 'utf8', timeout: 300_000 })
     expect(setup.status, `signal ${String(setup.signal)}: ${setup.stderr}`).not.toBe(0)
     expect(`${setup.stdout}${setup.stderr}`).toContain('@delorun/bundle-local')
+  })
+
+  it('rebuilds the shell in the copy delorun changes edit-harness makes of it, after an edit, with the release\'s own build values (#326)', (test) => {
+    const root = scratch(test, 'delorun-closure-shell-')
+    const extracted = join(root, 'closure')
+    mkdirSync(extracted)
+    const unpack = spawnSync('tar', ['-x', '-z', '-f', ARCHIVE!, '-C', extracted], { encoding: 'utf8', timeout: 120_000 })
+    expect(unpack.status, unpack.stderr).toBe(0)
+    // The copy as edit-harness makes it: the installation's app/ without the build outputs the copy omits.
+    const list = JSON.parse(readFileSync(ARCHIVE!.replace(/\.tar\.gz$/u, '.files.json'), 'utf8')) as SignedEnvelope<RuntimeFileList>
+    const copy = join(root, 'copy')
+    for (const file of list.signed.files) {
+      if (!file.path.startsWith('app/') || harnessCopyOmits(file.path)) continue
+      const target = join(copy, file.path)
+      mkdirSync(dirname(target), { recursive: true })
+      copyFileSync(join(extracted, file.path), target)
+      chmodSync(target, file.mode === '0755' ? 0o700 : 0o600)
+    }
+    const shell = join(copy, 'app/node_modules/@deepseek-ai/dsh-web-frontend')
+    const defines = JSON.parse(readFileSync(join(shell, '.dsh-build/client-build-defines.json'), 'utf8')) as Record<string, string>
+    // The release's identity in its page: whichever of its version and commit the build recorded.
+    const identity = ['process.env.DSH_CLIENT_VERSION', 'process.env.DSH_CLIENT_COMMIT_HASH'].flatMap(name => defines[name] === undefined ? [] : [String(JSON.parse(defines[name]!))])
+    expect(identity.length).toBeGreaterThan(0)
+    const shippedTitle = /<title>[^<]*<\/title>/u.exec(readFileSync(join(shell, 'dist/index.html'), 'utf8'))?.[0]
+    expect(shippedTitle).toBeDefined()
+    // A person's edit to the shell's page.
+    const page = join(shell, 'index.html')
+    writeFileSync(page, readFileSync(page, 'utf8').replace('</head>', '  <meta name="delorun-shell-edit" content="326" />\n</head>'))
+    rmSync(join(shell, 'dist'), { recursive: true })
+
+    // The command the guide gives (changing-your-harness.md), from the shell's folder; it is the Vite the shell resolves.
+    const vite = '../../vite/bin/vite.js'
+    expect(join(dirname(createRequire(join(shell, 'package.json')).resolve('vite/package.json')), 'bin/vite.js')).toBe(join(shell, vite))
+    const env = { HOME: join(root, 'home'), PATH: `${join(extracted, 'node/bin')}:/usr/bin:/bin`, LANG: 'C.UTF-8' }
+    const built = spawnSync(join(extracted, 'node/bin/node'), [vite, 'build', '--config', 'vite.install.config.ts'], { cwd: shell, env, encoding: 'utf8', timeout: 480_000 })
+    expect(built.status, `signal ${String(built.signal)}: ${built.stderr}${built.stdout}`).toBe(0)
+
+    const rebuilt = readFileSync(join(shell, 'dist/index.html'), 'utf8')
+    expect(rebuilt).toContain('<meta name="delorun-shell-edit" content="326" />')
+    expect(rebuilt).toContain(shippedTitle!)
+    // The studio page alone: the worker preview stays out, as the release leaves it out.
+    expect(existsSync(join(shell, 'dist/preview'))).toBe(false)
+    expect(existsSync(join(shell, 'dist/preview.html'))).toBe(false)
+    const scripts = readdirSync(join(shell, 'dist/assets')).filter(name => /^index-.*\.js$/u.test(name))
+    expect(scripts).toHaveLength(1)
+    const script = readFileSync(join(shell, 'dist/assets', scripts[0]!), 'utf8')
+    for (const value of identity) expect(script).toContain(value)
+    expect(existsSync(join(shell, 'dist/assets/fonts/Montserrat-OFL.txt'))).toBe(true)
   })
 
   it('fits the copy delorun changes edit-harness makes of it within the limits of the copy\'s scan', async (test) => {
