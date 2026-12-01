@@ -1,0 +1,162 @@
+[
+  {
+    "change": "h01",
+    "specs": [
+      "packages/api/session-controller/tests/carry-h01.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "h02",
+    "specs": [
+      "packages/boot/app-boot/tests/carry-h02.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "h03",
+    "specs": [
+      "packages/schedule/schedule/tests/carry-h03.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "h04",
+    "specs": [
+      "packages/experimental/client-ui-forge/tests/carry-h04.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "h05",
+    "specs": [
+      "packages/subagent/tool-subagent/tests/carry-h05.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "h06",
+    "specs": [
+      "packages/boot/plugin-manager/tests/carry-h06.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed | 1 passed (3)"
+  },
+  {
+    "change": "h07",
+    "specs": [
+      "packages/fs/fs-local/tests/carry-h07.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "h08",
+    "specs": [
+      "packages/boot/app-boot/tests/carry-h08.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed | 1 passed (3)"
+  },
+  {
+    "change": "h09",
+    "specs": [
+      "packages/experimental/cua/tests/carry-h09.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "h10",
+    "specs": [
+      "packages/fs/tool-fs-search/tests/carry-h10.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed | 1 passed (3)"
+  },
+  {
+    "change": "h11",
+    "specs": [
+      "packages/api/session-controller/tests/carry-h11.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "h12",
+    "specs": [
+      "packages/host/webserver/tests/carry-h12.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "h13",
+    "specs": [
+      "packages/api/session-controller/tests/carry-h13.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "h14",
+    "specs": [
+      "packages/util/official-bundles/tests/carry-h14.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "h15",
+    "specs": [
+      "packages/boot/plugin-manager/tests/carry-h15.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "h16",
+    "specs": [
+      "packages/sandbox/sandbox-local/tests/carry-h16.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed | 1 passed (3)"
+  },
+  {
+    "change": "h17",
+    "specs": [
+      "packages/web/web-fetch-http/tests/carry-h17.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 2 passed (3)"
+  },
+  {
+    "change": "h18",
+    "specs": [
+      "packages/sandbox/sandbox-local/tests/carry-h18.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  3 failed (3)"
+  },
+  {
+    "change": "h19",
+    "specs": [
+      "packages/schedule/schedule/tests/carry-h19.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "h20",
+    "specs": [
+      "packages/fs/fs-local/tests/carry-h20.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed | 1 passed (3)"
+  }
+]
