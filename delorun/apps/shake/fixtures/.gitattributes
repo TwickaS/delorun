@@ -1,0 +1,2 @@
+# Vendored npm tarballs are compared byte for byte with the registry's integrity.
+*.tgz binary
