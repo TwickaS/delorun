@@ -13,7 +13,7 @@ import { activeDirectory, attestTerminal, enforceApprovedContent, finishWork, re
 import { finishWorkWithoutPerson } from '@delorun/changes/stop'
 import type { DelorunLogger } from '@delorun/logs'
 import { afterChangesBoot, startChanges } from '../src/changes/start.ts'
-import { WORK_DEBOUNCE_MS, watchWork, type WorkWatch } from '../src/changes/work-watch.ts'
+import { WATCH_LIMIT_AGAIN, WORK_DEBOUNCE_MS, watchWork, type WorkWatch } from '../src/changes/work-watch.ts'
 
 const watched = vi.hoisted(() => ({ calls: [] as { readonly path: string, readonly watcher: FSWatcher, readonly listener: WatchListener<string> }[], fail: undefined as ((path: string) => Error | undefined) | undefined }))
 
@@ -238,6 +238,14 @@ describe('the watcher', () => {
     writeFileSync(join(source, 'index.js'), 'export default "two"\n')
     await vi.waitFor(() => { expect(activeIndex()).toBe('export default "two"\n') }, { timeout: 60_000, interval: 50 })
     await watcher.close()
+  })
+
+  it('gives the remedies once when neither the sessions record nor the session folder can be watched', async () => {
+    await startWork(ctx(), 'plug', terminal(), host())
+    watched.fail = path => limitError(path)
+    watching(host().reload)
+    await vi.waitFor(() => { expect(messages('warn')).toContain(`Delorun cannot watch ${source} for your work session: ${WATCH_LIMIT_AGAIN}`) }, { timeout: 60_000, interval: 50 })
+    expect(messages('warn').filter(message => message.includes('close other programs that watch many folders'))).toHaveLength(1)
   })
 
   it('reports the session folder\'s watch limit in its words, and still stops the start for another error of the sessions watch', async () => {

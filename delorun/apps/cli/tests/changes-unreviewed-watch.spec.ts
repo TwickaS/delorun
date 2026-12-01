@@ -16,6 +16,7 @@ import type { DelorunLogger } from '@delorun/logs'
 import { openHistory } from '@delorun/profile-safety'
 import { PLUGIN_DEV_COMMAND } from '../src/changes/plugin-dev-patch.ts'
 import { DEV_BUILD_WAIT_MS, notFollowedText, watchUnreviewed, type UnreviewedWatch } from '../src/changes/unreviewed-watch.ts'
+import { WATCH_LIMIT_AGAIN } from '../src/changes/work-watch.ts'
 import { registerDataUser } from '../src/home-exclusion.ts'
 import { addDevRoot } from '../src/plugin-dev.ts'
 
@@ -638,6 +639,13 @@ describe('this computer\'s limit of watched folders (#293)', () => {
     expect(warnings[0]).toContain('this computer\'s limit of watched folders is used up')
     expect(warnings[0]).toContain(notFollowedText(true, true))
     expect(warnings[0]).toContain('close other programs that watch many folders')
+  })
+
+  it('gives the remedies once, and a short line for each folder whose watch the limit then refuses', async () => {
+    watched.fail = path => limitError(path)
+    watching(host().reload)
+    await vi.waitFor(() => { expect(messages('warn')).toContain(`Delorun cannot watch ${source} to reload plug live: ${WATCH_LIMIT_AGAIN}`) }, WAIT)
+    expect(messages('warn').filter(message => message.includes('close other programs that watch many folders'))).toHaveLength(1)
   })
 
   it('names only what the missing watch leaves unnoticed when one of the two opens', () => {

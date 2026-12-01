@@ -5,7 +5,7 @@
  * unless the profile links it already; a package of the same name from elsewhere, one without a bundle and one in a
  * shipped scope are refused. A package with a build script is built at the start and after each change under `src/`.
  */
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -270,6 +270,18 @@ describe('delorun plugin dev', () => {
     const refusal = describeFailure(limit, CLI_DESCRIBERS, {})
     expect(refusal.reason).toMatch(/^WATCH_LIMIT: this computer's limit of watched folders is used up/u)
     expect(refusal.remedies.join(' ')).toContain('close other programs that watch many folders')
+  })
+
+  it('keeps the watch limit as the refusal when taking the HMR patch out fails too', async () => {
+    const run = fakes()
+    const limit = Object.assign(new Error('ENOSPC: System limit for number of file watchers reached'), { code: 'ENOSPC', syscall: 'watch', path: folder })
+    // The profile folder turns read-only once the patch is in, so taking it out fails.
+    const dependencies: DevDependencies = { ...run.dependencies, watch: () => { chmodSync(profileDir, 0o500); throw limit } }
+    try {
+      await expect(runPluginDev([folder], context, dependencies)).rejects.toBe(limit)
+    } finally {
+      chmodSync(profileDir, 0o700)
+    }
   })
 
   it('fails without changing the profile patch when linking fails', async () => {

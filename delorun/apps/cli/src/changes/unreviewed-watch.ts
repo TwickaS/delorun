@@ -22,10 +22,9 @@
 import { mkdirSync, type FSWatcher } from 'node:fs'
 import { CHANGES_ENTRIES, changesDirectory, isChangesError, loadUnreviewed, unreviewedFolders, type ReloadHost, type UnreviewedSync } from '@delorun/changes'
 import { PRIVATE_DIR_MODE } from '@delorun/contract-home-layout'
-import { watchLimitWarning } from '@delorun/install'
 import type { DelorunLogger } from '@delorun/logs'
 import { devBuildsSource, isSourceChange } from './plugin-dev-patch.ts'
-import { inGit, openWatch, openWatchUnlessLimit, watchFailureText, WORK_DEBOUNCE_MS } from './work-watch.ts'
+import { inGit, openWatch, openWatchUnlessLimit, watchFailureWords, WORK_DEBOUNCE_MS } from './work-watch.ts'
 
 /** How long a settled change under `src/` of a folder `plugin dev` builds waits for the build's output before it loads anyway. */
 export const DEV_BUILD_WAIT_MS = 10_000
@@ -119,6 +118,7 @@ export function watchUnreviewed(options: UnreviewedWatchOptions): UnreviewedWatc
   let queue = Promise.resolve()
   let closed = false
   let refreshTimer: NodeJS.Timeout | undefined
+  const words = watchFailureWords()
 
   const run = (work: () => Promise<void>): void => {
     queue = queue.then(work)
@@ -193,7 +193,7 @@ export function watchUnreviewed(options: UnreviewedWatchOptions): UnreviewedWatc
           watcher: openWatch(logger, source, true, (_event, name) => { if (!inGit(name)) settle(plugin, name) }),
         })
       } catch (error) {
-        logger.warn(`Delorun cannot watch ${source} to reload ${plugin} live: ${watchFailureText(error)}`)
+        logger.warn(`Delorun cannot watch ${source} to reload ${plugin} live: ${words.reason(error)}`)
         continue
       }
       // A folder newly watched may have changed since it was last loaded.
@@ -213,7 +213,7 @@ export function watchUnreviewed(options: UnreviewedWatchOptions): UnreviewedWatc
   const setting = openWatchUnlessLimit(logger, directory, false, (_event, name) => { if (name === CHANGES_ENTRIES.protection) scheduleRefresh() })
   const manifest = openWatchUnlessLimit(logger, profileDir, false, (_event, name) => { if (name === 'package.json') scheduleRefresh() })
   const limited = [setting, manifest].find(opened => opened instanceof Error)
-  if (limited instanceof Error) logger.warn(watchLimitWarning(limited, notFollowedText(setting instanceof Error, manifest instanceof Error)))
+  if (limited instanceof Error) logger.warn(words.warning(limited, notFollowedText(setting instanceof Error, manifest instanceof Error)))
   run(refresh)
   return {
     close: async () => {
