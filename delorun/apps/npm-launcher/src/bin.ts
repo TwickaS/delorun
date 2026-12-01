@@ -28,7 +28,8 @@ import { REPAIR_MARK_GRACE_ENV, resolveRepairMarkGraceSeconds } from './repair-r
 import { installedChannel, parseRepairLine, repairUnconfirmed, runRepair, type RepairLine } from './repair.ts'
 import { runLauncher, launcherProfile, runtimeCommand, type LauncherOutput, type LauncherStartCheck, type SpawnRuntime } from './launcher.ts'
 import { createRenderer, type LauncherProgress, type RenderStream } from './progress.ts'
-import { LAUNCHER_EXIT, noteLauncherHome, refusalFor } from './refusals.ts'
+import { DOCTOR_COMMAND, freeSpaceRefusal, type FreeSpaceIo } from './doctor.ts'
+import { LAUNCHER_EXIT, noteLauncherHome, refusalFor, renderLauncherRefusal } from './refusals.ts'
 import { readEmbeddedRoots, ROOTS_DIRECTORY } from './root.ts'
 import { BUILD_CONSTANTS, channelPlan, hostRefusal, logPlan, platformOf, type BuildConstants } from './platform.ts'
 
@@ -249,6 +250,8 @@ export interface LauncherContext {
   readonly confirm?: ((question: string) => Promise<boolean | undefined>) | undefined
   /** The stream the install's progress is drawn on, for its terminal flag and width; standard error by default. */
   readonly progressStream?: RenderStream | undefined
+  /** How the launcher doctor reads disks, the temporary folder and folder sizes; this process's by default. */
+  readonly freeSpace?: FreeSpaceIo | undefined
 }
 
 /**
@@ -437,6 +440,14 @@ export async function main(argv: readonly string[], context: LauncherContext = {
     const home = await resolveDelorunHome(context.env)
     homePath = home.path
     noteLauncherHome(home.path)
+    // The launcher's doctor runs before the launcher's first write, so a full disk is named instead of stopping it.
+    if (line.passedThrough.length === 0 && runtimeCommand(line.runtimeArgs) === DOCTOR_COMMAND) {
+      const full = await freeSpaceRefusal(home.path, context.freeSpace)
+      if (full !== undefined) {
+        context.output.stderr(renderLauncherRefusal(full))
+        return LAUNCHER_EXIT.failed
+      }
+    }
     await ensureHomeTree(home.path, profile)
     const channel = channelPlan(context.constants)
     const downloader = new Downloader({ hosts: channel.rule })

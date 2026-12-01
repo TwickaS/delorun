@@ -209,6 +209,31 @@ describe('the launcher’s main function', () => {
     expect(world.server.requests).toEqual([])
   })
 
+  it('launcher-doctor-free-space-before-write: delorun doctor on a full disk names it, and writes, installs and starts nothing', async () => {
+    const world = await surroundings()
+    const full = { diskOf: () => ({ device: 1, room: { bytes: 20_000, files: 100 } }), tmpdir, sizeOf: () => Promise.resolve(undefined) }
+    expect(await main(['doctor'], world.context({ freeSpace: full }))).toBe(1)
+    const text = world.stderr.join('')
+    expect(text).toContain('delorun doctor stopped before writing anything: there is no room left on the disk that holds the Delorun home.')
+    expect(text).toContain('NO_SPACE')
+    // Not even the home tree: the rule runs before the launcher's first write.
+    await expect(readdir(world.home)).rejects.toMatchObject({ code: 'ENOENT' })
+    expect(world.server.requests).toEqual([])
+    expect(world.started).toEqual([])
+  })
+
+  it('runs the free-space rule only for the doctor, and goes on to the runtime\'s doctor when there is room', async () => {
+    const asked: string[] = []
+    const reads = (bytes: number) => ({ diskOf: (path: string) => { asked.push(path); return { device: 1, room: { bytes, files: 100 } } }, tmpdir, sizeOf: () => Promise.resolve(undefined) })
+    const world = await surroundings()
+    expect(await main(['status'], world.context({ freeSpace: reads(0) }))).toBe(0)
+    expect(asked).toEqual([])
+    expect(world.started.map(command => command.args.slice(1))).toEqual([['status']])
+    expect(await main(['doctor', '--port', '4000'], world.context({ freeSpace: reads(5e9) }))).toBe(0)
+    expect(asked).toEqual([world.home, tmpdir()])
+    expect(world.started.at(-1)?.args.slice(1)).toEqual(['doctor', '--port', '4000'])
+  })
+
   it('exits 2 with the usage text for a command line it cannot read', async () => {
     const world = await surroundings()
     expect(await main(['--profile'], world.context())).toBe(2)

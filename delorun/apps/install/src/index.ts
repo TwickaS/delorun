@@ -48,4 +48,4 @@ export {
   type TimestampRequest,
   type VerifiedChannelRelease,
 } from './verify.ts'
-export { writeFailure, type FailedWrite } from './write-failure.ts'
+export { outOfRoom, OUT_OF_ROOM_BYTES, roomOf, writeFailure, type FailedWrite, type Room } from './write-failure.ts'
