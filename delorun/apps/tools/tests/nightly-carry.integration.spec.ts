@@ -89,6 +89,23 @@ describe('dailyPoints', () => {
     expect(() => resolveBase(source, 'main 2000-01-01T00:00:00Z')).toThrow(/no commit before/u)
   })
 
+  it('walks main oldest first, so a later commit with an older date never becomes the base', () => {
+    const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
+    upstream({ 5: 'upstream 5', 6: 'upstream 6' }, '2026-11-17T10:00:00Z')
+    // A stale branch fast-forwarded in: committed after day2, dated before day1's moment.
+    upstream({ 5: 'upstream 5', 6: 'upstream 6', 7: 'stale 7' }, '2026-11-15T10:00:00Z')
+    expect(resolveBase(source, 'main 2026-11-16T14:00:00Z')).toBe(day1)
+  })
+
+  it('refuses a malformed base with a message that names it', () => {
+    upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
+    for (const base of ['main 2026-11-16', 'main 2026-13-01T14:00:00Z', 'main 2026-02-30T14:00:00Z']) {
+      expect(() => resolveBase(source, base)).toThrow(/is not "main <YYYY-MM-DDTHH:MM:SSZ>"/u)
+    }
+    expect(() => resolveBase(source, '--all')).toThrow(/neither "main <time>" nor a commit/u)
+    expect(() => resolveBase(source, 'Main 2026-11-16T14:00:00Z')).toThrow(/neither "main <time>" nor a commit/u)
+  })
+
   it('is empty when nothing is new', () => {
     const head = git(['rev-parse', 'HEAD'])
     expect(dailyPoints(source, head, head)).toEqual([])

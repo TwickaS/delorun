@@ -383,20 +383,35 @@ export interface NightOptions {
 }
 
 /**
- * Resolve a corpus's base. A base is `main <UTC time>`, `main`'s first-parent head at that moment, which survives a
- * rewrite of the history and keeps commit identifiers out of maintained files; or any commit git can name.
+ * Resolve a corpus's base. A base is `main <UTC time>`: the last commit on `main`'s first-parent line, walked oldest
+ * first, whose committer time is not after that moment. That keeps commit identifiers out of maintained files, and it
+ * survives a rewrite of the history that keeps committer dates. Any commit git can name also works.
  * @param lab - the repository; its `main` is the source's (`refs/remotes/source/main`) when it has one.
  * @param base - the base as a corpus's `base` file gives it.
  * @returns the commit.
- * @throws {Error} when the base names nothing.
+ * @throws {Error} when the base is malformed or names nothing.
  */
 export function resolveBase(lab: string, base: string): string {
-  const dated = /^main (?<time>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$/u.exec(base)?.groups?.time
-  if (dated === undefined) return git(lab, ['rev-parse', `${base}^{commit}`])
-  const main = run(lab, ['rev-parse', '--verify', '--quiet', 'refs/remotes/source/main']).status === 0 ? 'refs/remotes/source/main' : 'main'
-  const commit = git(lab, ['rev-list', '-1', '--first-parent', `--before=${dated}`, main])
-  if (commit === '') throw new Error(`carry: ${main} has no commit before ${dated}`)
-  return commit
+  if (/^main\b/u.test(base)) {
+    const dated = /^main (?<time>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$/u.exec(base)?.groups?.time
+    const time = dated === undefined ? Number.NaN : Date.parse(dated)
+    if (dated === undefined || Number.isNaN(time) || new Date(time).toISOString() !== dated.replace('Z', '.000Z')) {
+      throw new Error(`carry: the base "${base}" is not "main <YYYY-MM-DDTHH:MM:SSZ>"`)
+    }
+    const main = run(lab, ['rev-parse', '--verify', '--quiet', 'refs/remotes/source/main']).status === 0 ? 'refs/remotes/source/main' : 'main'
+    // Oldest first, stopping at the first commit after the moment: a later commit with an older date never counts.
+    let found: string | undefined
+    for (const line of git(lab, ['log', '--first-parent', '--reverse', '--format=%H %ct', main]).split('\n').filter(Boolean)) {
+      const [commit, seconds] = line.split(' ') as [string, string]
+      if (Number(seconds) * 1000 > time) break
+      found = commit
+    }
+    if (found === undefined) throw new Error(`carry: ${main} has no commit before ${dated}`)
+    return found
+  }
+  const commit = run(lab, ['rev-parse', '--verify', '--quiet', '--end-of-options', `${base}^{commit}`])
+  if (commit.status !== 0) throw new Error(`carry: the base "${base}" is neither "main <time>" nor a commit in the lab`)
+  return commit.output.trim()
 }
 
 /**
@@ -413,7 +428,8 @@ export function carryNight(options: NightOptions): NightReport {
   ensureLab(source, lab)
   const to = git(lab, ['rev-parse', `${options.to}^{commit}`])
   const before = readState(stateDir)
-  const bases = new Set(changes.map(change => resolveBase(lab, change.base)))
+  // Only a first night needs the bases; a later one starts from the stored point.
+  const bases = before.point === undefined ? new Set(changes.map(change => resolveBase(lab, change.base))) : new Set<string>()
   const start = before.point ?? [...bases][0]
   if (start === undefined) throw new Error('carry: no changes to carry')
   if (before.point === undefined && bases.size > 1) throw new Error('carry: the corpora must share one base for a first night')
