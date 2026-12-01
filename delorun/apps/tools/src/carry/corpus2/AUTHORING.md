@@ -1,6 +1,6 @@
 # How the stage 2 corpus was written
 
-Each change answers one request a person could ask the harness to make to its own code. It is written against the base `e7fcb39157` alone: an author works in a throwaway clone checked out at the base and never looks at later history (no `git log`, `git show` or other history commands, no other checkouts).
+Each change answers one request a person could ask the harness to make to its own code. It is written against the base alone: `main`'s first-parent head at 2026-11-15T14:00:00Z, as `base` names it: an author works in a throwaway clone checked out at the base and never looks at later history (no `git log`, `git show` or other history commands, no other checkouts).
 
 For each id:
 

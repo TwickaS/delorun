@@ -35,7 +35,7 @@ export interface Change {
   readonly id: string
   /** The corpus directory that holds it. */
   readonly corpus: string
-  /** The commit the change was written against. */
+  /** What the change was written against: `main <UTC time>` or a commit (`resolveBase`). */
   readonly base: string
   /** The change's patch against its base: the edit and its check. */
   readonly patch: string
@@ -173,7 +173,7 @@ function git(cwd: string, args: readonly string[], input?: string): string {
 }
 
 /**
- * Read the changes of the given corpora. A corpus directory holds `base` (the commit its changes were written against)
+ * Read the changes of the given corpora. A corpus directory holds `base` (what its changes were written against, as `resolveBase` reads it)
  * and one folder per change with `change.patch`; the check is the patch's `tests/carry-<id>.spec.ts`.
  * @param corpora - the corpus directories.
  * @returns every change, ordered by id.
@@ -383,6 +383,23 @@ export interface NightOptions {
 }
 
 /**
+ * Resolve a corpus's base. A base is `main <UTC time>`, `main`'s first-parent head at that moment, which survives a
+ * rewrite of the history and keeps commit identifiers out of maintained files; or any commit git can name.
+ * @param lab - the repository; its `main` is the source's (`refs/remotes/source/main`) when it has one.
+ * @param base - the base as a corpus's `base` file gives it.
+ * @returns the commit.
+ * @throws {Error} when the base names nothing.
+ */
+export function resolveBase(lab: string, base: string): string {
+  const dated = /^main (?<time>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$/u.exec(base)?.groups?.time
+  if (dated === undefined) return git(lab, ['rev-parse', `${base}^{commit}`])
+  const main = run(lab, ['rev-parse', '--verify', '--quiet', 'refs/remotes/source/main']).status === 0 ? 'refs/remotes/source/main' : 'main'
+  const commit = git(lab, ['rev-list', '-1', '--first-parent', `--before=${dated}`, main])
+  if (commit === '') throw new Error(`carry: ${main} has no commit before ${dated}`)
+  return commit
+}
+
+/**
  * Carry every change onto the night's commit, through each day's head since the last night, run the checks at the
  * night's commit when asked, record the state and write the night's report.
  * @param options - the night's inputs.
@@ -396,7 +413,7 @@ export function carryNight(options: NightOptions): NightReport {
   ensureLab(source, lab)
   const to = git(lab, ['rev-parse', `${options.to}^{commit}`])
   const before = readState(stateDir)
-  const bases = new Set(changes.map(change => git(lab, ['rev-parse', `${change.base}^{commit}`])))
+  const bases = new Set(changes.map(change => resolveBase(lab, change.base)))
   const start = before.point ?? [...bases][0]
   if (start === undefined) throw new Error('carry: no changes to carry')
   if (before.point === undefined && bases.size > 1) throw new Error('carry: the corpora must share one base for a first night')
@@ -407,7 +424,7 @@ export function carryNight(options: NightOptions): NightReport {
       standing.set(change.id, known)
       continue
     }
-    const base = git(lab, ['rev-parse', `${change.base}^{commit}`])
+    const base = resolveBase(lab, change.base)
     const commit = commitPatch(lab, base, change.patch, `change ${change.id}`)
     if (commit === undefined) throw new Error(`carry: ${change.id}'s patch does not apply to its base ${change.base}`)
     standing.set(change.id, { commit, point: base, status: 'clean' })

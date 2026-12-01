@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { CHECK_TIMEOUT_MS, CORPORA, carryNight, dailyPoints, findRedo, judgeCheck, parseArgs, readCorpora, readState, sandboxed, type Change, type CheckRunner } from '../src/carry/nightly.ts'
+import { CHECK_TIMEOUT_MS, CORPORA, carryNight, dailyPoints, findRedo, judgeCheck, parseArgs, readCorpora, readState, resolveBase, sandboxed, type Change, type CheckRunner } from '../src/carry/nightly.ts'
 
 let root: string
 let source: string
@@ -78,6 +78,15 @@ describe('dailyPoints', () => {
     const last = upstream({ 8: 'd' }, '2026-11-18T20:00:00Z')
     // 11-16 14:00 is `first`; 11-17 14:00 is the 15:00 commit of the 16th; 11-18 14:00 is `third`; then the end.
     expect(dailyPoints(source, base, last)).toEqual([first, git(['rev-parse', 'HEAD~2']), third, last])
+  })
+
+  it('resolves a dated base to main\'s first-parent head at that time, and a commit to itself', () => {
+    const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
+    const day2 = upstream({ 5: 'upstream 5', 6: 'upstream 6' }, '2026-11-17T10:00:00Z')
+    expect(resolveBase(source, 'main 2026-11-16T14:00:00Z')).toBe(day1)
+    expect(resolveBase(source, 'main 2026-11-17T14:00:00Z')).toBe(day2)
+    expect(resolveBase(source, day1.slice(0, 12))).toBe(day1)
+    expect(() => resolveBase(source, 'main 2000-01-01T00:00:00Z')).toThrow(/no commit before/u)
   })
 
   it('is empty when nothing is new', () => {
@@ -314,7 +323,7 @@ describe('readCorpora and findRedo', () => {
   it('reads the shipped corpora: forty changes on one base, each with its check', () => {
     const changes = readCorpora(CORPORA)
     expect(changes).toHaveLength(40)
-    expect(new Set(changes.map(entry => entry.base))).toEqual(new Set(['e7fcb39157']))
+    expect(new Set(changes.map(entry => entry.base))).toEqual(new Set(['main 2026-11-15T14:00:00Z']))
     expect(changes.every(entry => entry.spec.endsWith(`/tests/carry-${entry.id}.spec.ts`))).toBe(true)
   })
 })
