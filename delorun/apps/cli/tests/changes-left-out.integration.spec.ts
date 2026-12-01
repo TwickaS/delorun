@@ -387,6 +387,26 @@ describe('a start whose process ended while its Host loaded (#276, stage 1 break
   })
 })
 
+describe('a start that fails for a taken port (#266, stage 1 breakages fault taken-port-with-change)', { timeout: 120_000 }, () => {
+  it('leaves the newest healthy change applied, starts no second start, and fails as before', async () => {
+    // Plant: a healthy linked plugin's change, then another program holds the studio's port.
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { healthy } = await linkedPlugins('healthy')
+    const change = await applyEdit(healthy!, new Date(Date.now() + 60_000))
+    stderr.length = 0
+    const taken = 'dsh: startup failed: 2 required plugins did not activate Failed plugins (1): webserver (required) Package: @deepseek-ai/dsh-host-webserver Error: listen EADDRINUSE: address already in use 127.0.0.1:20201'
+    const { dependencies, runs } = breakingDependencies(['healthy'], () => true)
+    const port = { ...dependencies, runProfile: (options: RunProfileOptions) => dependencies.runProfile(options).catch(() => Promise.reject(new Error(taken))) }
+    await expect(startForeground(request(), port)).rejects.toThrow(`failed to start: ${taken}`)
+    // Check: the change stays applied and its plugin's content stays the change's.
+    expect(runs.relaunches).toHaveLength(0)
+    expect(runs.boots).toEqual([{ healthy: 'export default "two"\n' }])
+    expect(stderr.join('')).not.toContain('Delorun did not start with')
+    expect((await readChangeLog(delorunHome, PROFILE)).entries.find(entry => entry.id === change.id)?.state).toBe('applied')
+    expect(activeIndex('healthy')).toBe('export default "two"\n')
+  })
+})
+
 describe('the second start in its own process', { timeout: 60_000 }, () => {
   it('runs delorun start --foreground with the retry marker, and exits with its code', async () => {
     const script = join(osHome, 'entry.mjs')

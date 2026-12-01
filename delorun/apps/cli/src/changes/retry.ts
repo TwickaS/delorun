@@ -20,6 +20,9 @@
  *   exits, the signed process after the composed tree's `delorun` exits, and otherwise the next start, before its
  *   pre-start steps ({@link leaveOutEndedBoot}). A record whose process exited with a failure leaves the newest change out
  *   when it was decided before that start began to load, and the start then runs as the second start.
+ * - A failure no change causes leaves no change out ({@link noChangeCause}): another program holds a port Delorun
+ *   listens on, a disk is full, over quota or read-only, this computer's limit of watched folders is reached, or the
+ *   installed release fails its check. The start fails as before, and the log says why nothing was left out.
  * - When the signed installation handed off and the composed tree's `delorun` exited with a failure before its start ran
  *   ([harness start](./harness-start.ts)), the signed process leaves the runtime's newest harness change out, prints the
  *   words that name it and starts once more in the same process with {@link CHANGES_RETRY_ENV} set, through the same
@@ -34,6 +37,7 @@
  */
 import { isChangesError, lastLeftOut, leaveOutNewestChange, readBootRecord, leaveOutNewestHarnessChange, leftOutFact, leftOutWords, newestAppliedHarnessChange, newestLeavableChange, pluginRows, SECOND_FAILURE_LINE, type ChangeEntry, type ChangeId, type LeftOutFact } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
+import { RuntimeStoreError } from '@delorun/runtime-store'
 import type { CommandOutput, CommandResult } from '../command.ts'
 import type { BootedRow } from '../delorun-bundles.ts'
 import { CliError, EXIT } from '../exit.ts'
@@ -253,6 +257,48 @@ export async function leaveOutEndedBoot(request: EndedBootRequest): Promise<Chan
 }
 
 /**
+ * The failures no change to a plugin or to Delorun itself causes, by the code Node gives them and the words it writes
+ * for that code, which a failure upstream reports in its own message carries.
+ */
+const NO_CHANGE_CAUSES: ReadonlyArray<{ readonly code?: string, readonly words: RegExp, readonly why: string }> = [
+  // fs.watch reports the limit of watched folders as ENOSPC, so its words are told apart before a full disk's.
+  { words: /System limit for number of file watchers reached/u, why: 'this computer\'s limit of watched folders is reached' },
+  { code: 'EADDRINUSE', words: /\bEADDRINUSE\b|address already in use/u, why: 'another program holds a port Delorun listens on' },
+  { code: 'ENOSPC', words: /\bENOSPC\b|no space left on device/u, why: 'a disk Delorun writes to is full' },
+  { code: 'EDQUOT', words: /\bEDQUOT\b|disk quota exceeded/u, why: 'this user\'s disk quota is used up' },
+  { code: 'EROFS', words: /\bEROFS\b|read-only file system/u, why: 'a disk Delorun writes to is read-only' },
+]
+
+/** How deep {@link noChangeCause} follows causes and the errors an aggregate holds. */
+const CAUSE_DEPTH = 8
+
+/**
+ * Why no change caused a failed start, when the failure is one a change cannot cause (contract C21, "When a start
+ * fails"): a taken port, a full, over-quota or read-only disk, the limit of watched folders, or an installed release that
+ * fails its check. The error, its causes and an aggregate's errors are read for a Node `code` and for the words Node
+ * writes for it, since upstream reports a plugin that did not activate in a message of its own.
+ * @param error - what the start failed with.
+ * @returns why, or undefined when a change may have caused it.
+ */
+export function noChangeCause(error: unknown): string | undefined {
+  const pending: unknown[] = [error]
+  for (let depth = 0; depth < CAUSE_DEPTH && pending.length > 0; depth += 1) {
+    const next: unknown[] = []
+    for (const value of pending) {
+      if (value instanceof RuntimeStoreError) return 'the installed release failed its check'
+      const code = typeof value === 'object' && value !== null ? (value as { readonly code?: unknown }).code : undefined
+      const message = value instanceof Error ? value.message : typeof value === 'string' ? value : ''
+      const found = NO_CHANGE_CAUSES.find(cause => cause.words.test(message)) ?? NO_CHANGE_CAUSES.find(cause => cause.code !== undefined && cause.code === code)
+      if (found !== undefined) return found.why
+      if (value instanceof AggregateError) next.push(...value.errors as unknown[])
+      if (value instanceof Error && value.cause !== undefined) next.push(value.cause)
+    }
+    pending.splice(0, pending.length, ...next)
+  }
+  return undefined
+}
+
+/**
  * The retry part of one start of the home process. Removes both markers from this process's environment.
  * @param request - the home, the profile, the start's environment, whether it is a successor, the output and the logger.
  * @returns what the start's failure paths call.
@@ -319,6 +365,11 @@ export function startRetry(request: StartRetryRequest): StartRetry {
     },
     async afterFailure(error) {
       if (role !== 'first') return
+      const cause = noChangeCause(error)
+      if (cause !== undefined) {
+        logger.warn(`Delorun left no change out after the start failed, since no change causes this: ${cause}`)
+        return
+      }
       const entry = await leaveOutNewestChange(ctx, messageOf(error), request.runtime).catch((leaveError: unknown) => {
         warn('Delorun could not leave the newest change out after the start failed', leaveError)
         return undefined

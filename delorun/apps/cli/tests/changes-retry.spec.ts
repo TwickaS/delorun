@@ -10,8 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { activeDirectory, ACTIVE_RECORD_SCHEMA, APPROVED_RECORD_SCHEMA, CHANGE_LOG_SCHEMA, readChangeLog, writeActiveRecord, writeApproved, writeBootRecord, writeChangeLog, type ChangeEntry, type ChangeId, type ContentVersion, type LeftOutFact } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
+import { RuntimeStoreError } from '@delorun/runtime-store'
 import { bootMarkerPath, readBootMarker, recordBootExit, writeBootMarker } from '../src/changes/boot-marker.ts'
-import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, endedWhileLoading, failedWhileLoading, leaveOutEndedBoot, retryDetached, retryEndedHandOff, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
+import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, endedWhileLoading, failedWhileLoading, leaveOutEndedBoot, noChangeCause, retryDetached, retryEndedHandOff, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
 import { CliError, EXIT } from '../src/exit.ts'
 import { profileDirectory } from '../src/profile.ts'
 
@@ -404,5 +405,30 @@ describe('a background start whose home process ended while its Host loaded (#27
     expect(await retryDetached({ home, profile: PROFILE, output }, launch([exited]), () => Promise.resolve(undefined))).toBe(EXIT.failed)
     expect(seen).toHaveLength(1)
     expect(printed).toEqual(['delorun start: Delorun did not start.\n'])
+  })
+})
+
+/** What upstream's runner threw for a start whose studio's port another program held (stage 1 `breakages`). */
+const TAKEN_PORT = 'dsh: startup failed: 2 required plugins did not activate Failed plugins (1): webserver (required) Package: @deepseek-ai/dsh-host-webserver Error: listen EADDRINUSE: address already in use 127.0.0.1:20201'
+
+describe('a failure no change causes (#266)', () => {
+  it('names why for a taken port, a full, over-quota or read-only disk, the watcher limit and a release that fails its check', () => {
+    expect(noChangeCause(new Error(TAKEN_PORT))).toBe('another program holds a port Delorun listens on')
+    expect(noChangeCause(Object.assign(new Error('the write failed'), { code: 'ENOSPC' }))).toBe('a disk Delorun writes to is full')
+    expect(noChangeCause(new Error('the boot failed', { cause: Object.assign(new Error('x'), { code: 'EDQUOT' }) }))).toBe('this user\'s disk quota is used up')
+    expect(noChangeCause(new AggregateError([new Error('boom'), new Error('EROFS: read-only file system, open \'/h/x\'')], 'two failures'))).toBe('a disk Delorun writes to is read-only')
+    expect(noChangeCause(Object.assign(new Error('ENOSPC: System limit for number of file watchers reached, watch \'/h\''), { code: 'ENOSPC', syscall: 'watch' }))).toBe('this computer\'s limit of watched folders is reached')
+    expect(noChangeCause(new RuntimeStoreError('RUNTIME_CHANGED', '/h/runtimes/1.0.0', 'app/x.js differs from the signed list', []))).toBe('the installed release failed its check')
+    for (const error of [new Error('SyntaxError: Unexpected token in plug'), 'boom', undefined, null, Object.assign(new Error('x'), { code: 'ENOENT' })]) expect(noChangeCause(error)).toBeUndefined()
+  })
+
+  it('leaves no change out when the start failed for one, saying why in the log, and any other failure still leaves it out', async () => {
+    await profileWithAppliedChange()
+    const first = retryOf()
+    await expect(first.afterFailure(new Error(TAKEN_PORT))).resolves.toBeUndefined()
+    expect((await readChangeLog(home, PROFILE)).entries).toEqual([APPLIED])
+    expect(warnings).toEqual(['Delorun left no change out after the start failed, since no change causes this: another program holds a port Delorun listens on'])
+    expect(printed).toEqual([])
+    await expect(first.afterFailure(new Error('SyntaxError in plug'))).rejects.toMatchObject({ exit: EXIT.changeLeftOut })
   })
 })
