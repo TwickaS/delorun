@@ -42,16 +42,18 @@ function stageBundle(root: string, name: string, row: string): void {
 /**
  * Boot a profile listing both bundles, from every layer or, as a safe-mode start does, from the kept bundle's only.
  * @param onlyBundles - the bundles the launcher keeps; omitted boots every layer.
- * @returns the booted root, what each row's plugin provides, and an edit to the profile patch that recomposes.
+ * @param listed - the bundles the profile's manifest lists at the boot; both are installed either way.
+ * @returns the booted root, what each row's plugin provides, an edit to the profile patch that recomposes, and an edit
+ *   to the bundles the manifest lists.
  */
-async function fixture(onlyBundles?: readonly string[]) {
+async function fixture(onlyBundles?: readonly string[], listed: readonly string[] = [KEPT, LEFT_OUT]) {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'hmr-only-bundles-')))
   stageBundle(home, KEPT, 'kept-row')
   stageBundle(home, LEFT_OUT, 'third-party-row')
   const installAnchor = join(home, 'app', 'package.json')
   writeFileSync(installAnchor, JSON.stringify({ name: 'app', version: '0.0.0', dependencies: { [KEPT]: '0.0.0', [LEFT_OUT]: '0.0.0' } }))
   const dir = join(home, 'profiles', 'test')
-  initProfile(dir, [KEPT, LEFT_OUT])
+  initProfile(dir, listed)
   writeFileSync(join(dir, 'cordis.yml'), '[]\n')
   const patchPath = join(dir, 'cordis.patch.yml')
   writeFileSync(patchPath, JSON.stringify([{ insert: [{ id: 'timer', name: 'cordis:timer' }, { id: 'hmr', name: 'cordis:hmr', config: { root: [] } }] }]))
@@ -92,7 +94,13 @@ async function fixture(onlyBundles?: readonly string[]) {
     await ctx.hmr.runExclusive(async () => {})
     return reconcile.mock.calls.length
   }
-  return { running, recompose }
+  const list = (bundles: readonly string[]): void => {
+    const manifestPath = join(dir, 'package.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh: { profile: { bundles: string[] } } }
+    manifest.dsh.profile.bundles = [...bundles]
+    writeFileSync(manifestPath, JSON.stringify(manifest, undefined, 2) + '\n')
+  }
+  return { running, recompose, list }
 }
 
 it('recomposes a Host booted without a bundle from the same bundles, so its row is not mounted and its plugin does not run', async () => {
@@ -107,4 +115,19 @@ it('recomposes a Host booted from every bundle from every bundle, as before', as
   expect(f.running()).toEqual({ rows: ['kept-row', 'third-party-row'], kept: 'kept', thirdParty: 'third-party' })
   expect(await f.recompose()).toBe(1)
   expect(f.running()).toEqual({ rows: ['kept-row', 'third-party-row'], kept: 'kept', thirdParty: 'third-party' })
+})
+
+it('does not mount a bundle added to the manifest after a safe-mode boot when the Host recomposes', async () => {
+  const f = await fixture([KEPT], [KEPT])
+  expect(f.running()).toEqual({ rows: ['kept-row'], kept: 'kept', thirdParty: undefined })
+  f.list([KEPT, LEFT_OUT])
+  expect(await f.recompose()).toBe(1)
+  expect(f.running()).toEqual({ rows: ['kept-row'], kept: 'kept', thirdParty: undefined })
+})
+
+it('drops a kept bundle removed from the manifest after a safe-mode boot, and brings back no left-out bundle', async () => {
+  const f = await fixture([KEPT])
+  f.list([LEFT_OUT])
+  expect(await f.recompose()).toBe(1)
+  expect(f.running()).toEqual({ rows: [], kept: undefined, thirdParty: undefined })
 })
