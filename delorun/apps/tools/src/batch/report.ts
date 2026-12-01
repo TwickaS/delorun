@@ -93,7 +93,11 @@ export function setAsideReport(summary: BatchSummary, entry: SetAsideLane): stri
  */
 function reproduce(failure: FailedCheck): string[] {
   const lane = SPEC_LANES[failure.check]
-  const specs = lane === undefined ? [] : failure.specs.map(spec => `node_modules/.bin/vitest run --config ${lane.config} ${spec}`)
+  const config = lane?.config
+  // A lane with no configuration of its own runs its specs through the runner, which does what the lane needs first.
+  const specs = lane === undefined || failure.specs.length === 0 ? []
+    : config === undefined ? [`${TSX} ${RUN_CHECKS} --only ${failure.check} --tier merge ${failure.specs.join(' ')}`]
+      : failure.specs.map(spec => `node_modules/.bin/vitest run --config ${config} ${spec}`)
   return [`${TSX} ${RUN_CHECKS} --only ${failure.check} --changed --tier merge`, ...specs]
 }
 

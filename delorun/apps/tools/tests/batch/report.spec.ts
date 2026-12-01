@@ -46,6 +46,13 @@ describe('faultReport', () => {
     expect(faultReport(summary, 'l', { ...group, fault: { ...group.fault, lanes: ['l'], why: 'fails-alone' } })).not.toContain('Fails together')
   })
 
+  it('reproduces a failing web e2e spec through the runner, which builds the official client first', () => {
+    const web = { check: 'tests:web-changed', reason: 'exit 1', logPath: null, excerpt: [], specs: ['apps/web/tests/official-subagent-bundle.e2e.ts'], commits: [] }
+    const text = faultReport(summary, 'l', { fault: { lanes: ['l'], why: 'fails-alone' as const, checks: [web.check] }, failures: [web] })
+    expect(text).toContain('node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --only tests:web-changed --tier merge apps/web/tests/official-subagent-bundle.e2e.ts')
+    expect(text).not.toContain('vitest run --config')
+  })
+
   it('writes one report per lane of every group and every lane set aside', () => {
     const reports = laneReports({ ...summary, setAside: [{ lane: 's', reason: { kind: 'no-commits' }, round: 0 }], faults: [{ fault: { lanes: ['l', 'm'], why: 'together', checks: [] }, failures: [] }] })
     expect(reports.map(report => report.lane)).toEqual(['s', 'l', 'm'])
