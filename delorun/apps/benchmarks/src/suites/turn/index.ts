@@ -31,7 +31,7 @@ import { INSTALLED_VERSION, installedChannel, templateHome } from '../../fixture
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
 import type { BenchRoot } from '@delorun/shake/harness/roots'
 import type { Suite, SuiteContext } from '../../harness/suite.ts'
-import { startForLink } from '../start/index.ts'
+import { startForLink } from '@delorun/shake/fixtures/home'
 import { startModelStub, turnScript, type ModelStub, type ScriptedTool, type StubExchange } from '@delorun/shake/standins/model'
 import { openStudio, sessionIdOf, type TurnTimes } from '@delorun/shake/studio-client'
 
