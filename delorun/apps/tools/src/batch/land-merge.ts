@@ -8,12 +8,17 @@
  *    `<messages>/landing.txt` is read, before anything changes. The landing message's first line is the landing pull
  *    request's title and the merge commit's subject, followed by ` (#<number>)`; the text after the first blank line is
  *    both bodies. It must name every member as `#<number>`, carry every closing line (`Fixes #<n>` and the like) of the
- *    members' messages, and hold a `Signed-off-by:` and a `Model:` line. The tool never writes a message itself.
+ *    members' messages, and hold a `Signed-off-by:` and a `Model:` line. Each member's message must pass the history checks
+ *    the landing push runs over its commit (the commit standard, the changelog rule over the batch, and a sign-off naming
+ *    the lane tip's author), and no label may hold a comma, which `gh --label` would split. The tool never writes a message
+ *    itself.
  * 2. The trunk's tree must equal the candidate's tree before the first member. The branch `land/<id>` is built on the
  *    trunk: one commit per member in batch order, whose tree is the candidate's tree after that member, whose message is
- *    the member's and whose author is the member tip's, so its tip's tree is the gated candidate's tree. It is pushed
- *    without force; the pre-push hook runs in its default tier, and the merge tier's tree-pass record for the candidate
- *    covers the tip's tree, so only the history checks run over the member commits.
+ *    the member's and whose author is the member tip's, so its tip's tree is the gated candidate's tree. A local ref,
+ *    `refs/delorun/land/<id>`, keeps the commits until they are pushed. The candidate branch is moved to the tip, which
+ *    changes no file, because the pre-push hook checks the range that ends at HEAD: it then measures from the trunk to
+ *    the tip, the merge tier's tree-pass record for the candidate's tree covers the checks that read the tree, and the
+ *    history checks run over the member commits. The branch is pushed without force, the hook in its default tier.
  * 3. The landing pull request is opened from `land/<id>` against the trunk with the union of the members' labels, so the
  *    nightly, which looks labels up by the pull request number in the trunk's first-parent subjects, sees them.
  * 4. GitHub must report it open and mergeable at the tip, and the trunk must still be the commit the branch was built on:
@@ -22,7 +27,8 @@
  * 5. The trunk must then hold the merge: a commit whose parents are the trunk the branch was built on and the tip, and
  *    whose tree is the tip's. A merge into another trunk commit is reported with the repair path and stops the landing.
  *    The trunk decides, not `gh`'s exit status.
- * 6. Each member pull request is closed with a comment linking the landing pull request and the merge.
+ * 6. Each member pull request is closed with a comment linking the landing pull request and the merge, unless its head moved
+ *    after the batch gated it: then it is left open, and the landing says so.
  *
  * The branch, the merge request, the merge and each close are recorded, so `--resume` continues without building, pushing,
  * opening or merging twice: an open landing pull request from the branch is taken up, and a merge recorded as asked for
@@ -32,7 +38,9 @@
  */
 import { join } from 'node:path'
 import { z } from 'zod'
-import { commitOf, gitText, lines } from './candidate.ts'
+import { rangeErrors } from '../check-commits.ts'
+import { dcoErrors } from '../checks/gates/dco.ts'
+import { commitOf, gitText, lines, resetTo } from './candidate.ts'
 import { branchOf, POLL_MS, POLL_TRIES, squashMessage, type LandingDeps, type LandingPlan, type LandingSteps } from './land.ts'
 import type { Outcome, Step } from './state.ts'
 
@@ -175,7 +183,13 @@ export function landWithMerge(plan: LandingPlan, deps: LandingDeps, steps: Landi
     for (const member of built.members) {
       const key = `landing:closed:${member.lane}`
       if (steps.recorded(key)?.kind === 'member-closed') continue
-      if (view(member.pr).state === 'OPEN') {
+      const seen = view(member.pr)
+      const tip = plan.lanes.find(({ lane }) => lane.name === member.lane)?.lane.tip
+      if (seen.state === 'OPEN' && seen.headRefOid !== tip) {
+        deps.say(`delorun batch: leaving #${String(member.pr)} open: its head moved to ${seen.headRefOid.slice(0, 12)} after the batch gated ${(tip ?? '').slice(0, 12)}, so the landing holds only part of it`)
+        continue
+      }
+      if (seen.state === 'OPEN') {
         deps.say(`delorun batch: closing #${String(member.pr)}, landed by #${String(landing)}`)
         gh(['pr', 'close', String(member.pr), '--comment', `Landed by #${String(landing)}: merge ${merge.slice(0, 12)} on ${plan.trunk}, whose second parent holds this pull request's change as ${member.commit.slice(0, 12)}.`])
       }
@@ -210,26 +224,39 @@ export function landWithMerge(plan: LandingPlan, deps: LandingDeps, steps: Landi
         const path = join(plan.messages, `${String(pr.number)}.txt`)
         const text = deps.files.read(path) ?? stop(`#${String(pr.number)}: no squash message at ${path}`)
         const message = squashMessage(text) ?? stop(`#${String(pr.number)}: ${path} has no subject line`)
-        return { lane, application, pr: pr.number, text, message, labels: pr.labels.map(label => label.name) }
+        const [name = '', email = ''] = gitText(git, ['log', '-1', '--format=%an%x00%ae', lane.tip]).trim().split('\0')
+        const added = lines(gitText(git, ['diff', '--name-only', '--no-renames', '--diff-filter=A', application.before, application.after]))
+        const full = message.body.length === 0 ? message.subject : `${message.subject}\n\n${message.body}`
+        return { lane, application, pr: pr.number, text, message, full, author: { name, email }, added, labels: pr.labels.map(label => label.name) }
       })
       const gaps = landingMessageGaps(landing.body, members)
       if (gaps.length > 0) stop(`${landingPath}: ${gaps.join('; ')}`)
+      // The landing push runs the history checks over the member commits: a message they refuse stops the landing here,
+      // before anything is recorded, instead of at the push.
+      const checked = members.map(member => ({ sha: `#${String(member.pr)}`, author: member.author, committer: member.author, message: member.full, added: member.added }))
+      const refused = [...rangeErrors(checked), ...dcoErrors(checked)]
+      if (refused.length > 0) stop(`the members' messages would fail the landing push's history checks: ${refused.join('; ')}`)
+      const comma = members.flatMap(member => member.labels).find(label => label.includes(','))
+      if (comma !== undefined) stop(`the label "${comma}" holds a comma, which gh --label would split; rename it`)
 
       const trunk = trunkNow()
       const first = plan.lanes[0]
       if (first !== undefined && treeOf(trunk) !== treeOf(first.application.before)) stop(`${trunkName} at ${trunk.slice(0, 12)} does not hold the candidate's tree before ${first.lane.name}; something landed beside the batch`)
       let parent = trunk
-      const commits = members.map(({ lane, application, message, pr }, index) => {
+      const commits = members.map(({ lane, application, full, author, pr }, index) => {
         const previous = plan.lanes[index - 1]
         if (previous !== undefined && treeOf(previous.application.after) !== treeOf(application.before)) stop(`the candidate's tree before ${lane.name} is not its tree after ${previous.lane.name}`)
-        const [name = '', email = ''] = gitText(git, ['log', '-1', '--format=%an%x00%ae', lane.tip]).trim().split('\0')
-        const text = message.body.length === 0 ? message.subject : `${message.subject}\n\n${message.body}`
-        parent = gitText(git, ['-c', `author.name=${name}`, '-c', `author.email=${email}`, 'commit-tree', treeOf(application.after), '-p', parent, '-m', text]).trim()
+        parent = gitText(git, ['-c', `author.name=${author.name}`, '-c', `author.email=${author.email}`, 'commit-tree', treeOf(application.after), '-p', parent, '-m', full]).trim()
+        // GIT_AUTHOR_NAME or GIT_AUTHOR_EMAIL in the environment would win over the configuration silently.
+        const made = gitText(git, ['log', '-1', '--format=%an <%ae>', parent]).trim()
+        if (made !== `${author.name} <${author.email}>`) stop(`the commit for #${String(pr)} names its author as ${made}, not ${author.name} <${author.email}>; unset GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL`)
         return { lane: lane.name, pr, commit: parent }
       })
       const labels = [...new Set(members.flatMap(member => member.labels))].sort()
       built = { kind: 'landing-built', branch, trunk, commit: parent, members: commits, labels }
       deps.say(`delorun batch: built ${branch} at ${parent.slice(0, 12)} on ${trunk.slice(0, 12)}, one commit per member pull request`)
+      // A ref keeps the commits from git's garbage collection until the push.
+      gitText(git, ['update-ref', `refs/delorun/${branch}`, parent])
       steps.record('landing:built', built)
     }
     const tip = built.commit
@@ -253,6 +280,8 @@ export function landWithMerge(plan: LandingPlan, deps: LandingDeps, steps: Landi
     // The branch: pushed once, without force.
     const remote = lines(gitText(git, ['ls-remote', plan.remote, `refs/heads/${branch}`]))[0]?.split('\t')[0]
     if (remote === undefined) {
+      // The hook checks the range that ends at HEAD, so HEAD is the tip, whose tree is the candidate's: no file changes.
+      resetTo(git, tip)
       deps.say(`delorun batch: pushing ${branch}`)
       const push = deps.ports.pushLanding({ remote: plan.remote, trunk: plan.trunk, branch, commit: tip })
       if (push.status !== 0) stop(`pushing ${branch} was refused: ${push.stderr.trim().split('\n').slice(-2).join(' ')}`)

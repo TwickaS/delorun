@@ -241,6 +241,8 @@ export interface FakeGitHub {
   readonly beforeMerge?: () => void
   /** Leave out the labels of the pull requests `gh pr create` opens, as a failed label request would. */
   readonly dropLabels?: boolean
+  /** Throw at the n-th `gh pr close` (1-based) before closing, once, as an interruption would. */
+  interruptAtClose?: number
 }
 
 /**
@@ -287,6 +289,13 @@ function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[
   }
   if (pull === undefined) return { status: 1, stdout: '', stderr: `no pull request ${args[2] ?? ''}` }
   if (args[1] === 'close') {
+    if (github.interruptAtClose !== undefined) {
+      github.interruptAtClose -= 1
+      if (github.interruptAtClose === 0) {
+        delete github.interruptAtClose
+        throw new Error('interrupted')
+      }
+    }
     pull.state = 'CLOSED'
     pull.comments = [...pull.comments ?? [], value('--comment')]
     return { status: 0, stdout: '', stderr: '' }
@@ -363,6 +372,8 @@ export interface FakeOptions {
   readonly github?: { readonly fake: FakeGitHub, readonly remote: string }
   /** Fail every check of the stand-in pairing tool. */
   readonly pairingFails?: boolean
+  /** Variables every process gets after the sandbox's own, such as an integrator's `GIT_AUTHOR_NAME`. */
+  readonly variables?: NodeJS.ProcessEnv
 }
 
 /**
@@ -416,7 +427,7 @@ export function fakeExec(root: string, rules: readonly Rule[], options: FakeOpti
         options.beforePush?.()
         if (options.pushError !== undefined) return { status: 1, stdout: '', stderr: options.pushError }
       }
-      const run = spawnExec(command, args, { ...execOptions, env: { ...execOptions.env, ...gitEnv() }, output: 'capture' })
+      const run = spawnExec(command, args, { ...execOptions, env: { ...execOptions.env, ...gitEnv(), ...options.variables }, output: 'capture' })
       if (command === 'git' && options.interruptAfterGit?.(args) === true) throw new Error('interrupted')
       return run
     },

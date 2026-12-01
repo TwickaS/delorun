@@ -6,7 +6,10 @@
  * tree step, message and author. The landing message must name every member and closing line and carry a sign-off and a
  * `Model:` line; the members' labels are copied; each member is closed with a link. A trunk that moves before the merge stops
  * the landing without merging, a merge GitHub makes into a moved trunk is reported with the repair path, and `--resume`
- * continues after an interrupted push or merge without making either twice.
+ * continues after an interrupted push, merge or close without making any twice. HEAD is the tip at the push, since the hook
+ * checks the range ending at HEAD; a member message the history checks would refuse, an author the environment changes, a
+ * trunk moved since the build and a stale landing branch stop the landing before the push, and a member whose head moved
+ * after the gate is left open.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -25,6 +28,8 @@ const BRANCH = `land/${ID}`
 const TIMEOUT = 30_000
 const SIGNED = '\n\nSigned-off-by: Lane Author <lane@example.com>'
 const passing: Rule = { check: 'gates:dco', fails: () => false }
+// A member's trailers, which the landing push's history checks require of its commit.
+const TRAILERS = '\n\nChangelog: none (a stand-in change)\nSigned-off-by: Lane Author <lane@example.com>\nModel: none'
 const LANDING_BODY = 'Lands #11 and #12.\n\nFixes #7\nFixes #8\n\nSigned-off-by: Integrator <integrator@example.com>\nModel: Stand-in via Tests'
 
 /**
@@ -77,8 +82,8 @@ function withPulls(): { sandbox: Sandbox, tips: Record<string, string>, github: 
 function messages(landing: string | null = LANDING_BODY): string {
   const dir = tempDir('delorun-batch-messages-')
   mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, '11.txt'), `feat: a (#11)\n\nThe body of 11.\n\nFixes #7${SIGNED}\n`)
-  writeFileSync(join(dir, '12.txt'), `feat: b (#12)\n\nThe body of 12.\n\nCloses #8${SIGNED}\n`)
+  writeFileSync(join(dir, '11.txt'), `feat: a (#11)\n\nThe body of 11.\n\nFixes #7${TRAILERS}\n`)
+  writeFileSync(join(dir, '12.txt'), `feat: b (#12)\n\nThe body of 12.\n\nCloses #8${TRAILERS}\n`)
   if (landing !== null) writeFileSync(join(dir, LANDING_MESSAGE), `chore(batch): land batch ${ID}\n\n${landing}\n`)
   return dir
 }
@@ -113,7 +118,9 @@ describe('landing as one pull request merged with a merge commit', () => {
     const { sandbox, tips, github } = withPulls()
     const start = sandbox.trunk()
     github.unknown = 1
-    const { code, fake, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', messages()]), { github: { fake: github, remote: sandbox.remote } })
+    let headAtPush = ''
+    const beforePush = (): void => { headAtPush = git(sandbox.root, ['rev-parse', 'HEAD']).trim() }
+    const { code, fake, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', messages()]), { github: { fake: github, remote: sandbox.remote }, beforePush })
     expect(code).toBe(0)
     const merge = sandbox.trunk()
     expect(state.outcome).toEqual({ kind: 'landed', commit: merge })
@@ -139,12 +146,15 @@ describe('landing as one pull request merged with a merge commit', () => {
       expect(tree(commit)).toBe(git(sandbox.root, ['rev-parse', `${applied.application.after}^{tree}`]).trim())
       expect(inRemote(['log', '-1', '--format=%an <%ae>', commit])).toBe('Lane Author <lane@example.com>')
     }
-    expect(inRemote(['log', '-1', '--format=%B', members[0] ?? ''])).toBe(`feat: a (#11)\n\nThe body of 11.\n\nFixes #7${SIGNED}`)
+    expect(inRemote(['log', '-1', '--format=%B', members[0] ?? ''])).toBe(`feat: a (#11)\n\nThe body of 11.\n\nFixes #7${TRAILERS}`)
 
     // One unforced push of the landing branch; the lane branches were never pushed.
     const pushes = fake.calls.filter(call => call.command === 'git' && call.args[0] === 'push')
     expect(pushes.map(call => call.args)).toEqual([['push', 'origin', `${built.commit}:refs/heads/${BRANCH}`]])
     expect(inRemote(['rev-parse', 'refs/heads/lane/b'])).toBe(tips['lane/b'])
+    // The hook checks the range that ends at HEAD, so HEAD was the tip at the push, and is the candidate again after.
+    expect(headAtPush).toBe(built.commit)
+    expect(git(sandbox.root, ['rev-parse', 'HEAD']).trim()).toBe(state.candidate)
 
     // The landing pull request carries the members' labels and the landing message, and merged with a merge commit.
     const landing = github.pulls.find(pull => pull.number === 101)
@@ -258,6 +268,72 @@ describe('landing as one pull request merged with a merge commit', () => {
     const { state } = runIn(refused.sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', messages()]), { github: { fake: { ...refused.github, refuseMerge: true }, remote: refused.sandbox.remote } })
     expect(detailOf(state)).toContain(`#101: gh pr merge exited 1: GraphQL: Base branch was modified. Review and try the merge again, but origin/main holds no merge of`)
     expect(refused.sandbox.trunk()).toBe(start)
+  })
+})
+
+describe('what the landing refuses or leaves', () => {
+  it('stops before anything changes when a member\'s message would fail the landing push\'s history checks', { timeout: TIMEOUT }, () => {
+    const { sandbox, github } = withPulls()
+    const dir = messages()
+    writeFileSync(join(dir, '12.txt'), 'feat: b (#12)\n\nCloses #8\n\nSigned-off-by: Someone Else <else@example.com>\n')
+    const { fake, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', dir]), { github: { fake: github, remote: sandbox.remote } })
+    expect(detailOf(state)).toContain('the members\' messages would fail the landing push\'s history checks: #12: no `Model: <model> via <tool>` line')
+    expect(detailOf(state)).toContain('#12: no changelog fragment')
+    expect(detailOf(state)).toContain('#12: no Signed-off-by line names the author Lane Author <lane@example.com>')
+    expect(state.steps['landing:built']).toBeUndefined()
+    expect(fake.calls.some(call => call.command === 'git' && call.args[0] === 'push')).toBe(false)
+  })
+
+  it('stops when the environment would give the member commits another author', { timeout: TIMEOUT }, () => {
+    const { sandbox, github } = withPulls()
+    const { fake, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', messages()]), { github: { fake: github, remote: sandbox.remote }, variables: { GIT_AUTHOR_NAME: 'Integrator' } })
+    expect(detailOf(state)).toContain('the commit for #11 names its author as Integrator <lane@example.com>, not Lane Author <lane@example.com>; unset GIT_AUTHOR_NAME and GIT_AUTHOR_EMAIL')
+    expect(fake.calls.some(call => call.command === 'git' && call.args[0] === 'push')).toBe(false)
+  })
+
+  it('stops on resume without pushing when the trunk moved after the branch was built', { timeout: TIMEOUT }, () => {
+    const { sandbox, github } = withPulls()
+    const options = { github: { fake: github, remote: sandbox.remote } }
+    expect(() => runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', messages()]), { ...options, interruptAfterGit: args => args[0] === 'ls-remote' })).toThrow('interrupted')
+    const moved = sandbox.moveTrunk({ 'beside.txt': 'beside\n' })
+    const { fake, state } = runIn(sandbox, { kind: 'resume', id: ID }, options, 1)
+    expect(detailOf(state)).toContain(`origin/main is at ${moved.slice(0, 12)}`)
+    expect(fake.calls.some(call => call.command === 'git' && call.args[0] === 'push')).toBe(false)
+    expect(github.pulls).toHaveLength(2)
+  })
+
+  it('stops when the remote already has the landing branch at another commit', { timeout: TIMEOUT }, () => {
+    const { sandbox, github } = withPulls()
+    git(sandbox.root, ['push', '-q', 'origin', `lane/a:refs/heads/${BRANCH}`])
+    const { fake, state } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', messages()]), { github: { fake: github, remote: sandbox.remote } })
+    expect(detailOf(state)).toContain(`origin's ${BRANCH} is at`)
+    expect(detailOf(state)).toContain('delete it or start a new batch')
+    expect(fake.calls.some(call => call.command === 'git' && call.args[0] === 'push')).toBe(false)
+    expect(github.pulls).toHaveLength(2)
+  })
+
+  it('leaves open a member whose head moved after the batch gated it, and closes the others', { timeout: TIMEOUT }, () => {
+    const { sandbox, github } = withPulls()
+    const moved: FakeGitHub = { ...github, beforeMerge: () => { git(sandbox.root, ['push', '-q', 'origin', `lane/a:refs/heads/lane/b`, '--force']) } }
+    const { code, said } = runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', messages()]), { github: { fake: moved, remote: sandbox.remote } })
+    expect(code).toBe(0)
+    expect(github.pulls.find(pull => pull.number === 11)?.state).toBe('CLOSED')
+    expect(github.pulls.find(pull => pull.number === 12)?.state).toBe('OPEN')
+    expect(said.some(line => line.includes('leaving #12 open: its head moved'))).toBe(true)
+  })
+
+  it('closes on resume only the members an interruption left open', { timeout: TIMEOUT }, () => {
+    const { sandbox, github } = withPulls()
+    github.interruptAtClose = 2
+    const options = { github: { fake: github, remote: sandbox.remote } }
+    expect(() => runIn(sandbox, parseOptions(['--lanes=lane/a,lane/b', '--land-merge', messages()]), options)).toThrow('interrupted')
+    expect(github.pulls.find(pull => pull.number === 12)?.state).toBe('OPEN')
+    const { code, state } = runIn(sandbox, { kind: 'resume', id: ID }, options, 1)
+    expect(code).toBe(0)
+    expect(github.merges).toHaveLength(1)
+    expect(github.pulls.find(pull => pull.number === 11)?.comments).toHaveLength(1)
+    expect(github.pulls.find(pull => pull.number === 12)?.comments).toHaveLength(1)
+    expect(state.steps['landing:closed:lane/b']).toEqual({ kind: 'member-closed', lane: 'lane/b', pr: 12 })
   })
 })
 
