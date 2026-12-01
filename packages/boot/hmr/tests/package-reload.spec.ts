@@ -867,6 +867,25 @@ it('leaves changed modules of the host module graph for a restart', async () => 
   expect(reported).toEqual([{ reason: 'host-module', modules: [url] }])
 })
 
+it('reports the changed modules of the host module graph when the recomposition fails', async () => {
+  const argv = process.argv
+  onTestFinished(() => { process.argv = argv })
+  const f = await fixture(['addon'], async (_home, dir) => {
+    const main = join(dir, 'main.mjs')
+    file(main, "import './node_modules/shared-lib/index.mjs'\n")
+    process.argv = [argv[0]!, main]
+    await ModuleLoader.fromInternal()!.import(pathToFileURL(main).href, import.meta.url, {})
+  })
+  quiet(f.ctx)
+  const reported: RestartNeeded[] = []
+  f.ctx.on('hmr/restart-needed', (restart) => { reported.push(restart) })
+  shared(f.dir, 2)
+  file(join(f.dir, 'node_modules', 'other', 'index.mjs'), "import 'missing-lib'\n")
+  f.select(['addon', 'other'])
+  await expect(f.reconcile()).rejects.toThrow(/missing-lib/u)
+  expect(reported).toEqual([{ reason: 'host-module', modules: [pathToFileURL(join(f.dir, 'node_modules', 'shared-lib', 'index.mjs')).href] }])
+})
+
 it('still recomposes when planning the replacement fails', async () => {
   const f = await fixture()
   const warn = vi.spyOn(f.ctx.logger, 'warn').mockImplementation(() => {})
