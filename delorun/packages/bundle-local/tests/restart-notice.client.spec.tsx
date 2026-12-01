@@ -14,7 +14,7 @@ import { RUN_ROUTES, type RestartNeededState } from '../src/client/run-settings-
 
 afterEach(() => { cleanup(); vi.useRealTimers() })
 
-const waiting: RestartNeededState = { reasons: ['host-module'], modules: ['shared-lib/index.mjs'] }
+const waiting: RestartNeededState = { reasons: ['host-module'], modules: ['shared-lib/index.mjs'], omitted: 0 }
 
 const notice = (state: RestartNeededState | null, wide = true, dictionary: typeof en = en) => {
   const props = { wide, restartNeeded: createSnapshotStore(state), t: makeTranslate(dictionary) } as never as RestartNoticeProps
@@ -41,11 +41,15 @@ describe('the notice', () => {
 
   it('counts the modules past the first few, and says the setup changed when no module is named', () => {
     const modules = Array.from({ length: SHOWN_MODULES + 2 }, (_, index) => `lib-${String(index)}/index.mjs`)
-    const { container, unmount } = notice({ reasons: ['unmanaged-plugin'], modules })
+    const { container, unmount } = notice({ reasons: ['unmanaged-plugin'], modules, omitted: 0 })
     expect(container.querySelectorAll('li code')).toHaveLength(SHOWN_MODULES)
     expect(screen.getByText('and 2 more')).toBeTruthy()
     unmount()
-    notice({ reasons: ['service-replaced'], modules: [] })
+    // Modules the Host counted past its cap are added, and the count becomes a lower bound.
+    const capped = notice({ reasons: ['unmanaged-plugin'], modules, omitted: 30 })
+    expect(screen.getByText('and at least 32 more')).toBeTruthy()
+    capped.unmount()
+    notice({ reasons: ['service-replaced'], modules: [], omitted: 0 })
     expect(screen.getByText(en.profile)).toBeTruthy()
   })
 

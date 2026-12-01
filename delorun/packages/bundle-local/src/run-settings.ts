@@ -670,26 +670,57 @@ const READ_PATHS: ReadonlySet<string> = new Set([RUN_ROUTES.state, RUN_ROUTES.re
 /** The deepest directory walk {@link moduleLabel} takes looking for a module's package. */
 const MAX_PACKAGE_DEPTH = 32
 
+/** The most directories {@link PackageNames} remembers before it starts again. */
+const MAX_CACHED_DIRECTORIES = 4096
+
+/** The most characters of a URL that is not a file's kept after its scheme, so it carries no content or host name. */
+export const MAX_URL_LABEL = 80
+
+/** The most changed modules the record names for one reason; past it, it counts them. */
+export const MAX_MODULES_PER_REASON = 200
+
+/** Each directory's package name, or null when the directory holds no named manifest. */
+export type PackageNames = Map<string, string | null>
+
+/**
+ * The name of the package whose manifest sits in one directory.
+ * @param dir - the directory.
+ * @param names - the cache, which this reads first and fills.
+ * @returns the name, or null when the directory holds no readable manifest with a name.
+ */
+function packageNameAt(dir: string, names: PackageNames): string | null {
+  const cached = names.get(dir)
+  if (cached !== undefined) return cached
+  let name: string | null = null
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+    if (typeof parsed === 'object' && parsed !== null && 'name' in parsed && typeof parsed.name === 'string' && parsed.name !== '') name = parsed.name
+  } catch {
+    // No readable manifest here: the caller looks in the parent.
+    name = null
+  }
+  if (names.size >= MAX_CACHED_DIRECTORIES) names.clear()
+  names.set(dir, name)
+  return name
+}
+
 /**
  * Name a changed module by its package and its path inside it, so the answer carries no home directory.
  * @param url - the module's URL, as hot reload reports it.
- * @returns `package-name/path/in/package`, the file name when no named package holds it, or a URL that is not a file's.
+ * @param names - each directory's package name, read once per directory.
+ * @returns `package-name/path/in/package`, the file name when no named package holds it, or, for a URL that is not a
+ *   file's, its scheme and at most {@link MAX_URL_LABEL} characters after it.
  */
-export function moduleLabel(url: string): string {
-  if (!url.startsWith('file:')) return url
+export function moduleLabel(url: string, names: PackageNames = new Map()): string {
+  if (!url.startsWith('file:')) {
+    const scheme = /^[a-z][a-z\d+.-]*:/iu.exec(url)?.[0] ?? ''
+    return url.slice(0, scheme.length + MAX_URL_LABEL)
+  }
   const file = fileURLToPath(url)
   let dir = dirname(file)
   for (let depth = 0; depth < MAX_PACKAGE_DEPTH; depth++) {
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-    } catch {
-      // No readable manifest here: look in the parent.
-      parsed = undefined
-    }
-    if (typeof parsed === 'object' && parsed !== null && 'name' in parsed && typeof parsed.name === 'string' && parsed.name !== '') {
-      return `${parsed.name}/${relative(dir, file).split(sep).join('/')}`
-    }
+    const name = packageNameAt(dir, names)
+    if (name !== null) return `${name}/${relative(dir, file).split(sep).join('/')}`
     const parent = dirname(dir)
     if (parent === dir) break
     dir = parent
@@ -698,26 +729,84 @@ export function moduleLabel(url: string): string {
 }
 
 /**
- * What hot reload could not swap since the Host started: the union of every `hmr/restart-needed`. It lives in memory,
- * so the next start clears it.
+ * Where the record lives: on the process, so a hot reload of this row or of its bundle keeps it, and the next start of
+ * the Host begins with nothing recorded. The version names the stored shape, so a reloaded row of another shape starts a
+ * record of its own.
+ */
+export const RESTART_RECORD_KEY = Symbol.for('delorun.run-settings.restart-record.v1')
+
+/** What one reason has recorded. */
+interface ReasonRecord {
+  /** The changed modules' labels, at most {@link MAX_MODULES_PER_REASON}. */
+  readonly modules: Set<string>
+  /** The most changed modules one report named past the cap: at least this many more wait for a restart. */
+  omitted: number
+}
+
+/** The record's stored state. */
+interface RecordData {
+  readonly reasons: Map<string, ReasonRecord>
+  readonly names: PackageNames
+}
+
+/**
+ * The process's record.
+ * @returns the state stored under {@link RESTART_RECORD_KEY}, created on first use.
+ */
+function processRecord(): RecordData {
+  const stored: unknown = Reflect.get(globalThis, RESTART_RECORD_KEY)
+  if (typeof stored === 'object' && stored !== null && 'reasons' in stored && stored.reasons instanceof Map && 'names' in stored && stored.names instanceof Map) {
+    return { reasons: stored.reasons as Map<string, ReasonRecord>, names: stored.names as PackageNames }
+  }
+  const created: RecordData = { reasons: new Map(), names: new Map() }
+  Reflect.set(globalThis, RESTART_RECORD_KEY, created)
+  return created
+}
+
+/**
+ * What hot reload could not swap since the Host started: the union of every `hmr/restart-needed`, kept on the process
+ * ({@link RESTART_RECORD_KEY}), so a reload of the row keeps it and the next start clears it.
  */
 export class RestartRecord {
-  readonly #reasons = new Set<string>()
-  readonly #modules = new Set<string>()
+  readonly #data: RecordData
+
+  /** @param data - the stored state; the process's own by default. */
+  constructor(data: RecordData = processRecord()) {
+    this.#data = data
+  }
 
   /**
    * Add one report.
    * @param restart - hot reload's reason and the changed modules' URLs.
    */
   add(restart: RestartNeeded): void {
-    this.#reasons.add(restart.reason)
-    for (const url of restart.modules) this.#modules.add(moduleLabel(url))
+    let record = this.#data.reasons.get(restart.reason)
+    if (record === undefined) {
+      record = { modules: new Set(), omitted: 0 }
+      this.#data.reasons.set(restart.reason, record)
+    }
+    let past = 0
+    for (const url of restart.modules) {
+      if (record.modules.size >= MAX_MODULES_PER_REASON) {
+        // Only a full record reads a label, to know whether it is already named.
+        if (!record.modules.has(moduleLabel(url, this.#data.names))) past++
+        continue
+      }
+      record.modules.add(moduleLabel(url, this.#data.names))
+    }
+    record.omitted = Math.max(record.omitted, past)
   }
 
-  /** @returns the sorted reasons and module labels, or null while nothing waits for a restart. */
+  /** @returns the sorted reasons and module labels and the count past the cap, or null while nothing waits for a restart. */
   state(): RestartNeededState | null {
-    if (this.#reasons.size === 0) return null
-    return { reasons: [...this.#reasons].sort(), modules: [...this.#modules].sort() }
+    if (this.#data.reasons.size === 0) return null
+    const modules = new Set<string>()
+    let omitted = 0
+    for (const record of this.#data.reasons.values()) {
+      for (const module of record.modules) modules.add(module)
+      omitted += record.omitted
+    }
+    return { reasons: [...this.#data.reasons.keys()].sort(), modules: [...modules].sort(), omitted }
   }
 }
 
@@ -796,7 +885,8 @@ export function registerRunRoutes(ctx: Context, service: RunSettings, restarts: 
  * @param ctx - the row's scope.
  */
 export function apply(ctx: Context): void {
-  // Listened for from the row's start, so a report made before the Connection is up is kept.
+  // Listened for from the row's start, so a report made before the Connection is up is kept. The record is the
+  // process's, so a reload of this row keeps what was reported before it.
   const restarts = new RestartRecord()
   ctx.on('hmr/restart-needed', (restart) => { restarts.add(restart) })
   ctx.inject(['connection'], (scope) => {

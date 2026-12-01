@@ -140,8 +140,13 @@ const all = (...checks: readonly Check[]): Check => value => checks.every(check 
 export interface RestartNeededState {
   /** Hot reload's reasons, sorted: `host-module`, `unmanaged-plugin`, `module-comparison`, `package-moved`, `service-replaced`. */
   readonly reasons: readonly string[]
-  /** The changed modules as `package-name/path/in/package`, sorted; empty when only a profile-wide reason holds. */
+  /**
+   * The changed modules as `package-name/path/in/package`, sorted, at most 200 for each reason; empty when only a
+   * profile-wide reason holds. A URL that is not a file's is its scheme and at most 80 characters after it.
+   */
   readonly modules: readonly string[]
+  /** At least this many more changed modules wait for a restart than `modules` names. */
+  readonly omitted: number
 }
 
 /** The answer of {@link RUN_ROUTES.restartNeeded}: null while nothing waits for a restart. */
@@ -149,7 +154,7 @@ export interface RestartNeededAnswer {
   readonly restartNeeded: RestartNeededState | null
 }
 
-const isRestartNeededAnswer: Check = fields({ restartNeeded: orNull(fields({ reasons: listOf(isString), modules: listOf(isString) })) })
+const isRestartNeededAnswer: Check = fields({ restartNeeded: orNull(fields({ reasons: listOf(isString), modules: listOf(isString), omitted: isNumber })) })
 
 const isRunState: Check = fields({
   profile: isString,
