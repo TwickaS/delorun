@@ -20,10 +20,12 @@
 
 ## 场景
 
-一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录，用户在 Delorun 停止期间所做的改动在两者之间进行）、`freshInstall(name)`（启动器首次运行，安装到场景根目录中的一个新 Delorun home）、`trust`（把本次运行的发布日志切换为静默或矛盾，把渠道切换到签名后归档被改动过的发布；每个场景结束后 harness 都会把两者恢复原状）、已登录的 studio、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`，以及用于记录由后续阶段构建的步骤的 `pending()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。按声明次数统计用户决定随 #309 提供。
+一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录，用户在 Delorun 停止期间所做的改动在两者之间进行）、`freshInstall(name)`（启动器首次运行，安装到场景根目录中的一个新 Delorun home）、`trust`（把本次运行的发布日志切换为静默或矛盾，把渠道切换到签名后归档被改动过的发布；每个场景结束后 harness 都会把两者恢复原状）、已登录的 studio、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`、用于记录由后续阶段构建的步骤的 `pending()`、`person`，以及像用户输入那样在终端上运行 `delorun` 的 `terminal()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。
+
+person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expect(kind, match)` 声明它遇到的每次询问及其回答（`allow()`、`deny()` 或 `answer(value)`）。第一次意外询问会使场景停下，并给出其种类和文本。结束时，除非计数等于声明的次数、每个预期都已满足、且计数与 home 会话日志中的 `approval/asked` 记录一致，否则运行失败。报告给出这两个数字。person 自己的消息和引导表单不计数。
 
 - `restart-keeps-chats`（pr、nightly）：两个已有回答的 chat 在 `delorun stop` 和 `delorun start` 之后依然保留，带着历史被列出，其中一个可以继续。
-- `dsh-plugin`（pr、nightly）：在 Delorun 运行时，`delorun plugin add deep-view --registry=<替身>` 安装一个未经修改的 DeepSeek Harness 0.2.2 插件，除了 pnpm 检查自身是否有新版本之外，替身注册表只被请求引入的包。该插件的行变为活动状态，Host 提供该插件的 `show_view` 工具，模型调用它时得到该工具自己的文本。studio 页面加载并启动该插件的客户端部分，没有页面错误，web 启动的审计也没有报告任何未激活的条目。重启之后，该行再次变为活动状态，该工具仍然可以运行，这一点通过 studio 的 Web API 检查。它声明安装过程不询问用户任何问题（prompts 0）；对询问次数的计数随 #309 提供。
+- `dsh-plugin`（pr、nightly）：在 Delorun 运行时，`delorun plugin add deep-view --registry=<替身>` 安装一个未经修改的 DeepSeek Harness 0.2.2 插件，除了 pnpm 检查自身是否有新版本之外，替身注册表只被请求引入的包。该插件的行变为活动状态，Host 提供该插件的 `show_view` 工具，模型调用它时得到该工具自己的文本。studio 页面加载并启动该插件的客户端部分，没有页面错误，web 启动的审计也没有报告任何未激活的条目。重启之后，该行再次变为活动状态，该工具仍然可以运行，这一点通过 studio 的 Web API 检查。它声明安装过程不询问用户任何问题（prompts 0）。
 - `install-trust`（nightly）：发布日志静默时，全新安装会发出警告并把该发布记录为未检查；日志与发布矛盾时，安装被拒绝，什么都不安装。签名后归档被改动过的发布在全新安装和更新时都被拒绝，运行时保持不变。`delorun verify` 先通过，然后指出一个被原地改动的运行时文件。
 - `plugins-survive`（nightly）：从文件添加的两个插件（其中一个随后又被关闭）、被关闭的一个自带预设、主题和用户自己的预设，在一次重启及下一次重启之后都能加载，一个技能文件保持不变；再次移除的插件在重启后消失，其余保持不变。`delorun plugin` 运行时 `PATH` 最前面是一个拒绝运行的 `pnpm`，因此只有使用其发布自带的 pnpm 才能通过。
 
@@ -36,7 +38,13 @@
 - `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本以 DeepSeek Messages 协议作答的模型，`request-details.ts` 读取每个请求提供的工具及其工具结果的文本；以及 `registry.ts`，一个在回环地址上提供引入的包的 npm 注册表，它记录每个请求，对其他任何请求都回答 404。
 - `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回，以及列出 Host 的插件行及其所处阶段。
 - `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
-- `tests/` 存放 harness、替身模型和注册表、引入的包、studio 客户端、trust 句柄和命令的规格。
+- `src/person/` 存放 person（`person.ts`）以及其询问到达的渠道：
+  - `events.ts`：studio 的 `$events` 流，承载审批服务的请求和模型的提问；
+  - `cards.ts`：studio 轮询的设备卡片和 MCP 同意卡片；
+  - `person.confirm`：场景发往 studio 路由的确认；
+  - `terminal.ts`：伪终端上的 CLI 问题。
+  `watch.ts` 让 person 登录到运行中的 studio。`sessions.ts` 用会话日志核对计数。`seams.ts` 按规则找出源码树中每个询问 person 的位置，若其表格漏列一处，其规格即失败。
+- `tests/` 存放 harness、替身模型和注册表、引入的包、studio 客户端、trust 句柄、命令和 person 的规格。
 
 每个模块按路径导入，例如 `@delorun/shake/harness/roots`。本包依赖 `@delorun/release` 提供的闭包和签名工具，因此发布版运行时闭包所包含的 `@delorun/cli` 永远不依赖本包。
 
