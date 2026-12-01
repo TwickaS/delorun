@@ -53,9 +53,10 @@
  * or a hand-edited file, not against someone who can write the work directory. Before anything is built, `probe-log.ts`
  * asks the log which entry key types it accepts.
  *
- * Once signing put the nightly in the channel, and before the verify step, the command writes
- * `<state>.unverified.json` beside `--state` ({@link markUnverified}), naming the version, the commit and the notes'
- * SHA-256, and removes it when the verify step passes. While it exists, every cut refuses before its first step and the
+ * Before signing, the command writes `<state>.unverified.json` beside `--state` ({@link markUnverified}), whole or not
+ * at all, naming the version, the commit and the notes' SHA-256. It removes the record when the verify step passes, or
+ * when signing failed and left the channel's release directory and timestamp as they were; a cut that stops or is
+ * killed anywhere else leaves it. While it exists, every cut refuses before its first step and the
  * nightly job's publish refuses rather than report nothing new, so a nightly the channel serves without having passed
  * its verify step is never passed over in silence. `--reverify` runs that verify step again for the version the record
  * names, the notes against the recorded digest, and removes the record when it passes; it signs, logs and builds
@@ -68,7 +69,7 @@
  * @module cut-nightly
  */
 import { createHash, createPrivateKey, type KeyObject } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -357,7 +358,10 @@ const UnverifiedSchema = z.strictObject({
   at: z.string().min(1),
 })
 
-/** A nightly the channel serves whose verify step has not passed: the cut that signed it writes this before it verifies. */
+/**
+ * A nightly the channel may serve whose verify step has not passed: the cut writes this before it signs, so a cut that
+ * stops anywhere between signing and a passed verify step, a crash included, leaves it behind.
+ */
 export interface UnverifiedNightly {
   /** The nightly. */
   readonly version: string
@@ -365,7 +369,7 @@ export interface UnverifiedNightly {
   readonly commit: string
   /** The SHA-256 of the notes the cut was given, or `null` for a nightly without notes. */
   readonly notesSha256: string | null
-  /** When the cut signed it, RFC 3339 UTC. */
+  /** When the cut began signing it, RFC 3339 UTC. */
   readonly at: string
 }
 
@@ -395,12 +399,29 @@ export function readUnverified(state: string): UnverifiedNightly | undefined {
 }
 
 /**
- * Record a nightly the channel now serves, before its verify step runs, readable by this account alone.
+ * Record a nightly about to be signed into the channel, readable by this account alone. The record is written whole or
+ * not at all: to a temporary file that is synced and then renamed over the record, with its directory synced after.
  * @param state - the timestamp signer's state file.
  * @param record - the nightly.
  */
 export function markUnverified(state: string, record: UnverifiedNightly): void {
-  writeFileSync(unverifiedPath(state), `${JSON.stringify({ schema: UNVERIFIED_SCHEMA, ...record }, undefined, 2)}\n`, { mode: 0o600 })
+  const path = unverifiedPath(state)
+  const temporary = `${path}.tmp`
+  rmSync(temporary, { force: true })
+  const file = openSync(temporary, 'wx', 0o600)
+  try {
+    writeFileSync(file, `${JSON.stringify({ schema: UNVERIFIED_SCHEMA, ...record }, undefined, 2)}\n`)
+    fsyncSync(file)
+  } finally {
+    closeSync(file)
+  }
+  renameSync(temporary, path)
+  const directory = openSync(dirname(path), 'r')
+  try {
+    fsyncSync(directory)
+  } finally {
+    closeSync(directory)
+  }
 }
 
 /**
@@ -423,8 +444,23 @@ export function clearUnverified(state: string): void {
  */
 export function unverifiedRefusal(record: UnverifiedNightly, request: { readonly channel: string, readonly state: string, readonly roots: readonly string[] }): StartRefusal {
   return {
-    reason: `${record.version} at ${record.commit} is in the channel, but its verify step did not pass (it was signed at ${record.at}), so no later nightly is cut or reported as nothing new`,
+    reason: `${record.version} at ${record.commit} has not passed its verify step since a cut began signing it at ${record.at}, so no later nightly is cut or reported as nothing new`,
     next: `run its verify step again: tsx delorun/apps/release/scripts/cut-nightly.ts --reverify --version ${record.version} --channel ${request.channel} --state ${request.state}${request.roots.map(root => ` --root ${root}`).join('')}; while it fails, do not serve the channel, and inspect it and the log`,
+  }
+}
+
+/**
+ * Why a cut, a nightly publish or `--reverify` stops when the record of a nightly not verified does not read. Nothing
+ * deletes such a record: the owner does, after checking the channel by hand.
+ * @param state - the timestamp signer's state file.
+ * @param error - why it does not read.
+ * @returns the refusal.
+ */
+export function unreadableRecordRefusal(state: string, error: unknown): StartRefusal {
+  const path = unverifiedPath(state)
+  return {
+    reason: `the record of a nightly not yet verified, ${path}, does not read (${error instanceof Error ? error.message : String(error)})`,
+    next: `check the channel by hand: whether its latest nightly verifies, and whether a cut stopped while signing one; then the owner may delete ${path}, which no command deletes`,
   }
 }
 
@@ -728,7 +764,7 @@ export function startRefusal(request: NightlyRequest, deps: Pick<NightlyDeps, 'r
   try {
     unverified = readUnverified(request.state)
   } catch (error) {
-    return refuse(`the record of a nightly not yet verified, ${unverifiedPath(request.state)}, does not read (${error instanceof Error ? error.message : String(error)})`, 'inspect it, the channel and the log: it names a nightly the channel serves whose verify step did not pass')
+    return unreadableRecordRefusal(request.state, error)
   }
   if (unverified !== undefined) return unverifiedRefusal(unverified, request)
   let inFolder: string[]
@@ -862,43 +898,48 @@ export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Pr
   }
 
   started = begin('sign')
-  const signed = await command(tsx, nightlyReleaseArgs(checked))
-  if (signed.status !== 0) {
-    return failed('signing or logging failed; the channel still serves what it served', `read ${logFile}. If the entry reached the log (a checkpoint wait timed out), run log-release.ts with the same endpoints rather than submitting again; otherwise run again at ${resolved} with --closures-from ${builtClosureDirectory(request)}, which signs the closure this command built and stamped`)
+  // From before the signing until the verify step passes, the record says that the nightly may be in the channel
+  // without having verified, to every later cut and nightly publish, which would otherwise find it the channel's latest
+  // and report nothing new. Written first, it survives a cut that stops or is killed at any point after.
+  const record = unverifiedPath(request.state)
+  let notesSha256: string | null
+  try {
+    notesSha256 = request.notes === undefined ? null : sha256(readFileSync(request.notes))
+  } catch (error) {
+    return failed(`${request.notes ?? ''} does not read (${error instanceof Error ? error.message : String(error)}); nothing was signed, and the channel still serves what it served`, 'check --notes')
   }
-  done(started)
-
-  // The channel serves the nightly from here on: until its verify step passes, the record says so to every later cut
-  // and nightly publish, which would otherwise find it the channel's latest and report nothing new.
-  // Notes that no longer read are recorded as none, so the record is written whatever happens and the nightly, whose
-  // manifest signs notes, stays not verified.
-  let notesSha256: string | null = null
-  let notesUnread: string | undefined
-  if (request.notes !== undefined) {
-    try {
-      notesSha256 = sha256(readFileSync(request.notes))
-    } catch (error) {
-      notesUnread = `${request.notes} no longer reads (${error instanceof Error ? error.message : String(error)})`
-    }
-  }
+  const before = channelState(request.channel, request.version)
   try {
     markUnverified(request.state, { version: request.version, commit: resolved, notesSha256, at: new Date(deps.now()).toISOString() })
   } catch (error) {
-    return failed(`${request.version} is in the channel, but the record that it is not verified yet could not be written to ${unverifiedPath(request.state)} (${error instanceof Error ? error.message : String(error)})`, 'do not serve the channel; inspect it and the log, and cut no later nightly until this one is verified')
+    return failed(`the record that ${request.version} is not verified yet could not be written to ${record} (${error instanceof Error ? error.message : String(error)}); nothing was signed, and the channel still serves what it served`, `make ${dirname(record)} writable, then run again`)
   }
-  if (notesUnread !== undefined) return failed(`${notesUnread}; ${request.version} is already in the channel folder, recorded as not verified in ${unverifiedPath(request.state)}`, 'do not serve the channel; inspect it and the log')
+  const signed = await command(tsx, nightlyReleaseArgs(checked))
+  if (signed.status !== 0) {
+    const logged = `read ${logFile}. If the entry reached the log (a checkpoint wait timed out), run log-release.ts with the same endpoints rather than submitting again`
+    if (!sameChannel(before, channelState(request.channel, request.version))) {
+      return failed(`signing or logging failed after the channel changed, so ${request.version} may be in the channel folder; it is recorded as not verified in ${record}`, `${logged}; then run cut-nightly.ts --reverify --version ${request.version}, and do not serve the channel until it passes`)
+    }
+    try {
+      clearUnverified(request.state)
+    } catch (error) {
+      return failed(`signing or logging failed and the channel still serves what it served, but ${record} could not be removed (${error instanceof Error ? error.message : String(error)})`, `check the channel by hand: once it holds no ${request.version}, the owner may delete ${record}`)
+    }
+    return failed('signing or logging failed; the channel still serves what it served', `${logged}; otherwise run again at ${resolved} with --closures-from ${builtClosureDirectory(request)}, which signs the closure this command built and stamped`)
+  }
+  done(started)
 
   started = begin('verify')
   let verified: VerifiedChannel
   try {
-    verified = verifyNightly(request, deps.now(), notesSha256)
+    verified = verifyNightly(request, deps.now(), { commit: resolved, notesSha256 })
   } catch (error) {
-    return failed(`${error instanceof Error ? error.message : String(error)}; ${request.version} is already in the channel folder, recorded as not verified in ${unverifiedPath(request.state)}`, 'do not serve the channel; inspect it and the log, then run cut-nightly.ts --reverify')
+    return failed(`${error instanceof Error ? error.message : String(error)}; ${request.version} is already in the channel folder, recorded as not verified in ${record}`, 'do not serve the channel; inspect it and the log, then run cut-nightly.ts --reverify')
   }
   try {
     clearUnverified(request.state)
   } catch (error) {
-    return failed(`${request.version} verified, but ${unverifiedPath(request.state)} could not be removed (${error instanceof Error ? error.message : String(error)})`, `run cut-nightly.ts --reverify --version ${request.version}, which removes it once the nightly verifies`)
+    return failed(`${request.version} verified, but ${record} could not be removed (${error instanceof Error ? error.message : String(error)})`, `run cut-nightly.ts --reverify --version ${request.version}, which removes it once the nightly verifies`)
   }
   done(started, ` (timestamp ${String(verified.timestampVersion)}${verified.notes === undefined ? ', no notes' : ', signed notes'}; also in the channel: ${verified.others.join(', ') || 'nothing'})`)
   printHandOff(request, say)
@@ -914,17 +955,56 @@ function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
+/** What a signing changes in the channel folder: the nightly's release directory and the served timestamp. */
+interface ChannelState {
+  /** Whether the nightly's release directory exists. */
+  readonly release: boolean
+  /** The SHA-256 of `timestamp.json`, or `null` when there is none. */
+  readonly timestamp: string | null
+}
+
 /**
- * Verify a nightly the channel serves as a client does, with the checks the cut adds: the manifest signs exactly the
- * notes the nightly was given, and the nightly before it is still in the channel.
+ * Read what a signing changes in the channel folder.
+ * @param channel - the channel folder.
+ * @param version - the nightly being signed.
+ * @returns the state; a timestamp that cannot be read counts as one that changed.
+ */
+function channelState(channel: string, version: string): ChannelState {
+  const timestamp = join(channel, 'timestamp.json')
+  let digest: string | null
+  try {
+    digest = existsSync(timestamp) ? sha256(readFileSync(timestamp)) : null
+  } catch {
+    digest = 'unreadable'
+  }
+  return { release: existsSync(join(channel, 'releases', 'download', `v${version}`)), timestamp: digest }
+}
+
+/**
+ * Whether a signing left the channel folder as it was.
+ * @param before - the state before it.
+ * @param after - the state after it.
+ * @returns true when neither the release directory nor the timestamp changed.
+ */
+function sameChannel(before: ChannelState, after: ChannelState): boolean {
+  return before.timestamp !== 'unreadable' && after.timestamp !== 'unreadable' && before.release === after.release && before.timestamp === after.timestamp
+}
+
+/**
+ * Verify a nightly the channel serves as a client does, with the checks the cut adds: the manifest signs the commit the
+ * cut checked and exactly the notes the nightly was given, and the nightly before it is still in the channel.
  * @param request - the channel, the nightly and the root chain.
  * @param now - the time, in milliseconds.
- * @param notesSha256 - the SHA-256 of the notes the nightly was given, or `null` for none.
+ * @param expected - what the cut recorded before signing.
+ * @param expected.commit - the commit the cut checked.
+ * @param expected.notesSha256 - the SHA-256 of the notes the nightly was given, or `null` for none.
  * @returns what the channel's verification found.
  * @throws Error naming the first check that failed.
  */
-function verifyNightly(request: Pick<NightlyRequest, 'channel' | 'version' | 'number' | 'roots'>, now: number, notesSha256: string | null): VerifiedChannel {
+function verifyNightly(request: Pick<NightlyRequest, 'channel' | 'version' | 'number' | 'roots'>, now: number, expected: Pick<UnverifiedNightly, 'commit' | 'notesSha256'>): VerifiedChannel {
+  const { notesSha256 } = expected
   const verified = verifyChannel(request.channel, request.version, Math.floor(now / 1000), request.roots)
+  if (verified.commit !== expected.commit) throw new Error(`the manifest signs commit ${verified.commit}, not ${expected.commit}, the commit the cut checked`)
   if ((verified.notes === undefined ? null : sha256(verified.notes)) !== notesSha256) throw new Error('the manifest does not sign the notes this nightly was given, and nothing else')
   const previous = `1.0.0-nightly.${String(request.number - 1)}`
   if (request.number > 1 && !verified.others.includes(previous)) throw new Error(`${previous} is no longer in the channel`)
@@ -976,15 +1056,16 @@ export function reverifyNightly(request: ReverifyRequest, deps: Pick<NightlyDeps
   try {
     record = readUnverified(request.state)
   } catch (error) {
-    return stopped(`${unverifiedPath(request.state)} does not read (${error instanceof Error ? error.message : String(error)})`, 'inspect it, the channel and the log')
+    const refused = unreadableRecordRefusal(request.state, error)
+    return stopped(refused.reason, refused.next)
   }
   if (record === undefined) return stopped(`no nightly is recorded as not verified beside ${request.state}`, 'check --state; a cut whose verify step passed leaves no record')
   if (record.version !== request.version) return stopped(`${unverifiedPath(request.state)} records ${record.version}, not ${request.version}`, `pass --version ${record.version}`)
   let verified: VerifiedChannel
   try {
-    verified = verifyNightly(request, deps.now(), record.notesSha256)
+    verified = verifyNightly(request, deps.now(), record)
   } catch (error) {
-    return stopped(`${error instanceof Error ? error.message : String(error)}; ${request.version} stays recorded as not verified`, 'do not serve the channel; inspect it and the log')
+    return stopped(`${error instanceof Error ? error.message : String(error)}; ${request.version} stays recorded as not verified`, `do not serve the channel; inspect it and the log. If the channel holds no ${request.version} at all, a cut stopped before its signing put it there: check the channel by hand, and then the owner may delete ${unverifiedPath(request.state)}`)
   }
   try {
     clearUnverified(request.state)

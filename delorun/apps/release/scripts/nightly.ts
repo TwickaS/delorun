@@ -40,9 +40,10 @@
  * cut's own default never applies through this command. Publishing signs the closure the build account built: the
  * stamp check catches a hand-off of another commit or version, not a build account that lies.
  *
- * While the cut's record of a nightly whose verify step did not pass exists beside `--state` (`<state>.unverified.json`,
- * written by `cut-nightly.ts` between signing and verifying), publish refuses before it opens the hand-off, naming that
- * nightly and `cut-nightly.ts --reverify`, and never reports nothing new.
+ * While the cut's record of a nightly whose verify step has not passed exists beside `--state` (`<state>.unverified.json`,
+ * written by `cut-nightly.ts` before it signs and removed once the verify step passes), publish refuses before it opens
+ * the hand-off, naming that nightly and `cut-nightly.ts --reverify`, and never reports nothing new. Like every refusal,
+ * it still re-signs a due timestamp, so the channel does not expire while the owner looks.
  *
  * Whenever publish signs nothing new, because nothing is new or because it refused after the signer check and the lock,
  * it re-signs the channel's timestamp (`resignChannel`, with `--keys`'s `timestamp.pem`) once the timestamp is
@@ -74,7 +75,7 @@ import { z } from 'zod'
 import { readRecipe } from '../src/closure/config.ts'
 import { createRecord, processRuns, readRecord, recordedProcess } from '../src/closure/build-root.ts'
 import { releaseDirectory } from '../src/local/release.ts'
-import { buildNightlyClosure, builtClosureDirectory, closuresFromRefusal, closureStampPath, knownVersions, nextNightly, nightlyNumber, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, readUnverified, startRefusal, unverifiedPath, unverifiedRefusal, type RefusedKey, type RefusedRoot } from './cut-nightly.ts'
+import { buildNightlyClosure, builtClosureDirectory, closuresFromRefusal, closureStampPath, knownVersions, nextNightly, nightlyNumber, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, readUnverified, startRefusal, unreadableRecordRefusal, unverifiedRefusal, type RefusedKey, type RefusedRoot } from './cut-nightly.ts'
 import { clearStaleStages, runLogged, type RunResult } from './cut-rc.ts'
 import { resignChannel, type ResignRequest } from './local-channel.ts'
 import { checkRunner, checkSigner, systemView, type AccountView, type Report } from './runner-isolation.ts'
@@ -845,6 +846,12 @@ export interface JobDeps {
 type Refuse = (reason: string, next: string) => 1
 
 /**
+ * What the build's nothing-new lines add. The build account cannot read the signer's record of a nightly not verified,
+ * which sits beside the signer state, and is kept from it on purpose, so the build says where that answer is.
+ */
+const UNVERIFIED_NOTE = 'unless the latest nightly is recorded as not verified beside the signer state: the publish phase then refuses, and its lines say so'
+
+/**
  * The refusal printer of a phase.
  * @param phase - the phase, which each line names.
  * @param say - prints one line.
@@ -1038,7 +1045,7 @@ async function buildLocked(request: BuildRequest, deps: JobDeps, refuse: Refuse)
   if (latest !== undefined) {
     if (latest.commit === commit || (await deps.git(['merge-base', '--is-ancestor', commit, latest.commit])).status === 0) {
       if (request.dryRun) {
-        say(`nightly build: nothing new: ${commit} is the newest commit that passed its checks, and ${latest.version} was built at ${latest.commit}; a run would hand off nothing new, and the publish phase would only re-sign the timestamp, once it is due`)
+        say(`nightly build: nothing new: ${commit} is the newest commit that passed its checks, and ${latest.version} was built at ${latest.commit}; a run would hand off nothing new, and the publish phase would only re-sign the timestamp, once it is due, ${UNVERIFIED_NOTE}`)
         return 0
       }
       return writeNothingNew(request, latest, deps, refuse)
@@ -1182,7 +1189,7 @@ function writeNothingNew(request: BuildRequest, latest: { readonly version: stri
   } catch (error) {
     return refuse(`the hand-off could not be written (${message(error)})`, 'check --handoff, then run again')
   }
-  deps.say(`nightly build: nothing new since ${latest.version} at ${latest.commit}; the hand-off asks the publish phase only to re-sign the timestamp, once it is due`)
+  deps.say(`nightly build: nothing new since ${latest.version} at ${latest.commit}; the hand-off asks the publish phase only to re-sign the timestamp, once it is due, ${UNVERIFIED_NOTE}`)
   return 0
 }
 
@@ -1235,7 +1242,8 @@ async function publishLocked(request: PublishRequest, signer: number, deps: JobD
   try {
     unverified = readUnverified(request.state)
   } catch (error) {
-    return keepTimestamp(request, latest, refuse(`the record of a nightly not yet verified, ${unverifiedPath(request.state)}, does not read (${message(error)})`, 'inspect it, the channel and the log: it names a nightly the channel serves whose verify step did not pass'), deps, refuse)
+    const refused = unreadableRecordRefusal(request.state, error)
+    return keepTimestamp(request, latest, refuse(refused.reason, refused.next), deps, refuse)
   }
   if (unverified !== undefined) {
     const refused = unverifiedRefusal(unverified, request)
