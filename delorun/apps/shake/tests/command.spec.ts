@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import { SCENARIOS } from '../scenarios/index.ts'
+import { checkScenarioList, parseShakeArgs, selectScenarios, ShakeUsageError } from '../src/options.ts'
+import { exitCode, REPORT_SCHEMA, summaryLines, type ScenarioOutcome, type ShakeReport } from '../src/report.ts'
+import { scenario, text, type Scenario } from '../src/scenario.ts'
+import { listedChats } from '../src/studio.ts'
+
+const declared = (id: string, sets: Scenario['sets']): Scenario => scenario({ id, title: id, sets, prompts: 0, model: [], run: async () => {} })
+
+const outcome = (id: string, passed: boolean): ScenarioOutcome => ({
+  id,
+  title: id,
+  outcome: passed ? 'passed' : 'failed',
+  ...passed ? {} : { failure: { step: 'restart', message: 'boom' } },
+  pending: [],
+  prompts: { declared: 0 },
+  model: { turnRequests: 1, unscripted: 0 },
+  milliseconds: 1500,
+})
+
+const report = (scenarios: readonly ScenarioOutcome[]): ShakeReport => ({ schema: REPORT_SCHEMA, commit: 'c', startedAt: 't', sets: ['pr'], scenarios })
+
+describe('the shake command line', () => {
+  it('runs the pr set when no set is named', () => {
+    expect(parseShakeArgs([])).toEqual({ sets: ['pr'], keep: false, list: false, prepare: false })
+  })
+
+  it('takes sets and ids comma-separated or repeated', () => {
+    expect(parseShakeArgs(['--set', 'pr,nightly', '--set', 'restart-keeps-chats', '--keep', '--report', 'out.json']))
+      .toEqual({ sets: ['pr', 'nightly', 'restart-keeps-chats'], keep: true, report: 'out.json', list: false, prepare: false })
+  })
+
+  it('refuses an unknown option and a positional argument', () => {
+    expect(() => parseShakeArgs(['--sets', 'pr'])).toThrow(ShakeUsageError)
+    expect(() => parseShakeArgs(['pr'])).toThrow(ShakeUsageError)
+    expect(() => parseShakeArgs(['--set', ','])).toThrow('--set names nothing')
+  })
+
+  it('says which issue builds the channel options', () => {
+    expect(() => parseShakeArgs(['--channel', 'dir'])).toThrow(/#319/u)
+    expect(() => parseShakeArgs(['--launcher=x.tgz'])).toThrow(/#319/u)
+  })
+})
+
+describe('selecting scenarios', () => {
+  const list = [declared('a-one', ['pr', 'nightly']), declared('b-two', ['nightly']), declared('c-three', ['release'])]
+
+  it('selects by set and by id, in list order, each once', () => {
+    expect(selectScenarios(['nightly'], list).map(item => item.id)).toEqual(['a-one', 'b-two'])
+    expect(selectScenarios(['c-three', 'pr', 'a-one'], list).map(item => item.id)).toEqual(['a-one', 'c-three'])
+  })
+
+  it('refuses a value that is neither a set nor an id, and an empty selection', () => {
+    expect(() => selectScenarios(['nope'], list)).toThrow(/neither a set/u)
+    expect(() => selectScenarios(['release'], list.slice(0, 2))).toThrow(/no scenario is in release/u)
+  })
+
+  it('refuses two scenarios with one id', () => {
+    expect(() => checkScenarioList([list[0]!, declared('a-one', ['pr'])])).toThrow(/two scenarios have the id a-one/u)
+  })
+
+  it('has restart-keeps-chats in the pr set', () => {
+    expect(selectScenarios(['pr'], SCENARIOS).map(item => item.id)).toContain('restart-keeps-chats')
+  })
+})
+
+describe('declaring a scenario', () => {
+  it('refuses an id that is not kebab-case, no set, and a prompt count that is not whole', () => {
+    expect(() => declared('Bad_Id', ['pr'])).toThrow(/kebab-case/u)
+    expect(() => declared('no-set', [])).toThrow(/names no set/u)
+    expect(() => scenario({ id: 'half', title: 'h', sets: ['pr'], prompts: 0.5, model: [], run: async () => {} })).toThrow(/whole number/u)
+  })
+
+  it('writes a text reply from its chunks', () => {
+    expect(text('a', 'b')).toEqual({ kind: 'text', chunks: ['a', 'b'] })
+    expect(() => text()).toThrow(/at least one chunk/u)
+  })
+})
+
+describe('the report', () => {
+  it('exits 0 only when scenarios ran and all passed', () => {
+    expect(exitCode(report([outcome('a', true)]))).toBe(0)
+    expect(exitCode(report([outcome('a', true), outcome('b', false)]))).toBe(1)
+    expect(exitCode(report([]))).toBe(1)
+  })
+
+  it('prints each scenario, the failing step and the pending steps', () => {
+    const lines = summaryLines(report([outcome('a', true), { ...outcome('b', false), pending: ['stage 4 builds the prompt'] }]))
+    expect(lines).toEqual([
+      'pass a (1.5 s): a',
+      'FAIL b (1.5 s): b',
+      '  at step "restart": boom',
+      '  pending: stage 4 builds the prompt',
+      'shake: 1 passed, 1 failed',
+    ])
+  })
+})
+
+describe('the studio chat list', () => {
+  it('reads the chat ids of a session/list value', () => {
+    expect(listedChats({ items: [{ sessionId: 's1' }, { sessionId: 's2' }] })).toEqual(['s1', 's2'])
+    expect(() => listedChats({})).toThrow(/no items/u)
+  })
+})

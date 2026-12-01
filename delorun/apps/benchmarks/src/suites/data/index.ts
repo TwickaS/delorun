@@ -17,7 +17,7 @@ import { expectSuccess, run, type Finished } from '@delorun/shake/harness/proces
 import { Samples, type ScenarioResult, type Skipped, type SuiteResult } from '../../harness/result.ts'
 import type { BenchRoot } from '@delorun/shake/harness/roots'
 import type { Suite, SuiteContext } from '../../harness/suite.ts'
-import { startForLink } from '../start/index.ts'
+import { startForLink } from '@delorun/shake/fixtures/home'
 
 /** The suite's items. */
 export const DATA_ITEMS: Readonly<Record<string, string>> = {
