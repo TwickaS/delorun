@@ -1,0 +1,95 @@
+diff --git a/packages/fs/fs-local/src/fsio.ts b/packages/fs/fs-local/src/fsio.ts
+index 3e43fad760..e5bea87f4b 100644
+--- a/packages/fs/fs-local/src/fsio.ts
++++ b/packages/fs/fs-local/src/fsio.ts
+@@ -322,9 +322,10 @@ async function readDirectoryEntries(target: LocalTarget): Promise<Dirent[]> {
+  * never read. A link that resolves through itself (`ELOOP`) is left out.
+  * @param target - the resolved directory to list; a missing or non-directory target throws.
+  * @param signal - aborts the listing, checked between children (`FS_ABORTED`).
++ * @param includeHidden - whether children whose name starts with `.` are listed; they are left out by default.
+  * @returns one entry per direct child, sorted by name.
+  */
+-export async function listDirectory(target: LocalTarget, signal?: AbortSignal): Promise<LocalDirEntry[]> {
++export async function listDirectory(target: LocalTarget, signal?: AbortSignal, includeHidden = false): Promise<LocalDirEntry[]> {
+   throwIfAborted(signal, 'list')
+   let info: PathInfo | null
+   try {
+@@ -347,6 +348,7 @@ export async function listDirectory(target: LocalTarget, signal?: AbortSignal):
+   const result: LocalDirEntry[] = []
+   for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
+     throwIfAborted(signal, 'list')
++    if (!includeHidden && entry.name.startsWith('.')) continue
+     try {
+       const childTarget = await resolveListedChildTarget(target, entry.name)
+       const childInfo = await probe(childTarget.targetKey)
+diff --git a/packages/fs/fs-local/src/index.ts b/packages/fs/fs-local/src/index.ts
+index e9ee2b8395..d13c61aea5 100644
+--- a/packages/fs/fs-local/src/index.ts
++++ b/packages/fs/fs-local/src/index.ts
+@@ -56,6 +56,8 @@ export interface Config {
+    * runtime's safe allocation/decode maximum. Defaults to 10 MiB.
+    */
+   diffBasisMaxBytes?: number
++  /** Whether directory listings include entries whose name starts with `.`. Defaults to `false`. */
++  showHidden?: boolean
+ }
+ 
+ type ResolvedConfig = Required<Config>
+@@ -98,6 +100,7 @@ export class LocalFileSystem extends FileSystem {
+   static Config: z<Config> = z.object({
+     cwd: z.string().default(process.cwd()),
+     diffBasisMaxBytes: z.number().default(DEFAULT_DIFF_BASIS_MAX_BYTES),
++    showHidden: z.boolean().default(false),
+   })
+ 
+   /** Validated config (schemastery applied the defaults before construction). */
+@@ -203,7 +206,7 @@ export class LocalFileSystem extends FileSystem {
+   }
+ 
+   override async listDir(target: FsTarget, signal?: AbortSignal): Promise<FsDirEntry[]> {
+-    const entries = await listDirectory({ displayPath: target.displayPath, targetKey: target.targetKey }, signal)
++    const entries = await listDirectory({ displayPath: target.displayPath, targetKey: target.targetKey }, signal, this.config.showHidden)
+     return entries.map(entry => ({
+       name: entry.name,
+       type: entry.type,
+diff --git a/packages/fs/fs-local/tests/carry-h20.spec.ts b/packages/fs/fs-local/tests/carry-h20.spec.ts
+new file mode 100644
+index 0000000000..3035ff52af
+--- /dev/null
++++ b/packages/fs/fs-local/tests/carry-h20.spec.ts
+@@ -0,0 +1,35 @@
++/** Directory listings leave out dotfiles unless the config asks for them. */
++import { mkdtemp, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, beforeEach, describe, expect, it } from 'vitest'
++import { LocalFileSystem } from '@deepseek-ai/dsh-fs-local'
++import { listDirectory, resolveLocalTarget } from '@deepseek-ai/dsh-fs-local/src/fsio.ts'
++
++let root: string
++
++beforeEach(async () => {
++  root = await mkdtemp(join(tmpdir(), 'carry-h20-'))
++  await writeFile(join(root, '.env'), 'x')
++  await writeFile(join(root, 'readme.md'), 'x')
++})
++
++afterEach(async () => {
++  await rm(root, { recursive: true, force: true })
++})
++
++describe('hidden entries', () => {
++  it('are left out of a listing by default', async () => {
++    const names = (await listDirectory(await resolveLocalTarget(root, '.'))).map(entry => entry.name)
++    expect(names).toEqual(['readme.md'])
++  })
++
++  it('are listed when asked for', async () => {
++    const names = (await listDirectory(await resolveLocalTarget(root, '.'), undefined, true)).map(entry => entry.name)
++    expect(names).toEqual(['.env', 'readme.md'])
++  })
++
++  it('are off by default in the backend config', () => {
++    expect(LocalFileSystem.Config({}).showHidden).toBe(false)
++  })
++})

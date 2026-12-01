@@ -1,0 +1,63 @@
+diff --git a/packages/fs/fs-local/src/fsio.ts b/packages/fs/fs-local/src/fsio.ts
+index 3e43fad760..51c2862c3c 100644
+--- a/packages/fs/fs-local/src/fsio.ts
++++ b/packages/fs/fs-local/src/fsio.ts
+@@ -317,12 +317,12 @@ async function readDirectoryEntries(target: LocalTarget): Promise<Dirent[]> {
+ }
+ 
+ /**
+- * List direct children of a directory in stable name order. Each child includes
++ * List direct children of a directory, directories first, each group in stable name order. Each child includes
+  * a resolved target plus stat metadata when still available; file contents are
+  * never read. A link that resolves through itself (`ELOOP`) is left out.
+  * @param target - the resolved directory to list; a missing or non-directory target throws.
+  * @param signal - aborts the listing, checked between children (`FS_ABORTED`).
+- * @returns one entry per direct child, sorted by name.
++ * @returns one entry per direct child: the directories (links to one included) sorted by name, then the rest by name.
+  */
+ export async function listDirectory(target: LocalTarget, signal?: AbortSignal): Promise<LocalDirEntry[]> {
+   throwIfAborted(signal, 'list')
+@@ -364,7 +364,8 @@ export async function listDirectory(target: LocalTarget, signal?: AbortSignal):
+     }
+     throwIfAborted(signal, 'list')
+   }
+-  return result
++  // The sort is stable, so each group keeps the name order above.
++  return result.sort((left, right) => Number(right.type === 'directory') - Number(left.type === 'directory'))
+ }
+ 
+ // --- Reading ---
+diff --git a/packages/fs/fs-local/tests/carry-h07.spec.ts b/packages/fs/fs-local/tests/carry-h07.spec.ts
+new file mode 100644
+index 0000000000..0e59a5be5d
+--- /dev/null
++++ b/packages/fs/fs-local/tests/carry-h07.spec.ts
+@@ -0,0 +1,28 @@
++/** A directory listing shows the directories first, then the files, each group by name. */
++import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, beforeEach, describe, expect, it } from 'vitest'
++import { listDirectory, resolveLocalTarget } from '@deepseek-ai/dsh-fs-local/src/fsio.ts'
++
++let root: string
++
++beforeEach(async () => {
++  root = await mkdtemp(join(tmpdir(), 'carry-h07-'))
++})
++
++afterEach(async () => {
++  await rm(root, { recursive: true, force: true })
++})
++
++describe('listDirectory', () => {
++  it('lists directories before files, each group sorted by name', async () => {
++    await writeFile(join(root, 'a.txt'), 'a')
++    await writeFile(join(root, 'c.txt'), 'c')
++    await mkdir(join(root, 'b-dir'))
++    await mkdir(join(root, 'd-dir'))
++    const target = await resolveLocalTarget(root, '.')
++    const names = (await listDirectory(target)).map(entry => entry.name)
++    expect(names).toEqual(['b-dir', 'd-dir', 'a.txt', 'c.txt'])
++  })
++})

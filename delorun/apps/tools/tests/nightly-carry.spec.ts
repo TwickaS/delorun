@@ -1,0 +1,221 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { CORPORA, carryNight, dailyPoints, findRedo, parseArgs, readCorpora, readState, type Change, type CheckRunner } from '../src/carry/nightly.ts'
+
+let root: string
+let source: string
+let corpus: string
+let state: string
+
+/** Run git in the fixture's source repository at a fixed commit date. */
+function git(args: readonly string[], date = '2026-11-15T10:00:00Z', cwd = source): string {
+  return execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args], {
+    cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+  }).trim()
+}
+
+/** Ten numbered lines, with some replaced. */
+function lines(replace: Record<number, string> = {}): string {
+  return Array.from({ length: 10 }, (_, index) => replace[index + 1] ?? `line ${index + 1}`).join('\n') + '\n'
+}
+
+/** Commit the whole file on `main` at a date, as `lines(replace)`, and return the commit. */
+function upstream(replace: Record<number, string>, date: string): string {
+  writeFileSync(join(source, 'pkg/src/a.ts'), lines(replace))
+  git(['commit', '--quiet', '-am', `upstream ${date}`], date)
+  return git(['rev-parse', 'HEAD'])
+}
+
+/** Write a change into the corpus: its edit of one line and its check file, as a patch against the base. */
+function change(id: string, line: number, base: string): void {
+  git(['checkout', '--quiet', '-b', `change-${id}`, base])
+  const text = readFileSync(join(source, 'pkg/src/a.ts'), 'utf8').split('\n')
+  text[line - 1] = `edited by ${id}`
+  writeFileSync(join(source, 'pkg/src/a.ts'), text.join('\n'))
+  mkdirSync(join(source, 'pkg/tests'), { recursive: true })
+  writeFileSync(join(source, `pkg/tests/carry-${id}.spec.ts`), `// check ${id}\n`)
+  git(['add', '-A'])
+  mkdirSync(join(corpus, id), { recursive: true })
+  writeFileSync(join(corpus, id, 'change.patch'), `${git(['diff', '--cached', '--binary'])}\n`)
+  git(['reset', '--quiet', '--hard'])
+  git(['checkout', '--quiet', 'main'])
+  git(['branch', '--quiet', '-D', `change-${id}`])
+}
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), 'nightly-carry-'))
+  source = join(root, 'source')
+  corpus = join(root, 'corpus')
+  state = join(root, 'state')
+  mkdirSync(join(source, 'pkg/src'), { recursive: true })
+  mkdirSync(corpus)
+  git(['init', '--quiet', '--initial-branch=main'])
+  writeFileSync(join(source, 'pkg/src/a.ts'), lines())
+  git(['add', '-A'])
+  git(['commit', '--quiet', '-m', 'base'])
+  const base = git(['rev-parse', 'HEAD'])
+  writeFileSync(join(corpus, 'base'), `${base}\n`)
+  change('x', 2, base)
+  change('y', 9, base)
+})
+
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true })
+})
+
+const night = (to: string, date: string, checks?: { clone: string, runner: CheckRunner }) =>
+  carryNight({ source, to, state, date, changes: readCorpora([corpus]), ...checks === undefined ? {} : { checks } })
+
+describe('dailyPoints', () => {
+  it('takes each day\'s head at 14:00 UTC, then the night\'s commit', () => {
+    const base = git(['rev-parse', 'HEAD'])
+    const first = upstream({ 5: 'a' }, '2026-11-16T09:00:00Z')
+    upstream({ 6: 'b' }, '2026-11-16T15:00:00Z')
+    const third = upstream({ 7: 'c' }, '2026-11-18T09:00:00Z')
+    const last = upstream({ 8: 'd' }, '2026-11-18T20:00:00Z')
+    // 11-16 14:00 is `first`; 11-17 14:00 is the 15:00 commit of the 16th; 11-18 14:00 is `third`; then the end.
+    expect(dailyPoints(source, base, last)).toEqual([first, git(['rev-parse', 'HEAD~2']), third, last])
+  })
+
+  it('is empty when nothing is new', () => {
+    const head = git(['rev-parse', 'HEAD'])
+    expect(dailyPoints(source, head, head)).toEqual([])
+  })
+})
+
+describe('carryNight', () => {
+  it('carries clean changes and holds a conflicting one for a redo', () => {
+    const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
+    const day2 = upstream({ 2: 'upstream rewrote line 2' }, '2026-11-17T10:00:00Z')
+    const report = night(day2, '2026-11-17')
+    expect(report.updates.map(update => update.point)).toEqual([day1, day2])
+    expect(report.updates[0]?.carries.map(carry => carry.outcome)).toEqual(['clean', 'clean'])
+    expect(report.updates[1]?.carries.map(carry => [carry.id, carry.outcome])).toEqual([['x', 'conflict'], ['y', 'clean']])
+    expect(report.clean).toBe(1)
+    expect(report.redoNeeded).toEqual([{ id: 'x', target: day2, reason: 'conflict' }])
+    expect(report.updatesWithoutHand).toEqual({ count: 1, of: 2 })
+    expect(report.line).toBe(`nightly carry ${day2.slice(0, 10)}: clean 1/2, new conflicts 1, redo needed 1, updates without hand resolution 1/2 (tonight 1/2)`)
+    const x = readState(state).changes.x
+    expect(x).toMatchObject({ status: 'redo-needed', point: day1, target: day2 })
+    expect(existsSync(join(state, 'reports', '2026-11-17.json'))).toBe(true)
+  })
+
+  it('keeps holding a change with no redo, and applies a stored redo on a later night', () => {
+    upstream({ 2: 'upstream rewrote line 2' }, '2026-11-16T10:00:00Z')
+    const target = git(['rev-parse', 'HEAD'])
+    night(target, '2026-11-16')
+    const day2 = upstream({ 2: 'upstream rewrote line 2', 7: 'upstream 7' }, '2026-11-17T10:00:00Z')
+    const held = night(day2, '2026-11-17')
+    expect(held.updates[0]?.carries.find(carry => carry.id === 'x')?.outcome).toBe('held')
+    expect(held.redoNeeded.map(entry => entry.target)).toEqual([day2])
+
+    // The redo is made against the commit the report names, from the request alone, with the check file.
+    git(['checkout', '--quiet', '--detach', day2])
+    writeFileSync(join(source, 'pkg/src/a.ts'), lines({ 2: 'upstream rewrote line 2, edited by x', 7: 'upstream 7' }))
+    mkdirSync(join(source, 'pkg/tests'), { recursive: true })
+    writeFileSync(join(source, 'pkg/tests/carry-x.spec.ts'), '// check x\n')
+    git(['add', '-A'])
+    mkdirSync(join(state, 'redo', 'x'), { recursive: true })
+    writeFileSync(join(state, 'redo', 'x', `${day2.slice(0, 12)}.patch`), `${git(['diff', '--cached', '--binary'])}\n`)
+    git(['reset', '--quiet', '--hard'])
+    git(['checkout', '--quiet', 'main'])
+
+    const day3 = upstream({ 2: 'upstream rewrote line 2', 7: 'upstream 7', 9: 'upstream 9' }, '2026-11-18T10:00:00Z')
+    const redone = night(day3, '2026-11-18')
+    // y's own line 9 now conflicts; x is redone at day2 and carried onto day3.
+    expect(redone.updates[0]?.carries.map(carry => [carry.id, carry.outcome])).toEqual([['x', 'redone'], ['y', 'conflict']])
+    expect(readState(state).changes.x).toMatchObject({ status: 'clean', point: day3 })
+    expect(readState(state).nights.map(record => [record.updates, record.updatesNeedingHand])).toEqual([[1, 1], [1, 1], [1, 1]])
+  })
+
+  it('holds a change whose check fails at the night\'s commit where it stood before the night', () => {
+    const base = git(['rev-parse', 'HEAD'])
+    const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
+    const clone = join(root, 'clone')
+    execFileSync('git', ['clone', '--quiet', source, clone])
+    const seen: string[] = []
+    const runner: CheckRunner = (dir, spec) => {
+      seen.push(spec)
+      expect(readFileSync(join(dir, 'pkg/src/a.ts'), 'utf8')).toContain('upstream 5')
+      return spec.endsWith('carry-y.spec.ts') ? { pass: false, detail: ['Tests  1 failed (1)'] } : { pass: true, detail: [] }
+    }
+    const report = night(day1, '2026-11-16', { clone, runner })
+    expect(seen).toEqual(['pkg/tests/carry-x.spec.ts', 'pkg/tests/carry-y.spec.ts'])
+    expect(report.updates[0]?.carries.map(carry => carry.outcome)).toEqual(['clean', 'check-failed'])
+    expect(report.redoNeeded).toEqual([{ id: 'y', target: day1, reason: 'check' }])
+    expect(readState(state).changes.y).toMatchObject({ status: 'redo-needed', point: base })
+    // The check clone is left at the night's commit, without the changes.
+    expect(readFileSync(join(clone, 'pkg/src/a.ts'), 'utf8')).toBe(lines({ 5: 'upstream 5' }))
+    expect(existsSync(join(clone, 'pkg/tests/carry-y.spec.ts'))).toBe(false)
+  })
+
+  it('hands the check clone a diff that ends in a blank context line intact', () => {
+    // The edited file sorts after the check, and its hunk ends at a blank line, so the diff's last line is one space.
+    mkdirSync(join(source, 'pkg/zz'), { recursive: true })
+    writeFileSync(join(source, 'pkg/zz/b.ts'), 'one\ntwo\nthree\nfour\nfive\n\n')
+    git(['add', '-A'])
+    git(['commit', '--quiet', '-m', 'second file'], '2026-11-15T11:00:00Z')
+    const base = git(['rev-parse', 'HEAD'])
+    writeFileSync(join(source, 'pkg/zz/b.ts'), 'one\ntwo\nTHREE\nfour\nfive\n\n')
+    mkdirSync(join(source, 'pkg/tests'), { recursive: true })
+    writeFileSync(join(source, 'pkg/tests/carry-w.spec.ts'), '// check w\n')
+    git(['add', '-A'])
+    const patch = execFileSync('git', ['diff', '--cached', '--binary'], { cwd: source, encoding: 'utf8' })
+    expect(patch.endsWith('\n \n')).toBe(true)
+    git(['reset', '--quiet', '--hard'])
+    expect(execFileSync('git', ['diff', '--cached'], { cwd: source, encoding: 'utf8' })).toBe('')
+    for (const id of ['x', 'y']) rmSync(join(corpus, id), { recursive: true })
+    mkdirSync(join(corpus, 'w'))
+    writeFileSync(join(corpus, 'w', 'change.patch'), patch)
+    writeFileSync(join(corpus, 'base'), `${base}\n`)
+    const day1 = upstream({ 1: 'upstream 1' }, '2026-11-16T10:00:00Z')
+    const clone = join(root, 'clone')
+    execFileSync('git', ['clone', '--quiet', source, clone])
+    const report = night(day1, '2026-11-16', { clone, runner: () => ({ pass: true, detail: [] }) })
+    expect(report.updates[0]?.carries).toEqual([{ id: 'w', point: day1, outcome: 'clean' }])
+  })
+
+  it('does nothing new when the night\'s commit is the last point', () => {
+    const day1 = upstream({ 5: 'a' }, '2026-11-16T10:00:00Z')
+    night(day1, '2026-11-16')
+    const again = night(day1, '2026-11-17')
+    expect(again.updates).toEqual([])
+    expect(again.clean).toBe(2)
+  })
+})
+
+describe('readCorpora and findRedo', () => {
+  it('refuses a change with no check', () => {
+    mkdirSync(join(corpus, 'z'))
+    writeFileSync(join(corpus, 'z', 'change.patch'), 'diff --git a/pkg/src/a.ts b/pkg/src/a.ts\n--- a/pkg/src/a.ts\n+++ b/pkg/src/a.ts\n')
+    expect(() => readCorpora([corpus])).toThrow(/z .*has no tests\/carry-<id>\.spec\.ts check/u)
+  })
+
+  it('matches a redo by an abbreviated commit of ten or more characters', () => {
+    const changeX = readCorpora([corpus]).find(entry => entry.id === 'x') as Change
+    mkdirSync(join(corpus, 'x', 'redo'), { recursive: true })
+    writeFileSync(join(corpus, 'x', 'redo', '0123456789.patch'), '')
+    writeFileSync(join(corpus, 'x', 'redo', '01234.patch'), '')
+    expect(findRedo(state, changeX, '0123456789abcdef')).toBe(join(corpus, 'x', 'redo', '0123456789.patch'))
+    expect(findRedo(state, changeX, '01234fffffffffff')).toBeUndefined()
+  })
+
+  it('reads the shipped corpora: forty changes on one base, each with its check', () => {
+    const changes = readCorpora(CORPORA)
+    expect(changes).toHaveLength(40)
+    expect(new Set(changes.map(entry => entry.base))).toEqual(new Set(['e7fcb39157']))
+    expect(changes.every(entry => entry.spec.endsWith(`/tests/carry-${entry.id}.spec.ts`))).toBe(true)
+  })
+})
+
+describe('parseArgs', () => {
+  it('needs the source, the commit and the state', () => {
+    expect(parseArgs(['--source', 's', '--to', 't'])).toEqual({ error: '--source, --to and --state are required' })
+    expect(parseArgs(['--source', 's', '--to', 't', '--state', 'd', '--date', '2026-12-01'])).toEqual({ source: 's', to: 't', state: 'd', date: '2026-12-01' })
+    expect(parseArgs(['--bogus', 'x'])).toEqual({ error: 'unknown or incomplete option --bogus' })
+    expect(parseArgs(['--source', 's', '--to', 't', '--state', 'd', '--date', 'tonight'])).toEqual({ error: '--date must be YYYY-MM-DD' })
+  })
+})

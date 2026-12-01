@@ -1,0 +1,40 @@
+diff --git a/packages/llm/llm-deepseek/src/listing-config.ts b/packages/llm/llm-deepseek/src/listing-config.ts
+index d58ac00378..ac6b4d51d1 100644
+--- a/packages/llm/llm-deepseek/src/listing-config.ts
++++ b/packages/llm/llm-deepseek/src/listing-config.ts
+@@ -6,14 +6,14 @@ import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+ /** Default deadline of one model-listing request and of a first-use wait. */
+ export const DEFAULT_MODELS_TIMEOUT_MS = 5_000
+ /** Default interval between automatic listing refreshes after first use. */
+-export const DEFAULT_MODELS_MAX_AGE_MS = 600_000
++export const DEFAULT_MODELS_MAX_AGE_MS = 1_800_000
+ 
+ /** Listing fields of a route Config. */
+ export interface ModelListingConfig {
+   /** Deadline of one listing request, which also bounds a first-use wait (default five seconds). */
+   modelsTimeoutMs: Volatile<number>
+   /**
+-   * Listing refresh interval after first use; failures retry at the same interval (default ten minutes).
++   * Listing refresh interval after first use; failures retry at the same interval (default thirty minutes).
+    * Zero refreshes on each access and disables automatic refresh.
+    */
+   modelsMaxAgeMs: Volatile<number>
+diff --git a/packages/llm/llm-deepseek/tests/carry-n13.spec.ts b/packages/llm/llm-deepseek/tests/carry-n13.spec.ts
+new file mode 100644
+index 0000000000..87cc0c62b0
+--- /dev/null
++++ b/packages/llm/llm-deepseek/tests/carry-n13.spec.ts
+@@ -0,0 +1,13 @@
++import { describe, expect, it } from 'vitest'
++import { DEFAULT_MODELS_MAX_AGE_MS, resolveListingTiming } from '@deepseek-ai/dsh-llm-deepseek'
++
++describe('model listing refresh interval', () => {
++  it('defaults to thirty minutes', () => {
++    expect(DEFAULT_MODELS_MAX_AGE_MS).toBe(30 * 60 * 1000)
++    expect(resolveListingTiming({}, 'llm-deepseek').maxAgeMs).toBe(30 * 60 * 1000)
++  })
++
++  it('keeps an explicit interval', () => {
++    expect(resolveListingTiming({ modelsMaxAgeMs: 60_000 }, 'llm-deepseek').maxAgeMs).toBe(60_000)
++  })
++})

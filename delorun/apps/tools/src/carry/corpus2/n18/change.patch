@@ -1,0 +1,154 @@
+diff --git a/packages/lsp/tool-lsp/src/index.ts b/packages/lsp/tool-lsp/src/index.ts
+index 3a3314a44e..f4c1e4a43e 100644
+--- a/packages/lsp/tool-lsp/src/index.ts
++++ b/packages/lsp/tool-lsp/src/index.ts
+@@ -54,7 +54,7 @@ export const LSP_PROMPT_TEXT =
+ 
+ /** Plugin configuration: result caps and the timeout budget. */
+ export interface Config {
+-  /** Largest number of rendered locations before an omission marker (default 100). */
++  /** Largest number of rendered locations before an omission marker (default 100); a call's `max_locations` may lower it. */
+   maxLocations?: number
+   /** Largest complete rendered result in characters, including truncation metadata (default 16000). */
+   maxResultChars?: number
+@@ -119,6 +119,7 @@ export function apply(ctx: Context, config: Config): void {
+       file_path: { type: 'string', required: true, description: 'The source file to query, relative to the workspace or absolute.' },
+       line: { type: 'number', required: true, description: 'One-based line of the cursor.' },
+       character: { type: 'number', required: true, description: 'One-based UTF-16 column of the cursor.' },
++      max_locations: { type: 'number', description: 'Most locations to list for this call; the configured cap still applies.' },
+     },
+     output: {
+       schema: {
+@@ -166,10 +167,10 @@ export function apply(ctx: Context, config: Config): void {
+           },
+         ],
+       },
+-      render: (_args, value) => {
++      render: (args, value) => {
+         switch (value.kind) {
+           case 'locations':
+-            return [{ type: 'text', text: formatLocations(value.locations, value.resolvedWorkspaceUri, resolved.maxLocations, resolved.maxResultChars) }]
++            return [{ type: 'text', text: formatLocations(value.locations, value.resolvedWorkspaceUri, Math.min(args.max_locations ?? resolved.maxLocations, resolved.maxLocations), resolved.maxResultChars) }]
+           case 'hover':
+             return [{ type: 'text', text: formatHover(value.hover, resolved.maxResultChars) }]
+           /* v8 ignore next -- exhaustive over the output schema's closed union; unreachable. */
+diff --git a/packages/lsp/tool-lsp/src/render.ts b/packages/lsp/tool-lsp/src/render.ts
+index 59fd8b273b..ab36092a5e 100644
+--- a/packages/lsp/tool-lsp/src/render.ts
++++ b/packages/lsp/tool-lsp/src/render.ts
+@@ -27,6 +27,8 @@ export interface LspToolInput {
+   readonly filePath: string
+   /** Zero-based UTF-16 position converted from the one-based model coordinates. */
+   readonly position: LspPosition
++  /** The per-call location cap the model asked for; absent when it passed none. */
++  readonly maxLocations?: number
+ }
+ 
+ /** The raw, schema-typed argument shape. */
+@@ -35,15 +37,18 @@ export interface LspToolArgs {
+   readonly file_path: string
+   readonly line: number
+   readonly character: number
++  /** Optional per-call cap on rendered locations; the configured cap still applies. */
++  readonly max_locations?: number | undefined
+ }
+ 
+ /**
+  * Validate and convert model arguments: `operation` must be one of the four; `line`/`character` are
+- * positive one-based integers converted to the seam's zero-based position.
++ * positive one-based integers converted to the seam's zero-based position; `max_locations`, when given, is a
++ * positive integer.
+  * @param args - the schema-validated raw arguments.
+  * @returns the validated input with a zero-based position.
+  * @throws ToolArgsError (`INVALID_ARGS`) when the operation is unknown, `file_path` is blank, or a
+- *   coordinate is not a positive integer.
++ *   coordinate or `max_locations` is not a positive integer.
+  */
+ export function parseLspArgs(args: LspToolArgs): LspToolInput {
+   if (!isOperation(args.operation)) {
+@@ -52,11 +57,15 @@ export function parseLspArgs(args: LspToolArgs): LspToolInput {
+   if (args.file_path.trim().length === 0) throw new ToolArgsError(['file_path must be a non-empty string'])
+   const line = oneBased(args.line, 'line')
+   const character = oneBased(args.character, 'character')
++  if (args.max_locations !== undefined && (!Number.isInteger(args.max_locations) || args.max_locations < 1)) {
++    throw new ToolArgsError(['max_locations must be a positive integer'])
++  }
+   return {
+     operation: args.operation,
+     filePath: args.file_path,
+     // The model counts from 1; the seam (and protocol) count from 0.
+     position: { line: line - 1, character: character - 1 },
++    ...args.max_locations === undefined ? {} : { maxLocations: args.max_locations },
+   }
+ }
+ 
+diff --git a/packages/lsp/tool-lsp/tests/carry-n18.spec.ts b/packages/lsp/tool-lsp/tests/carry-n18.spec.ts
+new file mode 100644
+index 0000000000..bc6ada1f3b
+--- /dev/null
++++ b/packages/lsp/tool-lsp/tests/carry-n18.spec.ts
+@@ -0,0 +1,64 @@
++import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
++import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
++import { describe, expect, it } from 'vitest'
++import { provideWorkingDirectoryFixture } from '@deepseek-ai/dsh-agent-loop-testkit'
++import { join, resolve } from 'node:path'
++import { pathToFileURL } from 'node:url'
++import { Context } from '@deepseek-ai/cordis'
++import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
++import ToolRuntime from '@deepseek-ai/dsh-tools'
++import Lsp, { LspProviderId, type LspProvider } from '@deepseek-ai/dsh-lsp'
++import * as ToolLsp from '@deepseek-ai/dsh-tool-lsp'
++
++const workspaceRoot = resolve('/virtual/n18-workspace')
++const signal = new AbortController().signal
++let seq = 0
++
++function at(file: string, line: number) {
++  return { uri: pathToFileURL(join(workspaceRoot, file)).href, range: { start: { line, character: 0 }, end: { line, character: 1 } } }
++}
++
++const provider: LspProvider = {
++  id: LspProviderId('stub'),
++  extensionToLanguage: { '.ts': 'typescript' },
++  query: () => Promise.resolve({
++    kind: 'locations' as const,
++    locations: [at('a.ts', 0), at('b.ts', 1), at('c.ts', 2)],
++    resolvedWorkspaceUri: pathToFileURL(workspaceRoot).href,
++  }),
++}
++
++async function call(args: Record<string, unknown>, config: ToolLsp.Config = {}) {
++  const ctx = new Context()
++  provideWorkingDirectoryFixture(ctx)
++  await ctx.plugin(SystemPrompt)
++  await ctx.plugin(ToolRuntime)
++  await ctx.plugin(NativeToolExecutor)
++  await ctx.plugin(Lsp)
++  const lsp = ctx.lsp as Lsp
++  lsp.registerProvider(provider)
++  await ctx.plugin(ToolLsp, config)
++  return executeToolFixture(ctx, {
++    signal,
++    callId: `n18-${++seq}` as never,
++    name: 'lsp',
++    arguments: { operation: 'findReferences', file_path: 'a.ts', line: 1, character: 1, ...args },
++    agent: { session: { header: { cwd: workspaceRoot } } } as never,
++  })
++}
++
++describe('lsp max_locations', () => {
++  it('lists only max_locations locations for the call', async () => {
++    const result = await call({ max_locations: 2 })
++    expect(result.content[0]).toEqual({ type: 'text', text: 'a.ts:1:1\nb.ts:2:1\n… 1 more location omitted (limit 2).' })
++  })
++
++  it('does not raise the configured cap', async () => {
++    const result = await call({ max_locations: 3 }, { maxLocations: 1 })
++    expect(result.content[0]).toEqual({ type: 'text', text: 'a.ts:1:1\n… 2 more locations omitted (limit 1).' })
++  })
++
++  it('refuses a max_locations that is not a positive integer', async () => {
++    expect((await call({ max_locations: 0 })).isError).toBe(true)
++  })
++})

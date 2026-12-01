@@ -1,0 +1,52 @@
+diff --git a/packages/fs/tool-fs-search/src/search-core.ts b/packages/fs/tool-fs-search/src/search-core.ts
+index 4bfde233e1..9d88b46f1d 100644
+--- a/packages/fs/tool-fs-search/src/search-core.ts
++++ b/packages/fs/tool-fs-search/src/search-core.ts
+@@ -471,13 +471,15 @@ export interface GrepMatch {
+  *
+  * @param line - the matched line text (trailing newline already stripped).
+  * @param maxBytes - the preview budget in bytes.
+- * @returns the preview, suffixed with ` (line truncated)` when bytes were cut.
++ * @returns the preview, suffixed with ` (line truncated, N bytes omitted)` when bytes were cut.
+  */
+ export function previewLine(line: string, maxBytes: number): string {
+   const retainer = new TextRetainer({ kind: 'head', maxBytes })
+   retainer.push(line)
+   const kept = retainer.finish()
+-  return kept.truncated ? `${kept.text} (line truncated)` : kept.text
++  if (!kept.truncated) return kept.text
++  const omitted = Buffer.byteLength(line, 'utf8') - Buffer.byteLength(kept.text, 'utf8')
++  return `${kept.text} (line truncated, ${omitted} bytes omitted)`
+ }
+ 
+ /**
+diff --git a/packages/fs/tool-fs-search/tests/carry-h10.spec.ts b/packages/fs/tool-fs-search/tests/carry-h10.spec.ts
+new file mode 100644
+index 0000000000..f56c4f2d74
+--- /dev/null
++++ b/packages/fs/tool-fs-search/tests/carry-h10.spec.ts
+@@ -0,0 +1,24 @@
++/** A truncated grep result line says how many bytes were left out. */
++import { describe, expect, it } from 'vitest'
++import { previewLine } from '@deepseek-ai/dsh-tool-fs-search'
++
++describe('previewLine', () => {
++  it('reports the omitted byte count on a truncated line', () => {
++    const line = 'x'.repeat(500)
++    const preview = previewLine(line, 100)
++    const kept = preview.slice(0, preview.indexOf(' (line truncated'))
++    expect(preview).toBe(`${kept} (line truncated, ${500 - kept.length} bytes omitted)`)
++    expect(kept.length).toBeLessThanOrEqual(100)
++  })
++
++  it('counts bytes, not characters, for multi-byte text', () => {
++    const line = 'é'.repeat(100)
++    const preview = previewLine(line, 50)
++    const kept = preview.slice(0, preview.indexOf(' (line truncated'))
++    expect(preview.endsWith(`(line truncated, ${200 - Buffer.byteLength(kept)} bytes omitted)`)).toBe(true)
++  })
++
++  it('leaves a short line unchanged', () => {
++    expect(previewLine('short', 100)).toBe('short')
++  })
++})

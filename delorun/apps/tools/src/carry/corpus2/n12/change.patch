@@ -1,0 +1,46 @@
+diff --git a/packages/web/tool-web/src/index.ts b/packages/web/tool-web/src/index.ts
+index 4dbb22937d..d948773150 100644
+--- a/packages/web/tool-web/src/index.ts
++++ b/packages/web/tool-web/src/index.ts
+@@ -30,10 +30,10 @@ export const DEFAULT_WEB_TOOL_TIMEOUT_MS = 30_000
+ 
+ /**
+  * Default cap on one `web_fetch` output and on source characters converted
+- * synchronously. This leaves headroom above the local provider's default
+- * 100,000-character body cap while bounding custom providers and rendered output.
++ * synchronously. This matches the local provider's default 100,000-character
++ * body cap while bounding custom providers and rendered output.
+  */
+-export const DEFAULT_FETCH_MAX_OUTPUT_CHARS = 200_000
++export const DEFAULT_FETCH_MAX_OUTPUT_CHARS = 100_000
+ 
+ /** Plugin config: which web tools to register, search bounds, per-tool budgets, and the fetch output cap. */
+ export interface Config {
+@@ -51,7 +51,7 @@ export interface Config {
+   fetchTimeoutMs?: number
+   /** Cooperative timeout budget (ms) for `web_search`. Defaults to 30000. */
+   searchTimeoutMs?: number
+-  /** Cap on source characters converted and complete `web_fetch` output characters. Defaults to 200000. */
++  /** Cap on source characters converted and complete `web_fetch` output characters. Defaults to 100000. */
+   fetchMaxOutputChars?: number
+ }
+ 
+diff --git a/packages/web/tool-web/tests/carry-n12.spec.ts b/packages/web/tool-web/tests/carry-n12.spec.ts
+new file mode 100644
+index 0000000000..962e72919b
+--- /dev/null
++++ b/packages/web/tool-web/tests/carry-n12.spec.ts
+@@ -0,0 +1,13 @@
++import { describe, expect, it } from 'vitest'
++import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
++
++describe('web_fetch output cap', () => {
++  it('defaults to 100,000 characters', () => {
++    expect(ToolWeb.DEFAULT_FETCH_MAX_OUTPUT_CHARS).toBe(100_000)
++    expect(ToolWeb.Config({}).fetchMaxOutputChars).toBe(100_000)
++  })
++
++  it('keeps an explicit cap', () => {
++    expect(ToolWeb.Config({ fetchMaxOutputChars: 5_000 }).fetchMaxOutputChars).toBe(5_000)
++  })
++})

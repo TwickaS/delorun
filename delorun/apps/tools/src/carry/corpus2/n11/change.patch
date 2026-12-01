@@ -1,0 +1,68 @@
+diff --git a/delorun/packages/archive/src/exporter.ts b/delorun/packages/archive/src/exporter.ts
+index c75593857b..7daac92a6b 100644
+--- a/delorun/packages/archive/src/exporter.ts
++++ b/delorun/packages/archive/src/exporter.ts
+@@ -24,7 +24,7 @@ import { ZipArchive } from './zip-read.ts'
+ import { ZipWriter } from './zip-write.ts'
+ 
+ /** The kinds of secret an export warns about. */
+-export type SecretKind = 'aws-access-key' | 'private-key' | 'api-key' | 'github-token' | 'slack-token'
++export type SecretKind = 'aws-access-key' | 'private-key' | 'api-key' | 'stripe-key' | 'github-token' | 'slack-token'
+ 
+ /** One secret an export found, named by its kind and its place and never by its value. */
+ export interface SecretFinding {
+@@ -93,6 +93,7 @@ const SECRET_PATTERNS: readonly { readonly kind: SecretKind, readonly pattern: R
+   { kind: 'github-token', pattern: /\bgh[pousr]_[A-Za-z0-9]{20,}/u },
+   { kind: 'slack-token', pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,}/u },
+   { kind: 'api-key', pattern: /\b(?:sk|pk)-[A-Za-z0-9_-]{20,}/u },
++  { kind: 'stripe-key', pattern: /\b[sr]k_live_[A-Za-z0-9]{16,}/u },
+ ]
+ 
+ /**
+diff --git a/delorun/packages/logs/src/redact.ts b/delorun/packages/logs/src/redact.ts
+index 57139d2458..1fb713164e 100644
+--- a/delorun/packages/logs/src/redact.ts
++++ b/delorun/packages/logs/src/redact.ts
+@@ -19,6 +19,7 @@ export type PatternKind =
+   | 'credential-file-path'
+   | 'private-key'
+   | 'provider-key'
++  | 'stripe-key'
+   | 'github-token'
+   | 'aws-key-id'
+   | 'jwt'
+@@ -202,6 +203,7 @@ const PATTERNS: readonly Pattern[] = [
+     },
+   },
+   { regex: /(?<![A-Za-z0-9_-])sk-[A-Za-z0-9_-]{16,}/g, replace: () => redactionMarker('provider-key') },
++  { regex: /\b[sr]k_live_[A-Za-z0-9]{16,}/g, replace: () => redactionMarker('stripe-key') },
+   { regex: /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/g, replace: () => redactionMarker('github-token') },
+   { regex: /\bAKIA[0-9A-Z]{16}\b/g, replace: () => redactionMarker('aws-key-id') },
+   { regex: /\beyJ[A-Za-z0-9_-]{7,}\.[A-Za-z0-9_-]{2,}\.[A-Za-z0-9_-]*/g, replace: () => redactionMarker('jwt') },
+diff --git a/delorun/packages/logs/tests/carry-n11.spec.ts b/delorun/packages/logs/tests/carry-n11.spec.ts
+new file mode 100644
+index 0000000000..ae84798f40
+--- /dev/null
++++ b/delorun/packages/logs/tests/carry-n11.spec.ts
+@@ -0,0 +1,21 @@
++/**
++ * Stripe live secret and restricted keys are redacted from log text.
++ */
++import { describe, expect, it } from 'vitest'
++import { Redactor } from '@delorun/logs'
++
++describe('stripe keys', () => {
++  const secret = `${'sk_'}${'live_'}${'x'.repeat(24)}`
++  const restricted = `${'rk_'}${'live_'}${'y'.repeat(24)}`
++
++  it('replaces a live secret key and a live restricted key with a marker', () => {
++    const text = new Redactor().text(`charge with ${secret} and ${restricted} done`)
++    expect(text).toBe('charge with [redacted:stripe-key] and [redacted:stripe-key] done')
++  })
++
++  it('redacts a key inside a request line and leaves ordinary text', () => {
++    const text = new Redactor().text(`POST /v1/charges key ${secret}; the risk_live_ report is fine`)
++    expect(text).not.toContain(secret)
++    expect(text).toContain('the risk_live_ report is fine')
++  })
++})

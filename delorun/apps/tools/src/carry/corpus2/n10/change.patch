@@ -1,0 +1,123 @@
+diff --git a/delorun/packages/plugin-cost-meter/src/config.ts b/delorun/packages/plugin-cost-meter/src/config.ts
+index fdc0b5cc3f..6066f6c95b 100644
+--- a/delorun/packages/plugin-cost-meter/src/config.ts
++++ b/delorun/packages/plugin-cost-meter/src/config.ts
+@@ -53,7 +53,7 @@ const Entry = z.object({
+ 
+ const Source = z.object({
+   url: z.string().role('link').required().description('The pricing page.'),
+-  checked: z.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required().description('The day the rates were compared with the page, YYYY-MM-DD.'),
++  checked: z.string().pattern(/^\d{4}-\d{2}-\d{2}$/).required().description('The day the rates were compared with the page, YYYY-MM-DD; the log warns when it is more than 90 days ago.'),
+   notes: z.string().description('What the page\'s rates assume.'),
+ }) as z<PriceSource>
+ 
+diff --git a/delorun/packages/plugin-cost-meter/src/index.ts b/delorun/packages/plugin-cost-meter/src/index.ts
+index 6db8f02fba..79258c6685 100644
+--- a/delorun/packages/plugin-cost-meter/src/index.ts
++++ b/delorun/packages/plugin-cost-meter/src/index.ts
+@@ -8,7 +8,7 @@ import type { Context } from '@deepseek-ai/cordis'
+ // Type-only: the ctx.sessionProjections merge.
+ import type {} from '@deepseek-ai/dsh-session-projection'
+ import type { Config as CostMeterConfig } from './config.ts'
+-import { resolvePrices } from './pricing.ts'
++import { resolvePrices, staleSources } from './pricing.ts'
+ import { costMeterProjection } from './projection.ts'
+ 
+ export { Config, COST_METER_ROW_ID } from './config.ts'
+@@ -26,6 +26,7 @@ export const inject = ['sessionProjections']
+ 
+ /**
+  * Validate the price table and register the projection for every Session.
++ * Warn in the log for each price source whose `checked` date is more than 90 days old.
+  * @param ctx - the plugin context, holding `sessionProjections`.
+  * @param config - the row's validated Config.
+  * @throws CostMeterConfigError when the table repeats a model, names an unknown source or holds an impossible rate, so
+@@ -33,5 +34,8 @@ export const inject = ['sessionProjections']
+  */
+ export async function apply(ctx: Context, config: CostMeterConfig): Promise<void> {
+   const prices = resolvePrices({ sources: config.sources, models: config.models }, config.prices)
++  for (const { key, checked } of staleSources(config.sources, Date.now())) {
++    ctx.logger.warn('cost-meter: the prices of source %s were last checked on %s, more than 90 days ago', key, checked)
++  }
+   await ctx.sessionProjections.register(costMeterProjection(prices))
+ }
+diff --git a/delorun/packages/plugin-cost-meter/src/pricing.ts b/delorun/packages/plugin-cost-meter/src/pricing.ts
+index 5a98f7c9a6..dd7521a561 100644
+--- a/delorun/packages/plugin-cost-meter/src/pricing.ts
++++ b/delorun/packages/plugin-cost-meter/src/pricing.ts
+@@ -137,6 +137,24 @@ function entryKey(entry: PriceEntry): string {
+   return JSON.stringify([entry.provider ?? null, entry.model])
+ }
+ 
++/** How many days after its `checked` date a price source's rates count as old. */
++export const STALE_SOURCE_DAYS = 90
++
++/** One day, in milliseconds. */
++const DAY_MS = 86_400_000
++
++/**
++ * The sources whose rates were last compared with their page more than {@link STALE_SOURCE_DAYS} days ago.
++ * @param sources - the table's pricing pages by key.
++ * @param now - the time now, epoch milliseconds.
++ * @returns each old source's key and its `checked` day, in the table's order.
++ */
++export function staleSources(sources: PriceTable['sources'], now: number): { key: string, checked: string }[] {
++  return Object.entries(sources)
++    .filter(([, source]) => now - Date.parse(`${source.checked}T00:00:00Z`) > STALE_SOURCE_DAYS * DAY_MS)
++    .map(([key, source]) => ({ key, checked: source.checked }))
++}
++
+ /**
+  * Select the entry for a route: the longest matching model prefix, and of two equal prefixes the provider-specific one.
+  * @param entries - the effective entries.
+diff --git a/delorun/packages/plugin-cost-meter/tests/carry-n10.spec.ts b/delorun/packages/plugin-cost-meter/tests/carry-n10.spec.ts
+new file mode 100644
+index 0000000000..aa6cc540b9
+--- /dev/null
++++ b/delorun/packages/plugin-cost-meter/tests/carry-n10.spec.ts
+@@ -0,0 +1,45 @@
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import { Context, LoggerLevel } from '@deepseek-ai/cordis'
++import SessionStore from '@deepseek-ai/dsh-session'
++import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
++import * as CostMeter from '@delorun/plugin-cost-meter'
++
++afterEach(() => { vi.useRealTimers() })
++
++/** Tuesday 1 December 2026, noon: 100 days after 2026-08-23, 30 after 2026-11-01 and 89 and a half after 2026-09-03. */
++const NOW = Date.UTC(2026, 11, 1, 12)
++
++const rates = { input: 1, output: 2, cacheRead: 0.1, cacheWrite: 1 }
++
++/**
++ * Mount the plugin with sources checked on the given days and collect what it warns.
++ * @param checked - each source's key and `checked` day.
++ * @returns the text of every warning.
++ */
++async function warningsFor(checked: Record<string, string>): Promise<string[]> {
++  vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
++  const ctx = new Context()
++  const warnings: string[] = []
++  ctx.logger.exporter({ levels: { default: LoggerLevel.WARN }, export: (message) => { if (message.type === 'warn') warnings.push(message.args.map(String).join(' ')) } })
++  await ctx.plugin(SessionStore)
++  await ctx.plugin(SessionProjectionRegistry)
++  await ctx.plugin(CostMeter, CostMeter.Config({
++    sources: Object.fromEntries(Object.entries(checked).map(([key, day]) => [key, { url: `https://example.test/${key}`, checked: day }])),
++    models: [{ model: 'm', source: Object.keys(checked)[0], ...rates }],
++    prices: [],
++  }))
++  return warnings
++}
++
++describe('old price sources', () => {
++  it('warns once for each source checked more than 90 days ago and names it', async () => {
++    const warnings = await warningsFor({ stale: '2026-08-23', fresh: '2026-11-01' })
++    expect(warnings).toHaveLength(1)
++    expect(warnings[0]).toContain('stale')
++    expect(warnings[0]).toContain('2026-08-23')
++  })
++
++  it('does not warn when every source was checked within 90 days', async () => {
++    expect(await warningsFor({ fresh: '2026-11-01', edge: '2026-09-03' })).toEqual([])
++  })
++})
