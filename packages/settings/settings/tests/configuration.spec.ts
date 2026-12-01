@@ -355,14 +355,15 @@ it('imports the removed settings.yaml into the profile once and keeps rejected s
   expect(restored.settings.describe({ redactSecrets: true }).find(row => row.ns === 'first')!.value).toEqual({ count: 2, list: [] })
   expect(existsSync(legacy)).toBe(false)
   expect(readFileSync(`${legacy}.imported`, 'utf8')).toContain('rejected')
-  // An empty document is renamed without writes; a document that cannot be renamed is reported, not rethrown into boot.
   // The model reads 'legacy' before the editor's reload of the entry finishes, and an app disposed during that reload
   // rolls the profile patch back, so each app's import must finish before the next start reads the patch.
   await importDone(restored)
   await restored.fiber.dispose()
+  // An empty document is renamed without writes; a document that cannot be renamed is reported, not rethrown into boot.
   writeFileSync(legacy, '')
   const again = await start()
   await vi.waitFor(() => { expect(readFileSync(`${legacy}.imported`, 'utf8')).toBe('') }, { timeout: 10_000 })
+  // Nothing is written here; the wait only keeps the next start after this import, as above.
   await importDone(again)
   await again.fiber.dispose()
   writeFileSync(legacy, 'default-model:\n  model: blocked\n')
