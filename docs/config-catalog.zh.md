@@ -361,7 +361,7 @@ export interface Config {
    * Place the first-use Workspace at this fully qualified directory, in place of
    * `<Documents>/deepseek-harness/default-workspace`; no Documents lookup runs. Its last segment is the initial title,
    * which reads as the localized default name when it is `default-workspace`.
-   * Its presence is Delorun's C16 switch `default_workspace_directory`, set in Delorun's composition and absent in the parity one.
+   * Its presence is Delorun's C16 switch `default_workspace_directory`, set in Delorun's composition and absent in upstream's profiles.
    */
   defaultWorkspaceDirectory?: string
   /** Maximum duration of the operating system's Documents lookup. */
@@ -1064,7 +1064,7 @@ export interface BrowserAdditionsConfig {
   /**
    * Replace Playwright's report of a browser build that is not installed with one message that tells the model to stop
    * and send the person to Browser setup (`MISSING_BROWSER_MESSAGE`, `MISSING_CHROME_MESSAGE`).
-   * This is Delorun's C16 switch `browser_additions`, off in the parity composition. The turned-off tools
+   * This is Delorun's C16 switch `browser_additions`, whose parity value is off. The turned-off tools
    * (`SERVER_CODE_TOOLS` and `deniedTools`), the folder guard ({@link refuseOutsideFolder}) and the Session's folder as
    * the server's one MCP root do not depend on it: they hold with it off. Defaults to off.
    */
@@ -3203,7 +3203,7 @@ export interface Config {
    * read, as far as the selected runner expresses each rule ({@link RUNNER_PROTECTION}). A `workspace-write` call
    * whose workspace root or extra root equals, lies inside or contains it is refused with `HOME_IN_WRITABLE_ROOT`.
    * Absent: no directory is protected.
-   * Its presence is Delorun's C16 switch `sandbox_protected_reads`, set in Delorun's composition and absent in the parity one.
+   * Its presence is Delorun's C16 switch `sandbox_protected_reads`, set in Delorun's composition and absent in upstream's profiles.
    */
   protectedHome?: string
   /**
@@ -3308,7 +3308,7 @@ export interface Config {
    * carries the environment's marker and no escalation hint (default: off).
    * Off, consumers ignore those signatures and classify every run against
    * `denialSignatures` alone. This is Delorun's C16 switch
-   * `container_denial_marker`, off in the parity composition.
+   * `container_denial_marker`, whose parity value is off.
    */
   containerDenialMarker?: boolean
 }

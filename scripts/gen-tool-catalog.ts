@@ -217,7 +217,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
     writes: ['tool/call', 'tool/result'],
     async mount(ctx) {
       // Schema harvest never reads a roster or a composition. The switch is on so the catalogue documents the
-      // tool's schema; the parity composition, which leaves the switch off, registers no tool.
+      // tool's schema; with the switch off, its default, the plugin registers no tool.
       ctx.provide('agentPresets', {} as AgentPresetRegistry)
       await ctx.plugin(PresetTools, { presetInspect: true })
     },

@@ -118,7 +118,7 @@ export interface Config {
    * carries the environment's marker and no escalation hint (default: off).
    * Off, consumers ignore those signatures and classify every run against
    * `denialSignatures` alone. This is Delorun's C16 switch
-   * `container_denial_marker`, off in the parity composition.
+   * `container_denial_marker`, whose parity value is off.
    */
   containerDenialMarker?: boolean
 }

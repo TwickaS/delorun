@@ -425,7 +425,7 @@ it('with an output folder, still catches a file that landed through a link insid
 })
 
 it('keeps the tool denial, the folder guard and the MCP root with browser_additions off', async () => {
-  // C16's parity composition turns browser_additions off; the denial and the guard are security invariants that hold
+  // browser_additions is off by default, its C16 parity value; the denial and the guard are security invariants that hold
   // with every switch off. The runtime tells the Session's folder as the one MCP root whatever options the provider
   // passes (browser-use-runtime's mcp.spec), so the guard checks the folder the server resolves against.
   const { chat, outside } = await chatFolder()

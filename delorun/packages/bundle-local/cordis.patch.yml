@@ -15,8 +15,8 @@
     enabled: false
 
 # DeepSeek's account and Platform sign-in (browser PKCE to platform.deepseek.com, account details, Usage and Top-up pages)
-# is removed from Delorun's CLI profiles: the first release has no DeepSeek account service. The row stays in upstream's
-# composition for parity, and llm-deepseek-account, which needs a signed-in account, stays inert without it. The
+# is removed from Delorun's CLI profiles: the first release has no DeepSeek account service. The row stays as it is in
+# upstream's profiles, and llm-deepseek-account, which needs a signed-in account, stays inert without it. The
 # DeepSeek API-key provider is unaffected.
 - id: deepseek-account
   disabled: true

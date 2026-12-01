@@ -36,7 +36,7 @@
  * Every registration sits behind the C16 switch `permission_defaults`
  * ({@link Config.enabled}), off by default: off, the plugin mounts nothing, the
  * deployment default reaches every new chat exactly as upstream seeds it, and
- * any mode switch is recorded (parity replay relies on that).
+ * any mode switch is recorded, as upstream records it.
  *
  * @module @delorun/plugin-permission-defaults
  */
@@ -1116,7 +1116,7 @@ declare module '@deepseek-ai/cordis' {
  * consent, and, where a Connection serves the studio, the routes of the
  * studio's consent and its Permissions section ([`./routes.ts`](./routes.ts)).
  * Off, mount nothing, so upstream's own seeding and mode switches
- * stand, which is what the parity composition asserts.
+ * stand, as in upstream's profiles.
  * @param ctx - the plugin context.
  * @param config - the switch, defaulted by the schema above.
  */
