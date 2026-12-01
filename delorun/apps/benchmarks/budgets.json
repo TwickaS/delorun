@@ -239,6 +239,41 @@
         "safe-mode-start:studio": 25000,
         "safe-mode-exit": 8300
       }
+    },
+    "resume": {
+      "tool": {
+        "drain": 11000,
+        "successor-resume": 19000,
+        "takeover": 29000,
+        "turn-end": 31000
+      },
+      "approval": {
+        "drain": 1000,
+        "successor-resume": 18000,
+        "takeover": 18000,
+        "turn-end": 37000
+      },
+      "both": {
+        "drain": 11000,
+        "successor-resume": 18000,
+        "takeover": 28000,
+        "turn-end": 48000
+      },
+      "failed-successor": {
+        "drain": 11000,
+        "successor-resume": 23000,
+        "turn-end": 35000
+      },
+      "in-body": {
+        "drain": 13000,
+        "successor-resume": 18000,
+        "takeover": 30000,
+        "turn-end": 31000
+      },
+      "log-moved": {
+        "drain": 11000,
+        "takeover": 31000
+      }
     }
   }
 }
