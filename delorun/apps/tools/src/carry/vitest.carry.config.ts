@@ -13,6 +13,7 @@ import { standardDecoratorPlugin } from '../../../../../vitest.shared.ts'
 
 const ROOT = process.cwd()
 
+/** The config: source resolution for `@delorun/<name>` and upstream packages, and only the `carry-*` checks. */
 export default defineConfig({
   root: ROOT,
   // Upstream sources use standard decorators (`@Remote(...)`), which the root config compiles the same way.

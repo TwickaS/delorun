@@ -26,7 +26,8 @@ import { join, resolve } from 'node:path'
 /**
  * The two measures. Stage 1 (the default) carries `corpus/` from `main` on 2026-10-01 over weekly points. Stage 2
  * (`CARRY_SET=2`) carries `corpus2/` from `main` at 14:00 UTC on 2026-11-15, after the Delorun rename, over daily points
- * that stand in for nightlies until the nightly channel has a history.
+ * that stand in for nightlies until the nightly channel has a history. Stage 2's exposure stratum (`CARRY_SET=3`) carries
+ * `corpus3/` over the same points: requests in the source files edited most in the 30 days before that base.
  */
 const SETS = {
   '1': {
@@ -43,8 +44,15 @@ const SETS = {
     prefix: 'd',
     dates: Array.from({ length: 16 }, (_, index) => new Date(Date.UTC(2026, 10, 16 + index)).toISOString().slice(0, 10)),
   },
+  '3': {
+    base: 'e7fcb39157',
+    corpus: 'corpus3',
+    proto: '.proto/s3',
+    prefix: 'd',
+    dates: Array.from({ length: 16 }, (_, index) => new Date(Date.UTC(2026, 10, 16 + index)).toISOString().slice(0, 10)),
+  },
 } as const
-const SET = SETS[process.env.CARRY_SET === '2' ? '2' : '1']
+const SET = SETS[process.env.CARRY_SET === '2' || process.env.CARRY_SET === '3' ? process.env.CARRY_SET : '1']
 
 /** The base of the selected measure. */
 export const BASE: string = SET.base
