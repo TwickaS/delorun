@@ -9,6 +9,7 @@
     "./harness/*": "./src/harness/*.ts",
     "./fixtures/*": "./src/fixtures/*.ts",
     "./standins/*": "./src/standins/*.ts",
+    "./person/*": "./src/person/*.ts",
     "./studio-client": "./src/studio-client.ts"
   },
   "dependencies": {

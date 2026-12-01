@@ -23,7 +23,7 @@ import type { CleanupScope } from '@delorun/release/tests/local/support'
 import { SCENARIOS } from '../scenarios/index.ts'
 import { createChannel } from './fixtures/channel.ts'
 import { BENCH_PLATFORM, buildBase, cachedBase, closureCache, closureFrom, derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
-import { copyHome, delorun, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
+import { copyHome, delorun, delorunRequest, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
 import { assertIsolated, ISOLATED_ENV, rerunIsolated } from './harness/isolation.ts'
 import { expectSuccess, type Finished } from './harness/processes.ts'
 import { canonical, childEnvironment, createRoot, realHomes, type BenchRoot } from './harness/roots.ts'
@@ -31,6 +31,10 @@ import { createInterrupt, Interrupted, INTERRUPT_SIGNALS, interruptOnSignals, ty
 import { parseShakeArgs, selectScenarios, ShakeUsageError, USAGE, type ShakeCommandLine } from './options.ts'
 import { PENDING_MARKS, type PendingMark } from './pending.ts'
 import { exitCode, REPORT_SCHEMA, summaryLines, type ScenarioOutcome, type ShakeReport } from './report.ts'
+import { createPerson, type Ask, type Person } from './person/person.ts'
+import { uncountedApprovals } from './person/sessions.ts'
+import { runOnTerminal, type TerminalRun } from './person/terminal.ts'
+import { failed, watchStudio, type PersonWatch } from './person/watch.ts'
 import type { Scenario, ScenarioContext } from './scenario.ts'
 import { startModelStub, type ModelStub } from './standins/model.ts'
 import { connectStudio, type ShakeStudioHandle } from './studio.ts'
@@ -64,6 +68,12 @@ export interface ShakeDriver {
   stop(home: InstalledHome): Promise<void>
   /** Open a headless browser page at a link. */
   openPage(root: BenchRoot, link: string): Promise<{ readonly page: Page, close(): Promise<void> }>
+  /** Sign the person in with a link of its own and answer the studio's asks until closed. */
+  watch(person: Person, link: string): Promise<PersonWatch>
+  /** Run `delorun <args>` on a terminal, the person answering its questions. */
+  terminal(person: Person, home: InstalledHome, args: readonly string[], timeoutMs: number): Promise<TerminalRun>
+  /** The approvals the home's session logs and the person's count do not share. */
+  uncounted(home: InstalledHome, asks: readonly Ask[]): readonly string[]
 }
 
 /** The driver of real runs. */
@@ -83,6 +93,12 @@ export const REAL_DRIVER: ShakeDriver = {
     await page.goto(link)
     return { page, close: () => browser.close() }
   },
+  watch: watchStudio,
+  terminal(person, home, args, timeoutMs) {
+    const request = delorunRequest(home, args, timeoutMs)
+    return runOnTerminal(person, [request.command, ...request.args], { cwd: request.cwd, env: request.env, timeoutMs })
+  },
+  uncounted: (home, asks) => uncountedApprovals(home.root.delorunHome, asks),
 }
 
 /** A harness step that failed: the run stops with an `error` report naming it. */
@@ -185,6 +201,8 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
   const pending: string[] = []
   let step = 'start Delorun and sign in'
   let handle: ShakeStudioHandle | undefined
+  const person = createPerson()
+  let watch: PersonWatch | undefined
   let browser: Awaited<ReturnType<ShakeDriver['openPage']>> | undefined
   const startedAt = Date.now()
   let failure: ScenarioOutcome['failure']
@@ -194,12 +212,19 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     driver.copyHome(prepared.template, root)
     const studio = await driver.connect(await driver.start(home, env), root.home)
     handle = studio
+    step = 'the person signs in'
+    watch = await driver.watch(person, await driver.link(home))
     const context: ScenarioContext = {
       home,
       delorun: (args, timeoutMs) => driver.delorun(home, args, timeoutMs),
+      terminal: (args, timeoutMs = COMMAND_TIMEOUT_MS) => driver.terminal(person, home, args, timeoutMs),
+      person,
       async restart() {
+        await watch?.close()
+        watch = undefined
         expectSuccess(await driver.delorun(home, ['stop'], COMMAND_TIMEOUT_MS), '`delorun stop`')
         await studio.reconnect(await driver.start(home, env))
+        watch = await driver.watch(person, await driver.link(home))
       },
       studio: studio.studio,
       async page() {
@@ -212,9 +237,14 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       log: run.log,
     }
     step = 'the scenario\'s first step'
-    await scenario.run(context)
+    // The first unexpected ask stops the scenario there, with its kind and text.
+    await Promise.race([scenario.run(context), failed(person)])
     step = 'the model\'s script'
     checkScript(scenario, stub)
+    step = 'the prompt count'
+    await watch.close()
+    watch = undefined
+    person.finish(scenario.prompts, driver.uncounted(home, person.asks))
   }
   try {
     await interrupt.guard(steps())
@@ -226,6 +256,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       logTail = logs?.lines.map(line => line.text)
     }
   } finally {
+    await cleanly(run, 'closing the person\'s watch', () => watch?.close())
     await cleanly(run, 'closing the browser', () => browser?.close())
     await cleanly(run, 'closing the studio client', () => handle?.close())
     await cleanly(run, 'stopping Delorun', () => driver.stop(home))
@@ -239,7 +270,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     outcome: failure === undefined ? 'passed' : 'failed',
     ...failure === undefined ? {} : { failure },
     pending,
-    prompts: { declared: scenario.prompts },
+    prompts: { declared: scenario.prompts, met: person.asks.length },
     model: { turnRequests: stub.exchanges.filter(exchange => exchange.turn).length, unscripted: stub.unscripted },
     milliseconds: Date.now() - startedAt,
     ...logTail === undefined ? {} : { logTail },

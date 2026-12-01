@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Finished } from '../src/harness/processes.ts'
 import type { BenchRoot } from '../src/harness/roots.ts'
 import { createInterrupt } from '../src/interrupt.ts'
+import type { Person } from '../src/person/person.ts'
 import { exitCode } from '../src/report.ts'
 import { checkScript, runScenario, shake, type Prepared, type RunContext, type ShakeDriver } from '../src/run.ts'
 import { scenario, text, type Scenario } from '../src/scenario.ts'
@@ -40,6 +41,8 @@ interface Fake {
   readonly events: Events
   readonly run: RunContext
   readonly model: ModelStub & { answer(): void }
+  /** Deliver an approval to the person, as the studio's `$events` stream does; the person's answer comes back. */
+  approval(toolName: string): string
 }
 
 /**
@@ -47,10 +50,11 @@ interface Fake {
  * @param options - what fails.
  * @returns the run and what it did.
  */
-function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: boolean } = {}): Fake {
+function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: boolean, readonly logged?: readonly string[] } = {}): Fake {
   const events: Events = []
   const model = fakeModel(events)
   let roots = 0
+  let watching: Person | undefined
   const driver: ShakeDriver = {
     newRoot: () => root(`scenario-${String(++roots)}`, events, options.rootRefuses),
     startModel: async () => {
@@ -71,8 +75,19 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
     delorun: async (_home, args) => finished(args[0] === 'logs' ? ['home log line'] : []),
     stop: async () => { events.push('stop') },
     openPage: async () => { throw new Error('no browser in specs') },
+    watch: async person => {
+      events.push('person watches')
+      watching = person
+      return { close: async () => { events.push('person stops'); watching = undefined } }
+    },
+    terminal: async () => { throw new Error('no terminal in specs') },
+    uncounted: () => options.logged ?? [],
   }
-  return { events, model, run: { driver, interrupt: createInterrupt(), warnings: [], log: () => {} } }
+  const approval = (toolName: string): string => {
+    if (watching === undefined) throw new Error('nobody watches the studio')
+    return watching.ask({ kind: 'approval', text: `${toolName}: a reason` }).kind
+  }
+  return { events, model, approval, run: { driver, interrupt: createInterrupt(), warnings: [], log: () => {} } }
 }
 
 const prepared = (events: Events): Prepared => ({ template: root('template', events), launcher: '/fake/launcher.js' })
@@ -89,7 +104,7 @@ describe('one scenario', () => {
       throw new Error('the studio lists []')
     }), prepared(events), false, run)
     expect(outcome).toMatchObject({ outcome: 'failed', failure: { step: 'the chats are listed', message: 'the studio lists []' }, logTail: ['home log line'] })
-    expect(events).toEqual(['copy home', 'start', 'close studio', 'stop', 'close model', 'dispose scenario-1'])
+    expect(events).toEqual(['copy home', 'start', 'person watches', 'person stops', 'close studio', 'stop', 'close model', 'dispose scenario-1'])
   })
 
   it('fails when the model has replies left that no turn took', async () => {
@@ -109,6 +124,48 @@ describe('one scenario', () => {
     const outcome = await runScenario(declared(async () => {}), prepared(events), false, run)
     expect(outcome.outcome).toBe('passed')
     expect(run.warnings).toEqual(['removing the root of fake failed: scenario-1 would not go'])
+  })
+})
+
+describe('the prompt count', () => {
+  const counted = (prompts: number, run: Scenario['run']): Scenario => scenario({ id: 'counted', title: 'Counted', sets: ['pr'], prompts, model: [], run })
+
+  it('fails a scenario that expects no prompt when a test-only plugin adds one approval, at once', async () => {
+    const { events, run, approval } = fake()
+    let after = false
+    const outcome = await runScenario(counted(0, async ({ step }) => {
+      step('the plugin runs')
+      expect(approval('test-only-plugin')).toBe('deny')
+      await new Promise(resolve => setTimeout(resolve, 50))
+      after = true
+    }), prepared(events), false, run)
+    expect(outcome).toMatchObject({ outcome: 'failed', failure: { step: 'the plugin runs', message: 'an unexpected prompt: approval "test-only-plugin: a reason"' }, prompts: { declared: 0, met: 1 } })
+    expect(after, 'the scenario stopped at the ask').toBe(false)
+  })
+
+  it('fails a scenario that expects one approval when it is gone, and passes when it comes', async () => {
+    const missing = fake()
+    const gone = await runScenario(counted(1, async ({ person }) => { person.expect('approval', /^test-only-plugin: /u).allow() }), prepared(missing.events), false, missing.run)
+    expect(gone).toMatchObject({ outcome: 'failed', failure: { step: 'the prompt count' }, prompts: { declared: 1, met: 0 } })
+    expect(gone.failure?.message).toContain('the scenario declares 1 prompt(s) and met 0')
+    const present = fake()
+    const came = await runScenario(counted(1, async ({ person }) => {
+      person.expect('approval', /^test-only-plugin: /u).allow()
+      expect(present.approval('test-only-plugin')).toBe('allow')
+    }), prepared(present.events), false, present.run)
+    expect(came).toMatchObject({ outcome: 'passed', prompts: { declared: 1, met: 1 } })
+  })
+
+  it('fails on an approval in the session logs the person never saw', async () => {
+    const { events, run } = fake({ logged: ['approval "bash: make" in session.jsonl, which the person never saw'] })
+    const outcome = await runScenario(counted(0, async () => {}), prepared(events), false, run)
+    expect(outcome.failure).toEqual({ step: 'the prompt count', message: 'approval "bash: make" in session.jsonl, which the person never saw' })
+  })
+
+  it('watches the studio again after a restart', async () => {
+    const { events, run } = fake()
+    await runScenario(counted(0, async ({ restart }) => { await restart() }), prepared(events), false, run)
+    expect(events.filter(event => event.startsWith('person'))).toEqual(['person watches', 'person stops', 'person watches', 'person stops'])
   })
 })
 
@@ -159,7 +216,7 @@ describe('a run', () => {
     }, run)
     expect(report.status).toBe('interrupted')
     expect(report.scenarios).toMatchObject([{ outcome: 'failed', failure: { step: 'wait for a turn that never ends', message: 'the run was interrupted by SIGINT' } }])
-    expect(events).toEqual(['copy home', 'start', 'close studio', 'stop', 'close model', 'dispose scenario-1', 'close channel'])
+    expect(events).toEqual(['copy home', 'start', 'person watches', 'person stops', 'close studio', 'stop', 'close model', 'dispose scenario-1', 'close channel'])
     expect(exitCode(report)).toBe(130)
   })
 

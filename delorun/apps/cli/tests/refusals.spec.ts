@@ -114,6 +114,7 @@ const OUTSIDE_DELORUN: Readonly<Record<string, string>> = {
   Interrupted: SHAKE,
   HarnessStepError: SHAKE,
   ScenarioInterrupted: SHAKE,
+  PromptCountError: SHAKE,
 }
 
 /**
