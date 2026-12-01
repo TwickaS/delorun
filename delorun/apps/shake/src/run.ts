@@ -23,9 +23,9 @@ import type { CleanupScope } from '@delorun/release/tests/local/support'
 import { SCENARIOS } from '../scenarios/index.ts'
 import { createChannel } from './fixtures/channel.ts'
 import { BENCH_PLATFORM, buildBase, cachedBase, closureCache, closureFrom, derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
-import { copyHome, delorun, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
+import { copyHome, delorun, delorunEnvironment, delorunRequest, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
 import { assertIsolated, ISOLATED_ENV, rerunIsolated } from './harness/isolation.ts'
-import { expectSuccess, type Finished } from './harness/processes.ts'
+import { expectSuccess, run as runProcess, type Finished } from './harness/processes.ts'
 import { canonical, childEnvironment, createRoot, realHomes, type BenchRoot } from './harness/roots.ts'
 import { createInterrupt, Interrupted, INTERRUPT_SIGNALS, interruptOnSignals, type Interrupt } from './interrupt.ts'
 import { parseShakeArgs, selectScenarios, ShakeUsageError, USAGE, type ShakeCommandLine } from './options.ts'
@@ -34,15 +34,21 @@ import { exitCode, REPORT_SCHEMA, summaryLines, type ScenarioOutcome, type Shake
 import type { Scenario, ScenarioContext } from './scenario.ts'
 import { startModelStub, type ModelStub } from './standins/model.ts'
 import { connectStudio, type ShakeStudioHandle } from './studio.ts'
+import { createTrust, INSTALLED_VERSION, tamperedRelease, type PreparedTrust } from './trust.ts'
+
+export { INSTALLED_VERSION } from './trust.ts'
 
 /** This package's directory. */
 const PACKAGE = fileURLToPath(new URL('..', import.meta.url))
 
-/** The version the run's release carries. */
-export const INSTALLED_VERSION = '0.1.0'
-
 /** The longest a `delorun stop` or a log read may take. */
 const COMMAND_TIMEOUT_MS = 300_000
+
+/** The longest a launcher's first run, which downloads and unpacks a release, may take. */
+const INSTALL_TIMEOUT_MS = 900_000
+
+/** A fresh install's folder name: one plain path segment inside the scenario's home. */
+const FRESH_HOME_NAME = /^[A-Za-z0-9][\w.-]*$/u
 
 /** What a scenario run does to the machine; the command uses {@link REAL_DRIVER}, the specs a fake. */
 export interface ShakeDriver {
@@ -60,6 +66,8 @@ export interface ShakeDriver {
   connect(link: string, home: string): Promise<ShakeStudioHandle>
   /** Run `delorun <args>`. */
   delorun(home: InstalledHome, args: readonly string[], timeoutMs?: number): Promise<Finished>
+  /** Run the launcher's first run, `delorun --version`, into another Delorun home of the root. */
+  freshInstall(home: InstalledHome, delorunHome: string): Promise<Finished>
   /** Stop Delorun and anything still running from the root. */
   stop(home: InstalledHome): Promise<void>
   /** Open a headless browser page at a link. */
@@ -75,6 +83,7 @@ export const REAL_DRIVER: ShakeDriver = {
   link: home => freshLink(home),
   connect: connectStudio,
   delorun,
+  freshInstall: (home, delorunHome) => runProcess({ ...delorunRequest(home, ['--version'], INSTALL_TIMEOUT_MS), env: { ...delorunEnvironment(home.root), DELORUN_HOME: delorunHome } }),
   stop: home => stopHome(home).catch(() => killLeftovers(home.root)),
   async openPage(root, link) {
     // The child environment is built from nothing, so the browser's own path is passed explicitly.
@@ -152,10 +161,11 @@ export function checkScript(scenario: Scenario, stub: ModelStub): void {
   if (unused > 0) throw new Error(`the model's script has ${String(unused)} reply(ies) left unused: the scenario ran fewer turns than it scripted`)
 }
 
-/** The template home a run's scenarios copy, and the launcher that installed it. */
+/** The template home a run's scenarios copy, the launcher that installed it, and the run's channel and log. */
 export interface Prepared {
   readonly template: BenchRoot
   readonly launcher: string
+  readonly trust: PreparedTrust
 }
 
 /**
@@ -197,10 +207,17 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     const context: ScenarioContext = {
       home,
       delorun: (args, timeoutMs) => driver.delorun(home, args, timeoutMs),
-      async restart() {
+      async restart(whileStopped) {
         expectSuccess(await driver.delorun(home, ['stop'], COMMAND_TIMEOUT_MS), '`delorun stop`')
+        await whileStopped?.()
         await studio.reconnect(await driver.start(home, env))
       },
+      async freshInstall(name) {
+        if (!FRESH_HOME_NAME.test(name)) throw new Error(`a fresh install's folder is one plain name, not ${JSON.stringify(name)}`)
+        const target = join(root.home, name)
+        return { finished: await driver.freshInstall(home, target), home: target }
+      },
+      trust: { logMode: mode => prepared.trust.logMode(mode), serveTampered: () => prepared.trust.serveTampered() },
       studio: studio.studio,
       async page() {
         browser ??= await driver.openPage(root, await driver.link(home))
@@ -226,6 +243,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       logTail = logs?.lines.map(line => line.text)
     }
   } finally {
+    await cleanly(run, 'putting the release channel and log back', () => { prepared.trust.reset() })
     await cleanly(run, 'closing the browser', () => browser?.close())
     await cleanly(run, 'closing the studio client', () => handle?.close())
     await cleanly(run, 'stopping Delorun', () => driver.stop(home))
@@ -359,11 +377,14 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
     const channel = await createChannel({ repository: facts.repository, directory: join(work.path, 'channel'), scope })
     step(`derive and sign release ${INSTALLED_VERSION}`)
     const release = await derivedClosure(closure.base, closureCache(cache, closure.key), INSTALLED_VERSION, 'base')
-    channel.serve(await channel.publish('installed', [release]))
+    const installed = await channel.publish('installed', [release])
+    channel.serve(installed)
     step('install the template home')
     log(`installing the template home from release ${INSTALLED_VERSION}`)
     await installHome(template, channel.launcher, INSTALLED_VERSION)
-    return { template, launcher: channel.launcher }
+    // The tampered release is made only when a scenario asks for it, and once per run.
+    const trust = createTrust(channel, installed, () => tamperedRelease(closure.base, closureCache(cache, closure.key), work.path))
+    return { template, launcher: channel.launcher, trust }
   }, run)
   stopListening()
   for (const text of summaryLines(report)) process.stdout.write(`${text}\n`)
