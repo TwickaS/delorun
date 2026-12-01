@@ -100,3 +100,14 @@ export function text(...chunks: readonly string[]): ScriptedReply {
   if (chunks.length === 0) throw new Error('a text reply needs at least one chunk')
   return { kind: 'text', chunks }
 }
+
+/**
+ * A tool call of the model.
+ * @param id - the call's id, unique in the scenario, by which a scenario finds the call's result.
+ * @param name - the tool, as the model calls it.
+ * @param input - the call's arguments.
+ * @returns the reply.
+ */
+export function toolCall(id: string, name: string, input: Readonly<Record<string, unknown>>): ScriptedReply {
+  return { kind: 'tool', id, name, input: JSON.stringify(input) }
+}

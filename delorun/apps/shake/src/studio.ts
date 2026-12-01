@@ -39,6 +39,23 @@ export interface ShakeStudio {
    * @returns the history's records, as JSON text.
    */
   history(sessionId: string): Promise<string>
+  /**
+   * The plugin rows the Host's loader holds, as the studio's plugin manager lists them (`pluginInventory/list`).
+   * @returns each row's module, switch and phase.
+   */
+  plugins(): Promise<readonly PluginRow[]>
+}
+
+/** One plugin row the Host's loader holds. */
+export interface PluginRow {
+  /** The module the row loads, such as a package's name. */
+  readonly moduleName: string
+  /** Whether the row is switched on. */
+  readonly enabled: boolean
+  /** Its phase, such as `active` or `failed`; `null` when it never started. */
+  readonly phase: string | null
+  /** Why it failed, for a failed row. */
+  readonly diagnostic?: string
 }
 
 /** The studio and the means to sign it in again. */
@@ -71,6 +88,27 @@ export function listedChats(value: unknown): readonly string[] {
 }
 
 /**
+ * The rows of a `pluginInventory/list` value.
+ * @param value - the value.
+ * @returns the rows.
+ * @throws {Error} when the value is not an inventory.
+ */
+export function listedPlugins(value: unknown): readonly PluginRow[] {
+  const entries = typeof value === 'object' && value !== null && 'entries' in value ? value.entries : undefined
+  if (!Array.isArray(entries)) throw new Error(`pluginInventory/list answered no entries: ${JSON.stringify(value)}`)
+  return entries.map((entry: unknown) => {
+    const row = (typeof entry === 'object' && entry !== null ? entry : {}) as Readonly<Record<string, unknown>>
+    if (typeof row.moduleName !== 'string') throw new Error(`pluginInventory/list answered an entry with no module name: ${JSON.stringify(entry)}`)
+    return {
+      moduleName: row.moduleName,
+      enabled: row.enabled === true,
+      phase: typeof row.fiberPhase === 'string' ? row.fiberPhase : null,
+      ...typeof row.diagnostic === 'string' ? { diagnostic: row.diagnostic } : {},
+    }
+  })
+}
+
+/**
  * Sign in to the studio and drive it.
  * @param link - the start link.
  * @param home - the root's home, where the chats' folder is.
@@ -97,6 +135,9 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
     },
     async history(sessionId) {
       return JSON.stringify(await client.call('session/events', { address: { kind: 'session', sessionId } }))
+    },
+    async plugins() {
+      return listedPlugins(await client.call('pluginInventory/list', undefined))
     },
   }
   return {
