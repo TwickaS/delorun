@@ -25,10 +25,20 @@ A scenario is a module in `scenarios/` and a line in `scenarios/index.ts`. It de
 ## Modules
 
 - `src/harness/` holds the harness: throwaway roots that refuse the real home (`roots.ts`), the loopback-only network namespace a run re-runs itself in (`isolation.ts`), child processes with timed output lines (`processes.ts`) and the machine's facts (`machine.ts`).
-- `src/fixtures/` holds the install fixtures: the base runtime closure built from the tree and the release closures derived from it (`closure.ts`), a run's local signed channel, stand-in release log and launcher (`channel.ts`), and installed homes with the commands run in them (`home.ts`).
+- `src/fixtures/` holds the install fixtures: the base runtime closure built from the tree and the release closures derived from it (`closure.ts`), a run's local signed channel, stand-in release log and launcher (`channel.ts`), installed homes with the commands run in them (`home.ts`), and the vendored npm packages with their records (`registry-packages.ts`).
 - `src/standins/` holds the stand-ins: `model.ts`, a loopback model that answers from a script on the DeepSeek Messages wire.
 - `src/studio-client.ts` drives the studio's Web API: signing in with the start link, opening a chat and recording a turn. `src/studio.ts` is the studio as a scenario uses it: chats created, sent to, listed and read back.
 - `src/run.ts` is the command; `src/options.ts` its command line, `src/scenario.ts` the scenario format, `src/report.ts` the report, `src/pending.ts` the pending marks and `src/interrupt.ts` how SIGINT and SIGTERM stop a run.
 - `tests/` holds the specs of the harness, the stand-in model, the studio client and the command.
 
 Each module is imported by its path, such as `@delorun/shake/harness/roots`. The package depends on `@delorun/release` for the closure and signing tools, so `@delorun/cli`, which the release's runtime closure contains, never depends on it.
+
+## Vendored packages
+
+`fixtures/registry/` holds third-party npm packages, unmodified, for the stand-in npm registry a scenario installs a plugin from. Each package is the tarball the npm registry serves, byte for byte, with the licence file it carries beside it. Together they make up each package's whole production dependency closure, so an install from the stand-in needs nothing else. `src/fixtures/registry-packages.ts` records each one's source, publish time and integrity. `tests/registry-packages.spec.ts` rechecks the tarball against them, and checks that the release's runtime closure does not reach this package and that no vendored package is in the release's list of shipped packages, which the third-party notices are made from, so none of them ships.
+
+| Package | Licence | Source | Closure |
+|---|---|---|---|
+| `deep-view@0.1.2` | Apache-2.0 (`deep-view-0.1.2.LICENSE`; the package has no NOTICE file) | [npm](https://www.npmjs.com/package/deep-view/v/0.1.2), published 2026-11-05T06:16:48.223Z, integrity `sha512-hOOWWAcdqtQ0M1/+Dg7vfE+qDhqaTcrao+3jwsWQskCJjVSl8NN7stfvPLP9pnNK5nrW3fLTxWTNMdK1hiFdcQ==` | 1 package: no dependencies and no install scripts. Its peers are packages the Host provides, which a profile never installs. |
+
+`deep-view` is a DeepSeek Harness 0.2.2 plugin with a tool the model calls (`show_view`) and a client half that shows the tool's card in the studio.

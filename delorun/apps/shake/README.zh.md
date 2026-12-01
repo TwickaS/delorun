@@ -27,10 +27,20 @@
 ## 模块
 
 - `src/harness/` 存放 harness：拒绝使用真实 home 的一次性根目录（`roots.ts`）、运行在其中重新运行自身的仅限回环网络命名空间（`isolation.ts`）、带计时输出行的子进程（`processes.ts`）和机器信息（`machine.ts`）。
-- `src/fixtures/` 存放安装 fixture（测试前置数据）：由源码树构建的基础运行时闭包及由它派生的发布闭包（`closure.ts`）、一次运行的本地签名渠道、替代发布日志和启动器（`channel.ts`），以及已安装的 home 及在其中运行的命令（`home.ts`）。
+- `src/fixtures/` 存放安装 fixture（测试前置数据）：由源码树构建的基础运行时闭包及由它派生的发布闭包（`closure.ts`）、一次运行的本地签名渠道、替代发布日志和启动器（`channel.ts`），已安装的 home 及在其中运行的命令（`home.ts`），以及引入的 npm 包及其记录（`registry-packages.ts`）。
 - `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本以 DeepSeek Messages 协议作答的模型。
 - `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回。
 - `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
 - `tests/` 存放 harness、替身模型、studio 客户端和命令的规格。
 
 每个模块按路径导入，例如 `@delorun/shake/harness/roots`。本包依赖 `@delorun/release` 提供的闭包和签名工具，因此发布版运行时闭包所包含的 `@delorun/cli` 永远不依赖本包。
+
+## 引入的第三方包
+
+`fixtures/registry/` 存放未经修改的第三方 npm 包，供场景从替身 npm 注册表安装插件时使用。每个包都是 npm 注册表提供的原样 tarball（逐字节相同），旁边是它自带的许可证文件。这些包合起来就是每个包完整的生产依赖闭包，因此从替身安装时不需要其他任何东西。`src/fixtures/registry-packages.ts` 记录每个包的来源、发布时间和完整性校验值。`tests/registry-packages.spec.ts` 据此重新校验 tarball，并检查发布版运行时闭包不会到达本包，且任何引入的包都不在发布版的分发包清单中（第三方声明正是据此生成），因此它们都不会随发布版分发。
+
+| 包 | 许可证 | 来源 | 闭包 |
+|---|---|---|---|
+| `deep-view@0.1.2` | Apache-2.0（`deep-view-0.1.2.LICENSE`；该包没有 NOTICE 文件） | [npm](https://www.npmjs.com/package/deep-view/v/0.1.2)，发布于 2026-11-05T06:16:48.223Z，完整性校验值 `sha512-hOOWWAcdqtQ0M1/+Dg7vfE+qDhqaTcrao+3jwsWQskCJjVSl8NN7stfvPLP9pnNK5nrW3fLTxWTNMdK1hiFdcQ==` | 1 个包：没有依赖，也没有安装脚本。它的 peer 依赖是 Host 提供的包，profile 从不安装它们。 |
+
+`deep-view` 是一个 DeepSeek Harness 0.2.2 插件，带有一个供模型调用的工具（`show_view`），以及一个在 studio 中显示该工具卡片的客户端部分。
