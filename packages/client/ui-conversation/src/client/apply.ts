@@ -5,7 +5,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type { ISessions, SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
 import { IconPaperclipOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
-import { createSnapshotStore, type BoundActions } from '@deepseek-ai/dsh-client-store'
+import { createSnapshotStore, type BoundActions, type ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import { resolveSlotLabel } from '@deepseek-ai/dsh-client-ui-slots'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 // Type-only service and declaration merges used by this assembly.
@@ -100,6 +100,43 @@ const ABSENT_FILE_UPLOADS = {
 }
 
 /**
+ * The upload states of the `conversation` service that is provided now, or none while it is not: the composer bar keeps
+ * one face across a restart of the service, and its subscribers follow each new one.
+ */
+class FileUploadsRelay implements ObservableSnapshot<DraftFileUploads> {
+  private source: ObservableSnapshot<DraftFileUploads> = ABSENT_FILE_UPLOADS
+  private unsubscribe: () => void = () => {}
+  private readonly listeners = new Set<() => void>()
+
+  /**
+   * Follow another source, or none.
+   * @param source - the provided service's uploads, or undefined when it stops.
+   */
+  attach(source: ObservableSnapshot<DraftFileUploads> | undefined): void {
+    this.unsubscribe()
+    this.source = source ?? ABSENT_FILE_UPLOADS
+    this.unsubscribe = this.listeners.size === 0 ? () => {} : this.source.subscribe(this.notify)
+    this.notify()
+  }
+
+  readonly getSnapshot = (): DraftFileUploads => this.source.getSnapshot()
+
+  readonly subscribe = (listener: () => void): (() => void) => {
+    if (this.listeners.size === 0) this.unsubscribe = this.source.subscribe(this.notify)
+    this.listeners.add(listener)
+    return () => {
+      if (!this.listeners.delete(listener) || this.listeners.size > 0) return
+      this.unsubscribe()
+      this.unsubscribe = () => {}
+    }
+  }
+
+  private readonly notify = (): void => {
+    for (const listener of [...this.listeners]) listener()
+  }
+}
+
+/**
  * Browser-shell bridge reporting the harness-host path of a picked file. The
  * Desktop preload exposes it on the application document; a served Web page
  * has none, so every non-image file uploads there.
@@ -157,6 +194,7 @@ function concreteConversation(ctx: Context): ConversationController {
  */
 export function apply(ctx: Context, config: Config = Config({})): void {
   const sessions = ctx.sessions
+  const fileUploads = new FileUploadsRelay()
   const slots = ctx.slots
   // Schemastery's field default is materialized before Cordis calls apply.
   const maxConcurrentFileUploads = config.maxConcurrentFileUploads as number
@@ -501,7 +539,7 @@ export function apply(ctx: Context, config: Config = Config({})): void {
           },
         }
       }
-      const conversation = concreteConversation(ctx)
+      const conversation = () => concreteConversation(ctx)
       const shell = inputHub.shell(sessionId)
       const inputTriggers = inputHub.inputTriggers(sessionId)
       const bridge = hostPathBridge()
@@ -539,9 +577,9 @@ export function apply(ctx: Context, config: Config = Config({})): void {
           try {
             // The Host stages uploads for ordinary Sessions only; a subagent continuation's images travel inline.
             const ordinary = sessions.binding(sessionId)?.session.getSnapshot().subagent === null
-            const drafts = conversation.createDrafts(sessionId, uploads, ordinary)
+            const drafts = conversation().createDrafts(sessionId, uploads, ordinary)
             if (!shell.addFiles(references, drafts.map(draft => draft.id))) {
-              conversation.releaseDraftAttachments(drafts)
+              conversation().releaseDraftAttachments(drafts)
               return t('attachment.dropBlocked')
             }
             return null
@@ -551,11 +589,12 @@ export function apply(ctx: Context, config: Config = Config({})): void {
           }
         },
         removeAttachment: (id) => {
-          if (shell.removeAttachment(id)) conversation.releaseDraftAttachment(id)
+          if (shell.removeAttachment(id)) conversation().releaseDraftAttachment(id)
         },
-        resolveDraftAttachments: ids => conversation.resolveDraftAttachments(ids),
+        // Read while the bar renders: before the service starts there is no draft to resolve, as a new service has none.
+        resolveDraftAttachments: ids => (ctx.get('conversation') as ConversationController | undefined)?.resolveDraftAttachments(ids) ?? [],
         retryFileUpload: (id) => {
-          if (sessions.binding(sessionId) !== undefined) conversation.retryFileUpload(sessionId, id)
+          if (sessions.binding(sessionId) !== undefined) conversation().retryFileUpload(sessionId, id)
         },
         toggleCommandMenu: inputTriggers === undefined
           ? undefined
@@ -575,7 +614,7 @@ export function apply(ctx: Context, config: Config = Config({})): void {
         hooks: {
           stopShortcut,
           busyEnter: submissionPolicy.busyEnter,
-          fileUploads: conversation.fileUploads,
+          fileUploads,
           notices: shell.notices,
           lexicon: shell.lexicon,
           menuLauncher: inputTriggers?.launcher ?? ABSENT_MENU_LAUNCHER,
@@ -583,6 +622,15 @@ export function apply(ctx: Context, config: Config = Config({})): void {
       }
     },
   }, InputBar)
+
+  // The tree is declared at once, so a plugin registering into one of its slots never finds it undeclared. The
+  // composer bar reaches the `conversation` service, which a child fiber provides after this apply, only through
+  // `fileUploads` and at call time, so a swap under a mounted page (client-hmr) renders the bar before the new service
+  // exists without throwing into its error boundary.
+  ctx.inject(['conversation'], (scope) => {
+    fileUploads.attach((scope.get('conversation') as ConversationController).fileUploads)
+    return () => { fileUploads.attach(undefined) }
+  })
 
   slots.inject('main', function* () {
     yield slots.register({

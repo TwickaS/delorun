@@ -91,12 +91,14 @@ export const InputBar = memo(function InputBar({
   const live = input !== undefined && keyboard !== undefined && inputActions !== undefined
   const draft = input?.draft ?? ''
   const editor = keyboard?.editor ?? null
+  const uploads = useFileUploads(snapshot => snapshot)
+  // The upload states change with the conversation service that holds the drafts, so a restarted service resolves
+  // the draft's attachments again instead of keeping the chips of the stopped one.
   const attachments = useMemo(
     () => input === undefined || resolveDraftAttachments === undefined ? [] : resolveDraftAttachments(input.attachmentIds),
-    [resolveDraftAttachments, input?.attachmentIds],
+    [resolveDraftAttachments, input?.attachmentIds, uploads],
   )
   const empty = draft.trim() === '' && attachments.length === 0
-  const uploads = useFileUploads(snapshot => snapshot)
   // Send waits for every picked file and every uploading image: uploading and
   // failed drafts both hold the gate (a failed upload is retried or removed,
   // never silently dropped). An image draft without an upload sends inline.
