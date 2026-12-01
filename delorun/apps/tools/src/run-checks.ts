@@ -63,12 +63,13 @@ import { z } from 'zod'
 import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } from './checks/cache.ts'
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBaseOverridden, runRangeBase, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
-import { catalog, criticalPath, orderAfter, selectedChecks, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
+import { catalog, criticalPath, JOURNEY_CHECK_ID, orderAfter, selectedChecks, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
 import { checksToRun, givingBack, runDemand, runShare, withoutIdleNeeds, type RunShare } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
 import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotBudget, type SlotGrant } from './checks/slots.ts'
 import { closureHostProblem } from './checks/closure.ts'
+import { sweepBeforeJourney } from './checks/journey-orphans.ts'
 import { artifactsRefusal, staleStamp } from './checks/artifacts.ts'
 import { readBuildStamp } from '../../../../scripts/build-stamp.ts'
 import { gateFailure, logTail, probeDocker, runPlan, type Outcome, type Result } from './checks/run.ts'
@@ -885,6 +886,11 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     }
     if (shrunk !== undefined) console.log(`delorun checks: the checks left (${left.map(check => check.id).slice(0, 6).join(', ')}${left.length > 6 ? ', ...' : ''}) need less than the grant; the run now holds ${String(shrunk.slots)} of ${String(slotBudget.slots)} slots and ${(shrunk.memoryBytes / GIB).toFixed(1)} GiB${shrunk.disk ? '' : ' and no disk-heavy place'}`)
   })
+
+  // A journey stopped by SIGKILL, or whose teardown failed, left its containers; their owner's pid tells them from a live run's.
+  if (plan.some(check => check.id === JOURNEY_CHECK_ID)) {
+    sweepBeforeJourney(args => execFileSync('docker', [...args], { encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] }).trim(), line => { console.log(line) })
+  }
 
   const started = performance.now()
   const durations = readDurations(root)

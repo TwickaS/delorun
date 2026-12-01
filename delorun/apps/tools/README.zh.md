@@ -371,6 +371,8 @@ node_modules/.bin/tsx delorun/apps/tools/src/demo-home.ts --home /tmp/delorun-fr
 
 Docker lane 和 journey 在没有 Docker 时绝不会通过。在规划时，运行器询问引擎（`docker info`，30 秒）；没有引擎应答时，该 lane 会被拒绝，并给出原因以及如何启动引擎（Docker Desktop 或引擎），在合并层级中这一拒绝使运行失败，因为只有合并层级的通过才让提交到达主干，而该 lane 没有运行。一次探测同时决定两者。对于任何超出这次运行内存上限的检查同样如此；按 worker 计预算、在命令行上接收 worker 数的测试运行器会先把 worker 数减到上限容得下的数量。因为没有东西可运行而被拒绝（例如没有规范映射到变更时的 web lane）不使任何内容失败。该 lane 设置 `DELORUN_DOCKER_SPECS=1`：镜像构建规范只在设置它时运行，而监督器规范在本来会因缺少引擎或其 fixture 镜像的仓库摘要而跳过的地方失败，并指出人必须做什么（引擎需要 containerd 镜像存储）。不设置该变量而手动运行时，这些规范会跳过。在不提供 S2 传输的引擎上，工作区容器规范被跳过，而 lane 仍然通过，所以该 lane 在这样的引擎上不证明容器工作区。
 
+journey 给它创建的每个容器和网络标上运行的 id，以及创建它的进程：其 pid 和启动时间（`run.delo.journey.owner`）。被 SIGTERM、SIGINT 或 SIGHUP 停止的 journey 在结束前移除自己的容器和网络。被直接杀死的进程做不到，因此规划了 `journey` 的运行会先移除所有者已不存在、或其 pid 已指向另一个进程的 journey 容器和网络，并打印移除了什么（[`src/checks/journey-orphans.ts`](src/checks/journey-orphans.ts)）。它从不移除所有者仍存活的一组。所有者标签出现之前创建的一组，只在超过六小时后才被移除。
+
 对持有 `security` 台账条目的上游包的变更，总是在合并层级中运行其直接依赖方的规范，无论数量多少，也无论在哪个依赖区段（开发依赖也算，因为依赖方的规范可以加载该包）。150 个规范的预算仍然适用于其他每个包，在 agent 层级中也适用于这个包：那里超出预算的依赖方被排除，`--plan` 用“left for the merge tier”指出它们。
 
 当任何被推送的引用是主干 `refs/heads/main` 时（无论 `DELORUN_TIER` 或 `--tier` 怎么说），或设置了 `DELORUN_TIER=merge` 时，推送采用合并层级；`DELORUN_TIER=agent git push` 采用 agent 层级；任何其他推送采用 lane 层级。树通过记录服务于其自身层级或更轻层级的运行，所以 lane 层级的记录从不覆盖合并层级。`pnpm check:merge` 是 `--changed --tier merge`，负责人在把主干快进之前运行一次。

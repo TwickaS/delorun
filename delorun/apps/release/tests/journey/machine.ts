@@ -17,7 +17,10 @@
  * outside, and to this computer at each address a container might reach it by ({@link Network.thisComputer}) all fail,
  * and no journey container holds the socket directory.
  *
- * Every container and network carries the label {@link JOURNEY_LABEL} with the run's id, and is removed after the run.
+ * Every container and network carries the label {@link JOURNEY_LABEL} with the run's id and {@link JOURNEY_OWNER_LABEL}
+ * naming this process, and is removed after the run. A run stopped by a signal removes them before it ends
+ * ({@link removeOnSignal}); one killed outright leaves them to the sweep a merge-tier run makes before the journey
+ * (`delorun/apps/tools/src/checks/journey-orphans.ts`).
  */
 import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
@@ -25,10 +28,64 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { JOURNEY_LABEL, JOURNEY_OWNER_LABEL, journeyOwner } from '@delorun/tools/src/checks/journey-orphans.ts'
 import { builderUser, engineIsRootless } from '../../src/closure/native-build.ts'
 
-/** The label every container and network of a journey run carries. */
-export const JOURNEY_LABEL = 'run.delo.journey'
+export { JOURNEY_LABEL, JOURNEY_OWNER_LABEL }
+
+/** The networks this process made and has not removed, which a stopping signal removes ({@link removeOnSignal}). */
+const live = new Set<Network>()
+
+/** Whether the stopping-signal handler is installed. */
+let installed = false
+
+/** The signals that stop a run: the check runner's on a stop or a timeout, a terminal's interrupt and hang-up. */
+const STOPPING = ['SIGTERM', 'SIGINT', 'SIGHUP'] as const
+
+/** What {@link removeOnSignal} needs of a process: this one, or a stand-in in a spec. */
+export interface SignalTarget {
+  readonly pid: number
+  readonly stderr: { write: (text: string) => unknown }
+  on: (signal: NodeJS.Signals, listener: (signal: NodeJS.Signals) => void) => unknown
+  off: (signal: NodeJS.Signals, listener: (signal: NodeJS.Signals) => void) => unknown
+  listenerCount: (signal: NodeJS.Signals) => number
+  kill: (pid: number, signal: NodeJS.Signals) => unknown
+}
+
+/**
+ * On a stopping signal, remove every network this process made and has not removed, its containers and forwarder with
+ * it, then let the signal end the process as it would have. A check runner that stops a run sends SIGTERM to the whole
+ * process group, so the spec's own teardown never runs. {@link trackNetwork} installs it with the first network.
+ * @param remove - removes one network; {@link removeNetwork} by default.
+ * @param target - the process to listen on; this one by default.
+ */
+export function removeOnSignal(remove: (network: Network) => void = removeNetwork, target: SignalTarget = process): void {
+  installed = true
+  const handler = (signal: NodeJS.Signals): void => {
+    for (const each of STOPPING) target.off(each, handler)
+    for (const network of [...live]) {
+      live.delete(network)
+      try {
+        remove(network)
+      } catch (error) {
+        // What could not be removed carries the owner label; the next merge-tier run's sweep removes it.
+        target.stderr.write(`journey: ${network.name} was not removed on ${signal}: ${error instanceof Error ? error.message : String(error)}\n`)
+      }
+    }
+    // With no other listener the signal's default action ends the process, as if no handler had been installed.
+    if (target.listenerCount(signal) === 0) target.kill(target.pid, signal)
+  }
+  for (const signal of STOPPING) target.on(signal, handler)
+}
+
+/**
+ * Track a network for the stopping-signal handler, installing the handler with the first network.
+ * @param network - the network just made.
+ */
+export function trackNetwork(network: Network): void {
+  if (!installed) removeOnSignal()
+  live.add(network)
+}
 
 /** This directory, mounted read-only into every container at {@link MOUNT}, for the forwarder and the probe. */
 const HERE = fileURLToPath(new URL('.', import.meta.url))
@@ -212,15 +269,16 @@ export function hostRoute(engine: EngineFacts, directory: string): HostRoute {
  * @param image - the journey image.
  * @param ports - the spec's server ports.
  * @param route - how the gateway reaches this computer.
+ * @param owner - the owner label, `<key>=<pid>:<start time>`.
  * @returns the arguments after `docker`. The gateway holds no capability and gains none: it only listens on unprivileged
  * ports and connects. Only the sockets route mounts the socket directory, read-only, and sets the user; a connection
  * to a socket needs no write to the directory.
  */
-export function gatewayArguments(gateway: string, label: string, image: string, ports: readonly number[], route: HostRoute): string[] {
+export function gatewayArguments(gateway: string, label: string, image: string, ports: readonly number[], route: HostRoute, owner: string): string[] {
   const reach = route.kind === 'name'
     ? { options: [], target: DESKTOP_HOST }
     : { options: ['--user', route.user, '--volume', `${route.directory}:${SOCKETS}:ro`], target: `unix:${SOCKETS}` }
-  return ['run', '--detach', '--init', '--name', gateway, '--label', label, '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--volume', `${HERE}:${MOUNT}:ro`, ...reach.options, image, 'node', `${MOUNT}/forward.mjs`, '0.0.0.0', reach.target, ...ports.map(String)]
+  return ['run', '--detach', '--init', '--name', gateway, '--label', label, '--label', owner, '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--volume', `${HERE}:${MOUNT}:ro`, ...reach.options, image, 'node', `${MOUNT}/forward.mjs`, '0.0.0.0', reach.target, ...ports.map(String)]
 }
 
 /**
@@ -264,6 +322,8 @@ export interface Network {
   readonly image: string
   readonly ports: readonly number[]
   readonly shared: string
+  /** The owner label, `<key>=<pid>:<start time>`, every container and network of the run carries. */
+  readonly owner: string
   /**
    * The addresses a container might reach this computer by, none of which a journey container may reach: Docker
    * Desktop's name for it, the gateways of Docker's default bridge and of this network, and on a rootless engine the
@@ -315,6 +375,7 @@ export async function journeyNetwork(image: string, ports: readonly number[], sh
   const id = randomBytes(4).toString('hex')
   const name = `delorun-journey-${id}`
   const label = `${JOURNEY_LABEL}=${id}`
+  const owner = `${JOURNEY_OWNER_LABEL}=${journeyOwner()}`
   const engine = engineFacts()
   // Under the system's temporary directory, whose path is short enough for a socket address.
   const directory = mkdtempSync(join(tmpdir(), 'delorun-journey-sockets-'))
@@ -324,13 +385,15 @@ export async function journeyNetwork(image: string, ports: readonly number[], sh
     const route = hostRoute(engine, directory)
     if (route.kind === 'sockets') host = { forwarder: await hostForwarder(directory, ports), directory }
     else rmSync(directory, { recursive: true, force: true })
-    docker(['network', 'create', '--internal', '--label', label, name])
+    docker(['network', 'create', '--internal', '--label', label, '--label', owner, name])
     created = true
     const gateway = `${name}-gateway`
-    docker(gatewayArguments(gateway, label, image, ports, route))
+    docker(gatewayArguments(gateway, label, image, ports, route, owner))
     docker(['network', 'connect', name, gateway])
     const thisComputer = [...new Set([DESKTOP_HOST, ...gatewaysOf('bridge'), ...gatewaysOf(name), ...engine.rootless ? [ROOTLESS_HOST] : []])]
-    return { id, name, gateway, image, ports, shared, thisComputer, ...host === undefined ? {} : { host } }
+    const network: Network = { id, name, gateway, image, ports, shared, thisComputer, owner, ...host === undefined ? {} : { host } }
+    trackNetwork(network)
+    return network
   } catch (error) {
     if (host === undefined) rmSync(directory, { recursive: true, force: true })
     else closeHostRoute({ host })
@@ -351,7 +414,7 @@ export async function journeyNetwork(image: string, ports: readonly number[], sh
  */
 export async function journeyContainer(network: Network, role: string): Promise<string> {
   const name = `${network.name}-${role}`
-  docker(['run', '--detach', '--init', '--name', name, '--network', network.name, '--label', `${JOURNEY_LABEL}=${network.id}`,
+  docker(['run', '--detach', '--init', '--name', name, '--network', network.name, '--label', `${JOURNEY_LABEL}=${network.id}`, '--label', network.owner,
     '--volume', `${HERE}:${MOUNT}:ro`, '--volume', `${network.shared}:${SHARED}:ro`, network.image, 'sleep', 'infinity'])
   docker(['exec', '--detach', name, 'node', `${MOUNT}/forward.mjs`, '127.0.0.1', network.gateway, ...network.ports.map(String)])
   // The forwarder listens within a moment; the spec's first request would otherwise race it.
@@ -369,6 +432,7 @@ export async function journeyContainer(network: Network, role: string): Promise<
  */
 export function removeNetwork(network: Network | undefined): void {
   if (network === undefined) return
+  live.delete(network)
   try {
     removeLabelled(network.id, network.name)
   } finally {
