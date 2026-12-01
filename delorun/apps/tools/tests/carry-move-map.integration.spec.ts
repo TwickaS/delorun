@@ -58,11 +58,11 @@ describe('parseMoveMap', () => {
   it('refuses a malformed or ambiguous map, naming every problem', () => {
     const text = JSON.stringify({
       schema: 'delorun.move-map/1', round: 'x',
-      paths: [{ from: 'a/', to: 'b' }, { from: '../x', to: 'y' }, { from: 'c/', to: 'd/' }, { from: 'c/', to: 'e/' }],
+      paths: [{ from: 'a/', to: 'b' }, { from: '../x', to: 'y' }, { from: 'c/', to: 'd/' }, { from: 'c/', to: 'e/', at: 'main' }],
       deleted: ['c/sub/', 'd/'],
       packages: [{ from: '@a/b', to: 'Bad Name' }],
     })
-    expect(() => parseMoveMap(text)).toThrow(/a\/ and b must both be directories.*\.\.\/x.*c\/ appears twice.*c\/sub\/ overlaps the move of c\/.*d\/ holds the destination d\/.*Bad Name/u)
+    expect(() => parseMoveMap(text)).toThrow(/a\/ and b must both be directories.*\.\.\/x.*c\/'s at must be a commit.*c\/ appears twice.*c\/sub\/ overlaps the move of c\/.*d\/ holds the destination d\/.*Bad Name/u)
   })
 })
 
@@ -130,17 +130,17 @@ describe('carryRound, a dry run on a toy round', () => {
     const p3 = commit('round: delete legacy')
 
     expect(roundPoints(repo, base, p3)).toEqual([p1, p2, p3])
-    expect(entriesBetween(repo, MAP, p1, p2)).toEqual({ paths: MAP.paths, deleted: [], packages: MAP.packages })
+    expect(entriesBetween(repo, MAP, p1, p2)).toEqual({ paths: MAP.paths, deleted: [], packages: MAP.packages, fired: ['pkg/', '@toy/pkg'] })
     const report = carryRound({ lab: repo, map: MAP, base, points: [p1, p2, p3], changes })
     const table = report.points.map(point => [point.entries, ...point.carries.map(carry => `${carry.id}:${carry.without}/${carry.with}`)])
     expect(table).toEqual([
       [0, 'x:clean/clean', 'y:clean/clean', 'w:clean/clean', 'z:clean/clean'],
       [2, 'x:conflict/clean', 'y:clean/clean', 'w:conflict/clean', 'z:clean/clean'],
-      [1, 'x:held/clean', 'y:clean/clean', 'w:held/clean', 'z:conflict/dropped'],
+      [1, 'x:held/clean', 'y:clean/clean', 'w:held/clean', 'z:dropped/dropped'],
     ])
-    expect(report.withoutHand).toEqual({ with: 3, without: 1, of: 3 })
-    expect(report.neverTookEffect).toEqual([])
-    expect(report.unmapped).toEqual([])
+    expect(report.points.map(point => point.fired)).toEqual([[], ['pkg/', '@toy/pkg'], ['legacy/']])
+    expect(report.withoutHand).toEqual({ with: 3, without: 2, of: 3 })
+    expect(report).toMatchObject({ neverTookEffect: [], missingTargets: [], misplaced: [], misplacedCount: 0, unmapped: [] })
   })
 
   it('carries a mapped change to where the code went, with its check\'s imports rewritten', () => {
@@ -157,13 +157,42 @@ describe('carryRound, a dry run on a toy round', () => {
     expect(git(['ls-tree', '-r', '--name-only', carried, '--', 'pkg'])).toBe('')
   })
 
-  it('reports an entry that never took effect and a rename the map does not cover', () => {
+  it('checks the map: entries that never fired, missing targets, misplaced files and renames it does not cover', () => {
     write({ 'pkg/src/a.ts': numbered('export const a', 12), 'tools/run.ts': numbered('run', 8) })
     const base = commit('base')
     git(['mv', 'tools/run.ts', 'tools/main.ts'])
     const p1 = commit('round: a rename the map forgot')
+    // pkg/ stays, and no package.json ever named @toy/pkg, as with a typo in the map.
     const report = carryRound({ lab: repo, map: { ...MAP, deleted: [] }, base, points: [p1], changes: [] })
-    expect(report.neverTookEffect).toEqual(['pkg/'])
-    expect(report.unmapped).toEqual(['tools/run.ts -> tools/main.ts'])
+    expect(report).toMatchObject({
+      neverTookEffect: ['pkg/', '@toy/pkg'],
+      missingTargets: ['pkg/ -> core/', '@toy/pkg -> @toy/core'],
+      misplaced: ['pkg/src/a.ts -> core/src/a.ts'],
+      unmapped: ['tools/run.ts -> tools/main.ts'],
+    })
+  })
+
+  it('fires an entry at its own merge when a shim keeps the old path', () => {
+    write({ 'pkg/src/a.ts': numbered('export const a', 12) })
+    const base = commit('base')
+    write({ 'core/src/a.ts': numbered('export const a', 12) })
+    const copy = commit('round: copy pkg to core, pkg stays as a shim')
+    write({ 'pkg/src/a.ts': "export * from '../../core/src/a.ts'\n" })
+    const shim = commit('round: pkg becomes a shim')
+    const map = parseMoveMap(JSON.stringify({ schema: 'delorun.move-map/1', round: 'toy', paths: [{ from: 'pkg/', to: 'core/', at: copy.slice(0, 12) }] }))
+    expect(entriesBetween(repo, map, base, copy).fired).toEqual(['pkg/'])
+    expect(entriesBetween(repo, map, copy, shim).fired).toEqual([])
+    expect(entriesBetween(repo, { ...map, paths: [{ from: 'pkg/', to: 'core/' }] }, base, shim).fired).toEqual([])
+  })
+
+  it('reports a change as unmappable when a moved file lands on a file that is already there', () => {
+    write({ 'pkg/src/a.ts': numbered('export const a', 12), 'core/src/a.ts': numbered('export const core', 4) })
+    const base = commit('base')
+    const x = change(base, 'x', { 'pkg/src/a.ts': numbered('export const a', 12, { 3: 'export const a3 = 3' }) })
+    git(['rm', '--quiet', '-r', 'pkg'])
+    const p1 = commit('round: pkg goes; core already had its own a.ts')
+    const report = carryRound({ lab: repo, map: { ...MAP, deleted: [], packages: [] }, base, points: [p1], changes: [x] })
+    expect(report.points[0]?.carries).toEqual([{ id: 'x', without: 'conflict', with: 'unmappable' }])
+    expect(report.withoutHand).toEqual({ with: 0, without: 0, of: 1 })
   })
 })

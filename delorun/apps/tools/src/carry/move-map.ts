@@ -34,7 +34,9 @@
  *
  * Each entry takes effect at the first commit of the round whose tree no longer holds its `from`: a path with no file
  * at or under it, a package that no `package.json` names. So one map serves the whole round, whatever order its pull
- * requests land in, and an entry whose `from` never goes is reported as never taking effect.
+ * requests land in. Where the tree cannot tell (a shim keeps the old path or name, a copy lands before the delete, a
+ * subpath moves out of a package that stays), the entry names its merge in `at`. The report lists the entries each
+ * merge fired, those that never fired, targets missing at the end, and files the map sends where they are not.
  *
  * Through the map, a change's touched files keep their place relative to the moved code. Its import and `vi.mock`
  * specifiers in code files, and its dependency names in `package.json` files, are rewritten too. The change and its
@@ -52,6 +54,8 @@ export interface PathMove {
   readonly from: string
   /** The path after it. */
   readonly to: string
+  /** The merge it takes effect at, when the tree cannot tell: a shim keeps the old path, or a copy lands before the delete. */
+  readonly at?: string
 }
 
 /** One moved package or `exports` subpath. */
@@ -60,6 +64,8 @@ export interface PackageMove {
   readonly from: string
   /** The specifier after it. */
   readonly to: string
+  /** The merge it takes effect at, when the tree cannot tell: a stub keeps the old name, or the package survives a subpath's move. */
+  readonly at?: string
 }
 
 /** A round's move map, `delorun.move-map/1`. */
@@ -119,6 +125,7 @@ export function parseMoveMap(text: string): MoveMap {
     }
     if (move.from.endsWith('/') !== move.to.endsWith('/')) errors.push(`paths: ${move.from} and ${move.to} must both be directories (ending in /) or both files`)
     if (move.from === move.to) errors.push(`paths: ${move.from} moves nowhere`)
+    if (move.at !== undefined && (typeof move.at !== 'string' || !/^[0-9a-f]{7,40}$/u.test(move.at))) errors.push(`paths: ${move.from}'s at must be a commit`)
     if (seen.has(move.from)) errors.push(`paths: ${move.from} appears twice`)
     seen.add(move.from)
   }
@@ -139,6 +146,7 @@ export function parseMoveMap(text: string): MoveMap {
       errors.push(`packages: ${JSON.stringify(move)} needs a package specifier in from and to`)
       continue
     }
+    if (move.at !== undefined && (typeof move.at !== 'string' || !/^[0-9a-f]{7,40}$/u.test(move.at))) errors.push(`packages: ${move.from}'s at must be a commit`)
     if (named.has(move.from)) errors.push(`packages: ${move.from} appears twice`)
     named.add(move.from)
   }
@@ -201,36 +209,82 @@ export function rewriteReferences(map: Pick<MoveMap, 'packages'>, path: string, 
   return text
 }
 
+/** What a commit's tree holds, read once: its files, every directory above them, and the package names. */
+export interface TreeIndex {
+  /** Every file path. */
+  readonly files: ReadonlySet<string>
+  /** Every directory, ending in `/`. */
+  readonly dirs: ReadonlySet<string>
+  /** Every package name a `package.json` gives. */
+  readonly names: ReadonlySet<string>
+}
+
 /**
- * Whether a tree still holds a map entry's `from`.
+ * A reader of tree indexes that reads each commit once.
  * @param lab - the repository.
- * @param commit - the commit whose tree is read.
+ * @returns the reader.
+ * @throws {Error} from the reader when git fails; a grep that finds nothing is an empty set, not a failure.
+ */
+function treeIndexes(lab: string): (commit: string) => TreeIndex {
+  const cache = new Map<string, TreeIndex>()
+  return (commit) => {
+    const known = cache.get(commit)
+    if (known !== undefined) return known
+    const listing = spawnSync('git', ['ls-tree', '-r', '-z', '--name-only', '--full-tree', commit], { cwd: lab, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 600_000 })
+    if (listing.status !== 0) throw new Error(`git ls-tree ${commit} failed: ${listing.stderr}`)
+    const files = new Set(listing.stdout.split('\0').filter(Boolean))
+    const dirs = new Set<string>()
+    for (const file of files) {
+      for (let slash = file.indexOf('/'); slash !== -1; slash = file.indexOf('/', slash + 1)) dirs.add(file.slice(0, slash + 1))
+    }
+    const grep = spawnSync('git', ['grep', '-h', '-o', '-E', '"name"[[:space:]]*:[[:space:]]*"[^"]+"', commit, '--', 'package.json', '**/package.json'], { cwd: lab, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 600_000 })
+    if (grep.status !== 0 && grep.status !== 1) throw new Error(`git grep for package names in ${commit} failed: ${grep.stderr}`)
+    const names = new Set([...grep.stdout.matchAll(/"name"\s*:\s*"([^"]+)"/gu)].map(match => match[1] as string))
+    const index = { files, dirs, names }
+    cache.set(commit, index)
+    return index
+  }
+}
+
+/**
+ * Whether a tree holds an entry's `from`.
+ * @param tree - the tree's index.
  * @param kind - a path or a package entry.
  * @param from - the entry's `from`.
  * @returns whether the tree holds it.
  */
-function holds(lab: string, commit: string, kind: 'path' | 'package', from: string): boolean {
-  if (kind === 'path') return git(lab, ['ls-tree', '-r', '--name-only', commit, '--', from.replace(/\/$/u, '')]) !== ''
-  const name = packageOf(from).replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
-  const result = spawnSync('git', ['grep', '-q', '-E', `"name"[[:space:]]*:[[:space:]]*"${name}"`, commit, '--', 'package.json', '**/package.json'], { cwd: lab, timeout: 600_000 })
-  return result.status === 0
+function holds(tree: TreeIndex, kind: 'path' | 'package', from: string): boolean {
+  if (kind === 'package') return tree.names.has(packageOf(from))
+  return from.endsWith('/') ? tree.dirs.has(from) : tree.files.has(from)
 }
 
+/** The entries in effect for one step, and the `from` of each, as the report names them. */
+export type StepEntries = Pick<MoveMap, 'paths' | 'deleted' | 'packages'> & { readonly fired: readonly string[] }
+
 /**
- * The entries that take effect between two commits: their `from` is in the first tree and gone from the second.
+ * The entries that take effect between two commits: an entry with `at` when `at` lies between them, any other entry
+ * when its `from` is in the first tree and gone from the second.
  * @param lab - the repository.
  * @param map - the round's map.
  * @param before - the earlier commit.
  * @param after - the later commit.
+ * @param index - the tree reader; one is made when not given.
  * @returns the entries in effect for a carry from `before` to `after`.
+ * @throws {Error} when an entry's `at` is not a commit in the repository.
  */
-export function entriesBetween(lab: string, map: MoveMap, before: string, after: string): Pick<MoveMap, 'paths' | 'deleted' | 'packages'> {
-  const gone = (kind: 'path' | 'package', from: string): boolean => holds(lab, before, kind, from) && !holds(lab, after, kind, from)
-  return {
-    paths: map.paths.filter(move => gone('path', move.from)),
-    deleted: map.deleted.filter(path => gone('path', path)),
-    packages: map.packages.filter(move => gone('package', move.from)),
+export function entriesBetween(lab: string, map: MoveMap, before: string, after: string, index: (commit: string) => TreeIndex = treeIndexes(lab)): StepEntries {
+  const ancestor = (commit: string, of: string): boolean => spawnSync('git', ['merge-base', '--is-ancestor', commit, of], { cwd: lab, timeout: 600_000 }).status === 0
+  const fires = (kind: 'path' | 'package', entry: { readonly from: string, readonly at?: string }): boolean => {
+    if (entry.at !== undefined) {
+      const at = git(lab, ['rev-parse', `${entry.at}^{commit}`])
+      return ancestor(at, after) && !ancestor(at, before)
+    }
+    return holds(index(before), kind, entry.from) && !holds(index(after), kind, entry.from)
   }
+  const paths = map.paths.filter(move => fires('path', move))
+  const deleted = map.deleted.filter(path => fires('path', { from: path }))
+  const packages = map.packages.filter(move => fires('package', move))
+  return { paths, deleted, packages, fired: [...paths.map(move => move.from), ...deleted, ...packages.map(move => move.from)] }
 }
 
 /**
@@ -239,12 +293,13 @@ export function entriesBetween(lab: string, map: MoveMap, before: string, after:
  * @param commit - the commit whose tree is mapped.
  * @param map - the entries in effect.
  * @param touched - the paths, before mapping, whose text is rewritten.
- * @returns the new tree.
+ * @returns the new tree, or the touched paths whose destination another file also maps to.
  */
-function mapTree(lab: string, commit: string, map: Pick<MoveMap, 'paths' | 'deleted' | 'packages'>, touched: ReadonlySet<string>): string {
+function mapTree(lab: string, commit: string, map: Pick<MoveMap, 'paths' | 'deleted' | 'packages'>, touched: ReadonlySet<string>): { readonly tree: string } | { readonly collisions: string[] } {
   const listing = spawnSync('git', ['ls-tree', '-r', '-z', '--full-tree', commit], { cwd: lab, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 600_000 })
   if (listing.status !== 0) throw new Error(`git ls-tree ${commit} failed: ${listing.stderr}`)
-  const lines: string[] = []
+  const placed = new Map<string, { readonly source: string, readonly line: string }>()
+  const collisions: string[] = []
   for (const record of listing.stdout.split('\0').filter(Boolean)) {
     const tab = record.indexOf('\t')
     const [mode, type, blob] = record.slice(0, tab).split(' ') as [string, string, string]
@@ -257,19 +312,53 @@ function mapTree(lab: string, commit: string, map: Pick<MoveMap, 'paths' | 'dele
       const rewritten = rewriteReferences(map, path, text)
       if (rewritten !== text) sha = git(lab, ['hash-object', '-w', '--stdin'], rewritten)
     }
-    lines.push(`${mode} ${type} ${sha}\t${to}`)
+    const taken = placed.get(to)
+    if (taken !== undefined) {
+      // Two files land on one path: the carry cannot say which the change meant when it touched either.
+      if (touched.has(path) || touched.has(taken.source)) collisions.push(`${taken.source} and ${path} both map to ${to}`)
+      // A file that never moved keeps its place; otherwise the first file placed stays.
+      if (to === path) placed.set(to, { source: path, line: `${mode} ${type} ${sha}\t${to}` })
+      continue
+    }
+    placed.set(to, { source: path, line: `${mode} ${type} ${sha}\t${to}` })
   }
+  if (collisions.length > 0) return { collisions }
   const dir = mkdtempSync(join(tmpdir(), 'carry-index-'))
   try {
     const env = { ...process.env, GIT_INDEX_FILE: join(dir, 'index') }
-    const update = spawnSync('git', ['update-index', '--add', '-z', '--index-info'], { cwd: lab, env, input: lines.map(line => `${line}\0`).join(''), encoding: 'utf8', timeout: 600_000 })
+    const update = spawnSync('git', ['update-index', '--add', '-z', '--index-info'], { cwd: lab, env, input: [...placed.values()].map(entry => `${entry.line}\0`).join(''), encoding: 'utf8', timeout: 600_000 })
     if (update.status !== 0) throw new Error(`git update-index failed: ${update.stderr}`)
     const tree = spawnSync('git', ['write-tree'], { cwd: lab, env, encoding: 'utf8', timeout: 600_000 })
     if (tree.status !== 0) throw new Error(`git write-tree failed: ${tree.stderr}`)
-    return tree.stdout.trim()
+    return { tree: tree.stdout.trim() }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+}
+
+/**
+ * The paths a carried change edits: its diff against its first parent, the point it was carried onto.
+ * @param lab - the repository.
+ * @param commit - the carried commit.
+ * @returns the parent and the touched paths, unquoted.
+ */
+function touchedBy(lab: string, commit: string): { readonly parent: string, readonly touched: string[] } {
+  const parent = git(lab, ['rev-parse', `${commit}^`])
+  const diff = spawnSync('git', ['diff', '--no-renames', '--name-only', '-z', parent, commit], { cwd: lab, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 600_000 })
+  if (diff.status !== 0) throw new Error(`git diff ${parent} ${commit} failed: ${diff.stderr}`)
+  return { parent, touched: diff.stdout.split('\0').filter(Boolean) }
+}
+
+/**
+ * The deleted paths a change edits, under the entries in effect.
+ * @param lab - the repository.
+ * @param commit - the carried commit.
+ * @param map - the entries in effect.
+ * @returns the touched paths the round deletes; empty when the change survives.
+ */
+export function droppedBy(lab: string, commit: string, map: Pick<MoveMap, 'deleted'>): string[] {
+  if (map.deleted.length === 0) return []
+  return touchedBy(lab, commit).touched.filter(path => map.deleted.some(entry => covers(entry, path)))
 }
 
 /**
@@ -277,16 +366,20 @@ function mapTree(lab: string, commit: string, map: Pick<MoveMap, 'paths' | 'dele
  * @param lab - the repository.
  * @param commit - the change's carried commit; its first parent is the point it was carried onto.
  * @param map - the entries in effect.
- * @returns the mapped commit (its parent is the mapped point), or `dropped` with the deleted paths the change edits.
+ * @returns the mapped commit (its parent is the mapped point); `dropped` with the deleted paths the change edits; or
+ *   `unmappable` with the destinations two files share, one of them touched.
  */
-export function mapChange(lab: string, commit: string, map: Pick<MoveMap, 'paths' | 'deleted' | 'packages'>): { readonly commit: string } | { readonly dropped: string[] } {
-  const parent = git(lab, ['rev-parse', `${commit}^`])
-  const touched = git(lab, ['diff', '--no-renames', '--name-only', parent, commit]).split('\n').filter(Boolean)
+export function mapChange(lab: string, commit: string, map: Pick<MoveMap, 'paths' | 'deleted' | 'packages'>): { readonly commit: string } | { readonly dropped: string[] } | { readonly unmappable: string[] } {
+  const { parent, touched } = touchedBy(lab, commit)
   const dropped = touched.filter(path => mapPath(map, path) === undefined)
   if (dropped.length > 0) return { dropped }
   const touchedSet = new Set(touched)
-  const base = git(lab, [...IDENTITY, 'commit-tree', mapTree(lab, parent, map, touchedSet), '-m', 'mapped point'])
-  return { commit: git(lab, [...IDENTITY, 'commit-tree', mapTree(lab, commit, map, touchedSet), '-p', base, '-m', 'mapped change']) }
+  const before = mapTree(lab, parent, map, touchedSet)
+  if ('collisions' in before) return { unmappable: before.collisions }
+  const after = mapTree(lab, commit, map, touchedSet)
+  if ('collisions' in after) return { unmappable: after.collisions }
+  const base = git(lab, [...IDENTITY, 'commit-tree', before.tree, '-m', 'mapped point'])
+  return { commit: git(lab, [...IDENTITY, 'commit-tree', after.tree, '-p', base, '-m', 'mapped change']) }
 }
 
 /** One change's carry onto one point of the round, with the map and without it. */
@@ -299,8 +392,12 @@ export interface RoundCarry {
   readonly with: RoundOutcome
 }
 
-/** How one carry ended: carried, a conflict (then held for a redo), still held, or dropped with its deleted paths. */
-export type RoundOutcome = 'clean' | 'conflict' | 'held' | 'dropped'
+/**
+ * How one carry ended: carried; a conflict (then held for the rest of the round on that side); still held; dropped,
+ * because the change edits code the round deletes (judged the same on both sides); or unmappable, because two files
+ * map to a path the change touches.
+ */
+export type RoundOutcome = 'clean' | 'conflict' | 'held' | 'dropped' | 'unmappable'
 
 /** The dry run of one round. */
 export interface RoundReport {
@@ -310,10 +407,16 @@ export interface RoundReport {
   readonly round: string
   /** The commit the round starts from. */
   readonly base: string
-  /** One entry per point: the point and every change's carry. */
-  readonly points: readonly { readonly point: string, readonly entries: number, readonly carries: readonly RoundCarry[] }[]
-  /** Map entries whose `from` is still in the round's last commit. */
+  /** One entry per point: the point, the map entries it fired, and every change's carry. */
+  readonly points: readonly { readonly point: string, readonly entries: number, readonly fired: readonly string[], readonly carries: readonly RoundCarry[] }[]
+  /** Map entries that never fired in the round: a `from` that stayed, or never existed. */
   readonly neverTookEffect: readonly string[]
+  /** Map entries whose `to` is not in the round's last commit: no file at or under the path, no package of that name. */
+  readonly missingTargets: readonly string[]
+  /** Files under a moved `from` at the base that are not where the map sends them at the end (the first 50). */
+  readonly misplaced: readonly string[]
+  /** How many files `misplaced` found in all. */
+  readonly misplacedCount: number
   /** Renames git finds across the round that no map entry covers. */
   readonly unmapped: readonly string[]
   /** Per point, with the map and without it: how many points needed no hand resolution. */
@@ -346,29 +449,62 @@ export function roundPoints(lab: string, base: string, end: string): string[] {
 }
 
 /**
+ * Check a map against the round's two ends: targets that are missing, and files the map sends somewhere they are not.
+ * @param map - the round's map.
+ * @param base - the base's tree index.
+ * @param end - the last commit's tree index.
+ * @returns the missing targets and the misplaced files.
+ */
+function checkMap(map: MoveMap, base: TreeIndex, end: TreeIndex): { readonly missingTargets: string[], readonly misplaced: string[] } {
+  const missingTargets = [
+    ...map.paths.filter(move => !holds(end, 'path', move.to)).map(move => `${move.from} -> ${move.to}`),
+    ...map.packages.filter(move => !end.names.has(packageOf(move.to))).map(move => `${move.from} -> ${move.to}`),
+  ]
+  const misplaced: string[] = []
+  for (const file of base.files) {
+    if (!map.paths.some(move => covers(move.from, file))) continue
+    const to = mapPath(map, file)
+    if (to !== undefined && !end.files.has(to)) misplaced.push(`${file} -> ${to}`)
+  }
+  return { missingTargets, misplaced }
+}
+
+/**
  * Carry every change across a round's points, chain fashion, once with the map and once without it, and report both.
- * Nothing calls a model: a conflict holds the change for the rest of the round on that side.
+ * Nothing calls a model and no check runs: a conflict holds the change for the rest of the round on that side.
  * @param options - the round.
  * @returns the round's report.
  */
 export function carryRound(options: RoundOptions): RoundReport {
   const { lab, map, base, points, changes } = options
+  const index = treeIndexes(lab)
   type Side = { commit: string, held: boolean }
   const sides = new Map(changes.map(change => [change.id, { with: { commit: change.commit, held: false } as Side, without: { commit: change.commit, held: false } as Side }]))
   let previous = base
-  const report: { point: string, entries: number, carries: RoundCarry[] }[] = []
+  const fired = new Set<string>()
+  const report: { point: string, entries: number, fired: string[], carries: RoundCarry[] }[] = []
   for (const point of points) {
-    const entries = entriesBetween(lab, map, previous, point)
+    const entries = entriesBetween(lab, map, previous, point, index)
+    for (const from of entries.fired) fired.add(from)
     const carries = changes.map((change) => {
       const side = sides.get(change.id) as { with: Side, without: Side }
       const step = (current: Side, mapped: boolean): RoundOutcome => {
         if (current.held) return 'held'
+        // A change that edits deleted code is dropped on both sides alike, so the map is not credited for a relabel.
+        if (droppedBy(lab, current.commit, entries).length > 0) {
+          current.held = true
+          return 'dropped'
+        }
         let commit = current.commit
-        if (mapped && entries.paths.length + entries.deleted.length + entries.packages.length > 0) {
+        if (mapped && entries.fired.length > 0) {
           const result = mapChange(lab, commit, entries)
           if ('dropped' in result) {
             current.held = true
             return 'dropped'
+          }
+          if ('unmappable' in result) {
+            current.held = true
+            return 'unmappable'
           }
           commit = result.commit
         }
@@ -382,21 +518,19 @@ export function carryRound(options: RoundOptions): RoundReport {
       }
       return { id: change.id, without: step(side.without, false), with: step(side.with, true) }
     })
-    report.push({ point, entries: entries.paths.length + entries.deleted.length + entries.packages.length, carries })
+    report.push({ point, entries: entries.fired.length, fired: [...entries.fired], carries })
     previous = point
   }
   const end = points.at(-1) ?? base
-  const neverTookEffect = [
-    ...map.paths.filter(move => holds(lab, end, 'path', move.from)).map(move => move.from),
-    ...map.deleted.filter(path => holds(lab, end, 'path', path)),
-    ...map.packages.filter(move => holds(lab, end, 'package', move.from)).map(move => move.from),
-  ]
+  const neverTookEffect = [...map.paths.map(move => move.from), ...map.deleted, ...map.packages.map(move => move.from)].filter(from => !fired.has(from))
+  const { missingTargets, misplaced } = checkMap(map, index(base), index(end))
   const renames = git(lab, ['diff', '-M', '--name-status', '--diff-filter=R', base, end]).split('\n').filter(Boolean)
     .map(line => line.split('\t')).map(([, from, to]) => ({ from: from as string, to: to as string }))
   const unmapped = renames.filter(rename => mapPath(map, rename.from) !== rename.to).map(rename => `${rename.from} -> ${rename.to}`)
-  const needsHand = (key: 'with' | 'without') => report.filter(entry => entry.carries.some(carry => carry[key] === 'conflict')).length
+  const needsHand = (key: 'with' | 'without') => report.filter(entry => entry.carries.some(carry => carry[key] === 'conflict' || carry[key] === 'unmappable')).length
   return {
-    schema: 'delorun.carry-round/1', round: map.round, base, points: report, neverTookEffect, unmapped,
+    schema: 'delorun.carry-round/1', round: map.round, base, points: report, neverTookEffect, missingTargets,
+    misplaced: misplaced.slice(0, 50), misplacedCount: misplaced.length, unmapped,
     withoutHand: { with: report.length - needsHand('with'), without: report.length - needsHand('without'), of: report.length },
   }
 }
