@@ -36,7 +36,13 @@ export function sessionLogs(home: string): string[] {
     }
     for (const name of names) {
       const path = join(directory, name)
-      if (depth < 2 && statSync(path).isDirectory()) walk(path, depth + 1)
+      let folder: boolean
+      try {
+        folder = statSync(path).isDirectory()
+      } catch {
+        continue
+      }
+      if (depth < 2 && folder) walk(path, depth + 1)
       else if (depth === 2 && (name === 'session.jsonl' || name === 'session.jsonl.zstd')) found.push(path)
     }
   }
@@ -76,6 +82,18 @@ export function loggedApprovals(log: string): LoggedApproval[] {
   return out
 }
 
+/** How many `approval/asked` records each log held before a scenario, which the cross-check then leaves out. */
+export type LogBaseline = ReadonlyMap<string, number>
+
+/**
+ * The records a home's logs hold now, so records written before the scenario (a template home's own) are not its asks.
+ * @param home - the Delorun home, which holds `sessions/`.
+ * @returns each log's count of `approval/asked` records.
+ */
+export function logBaseline(home: string): LogBaseline {
+  return new Map(sessionLogs(home).map(log => [log, loggedApprovals(log).length]))
+}
+
 /**
  * The approvals a home's logs and the person's count do not share. Each counted approval accounts for one record with
  * its tool; the log keeps the raw reason, while the studio shows a display reason, so the tool is what pairs them. A
@@ -83,18 +101,19 @@ export function loggedApprovals(log: string): LoggedApproval[] {
  * the service writes before any answer, so the logs were not where this reads them.
  * @param home - the Delorun home, which holds `sessions/`.
  * @param asks - the person's asks.
+ * @param baseline - the records each log held before the scenario; none by default.
  * @returns one line for each record or approval left over, empty when they pair.
  */
-export function uncountedApprovals(home: string, asks: readonly Ask[]): string[] {
+export function uncountedApprovals(home: string, asks: readonly Ask[], baseline: LogBaseline = new Map()): string[] {
   const counted = new Map<string, number>()
   for (const ask of asks) {
     if (ask.kind !== 'approval') continue
-    const tool = ask.text.slice(0, ask.text.indexOf(':'))
+    const tool = ask.tool ?? '?'
     counted.set(tool, (counted.get(tool) ?? 0) + 1)
   }
   const left: string[] = []
   for (const log of sessionLogs(home)) {
-    for (const record of loggedApprovals(log)) {
+    for (const record of loggedApprovals(log).slice(baseline.get(log) ?? 0)) {
       const remaining = counted.get(record.toolName) ?? 0
       if (remaining > 0) counted.set(record.toolName, remaining - 1)
       else left.push(`${describeAsk({ kind: 'approval', text: `${record.toolName}: ${record.reason}` })} in ${record.log}, which the person never saw`)

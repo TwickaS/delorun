@@ -73,7 +73,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
       close: () => { events.push('close studio') },
     }),
     delorun: async (_home, args) => {
-      if (args[0] === 'stop') events.push('delorun stop')
+      if (args[0] !== 'logs') events.push(`delorun ${args.join(' ')}`)
       return finished(args[0] === 'logs' ? ['home log line'] : [])
     },
     freshInstall: async (_home, delorunHome) => {
@@ -88,6 +88,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
       return { close: async () => { events.push('person stops'); watching = undefined } }
     },
     terminal: async () => { throw new Error('no terminal in specs') },
+    logBaseline: () => new Map(),
     uncounted: () => options.logged ?? [],
   }
   const approval = (toolName: string): string => {
@@ -182,15 +183,18 @@ describe('the prompt count', () => {
 
   it('fails a scenario that expects no prompt when a test-only plugin adds one approval, at once', async () => {
     const { events, run, approval } = fake()
-    let after = false
-    const outcome = await runScenario(counted(0, async ({ step }) => {
+    let refused: unknown
+    const outcome = await runScenario(counted(0, async ({ step, delorun }) => {
       step('the plugin runs')
       expect(approval('test-only-plugin')).toBe('deny')
-      await new Promise(resolve => setTimeout(resolve, 50))
-      after = true
+      await new Promise(resolve => setTimeout(resolve, 20))
+      // The steps still running after the failure start nothing more.
+      await delorun(['status']).catch((error: unknown) => { refused = error })
     }), prepared(events), false, run)
     expect(outcome).toMatchObject({ outcome: 'failed', failure: { step: 'the plugin runs', message: 'an unexpected prompt: approval "test-only-plugin: a reason"' }, prompts: { declared: 0, met: 1 } })
-    expect(after, 'the scenario stopped at the ask').toBe(false)
+    expect(String(refused)).toContain('an unexpected prompt')
+    expect(events, 'no command ran after the failure, and the cleanup waited for the steps').not.toContain('delorun status')
+    expect(events.indexOf('person stops')).toBeGreaterThan(-1)
   })
 
   it('fails a scenario that expects one approval when it is gone, and passes when it comes', async () => {
@@ -215,7 +219,7 @@ describe('the prompt count', () => {
   it('watches the studio again after a restart', async () => {
     const { events, run } = fake()
     await runScenario(counted(0, async ({ restart }) => { await restart() }), prepared(events), false, run)
-    expect(events.filter(event => event.startsWith('person'))).toEqual(['person watches', 'person stops', 'person watches', 'person stops'])
+    expect(events.filter(event => event.startsWith('person') || event === 'delorun stop')).toEqual(['person watches', 'person stops', 'delorun stop', 'person watches', 'person stops'])
   })
 })
 

@@ -40,10 +40,10 @@ person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expe
 - `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
 - `src/person/` 存放 person（`person.ts`）以及其询问到达的渠道：
   - `events.ts`：studio 的 `$events` 流，承载审批服务的请求和模型的提问；
-  - `cards.ts`：studio 轮询的设备卡片和 MCP 同意卡片；
-  - `person.confirm`：场景发往 studio 路由的确认；
+  - `cards.ts`：studio 轮询的卡片：设备的配对请求或解锁请求，以及等待同意的 MCP 服务器启动；
+  - `person.confirm`：场景发往 studio 路由的确认。没有任何机制阻止场景绕过它直接发送确认，因此由评审者检查每个确认都经过它；
   - `terminal.ts`：伪终端上的 CLI 问题。
-  `watch.ts` 让 person 登录到运行中的 studio。`sessions.ts` 用会话日志核对计数。`seams.ts` 按规则找出源码树中每个询问 person 的位置，若其表格漏列一处，其规格即失败。
+  `watch.ts` 让 person 登录到运行中的 studio。`sessions.ts` 用会话日志核对计数，不计场景开始前 home 已有的记录。`seams.ts` 按规则找出源码树中每个询问 person 的位置，若其表格漏列一处，其规格即失败。
 - `tests/` 存放 harness、替身模型和注册表、引入的包、studio 客户端、trust 句柄、命令和 person 的规格。
 
 每个模块按路径导入，例如 `@delorun/shake/harness/roots`。本包依赖 `@delorun/release` 提供的闭包和签名工具，因此发布版运行时闭包所包含的 `@delorun/cli` 永远不依赖本包。
