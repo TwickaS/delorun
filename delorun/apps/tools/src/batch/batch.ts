@@ -5,6 +5,7 @@
  *
  * ```sh
  * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] [--trunk main] [--remote origin] [--no-land]
+ * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] --land-merge <message directory>
  * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] --land-prs <message directory>
  * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] --plan
  * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --resume <batch id>
@@ -14,14 +15,17 @@
  * (`candidate.ts`); a lane whose only conflicts are in translation pairing records gets them re-recorded from the merged
  * documents. The gate is the batch's own run of the check runner's `--changed --tier merge` on the candidate, which
  * must leave a merge-tier tree-pass record for the candidate's commit; the push is never trusted as the gate. A landing batch
- * then runs `git push <remote> batch/<id>:refs/heads/<trunk>`, and `--no-land` stops after the gate. `--land-prs` lands a
- * passing candidate instead as its lanes' pull requests, squash-merged one by one in batch order (`land.ts`). A batch refuses to start
+ * then runs `git push <remote> batch/<id>:refs/heads/<trunk>`, and `--no-land` stops after the gate. `--land-merge` lands a
+ * passing candidate instead as one landing pull request from `land/<id>`, one commit per member pull request, merged with a
+ * merge commit (`land-merge.ts`, owner ruling A753); `--land-prs` lands it as its lanes' pull requests, squash-merged one by
+ * one in batch order (`land.ts`). A batch refuses to start
  * when the pre-push hook is missing or a variable bypasses it (`hooks.ts`). A failing gate's checks are
  * rerun once on the same candidate, the ones that pass are reported flaky, and the rest are attributed to lanes by rerunning
  * only them on candidates without some lanes (`attribute.ts`); the candidate is then rebuilt without the faulted lanes and
  * gated again. Every step's outcome is recorded in `<git common dir>/delorun-batch/<id>/state.json` before the next starts, and
  * the reports are written beside it (`report.ts`). The only processes that can change the remote are the push to the trunk
- * and, under `--land-prs`, the lease-guarded lane push and the squash merge; every process passes through a guard in
+ * and, under `--land-prs`, the lease-guarded lane push and the squash merge, or under `--land-merge`, the landing branch's
+ * unforced push, the landing pull request's opening and merge and the members' closing; every process passes through a guard in
  * `process.ts`.
  *
  * @module @delorun/tools/batch
@@ -36,6 +40,7 @@ import { applyLane, assemble, assertCurrentLane, assertLaneName, commitOf, curre
 import { BatchError } from './errors.ts'
 import { assertHooksInstalled } from './hooks.ts'
 import { branchOf, landPullRequests } from './land.ts'
+import { landWithMerge } from './land-merge.ts'
 import { failuresOf, readReport, REPORT_PATH } from './logs.ts'
 import { readPlanSource, type PlanSource, type SelectedCheck } from './plan-source.ts'
 import { processPorts, spawnExec, type Ports } from './process.ts'
@@ -45,7 +50,7 @@ import { nodeFiles, ofKind, parseState, stateText, STATE_VERSION, type Applicati
 /** What the command line asks for. */
 export type BatchOptions =
   /** Start a batch of these lanes, or print its plan. */
-  | { readonly kind: 'start', readonly lanes: readonly string[], readonly trunk: string, readonly remote: string, readonly land: boolean, readonly plan: boolean, readonly prs?: { readonly messages: string } }
+  | { readonly kind: 'start', readonly lanes: readonly string[], readonly trunk: string, readonly remote: string, readonly land: boolean, readonly plan: boolean, readonly prs?: { readonly messages: string, readonly merge?: true } }
   /** Continue a recorded batch. */
   | { readonly kind: 'resume', readonly id: string }
 
@@ -99,7 +104,7 @@ const NON_FAST_FORWARD = /\[rejected\].*\((?:non-fast-forward|fetch first)\)/
  * @throws BatchError with code `usage` on an unknown, missing or conflicting option.
  */
 export function parseOptions(argv: readonly string[]): BatchOptions {
-  let values: { lanes?: string | undefined, trunk?: string | undefined, remote?: string | undefined, resume?: string | undefined, 'land-prs'?: string | undefined, plan: boolean, 'no-land': boolean }
+  let values: { lanes?: string | undefined, trunk?: string | undefined, remote?: string | undefined, resume?: string | undefined, 'land-prs'?: string | undefined, 'land-merge'?: string | undefined, plan: boolean, 'no-land': boolean }
   try {
     values = parseArgs({
       args: [...argv],
@@ -109,6 +114,7 @@ export function parseOptions(argv: readonly string[]): BatchOptions {
         'remote': { type: 'string' },
         'resume': { type: 'string' },
         'land-prs': { type: 'string' },
+        'land-merge': { type: 'string' },
         'plan': { type: 'boolean', default: false },
         'no-land': { type: 'boolean', default: false },
       },
@@ -118,7 +124,7 @@ export function parseOptions(argv: readonly string[]): BatchOptions {
     throw new BatchError('usage', String(error))
   }
   if (values.resume !== undefined) {
-    if (values.lanes !== undefined || values.trunk !== undefined || values.remote !== undefined || values['land-prs'] !== undefined || values.plan || values['no-land']) {
+    if (values.lanes !== undefined || values.trunk !== undefined || values.remote !== undefined || values['land-prs'] !== undefined || values['land-merge'] !== undefined || values.plan || values['no-land']) {
       throw new BatchError('usage', '--resume continues the recorded batch with its own lanes, trunk, remote and landing; give it alone')
     }
     if (!BATCH_ID.test(values.resume)) throw new BatchError('usage', `--resume takes a batch id such as 20261110-153000, got ${values.resume}`)
@@ -130,12 +136,15 @@ export function parseOptions(argv: readonly string[]): BatchOptions {
   const trunk = values.trunk ?? 'main'
   const remote = values.remote ?? 'origin'
   for (const name of [trunk, remote]) if (!REF_NAME.test(name)) throw new BatchError('usage', `--trunk and --remote take plain names, got ${name}`)
-  const messages = values['land-prs']
+  if (values['land-prs'] !== undefined && values['land-merge'] !== undefined) throw new BatchError('usage', '--land-prs squash-merges each pull request and --land-merge lands them as one landing pull request; give one of them')
+  const merge = values['land-merge'] !== undefined
+  const option = merge ? '--land-merge' : '--land-prs'
+  const messages = values['land-merge'] ?? values['land-prs']
   if (messages === undefined) return { kind: 'start', lanes, trunk, remote, land: !values['no-land'], plan: values.plan }
-  if (values['no-land']) throw new BatchError('usage', '--land-prs lands the pull requests and --no-land lands nothing; give one of them')
-  if (messages.length === 0) throw new BatchError('usage', '--land-prs takes the directory of the squash messages, one <number>.txt per pull request')
-  // The direct push stays out of this mode: the trunk moves only through the pull requests' merges.
-  return { kind: 'start', lanes, trunk, remote, land: false, plan: values.plan, prs: { messages } }
+  if (values['no-land']) throw new BatchError('usage', `${option} lands the pull requests and --no-land lands nothing; give one of them`)
+  if (messages.length === 0) throw new BatchError('usage', `${option} takes the directory of the messages, one <number>.txt per pull request${merge ? ' and landing.txt' : ''}`)
+  // The direct push stays out of these modes: the trunk moves only through the pull requests' merges.
+  return { kind: 'start', lanes, trunk, remote, land: false, plan: values.plan, prs: merge ? { messages, merge: true } : { messages } }
 }
 
 /**
@@ -372,7 +381,8 @@ function proceed(state: BatchState, deps: BatchDeps): number {
     if (gated.kind === 'passed' && state.prs !== undefined) {
       const lanes = build.applied.flatMap(application => state.lanes.filter(lane => lane.name === application.lane).map(lane => ({ lane, application })))
       const steps = { recorded: (key: string): Step | undefined => state.steps[key], record: (key: string, recorded: Step): void => { state.steps[key] = recorded; save() } }
-      const landed = landPullRequests({ id: state.id, remote: state.remote, trunk: state.trunk, messages: state.prs.messages, lanes }, deps, steps)
+      const landing = { id: state.id, remote: state.remote, trunk: state.trunk, messages: state.prs.messages, lanes }
+      const landed = state.prs.merge === true ? landWithMerge(landing, deps, steps) : landPullRequests(landing, deps, steps)
       // The candidate branch is where the gate left it, whatever the landing built beside it.
       resetTo(git, candidate)
       return end(landed, included)
@@ -451,7 +461,7 @@ export function mergeRecordOf(root: string): BatchDeps['mergeRecord'] {
 export function main(argv: readonly string[], env: NodeJS.ProcessEnv = process.env, cwd: string = process.cwd()): number {
   try {
     const parsed = parseOptions(argv)
-    const options: BatchOptions = parsed.kind === 'start' && parsed.prs !== undefined ? { ...parsed, prs: { messages: resolve(cwd, parsed.prs.messages) } } : parsed
+    const options: BatchOptions = parsed.kind === 'start' && parsed.prs !== undefined ? { ...parsed, prs: { ...parsed.prs, messages: resolve(cwd, parsed.prs.messages) } } : parsed
     const root = repositoryRoot(cwd)
     return runBatch(options, {
       root,

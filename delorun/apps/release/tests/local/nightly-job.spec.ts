@@ -112,6 +112,8 @@ describe('picking the commit and the pull request', () => {
   it('reads the pull request a squash merge or a merge commit names', () => {
     expect(pullRequestNumber('feat(release): the nightly job (#165)')).toBe(165)
     expect(pullRequestNumber('Merge pull request #12 from someone/branch')).toBe(12)
+    // A batch's landing merge (the batch tool's `--land-merge`): the landing pull request, whose labels are the members'.
+    expect(pullRequestNumber('chore(batch): land batch 20261110-120000 (#101)')).toBe(101)
     expect(pullRequestNumber('chore: a direct commit')).toBeUndefined()
     expect(pullRequestNumber('fix: see #12 for why')).toBeUndefined()
   })

@@ -25,7 +25,7 @@ Delorun's [security fundamentals](delorun/docs/security/fundamentals.md) change 
 
 ## Merging
 
-Pull requests merge by squash: a pull request becomes one commit on `main`, and whoever merges writes a sign-off and the `Model:` line into its message ([CONTRIBUTING.md](CONTRIBUTING.md#pull-requests)).
+Pull requests merge by squash: a pull request becomes one commit on `main`, and whoever merges writes a sign-off and the `Model:` line into its message. A batch of pull requests lands instead through one landing pull request merged with a merge commit, which keeps each member's own commit ([CONTRIBUTING.md](CONTRIBUTING.md#pull-requests)).
 
 The owner merges every pull request until the shake test, Delorun's scripted end-to-end scenarios, is a required check and has been tried against planted faults ([1.0 plan](PLAN.md), section 6). From then until 1.0, the owner's own agents may merge their own pull requests on green checks and an independent review, except changes to the paths that only the owner merges. That is a working arrangement for the road to 1.0, not a standing rule; how merging works after 1.0 is decided then.
 
