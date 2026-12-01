@@ -28,8 +28,8 @@ import { REPAIR_MARK_GRACE_ENV, resolveRepairMarkGraceSeconds } from './repair-r
 import { installedChannel, parseRepairLine, repairUnconfirmed, runRepair, type RepairLine } from './repair.ts'
 import { runLauncher, launcherProfile, runtimeCommand, type LauncherOutput, type LauncherStartCheck, type SpawnRuntime } from './launcher.ts'
 import { createRenderer, type LauncherProgress, type RenderStream } from './progress.ts'
-import { DOCTOR_COMMAND, freeSpaceRefusal, type FreeSpaceIo } from './doctor.ts'
-import { LAUNCHER_EXIT, noteLauncherHome, refusalFor, renderLauncherRefusal } from './refusals.ts'
+import { DOCTOR_COMMAND, freeSpaceRule, type FreeSpaceIo } from './doctor.ts'
+import { LAUNCHER_EXIT, noteLauncherHome, refusalFor } from './refusals.ts'
 import { readEmbeddedRoots, ROOTS_DIRECTORY } from './root.ts'
 import { BUILD_CONSTANTS, channelPlan, hostRefusal, logPlan, platformOf, type BuildConstants } from './platform.ts'
 
@@ -441,12 +441,12 @@ export async function main(argv: readonly string[], context: LauncherContext = {
     homePath = home.path
     noteLauncherHome(home.path)
     // The launcher's doctor runs before the launcher's first write, so a full disk is named instead of stopping it.
+    // Its line comes first, in the doctor's format; only a home disk that cannot take a write stops the doctor.
     if (line.passedThrough.length === 0 && runtimeCommand(line.runtimeArgs) === DOCTOR_COMMAND) {
-      const full = await freeSpaceRefusal(home.path, context.freeSpace)
-      if (full !== undefined) {
-        context.output.stderr(renderLauncherRefusal(full))
-        return LAUNCHER_EXIT.failed
-      }
+      const space = await freeSpaceRule(home.path, context.freeSpace)
+      if (space.status === 'pass') context.output.stdout(space.text)
+      else context.output.stderr(space.text)
+      if (space.status === 'fail') return LAUNCHER_EXIT.failed
     }
     await ensureHomeTree(home.path, profile)
     const channel = channelPlan(context.constants)

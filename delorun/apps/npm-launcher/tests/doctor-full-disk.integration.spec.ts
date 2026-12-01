@@ -14,8 +14,18 @@ import { afterEach, describe, expect, it } from 'vitest'
 const ENTRY = join(dirname(dirname(fileURLToPath(import.meta.url))), 'src', 'entry.ts')
 const TSX = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'node_modules', '.bin', 'tsx')
 
-/** Whether this machine lets an unprivileged user mount a tmpfs in a namespace of its own. */
-const NAMESPACES = spawnSync('unshare', ['-rm', 'sh', '-c', 'mount -t tmpfs -o size=1m tmpfs /mnt'], { timeout: 10_000 }).status === 0
+/**
+ * Whether this machine allows what the spec builds, all without root: a tmpfs and an overlay with `userxattr` in a user
+ * and mount namespace (Linux 5.11 and later), and a nested user namespace mapped back to this user (`unshare
+ * --map-user`, util-linux 2.38 and later). Older machines skip the spec instead of failing it.
+ */
+const NAMESPACES = spawnSync('unshare', ['-rm', 'sh', '-c', [
+  'set -e',
+  'mount -t tmpfs -o size=1m tmpfs /mnt',
+  'mkdir /mnt/lower /mnt/upper /mnt/work /mnt/merged',
+  'mount -t overlay overlay -o lowerdir=/mnt/lower,upperdir=/mnt/upper,workdir=/mnt/work,userxattr /mnt/merged',
+  `unshare -U --map-user=${String(process.getuid?.() ?? 1000)} --map-group=${String(process.getgid?.() ?? 1000)} true`,
+].join('\n')], { timeout: 10_000 }).status === 0
 
 /**
  * Quote one word for `sh`.
@@ -64,8 +74,9 @@ describe.skipIf(!NAMESPACES)('delorun doctor on a full disk', () => {
     const output = `${run.stdout}${run.stderr}`
     expect(output).toContain('probe refused')
     expect(output).toContain('doctor exit 1')
-    expect(output).toContain('delorun doctor stopped before writing anything: there is no room left on the disk that holds the Delorun home.')
+    expect(output).toContain(`✗ free-space: the disk that holds ${home} has less than 1 kB free, too little for Delorun to write its records, so the doctor stopped before writing anything`)
     expect(output).toContain(`${join(home, 'trash')}, 2.0 MB (deleted chats and workspaces, until their retention ends)`)
+    expect(output).toContain('0 passed · 0 warnings · 1 failed')
     expect(output).not.toMatch(/ENOSPC: no space left on device/u)
     expect(output).toMatch(/home holds: trash $/mu)
     // Outside the namespace the home is as it was.

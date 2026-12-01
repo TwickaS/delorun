@@ -37,6 +37,18 @@ afterEach(async () => {
   directories = []
 })
 
+/**
+ * Disks with the given room for the launcher doctor, both on one device.
+ * @param bytes - the bytes free.
+ * @param asked - collects each path a disk is read for.
+ * @returns the reads.
+ */
+function disksWith(bytes: number, asked: string[] = []): NonNullable<LauncherContext['freeSpace']> {
+  return { diskOf: (path) => { asked.push(path); return { device: 1, room: { bytes, files: 100 } } }, tmpdir, sizeOf: () => Promise.resolve(undefined), now: Date.now }
+}
+
+const roomyDisks = disksWith(5e9)
+
 /** One invocation's surroundings. */
 interface Surroundings {
   readonly home: string
@@ -84,6 +96,8 @@ async function surroundings(options: { readonly roots?: boolean } = {}): Promise
       packageDirectory,
       constants: { channelOrigin: server.origin, logOrigin: 'http://127.0.0.1:1' },
       spawn: (command) => { started.push(command); return Promise.resolve(0) },
+      // Roomy disks, so the doctor's free-space rule never reads the runner's own.
+      freeSpace: roomyDisks,
       ...change,
     }),
   }
@@ -211,11 +225,10 @@ describe('the launcher’s main function', () => {
 
   it('launcher-doctor-free-space-before-write: delorun doctor on a full disk names it, and writes, installs and starts nothing', async () => {
     const world = await surroundings()
-    const full = { diskOf: () => ({ device: 1, room: { bytes: 20_000, files: 100 } }), tmpdir, sizeOf: () => Promise.resolve(undefined) }
-    expect(await main(['doctor'], world.context({ freeSpace: full }))).toBe(1)
+    expect(await main(['doctor'], world.context({ freeSpace: disksWith(0) }))).toBe(1)
     const text = world.stderr.join('')
-    expect(text).toContain('delorun doctor stopped before writing anything: there is no room left on the disk that holds the Delorun home.')
-    expect(text).toContain('NO_SPACE')
+    expect(text).toContain(`✗ free-space: the disk that holds ${world.home} has less than 1 kB free, too little for Delorun to write its records, so the doctor stopped before writing anything`)
+    expect(text).toContain('0 passed · 0 warnings · 1 failed')
     // Not even the home tree: the rule runs before the launcher's first write.
     await expect(readdir(world.home)).rejects.toMatchObject({ code: 'ENOENT' })
     expect(world.server.requests).toEqual([])
@@ -224,14 +237,21 @@ describe('the launcher’s main function', () => {
 
   it('runs the free-space rule only for the doctor, and goes on to the runtime\'s doctor when there is room', async () => {
     const asked: string[] = []
-    const reads = (bytes: number) => ({ diskOf: (path: string) => { asked.push(path); return { device: 1, room: { bytes, files: 100 } } }, tmpdir, sizeOf: () => Promise.resolve(undefined) })
     const world = await surroundings()
-    expect(await main(['status'], world.context({ freeSpace: reads(0) }))).toBe(0)
+    expect(await main(['status'], world.context({ freeSpace: disksWith(0, asked) }))).toBe(0)
     expect(asked).toEqual([])
     expect(world.started.map(command => command.args.slice(1))).toEqual([['status']])
-    expect(await main(['doctor', '--port', '4000'], world.context({ freeSpace: reads(5e9) }))).toBe(0)
+    expect(await main(['doctor', '--port', '4000'], world.context({ freeSpace: disksWith(5e9, asked) }))).toBe(0)
     expect(asked).toEqual([world.home, tmpdir()])
+    expect(world.stdout.join('')).toContain(`✓ free-space: the disk that holds ${world.home} has 5.0 GB free`)
     expect(world.started.at(-1)?.args.slice(1)).toEqual(['doctor', '--port', '4000'])
+  })
+
+  it('launcher-doctor-free-space-low: warns for a home disk with 60 MB free and goes on to the runtime\'s doctor', async () => {
+    const world = await surroundings()
+    expect(await main(['doctor'], world.context({ freeSpace: disksWith(60_000_000) }))).toBe(0)
+    expect(world.stderr.join('')).toContain(`! free-space: the disk that holds ${world.home} has 60.0 MB free; chats, logs and updates need room there`)
+    expect(world.started.map(command => command.args.slice(1))).toEqual([['doctor']])
   })
 
   it('exits 2 with the usage text for a command line it cannot read', async () => {
