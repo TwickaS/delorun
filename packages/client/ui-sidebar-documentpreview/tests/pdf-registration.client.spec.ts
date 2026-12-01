@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
+import { Button } from '@delorun/brand'
 import { DocumentPreviewRegistry } from '../src/client/document/registry.ts'
 import { createPdfStore } from '../src/client/pdf/store.ts'
 import type { PdfBodyInjected } from '../src/client/pdf/pdf.tsx'
@@ -62,6 +63,9 @@ describe('PDF registration', () => {
       expect(entries[0]).toMatchObject({ name: 'sidebar.right.tab.document', key: PDF_BODY_ID, locale: 'sidebarPdf' })
       const instance = entries[0]!.store.create()
       const face = entries[0]!.inject('s1' as SessionId, instance.actions)
+      // The main bundle supplies Button, so the lazy PDF chunk shares no bundled brand code with the spreadsheet chunk
+      // and needs no sibling chunk, which the client module loader cannot answer synchronously.
+      expect(face.Button).toBe(Button)
       const controller = new AbortController()
       face.retainTab('one' as TabId, controller.signal)
       face.retainTab('one' as TabId, controller.signal)
