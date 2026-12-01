@@ -549,5 +549,16 @@ describe('a start the last-resort handler ended while its Host loaded (#266 with
     fatal = { error: refusal }
     listeners[0]!(1)
     expect({ exit: (await readBootMarker(home, PROFILE))?.exit, probes }).toEqual({ exit: 1, probes: 0 })
+
+    // Carried as a wrapper's cause, or among an aggregate's errors next to a disk's words, it is still the change's.
+    const wrapped = new Error(`the Host did not stop: ${String((refusal as Error).message)}`, { cause: refusal })
+    const aggregate = new AggregateError([Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' }), refusal], 'two failures')
+    for (const error of [wrapped, aggregate]) {
+      expect(noChangeCause(error)).toBeDefined()
+      await writeBootMarker(home, PROFILE, { pid: process.pid, parent: process.ppid }, new Date())
+      fatal = { error }
+      listeners[0]!(1)
+      expect({ exit: (await readBootMarker(home, PROFILE))?.exit, probes }).toEqual({ exit: 1, probes: 0 })
+    }
   })
 })

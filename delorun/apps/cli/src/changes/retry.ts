@@ -318,21 +318,23 @@ const CAUSE_READS = 64
  * `code` and the words Node writes for it, since upstream reports a plugin that did not activate in a message of its
  * own. A value whose fields throw when read counts as no cause.
  * @param error - what the start failed with.
+ * @param own - failures a change made, such as a refusal of its own plugin's row: when any value read is one, the whole
+ *   failure is that change's, whatever the others say.
  * @returns the cause, or undefined when a change may have caused it.
  */
-export function noChangeCause(error: unknown): NoChangeCause | undefined {
+export function noChangeCause(error: unknown, own?: WeakSet<object>): NoChangeCause | undefined {
   const read = new Set<unknown>()
   const pending: unknown[] = [error]
+  let found: NoChangeCause | undefined
   while (pending.length > 0 && read.size < CAUSE_READS) {
     const value = pending.shift()
     if (read.has(value)) continue
     read.add(value)
+    if (own !== undefined && typeof value === 'object' && value !== null && own.has(value)) return undefined
+    // Without failures of a change's own to look for, the first cause found decides.
+    if (found !== undefined && own === undefined) return found
     try {
-      if (value instanceof RuntimeStoreError) return { why: RELEASE_CHECK_CODES.has(value.code) ? 'the installed release failed its check' : `the runtime store refused the start: ${value.message}` }
-      const code = typeof value === 'object' && value !== null ? (value as { readonly code?: unknown }).code : undefined
-      const message = value instanceof Error ? value.message : typeof value === 'string' ? value : ''
-      const found = DISK_CAUSES.find(cause => cause.words.test(message)) ?? DISK_CAUSES.find(cause => cause.code === code)
-      if (found !== undefined) return { why: found.why, probe: found.probe }
+      found ??= causeIn(value)
       if (value instanceof AggregateError) {
         const errors: unknown[] = value.errors
         pending.push(...errors.slice(0, CAUSE_READS))
@@ -342,7 +344,20 @@ export function noChangeCause(error: unknown): NoChangeCause | undefined {
       // A field whose getter throws is no cause; the start keeps its own words.
     }
   }
-  return undefined
+  return found
+}
+
+/**
+ * @param value - one value of a failure: the error, a cause or an aggregate's error.
+ * @returns the cause no change makes that it names by itself, if any.
+ * @throws whatever a field's getter throws.
+ */
+function causeIn(value: unknown): NoChangeCause | undefined {
+  if (value instanceof RuntimeStoreError) return { why: RELEASE_CHECK_CODES.has(value.code) ? 'the installed release failed its check' : `the runtime store refused the start: ${value.message}` }
+  const code = typeof value === 'object' && value !== null ? (value as { readonly code?: unknown }).code : undefined
+  const message = value instanceof Error ? value.message : typeof value === 'string' ? value : ''
+  const disk = DISK_CAUSES.find(cause => cause.words.test(message)) ?? DISK_CAUSES.find(cause => cause.code === code)
+  return disk === undefined ? undefined : { why: disk.why, probe: disk.probe }
 }
 
 /** The bytes the probe write holds: more than a record's, so a disk with no block left refuses it. */
@@ -446,9 +461,10 @@ export function startRetry(request: StartRetryRequest): StartRetry {
   /**
    * The cause no change makes that a failure names, as both the failure path and the `exit` listener judge it.
    * @param error - the failure.
-   * @returns the cause, or undefined for a failure a change may cause, a refusal for its own plugin's row among them.
+   * @returns the cause, or undefined for a failure a change may cause: one that is or holds, as a cause or among an
+   *   aggregate's errors, a refusal for its own plugin's row.
    */
-  const causeOf = (error: unknown): NoChangeCause | undefined => typeof error === 'object' && error !== null && rowRefusals.has(error) ? undefined : noChangeCause(error)
+  const causeOf = (error: unknown): NoChangeCause | undefined => noChangeCause(error, rowRefusals)
   /**
    * Whether the last-resort handler ends this process for a cause no change makes, judged now as
    * {@link StartRetry.afterFailure} judges it: a disk cause holds only when a probe write fails the same way.
