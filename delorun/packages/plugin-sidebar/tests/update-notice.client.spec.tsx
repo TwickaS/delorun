@@ -118,6 +118,7 @@ describe('a nightly\'s notes', () => {
         { label: '#302', subject: 'feat(reach): add a device name', flags: ['security core: delorun/packages/home-auth/**', 'new third-party dependencies: left-pad'] },
         { label: '0123456789ab', subject: 'chore: bump the lockfile', flags: [] },
       ],
+      flagged: 1,
     })
   })
 
@@ -129,6 +130,25 @@ describe('a nightly\'s notes', () => {
     expect(readMergedNotes(`Delorun 1.0.0-nightly.1, built at ${'c'.repeat(40)}.\nThe first nightly: there is no earlier nightly to list changes since.\n`)).toBeUndefined()
     expect(readMergedNotes('Delorun 0.2.0\n\nChats\n- You can now see what changed in a release.\n')).toBeUndefined()
     expect(readMergedNotes(`${NIGHTLY}stray text after the list\n`)).toBeUndefined()
+    // A list that flags more changes than its heading counts is not the nightly job's.
+    expect(readMergedNotes(NIGHTLY.replace('1 flagged.', '0 flagged.'))).toBeUndefined()
+  })
+
+  it('update-morning-offer-flags-unlisted: a list that did not fit counts the heading\'s flags and says how many are past its end', async () => {
+    const long = NIGHTLY
+      .replace('3 changes, 1 flagged.', '43 changes, 3 flagged.')
+      .replace(/\n$/u, '\n- and 40 more; git log --first-parent bbbbbbbbbbbb..cccccccccccc lists them all\n')
+    show(noticeOf({ notes: true }), vi.fn(), async () => ({ version: v('0.1.3'), notes: long }))
+    fireEvent.click(screen.getByText('What\'s new'))
+    const flags = await screen.findByRole('region', { name: en['update.flags.label'] })
+    expect(flags.textContent).toContain('Flagged: 3 changes need your look before you update')
+    expect(flags.querySelector('[data-update-flags-unlisted]')?.textContent).toBe('2 flagged changes are past the end of this list; the command on the last line lists every change.')
+    cleanup()
+    // None of the flagged changes is listed: the notice never says that nothing is flagged.
+    show(noticeOf({ notes: true }), vi.fn(), async () => ({ version: v('0.1.3'), notes: long.replace(/ {2}! [^\n]*\n/gu, '') }))
+    fireEvent.click(screen.getByText('What\'s new'))
+    expect((await screen.findByRole('region', { name: en['update.flags.label'] })).textContent).toContain('3 flagged changes are past the end of this list')
+    expect(screen.queryByText(en['update.flags.none'])).toBeNull()
   })
 
   it('update-morning-offer-flags-first: shows the flagged changes first, plainly marked with each reason, then every merged change', async () => {
@@ -159,7 +179,7 @@ describe('a nightly\'s notes', () => {
   })
 
   it('says plainly when nothing is flagged, in English and in Chinese', async () => {
-    const quiet = NIGHTLY.replace(/ {2}! [^\n]*\n/gu, '')
+    const quiet = NIGHTLY.replace(/ {2}! [^\n]*\n/gu, '').replace('1 flagged.', '0 flagged.')
     show(noticeOf({ notes: true }), vi.fn(), async () => ({ version: v('0.1.3'), notes: quiet }))
     fireEvent.click(screen.getByText('What\'s new'))
     expect((await screen.findByText('No change in this release is flagged.')).closest('[data-update-notes]')?.firstElementChild?.textContent).toBe('No change in this release is flagged.')

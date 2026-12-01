@@ -210,7 +210,8 @@ describe('the schedule', () => {
   })
 
   it('after a failure, the backoff alone decides, even past the check hour', async () => {
-    vi.setSystemTime(new Date(2027, 0, 10, 6, 30).getTime())
+    // Failed at 03:00, then at 04:00 and 06:00: the next try waits four hours, to 10:00, through 07:00.
+    vi.setSystemTime(new Date(2027, 0, 10, 3, 0).getTime())
     const { ctx } = await mount({ enabled: true, intervalHours: 24, checkHour: 7 })
     const started = Date.now()
     const at: number[] = []

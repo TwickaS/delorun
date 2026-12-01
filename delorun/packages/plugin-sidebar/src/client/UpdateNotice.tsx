@@ -166,11 +166,11 @@ function NotesView({ text, t }: { readonly text: string } & PropsLocale<'delorun
   return (
     <div className={css.notes} data-update-notes data-update-merged>
       <FlagsView merged={merged} t={t} />
-      {merged.heading.map(line => <p key={line} className={css.notesLine}>{line}</p>)}
+      {merged.heading.map((line, index) => <p key={String(index)} className={css.notesLine}>{line}</p>)}
       {merged.changes.length > 0 && (
         <ul className={css.changes}>
-          {merged.changes.map(change => (
-            <li key={change.label} data-update-change={change.label}>
+          {merged.changes.map((change, index) => (
+            <li key={`${change.label}:${String(index)}`} data-update-change={change.label}>
               <code className={css.changeLabel}>{change.label}</code>{' '}{change.subject}
               {change.flags.length > 0 && <span className={css.flagged}>{t('update.flagged')}</span>}
             </li>
@@ -189,18 +189,23 @@ function NotesView({ text, t }: { readonly text: string } & PropsLocale<'delorun
  */
 function FlagsView({ merged, t }: { readonly merged: MergedNotes } & PropsLocale<'delorunSidebar'>) {
   const flagged = merged.changes.filter(change => change.flags.length > 0)
-  if (flagged.length === 0) return <p className={css.noFlags} data-update-flags="0">{t('update.flags.none')}</p>
+  // The heading counts every flagged change; a list that did not fit may leave some of them out.
+  const unlisted = merged.flagged - flagged.length
+  if (merged.flagged === 0) return <p className={css.noFlags} data-update-flags="0">{t('update.flags.none')}</p>
   return (
-    <section className={css.flags} data-update-flags={flagged.length} aria-label={t('update.flags.label')}>
-      <p className={css.flagsTitle}>{t(flagged.length === 1 ? 'update.flags.one' : 'update.flags.other', { count: flagged.length })}</p>
-      <ul className={css.changes}>
-        {flagged.map(change => (
-          <li key={change.label}>
-            <code className={css.changeLabel}>{change.label}</code>{' '}{change.subject}
-            <ul className={css.reasons}>{change.flags.map(flag => <li key={flag}>{flag}</li>)}</ul>
-          </li>
-        ))}
-      </ul>
+    <section className={css.flags} data-update-flags={merged.flagged} aria-label={t('update.flags.label')}>
+      <p className={css.flagsTitle}>{t(merged.flagged === 1 ? 'update.flags.one' : 'update.flags.other', { count: merged.flagged })}</p>
+      {flagged.length > 0 && (
+        <ul className={css.changes}>
+          {flagged.map((change, index) => (
+            <li key={`${change.label}:${String(index)}`}>
+              <code className={css.changeLabel}>{change.label}</code>{' '}{change.subject}
+              <ul className={css.reasons}>{change.flags.map((flag, at) => <li key={String(at)}>{flag}</li>)}</ul>
+            </li>
+          ))}
+        </ul>
+      )}
+      {unlisted > 0 && <p className={css.notesLine} data-update-flags-unlisted={unlisted}>{t(unlisted === 1 ? 'update.flags.unlisted.one' : 'update.flags.unlisted.other', { count: unlisted })}</p>}
     </section>
   )
 }

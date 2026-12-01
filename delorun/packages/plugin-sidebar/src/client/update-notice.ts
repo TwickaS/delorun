@@ -97,6 +97,8 @@ export interface MergedNotes {
   readonly changes: readonly MergedChange[]
   /** The notes' last line when the list did not fit, naming how many more changes there are; absent when all fit. */
   readonly more?: string
+  /** How many changes the heading counts as flagged, listed or not. */
+  readonly flagged: number
 }
 
 /** A change line: `- #<n> <subject>` or `- <12 hex> <subject>`. */
@@ -108,7 +110,8 @@ const MORE_LINE = /^- and \d{1,9} more; /u
 
 /**
  * Read a nightly's notes, as the nightly job writes them, as a list of merged changes, so the studio can put the flags
- * first. Notes in any other shape, a release's changelog notes among them, read as undefined and show as plain text.
+ * first. Notes in any other shape, a release's changelog notes and the first nightly's among them, read as undefined and
+ * show as plain text, as do notes whose list flags more changes than their heading counts.
  * @param text - the verified notes.
  * @returns the heading, the changes and the overflow line, or undefined for notes that are not a nightly's list.
  */
@@ -116,6 +119,8 @@ export function readMergedNotes(text: string): MergedNotes | undefined {
   const lines = text.replace(/\n$/u, '').split('\n')
   const blank = lines.indexOf('')
   if (!/^Delorun \S+, built at [0-9a-f]{40,64}\.$/u.test(lines[0] ?? '') || blank < 2) return undefined
+  const counted = /, (\d{1,9}) flagged\.$/u.exec(lines[blank - 1]!)
+  if (counted === null) return undefined
   const changes: { label: string, subject: string, flags: string[] }[] = []
   let more: string | undefined
   for (const line of lines.slice(blank + 1)) {
@@ -127,7 +132,9 @@ export function readMergedNotes(text: string): MergedNotes | undefined {
     else if (flag !== null && changes.length > 0) changes.at(-1)!.flags.push(flag[1]!)
     else if (!(changes.length === 0 && line.startsWith('No change:'))) return undefined
   }
-  return { heading: lines.slice(0, blank), changes, ...more === undefined ? {} : { more } }
+  const flagged = Number(counted[1])
+  if (changes.filter(change => change.flags.length > 0).length > flagged) return undefined
+  return { heading: lines.slice(0, blank), changes, flagged, ...more === undefined ? {} : { more } }
 }
 
 /** Where the dismissed version is kept: a per-viewer preference, which may refuse. */
