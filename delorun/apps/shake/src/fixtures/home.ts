@@ -178,3 +178,51 @@ export async function killLeftovers(root: BenchRoot): Promise<void> {
     }
   }
 }
+
+/** Delorun started, with a fresh sign-in link to its studio. */
+export interface LinkedStart {
+  /** The sign-in link `delorun open --print` printed. */
+  readonly link: string
+  /** When the start command started. */
+  readonly startedAt: number
+}
+
+/**
+ * The sign-in link in `delorun open --print`'s output.
+ * @param lines - the output's lines.
+ * @returns the link, or `undefined`.
+ */
+export function signInLink(lines: readonly string[]): string | undefined {
+  for (const line of lines) {
+    const match = /(http:\/\/127\.0\.0\.1:\d+\/\S*)/u.exec(line)
+    if (match !== null) return match[1]
+  }
+  return undefined
+}
+
+/**
+ * Start Delorun with `delorun start`, then ask it for a sign-in link with `delorun open --print`, as a person does on a
+ * computer whose browser the harness does not drive. No browser opens.
+ * @param home - the home.
+ * @param env - variables added to the start command's environment.
+ * @returns the link and when the start began.
+ * @throws {Error} when either command fails or prints no link.
+ */
+export async function startForLink(home: InstalledHome, env: NodeJS.ProcessEnv = {}): Promise<LinkedStart> {
+  const request = delorunRequest(home, ['start'], 300_000)
+  const started = expectSuccess(await run({ ...request, env: { ...request.env, ...env } }), '`delorun start`')
+  return { link: await freshLink(home), startedAt: started.startedAt }
+}
+
+/**
+ * A fresh sign-in link to the running studio, from `delorun open --print`.
+ * @param home - the home.
+ * @returns the link.
+ * @throws {Error} when the command fails or prints no link.
+ */
+export async function freshLink(home: InstalledHome): Promise<string> {
+  const opened = expectSuccess(await run(delorunRequest(home, ['open', '--print'], 120_000)), '`delorun open --print`')
+  const link = signInLink(opened.lines.filter(line => line.stream === 'stdout').map(line => line.text))
+  if (link === undefined) throw new Error(`\`delorun open --print\` printed no link:\n${opened.lines.map(line => line.text).join('\n')}`)
+  return link
+}

@@ -10,7 +10,8 @@ import { addPlugins, chatIds, corpusModules, upstreamVersion } from '../src/fixt
 import { DATA_ITEMS, gatherIntoWorkspace, shellWord } from '../src/suites/data/index.ts'
 import { INSTALL_ITEMS, installItems } from '../src/suites/install/index.ts'
 import { oldestVersion } from '../src/suites/recovery/index.ts'
-import { signInLink, studioOrigin } from '../src/suites/start/index.ts'
+import { signInLink } from '@delorun/shake/fixtures/home'
+import { studioOrigin } from '../src/suites/start/index.ts'
 import { SUITES } from '../src/suites/index.ts'
 
 const made: string[] = []
