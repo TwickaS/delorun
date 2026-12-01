@@ -1,0 +1,52 @@
+diff --git a/delorun/packages/changes/src/collect.ts b/delorun/packages/changes/src/collect.ts
+index cce1a9bd37..881c8ad263 100644
+--- a/delorun/packages/changes/src/collect.ts
++++ b/delorun/packages/changes/src/collect.ts
+@@ -33,7 +33,7 @@ export const COLLECT_TIME_LIMIT_MS = 2_000
+  * so a change computed for review but not yet logged keeps its content until it is decided. A leftover temporary file
+  * younger than this stays too.
+  */
+-export const COLLECT_GRACE_MS = 3_600_000
++export const COLLECT_GRACE_MS = 7_200_000
+ 
+ /** The change states whose `from` and `to` versions a collection keeps. */
+ const KEPT_STATES: ReadonlySet<ChangeState> = new Set(['pending', 'applied', 'left-out-at-start'])
+diff --git a/delorun/packages/changes/tests/carry-n04.spec.ts b/delorun/packages/changes/tests/carry-n04.spec.ts
+new file mode 100644
+index 0000000000..f37d0e96c1
+--- /dev/null
++++ b/delorun/packages/changes/tests/carry-n04.spec.ts
+@@ -0,0 +1,33 @@
++import { mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, describe, expect, it } from 'vitest'
++import { collectStore, storeFolder, versionsDirectory } from '@delorun/changes'
++
++const MINUTE_MS = 60_000
++const roots: string[] = []
++
++afterEach(() => {
++  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
++})
++
++describe('the store collector\'s grace period', () => {
++  it('keeps an unreferenced version touched 90 minutes ago and removes one touched 3 hours ago', async () => {
++    const home = mkdtempSync(join(tmpdir(), 'delorun-carry-n04-'))
++    roots.push(home)
++    const stored = async (text: string, minutesAgo: number): Promise<string> => {
++      const folder = join(home, `folder-${text}`)
++      mkdirSync(folder)
++      writeFileSync(join(folder, 'own.js'), text)
++      const { version } = await storeFolder(home, folder)
++      const when = (Date.now() - minutesAgo * MINUTE_MS) / 1000
++      utimesSync(join(versionsDirectory(home), `${version}.json`), when, when)
++      return `${version}.json`
++    }
++    const recent = await stored('recent', 90)
++    await stored('old', 180)
++    const result = await collectStore({ home, profileDirectory: profile => join(home, 'profiles', profile) })
++    expect(result.removedVersions).toBe(1)
++    expect(readdirSync(versionsDirectory(home))).toEqual([recent])
++  })
++})

@@ -1,0 +1,162 @@
+[
+  {
+    "change": "n01",
+    "specs": [
+      "delorun/packages/plugin-chat-states/tests/carry-n01.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "n02",
+    "specs": [
+      "delorun/packages/plugin-chat-states/tests/carry-n02.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "n03",
+    "specs": [
+      "delorun/packages/changes/tests/carry-n03.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "n04",
+    "specs": [
+      "delorun/packages/changes/tests/carry-n04.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "n05",
+    "specs": [
+      "delorun/packages/plugin-fetch-guard/tests/carry-n05.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "n06",
+    "specs": [
+      "delorun/packages/plugin-cost-meter/tests/carry-n06.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "n07",
+    "specs": [
+      "delorun/packages/plugin-cost-meter/tests/carry-n07.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "n08",
+    "specs": [
+      "delorun/packages/plugin-permission-defaults/tests/carry-n08.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "n09",
+    "specs": [
+      "delorun/packages/plugin-fetch-guard/tests/carry-n09.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "n10",
+    "specs": [
+      "delorun/packages/plugin-cost-meter/tests/carry-n10.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "n11",
+    "specs": [
+      "delorun/packages/logs/tests/carry-n11.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "n12",
+    "specs": [
+      "packages/web/tool-web/tests/carry-n12.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "n13",
+    "specs": [
+      "packages/llm/llm-deepseek/tests/carry-n13.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "n14",
+    "specs": [
+      "packages/context/file-reference-local/tests/carry-n14.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "n15",
+    "specs": [
+      "packages/lsp/tool-lsp/tests/carry-n15.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "n16",
+    "specs": [
+      "packages/web/tool-web/tests/carry-n16.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed | 1 passed (3)"
+  },
+  {
+    "change": "n17",
+    "specs": [
+      "packages/api/gateway/tests/carry-n17.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "n18",
+    "specs": [
+      "packages/lsp/tool-lsp/tests/carry-n18.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed | 1 passed (3)"
+  },
+  {
+    "change": "n19",
+    "specs": [
+      "packages/subagent/subagent-codex/tests/carry-n19.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed | 1 passed (2)"
+  },
+  {
+    "change": "n20",
+    "specs": [
+      "packages/llm/llm-deepseek/tests/carry-n20.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  }
+]

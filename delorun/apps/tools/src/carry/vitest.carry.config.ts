@@ -9,12 +9,14 @@
 import { join } from 'node:path'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { defineConfig } from 'vitest/config'
+import { standardDecoratorPlugin } from '../../../../../vitest.shared.ts'
 
 const ROOT = process.cwd()
 
 export default defineConfig({
   root: ROOT,
-  plugins: [tsconfigPaths({ projects: [join(ROOT, 'tsconfig.base.json')] })],
+  // Upstream sources use standard decorators (`@Remote(...)`), which the root config compiles the same way.
+  plugins: [standardDecoratorPlugin(), tsconfigPaths({ projects: [join(ROOT, 'tsconfig.base.json')] })],
   resolve: {
     alias: [{ find: /^@delorun\/([^/]+)$/u, replacement: join(ROOT, 'delorun/packages/$1/src/index.ts') }],
   },
