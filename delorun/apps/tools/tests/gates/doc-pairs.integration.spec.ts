@@ -54,7 +54,7 @@ function recordedPair(test: TestContext): { repo: Scratch, base: string } {
 }
 
 const stale = 'gates:doc-pairs: delorun/docs/guide/a.md: its English and Chinese pages both changed since'
-const advice = 'is out of date; run node_modules/.bin/tsx scripts/verify-translation-pairing.ts --write delorun/docs/guide/a.md'
+const advice = 'is out of date; fix anything else the lines above name, then run node_modules/.bin/tsx scripts/verify-translation-pairing.ts --write delorun/docs/guide/a.md'
 
 describe('gates:doc-pairs', () => {
   it('fails a pair the range changed on both sides while its record is stale, and passes it once re-recorded', (test) => {
@@ -80,6 +80,15 @@ describe('gates:doc-pairs', () => {
     expect(result.output).toContain('0 pair(s) changed on both sides')
   }, 60_000)
 
+  it('passes a pair the range deletes whole, which leaves no record to keep', (test) => {
+    const { repo, base } = recordedPair(test)
+    repo.run(['rm', '-q', 'delorun/docs/guide/a.md', 'delorun/docs/guide/a.zh.md', 'delorun/docs/guide/a.i18n.yaml'])
+    repo.commit({})
+    const result = runTsx(repo.root, gatePath('doc-pairs'), ['--base', base])
+    expect(result.status).toBe(0)
+    expect(result.output).toContain('1 pair(s) changed on both sides')
+  }, 60_000)
+
   it('counts a pair changed in the working tree and not yet committed', (test) => {
     const { repo, base } = recordedPair(test)
     repo.write(pair('Second text.', '第二段。'))
@@ -92,7 +101,7 @@ describe('gates:doc-pairs', () => {
     expect(bothSidesChanged(['b.md', 'a.zh.md', 'a.md', 'c.zh.md', 'b.i18n.yaml', 'a.md'])).toEqual(['a.md'])
     const statuses: Record<string, number> = { 'a.md': 1, 'b.md': 0, 'c.md': 2 }
     expect(stalePairErrors(['a.md', 'b.md', 'c.md'], source => statuses[source] ?? 0, 'origin/main')).toEqual([
-      'a.md: its English and Chinese pages both changed since origin/main, but its record a.i18n.yaml is out of date; run node_modules/.bin/tsx scripts/verify-translation-pairing.ts --write a.md',
+      'a.md: its English and Chinese pages both changed since origin/main, but the pair fails the pairing check above, most often because its record a.i18n.yaml is out of date; fix anything else the lines above name, then run node_modules/.bin/tsx scripts/verify-translation-pairing.ts --write a.md',
     ])
   })
 })

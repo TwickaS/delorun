@@ -41,15 +41,17 @@ export function bothSidesChanged(changed: readonly string[]): string[] {
  */
 export function changedSinceBase(root: string, base: string): string[] {
   const forkPoint = git(root, ['merge-base', base, 'HEAD']).trim()
-  const lines = [
-    ...git(root, ['diff', '--name-only', '--no-renames', forkPoint]).split('\n'),
-    ...git(root, ['ls-files', '--others', '--exclude-standard']).split('\n'),
+  // NUL-separated, since git quotes a path with non-ASCII characters in its line output.
+  const paths = [
+    ...git(root, ['diff', '--name-only', '-z', '--no-renames', forkPoint]).split('\0'),
+    ...git(root, ['ls-files', '-z', '--others', '--exclude-standard']).split('\0'),
   ]
-  return lines.filter(line => line !== '')
+  return paths.filter(path => path !== '')
 }
 
 /**
- * One line per pair whose two sides both changed since the range base and whose record the pairing script finds stale.
+ * One line per pair whose two sides both changed since the range base and which the pairing script refuses: most often
+ * for a stale record, which `--write` re-records, otherwise for what the script's own lines name.
  * @param sources - the English pages of those pairs.
  * @param check - runs the pairing script on one pair and returns its exit status.
  * @param base - the range base, for the message.
@@ -59,7 +61,7 @@ export function stalePairErrors(sources: readonly string[], check: (source: stri
   return sources.filter((source) => {
     const status = check(source)
     return status !== 0 && status !== NOT_A_PAIR
-  }).map(source => `${source}: its English and Chinese pages both changed since ${base}, but its record ${source.replace(/\.md$/u, '.i18n.yaml')} is out of date; run node_modules/.bin/tsx ${PAIRING_SCRIPT} --write ${source}`)
+  }).map(source => `${source}: its English and Chinese pages both changed since ${base}, but the pair fails the pairing check above, most often because its record ${source.replace(/\.md$/u, '.i18n.yaml')} is out of date; fix anything else the lines above name, then run node_modules/.bin/tsx ${PAIRING_SCRIPT} --write ${source}`)
 }
 
 function main(argv: readonly string[]): number {
