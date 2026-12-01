@@ -28,7 +28,7 @@ import { locked, recordVersion, timeOf } from './action-support.ts'
 import { holdContent, namesDirectory } from './enforce.ts'
 import { ChangesError } from './errors.ts'
 import { changeId } from './ids.ts'
-import { isJsonObject, LINK_PREFIX, LINK_SECTIONS, readProfileManifest, type JsonObject } from './link.ts'
+import { isJsonObject, LINK_PREFIX, LINK_SECTIONS, listBundle, readProfileManifest, type JsonObject } from './link.ts'
 import { activeDirectory, CHANGES_ENTRIES, profileChangesDirectory } from './paths.ts'
 import { approvedOf, findEntry, PACKAGE_NAME_PATTERN, readApproved, readChangeLog, requirePresence, withEntry, writeApproved, writeChangeLog, type AtComputer } from './records.ts'
 import { storeFolder } from './store.ts'
@@ -293,7 +293,10 @@ async function folderOperation(ctx: ChangesContext, log: ChangeLog, folder: stri
   const approval = approvedOf(await readApproved(ctx.profileDir), plugin)
   await holdContent(ctx.home, active, approval?.version, await referenceRelease(ctx.home, ctx.runningRelease))
   const args = ['add', `${plugin}@${LINK_PREFIX}${active}`]
-  if (approval !== undefined) return { args, log, after: NOTHING_AFTER, folder }
+  // The operation does not activate the bundle: upstream would read it from the active directory, which holds nothing
+  // until the person approves the folder's content. Every listed bundle must resolve, so the bundle is listed when the
+  // content is approved: now, for a folder approved already, or when the person applies the folder's change.
+  if (approval !== undefined) return { args, log, after: () => listBundle(ctx.profileDir, plugin), folder }
   const scanCache = join(profileChangesDirectory(ctx.home, ctx.profile), CHANGES_ENTRIES.scanCache)
   const { version } = await storeFolder(ctx.home, folder, { scanCache })
   const subject = { plugin, source: folder }
@@ -412,12 +415,21 @@ export async function applyInstallChange(ctx: ChangesContext, id: ChangeId, pres
     const operation = await operationFor(ctx, log, entry, at)
     const { lastFailure: _lastFailure, ...request } = entry
     const files = await savedFiles(ctx.profileDir)
-    const ran = await options.run(operation.args, operation.folder)
-    if (ran.exitCode !== 0) {
-      await restoreFiles(files)
-      const failure = await failureOf(ctx.profileDir, ran)
+    const failed = async (failure: string): Promise<never> => {
       await writeChangeLog(ctx.home, ctx.profile, withEntry(log, { ...request, lastFailure: { at, failure } }))
       throw new ChangesError('OPERATION_FAILED', id, `Change ${id} was not applied: ${failure}`)
+    }
+    let ran: PluginOperationResult
+    try {
+      ran = await options.run(operation.args, operation.folder)
+    } catch (error: unknown) {
+      // An operation that throws may have written the profile's files already, so they go back as for a failed one.
+      await restoreFiles(files)
+      return failed(error instanceof Error ? error.message : String(error))
+    }
+    if (ran.exitCode !== 0) {
+      await restoreFiles(files)
+      return failed(await failureOf(ctx.profileDir, ran))
     }
     if (options.verify !== undefined) {
       try {

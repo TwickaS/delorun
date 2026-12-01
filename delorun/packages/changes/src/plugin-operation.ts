@@ -13,7 +13,8 @@
  * - An install must change exactly one dependency, and that package must be a plugin bundle (`dsh.bundle.patch`), as
  *   `installBundle` requires.
  * - A spec that names a folder links the plugin to its active directory, whose content the person has not applied yet,
- *   so the folder's own `package.json` is checked instead: it must be a compatible plugin bundle.
+ *   so the folder's own `package.json` is checked instead: it must be a compatible plugin bundle. Upstream does not
+ *   activate the bundle, which it would read from the empty directory; the caller lists it.
  *
  * The caller names where pnpm's output goes (the terminal's streams, or the Host's log), the installation anchor and
  * the invocation directory, and, in a packaged application, the pnpm executable the profile launcher supplies.
@@ -179,7 +180,16 @@ export function upstreamPluginOperation(ctx: ChangesContext, settings: PluginOpe
     const run = await loaded.runProfilePnpm(
       { profile: ctx.profile, dir: ctx.profileDir, installAnchor: loaded.installAnchor, cwd: settings.cwd, home: ctx.home },
       args,
-      { execution: 'service', ...settings.packageManager, outputBytes: OUTPUT_BYTES, lookupTimeoutMs: LOOKUP_WAIT_MS, onOutput: settings.output },
+      {
+        execution: 'service',
+        ...settings.packageManager,
+        outputBytes: OUTPUT_BYTES,
+        lookupTimeoutMs: LOOKUP_WAIT_MS,
+        onOutput: settings.output,
+        // A folder's plugin is linked to its active directory, which holds nothing until the person reviews the folder,
+        // so upstream cannot read the bundle to activate it; Changes lists it instead.
+        ...folder === undefined ? {} : { activateNewBundles: false },
+      },
     )
     const ran = { exitCode: run.exitCode, logPath: run.logPath, output: run.output }
     if (run.incompatible !== undefined && run.incompatible.length > 0) {
