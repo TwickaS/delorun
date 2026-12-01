@@ -1,0 +1,59 @@
+diff --git a/packages/host/webserver/src/index.ts b/packages/host/webserver/src/index.ts
+index ffbe8a3b2f..158a8abe8e 100644
+--- a/packages/host/webserver/src/index.ts
++++ b/packages/host/webserver/src/index.ts
+@@ -260,13 +260,20 @@ function withHexTail(host: string): string {
+   return `${head}${high}:${low}`
+ }
+ 
++/** The address inside the brackets of a bracketed IPv6 literal such as `[::1]`; any other text unchanged. */
++function unbracket(host: string): string {
++  return host.startsWith('[') && host.endsWith(']') ? host.slice(1, -1) : host
++}
++
+ /**
+- * Parse a concrete IP literal, normalizing IPv4-mapped IPv6 to IPv4.
++ * Parse a concrete IP literal, normalizing IPv4-mapped IPv6 to IPv4. A bracketed
++ * IPv6 literal such as `[::1]` reads as the address inside the brackets.
+  * `node:net` decides what a value must look like for `listen` to accept it, and
+  * a trailing `%zone` (a local interface selector, never address text) comes off
+  * before parsing; the value handed to `listen` keeps its zone.
+  */
+-function parseIpLiteral(host: string): ipaddr.IPv4 | ipaddr.IPv6 | undefined {
++function parseIpLiteral(literal: string): ipaddr.IPv4 | ipaddr.IPv6 | undefined {
++  const host = unbracket(literal)
+   if (isIP(host) === 0) return undefined
+   const zoneAt = host.indexOf('%')
+   const parsed = ipaddr.parse(withHexTail(zoneAt === -1 ? host : host.slice(0, zoneAt)))
+@@ -570,7 +577,7 @@ export class WebServer extends Service {
+       if (isWildcardAddress(parsed)) {
+         throw new Error(`webserver: host ${JSON.stringify(value)} is an unspecified (wildcard) address, which is not supported: binding every interface would expose remote code execution to the network; bind one concrete IPv4 or IPv6 address of a local interface instead`)
+       }
+-      return value
++      return unbracket(value)
+     }).required(),
+     port: z.natural().max(65535).required(),
+     // An omitted object must not become `{}` and fail the required pair fields.
+diff --git a/packages/host/webserver/tests/carry-h12.spec.ts b/packages/host/webserver/tests/carry-h12.spec.ts
+new file mode 100644
+index 0000000000..6363b37a92
+--- /dev/null
++++ b/packages/host/webserver/tests/carry-h12.spec.ts
+@@ -0,0 +1,17 @@
++/** A bracketed IPv6 bind address is accepted and reads as the address inside the brackets. */
++import HttpServer, { bindUrlHost, isLoopbackHost, normalizeBindAddress } from '@deepseek-ai/dsh-host-webserver'
++import { expect, it } from 'vitest'
++
++it('reads a bracketed IPv6 literal as the address inside the brackets', () => {
++  expect(normalizeBindAddress('[::1]')).toBe('::1')
++  expect(normalizeBindAddress('[fd00:0:0:0:0:0:0:1]')).toBe('fd00::1')
++  expect(isLoopbackHost('[::1]')).toBe(true)
++  expect(isLoopbackHost('[fd00::1]')).toBe(false)
++  expect(bindUrlHost('[::1]')).toBe('[::1]')
++})
++
++it('accepts a bracketed IPv6 host in configuration and hands listen the bare address', () => {
++  expect(HttpServer.Config({ host: '[::1]', port: 0 }).host).toBe('::1')
++  expect(() => HttpServer.Config({ host: '[::]', port: 0 })).toThrow(/unspecified \(wildcard\) address/)
++  expect(() => HttpServer.Config({ host: '[localhost]', port: 0 })).toThrow(/is not a concrete IPv4 or IPv6 address literal/)
++})

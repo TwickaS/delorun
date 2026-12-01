@@ -1,0 +1,104 @@
+diff --git a/packages/web/web-fetch-http/src/index.ts b/packages/web/web-fetch-http/src/index.ts
+index c71d7683c9..c0d0f539c6 100644
+--- a/packages/web/web-fetch-http/src/index.ts
++++ b/packages/web/web-fetch-http/src/index.ts
+@@ -45,6 +45,8 @@ export interface Config {
+   maxRedirects?: number
+   /** `User-Agent` header sent on every request. */
+   userAgent?: string
++  /** `Accept-Language` header sent on every request, such as `en-GB,en;q=0.8`; unset, the transport sends its default (`*`). */
++  acceptLanguage?: string
+ }
+ 
+ export const Config: z<Config> = z.object({
+@@ -53,10 +55,11 @@ export const Config: z<Config> = z.object({
+   timeoutMs: z.number().default(30_000),
+   maxRedirects: z.number().default(5),
+   userAgent: z.string().default(DEFAULT_USER_AGENT),
++  acceptLanguage: z.string(),
+ })
+ 
+-/** Complete config after schemastery applies every field default. */
+-type ResolvedConfig = Required<Config>
++/** Complete config after schemastery applies every field default; `acceptLanguage` has none. */
++type ResolvedConfig = Required<Omit<Config, 'acceptLanguage'>> & Pick<Config, 'acceptLanguage'>
+ 
+ /** A resource limit (byte/char/length/timeout cap) must be a positive finite number. */
+ function assertPositiveFinite(name: string, value: number): void {
+@@ -94,6 +97,7 @@ export function apply(ctx: Context, config: Config): void {
+     timeoutMs: resolved.timeoutMs,
+     maxRedirects: resolved.maxRedirects,
+     userAgent: resolved.userAgent,
++    ...resolved.acceptLanguage === undefined || resolved.acceptLanguage === '' ? {} : { acceptLanguage: resolved.acceptLanguage },
+   }
+   // The guard is resolved per hop, never captured: mounting or unmounting a
+   // `fetchGuard` service takes effect on the next request without reloading
+diff --git a/packages/web/web-fetch-http/src/provider.ts b/packages/web/web-fetch-http/src/provider.ts
+index e6cc6a5159..6c56ee8831 100644
+--- a/packages/web/web-fetch-http/src/provider.ts
++++ b/packages/web/web-fetch-http/src/provider.ts
+@@ -25,6 +25,8 @@ export interface HttpFetchLimits {
+   maxRedirects: number
+   /** `User-Agent` header sent on every request. */
+   userAgent: string
++  /** `Accept-Language` header sent on every request; absent, the transport sends its default (`*`). */
++  acceptLanguage?: string
+ }
+ 
+ /** Stable id this provider registers under. */
+@@ -247,6 +249,7 @@ export class HttpFetchProvider implements WebFetchProvider {
+     const headers = {
+       'user-agent': this.limits.userAgent,
+       'accept': 'text/html,application/xhtml+xml,text/*;q=0.9,application/json;q=0.8',
++      ...this.limits.acceptLanguage === undefined ? {} : { 'accept-language': this.limits.acceptLanguage },
+     }
+     try {
+       // Keep the Node-only transport out of browser-worker startup; a real request loads it here.
+diff --git a/packages/web/web-fetch-http/tests/carry-h17.spec.ts b/packages/web/web-fetch-http/tests/carry-h17.spec.ts
+new file mode 100644
+index 0000000000..16913fb65b
+--- /dev/null
++++ b/packages/web/web-fetch-http/tests/carry-h17.spec.ts
+@@ -0,0 +1,42 @@
++/** Web fetches send the configured Accept-Language header, and the transport's default (`*`) when none is set. */
++import { createServer, type Server } from 'node:http'
++import type { AddressInfo } from 'node:net'
++import { afterEach, beforeEach, describe, expect, it } from 'vitest'
++import { Config, HttpFetchProvider } from '@deepseek-ai/dsh-web-fetch-http'
++
++let server: Server
++let base: string
++let seen: string | undefined
++
++beforeEach(async () => {
++  seen = undefined
++  server = createServer((req, res) => {
++    seen = req.headers['accept-language']
++    res.writeHead(200, { 'content-type': 'text/plain' })
++    res.end('ok')
++  })
++  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
++  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`
++})
++
++afterEach(async () => {
++  await new Promise<void>(resolve => server.close(() => resolve()))
++})
++
++const limits = { maxResponseBytes: 1_000_000, maxBodyChars: 100_000, timeoutMs: 5_000, maxRedirects: 2, userAgent: 'carry-h17' }
++
++describe('Accept-Language', () => {
++  it('is a config field', () => {
++    expect(Config({ acceptLanguage: 'en-GB,en;q=0.8' }).acceptLanguage).toBe('en-GB,en;q=0.8')
++  })
++
++  it('is sent when set', async () => {
++    await new HttpFetchProvider({ ...limits, acceptLanguage: 'en-GB,en;q=0.8' }).fetch({ url: base })
++    expect(seen).toBe('en-GB,en;q=0.8')
++  })
++
++  it('is the transport default when unset', async () => {
++    await new HttpFetchProvider(limits).fetch({ url: base })
++    expect(seen).toBe('*')
++  })
++})

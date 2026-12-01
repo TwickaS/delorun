@@ -1,0 +1,15 @@
+[
+  {
+    "change": "h05",
+    "point": "d10-2026-11-25",
+    "outcome": "resolved",
+    "paths": [
+      {
+        "path": "packages/subagent/tool-subagent/src/index.ts",
+        "merged": true,
+        "ms": 119.52490799999998
+      }
+    ],
+    "result": "05b8f8992d18e9e6366640aef70a597e54396a03"
+  }
+]

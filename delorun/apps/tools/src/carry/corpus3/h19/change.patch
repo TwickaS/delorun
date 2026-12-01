@@ -1,0 +1,54 @@
+diff --git a/packages/schedule/schedule/src/index.ts b/packages/schedule/schedule/src/index.ts
+index baed6e4b3f..87f15fb4d2 100644
+--- a/packages/schedule/schedule/src/index.ts
++++ b/packages/schedule/schedule/src/index.ts
+@@ -109,7 +109,7 @@ const DEFAULT_NEW_SESSION_INTERVAL_SECONDS = 60
+ export const DEFAULT_LIST_LIMIT = 100
+ 
+ /** Largest page size of one task list request. */
+-export const MAX_LIST_LIMIT = 500
++export const MAX_LIST_LIMIT = 1000
+ 
+ /** Stable refusal text for a target Session that a delegated child owns. */
+ const SUBAGENT_SESSION_REFUSAL = 'This Session belongs to subagent routing, which never receives reminder delivery.'
+@@ -154,7 +154,7 @@ function compareEntries(left: ScheduleCatalogEntry, right: ScheduleCatalogEntry)
+  * Resolve the page bounds of a task list request.
+  * @param request - Activity filter and optional page bounds.
+  * @returns Page size and number of sorted tasks to skip.
+- * @throws ScheduleInputError when `limit` is outside 1 through 500 or `offset` is not a non-negative integer.
++ * @throws ScheduleInputError when `limit` is outside 1 through 1000 or `offset` is not a non-negative integer.
+  */
+ function resolveListPage(request: ScheduleListRequest): { readonly limit: number; readonly offset: number } {
+   const limit = request.limit ?? DEFAULT_LIST_LIMIT
+diff --git a/packages/schedule/schedule/src/types.ts b/packages/schedule/schedule/src/types.ts
+index f60946e42b..c5361fb538 100644
+--- a/packages/schedule/schedule/src/types.ts
++++ b/packages/schedule/schedule/src/types.ts
+@@ -496,7 +496,7 @@ export interface ScheduleCreateRequest {
+ export interface ScheduleListRequest {
+   /** `true` lists only active tasks; `false` lists only paused and ended tasks; omission lists all tasks. */
+   readonly active?: boolean
+-  /** Page size from 1 through 500; the default is 100. */
++  /** Page size from 1 through 1000; the default is 100. */
+   readonly limit?: number
+   /** Number of sorted tasks to skip; the default is 0. */
+   readonly offset?: number
+diff --git a/packages/schedule/schedule/tests/carry-h19.spec.ts b/packages/schedule/schedule/tests/carry-h19.spec.ts
+new file mode 100644
+index 0000000000..258db0a282
+--- /dev/null
++++ b/packages/schedule/schedule/tests/carry-h19.spec.ts
+@@ -0,0 +1,13 @@
++/** One scheduled-task list request may ask for up to 1000 tasks. */
++import { describe, expect, it } from 'vitest'
++import { DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT } from '@deepseek-ai/dsh-schedule'
++
++describe('task list page size', () => {
++  it('allows up to 1000 tasks per request', () => {
++    expect(MAX_LIST_LIMIT).toBe(1000)
++  })
++
++  it('keeps the default within the maximum', () => {
++    expect(DEFAULT_LIST_LIMIT).toBeLessThanOrEqual(MAX_LIST_LIMIT)
++  })
++})

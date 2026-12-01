@@ -443,7 +443,11 @@ function vitestRun(clone: string, specs: readonly string[]): ReturnType<typeof s
   const config = SET.prefix === 'd'
     ? join(import.meta.dirname, 'vitest.carry.config.ts')
     : specs.every(spec => spec.startsWith('delorun/')) ? 'delorun/vitest.config.ts' : 'vitest.config.ts'
-  return spawnSync('node_modules/.bin/vitest', ['run', '--root', '.', '--config', config, ...specs], { cwd: clone, encoding: 'utf8', timeout: 600_000, env: { ...process.env, CI: '1' } })
+  const options = { cwd: clone, encoding: 'utf8', timeout: 600_000, env: { ...process.env, CI: '1' } } as const
+  const args = ['run', '--root', '.', '--config', config, ...specs]
+  if (SET.prefix !== 'd') return spawnSync('node_modules/.bin/vitest', args, options)
+  // Some stage 2 checks listen on loopback; they run in their own network namespace, so no listener reaches the machine's.
+  return spawnSync('unshare', ['--user', '--map-root-user', '--net', 'sh', '-c', 'ip link set lo up && exec node_modules/.bin/vitest "$@"', 'vitest', ...args], options)
 }
 
 /**

@@ -405,6 +405,16 @@
       "path": "delorun/apps/tools/src/carry/corpus2/n09/change.patch",
       "value": "100.101.102.104",
       "reason": "A stand-in tailnet or private peer address in a stage 2 carry sample change's check, which tests a fetch-guard allow-list; it names no deployment."
+    },
+    {
+      "path": "delorun/apps/tools/src/carry/corpus3/h12/change.patch",
+      "value": "fd00:0:0:0:0:0:0:1",
+      "reason": "A stand-in unique-local address in a stage 2 carry sample change's check, which tests that the web server's bind address accepts a bracketed IPv6 form; it names no deployment."
+    },
+    {
+      "path": "delorun/apps/tools/src/carry/corpus3/h12/change.patch",
+      "value": "fd00::1",
+      "reason": "A stand-in unique-local address in a stage 2 carry sample change's check, which tests that the web server's bind address accepts a bracketed IPv6 form; it names no deployment."
     }
   ]
 }

@@ -1,0 +1,57 @@
+diff --git a/packages/boot/app-boot/src/index.ts b/packages/boot/app-boot/src/index.ts
+index a50286d75b..43e69d82ec 100644
+--- a/packages/boot/app-boot/src/index.ts
++++ b/packages/boot/app-boot/src/index.ts
+@@ -937,7 +937,7 @@ async function observeLoaderRejectionCheckpoint(reasons: readonly unknown[]): Pr
+  * How long {@link installFailLoud} waits for its `release` hook before exiting
+  * anyway. A wedged disposer must delay the fatal exit, never cancel it.
+  */
+-export const FAIL_LOUD_RELEASE_TIMEOUT_MS = 2_000
++export const FAIL_LOUD_RELEASE_TIMEOUT_MS = 5_000
+ 
+ /**
+  * Install before boot to turn an unhandled rejection or an uncaught exception,
+diff --git a/packages/boot/app-boot/tests/carry-h02.spec.ts b/packages/boot/app-boot/tests/carry-h02.spec.ts
+new file mode 100644
+index 0000000000..78f5eabcaa
+--- /dev/null
++++ b/packages/boot/app-boot/tests/carry-h02.spec.ts
+@@ -0,0 +1,38 @@
++/** The fatal-exit release hook gets five seconds before the process exits anyway. */
++
++import { describe, expect, it, vi } from 'vitest'
++import { FAIL_LOUD_RELEASE_TIMEOUT_MS, installFailLoud } from '@deepseek-ai/dsh-app-boot'
++import type { FailLoudProcess } from '@deepseek-ai/dsh-app-boot'
++
++function fakeProcess(): { readonly proc: FailLoudProcess; readonly exits: number[]; fire(err: unknown): void } {
++  const handlers = new Map<string, (err: unknown) => void>()
++  const exits: number[] = []
++  const proc: FailLoudProcess = {
++    on: (event, handler) => { handlers.set(event, handler) },
++    off: event => { handlers.delete(event) },
++    stderr: { write: () => true },
++    exit: (code) => { exits.push(code) },
++  }
++  return { proc, exits, fire: err => handlers.get('unhandledRejection')?.(err) }
++}
++
++describe('fatal-exit release timeout', () => {
++  it('is five seconds', () => {
++    expect(FAIL_LOUD_RELEASE_TIMEOUT_MS).toBe(5_000)
++  })
++
++  it('keeps waiting for a hanging release hook for four seconds and exits at five', async () => {
++    vi.useFakeTimers()
++    try {
++      const { proc, exits, fire } = fakeProcess()
++      installFailLoud('carry', proc, () => new Promise<void>(() => {}))
++      fire(new Error('boom'))
++      await vi.advanceTimersByTimeAsync(4_900)
++      expect(exits).toEqual([])
++      await vi.advanceTimersByTimeAsync(100)
++      expect(exits).toEqual([1])
++    } finally {
++      vi.useRealTimers()
++    }
++  })
++})
