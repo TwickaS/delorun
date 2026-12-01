@@ -3721,6 +3721,12 @@
       "class": "generic-fix",
       "feature": "flock-host-addon",
       "reason": "The addon probe asked for every binary in the platform's prebuilds.json, so on a Linux host without musl-gcc, where build:native-system makes only the glibc addon, the flock addon always looked missing. It now checks only the addon the flock entry loads on this host: bin/system.node on macOS, and the glibc or musl bin/<libc>/system.node by the running Node's libc on Linux. The build fallback ran npm_execpath through Node, which fails when it is pnpm's standalone executable; it now runs it through the shared pnpm invocation helper, Node for a .js, .cjs or .mjs entry and the file itself otherwise, and names npm_execpath when neither starts. Offer upstream."
+    },
+    {
+      "path": "packages/session/session-persistence-jsonl/src/lease.ts",
+      "class": "generic-fix",
+      "feature": "flock-host-addon",
+      "reason": "A session write whose flock addon is missing or cannot load (MODULE_NOT_FOUND, ERR_DLOPEN_FAILED) failed with only the loader's bare system.node path. The lease now throws ERR_SESSION_LOCK_ADDON, naming @deepseek-ai/node-addon-system and, for a source checkout, pnpm run build:native-system, with the loader's error as its cause; the write still fails closed. Offer upstream."
     }
   ],
   "retired": []
