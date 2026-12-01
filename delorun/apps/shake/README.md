@@ -33,7 +33,7 @@ The person is the only thing that answers when Delorun waits on a decision. A sc
 - `src/run.ts` is the command; `src/options.ts` its command line, `src/scenario.ts` the scenario format, `src/report.ts` the report, `src/pending.ts` the pending marks and `src/interrupt.ts` how SIGINT and SIGTERM stop a run.
 - `src/person/` holds the person (`person.ts`) and the channels its asks arrive through:
   - `events.ts`: the studio's `$events` stream, which carries the approval service's requests and the model's questions;
-  - `cards.ts`: the cards the studio polls: a device's pairing request or request to unlock, and an MCP server's start waiting for consent;
+  - `cards.ts`: the cards the studio polls: a device's pairing request or request to unlock, and an MCP server's start waiting for consent. The person reads them once more when the scenario ends, but a card created after that last read is not seen, and cards have no log to check the count against;
   - `person.confirm`: confirmations a scenario sends to studio routes. Nothing stops a scenario sending a confirmation without it, so a reviewer checks that each one goes through it;
   - `terminal.ts`: CLI questions on a pseudo-terminal.
   `watch.ts` signs the person in to a running studio. `sessions.ts` cross-checks the count against the session logs, leaving out records the home held before the scenario. `seams.ts` finds by rule every place in the tree that asks the person, and its spec fails on one its table does not list.

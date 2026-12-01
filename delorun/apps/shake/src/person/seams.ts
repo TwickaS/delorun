@@ -37,7 +37,7 @@ const NOT_SOURCE = /(?:\/tests?\/|\/__tests__\/|\.spec\.|\.test\.|\.d\.ts$|\/lib
 /** The rules of issue #309, step 5. */
 export const SEAM_RULES: readonly SeamRule[] = [
   { id: 'approval-service', roots: ['packages', 'delorun/packages', 'delorun/apps'], files: SOURCE, marks: /\b\w*[aA]pprov\w*\??\.request\(|\.request\(\{[\s\S]{0,600}?\btoolName\b|\bapproveEscalation\(|\bserviceAsk\(/u },
-  { id: 'user-questions', roots: ['packages', 'delorun/packages', 'delorun/apps'], files: SOURCE, marks: /\buserQuestions\??\.(?:ask|askTimed)\(/u },
+  { id: 'user-questions', roots: ['packages', 'delorun/packages', 'delorun/apps'], files: SOURCE, marks: /\buserQuestions\??\.(?:ask|askTimed)\(|\bget\(['"]userQuestions['"]\)/u },
   { id: 'consent-plugins', roots: ['delorun/packages'], files: /^delorun\/packages\/plugin-[a-z-]+-consent\/src\/(?:.*\/)?[^/]+\.ts$/u, marks: /\bapproval\??\.request\(|\bconfirmed\??:|\breviewId\b/u },
   { id: 'device-approval', roots: ['delorun/packages'], files: SOURCE, marks: /\brequestApproval\(|\bELEVATION_PATHS\b/u },
   { id: 'studio-confirmations', roots: ['delorun/packages'], files: /^delorun\/packages\/[^/]+\/src\/wire\.ts$/u, marks: /\b(?:confirmed|confirmedRisk|acknowledged)\b/u },
@@ -77,6 +77,13 @@ export const SEAMS: Readonly<Record<string, Channel | NotCounted>> = {
   // A question from the model.
   'packages/interaction/tool-ask-user/src/index.ts': 'events',
   'packages/interaction/tool-ask-user/src/timed.ts': 'events',
+  // The plan review, and the experimental callers that take the service by name.
+  'packages/plan/plan-mode/src/index.ts': 'events',
+  'packages/experimental/cua/src/application-access.ts': 'events',
+  'packages/experimental/cua/src/mouse-control.ts': 'events',
+  'packages/experimental/claude-code-mods/src/host-ops.ts': 'events',
+  // Only checks that the service is there; its asks are in host-ops.ts.
+  'packages/experimental/claude-code-mods/src/index.ts': 'events',
   // Cards the studio polls: a device's pairing request, a device's request to unlock, and an MCP server's start.
   'delorun/packages/home-auth/src/home-auth.ts': 'card',
   'delorun/packages/home-auth/src/reach-routes.ts': 'card',
