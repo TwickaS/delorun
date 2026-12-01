@@ -10,6 +10,7 @@ describe('the studio client', () => {
   it('wraps a unary call and reads its value or its error', () => {
     expect(rpcBody('session/create', { cwd: '/p' }, 'r1')).toEqual({ type: 'client-request', rpcId: 'r1', method: 'session/create', payload: { args: { request: { cwd: '/p' } } } })
     expect(rpcBody('session/list', {}, 'r2', '_request')).toEqual({ type: 'client-request', rpcId: 'r2', method: 'session/list', payload: { args: { _request: {} } } })
+    expect(rpcBody('pluginInventory/list', {}, 'r3', null)).toEqual({ type: 'client-request', rpcId: 'r3', method: 'pluginInventory/list', payload: { args: {} } })
     expect(rpcValue('session/create', 'r1', { type: 'server-response', rpcId: 'r1', result: { ok: true, value: { sessionId: 's' } } })).toEqual({ sessionId: 's' })
     expect(() => rpcValue('session/create', 'r1', { type: 'server-response', rpcId: 'r1', result: { ok: false, error: { code: 'x' } } })).toThrow('session/create failed: {"code":"x"}')
     expect(() => rpcValue('session/create', 'r1', { type: 'server-response', rpcId: 'r2', result: { ok: true } })).toThrow('no server-response')

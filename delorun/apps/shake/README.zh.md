@@ -20,17 +20,21 @@
 
 ## 场景
 
-一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录）、已登录的 studio、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`，以及用于记录由后续阶段构建的步骤的 `pending()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。按声明次数统计用户决定随 #309 提供。
+一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录，用户在 Delorun 停止期间所做的改动在两者之间进行）、`freshInstall(name)`（启动器首次运行，安装到场景根目录中的一个新 Delorun home）、`trust`（把本次运行的发布日志切换为静默或矛盾，把渠道切换到签名后归档被改动过的发布；每个场景结束后 harness 都会把两者恢复原状）、已登录的 studio、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`，以及用于记录由后续阶段构建的步骤的 `pending()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。按声明次数统计用户决定随 #309 提供。
 
 - `restart-keeps-chats`（pr、nightly）：两个已有回答的 chat 在 `delorun stop` 和 `delorun start` 之后依然保留，带着历史被列出，其中一个可以继续。
+- `install-trust`（nightly）：发布日志静默时，全新安装会发出警告并把该发布记录为未检查；日志与发布矛盾时，安装被拒绝，什么都不安装。签名后归档被改动过的发布在全新安装和更新时都被拒绝，运行时保持不变。`delorun verify` 先通过，然后指出一个被原地改动的运行时文件。
+- `plugins-survive`（nightly）：从文件添加的两个插件（其中一个随后又被关闭）、被关闭的一个自带预设、主题和用户自己的预设，在一次重启及下一次重启之后都能加载，一个技能文件保持不变；再次移除的插件在重启后消失，其余保持不变。`delorun plugin` 运行时 `PATH` 最前面是一个拒绝运行的 `pnpm`，因此只有使用其发布自带的 pnpm 才能通过。
+
+`plugins-survive` 从文件添加的 fixture 包位于 `scenarios/fixtures`：`engines-plugin`，其 engines 范围只允许在本发布上运行；以及 `extra-bundle`，即用户关闭的那个 bundle。
 
 ## 模块
 
 - `src/harness/` 存放 harness：拒绝使用真实 home 的一次性根目录（`roots.ts`）、运行在其中重新运行自身的仅限回环网络命名空间（`isolation.ts`）、带计时输出行的子进程（`processes.ts`）和机器信息（`machine.ts`）。
-- `src/fixtures/` 存放安装 fixture（测试前置数据）：由源码树构建的基础运行时闭包及由它派生的发布闭包（`closure.ts`）、一次运行的本地签名渠道、替代发布日志和启动器（`channel.ts`），以及已安装的 home 及在其中运行的命令（`home.ts`）。
+- `src/fixtures/` 存放安装 fixture（测试前置数据）：由源码树构建的基础运行时闭包及由它派生的发布闭包（`closure.ts`）、一次运行的本地签名渠道、替代发布日志和启动器（`channel.ts`），已安装的 home 及在其中运行的命令（`home.ts`），以及为场景打包以供添加的 fixture 包（`packages.ts`）。
 - `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本以 DeepSeek Messages 协议作答的模型。
-- `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回。
-- `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
-- `tests/` 存放 harness、替身模型、studio 客户端和命令的规格。
+- `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回，以及列出 Host 的插件行。
+- `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
+- `tests/` 存放 harness、替身模型、studio 客户端、trust 句柄和命令的规格。
 
 每个模块按路径导入，例如 `@delorun/shake/harness/roots`。本包依赖 `@delorun/release` 提供的闭包和签名工具，因此发布版运行时闭包所包含的 `@delorun/cli` 永远不依赖本包。

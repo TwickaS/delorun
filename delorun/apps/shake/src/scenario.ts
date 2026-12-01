@@ -11,12 +11,21 @@ import type { InstalledHome } from './fixtures/home.ts'
 import type { PendingMark } from './pending.ts'
 import type { ModelStub, ScriptedReply } from './standins/model.ts'
 import type { ShakeStudio } from './studio.ts'
+import type { ShakeTrust } from './trust.ts'
 
 /** The sets a scenario can belong to. `pr` runs on every pull request, `nightly` on each nightly, `release` at a cut. */
 export const SHAKE_SETS = ['pr', 'nightly', 'release'] as const
 
 /** One of {@link SHAKE_SETS}. */
 export type ShakeSet = (typeof SHAKE_SETS)[number]
+
+/** A fresh install: how the launcher finished, and the Delorun home it installed into. */
+export interface FreshInstall {
+  /** How the launcher finished. */
+  readonly finished: Finished
+  /** The Delorun home it installed into. */
+  readonly home: string
+}
 
 /** What a scenario's steps get. */
 export interface ScenarioContext {
@@ -26,11 +35,24 @@ export interface ScenarioContext {
    * Run `delorun <args>` through the installed launcher.
    * @param args - the arguments.
    * @param timeoutMs - the deadline.
+   * @param env - variables set over the home's environment, such as a `PATH` that leads somewhere else first.
    * @returns how it finished.
    */
-  delorun(args: readonly string[], timeoutMs?: number): Promise<Finished>
-  /** Restart Delorun as a person does: `delorun stop`, `delorun start`, and sign the studio client in again. */
-  restart(): Promise<void>
+  delorun(args: readonly string[], timeoutMs?: number, env?: Readonly<Record<string, string>>): Promise<Finished>
+  /**
+   * Restart Delorun as a person does: `delorun stop`, `delorun start`, and sign the studio client in again.
+   * @param whileStopped - changes a person makes to the home while Delorun is stopped, such as editing the profile.
+   */
+  restart(whileStopped?: () => Promise<void> | void): Promise<void>
+  /**
+   * Install the channel's current release into a new Delorun home in the scenario's root, as the launcher's first run on
+   * a computer that has none: `delorun --version` with `DELORUN_HOME` set to `<home>/<name>`.
+   * @param name - the new home's folder name.
+   * @returns how it finished, and the new home's path.
+   */
+  freshInstall(name: string): Promise<FreshInstall>
+  /** The run's release log and channel; the harness puts both back after the scenario. */
+  readonly trust: ShakeTrust
   /** The signed-in studio. */
   readonly studio: ShakeStudio
   /**
