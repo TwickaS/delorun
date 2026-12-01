@@ -345,16 +345,25 @@ it('imports the removed settings.yaml into the profile once and keeps rejected s
   const restored = await start()
   // The import runs after the Loader settles and writes through the editor, which reloads the entry; on a loaded machine
   // that takes longer than waitFor's default second, so each wait for it names a deadline.
+  const importDone = async (app: typeof restored): Promise<void> => {
+    await vi.waitFor(() => {
+      expect(app.logger.buffer.some(message => message.type === 'info' && String(message.args[0]).startsWith('settings: imported'))).toBe(true)
+    }, { timeout: 10_000 })
+  }
   await vi.waitFor(() => { expect(restored.agentDefaultModel.currentSelection().model).toBe('legacy') }, { timeout: 10_000 })
   expect(parse(readFileSync(profile.patchPath, 'utf8'))).toContainEqual({ id: 'default-model', name: 'cordis:model', config: { provider: 'test', model: 'legacy' } })
   expect(restored.settings.describe({ redactSecrets: true }).find(row => row.ns === 'first')!.value).toEqual({ count: 2, list: [] })
   expect(existsSync(legacy)).toBe(false)
   expect(readFileSync(`${legacy}.imported`, 'utf8')).toContain('rejected')
   // An empty document is renamed without writes; a document that cannot be renamed is reported, not rethrown into boot.
+  // The model reads 'legacy' before the editor's reload of the entry finishes, and an app disposed during that reload
+  // rolls the profile patch back, so each app's import must finish before the next start reads the patch.
+  await importDone(restored)
   await restored.fiber.dispose()
   writeFileSync(legacy, '')
   const again = await start()
   await vi.waitFor(() => { expect(readFileSync(`${legacy}.imported`, 'utf8')).toBe('') }, { timeout: 10_000 })
+  await importDone(again)
   await again.fiber.dispose()
   writeFileSync(legacy, 'default-model:\n  model: blocked\n')
   rmSync(`${legacy}.imported`)
