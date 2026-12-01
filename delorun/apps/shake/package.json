@@ -16,6 +16,9 @@
     "@delorun/release": "workspace:*",
     "@delorun/update": "workspace:*"
   },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "^1.3.0"
+  },
   "delorun": {
     "state": "shipped"
   }
