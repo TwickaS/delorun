@@ -155,7 +155,7 @@ it.skipIf(webSnapshotMode() === 'record')('shows a continued turn as one turn wi
   const line = page.locator('[data-restart-continued]')
   await line.first().waitFor({ timeout: 15_000 })
   await expandTurnProcesses(page)
-  expect(await line.count()).toBe(1)
+  await expect.poll(() => line.count(), { timeout: 10_000 }).toBe(1)
   expect(await line.getAttribute('data-restart-continued')).toBe('1.2')
   expect(await line.textContent()).toBe(LINE)
   // One turn, each reply once: the restart adds no turn and repeats no text.
