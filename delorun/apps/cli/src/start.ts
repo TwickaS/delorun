@@ -95,6 +95,7 @@ import { secretFieldAdmission, type ConfigSchemasOf } from '@delorun/profile-saf
 import type { VersionAdmission } from '@deepseek-ai/dsh-plugin-manager/history'
 import { bootProtectionOf, bootRowsOf, checkHealth, inactiveRows, personRowsOf, serveHealth, watchChats, withAppliedConfig, type HostHealthFacts } from './update/host.ts'
 import { signedSettingChanges } from './update/release-settings.ts'
+import { continueSuspendedChats, SuspendedChats } from './update/suspend.ts'
 import { inheritedHandover, runtimeOfFile, type RunningRuntime } from './update/runtime.ts'
 import { checkStoredRuntime, fullCheckDaysOf, storeUpdateSupport, successorStartCheckRecord } from './update/store-support.ts'
 import { launcherAnchor } from './update/trusted-root.ts'
@@ -254,6 +255,12 @@ export interface BootedProfile {
    * passed it. A Host without the `delorunTurnGate` service holds no turn, and this does nothing.
    */
   readonly releaseTurns: () => void
+  /**
+   * Resume the chats a restart suspended, whose turns the agent loop continues because the boot marked them
+   * ([suspend](./update/suspend.ts)).
+   * @param ids - the chats.
+   */
+  readonly resumeChats?: (ids: readonly string[]) => Promise<void>
   /**
    * Dispose the application and let the process end with this code, through upstream's bounded shutdown: it ends the
    * process at once when the teardown fails or overruns its 5 seconds.
@@ -508,6 +515,7 @@ export async function runUpstreamProfile(options: RunProfileOptions, handlers: U
     watchTrust: (options) => { watchTrust(ctx, options, TRUST_STAGES) },
     // The CLI profile's invariants require the service, so it is absent only in a profile that holds no turn.
     releaseTurns: () => { ctx.get('delorunTurnGate')?.release() },
+    resumeChats: ids => continueSuspendedChats(ctx, ids),
     studio: () => {
       const server = ctx.get('webServer')
       return server?.port === undefined ? undefined : { host: server.host, port: server.port }
@@ -785,14 +793,17 @@ export async function settleSecrets(booted: Pick<BootedProfile, 'settleSecretVal
  * @param packLayers - the composition's judgement of the profile's bundle layers, which the MCP consent reads at each
  *   review ([pack layers](./pack-layers-service.ts)); undefined provides none, and then no bundle counts as a pack's or
  *   Delorun's own.
+ * @param suspended - the chats a restart suspended: their record is read, they are marked for the agent loop and the
+ *   record is removed before the first entry mounts, so any resume continues their turns; undefined marks none.
  * @returns the booted profile.
  */
-export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' | 'runProfile'>, homeLog: HomeLog, options: Omit<RunProfileOptions, 'environment' | 'prepare'>, harness?: HarnessContext, restart?: { readonly control: RestartControl | undefined, readonly running: RunningComposition, readonly channel?: UpdateChannelAccess }, packLayers?: DelorunPackLayers): Promise<BootedProfile> {
+export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' | 'runProfile'>, homeLog: HomeLog, options: Omit<RunProfileOptions, 'environment' | 'prepare'>, harness?: HarnessContext, restart?: { readonly control: RestartControl | undefined, readonly running: RunningComposition, readonly channel?: UpdateChannelAccess }, packLayers?: DelorunPackLayers, suspended?: SuspendedChats): Promise<BootedProfile> {
   const environment = dependencies.loadEnvironment()
   // The `.env` layers apply their names to this process's environment, so the secret-named values they add are read from it.
   registerEnvironment(process.env, homeLog.redactor)
   return dependencies.runProfile({ ...options, environment, prepare: (root) => {
     attachHomeLogs(root, homeLog)
+    suspended?.provide(root)
     provideChangesHarness(root, harness)
     if (packLayers !== undefined) providePackLayers(root, packLayers)
     if (restart !== undefined) {
@@ -852,6 +863,8 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
     await removeSandboxOverlay(request.home, request.profile)
     throw error
   }
+  // A restart that suspended chats left their record; the Host marks them before it serves ([suspend](./update/suspend.ts)).
+  const suspended = new SuspendedChats(request.home, request.profile, (text) => { logger.warn(text) })
   let booted: BootedProfile
   try {
     booted = await runHost(dependencies, homeLog, {
@@ -860,7 +873,7 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
       patchFiles: composed.patchFiles,
       // The studio opens through the home process's `studio.open-token`, never through upstream's browser handoff.
       args: ['--no-open'],
-    }, harnessContextOf(request.home, dependencies.runtime(request.home), request.env, logger), stored === undefined ? undefined : { control: restart.control, running: restart.running.current, channel: restart.channel }, packLayersOf(composed.request, composed.resolvedProfile.profile.dir, composed.releasePacks))
+    }, harnessContextOf(request.home, dependencies.runtime(request.home), request.env, logger), stored === undefined ? undefined : { control: restart.control, running: restart.running.current, channel: restart.channel }, packLayersOf(composed.request, composed.resolvedProfile.profile.dir, composed.releasePacks), suspended)
   } catch (error) {
     await recordChangesBoot({ home: request.home, profile: request.profile, logger }, [], error)
     await removeSandboxOverlay(request.home, request.profile)
@@ -891,6 +904,10 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
   }
   await settleSecrets(booted, request.home, request.profile, request.output, logger)
   booted.releaseTurns()
+  // Once turns may start, the suspended chats go on; a route that resumed one first has already continued it.
+  if (suspended.ids.length > 0) {
+    void booted.resumeChats?.(suspended.ids).catch((error: unknown) => { logger.error('the suspended chats did not all continue', { err: error }) })
+  }
   if (stored !== undefined) {
     await booted.watchUpdates({ home: request.home, profile: request.profile, platform: runtimePlatformOf(process.platform, process.arch), running: stored.version, anchor: launcherAnchor(request.home, request.env), line: (text) => { request.output.stdout(`${text}\n`) }, log: (text) => { logger.warn(text) } })
     booted.watchTrust?.(hostTrustOptions({ home: request.home, profile: request.profile, platform: `${process.platform}-${process.arch}`, running: stored.version, env: request.env, logger, node: process.execPath, fetch: PROCESS_FETCH, now: () => Math.floor(Date.now() / 1000), elapsed: () => performance.now() }))

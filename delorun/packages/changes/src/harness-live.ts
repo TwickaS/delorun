@@ -148,7 +148,7 @@ export interface ChangesRestartHost {
    * @returns the chats it waits for.
    * @throws an error whose `code` is `RESTART_IN_PROGRESS`, `UPDATE_IN_PROGRESS` or `NO_RUNTIME_STORE`, before anything changed.
    */
-  begin(request: { readonly stopChats: boolean, readonly drainTimeoutS: number }): Promise<{ readonly runningChats: number }>
+  begin(request: { readonly stopChats: boolean, readonly drainTimeoutS: number, readonly resumeChats?: boolean }): Promise<{ readonly runningChats: number }>
   /**
    * End a restart that still waits for running chats.
    * @returns whether one was waiting.

@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import type { HomeStatus } from '@delorun/contract-home-process'
 import { readHomeLock, runDirectory, writeProtectedFile } from '@delorun/home'
 import { afterEach, describe, expect, it } from 'vitest'
-import { journalPath, queryHomeStatus, sendHomeRequest, stashPath, writeJournal, type RestartSupport } from '../src/index.ts'
+import { journalPath, queryHomeStatus, sendHomeRequest, stashPath, suspendedChatsPath, writeJournal, type RestartSupport } from '../src/index.ts'
 import { FixtureStore, installFixture, killLockHolder, PROFILE, readPointer, startHome, tempHome, until, V0, V1, V2, type InProcessHome, type TempHome } from './support.ts'
 
 let temp: TempHome | undefined
@@ -98,6 +98,59 @@ describe('restart keeps previous and its runtime', TIMEOUT, () => {
     expect(running.store?.switches).toEqual([])
     expect(running.store?.commands).toEqual([`successor:${V1}`])
     expect(running.snapshots.calls).toEqual([])
+  })
+})
+
+describe('restart with resumeChats (L385)', TIMEOUT, () => {
+  it('suspends the running chats, records them for the next Host before it stops this one, and hands over', async () => {
+    const home = await setUp()
+    const running = await start(home)
+    const end = running.hosts.latest.chats.begin(() => {})
+    const resumed: (readonly string[])[] = []
+    let recordAtSuspension: boolean | undefined
+    running.hosts.latest.chats.attachSuspender({
+      suspend: () => { end(); recordAtSuspension = existsSync(suspendedChatsPath(home, PROFILE)); return Promise.resolve(['chat-1']) },
+      resume: (ids) => { resumed.push(ids); return Promise.resolve() },
+    })
+
+    const begun = await running.process.restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 60 })
+    expect(await begun.done).toEqual({ outcome: 'restarted' })
+
+    expect(recordAtSuspension).toBe(false)
+    expect(JSON.parse(readFileSync(suspendedChatsPath(home, PROFILE), 'utf8'))).toEqual(['chat-1'])
+    expect(resumed).toEqual([])
+  })
+
+  it('continues the suspended chats in this Host, with no record left, when the wait ends at its bound', async () => {
+    const home = await setUp()
+    const running = await start(home)
+    const chat = running.hosts.latest.chats.begin(() => {})
+    // A helper's turn is not suspended, and the restart still waits for it.
+    const helper = running.hosts.latest.chats.begin(() => {})
+    const resumed: (readonly string[])[] = []
+    running.hosts.latest.chats.attachSuspender({
+      suspend: () => { chat(); return Promise.resolve(['chat-1']) },
+      resume: (ids) => { resumed.push(ids); return Promise.resolve() },
+    })
+
+    const begun = await running.process.restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 1 })
+    expect(await begun.done).toEqual({ outcome: 'kept', reason: 'chats' })
+
+    expect(resumed).toEqual([['chat-1']])
+    expect(existsSync(suspendedChatsPath(home, PROFILE))).toBe(false)
+    expect(running.hosts.booted).toHaveLength(1)
+    expect(await status(home)).toMatchObject({ state: 'running' })
+    helper()
+  })
+
+  it('waits for running chats as before when the Host attached no suspender', async () => {
+    const home = await setUp()
+    const running = await start(home)
+    const end = running.hosts.latest.chats.begin(() => {})
+    const begun = await running.process.restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 1 })
+    expect(await begun.done).toEqual({ outcome: 'kept', reason: 'chats' })
+    expect(existsSync(suspendedChatsPath(home, PROFILE))).toBe(false)
+    end()
   })
 })
 

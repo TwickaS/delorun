@@ -2832,7 +2832,7 @@
       "path": "packages/subagent/subagent/src/manager.ts",
       "class": "delorun-feature",
       "feature": "external-agents",
-      "reason": "Ends an external run when the creator's turn is cancelled by a user, hook or ancestor (not disposal), and exposes a Session's live external runs to archive admission. Local children are untouched."
+      "reason": "Ends an external run when the creator's turn is cancelled by a user, hook or ancestor (not disposal), and exposes a Session's live external runs to archive admission. Local children are untouched, and a suspended turn (a restart's pause, L385) ends no run."
     },
     {
       "path": "packages/context/file-reference-local/src/index.ts",
@@ -3721,6 +3721,42 @@
       "class": "generic-fix",
       "feature": "flock-host-addon",
       "reason": "The addon probe asked for every binary in the platform's prebuilds.json, so on a Linux host without musl-gcc, where build:native-system makes only the glibc addon, the flock addon always looked missing. It now checks only the addon the flock entry loads on this host: bin/system.node on macOS, and the glibc or musl bin/<libc>/system.node by the running Node's libc on Linux. The build fallback ran npm_execpath through Node, which fails when it is pnpm's standalone executable; it now runs it through the shared pnpm invocation helper, Node for a .js, .cjs or .mjs entry and the file itself otherwise, and names npm_execpath when neither starts. Offer upstream."
+    },
+    {
+      "path": "packages/core/agent-loop/src/agent.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "A `suspended` cancel leaves the turn open with no turn end and parks the queue; continueTurn runs the open turn's next step. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/core/agent-loop/src/index.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "Resume continues a suspended turn for a session the launcher marked through SUSPENDED_TURN_CONTINUATIONS_KEY, provided before any row mounts, so every resume sees the mark (#271); continueSuspendedTurn continues one in the same Host. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/core/session/src/index.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "Exports suspendedTurnTail. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/core/session/src/repair.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "suspendedTurnTail: where a turn left open at a closed, balanced step continues. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/core/session/src/types.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "Adds the `suspended` agent cancel cause, which leaves the turn open. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/sdk/client/src/api.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "Accepts the `suspended` cancel cause in a validated turn ending. Pause-and-resume on restart (L385)."
     }
   ],
   "retired": []
