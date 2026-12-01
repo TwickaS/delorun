@@ -47,6 +47,7 @@ export interface BootMarker {
 const MAX_BYTES = 4096
 
 /**
+ * Where the record of a profile's loading Host lives: `run/<profile>/changes-booting.json`.
  * @param home - the Delorun home.
  * @param profile - the profile's name.
  * @returns the record's path.

@@ -135,6 +135,7 @@ function printed(text: string): string {
 }
 
 /**
+ * Whether a start that ended while its Host loaded failed, by its exit code.
  * @param code - the exit code a process ended with while its Host loaded.
  * @returns whether it is a failure a change may have caused: not success, not {@link EXIT.changeLeftOut}, which a start
  *   that left its own change out ends with, and not the code of a signal the home process answers.
@@ -144,6 +145,7 @@ export function failedWhileLoading(code: number): boolean {
 }
 
 /**
+ * The failure the change log records for a start that ended while its Host loaded.
  * @param code - the exit code.
  * @returns what a start that ended with it while its Host loaded failed with, as the change log records it.
  */
