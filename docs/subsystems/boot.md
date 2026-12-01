@@ -68,6 +68,16 @@ interface PendingModule {
 }
 ```
 
+```ts type-equiv
+/** The payload of `hmr/restart-needed`: why a change waits for a restart, and the changed modules. */
+interface RestartNeeded {
+  /** A {@link PendingModule} reason for changed modules, or a {@link ProfileReconciliation} restart reason for the profile. */
+  readonly reason: PendingModule['reason'] | NonNullable<ProfileReconciliation['restartReason']>
+  /** The changed modules' URLs; empty for a profile-wide reason. */
+  readonly modules: readonly string[]
+}
+```
+
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
 <a id="cordis-surface"></a>
@@ -715,6 +725,23 @@ Module replacements have finished loading.
  * @param reloads Replaced plugins and their module locations.
  */
 'hmr/reload'(reloads: Map<Plugin, Reload>): void
+```
+
+Source: [`packages/boot/hmr/src/index.ts`](../../packages/boot/hmr/src/index.ts)
+
+<a id="hmrrestart-needed--emit"></a>
+
+#### `hmr/restart-needed` — emit
+
+A change cannot run until the process restarts: changed modules keep their previous code, or the whole profile waits. Hot reload restarts nothing; the distribution decides how to tell the person.
+
+```ts cordis-catalog
+/** A change cannot run until the process restarts: changed modules keep their previous code, or the whole profile
+ * waits. Hot reload restarts nothing; the distribution decides how to tell the person.
+ * @mode emit
+ * @param restart Why, and the changed modules' URLs, which are empty for a profile-wide reason.
+ */
+'hmr/restart-needed'(restart: RestartNeeded): void
 ```
 
 Source: [`packages/boot/hmr/src/index.ts`](../../packages/boot/hmr/src/index.ts)

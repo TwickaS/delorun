@@ -2553,6 +2553,11 @@
       "source": "packages/boot/hmr/src/index.ts"
     },
     {
+      "doc": "docs/subsystems/boot.md",
+      "symbol": "RestartNeeded",
+      "source": "packages/boot/hmr/src/index.ts"
+    },
+    {
       "doc": "docs/subsystems/tools.md",
       "symbol": "ToolModelInput",
       "source": "packages/core/tools/src/executor.ts"
