@@ -343,7 +343,9 @@ it('imports the removed settings.yaml into the profile once and keeps rejected s
   const legacy = join(home, 'settings.yaml')
   writeFileSync(legacy, 'default-model:\n  model: legacy\nfirst:\n  ordinary: rejected\nmissing:\n  count: 1\n')
   const restored = await start()
-  await vi.waitFor(() => { expect(restored.agentDefaultModel.currentSelection().model).toBe('legacy') })
+  // The import runs after the Loader settles and writes through the editor, which reloads the entry; on a loaded machine
+  // that takes longer than waitFor's default second, so each wait for it names a deadline.
+  await vi.waitFor(() => { expect(restored.agentDefaultModel.currentSelection().model).toBe('legacy') }, { timeout: 10_000 })
   expect(parse(readFileSync(profile.patchPath, 'utf8'))).toContainEqual({ id: 'default-model', name: 'cordis:model', config: { provider: 'test', model: 'legacy' } })
   expect(restored.settings.describe({ redactSecrets: true }).find(row => row.ns === 'first')!.value).toEqual({ count: 2, list: [] })
   expect(existsSync(legacy)).toBe(false)
@@ -352,7 +354,7 @@ it('imports the removed settings.yaml into the profile once and keeps rejected s
   await restored.fiber.dispose()
   writeFileSync(legacy, '')
   const again = await start()
-  await vi.waitFor(() => { expect(readFileSync(`${legacy}.imported`, 'utf8')).toBe('') })
+  await vi.waitFor(() => { expect(readFileSync(`${legacy}.imported`, 'utf8')).toBe('') }, { timeout: 10_000 })
   await again.fiber.dispose()
   writeFileSync(legacy, 'default-model:\n  model: blocked\n')
   rmSync(`${legacy}.imported`)
@@ -360,7 +362,7 @@ it('imports the removed settings.yaml into the profile once and keeps rejected s
   const blocked = await start()
   const failures = (): unknown[] => blocked.logger.buffer.filter(message => message.type === 'error').map((message): unknown => message.args[0])
   // The rename fails with EISDIR on POSIX and EPERM on Windows; the reported error names the rename either way.
-  await vi.waitFor(() => { expect(failures().some(failure => failure instanceof Error && failure.message.includes('rename'))).toBe(true) })
+  await vi.waitFor(() => { expect(failures().some(failure => failure instanceof Error && failure.message.includes('rename'))).toBe(true) }, { timeout: 10_000 })
   expect(blocked.agentDefaultModel.currentSelection().model).toBe('legacy')
 })
 
