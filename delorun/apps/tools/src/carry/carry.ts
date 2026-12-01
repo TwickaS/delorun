@@ -1,5 +1,5 @@
 /**
- * Stage 1 `carry` prototype: carry a corpus of sample changes from `main` as it stood about sixty days ago onto later
+ * The `carry` measures (stage 1, and stage 2 with `CARRY_SET=2`): carry a corpus of sample changes from `main` as it stood about sixty days ago onto later
  * points of its history, by git alone and then loaded and tested. The method and the numbers are in the ops note
  * `plans/v1/stage1/carry.md`; this file is the rerunnable part.
  *
@@ -22,14 +22,37 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-/** The base: `main` as it stood at the start of 2026-10-01 (UTC), the newest commit before then on its first-parent history. */
-export const BASE = 'e1c49269b2'
+/**
+ * The two measures. Stage 1 (the default) carries `corpus/` from `main` on 2026-10-01 over weekly points. Stage 2
+ * (`CARRY_SET=2`) carries `corpus2/` from `main` at 14:00 UTC on 2026-11-15, after the Delorun rename, over daily points
+ * that stand in for nightlies until the nightly channel has a history.
+ */
+const SETS = {
+  '1': {
+    base: 'e1c49269b2',
+    corpus: 'corpus',
+    proto: '.proto',
+    prefix: 'w',
+    dates: ['2026-10-08', '2026-10-15', '2026-10-22', '2026-10-29', '2026-11-05', '2026-11-12', '2026-11-19', '2026-11-26'],
+  },
+  '2': {
+    base: 'e7fcb39157',
+    corpus: 'corpus2',
+    proto: '.proto/s2',
+    prefix: 'd',
+    dates: Array.from({ length: 16 }, (_, index) => new Date(Date.UTC(2026, 10, 16 + index)).toISOString().slice(0, 10)),
+  },
+} as const
+const SET = SETS[process.env.CARRY_SET === '2' ? '2' : '1']
+
+/** The base of the selected measure. */
+export const BASE: string = SET.base
 
 /** One point of history a change is carried onto. */
 export interface Point {
   readonly name: string
   readonly commit: string
-  readonly kind: 'base' | 'weekly' | 'main' | 'release' | 'upstream-release'
+  readonly kind: 'base' | 'weekly' | 'daily' | 'main' | 'release' | 'upstream-release'
   /** Whether the point is in the weekly chain, the per-update measure. */
   readonly chain: boolean
   /** Whether the point is loaded and tested, not only carried by git. */
@@ -51,8 +74,8 @@ export interface GitCarry {
 }
 
 const ROOT = resolve(import.meta.dirname, '../../../../..')
-const CORPUS = join(ROOT, 'delorun/apps/tools/src/carry/corpus')
-const PROTO = join(ROOT, '.proto')
+const CORPUS = join(ROOT, 'delorun/apps/tools/src/carry', SET.corpus)
+const PROTO = join(ROOT, SET.proto)
 const LAB = join(PROTO, 'lab')
 const RESULTS = join(PROTO, 'results')
 /** The clone the team works in; the lab and the point clones borrow its objects. */
@@ -100,11 +123,13 @@ function mainBefore(date: string, end: string): string {
  * @returns the points in time order within each kind.
  */
 export function points(end: string): Point[] {
-  const weekly = ['2026-10-08', '2026-10-15', '2026-10-22', '2026-10-29', '2026-11-05', '2026-11-12', '2026-11-19', '2026-11-26']
   const tags = git(SOURCE, ['tag', '--sort=creatordate', '--merged', end, '--contains', BASE]).split('\n').filter(tag => tag !== '')
   return [
     { name: 'p00-base', commit: BASE, kind: 'base', chain: true, tested: true },
-    ...weekly.map((date, index): Point => ({ name: `w${String(index + 1).padStart(2, '0')}-${date}`, commit: mainBefore(date, end), kind: 'weekly', chain: true, tested: true })),
+    ...SET.dates
+      .map((date, index): Point => ({ name: `${SET.prefix}${String(index + 1).padStart(2, '0')}-${date}`, commit: mainBefore(date, end), kind: SET.prefix === 'w' ? 'weekly' : 'daily', chain: true, tested: true }))
+      // A day whose head is the previous day's, or is already the pinned end, adds no update.
+      .filter((point, index, all) => point.commit !== (index === 0 ? BASE : all[index - 1]?.commit) && point.commit !== end),
     { name: 'main-end', commit: end, kind: 'main', chain: true, tested: true },
     ...tags.map((tag): Point => ({
       name: tag,
