@@ -30,10 +30,15 @@ describe('the shake command line', () => {
       .toEqual({ sets: ['pr', 'nightly', 'restart-keeps-chats'], keep: true, report: 'out.json', list: false, prepare: false })
   })
 
+  it('takes the separator pnpm run passes through', () => {
+    expect(parseShakeArgs(['--', '--set', 'restart-keeps-chats']).sets).toEqual(['restart-keeps-chats'])
+  })
+
   it('refuses an unknown option and a positional argument', () => {
     expect(() => parseShakeArgs(['--sets', 'pr'])).toThrow(ShakeUsageError)
     expect(() => parseShakeArgs(['pr'])).toThrow(ShakeUsageError)
     expect(() => parseShakeArgs(['--set', ','])).toThrow('--set names nothing')
+    expect(() => parseShakeArgs(['--report', ''])).toThrow('--report names no file')
   })
 
   it('says which issue builds the channel options', () => {
@@ -100,5 +105,6 @@ describe('the studio chat list', () => {
   it('reads the chat ids of a session/list value', () => {
     expect(listedChats({ items: [{ sessionId: 's1' }, { sessionId: 's2' }] })).toEqual(['s1', 's2'])
     expect(() => listedChats({})).toThrow(/no items/u)
+    expect(() => listedChats({ items: [{}] })).toThrow(/an item with no session id/u)
   })
 })

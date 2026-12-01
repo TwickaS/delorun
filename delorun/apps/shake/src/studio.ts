@@ -63,7 +63,11 @@ export interface ShakeStudioHandle {
 export function listedChats(value: unknown): readonly string[] {
   const items = typeof value === 'object' && value !== null && 'items' in value ? value.items : undefined
   if (!Array.isArray(items)) throw new Error(`session/list answered no items: ${JSON.stringify(value)}`)
-  return items.map(item => sessionIdOf(item))
+  return items.map((item: unknown) => {
+    const id = typeof item === 'object' && item !== null && 'sessionId' in item ? item.sessionId : undefined
+    if (typeof id !== 'string' || id === '') throw new Error(`session/list answered an item with no session id: ${JSON.stringify(item)}`)
+    return id
+  })
 }
 
 /**
