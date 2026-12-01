@@ -8,7 +8,7 @@
 
 ## 运行
 
-`pnpm run shake` 从源码树构建运行时闭包（按提交缓存在 `.cache/delorun-shake/` 下），然后在仅限回环的网络命名空间中重新运行自身。在那里，它用一次性密钥把一个发布版本签入本地渠道，像普通用户那样用启动器把它安装到模板 home 中，并让每个选中的场景在该 home 的独立副本中、针对各自的替身模型运行。它写出一份 JSON 报告；有场景失败时退出码为 1，用法错误时为 2。
+`pnpm run shake` 从源码树构建运行时闭包（按提交缓存在 `.cache/delorun-shake/` 下），然后在仅限回环的网络命名空间中重新运行自身。在那里，它用一次性密钥把一个发布版本签入本地渠道，像普通用户那样用启动器把它安装到模板 home 中，并让每个选中的场景在该 home 的独立副本中、针对各自的替身模型运行。它写出一份 JSON 报告；有场景失败时退出码为 1。harness 本身失败时（渠道、模板 home 的安装、某个替身），报告状态为 `error` 并指明出错的步骤，退出码为 2，与用法错误相同。SIGINT 或 SIGTERM 会让进行中的步骤停止，停止 Delorun 和替身，删除一次性根目录，把报告写为 `interrupted` 并以 130 退出。失败的清理步骤会作为警告写入报告。替身模型收到超出脚本的回合请求或脚本中还有未用完的回复时，场景失败；studio 调用或跟随 chat 等待超过一分钟也会使场景失败。
 
 - `--set pr|nightly|release|<场景 id>` 选择场景，可用逗号分隔或重复给出；省略时为 `pr`。
 - `--closure <dir>` 从别处构建的闭包安装。
@@ -30,7 +30,7 @@
 - `src/fixtures/` 存放安装 fixture（测试前置数据）：由源码树构建的基础运行时闭包及由它派生的发布闭包（`closure.ts`）、一次运行的本地签名渠道、替代发布日志和启动器（`channel.ts`），以及已安装的 home 及在其中运行的命令（`home.ts`）。
 - `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本以 DeepSeek Messages 协议作答的模型。
 - `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回。
-- `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记。
+- `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
 - `tests/` 存放 harness、替身模型、studio 客户端和命令的规格。
 
 每个模块按路径导入，例如 `@delorun/shake/harness/roots`。本包依赖 `@delorun/release` 提供的闭包和签名工具，因此发布版运行时闭包所包含的 `@delorun/cli` 永远不依赖本包。
