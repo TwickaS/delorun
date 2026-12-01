@@ -13,7 +13,7 @@ let state: string
 /** Run git in the fixture's source repository at a fixed commit date. */
 function git(args: readonly string[], date = '2026-11-15T10:00:00Z', cwd = source): string {
   return execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', ...args], {
-    cwd, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+    cwd, encoding: 'utf8', timeout: 60_000, env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
   }).trim()
 }
 
@@ -135,7 +135,7 @@ describe('carryNight', () => {
     const base = git(['rev-parse', 'HEAD'])
     const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
     const clone = join(root, 'clone')
-    execFileSync('git', ['clone', '--quiet', source, clone])
+    execFileSync('git', ['clone', '--quiet', source, clone], { timeout: 60_000 })
     const seen: string[] = []
     const runner: CheckRunner = (dir, spec) => {
       seen.push(spec)
@@ -163,17 +163,17 @@ describe('carryNight', () => {
     mkdirSync(join(source, 'pkg/tests'), { recursive: true })
     writeFileSync(join(source, 'pkg/tests/carry-w.spec.ts'), '// check w\n')
     git(['add', '-A'])
-    const patch = execFileSync('git', ['diff', '--cached', '--binary'], { cwd: source, encoding: 'utf8' })
+    const patch = execFileSync('git', ['diff', '--cached', '--binary'], { cwd: source, encoding: 'utf8', timeout: 60_000 })
     expect(patch.endsWith('\n \n')).toBe(true)
     git(['reset', '--quiet', '--hard'])
-    expect(execFileSync('git', ['diff', '--cached'], { cwd: source, encoding: 'utf8' })).toBe('')
+    expect(execFileSync('git', ['diff', '--cached'], { cwd: source, encoding: 'utf8', timeout: 60_000 })).toBe('')
     for (const id of ['x', 'y']) rmSync(join(corpus, id), { recursive: true })
     mkdirSync(join(corpus, 'w'))
     writeFileSync(join(corpus, 'w', 'change.patch'), patch)
     writeFileSync(join(corpus, 'base'), `${base}\n`)
     const day1 = upstream({ 1: 'upstream 1' }, '2026-11-16T10:00:00Z')
     const clone = join(root, 'clone')
-    execFileSync('git', ['clone', '--quiet', source, clone])
+    execFileSync('git', ['clone', '--quiet', source, clone], { timeout: 60_000 })
     const report = night(day1, '2026-11-16', { clone, runner: () => ({ pass: true, detail: [] }) })
     expect(report.updates[0]?.carries).toEqual([{ id: 'w', point: day1, outcome: 'clean' }])
   })
