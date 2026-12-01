@@ -600,8 +600,8 @@ describe('the routes', () => {
     const unplaced = routesOver(world(), undefined)
     for (const path of COMPUTER_ONLY) expect(await through(unplaced, { url: path, headers: STUDIO })).toMatchObject({ reached: false, status: 403, body: { error: 'LOOPBACK_REQUIRED' } })
     const rebound = routesOver(world(), 'loopback')
-    // The three routes a device may use are refused a foreign Host on the loopback listener too: a rebinding page could otherwise read the state.
-    for (const path of [...COMPUTER_ONLY, RUN_ROUTES.state, RUN_ROUTES.prompts, RUN_ROUTES.background]) expect(await through(rebound, { url: path, headers: { host: 'attacker.example:4500', origin: 'http://attacker.example:4500' } }), path).toMatchObject({ reached: false, status: 403, body: { error: 'LOOPBACK_REQUIRED' } })
+    // The four routes a device may use are refused a foreign Host on the loopback listener too: a rebinding page could otherwise read the state.
+    for (const path of [...COMPUTER_ONLY, RUN_ROUTES.state, RUN_ROUTES.restartNeeded, RUN_ROUTES.prompts, RUN_ROUTES.background]) expect(await through(rebound, { url: path, headers: { host: 'attacker.example:4500', origin: 'http://attacker.example:4500' } }), path).toMatchObject({ reached: false, status: 403, body: { error: 'LOOPBACK_REQUIRED' } })
     for (const url of ['/api/x/../delorunRun.dangerousConfirm', '/api/%2e%2e/api/delorunRun.port', '/api\\delorunRun.reach?x=1']) {
       expect(await through(rebound, { url, headers: { host: 'home.example.ts.net' } })).toMatchObject({ reached: false, status: 403, body: { error: 'LOOPBACK_REQUIRED' } })
     }
@@ -623,11 +623,11 @@ describe('the routes', () => {
     }
   })
 
-  it('let the computer\'s own studio through to every route, and a reach session to the three a device may use', async () => {
+  it('let the computer\'s own studio through to every route, and a reach session to the four a device may use', async () => {
     const atComputer = routesOver(world(), 'loopback')
-    for (const path of [RUN_ROUTES.state, ...WRITES]) expect(await through(atComputer, { url: path, headers: STUDIO }), path).toEqual({ reached: true })
+    for (const path of [RUN_ROUTES.state, RUN_ROUTES.restartNeeded, ...WRITES]) expect(await through(atComputer, { url: path, headers: STUDIO }), path).toEqual({ reached: true })
     const reach = routesOver(world(), 'reach-tailscale-private')
-    for (const path of [RUN_ROUTES.state, RUN_ROUTES.prompts, RUN_ROUTES.background]) expect(await through(reach, { url: path, headers: { host: 'home.example.ts.net', origin: 'https://home.example.ts.net' } }), path).toEqual({ reached: true })
+    for (const path of [RUN_ROUTES.state, RUN_ROUTES.restartNeeded, RUN_ROUTES.prompts, RUN_ROUTES.background]) expect(await through(reach, { url: path, headers: { host: 'home.example.ts.net', origin: 'https://home.example.ts.net' } }), path).toEqual({ reached: true })
   })
 
   it('answer a body with an unknown field, a body that is not JSON and a body over the cap with 400, and change nothing', async () => {
