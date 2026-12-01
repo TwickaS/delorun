@@ -179,7 +179,7 @@ export class FailedScheduleConsent extends Service implements ScheduleConsentSer
 
 /**
  * Mount the plugin in the scope that loads it. With `enabled` off — the
- * schema's default, and the value the parity replay keeps — nothing is mounted
+ * schema's default and the switch's parity value — nothing is mounted
  * and the seam stays empty.
  * @param ctx - The scope that loads the plugin.
  * @param config - The mounting row's configuration, or undefined for a bare mount.

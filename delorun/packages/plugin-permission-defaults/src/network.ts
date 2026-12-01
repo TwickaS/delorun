@@ -31,7 +31,7 @@ export interface WorkspaceNetwork {
   readonly acceptAbstractSockets?: true
 }
 
-/** The network a workspace without a setting of its own gets, and every workspace gets in the parity composition. */
+/** The network a workspace without a setting of its own gets, and every workspace gets with the switch off. */
 export const OPEN_NETWORK: WorkspaceNetwork = { access: 'open', hosts: [] }
 
 /**

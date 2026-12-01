@@ -1,6 +1,6 @@
 /**
  * Agent controls use the same manager methods as the Web and bound inventory reads. The cases outside the switch block
- * run with both C16 switches off, as the parity composition does, and keep upstream's assertions.
+ * run with both C16 switches off, their parity value, and keep upstream's assertions.
  */
 import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'

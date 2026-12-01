@@ -31,7 +31,7 @@ export interface ParityBooleanField {
 
 /**
  * A Config key whose presence on the module's row is the switch: Delorun's default composition sets the key on that row,
- * to any value, and the parity composition does not set it. The key's JSDoc in the `Config` interface names the switch
+ * to any value, and upstream's profiles do not set it. The key's JSDoc in the `Config` interface names the switch
  * as `C16 switch \`<id>\``, and its schema declares no boolean default. The entry's `defaultValue` is `true` and its
  * `parityValue` is `false`.
  */
@@ -56,7 +56,7 @@ interface ParitySwitchBase {
   readonly registeredBy: string
   /** The value in Delorun's default composition; `true` leaves the change active. */
   readonly defaultValue: boolean
-  /** The value in the parity composition. */
+  /** Upstream's behaviour, which setup's "Ask less" answer writes for a prompt switch. */
   readonly parityValue: boolean
   /**
    * Whether the change reaches a model request: a tool, tool schema, tool description, tool result text, system
@@ -90,7 +90,7 @@ export type ParitySwitchEntry = BuiltParitySwitch | PlannedParitySwitch
 /**
  * The registry: one entry per model-visible Delorun change, plus the feature switches of the doctor, the studio
  * additions and the update check. `defaultValue` applies in
- * Delorun's default composition and `parityValue` applies in the parity composition.
+ * Delorun's default composition and `parityValue` is upstream's behaviour.
  */
 export const PARITY_SWITCHES = [
   {
@@ -527,8 +527,8 @@ export const PARITY_SWITCHES = [
     parityValue: false,
     modelVisible: true,
     scenario: 'session/delorun-sandbox-protected-reads',
-    // The sandbox row's protected home decides the refusal: Delorun's composition sets it, and the parity composition
-    // leaves the row to upstream, which sets none.
+    // The sandbox row's protected home decides the refusal: Delorun's composition sets it, and upstream's profiles leave
+    // the row as upstream ships it, which sets none.
     field: {
       kind: 'presence',
       module: '@deepseek-ai/dsh-sandbox-local',
@@ -585,7 +585,7 @@ export const PARITY_SWITCHES = [
     modelVisible: true,
     scenario: 'web/delorun-default-workspace-directory',
     // The workspace controller row's folder decides where the first-use workspace lies: Delorun's composition sets it, and
-    // the parity composition leaves the row to upstream, which sets none and runs its own documents lookup.
+    // upstream's profiles leave the row as upstream ships it, which sets none and runs its own documents lookup.
     field: {
       kind: 'presence',
       module: '@deepseek-ai/dsh-api-workspace-controller',

@@ -246,7 +246,7 @@ export const REACH_DENIED_ACTIONS = {
   'session/openWorkspacePath': OPEN_ON_COMPUTER,
   'session/workspacePathApplications': OPEN_ON_COMPUTER,
   // A678 keeps these classified rather than dropped: Delorun's own profiles disable the account service, so the methods
-  // never register there, but a composition that mounts it — the denial suite's, and upstream's parity profile — still
+  // never register there, but a composition that mounts it — the denial suite's, and upstream's own profiles — still
   // has to name them, and a refusal that names an action is what tells a deliberate refusal from an unclassified one.
   'account/getNotificationContent': ACCOUNT,
   'account/getNotifications': ACCOUNT,

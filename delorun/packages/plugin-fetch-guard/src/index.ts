@@ -53,8 +53,8 @@ export const Config: z<Config> = z.object({
  * The `fetchGuard` service: it classifies each hop's resolved addresses before
  * the connection opens. The plugin's entry provides it only with the switch
  * on; mounted directly as a class plugin it always provides itself, and with
- * the switch off it refuses nothing, so the parity composition can keep it
- * mounted and still replay upstream's fetch scenarios unchanged.
+ * the switch off it refuses nothing, so a fetch runs exactly as upstream's
+ * does while it stays mounted.
  */
 export class FetchGuardService extends Service implements FetchGuard {
   /** No services: the guard reads its switch and classifies literals only. */

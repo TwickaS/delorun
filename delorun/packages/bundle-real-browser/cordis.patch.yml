@@ -7,7 +7,7 @@
     - id: browser-use-browse
       name: '@delorun/browser-use-browse'
       disabled: true
-      # C16 switch use_my_browser, on in Delorun; the parity composition leaves the row out.
+      # C16 switch use_my_browser, on in Delorun; upstream's profiles have no such row.
       config:
         enabled: true
     # The skill teaches the agent to work in the person's browser; it loads only while the driver row is on.

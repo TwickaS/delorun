@@ -32,7 +32,7 @@ export interface GateOptions {
   readonly maxLivePrograms: number
   /** How long a program gets to stop after it is asked, in milliseconds. */
   readonly graceMs: number
-  /** Whether a reached limit refuses a seat start (C16 switch `external_agent_limit_refusal`, off in parity). */
+  /** Whether a reached limit refuses a seat start (C16 switch `external_agent_limit_refusal`, whose parity value is off). */
   readonly limitRefusal: boolean
   /** The environment whose `DELORUN_*` names every spawn removes. */
   readonly env: Readonly<Record<string, string | undefined>>

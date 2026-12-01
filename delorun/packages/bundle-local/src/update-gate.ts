@@ -199,7 +199,7 @@ export class UpdateTurnGateService extends Service implements UpdateTurnGate {
 
 /**
  * With the `update_turn_refusal` switch on, mount the `delorunTurnGate` service. Off, mount nothing, so no turn is ever
- * refused, which is what the parity composition asserts.
+ * refused, as upstream refuses none.
  * @param ctx - the plugin context.
  * @param config - the switch, defaulted by the schema above.
  */

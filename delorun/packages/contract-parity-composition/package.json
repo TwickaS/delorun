@@ -1,6 +1,6 @@
 {
   "name": "@delorun/contract-parity-composition",
-  "description": "Types and the switch registry of Delorun's parity composition, as specified by contract C16.",
+  "description": "Types and Delorun's switch registry, which the prompts answer in setup reads, as specified by contract C16.",
   "version": "0.0.0",
   "license": "MIT",
   "private": true,

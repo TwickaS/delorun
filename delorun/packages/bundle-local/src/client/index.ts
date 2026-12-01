@@ -410,8 +410,8 @@ export const inject = ['slots', 'locale', 'configForms', 'sessions', 'connection
  * product name as the document title, Delorun's preview notice, `ctx.delorunNotice`, the refused-answer notice, and, when the
  * harness printed both versions into the page, the version row that names Delorun's version and the DeepSeek Harness
  * version and, while a Settings layout is in force, the General row that names both on one line. All of them come from this bundle's
- * `delorun-privacy` row, which the parity composition leaves disabled, so upstream's brand, title and notice stay in the
- * parity composition.
+ * `delorun-privacy` row, so a profile without that row, upstream's own included, keeps upstream's brand, title and
+ * notice.
  * @param ctx - the browser plugin context.
  */
 export function apply(ctx: Context): void {
