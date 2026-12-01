@@ -34,6 +34,7 @@ const PLUGIN = 'raised inside a plugin of the home process and reported to the s
 const TOOLS = 'developer tooling under delorun/apps/tools with its own entry points'
 const RELEASE_PIPELINE = 'the release pipeline\'s signing and advisory commands, which delorun does not import'
 const BENCHMARKS = 'the wait-time benchmark under delorun/apps/benchmarks, which runs delorun from outside and is not imported by it'
+const SHAKE = 'the install harness under delorun/apps/shake, which runs delorun from outside and is not imported by it'
 
 /** The exported error classes that never reach `delorun`'s entry point, each with the reason. */
 const OUTSIDE_DELORUN: Readonly<Record<string, string>> = {
@@ -100,8 +101,8 @@ const OUTSIDE_DELORUN: Readonly<Record<string, string>> = {
   FeedFailure: 'caught by the release\'s advisory check and the plugin install check, which report the feed as unreachable',
   LockfileError: 'caught by the plugin install check and delorun plugin, which report that the check could not run',
   BenchmarkUsageError: BENCHMARKS,
-  IsolationRefusal: BENCHMARKS,
-  RealHomeRefusal: BENCHMARKS,
+  IsolationRefusal: SHAKE,
+  RealHomeRefusal: SHAKE,
 }
 
 /**

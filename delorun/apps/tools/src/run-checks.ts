@@ -63,12 +63,13 @@ import { z } from 'zod'
 import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } from './checks/cache.ts'
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBaseOverridden, runRangeBase, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
-import { catalog, criticalPath, orderAfter, selectedChecks, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
+import { catalog, criticalPath, JOURNEY_CHECK_ID, orderAfter, selectedChecks, declineClosureOffHost, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
 import { checksToRun, givingBack, runDemand, runShare, withoutIdleNeeds, type RunShare } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
 import { describeSlots, GRANT_ENV, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, takeSlots, unholdMachine, type BudgetOrigin, type SlotBudget, type SlotGrant } from './checks/slots.ts'
 import { closureHostProblem } from './checks/closure.ts'
+import { sweepBeforeJourney } from './checks/journey-orphans.ts'
 import { artifactsRefusal, staleStamp } from './checks/artifacts.ts'
 import { readBuildStamp } from '../../../../scripts/build-stamp.ts'
 import { gateFailure, logTail, probeDocker, runPlan, type Outcome, type Result } from './checks/run.ts'
@@ -160,22 +161,46 @@ function newestFile(dir: string, withoutTypes: boolean): number {
 }
 
 /**
+ * Whether a package's manifest names a file that runs under `lib/` (a `.js`, `.cjs` or `.mjs` file outside `lib/types/`)
+ * as its `main`, `module`, `bin` or `exports`, so its build emits code that runs and not only declarations.
+ * @param root - the repository root.
+ * @param dir - the package's repository-relative directory.
+ * @returns false when the package has no manifest or names no such file.
+ */
+function buildsRuntime(root: string, dir: string): boolean {
+  const path = join(root, dir, 'package.json')
+  if (!existsSync(path)) return false
+  const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'))
+  if (typeof manifest !== 'object' || manifest === null) return false
+  const entries: string[] = []
+  const collect = (value: unknown): void => {
+    if (typeof value === 'string') entries.push(value)
+    else if (typeof value === 'object' && value !== null) for (const inner of Object.values(value)) collect(inner)
+  }
+  for (const [key, value] of Object.entries(manifest)) if (['main', 'module', 'bin', 'exports'].includes(key)) collect(value)
+  return entries.some(entry => /^(?:\.\/)?lib\/(?!types\/)\S*\.[cm]?js$/u.test(entry))
+}
+
+/**
  * Upstream packages whose runtime bundles are missing or older than their
  * sources, so a lane that runs upstream's built code would fail on the build
  * rather than on the change. A checkout that never ran `build:artifacts` has
- * no `apps/cli/lib/bin.js`; a package whose build emits only declarations is
- * not part of the runtime build.
+ * no `apps/cli/lib/bin.js`. A package whose manifest names a runtime file under
+ * `lib/` and whose `lib/` holds none has never been built: for example a package
+ * added since the last build, or one whose `lib/` was removed. A package whose
+ * build emits only declarations is not part of the runtime build.
  * @param root - the repository root.
  * @param upstream - upstream's packages.
- * @returns their directories, empty when the build is current.
+ * @returns one reason per stale package, empty when the build is current.
  */
-function staleRuntime(root: string, upstream: readonly UpstreamPackage[]): string[] {
+export function staleRuntime(root: string, upstream: readonly UpstreamPackage[]): string[] {
   if (!existsSync(join(root, 'apps', 'cli', 'lib', 'bin.js'))) return ['apps/cli has never been built']
-  return upstream.filter(pkg => {
-    if (!existsSync(join(root, pkg.dir, 'src'))) return false
+  return upstream.flatMap((pkg) => {
+    if (!existsSync(join(root, pkg.dir, 'src'))) return []
     const built = newestFile(join(root, pkg.dir, 'lib'), true)
-    return built > 0 && newestFile(join(root, pkg.dir, 'src'), false) > built
-  }).map(pkg => `${pkg.dir} is older than its sources`)
+    if (built === 0) return buildsRuntime(root, pkg.dir) ? [`${pkg.dir} has never been built`] : []
+    return newestFile(join(root, pkg.dir, 'src'), false) > built ? [`${pkg.dir} is older than its sources`] : []
+  })
 }
 
 /**
@@ -203,6 +228,23 @@ function pnpmVersionOf(root: string): string {
 }
 
 const ZERO = /^0+$/
+
+/**
+ * The reporter of a run's tree-record misses. A run looks its record up before it waits for slots and again after; the
+ * reporter names a miss with the short tree id and the reason, and says it again only when the tree or the reason changed.
+ * A lookup that does not announce, the first one of a run re-executed in its memory scope, whose parent named the miss,
+ * still sets what was said.
+ * @param print - writes one line.
+ * @returns the function a lookup calls with the tree, the miss's reason (undefined for none) and whether to announce it.
+ */
+export function treeMissReporter(print: (line: string) => void): (tree: string, reason: string | undefined, announce: boolean) => void {
+  let said: string | undefined
+  return (tree, reason, announce) => {
+    const miss = reason === undefined ? undefined : `${tree}\0${reason}`
+    if (announce && reason !== undefined && miss !== said) print(`delorun checks: the record for this tree (${tree.slice(0, 10)}) does not cover this run (${reason}); the checks run`)
+    said = miss
+  }
+}
 
 /**
  * The commit a push's checks start from, from the lines git's pre-push hook reads (`<local ref> <local sha> <remote ref> <remote sha>`).
@@ -803,20 +845,24 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   const treeRecords = treeRecordsDir(root)
   const treeRecordsOn = measuresHead && treePassEnabled({ noCache: values['no-cache'] }, env)
   const facts: RunFacts = { lockfile: contentId(root, 'pnpm-lock.yaml'), node: process.version, pnpm: () => pnpmVersionOf(root), env, tier: gateTier ?? 'merge' }
-  // Whether the record covers this run, which then starts nothing; `announce` names the reason a record does not cover it.
+  const reportMiss = treeMissReporter(line => { console.log(line) })
+  // Whether the record covers this run, which then starts nothing. A miss is named before the run waits for slots, so a
+  // run that will repeat its checks says why before it queues behind other runs; `announce` is false for the lookup a run
+  // re-executed in its memory scope repeats, which the parent has already named.
   const covered = (state: TreeState | undefined, announce: boolean): boolean => {
-    if (state?.clean !== true) return false
+    if (state === undefined) return false
     // A record answers for the checks the run selected, not for the builds it plans as their needs (`selectedChecks`).
     const lookup = findTreePass(treeRecords, state, selectedChecks(plan), facts)
     if (lookup.hit) {
       console.log(`delorun checks: this tree passed these checks at ${lookup.record.passedAt}: ${selectedChecks(plan).map(check => check.id).join(', ')}; nothing ran`)
       return true
     }
-    if (announce && lookup.reason !== undefined) console.log(`delorun checks: the record for this tree does not cover this run (${lookup.reason}); the checks run`)
+    reportMiss(state.tree, lookup.reason, announce)
     return false
   }
+  if (!scoped && measuresHead && !treeRecordsOn) console.log(`delorun checks: no tree record serves this run (${values['no-cache'] ? '--no-cache' : env['DELORUN_FULL_GATE'] === '1' ? 'DELORUN_FULL_GATE=1' : 'CI is set'}); the checks run`)
   // Answered before the lock: a covered tree starts nothing, so it does not wait for a gate running on this machine.
-  if (covered(treeRecordsOn ? treeState(root, rangeRef) : undefined, false)) return 0
+  if (covered(treeRecordsOn ? treeState(root, rangeRef) : undefined, !scoped)) return 0
 
   // Heavy runs share the machine's slots, first come, first served (`checks/slots.ts`); a light plan, the pre-flight and a
   // plan whose every check a stored pass serves take none.
@@ -885,6 +931,11 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     }
     if (shrunk !== undefined) console.log(`delorun checks: the checks left (${left.map(check => check.id).slice(0, 6).join(', ')}${left.length > 6 ? ', ...' : ''}) need less than the grant; the run now holds ${String(shrunk.slots)} of ${String(slotBudget.slots)} slots and ${(shrunk.memoryBytes / GIB).toFixed(1)} GiB${shrunk.disk ? '' : ' and no disk-heavy place'}`)
   })
+
+  // A journey stopped by SIGKILL, or whose teardown failed, left its containers; their owner's pid tells them from a live run's.
+  if (plan.some(check => check.id === JOURNEY_CHECK_ID)) {
+    sweepBeforeJourney(args => execFileSync('docker', [...args], { encoding: 'utf8', timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] }).trim(), line => { console.log(line) })
+  }
 
   const started = performance.now()
   const durations = readDurations(root)

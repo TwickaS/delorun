@@ -9,10 +9,11 @@
  * requests; no holder is interrupted. A request is granted when its minimum fits beside the holders and every request ahead
  * of it has been granted, except that a request that touches no disk may pass one that waits only for a disk-heavy place, and
  * that a later request may start beside the head, the first waiting request that does not fit, when it fits and is granted
- * its minimum, and the slots, memory and disk-heavy places held by runs queued behind the head and granted after it began to
- * wait, with this grant, stay within the machine less the head's minimum, memory and disk-heavy place (when it needs one):
- * so the head fits as soon as the runs queued ahead of it, and those already running when it asked, have finished, whatever
- * the runs that started beside it are doing. A disk-heavy request starts beside the head only on a free place.
+ * its minimum, and for every request waiting ahead of it the slots, memory and disk-heavy places held by runs queued behind
+ * that one and granted after it began to wait, with this grant, stay within the machine less its minimum, memory and
+ * disk-heavy place (when it needs one): so each waiting request fits as soon as the runs queued ahead of it, and those
+ * already running when it asked, have finished, whatever the runs that started beside it are doing. A disk-heavy request
+ * starts beside the head only on a free place.
  * The grant is elastic: the run gets what it asks for up to the free slots, and at most the machine less a reserve of a
  * quarter of the slots, so a small run can always start beside a large one. While another request waits (a later one, an
  * earlier one that does not start, or a run of an old worktree), the slots a grant takes above its minimum also leave a
@@ -52,9 +53,11 @@
  * Each request is marked the same way with the rule by which it starts beside the queue's head: `rule-<pid>.json`
  * (`{ pid, start, backfill }`, {@link BACKFILL_RULE}), written before the request and removed with it. A run counts on a
  * later request to start beside the head only when that request carries this rule's mark. A request of older code writes
- * no mark and follows a stricter rule, under which a disk-heavy request never starts there; a run does not count on an
- * unmarked request to start there, and treats it as waiting, so it keeps no room the request may never take. If it does
- * start, the stricter rule keeps it within the bounds, and two claims at once are resolved by the later one stepping back.
+ * no mark, or the mark of an earlier rule, and follows that rule: rule 1 bounds a request by the head alone, and code before
+ * it never starts a disk-heavy request there. A run does not count on such a request to start there and treats it as
+ * waiting ahead, so it keeps no room the request may never take. If it does start under its own rule, it may delay a
+ * request behind the head until it finishes, and two claims at once are resolved by the later one stepping back. Code of
+ * rule 1 reads this rule's mark the same way, as another rule's, so while both run neither counts on the other's requests.
  * Holders already running are never interrupted, and when the file goes the waiting requests proceed in their normal order.
  * A hold file that is not valid counts as a hold with the reason `hold file unreadable`, so a damaged file fails closed;
  * `run-checks --unhold` removes it. Runs of old worktrees do not read the hold: they take their turn in the previous queue
@@ -169,9 +172,10 @@ const Rule = z.strictObject({ pid: z.number().int(), start: z.string().optional(
 
 /**
  * The rule by which a request of this code starts beside the queue's head, which its `rule-<pid>.json` names: within the
- * slot, memory and disk-heavy place bounds of `decide`, a disk-heavy request included.
+ * slot, memory and disk-heavy place bounds of `decide` for every request waiting ahead of it, a disk-heavy request
+ * included. Rule 1 bounded it by the head alone.
  */
-export const BACKFILL_RULE = 1
+export const BACKFILL_RULE = 2
 // `since` is when the run was granted; `requested` is when it asked, its place in the queue.
 const Held = z.strictObject({ pid: z.number().int(), start: z.string().optional(), slots: z.number().int().positive(), memoryBytes: z.number().nonnegative(), disk: z.boolean(), priority: z.union([z.literal(0), z.literal(1)]), label: z.string(), since: z.number(), requested: z.number() })
 
@@ -188,7 +192,7 @@ export const UNREADABLE_HOLD = 'hold file unreadable'
 export type SlotRequest = z.infer<typeof Request> & {
   readonly file: string
   readonly cwd?: string
-  /** Set when the request carries no mark of {@link BACKFILL_RULE}: older code, which `decide` never counts on to start beside the head. */
+  /** Set when the request carries no mark of {@link BACKFILL_RULE}, or an earlier rule's: older code, which `decide` never counts on to start beside the head. */
   readonly oldRule?: true
 }
 /** A holder, as read from its file. */
@@ -441,32 +445,50 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
     return Math.max(request.min, Math.min(elastic, free - keepSlots, request.memoryBytes > 0 ? elastic : Math.floor((freeMemory - keepMemory) / perSlot)))
   }
   // The first earlier request that does not fit is the head. It holds back every later one, except that a small later
-  // request may start beside it while the head is not delayed (see `backfills`). A request that waits only for a disk-heavy
-  // place holds back the later disk-heavy ones. Each earlier request that would start keeps for itself the grant it would get.
+  // request may start beside it while no request ahead is delayed (see `backfills`). A request that waits only for a
+  // disk-heavy place holds back the later disk-heavy ones. Each earlier request that would start keeps for itself the grant
+  // it would get.
   let ahead: string | undefined
   let diskAhead: string | undefined
-  let head: { readonly min: number, readonly need: number, readonly disk: number } | undefined
-  // Slots, memory and disk-heavy places held by runs queued after the head and granted after it began to wait, and by later requests that
-  // start beside it in this pass: what the head cannot count on getting back when the runs ahead of it finish. A run queued
-  // ahead of the head is not late however long it waited for its grant (its request's time, `requested`, gives its place;
-  // its grant time, `since`, does not): the head waits for it in any case. Nor is a run that held before the head asked,
-  // as a lane run is before a trunk push that goes ahead of it: the head gets its room back when it finishes.
-  let lateSlots = 0
-  let lateMemory = 0
-  let lateDisk = 0
+  // Each earlier request that does not start in this pass, the head first, with the slots, memory and disk-heavy places
+  // held by runs queued after it and granted after it began to wait, and by later requests that start beside it in this
+  // pass: what it cannot count on getting back when the runs ahead of it finish. A run queued ahead of it is not late
+  // however long it waited for its grant (its request's time, `requested`, gives its place; its grant time, `since`, does
+  // not): it waits for that run in any case. Nor is a run that held before it asked, as a lane run is before a trunk push
+  // that goes ahead of it: it gets that room back when the run finishes.
+  const waitingAhead: { readonly min: number, readonly need: number, readonly disk: number, lateSlots: number, lateMemory: number, lateDisk: number }[] = []
+  /**
+   * Count an earlier request that does not start in this pass, with the runs late for it.
+   * @param request - the request.
+   * @param need - the memory it needs.
+   */
+  const waitsAhead = (request: SlotRequest, need: number): void => {
+    // A run granted in the very millisecond the request asked may have started beside it, so it counts: the safe side.
+    const later = state.holders.filter(holder => requestedAfter(holder, request) && holder.since >= request.since)
+    waitingAhead.push({
+      min: request.min,
+      need,
+      disk: request.disk ? 1 : 0,
+      lateSlots: later.reduce((sum, holder) => sum + holder.slots, 0),
+      lateMemory: later.reduce((sum, holder) => sum + holder.memoryBytes, 0),
+      lateDisk: later.filter(holder => holder.disk).length,
+    })
+  }
   // A request is granted while another waits when one is behind it, an earlier one waits for a disk-heavy place, or a run
   // of an old worktree waits in the previous queue.
   const contended = (request: SlotRequest): boolean => nextOf(request) !== undefined || diskAhead !== undefined || state.oldWaiting.length > 0
-  // A later request may start beside the blocked head when it fits and the late runs, with this one, leave room for the
-  // head's minimum, memory and disk-heavy place; so the head fits as soon as every run queued ahead of it, and every run
-  // that held when it asked, has finished, whatever the later runs are doing. A disk-heavy request also needs a free place,
-  // which also means that no earlier request waits for one.
-  const backfills = (request: SlotRequest, need: number): boolean => head !== undefined
+  // A later request may start beside the blocked head when it fits and, for every request waiting ahead of it, the runs
+  // late for that one, with this one, leave room for its minimum, memory and disk-heavy place; so each fits as soon as
+  // every run queued ahead of it, and every run that held when it asked, has finished, whatever the later runs are doing.
+  // Bounding by the head alone would let a run started beside it delay the next request to become the head. A disk-heavy
+  // request also needs a free place, which also means that no earlier request waits for one.
+  const backfills = (request: SlotRequest, need: number): boolean => waitingAhead.length > 0
     && request.min <= slots
     && need <= memory
-    && lateSlots + request.min <= budget.slots - head.min
-    && lateMemory + need <= budget.memoryBytes - head.need
-    && (!request.disk || (disk > 0 && lateDisk + 1 <= budget.diskRuns - head.disk))
+    && (!request.disk || disk > 0)
+    && waitingAhead.every(earlier => earlier.lateSlots + request.min <= budget.slots - earlier.min
+      && earlier.lateMemory + need <= budget.memoryBytes - earlier.need
+      && (!request.disk || earlier.lateDisk + 1 <= budget.diskRuns - earlier.disk))
   for (const request of state.waiting) {
     // A request the hold blocks starts nothing while it lasts, so it neither takes slots nor holds back a later request.
     if (state.hold !== undefined && !allowed(state.hold, request.cwd)) continue
@@ -485,28 +507,24 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
       return { slots: granted, memoryBytes: Math.min(memory, memoryOf(request, granted)) }
     }
     if (!fits) {
-      if (head === undefined) {
-        head = { min: request.min, need, disk: request.disk ? 1 : 0 }
-        // A run granted in the very millisecond the head asked may have started beside it, so it counts: the safe side.
-        const later = state.holders.filter(holder => requestedAfter(holder, request) && holder.since >= request.since)
-        lateSlots = later.reduce((sum, holder) => sum + holder.slots, 0)
-        lateMemory = later.reduce((sum, holder) => sum + holder.memoryBytes, 0)
-        lateDisk = later.filter(holder => holder.disk).length
-      }
+      waitsAhead(request, need)
       ahead ??= `the request of process ${String(request.pid)} is ahead in the queue`
       continue
     }
     if (ahead !== undefined) {
-      // A run does not count on an unmarked request, of older code, to start beside the head, so it keeps no room for it (see `BACKFILL_RULE`).
-      if (request.oldRule !== true && backfills(request, need)) {
-        slots -= request.min
-        memory -= need
-        lateSlots += request.min
-        lateMemory += need
-        if (request.disk) {
-          disk -= 1
-          lateDisk += 1
-        }
+      // A run does not count on an unmarked request, of older code, to start beside the head, so it keeps no room for it
+      // and counts it as waiting (see `BACKFILL_RULE`).
+      if (request.oldRule === true || !backfills(request, need)) {
+        waitsAhead(request, need)
+        continue
+      }
+      slots -= request.min
+      memory -= need
+      if (request.disk) disk -= 1
+      for (const earlier of waitingAhead) {
+        earlier.lateSlots += request.min
+        earlier.lateMemory += need
+        if (request.disk) earlier.lateDisk += 1
       }
       continue
     }

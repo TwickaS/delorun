@@ -8,6 +8,8 @@ English | [中文](README.zh.md)
 
 ## Summary
 
+This repository does not carry the packaging, publication or rollout workflows below, which upstream's repository runs; the page describes them as upstream wrote them.
+
 Publish a completed package from its original machine without downloading its installer again. Both test and production publish binaries followed by update YAML. Both deployments require GitHub Environment approval; only production creates a GitHub App tag. Real COS, CDN and administrator-permission acceptance remain deployment checks; local fixtures do not establish those permissions.
 
 ## Table of Contents

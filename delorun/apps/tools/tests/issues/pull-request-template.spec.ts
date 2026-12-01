@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { REPO } from '../gates/support.ts'
 
 const TEMPLATE_PATH = '.github/pull_request_template.md'
-const SKILL_PATH = '.agents/skills/dsh-pr-description/SKILL.md'
+const SKILL_PATH = '.agents/skills/make-a-change/references/pull-request.md'
 
 const template = readFileSync(join(REPO, TEMPLATE_PATH), 'utf8')
 const receipt = template.slice(template.indexOf('## Receipt'))
@@ -14,7 +14,7 @@ const skillProse = skill.replace(/```[\s\S]*?```/gu, '')
 const RESPONSIBILITY = 'The accountable person answers for the pull request, whether or not an AI agent wrote it. A pull request written with an agent gets the same checks and review as any other.'
 
 describe('the pull request template', () => {
-  it('points to the dsh-pr-description skill and has the six sections in order, with no subsections', () => {
+  it('points to the make-a-change skill\'s pull request guide and has the six sections in order, with no subsections', () => {
     expect(template.startsWith(`<!-- Fill in this description following ${SKILL_PATH}. -->\n`)).toBe(true)
     expect(template.match(/^## .+$/gmu)).toEqual(['## Problem', '## Change', '## Scope', '## Verification', '## Checklist', '## Receipt'])
     expect(template).not.toMatch(/^### /mu)

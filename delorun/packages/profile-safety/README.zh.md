@@ -112,7 +112,7 @@ manifest 或补丁层无法读取的 profile 会以 `PROFILE_UNREADABLE` 拒绝�
 
 ## 安全模式
 
-安全模式在不加载第三方 bundle、也不加载本人为它们写的行的情况下启动 home。`delorun start` 会执行它：home 进程保留上游加载器返回的 profile，去掉其中的第三方层，并传入一个停用本人为它们写的行的覆盖补丁，因此唯一被写入的文件是标记 `run/<profile>/safe-mode.json`，位于 home 之下、profile 之外。因此以安全模式启动后，profile 的每个文件都保持原样——行、本地插件、设置、bundle 顺序与 eject——结束安全模式也无需修复。无法读取的标记会以 `SAFE_MODE_UNREADABLE` 拒绝，因此受损的 home 绝不会被当作正常的 home。
+安全模式在不加载第三方 bundle、也不加载本人为它们写的行的情况下启动 home。`delorun start` 会执行它：home 进程保留上游加载器返回的 profile，去掉其中的第三方层，并传入一个停用本人为它们写的行的覆盖补丁。它还把保留的 bundle（`onlyBundles`）交给上游的运行器，因此 Host 运行期间的每一次重新组合，无论来自编辑、重新加载还是插件变更，也都只从这些 bundle 组合，绝不加载被排除的 bundle 或之后新增的 bundle。唯一被写入的文件是标记 `run/<profile>/safe-mode.json`，位于 home 之下、profile 之外。因此以安全模式启动后，profile 的每个文件都保持原样——行、本地插件、设置、bundle 顺序与 eject——结束安全模式也无需修复。无法读取的标记会以 `SAFE_MODE_UNREADABLE` 拒绝，因此受损的 home 绝不会被当作正常的 home。
 
 <a id="delorun-recover"></a>
 

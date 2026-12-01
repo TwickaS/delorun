@@ -250,7 +250,8 @@ class Hmr extends Service {
   private watcher: FSWatcher | undefined
 
   /**
-   * Changes from externals will always trigger a full reload.
+   * A change to an external keeps running its previous code until a restart: it is logged as a `host-module` pending
+   * module and requests the host's full-reload hook, `loader.exit()`.
    * Externals are the dependency tree of the CLI worker entry point.
    */
   private externals!: Set<string>
@@ -467,7 +468,7 @@ class Hmr extends Service {
         const batch = [...changed]
         changed.clear()
         const includes = new Set<Include>()
-        let fullReload = false
+        const hostModules: PendingModule[] = []
         for (const path of batch) {
           const filename = canonicalPath(resolve(watchBaseDir, path))
           const configuredFilename = resolve(this.baseDir, path)
@@ -478,7 +479,7 @@ class Hmr extends Service {
           }
           const url = pathToFileURL(filename).href
           if (this.externals.has(url)) {
-            fullReload = true
+            hostModules.push({ url, reason: 'host-module' })
             continue
           }
           if (this.esmHas(url) || this.esmHas(url, 'json')) {
@@ -491,11 +492,13 @@ class Hmr extends Service {
           if (include !== undefined) includes.add(include)
           else this.ctx.emit('hmr/change', url)
         }
-        if (!fullReload && includes.size === 0 && this.stashed.size === 0) return
-        if (fullReload) {
+        if (hostModules.length > 0) {
+          // A module of the host's own static graph cannot be swapped: say so, as a profile recomposition does, and ask a
+          // host that can restart the process to do it. The batch's other changes still apply.
+          this.ctx.logger.warn('changed modules keep running their previous code until a restart: %o', hostModules)
           loader.exit()
-          return
         }
+        if (includes.size === 0 && this.stashed.size === 0) return
         for (const include of includes) {
           // A rejected refresh reports unsaved runtime changes; Include keeps its running tree.
           try { await include.refresh() } catch (error) { this.ctx.logger.warn(error) }

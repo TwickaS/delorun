@@ -29,6 +29,12 @@ export interface ProfileContext {
   readonly telemetryDisabledEnv: string | undefined
   /** The watched profile files as the boot read them; absent when the launcher does not supply them. */
   readonly bootRead?: ProfileBootRead
+  /**
+   * The only bundles any composition from this context reads layers from, the boot's and every recomposition's; absent,
+   * every bundle the manifest lists. A launcher that boots a subset, such as a safe-mode start, sets it, so a later
+   * recomposition never brings back a bundle the boot left out, nor loads one added to the manifest since.
+   */
+  readonly onlyBundles?: readonly string[]
 }
 
 /**
@@ -73,11 +79,14 @@ export function resolveTelemetryPatch(disabledEnv: string | undefined, hasRow: b
  * @param binName Diagnostic prefix for malformed or missing configuration.
  * @param context Data supplied by the profile launcher.
  * @param initialProfile Already loaded startup profile; omitted reads the current files.
- * @returns Bundle patches in application order.
+ * @returns Bundle patches in application order, from the layers of {@link ProfileContext.onlyBundles} when it is set,
+ * whichever profile they come from.
  */
 export function readBundlePatches(binName: string, context: ProfileContext, initialProfile?: Profile): PatchOptions[] {
   const profile = initialProfile ?? loadProfileDirectory(binName, context.dir, context.installAnchor, { userLayer: false })
-  return profile.layers.flatMap(layer => layer.patches)
+  const { onlyBundles } = context
+  const layers = onlyBundles === undefined ? profile.layers : profile.layers.filter(layer => onlyBundles.includes(layer.packageName))
+  return layers.flatMap(layer => layer.patches)
 }
 
 /** Read current bundle and user layers with the launch-time overlays.

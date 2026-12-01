@@ -72,6 +72,8 @@ describe('safeModeStart', () => {
     const start = safeModeStart({ home, profile: 'default', resolvedProfile: profile })
     expect(start?.skipped).toEqual(['@me/own-bundle'])
     expect(start?.resolvedProfile.profile.layers.map(entry => entry.packageName)).toEqual(['@deepseek-ai/dsh-base', '@delorun/bundle-local'])
+    // Every recomposition of the Host composes from the same bundles, so an edit or a reload never brings the left-out one back (#237).
+    expect(start?.resolvedProfile.onlyBundles).toEqual(['@deepseek-ai/dsh-base', '@delorun/bundle-local'])
     const overlay = join(home, 'run', 'default', SAFE_MODE_PATCH_FILENAME)
     expect(start?.patchFiles).toEqual([overlay])
     expect(JSON.parse(readFileSync(overlay, 'utf8'))).toEqual([{ id: 'own-row', disabled: true }])

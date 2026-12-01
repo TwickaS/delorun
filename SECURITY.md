@@ -41,4 +41,4 @@ Delorun does not audit plugins before you install them. A catalogue entry shows 
 
 ## Goal and threat model
 
-Delorun aims never to be less safe than stock DeepSeek Harness (DSH). Delorun's [threat model](delorun/docs/security/threat-model.md) states what each party can see and do. The [security fundamentals](delorun/docs/security/fundamentals.md) list the rules Delorun holds itself to, each with the code that enforces it and the test that proves it.
+Delorun's goal is to keep the promises of its [charter](CHARTER.md): nothing about you leaves your machine unless you choose it, Delorun's own services never hold a key to your harness, official code is verified before it runs, a change to the security core asks again by name, and a limit is called enforced only when a test proves it. Delorun's [threat model](delorun/docs/security/threat-model.md) states what each party can see and do. The [security fundamentals](delorun/docs/security/fundamentals.md) list the rules Delorun holds itself to, each with the code that enforces it and the test that proves it.

@@ -50,7 +50,7 @@ description: "npm 作为 delorun 提供的 Delorun 启动器：它通过 @deloru
 Delorun did not start release 0.2.0: it failed its start check. Starting release 0.1.0, the version before the last update, to roll back to it: delorun recover rollback
 ```
 
-该命令应用约定 C3 的回滚表，因此指针只经由它改变；若没有记录对 `current` 的更新，它以 `NO_UPDATE_RECORD` 拒绝；启动器以它的状态退出。其他每个命令都会被拒绝，包括 `delorun verify`、`delorun stop`、`delorun status`、`delorun update`、`delorun recover status`、未知命令、带有 `--foreground` 等其他任何选项的启动，以及 `--` 之后带有参数的任何命令行（启动器不读取其中的 `--profile`）：启动器不启动任何发布，不改动 home 中的任何内容，打印哪个发布未通过启动检查及原因，指明 `delorun recover rollback` 是启动 `previous` 并回滚到它的方式，并以 1 退出，因为以回滚代替该命令会在一个两者都未要求的命令上回滚运行时与 chat 数据：
+该命令应用约定 C3 的回滚表，因此指针只经由它改变；若没有记录对 `current` 的更新，它以 `NO_UPDATE_RECORD` 拒绝；启动器以它的状态退出。其他每个命令都会被拒绝，包括 `delorun verify`、`delorun update`、`delorun recover status`、未知命令、带有 `--foreground` 等其他任何选项的启动，以及 `--` 之后带有参数的任何命令行（启动器不读取其中的 `--profile`）：启动器不启动任何发布，不改动 home 中的任何内容，打印哪个发布未通过启动检查及原因，指明 `delorun recover rollback` 是启动 `previous` 并回滚到它的方式，并以 1 退出，因为以回滚代替该命令会在一个两者都未要求的命令上回滚运行时与 chat 数据：
 
 ```text
 Delorun did not run delorun verify: release 0.2.0 failed its start check, so Delorun ran no release.
@@ -59,7 +59,9 @@ What you can do:
   Start release 0.1.0, the version before the last update, to roll back to it: delorun recover rollback --profile default
 ```
 
-没有可用的 `previous` 时，以及每当以 `--release` 指定了发布时，启动自身的拒绝对每个命令都成立。
+没有可用的 `previous` 时，以及每当以 `--release` 指定了发布时，启动自身的拒绝对除下列命令以外的每个命令都成立。
+
+`delorun stop`、`delorun stop --now`、`delorun status`、`delorun logs` 和 `delorun doctor`（每个只带 `--profile` 选项、`--` 之后没有参数）是例外，无论是否有可用的 `previous`（#269）：当 `current` 以 `RUNTIME_CHANGED` 未通过启动检查时，启动器自己回答它们（`src/offline-commands.ts`），不运行任何发布，因为可能仍在运行的 home 进程必须仍能被触及。每个命令读取 profile 的 home 锁，即 home 进程自己的记录，并用 `@delorun/home` 的 `checkHomeProcess` 检查其持有者：与记录相同的进程 id、启动标识和 pid 命名空间，以及从操作系统而非记录读取的、相同的用户和一个运行本 home 中所记录发布的入口文件的参数向量（`runtimes/<release>/`，或 `changes/harness/` 下它的组合树）。因此被改写为指向其他进程的记录收不到信号；指向同一 home、同一发布的另一个 `delorun` 进程的记录可能收到，模块注释说明了为何这不会让记录的写入者获得它原本没有的能力。`stop` 发送 `SIGTERM`，它运行 home 进程的有序关闭、不等待正在运行的 chat，并最多等待 120 秒；`--now` 在 30 秒后发送 `SIGKILL`。信号只发给检查确认的持有者，且只在锁仍持有开始时读到的记录时发送；无法确认的持有者收不到信号，锁已交给另一个正在运行的启动时也收不到，两种情况下 stop 都会说出该进程并以 1 退出。它从不使用更新通道，因为其协议和令牌属于 home 进程运行的发布。`status` 打印持有者的进程、发布和启动时间，后两项只在能读作发布和时间时打印；`logs` 打印 home 和 supervisor 日志的位置及其最后 20 行；`doctor` 说出未通过的检查的代码及其列出的每个文件，以及 home 进程的状态，只读取 home、不写入任何东西，并以 1 退出。之后每个命令都在标准错误上打印未通过的检查及其补救办法。这些回答打印的一切都经过脱敏，socket 路径被替换、控制字符被去掉，且没有一个读取启动令牌。`delorun repair` 使用同样的停止：有 home 进程在运行时，它会先询问再停止它（见指南中的[修复](../../docs/guide/help/troubleshooting.zh.md#repair)）。
 
 以 `--release` 指定的发布会被安装，而本启动器只在存储中没有运行时时安装：它从不替换本人已有的运行时，也从不切换 `current`。因此已持有运行时的存储会拒绝该指定发布，指明已安装的版本并给出运行时自身的更新方式，而不是启动已安装的运行时并把本人的请求悄悄丢掉。
 

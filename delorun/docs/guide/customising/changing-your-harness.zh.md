@@ -121,7 +121,7 @@ description: "更改 Delorun 运行的内容：为什么从文件夹链接的插
 
 ## 更改 Delorun 本身
 
-`delorun changes edit-harness` 在你的 Delorun home 的 `changes/harness/` 下制作你自己的已安装 Delorun 程序文件的副本，并打印它的文件夹。你在那里保存、添加或删除的每个文件，都是对 Delorun 本身的一项更改，由 `delorun changes list` 列出。保护关闭时，下一次 `delorun start` 会不经审阅就应用每一项这样的更改，并打印 `Delorun itself (<file>) changed without review, because protection is off: delorun changes show <id>`；`delorun changes undo <id>` 撤回其中一项。保护开启时，每一项都等待你的审阅：你用与插件更改相同的命令应用、丢弃和撤销它，已应用的更改从 Delorun 下次启动时开始运行。已安装的发布版本本身从不被编辑：Delorun 一如既往地检查它，并带着你所应用的更改运行它。
+`delorun changes edit-harness` 在你的 Delorun home 的 `changes/harness/` 下制作你自己的已安装 Delorun 程序文件的副本，并打印它的文件夹。副本不包含你不会编辑的构建产物：源码映射、类型声明、WebAssembly 模块、共享库和 Windows 可执行文件。Delorun 仍从已安装的发布版本运行它们，而你放进副本的这类文件与其他任何文件一样计算。你在那里保存、添加或删除的每个文件，都是对 Delorun 本身的一项更改，由 `delorun changes list` 列出。保护关闭时，下一次 `delorun start` 会不经审阅就应用每一项这样的更改，并打印 `Delorun itself (<file>) changed without review, because protection is off: delorun changes show <id>`；`delorun changes undo <id>` 撤回其中一项。保护开启时，每一项都等待你的审阅：你用与插件更改相同的命令应用、丢弃和撤销它，已应用的更改从 Delorun 下次启动时开始运行。已安装的发布版本本身从不被编辑：Delorun 一如既往地检查它，并带着你所应用的更改运行它。
 
 | 命令 | 发生什么 |
 | --- | --- |

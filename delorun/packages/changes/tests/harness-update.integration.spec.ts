@@ -181,6 +181,22 @@ describe('c03-harness-conflict-keeps-mine: a conflicted file never silently keep
     expect(target.keptBeside).toEqual([`${MANIFEST}.mine`])
   })
 
+  it('writes the release\'s file beside <file>.mine when the copy omits that kind of file, so the two can be compared', async () => {
+    const declaration = 'app/node_modules/@delorun/cli/src/start.d.ts'
+    const { ctx, home } = harnessFixture()
+    await approve(ctx, declaration, 'export declare const start: 2\n')
+    const signed = installTarget(home, { [declaration]: 'export declare const start: 3\n' })
+
+    const { carried } = await carry(ctx, signed)
+
+    expect(carried).toEqual({ carried: [], keptBeside: [`${declaration}.mine`], removedReturned: [], copy: true })
+    expect(readFileSync(inCopy({ home, runtime: TARGET }, `${declaration}.mine`), 'utf8')).toBe('export declare const start: 2\n')
+    expect(readFileSync(inCopy({ home, runtime: TARGET }, declaration), 'utf8')).toBe('export declare const start: 3\n')
+    const target = await harnessChanges({ home, runtime: TARGET, signed: async () => Promise.resolve(signed) })
+    expect(target.changes).toEqual([])
+    expect(target.keptBeside).toEqual([`${declaration}.mine`])
+  })
+
   it('names a file the person removed and the release changed, which runs again with nothing to keep', async () => {
     const { ctx, home } = harnessFixture()
     await approve(ctx, BIN, undefined)

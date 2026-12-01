@@ -39,11 +39,11 @@
   en: 6213e051f51437b8
   zh: 853580b3a4fec100
 /defensive-patterns/dispose-must-reach-quiescence-not-just-request-it:
-  en: d487ad57fdb16472
-  zh: eb5efe8b079b9521
+  en: fbe37a0b23d7fd20
+  zh: 3505e4b22f9a84d1
 /defensive-patterns/contain-callback-exceptions-in-the-dispatcher:
-  en: ae2332afa54cb253
-  zh: db51fedb070d9a83
+  en: f01ada986dfb0cb9
+  zh: eb4a5713026e403a
 /defensive-patterns/never-hand-untrusted-output-the-ambient-environment-or-predictable-paths:
   en: 6fb7938f5197f520
   zh: 01eb670a852f24e6

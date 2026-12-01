@@ -100,7 +100,7 @@ pnpm 每次操作都会重置 `link:` 依赖的 `node_modules` 链接，所以�
 
 ## 启动失败时
 
-`src/left-out.ts` 遗漏使启动失败的变更（[C21](../../docs/contracts/c21-changes.zh.md#when-a-start-fails)）。`newestLeavableChange(ctx)` 指名它：最新的、改变了运行内容的决定，条件是它把本人的 `plugin-edit`、`plugin-install`、`plugin-update` 或 `plugin-on` 应用到了一个链接到其活动目录、且该目录保存了该变更内容的插件；否则不指名任何变更，所以第二次失败不会再遗漏更多内容。`leaveOutNewestChange(ctx, failure)` 在 profile 写锁之下只写变更日志，用该失败把条目标记为 `left-out-at-start`；它不接收证明，只有 `delorun/apps/cli/src/changes/retry.ts` 调用它。此后 `enforceApprovedContent` 使该插件的活动目录保存该变更的 `from`（或什么都不保存），`active.json` 的种类为 `left-out`，并在 `startNotice` 中用 `leftOutWords` 指名它，直到 `applyChange` 再次加载它，或 `undoChange` 撤销它。`listChanges` 把这类变更作为 `leftOut` 返回；`leftOutFacts(home, profile)` 把它们交给 studio，`changesStatus` 把它们交给 `delorun doctor`。
+`src/left-out.ts` 遗漏使启动失败的变更（[C21](../../docs/contracts/c21-changes.zh.md#when-a-start-fails)）。`newestLeavableChange(ctx)` 指名它：最新的、改变了运行内容的决定，条件是它把本人的 `plugin-edit`、`plugin-install`、`plugin-update` 或 `plugin-on` 应用到了一个链接到其活动目录、且该目录保存了该变更内容的插件；否则不指名任何变更，所以第二次失败不会再遗漏更多内容。`leaveOutNewestChange(ctx, failure, runtime, decidedBy)` 在 profile 写锁之下只写变更日志，用该失败把条目标记为 `left-out-at-start`；给出 `decidedBy`（在 Host 加载时结束的那次启动开始加载的时间）时，它不遗漏在此之后决定的任何变更。它不接收证明，只有 `delorun/apps/cli/src/changes/retry.ts` 调用它。此后 `enforceApprovedContent` 使该插件的活动目录保存该变更的 `from`（或什么都不保存），`active.json` 的种类为 `left-out`，并在 `startNotice` 中用 `leftOutWords` 指名它，直到 `applyChange` 再次加载它，或 `undoChange` 撤销它。`listChanges` 把这类变更作为 `leftOut` 返回；`leftOutFacts(home, profile)` 把它们交给 studio，`changesStatus` 把它们交给 `delorun doctor`。
 
 ## 对 harness 本身的变更
 

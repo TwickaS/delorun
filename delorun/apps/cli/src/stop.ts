@@ -7,9 +7,13 @@
  * A `--now` stop whose home process does not send its final line within {@link STOP_NOW_ANSWER_MS}, or closes the
  * channel without one, or has not exited {@link START_WAIT_MS} after accepting, is ended by signal: `SIGTERM`, then
  * `SIGKILL` once {@link STOP_TERM_GRACE_MS} pass. Each signal is sent only while the profile's lock still holds the
- * record read at the start and `checkHolder` confirms the live process as that record's holder: same process id, same
- * start identity and the same pid namespace where one is recorded. Every other case, Windows included, where no start
- * identity exists, is refused without a signal and named on standard error. A home process that refuses the stop is
+ * record read at the start and `checkHomeProcess` confirms the live process as that record's holder, running Delorun
+ * from this home: same process id, same start identity and the same pid namespace where one is recorded, and, read
+ * from outside the record, the same user and an argument vector that runs an entry file of the recorded release or
+ * this command's own entry. A record rewritten to name an unrelated process
+ * with its true start identity is therefore refused (#269, Fable's review P1). Every other case, Windows included,
+ * where no start identity exists, is refused without a signal and named on standard error. The check and the signal
+ * are adjacent but two steps; `@delorun/home`'s `home-process-check` says what bounds the window between them. A home process that refuses the stop is
  * not signalled. A drain stop never signals. After a `SIGKILL` it says that commands Delorun started may still run. What
  * the home process answers or fails with is redacted by `cliRedactor` before it is printed.
  *
@@ -18,7 +22,7 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { HomeLockRecord } from '@delorun/contract-home-layout'
 import { START_WAIT_MS, STOP_KILL_WAIT_MS, STOP_NOW_ANSWER_MS, STOP_TERM_GRACE_MS } from '@delorun/contract-home-process'
-import { checkHolder, readHomeLock, resolveDelorunHome, runDirectory, SYSTEM_PROCESS_TABLE, type HolderCheck, type ProcessTable, type UnconfirmedHolder } from '@delorun/home'
+import { checkHolder, checkHomeProcess, readHomeLock, resolveDelorunHome, runDirectory, SYSTEM_PROCESS_TABLE, type HolderCheck, type HomeProcessExpectation, type ProcessTable, type UnconfirmedHolder } from '@delorun/home'
 import { sendHomeRequest } from '@delorun/home-process'
 import { EXIT, type ExitCode } from './exit.ts'
 import { parseOptions, type CliCommand, type CommandOutput } from './command.ts'
@@ -58,6 +62,11 @@ export interface StopDependencies {
    * @returns once the time has passed.
    */
   readonly sleep: (ms: number) => Promise<void>
+  /**
+   * This command's own entry file, which a home process this command started from a source checkout also runs; absent
+   * when unknown.
+   */
+  readonly entry?: string | undefined
 }
 
 /** This operating system's update channel, lock, processes, signals and clock. */
@@ -68,6 +77,7 @@ export const SYSTEM_STOP_DEPENDENCIES: StopDependencies = {
   kill: (pid, signal) => { process.kill(pid, signal) },
   now: () => Date.now(),
   sleep: async (ms) => { await sleep(ms) },
+  entry: process.argv[1],
 }
 
 /** What `stop` tells the person after `SIGKILL`: the home process cannot end the commands it started in their own scope. */
@@ -98,6 +108,12 @@ function unconfirmedText(reason: UnconfirmedHolder, record: HomeLockRecord, proc
       return { why: `the profile's lock records process ${pid} in the pid namespace ${record.pidNamespace ?? ''}, and this command's is ${processes.pidNamespace() ?? 'unreadable'}, so the id names another process here`, check: `Stop it from the container or sandbox it runs in` }
     case 'start-unreadable':
       return { why: `the start identity of process ${pid} cannot be read now`, check: yourself }
+    case 'program-unreadable':
+      return { why: `what process ${pid} runs cannot be read, so it cannot be told to be delorun's home process`, check: yourself }
+    case 'other-user':
+      return { why: `process ${pid} runs as another user`, check: yourself }
+    case 'not-a-home-process':
+      return { why: `process ${pid} does not run delorun's recorded release from this home`, check: yourself }
     default: {
       const unknown: never = reason
       throw new Error(`unknown reason ${String(unknown)}`)
@@ -110,11 +126,12 @@ function unconfirmedText(reason: UnconfirmedHolder, record: HomeLockRecord, proc
  * holder checked last, with no await before the caller's signal, so the check and the signal are adjacent.
  * @param record - the lock record read at the start.
  * @param directory - the profile's run directory.
+ * @param expected - the home and this command's entry, which a home process this command started runs.
  * @param dependencies - the lock reader and process table.
  * @param signalled - whether a signal was already sent: a replaced process id then means the holder exited.
- * @returns `confirmed` only when the lock still holds the record and its holder is confirmed.
+ * @returns `confirmed` only when the lock still holds the record and its holder is confirmed as running Delorun.
  */
-function signalTarget(record: HomeLockRecord, directory: string, dependencies: StopDependencies, signalled: boolean): SignalTarget {
+function signalTarget(record: HomeLockRecord, directory: string, expected: HomeProcessExpectation, dependencies: StopDependencies, signalled: boolean): SignalTarget {
   const pid = String(record.pid)
   let current: HomeLockRecord | undefined
   let unreadable: Error | undefined
@@ -123,7 +140,7 @@ function signalTarget(record: HomeLockRecord, directory: string, dependencies: S
   } catch (error) {
     unreadable = error instanceof Error ? error : new Error(String(error))
   }
-  const check: HolderCheck = checkHolder(record, dependencies.processes)
+  const check: HolderCheck = checkHomeProcess(record, expected, dependencies.processes)
   switch (check.kind) {
     case 'exited':
       return { kind: 'gone' }
@@ -185,13 +202,14 @@ function sendSignal(pid: number, signal: StopSignal, dependencies: StopDependenc
  * lock holder.
  * @param record - the lock record read at the start.
  * @param directory - the profile's run directory.
- * @param profile - the CLI profile, for the messages.
+ * @param home - the resolved Delorun home.
+ * @param profile - the CLI profile.
  * @param failure - why the stop request did not stop it.
  * @param output - where the outcome is written.
  * @param dependencies - the lock reader, process table, killer and clock.
  * @returns `ok` once the process has exited, `failed` when it was not signalled or did not exit.
  */
-async function endBySignal(record: HomeLockRecord, directory: string, profile: string, failure: string, output: CommandOutput, dependencies: StopDependencies): Promise<ExitCode> {
+async function endBySignal(record: HomeLockRecord, directory: string, home: string, profile: string, failure: string, output: CommandOutput, dependencies: StopDependencies): Promise<ExitCode> {
   const pid = String(record.pid)
   const stopped = `Delorun stopped for the profile ${profile}.\n`
   const gone = (): boolean => { const { kind } = checkHolder(record, dependencies.processes); return kind === 'exited' || kind === 'replaced' }
@@ -200,7 +218,7 @@ async function endBySignal(record: HomeLockRecord, directory: string, profile: s
     return EXIT.failed
   }
   for (const [signal, waitMs] of [['SIGTERM', STOP_TERM_GRACE_MS], ['SIGKILL', STOP_KILL_WAIT_MS]] as const) {
-    const target = signalTarget(record, directory, dependencies, signal === 'SIGKILL')
+    const target = signalTarget(record, directory, { home, ...dependencies.entry === undefined ? {} : { ownEntry: dependencies.entry } }, dependencies, signal === 'SIGKILL')
     if (target.kind === 'gone') {
       output.stdout(stopped)
       return EXIT.ok
@@ -257,12 +275,12 @@ export function createStopCommand(dependencies: StopDependencies): CliCommand {
         })
       } catch (error) {
         const message = cliRedactor().text(error instanceof Error ? error.message : String(error))
-        if (now) return endBySignal(record, directory, profile, `did not answer the stop over its update channel (${message})`, context, dependencies)
+        if (now) return endBySignal(record, directory, home.path, profile, `did not answer the stop over its update channel (${message})`, context, dependencies)
         context.stderr(`delorun stop: process ${String(record.pid)} holds the profile's lock but its update channel did not answer: ${message}\n`)
         return EXIT.failed
       }
       const final = lines.at(-1)
-      if (now && final === undefined) return endBySignal(record, directory, profile, 'closed its update channel without answering the stop', context, dependencies)
+      if (now && final === undefined) return endBySignal(record, directory, home.path, profile, 'closed its update channel without answering the stop', context, dependencies)
       if (final?.ok !== true) {
         context.stderr(cliRedactor().text(`delorun stop: the home process refused to stop: ${String(final?.error ?? 'no answer')}${typeof final?.detail === 'string' ? ` (${final.detail})` : ''}\n`))
         return EXIT.failed
@@ -271,7 +289,7 @@ export function createStopCommand(dependencies: StopDependencies): CliCommand {
         context.stdout(`Delorun stopped for the profile ${profile}.\n`)
         return EXIT.ok
       }
-      if (now) return endBySignal(record, directory, profile, `accepted the stop but had not exited ${String(START_WAIT_MS / 1000)} seconds later`, context, dependencies)
+      if (now) return endBySignal(record, directory, home.path, profile, `accepted the stop but had not exited ${String(START_WAIT_MS / 1000)} seconds later`, context, dependencies)
       context.stderr(`delorun stop: process ${String(record.pid)} accepted the stop but has not exited\n`)
       return EXIT.failed
     },

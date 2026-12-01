@@ -9,10 +9,10 @@
  *
  * @module @delorun/benchmarks/suites/install
  */
-import { firstMatch, expectSuccess, type Finished } from '../../harness/processes.ts'
+import { firstMatch, expectSuccess, type Finished } from '@delorun/shake/harness/processes'
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
 import type { Suite, SuiteContext } from '../../harness/suite.ts'
-import { delorun, patchStudioPort, stopHome, type InstalledHome } from '../../fixtures/home.ts'
+import { delorun, patchStudioPort, stopHome, type InstalledHome } from '@delorun/shake/fixtures/home'
 import { INSTALLED_VERSION, installedChannel } from '../../fixtures/releases.ts'
 import { difference } from '../update/index.ts'
 import { studioAnswered } from '../start/index.ts'

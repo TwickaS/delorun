@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { HomeLockRecord, RuntimeVersion, StartId } from '@delorun/contract-home-layout'
 import { START_WAIT_MS, STOP_KILL_WAIT_MS, STOP_NOW_ANSWER_MS, STOP_TERM_GRACE_MS } from '@delorun/contract-home-process'
+import type { ProcessProgram } from '@delorun/home'
 import type { ExchangeOptions, ResponseLine, UnsignedRequest } from '@delorun/home-process'
 import { EXIT } from '../src/exit.ts'
 import { createStopCommand, type StopDependencies, type StopSignal } from '../src/stop.ts'
@@ -18,6 +19,7 @@ const BOOT_ID = '01234567-89ab-cdef-0123-456789abcdef'
 const PID = 4242
 const START = `linux:${BOOT_ID}:1000`
 const NAMESPACE = 'pid:[4026531836]'
+const UID = 1000
 
 /** A stand-in operating system: its processes, the profile's lock, the signals sent and the time. */
 interface FakeSystem {
@@ -55,16 +57,27 @@ function lockRecord(identity: Pick<HomeLockRecord, 'processStart' | 'pidNamespac
 }
 
 /**
+ * What release 0.1.0's home process of the profile `default` runs, from this spec's home.
+ * @returns the program.
+ */
+function homeProcess(): ProcessProgram {
+  return { uid: UID, argv: [join(delorunHome, 'runtimes/0.1.0/node/bin/node'), join(delorunHome, 'runtimes/0.1.0/app/node_modules/@delorun/cli/src/bin.js'), 'start', '--foreground', '--profile', 'default'] }
+}
+
+/**
  * Run `delorun stop` against a stand-in system.
  * @param args - the arguments after `stop`.
  * @param options - the system's platform and pid namespace, whether the holder runs (with the record's start
- *   identity, by default), the lock record, what the update channel does and what a signal does.
+ *   identity, by default), what the holder runs (release 0.1.0's home process by default), the command's own entry,
+ *   the lock record, what the update channel does and what a signal does.
  * @returns the exit code, both outputs and the system after the run.
  */
 async function stop(args: readonly string[], options: {
   readonly platform?: NodeJS.Platform
   readonly ownNamespace?: string
   readonly running?: boolean
+  readonly program?: ProcessProgram | undefined
+  readonly entry?: string
   readonly record: HomeLockRecord
   readonly answer: (system: FakeSystem) => ResponseLine[]
   readonly onSignal?: (system: FakeSystem, signal: StopSignal) => void
@@ -91,6 +104,8 @@ async function stop(args: readonly string[], options: {
         return system.processes.get(pid)
       },
       pidNamespace: () => options.ownNamespace ?? NAMESPACE,
+      program: pid => pid === PID ? ('program' in options ? options.program : homeProcess()) : undefined,
+      userId: () => UID,
     },
     kill: (pid, signal) => {
       system.events.push(signal)
@@ -102,6 +117,7 @@ async function stop(args: readonly string[], options: {
       return system.time
     },
     sleep: async (ms) => { system.time += ms },
+    ...options.entry === undefined ? {} : { entry: options.entry },
   }
   let stdout = ''
   let stderr = ''
@@ -213,6 +229,43 @@ describe('delorun stop --now', () => {
     expect(run.system.signals).toEqual([])
     expect(run.stderr).toContain(`Delorun did not send it SIGTERM: the profile's lock records no start identity for process ${String(PID)}`)
     expect(run.stderr).toContain(`Check that process ${String(PID)} is delorun's home process before ending it yourself.`)
+  })
+
+  describe('a lock record that names a live process with its true start identity, which is not a home process (#269)', () => {
+    const cases: [string, ProcessProgram | undefined, string][] = [
+      ['an unrelated program', { uid: UID, argv: ['/usr/bin/vim', 'notes.txt'] }, `process ${String(PID)} does not run delorun's recorded release from this home`],
+      ['a process of another release', { uid: UID, argv: ['/n/node', join('{home}', 'runtimes/0.2.0/bin.js'), 'start', '--foreground'] }, `process ${String(PID)} does not run delorun's recorded release from this home`],
+      ['a person\'s tail of a release file', { uid: UID, argv: ['tail', '-f', join('{home}', 'runtimes/0.1.0/x.js')], executable: '/usr/bin/tail' }, `process ${String(PID)} does not run delorun's recorded release from this home`],
+      ['a process of another user', { uid: 0, argv: ['/n/node', join('{home}', 'runtimes/0.1.0/bin.js'), 'start', '--foreground'] }, `process ${String(PID)} runs as another user`],
+      ['a process whose program cannot be read', undefined, `what process ${String(PID)} runs cannot be read`],
+    ]
+    it.each(cases)('refuses to signal it: %s', async (_name, program, why) => {
+      const real = program === undefined ? undefined : { ...program, argv: program.argv.map(word => word.replace('{home}', delorunHome)) }
+      const run = await stop(['--now'], { record: lockRecord({ processStart: START, pidNamespace: NAMESPACE }), program: real, answer: silent })
+      expect(run.code).toBe(EXIT.failed)
+      expect(run.system.signals).toEqual([])
+      expect(run.stderr).toContain(`Delorun did not send it SIGTERM: ${why}`)
+    })
+
+    it('sends no SIGKILL when the process stops being a home process during the grace', async () => {
+      let program: ProcessProgram | undefined = homeProcess()
+      const record = lockRecord({ processStart: START, pidNamespace: NAMESPACE })
+      const run = await stop(['--now'], {
+        record, answer: silent,
+        get program() { return program },
+        onSignal: () => { program = { uid: UID, argv: ['/usr/bin/vim'] } },
+      })
+      expect(run.code).toBe(EXIT.failed)
+      expect(run.system.signals.map(sent => sent.signal)).toEqual(['SIGTERM'])
+      expect(run.stderr).toContain('Delorun did not send it SIGKILL')
+    })
+
+    it('signals a home process started from this command\'s own entry, as a source checkout starts one', async () => {
+      const entry = '/src/delorun/apps/cli/src/bin.ts'
+      const run = await stop(['--now'], { record: lockRecord({ processStart: START, pidNamespace: NAMESPACE }), program: { uid: UID, argv: ['/usr/bin/node', entry, 'start', '--foreground'] }, entry, answer: silent, onSignal: exitsOn('SIGTERM') })
+      expect(run.code).toBe(EXIT.ok)
+      expect(run.system.signals.map(sent => sent.signal)).toEqual(['SIGTERM'])
+    })
   })
 
   it('refuses to signal a holder recorded in another pid namespace', async () => {

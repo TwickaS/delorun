@@ -1,7 +1,11 @@
 /** Approved packaging workflows and machine publication targets. */
 import { z } from 'zod'
 
-/** Each target is produced by its own manually dispatched workflow. */
+/**
+ * Each target is produced by its own manually dispatched workflow in upstream's repository. Delorun's repository does
+ * not carry these three workflows; the publish route matches a run's path against them, so the paths stay as upstream
+ * names them.
+ */
 export const desktopPackageWorkflows = {
   'mac-arm64': '.github/workflows/macos-package.yml',
   'mac-x64': '.github/workflows/macos-intel-package.yml',

@@ -102,6 +102,8 @@ interface FixtureOptions {
    * packages, by name, as packs whose `link:` spec is their workspace folder.
    */
   delorunDefault?: { packs: Record<string, string> }
+  /** Boot as a safe-mode start does: compose from these bundles only, at the boot and at every recomposition. */
+  onlyBundles?: readonly string[]
 }
 
 // The undo and restore cases run real Git, so the host's command-line configuration group must not reach it.
@@ -127,7 +129,7 @@ function writeBundle(dir: string, name: string, patch: Patch): void {
  * @param options - see {@link FixtureOptions}; live HMR and Delorun's config by default.
  */
 async function fixture(options: FixtureOptions = {}) {
-  const { config = delorunManagerConfig(), reload = 'live', bundles = {}, delorunDefault } = options
+  const { config = delorunManagerConfig(), reload = 'live', bundles = {}, delorunDefault, onlyBundles } = options
   const temporaryHome = mkdtempSync(join(tmpdir(), 'plugin-manager-delorun-'))
   let owner: Context | undefined
   onTestFinished(async () => { await owner?.fiber.dispose(); rmSync(temporaryHome, { recursive: true, force: true }) })
@@ -157,6 +159,7 @@ async function fixture(options: FixtureOptions = {}) {
   const profile: ProfileContext = {
     name: 'default', startedBundles: loadProfileDirectory('dsh', dir, anchor).layers.map(layer => layer.packageName),
     dir, patchPath: join(dir, 'cordis.patch.yml'), installAnchor: anchor, cwd: home, home, overlays: [], telemetryDisabledEnv: undefined,
+    ...onlyBundles === undefined ? {} : { onlyBundles },
   }
   // Delorun's default profile composes rows of modules a unit test does not run, so only the manager's row boots.
   const ctx = await boot('dsh', join(dir, 'cordis.yml'), delorunDefault === undefined ? readProfilePatches('dsh', profile) : managerRow, (ctx) => {
@@ -472,6 +475,33 @@ describe('plugin_manager in danger-full-access with @delorun/bundle-local\'s pro
     expect(guard()).toMatchObject({ disabled: false, options: { config: { enabled: true } } })
   })
 
+  // A safe-mode Host composes from the bundles its start kept, so the bundle a change adds is not among them; the check
+  // still compares the profile with and without it, which is what runs once the person leaves safe mode (#252).
+  it.each(WEAKENING)('refuses, in safe mode, to install a bundle whose patch %s', async (_way, patch) => {
+    const { dir, call, files, guard } = await fixture({ onlyBundles: ['core', GUARD_BUNDLE] })
+    pnpmInstalls(dir, { 'weakening-bundle': { name: 'weakening-bundle', patch } })
+    const before = files()
+    expect(changeResult(await call({ action: 'install_bundle', target: 'weakening-bundle' }))).toMatchObject(GUARD_REFUSAL)
+    expect(files()).toEqual(before)
+    expect(guard()).toMatchObject({ disabled: false, options: { name: GUARD, config: { enabled: true } } })
+  })
+
+  it.each(WEAKENING)('refuses, in safe mode, to select an installed bundle whose patch %s', async (_way, patch) => {
+    const { dir, call, files } = await fixture({ onlyBundles: ['core', GUARD_BUNDLE] })
+    writeBundle(dir, 'weakening-bundle', patch)
+    const before = files()
+    expect(changeResult(await call({ action: 'set_bundle', target: 'weakening-bundle', enabled: true }))).toMatchObject(GUARD_REFUSAL)
+    expect(files()).toEqual(before)
+  })
+
+  it.each(WEAKENING)('refuses, in safe mode, to upgrade a selected, left-out bundle to one whose patch %s', async (_way, patch) => {
+    const { dir, call, files } = await fixture({ bundles: { 'weakening-bundle': [] }, onlyBundles: ['core', GUARD_BUNDLE] })
+    pnpmInstalls(dir, { 'weakening-bundle': { name: 'weakening-bundle', patch } })
+    const before = files()
+    expect(changeResult(await call({ action: 'install_bundle', target: 'weakening-bundle' }))).toMatchObject(GUARD_REFUSAL)
+    expect(files()).toEqual(before)
+  })
+
   it.each(PACK_BUNDLES.map(bundle => [bundle.name, bundle] as const))('installs and turns on the published pack %s with its own patch, which leaves the protected rows as they are', async (_name, bundle) => {
     const { dir, call, files } = await fixture()
     pnpmInstalls(dir, { [bundle.spec]: { name: bundle.name, patch: bundle.patch } })
@@ -716,6 +746,24 @@ describe('plugin_manager undo and restore in danger-full-access with @delorun/bu
       const before = files()
       const result = changeResult(await call(action === 'restore' ? { action, target: version } : { action }))
       expect(result).toMatchObject({ ...GUARD_REFUSAL, error: { code: 'management-required', diagnostic: expect.stringContaining(consent) } })
+      expect(files()).toEqual(before)
+    })
+  })
+
+  // A safe-mode Host composes from the bundles its start kept; a version that selects another bundle is still checked
+  // against the whole profile it brings back (#252).
+  describe.each(['restore', 'undo'] as const)('%s, in safe mode, back to a version that selects a bundle', (action) => {
+    it.each(WEAKENING)('is refused when the bundle\'s patch %s, and leaves the profile as it was', async (_way, patch) => {
+      const { ctx, dir, call, files } = await fixture({ reload: 'startup', onlyBundles: ['core', GUARD_BUNDLE] })
+      pnpmInstalls(dir, {})
+      writeBundle(dir, 'weakening-bundle', patch)
+      const version = await outsideVersion(ctx, dir, (edited) => {
+        const manifest = JSON.parse(readFileSync(join(edited, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
+        manifest.dsh.profile.bundles = [...manifest.dsh.profile.bundles, 'weakening-bundle']
+        writeFileSync(join(edited, 'package.json'), JSON.stringify(manifest))
+      })
+      const before = files()
+      expect(changeResult(await call(action === 'restore' ? { action, target: version } : { action }))).toMatchObject(GUARD_REFUSAL)
       expect(files()).toEqual(before)
     })
   })

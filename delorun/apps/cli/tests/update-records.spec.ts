@@ -106,6 +106,8 @@ const DECLARATIONS: Readonly<Record<string, string | null>> = {
   'delorun.changes-migration': 'changes-migration',
   'delorun.changes-harness': 'changes-harness',
   'delorun.changes-notices': 'changes-notices',
+  // The record that a start's Host is loading, under run/<profile>/: no earlier release writes or reads it, and a later start ignores one older than the last boot record, so going back leaves nothing a start would judge.
+  'delorun.changes-booting': null,
   // The agent's plugin_manager actions with protection off: a file of its own that no earlier release reads, so going back to one reads nothing of it and still starts the profile.
   'delorun.changes-agent-log': null,
   // A cache of file digests that a start rebuilds when it cannot read it; never decides anything.

@@ -42,11 +42,16 @@
  * [entry point](./bin.ts) installs. Exit codes are {@link EXIT}'s. A command's module loads when its name is parsed, so
  * `--help` and `--version` import no command ({@link COMMANDS}), and the failure report's describers load only when a command fails.
  *
+ * A `--profile <name>` as the first argument, before the command word (`delorun --profile <name> <command>`, as the npm
+ * launcher passes it on when it was given there), selects the profile for that command as `DELORUN_PROFILE` does
+ * ({@link profileFirst}).
+ *
  * @module @delorun/cli
  */
+import { DELORUN_PROFILE_ENV } from '@delorun/contract-home-layout'
 import { CliError, EXIT } from './exit.ts'
 import { parseOptions, prepareHome, type CliCommand, type CommandContext, type CommandResult } from './command.ts'
-import { hasCliProfile, profileDirectory } from './profile.ts'
+import { hasCliProfile, profileDirectory, selectProfile } from './profile.ts'
 import { asksForHelp, commandHelp } from './help.ts'
 import { closestMatch } from './output.ts'
 import { pruneLogsAtStart } from './logs/startup.ts'
@@ -126,6 +131,38 @@ function helpFor(names: readonly string[], context: CommandContext): CommandResu
 }
 
 /**
+ * A `--profile <name>` or `--profile=<name>` as the first argument, followed by the command word, selects the profile for
+ * that command: the npm launcher passes `--profile` on where it was given, so `delorun --profile <name> <command>` reaches
+ * the runtime in that order, and the Host's release check runs `delorun verify` so. Only that one leading option is
+ * taken: a second `--profile`, or another option, before the command word leaves the list to the bare command, which
+ * refuses it.
+ * The name passes C1's rule as a `--profile` value, and reaches the command in `DELORUN_PROFILE` of its context, which
+ * every command reads when it was given no `--profile` of its own; a command's own `--profile` naming another profile is
+ * refused. Any other argument list, the bare `delorun --profile <name>` included, is returned unchanged.
+ * @param argv - the arguments after the script.
+ * @param context - the environment and output.
+ * @returns the arguments from the command word on and the context naming the profile, or both unchanged.
+ * @throws {CliError} with the usage code for a name C1's rule refuses, and for a command's `--profile` naming another profile.
+ */
+function profileFirst(argv: readonly string[], context: CommandContext): { readonly argv: readonly string[], readonly context: CommandContext } {
+  const [first = '', second] = argv
+  const inline = first.startsWith('--profile=')
+  if (first !== '--profile' && !inline) return { argv, context }
+  const name = inline ? first.slice('--profile='.length) : second
+  const commandAt = inline ? 1 : 2
+  const command = argv[commandAt]
+  if (name === undefined || command === undefined || command.startsWith('-')) return { argv, context }
+  const profile = selectProfile(name, {})
+  const rest = argv.slice(commandAt)
+  for (let at = 1; at < rest.length && rest[at] !== '--'; at++) {
+    const argument = rest[at]!
+    const own = argument === '--profile' ? rest[at + 1] : argument.startsWith('--profile=') ? argument.slice('--profile='.length) : undefined
+    if (own !== undefined && own !== profile) throw new CliError(EXIT.usage, `delorun: --profile ${JSON.stringify(profile)} before ${command} and --profile ${JSON.stringify(own)} after it name two profiles; give one.`)
+  }
+  return { argv: rest, context: { ...context, env: { ...context.env, [DELORUN_PROFILE_ENV]: profile } } }
+}
+
+/**
  * `delorun` with no command: setup on a home without the CLI profile, otherwise a start that opens the studio, detached or
  * in this terminal as {@link startChoice} decides.
  * @param args - the options.
@@ -162,8 +199,11 @@ export async function main(argv: readonly string[], context: CommandContext = {
   stdout: text => void process.stdout.write(text),
   stderr: text => void process.stderr.write(text),
 }): Promise<CommandResult> {
-  const [first, ...rest] = argv
+  // A refusal's remedies repeat the `--profile` the command line gave, wherever it gave it.
+  const given = argv
   try {
+    ({ argv, context } = profileFirst(argv, context))
+    const [first, ...rest] = argv
     if (first === '--help' || first === '-h' || (first === 'help' && rest.length === 0)) {
       context.stdout(usage(context.env))
       return EXIT.ok
@@ -187,7 +227,7 @@ export async function main(argv: readonly string[], context: CommandContext = {
     // Every failure reaches the person in the refusal format, redacted and without a stack: `delorun` keeps no log of
     // its own failures, so the message is all a person has.
     const { cliRefusal } = await import('./refusals.ts')
-    const refusal = cliRefusal(sandboxHomeFailure(error, context.env), argv)
+    const refusal = cliRefusal(sandboxHomeFailure(error, context.env), given)
     context.stderr(refusal.text)
     return refusal.exit
   }

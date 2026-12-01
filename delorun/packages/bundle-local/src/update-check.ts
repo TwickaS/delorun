@@ -2,10 +2,10 @@
  * The `delorun-update-check` row of `@delorun/bundle-local`: when the update check runs and where its notice is served
  * (design `delorun/docs/design/update-notice.md`). The row provides the `delorunUpdateCheck` service, to which `delorun`
  * attaches the check itself once the profile has booted: the row decides when, the CLI decides how. With a source
- * attached, the row checks at once when the last check is at least {@link Config.intervalHours} old; while the Host
- * runs it wakes hourly and checks again once the wall clock shows the interval has passed, or sooner after a failure,
- * and serves the notice to the studio over the Connection Fetch route
- * {@link UPDATE_NOTICE_PATH}.
+ * attached, the row checks at once when the last check is at least {@link Config.intervalHours} old, or, with
+ * {@link Config.checkHour} set, when no check has run since that hour last struck; while the Host runs it wakes hourly
+ * and checks again once the wall clock shows either has passed, or sooner after a failure, and serves the notice to the
+ * studio over the Connection Fetch route {@link UPDATE_NOTICE_PATH}.
  *
  * Every registration sits behind the C16 switch `update_check` ({@link Config.enabled}), off by default: off, the
  * plugin provides no service, registers no route and no check runs, which is the parity value, because stock DSH makes
@@ -56,6 +56,11 @@ export interface Config {
   readonly enabled: Volatile<boolean>
   /** How long after one check, successful or not, the next one runs, in hours. */
   readonly intervalHours: number
+  /**
+   * An hour of the day, 0 to 23 on the machine's clock, after which the first wake checks again when no check has run
+   * since that hour last struck, so a notice is fresh each morning. Unset, the default, only the interval decides.
+   */
+  readonly checkHour?: number
   /** How long one check may take in all, in seconds; a check that takes longer fails and shows nothing. */
   readonly timeoutSeconds: number
 }
@@ -64,6 +69,7 @@ export interface Config {
 export const Config = z.object({
   enabled: z.boolean().volatile().default(false),
   intervalHours: z.natural().min(1).max(MAX_INTERVAL_HOURS).default(UPDATE_CHECK_DEFAULTS.intervalHours),
+  checkHour: z.natural().max(23),
   timeoutSeconds: z.natural().min(1).max(120).default(UPDATE_CHECK_DEFAULTS.timeoutSeconds),
 })
 
@@ -122,9 +128,10 @@ export class UpdateCheckService extends Service {
   }
 
   /**
-   * Attach the check and start its schedule: one check at once when the last is at least the interval old; then an
-   * hourly wake that checks when the wall clock shows the interval has passed since the last check, or, after a failed
-   * check, one hour, two, four and so on up to the interval. Nothing waits for a check.
+   * Attach the check and start its schedule: one check at once when the last is at least the interval old, or older
+   * than the last stroke of the check hour when one is set; then an hourly wake that checks when the wall clock shows
+   * either has passed since the last check, or, after a failed check, one hour, two, four and so on up to the interval.
+   * Nothing waits for a check.
    * @param source - the check.
    * @returns the disposer, which stops the schedule and detaches the source; a check in flight is aborted and its result discarded.
    * @throws {Error} when a source is already attached; one Host runs one check.
@@ -144,7 +151,12 @@ export class UpdateCheckService extends Service {
     }
     // The wall clock decides, not the time this process slept through: a machine that slept past the interval checks
     // at its next wake. A failed check is tried again sooner, one hour, then two, four and so on, up to the interval.
-    const due = (): boolean => checked === undefined || Date.now() - checked >= (failures === 0 ? intervalMs : Math.min(intervalMs, HOUR_MS * 2 ** (failures - 1)))
+    // The check hour brings the next check forward to the first wake after that hour strikes; after a failure, the
+    // backoff alone decides, so a morning offline does not turn into a check every hour.
+    const hour = this.config.checkHour
+    const due = (): boolean => checked === undefined
+      || Date.now() - checked >= (failures === 0 ? intervalMs : Math.min(intervalMs, HOUR_MS * 2 ** (failures - 1)))
+      || (failures === 0 && hour !== undefined && checked < lastStruck(hour, Date.now()))
     const tick = async (first: boolean): Promise<void> => {
       try {
         if (first) note(await source.read())
@@ -210,6 +222,23 @@ export class UpdateCheckService extends Service {
   async notes(): Promise<UpdateNotes | undefined> {
     return this.source?.notes()
   }
+}
+
+/**
+ * When an hour of the day last struck on the machine's clock.
+ * @param hour - the hour, 0 to 23.
+ * @param now - the time, in milliseconds since the epoch.
+ * @returns the latest moment at or before `now` whose local time is `hour`:00, in milliseconds since the epoch.
+ */
+export function lastStruck(hour: number, now: number): number {
+  const at = new Date(now)
+  at.setHours(hour, 0, 0, 0)
+  // Earlier today's hour has not struck yet: the same hour yesterday. setDate keeps the local hour across a clock change.
+  if (at.getTime() > now) {
+    at.setDate(at.getDate() - 1)
+    at.setHours(hour, 0, 0, 0)
+  }
+  return at.getTime()
 }
 
 /** Admits a signed-in reach device to the channel route: it names the release host alone, no secret, and changes nothing. */

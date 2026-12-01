@@ -65,8 +65,8 @@ describe('the shipped dsh-doc skill', () => {
     const ctx = await loadRoot(repositorySkills, test)
     const repository = (await ctx.skills.list()).map(entry => entry.name)
     expect(repository).not.toContain('dsh-doc')
-    expect(repository).toEqual(expect.arrayContaining(['dsh-doc-writing', 'agent-experience']))
-    const wrapper = join(repositorySkills, 'agent-experience', 'SKILL.md')
+    expect(repository).toEqual(expect.arrayContaining(['write-docs', 'tool-design']))
+    const wrapper = join(repositorySkills, 'tool-design', 'SKILL.md')
     expect(lstatSync(wrapper).isFile()).toBe(true)
     const link = /\]\(([^)]+tool-design\.md)\)/u.exec(readFileSync(wrapper, 'utf8'))?.[1]
     expect(link && resolve(dirname(wrapper), link)).toBe(join(skill, 'references', 'tool-design.md'))

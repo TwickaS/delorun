@@ -50,7 +50,8 @@ export function safeModeStart(options: {
   const patchFiles = plan.skippedRows.length === 0 ? [] : [writeOverlay(options.home, options.profile, plan.skippedRows)]
   return {
     marker,
-    resolvedProfile: { ...options.resolvedProfile, profile: { ...options.resolvedProfile.profile, layers } },
+    // Every recomposition while this Host runs composes from the same bundles, so an edit or a reload never loads one left out.
+    resolvedProfile: { ...options.resolvedProfile, profile: { ...options.resolvedProfile.profile, layers }, onlyBundles: plan.bundles },
     patchFiles,
     skipped: plan.skipped,
     skippedRows: plan.skippedRows,

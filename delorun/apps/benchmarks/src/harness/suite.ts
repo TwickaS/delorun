@@ -5,11 +5,11 @@
  *
  * @module @delorun/benchmarks/harness/suite
  */
-import type { LocalChannel } from '../fixtures/channel.ts'
-import type { ClosureDirectory, DataFormatVariant } from '../fixtures/closure.ts'
-import type { MachineFacts } from './machine.ts'
+import type { LocalChannel } from '@delorun/shake/fixtures/channel'
+import type { ClosureDirectory, DataFormatVariant } from '@delorun/shake/fixtures/closure'
+import type { MachineFacts } from '@delorun/shake/harness/machine'
 import type { Scrubber, SuiteResult } from './result.ts'
-import type { BenchRoot } from './roots.ts'
+import type { BenchRoot } from '@delorun/shake/harness/roots'
 
 /** The options every suite reads. */
 export interface RunOptions {

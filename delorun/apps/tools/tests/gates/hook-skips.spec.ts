@@ -75,7 +75,7 @@ describe('gates:hook-skips', () => {
     expect(lines({
       'AGENTS.md': 'Never skip the pre-push hook with --no-verify.\n',
       'delorun/docs/guide/workflow.md': 'Never `--no-verify`.\n',
-      '.agents/skills/dsh-pre-push-checks/SKILL.md': 'Never --no-verify.\n',
+      '.agents/skills/make-a-change/SKILL.md': 'Never --no-verify.\n',
       'delorun/apps/tools/README.md': 'The tool never passes --no-verify.\n',
     })).toEqual([])
   })

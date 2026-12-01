@@ -3,11 +3,15 @@
  * installs and prints each step, an unreachable log warns and records, a later run starts without the network, and
  * every refusal before the install writes nothing. The release is the install path's own fixture.
  */
-import { execFileSync } from 'node:child_process'
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { once } from 'node:events'
+import { createRequire } from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { chmod, mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SYSTEM_PROCESS_TABLE } from '@delorun/home'
 import { parseRuntimeVersion, StorePaths, type LaunchCommand } from '@delorun/runtime-store'
 import { installedNext, main, parseCommandLine, stderrLogger, type LauncherContext } from '../src/bin.ts'
 import { platformOf } from '../src/platform.ts'
@@ -300,5 +304,198 @@ describe('what a first install says comes next', () => {
     expect(installedNext(parseCommandLine(['status']), '/none', 'default')).toBeUndefined()
     expect(installedNext(parseCommandLine(['--foreground']), '/none', 'default')).toBe('a few setup questions')
     expect(installedNext(parseCommandLine(['--', 'setup']), '/none', 'default')).toBe('a few setup questions')
+  })
+})
+
+describe('a running Delorun whose installed runtime changed on disk (#269)', () => {
+  // tsx as an import hook, so the stand-in's own process is the child and holds the lock.
+  const TSX = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href
+  const STAND_IN = fileURLToPath(new URL('fixtures/stand-in-home.ts', import.meta.url))
+  const children: ChildProcess[] = []
+  afterEach(() => {
+    for (const child of children.splice(0)) if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL')
+  })
+
+  /**
+   * Start a stand-in home process that holds the profile's home lock, and wait until it holds it. It runs as a home
+   * process of a composed tree of the release does, `<tree entry> start --foreground --profile default`, so the
+   * launcher's check of what the process runs confirms it: its entry is a link to the stand-in inside such a tree.
+   * @param home - the Delorun home.
+   * @returns the child and a promise of how it ended.
+   */
+  async function standInHome(home: string): Promise<{ readonly child: ChildProcess, readonly ended: Promise<[number | null, NodeJS.Signals | null]> }> {
+    const tree = join(home, 'changes', 'harness', VERSION, 'run', 'a'.repeat(64))
+    await mkdir(tree, { recursive: true })
+    const entry = join(tree, 'stand-in-home.ts')
+    await symlink(STAND_IN, entry).catch((error: unknown) => { if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) throw error })
+    const child = spawn(process.execPath, ['--import', TSX, entry, 'start', '--foreground', '--profile', 'default', join(home, 'run', 'default'), VERSION], { stdio: ['ignore', 'pipe', 'inherit'] })
+    children.push(child)
+    const ended = once(child, 'exit') as Promise<[number | null, NodeJS.Signals | null]>
+    await new Promise<void>((resolve, reject) => {
+      child.stdout!.on('data', (chunk: Buffer) => { if (chunk.toString().includes('held')) resolve() })
+      child.on('exit', code => reject(new Error(`the stand-in home process ended with ${String(code)} before it held the lock`)))
+    })
+    return { child, ended }
+  }
+
+  /**
+   * Install the release, then change one file of it, as a hand edit or a disk error would.
+   * @param world - the surroundings.
+   * @returns the changed file, relative to the runtime's directory.
+   */
+  async function changedRuntime(world: Surroundings): Promise<string> {
+    expect(await main([], world.context())).toBe(0)
+    const directory = new StorePaths(world.home, platformOf(process.platform, process.arch)).version(parseRuntimeVersion(VERSION)!)
+    const files = (await readdir(join(directory, 'app'), { recursive: true, withFileTypes: true })).filter(entry => entry.isFile())
+    const file = join(files[0]!.parentPath, files[0]!.name)
+    // The store installs its files read-only; a hand edit makes the file writable first.
+    await chmod(file, 0o644)
+    await writeFile(file, `${await readFile(file, 'utf8')}// changed\n`)
+    world.stdout.length = 0
+    world.stderr.length = 0
+    return file.slice(directory.length + 1)
+  }
+
+  it('answers status and doctor from the launcher, naming RUNTIME_CHANGED and the file, then stops the home process with delorun stop, running no release', async () => {
+    const world = await surroundings()
+    const file = await changedRuntime(world)
+    const { child, ended } = await standInHome(world.home)
+    const started = world.started.length
+
+    expect(await main(['status'], world.context())).toBe(0)
+    expect(world.stdout.join('')).toContain(`Delorun is running for the profile default: process ${String(child.pid)}, release ${VERSION}`)
+    expect(world.stderr.join('')).toContain('RUNTIME_CHANGED')
+    expect(world.stderr.join('')).toContain(file)
+
+    world.stdout.length = 0
+    expect(await main(['doctor'], world.context())).toBe(1)
+    expect(world.stdout.join('')).toContain('✗ The installed program: RUNTIME_CHANGED')
+    expect(world.stdout.join('')).toContain(file)
+    expect(world.stdout.join('')).toContain(`process ${String(child.pid)}`)
+
+    world.stdout.length = 0
+    expect(await main(['stop'], world.context())).toBe(0)
+    expect(await ended).toEqual([0, null])
+    expect(world.stdout.join('')).toContain(`Delorun stopped for the profile default (process ${String(child.pid)}).`)
+
+    world.stdout.length = 0
+    expect(await main(['stop'], world.context())).toBe(0)
+    expect(world.stdout.join('')).toBe('Delorun isn\'t running for the profile default.\n')
+    expect(world.started).toHaveLength(started)
+  })
+
+  it('sends no signal to an unrelated live process that a rewritten lock record names', async () => {
+    const world = await surroundings()
+    await changedRuntime(world)
+    const { child: home } = await standInHome(world.home)
+    // A process the person runs that has nothing to do with Delorun.
+    const unrelated = spawn('sleep', ['60'], { stdio: 'ignore' })
+    children.push(unrelated)
+    await once(unrelated, 'spawn')
+    const lockFile = join(world.home, 'run', 'default', 'home.lock')
+    const record = JSON.parse(await readFile(lockFile, 'utf8')) as Record<string, unknown>
+    const { processStart: _start, ...withoutStart } = record
+    const trueStart = SYSTEM_PROCESS_TABLE.start(unrelated.pid!)
+    expect(trueStart).toBeDefined()
+    const cases: [string, Record<string, unknown>, number, string][] = [
+      // Fable's review P1: the record carries the unrelated process's pid and its true start identity, read from
+      // /proc/<pid>/stat as anyone can. It passes checkHolder; what the process runs does not pass.
+      ['its true start identity', { ...record, pid: unrelated.pid, processStart: trueStart }, 1, 'HOLDER_UNCONFIRMED'],
+      // The changed runtime rewrote the pid and kept its own start identity: the live process's differs, so the
+      // recorded holder counts as exited.
+      ['another start identity', { ...record, pid: unrelated.pid }, 0, 'Delorun isn\'t running for the profile default.'],
+      ['no start identity', { ...withoutStart, pid: unrelated.pid }, 1, 'HOLDER_UNCONFIRMED'],
+      ['another pid namespace', { ...record, pid: unrelated.pid, pidNamespace: 'pid:[1]' }, 1, 'HOLDER_UNCONFIRMED'],
+    ]
+    for (const [name, rewritten, status, text] of cases) {
+      await writeFile(lockFile, `${JSON.stringify(rewritten)}\n`)
+      for (const args of [['stop'], ['stop', '--now']]) {
+        world.stdout.length = 0
+        world.stderr.length = 0
+        expect(await main(args, world.context()), `${args.join(' ')}: ${name}`).toBe(status)
+        expect(`${world.stdout.join('')}${world.stderr.join('')}`, name).toContain(text)
+        expect([unrelated.exitCode, unrelated.signalCode], name).toEqual([null, null])
+        expect([home.exitCode, home.signalCode], name).toEqual([null, null])
+      }
+    }
+    // And repair, after a yes: it refuses before asking and sends no signal.
+    await writeFile(lockFile, `${JSON.stringify(cases[0]![1])}\n`)
+    const asked: string[] = []
+    world.stderr.length = 0
+    expect(await main(['repair'], world.context({ confirm: (question) => { asked.push(question); return Promise.resolve(true) } }))).toBe(1)
+    expect(world.stderr.join('')).toContain('HOME_RUNNING')
+    expect(asked).toEqual([])
+    expect([unrelated.exitCode, unrelated.signalCode]).toEqual([null, null])
+    expect([home.exitCode, home.signalCode]).toEqual([null, null])
+  })
+
+  it('sends no signal to a person\'s tail of a release file that a rewritten lock record names with its true start', async () => {
+    const world = await surroundings()
+    const file = await changedRuntime(world)
+    const { child: home } = await standInHome(world.home)
+    const release = new StorePaths(world.home, platformOf(process.platform, process.arch)).version(parseRuntimeVersion(VERSION)!)
+    // Its arguments name a file of the release; the executable the kernel runs is tail.
+    const tail = spawn('tail', ['-f', join(release, file)], { stdio: 'ignore' })
+    children.push(tail)
+    await once(tail, 'spawn')
+    const lockFile = join(world.home, 'run', 'default', 'home.lock')
+    const record = JSON.parse(await readFile(lockFile, 'utf8')) as Record<string, unknown>
+    await writeFile(lockFile, `${JSON.stringify({ ...record, pid: tail.pid, processStart: SYSTEM_PROCESS_TABLE.start(tail.pid!) })}\n`)
+    for (const args of [['stop'], ['stop', '--now']]) {
+      world.stderr.length = 0
+      expect(await main(args, world.context()), args.join(' ')).toBe(1)
+      expect(world.stderr.join('')).toContain('HOLDER_UNCONFIRMED')
+      expect([tail.exitCode, tail.signalCode]).toEqual([null, null])
+      expect([home.exitCode, home.signalCode]).toEqual([null, null])
+    }
+  })
+
+  it('redacts what status, logs and doctor print, and prints no start token or socket path', async () => {
+    const world = await surroundings()
+    await changedRuntime(world)
+    await standInHome(world.home)
+    const run = join(world.home, 'run', 'default')
+    await writeFile(join(run, 'start-token'), 'a-start-token-value-0123456789', { mode: 0o600 })
+    const logs = join(world.home, 'logs', 'home-default')
+    await mkdir(logs, { recursive: true, mode: 0o700 })
+    await writeFile(join(logs, 'home.log'), [
+      'a line the Host wrote: Authorization: Bearer abcdefghijklmnop0123456789',
+      'a token in a line: ghp_0123456789abcdefghijklmnopqrstuvwxyzAB',
+      `the update channel listens on ${join(run, 'update.sock')}`,
+      'an escape \u001b]0;title\u0007 in a line',
+      '',
+    ].join('\n'), { mode: 0o600 })
+    const printed: Record<string, string> = {}
+    for (const command of ['status', 'logs', 'doctor']) {
+      world.stdout.length = 0
+      world.stderr.length = 0
+      await main([command], world.context())
+      printed[command] = `${world.stdout.join('')}${world.stderr.join('')}`
+    }
+    expect(printed.logs).toContain('a line the Host wrote')
+    expect(printed.logs).toContain('[redacted')
+    expect(printed.logs).toContain('the update channel listens on [socket path]')
+    for (const [command, text] of Object.entries(printed)) {
+      expect(text, command).not.toContain('abcdefghijklmnop0123456789')
+      expect(text, command).not.toContain('ghp_0123456789abcdefghijklmnopqrstuvwxyzAB')
+      expect(text, command).not.toContain('\u001b')
+      expect(text, command).not.toContain('a-start-token-value')
+      expect(text, command).not.toContain('start-token')
+      expect(text, command).not.toContain('.sock')
+    }
+    for (const command of ['status', 'doctor']) expect(printed[command], command).not.toContain(run)
+  })
+
+  it('lets delorun repair stop the running home process after the person agrees, and go on', async () => {
+    const world = await surroundings()
+    await changedRuntime(world)
+    const { child, ended } = await standInHome(world.home)
+    const asked: string[] = []
+    const status = await main(['repair'], world.context({ confirm: (question) => { asked.push(question); return Promise.resolve(true) } }))
+    expect(asked[0]).toBe(`Delorun is running for the profile default (process ${String(child.pid)}). The repair replaces the program it runs, so it stops first, and running chats end without being waited for. Stop it and repair? [y/N]`)
+    expect(await ended).toEqual([0, null])
+    expect(world.stdout.join('')).toContain(`Stopped Delorun for the profile default (process ${String(child.pid)}).`)
+    expect(world.stderr.join('')).not.toContain('HOME_RUNNING')
+    expect(status).toBe(0)
   })
 })

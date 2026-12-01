@@ -11,12 +11,13 @@ const mocked = vi.hoisted(() => ({ parse: vi.fn(), workbook: vi.fn((_props: unkn
 vi.mock('../src/client/excel/parse.ts', () => ({ parseExcel: mocked.parse }))
 vi.mock('@fortune-sheet/react', () => ({ Workbook: mocked.workbook }))
 import { ExcelBody } from '../src/client/excel/excel.tsx'
+import { Button } from '@delorun/brand'
 import { LazyExcelBody } from '../src/client/excel/LazyExcelBody.tsx'
 import { LoadingIndicator } from '../src/client/LoadingIndicator.tsx'
 
 const props = {
   content: { kind: 'bytes', data: new Uint8Array([1]) }, limits: Config({}).excel, t: makeTranslate(en),
-  resourceAddress: 'dsh-resource://file/session/s1/book.xlsx', workerScriptUrl: (url: string) => url,
+  resourceAddress: 'dsh-resource://file/session/s1/book.xlsx', workerScriptUrl: (url: string) => url, Button,
 } as ExcelBodyProps
 const loadedProps = { ...props, format: 'xlsx', loading: <LoadingIndicator label={en.loading} /> } satisfies LoadedExcelBodyProps
 const value = { sheets: [{ name: 'Budget', celldata: [] }], missingResults: 0, unsupportedFeatures: [] }

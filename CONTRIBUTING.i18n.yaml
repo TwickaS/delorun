@@ -6,11 +6,11 @@
   en: ef830ca74dc437d7
   zh: 8eaa77e2b598cb7b
 /contributing/ways-to-contribute:
-  en: 517eeed4f1741019
-  zh: d496a2d751607f81
+  en: 1d26b79c51c30d27
+  zh: 87b0bd31fb2c05aa
 /contributing/before-you-open-a-pull-request:
-  en: 0358768226d9df06
-  zh: 048b80e081714a62
+  en: c4658e77a1a7b9a0
+  zh: 833946f7a76ac7ba
 /contributing/the-vouch-list:
   en: af639026390f7873
   zh: ea22963c18552b13
@@ -21,23 +21,20 @@
   en: ed032b43afd7822d
   zh: 7c68f802c0c0e755
 /contributing/tasks-for-agents:
-  en: c0e00160212a9f1b
-  zh: abeaa0f510fd4ed9
-/contributing/pull-requests-written-with-an-ai-agent:
-  en: 1b44da1939a5bfcc
-  zh: 2e3f7a90dcb81939
+  en: 5833f8599f30a0f3
+  zh: 47fb6637bed08641
+/contributing/ai-written-code:
+  en: 4f424a991735c6f0
+  zh: 51a2ffae8eb1cab6
 /contributing/licence-and-sign-off:
   en: f0a2c7cfe6a13623
   zh: fc568ec29a175097
 /contributing/commits-and-changelog:
-  en: b2d4c387c6c643e5
-  zh: 9eff0545f06d1451
-/contributing/divergence-from-upstream:
-  en: e24ff26548023d46
-  zh: 7c3f172727304e33
-/contributing/compatibility-with-stock:
-  en: 424a57a89059dc7e
-  zh: 4a84581a2fe09e6c
+  en: aa798ab69bf729d9
+  zh: 15af7799636a0e37
+/contributing/plugins-and-upstream:
+  en: 1b5f8382831bfaca
+  zh: b70e39eb2556f5e5
 /contributing/run-the-checks:
   en: a034da91709e92a9
   zh: e8e88519cc10660d
@@ -45,8 +42,8 @@
   en: 6cb37c8fff6321d7
   zh: 6bcb01a8a7618a24
 /contributing/pull-requests:
-  en: 5961e5a40e4c1f6a
-  zh: 9ae52baf3536c7b2
+  en: 5a567cd3e2c89298
+  zh: 465fd52b5e2c94e3
 /contributing/trademarks:
   en: eabe5783bdb4151e
   zh: dced44a0aedda581

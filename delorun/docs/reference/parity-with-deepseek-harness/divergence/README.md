@@ -19,7 +19,7 @@ Delorun changes some files of upstream DeepSeek Harness. The divergence ledger a
 
 ## The ledger
 
-The ledger is [`delorun/upstream-patches.json`](../../../../upstream-patches.json), described by its [schema](../../../../upstream-patches.schema.json). Every file outside Delorun's own trees that differs from the upstream commit it pins is either an entry under `patches` or covered by a path rule under `rules`. Delorun's own trees are `delorun/`, the `.agents/skills/delorun-*/` skills and the `.agents/notes/**/*-delorun-*` notes. Those files are Delorun's, not upstream edits, so the ledger does not account for them.
+The ledger is [`delorun/upstream-patches.json`](../../../../upstream-patches.json), described by its [schema](../../../../upstream-patches.schema.json). Every file outside Delorun's own trees that differs from the upstream commit it pins is either an entry under `patches` or covered by a path rule under `rules`. Delorun's own trees are `delorun/`, the `.agents/skills/` skills, the `.agents/roles/` role cards, the `.agents/tools/` tool pages and the `.agents/notes/**/*-delorun-*` notes. Those files are Delorun's, not upstream edits, so the ledger does not account for them.
 
 An entry names one upstream file with its class and the reason for the change, whatever its number of hunks. Every differing upstream source file is an entry, and so is every file whose change moves a gate. A path rule covers a group of files that are not upstream source, such as specs, translations and documentation, with one reason. When upstream absorbs a change, its entry moves to `retired`, which names the upstream commit that absorbed it and the hunks it had. The retired entry stays in the ledger and is credited in the [divergence budget](#divergence-budget).
 
@@ -51,7 +51,7 @@ Each `delorun-feature` and `generic-fix` entry names one feature by a kebab-case
 | `code-refusal-switch` | The loader's `refuseCode` option and the boot's forwarding of it | a switch, off; no Delorun composition turns it on |
 | `settings-by-chat` | The config editor's `edited` event (C4) and its `before-save` hook (C1) | shipped `cli`, which refuses a value for a secret-role field |
 | `container-denial-marker` | The sandbox, shell and PTC fields that mark a denial by the environment | shipped confinement, behind a C16 switch |
-| `contributor-templates` | The PR description skill's English text, the template's sections and a Receipt of models by role, in place of upstream's AI-DECLARATION block | the repository's pull request template |
+| `contributor-templates` | Links to the agent skills Delorun pruned and renamed, and the scripts that read the documentation templates by path | the repository's contributor documentation and checks |
 | `custom-chat-display` | The Custom work-details mode and the presentation policy the chat renderers read | the studio lane |
 | `default-workspace-directory` | The operator-named path of the first-use Workspace | shipped `bundle-local` and `cli` (`delorun start`), behind a C16 switch |
 | `delorun-launcher` | `runCli` takes its arguments from the launcher, and the CLI's argument parser and plugin command are built as entries a launcher imports | shipped `cli` |

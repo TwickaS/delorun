@@ -34,7 +34,7 @@ Delorun 是一个构建在 DeepSeek Harness 之上的开源编程智能体 studi
 
 ### 以 Web 为先，手机也能用
 
-整个 studio 就是一个网页，因此凡是有浏览器的地方它都能用。[studio](../reference/glossary.zh.md#studio) 运行在你自己的电脑上，并在任何浏览器中打开。Windows 桌面应用（同一个 studio 放在它自己的窗口里）处于预览阶段，尚未发布（见[路线图](roadmap.zh.md#next)）。在手机上不需要下载任何应用：在手机的浏览器中打开 studio 的地址，或选择 **Add to Home screen** 把它安装下来。手机通过你自己的 Tailscale 网络访问你的电脑，中间没有 Delorun 的服务，前提是你在电脑上批准它（见[从手机访问 studio](everyday-use/reach.zh.md)）。那里的 studio 是同一个，不过有少数步骤（例如批准一台新设备）仍然只能在你的电脑上完成（见[手机能做什么、不能做什么](everyday-use/reach.zh.md#what-an-approved-phone-can-and-cannot-do)）。
+整个 studio 就是一个网页，因此凡是有浏览器的地方它都能用。[studio](../reference/glossary.zh.md#studio) 运行在你自己的电脑上，并在任何浏览器中打开。Windows 桌面应用（同一个 studio 放在它自己的窗口里）处于预览阶段，尚未发布（见[路线图](roadmap.zh.md#the-stages-to-10)）。在手机上不需要下载任何应用：在手机的浏览器中打开 studio 的地址，或选择 **Add to Home screen** 把它安装下来。手机通过你自己的 Tailscale 网络访问你的电脑，中间没有 Delorun 的服务，前提是你在电脑上批准它（见[从手机访问 studio](everyday-use/reach.zh.md)）。那里的 studio 是同一个，不过有少数步骤（例如批准一台新设备）仍然只能在你的电脑上完成（见[手机能做什么、不能做什么](everyday-use/reach.zh.md#what-an-approved-phone-can-and-cannot-do)）。
 
 ![一条长凳上的三条轨道，每条都把一个密封舱从手机运到电脑：一条径直穿过一个柜台，一条停在读头下方的站点里，一条穿过一条封闭的隧道。](pictures/reach-paths.svg)
 
@@ -42,7 +42,7 @@ Delorun 是一个构建在 DeepSeek Harness 之上的开源编程智能体 studi
 
 1. **今天的 Delorun。** 密封舱经由你自己的 Tailscale 网络径直抵达你的电脑，轨道上没有 Delorun 的服务。Tailscale 是轨道旁的柜台：它能看到设备名称、地址和连接时间（见[Tailscale 能看到什么](everyday-use/reach.zh.md#what-tailscale-sees)）。
 2. **中间有一个托管服务。** 有些工具让手机经过其厂商运营的服务。该服务能看到什么取决于该服务，所以请阅读它自己的页面。
-3. **计划中的 Delorun 中继。** 为了在没有 Tailscale 的情况下实现远程访问，中继被设计成一条封闭的隧道，转发它无法读取的加密流量。它尚未构建；[路线图](roadmap.zh.md#next)说明了它的进展。
+3. **Delorun 中继，1.0 之后再决定。** 为了在没有 Tailscale 的情况下实现远程访问，由 Delorun 运营的中继会是一条封闭的隧道，转发它无法读取的加密流量。它尚未构建，Delorun 是否运营中继将在 1.0 之后决定（见[路线图](roadmap.zh.md#after-10)）。
 
 <a id="asks-first-keeps-a-way-back"></a>
 
@@ -76,7 +76,7 @@ Delorun 运行在你已经付费或自行托管的模型上，不销售自己的
 
 harness 没有需要绕开的固定内核：Delorun 中的一切都是[插件](../reference/glossary.zh.md#plugin)，你甚至可以编辑 harness 本身，因此没有任何东西限制你可以更改什么。这留下两条让它成为你自己的途径，你可以把它们混用。
 
-**使用别人做好的东西。** 为 DeepSeek Harness 编写的插件可以用一条命令安装到 Delorun 上，来自 npm、git 仓库或一个文件夹（见[安装它](plugin-guides/plugins.zh.md#install-it)）。人们已经在编程工具之外做了很多：[dsh-layerfs](https://github.com/Ephemeral-AI-Lab/dsh-layerfs) 是 LayerFS 的插件包，[dsh-context](https://github.com/bowenliang123/dsh-context) 让你洞察 chat 的上下文，[billion-context](https://github.com/ranxianglei/billion-context) 为运行一个月的会话压缩上下文，[dsh-im](https://github.com/xmanrui/dsh-im) 在九个通道上连接消息机器人，而 [dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine) 在 studio 背后放上动态壁纸。它们的作者是为 DeepSeek Harness 做的这些，Delorun 没有测试过它们。插件市场（一个带有 “tested with Delorun X” 徽章的社区插件索引）是[路线图](roadmap.zh.md#later)上的一个计划方向，尚未构建。
+**使用别人做好的东西。** 为 DeepSeek Harness 编写的插件可以用一条命令安装到 Delorun 上，来自 npm、git 仓库或一个文件夹（见[安装它](plugin-guides/plugins.zh.md#install-it)）。人们已经在编程工具之外做了很多：[dsh-layerfs](https://github.com/Ephemeral-AI-Lab/dsh-layerfs) 是 LayerFS 的插件包，[dsh-context](https://github.com/bowenliang123/dsh-context) 让你洞察 chat 的上下文，[billion-context](https://github.com/ranxianglei/billion-context) 为运行一个月的会话压缩上下文，[dsh-im](https://github.com/xmanrui/dsh-im) 在九个通道上连接消息机器人，而 [dsh-wallpaper-engine](https://github.com/elysia395/dsh-wallpaper-engine) 在 studio 背后放上动态壁纸。它们的作者是为 DeepSeek Harness 做的这些，Delorun 没有测试过它们。插件索引是[路线图](roadmap.zh.md#the-stages-to-10)上通往 1.0 的某个阶段的一部分，尚未构建。
 
 **做你自己的。** 向 chat 要一个插件，或用 `delorun plugin new` 开始一个（见[你的第一个插件](plugin-guides/first-plugin.zh.md)）。下面每个想法都是你写的插件，建立在今天已经存在的扩展点上：
 

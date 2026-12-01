@@ -20,6 +20,7 @@ import type { DelorunLogger } from '@delorun/logs'
 import type { StartCheckResult } from '@delorun/release-verify/start'
 import { RuntimeStoreError, START_CHECK_SCHEMA, startCheckHandoffText, SUPPORTED, type ChannelRelease, type InstallRequest, type LaunchCommand, type LaunchPlan, type LaunchRequest, type RetentionResult, type RuntimeChannel, type RuntimePointers, type StartCheckSummary, type VerifiedRuntime } from '@delorun/runtime-store'
 import type { LauncherProgress } from './progress.ts'
+import { offlineCommand, runOfflineCommand, SYSTEM_HOME_PROCESS_SIGNALS, type HomeProcessSignals } from './offline-commands.ts'
 import { checkRepairRecord, REPAIR_RECORD_FILE, staleRepairText } from './repair-record.ts'
 import { LAUNCHER_EXIT, refusalFor, renderLauncherRefusal, type RemedyContext } from './refusals.ts'
 
@@ -156,6 +157,11 @@ export interface LauncherOptions {
    * without hashing again, and the clock the record's time comes from.
    */
   readonly identity: LauncherIdentity
+  /**
+   * The processes, signals, lock reader and clock the commands the launcher answers itself use when `current` fails its
+   * start check (see `offline-commands.ts`); this machine's by default.
+   */
+  readonly signals?: HomeProcessSignals
 }
 
 /**
@@ -293,6 +299,13 @@ async function startOrInstall(options: LauncherOptions): Promise<number> {
   } catch (error) {
     if (error instanceof RuntimeStoreError && error.code === 'RUNTIME_CHANGED') {
       const rollback = await previousRollback(options)
+      // `stop`, `status`, `logs` and `doctor` must not need the release that failed (#269): the launcher answers them
+      // from the home process's own records and runs no release.
+      const offline = offlineCommand(options.args, options.passedThrough)
+      if (offline !== undefined) {
+        const current = rollback?.current ?? (await options.store.pointers().catch(() => undefined))?.current
+        return await runOfflineCommand({ command: offline, home: options.home, profile: options.profile, error, current, previous: rollback?.previous, output: options.output, signals: options.signals ?? SYSTEM_HOME_PROCESS_SIGNALS })
+      }
       if (rollback === undefined) throw error
       // Any other command would run on `previous` as a rollback the person did not ask for, so it runs nothing.
       if (!mayStartPrevious(options.args, options.passedThrough)) {

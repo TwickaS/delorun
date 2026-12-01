@@ -5,6 +5,7 @@ import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { binaryDocumentPath, DocumentPreviewRegistry } from '../src/client/document/registry.ts'
 import { Config } from '../src/config.ts'
 import { apply } from '../src/client/excel/index.ts'
+import { Button } from '@delorun/brand'
 import { LazyExcelBody } from '../src/client/excel/LazyExcelBody.tsx'
 import { en, ja, zh, es, fr, de, ru, pt } from '../src/client/excel/locales.ts'
 
@@ -36,7 +37,7 @@ it('registers complete binary reads and removes the slot and locale on disposal'
     expect(options.inject).toBeTypeOf('function')
     // The main bundle supplies the Worker-URL helper through the inject face, so the lazy chunk
     // carries no sibling-chunk import, which the client module loader cannot answer.
-    expect(options.inject()).toEqual({ limits, workerScriptUrl: expect.any(Function) as never })
+    expect(options.inject()).toEqual({ limits, workerScriptUrl: expect.any(Function) as never, Button })
   } finally { await fiber.dispose() }
   expect(registry.getSnapshot()).toEqual([])
   expect(removeLocale).toHaveBeenCalledOnce()
