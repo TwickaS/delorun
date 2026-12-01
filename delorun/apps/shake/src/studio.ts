@@ -137,7 +137,8 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
       return JSON.stringify(await client.call('session/events', { address: { kind: 'session', sessionId } }))
     },
     async rows() {
-      return inventoryRows(await client.call('pluginInventory/list', {}, '_request'))
+      // The gateway refuses any argument field: the method is declared with no parameter.
+      return inventoryRows(await client.call('pluginInventory/list', {}, null))
     },
   }
   return {
