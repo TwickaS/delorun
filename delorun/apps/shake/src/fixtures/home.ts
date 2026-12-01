@@ -53,10 +53,11 @@ export function delorunRequest(home: InstalledHome, args: readonly string[], tim
  * @param home - the home.
  * @param args - the arguments.
  * @param timeoutMs - the deadline.
+ * @param env - variables set over the home's environment, such as a `PATH` that leads somewhere else first.
  * @returns how it finished.
  */
-export async function delorun(home: InstalledHome, args: readonly string[], timeoutMs = 300_000): Promise<Finished> {
-  return run(delorunRequest(home, args, timeoutMs))
+export async function delorun(home: InstalledHome, args: readonly string[], timeoutMs = 300_000, env: Readonly<Record<string, string>> = {}): Promise<Finished> {
+  return run(delorunRequest(home, args, timeoutMs, { env: { ...delorunEnvironment(home.root), ...env } }))
 }
 
 /**

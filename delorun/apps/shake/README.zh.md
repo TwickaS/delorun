@@ -24,7 +24,7 @@
 
 - `restart-keeps-chats`（pr、nightly）：两个已有回答的 chat 在 `delorun stop` 和 `delorun start` 之后依然保留，带着历史被列出，其中一个可以继续。
 - `install-trust`（nightly）：发布日志静默时，全新安装会发出警告并把该发布记录为未检查；日志与发布矛盾时，安装被拒绝，什么都不安装。签名后归档被改动过的发布在全新安装和更新时都被拒绝，运行时保持不变。`delorun verify` 先通过，然后指出一个被原地改动的运行时文件。
-- `plugins-survive`（nightly）：从文件添加的两个插件（其中一个随后又被关闭）、被关闭的一个自带预设、主题、用户自己的预设和一个技能，在一次重启及下一次重启之后都能加载；再次移除的插件在重启后消失，其余保持不变。
+- `plugins-survive`（nightly）：从文件添加的两个插件（其中一个随后又被关闭）、被关闭的一个自带预设、主题和用户自己的预设，在一次重启及下一次重启之后都能加载，一个技能文件保持不变；再次移除的插件在重启后消失，其余保持不变。`delorun plugin` 运行时 `PATH` 最前面是一个拒绝运行的 `pnpm`，因此只有使用其发布自带的 pnpm 才能通过。
 
 `plugins-survive` 从文件添加的 fixture 包位于 `scenarios/fixtures`：`engines-plugin`，其 engines 范围只允许在本发布上运行；以及 `extra-bundle`，即用户关闭的那个 bundle。
 

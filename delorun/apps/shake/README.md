@@ -22,7 +22,7 @@ A scenario is a module in `scenarios/` and a line in `scenarios/index.ts`. It de
 
 - `restart-keeps-chats` (pr, nightly): two chats with answers survive `delorun stop` and `delorun start`, are listed with their history, and one continues.
 - `install-trust` (nightly): with the release log silent a fresh install warns and records the release unchecked, and with the log contradicting it the install is refused and nothing is installed. A release whose archive was changed after signing is refused on a fresh install and on update, with the runtimes unchanged. `delorun verify` passes, then names a runtime file changed in place.
-- `plugins-survive` (nightly): two plugins added from files, one of them turned off again, a shipped preset turned off, the theme, a preset of the person's own and a skill all load after a restart and the next one; a plugin removed again is gone after a restart, and the rest stays.
+- `plugins-survive` (nightly): two plugins added from files, one of them turned off again, a shipped preset turned off, the theme and a preset of the person's own all load after a restart and the next one, and a skill file stays; a plugin removed again is gone after a restart, and the rest stays. `delorun plugin` runs with a refusing `pnpm` first on its `PATH`, so it passes only with the one its release carries.
 
 The fixture packages `plugins-survive` adds from files are in `scenarios/fixtures`: `engines-plugin`, whose engines range runs on this release only, and `extra-bundle`, the bundle the person turns off.
 
