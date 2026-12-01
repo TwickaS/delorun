@@ -75,14 +75,14 @@ async function activeRow(studio: ShakeStudio, after: string): Promise<PluginRow>
   let unanswered: unknown
   for (;;) {
     try {
-      row = (await studio.plugins()).find(({ moduleName }) => moduleName === PLUGIN.name)
+      row = (await studio.rows()).find(({ moduleName }) => moduleName === PLUGIN.name)
       unanswered = undefined
     } catch (error) {
       // A Host that has just started may not answer yet; the deadline decides.
       unanswered = error
     }
-    if (row?.phase === 'active') return row
-    assert.notEqual(row?.phase, 'failed', `the plugin's row failed to start: ${String(row?.diagnostic)}`)
+    if (row?.fiberPhase === 'active') return row
+    assert.notEqual(row?.fiberPhase, 'failed', `the plugin's row failed to start: ${String(row?.diagnostic)}`)
     if (Date.now() >= deadline) break
     await new Promise(resolve => setTimeout(resolve, ACTIVATION_POLL_MS))
   }

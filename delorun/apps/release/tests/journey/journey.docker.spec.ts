@@ -49,6 +49,8 @@ const PROFILE = `${HOME}/profiles/default`
 
 /** One step's limit; a step that starts the Host several times needs minutes. */
 const STEP = 1_800_000
+/** The fixture packages' folder, relative to this file: they moved to the shake scenarios that fold steps 3 and 3a in. */
+const SHAKE_FIXTURES = '../../../shake/scenarios/fixtures'
 
 /** The fixture plugin's package name. */
 const FIXTURE = 'delorun-journey-engines-fixture'
@@ -334,8 +336,9 @@ describe.runIf(SELECTED)('the journey of an installed release', () => {
     const built = await timed('build the launcher', () => launcher(trust, scratch, channelServer.origin, log.origin))
     const launcherFile = join(shared, 'delorun-launcher.tgz')
     await writeFile(launcherFile, await readFile(built.tarball))
-    const fixtureFile = await packFixture(fileURLToPath(new URL('fixtures/engines-plugin', import.meta.url)), shared)
-    const extraFile = await packFixture(fileURLToPath(new URL('fixtures/extra-bundle', import.meta.url)), shared)
+    // The fixture packages live with the shake scenarios that replace these steps (#317); the journey reads them there until it is deleted.
+    const fixtureFile = await packFixture(fileURLToPath(new URL(`${SHAKE_FIXTURES}/engines-plugin`, import.meta.url)), shared)
+    const extraFile = await packFixture(fileURLToPath(new URL(`${SHAKE_FIXTURES}/extra-bundle`, import.meta.url)), shared)
     await writeFile(join(shared, 'answers.json'), `${JSON.stringify({
       schemaVersion: 2,
       modelProvider: { id: 'deepseek-official', credential: { source: 'environment', name: 'DEEPSEEK_API_KEY' } },

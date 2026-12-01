@@ -1,6 +1,6 @@
 /**
  * The local release channel of one benchmark run: throwaway keys and a root over them, the release tooling's stand-in
- * release log served on loopback, one loopback origin that serves whichever channel directory a suite selects, the
+ * release log served on loopback (the journey's, which a scenario switches to silent or contradicting), one loopback origin that serves whichever channel directory a suite selects, the
  * launcher built for that origin and that log (`build.ts`), and the signing of releases into channel directories with
  * `local-release.ts`. The keys, the root and the log live only as long as the run; nothing is published.
  *
@@ -8,7 +8,8 @@
  */
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { keyFile, serveChannel, serveLog, trust, type CleanupScope } from '@delorun/release/tests/local/support'
+import { serveJourneyLog, type LogMode } from '@delorun/release/tests/journey/servers'
+import { keyFile, serveChannel, trust, type CleanupScope } from '@delorun/release/tests/local/support'
 import { expectSuccess, run } from '../harness/processes.ts'
 import type { ClosureDirectory } from './closure.ts'
 
@@ -34,6 +35,18 @@ export interface LocalChannel {
    * @param directory - the directory {@link LocalChannel.publish} returned.
    */
   serve(directory: string): void
+  /**
+   * The channel directory served now.
+   * @returns the directory {@link LocalChannel.serve} last selected.
+   */
+  serving(): string
+  /**
+   * How the log answers the launcher's reads from now on: `agree` as the log the releases were submitted to, `silent`
+   * as an unreachable log, `contradict` as a fork signed with the same key that never held the releases. Signing always
+   * reaches the agreeing log.
+   * @param mode - the mode.
+   */
+  logMode(mode: LogMode): void
 }
 
 /** Where the harness's own tools are. */
@@ -67,7 +80,8 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
   const { repository, directory, scope } = tools
   mkdirSync(directory, { recursive: true })
   const trusted = trust()
-  const log = await serveLog(scope, trusted)
+  const log = await serveJourneyLog(trusted)
+  scope.onTestFinished(() => log.close())
   let served = join(directory, 'nothing-served')
   const origin = await serveChannel(scope, () => served)
   const rootPath = join(directory, 'root.json')
@@ -90,6 +104,10 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
     },
     serve(channelDirectory) {
       served = channelDirectory
+    },
+    serving: () => served,
+    logMode(mode) {
+      log.mode = mode
     },
   }
 
