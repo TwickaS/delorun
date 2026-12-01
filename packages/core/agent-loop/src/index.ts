@@ -233,17 +233,27 @@ export interface ConfiguredAgentIdentities extends Readonly<Record<string, Launc
 export const CONFIGURED_AGENT_IDENTITIES_KEY = 'configuredAgentIdentities'
 
 /**
+ * Where a restart suspended a session's turn: the open turn, its last closed step, and the seq of the log's last event
+ * then. A resume continues the turn only while the stored log still ends exactly there.
+ */
+export interface SuspendedTurnMark {
+  readonly turn: number
+  readonly step: number
+  readonly lastSeq: number
+}
+
+/**
  * The sessions whose next resume continues a turn a restart suspended (a `suspended` cancel leaves the turn open at a
- * closed step). Each mark is taken once: the first resume of a marked session, from any caller, continues the turn,
- * and a later resume closes an open turn as interrupted, as after a crash.
+ * closed step). Each mark is taken once: the first resume of a marked session, from any caller, continues the turn
+ * when the log's tail is still the mark's, and any other resume closes an open turn as interrupted, as after a crash.
  */
 export interface SuspendedTurnContinuations {
   /**
    * Take a session's mark.
    * @param id - the session being resumed.
-   * @returns whether it was marked; the mark is gone afterwards.
+   * @returns its mark, or undefined when it was not marked; the mark is gone afterwards.
    */
-  take(id: SessionId): boolean
+  take(id: SessionId): SuspendedTurnMark | undefined
 }
 
 /**
@@ -615,6 +625,9 @@ export class AgentLoop extends Service implements AgentFactory {
           projections,
           lastTurn, abort.signal,
         )
+        // A continued turn is open from the start: a send latched during publication waits in the queue instead of
+        // opening a turn inside it, until the continuation below runs the turn first.
+        if (continuation !== undefined) created.suspendedAt = continuation
         machineReady.resolve()
         // Adopt the scope on its original fiber so it cannot unload before teardown.
         // A loop already unloading during minting owns the provisional scope itself.
@@ -858,10 +871,17 @@ export class AgentLoop extends Service implements AgentFactory {
           const coldRead = await handle.read(0, undefined, { signal: fused })
           fused.throwIfAborted()
           const persisted = coldRead.events
-          // A marked session whose log ends inside a turn at a closed, balanced step continues that turn; any other
-          // open turn is closed as interrupted. The mark is taken either way, so it continues a turn at most once.
-          const marked = this.runtime.ctx.get(SUSPENDED_TURN_CONTINUATIONS_KEY)?.take(id) === true
-          continuation = marked ? suspendedTurnTail(persisted) : undefined
+          // A marked session whose log still ends where the mark says, inside a turn at a closed, balanced step,
+          // continues that turn; any other open turn is closed as interrupted. The mark is taken either way, so it
+          // continues a turn at most once.
+          const mark = this.runtime.ctx.get(SUSPENDED_TURN_CONTINUATIONS_KEY)?.take(id)
+          const tail = mark === undefined ? undefined : suspendedTurnTail(persisted)
+          continuation = tail !== undefined && tail.turn === mark?.turn && tail.step === mark.step && tail.lastSeq === mark.lastSeq
+            ? { turn: tail.turn, step: tail.step }
+            : undefined
+          if (mark !== undefined && continuation === undefined) {
+            this.runtime.ctx.logger.warn(`agent "${id}": the log no longer ends where its turn was suspended, so the turn is closed as interrupted`)
+          }
           const closers = continuation === undefined ? interruptedTurnClosers(persisted) : []
           if (closers.length > 0) await handle.append(closers)
           preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(id, {

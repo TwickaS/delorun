@@ -13,7 +13,7 @@ import ToolRuntime from '@deepseek-ai/dsh-tools'
 import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
 import * as JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
-import AgentLoop, { SUSPENDED_TURN_CONTINUATIONS_KEY, type SuspendedTurnContinuations } from '@deepseek-ai/dsh-agent-loop'
+import AgentLoop, { SUSPENDED_TURN_CONTINUATIONS_KEY, type SuspendedTurnContinuations, type SuspendedTurnMark } from '@deepseek-ai/dsh-agent-loop'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { MockAdapter, textResponse, toolCallResponse } from './mock-adapter.ts'
 
@@ -21,9 +21,18 @@ const dirs: string[] = []
 afterEach(async () => { for (const d of dirs.splice(0)) await rm(d, { recursive: true, force: true }) })
 
 /** Marks a launcher sets: each is taken once. */
-function marks(...ids: string[]): SuspendedTurnContinuations & { readonly left: Set<string> } {
-  const left = new Set(ids)
-  return { left, take: id => left.delete(id) }
+function marks(
+  entries: Readonly<Record<string, SuspendedTurnMark>>,
+): SuspendedTurnContinuations & { readonly left: Map<string, SuspendedTurnMark> } {
+  const left = new Map(Object.entries(entries))
+  return {
+    left,
+    take: (id) => {
+      const mark = left.get(id)
+      left.delete(id)
+      return mark
+    },
+  }
 }
 
 /**
@@ -83,8 +92,11 @@ async function root(): Promise<string> {
 
 const options = { provider: 'mock', model: 'mock' } as const
 
-/** Run one turn that calls `probe` in step 1 and is suspended before step 2, then stop the Host. */
-async function suspendedSession(dir: string, id: SessionId, queued?: string): Promise<void> {
+/**
+ * Run one turn that calls `probe` in step 1 and is suspended before step 2, then stop the Host.
+ * @returns the mark a restart writes for it: where the log ends.
+ */
+async function suspendedSession(dir: string, id: SessionId, queued?: string): Promise<SuspendedTurnMark> {
   const first = new MockAdapter([toolCallResponse('call-1', 'probe', {})])
   const { ctx, runs } = await mountHost(dir, first)
   suspendAtStepTwo(ctx)
@@ -100,7 +112,10 @@ async function suspendedSession(dir: string, id: SessionId, queued?: string): Pr
   }
   expect(first.requests).toHaveLength(1)
   expect(shape(agent.session.snapshotEvents())).toEqual(['turn/start 1', 'step/start 1.1'])
+  const mark = suspendedTurnTail(agent.session.snapshotEvents())
   await ctx.fiber.dispose()
+  if (mark === undefined) throw new Error('the suspended log has no suspended tail')
+  return mark
 }
 
 describe('a turn suspended at a step boundary', () => {
@@ -112,16 +127,35 @@ describe('a turn suspended at a step boundary', () => {
     const handle = await ctx.sessionPersistence.open(id, 'read')
     const events = (await handle.read()).events
     await handle.close()
-    expect(suspendedTurnTail(events)).toEqual({ turn: 1, step: 1 })
+    expect(suspendedTurnTail(events)).toEqual({ turn: 1, step: 1, lastSeq: events.at(-1)?.seq })
+    await ctx.fiber.dispose()
+  })
+
+  it('reads no suspended tail from a log that ends inside a step or with a tool call that has no result', async () => {
+    const dir = await root()
+    const id = SessionId('suspended-tails')
+    await suspendedSession(dir, id)
+    const { ctx } = await mountHost(dir, new MockAdapter([]))
+    const handle = await ctx.sessionPersistence.open(id, 'read')
+    const events = (await handle.read()).events
+    await handle.close()
+    const stepEnd = events.findLastIndex(event => event.type === 'step/end')
+    expect(stepEnd).toBeGreaterThan(0)
+    // The log stops before its last step closed: a crash mid-step.
+    expect(suspendedTurnTail(events.slice(0, stepEnd))).toBeUndefined()
+    // The log stops after the tool call, before its result: the call may have run.
+    const result = events.findIndex(event => event.type === 'tool/result')
+    expect(result).toBeGreaterThan(0)
+    expect(suspendedTurnTail(events.slice(0, result))).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
   it('continues on a resume of a marked session: the same turn takes its next step, and the tool ran once', async () => {
     const dir = await root()
     const id = SessionId('suspended-continued')
-    await suspendedSession(dir, id)
+    const mark = await suspendedSession(dir, id)
     const second = new MockAdapter([textResponse('finished')])
-    const continuations = marks(id)
+    const continuations = marks({ [id]: mark })
     const { ctx, runs } = await mountHost(dir, second, continuations)
 
     const { agent } = await ctx.agents.resume({ resumeSessionId: id, agentOptions: options })
@@ -137,9 +171,9 @@ describe('a turn suspended at a step boundary', () => {
   it('keeps a prompt sent while the turn is suspended queued, and answers it after the turn continues', async () => {
     const dir = await root()
     const id = SessionId('suspended-queued')
-    await suspendedSession(dir, id, 'sent while suspended')
+    const mark = await suspendedSession(dir, id, 'sent while suspended')
     const second = new MockAdapter([textResponse('finished'), textResponse('answered the queue')])
-    const { ctx } = await mountHost(dir, second, marks(id))
+    const { ctx } = await mountHost(dir, second, marks({ [id]: mark }))
 
     const { agent } = await ctx.agents.resume({ resumeSessionId: id, agentOptions: options })
     await vi.waitFor(() => { expect(second.requests).toHaveLength(2) })
@@ -156,9 +190,9 @@ describe('a turn suspended at a step boundary', () => {
   it('is closed as interrupted, as after a crash, on a resume of a session that is not marked', async () => {
     const dir = await root()
     const id = SessionId('suspended-unmarked')
-    await suspendedSession(dir, id)
+    const mark = await suspendedSession(dir, id)
     const second = new MockAdapter([])
-    const continuations = marks('another-session')
+    const continuations = marks({ 'another-session': mark })
     const { ctx } = await mountHost(dir, second, continuations)
 
     const { agent } = await ctx.agents.resume({ resumeSessionId: id, agentOptions: options })
@@ -166,15 +200,60 @@ describe('a turn suspended at a step boundary', () => {
 
     expect(shape(agent.session.snapshotEvents())).toEqual(['turn/start 1', 'step/start 1.1', 'turn/end 1 interrupted'])
     expect(second.requests).toHaveLength(0)
-    expect([...continuations.left]).toEqual(['another-session'])
+    expect([...continuations.left.keys()]).toEqual(['another-session'])
+    await ctx.fiber.dispose()
+  })
+
+  it.each([
+    ['the log has moved on since the mark', (mark: SuspendedTurnMark) => ({ ...mark, lastSeq: mark.lastSeq - 1 })],
+    ['the mark names another step', (mark: SuspendedTurnMark) => ({ ...mark, step: mark.step + 1 })],
+    ['the mark names another turn', (mark: SuspendedTurnMark) => ({ ...mark, turn: mark.turn + 1 })],
+  ])('is closed as interrupted, with nothing run, on a resume whose mark does not match the log: %s', async (_case, wrong) => {
+    const dir = await root()
+    const id = SessionId('suspended-mismatch')
+    const mark = await suspendedSession(dir, id)
+    const second = new MockAdapter([textResponse('must not be asked')])
+    const continuations = marks({ [id]: wrong(mark) })
+    const { ctx, runs } = await mountHost(dir, second, continuations)
+
+    const { agent } = await ctx.agents.resume({ resumeSessionId: id, agentOptions: options })
+    await agent.whenIdle()
+
+    expect(shape(agent.session.snapshotEvents())).toEqual(['turn/start 1', 'step/start 1.1', 'turn/end 1 interrupted'])
+    expect(second.requests).toHaveLength(0)
+    expect(runs).toEqual([])
+    expect(continuations.left.size).toBe(0)
+    await ctx.fiber.dispose()
+  })
+
+  it('keeps a send made while the continued session publishes queued until the turn has continued', async () => {
+    const dir = await root()
+    const id = SessionId('suspended-latched')
+    const mark = await suspendedSession(dir, id)
+    const second = new MockAdapter([textResponse('finished'), textResponse('answered the latched send')])
+    const { ctx } = await mountHost(dir, second, marks({ [id]: mark }))
+
+    // The setup runs inside the publication's maintenance, so this send is latched until it ends.
+    const { agent } = await ctx.agents.resume({
+      resumeSessionId: id,
+      agentOptions: options,
+      setup: (_agentCtx, published) => { published.followup(user('sent during publication')) },
+    })
+    await vi.waitFor(() => { expect(second.requests).toHaveLength(2) })
+    await waitIdle(agent)
+
+    expect(shape(agent.session.snapshotEvents())).toEqual([
+      'turn/start 1', 'step/start 1.1', 'step/start 1.2', 'turn/end 1 completed',
+      'turn/start 2', 'step/start 2.1', 'turn/end 2 completed',
+    ])
     await ctx.fiber.dispose()
   })
 
   it('continues once: the mark is taken by the first resume, and a later resume finds a closed turn', async () => {
     const dir = await root()
     const id = SessionId('suspended-once')
-    await suspendedSession(dir, id)
-    const continuations = marks(id)
+    const mark = await suspendedSession(dir, id)
+    const continuations = marks({ [id]: mark })
     const second = new MockAdapter([textResponse('finished')])
     const host = await mountHost(dir, second, continuations)
     const resumed = await host.ctx.agents.resume({ resumeSessionId: id, agentOptions: options })
@@ -202,7 +281,7 @@ describe('a turn suspended at a step boundary', () => {
     await created.agent.whenIdle()
     await host.ctx.fiber.dispose()
 
-    const continuations = marks(id)
+    const continuations = marks({ [id]: { turn: 1, step: 1, lastSeq: 0 } })
     const second = new MockAdapter([])
     const again = await mountHost(dir, second, continuations)
     const { agent } = await again.ctx.agents.resume({ resumeSessionId: id, agentOptions: options })
