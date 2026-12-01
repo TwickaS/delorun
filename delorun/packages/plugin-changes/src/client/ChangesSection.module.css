@@ -416,6 +416,32 @@
   margin-top: 4px;
 }
 
+.restartChats {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.restartChats li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.restartChatTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-primary);
+}
+
+.restartChatState {
+  color: var(--dsw-alias-label-secondary);
+}
+
 /* The version line and Apply's note above a review of a change to Delorun itself. */
 .reviewLead {
   margin-bottom: 12px;

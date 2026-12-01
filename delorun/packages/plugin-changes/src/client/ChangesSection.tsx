@@ -17,7 +17,7 @@ import { Button, CommandText, Modal, relativeTime, StateDot, Tag } from '@deepse
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ChangesControl, ChangesStateView, EntryView, FolderView, HarnessCopyView, HarnessEntryView, HarnessPendingView, PendingListView, PendingView, RiskKindView, ShownView, WillLoadView, WorkReviewView } from '../wire.ts'
 import { AccessNote } from './AccessNote.tsx'
-import type { ActionOutcome, ChangesLoad, CopyOutcome, HarnessEffects } from './controller.ts'
+import type { ActionOutcome, ChangesLoad, CopyOutcome, HarnessEffects, RestartChoice } from './controller.ts'
 import { ChangeDetail } from './ChangeDetail.tsx'
 import css from './ChangesSection.module.css'
 import { controlUse, Group, LoadLine, pluralKey, SHORT_VERSION, useLoaded, WIDE_DIALOG, type Loaded, type T } from './parts.tsx'
@@ -150,15 +150,25 @@ export interface ChangesSectionInjected {
   readonly noticeSeen: (id: string) => Promise<ActionOutcome>
   /**
    * Restart Delorun so the changes to Delorun itself that wait for a restart run.
-   * @param stopChats - stop the running chats instead of waiting for them.
+   * @param choice - pause the running chats and continue them after the restart, or stop them.
    * @returns the outcome.
    */
-  readonly restart: (stopChats: boolean) => Promise<ActionOutcome>
+  readonly restart: (choice: RestartChoice) => Promise<ActionOutcome>
   /**
    * End a restart that still waits for running chats.
    * @returns the outcome.
    */
   readonly cancelRestart: () => Promise<ActionOutcome>
+  /**
+   * Keep waiting for chats to pause, once the restart is overdue.
+   * @returns the outcome.
+   */
+  readonly keepWaitingRestart: () => Promise<ActionOutcome>
+  /**
+   * Stop what an overdue restart still waits for; paused chats continue after it.
+   * @returns the outcome.
+   */
+  readonly stopUnpausedRestart: () => Promise<ActionOutcome>
   /** Load the page again, so a change to the studio's own files shows. */
   readonly reloadPage: () => void
 }
@@ -271,6 +281,8 @@ export function ChangesSection(props: ChangesSectionProps) {
       <RestartCard state={state} restarting={restarting} t={t} busy={busy}
         onRestart={(runningChats) => { setDialog({ kind: 'restart', runningChats }) }}
         onCancel={() => { run(() => props.cancelRestart()) }}
+        onKeepWaiting={() => { run(() => props.keepWaitingRestart()) }}
+        onStopUnpaused={() => { run(() => props.stopUnpausedRestart()) }}
         onUndo={(entry) => { setDialog({ kind: 'ask', ask: { kind: 'selfUndo', entry } }) }} />
       <ProtectionNotices notices={state.notices} t={t} busy={busy} onDismiss={(id) => { run(() => props.noticeSeen(id)) }} />
       <Facts state={state} t={t} />
@@ -349,7 +361,7 @@ function Dialogs(props: ChangesSectionProps & {
     case 'self': return <SelfDialog key={dialog.entry.id} entry={dialog.entry} state={state} t={t} show={props.show} busy={busy}
       onClose={close} onUndo={() => { run(() => props.harnessUndo(dialog.entry.id)) }} />
     case 'restart': return <RestartDialog runningChats={dialog.runningChats} t={t} busy={busy} onClose={close}
-      onRestart={(stopChats) => { run(() => props.restart(stopChats)) }} />
+      onRestart={(choice) => { run(() => props.restart(choice)) }} />
     case 'done': return <DoneDialog key={dialog.plugin} plugin={dialog.plugin} state={state} t={t} reviewWork={props.reviewWork} busy={busy}
       onClose={close}
       onApprove={(version) => { run(() => props.done(dialog.plugin, version, false), { kind: 'done', plugin: dialog.plugin, version }) }} />
