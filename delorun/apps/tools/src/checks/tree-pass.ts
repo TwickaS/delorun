@@ -89,7 +89,7 @@ export interface TreePassRun {
   readonly before: TreeState
   /** The repository state after the run ended. */
   readonly after: TreeState
-  /** The tree of the revision the changed paths were measured from, or null. */
+  /** The tree of the revision the changed paths were measured from (their merge base with HEAD, read when the run planned), or null. */
   readonly base: string | null
   /** The checks the run started, in plan order. */
   readonly plan: readonly Check[]
