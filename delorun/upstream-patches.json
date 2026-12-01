@@ -3193,7 +3193,7 @@
       "path": "packages/experimental/badge-skill-bundle/locale/en.json",
       "class": "delorun-feature",
       "feature": "plugin-titles",
-      "reason": "The plugin title and description say Delorun, not DSH."
+      "reason": "The title names the badge as the powered-by-DSH credit it adds; the description says powered by dsh."
     },
     {
       "path": "packages/experimental/forge-bundle/locale/en.json",
@@ -3217,7 +3217,7 @@
       "path": "packages/experimental/badge-skill-bundle/locale/zh.json",
       "class": "delorun-feature",
       "feature": "plugin-titles",
-      "reason": "The Chinese title and description say Delorun, not DSH."
+      "reason": "The title names the badge as the powered-by-DSH credit it adds; the description says powered by dsh."
     },
     {
       "path": "packages/experimental/forge-bundle/locale/zh.json",
@@ -3986,6 +3986,48 @@
       "class": "generic-fix",
       "feature": "flock-host-addon",
       "reason": "A session write whose flock addon is missing or cannot load (MODULE_NOT_FOUND, ERR_DLOPEN_FAILED) failed with only the loader's bare system.node path. The lease now throws ERR_SESSION_LOCK_ADDON, naming @deepseek-ai/node-addon-system and, for a source checkout, pnpm run build:native-system, with the loader's error as its cause; the write still fails closed. Offer upstream."
+    },
+    {
+      "path": "packages/experimental/badge-skill-bundle/docs/DETAIL.md",
+      "class": "delorun-feature",
+      "feature": "plugin-titles",
+      "reason": "The preview's alt text uses the title that names the badge as the powered-by-DSH credit."
+    },
+    {
+      "path": "packages/experimental/badge-skill-bundle/locale/de.json",
+      "class": "delorun-feature",
+      "feature": "plugin-titles",
+      "reason": "The title names the badge as the powered-by-DSH credit it adds, as the English does."
+    },
+    {
+      "path": "packages/experimental/badge-skill-bundle/locale/es.json",
+      "class": "delorun-feature",
+      "feature": "plugin-titles",
+      "reason": "The title names the badge as the powered-by-DSH credit it adds, as the English does."
+    },
+    {
+      "path": "packages/experimental/badge-skill-bundle/locale/fr.json",
+      "class": "delorun-feature",
+      "feature": "plugin-titles",
+      "reason": "The title names the badge as the powered-by-DSH credit it adds, as the English does."
+    },
+    {
+      "path": "packages/experimental/badge-skill-bundle/locale/ja.json",
+      "class": "delorun-feature",
+      "feature": "plugin-titles",
+      "reason": "The title names the badge as the powered-by-DSH credit it adds, as the English does."
+    },
+    {
+      "path": "packages/experimental/badge-skill-bundle/locale/pt.json",
+      "class": "delorun-feature",
+      "feature": "plugin-titles",
+      "reason": "The title names the badge as the powered-by-DSH credit it adds, as the English does."
+    },
+    {
+      "path": "packages/experimental/badge-skill-bundle/locale/ru.json",
+      "class": "delorun-feature",
+      "feature": "plugin-titles",
+      "reason": "The title names the badge as the powered-by-DSH credit it adds, as the English does."
     }
   ],
   "retired": []
