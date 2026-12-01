@@ -32,3 +32,29 @@ it('creates a patch removed between validation and reading the document', async 
   await ctx.configEditor.edit(entry, raw => ({ ...raw, count: 6 }))
   expect(readFileSync(profile.patchPath, 'utf8')).toContain('count: 6')
 })
+
+it('keeps a saved edit when the app stops while the editor is still reloading it', async () => {
+  // An ordinary field restarts the probe, and its restart with the new value waits until the test releases it, so the app
+  // can stop while the editor's reload is still running.
+  let entered!: () => void
+  const reloading = new Promise<void>((resolve) => { entered = resolve })
+  let release!: () => void
+  const held = new Promise<void>((resolve) => { release = resolve })
+  const { ctx, profile } = await configurationFixture({ hmr: false, apply: (_ctx, config) => {
+    if ((config as { ordinary?: string }).ordinary !== 'slow') return
+    entered()
+    return held
+  } })
+  const entry = ctx.configEditor.entries().find(row => row.options.id === 'first')!
+  const edit = ctx.configEditor.edit(entry, raw => ({ ...raw, ordinary: 'slow' }))
+  const outcome = edit.then(() => 'resolved', (error: unknown) => error)
+  await reloading
+  const stopped = ctx.fiber.dispose()
+  release()
+  await stopped
+  const error = await outcome
+  expect(readFileSync(profile.patchPath, 'utf8')).toContain('ordinary: slow')
+  // The edit still rejects: the reload never confirmed it, so no caller may report it as applied.
+  expect(error).toBeInstanceOf(Error)
+  expect((error as Error).message).toContain('the app stopped before the reload confirmed it')
+})

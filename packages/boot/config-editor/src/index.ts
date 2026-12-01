@@ -119,6 +119,14 @@ export class ConfigEditor extends Service {
     return structuredClone((row?.config ?? {}) as Record<string, unknown>)
   }
 
+  /** Whether the editor or the app it edits is stopping: its fiber or the root's is unloading or gone.
+   * @returns true while shutdown is under way.
+   */
+  private stopping(): boolean {
+    return [this.ownerContext.fiber, this.ownerContext.root.fiber]
+      .some(fiber => fiber.state === FiberState.UNLOADING || fiber.state === FiberState.DISPOSED)
+  }
+
   /** Validate, persist, and reconcile a plugin's next config; ordinary fields keep normal lifecycle rules. A
    * `config-editor/before-save` listener may refuse the edit before anything is written. A saved edit is announced as
    * `config-editor/edited`.
@@ -126,6 +134,7 @@ export class ConfigEditor extends Service {
    * @param change Derive a raw config from the current entry and its inherited layer.
    * @returns Fulfillment after Loader reconciliation completes.
    * @throws {ConfigEditRefusedError} when a `config-editor/before-save` listener refuses the edit.
+   * @throws {Error} when the app stops before the reload confirms a saved edit; the profile patch keeps the edit.
    */
   async edit(
     entry: Entry,
@@ -187,6 +196,11 @@ export class ConfigEditor extends Service {
         try {
           await reconcileProfilePatches(this.ownerContext.root, patches, 'dsh', [entry.options.id])
         } catch (error) {
+          // A reload that fails because the app is stopping says nothing about the edit, which was validated, written
+          // and applied: the written file stands for the next start, and the edit still rejects, as nothing confirmed it.
+          if (this.stopping()) {
+            throw new Error(`Configuration for "${entry.options.id}" was saved, but the app stopped before the reload confirmed it`, { cause: error })
+          }
           await writeFileAtomic(path, before, { mode: 0o600 })
           await reconcileProfilePatches(this.ownerContext.root, beforePatches, 'dsh')
           throw error
