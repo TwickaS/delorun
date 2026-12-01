@@ -160,22 +160,46 @@ function newestFile(dir: string, withoutTypes: boolean): number {
 }
 
 /**
+ * Whether a package's manifest names a file that runs under `lib/` (a `.js`, `.cjs` or `.mjs` file outside `lib/types/`)
+ * as its `main`, `module`, `bin` or `exports`, so its build emits code that runs and not only declarations.
+ * @param root - the repository root.
+ * @param dir - the package's repository-relative directory.
+ * @returns false when the package has no manifest or names no such file.
+ */
+function buildsRuntime(root: string, dir: string): boolean {
+  const path = join(root, dir, 'package.json')
+  if (!existsSync(path)) return false
+  const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'))
+  if (typeof manifest !== 'object' || manifest === null) return false
+  const entries: string[] = []
+  const collect = (value: unknown): void => {
+    if (typeof value === 'string') entries.push(value)
+    else if (typeof value === 'object' && value !== null) for (const inner of Object.values(value)) collect(inner)
+  }
+  for (const [key, value] of Object.entries(manifest)) if (['main', 'module', 'bin', 'exports'].includes(key)) collect(value)
+  return entries.some(entry => /^(?:\.\/)?lib\/(?!types\/)\S*\.[cm]?js$/u.test(entry))
+}
+
+/**
  * Upstream packages whose runtime bundles are missing or older than their
  * sources, so a lane that runs upstream's built code would fail on the build
  * rather than on the change. A checkout that never ran `build:artifacts` has
- * no `apps/cli/lib/bin.js`; a package whose build emits only declarations is
- * not part of the runtime build.
+ * no `apps/cli/lib/bin.js`. A package whose manifest names a runtime file under
+ * `lib/` and whose `lib/` holds none has never been built: for example a package
+ * added since the last build, or one whose `lib/` was removed. A package whose
+ * build emits only declarations is not part of the runtime build.
  * @param root - the repository root.
  * @param upstream - upstream's packages.
- * @returns their directories, empty when the build is current.
+ * @returns one reason per stale package, empty when the build is current.
  */
-function staleRuntime(root: string, upstream: readonly UpstreamPackage[]): string[] {
+export function staleRuntime(root: string, upstream: readonly UpstreamPackage[]): string[] {
   if (!existsSync(join(root, 'apps', 'cli', 'lib', 'bin.js'))) return ['apps/cli has never been built']
-  return upstream.filter(pkg => {
-    if (!existsSync(join(root, pkg.dir, 'src'))) return false
+  return upstream.flatMap((pkg) => {
+    if (!existsSync(join(root, pkg.dir, 'src'))) return []
     const built = newestFile(join(root, pkg.dir, 'lib'), true)
-    return built > 0 && newestFile(join(root, pkg.dir, 'src'), false) > built
-  }).map(pkg => `${pkg.dir} is older than its sources`)
+    if (built === 0) return buildsRuntime(root, pkg.dir) ? [`${pkg.dir} has never been built`] : []
+    return newestFile(join(root, pkg.dir, 'src'), false) > built ? [`${pkg.dir} is older than its sources`] : []
+  })
 }
 
 /**
