@@ -104,7 +104,7 @@ import { checkStoredRuntime, fullCheckDaysOf, storeUpdateSupport, successorStart
 import { launcherAnchor } from './update/trusted-root.ts'
 import { loadDelorunEnvironment } from './launch-environment.ts'
 import { attachHomeLogs, registerEnvironment } from './log-secrets.ts'
-import { registerFatalRelease } from './last-resort.ts'
+import { fatalFailure, registerFatalRelease } from './last-resort.ts'
 import { runtimePlatformOf } from './update/channel.ts'
 import { startNoticeLine, watchUpdates, type UpdateWatchOptions } from './update/notice-host.ts'
 import { hostTrustOptions, PROCESS_FETCH, TRUST_STAGES, watchTrust, type TrustWatchOptions } from './verify/trust-host.ts'
@@ -699,7 +699,7 @@ async function startHomeProcess(request: StartRequest, dependencies: StartDepend
   let current: BootedProfile | undefined
   const unregisterRelease = dependencies.fatalRelease(async () => { await current?.dispose() })
   const tracked: StartDependencies = { ...dependencies, runProfile: async options => (current = await dependencies.runProfile(options)) }
-  const retry = startRetry({ home: request.home, profile: request.profile, env: request.env, successor: handover !== undefined, output: request.output, logger: homeLog.logger, onExit: dependencies.onExit, diskRefuses: codes => dependencies.diskRefuses(request.home, request.profile, codes), ...runtime.store ? { runtime: runtime.version } : {} })
+  const retry = startRetry({ home: request.home, profile: request.profile, env: request.env, successor: handover !== undefined, output: request.output, logger: homeLog.logger, onExit: dependencies.onExit, fatal: fatalFailure, diskRefuses: codes => dependencies.diskRefuses(request.home, request.profile, codes), ...runtime.store ? { runtime: runtime.version } : {} })
   // An earlier start that ended while its Host loaded is judged before this start's pre-start steps, which then load
   // without the change it left out.
   await retry.afterEndedBoot()

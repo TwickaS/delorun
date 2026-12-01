@@ -13,7 +13,7 @@ import { runDirectory } from '@delorun/home'
 import type { DelorunLogger } from '@delorun/logs'
 import { RuntimeStoreError } from '@delorun/runtime-store'
 import { bootMarkerPath, readBootMarker, recordBootExit, writeBootMarker } from '../src/changes/boot-marker.ts'
-import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, diskRefusesWrite, endedWhileLoading, failedWhileLoading, leaveOutEndedBoot, noChangeCause, retryDetached, retryEndedHandOff, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
+import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, diskRefusesWrite, diskRefusesWriteNow, endedWhileLoading, failedWhileLoading, leaveOutEndedBoot, noChangeCause, retryDetached, retryEndedHandOff, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
 import { CliError, EXIT } from '../src/exit.ts'
 import { profileDirectory } from '../src/profile.ts'
 
@@ -484,14 +484,53 @@ describe('a failure no change causes (#266)', () => {
     const run = runDirectory(home, PROFILE)
     mkdirSync(run, { recursive: true, mode: 0o700 })
     await expect(diskRefusesWrite(home, PROFILE, NO_ROOM)).resolves.toBe(false)
+    expect(diskRefusesWriteNow(home, PROFILE, NO_ROOM)).toBe(false)
     expect(readdirSync(run)).toEqual([])
     chmodSync(run, 0o500)
     try {
       await expect(diskRefusesWrite(home, PROFILE, NO_ROOM)).resolves.toBe(false)
       await expect(diskRefusesWrite(home, PROFILE, new Set(['EACCES']))).resolves.toBe(true)
+      // The same probe without awaiting, as a process inside its exit event writes it.
+      expect(diskRefusesWriteNow(home, PROFILE, NO_ROOM)).toBe(false)
+      expect(diskRefusesWriteNow(home, PROFILE, new Set(['EACCES']))).toBe(true)
     } finally {
       chmodSync(run, 0o700)
     }
     expect(readdirSync(run)).toEqual([])
+  })
+})
+
+describe('a start the last-resort handler ended while its Host loaded (#266 with #276)', () => {
+  /**
+   * Run a fresh first start's exit listener for a process the last-resort handler ends while its Host loads.
+   * @param error - the failure the handler ends the process for, or nothing when it reported none.
+   * @param refuses - what the probe write finds.
+   * @returns the code the record holds, and how many probe writes ran.
+   */
+  async function endedBy(error: { readonly error: unknown } | undefined, refuses: boolean): Promise<{ readonly exit: number | undefined, readonly probes: number }> {
+    const listeners: Array<(code: number) => void> = []
+    let probes = 0
+    const retry = startRetry({
+      home, profile: PROFILE, env: {}, successor: false, output, logger, onExit: (listener) => { listeners.push(listener) },
+      fatal: () => error, diskRefusesNow: () => { probes += 1; return refuses },
+    })
+    await retry.beforeBoot()
+    listeners[0]!(1)
+    return { exit: (await readBootMarker(home, PROFILE))?.exit, probes }
+  }
+
+  it('records no code for a disk the probe write finds full, over quota or read-only, or the runtime store\'s refusal', async () => {
+    expect(await endedBy({ error: Object.assign(new Error('the write failed'), { code: 'ENOSPC' }) }, true)).toEqual({ exit: undefined, probes: 1 })
+    expect(await endedBy({ error: new Error(FULL_DISK) }, true)).toEqual({ exit: undefined, probes: 1 })
+    expect(await endedBy({ error: new Error('the boot failed', { cause: Object.assign(new Error('x'), { code: 'EROFS' }) }) }, true)).toEqual({ exit: undefined, probes: 1 })
+    expect(await endedBy({ error: new RuntimeStoreError('RUNTIME_CHANGED', '/h/runtimes/1.0.0', 'app/x.js differs from the signed list', []) }, false)).toEqual({ exit: undefined, probes: 0 })
+  })
+
+  it('records the code, so the start is judged, for a disk the probe write does not confirm, a stray EADDRINUSE, any other failure and none', async () => {
+    expect(await endedBy({ error: Object.assign(new Error('the write failed'), { code: 'ENOSPC' }) }, false)).toEqual({ exit: 1, probes: 1 })
+    expect(await endedBy({ error: Object.assign(new Error(TAKEN_PORT), { code: 'EADDRINUSE' }) }, true)).toEqual({ exit: 1, probes: 0 })
+    expect(await endedBy({ error: new Error('SyntaxError: Unexpected token in plug') }, true)).toEqual({ exit: 1, probes: 0 })
+    expect(await endedBy({ error: undefined }, true)).toEqual({ exit: 1, probes: 0 })
+    expect(await endedBy(undefined, true)).toEqual({ exit: 1, probes: 0 })
   })
 })

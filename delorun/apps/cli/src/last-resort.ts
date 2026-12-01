@@ -52,6 +52,19 @@ export function recordCliFatal(error: unknown, event: FatalEvent, diagnostic: st
 /** The teardown the fatal exit waits for, under upstream's bound; at most one at a time. */
 let release: (() => Promise<void>) | undefined
 
+/** The failure the handler ends this process for: the first one upstream's handler reported as fatal. */
+let ending: { readonly error: unknown } | undefined
+
+/**
+ * The failure the last-resort handler ends this process for, once upstream's handler has reported one as fatal. A start's
+ * exit listener reads it, so that an end for a cause no change makes is not judged as a change's
+ * ([retry](./changes/retry.ts)).
+ * @returns the failure, or undefined while none was reported.
+ */
+export function fatalFailure(): { readonly error: unknown } | undefined {
+  return ending
+}
+
 /**
  * Register the teardown the last-resort handler awaits before its exit, at most `FAIL_LOUD_RELEASE_TIMEOUT_MS`: the
  * current Host of a process that boots one with upstream's `failLoud: false`, which a fatal exit disposes first.
@@ -143,6 +156,7 @@ export function installCliLastResort(argv: readonly string[], io: CliFatalIo = P
       write(diagnostic: string) {
         // Upstream writes only from inside the handler call that set `failing`, once it decided the failure is fatal.
         const { error, event } = failing!
+        ending ??= { error }
         const text = renderFatal(error, recordFatal((value, kind) => recordCliFatal(value, kind, diagnostic), error, event), options)
         try {
           io.stderr(text)
@@ -159,5 +173,6 @@ export function installCliLastResort(argv: readonly string[], io: CliFatalIo = P
   return () => {
     uninstall()
     unclaim()
+    ending = undefined
   }
 }
