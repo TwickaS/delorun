@@ -396,6 +396,23 @@ async function carryOut(ctx: ChangesContext, log: ChangeLog, reload: ReloadHost,
 }
 
 /**
+ * Whether the person's latest decision on turning a plugin on or off left it off: an applied turn-off, or an undone
+ * turn-on.
+ * @param log - the change log.
+ * @param plugin - the package name.
+ * @returns true when the plugin was turned off.
+ */
+function turnedOff(log: ChangeLog, plugin: string): boolean {
+  let latest: ChangeEntry | undefined
+  for (const entry of log.entries) {
+    if ((entry.kind !== 'plugin-on' && entry.kind !== 'plugin-off') || entry.subject.plugin !== plugin) continue
+    if ((entry.state !== 'applied' && entry.state !== 'undone') || entry.decidedAt === undefined) continue
+    if (latest?.decidedAt === undefined || entry.decidedAt >= latest.decidedAt) latest = entry
+  }
+  return latest !== undefined && (latest.kind === 'plugin-off') === (latest.state === 'applied')
+}
+
+/**
  * Make a plugin's active directory, the approved record and the active record hold a content version, and go back.
  * @param ctx - the profile.
  * @param state - the records.
@@ -410,17 +427,18 @@ async function contentSteps(ctx: ChangesContext, state: State, plugin: string, a
   const manifest = await readProfileManifest(ctx.profileDir)
   const bundlesBefore = bundlesOf(manifest, join(ctx.profileDir, 'package.json'))
   const dependency = LINK_SECTIONS.some(section => isJsonObject(manifest[section]) && Object.hasOwn(manifest[section], plugin))
-  const firstApproval = approval !== undefined && approvedOf(state.approved, plugin) === undefined
+  const hadApproval = approvedOf(state.approved, plugin) !== undefined
+  const listing = approval !== undefined && !hadApproval && dependency && !turnedOff(state.log, plugin)
   return {
     write: async () => {
       await holdContent(ctx.home, directory, approval?.version, await referenceRelease(ctx.home, ctx.runningRelease))
       await writeApproved(ctx.profileDir, withApproval(state.approved, plugin, approval))
       await writeActiveRecord(ctx.home, ctx.profile, withActive(activeBefore, plugin, approval === undefined ? undefined : { version: approval.version, kind: 'approved' }))
       // A plugin linked before its content was approved, such as an agent's request from a folder, is not listed while
-      // its active directory holds nothing, because every listed bundle must resolve; its first approval lists it, and
-      // a decision that leaves the directory holding nothing takes it out of the list again.
-      if (firstApproval && dependency) await listBundle(ctx.profileDir, plugin)
-      if (approval === undefined) await unlistBundle(ctx.profileDir, plugin)
+      // its active directory holds nothing; its first approval lists it, unless the person turned it off, and a
+      // decision that takes its approval away, leaving the directory holding nothing, takes it out of the list again.
+      if (listing) await listBundle(ctx.profileDir, plugin)
+      if (approval === undefined && hadApproval) await unlistBundle(ctx.profileDir, plugin)
     },
     revert: async () => {
       await holdContent(ctx.home, directory, before?.version, await referenceRelease(ctx.home, ctx.runningRelease))

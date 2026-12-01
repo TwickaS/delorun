@@ -28,6 +28,7 @@ import { locked, recordVersion, timeOf } from './action-support.ts'
 import { holdContent, namesDirectory } from './enforce.ts'
 import { ChangesError } from './errors.ts'
 import { changeId } from './ids.ts'
+import { boundedFailure } from './left-out.ts'
 import { isJsonObject, LINK_PREFIX, LINK_SECTIONS, listBundle, readProfileManifest, type JsonObject } from './link.ts'
 import { activeDirectory, CHANGES_ENTRIES, profileChangesDirectory } from './paths.ts'
 import { approvedOf, findEntry, PACKAGE_NAME_PATTERN, readApproved, readChangeLog, requirePresence, withEntry, writeApproved, writeChangeLog, type AtComputer } from './records.ts'
@@ -294,9 +295,14 @@ async function folderOperation(ctx: ChangesContext, log: ChangeLog, folder: stri
   await holdContent(ctx.home, active, approval?.version, await referenceRelease(ctx.home, ctx.runningRelease))
   const args = ['add', `${plugin}@${LINK_PREFIX}${active}`]
   // The operation does not activate the bundle: upstream would read it from the active directory, which holds nothing
-  // until the person approves the folder's content. Every listed bundle must resolve, so the bundle is listed when the
-  // content is approved: now, for a folder approved already, or when the person applies the folder's change.
-  if (approval !== undefined) return { args, log, after: () => listBundle(ctx.profileDir, plugin), folder }
+  // until the person approves the folder's content. A request's apply lists a new plugin only when its content is
+  // approved already; otherwise it is listed when the person applies the folder's change. A plugin the profile has
+  // already keeps its place in the list, or stays out of it, as upstream leaves a dependency it had.
+  if (approval !== undefined) {
+    const manifest = await readProfileManifest(ctx.profileDir)
+    const had = LINK_SECTIONS.some(section => isJsonObject(manifest[section]) && Object.hasOwn(manifest[section], plugin))
+    return { args, log, after: had ? NOTHING_AFTER : () => listBundle(ctx.profileDir, plugin), folder }
+  }
   const scanCache = join(profileChangesDirectory(ctx.home, ctx.profile), CHANGES_ENTRIES.scanCache)
   const { version } = await storeFolder(ctx.home, folder, { scanCache })
   const subject = { plugin, source: folder }
@@ -425,7 +431,7 @@ export async function applyInstallChange(ctx: ChangesContext, id: ChangeId, pres
     } catch (error: unknown) {
       // An operation that throws may have written the profile's files already, so they go back as for a failed one.
       await restoreFiles(files)
-      return failed(error instanceof Error ? error.message : String(error))
+      return failed(boundedFailure(error instanceof Error ? error.message : String(error)))
     }
     if (ran.exitCode !== 0) {
       await restoreFiles(files)

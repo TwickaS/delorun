@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { activeDirectory, applyChange, applyInstallChange, attestTerminal, ChangesError, enforceApprovedContent, readChangeLog, recordPluginRequest, setProtection, undoChange, type ChangesContext, type PluginOperation } from '@delorun/changes'
+import { activeDirectory, applyChange, applyInstallChange, attestTerminal, ChangesError, enforceApprovedContent, listChanges, readChangeLog, recordPluginRequest, setProtection, turnOff, undoChange, type ChangesContext, type PluginOperation } from '@delorun/changes'
 import type { PackageOperationContext, PackageOperationOptions } from '@deepseek-ai/dsh-plugin-manager/operations'
 import { loadUpstream, upstreamPluginOperation, type UpstreamOperation } from '../src/changes/plugin-operation.ts'
 import { PNPM_SETTINGS_ENV } from '../src/package-manager.ts'
@@ -254,6 +254,46 @@ describe('applying the agent\'s held plugin request with upstream\'s operation',
     const later = await recordPluginRequest(ctx, { action: 'install', spec: await packedBundle(root, 'other') })
     await applyInstallChange(ctx, later.id, presence, { reload: async () => undefined, run: upstreamPluginOperation(ctx, QUIET) })
     expect(manifestOf(ctx).bundles).toEqual(['plug', 'other'])
+  })
+
+  it('a plugin the person turned off stays off when its folder\'s content is applied, or the agent asks to install it again', async () => {
+    const { root, ctx } = profile()
+    const presence = attestTerminal({ stdin: { isTTY: true }, stdout: { isTTY: true } })
+    const reload = async (): Promise<undefined> => undefined
+    await enforceApprovedContent({ home: ctx.home, profile: ctx.profile, profileDir: ctx.profileDir })
+    await setProtection(ctx.home, 'on', presence)
+    // Linked and listed by `delorun plugin add link:<folder>`, turned off, then the folder's content applied.
+    const folder = pluginFolder(root, 'plug')
+    expect((await upstreamPluginOperation(ctx, QUIET)(['add', `link:${folder}`])).exitCode).toBe(0)
+    await enforceApprovedContent({ home: ctx.home, profile: ctx.profile, profileDir: ctx.profileDir })
+    await turnOff(ctx, 'plug', presence, { reload })
+    const content = (await listChanges(ctx)).pending.find(change => change.plugin === 'plug')
+    expect(content).toBeDefined()
+    await applyChange(ctx, content!.id, presence, { reload })
+    expect(readdirSync(activeDirectory(ctx.home, ctx.profile, 'plug')).sort()).toEqual(['cordis.patch.yml', 'index.js', 'package.json'])
+    expect(manifestOf(ctx).bundles).toEqual([])
+
+    // An agent's request to install the approved folder again leaves the plugin off as well.
+    const again = await recordPluginRequest(ctx, { action: 'install', spec: folder })
+    await applyInstallChange(ctx, again.id, presence, { reload, run: upstreamPluginOperation(ctx, QUIET) })
+    expect(manifestOf(ctx).bundles).toEqual([])
+  })
+
+  it('an agent\'s request to install a folder whose content is approved already keeps the plugin listed once', async () => {
+    const { root, ctx } = profile()
+    const presence = attestTerminal({ stdin: { isTTY: true }, stdout: { isTTY: true } })
+    const reload = async (): Promise<undefined> => undefined
+    const folder = pluginFolder(root, 'plug')
+    const first = await recordPluginRequest(ctx, { action: 'install', spec: folder })
+    const { folderChange } = await applyInstallChange(ctx, first.id, presence, { reload, run: upstreamPluginOperation(ctx, QUIET) })
+    await applyChange(ctx, folderChange!, presence, { reload })
+    expect(manifestOf(ctx).bundles).toEqual(['plug'])
+    // Asked for again: the folder's content is the approved one, so nothing waits for review and the list is unchanged.
+    const again = await recordPluginRequest(ctx, { action: 'install', spec: folder })
+    const result = await applyInstallChange(ctx, again.id, presence, { reload, run: upstreamPluginOperation(ctx, QUIET) })
+    expect(result.folderChange).toBeUndefined()
+    expect(readdirSync(activeDirectory(ctx.home, ctx.profile, 'plug')).sort()).toEqual(['cordis.patch.yml', 'index.js', 'package.json'])
+    expect(manifestOf(ctx).bundles).toEqual(['plug'])
   })
 
   it('applying a held install whose operation throws after pnpm ran leaves the profile as it was', async () => {

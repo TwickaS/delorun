@@ -1,6 +1,6 @@
 /** The CLI and manager share package reconciliation, path anchoring and diagnostics. */
 import { EventEmitter } from 'node:events'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
@@ -680,6 +680,19 @@ it('anchors relative package specs without rewriting registry specs', () => {
   expect(anchorPathSpec('.', '/workspace')).toBe(resolve('/workspace'))
   expect(anchorPathSpec('file:../plugin', '/workspace/project')).toBe(`file:${resolve('/workspace/plugin')}`)
   expect(anchorPathSpec('package@1', '/workspace')).toBe('package@1')
+})
+
+it('keeps a listed bundle that does not resolve, such as a link to an empty folder, and installs another package', async () => {
+  const { dir, context, pnpm } = fixture()
+  const empty = join(dir, 'empty-folder')
+  mkdirSync(empty)
+  mkdirSync(join(dir, 'node_modules'), { recursive: true })
+  symlinkSync(empty, join(dir, 'node_modules', 'linked'))
+  const manifest = readProfileManifest('test', dir)
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ ...manifest, dependencies: { linked: `link:${empty}` }, dsh: { ...manifest.dsh, profile: { ...manifest.dsh?.profile, bundles: ['linked'] } } }))
+  pnpm.mutate = (target) => { install(target, 'other') }
+  expect(await runProfilePnpm(context, ['add', 'other'], { execution: 'service', outputBytes: 8192 })).toMatchObject({ exitCode: 0 })
+  expect(readProfileManifest('test', dir).dsh?.profile?.bundles).toEqual(['linked', 'other'])
 })
 
 it('activates newly installed bundles and leaves retained disabled dependencies disabled', async () => {
