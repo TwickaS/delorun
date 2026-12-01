@@ -127,6 +127,17 @@ export class ConfigEditor extends Service {
       .some(fiber => fiber.state === FiberState.UNLOADING || fiber.state === FiberState.DISPOSED)
   }
 
+  /** Whether the entry's own plugin failed to start with the config it was given. A fiber keeps its startup error after
+   * it is disposed, so this still answers once the app has stopped; an entry without a fiber counts as failed.
+   * @param entry The edited Loader entry.
+   * @returns true when the entry's fiber holds a startup error.
+   */
+  private async failedToStart(entry: Entry): Promise<boolean> {
+    const fiber = entry.fiber
+    if (fiber === undefined) return true
+    return fiber.await().then(() => false, () => true)
+  }
+
   /** Validate, persist, and reconcile a plugin's next config; ordinary fields keep normal lifecycle rules. A
    * `config-editor/before-save` listener may refuse the edit before anything is written. A saved edit is announced as
    * `config-editor/edited`.
@@ -196,9 +207,10 @@ export class ConfigEditor extends Service {
         try {
           await reconcileProfilePatches(this.ownerContext.root, patches, 'dsh', [entry.options.id])
         } catch (error) {
-          // A reload that fails because the app is stopping says nothing about the edit, which was validated, written
-          // and applied: the written file stands for the next start, and the edit still rejects, as nothing confirmed it.
-          if (this.stopping()) {
+          // When the app stops during the reload and the entry's own plugin started with the new config, the failure says
+          // nothing about the edit: the written file stands for the next start, and the edit still rejects, as nothing
+          // confirmed it. A plugin that refused the config is rolled back as on a running app.
+          if (this.stopping() && !await this.failedToStart(entry)) {
             throw new Error(`Configuration for "${entry.options.id}" was saved, but the app stopped before the reload confirmed it`, { cause: error })
           }
           await writeFileAtomic(path, before, { mode: 0o600 })

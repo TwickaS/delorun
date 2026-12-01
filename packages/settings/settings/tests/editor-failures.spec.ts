@@ -58,3 +58,38 @@ it('keeps a saved edit when the app stops while the editor is still reloading it
   expect(error).toBeInstanceOf(Error)
   expect((error as Error).message).toContain('the app stopped before the reload confirmed it')
 })
+
+it('still rolls back an edit the plugin refused when the app stops before the reload finishes', async () => {
+  // The probe refuses the new value at once; the reload then waits in the Loader until the test releases it, so the app
+  // stops after the plugin's own failure and before the reload judges it.
+  let refused = false
+  const { ctx, profile } = await configurationFixture({ hmr: false, apply: (_ctx, config) => {
+    if ((config as { ordinary?: string }).ordinary !== 'refused') return
+    refused = true
+    throw new Error('activation refused')
+  } })
+  let entered!: () => void
+  const reloading = new Promise<void>((resolve) => { entered = resolve })
+  let release!: () => void
+  const held = new Promise<void>((resolve) => { release = resolve })
+  const loader = ctx.loader
+  const settle = loader.await.bind(loader)
+  vi.spyOn(loader, 'await').mockImplementation(async () => {
+    if (refused) {
+      entered()
+      await held
+    }
+    return settle()
+  })
+  const entry = ctx.configEditor.entries().find(row => row.options.id === 'first')!
+  const before = readFileSync(profile.patchPath, 'utf8')
+  const outcome = ctx.configEditor.edit(entry, raw => ({ ...raw, ordinary: 'refused' })).then(() => 'resolved', (error: unknown) => error)
+  await reloading
+  const stopped = ctx.fiber.dispose()
+  release()
+  await stopped
+  const error = await outcome
+  expect(readFileSync(profile.patchPath, 'utf8')).toBe(before)
+  expect(error).toBeInstanceOf(Error)
+  expect((error as Error).message).not.toContain('the app stopped before the reload confirmed it')
+})
