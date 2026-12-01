@@ -21,6 +21,8 @@ const ManifestSchema = z.object({
   scripts: z.record(z.string(), z.string()).optional(),
   exports: z.unknown().optional(),
   files: z.array(z.string()).optional(),
+  main: z.unknown().optional(),
+  bin: z.unknown().optional(),
 })
 
 const SPEC = /\.(?:spec|test)\.[cm]?[jt]sx?$/
@@ -93,7 +95,8 @@ export function readTree(root: string): ForkTree {
       dependencies: upstreamOnly(Object.keys({ ...manifest.dependencies, ...manifest.devDependencies, ...manifest.peerDependencies })),
       runtimeDependencies: upstreamOnly(Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })),
       specs: testEntries(root, dir).filter(entry => SPEC.test(entry)).length,
-      runtimeOutputs: namedLibOutputs(manifest).filter(path => !path.startsWith('lib/types/')),
+      // `main` and `bin` name runtime too: `apps/desktop` names its build only through `main`.
+      runtimeOutputs: namedLibOutputs({ exports: [manifest.exports, manifest.main, manifest.bin], files: manifest.files }).filter(path => !path.startsWith('lib/types/')),
     })
   }
   const patches = existsSync(join(root, MANIFEST_PATH)) ? parseManifest(readFileSync(join(root, MANIFEST_PATH), 'utf8')).patches : []

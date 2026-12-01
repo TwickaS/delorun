@@ -30,9 +30,10 @@ function file(root: string, path: string, seconds: number, text = 'x\n'): void {
  * @param dir - its directory.
  * @param exports - its manifest's `exports`.
  * @param source - its source's modification time.
+ * @param fields - other manifest fields, such as `main`.
  */
-function upstreamPackage(root: string, dir: string, exports: unknown, source: number): void {
-  file(root, `${dir}/package.json`, source, JSON.stringify({ name: `@deepseek-ai/dsh-${dir.split('/').at(-1) ?? ''}`, exports }))
+function upstreamPackage(root: string, dir: string, exports: unknown, source: number, fields: Record<string, unknown> = {}): void {
+  file(root, `${dir}/package.json`, source, JSON.stringify({ name: `@deepseek-ai/dsh-${dir.split('/').at(-1) ?? ''}`, exports, ...fields }))
   file(root, `${dir}/src/index.ts`, source)
 }
 
@@ -52,6 +53,8 @@ describe('the stale runtime build', () => {
     file(root, 'packages/group/older/lib/index.js', 2000)
     // Names runtime code and has no lib/ at all: never built.
     upstreamPackage(root, 'packages/group/unbuilt', RUNTIME, 1000)
+    // Names its runtime only through `main` and `bin`, as an app does: never built.
+    upstreamPackage(root, 'packages/group/main', undefined, 1000, { main: './lib/main.js', bin: { tool: './lib/tool.js' } })
     // Names runtime code and its lib/ holds only the typecheck's declarations: never built either.
     upstreamPackage(root, 'packages/group/typed', RUNTIME, 1000)
     file(root, 'packages/group/typed/lib/types/index.d.ts', 2000)
@@ -64,12 +67,14 @@ describe('the stale runtime build', () => {
     expect(tree.upstream.map(pkg => [pkg.dir, pkg.runtimeOutputs])).toEqual([
       ['packages/group/declared', []],
       ['packages/group/fresh', ['lib/index.js']],
+      ['packages/group/main', ['lib/main.js', 'lib/tool.js']],
       ['packages/group/older', ['lib/index.js']],
       ['packages/group/typed', ['lib/index.js']],
       ['packages/group/unbuilt', ['lib/index.js']],
       ['packages/group/undeclared', []],
     ])
     expect(staleRuntime(root, tree.upstream)).toEqual([
+      'packages/group/main has never been built',
       'packages/group/older is older than its sources',
       'packages/group/typed has never been built',
       'packages/group/unbuilt has never been built',

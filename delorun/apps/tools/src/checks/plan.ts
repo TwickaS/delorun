@@ -370,6 +370,7 @@ export function declaredBuildOutputs(manifest: { readonly scripts?: Readonly<Rec
  * @returns the paths relative to the package, such as `lib/index.js`, in first-seen order.
  */
 export function namedLibOutputs(manifest: { readonly exports?: unknown, readonly files?: readonly string[] | undefined }): string[] {
+  // Arrays are walked like objects, so a caller may pass several fields' values as one.
   const named: string[] = []
   const collect = (value: unknown): void => {
     if (typeof value === 'string') named.push(value)

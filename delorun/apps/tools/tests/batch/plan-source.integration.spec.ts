@@ -60,8 +60,8 @@ describe('readTree', () => {
     ])
     expect(tree.programs.map(program => program.config)).toEqual(['delorun/apps/a/tsconfig.json', 'delorun/packages/b/tsconfig.build.json', 'delorun/packages/b/tsconfig.json'])
     expect(tree.upstream).toEqual([
-      { name: '@deepseek-ai/dsh-cli', dir: 'apps/cli', dependencies: ['@deepseek-ai/dsh-core'], runtimeDependencies: ['@deepseek-ai/dsh-core'], specs: 0 },
-      { name: '@deepseek-ai/dsh-core', dir: 'packages/core/core', dependencies: ['@deepseek-ai/dsh-test'], runtimeDependencies: [], specs: 1, security: true },
+      { name: '@deepseek-ai/dsh-cli', dir: 'apps/cli', dependencies: ['@deepseek-ai/dsh-core'], runtimeDependencies: ['@deepseek-ai/dsh-core'], specs: 0, runtimeOutputs: [] },
+      { name: '@deepseek-ai/dsh-core', dir: 'packages/core/core', dependencies: ['@deepseek-ai/dsh-test'], runtimeDependencies: [], specs: 1, runtimeOutputs: [], security: true },
     ])
     expect(tree.webSpecs).toEqual([])
   })
