@@ -33,14 +33,15 @@ export function RestartNotice({ wide, restartNeeded, t }: RestartNoticeProps) {
   const state = useSyncExternalStore(listener => restartNeeded.subscribe(listener), () => restartNeeded.getSnapshot())
   if (!wide || state === null) return null
   const shown = state.modules.slice(0, SHOWN_MODULES)
-  const rest = state.modules.length - shown.length
+  // The modules past the shown ones, and those the Host counted past its cap without naming them.
+  const rest = state.modules.length - shown.length + state.omitted
   return (
     <Alert kind="info" variant="banner" data-restart-needed={state.reasons.join(' ')} title={t('title')} line={t('line')}
       extra={state.modules.length === 0
         ? <p>{t('profile')}</p>
         : <ul>
             {shown.map(module => <li key={module}><code>{module}</code></li>)}
-            {rest > 0 ? <li>{t('more', { count: rest })}</li> : null}
+            {rest > 0 ? <li>{t(state.omitted > 0 ? 'moreAtLeast' : 'more', { count: rest })}</li> : null}
           </ul>} />
   )
 }
