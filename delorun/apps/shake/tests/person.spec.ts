@@ -220,7 +220,7 @@ describe('the session-log cross-check', () => {
     log(home, '_no-cwd', 's2', 'session.jsonl.zstd', [asked(1, 'pwsh'), asked(2, 'bash', 'again')], true)
     const plain = join(home, 'sessions', '--p--', 's1', 'session.jsonl')
     writeFileSync(plain, `${readFileSync(plain, 'utf8')}{"type":"appr`)
-    expect(loggedApprovals(plain)).toEqual([{ log: plain, toolName: 'bash', reason: 'make' }])
+    expect(loggedApprovals(plain)).toEqual([{ log: plain, time: 0, toolName: 'bash', reason: 'make' }])
     expect(loggedApprovals(join(home, 'sessions', '_no-cwd', 's2', 'session.jsonl.zstd')).map(record => record.toolName)).toEqual(['pwsh', 'bash'])
   })
 
@@ -236,12 +236,15 @@ describe('the session-log cross-check', () => {
     expect(uncountedApprovals(folder(), [])).toEqual([])
   })
 
-  it('pairs a tool whose name holds a colon, and leaves out the records from before the scenario', () => {
+  it('pairs a tool whose name holds a colon, and leaves out the records from before the scenario, by time', () => {
     const home = folder()
-    log(home, '--p--', 's1', 'session.jsonl', [asked(1, 'mcp:files', 'read')])
-    const baseline = logBaseline(home)
+    const at = (record: unknown, time: number): unknown => ({ ...record as object, time })
+    log(home, '--p--', 's1', 'session.jsonl', [at(asked(1, 'mcp:files', 'read'), 100)])
+    const baseline = logBaseline(150)
     expect(uncountedApprovals(home, [], baseline)).toEqual([])
-    log(home, '--p--', 's1', 'session.jsonl', [asked(1, 'mcp:files', 'read'), asked(2, 'mcp:files', 'write')])
+    // The log is compressed under a new name during the scenario: its old record is still the home's.
+    rmSync(join(home, 'sessions', '--p--', 's1', 'session.jsonl'))
+    log(home, '--p--', 's1', 'session.jsonl.zstd', [at(asked(1, 'mcp:files', 'read'), 100), at(asked(2, 'mcp:files', 'write'), 200)], true)
     expect(uncountedApprovals(home, [{ kind: 'approval', text: 'mcp:files: write', tool: 'mcp:files' }], baseline)).toEqual([])
     expect(uncountedApprovals(home, [], baseline)).toEqual([expect.stringContaining('approval "mcp:files: write"')])
   })
@@ -275,6 +278,16 @@ describe('the terminal channel', () => {
     person.expect('terminal', /^Type the code/u).answer('ABCD-1234')
     const run = await runOnTerminal(person, [process.execPath, FIXTURE, 'c7'], { timeoutMs: 20_000 })
     expect(run.output).toContain('applied with ABCD-1234')
+    expect(run.code).toBe(0)
+    person.finish(2)
+  })
+
+  it('asks a clack prompt again when it refuses the value, and not on a redraw of the same words', async () => {
+    const person = createPerson()
+    person.expect('terminal', 'Type the 8-digit code').answer('1234')
+    person.expect('terminal', 'Type the 8-digit code').answer('12345678')
+    const run = await runOnTerminal(person, [process.execPath, FIXTURE, 'clack'], { timeoutMs: 20_000 })
+    expect(run.output).toContain('took 12345678')
     expect(run.code).toBe(0)
     person.finish(2)
   })

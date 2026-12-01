@@ -72,8 +72,8 @@ export interface ShakeDriver {
   watch(person: Person, link: string): Promise<PersonWatch>
   /** Run `delorun <args>` on a terminal, the person answering its questions. */
   terminal(person: Person, home: InstalledHome, args: readonly string[], timeoutMs: number): Promise<TerminalRun>
-  /** The `approval/asked` records the home's session logs hold now, which the scenario's cross-check leaves out. */
-  logBaseline(home: InstalledHome): LogBaseline
+  /** The start of the scenario's cross-check: records written before it are the home's, not the scenario's. */
+  logBaseline(): LogBaseline
   /** The approvals the home's session logs, past the baseline, and the person's count do not share. */
   uncounted(home: InstalledHome, asks: readonly Ask[], baseline: LogBaseline): readonly string[]
 }
@@ -100,7 +100,7 @@ export const REAL_DRIVER: ShakeDriver = {
     const request = delorunRequest(home, args, timeoutMs)
     return runOnTerminal(person, [request.command, ...request.args], { cwd: request.cwd, env: request.env, timeoutMs })
   },
-  logBaseline: home => logBaseline(home.root.delorunHome),
+  logBaseline: () => logBaseline(),
   uncounted: (home, asks, baseline) => uncountedApprovals(home.root.delorunHome, asks, baseline),
 }
 
@@ -219,7 +219,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     const studio = await driver.connect(await driver.start(home, env), root.home)
     handle = studio
     step = 'the person signs in'
-    const baseline = driver.logBaseline(home)
+    const baseline = driver.logBaseline()
     watch = await driver.watch(person, await driver.link(home))
     // Once the person has failed the scenario, its steps may still be running; none of them starts anything more.
     const live = (): void => { person.signal.throwIfAborted() }
@@ -264,7 +264,14 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     try {
       await Promise.race([running, failed(person)])
     } catch (error) {
-      if (person.signal.aborted) await Promise.race([running.catch(() => {}), new Promise(resolve => setTimeout(resolve, SETTLE_AFTER_FAILURE_MS))])
+      if (person.signal.aborted) {
+        let timer: NodeJS.Timeout | undefined
+        try {
+          await Promise.race([running.catch(() => {}), new Promise(resolve => { timer = setTimeout(resolve, SETTLE_AFTER_FAILURE_MS) })])
+        } finally {
+          clearTimeout(timer)
+        }
+      }
       throw error
     }
     step = 'the model\'s script'
