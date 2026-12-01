@@ -42,8 +42,9 @@
  * [entry point](./bin.ts) installs. Exit codes are {@link EXIT}'s. A command's module loads when its name is parsed, so
  * `--help` and `--version` import no command ({@link COMMANDS}), and the failure report's describers load only when a command fails.
  *
- * A `--profile <name>` before the command word, the order the npm launcher passes on (`delorun --profile <name> <command>`),
- * selects the profile for that command as `DELORUN_PROFILE` does ({@link profileFirst}).
+ * A `--profile <name>` as the first argument, before the command word (`delorun --profile <name> <command>`, as the npm
+ * launcher passes it on when it was given there), selects the profile for that command as `DELORUN_PROFILE` does
+ * ({@link profileFirst}).
  *
  * @module @delorun/cli
  */
@@ -130,8 +131,11 @@ function helpFor(names: readonly string[], context: CommandContext): CommandResu
 }
 
 /**
- * A `--profile <name>` or `--profile=<name>` before a command word selects the profile for that command: the npm launcher
- * passes `delorun --profile <name> <command>` on in that order, and the Host's release check runs `delorun verify` so.
+ * A `--profile <name>` or `--profile=<name>` as the first argument, followed by the command word, selects the profile for
+ * that command: the npm launcher passes `--profile` on where it was given, so `delorun --profile <name> <command>` reaches
+ * the runtime in that order, and the Host's release check runs `delorun verify` so. Only that one leading option is
+ * taken: a second `--profile`, or another option, before the command word leaves the list to the bare command, which
+ * refuses it.
  * The name passes C1's rule as a `--profile` value, and reaches the command in `DELORUN_PROFILE` of its context, which
  * every command reads when it was given no `--profile` of its own; a command's own `--profile` naming another profile is
  * refused. Any other argument list, the bare `delorun --profile <name>` included, is returned unchanged.
@@ -195,8 +199,9 @@ export async function main(argv: readonly string[], context: CommandContext = {
   stdout: text => void process.stdout.write(text),
   stderr: text => void process.stderr.write(text),
 }): Promise<CommandResult> {
+  // A refusal's remedies repeat the `--profile` the command line gave, wherever it gave it.
+  const given = argv
   try {
-    // The refusal below names the command from its own word on once the profile before it was taken.
     ({ argv, context } = profileFirst(argv, context))
     const [first, ...rest] = argv
     if (first === '--help' || first === '-h' || (first === 'help' && rest.length === 0)) {
@@ -222,7 +227,7 @@ export async function main(argv: readonly string[], context: CommandContext = {
     // Every failure reaches the person in the refusal format, redacted and without a stack: `delorun` keeps no log of
     // its own failures, so the message is all a person has.
     const { cliRefusal } = await import('./refusals.ts')
-    const refusal = cliRefusal(sandboxHomeFailure(error, context.env), argv)
+    const refusal = cliRefusal(sandboxHomeFailure(error, context.env), given)
     context.stderr(refusal.text)
     return refusal.exit
   }

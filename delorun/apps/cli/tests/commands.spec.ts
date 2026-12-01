@@ -92,6 +92,12 @@ describe('a profile before the command word', () => {
     expect(stderr).toContain('--profile is refused')
   })
 
+  it('repeats the profile given before the command word in a refusal\'s remedies', async () => {
+    const { exit, stderr } = await run(['--profile', 'work', 'recover', 'discard', join(home, 'nothing')])
+    expect(exit).toBe(EXIT.failed)
+    expect(stderr).toContain('See what Delorun keeps: delorun recover status --profile work\n')
+  })
+
   it('leaves a profile with no command word after it to the bare command', async () => {
     const { exit, stderr } = await run(['--profile', 'work', '--foreground', '--background'])
     expect(exit).toBe(EXIT.usage)

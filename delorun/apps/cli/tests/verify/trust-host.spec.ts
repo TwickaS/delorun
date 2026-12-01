@@ -5,7 +5,7 @@
  * service whenever the service is present.
  */
 import { Context } from '@deepseek-ai/cordis'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { getPriority, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
@@ -186,7 +186,12 @@ describe('Check now through the launcher', () => {
     // `--offline` keeps the spec off the network; the order that matters, the profile before the command word, is the launcher's.
     await main([...runtimeArgs, '--offline'], { env: { DELORUN_HOME: join(home, '.delorun') }, stdout: text => void (stdout += text), stderr: text => void (stderr += text) })
     expect(stderr).not.toContain('Unexpected argument')
-    expect(JSON.parse(stdout)).toMatchObject({ stage: 'verify', release: '0.1.0' })
+    // The bill Check now reads, as `trustSource.check` reads it, and of the running release.
+    expect(billOfVerifyOutput(stdout)).toMatchObject({ stage: 'verify', release: { version: '0.1.0' } })
+    // The check ran for the profile the launcher named, and the default profile was never prepared.
+    expect(JSON.parse(stdout)).toMatchObject({ changes: { profile: 'work' } })
+    expect(existsSync(join(home, '.delorun', 'run', 'work'))).toBe(true)
+    expect(existsSync(join(home, '.delorun', 'run', 'default'))).toBe(false)
   })
 
   it.each<[string, () => Readonly<Record<string, string | undefined>>, string]>([
