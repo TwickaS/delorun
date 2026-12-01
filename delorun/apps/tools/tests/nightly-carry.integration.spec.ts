@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { CORPORA, carryNight, dailyPoints, findRedo, parseArgs, readCorpora, readState, type Change, type CheckRunner } from '../src/carry/nightly.ts'
+import { CORPORA, carryNight, dailyPoints, findRedo, parseArgs, readCorpora, readState, sandboxed, type Change, type CheckRunner } from '../src/carry/nightly.ts'
 
 let root: string
 let source: string
@@ -100,7 +100,8 @@ describe('carryNight', () => {
     expect(report.line).toBe(`nightly carry ${day2.slice(0, 10)}: clean 1/2, new conflicts 1, redo needed 1, updates without hand resolution 1/2 (tonight 1/2)`)
     const x = readState(state).changes.x
     expect(x).toMatchObject({ status: 'redo-needed', point: day1, target: day2 })
-    expect(existsSync(join(state, 'reports', '2026-11-17.json'))).toBe(true)
+    expect(existsSync(join(state, 'reports', `2026-11-17-${day2.slice(0, 10)}.json`))).toBe(true)
+    expect(report.rewound).toBe(false)
   })
 
   it('keeps holding a change with no redo, and applies a stored redo on a later night', () => {
@@ -184,6 +185,69 @@ describe('carryNight', () => {
     const again = night(day1, '2026-11-17')
     expect(again.updates).toEqual([])
     expect(again.clean).toBe(2)
+    expect(readState(state).nights).toHaveLength(1)
+    expect(readdirSync(join(state, 'reports'))).toEqual([`2026-11-16-${day1.slice(0, 10)}.json`])
+  })
+
+  it('reports a change whose check fails again as still held, not as a new failure', () => {
+    const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
+    const clone = join(root, 'clone')
+    execFileSync('git', ['clone', '--quiet', source, clone], { timeout: 60_000 })
+    const runner: CheckRunner = (_dir, spec) => ({ pass: !spec.endsWith('carry-y.spec.ts'), detail: [] })
+    night(day1, '2026-11-16', { clone, runner })
+    const day2 = upstream({ 5: 'upstream 5', 6: 'upstream 6' }, '2026-11-17T10:00:00Z')
+    execFileSync('git', ['pull', '--quiet', '--ff-only'], { cwd: clone, timeout: 60_000 })
+    const second = night(day2, '2026-11-17', { clone, runner })
+    expect(second.updates[0]?.carries.map(carry => carry.outcome)).toEqual(['clean', 'held'])
+    expect(second.line).toContain('new conflicts 0')
+  })
+
+  it('writes nothing when a check cannot run, so a broken sandbox does not hold every change', () => {
+    const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
+    const clone = join(root, 'clone')
+    execFileSync('git', ['clone', '--quiet', source, clone], { timeout: 60_000 })
+    const runner: CheckRunner = () => { throw new Error('carry: the check did not run to a result') }
+    expect(() => night(day1, '2026-11-16', { clone, runner })).toThrow(/did not run to a result/u)
+    expect(existsSync(join(state, 'state.json'))).toBe(false)
+  })
+
+  it('flags a night whose commit does not descend from the last point', () => {
+    const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
+    night(day1, '2026-11-16')
+    git(['reset', '--quiet', '--hard', 'HEAD~1'])
+    const other = upstream({ 6: 'rewritten' }, '2026-11-17T10:00:00Z')
+    const report = night(other, '2026-11-17')
+    expect(report.rewound).toBe(true)
+    expect(report.updates.map(update => update.point)).toEqual([other])
+    expect(report.line).toContain('history rewound')
+  })
+})
+
+describe('sandboxed', () => {
+  it('lets a command write only its clone\'s work tree, not its git directory, with no home, no outside network and a cleared environment', () => {
+    const clone = join(root, 'clone')
+    mkdirSync(join(clone, '.git', 'hooks'), { recursive: true })
+    // Outside /tmp, which the sandbox replaces with its own empty tmpfs: a path the user can write outside the sandbox.
+    const outside = join('/var/tmp', `nightly-carry-probe-${process.pid}-${Date.now()}.txt`)
+    const probe = [
+      "const fs = require('node:fs'), os = require('node:os')",
+      "fs.writeFileSync('inside.txt', 'x')",
+      `let outside = 'refused'; try { fs.writeFileSync(${JSON.stringify(outside)}, 'x'); outside = 'written' } catch {}`,
+      `const home = fs.readdirSync(${JSON.stringify(homedir())})`,
+      "let hook = 'refused'; try { fs.writeFileSync('.git/hooks/post-checkout', 'x'); hook = 'written' } catch {}",
+      'console.log(JSON.stringify({ outside, hook, home, interfaces: Object.keys(os.networkInterfaces()), env: Object.keys(process.env).sort() }))',
+    ].join('\n')
+    const result = sandboxed(clone, ['node', '-e', probe])
+    expect(result.status, result.stderr).toBe(0)
+    // The home directory is an empty tmpfs; the only entry it can show is the mount point of Node's own directory,
+    // bound read-only when Node lives under the home directory.
+    const node = dirname(dirname(realpathSync(process.execPath)))
+    const home = node.startsWith(`${homedir()}/`) ? [relative(homedir(), node).split('/')[0]] : []
+    expect(JSON.parse(result.stdout)).toEqual({ outside: 'refused', hook: 'refused', home, interfaces: ['lo'], env: ['CI', 'HOME', 'NO_COLOR', 'PATH', 'PWD'] })
+    expect(existsSync(join(clone, 'inside.txt'))).toBe(true)
+    expect(existsSync(outside)).toBe(false)
+    expect(existsSync(join(clone, '.git', 'hooks', 'post-checkout'))).toBe(false)
+    rmSync(outside, { force: true })
   })
 })
 

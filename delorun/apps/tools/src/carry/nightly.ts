@@ -8,18 +8,23 @@
  * day since the last run, ending at `--to`, so a missed night is caught up day by day. When a carry conflicts, or its
  * check fails, the change is held at its last good point and reported as "redo needed": nothing here calls a model.
  * A blind redo made from the request alone is stored as `<state>/redo/<id>/<commit>.patch` (or in the corpus,
- * `<corpus>/<id>/redo/<commit>.patch`), a diff against that commit, and the next night applies it and carries on.
+ * `<corpus>/<id>/redo/<commit>.patch`), a diff against that commit, and the next night applies it and carries on. A
+ * held change is also tried again each night, so a later upstream commit that lets it carry cleanly and pass its check
+ * releases it without a redo.
  *
  * Usage: `node_modules/.bin/tsx delorun/apps/tools/src/carry/nightly.ts --source <repository> --to <commit> --state <dir>
  * [--checks <installed clone>] [--date <YYYY-MM-DD>]`. With `--checks`, every change carried onto `--to` has its check run
- * in that clone, which must be checked out at `--to`, installed and clean; each check runs in its own network namespace.
+ * in that clone, which must be checked out at `--to`, installed and clean; each check runs in a bubblewrap sandbox of
+ * its own where only that clone is writable ({@link sandboxed}). `nightly.sh` runs one night inside a wider sandbox.
  *
  * @module @delorun/tools/carry/nightly
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { stripVTControlCharacters } from 'node:util'
 
 /** The corpora the nightly carries, beside this file. */
 export const CORPORA: readonly string[] = ['corpus2', 'corpus3'].map(name => join(import.meta.dirname, name))
@@ -111,6 +116,8 @@ export interface NightReport {
   readonly from: string
   /** The commit it carried to. */
   readonly to: string
+  /** Whether `to` does not descend from `from`, as after a rewritten history: the night is one jump, not daily points. */
+  readonly rewound: boolean
   /** The updates, oldest first. */
   readonly updates: readonly UpdateReport[]
   /** How many changes stand carried cleanly onto `to`. */
@@ -207,7 +214,8 @@ export function dailyPoints(repo: string, from: string, to: string): string[] {
   const start = git(repo, ['rev-parse', `${from}^{commit}`])
   const end = git(repo, ['rev-parse', `${to}^{commit}`])
   if (start === end) return []
-  const day = (commit: string): number => Date.parse(`${git(repo, ['show', '-s', '--format=%cI', commit]).slice(0, 10)}T00:00:00Z`)
+  // The committer time in seconds, so the day is the UTC day, whatever the committer's time zone.
+  const day = (commit: string): number => Math.floor(Number(git(repo, ['show', '-s', '--format=%ct', commit])) / 86_400) * 86_400_000
   const points: string[] = []
   let previous = start
   for (let time = day(start) + 86_400_000; time <= day(end); time += 86_400_000) {
@@ -291,6 +299,8 @@ function ensureLab(source: string, lab: string): void {
   if (!existsSync(join(lab, '.git'))) {
     mkdirSync(lab, { recursive: true })
     git(lab, ['clone', '--quiet', '--shared', '--no-checkout', resolve(source), '.'])
+    // Carried commits live only in the lab; they also get refs (`refs/carry/<id>`), and the lab never collects garbage.
+    git(lab, ['config', 'gc.auto', '0'])
   }
   git(lab, ['fetch', '--quiet', resolve(source), '+refs/heads/*:refs/remotes/source/*'])
 }
@@ -419,15 +429,17 @@ export function carryNight(options: NightOptions): NightReport {
       if (now.status !== 'clean' || now.point !== to) return carry
       const outcome = checkChange(lab, options.checks as { clone: string, runner: CheckRunner }, change, now.commit, to)
       if (outcome.pass) return carry
-      // The change is held where it stood before tonight, so a broken carry is not carried on.
+      // The change is held where it stood before tonight, so a broken carry is not carried on. A change already held
+      // before tonight is still held, not newly failed.
       const held = atStart.get(carry.id) as ChangeState
       standing.set(carry.id, { commit: held.commit, point: held.point, status: 'redo-needed', target: to, reason: 'check' })
-      return { ...carry, outcome: 'check-failed' as const, detail: outcome.detail }
+      return { ...carry, outcome: held.status === 'redo-needed' ? 'held' as const : 'check-failed' as const, detail: outcome.detail }
     })
     updates[updates.length - 1] = { point: last.point, carries: checked, needsHand: checked.some(carry => carry.outcome !== 'clean' && carry.outcome !== 'redone') }
   }
   const night: NightRecord = { date, to, updates: updates.length, updatesNeedingHand: updates.filter(update => update.needsHand).length }
-  const nights = [...before.nights, night]
+  // A night with nothing new (a rerun of the same commit) records nothing and counts no night.
+  const nights = updates.length === 0 ? before.nights : [...before.nights, night]
   const after: CarryState = { schema: 'delorun.carry-state/1', point: to, changes: Object.fromEntries(standing), nights }
   const all = [...standing.entries()]
   const clean = all.filter(([, change]) => change.status === 'clean' && change.point === to).length
@@ -438,13 +450,18 @@ export function carryNight(options: NightOptions): NightReport {
   const newConflicts = updates.flatMap(update => update.carries).filter(carry => carry.outcome === 'conflict' || carry.outcome === 'check-failed').length
   const line = `nightly carry ${to.slice(0, 10)}: clean ${clean}/${changes.length}, new conflicts ${newConflicts}, redo needed ${redoNeeded.length}`
     + `, updates without hand resolution ${withoutHand}/${totalUpdates} (tonight ${updates.length - night.updatesNeedingHand}/${updates.length})`
+  const rewound = run(lab, ['merge-base', '--is-ancestor', start, to]).status !== 0
   const report: NightReport = {
-    schema: 'delorun.carry-night/1', date, from: start, to, updates, clean, total: changes.length, redoNeeded,
-    updatesWithoutHand: { count: withoutHand, of: totalUpdates }, line,
+    schema: 'delorun.carry-night/1', date, from: start, to, rewound, updates, clean, total: changes.length, redoNeeded,
+    updatesWithoutHand: { count: withoutHand, of: totalUpdates }, line: rewound ? `${line}, history rewound since ${start.slice(0, 10)}` : line,
   }
+  if (updates.length === 0) return report
+  for (const [id, change] of standing) git(lab, ['update-ref', `refs/carry/${id}`, change.commit])
   mkdirSync(join(stateDir, 'reports'), { recursive: true })
-  writeWhole(join(stateDir, 'reports', `${date}.json`), `${JSON.stringify(report, null, 2)}\n`)
-  writeWhole(join(stateDir, 'state.json'), `${JSON.stringify(after, null, 2)}\n`)
+  writeWhole(join(stateDir, 'reports', `${date}-${to.slice(0, 10)}.json`), `${JSON.stringify(report, null, 2)}\n`)
+  const statePath = join(stateDir, 'state.json')
+  if (existsSync(statePath)) copyFileSync(statePath, `${statePath}.prev`)
+  writeWhole(statePath, `${JSON.stringify(after, null, 2)}\n`)
   return report
 }
 
@@ -499,19 +516,43 @@ export default defineConfig({
 const CHECK_CONFIG_NAME = 'vitest.carry.config.ts'
 
 /**
- * Run one check with vitest in the clone, inside its own user and network namespace with only loopback, so a check that
- * listens reaches no other process's port.
+ * Run a command in a clone inside its own bubblewrap sandbox. Only the clone's work tree is writable (its `.git` is
+ * read-only), the home directory is an empty tmpfs, the network namespace has only loopback, and the environment holds
+ * only `PATH`, `HOME`, `CI`, `NO_COLOR` and bubblewrap's `PWD`. So a check cannot touch the state, the lab, the clone's git
+ * directory or the person's files, and reaches no other process's port.
+ * @param clone - the clone, the command's working directory and its only writable path.
+ * @param argv - the command and its arguments.
+ * @returns the finished process.
+ */
+export function sandboxed(clone: string, argv: readonly string[]): ReturnType<typeof spawnSync<string>> {
+  const node = dirname(dirname(realpathSync(process.execPath)))
+  return spawnSync('bwrap', [
+    '--unshare-all', '--die-with-parent', '--new-session', '--clearenv',
+    '--setenv', 'PATH', `${node}/bin:/usr/bin:/bin`, '--setenv', 'HOME', '/tmp', '--setenv', 'CI', '1', '--setenv', 'NO_COLOR', '1',
+    '--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', '--tmpfs', '/tmp', '--tmpfs', homedir(),
+    '--ro-bind', node, node, '--bind', clone, clone,
+    // The clone's git directory stays read-only: the night runs git there afterwards, so a hook or a config line written
+    // by a check would run outside this sandbox, where the state is writable.
+    ...(existsSync(join(clone, '.git')) ? ['--ro-bind', join(clone, '.git'), join(clone, '.git')] : []),
+    '--chdir', clone, '--', ...argv,
+  ], { encoding: 'utf8', timeout: 600_000, maxBuffer: 64 * 1024 * 1024 })
+}
+
+/**
+ * Run one check with vitest in the clone, in its own sandbox ({@link sandboxed}).
  * @param clone - the installed clone, with the change applied.
  * @param spec - the spec path.
  * @returns the outcome, with vitest's summary lines.
+ * @throws {Error} when vitest did not run to a result (no sandbox, a signal, a timeout, no test summary), so that an
+ *   infrastructure failure stops the night instead of holding every change as a failed check.
  */
 export function vitestCheck(clone: string, spec: string): CheckOutcome {
   writeFileSync(join(clone, CHECK_CONFIG_NAME), CHECK_CONFIG)
-  const args = ['run', '--root', '.', '--config', CHECK_CONFIG_NAME, spec]
-  const result = spawnSync('unshare', ['--user', '--map-root-user', '--net', 'sh', '-c', 'ip link set lo up && exec node_modules/.bin/vitest "$@"', 'vitest', ...args], {
-    cwd: clone, encoding: 'utf8', timeout: 600_000, env: { ...process.env, CI: '1' }, maxBuffer: 64 * 1024 * 1024,
-  })
-  const output = `${result.stdout}${result.stderr}`
+  const result = sandboxed(clone, ['node_modules/.bin/vitest', 'run', '--root', '.', '--config', CHECK_CONFIG_NAME, spec])
+  const output = stripVTControlCharacters(`${result.stdout}${result.stderr}`)
+  if (result.error !== undefined || result.status === null || !/Tests\s+\d/u.test(output)) {
+    throw new Error(`carry: the check ${spec} did not run to a result (${result.error?.message ?? result.signal ?? 'no test summary'}): ${output.trim().split('\n').slice(-3).join(' | ')}`)
+  }
   const detail = output.split('\n').filter(line => /Tests |AssertionError|Error:/u.test(line)).slice(0, 5).map(line => line.trim())
   return { pass: result.status === 0, detail }
 }
