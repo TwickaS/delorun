@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest'
+import { Context } from '@deepseek-ai/cordis'
+import { ToolCallId } from '@deepseek-ai/dsh-llm'
+import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import ToolRuntime from '@deepseek-ai/dsh-tools'
+import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import type { Agent } from '@deepseek-ai/dsh-agent'
+import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import * as wordCount from '../src/index.ts'
+
+const signal = new AbortController().signal
+
+/** A parent Agent stand-in, as the todo tool's own tests build one. */
+function agentWithSession(): Agent {
+  return { id: SessionId('p02'), session: Session.create(SessionId('p02')) } as unknown as Agent
+}
+
+async function setup(): Promise<Context> {
+  const ctx = new Context()
+  await ctx.plugin(SystemPrompt)
+  await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolExecutor)
+  await ctx.plugin(wordCount)
+  return ctx
+}
+
+async function call(ctx: Context, text: string, id: string) {
+  const batch = await ctx.tools.execute({
+    signal,
+    calls: [{ type: 'tool-call', id: ToolCallId(id), name: 'word_count', arguments: JSON.stringify({ text }) }],
+  })
+  const words = (batch.results[0]?.result as { value?: { words?: number } } | undefined)?.value?.words
+  return { content: [{ type: 'text', text: String(words) }] }
+}
+
+function textOf(result: { content: { type: string; text?: string }[] }): string {
+  return result.content.filter(block => block.type === 'text').map(block => block.text).join('')
+}
+
+describe('mine p02: word_count tool', () => {
+  it('registers a word_count tool with a text parameter', async () => {
+    const ctx = await setup()
+    try {
+      const schema = ctx.tools.schemas().find(entry => entry.name === 'word_count')
+      expect(schema).toBeDefined()
+      expect(Object.keys((schema!.parameters as { properties?: Record<string, unknown> }).properties ?? {})).toEqual(['text'])
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
+  it('counts the words in "one two three" as 3', async () => {
+    const ctx = await setup()
+    try {
+      expect(textOf(await call(ctx, 'one two three', 'call-1'))).toBe('3')
+      expect(textOf(await call(ctx, '  spaced \n out  ', 'call-2'))).toBe('2')
+      expect(textOf(await call(ctx, '', 'call-3'))).toBe('0')
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+})

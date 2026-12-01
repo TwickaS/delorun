@@ -262,7 +262,7 @@ function test(name: string): void {
       git(clone, ['checkout', '--quiet', '--force', '--detach', point.commit])
       git(clone, ['clean', '-fdq'])
       git(clone, ['read-tree', '-u', '--reset', tree])
-      const specs = git(clone, ['diff', '--name-only', '--cached', point.commit]).split('\n').filter(path => path.endsWith(`carry-${carry.change}.spec.ts`) || path.endsWith(`carry-${carry.change}.spec.tsx`))
+      const specs = git(clone, ['diff', '--name-only', '--cached', point.commit]).split('\n').filter(path => new RegExp(`(^|/)carry-${carry.change}(\\.client)?\\.spec\\.tsx?$`, 'u').test(path))
       if (specs.length === 0) {
         outcome = { tree, pass: false, output: 'the check is missing from the carried tree' }
       } else {

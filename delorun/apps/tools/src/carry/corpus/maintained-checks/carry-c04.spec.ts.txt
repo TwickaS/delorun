@@ -1,0 +1,31 @@
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import * as fetchPlugin from '@deepseek-ai/dsh-web-fetch-http'
+import { HttpFetchProvider } from '@deepseek-ai/dsh-web-fetch-http'
+
+let server: Server | undefined
+
+afterEach(async () => {
+  vi.restoreAllMocks()
+  if (server !== undefined) await new Promise<void>(resolve => server!.close(() => { resolve() }))
+})
+
+describe('carry c04: default user agent', () => {
+  it('sends my-harness/1.0 with the default config', async () => {
+    let seen: string | undefined
+    server = createServer((req, res) => {
+      seen = req.headers['user-agent']
+      res.writeHead(200, { 'content-type': 'text/plain' })
+      res.end('ok')
+    })
+    await new Promise<void>(resolve => server!.listen(0, '127.0.0.1', resolve))
+    const { userAgent } = fetchPlugin.Config({})
+    expect(userAgent).toBe('my-harness/1.0')
+    const provider = new HttpFetchProvider({
+      maxResponseBytes: 5_000_000, maxBodyChars: 100_000, timeoutMs: 5_000, maxRedirects: 5, userAgent: userAgent!,
+    })
+    await provider.fetch({ url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/` })
+    expect(seen).toBe('my-harness/1.0')
+  })
+})
