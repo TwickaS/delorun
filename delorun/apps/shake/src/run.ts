@@ -10,15 +10,17 @@
  * @module @delorun/shake/run
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
+import { closureFileNames } from '@delorun/release/closure/tree'
 import type { CleanupScope } from '@delorun/release/tests/local/support'
 import { SCENARIOS } from '../scenarios/index.ts'
 import { createChannel } from './fixtures/channel.ts'
-import { buildBase, cachedBase, closureCache, closureFrom, derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
+import { BENCH_PLATFORM, buildBase, cachedBase, closureCache, closureFrom, derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
 import { copyHome, delorun, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
 import { assertIsolated, ISOLATED_ENV, rerunIsolated } from './harness/isolation.ts'
 import { expectSuccess } from './harness/processes.ts'
@@ -27,7 +29,7 @@ import { parseShakeArgs, selectScenarios, ShakeUsageError, USAGE, type ShakeComm
 import { PENDING_MARKS, type PendingMark } from './pending.ts'
 import { exitCode, REPORT_SCHEMA, summaryLines, type ScenarioOutcome, type ShakeReport } from './report.ts'
 import type { Scenario, ScenarioContext } from './scenario.ts'
-import { startModelStub } from './standins/model.ts'
+import { startModelStub, type ModelStub } from './standins/model.ts'
 import { connectStudio, type ShakeStudioHandle } from './studio.ts'
 
 /** This package's directory. */
@@ -38,6 +40,19 @@ export const INSTALLED_VERSION = '0.1.0'
 
 /** The longest a `delorun stop` or a log read may take. */
 const COMMAND_TIMEOUT_MS = 300_000
+
+/**
+ * Run one cleanup step; a failure is logged, so the steps after it and the report still happen.
+ * @param what - the step, for the log.
+ * @param step - the step.
+ */
+async function cleanly(what: string, step: () => unknown): Promise<void> {
+  try {
+    await step()
+  } catch (error) {
+    log(`cleanup: ${what} failed: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
 
 /**
  * Write a progress line.
@@ -67,7 +82,9 @@ function repositoryFacts(): { readonly repository: string, readonly commit: stri
 function baseClosure(line: ShakeCommandLine, cache: string, commit: string): { readonly base: ClosureDirectory, readonly key: string } | undefined {
   if (line.closure !== undefined) {
     const base = closureFrom(resolve(line.closure))
-    return { base, key: `from-${base.version}-${Buffer.from(resolve(line.closure)).toString('hex').slice(-16)}` }
+    // Keyed by the closure's file list, so a closure rebuilt into the same directory derives a new release.
+    const list = readFileSync(join(base.directory, closureFileNames(base.version, BENCH_PLATFORM).files))
+    return { base, key: `from-${createHash('sha256').update(list).digest('hex').slice(0, 16)}` }
   }
   const base = cachedBase(cache, commit)
   return base === undefined ? undefined : { base, key: commit }
@@ -85,7 +102,13 @@ async function runScenario(scenario: Scenario, template: BenchRoot, launcher: st
   log(`scenario ${scenario.id}: ${scenario.title}`)
   const root = createRoot(canonical(tmpdir()), realHomes())
   const home: InstalledHome = { root, launcher }
-  const stub = await startModelStub()
+  let stub: ModelStub
+  try {
+    stub = await startModelStub()
+  } catch (error) {
+    root.dispose()
+    throw error
+  }
   stub.script(scenario.model)
   const env = { DEEPSEEK_BASE_URL: stub.baseURL }
   const pending: string[] = []
@@ -130,12 +153,12 @@ async function runScenario(scenario: Scenario, template: BenchRoot, launcher: st
     const logs = await delorun(home, ['logs', '-n', '20'], COMMAND_TIMEOUT_MS).catch(() => undefined)
     logTail = logs?.lines.map(line => line.text)
   } finally {
-    await browser?.close()
-    handle?.close()
-    await stopHome(home).catch(() => killLeftovers(root))
-    await stub.close()
+    await cleanly('closing the browser', () => browser?.close())
+    await cleanly('closing the studio client', () => handle?.close())
+    await cleanly('stopping Delorun', () => stopHome(home).catch(() => killLeftovers(root)))
+    await cleanly('stopping the stand-in model', () => stub.close())
     if (failure !== undefined && keep) log(`kept the root of ${scenario.id}: ${root.path}`)
-    else root.dispose()
+    else await cleanly('removing the root', () => { root.dispose() })
   }
   return {
     id: scenario.id,
@@ -165,11 +188,14 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
   const cleanups: (() => void | Promise<void>)[] = []
   const scope: CleanupScope = { onTestFinished(fn) { cleanups.push(fn) } }
   const rootBase = canonical(tmpdir())
-  const work = createRoot(rootBase, realHomes())
-  const template = createRoot(rootBase, realHomes())
+  const roots: BenchRoot[] = []
   const startedAt = new Date().toISOString()
   const outcomes: ScenarioOutcome[] = []
   try {
+    const work = createRoot(rootBase, realHomes())
+    roots.push(work)
+    const template = createRoot(rootBase, realHomes())
+    roots.push(template)
     const channel = await createChannel({ repository: facts.repository, directory: join(work.path, 'channel'), scope })
     const release = await derivedClosure(closure.base, closureCache(cache, closure.key), INSTALLED_VERSION, 'base')
     channel.serve(await channel.publish('installed', [release]))
@@ -177,15 +203,14 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
     await installHome(template, channel.launcher, INSTALLED_VERSION)
     for (const scenario of scenarios) outcomes.push(await runScenario(scenario, template, channel.launcher, line.keep))
   } finally {
-    for (const cleanup of cleanups.reverse()) await cleanup()
-    template.dispose()
-    work.dispose()
+    for (const cleanup of cleanups.reverse()) await cleanly('stopping the channel and log servers', cleanup)
+    for (const root of roots) await cleanly('removing the template and channel roots', () => { root.dispose() })
   }
   const report: ShakeReport = { schema: REPORT_SCHEMA, commit: facts.commit, startedAt, sets: line.sets, scenarios: outcomes }
+  for (const text of summaryLines(report)) process.stdout.write(`${text}\n`)
   const out = line.report ?? join(cache, 'reports', `${startedAt.replace(/[:.]/gu, '-')}.json`)
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, `${JSON.stringify(report, undefined, 2)}\n`)
-  for (const text of summaryLines(report)) process.stdout.write(`${text}\n`)
   process.stdout.write(`report: ${resolve(out)}\n`)
   return exitCode(report)
 }
