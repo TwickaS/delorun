@@ -143,6 +143,7 @@ export interface CheckOutcome {
 /** Runs one change's check on a tree: the clone is at `to` with the change's diff applied. */
 export type CheckRunner = (clone: string, spec: string) => CheckOutcome
 
+/** The committer every carry commit is made as, so the lab needs no git identity of its own. */
 export const IDENTITY = ['-c', 'user.name=Delorun carry', '-c', 'user.email=carry@delorun.invalid'] as const
 const MERGE = ['-c', 'merge.renames=true', '-c', 'merge.directoryRenames=true', '-c', 'rerere.enabled=false'] as const
 
