@@ -13,13 +13,14 @@
  * @module @delorun/install/extract
  */
 import { createHash } from 'node:crypto'
-import { mkdir, open } from 'node:fs/promises'
+import { mkdir, open, stat } from 'node:fs/promises'
 import { dirname, relative, resolve, sep } from 'node:path'
 import { entryPathError, type ArchiveFormat } from '@delorun/release-formats/archive/entry'
 import { archiveEntries } from '@delorun/release-formats/archive/inspect'
 import type { RuntimeFileList } from '@delorun/contract-release-manifest'
 import { identityOf, installedFileMode } from '@delorun/runtime-store'
 import { InstallError, messageOf } from './errors.ts'
+import { writeFailure } from './write-failure.ts'
 
 /** What one extraction is given. */
 export interface ExtractRequest {
@@ -33,6 +34,8 @@ export interface ExtractRequest {
   readonly directory: string
   /** Told how many files are written after each one; a display only, which decides nothing. */
   readonly onFile?: (written: number, total: number) => void
+  /** Opens each file to write; the file system's own by default, and a test's stand-in for a disk that fills. */
+  readonly openFile?: typeof open
 }
 
 /**
@@ -124,20 +127,33 @@ class WritePool {
 /**
  * Write one checked entry: create it exclusively at its installed mode, write it, and read its identity from the
  * descriptor after the last write.
+ * @param openFile - opens the file.
  * @param target - the absolute path, inside the staging directory.
  * @param data - the bytes, already checked against the list.
  * @param mode - the installed mode.
  * @returns the file's identity.
  */
-async function writeEntry(target: string, data: Buffer, mode: number): Promise<string> {
+async function writeEntry(openFile: typeof open, target: string, data: Buffer, mode: number): Promise<string> {
   // `wx` creates the file exclusively, so an existing entry, a symbolic link included, refuses the write.
-  const handle = await open(target, 'wx', mode)
+  const handle = await openFile(target, 'wx', mode)
   try {
     await handle.writeFile(data)
     return identityOf(await handle.stat({ bigint: true }))
   } finally {
     await handle.close()
   }
+}
+
+/**
+ * The bytes unpacking needs on the staging directory's disk: the archive, which stays there until the install ends,
+ * and every file of the signed list.
+ * @param request - the extraction.
+ * @returns the bytes; the list's alone when the archive cannot be read.
+ */
+async function unpackNeeds(request: ExtractRequest): Promise<number> {
+  const unpacked = request.files.files.reduce((sum, file) => sum + file.length, 0)
+  const archive = await stat(request.archive).then(stats => stats.size, () => 0)
+  return unpacked + archive
 }
 
 /**
@@ -148,8 +164,9 @@ async function writeEntry(target: string, data: Buffer, mode: number): Promise<s
  * @throws {InstallError} `ARCHIVE_REFUSED` for an entry type, path or name the archive may not hold, or one the list
  *   does not name; `INSTALL_VERIFY_FAILED` for a length or digest the list contradicts, or a listed file the archive
  *   does not hold; `ARCHIVE_REFUSED` too for an entry whose file already exists, as two names that differ only by
- *   case do on a file system that ignores case; `DOWNLOAD_FAILED` for a file that cannot be written otherwise, as for a
- *   download that cannot be. Every write has ended when it throws.
+ *   case do on a file system that ignores case; for a file that cannot be written otherwise, as for a download that
+ *   cannot be, `NO_SPACE` on a full disk, `NOT_WRITABLE` in a folder this user may not write, and `DOWNLOAD_FAILED`
+ *   for any other cause. Every write has ended when it throws.
  */
 export async function extractArchive(request: ExtractRequest): Promise<Extracted> {
   const listed = new Map(request.files.files.map(file => [file.path, file]))
@@ -185,17 +202,19 @@ export async function extractArchive(request: ExtractRequest): Promise<Extracted
         try {
           const failed = await created
           if (failed !== undefined) throw failed.error
-          written.set(path, await writeEntry(target, data, installedFileMode(expected.mode)))
-          request.onFile?.(written.size, request.files.files.length)
+          written.set(path, await writeEntry(request.openFile ?? open, target, data, installedFileMode(expected.mode)))
         } catch (error) {
           // An entry whose file already exists names one the archive already wrote under another spelling, such as
           // a name that differs only by case on a file system that ignores case: the archive does not fit this one.
           if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
             throw new InstallError('ARCHIVE_REFUSED', path, `${request.archive} holds ${path}, whose file already exists in the staging directory; this file system takes it and another entry for one file, as it does names that differ only by case`, { cause: error })
           }
-          // A full disk or a staging directory changed under the install is a write failure, not an unreadable archive.
-          throw new InstallError('DOWNLOAD_FAILED', target, `${target} cannot be written: ${messageOf(error)}`, { cause: error })
+          // A full disk, a folder this user may not write or a staging directory changed under the install is a write
+          // failure, not an unreadable archive. The step needs the whole unpacked runtime beside the archive it reads.
+          throw await writeFailure({ path: target, folder: request.directory, step: 'unpacking the runtime', needs: await unpackNeeds(request), source: target }, error)
         }
+        // Outside the write's catch: a display's own failure is not a write failure.
+        request.onFile?.(written.size, request.files.files.length)
       })
     }
     await pool.finish()

@@ -170,7 +170,7 @@ Host 的启动环境是上游的 `.env` 层（工作目录的与 harness home �
 更新把一个 profile 从正在运行的版本 `from` 移到目标版本 `to`。各阶段按以下顺序运行：
 
 1. **`checking`。** 获取并检查 `to` 的发布元数据（[C2](c02-release-manifest.zh.md)）与日志条目（[C18](c18-release-log.zh.md)）。在此阶段之前，若用于保存快照的 git 无法运行，`update.prepare` 以 `GIT_UNAVAILABLE` 拒绝；下载未能完成时以 `CHANNEL_UNREACHABLE` 结束，发布未通过检查时以 `VERIFY_FAILED` 结束。
-2. **`installing`。** 按 [C1](c01-home-layout.zh.md) 的校验把 `to` 安装到运行时仓库，除非它已安装且其文件与其 manifest 一致。
+2. **`installing`。** 按 [C1](c01-home-layout.zh.md) 的校验把 `to` 安装到运行时仓库，除非它已安装且其文件与其 manifest 一致。暂存目录、下载或解压的文件在其磁盘上放不下时，先删除下载和暂存目录，再以 `UPDATE_NO_SPACE` 结束；home 进程不能写入的以 `HOME_NOT_WRITABLE` 结束；删除同样失败时绝不会取代该代码：无法删除的归档或下载文件夹写在 detail 中，无法删除的暂存目录写入 Host 日志，并在下一次保留清理时删除。仓库在此阶段的其他写入（`store.lock`、安装目录旁的发布文件、移入 `runtimes/` 的重命名、身份记录）原样到达握手。
 3. **`reporting`。** 针对 `to` 计算更新报告（[C3](c03-update-report.zh.md)），并由 `update.prepare` 返回。在 `update.apply` 指定该报告之前，此阶段之后的步骤都不运行。
 4. **`snapshot`。** 保存一个以该更新命名的 profile 历史版本，包括 home patch（[C3](c03-update-report.zh.md)）；更新记录把其 id 保存为 `snapshot`。
 5. **`waiting`。** 运行中的 chat 是指本 Host 中有活动轮次或运行中后台作业的会话。从本阶段开始，新的轮次以 `UPDATE_PENDING` 被拒绝，studio 会连同取消操作一起显示它；计划投递被暂缓到更新结束。使用 `drain` 时，本阶段等待运行中的 chat 数量降为零，最多 `drainTimeoutS`，之后更新以 `DRAIN_TIMEOUT` 结束为 `aborted`。使用 `abort-if-busy` 时，若本阶段开始时有任何 chat 在运行，更新以 `CHATS_RUNNING` 结束为 `aborted`。使用 `cancel` 时，通过上游的取消机制取消运行中的轮次与作业，待它们结束后本阶段继续。
@@ -290,6 +290,8 @@ studio 的 Restart（[C21](c21-changes.zh.md#harness-edits)）让 CLI 的 Host �
 | `HEALTH_CHECK_FAILED` | 后继未通过健康检查，或未在 120 秒内报告 `ready` |
 | `VERIFY_FAILED` | 目标的元数据、日志条目或文件无法获取，或未通过 [C1](c01-home-layout.zh.md)、[C2](c02-release-manifest.zh.md) 或 [C18](c18-release-log.zh.md) 的检查；该行的 `detail` 是启动器对同一失败的拒绝说明及其补救办法 |
 | `CHANNEL_UNREACHABLE` | `update.prepare` 的某次下载未能完成：连接失败、停滞，或对方以 200 以外的状态应答；未安装任何内容，该行的 `detail` 是启动器对同一失败的拒绝说明 |
+| `UPDATE_NO_SPACE` | `update.prepare` 的暂存目录、某个下载或某个解压的文件在其文件系统上放不下：没有剩余空间（`ENOSPC`），或该用户的配额已用完（`EDQUOT`）。未安装任何内容；下载和暂存目录已删除；如果未能删除，`detail` 写明留下的下载，Host 日志写明留下的暂存目录，下一次保留清理会删除它。该行的 `detail` 是启动器的拒绝说明，写明文件夹，并在已知时写明所需空间和当时可用的空间 |
+| `HOME_NOT_WRITABLE` | `update.prepare` 的暂存目录、某个下载或某个解压的文件无法写入，因为 home 进程不能写入该文件夹，或其文件系统是只读的（`EACCES`、`EPERM`、`EROFS`；对暂存目录和仓库自身的目录，仅限创建它们失败时）。未安装任何内容，该行的 `detail` 是启动器的拒绝说明，写明该文件夹 |
 | `GIT_UNAVAILABLE` | 保存与恢复 profile 历史所用的 git 无法运行；`update.prepare` 与每次回滚都在任何步骤之前以它拒绝，因此回滚绝不会因此半途停止 |
 | `HARNESS_CHANGES_PENDING` | 对运行中的运行时的 harness 所作的更改在其可写副本中等待审阅（[C21](c21-changes.zh.md#harness-edits)），更新会把它们丢在后面；`update.prepare` 在获取任何内容之前拒绝，`update.apply` 在切换之前拒绝且不切换任何内容 |
 | `HARNESS_COPY_UNREADABLE` | 运行中的运行时的可写副本无法扫描（超出扫描限制、条目不可读、文件在读取期间发生变化），因此不知道是否有更改在等待审阅；在与 `HARNESS_CHANGES_PENDING` 相同的位置被拒绝，detail 写明失败之处、`delorun changes edit-harness --discard` 与 `delorun changes list` |

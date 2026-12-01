@@ -47,3 +47,4 @@ export {
   type TimestampRequest,
   type VerifiedChannelRelease,
 } from './verify.ts'
+export { writeFailure, type FailedWrite } from './write-failure.ts'

@@ -171,6 +171,8 @@ npm 启动器和 `delorun update` 在安装每个[发布版本](../../reference/
 | 代码 | 含义 | 该怎么做 |
 | --- | --- | --- |
 | `DOWNLOAD_FAILED` | 下载没有完成。 | 检查连接并再次运行同一条命令。 |
+| `NO_SPACE` | 下载的文件或解压后的运行时放不下：磁盘已满，或该用户的磁盘配额已用完。消息写明文件夹，并在已知时写明所需空间和当时可用的空间。 | 在那块磁盘上腾出空间，或请人提高配额，然后再次运行同一条命令。 |
+| `NOT_WRITABLE` | Delorun 不能写入它下载或解压发布版本所用的文件夹，或那块磁盘是只读的。消息写明该文件夹。 | 让运行 Delorun 的用户可以写入那个文件夹，然后再次运行命令。 |
 | `INSTALL_VERIFY_FAILED` | 发布版本的签名或其已签名的文件列表与下载的内容不符。 | 当发布页面列出更新的发布版本时，再次运行同一条命令；如果重复出现，请报告。 |
 | `RELEASE_LOG_FAILED` | 发布版本在公开发布日志中的条目未能通过验证。 | 同上。`delorun verify` 显示每一项检查。 |
 | `ARCHIVE_REFUSED` | 运行时压缩包中含有 Delorun 不安装的东西。 | 同上。 |
@@ -193,6 +195,8 @@ npm 启动器和 `delorun update` 在安装每个[发布版本](../../reference/
 | 代码 | 含义 | 该怎么做 |
 | --- | --- | --- |
 | `CHANNEL_UNREACHABLE` | 无法访问发布渠道；没有下载任何东西。 | 检查连接并重试。 |
+| `UPDATE_NO_SPACE` | 新的发布版本在 Delorun 创建暂存文件夹、下载或解压它的位置放不下：磁盘已满，或该用户的磁盘配额已用完。Delorun 会删除已下载的内容。如果无法删除，消息会写明留下的下载，Host 日志会写明留下的暂存文件夹，Delorun 会在下一次清理时删除它。消息写明文件夹，并在已知时写明所需空间和当时可用的空间。 | 在那块磁盘上腾出空间，或请人提高配额，然后再次运行 `delorun update`。 |
+| `HOME_NOT_WRITABLE` | Delorun 不能写入它创建暂存文件夹、下载或解压新发布版本所用的文件夹，或那块磁盘是只读的。消息写明该文件夹。 | 让运行 Delorun 的用户可以写入那个文件夹，然后再次运行 `delorun update`。 |
 | `GIT_UNAVAILABLE` | Delorun 在更新之前用 git 保存你的 [profile](../../reference/glossary.zh.md#profile)的历史，以便能够回退，而 git 在这里无法运行。 | 安装 git 并再次运行 `delorun update`。 |
 | `REPORT_EXPIRED` | 你确认的报告已超过十分钟或未知。 | 再次运行 `delorun update` 阅读新的报告。 |
 | `CHATS_RUNNING`、`DRAIN_TIMEOUT` | 有 chat 正在运行，或没有及时完成，所以更新没有开始。 | 等 chat 完成，然后再次运行命令。 |

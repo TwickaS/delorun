@@ -20,6 +20,8 @@ describe('an install refusal', () => {
   const leads: ReadonlyArray<readonly [InstallErrorCode, string]> = [
     ['DOWNLOAD_REFUSED', 'Delorun refused to download the source.'],
     ['DOWNLOAD_FAILED', 'The download of the source did not finish.'],
+    ['NO_SPACE', 'Delorun stopped because there is no room left to write to the source. Nothing was installed.'],
+    ['NOT_WRITABLE', 'Delorun stopped because it cannot write to the source. Nothing was installed.'],
     ['INSTALL_VERIFY_FAILED', 'Delorun refused release the source, which did not verify. Nothing was installed.'],
     ['ARCHIVE_REFUSED', 'Delorun refused the runtime archive the source. Nothing was installed.'],
     ['RELEASE_LOG_FAILED', 'Delorun refused the source because its release-log check failed.'],

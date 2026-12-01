@@ -185,7 +185,7 @@ describe('a download into a file', () => {
     expect(counted.length).toBeGreaterThan(0)
   })
 
-  it('refuses with the download refusal when the disk fills mid-write, and removes the file', async () => {
+  it('refuses with NO_SPACE when the disk fills mid-write, naming the folder and what the download needs, and removes the file', async () => {
     const body = Buffer.alloc(4_096, 1)
     const origin = await standIn((request, response) => {
       void request
@@ -204,8 +204,10 @@ describe('a download into a file', () => {
         return real
       },
     })
-    const error = await refusal(downloader.file(`${origin}/archive.tar.gz`, 8_192, path), 'DOWNLOAD_FAILED')
-    expect(error.detail).toContain('ENOSPC')
+    const error = await refusal(downloader.file(`${origin}/archive.tar.gz`, 8_192, path), 'NO_SPACE')
+    expect(error.source).toBe(directory)
+    // This machine's disk has room, so the detail may say a limit other than the free space refused the write.
+    expect(error.detail).toMatch(/^the disk that holds .+ (is full: the download needs 8 kB there, and .+ was free when .+archive\.tar\.gz could not be written|refused .+archive\.tar\.gz as full, though .+ is free and the download needs 8 kB: a quota or another limit of the file system is used up) \(ENOSPC: no space left on device, write\)$/u)
     expect(await readdir(directory)).toEqual([])
   })
 })

@@ -487,6 +487,8 @@ describe('an install step that refuses', () => {
     const codes: readonly InstallErrorCode[] = [
       'DOWNLOAD_REFUSED',
       'DOWNLOAD_FAILED',
+      'NO_SPACE',
+      'NOT_WRITABLE',
       'INSTALL_VERIFY_FAILED',
       'ARCHIVE_REFUSED',
       'RELEASE_LOG_FAILED',
