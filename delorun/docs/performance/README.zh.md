@@ -36,7 +36,7 @@ description: "Delorun 的等待时间基准：每个套件测量什么，如何�
 | `plugins` | 从本地包安装插件、将其关闭、开启并重新加载，以及已安装 0 个、5 个和 20 个插件时的启动开销 | [命令与启动](commands-and-start.zh.md) |
 | `turn` | 围绕回环模型替身的一个 chat 轮次及其工具调用，在 Delorun 的组合中以及在 Delorun 的开关行关闭时 | [命令与启动](commands-and-start.zh.md) |
 | `studio` | 无头 Chromium 中的 studio：启动、侧栏、chat、设置和新手引导，分别在 studio 外观和 stock 外观下 | [命令与启动](commands-and-start.zh.md) |
-| `resume` | 暂停运行中的 chat 并在下一个 Host 上继续它们的重启（`resumeChats`，需主动开启）：工具执行中的 chat、等待审批的 chat、两者同时、运行中才发出询问的工具、未通过健康检查的后继进程，以及暂停后日志发生变化的情况。工具运行两次、审批未等待回答，或 chat 在不应继续时继续，都会使该次重复失败 | [C19：重启](../contracts/c19-home-process.zh.md#the-restart) |
+| `resume` | 暂停运行中的 chat 并在下一个 Host 上继续它们的重启（`resumeChats`，需主动开启）：工具执行中的 chat、等待审批的 chat、两者同时、运行中才发出询问的工具、未通过健康检查的后继进程、重启在暂停任何内容之前就拒绝的 profile，以及暂停后日志发生变化的情况。它也计时重启对 profile 的检查。工具运行两次、审批未等待回答，或 chat 在不应继续时继续，都会使该次重复失败 | [C19：重启](../contracts/c19-home-process.zh.md#the-restart) |
 
 `pnpm run benchmark:delorun -- --list` 打印每个套件、其场景及其测量的项目。
 

@@ -31,6 +31,8 @@ const PROJECT = 'project'
 
 /** The suite's items. */
 export const RESUME_ITEMS: Readonly<Record<string, string>> = {
+  'preflight': 'The restart\'s check of the profile its successor boots: a dry-run composition, before anything pauses (home log)',
+  'refusal': 'Protected row: from asking for the restart to its 409 answer, the preflight\'s refusal included',
   'drain': 'From the restart beginning to wait to the old Host suspending the chats at safe points (home log)',
   'successor-resume': 'From the suspension to the new Host continuing the first chat (home log)',
   'takeover': 'From asking for the restart to the old Host logging that the successor took over: the span new turns are refused',
@@ -98,6 +100,17 @@ function readHomeLog(root: BenchRoot): string[] {
   return existsSync(path) ? readFileSync(path, 'utf8').split('\n') : []
 }
 
+/** The restart preflight's home-log line: its outcome and how long it took. */
+function preflightOf(root: BenchRoot): { readonly outcome: string, readonly ms: number } | undefined {
+  const part = 'restart: checked the profile its successor boots '
+  const line = readHomeLog(root).find(each => each.includes(part))
+  if (line === undefined) return undefined
+  // The logger appends a record's data to its message as JSON.
+  const msg = String((JSON.parse(line) as { msg?: unknown }).msg)
+  const data = JSON.parse(msg.slice(msg.indexOf(part) + part.length)) as { outcome?: unknown, ms?: unknown } | undefined
+  return typeof data?.outcome === 'string' && typeof data.ms === 'number' ? { outcome: data.outcome, ms: data.ms } : undefined
+}
+
 /** How many home-log lines contain a part of a message. */
 function logCount(root: BenchRoot, part: string): number {
   const path = join(root.delorunHome, 'logs', `home-${PROFILE}`, 'home.log')
@@ -122,18 +135,20 @@ interface Scenario {
   readonly description: string
   readonly chats: readonly ChatPlan[]
   /**
-   * `failed-successor`: a row the old Host loaded is disabled in the profile before the restart, so the successor fails
-   * H3 and this process's Host boots again. `log-moved`: one event is appended to the chat's stored log while the
-   * successor boots, after the suspension, so the log no longer ends where the turn was suspended.
+   * `failed-successor`: the profile gains a row whose plugin is not installed before the restart. Composing the profile
+   * loads no plugin, so the preflight passes; the successor fails H4 and this process's Host boots again.
+   * `protected-row`: the profile disables a row the start requires before the restart, so the preflight refuses it and
+   * nothing pauses. `log-moved`: one event is appended to the chat's stored log while the successor boots, after the
+   * suspension, so the log no longer ends where the turn was suspended.
    */
-  readonly fault?: 'failed-successor' | 'log-moved'
+  readonly fault?: 'failed-successor' | 'protected-row' | 'log-moved'
 }
 
-/**
- * The row the `failed-successor` fault disables: a top-level studio row no scenario uses, which no protection requires,
- * so both Hosts still boot (disabling a protected row refuses every boot).
- */
-const DISABLED_ROW = 'ui-settings-models'
+/** The row the `failed-successor` fault inserts: its plugin is installed nowhere, so it does not load. */
+const UNLOADABLE_ROW = { id: 'proof-not-installed', name: '@delorun-proof/not-installed' }
+
+/** The row the `protected-row` fault disables: one the start requires, so a start would refuse the profile (#368). */
+const PROTECTED_ROW = 'delorun-multiview'
 
 /** One `bash` call that appends its step to the chat's effects file, then sleeps; `escalate` asks the person first. */
 function bash(key: string, step: number, sleepS: number, escalate = false): ScriptedReply {
@@ -174,7 +189,8 @@ export const RESUME_SCENARIOS: readonly Scenario[] = [
   { id: 'tool', description: 'one chat mid-tool: a 3 s `bash` call, 0.5 s in', chats: [TOOL_CHAT] },
   { id: 'approval', description: 'one chat whose `schedule_create` call waits at the tool pipeline\'s ask for the person\'s approval', chats: [APPROVAL_CHAT] },
   { id: 'both', description: 'both chats in one restart: one waits for approval, the other is 0.5 s into its 3 s call', chats: [APPROVAL_CHAT, TOOL_CHAT] },
-  { id: 'failed-successor', description: 'one chat mid-tool; the successor fails its health check (a row disabled since the boot), so this process\'s Host boots again and continues the chat', chats: [TOOL_CHAT], fault: 'failed-successor' },
+  { id: 'failed-successor', description: 'one chat mid-tool; the successor fails its health check (a row whose plugin does not load), so this process\'s Host boots again and continues the chat', chats: [TOOL_CHAT], fault: 'failed-successor' },
+  { id: 'protected-row', description: 'one chat mid-tool; the profile disables a protected row, so the restart is refused before anything pauses and the chat finishes on the same Host', chats: [TOOL_CHAT], fault: 'protected-row' },
   { id: 'log-moved', description: 'one chat mid-tool; an event lands in its stored log after the suspension, so the new Host closes the turn as interrupted', chats: [TOOL_CHAT], fault: 'log-moved' },
   { id: 'in-body', description: 'one chat whose running `bash` body asks the person: the restart waits until the person answers', chats: [IN_BODY_CHAT] },
 ]
@@ -253,6 +269,9 @@ function effectsOf(home: InstalledHome, key: string): string[] {
 
 /** What the new Host's approval looked like while it was held unanswered. */
 interface Held {
+  /** Protected row: how long the 409 took from the ask, and its body. */
+  refusedAfterMs?: number
+  refusal?: unknown
   /** Log-moved: the seq appended to the stored log, and when. */
   appendedSeq?: number
   appendedAt?: number
@@ -267,56 +286,8 @@ interface Held {
   answeredAt?: number
 }
 
-/** One repetition: the chats, the restart while each is at its moment, and what the new Host did. */
-async function repetition(context: SuiteContext, home: InstalledHome, stub: ModelStub, scenario: Scenario): Promise<Record<string, number>> {
-  const { link } = await startForLink(home, { DEEPSEEK_BASE_URL: stub.baseURL })
-  const client = await openStudio(link)
-  const requestsOf = (key: string): typeof stub.exchanges => stub.exchanges.filter(exchange => exchange.turn && exchange.key === key)
-  const sessions = new Map<string, string>()
-  const held: Held = {}
-  let askedAt: number
-  try {
-    const approvals = await client.approvals()
-    for (const chat of scenario.chats) {
-      const sessionId = sessionIdOf(await client.call('session/create', { cwd: join(home.root.home, PROJECT) }))
-      sessions.set(chat.key, sessionId)
-      await client.follow(sessionId)
-      stub.scriptFor(chat.key, chat.replies)
-      const asked = approvals.asked.length
-      await client.prompt(sessionId, `Chat ${chat.key}: record two steps, then say you are done.`)
-      if (chat.arm !== 'tool') {
-        await until(() => approvals.asked.length > asked, 60_000, `chat ${chat.key}'s approval`)
-      } else {
-        await until(() => requestsOf(chat.key)[0]?.endedAt !== undefined, 60_000, `chat ${chat.key}'s first call`)
-        await sleep(500)
-      }
-    }
-    if (scenario.fault === 'failed-successor') {
-      appendFileSync(join(home.root.delorunHome, 'profiles', PROFILE, 'cordis.patch.yml'), `- id: ${DISABLED_ROW}\n  disabled: true\n`)
-    }
-    askedAt = Date.now()
-    const answer = await client.post('/delorun/changes/restart', { resumeChats: true })
-    if (answer.status !== 200) throw new Error(`the restart was refused: HTTP ${String(answer.status)} ${JSON.stringify(answer.body)}`)
-    if (scenario.chats.some(chat => chat.arm === 'in-body')) {
-      // The body's ask is no safe point: 3 s on, nothing is suspended and the call has not run. The person answers here.
-      await sleep(HOLD_MS)
-      held.suspendedBeforeAnswer = logTime(home.root, 'restart: suspended running chats') !== undefined
-      held.inBodyEffectsBeforeAnswer = effectsOf(home, 'in-body')
-      held.inBodyAnsweredAt = Date.now()
-      const pending = approvals.asked.at(-1)!
-      await approvals.answer(pending.eventId, 'allowed-once')
-      await until(() => logTime(home.root, 'restart: suspended running chats') !== undefined, 60_000, 'the suspension after the answer')
-    }
-    if (scenario.fault === 'log-moved') {
-      // The old Host has stopped and the successor is checking its health: nothing writes the log until it resumes.
-      await until(() => logTime(home.root, 'the Host booted on the new runtime; checking its health') !== undefined, 120_000, 'the successor\'s boot')
-      held.appendedSeq = appendToStoredLog(home.root.delorunHome, sessions.get(scenario.chats[0]!.key)!)
-      held.appendedAt = Date.now()
-    }
-  } finally {
-    client.close()
-  }
-  const before = Object.fromEntries(scenario.chats.map(chat => [chat.key, requestsOf(chat.key).filter(exchange => exchange.arrivedAt <= askedAt).length]))
+/** After an accepted restart: wait for its outcome, open the Host that runs then, and see each chat to its end. */
+async function afterRestart(home: InstalledHome, scenario: Scenario, sessions: ReadonlyMap<string, string>, held: Held, requestsOf: (key: string) => ModelStub['exchanges']): Promise<void> {
   const settled = scenario.fault === 'failed-successor' ? 'restart: kept the running Host' : 'restart: the successor took over'
   await until(() => logTime(home.root, settled) !== undefined, 120_000, `"${settled}"`)
   const opened = await linkAfterRestart(home, 120_000)
@@ -350,6 +321,68 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
   } finally {
     after.close()
   }
+}
+
+/** One repetition: the chats, the restart while each is at its moment, and what the new Host did. */
+async function repetition(context: SuiteContext, home: InstalledHome, stub: ModelStub, scenario: Scenario): Promise<Record<string, number>> {
+  const { link } = await startForLink(home, { DEEPSEEK_BASE_URL: stub.baseURL })
+  const client = await openStudio(link)
+  const requestsOf = (key: string): typeof stub.exchanges => stub.exchanges.filter(exchange => exchange.turn && exchange.key === key)
+  const sessions = new Map<string, string>()
+  const held: Held = {}
+  let askedAt: number
+  try {
+    const approvals = await client.approvals()
+    for (const chat of scenario.chats) {
+      const sessionId = sessionIdOf(await client.call('session/create', { cwd: join(home.root.home, PROJECT) }))
+      sessions.set(chat.key, sessionId)
+      await client.follow(sessionId)
+      stub.scriptFor(chat.key, chat.replies)
+      const asked = approvals.asked.length
+      await client.prompt(sessionId, `Chat ${chat.key}: record two steps, then say you are done.`)
+      if (chat.arm !== 'tool') {
+        await until(() => approvals.asked.length > asked, 60_000, `chat ${chat.key}'s approval`)
+      } else {
+        await until(() => requestsOf(chat.key)[0]?.endedAt !== undefined, 60_000, `chat ${chat.key}'s first call`)
+        await sleep(500)
+      }
+    }
+    const profilePatch = join(home.root.delorunHome, 'profiles', PROFILE, 'cordis.patch.yml')
+    if (scenario.fault === 'failed-successor') appendFileSync(profilePatch, `- insert:\n    - id: ${UNLOADABLE_ROW.id}\n      name: '${UNLOADABLE_ROW.name}'\n`)
+    if (scenario.fault === 'protected-row') appendFileSync(profilePatch, `- id: ${PROTECTED_ROW}\n  disabled: true\n`)
+    askedAt = Date.now()
+    const answer = await client.post('/delorun/changes/restart', { resumeChats: true })
+    if (scenario.fault === 'protected-row') {
+      held.refusedAfterMs = Date.now() - askedAt
+      held.refusal = answer.body
+      if (answer.status !== 409) throw new Error(`the restart was not refused: HTTP ${String(answer.status)} ${JSON.stringify(answer.body)}`)
+      // Nothing paused: the chat goes on on this Host, and the next restart may follow once the person fixed the profile.
+      await until(() => requestsOf(TOOL_CHAT.key).length >= TOOL_CHAT.replies.length && requestsOf(TOOL_CHAT.key).at(-1)?.endedAt !== undefined, 120_000, 'the chat\'s last reply on the same Host')
+      await sleep(1000)
+    } else if (answer.status !== 200) {
+      throw new Error(`the restart was refused: HTTP ${String(answer.status)} ${JSON.stringify(answer.body)}`)
+    }
+    if (scenario.chats.some(chat => chat.arm === 'in-body')) {
+      // The body's ask is no safe point: 3 s on, nothing is suspended and the call has not run. The person answers here.
+      await sleep(HOLD_MS)
+      held.suspendedBeforeAnswer = logTime(home.root, 'restart: suspended running chats') !== undefined
+      held.inBodyEffectsBeforeAnswer = effectsOf(home, 'in-body')
+      held.inBodyAnsweredAt = Date.now()
+      const pending = approvals.asked.at(-1)!
+      await approvals.answer(pending.eventId, 'allowed-once')
+      await until(() => logTime(home.root, 'restart: suspended running chats') !== undefined, 60_000, 'the suspension after the answer')
+    }
+    if (scenario.fault === 'log-moved') {
+      // The old Host has stopped and the successor is checking its health: nothing writes the log until it resumes.
+      await until(() => logTime(home.root, 'the Host booted on the new runtime; checking its health') !== undefined, 120_000, 'the successor\'s boot')
+      held.appendedSeq = appendToStoredLog(home.root.delorunHome, sessions.get(scenario.chats[0]!.key)!)
+      held.appendedAt = Date.now()
+    }
+  } finally {
+    client.close()
+  }
+  const before = Object.fromEntries(scenario.chats.map(chat => [chat.key, requestsOf(chat.key).filter(exchange => exchange.arrivedAt <= askedAt).length]))
+  if (scenario.fault !== 'protected-row') await afterRestart(home, scenario, sessions, held, requestsOf)
   await stopHome(home)
   const since = (at: number | undefined): number | undefined => at === undefined ? undefined : at - askedAt
   const began = logTime(home.root, 'restart: waiting for running chats')
@@ -401,18 +434,28 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
     continuedBy: logStartIds(home.root, 'turn suspender: continued chat'),
     successorIds: logStartIds(home.root, 'the Host booted on the new runtime; checking its health'),
     notContinuedLines: logCount(home.root, 'did not continue'),
+    preflight: preflightOf(home.root),
+    startedSuccessors: logCount(home.root, 'restart: waiting for running chats'),
   }
   context.log(`resume/${scenario.id}: ${JSON.stringify(detail)}`)
   const problems: string[] = []
   if (stub.unscripted > 0) problems.push('an unscripted model request')
-  if (detail.suspendedLines !== 1) problems.push(`${String(detail.suspendedLines)} suspension line(s) on the old Host`)
+  if (detail.suspendedLines !== (scenario.fault === 'protected-row' ? 0 : 1)) problems.push(`${String(detail.suspendedLines)} suspension line(s) on the old Host`)
+  const preflightOutcome = scenario.fault === 'protected-row' ? 'refused' : 'passes'
+  if (detail.preflight?.outcome !== preflightOutcome) problems.push(`the preflight answered ${JSON.stringify(detail.preflight)}, not ${preflightOutcome}`)
+  if (scenario.fault === 'protected-row') {
+    // Refused before the wait began: nothing paused, no successor, and the answer names the row the start would refuse.
+    const refusal = held.refusal as { code?: string, message?: string } | undefined
+    if (refusal?.code !== 'RESTART_PROFILE_REFUSED' || refusal.message?.includes(`${PROTECTED_ROW} is disabled`) !== true) problems.push(`the refusal was ${JSON.stringify(refusal)}`)
+    if (detail.startedSuccessors !== 0 || detail.successorIds.length !== 0 || detail.continuedLines !== 0 || detail.keptLines !== 0) problems.push('the refused restart began')
+  }
   if (scenario.fault === undefined) {
     if (detail.continuedLines !== scenario.chats.length) problems.push(`${String(detail.continuedLines)} chat(s) continued on the new Host`)
     if (detail.successorTookOverAt === undefined || continuedAt === undefined || continuedAt < detail.successorTookOverAt) problems.push('a chat continued before the successor took over')
   }
   if (scenario.fault === 'failed-successor') {
     // The successor failed H3 and continued nothing; this process's Host booted again and continued the chat.
-    if (detail.tookOverLines !== 0 || detail.keptLines !== 1 || detail.healthFailure?.includes('H3') !== true) problems.push('the successor did not fail H3 and leave this Host running')
+    if (detail.tookOverLines !== 0 || detail.keptLines !== 1 || detail.healthFailure?.includes('H4') !== true || detail.healthFailure.includes(UNLOADABLE_ROW.id) !== true) problems.push('the successor did not fail H4 and leave this Host running')
     if (detail.continuedLines !== scenario.chats.length) problems.push(`${String(detail.continuedLines)} chat(s) continued`)
     if (!/^[0-9a-f]{32}$/u.test(detail.suspendedBy[0] ?? '')) problems.push(`the suspension line names no start id: ${JSON.stringify(detail.suspendedBy)}`)
     if (detail.continuedBy.some(id => id !== detail.suspendedBy[0]) || detail.continuedBy.some(id => detail.successorIds.includes(id))) problems.push(`the chats were continued by ${detail.continuedBy.join(', ')}, not by the process that suspended them`)
@@ -451,6 +494,8 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
   }
   if (problems.length > 0) throw new Error(`${problems.join('; ')}: ${JSON.stringify(detail)}`)
   const items: Record<string, number | undefined> = {
+    'preflight': detail.preflight?.ms,
+    'refusal': held.refusedAfterMs,
     'drain': detail.drainMs,
     'successor-resume': detail.successorResumeMs,
     'takeover': detail.takeoverMs,

@@ -39,7 +39,7 @@ const lines = (text: string): Record<string, unknown>[] => text.split('\n').filt
 
 describe('the resume suite', () => {
   it('declares its scenarios and items once each', () => {
-    expect(resumeSuite.scenarios.map(scenario => scenario.id)).toEqual(['tool', 'approval', 'both', 'failed-successor', 'log-moved', 'in-body'])
+    expect(resumeSuite.scenarios.map(scenario => scenario.id)).toEqual(['tool', 'approval', 'both', 'failed-successor', 'protected-row', 'log-moved', 'in-body'])
     expect(Object.keys(resumeSuite.items)).toEqual(Object.keys(RESUME_ITEMS))
   })
 
