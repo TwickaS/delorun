@@ -246,6 +246,20 @@ describe('continueSuspendedChats', () => {
     expect(resolved).toEqual(['chat-2'])
   })
 
+  it('names a chat whose resume closed its turn as interrupted, since its log had moved past the mark', async () => {
+    const ctx = new Context()
+    const closed = standIn('chat-1').agent
+    const open = standIn('chat-2').agent
+    Object.assign(closed.session, { snapshotEvents: () => [{ type: 'turn/start', data: { turn: 1 } }, { type: 'turn/end', data: { turn: 1, reason: { kind: 'interrupted' } } }, { type: 'session/end-seed', data: {} }] })
+    Object.assign(open.session, { snapshotEvents: () => [{ type: 'turn/start', data: { turn: 1 } }, { type: 'step/end', data: { turn: 1, step: 1 } }, { type: 'session/end-seed', data: {} }] })
+    const info = vi.spyOn(ctx.logger, 'info')
+    ctx.provide('sessionController', { resolveAgent: (id: string) => Promise.resolve({ agent: id === 'chat-1' ? closed : open }) })
+    ctx.provide('agents', { get: () => undefined })
+
+    await expect(continueSuspendedChats(ctx, ['chat-1', 'chat-2'])).rejects.toThrow('1 suspended chat(s) did not continue: chat-1')
+    expect(info.mock.calls.map(call => String(call[0]))).toEqual(['turn suspender: continued chat chat-2'])
+  })
+
   it('tries every chat, then names the ones that did not resume', async () => {
     const ctx = new Context()
     const resolved: string[] = []
