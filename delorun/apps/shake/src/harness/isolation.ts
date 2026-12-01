@@ -55,15 +55,23 @@ export function assertIsolated(env: NodeJS.ProcessEnv = process.env, interfaces:
 /**
  * Re-run this command inside the isolated network and wait for it.
  * @param argv - the Node arguments of this process: the executable's options, the script and its arguments.
+ * @param options - `forward`: signals this process passes on to the re-run instead of ending on them, so the re-run
+ * can clean up and report; `unshare` and `sh` exec into it, so the spawned process is the re-run itself.
  * @returns the re-run's exit code.
  * @throws {IsolationRefusal} when `unshare` cannot create the namespaces.
  */
-export async function rerunIsolated(argv: readonly string[]): Promise<number> {
+export async function rerunIsolated(argv: readonly string[], options: { readonly forward?: readonly NodeJS.Signals[] } = {}): Promise<number> {
   const { uid, gid } = { uid: process.getuid?.() ?? 0, gid: process.getgid?.() ?? 0 }
   const isolated = isolatedCommand(process.execPath, argv, { uid, gid })
   const child = spawn(isolated.command, [...isolated.args], { stdio: 'inherit', env: { ...process.env, [ISOLATED_ENV]: '1' } })
-  return new Promise((resolve, reject) => {
-    child.once('error', (error) => { reject(new IsolationRefusal(`unshare could not start (${error.message}); the isolated run needs unprivileged user and network namespaces`)) })
-    child.once('exit', (code, signal) => { resolve(code ?? (signal === null ? 1 : 128)) })
-  })
+  const forward = (signal: NodeJS.Signals): void => { child.kill(signal) }
+  for (const signal of options.forward ?? []) process.on(signal, forward)
+  try {
+    return await new Promise((resolve, reject) => {
+      child.once('error', (error) => { reject(new IsolationRefusal(`unshare could not start (${error.message}); the isolated run needs unprivileged user and network namespaces`)) })
+      child.once('exit', (code, signal) => { resolve(code ?? (signal === null ? 1 : 128)) })
+    })
+  } finally {
+    for (const signal of options.forward ?? []) process.off(signal, forward)
+  }
 }
