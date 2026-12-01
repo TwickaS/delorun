@@ -33,6 +33,8 @@ function homeProcessRefusal(error: HomeProcessError, context: RefusalContext): O
       return { lead: 'Delorun did not start this: an update or rollback already runs.', remedies: [`Wait for it to end, then check: delorun status${profile}`] }
     case 'RESTART_IN_PROGRESS':
       return { lead: 'Delorun did not start this: it is restarting.', remedies: [`Wait for it to end, then check: delorun status${profile}`] }
+    case 'RESTART_PROFILE_REFUSED':
+      return { lead: 'Delorun did not restart: the profile it would start refuses a protection, and Delorun keeps running as it was.', remedies: ['Remove the settings the message names, then restart again.', `Or start without your plugins: delorun recover safe-mode${profile}`] }
     case 'REPORT_EXPIRED':
       return { lead: 'Delorun did not update: the update report is unknown or older than ten minutes.', remedies: [`Read a fresh report and confirm it: delorun update${profile}`] }
     case 'UPDATE_PENDING':

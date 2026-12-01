@@ -50,7 +50,7 @@ import { START_WAIT_MS, type ChangesReloadOutcome } from '@delorun/contract-home
 import { localDeviceApproval } from './devices/host.ts'
 import { localConsents } from './consents/host.ts'
 import { localAgentAccounts } from './agents/host.ts'
-import { CountingChatGate, HomeProcess, HostNotStoppedError, listenProcessSignals, openHomeLog, captureHomeOutput, queryHomeStatus, refuseBootedHost, updateChannelProbe, type HandoverPipe, type HomeLog, type HomeProcessOptions, type LocalAgentAccounts, type LocalConsents, type LocalDeviceApproval, type LocalReach, type RestartControl, type RunningHost, type StudioLinkResult, type UpdateChannelAccess, type UpdateSupport } from '@delorun/home-process'
+import { CountingChatGate, HomeProcess, HostNotStoppedError, listenProcessSignals, openHomeLog, captureHomeOutput, queryHomeStatus, refuseBootedHost, updateChannelProbe, type HandoverPipe, type HomeLog, type HomeProcessOptions, type LocalAgentAccounts, type LocalConsents, type LocalDeviceApproval, type LocalReach, type RestartControl, type RestartPreflight, type RunningHost, type StudioLinkResult, type UpdateChannelAccess, type UpdateSupport } from '@delorun/home-process'
 import { appliedReachConfig, localReach } from './reach/host.ts'
 import { readReachRow } from './reach/row.ts'
 import { REACH_ROW_ID, reachRowsOf, type TailscalePrivateRow } from '@delorun/setup-apply'
@@ -71,6 +71,7 @@ import { printableText } from './terminal-text.ts'
 import { profileStudioPort } from './setup/sections.ts'
 import { CliError, EXIT } from './exit.ts'
 import { parseOptions, prepareHome, type CliCommand, type CommandOutput, type CommandResult } from './command.ts'
+import { restartPreflight as checkRestartProfile } from './update/restart-preflight.ts'
 import { holderAlive, HomeLayoutError, isFailClosedStub, newStartId, readHomeLock, runDirectory, type HolderProbe } from '@delorun/home'
 import { DEFAULT_WORKSPACE_ENV, defaultWorkspaceRequest, resolveDefaultWorkspace } from './default-workspace.ts'
 import { DELORUN_PROFILE_BUNDLES, NPM_MIRROR_ENV } from '@delorun/bundle-local/profile'
@@ -996,8 +997,18 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
     version: stored.version,
     settings: previous => signedSettingChanges({ home: request.home, bundles: DELORUN_PROFILE_BUNDLES, running: stored.version, check: version => checkStoredRuntime(request.home, version, logger, launcherAnchor(request.home, request.env).root, fullCheckDaysOf(request.env)) }, previous),
   })
-  return restart.takeover ? Object.assign(host, { tookOver: continueChats }) : host
+  // A restart's successor composes this profile from the runtime store's command, so with no `--patch` overlay (C19, #368).
+  const restartPreflight = (): Promise<RestartPreflight> => checkRestartProfile(request.home, request.profile, overlayDirectory => composeDelorunProfile({ home: request.home, profile: request.profile, kind: 'cli', output: SILENT_OUTPUT, env: request.env, overlayDirectory }, {
+    prepareProfile: dependencies.prepareProfile,
+    approvedPluginContent: dependencies.approvedPluginContent,
+    releasePacks: dependencies.releasePacks,
+  }), { rows: host.rows(), failedRows: host.failedRows(), protection: host.protection() })
+  const checked = Object.assign(host, { restartPreflight })
+  return restart.takeover ? Object.assign(checked, { tookOver: continueChats }) : checked
 }
+
+/** Where a dry-run composition writes: nowhere, so a restart's preflight prints nothing in the running Host. */
+const SILENT_OUTPUT: CommandOutput = { stdout: () => {}, stderr: () => {} }
 
 /**
  * The home process's Host over a booted profile: its chats counted into the home process's gate, its studio address,

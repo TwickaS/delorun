@@ -23,7 +23,7 @@
  */
 import { realpathSync } from 'node:fs'
 import { realpath, unlink } from 'node:fs/promises'
-import { isAbsolute, join } from 'node:path'
+import { basename, isAbsolute, join } from 'node:path'
 import { activeCopiesEntry } from '@delorun/changes'
 import { composeEntries, type Profile } from '@deepseek-ai/dsh-app-boot'
 import { isProfileReadableEntry, profileReadableEntries, READ_EXEMPTIONS } from '@delorun/contract-home-layout'
@@ -364,13 +364,14 @@ export function startOnlySockets(home: string, profile: Profile, patchFiles: rea
  * @param profile - the profile as it boots: its bundle layers and its own patch.
  * @param patchFiles - the start's other `--patch` overlays, which apply before this one.
  * @param protection - the settings.
+ * @param directory - a dry run's folder to write the overlay in, instead of the profile's run directory.
  * @returns the overlay's path, to pass to upstream's profile runner after `patchFiles`.
  * @throws {CliError} when any layer sets the runner itself on the row, which would replace the confinement Delorun's
  *   home protection needs, naming each file and key; or when the composed settings hold expressions the overlay
  *   cannot carry over.
  * @throws {Error} upstream's loader error when the home patch or an overlay cannot be read or parsed.
  */
-export async function writeSandboxOverlay(home: string, name: string, profile: Profile, patchFiles: readonly string[], protection: SandboxProtection): Promise<string> {
+export async function writeSandboxOverlay(home: string, name: string, profile: Profile, patchFiles: readonly string[], protection: SandboxProtection, directory?: string): Promise<string> {
   const layers = patchLayers(home, profile, patchFiles)
   const runner = RUNNER_KEYS.flatMap(key => {
     const sources = sourcesOf(layers, config => isRecord(config) && config[key] !== undefined)
@@ -396,7 +397,7 @@ export async function writeSandboxOverlay(home: string, name: string, profile: P
     escapeSocketDirectories: [...new Set([...listed('escapeSocketDirectories'), ...protection.escapeSocketDirectories])],
     privateTmp: protection.privateTmp,
   }
-  const path = sandboxOverlayPath(home, name)
+  const path = directory === undefined ? sandboxOverlayPath(home, name) : join(directory, basename(sandboxOverlayPath(home, name)))
   await writeProtectedFile(path, stringify([{ id: SANDBOX_ROW, config }]))
   return path
 }

@@ -481,6 +481,7 @@ export type HomeProcessErrorCode =
   | 'BUSY'
   | 'UPDATE_IN_PROGRESS'
   | 'RESTART_IN_PROGRESS'
+  | 'RESTART_PROFILE_REFUSED'
   | 'REPORT_EXPIRED'
   | 'UPDATE_PENDING'
   | 'CHATS_RUNNING'

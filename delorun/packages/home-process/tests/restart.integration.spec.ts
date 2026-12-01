@@ -280,6 +280,32 @@ describe('a failed restart keeps the old Host and leaves the newest harness chan
     expect(running.process.restart.view()).toEqual({ kind: 'idle' })
   })
 
+  it('refuses, before anything pauses or stops, a profile the preflight finds the successor could not boot (#368)', async () => {
+    const detail = 'delorun: the profile default would boot without protections Delorun requires, so Delorun did not start it:\n  delorun-multiview is disabled (set in cordis.patch.yml)'
+    const home = await setUp({ restartPreflight: { kind: 'refused', detail } })
+    const running = await start(home)
+    let cancelled = 0
+    const end = running.hosts.latest.chats.begin(() => { cancelled += 1 })
+
+    await expect(running.process.restart.begin({ stopChats: true, drainTimeoutS: 60, resumeChats: true })).rejects.toMatchObject({ code: 'RESTART_PROFILE_REFUSED', detail })
+    end()
+    // Nothing was paused, cancelled, recorded, stopped or started: the Host runs on and takes the next restart.
+    expect(cancelled).toBe(0)
+    expect(running.hosts.latest.stops).toEqual([])
+    expect(running.hosts.booted).toHaveLength(1)
+    expect(running.store?.commands).toEqual([])
+    expect(existsSync(suspendedChatsPath(home, PROFILE))).toBe(false)
+    expect(running.process.restart.view()).toEqual({ kind: 'idle' })
+    expect(await status(home)).toMatchObject({ state: 'running', pid: process.pid })
+  })
+
+  it('passes the rows the person\'s profile turned off to the successor\'s health check as named (L411)', async () => {
+    const home = await setUp({ disabled: ['@scope/old'], successorDisabled: ['@scope/old', '@scope/new'], restartPreflight: { kind: 'passes', namedRows: ['@scope/new'] } })
+    const running = await start(home)
+    const begun = await running.process.restart.begin({ stopChats: false, drainTimeoutS: 60 })
+    expect(await begun.done).toEqual({ outcome: 'restarted' })
+  })
+
   it('fails a successor that disables a plugin beyond those the running Host disabled', async () => {
     const home = await setUp({ disabled: ['@scope/old'], successorDisabled: ['@scope/old', '@scope/new'] })
     const running = await start(home)

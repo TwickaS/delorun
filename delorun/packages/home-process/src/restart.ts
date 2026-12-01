@@ -36,7 +36,7 @@ import type { DelorunLogger } from '@delorun/logs'
 import { HomeProcessError } from './errors.ts'
 import type { HandoverLine, Successor } from './handover.ts'
 import { readJournal } from './journal.ts'
-import type { BootRow, ChatGate, HealthExpectations, HostProtection } from './seams.ts'
+import type { BootRow, ChatGate, HealthExpectations, HostProtection, RestartPreflight } from './seams.ts'
 
 /** The change a failed restart left out. */
 export interface LeftOutChange {
@@ -284,6 +284,11 @@ export interface RestartSubject {
   /** @returns the sandbox protection the running Host booted with. */
   protection(): HostProtection | undefined
   /**
+   * Check the profile the successor would boot, before anything pauses or stops.
+   * @returns what the running Host's preflight found, or undefined while it has none.
+   */
+  preflight(): Promise<RestartPreflight | undefined>
+  /**
    * Stop the Host, keeping this process.
    * @param limitS - the longest wait, in seconds.
    * @throws {HomeProcessError} `HOST_STOP_FAILED` when its teardown failed or overran.
@@ -376,14 +381,21 @@ export class Restart implements RestartControl {
     if (this.subject.state() !== 'running') throw new HomeProcessError('UPDATE_IN_PROGRESS', `the home process is ${this.subject.state()}`)
     const record = await readJournal(this.subject.journal)
     if (record !== undefined && record.phase !== 'committed') throw new HomeProcessError('UPDATE_IN_PROGRESS', `an update is recorded in its ${record.phase} phase; restart once it has ended`)
-    // Checked again after the read: another request may have begun meanwhile.
+    // A profile the successor cannot boot, or whose sandbox is weaker, is refused here, while this Host still runs: after
+    // the stop, the same refusal would stop this process too when its own Host cannot boot again (#368).
+    const checkedFrom = performance.now()
+    const preflight = await this.subject.preflight()
+    if (preflight !== undefined) this.subject.logger.info('restart: checked the profile its successor boots', { data: { outcome: preflight.kind, ms: Math.round(performance.now() - checkedFrom), ...preflight.kind === 'passes' ? { namedRows: preflight.namedRows } : {} } })
+    if (preflight?.kind === 'refused') throw new HomeProcessError('RESTART_PROFILE_REFUSED', preflight.detail)
+    const namedRows = preflight?.namedRows ?? []
+    // Checked again after the reads: another request may have begun meanwhile.
     if (this.running) throw new HomeProcessError('RESTART_IN_PROGRESS', 'Delorun is already restarting')
     if (this.subject.updating() || this.subject.state() !== 'running') throw new HomeProcessError('UPDATE_IN_PROGRESS', 'an update or rollback is running; restart once it has ended')
     const runningChats = this.runningChats()
     this.current = { kind: 'restarting', since: new Date().toISOString(), phase: 'waiting', runningChats }
     const cancellation = new AbortController()
     this.waiting = cancellation
-    const done = this.run(request, cancellation.signal)
+    const done = this.run(request, cancellation.signal, namedRows)
     this.settled = done.then(() => undefined, () => undefined)
     return { runningChats, done }
   }
@@ -402,7 +414,7 @@ export class Restart implements RestartControl {
     if (this.current.kind === 'failed') this.current = { kind: 'idle' }
   }
 
-  private async run(request: RestartRequest, cancellation: AbortSignal): Promise<RestartOutcome> {
+  private async run(request: RestartRequest, cancellation: AbortSignal, namedRows: readonly string[]): Promise<RestartOutcome> {
     const { logger } = this.subject
     const runtime = this.subject.running
     let release: (() => void) | undefined
@@ -436,7 +448,7 @@ export class Restart implements RestartControl {
       if (ended === 'timeout') return this.fail('chats', FAILURE_WORDS.chats, undefined, release)
 
       // Read while the Host still runs and the state is `waiting`, so a failure here ends the restart with nothing stopped.
-      const health = this.expectations()
+      const health = this.expectations(namedRows)
       this.waiting = undefined
       this.current = { ...this.current as Extract<RestartView, { kind: 'restarting' }>, phase: 'starting' }
       this.subject.setState('switching')
@@ -518,13 +530,15 @@ export class Restart implements RestartControl {
   }
 
   /**
-   * What the successor's health check holds it to: no plugin named, and this Host's own failed rows, rows and sandbox
-   * protection, read while it still runs.
+   * What the successor's health check holds it to: no plugin named, the rows the preflight found the person's profile
+   * disabled since this Host booted, and this Host's own failed rows, rows and sandbox protection, read while it still
+   * runs.
+   * @param namedRows - the rows the preflight named.
    * @returns the expectations.
    */
-  private expectations(): HealthExpectations {
+  private expectations(namedRows: readonly string[]): HealthExpectations {
     const protection = this.subject.protection()
-    return { disabledPlugins: [], namedRows: [], previousFailures: this.subject.failedRows(), previousRows: this.subject.rows(), ...protection === undefined ? {} : { previousProtection: protection } }
+    return { disabledPlugins: [], namedRows, previousFailures: this.subject.failedRows(), previousRows: this.subject.rows(), ...protection === undefined ? {} : { previousProtection: protection } }
   }
 
   /** Boot this Host again after the switch began, then record the failure. */

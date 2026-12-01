@@ -37,6 +37,7 @@ import {
   type ProfileSnapshots,
   type RestartSupport,
   type RollbackSteps,
+  type RestartPreflight,
   type RunningHost,
   type StudioLinkResult,
   type RuntimePointers,
@@ -65,6 +66,8 @@ export const V0 = brandString<RuntimeVersion>('0.9.0')
 
 /** How a fixture version's Host behaves, from `runtimes/<version>/fixture.json`. */
 export interface FixtureBehaviour {
+  /** What its Host's restart preflight answers; without it the Host has none. */
+  readonly restartPreflight?: RestartPreflight
   /** A file its Host writes when the home process tells it that it took over; set in a successor. */
   readonly tookOverMarker?: string
   /** Whether its studio listener answers the health request. */
@@ -477,7 +480,8 @@ export class FixtureHost implements RunningHost {
     if (expect === undefined) return Promise.resolve({ passed: true })
     const { previousMarker, rowChanges } = this.behaviour
     if (previousMarker !== undefined) writeFileSync(previousMarker, expect.previousVersion ?? 'none')
-    const allowed = new Set([...expect.disabledPlugins, ...expect.previousFailures.map(row => row.id)])
+    // As the CLI's H3, a row the expectations name, by id or plugin, may be disabled.
+    const allowed = new Set([...expect.disabledPlugins, ...expect.namedRows, ...expect.previousFailures.map(row => row.id)])
     const unexpected = this.behaviour.disabled.filter(plugin => !allowed.has(plugin))
     if (unexpected.length > 0) return Promise.resolve({ passed: false, criterion: 'H3-only-named-disabled', detail: unexpected.join(',') })
     const denied = this.behaviour.protection?.deniedSockets ?? []
@@ -503,6 +507,10 @@ export class FixtureHost implements RunningHost {
     this.stops.push('suspend')
     await this.behaviour.suspend?.()
     this.closed = true
+  }
+
+  async restartPreflight(): Promise<RestartPreflight> {
+    return Promise.resolve(this.behaviour.restartPreflight ?? { kind: 'passes', namedRows: [] })
   }
 
   tookOver(): void {

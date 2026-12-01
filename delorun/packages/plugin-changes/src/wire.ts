@@ -204,6 +204,12 @@ export const RESTART_IN_PROGRESS = 'RESTART_IN_PROGRESS'
 /** The refusal code of a restart while an update or a rollback of Delorun runs. */
 export const UPDATE_IN_PROGRESS = 'UPDATE_IN_PROGRESS'
 
+/**
+ * The refusal code of a restart whose profile the successor could not boot, or would boot with weaker protection: the
+ * running Host keeps running and no chat was paused (C19, #368). The answer's sentence is the refusal itself.
+ */
+export const RESTART_PROFILE_REFUSED = 'RESTART_PROFILE_REFUSED'
+
 /** The refusal code of a restart on a Host that no home process of an installed release runs. */
 export const RESTART_UNAVAILABLE = 'RESTART_UNAVAILABLE'
 

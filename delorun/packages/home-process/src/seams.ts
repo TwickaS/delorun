@@ -417,7 +417,23 @@ export type StudioLinkResult =
   | { readonly kind: 'unavailable', readonly reason: string }
 
 /** A booted Host. */
+/**
+ * What a restart's preflight found in the profile the successor would boot, before anything pauses or stops (C19).
+ * `refused` carries the start's own refusal, or the protection the profile weakens; `passes` names the rows the
+ * person's profile disabled since this Host booted, which the successor's H3 accepts as named (L411).
+ */
+export type RestartPreflight =
+  | { readonly kind: 'refused', readonly detail: string }
+  | { readonly kind: 'passes', readonly namedRows: readonly string[] }
+
 export interface RunningHost {
+  /**
+   * Compose the profile as the successor of a restart would boot it, without writing anything, and check it as a start
+   * and H3 would: a refusal of the start's invariants or a weaker sandbox refuses the restart; rows the person disabled
+   * since this Host booted pass as named. A Host without it lets every restart go ahead with no row named.
+   * @returns what the restart may do.
+   */
+  restartPreflight?(): Promise<RestartPreflight>
   /** Its running chats. */
   readonly chats: ChatGate
   /**
