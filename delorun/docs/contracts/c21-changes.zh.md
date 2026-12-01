@@ -252,7 +252,7 @@ profile 写锁决定它是否可以写入。当 Host 自己的进程持有该锁
 | --- | --- |
 | 哪些启动 | home 进程的全新启动：从不是更新或回滚的后继，从不是第二次启动本身，也不是 `delorun headless` |
 | 什么算失败 | 上游的 profile 运行器抛出异常；已启动的 Host 被拒绝（某个 Delorun bundle 的行没有激活，或组合的某个不变量不成立）；或者它可能遗漏的那项更改所属插件的某个已启用行没有激活。若进程在其 Host 加载时结束（例如某个插件在被导入时调用 `process.exit`），这些路径都不会运行；该次启动在进程之外判断，见下行 |
-| 在 Host 加载时结束的启动 | 一次全新的首次启动在其 Host 加载之前写入 `run/<profile>/changes-booting.json`（[C1](c01-home-layout.zh.md)），记录其进程 id、父进程 id 和时间。它自己判断完启动结果后移除该文件；在该文件仍指向它时，它的 `exit` 监听器写入退出码。退出码不是 0、4 或 130 的文件，在该进程之外判断。由父进程判断：后台的 `delorun start` 在其子进程退出后判断，签名安装在组合树的 `delorun` 退出后判断；两者都要求该文件指向它的子进程（或以该子进程为父进程），写于它启动子进程之后，并且记录的退出码与它看到的一致。没有父进程时，由下一次全新启动在其启动前步骤之前判断，条件是该文件的进程已不再运行，且该文件比 `changes-boot.json` 新。它遗漏在该文件时间之前决定的最新更改，失败原因记为 `Delorun ended with exit code <code> while it loaded its plugins`，打印说明文字，并作为第二次启动运行。已判断的文件会被移除；未判断的文件保留，直到下一次启动加载时覆盖它。用户的任何进程都能写入该文件，因此伪造的文件最多只能让那项最新更改被遗漏一次，并且会打印说明文字 |
+| 在 Host 加载时结束的启动 | 一次全新的首次启动在其 Host 加载之前写入 `run/<profile>/changes-booting.json`（[C1](c01-home-layout.zh.md)），记录其进程 id、父进程 id 和时间。它自己判断完启动结果后移除该文件；在该文件仍指向它时，它的 `exit` 监听器写入退出码，除非是 Delorun 自己结束了该进程（它自己的停止、它响应的终止信号或交接）。退出码不是 4 的文件都在该进程之外判断，包括 0 和 130。由父进程判断：后台的 `delorun start` 在其子进程退出后判断，签名安装在组合树的 `delorun` 退出后判断；两者都要求该文件指向它的子进程（或以该子进程为父进程），写于它启动子进程之后，并且记录的退出码与它看到的一致。没有父进程时，由下一次全新启动在其启动前步骤之前判断，条件是该文件的进程已不再运行，且该文件比 `changes-boot.json` 新。时间在未来的文件从不判断。它遗漏在该文件时间之前决定的最新更改，失败原因记为 `Delorun ended with exit code <code> while it loaded its plugins`，打印说明文字，并作为第二次启动运行。已判断的文件会被移除；未判断的文件保留，直到下一次启动加载时覆盖它。用户的任何进程都能写入该文件，因此伪造的文件最多只能让那项最新更改被遗漏一次（每个决定一次），并且会打印说明文字；再次应用该更改后，它又可以被遗漏。更改也可以避开该文件：删除它、预先写入退出码，或用 `SIGKILL` 结束自己的进程。这时不遗漏任何更改，每次启动都像这条规则出现之前一样失败，直到本人撤销该更改 |
 | 哪项更改 | 改变了所运行内容的最新决定（`applied`、`undone` 或 `left-out-at-start`，按 `decidedAt`，再按其在日志中的位置），前提是它应用的是本人作出的、或 Delorun 未经审查就加载的 `plugin-edit`、`plugin-install`、`plugin-update` 或 `plugin-on`（而不是在升级时的批准），所涉及的插件链接到其活动目录且其活动目录持有已批准的内容，对于内容更改，该内容是更改的 `to`，它同时也是已批准的版本。否则启动像以前一样失败，因此一连串失败最多遗漏一项更改 |
 | 遗漏它 | `leaveOutNewestChange` 只在 profile 写锁之下写更改日志：条目变为 `left-out-at-start`，带有 `decidedAt`、`decidedFrom: "start"` 和 `leftOut {at, failure}`，其中 `failure` 是不带堆栈的错误消息，最多 2 KiB 的 UTF-8。它不需要在场证明；只有 `apps/cli/src/changes/retry.ts` 和包之外的 `leaveOutNewestHarnessChange` 指名它 |
 | 第二次启动 | 带有 `DELORUN_CHANGES_RETRY=1` 的新 `delorun start --foreground` 进程：在终端中，第一个进程打印文字并以同一终端运行它，传递 `SIGTERM` 和 `SIGHUP`，并以其退出码退出；后台的 `delorun start` 把它的子进程标记为 `DELORUN_CHANGES_STARTER=detached`，该子进程改为以退出码 4 退出，并再启动一次。两个标记都从 home 进程的环境中移除。第二次启动从不遗漏任何更改 |
@@ -438,7 +438,7 @@ Delorun 的组合中有两种行为，决定智能体可以对 harness 所运行
 
 两个命令都不写入。文件夹的读取不带扫描缓存，因此待处理的更改只有在存储已持有该文件夹的内容时才携带其 id，否则指向 `delorun changes list`。无法读取的记录被报告为不成立的不变量。
 
-每次启动之后，home 进程写入 `run/<profile>/changes-boot.json`（[C1](c01-home-layout.zh.md)），这是受保护的文件 `{"schema":"delorun.changes-boot/1","at":<ISO time>,"plugins":[{"plugin","rows":[{"id","state"}],"loaded","error"?}],"failure"?}`：对 Changes 下的每个插件（已批准的，或作为安装等待审查的），其模块是该包或其内部路径的 Loader 行，以及它是否有已启用的行，以及每个已启用的行是否都已变为活动；profile 没有启动时设置 `failure`。写入它失败会被记入日志，启动继续；没有任何启动读取它。
+每次启动之后，home 进程写入 `run/<profile>/changes-boot.json`（[C1](c01-home-layout.zh.md)），这是受保护的文件 `{"schema":"delorun.changes-boot/1","at":<ISO time>,"plugins":[{"plugin","rows":[{"id","state"}],"loaded","error"?}],"failure"?}`：对 Changes 下的每个插件（已批准的，或作为安装等待审查的），其模块是该包或其内部路径的 Loader 行，以及它是否有已启用的行，以及每个已启用的行是否都已变为活动；profile 没有启动时设置 `failure`。写入它失败会被记入日志，启动继续。启动只读取它的时间，用来识别过期的 `changes-booting.json`；除此之外没有任何决定依据它。
 
 <a id="consumers"></a>
 

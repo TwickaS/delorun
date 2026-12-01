@@ -6,8 +6,9 @@
  * - A fresh first start writes it, with its process id, its parent's and the time, just before its Host loads, and
  *   removes it once the start has judged its boot itself: the Host booted and its rows were checked, or the start's own
  *   failure path ran.
- * - The process's `exit` listener adds the exit code, synchronously, while the record still names the process. A process
- *   ended by a signal its handlers do not catch, or by a lost machine, runs no listener and adds none.
+ * - The process's `exit` listener adds the exit code, synchronously, while the record still names the process, unless
+ *   Delorun ended the process itself: its own stop, a termination signal it answers, or a hand-over. A process ended by
+ *   a signal its handlers do not catch, or by a lost machine, runs no listener and adds none.
  * - A record with a code is a start that ended while its Host loaded. One without a code names a process that may still
  *   be loading, or one that was killed; neither is judged, and the next boot writes over it.
  *
@@ -18,7 +19,7 @@
  * @module @delorun/cli/changes/boot-marker
  */
 import { randomBytes } from 'node:crypto'
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, constants, fstatSync, mkdirSync, openSync, readSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { PRIVATE_DIR_MODE, PROTECTED_FILE_MODE } from '@delorun/contract-home-layout'
@@ -77,6 +78,24 @@ export async function writeBootMarker(home: string, profile: string, process: Pi
 }
 
 /**
+ * Read the record synchronously, as the exit listener must: without following a link, without waiting on a FIFO, and
+ * only a regular file of at most {@link MAX_BYTES}.
+ * @param path - the record's path.
+ * @returns its text, or undefined when the path holds anything else.
+ */
+function readRecordSync(path: string): string | undefined {
+  const fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0))
+  try {
+    const stats = fstatSync(fd)
+    if (!stats.isFile() || stats.size > MAX_BYTES) return undefined
+    const buffer = Buffer.alloc(stats.size)
+    return buffer.subarray(0, readSync(fd, buffer, 0, stats.size, 0)).toString('utf8')
+  } finally {
+    closeSync(fd)
+  }
+}
+
+/**
  * Add a process's exit code to the record while it names that process and holds no code. Synchronous, for the process's
  * `exit` listener, and it never throws: a record it cannot read or write is left as it is, and its start is not judged.
  * @param home - the Delorun home.
@@ -88,7 +107,8 @@ export function recordBootExit(home: string, profile: string, pid: number, code:
   const path = bootMarkerPath(home, profile)
   const temporary = `${path}.${randomBytes(6).toString('hex')}.tmp`
   try {
-    const marker = parseMarker(readFileSync(path, 'utf8'))
+    const raw = readRecordSync(path)
+    const marker = raw === undefined ? undefined : parseMarker(raw)
     if (marker === undefined || marker.pid !== pid || marker.exit !== undefined) return
     mkdirSync(runDirectory(home, profile), { recursive: true, mode: PRIVATE_DIR_MODE })
     writeFileSync(temporary, text({ ...marker, exit: code }), { flag: 'wx', mode: PROTECTED_FILE_MODE })

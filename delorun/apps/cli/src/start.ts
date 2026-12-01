@@ -714,7 +714,11 @@ async function startHomeProcess(request: StartRequest, dependencies: StartDepend
       supervisor: undefined,
       onSignal: dependencies.onSignal,
       onExit: dependencies.onExit,
-      exit: dependencies.exit,
+      // Every end the home process makes is Delorun's own: a stop, a termination signal or a hand-over.
+      exit: (code) => {
+        retry.endsItself()
+        dependencies.exit(code)
+      },
     }
     if (handover === undefined) await HomeProcess.start(options)
     else await HomeProcess.takeOver(options, handover)

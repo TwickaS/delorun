@@ -3,14 +3,14 @@
  * background starter's second start. The profile runner and the child processes are replaced here; the whole start is
  * in `changes-left-out.integration.spec.ts`.
  */
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { activeDirectory, ACTIVE_RECORD_SCHEMA, APPROVED_RECORD_SCHEMA, CHANGE_LOG_SCHEMA, readChangeLog, writeActiveRecord, writeApproved, writeBootRecord, writeChangeLog, type ChangeEntry, type ChangeId, type ContentVersion, type LeftOutFact } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
-import { readBootMarker, recordBootExit, writeBootMarker } from '../src/changes/boot-marker.ts'
+import { bootMarkerPath, readBootMarker, recordBootExit, writeBootMarker } from '../src/changes/boot-marker.ts'
 import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, endedWhileLoading, failedWhileLoading, leaveOutEndedBoot, retryDetached, retryEndedHandOff, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
 import { CliError, EXIT } from '../src/exit.ts'
 import { profileDirectory } from '../src/profile.ts'
@@ -218,15 +218,19 @@ function judged(child?: Parameters<typeof leaveOutEndedBoot>[0]['child']): Retur
 const ENDED_FAILURE = 'Delorun ended with exit code 1 while it loaded its plugins'
 
 describe('a start that ended while its Host loaded (#276)', () => {
-  it('counts an exit as a failure unless it is success, a change already left out, or a signal the home process answers', () => {
-    expect([1, 2, 3, 9, 137].map(failedWhileLoading)).toEqual([true, true, true, true, true])
-    expect([EXIT.ok, EXIT.changeLeftOut, 130].map(failedWhileLoading)).toEqual([false, false, false])
+  it('counts every recorded exit as a failure but a change already left out, success and signal codes included', () => {
+    // Delorun's own ends record no code, so 0 and 130 in a record are a plugin's process.exit or a crash.
+    expect([EXIT.ok, 1, 2, 3, 9, 130, 137].map(failedWhileLoading)).toEqual([true, true, true, true, true, true, true])
+    expect(failedWhileLoading(EXIT.changeLeftOut)).toBe(false)
     expect(endedWhileLoading(1)).toBe(ENDED_FAILURE)
   })
 
   it('is judged by the process that started it only when the record names its child, came after it, and holds the code it saw', async () => {
     await profileWithAppliedChange()
     const since = new Date(Date.now() - 1000)
+    // A record dated in the future is not judged, even naming the child with its code.
+    await endedStart({ pid: 4242, parent: 4241, exit: 1, at: new Date(Date.now() + 60_000) })
+    await expect(judged({ pid: 4242, since, code: 1 })).resolves.toBeUndefined()
     await endedStart({ pid: 4242, parent: 4241, exit: 1 })
     // Another process's record, one written before this child was started, and one with another code are not this child's.
     await expect(judged({ pid: 9999, since, code: 1 })).resolves.toBeUndefined()
@@ -257,12 +261,10 @@ describe('a start that ended while its Host loaded (#276)', () => {
     expect((await readChangeLog(home, PROFILE)).entries).toEqual([APPLIED])
     expect(await readBootMarker(home, PROFILE)).toMatchObject({ pid: ENDED })
 
-    // A start that ended with success or a signal's code leaves nothing out, and its record goes.
-    for (const code of [EXIT.ok, 130, EXIT.changeLeftOut]) {
-      await endedStart({ pid: ENDED, exit: code })
-      await expect(judged()).resolves.toBeUndefined()
-      await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
-    }
+    // A start that left its own change out leaves nothing more out, and its record goes.
+    await endedStart({ pid: ENDED, exit: EXIT.changeLeftOut })
+    await expect(judged()).resolves.toBeUndefined()
+    await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
     await endedStart({ pid: ENDED, exit: 1 })
     expect(await judged()).toMatchObject({ id: ID, state: 'left-out-at-start', leftOut: { failure: ENDED_FAILURE } })
     expect(warnings).toEqual([])
@@ -322,6 +324,33 @@ describe('a start that ended while its Host loaded (#276)', () => {
       await retry.beforeBoot()
       await expect(readBootMarker(home, PROFILE)).resolves.toBeUndefined()
     }
+
+    // Delorun's own end (a stop, a signal it answers, a hand-over) records no code, whatever the code.
+    const stopping: Array<(code: number) => void> = []
+    const own = startRetry({ home, profile: PROFILE, env: {}, successor: false, output, logger, onExit: (listener) => { stopping.push(listener) } })
+    await own.beforeBoot()
+    own.endsItself()
+    stopping[0]!(130)
+    expect(await readBootMarker(home, PROFILE)).toEqual({ schema: 'delorun.changes-booting/1', pid: process.pid, parent: process.ppid, at: expect.any(String) })
+  })
+
+  it('records an exit code only into a regular file of at most 4096 bytes, never through a link', async () => {
+    await writeBootMarker(home, PROFILE, { pid: process.pid, parent: process.ppid }, new Date())
+    const path = bootMarkerPath(home, PROFILE)
+    // A link at the record's path, to a record naming this process: the exit listener neither follows it nor throws.
+    const target = join(home, 'elsewhere.json')
+    writeFileSync(target, readFileSync(path, 'utf8'), { mode: 0o600 })
+    rmSync(path)
+    symlinkSync(target, path)
+    recordBootExit(home, PROFILE, process.pid, 1)
+    expect(lstatSync(path).isSymbolicLink()).toBe(true)
+    expect(JSON.parse(readFileSync(target, 'utf8'))).not.toHaveProperty('exit')
+    // A file larger than any record is left as it is.
+    rmSync(path)
+    const large = `${JSON.stringify({ schema: 'delorun.changes-booting/1', pid: process.pid, parent: process.ppid, at: new Date().toISOString() })}${' '.repeat(4096)}`
+    writeFileSync(path, large, { mode: 0o600 })
+    recordBootExit(home, PROFILE, process.pid, 1)
+    expect(readFileSync(path, 'utf8')).toBe(large)
   })
 
   it('is judged by the signed installation after the composed tree\'s start, in the terminal only and once', async () => {

@@ -33,7 +33,6 @@
  * @module @delorun/cli/changes/retry
  */
 import { isChangesError, lastLeftOut, leaveOutNewestChange, readBootRecord, leaveOutNewestHarnessChange, leftOutFact, leftOutWords, newestAppliedHarnessChange, newestLeavableChange, pluginRows, SECOND_FAILURE_LINE, type ChangeEntry, type ChangeId, type LeftOutFact } from '@delorun/changes'
-import { SIGNAL_EXIT_CODES } from '@delorun/home-process'
 import type { DelorunLogger } from '@delorun/logs'
 import type { CommandOutput, CommandResult } from '../command.ts'
 import type { BootedRow } from '../delorun-bundles.ts'
@@ -94,6 +93,11 @@ export interface StartRetry {
   /** Once the start has judged its boot itself, or the Host booted: remove that record. */
   readonly afterBoot: () => Promise<void>
   /**
+   * Delorun ends this process itself: its own stop, a termination signal or a hand-over, each through the home process's
+   * exit. The record that its Host loads then gets no exit code, so no start judges this end.
+   */
+  readonly endsItself: () => void
+  /**
    * Refuse a booted Host in which a row of the plugin of the newest change Changes may leave out did not activate.
    * @param rows - the Loader's rows after startup settled.
    * @throws {CliError} naming the plugin and its rows; the caller stops the Host and calls {@link StartRetry.afterFailure}.
@@ -135,13 +139,15 @@ function printed(text: string): string {
 }
 
 /**
- * Whether a start that ended while its Host loaded failed, by its exit code.
+ * Whether a start that ended while its Host loaded failed, by its exit code. Delorun's own ends record no code
+ * ({@link StartRetry.endsItself}), so a recorded code is one a plugin's module or a crash ended the process with, and
+ * counts whatever it is, 0 and 130 included.
  * @param code - the exit code a process ended with while its Host loaded.
- * @returns whether it is a failure a change may have caused: not success, not {@link EXIT.changeLeftOut}, which a start
- *   that left its own change out ends with, and not the code of a signal the home process answers.
+ * @returns whether it is a failure a change may have caused: any code but {@link EXIT.changeLeftOut}, which a start
+ *   that left its own change out ends with.
  */
 export function failedWhileLoading(code: number): boolean {
-  return code !== EXIT.ok && code !== EXIT.changeLeftOut && !Object.values(SIGNAL_EXIT_CODES).includes(code)
+  return code !== EXIT.changeLeftOut
 }
 
 /**
@@ -194,7 +200,8 @@ function running(pid: number): boolean {
  * - For the process that started it: the record names that child, or that child as its parent (a hand-off), it was
  *   written after the child was started, and its code is the one the child exited with.
  * - For a later start: the record's process no longer runs, and the record is newer than the profile's last recorded
- *   boot, since every start judges a record before its own boot, and not from the future.
+ *   boot, since every start judges a record before its own boot.
+ * - Either way, the record is not from the future.
  * @param marker - the record, with its exit code.
  * @param request - the profile and the child, if any.
  * @returns whether it holds.
@@ -202,8 +209,11 @@ function running(pid: number): boolean {
 async function boundToItsStart(marker: BootMarker & { readonly exit: number }, request: EndedBootRequest): Promise<boolean> {
   const at = Date.parse(marker.at)
   const { child } = request
+  if (at > Date.now()) return false
   if (child !== undefined) return (marker.pid === child.pid || marker.parent === child.pid) && at >= child.since.getTime() && marker.exit === child.code
-  if (running(marker.pid) || at > Date.now()) return false
+  // A process that is still exiting, or not yet reaped, counts as running: its record is overwritten at this start's boot,
+  // and its change is judged at a later failure.
+  if (running(marker.pid)) return false
   const boot = await readBootRecord(request.home, request.profile).catch((error: unknown) => {
     request.warn('Delorun could not read its last start\'s record, so it does not judge a start that ended while it loaded', error)
     return null
@@ -253,6 +263,7 @@ export function startRetry(request: StartRetryRequest): StartRetry {
   delete process.env[CHANGES_STARTER_ENV]
   let role: StartRetry['role'] = request.successor ? 'none' : request.env[CHANGES_RETRY_ENV] === '1' ? 'retry' : 'first'
   let listening = false
+  let ownEnd = false
   const ctx = { home, profile, profileDir: profileDirectory(home, profile) }
   /**
    * @param what - what Delorun could not do, for the log.
@@ -277,7 +288,9 @@ export function startRetry(request: StartRetryRequest): StartRetry {
       if (!listening && request.onExit !== undefined) {
         listening = true
         const pid = process.pid
-        request.onExit((code) => { recordBootExit(home, profile, pid, code) })
+        request.onExit((code) => {
+          if (!ownEnd) recordBootExit(home, profile, pid, code)
+        })
       }
       await writeBootMarker(home, profile, { pid: process.pid, parent: process.ppid }, new Date()).catch((error: unknown) => {
         warn('Delorun could not record that its Host loads, so a start that ends while it loads leaves nothing out', error)
@@ -288,6 +301,9 @@ export function startRetry(request: StartRetryRequest): StartRetry {
       await removeBootMarker(home, profile).catch((error: unknown) => {
         warn('Delorun could not remove the record that its Host loads', error)
       })
+    },
+    endsItself() {
+      ownEnd = true
     },
     async checkRows(rows) {
       if (role !== 'first') return

@@ -235,37 +235,68 @@ describe('a start that fails right after a change', { timeout: 120_000 }, () => 
 /** The repository's root, where `tsx` resolves. */
 const REPOSITORY = join(import.meta.dirname, '../../../..')
 
-/** A fresh first start whose process ends while its Host loads, as a plugin that calls `process.exit` makes it. */
-const ENDS_WHILE_LOADING = join(import.meta.dirname, 'fixtures/ends-while-loading.ts')
+/** A real foreground start of the CLI profile, in its own process, whose process ends while its Host loads. */
+const START_ENDS_WHILE_LOADING = join(import.meta.dirname, 'fixtures/start-ends-while-loading.ts')
+
+/** What a start that ended while its Host loaded showed. */
+interface EndedStart {
+  /** Its process. */
+  readonly pid: number
+  /** The code it exited with, or null when a signal ended it. */
+  readonly code: number | null
+  /** The record that its Host loads, as its profile runner read it while the Host loaded. */
+  readonly seen: unknown
+}
 
 /**
- * Run a start of the CLI profile in its own process that ends with this code while its Host loads.
- * @param code - the exit code.
- * @returns the process id it had.
+ * Run a real foreground start of the CLI profile in its own process, whose process ends while its Host loads.
+ * @param mode - `exit:<code>`, as a plugin that calls `process.exit(<code>)` when it is imported, or `stop`, Delorun's
+ *   own answer to an interrupt.
+ * @returns the process, its exit code and the record its profile runner saw.
  */
-async function startEndingWhileLoading(code: number): Promise<number> {
-  const child = spawn(process.execPath, ['--import', 'tsx/esm', ENDS_WHILE_LOADING, delorunHome, PROFILE, String(code)], { cwd: REPOSITORY, stdio: ['ignore', 'ignore', 'pipe'] })
-  let errors = ''
-  child.stderr.on('data', (chunk: Buffer) => { errors += chunk.toString('utf8') })
-  const [exit] = await once(child, 'exit') as [number | null]
-  expect(exit, errors).toBe(code)
-  return child.pid!
+async function startEndingWhileLoading(mode: string): Promise<EndedStart> {
+  const child = spawn(process.execPath, ['--import', 'tsx/esm', START_ENDS_WHILE_LOADING, delorunHome, PROFILE, mode], { cwd: REPOSITORY, env: { ...process.env, DEEPSEEK_API_KEY: 'fixture-key' }, stdio: ['ignore', 'pipe', 'pipe'] })
+  let output = ''
+  child.stdout.on('data', (chunk: Buffer) => { output += chunk.toString('utf8') })
+  child.stderr.on('data', (chunk: Buffer) => { output += chunk.toString('utf8') })
+  const [code] = await once(child, 'exit') as [number | null]
+  const line = output.split('\n').find(text => text.startsWith('record '))
+  expect(line, output).toBeDefined()
+  const seen: unknown = JSON.parse(line!.slice('record '.length))
+  return { pid: child.pid!, code, seen }
+}
+
+/**
+ * Start dependencies that record, as the first start's profile runner begins, the record that its Host loads.
+ * @param dependencies - the dependencies to watch.
+ * @param seen - where each record read is kept.
+ * @returns the watched dependencies.
+ */
+function watchingRecord(dependencies: StartDependencies, seen: unknown[]): StartDependencies {
+  return { ...dependencies, runProfile: async (options) => {
+    seen.push(await readBootMarker(delorunHome, PROFILE))
+    return dependencies.runProfile(options)
+  } }
 }
 
 /** A process id no process has: above Linux's and macOS's largest. */
 const NO_PROCESS = 999_999_999
 
 describe('a start whose process ended while its Host loaded (#276, stage 1 breakages fault plugin-exit-linked)', { timeout: 120_000 }, () => {
-  it('is left out by the next start, which names it and loads without it', async () => {
+  it.each([1, 0])('a plugin that ends the process with %i as it is imported is left out by the next start, which names it and loads without it', async (code) => {
     // Plant: a linked plugin whose new content ends the process as it is imported.
     expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
     const { exits } = await linkedPlugins('exits')
     const change = await applyEdit(exits!, new Date())
     stdout.length = 0
     stderr.length = 0
-    const pid = await startEndingWhileLoading(1)
-    // Check: the start's record names the process that ended, and the code its exit listener saw.
-    expect(await readBootMarker(delorunHome, PROFILE)).toMatchObject({ pid, exit: 1 })
+    const ended = await startEndingWhileLoading(`exit:${String(code)}`)
+    expect(ended.code).toBe(code)
+    // Check: while the Host loaded, the real start's record named its own process and held no code; its exit listener
+    // then added the code the process ended with.
+    expect(ended.seen).toMatchObject({ schema: 'delorun.changes-booting/1', pid: ended.pid })
+    expect(ended.seen).not.toHaveProperty('exit')
+    expect(await readBootMarker(delorunHome, PROFILE)).toMatchObject({ pid: ended.pid, exit: code })
     expect((await readChangeLog(delorunHome, PROFILE)).entries.find(entry => entry.id === change.id)?.state).toBe('applied')
 
     // The next start judges it before its pre-start steps, so its Host loads the content from before the change.
@@ -273,7 +304,7 @@ describe('a start whose process ended while its Host loaded (#276, stage 1 break
     expect(await startForeground(request(), dependencies)).toBeUndefined()
     expect(runs.boots).toEqual([{ exits: 'export default "one"\n' }])
     expect(runs.relaunches).toHaveLength(0)
-    const failure = 'Delorun ended with exit code 1 while it loaded its plugins'
+    const failure = `Delorun ended with exit code ${String(code)} while it loaded its plugins`
     expect(stderr.join('')).toContain(`Delorun did not start with your latest change to exits (${change.id}): ${failure}.\nIt starts without it now; your files are unchanged.\n`)
     expect((await readChangeLog(delorunHome, PROFILE)).entries.find(entry => entry.id === change.id)).toMatchObject({ state: 'left-out-at-start', decidedFrom: 'start', leftOut: { failure } })
     await expect(readBootMarker(delorunHome, PROFILE)).resolves.toBeUndefined()
@@ -281,24 +312,65 @@ describe('a start whose process ended while its Host loaded (#276, stage 1 break
     expect(readFileSync(join(exits!, 'index.js'), 'utf8')).toBe('export default "two"\n')
   })
 
-  it('leaves nothing more out for a forged record, for one naming a process that runs, or for a start ended by success', async () => {
+  it('records no code when Delorun itself ends the start while its Host loads, so the next start leaves nothing out', async () => {
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { exits } = await linkedPlugins('exits')
+    await applyEdit(exits!, new Date())
+    stderr.length = 0
+    // The home process answers an interrupt with its own stop and exit, 130.
+    const ended = await startEndingWhileLoading('stop')
+    expect(ended.code).toBe(130)
+    expect(ended.seen).toMatchObject({ pid: ended.pid })
+    const record = await readBootMarker(delorunHome, PROFILE)
+    expect(record).toMatchObject({ pid: ended.pid })
+    expect(record).not.toHaveProperty('exit')
+    const plain = breakingDependencies(['exits'], () => false)
+    expect(await startForeground(request(), plain.dependencies)).toBeUndefined()
+    expect(plain.runs.boots).toEqual([{ exits: 'export default "two"\n' }])
+    expect(stderr.join('')).not.toContain('Delorun did not start with')
+  })
+
+  it('names the start\'s own process while its Host loads, and is gone after a boot that succeeds, fails or is refused', async () => {
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { plug, plug2 } = await linkedPlugins('plug', 'plug2')
+    const seen: unknown[] = []
+    const started = async (dependencies: StartDependencies): Promise<void> => {
+      await startForeground(request(), watchingRecord(dependencies, seen)).catch(() => undefined)
+      await expect(readBootMarker(delorunHome, PROFILE)).resolves.toBeUndefined()
+      rmSync(join(delorunHome, 'run', PROFILE, 'home.lock'), { force: true })
+    }
+    // A boot that succeeds.
+    await applyEdit(plug!, new Date(Date.now() + 60_000))
+    await started(breakingDependencies(['plug', 'plug2'], () => false).dependencies)
+    // A boot that fails: its change is left out and the second start boots without it.
+    const failing = breakingDependencies(['plug', 'plug2'])
+    await started(failing.dependencies)
+    expect(failing.runs.relaunches).toHaveLength(1)
+    // A booted Host that is refused: a row of the newest change's plugin did not activate.
+    await applyEdit(plug2!, new Date(Date.now() + 120_000))
+    const failedRow = (boot: Record<string, string | undefined>): readonly BootedRow[] => boot.plug2?.includes('two') === true ? [{ id: 'plug2', name: 'plug2', disabled: false, state: 'failed' }] : []
+    const refused = breakingDependencies(['plug', 'plug2'], () => false, failedRow)
+    await started(refused.dependencies)
+    expect(refused.runs.relaunches).toHaveLength(1)
+    expect(seen).toHaveLength(3)
+    for (const record of seen) {
+      expect(record).toMatchObject({ schema: 'delorun.changes-booting/1', pid: process.pid, parent: process.ppid })
+      expect(record).not.toHaveProperty('exit')
+    }
+  })
+
+  it('leaves nothing more out for a forged record, or for one naming a process that runs', async () => {
     expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
     const { exits } = await linkedPlugins('exits')
     const change = await applyEdit(exits!, new Date())
     stderr.length = 0
-    // A start that ended with success leaves nothing out, and a record naming this process, which runs, is not a start
-    // that ended.
-    const records = [async () => { await startEndingWhileLoading(0) }, async () => {
-      await writeBootMarker(delorunHome, PROFILE, { pid: process.pid, parent: process.ppid }, new Date())
-      recordBootExit(delorunHome, PROFILE, process.pid, 1)
-    }]
-    for (const record of records) {
-      await record()
-      const plain = breakingDependencies(['exits'], () => false)
-      expect(await startForeground(request(), plain.dependencies)).toBeUndefined()
-      expect(plain.runs.boots).toEqual([{ exits: 'export default "two"\n' }])
-      rmSync(join(delorunHome, 'run', PROFILE, 'home.lock'), { force: true })
-    }
+    // A record naming this process, which runs, is not a start that ended.
+    await writeBootMarker(delorunHome, PROFILE, { pid: process.pid, parent: process.ppid }, new Date())
+    recordBootExit(delorunHome, PROFILE, process.pid, 1)
+    const plain = breakingDependencies(['exits'], () => false)
+    expect(await startForeground(request(), plain.dependencies)).toBeUndefined()
+    expect(plain.runs.boots).toEqual([{ exits: 'export default "two"\n' }])
+    rmSync(join(delorunHome, 'run', PROFILE, 'home.lock'), { force: true })
     expect(stderr.join('')).not.toContain('Delorun did not start with')
 
     // A plugin forges the record of an ended start, at every start: the newest change is left out once, and named.
