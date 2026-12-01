@@ -1854,16 +1854,19 @@ export class PluginManager extends TypertRemoteService {
   }
 
   /**
-   * The profile's composed rows as its files give them now, the profile patch, home patch and overlays included.
+   * The profile's composed rows as its files give them now, the profile patch, home patch and overlays included. Every
+   * bundle the files list composes, also in a Host that runs a subset of them (a safe-mode start's `onlyBundles`): the
+   * protection check compares what runs once the whole profile does, so a change that a subset leaves out is still checked.
    * @param selecting - a bundle to compose as if it were selected after the others.
    */
   private composedRows(selecting?: string): EntryOptions[] {
-    const loaded = loadProfileDirectory('dsh', this.profile.dir, this.profile.installAnchor)
+    const { onlyBundles: _subset, ...profile } = this.profile
+    const loaded = loadProfileDirectory('dsh', profile.dir, profile.installAnchor)
     const selected = selecting === undefined || loaded.layers.some(layer => layer.packageName === selecting)
       ? []
       : [this.bundleLayer(selecting)]
     const layers = [...loaded.layers, ...selected.filter((layer): layer is ProfileLayer => layer !== undefined)]
-    return flatten(composeEntries([readProfilePatches('dsh', this.profile, { ...loaded, layers })]))
+    return flatten(composeEntries([readProfilePatches('dsh', profile, { ...loaded, layers })]))
   }
 
   /**
