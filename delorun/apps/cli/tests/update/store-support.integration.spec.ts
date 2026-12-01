@@ -20,7 +20,7 @@ import { InstallError, LauncherChannel } from '@delorun/install'
 import type { DelorunLogger } from '@delorun/logs'
 import { RuntimeStore } from '@delorun/runtime-store'
 import { runtimePlatformOf } from '../../src/update/channel.ts'
-import { checkStoredRuntime, storeChannelOpener, storeUpdateSupport } from '../../src/update/store-support.ts'
+import { checkStoredRuntime, storeChannelOpener, storeUpdateSupport, storeUpdateSupportOptions } from '../../src/update/store-support.ts'
 import { storeReportSources } from '../../src/update/sources.ts'
 import { homeUpdateSupport } from '../../src/update/support.ts'
 import { launcherAnchor } from '../../src/update/trusted-root.ts'
@@ -182,6 +182,16 @@ describe('storeUpdateSupport', () => {
     await expect(support.store.prepare(undefined, () => {}, () => {})).rejects.toMatchObject({ code: 'VERIFY_FAILED', detail: expect.stringContaining('start Delorun with its launcher') })
     await expect(support.store.reportRollback(v('1.0.0'))).rejects.toMatchObject({ code: 'ROLLBACK_TARGET_UNUSABLE', detail: expect.stringContaining('ROOT_NOT_ANCHORED') })
     await expect(support.store.reportRollback(v('9.9.9'))).rejects.toMatchObject({ code: 'ROLLBACK_TARGET_UNUSABLE', detail: expect.stringContaining('NOT_INSTALLED') })
+  })
+
+  it('is built from options that carry plugin packs and the version admission, and refuse an unanchored root, which the update benchmark times', async () => {
+    const admit = (): string | undefined => undefined
+    const options = storeUpdateSupportOptions(home, 'default', v('1.0.0'), SILENT, launched, admit)
+    expect(options.admitVersion).toBe(admit)
+    expect(options.carryPacks).toBeTypeOf('function')
+    expect(storeUpdateSupportOptions(home, 'default', v('1.0.0'), SILENT, launched)).not.toHaveProperty('admitVersion')
+    await expect(storeUpdateSupportOptions(home, 'default', v('1.0.0'), SILENT, {}).root()).rejects.toMatchObject({ code: 'ROOT_NOT_ANCHORED' })
+    expect(Object.keys(storeUpdateSupport(home, 'default', v('1.0.0'), SILENT, launched)).sort()).toEqual(['copies', 'harness', 'snapshots', 'store'])
   })
 
   it('passes a prepare whose failure is not a check, such as an unreadable report, through unchanged', async () => {

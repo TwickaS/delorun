@@ -1,5 +1,5 @@
 ---
-description: "delorun update、update --check 和回滚要花多长时间，逐步给出：update 套件的场景、每一步如何计时，以及第一份测量记录和使它停下的缺陷。"
+description: "delorun update、update --report 和回滚要花多长时间，逐步给出：update 套件的场景、每一步如何计时，以及第一份测量记录和使它停下的缺陷。"
 ---
 
 # 更新耗时
@@ -10,7 +10,7 @@ description: "delorun update、update --check 和回滚要花多长时间，逐�
 
 ## 摘要
 
-`update` 套件为从一个本地发布到下一个的真实 `delorun update` 逐步计时，以及回退的几种方式：`delorun update --check`、没有数据副本需要恢复的回滚，以及恢复一份副本的回滚。由于更新运行的是启动器的启动检查，而不是对整个运行时计算哈希，并且同时解包多个文件，在负载较高的机器上，一次 400 个 chat 的更新约 46 秒提交，而此前约为 92 秒。剩下的大部分时间花在解包新运行时和存储的准备开始之前；检查、停止 Host、下载、验证发布、报告、副本和切换合计约七秒。
+`update` 套件为从一个本地发布到下一个的真实 `delorun update` 逐步计时，以及回退的几种方式：`delorun update --report`、没有数据副本需要恢复的回滚，以及恢复一份副本的回滚。由于更新运行的是启动器的启动检查，而不是对整个运行时计算哈希，并且同时解包多个文件，在负载较高的机器上，一次 400 个 chat 的更新约 46 秒提交，而此前约为 92 秒。剩下的大部分时间花在解包新运行时和存储的准备开始之前；检查、停止 Host、下载、验证发布、报告、副本和切换合计约七秒。
 
 ## 目录
 
@@ -32,7 +32,7 @@ description: "delorun update、update --check 和回滚要花多长时间，逐�
 | `changed-format` | 数据格式改变，因此取得副本；小型 chat 集；然后是恢复该副本的回滚 |
 | `changed-format-large` | 同上，但使用大型 chat 集（`--chats-large`），因此副本占主要耗时 |
 | `many-plugins` | 格式相同，安装了 `--plugins` 个插件包，因此报告要读取每一个 |
-| `warm-store` | 先 `update --check`，因此更新发现目标已在存储中 |
+| `warm-store` | 先 `update --report`，因此更新发现目标已在存储中（`update --check` 现在只询问通道；在 2026-11-11 的记录中它仍会填充存储） |
 
 文件系统克隆需要位于支持克隆的文件系统上的根目录（`--root-base`）；结果记录根目录的文件系统是否支持克隆，在不支持之处，套件将克隆场景列为已跳过。
 
@@ -40,7 +40,7 @@ description: "delorun update、update --check 和回滚要花多长时间，逐�
 
 ## 各步骤如何计时
 
-home 进程从已安装运行时自己的模块运行 `delorun start --foreground` 自己的函数，只替换一个启动依赖：它的更新支持读取这次运行的回环通道和替身日志，已发布的运行时以常量的形式写明它们，遵循为回环通道构建的启动器所用的下载规则。除此之外，该支持就是 CLI 自己的（运行时仓库之上的 `homeUpdateSupport`、CLI 的报告来源、profile 历史和数据副本）。围绕该支持的存储、通道、下载器、报告来源、profile 历史和副本的包装层，在每次调用的开始和结束各写一条计时记录，不改变任何参数或结果。更新所启动的后继，就是目标运行时自己的 `delorun start`。
+home 进程从已安装运行时自己的模块运行 `delorun start --foreground` 自己的函数。它的更新支持就是 CLI 自己的，由 `delorun start` 构建它时所用的选项（`storeUpdateSupportOptions`）构建：运行时仓库、启动器锚定的根、发布日志启动检查、插件包的携带、安装它的启动器所记录的通道（这次运行的回环通道）、CLI 的报告来源、profile 历史和数据副本。围绕该支持的存储、通道、报告来源、profile 历史和副本的包装层，在每次调用的开始和结束各写一条计时记录，不改变任何参数或结果；其余每个选项和成员都按 CLI 构建的样子原样传递。更新所启动的后继，就是目标运行时自己的 `delorun start`。
 
 三个来源给出步骤边界：这些计时记录、home 日志的 `update phase` 记录和后继的记录 `the Host booted on the new runtime; checking its health`（home 进程为此目的写入它），以及命令自己的各行到达 harness 的时间。`pnpm run benchmark:delorun -- --list` 写明每个项目；最重要的是 `cli-start`（启动器的启动检查、运行时启动、请求）、`running-check`、`download`、`unpack`、`store-install`、`report`、`stop-host`、`data-copy`、`switch`、`target-boot`、`health-check` 和 `total`（命令开始到提交）。
 

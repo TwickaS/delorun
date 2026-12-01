@@ -1,5 +1,5 @@
 ---
-description: "How long delorun update, update --check and a rollback take, step by step: the update suite's scenarios, how each step is timed, and the first measured record with the defects that stopped it."
+description: "How long delorun update, update --report and a rollback take, step by step: the update suite's scenarios, how each step is timed, and the first measured record with the defects that stopped it."
 ---
 
 # Update timings
@@ -8,7 +8,7 @@ English | [中文](update-timings.zh.md)
 
 ## Summary
 
-The `update` suite times a real `delorun update` from one local release to the next, step by step, and the ways back: `delorun update --check`, a rollback with no data copy to restore and a rollback that restores one. Since an update runs the launcher's start check instead of hashing whole runtimes, and unpacks several files at once, a 400-chat update commits in about 46 seconds on a loaded machine, against about 92 before. Unpacking the new runtime and the time before the store's prepare begins take most of what remains; the checks, stopping the Host, downloading, verifying the release, the report, the copy and the switch take about seven seconds together.
+The `update` suite times a real `delorun update` from one local release to the next, step by step, and the ways back: `delorun update --report`, a rollback with no data copy to restore and a rollback that restores one. Since an update runs the launcher's start check instead of hashing whole runtimes, and unpacks several files at once, a 400-chat update commits in about 46 seconds on a loaded machine, against about 92 before. Unpacking the new runtime and the time before the store's prepare begins take most of what remains; the checks, stopping the Host, downloading, verifying the release, the report, the copy and the switch take about seven seconds together.
 
 ## Contents
 
@@ -28,13 +28,13 @@ The `update` suite times a real `delorun update` from one local release to the n
 | `changed-format` | Changed data format, so the copy is taken; small chat set; then a rollback that restores the copy |
 | `changed-format-large` | The same with the large chat set (`--chats-large`), so the copy dominates |
 | `many-plugins` | Same format with `--plugins` installed plugin packages, so the report reads each |
-| `warm-store` | `update --check` first, so the update finds the target already in the store |
+| `warm-store` | `update --report` first, so the update finds the target already in the store (`update --check` now only asks the channel; in the 2026-11-11 record it still filled the store) |
 
 A file-system clone needs roots on a file system that clones (`--root-base`); the result records whether the roots' file system clones, and the suite lists the clone scenario as skipped where it does not.
 
 ## How the steps are timed
 
-The home process runs `delorun start --foreground`'s own function from the installed runtime's own modules, with one start dependency replaced: its update support reads the run's loopback channel and stand-in log, which the published runtime names as constants, under the download rule a launcher built for a loopback channel uses. The support is otherwise the CLI's own (`homeUpdateSupport` over the runtime store, the CLI's report sources, profile history and data copies). A wrapper around the support's store, channel, downloader, report sources, profile history and copies writes one timing record at the start and end of each call and changes no argument or result. The successor an update starts is the target runtime's own `delorun start`.
+The home process runs `delorun start --foreground`'s own function from the installed runtime's own modules. Its update support is the CLI's own, built from the options `delorun start` builds it from (`storeUpdateSupportOptions`): the runtime store, the launcher's anchored roots, the release-log start check, the carry of plugin packs, the channel the installing launcher recorded (the run's loopback channel), the CLI's report sources, profile history and data copies. A wrapper around the support's store, channel, report sources, profile history and copies writes one timing record at the start and end of each call and changes no argument or result; every other option and member passes through as the CLI built it. The successor an update starts is the target runtime's own `delorun start`.
 
 Three sources give the step boundaries: those timing records, the home log's `update phase` records and the successor's record `the Host booted on the new runtime; checking its health`, which the home process writes for this purpose, and the times the command's own lines reach the harness. `pnpm run benchmark:delorun -- --list` names every item; the ones that matter most are `cli-start` (launcher start check, runtime start, request), `running-check`, `download`, `unpack`, `store-install`, `report`, `stop-host`, `data-copy`, `switch`, `target-boot`, `health-check` and `total` (command start to commit).
 

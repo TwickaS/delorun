@@ -3,23 +3,23 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/performance/update-timings.md
 /:
-  en: 1e26c2adcda3271a
-  zh: 379a46b5fbed4900
+  en: f5e288d46b4c86dc
+  zh: 25067ad8f769d670
 /update-timings:
   en: 643608cda93f31b6
   zh: 157c15ba2aefd143
 /update-timings/summary:
-  en: fac796b63868cc32
-  zh: 6e17a4d7f7f8ae9e
+  en: ee43402fd722d8da
+  zh: c6b33e25ec7d1e44
 /update-timings/contents:
   en: cb9c511a000d6ec6
   zh: fa022895b6680054
 /update-timings/scenarios:
-  en: 0fd9bf6726043026
-  zh: e2537217e212724d
+  en: a362e5ab3b1ca134
+  zh: b0947d0f2e734222
 /update-timings/how-the-steps-are-timed:
-  en: 66f458ccddaabd4d
-  zh: 4f5114e9ec447df2
+  en: 06901f3a73899728
+  zh: 3b1efabbbd058d92
 /update-timings/running-the-suite:
   en: e47ecee0c34bcab1
   zh: 59ce7965512e9625

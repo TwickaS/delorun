@@ -130,6 +130,6 @@ export const cliSuite: Suite = {
       root.dispose()
     }
     const result: ScenarioResult = { scenario: 'installed', description: cliSuite.scenarios[0]!.description, parameters: { chats: context.options.chatsSmall }, completed, phases: samples.results(Object.keys(CLI_ITEMS)), failures }
-    return { suite: 'cli', scenarios: [result], skipped: [{ item: '`delorun update --check` with Delorun started by `delorun start`', reason: 'that home process reads the published release hosts, which the isolated network cannot reach; the update suite measures `--check` against the local channel' }, { item: '`delorun verify` online', reason: 'it asks the release log the trusted root names, which the isolated network cannot reach; `verify --offline` is measured instead' }] }
+    return { suite: 'cli', scenarios: [result], skipped: [{ item: '`delorun update --check` with Delorun started by `delorun start`', reason: 'that home process reads the published release hosts, which the isolated network cannot reach; no suite measures `update --check`, and the update suite times `update --report` against the local channel' }, { item: '`delorun verify` online', reason: 'it asks the release log the trusted root names, which the isolated network cannot reach; `verify --offline` is measured instead' }] }
   },
 }
