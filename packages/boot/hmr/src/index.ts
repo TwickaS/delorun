@@ -40,6 +40,12 @@ declare module '@deepseek-ai/cordis' {
      * @param reloads Replaced plugins and their module locations.
      */
     'hmr/reload'(reloads: Map<Plugin, Reload>): void
+    /** A change cannot run until the process restarts: changed modules keep their previous code, or the whole profile
+     * waits. Hot reload restarts nothing; the distribution decides how to tell the person.
+     * @mode emit
+     * @param restart Why, and the changed modules' URLs, which are empty for a profile-wide reason.
+     */
+    'hmr/restart-needed'(restart: RestartNeeded): void
   }
 }
 
@@ -468,6 +474,7 @@ class Hmr extends Service {
         changed.clear()
         const includes = new Set<Include>()
         let fullReload = false
+        const hostModules: string[] = []
         for (const path of batch) {
           const filename = canonicalPath(resolve(watchBaseDir, path))
           const configuredFilename = resolve(this.baseDir, path)
@@ -479,6 +486,7 @@ class Hmr extends Service {
           const url = pathToFileURL(filename).href
           if (this.externals.has(url)) {
             fullReload = true
+            hostModules.push(url)
             continue
           }
           if (this.esmHas(url) || this.esmHas(url, 'json')) {
@@ -493,6 +501,7 @@ class Hmr extends Service {
         }
         if (!fullReload && includes.size === 0 && this.stashed.size === 0) return
         if (fullReload) {
+          this.ctx.emit('hmr/restart-needed', { reason: 'host-module', modules: hostModules })
           loader.exit()
           return
         }
@@ -942,6 +951,19 @@ class Hmr extends Service {
   }
 
   /**
+   * Emit `hmr/restart-needed` for a recomposition's changed modules that keep their previous code, one event per
+   * reason, and for a profile-wide restart reason.
+   * @param pending The changed modules left for a restart.
+   * @param restartReason Why every change waits for a restart, if it does.
+   */
+  private reportRestart(pending: readonly PendingModule[], restartReason: ProfileReconciliation['restartReason']): void {
+    const byReason = new Map<PendingModule['reason'], string[]>()
+    for (const { url, reason } of pending) byReason.set(reason, [...byReason.get(reason) ?? [], url])
+    for (const [reason, modules] of byReason) this.ctx.emit('hmr/restart-needed', { reason, modules })
+    if (restartReason !== undefined) this.ctx.emit('hmr/restart-needed', { reason: restartReason, modules: [] })
+  }
+
+  /**
    * Recompose the profile from its manifest and patch files, replacing running plugins whose loaded files below the
    * profile directory or its linked package targets changed on disk, and publishing its runtime resolution. The
    * distribution's {@link ProfileReconcileCheck}, when one is provided, runs first and refuses the recomposition by
@@ -1002,8 +1024,17 @@ class Hmr extends Service {
           return job !== undefined && namespaceOf(job) === undefined
         }))
       }, undefined)
-      const result = await recomposeProfile(this.ownerContext.root, patches, 'dsh', { requiredIds, running })
-      const restartReason = compared === undefined || unavailable ? 'module-comparison' : result.restartReason
+      const comparisonReason = compared === undefined || unavailable ? 'module-comparison' : undefined
+      let result: Awaited<ReturnType<typeof recomposeProfile>>
+      try {
+        result = await recomposeProfile(this.ownerContext.root, patches, 'dsh', { requiredIds, running })
+      } catch (error) {
+        // The changed modules left for a restart keep their previous code whatever the recomposition did.
+        this.reportRestart(pending, comparisonReason)
+        throw error
+      }
+      const restartReason = comparisonReason ?? result.restartReason
+      this.reportRestart(pending, restartReason)
       return { warnings: result.warnings, pending, ...restartReason === undefined ? {} : { restartReason } }
     } finally {
       const recorded = comparison
@@ -1049,6 +1080,14 @@ export interface ProfileReconciliation {
    * `service-replaced` when the change turns off a row providing a service that must not be swapped under running work.
    */
   restartReason?: 'module-comparison' | 'package-moved' | 'service-replaced'
+}
+
+/** The payload of `hmr/restart-needed`: why a change waits for a restart, and the changed modules. */
+export interface RestartNeeded {
+  /** A {@link PendingModule} reason for changed modules, or a {@link ProfileReconciliation} restart reason for the profile. */
+  readonly reason: PendingModule['reason'] | NonNullable<ProfileReconciliation['restartReason']>
+  /** The changed modules' URLs; empty for a profile-wide reason. */
+  readonly modules: readonly string[]
 }
 
 /** A changed module that loads only after a restart. */

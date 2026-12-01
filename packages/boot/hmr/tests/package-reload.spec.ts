@@ -12,7 +12,7 @@ import {
 } from '@deepseek-ai/dsh-app-boot'
 import Timer from '@deepseek-ai/cordis-plugin-timer'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import Hmr from '../src/index.ts'
+import Hmr, { type RestartNeeded } from '../src/index.ts'
 
 const watchers = vi.hoisted(() => [] as import('chokidar').FSWatcher[])
 vi.mock('chokidar', async (original) => {
@@ -858,10 +858,32 @@ it('leaves changed modules of the host module graph for a restart', async () => 
   const warn = vi.spyOn(f.ctx.logger, 'warn').mockImplementation(() => {})
   onTestFinished(() => { warn.mockRestore() })
   const url = pathToFileURL(join(f.dir, 'node_modules', 'shared-lib', 'index.mjs')).href
+  const reported: RestartNeeded[] = []
+  f.ctx.on('hmr/restart-needed', (restart) => { reported.push(restart) })
   f.trace.length = 0
   shared(f.dir, 2)
   await expect(f.reconcile()).resolves.toEqual({ warnings: [], pending: [{ url, reason: 'host-module' }] })
   expect(f.trace).toEqual([])
+  expect(reported).toEqual([{ reason: 'host-module', modules: [url] }])
+})
+
+it('reports the changed modules of the host module graph when the recomposition fails', async () => {
+  const argv = process.argv
+  onTestFinished(() => { process.argv = argv })
+  const f = await fixture(['addon'], async (_home, dir) => {
+    const main = join(dir, 'main.mjs')
+    file(main, "import './node_modules/shared-lib/index.mjs'\n")
+    process.argv = [argv[0]!, main]
+    await ModuleLoader.fromInternal()!.import(pathToFileURL(main).href, import.meta.url, {})
+  })
+  quiet(f.ctx)
+  const reported: RestartNeeded[] = []
+  f.ctx.on('hmr/restart-needed', (restart) => { reported.push(restart) })
+  shared(f.dir, 2)
+  file(join(f.dir, 'node_modules', 'other', 'index.mjs'), "import 'missing-lib'\n")
+  f.select(['addon', 'other'])
+  await expect(f.reconcile()).rejects.toThrow(/missing-lib/u)
+  expect(reported).toEqual([{ reason: 'host-module', modules: [pathToFileURL(join(f.dir, 'node_modules', 'shared-lib', 'index.mjs')).href] }])
 })
 
 it('still recomposes when planning the replacement fails', async () => {
@@ -952,10 +974,13 @@ it('reports a required restart when the profile packages cannot be listed', asyn
   })
   const warn = vi.spyOn(f.ctx.logger, 'warn').mockImplementation(() => {})
   onTestFinished(() => { warn.mockRestore() })
+  const reported: RestartNeeded[] = []
+  f.ctx.on('hmr/restart-needed', (restart) => { reported.push(restart) })
   f.trace.length = 0
   f.select(['addon'])
   await expect(f.reconcile()).resolves.toEqual({ warnings: [], pending: [], restartReason: 'module-comparison' })
   expect(f.trace).toEqual(['stop:other'])
+  expect(reported).toEqual([{ reason: 'module-comparison', modules: [] }])
   expect(warn).toHaveBeenCalledWith(expect.objectContaining({ code: 'ENOTDIR' }))
 })
 

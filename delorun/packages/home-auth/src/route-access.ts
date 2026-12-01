@@ -100,6 +100,7 @@ export const PLUGIN_ROUTE_ACCESS: Readonly<Record<string, Readonly<Record<string
   },
   'bundle-local/src/run-settings.ts': {
     'RUN_ROUTES.state': READ('reads the answers of How Delorun runs and what runs now: the port numbers and whether phone access is on, with no key or path'),
+    'RUN_ROUTES.restartNeeded': READ('reads what hot reload could not swap since the Host started: the reasons and the changed modules by package and path inside it, with no home directory'),
     'RUN_ROUTES.prompts': UNLOCKED('turning questions off lets a chat do more without asking, so a device confirms `stock` with Face ID or its PIN every time, even in a Face ID pass; the home reads the body, and a body that says `safer` only tightens and takes none'),
     'RUN_ROUTES.dangerousBegin': COMPUTER('the first step of turning dangerous mode on, which only the person at the computer does'),
     'RUN_ROUTES.dangerousConfirm': COMPUTER('turning dangerous mode on lets any chat switch to full access without asking, and is done only at the computer, with a yes and the typed phrase the home checks itself'),
