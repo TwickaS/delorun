@@ -1058,7 +1058,9 @@ export async function startDetached(home: string, profile: string, output: Comma
   const runtime = runtimeOfFile(home, fileURLToPath(import.meta.url))
   const handing = await handsOff(home, profile, runtime)
   return retryDetached({ home, profile, output }, async (variables) => {
-    const outcome = await launchDetached(home, profile, output, { ...entry, handsOff: handing }, variables, forwarded)
+    // With protection off the child applies the writable copy's edits before it decides, so the hand-off may be known only then.
+    const handsOffNow = (): Promise<boolean> => handsOff(home, profile, runtime).catch(() => false)
+    const outcome = await launchDetached(home, profile, output, { ...entry, runtime: runtime.version, handsOff: { atLaunch: handing, now: handsOffNow } }, variables, forwarded)
     if (outcome.kind === 'running') await announceStudio(home, profile, open, output, opener, false)
     return outcome
   }, endedBootJudge({ home, profile, runtime: runtime.store ? runtime.version : undefined, output }))
@@ -1072,13 +1074,14 @@ export async function startDetached(home: string, profile: string, output: Comma
  * @param home - the prepared Delorun home.
  * @param profile - the CLI profile.
  * @param output - where the command writes.
- * @param entry - the Node executable and entry point to start, and whether that start hands off to a composed tree,
- *   whose home process is the child's child and so has another process id.
+ * @param entry - the Node executable and entry point to start, the runtime it runs, and whether that start hands off to
+ *   a composed tree, whose home process is the child's child and so has another process id: as known at launch, and
+ *   asked again ({@link startedHere}).
  * @param variables - variables added to this process's environment for the home process.
  * @param forwarded - the `--patch` and `--inspect` options the home process receives.
  * @returns how the start ended.
  */
-async function launchDetached(home: string, profile: string, output: CommandOutput, entry: { readonly node: string, readonly entry: string, readonly handsOff: boolean }, variables: Readonly<Record<string, string>>, forwarded: readonly string[]): Promise<DetachedOutcome> {
+async function launchDetached(home: string, profile: string, output: CommandOutput, entry: { readonly node: string, readonly entry: string, readonly runtime: RuntimeVersion, readonly handsOff: StartHandsOff }, variables: Readonly<Record<string, string>>, forwarded: readonly string[]): Promise<DetachedOutcome> {
   const since = new Date()
   const child = spawn(entry.node, [...process.execArgv, entry.entry, 'start', '--foreground', '--profile', profile, ...forwarded], { detached: true, stdio: 'ignore', env: { ...process.env, ...variables } })
   let exitCode: number | null | undefined
@@ -1089,8 +1092,8 @@ async function launchDetached(home: string, profile: string, output: CommandOutp
   const style = styleOf(process.env)
   const spinner = startSpinner('Starting Delorun', style)
   while (Date.now() < deadline) {
-    const status = await answeringStatus(home, profile)
-    if (status?.state === 'running' && (status.pid === child.pid || (entry.handsOff && exitCode === undefined))) {
+    const status = await launchedRunning(home, profile, { pid: child.pid, exited: exitCode !== undefined, runtime: entry.runtime }, entry.handsOff)
+    if (status !== undefined) {
       const notice = await startNoticeLine(home, profile, process.env)
       const dangerous = await dangerousModeLine(home, profileDirectory(home, profile))
       const address = studioAddress(status.studio)
@@ -1118,6 +1121,55 @@ async function launchDetached(home: string, profile: string, output: CommandOutp
   spinner.stop('fail', 'Delorun did not start')
   output.stderr(startFailure(profile, `Delorun was not running after ${String(START_WAIT_MS / 1000)} seconds`, log))
   return { kind: 'timeout' }
+}
+
+/** Whether a detached start hands off to a composed tree: as known at launch, and asked again. */
+export interface StartHandsOff {
+  /** Whether it was known to hand off before the child was started. */
+  readonly atLaunch: boolean
+  /** Whether it hands off now; false when that cannot be read. */
+  readonly now: () => Promise<boolean>
+}
+
+/** A home process's answer to `status`, as a detached start reads it. */
+export interface AnsweringStatus {
+  readonly pid: number
+  readonly state: string
+  /** The runtime version the home process runs, when it said. */
+  readonly running?: string
+  readonly studio?: string
+}
+
+/**
+ * Whether a status answers for the start a detached `delorun start` launched, running. The status comes over the
+ * profile's own update channel, whose socket and start token belong to this home's profile, so only a home process of
+ * this home's profile answers it. That process is the child itself, or, when the start hands off to a composed tree,
+ * the child's child, with another process id: that one is taken while the child still runs, when it runs the child's
+ * runtime and the start hands off, as known at launch or as asked now. With protection off the child applies the
+ * writable copy's edits without review before it decides, so a start can hand off though it did not at launch.
+ * @param status - the answer.
+ * @param child - the child's process id, whether it exited, and the runtime it runs.
+ * @param handsOff - whether the start hands off.
+ * @returns whether the status is the launched start's home process, running.
+ */
+export async function startedHere(status: AnsweringStatus, child: { readonly pid: number | undefined, readonly exited: boolean, readonly runtime: string }, handsOff: StartHandsOff): Promise<boolean> {
+  if (status.state !== 'running') return false
+  if (status.pid === child.pid) return true
+  if (child.exited || status.running !== child.runtime) return false
+  return handsOff.atLaunch || await handsOff.now()
+}
+
+/**
+ * The status of the profile's home process when it is the launched start's, running ({@link startedHere}).
+ * @param home - the Delorun home.
+ * @param profile - the CLI profile.
+ * @param child - the child's process id, whether it exited, and the runtime it runs.
+ * @param handsOff - whether the start hands off.
+ * @returns the status, or `undefined` while no home process of the launched start runs.
+ */
+export async function launchedRunning(home: string, profile: string, child: { readonly pid: number | undefined, readonly exited: boolean, readonly runtime: string }, handsOff: StartHandsOff): Promise<AnsweringStatus | undefined> {
+  const status = await answeringStatus(home, profile)
+  return status !== undefined && await startedHere(status, child, handsOff) ? status : undefined
 }
 
 /** How much of the end of the home log a failed start reads for its cause. */
@@ -1175,11 +1227,12 @@ function homeLogTail(log: string): string[] {
  * @param profile - the CLI profile.
  * @returns the status, or `undefined` when no home process answers.
  */
-async function answeringStatus(home: string, profile: string): Promise<{ readonly pid: number, readonly state: string, readonly studio?: string } | undefined> {
+async function answeringStatus(home: string, profile: string): Promise<AnsweringStatus | undefined> {
   try {
     const answer = await queryHomeStatus(home, profile, HOME_STATUS_TIMEOUT_MS)
     if (!('state' in answer) || typeof answer.pid !== 'number' || typeof answer.state !== 'string') return undefined
-    return { pid: answer.pid, state: answer.state, ...typeof answer.studio === 'string' ? { studio: answer.studio } : {} }
+    const running: unknown = typeof answer.runtime === 'object' && answer.runtime !== null ? Reflect.get(answer.runtime, 'running') : undefined
+    return { pid: answer.pid, state: answer.state, ...typeof running === 'string' ? { running } : {}, ...typeof answer.studio === 'string' ? { studio: answer.studio } : {} }
   } catch (_notAnswering) {
     // No token file, no socket or no answer: no home process answers for the profile.
     return undefined
