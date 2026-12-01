@@ -204,9 +204,16 @@ export function pairRecord(english: string, chinese: string): string {
 export interface FakePull {
   readonly number: number
   readonly branch: string
-  state: 'OPEN' | 'MERGED'
+  state: 'OPEN' | 'MERGED' | 'CLOSED'
   /** The branch it targets; `main` when not given. */
   readonly base?: string
+  /** Its labels. */
+  labels?: string[]
+  /** The title and body it was opened with by `gh pr create`. */
+  readonly title?: string
+  readonly body?: string
+  /** The comments it was closed with. */
+  comments?: string[]
 }
 
 /** The stand-in GitHub: pull requests over the sandbox's bare remote, and what was asked of it. */
@@ -230,6 +237,10 @@ export interface FakeGitHub {
   readonly leaveOpen?: boolean
   /** Heads GitHub reports conflicting and will not merge, whatever git's merge of them gives. */
   readonly conflictingAt?: readonly string[]
+  /** Runs at each `gh pr merge` before GitHub merges, such as another merge landing in the same moment. */
+  readonly beforeMerge?: () => void
+  /** Leave out the labels of the pull requests `gh pr create` opens, as a failed label request would. */
+  readonly dropLabels?: boolean
 }
 
 /**
@@ -259,13 +270,27 @@ function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[
     const run = inRemote(remote, ['merge-tree', '--write-tree', 'main', commit])
     return { status: run.status, tree: run.stdout.split('\n')[0] ?? '' }
   }
+  const value = (flag: string): string => args[args.indexOf(flag) + 1] ?? ''
   const pull = github.pulls.find(candidate => String(candidate.number) === args[2])
   if (args[1] === 'list') {
     github.beforeList?.()
-    const branch = args[args.indexOf('--head') + 1]
-    return ok(github.pulls.filter(each => each.branch === branch && each.state === 'OPEN').map(each => ({ number: each.number, headRefName: each.branch, headRefOid: head(each), baseRefName: each.base ?? 'main' })))
+    const branch = value('--head')
+    return ok(github.pulls.filter(each => each.branch === branch && each.state === 'OPEN').map(each => ({ number: each.number, headRefName: each.branch, headRefOid: head(each), baseRefName: each.base ?? 'main', labels: (each.labels ?? []).map(name => ({ name })) })))
+  }
+  if (args[1] === 'create') {
+    const branch = value('--head')
+    if (inRemote(remote, ['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`]).status !== 0) return { status: 1, stdout: '', stderr: `pull request create failed: head ${branch} not found` }
+    const number = Math.max(100, ...github.pulls.map(each => each.number)) + 1
+    const labels = args.flatMap((arg, index) => arg === '--label' ? [args[index + 1] ?? ''] : [])
+    github.pulls.push({ number, branch, state: 'OPEN', base: value('--base'), title: value('--title'), body: value('--body'), labels: github.dropLabels === true ? [] : labels })
+    return { status: 0, stdout: `https://github.example/o/r/pull/${String(number)}\n`, stderr: '' }
   }
   if (pull === undefined) return { status: 1, stdout: '', stderr: `no pull request ${args[2] ?? ''}` }
+  if (args[1] === 'close') {
+    pull.state = 'CLOSED'
+    pull.comments = [...pull.comments ?? [], value('--comment')]
+    return { status: 0, stdout: '', stderr: '' }
+  }
   if (args[1] === 'view') {
     github.beforeView?.()
     const unknown = (github.unknown ?? 0) > 0
@@ -273,13 +298,16 @@ function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[
     return ok({ state: pull.state, headRefOid: head(pull), mergeable: unknown ? 'UNKNOWN' : merged(head(pull)).status === 0 ? 'MERGEABLE' : 'CONFLICTING' })
   }
   github.merges.push([...args])
-  const at = args[args.indexOf('--match-head-commit') + 1] ?? ''
+  github.beforeMerge?.()
+  const at = value('--match-head-commit')
   if (at !== head(pull)) return { status: 1, stdout: '', stderr: 'GraphQL: Head branch was modified. Review and try the merge again.' }
   if (github.refuseMerge === true) return { status: 1, stdout: '', stderr: 'GraphQL: Base branch was modified. Review and try the merge again.' }
   const result = merged(at)
   if (result.status !== 0) return { status: 1, stdout: '', stderr: 'GraphQL: Pull Request is not mergeable' }
   const message = `${args[args.indexOf('--subject') + 1] ?? ''}\n\n${args[args.indexOf('--body') + 1] ?? ''}`
-  const commit = execFileSync('git', ['commit-tree', result.tree, '-p', 'main', '-m', message], { cwd: remote, env: { ...gitEnv(), GIT_AUTHOR_NAME: 'GitHub', GIT_AUTHOR_EMAIL: 'noreply@github.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' }, encoding: 'utf8', timeout: 30_000 }).trim()
+  // A squash commit has the trunk as its one parent; a merge commit has the head as its second.
+  const parents = args.includes('--merge') ? ['-p', 'main', '-p', at] : ['-p', 'main']
+  const commit = execFileSync('git', ['commit-tree', result.tree, ...parents, '-m', message], { cwd: remote, env: { ...gitEnv(), GIT_AUTHOR_NAME: 'GitHub', GIT_AUTHOR_EMAIL: 'noreply@github.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' }, encoding: 'utf8', timeout: 30_000 }).trim()
   inRemote(remote, ['update-ref', 'refs/heads/main', commit])
   if (github.leaveOpen !== true) pull.state = 'MERGED'
   if (github.failAfterMerge === true) {

@@ -1,11 +1,12 @@
 /**
  * The batch's process guard: every argument and variable that would let a commit reach the trunk without the merge tier is
  * refused before a process starts, the runner's overrides never reach a process, and the push always runs the merge tier.
- * The landing's narrower doors admit only a lease-guarded push of a lane branch and the pull request commands it uses.
+ * The landing's narrower doors admit only a lease-guarded push of a lane branch, an unforced push of a landing branch and
+ * the pull request commands the landings use.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { BatchError } from '../../src/batch/errors.ts'
-import { assertGated, assertGitHub, assertLanePush, childEnvironment, PAIRING, processPorts, RUN_CHECKS, spawnExec, TSX, type Exec } from '../../src/batch/process.ts'
+import { assertGated, assertGitHub, assertLandingPush, assertLanePush, childEnvironment, PAIRING, processPorts, RUN_CHECKS, spawnExec, TSX, type Exec } from '../../src/batch/process.ts'
 
 describe('assertGated', () => {
   it.each([
@@ -144,6 +145,24 @@ describe('the landing\'s doors', () => {
     [['pr', 'view', '12', '--json', 'state', '-R', 'other/repo']],
     [['pr', 'list', '--head', '-x', '--state', 'open', '--json', 'number']],
     [['pr', 'list', '--head', 'fix/x', '--state', 'all', '--json', 'number']],
+    [['pr', 'merge', '12', '--rebase', '--match-head-commit', HEAD, '--subject', 's', '--body', 'b']],
+    [['pr', 'merge', '12', '--merge', '--match-head-commit', 'main', '--subject', 's', '--body', 'b']],
+    [['pr', 'merge', '12', '--merge', '--match-head-commit', HEAD, '--subject', 's', '--body', 'b', '--admin']],
+    [['pr', 'merge', '12', '--merge']],
+    [['pr', 'create', '--base', 'main', '--head', 'fix/x', '--title', 't', '--body', 'b']],
+    [['pr', 'create', '--base', 'main', '--head', 'land/1/x', '--title', 't', '--body', 'b']],
+    [['pr', 'create', '--base', 'main', '--head', 'land/..', '--title', 't', '--body', 'b']],
+    [['pr', 'create', '--base', '-x', '--head', 'land/1', '--title', 't', '--body', 'b']],
+    [['pr', 'create', '--base', 'main', '--head', 'land/1', '--title', 't']],
+    [['pr', 'create', '--base', 'main', '--head', 'land/1', '--title', 't', '--body', 'b', '--label']],
+    [['pr', 'create', '--base', 'main', '--head', 'land/1', '--title', 't', '--body', 'b', '--label', ' ']],
+    [['pr', 'create', '--base', 'main', '--head', 'land/1', '--title', 't', '--body', 'b', '--draft', 'x']],
+    [['pr', 'create', '--base', 'main', '--head', 'land/1', '--title', 't', '--body', 'b', '--repo', 'other/repo']],
+    [['pr', 'create', '--head', 'land/1', '--base', 'main', '--title', 't', '--body', 'b']],
+    [['pr', 'close', '12', '--comment', '']],
+    [['pr', 'close', '12', '--comment', 'c', '--delete-branch']],
+    [['pr', 'close', '12', '--delete-branch', 'c']],
+    [['pr', 'close', 'fix/x', '--comment', 'c']],
   ])('refuses gh %j', args => {
     expect(() => { assertGitHub(args) }).toThrow(BatchError)
   })
@@ -151,6 +170,45 @@ describe('the landing\'s doors', () => {
   it('admits listing, viewing and a squash merge at a full head commit', () => {
     expect(() => { assertGitHub(['pr', 'list', '--head', 'fix/x', '--state', 'open', '--json', 'number']) }).not.toThrow()
     expect(() => { assertGitHub(['pr', 'merge', '12', '--squash', '--match-head-commit', HEAD, '--subject', 's', '--body', 'b']) }).not.toThrow()
+  })
+
+  it('admits opening a pull request from a landing branch with labels, closing one with a comment, and a merge with a merge commit', () => {
+    expect(() => { assertGitHub(['pr', 'create', '--base', 'main', '--head', 'land/20261110-120000', '--title', 't', '--body', 'b']) }).not.toThrow()
+    expect(() => { assertGitHub(['pr', 'create', '--base', 'main', '--head', 'land/20261110-120000', '--title', 't', '--body', 'b', '--label', 'security', '--label', 'good first issue']) }).not.toThrow()
+    expect(() => { assertGitHub(['pr', 'close', '12', '--comment', 'Landed by #13.']) }).not.toThrow()
+    expect(() => { assertGitHub(['pr', 'merge', '13', '--merge', '--match-head-commit', HEAD, '--subject', 's (#13)', '--body', 'b']) }).not.toThrow()
+  })
+
+  it.each([
+    ['main', HEAD, {}, /not a landing branch/],
+    ['fix/x', HEAD, {}, /not a landing branch/],
+    ['land/1/x', HEAD, {}, /not a landing branch/],
+    ['land/..', HEAD, {}, /not a landing branch/],
+    ['land/-x', HEAD, {}, /not a landing branch/],
+    ['land/1', 'HEAD', {}, /full commit id/],
+    ['land/1', HEAD, { LEFTHOOK: '0' }, /LEFTHOOK/],
+    ['land/1', HEAD, { DELORUN_PUSH_SKIP: 'tests' }, /DELORUN_PUSH_SKIP/],
+  ] as const)('refuses to push the landing branch %j', (branch, commit, env, message) => {
+    expect(() => { assertLandingPush('origin', branch, 'main', commit, env) }).toThrow(message)
+  })
+
+  it('refuses a landing branch named as the trunk, and a remote that is not a plain name', () => {
+    expect(() => { assertLandingPush('origin', 'land/1', 'land/1', HEAD, {}) }).toThrow(/is the trunk/)
+    expect(() => { assertLandingPush('--receive-pack=x', 'land/1', 'main', HEAD, {}) }).toThrow(/not a plain remote name/)
+  })
+
+  it('pushes one commit to a landing branch without force, with the hook in its default tier', () => {
+    const seen: { command: string, args: readonly string[], env: NodeJS.ProcessEnv }[] = []
+    const exec: Exec = (command, args, options) => {
+      seen.push({ command, args, env: options.env })
+      return { status: 0, stdout: '', stderr: '' }
+    }
+    const ports = processPorts(exec, '/repo', { DELORUN_TIER: 'merge', DELORUN_PUSH_SKIP: 'tests', HOME: '/h' })
+    ports.pushLanding({ remote: 'origin', trunk: 'main', branch: 'land/20261110-120000', commit: HEAD })
+    expect(seen).toEqual([{ command: 'git', args: ['push', 'origin', `${HEAD}:refs/heads/land/20261110-120000`], env: { HOME: '/h' } }])
+    expect(() => ports.pushLanding({ remote: 'origin', trunk: 'main', branch: 'main', commit: HEAD })).toThrow(BatchError)
+    expect(() => ports.pushLanding({ remote: 'origin', trunk: 'main', branch: 'fix/x', commit: HEAD })).toThrow(BatchError)
+    expect(seen).toHaveLength(1)
   })
 })
 

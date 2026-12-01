@@ -1,9 +1,11 @@
 /**
  * The batch tool's processes. Every git, check-runner and push invocation passes through {@link assertGated}, which
  * refuses the arguments and variables that would let a commit reach the trunk without the merge tier: a forced push, a
- * skipped or reconfigured hook, a skipped check or the agent tier. Two narrower doors serve the landing of pull requests:
- * {@link assertLanePush} admits one form of push only, a lease-guarded replacement of a lane branch that is not the trunk,
- * and {@link assertGitHub} admits only listing, viewing and squash-merging a pull request at a stated head commit.
+ * skipped or reconfigured hook, a skipped check or the agent tier. Three narrower doors serve the landing of pull requests:
+ * {@link assertLanePush} admits one form of push only, a lease-guarded replacement of a lane branch that is not the trunk;
+ * {@link assertLandingPush} admits an unforced push of a landing branch, `land/<id>`; and {@link assertGitHub} admits only
+ * listing and viewing pull requests, opening one from a landing branch, closing one with a comment, and merging one at a
+ * stated head commit with a stated subject and body.
  *
  * @module @delorun/tools/batch/process
  */
@@ -47,6 +49,8 @@ export const PAIRING = 'scripts/verify-translation-pairing.ts'
 const SHA = /^[0-9a-f]{40,64}$/
 /** A branch name the landing passes to git and GitHub: no option and no refspec syntax. */
 const BRANCH = /^[\w.][\w./-]*$/
+/** A landing branch, `land/<batch id>`: one segment after the prefix, no option and no refspec syntax. */
+export const LANDING_BRANCH = /^land\/\w[\w.-]*$/
 /** The fields a pull request listing or view asks for. */
 const JSON_FIELDS = /^[a-zA-Z]+(?:,[a-zA-Z]+)*$/
 
@@ -132,7 +136,41 @@ export function assertLanePush(remote: string, branch: string, trunk: string, co
 }
 
 /**
- * Refuse a GitHub command other than listing or viewing a pull request, or squash-merging one at a stated head commit.
+ * Refuse a landing push other than an unforced push of one commit to a landing branch, `land/<id>`, never the trunk.
+ * @param remote - the remote.
+ * @param branch - the landing branch.
+ * @param trunk - the trunk, which this push may not name.
+ * @param commit - the commit the branch is to point at.
+ * @param env - the push's environment.
+ * @throws BatchError with code `forbidden-argument`.
+ */
+export function assertLandingPush(remote: string, branch: string, trunk: string, commit: string, env: NodeJS.ProcessEnv): void {
+  const refuse = (what: string): never => {
+    throw new BatchError('forbidden-argument', `refusing to push a landing branch: ${what}`)
+  }
+  if (!BRANCH.test(remote)) refuse(`${remote} is not a plain remote name`)
+  if (!LANDING_BRANCH.test(branch) || branch.includes('..')) refuse(`${branch} is not a landing branch, land/<batch id>`)
+  if (branch === trunk) refuse(`${branch} is the trunk, which only the merge of a pull request moves`)
+  if (!SHA.test(commit)) refuse('the commit must be a full commit id')
+  const bypass = bypassVariable(env)
+  if (bypass !== undefined) refuse(bypass)
+}
+
+/**
+ * Whether the arguments after a command are `--label <name>` pairs, each name non-empty.
+ * @param rest - the arguments.
+ * @returns true when they are.
+ */
+function labelPairs(rest: readonly string[]): boolean {
+  return rest.length % 2 === 0 && rest.every((arg, index) => index % 2 === 0 ? arg === '--label' : arg.trim().length > 0)
+}
+
+/**
+ * Refuse a GitHub command other than these forms: listing a branch's open pull requests, viewing one, opening one from a
+ * landing branch (`pr create --base <trunk> --head land/<id> --title <title> --body <body> [--label <name>]...`), closing one
+ * with a comment (`pr close <number> --comment <text>`), and merging one at a stated full head commit with a stated subject
+ * and body, by squash or with a merge commit (`pr merge <number> --squash|--merge --match-head-commit <commit> --subject
+ * <subject> --body <body>`). Only the landing merges with `--merge`, and only a pull request it found by its landing branch.
  * @param args - the arguments after `gh`.
  * @throws BatchError with code `forbidden-argument`.
  */
@@ -142,13 +180,16 @@ export function assertGitHub(args: readonly string[]): void {
   const shaped = group === 'pr' && (
     (command === 'list' && args.length === 8 && args[2] === '--head' && BRANCH.test(args[3] ?? '') && args[4] === '--state' && args[5] === 'open' && args[6] === '--json' && JSON_FIELDS.test(args[7] ?? ''))
     || (command === 'view' && number && rest.length === 2 && rest[0] === '--json' && JSON_FIELDS.test(rest[1] ?? ''))
-    || (command === 'merge' && number && rest.length === 7 && rest[0] === '--squash' && rest[1] === '--match-head-commit' && SHA.test(rest[2] ?? '') && rest[3] === '--subject' && rest[5] === '--body'))
-  if (!shaped) throw new BatchError('forbidden-argument', `refusing to run gh ${args.join(' ')}: the landing only lists a branch's open pull requests, views one, and squash-merges one at a full head commit with a subject and a body`)
+    || (command === 'merge' && number && rest.length === 7 && (rest[0] === '--squash' || rest[0] === '--merge') && rest[1] === '--match-head-commit' && SHA.test(rest[2] ?? '') && rest[3] === '--subject' && rest[5] === '--body')
+    || (command === 'create' && args.length >= 10 && args[2] === '--base' && BRANCH.test(args[3] ?? '') && args[4] === '--head' && LANDING_BRANCH.test(args[5] ?? '') && !(args[5] ?? '').includes('..') && args[6] === '--title' && args[8] === '--body' && labelPairs(args.slice(10)))
+    || (command === 'close' && number && rest.length === 2 && rest[0] === '--comment' && (rest[1] ?? '').trim().length > 0))
+  if (!shaped) throw new BatchError('forbidden-argument', `refusing to run gh ${args.join(' ')}: the landing only lists a branch's open pull requests, views one, opens one from a landing branch, closes one with a comment, and merges one at a full head commit with a subject and a body`)
 }
 
 /**
  * The processes the batch starts, each in the repository root: git, the check runner, the push and the pairing tool through
- * {@link assertGated}, and the landing's lane push and GitHub commands through {@link assertLanePush} and {@link assertGitHub}.
+ * {@link assertGated}, and the landing's lane push, landing push and GitHub commands through {@link assertLanePush},
+ * {@link assertLandingPush} (and {@link assertGated}) and {@link assertGitHub}.
  */
 export interface Ports {
   /**
@@ -177,6 +218,13 @@ export interface Ports {
    * @returns the outcome.
    */
   readonly pushLane: (push: { readonly remote: string, readonly trunk: string, readonly branch: string, readonly commit: string, readonly expected: string }) => ProcessRun
+  /**
+   * Push one commit to a landing branch, `land/<id>`, without force: the remote refuses it when the branch exists and the
+   * commit does not descend from it. The pre-push hook runs in its default tier for a branch that is not the trunk.
+   * @param push - the remote, the trunk it may not name, the landing branch and the commit.
+   * @returns the outcome.
+   */
+  readonly pushLanding: (push: { readonly remote: string, readonly trunk: string, readonly branch: string, readonly commit: string }) => ProcessRun
   /**
    * Run the translation pairing tool with both streams captured.
    * @param args - its arguments.
@@ -211,6 +259,10 @@ export function processPorts(exec: Exec, root: string, env: NodeJS.ProcessEnv): 
     pushLane: ({ remote, trunk, branch, commit, expected }) => {
       assertLanePush(remote, branch, trunk, commit, expected, inherited)
       return exec('git', ['push', `--force-with-lease=refs/heads/${branch}:${expected}`, remote, `${commit}:refs/heads/${branch}`], { cwd: root, env: inherited, output: 'show' })
+    },
+    pushLanding: ({ remote, trunk, branch, commit }) => {
+      assertLandingPush(remote, branch, trunk, commit, inherited)
+      return gated('git', ['push', remote, `${commit}:refs/heads/${branch}`], { cwd: root, env: inherited, output: 'show' })
     },
     pairing: args => gated(TSX, [PAIRING, ...args], { cwd: root, env: inherited, output: 'capture' }),
     gh: (args) => {

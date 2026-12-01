@@ -121,6 +121,24 @@ const StepSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('merging'), lane: z.string(), pr: z.number().int().positive(), head: Sha }),
   /** A pull request squash-merged at its head, and the trunk commit the merge made. */
   z.object({ kind: z.literal('merged'), lane: z.string(), pr: z.number().int().positive(), head: Sha, trunk: Sha }),
+  /**
+   * The landing branch built on the trunk of the time, recorded before its push: its tip, and each member's pull request and
+   * commit, whose tree is the candidate's after that lane; `labels` is the union of the members' labels.
+   */
+  z.object({
+    kind: z.literal('landing-built'),
+    branch: z.string(),
+    trunk: Sha,
+    commit: Sha,
+    members: z.array(z.object({ lane: z.string(), pr: z.number().int().positive(), commit: Sha })),
+    labels: z.array(z.string()),
+  }),
+  /** The landing pull request's merge asked for at its head, recorded before the request. */
+  z.object({ kind: z.literal('landing-merging'), pr: z.number().int().positive(), head: Sha }),
+  /** The landing pull request merged at its head, and the trunk's merge commit. */
+  z.object({ kind: z.literal('landing-merged'), pr: z.number().int().positive(), head: Sha, trunk: Sha }),
+  /** A member pull request closed with a link to the landing. */
+  z.object({ kind: z.literal('member-closed'), lane: z.string(), pr: z.number().int().positive() }),
 ])
 
 /** The result of one recorded step. */
@@ -169,8 +187,11 @@ const StateSchema = z.object({
   remote: z.string(),
   /** Whether a passing candidate is pushed to the trunk directly. */
   land: z.boolean(),
-  /** Land a passing candidate as its lanes' pull requests instead, with the squash messages in this directory (`land.ts`). */
-  prs: z.object({ messages: z.string() }).optional(),
+  /**
+   * Land a passing candidate as its lanes' pull requests instead, with the messages in this directory: squash-merged one by
+   * one (`land.ts`), or with `merge` as one landing pull request merged with a merge commit (`land-merge.ts`).
+   */
+  prs: z.object({ messages: z.string(), merge: z.literal(true).optional() }).optional(),
   /** `<remote>/<trunk>` when the batch started: every candidate is built on it and every gate measures from it. */
   start: Sha,
   lanes: z.array(LaneSchema),
