@@ -61,8 +61,12 @@ export function watchChats(ctx: Context, gate: CountingChatGate): void {
     resume: ids => suspender.resume(ids),
     chats: () => suspender.chats(),
     stopUnpaused: () => {
-      suspender.stopUnpaused(STOP_REASON)
-      for (const kill of [...kills.values()]) kill()
+      try {
+        suspender.stopUnpaused(STOP_REASON)
+      } finally {
+        // Each kill catches its own failure; the jobs stop whatever the turns' cancels did.
+        for (const kill of [...kills.values()]) kill()
+      }
     },
   }), 'delorun turn suspender')
   ctx.on('agent/status', ({ agent, status }) => {

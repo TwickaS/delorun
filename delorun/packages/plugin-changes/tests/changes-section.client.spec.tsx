@@ -243,8 +243,9 @@ function harness(initial: FakeState = emptyState()) {
     [RESTART_PATHS.stopUnpaused]: () => {
       const waiting = state.restart?.kind === 'restarting' && state.restart.phase === 'waiting' ? state.restart : undefined
       if (waiting !== undefined) {
+        // The turns not paused end; one background job is still ending, so the restart still waits.
         const paused = (waiting.chats ?? []).filter(chat => chat.state === 'paused')
-        state = { ...state, restart: { kind: 'restarting', since: waiting.since, phase: 'waiting', runningChats: 0, chats: paused, others: 0 } }
+        state = { ...state, restart: { kind: 'restarting', since: waiting.since, phase: 'waiting', runningChats: 1, chats: paused, others: 1 } }
       }
       return Response.json({ waiting: waiting !== undefined })
     },
@@ -1258,9 +1259,11 @@ describe('the restart', () => {
     fireEvent.click(within(card() as HTMLElement).getByRole('button', { name: en['restart.stopUnpaused'] }))
     await waitFor(() => { expect(toasts()).toContain(en['toast.restartStoppedUnpaused']) })
     expect(fake.callsTo(RESTART_PATHS.stopUnpaused)).toEqual([{}])
-    // Only the paused chat is left, to continue after the restart.
+    // Only the paused chat is left, to continue after the restart, while a background job ends.
     await waitFor(() => { expect(card()?.querySelectorAll('[data-restart-chat]')).toHaveLength(1) })
+    expect(card()?.getAttribute('data-restart')).toBe('restarting')
     expect(card()?.querySelector('[data-restart-chat="paused"]')).not.toBeNull()
+    expect(card()?.querySelector('[data-restart-others]')).not.toBeNull()
   })
 
   it('says the changes run at the next start where Delorun cannot restart itself, with no Restart', async () => {

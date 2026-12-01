@@ -79,6 +79,8 @@ export class TurnSuspender {
   private readonly titles = new Map<string, string | null>()
   /** The chats the last suspension stopped, until they continue in this Host. */
   private readonly held = new Map<string, Agent>()
+  /** The turns a suspension is cancelling at their safe points, until each is idle: a stop leaves them alone. */
+  private readonly suspending = new Set<Agent>()
 
   private readonly ctx: Context
 
@@ -189,6 +191,7 @@ export class TurnSuspender {
         await new Promise((resolve) => { setTimeout(resolve, POLL_MS) })
       }
       const turns = this.topLevel()
+      for (const agent of turns) this.suspending.add(agent)
       for (const agent of turns) agent.cancel({ kind: 'suspended' }, { keepInbox: true })
       await Promise.all(turns.map(agent => agent.whenIdle()))
       const chats: SuspendedChat[] = []
@@ -202,6 +205,7 @@ export class TurnSuspender {
       this.ctx.logger.info(`turn suspender: suspended ${String(chats.length)} chat(s) at safe points`)
       return chats
     } finally {
+      this.suspending.clear()
       this.requested = false
       this.released.resolve()
     }
@@ -226,7 +230,7 @@ export class TurnSuspender {
   chats(): readonly SuspenderChat[] {
     const live = this.topLevel()
     const running = new Set(live.map(agent => agent.id))
-    const state = (agent: Agent): SuspenderChat['state'] => !this.requested ? 'running' : this.safe(agent) ? 'paused' : 'finishing-step'
+    const state = (agent: Agent): SuspenderChat['state'] => !this.requested ? 'running' : this.suspending.has(agent) || this.safe(agent) ? 'paused' : 'finishing-step'
     return [
       ...live.map(agent => this.named(agent, state(agent), true)),
       ...[...this.held.values()].filter(agent => !running.has(agent.id)).map(agent => this.named(agent, 'paused', false)),
@@ -235,12 +239,13 @@ export class TurnSuspender {
 
   /**
    * Cancel what a restart that pauses chats still waits for, as a stop cancels it: each running top-level turn not at a
-   * safe point, and each helper's turn. Turns at a safe point are left to the suspension.
+   * safe point, and each helper's turn. Turns at a safe point, and those the suspension is already cancelling there, are
+   * left to the suspension, so a stop never clears the input a suspended turn keeps for its continuation.
    * @param reason - the cancellation's reason.
    * @returns how many turns were asked to stop.
    */
   stopUnpaused(reason: string): number {
-    const stopping = [...this.running].filter(agent => isHelper(agent) || !this.safe(agent))
+    const stopping = [...this.running].filter(agent => !this.suspending.has(agent) && (isHelper(agent) || !this.safe(agent)))
     for (const agent of stopping) agent.cancel({ kind: 'hook', reason })
     if (stopping.length > 0) this.ctx.logger.info(`turn suspender: stopped ${String(stopping.length)} turn(s) not at a safe point`)
     return stopping.length
@@ -259,8 +264,14 @@ export class TurnSuspender {
     const known = this.titles.get(agent.id)
     if (known !== undefined) return known
     const session = agent.session as { snapshotEvents?: () => readonly { readonly type: string, readonly data?: unknown }[] }
-    const event = session.snapshotEvents?.().findLast(entry => entry.type === 'session/title')
-    const title = titleText((event?.data as { title?: unknown } | undefined)?.title)
+    let title: string | null = null
+    try {
+      const event = session.snapshotEvents?.().findLast(entry => entry.type === 'session/title')
+      title = titleText((event?.data as { title?: unknown } | undefined)?.title)
+    } catch (error) {
+      // A log that cannot be read names no title; the chat is still listed, and a later title event names it.
+      this.ctx.logger.warn(`turn suspender: the title of chat ${agent.id} could not be read: ${String(error)}`)
+    }
     this.titles.set(agent.id, title)
     return title
   }

@@ -251,7 +251,29 @@ describe('TurnSuspender', () => {
     expect(suspender.chats()).toEqual([])
   })
 
-  it('suspends nothing when no top-level turn runs', async () => {
+  it('stops no turn it is suspending, though the cancel has taken its step off the safe point', async () => {
+    const ctx = new Context()
+    const suspender = new TurnSuspender(ctx)
+    const chat = standIn('chat-1')
+    // The turn takes a while to go idle after the suspending cancel, as a turn that settles its step does.
+    const idle = Promise.withResolvers<void>()
+    Object.assign(chat.agent, { whenIdle: () => idle.promise })
+    await running(ctx, chat)
+    const suspension = suspender.suspend(new AbortController().signal)
+    const parked = preStep(ctx, chat, 2, ['steered'])
+    await expect(parked).rejects.toEqual({ kind: 'suspended' })
+    expect(chat.cancellations).toEqual([SUSPENDED])
+
+    // A stop now would clear the input the suspension put back for the continued step.
+    expect(suspender.chats()).toEqual([{ id: 'chat-1', state: 'paused', live: true }])
+    expect(suspender.stopUnpaused('stopped for the restart')).toBe(0)
+    expect(chat.cancellations).toEqual([SUSPENDED])
+    idle.resolve()
+    expect(await suspension).toEqual([at('chat-1')])
+    expect(chat.spliced).toEqual([['steered']])
+  })
+
+    it('suspends nothing when no top-level turn runs', async () => {
     const ctx = new Context()
     const suspender = new TurnSuspender(ctx)
     const helper = standIn('helper-1', 'subagent')
