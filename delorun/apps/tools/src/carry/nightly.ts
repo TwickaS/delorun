@@ -19,7 +19,7 @@
  *
  * @module @delorun/tools/carry/nightly
  */
-import { spawnSync } from 'node:child_process'
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -525,7 +525,7 @@ const CHECK_CONFIG_NAME = 'vitest.carry.config.ts'
  * @param argv - the command and its arguments.
  * @returns the finished process.
  */
-export function sandboxed(clone: string, argv: readonly string[]): ReturnType<typeof spawnSync<string>> {
+export function sandboxed(clone: string, argv: readonly string[]): SpawnSyncReturns<string> {
   const node = dirname(dirname(realpathSync(process.execPath)))
   return spawnSync('bwrap', [
     '--unshare-all', '--die-with-parent', '--new-session', '--clearenv',
@@ -548,7 +548,7 @@ export function sandboxed(clone: string, argv: readonly string[]): ReturnType<ty
  * @returns the outcome, with vitest's summary lines.
  * @throws {Error} when the machine, not the check, stopped the run.
  */
-export function judgeCheck(spec: string, result: Pick<ReturnType<typeof spawnSync<string>>, 'status' | 'signal' | 'error' | 'stdout' | 'stderr'>): CheckOutcome {
+export function judgeCheck(spec: string, result: Pick<SpawnSyncReturns<string>, 'status' | 'signal' | 'error' | 'stdout' | 'stderr'>): CheckOutcome {
   const output = stripVTControlCharacters(`${result.stdout ?? ''}${result.stderr ?? ''}`)
   const lines = output.split('\n')
   if ((result.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT') return { pass: false, detail: [`${spec}: no result within ${CHECK_TIMEOUT_MS / 1000} s`] }

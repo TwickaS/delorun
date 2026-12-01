@@ -247,7 +247,7 @@ describe('carryNight', () => {
 })
 
 describe('judgeCheck', () => {
-  const ran = (status: number | null, stdout: string, extra: { signal?: NodeJS.Signals, error?: Error } = {}) => ({ status, stdout, stderr: '', signal: extra.signal ?? null, error: extra.error })
+  const ran = (status: number | null, stdout: string, extra: { signal?: NodeJS.Signals, error?: Error } = {}) => ({ status, stdout, stderr: '', signal: extra.signal ?? null, ...(extra.error === undefined ? {} : { error: extra.error }) })
 
   it('holds the change for every way the check itself fails', () => {
     expect(judgeCheck('a.spec.ts', ran(0, ' Test Files  1 passed (1)\n      Tests  2 passed (2)\n')).pass).toBe(true)
