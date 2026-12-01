@@ -7,14 +7,18 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RunProfileOptions } from '@deepseek-ai/dsh/profile-boot'
 import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { resolveSurface } from '@delorun/logs'
+import { setPatchRow, studioRow } from '@delorun/setup-apply'
 import { activeDirectory, applyChange, attestTerminal, enforceApprovedContent, listChanges, readChangeLog, setProtection, type ChangeEntry } from '@delorun/changes'
 import { isCarriedPackage } from '../src/changes/start.ts'
 import { readBootMarker, recordBootExit, writeBootMarker } from '../src/changes/boot-marker.ts'
+import { runChanges, withProfileHost } from '../src/changes/command.ts'
 import { CHANGES_RETRY_ENV, relaunchForeground, SECOND_FAILURE_LINE } from '../src/changes/retry.ts'
 import type { CommandContext } from '../src/command.ts'
 import { NO_APPROVED_CONTENT } from '../src/compose.ts'
@@ -23,7 +27,7 @@ import type { BootedRow } from '../src/delorun-bundles.ts'
 import { CliError, EXIT } from '../src/exit.ts'
 import { main } from '../src/main.ts'
 import { requestStudioLink } from '../src/open/studio.ts'
-import { realPreStartSteps, startForeground, upstreamDependencies, type StartDependencies, type StartRequest } from '../src/start.ts'
+import { realPreStartSteps, startFailure, startForeground, STUDIO_PORT_TAKEN, studioPortTaken, upstreamDependencies, type StartDependencies, type StartRequest } from '../src/start.ts'
 import { runtimeOfFile } from '../src/update/runtime.ts'
 import { composedBootRows, composedProviders } from './fixtures/composed-rows.ts'
 
@@ -155,6 +159,8 @@ function breakingDependencies(plugins: readonly string[], fails: (seen: Record<s
     handover: () => Promise.resolve(undefined),
     handOff: () => Promise.resolve(undefined),
     opener: { canOpen: () => true, link: requestStudioLink, open: () => Promise.reject(new Error('no link reaches the browser here')) },
+    studioPortTaken: () => Promise.resolve(false),
+    diskRefuses: () => Promise.resolve(false),
     relaunch: (request) => {
       runs.relaunches.push({ ...request, home: delorunHome })
       return startForeground({ home: delorunHome, profile: request.profile, open: request.open, output: request.output, env: { ...request.env, [CHANGES_RETRY_ENV]: '1' } }, dependencies)
@@ -387,23 +393,105 @@ describe('a start whose process ended while its Host loaded (#276, stage 1 break
   })
 })
 
-describe('a start that fails for a taken port (#266, stage 1 breakages fault taken-port-with-change)', { timeout: 120_000 }, () => {
-  it('leaves the newest healthy change applied, starts no second start, and fails as before', async () => {
+/** What upstream's runner throws for a required plugin whose own listen found its port taken. */
+const TAKEN = 'dsh: startup failed: 2 required plugins did not activate Failed plugins (1): webserver (required) Package: @deepseek-ai/dsh-host-webserver Error: listen EADDRINUSE: address already in use 127.0.0.1:20201'
+
+/** What upstream's runner throws for a required plugin whose write found the disk full. */
+const FULL_DISK = 'dsh: startup failed: 1 required plugin did not activate Failed plugins (1): store (required) Error: ENOSPC: no space left on device, write'
+
+/**
+ * Set the studio's port in the CLI profile's patch, as `delorun setup profile` writes it.
+ * @param port - the port.
+ */
+function studioPort(port: number): void {
+  setPatchRow(join(profileDir(), 'cordis.patch.yml'), studioRow(port))
+}
+
+/**
+ * Hold a port on the loopback address, as another program does.
+ * @param port - the port.
+ * @returns the listening server.
+ */
+async function holdPort(port: number): Promise<Server> {
+  const server = createServer()
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject)
+    server.listen({ host: '127.0.0.1', port }, resolve)
+  })
+  return server
+}
+
+describe('a start that fails for a cause no change makes (#266, stage 1 breakages fault taken-port-with-change)', { timeout: 120_000 }, () => {
+  it('fails before its Host loads when another program holds the studio\'s port, and leaves the change applied', async () => {
     // Plant: a healthy linked plugin's change, then another program holds the studio's port.
     expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
     const { healthy } = await linkedPlugins('healthy')
     const change = await applyEdit(healthy!, new Date(Date.now() + 60_000))
+    studioPort(20_203)
+    const held = await holdPort(20_203)
+    try {
+      stderr.length = 0
+      const { dependencies, runs } = breakingDependencies(['healthy'], () => true)
+      await expect(startForeground(request(), { ...dependencies, studioPortTaken })).rejects.toThrow("did not start: the studio's port 20203 is in use by another process, so the studio cannot listen on it.")
+      // Check: no Host loaded, so no change ran; the change stays applied and its plugin's content stays the change's.
+      expect(runs.boots).toEqual([])
+      expect(runs.relaunches).toHaveLength(0)
+      expect(stderr.join('')).not.toContain('Delorun did not start with')
+      expect((await readChangeLog(delorunHome, PROFILE)).entries.find(entry => entry.id === change.id)?.state).toBe('applied')
+      expect(activeIndex('healthy')).toBe('export default "two"\n')
+      expect(readFileSync(resolveSurface({ kind: 'home', home: delorunHome, profile: PROFILE }).file, 'utf8')).toContain(`${STUDIO_PORT_TAKEN} 20203`)
+    } finally {
+      await new Promise(resolve => held.close(resolve))
+    }
+  })
+
+  it('leaves out a change whose own failure names a taken port while the studio\'s port is free', async () => {
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { healthy } = await linkedPlugins('healthy')
+    const change = await applyEdit(healthy!, new Date(Date.now() + 60_000))
+    studioPort(20_204)
+    const { dependencies, runs } = breakingDependencies(['healthy'])
+    const ownPort = { ...dependencies, studioPortTaken, runProfile: (options: RunProfileOptions) => dependencies.runProfile(options).catch(() => Promise.reject(new Error(TAKEN))) }
+    // The second start runs with the fixture's own dependencies, which boot once the change is left out.
+    expect(await startForeground(request(), ownPort)).toBeUndefined()
+    expect(runs.relaunches).toHaveLength(1)
+    expect(runs.boots).toEqual([{ healthy: 'export default "two"\n' }, { healthy: 'export default "one"\n' }])
+    // The terminal wraps the long failure, so the log holds it whole.
+    expect(stderr.join('')).toContain(`Delorun did not start with your latest change to healthy (${change.id}): dsh: startup failed`)
+    expect((await readChangeLog(delorunHome, PROFILE)).entries.find(entry => entry.id === change.id)).toMatchObject({ state: 'left-out-at-start', leftOut: { failure: TAKEN } })
+  })
+
+  it('keeps the change for a full disk a probe write confirms, names the command that leaves it out, which works while Delorun is stopped', async () => {
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { healthy } = await linkedPlugins('healthy')
+    const change = await applyEdit(healthy!, new Date(Date.now() + 60_000))
     stderr.length = 0
-    const taken = 'dsh: startup failed: 2 required plugins did not activate Failed plugins (1): webserver (required) Package: @deepseek-ai/dsh-host-webserver Error: listen EADDRINUSE: address already in use 127.0.0.1:20201'
-    const { dependencies, runs } = breakingDependencies(['healthy'], () => true)
-    const port = { ...dependencies, runProfile: (options: RunProfileOptions) => dependencies.runProfile(options).catch(() => Promise.reject(new Error(taken))) }
-    await expect(startForeground(request(), port)).rejects.toThrow(`failed to start: ${taken}`)
-    // Check: the change stays applied and its plugin's content stays the change's.
+    const { dependencies, runs } = breakingDependencies(['healthy'])
+    const full = { ...dependencies, diskRefuses: () => Promise.resolve(true), runProfile: (options: RunProfileOptions) => dependencies.runProfile(options).catch(() => Promise.reject(new Error(FULL_DISK))) }
+    await expect(startForeground(request(), full)).rejects.toThrow(`failed to start: ${FULL_DISK}`)
     expect(runs.relaunches).toHaveLength(0)
-    expect(runs.boots).toEqual([{ healthy: 'export default "two"\n' }])
-    expect(stderr.join('')).not.toContain('Delorun did not start with')
+    const kept = `Delorun kept your latest change to healthy (${change.id}), since a disk Delorun writes to is full, which no change causes. If the change is the cause, leave it out: delorun changes undo ${change.id}.`
+    expect(stderr.join('')).toContain(kept)
+    // A start in the background has no terminal: its report reads the line in the home log.
+    expect(startFailure(PROFILE, 'Delorun stopped with exit code 1 before it was running', resolveSurface({ kind: 'home', home: delorunHome, profile: PROFILE }).file)).toContain(kept)
     expect((await readChangeLog(delorunHome, PROFILE)).entries.find(entry => entry.id === change.id)?.state).toBe('applied')
-    expect(activeIndex('healthy')).toBe('export default "two"\n')
+    rmSync(join(delorunHome, 'run', PROFILE, 'home.lock'), { force: true })
+
+    // The command the line names, with no Delorun running: the change is undone under the profile's home lock.
+    const undo = await runChanges(['undo', change.id], context, {
+      streams: { stdin: { isTTY: true }, stdout: { isTTY: true } },
+      ask: () => Promise.resolve('y'),
+      withHost: withProfileHost,
+      pluginOperation: () => () => Promise.reject(new Error('undoing an edit runs no plugin operation')),
+      harness: () => undefined,
+    })
+    expect(undo).toBe(EXIT.ok)
+    expect(stdout.join('')).toContain(`Undid ${change.id}`)
+    expect(activeIndex('healthy')).toBe('export default "one"\n')
+    // The next start boots without the change.
+    const next = breakingDependencies(['healthy'])
+    expect(await startForeground(request(), next.dependencies)).toBeUndefined()
+    expect(next.runs.boots).toEqual([{ healthy: 'export default "one"\n' }])
   })
 })
 
