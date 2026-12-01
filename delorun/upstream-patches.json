@@ -630,7 +630,7 @@
       "path": "packages/client/ui-conversation/src/client/apply.ts",
       "class": "delorun-feature",
       "feature": "studio-seams",
-      "reason": "Declares the conversation.hero.headline slot on the conversation.content factory, so the slot's children are registered with the content; declares the conversation.session.banner slot on the conversation.session entry. Multiview U3: declares the conversation.main.body hoc slot among the children of main.conversation."
+      "reason": "Declares the conversation.hero.headline slot on the conversation.content factory, so the slot's children are registered with the content; declares the conversation.session.banner slot on the conversation.session entry. Multiview U3: declares the conversation.main.body hoc slot among the children of main.conversation. Live swap (#261): the composer bar reaches the conversation service only through a relay of its upload states and at call time, so a client half reloaded under a mounted page renders the bar before its service exists without failing, while the tree stays declared at once for plugins that register into it directly."
     },
     {
       "path": "packages/client/ui-conversation/src/client/contract/slots.ts",

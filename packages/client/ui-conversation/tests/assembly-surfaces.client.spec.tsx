@@ -13,6 +13,7 @@ import {
   RemoteError, SlotTestRuntime, usePinnedBrowserLanguages, stubConfigForm,
 } from '@deepseek-ai/dsh-client-test-runtime'
 import { InputHub } from '../src/client/input/hub.ts'
+import { continuationTurn } from './continuation-fixture.ts'
 import { apply, inject, type EmptyWorkspaceOwnerProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
@@ -80,7 +81,7 @@ function WorkspaceProbe({ open }: EmptyWorkspaceOwnerProps) {
   )
 }
 
-async function bench(opts?: { blank?: boolean }) {
+async function bench(opts?: { blank?: boolean; alongside?: (ctx: Parameters<typeof apply>[0]) => void }) {
   const runtime = await SlotTestRuntime.create()
   const openSession = provideWorkspaceNavigation(runtime)
   runtime.ctx.provide('configForms', { developerTools: { enabled: createSnapshotStore(true) }, get: () => stubConfigForm().scope } as never)
@@ -100,8 +101,11 @@ async function bench(opts?: { blank?: boolean }) {
   })
   openSession(SID)
   await runtime.root.declare(LAYOUT_CHILDREN, AppRoot)
-  await runtime.mount({ inject: [...inject], apply })
-  return runtime
+  const feature = await runtime.mount({
+    inject: [...inject],
+    apply: (ctx: Parameters<typeof apply>[0]) => { apply(ctx); opts?.alongside?.(ctx) },
+  })
+  return Object.assign(runtime, { feature })
 }
 
 describe('resident composer', () => {
@@ -198,6 +202,82 @@ describe('resident composer', () => {
       draft.blank = false
     })
     expect(view.container.querySelector<HTMLDivElement>('[data-composer-input]')).toBe(hero)
+    await runtime.dispose()
+  })
+})
+
+describe('a client hot swap of the plugin', () => {
+  /**
+   * client-hmr's swap: the old fiber drains, then the rebuilt plugin mounts under the same page through the Loader's
+   * path (`ctx.plugin`, outside React's act, so the page renders as soon as the slot tree registers).
+   * @param dispose - disposal of the plugin's current fiber.
+   * @param runtime - the bench whose page stays mounted.
+   * @returns disposal of the swapped-in fiber.
+   */
+  async function swap(dispose: () => Promise<void> | void, runtime: SlotTestRuntime): Promise<() => Promise<void>> {
+    await dispose()
+    const fiber = runtime.ctx.plugin({ inject: [...inject], apply })
+    await fiber.await()
+    return async () => { await fiber.dispose() }
+  }
+
+  /**
+   * Assert the composer came back once: one input, no crashed entry.
+   * @param container - the mounted page.
+   */
+  async function expectOneComposer(container: HTMLElement): Promise<void> {
+    await waitFor(() => { expect(container.querySelectorAll('[data-composer-input]')).toHaveLength(1) })
+    expect(container.querySelector('[data-slot-error]')).toBeNull()
+  }
+
+  it('brings the composer back after each of three swaps under a mounted page', async () => {
+    const runtime = await bench()
+    const errors = vi.fn()
+    const unsubscribe = runtime.slots.onEntryError(errors)
+    const view = runtime.renderRoot()
+    expect(view.container.querySelectorAll('[data-composer-input]')).toHaveLength(1)
+
+    let dispose = () => runtime.feature.dispose()
+    for (let round = 0; round < 3; round += 1) {
+      dispose = await swap(dispose, runtime)
+      await expectOneComposer(view.container)
+    }
+    expect(errors).not.toHaveBeenCalled()
+    unsubscribe()
+    await dispose()
+    await runtime.dispose()
+  })
+
+  it('brings the composer back, with Stop, when the swap lands during an open turn', async () => {
+    const runtime = await bench()
+    await runtime.sessions.replaceEvents(SID, continuationTurn({ kind: 'interrupted' }).slice(0, 4))
+    await runtime.sessions.updateSessionSnapshot(SID, (draft) => { draft.running = true })
+    const errors = vi.fn()
+    const unsubscribe = runtime.slots.onEntryError(errors)
+    const view = runtime.renderRoot()
+    await waitFor(() => { expect(view.getByRole('button', { name: '停止生成' })).toBeTruthy() })
+
+    const dispose = await swap(() => runtime.feature.dispose(), runtime)
+    await expectOneComposer(view.container)
+    await waitFor(() => { expect(view.getByRole('button', { name: '停止生成' })).toBeTruthy() })
+    expect(errors).not.toHaveBeenCalled()
+    unsubscribe()
+    await dispose()
+    await runtime.dispose()
+  })
+
+  it('declares the conversation tree at once, so a plugin registering into one of its slots before the service starts is kept', async () => {
+    // ui-agent-preset registers its chip into the hero's seat directly, not through slots.inject; a tree declared only
+    // once the `conversation` service starts refuses that registration as an undeclared slot.
+    const runtime = await bench({
+      blank: true,
+      alongside: (ctx) => {
+        expect(ctx.get('conversation')).toBeUndefined()
+        ctx.slots.register({ name: 'conversation.hero.agentPreset' }, () => <button data-testid="preset-chip">Standard mode</button>)
+      },
+    })
+    const view = runtime.renderRoot()
+    await waitFor(() => { expect(view.getByTestId('preset-chip')).toBeTruthy() })
     await runtime.dispose()
   })
 })
