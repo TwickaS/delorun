@@ -781,6 +781,96 @@ describe('the session-persistence Agent Note: AgentLoop factory create/resume', 
     await ctx.fiber.dispose()
   })
 
+  it('keeps a prompt queued during a running turn across a Host stop, parked as after Stop, and runs it first on the next send', async () => {
+    const sessionId = SessionId('stop-keeps-queued')
+    const first = new MockAdapter(['hang'])
+    const { ctx, root } = await persistentHarness(first)
+    const { agent } = await ctx.agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'running' }], source: { kind: 'user' } }))
+    await vi.waitFor(() => { expect(first.requests).toHaveLength(1) })
+    const queued = createUserMessage({ content: [{ type: 'text', text: 'queued during the turn' }], source: { kind: 'user' } })
+    agent.followup(queued)
+    expect(agent.inbox.nextTurn).toEqual([queued])
+
+    // The Host stops: the root context unloads the loop and every agent it owns.
+    await ctx.fiber.dispose()
+    const stopped = await mountPersistentHarness(root, new MockAdapter([]))
+    const stored = await readStoredEvents(stopped, sessionId)
+    expect(stored.flatMap(event => event.type === 'turn/end' ? [event.data.reason.kind] : [])).toEqual(['aborted'])
+    expect(stored.flatMap(event => event.type === 'agent/inbox/spliced' ? [event.data.outcome] : [])).not.toContain('canceled')
+    await stopped.fiber.dispose()
+
+    // The next Host restores the queue parked, as the Stop button's keepInbox cancel leaves it: it is still pending,
+    // the person may edit or withdraw it, and the next send wakes the agent, which runs it first.
+    const second = new MockAdapter([textResponse('answer to the queued prompt'), textResponse('answer to the new one')])
+    const next = await mountPersistentHarness(root, second)
+    const resumed = await next.agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+    expect(resumed.agent.inbox.nextTurn).toEqual([queued])
+    expect(second.requests).toHaveLength(0)
+    resumed.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'after the restart' }], source: { kind: 'user' } }))
+    await vi.waitFor(() => {
+      expect(resumed.agent.status).toBe('idle')
+      expect(resumed.agent.inbox.nextTurn).toHaveLength(0)
+      expect(second.requests).toHaveLength(2)
+    })
+    const events = resumed.agent.session.snapshotEvents()
+    expect(events.flatMap(event => event.type === 'user/message' ? event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []) : []))
+      .toEqual(['running', 'queued during the turn', 'after the restart'])
+    expect(events.flatMap(event => event.type === 'turn/end' ? [event.data.reason.kind] : [])).not.toContain('interrupted')
+    expect(events.flatMap(event => event.type === 'turn/end' ? [event.data.reason.kind] : []).slice(0, 1)).toEqual(['aborted'])
+    await next.fiber.dispose()
+  })
+
+  it('keeps the queue through a stop that cancels the running turn first, as delorun stop --now does', async () => {
+    const sessionId = SessionId('cancel-first-stop-keeps-queued')
+    const first = new MockAdapter(['hang'])
+    const { ctx, root } = await persistentHarness(first)
+    const { agent } = await ctx.agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+    agent.followup(createUserMessage({ content: [{ type: 'text', text: 'running' }], source: { kind: 'user' } }))
+    await vi.waitFor(() => { expect(first.requests).toHaveLength(1) })
+    const queued = createUserMessage({ content: [{ type: 'text', text: 'queued during the turn' }], source: { kind: 'user' } })
+    agent.followup(queued)
+
+    // The Host's chat gate cancels every running turn (Delorun's watchChats), then the Host stops.
+    agent.cancel({ kind: 'hook', reason: 'Delorun is stopping or updating' }, { keepInbox: true })
+    await agent.whenIdle()
+    expect(agent.inbox.nextTurn).toEqual([queued])
+    expect(first.requests).toHaveLength(1)
+    await ctx.fiber.dispose()
+
+    const second = new MockAdapter([textResponse('answer to the queued prompt'), textResponse('answer to the new one')])
+    const next = await mountPersistentHarness(root, second)
+    const resumed = await next.agents.resume({ resumeSessionId: sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+    expect(resumed.agent.inbox.nextTurn).toEqual([queued])
+    resumed.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'after the restart' }], source: { kind: 'user' } }))
+    await vi.waitFor(() => {
+      expect(resumed.agent.status).toBe('idle')
+      expect(resumed.agent.inbox.nextTurn).toHaveLength(0)
+      expect(second.requests).toHaveLength(2)
+    })
+    const events = resumed.agent.session.snapshotEvents()
+    expect(events.flatMap(event => event.type === 'agent/inbox/spliced' ? [event.data.outcome] : [])).not.toContain('canceled')
+    expect(events.flatMap(event => event.type === 'user/message' ? event.data.content.flatMap(block => block.type === 'text' ? [block.text] : []) : []))
+      .toEqual(['running', 'queued during the turn', 'after the restart'])
+    await next.fiber.dispose()
+  })
+
+  it('still cancels queued input when its handle is disposed while the loop lives', async () => {
+    const sessionId = SessionId('dispose-cancels-queued')
+    const adapter = new MockAdapter(['hang'])
+    const { ctx } = await persistentHarness(adapter)
+    const handle = await ctx.agents.create({ sessionId, agentOptions: { provider: 'mock', model: 'mock' } })
+    handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'running' }], source: { kind: 'user' } }))
+    await vi.waitFor(() => { expect(adapter.requests).toHaveLength(1) })
+    handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'queued' }], source: { kind: 'user' } }))
+
+    await handle.dispose()
+    const stored = await readStoredEvents(ctx, sessionId)
+    expect(stored.filter(event => event.type === 'agent/inbox/spliced').at(-1)?.data)
+      .toMatchObject({ target: 'next-turn', removedCount: 1, outcome: 'canceled' })
+    await ctx.fiber.dispose()
+  })
+
   it('resume setup rejection disposes the announced Session and releases the identity', async () => {
     const sessionId = SessionId('resume-setup-reject')
     const root = await persistSession(sessionId)

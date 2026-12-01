@@ -487,6 +487,11 @@ export class AgentLoop extends Service implements AgentFactory {
     let disposing: Promise<void> | undefined
     let publication: ReturnType<typeof Promise.withResolvers<void>> | undefined
     let ready = false
+    // An unload (the owner's, the loop's or the factory's: a Host stop) keeps a top-level session's queued input in the
+    // log, parked as a keepInbox cancel leaves it, so the next resume restores it pending. An owner context that closes
+    // while the Host lives parks it the same way, which is as harmless. A child session's parent link ends with the
+    // Host, so its queue is cancelled, as is any session's when its handle is disposed while the loop lives.
+    let unloading = false
     const machineReady = Promise.withResolvers<void>()
     // Reverse teardown, memoized so every racing owner awaits one quiescence:
     // stop the machine, unwind the scope, drain and close the session's write
@@ -512,7 +517,7 @@ export class AgentLoop extends Service implements AgentFactory {
         /* v8 ignore next -- setup failure untracks this disposer before resolving without a machine. */
         if (machine !== undefined) {
           try {
-            machine.cancel({ kind: 'disposed' }, { keepInbox: !ready })
+            machine.cancel({ kind: 'disposed' }, { keepInbox: !ready || (unloading && session.header.origin !== 'subagent') })
           } catch (error: unknown) {
             failures.push(error)
           }
@@ -553,7 +558,10 @@ export class AgentLoop extends Service implements AgentFactory {
         await Promise.all([unfollowOwner(), unfollowScope?.()])
       }
     }
-    const untrack = this.ownership.track(dispose)
+    const untrack = this.ownership.track(async () => {
+      unloading = true
+      await dispose()
+    })
     try {
       assertAgentOptions(agentOptions)
       ownerCtx.fiber.assertActive()
@@ -582,10 +590,14 @@ export class AgentLoop extends Service implements AgentFactory {
         if (!INACTIVE_STATES.has(loopCtx.fiber.state)) {
           unfollowScope = loopCtx.effect(function* () {
             yield created.scope.rawDispose
-            yield () => teardown()
+            yield () => {
+              unloading = true
+              return teardown()
+            }
           }, `agentLoop.scope(${id})`)
         }
         yield async () => {
+          unloading = true
           abort.abort(new Error(`agent "${id}" setup aborted: owner disposed during setup`))
           try {
             await teardown()

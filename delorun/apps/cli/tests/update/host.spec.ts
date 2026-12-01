@@ -25,13 +25,13 @@ import { arrivedOnLoopbackListener, bootProtectionOf, bootRowsOf, checkHealth, H
 /** An agent that records the cancellations it is asked for. */
 interface FakeAgent {
   readonly cancellations: unknown[]
-  cancel(cause: unknown): void
+  cancel(cause: unknown, options?: unknown): void
 }
 
 /** @returns an agent whose `cancel` records its argument. */
 function fakeAgent(): FakeAgent & Agent {
   const cancellations: unknown[] = []
-  const agent: FakeAgent = { cancellations, cancel: (cause) => { cancellations.push(cause) } }
+  const agent: FakeAgent = { cancellations, cancel: (cause, options) => { cancellations.push(options === undefined ? cause : { cause, options }) } }
   return agent as FakeAgent & Agent
 }
 
@@ -84,7 +84,7 @@ describe('watchChats', () => {
     expect(gate.running()).toBe(0)
   })
 
-  it('cancels every running agent with a hook cause that says why when the gate cancels all chats', async () => {
+  it('cancels every running agent with a hook cause that says why, keeping its queued prompts, when the gate cancels all chats', async () => {
     const { ctx, gate } = watched()
     const first = fakeAgent()
     const second = fakeAgent()
@@ -93,8 +93,9 @@ describe('watchChats', () => {
 
     await gate.cancelAll()
 
-    expect(first.cancellations).toEqual([{ kind: 'hook', reason: 'Delorun is stopping or updating' }])
-    expect(second.cancellations).toEqual([{ kind: 'hook', reason: 'Delorun is stopping or updating' }])
+    const stop = { cause: { kind: 'hook', reason: 'Delorun is stopping or updating' }, options: { keepInbox: true } }
+    expect(first.cancellations).toEqual([stop])
+    expect(second.cancellations).toEqual([stop])
   })
 })
 
