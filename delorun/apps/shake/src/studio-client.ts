@@ -233,8 +233,35 @@ export interface StudioClient {
    * @returns when the prompt left and what the client saw of the turn.
    */
   turn(sessionId: string, text: string, timeoutMs: number): Promise<{ readonly sentAt: number, readonly times: TurnTimes }>
+  /**
+   * Send a prompt without waiting for its turn's end.
+   * @returns when it was sent, and the recorder of the turn's frames.
+   */
+  prompt(sessionId: string, text: string): Promise<{ readonly sentAt: number, readonly recorder: TurnRecorder }>
+  /**
+   * POST a JSON body to one of the studio's own routes, with the sign-in cookie.
+   * @returns the HTTP status and the parsed answer.
+   */
+  post(path: string, body: JsonRecord): Promise<{ readonly status: number, readonly body: unknown }>
+  /**
+   * Open the Gateway's forwarded-event stream, through which the studio answers approvals.
+   * @returns the approvals asked of this client, and a way to answer one.
+   */
+  approvals(): Promise<Approvals>
   /** Close the WebSocket. */
   close(): void
+}
+
+/** Approvals the Host forwarded to this client (`approval/request` waterfalls on `$events`). */
+export interface Approvals {
+  /** Each pending request in arrival order, with when it arrived. */
+  readonly asked: readonly { readonly eventId: string, readonly request: Readonly<Record<string, unknown>>, readonly at: number }[]
+  /**
+   * Answer one request as the person would.
+   * @param eventId - the forwarded event.
+   * @param outcome - the approval outcome, such as `allowed-once`.
+   */
+  answer(eventId: string, outcome: string): Promise<void>
 }
 
 /**
@@ -261,9 +288,22 @@ export async function openStudio(link: string, deadlines: StudioDeadlines = DEFA
     ready.clear()
     recorder.fail(reason)
   }
+  let eventsStream: string | undefined
+  let eventsClient: string | undefined
+  const eventsReady = Promise.withResolvers<void>()
+  const asked: { eventId: string, request: Readonly<Record<string, unknown>>, at: number }[] = []
   socket.addEventListener('message', (message: MessageEvent<string>) => {
     const at = Date.now()
     const frame = parseDownlink(message.data)
+    if (frame.streamId === eventsStream) {
+      if (frame.type !== 'item') { eventsReady.reject(new Error(`$events ended: ${JSON.stringify(frame)}`)); return }
+      const value = frame.value
+      if (isRecord(value) && value.type === 'ready' && typeof value.clientId === 'string') { eventsClient = value.clientId; eventsReady.resolve() }
+      if (isRecord(value) && value.type === 'waterfall' && value.event === 'approval/request' && typeof value.eventId === 'string' && isRecord(value.request)) {
+        asked.push({ eventId: value.eventId, request: value.request, at })
+      }
+      return
+    }
     if (frame.type === 'error') fail(`session/follow failed: ${JSON.stringify(frame.error)}`)
     else if (frame.type === 'end') fail('session/follow ended')
     else {
@@ -298,6 +338,35 @@ export async function openStudio(link: string, deadlines: StudioDeadlines = DEFA
       await call('session/prompt', { requestId: randomUUID(), sessionId, mode: 'queue', content: [{ type: 'text', text }] })
       await within(current.ended, timeoutMs, 'the turn\'s end')
       return { sentAt, times: current.times() }
+    },
+    async prompt(sessionId, text) {
+      recorder = new TurnRecorder()
+      const current = recorder
+      const sentAt = Date.now()
+      await call('session/prompt', { requestId: randomUUID(), sessionId, mode: 'queue', content: [{ type: 'text', text }] })
+      return { sentAt, recorder: current }
+    },
+    async post(path, body) {
+      const response = await fetch(`${origin}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) })
+      const text = await response.text()
+      let parsed: unknown = text
+      try { parsed = JSON.parse(text) } catch { /* not JSON */ }
+      return { status: response.status, body: parsed }
+    },
+    async approvals() {
+      eventsStream = randomUUID()
+      socket.send(JSON.stringify({ type: 'open', streamId: eventsStream, endpoint: '$events', payload: { args: {} } }))
+      await within(eventsReady.promise, deadlines.followMs, 'the forwarded-event stream')
+      return {
+        asked,
+        async answer(eventId, outcome) {
+          const rpcId = randomUUID()
+          const body = { type: 'client-request', rpcId, method: '$events/result', payload: { args: { clientId: eventsClient, eventId, outcome: { kind: 'result', value: outcome } } } }
+          const response = await fetch(`${origin}/api/$events/result`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) })
+          if (!response.ok) throw new Error(`$events/result answered HTTP ${String(response.status)}: ${await response.text()}`)
+          rpcValue('$events/result', rpcId, await response.json())
+        },
+      }
     },
     close() {
       recorder = new TurnRecorder()

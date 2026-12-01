@@ -32,6 +32,7 @@ function fakeModel(events: Events): ModelStub & { answer(): void } {
     exchanges,
     unscripted: 0,
     script() {},
+    scriptFor() {},
     answer() { exchanges.push({ turn: true } as StubExchange) },
     async close() { events.push('close model') },
   }
