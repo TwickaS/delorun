@@ -25,7 +25,7 @@
 - `restart-keeps-chats`（pr、nightly）：两个已有回答的 chat 在 `delorun stop` 和 `delorun start` 之后依然保留，带着历史被列出，其中一个可以继续。
 - `dsh-plugin`（pr、nightly）：在 Delorun 运行时，`delorun plugin add deep-view --registry=<替身>` 安装一个未经修改的 DeepSeek Harness 0.2.2 插件，除了 pnpm 检查自身是否有新版本之外，替身注册表只被请求引入的包。该插件的行变为活动状态，Host 提供该插件的 `show_view` 工具，模型调用它时得到该工具自己的文本。studio 页面加载并启动该插件的客户端部分，没有页面错误，web 启动的审计也没有报告任何未激活的条目。重启之后，该行再次变为活动状态，该工具仍然可以运行，这一点通过 studio 的 Web API 检查。它声明安装过程不询问用户任何问题（prompts 0）；对询问次数的计数随 #309 提供。
 - `install-trust`（nightly）：发布日志静默时，全新安装会发出警告并把该发布记录为未检查；日志与发布矛盾时，安装被拒绝，什么都不安装。签名后归档被改动过的发布在全新安装和更新时都被拒绝，运行时保持不变。`delorun verify` 先通过，然后指出一个被原地改动的运行时文件。
-- `plugins-survive`（nightly）：从文件添加的两个插件（其中一个随后又被关闭）、被关闭的一个自带预设、主题、用户自己的预设和一个技能，在一次重启及下一次重启之后都能加载；再次移除的插件在重启后消失，其余保持不变。
+- `plugins-survive`（nightly）：从文件添加的两个插件（其中一个随后又被关闭）、被关闭的一个自带预设、主题和用户自己的预设，在一次重启及下一次重启之后都能加载，一个技能文件保持不变；再次移除的插件在重启后消失，其余保持不变。`delorun plugin` 运行时 `PATH` 最前面是一个拒绝运行的 `pnpm`，因此只有使用其发布自带的 pnpm 才能通过。
 
 `plugins-survive` 从文件添加的 fixture 包位于 `scenarios/fixtures`：`engines-plugin`，其 engines 范围只允许在本发布上运行；以及 `extra-bundle`，即用户关闭的那个 bundle。
 

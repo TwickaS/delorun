@@ -13,7 +13,6 @@ import { createTrust, TAMPERED_VERSION } from '../src/trust.ts'
  * @returns the channel.
  */
 function fakeChannel(events: string[]): LocalChannel {
-  let served = 'nothing'
   return {
     origin: 'http://127.0.0.1:1',
     logOrigin: 'http://127.0.0.1:2',
@@ -23,10 +22,8 @@ function fakeChannel(events: string[]): LocalChannel {
       return `/channels/${name}`
     },
     serve(directory) {
-      served = directory
       events.push(`serve ${directory}`)
     },
-    serving: () => served,
     logMode(mode) { events.push(`log ${mode}`) },
   }
 }
@@ -52,12 +49,10 @@ describe('the trust handle', () => {
 
   it('switches the log, and resets to an agreeing log and the installed release\'s channel', () => {
     const events: string[] = []
-    const channel = fakeChannel(events)
-    const trust = createTrust(channel, '/channels/installed', async () => ({ directory: '/unused', version: TAMPERED_VERSION }))
+    const trust = createTrust(fakeChannel(events), '/channels/installed', async () => ({ directory: '/unused', version: TAMPERED_VERSION }))
     trust.logMode('contradict')
     trust.reset()
     expect(events).toEqual(['log contradict', 'log agree', 'serve /channels/installed'])
-    expect(channel.serving()).toBe('/channels/installed')
   })
 })
 

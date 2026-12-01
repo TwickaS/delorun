@@ -35,9 +35,10 @@ export interface ScenarioContext {
    * Run `delorun <args>` through the installed launcher.
    * @param args - the arguments.
    * @param timeoutMs - the deadline.
+   * @param env - variables set over the home's environment, such as a `PATH` that leads somewhere else first.
    * @returns how it finished.
    */
-  delorun(args: readonly string[], timeoutMs?: number): Promise<Finished>
+  delorun(args: readonly string[], timeoutMs?: number, env?: Readonly<Record<string, string>>): Promise<Finished>
   /**
    * Restart Delorun as a person does: `delorun stop`, `delorun start`, and sign the studio client in again.
    * @param whileStopped - changes a person makes to the home while Delorun is stopped, such as editing the profile.
