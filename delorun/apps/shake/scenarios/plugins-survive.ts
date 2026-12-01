@@ -10,10 +10,10 @@
  */
 import assert from 'node:assert/strict'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { PROFILE } from '../src/fixtures/home.ts'
+import { join } from 'node:path'
+import { delorunEnvironment, PROFILE } from '../src/fixtures/home.ts'
 import { packFixture } from '../src/fixtures/packages.ts'
-import type { Finished } from '../src/harness/processes.ts'
+import { run, type Finished } from '../src/harness/processes.ts'
 import { scenario } from '../src/scenario.ts'
 import type { PluginRow } from '../src/studio.ts'
 
@@ -87,7 +87,11 @@ export default scenario({
     const refusing = join(home.root.tmp, 'no-pnpm')
     mkdirSync(refusing, { recursive: true })
     writeFileSync(join(refusing, 'pnpm'), '#!/bin/sh\necho "a pnpm on PATH ran; delorun plugin must run the one its release carries" >&2\nexit 97\n', { mode: 0o755 })
-    const noPnpm = { PATH: [refusing, dirname(process.execPath), '/usr/bin', '/bin'].join(':') }
+    const environment = delorunEnvironment(home.root)
+    const noPnpm = { PATH: `${refusing}:${environment.PATH ?? ''}` }
+    // The control: on that PATH the shell finds the refusing pnpm, so a pass below cannot come from another one.
+    const found = await run({ command: '/bin/sh', args: ['-c', 'command -v pnpm'], env: { ...environment, ...noPnpm }, cwd: home.root.home, timeoutMs: 30_000 })
+    assert.equal(found.lines.map(line => line.text).join('\n'), join(refusing, 'pnpm'), 'the refusing pnpm is not the first on the plugin commands\' PATH')
     const plugin = async (args: readonly string[]): Promise<void> => {
       // Upstream's `dsh plugin`, which `delorun plugin` runs unchanged, takes the profile by name.
       const finished = await delorun(['plugin', '--profile', PROFILE, ...args], undefined, noPnpm)
