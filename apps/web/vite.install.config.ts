@@ -2,9 +2,9 @@
  * The shell's build in an install (#326): run `vite build --config vite.install.config.ts` from this package's folder
  * in the writable copy that `delorun changes edit-harness` makes, after an edit to the shell. It builds the studio page
  * alone, with the shared configuration ([vite.shared.ts](./vite.shared.ts)) and the public build values the release's
- * own build recorded (`.dsh-build/client-build-defines.json`), so the rebuilt page keeps the release's title, version
- * and commit. It leaves out what only the repository has: the worker preview, which the release does not ship, and the
- * product bundle's isolation check, which reads the repository's packages.
+ * own build recorded (`.dsh-build/client-build-defines.json`), so the rebuilt page keeps what the release's page was
+ * built with, such as its title. It leaves out what only the repository has: the worker preview, which the release
+ * does not ship, and the product bundle's isolation check, which reads the repository's packages.
  *
  * Each workspace package resolves through its exports to its built `lib/`, so an edit there or under this package's
  * `src/`, `index.html` or `public/` rebuilds; an edit to a package's `src/` needs that package's own build, which an
