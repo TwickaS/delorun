@@ -1,0 +1,314 @@
+[
+  {
+    "change": "c01",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c02",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c03",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c04",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": false,
+    "output": "      Tests  no tests\n FAIL  |thread-safe| packages/web/web-fetch-http/tests/carry-c04.spec.ts [ packages/web/web-fetch-http/tests/carry-c04.spec.ts ]\nError: Cannot find module '../src/network.ts' imported from /home/ubuntu/delorun/worktrees/proto-carry/.proto/points/w03-2026-10-22/packages/web/web-fetch-http/tests/carry-c04.spec.ts"
+  },
+  {
+    "change": "c05",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": false,
+    "output": "      Tests  no tests\n FAIL  |thread-safe| packages/web/web-fetch-http/tests/carry-c05.spec.ts [ packages/web/web-fetch-http/tests/carry-c05.spec.ts ]\nError: Cannot find module '../src/network.ts' imported from /home/ubuntu/delorun/worktrees/proto-carry/.proto/points/w03-2026-10-22/packages/web/web-fetch-http/tests/carry-c05.spec.ts"
+  },
+  {
+    "change": "c07",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c08",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c09",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c10",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c11",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c12",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  3 passed (3)"
+  },
+  {
+    "change": "i01",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "i02",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p01",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p02",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": false,
+    "output": "     × counts the words in \"one two three\" as 3 9ms\n      Tests  1 failed | 1 passed (2)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  |thread-safe| packages/mine/p02/tests/carry-p02.spec.ts > mine p02: word_count tool > counts the words in \"one two three\" as 3\nToolExecutorUnavailableError: The selected tool executor is unavailable. Load an executor in this composition before running the agent.\n    365|     if (executor === undefined) throw new ToolExecutorUnavailableError…"
+  },
+  {
+    "change": "p03",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p04",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "s01",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "s02",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c01",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c02",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c03",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c04",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": false,
+    "output": "      Tests  no tests\n FAIL  |thread-safe| packages/web/web-fetch-http/tests/carry-c04.spec.ts [ packages/web/web-fetch-http/tests/carry-c04.spec.ts ]\nError: Cannot find module '../src/network.ts' imported from /home/ubuntu/delorun/worktrees/proto-carry/.proto/points/w03-2026-10-22/packages/web/web-fetch-http/tests/carry-c04.spec.ts"
+  },
+  {
+    "change": "c05",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": false,
+    "output": "      Tests  no tests\n FAIL  |thread-safe| packages/web/web-fetch-http/tests/carry-c05.spec.ts [ packages/web/web-fetch-http/tests/carry-c05.spec.ts ]\nError: Cannot find module '../src/network.ts' imported from /home/ubuntu/delorun/worktrees/proto-carry/.proto/points/w03-2026-10-22/packages/web/web-fetch-http/tests/carry-c05.spec.ts"
+  },
+  {
+    "change": "c06",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c07",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c08",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c09",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c10",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c11",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c12",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  3 passed (3)"
+  },
+  {
+    "change": "i01",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "i02",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p01",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p02",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": false,
+    "output": "     × counts the words in \"one two three\" as 3 9ms\n      Tests  1 failed | 1 passed (2)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  |thread-safe| packages/mine/p02/tests/carry-p02.spec.ts > mine p02: word_count tool > counts the words in \"one two three\" as 3\nToolExecutorUnavailableError: The selected tool executor is unavailable. Load an executor in this composition before running the agent.\n    365|     if (executor === undefined) throw new ToolExecutorUnavailableError…"
+  },
+  {
+    "change": "p03",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p04",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "s01",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "s02",
+    "point": "w03-2026-10-22",
+    "from": "w02-2026-10-15",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  }
+]

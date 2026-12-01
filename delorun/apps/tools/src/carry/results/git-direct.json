@@ -1,0 +1,4592 @@
+[
+  {
+    "change": "c01",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "cd62a10c9777c1beffc74ea05e6f09bba132e5ba"
+  },
+  {
+    "change": "c01",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b8a0442d0779d22029f662ccaa8b48cb29493118"
+  },
+  {
+    "change": "c01",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "70a5a5bee184858912b59ae3eae82bced45431bb"
+  },
+  {
+    "change": "c01",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d3219066d140dbbe18b55074dcf073e199bbf7f0"
+  },
+  {
+    "change": "c01",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b923b9b84c46f05ee5d50024f397a17b10fd5d62"
+  },
+  {
+    "change": "c01",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2bc6711f525c14dcd9a61c4238209ba98df7bcda"
+  },
+  {
+    "change": "c01",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "09a5ec6730d8dfa526893a607c9b60540589bac3"
+  },
+  {
+    "change": "c01",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "462214d21913246e9b516432228ec3cc9e0d6931"
+  },
+  {
+    "change": "c01",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "194fcb750c3adc2bbd390330762fd83d0783567e"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ffb071acce930b8d2b2cfe5e2a1d3f3ba01346ea"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ad631e6507fa0d6acc9758b3c841ca09544c5c42"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9e4a05e165d8088ea5d9ddea420ca14f5e7acd93"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a9ee3900dc511bc5aa64c962d079f4c5aabe3e10"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "30ce251bfd3af054d2ab515ec66fd1a9ad7a6e6d"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1562d8aaab527ee4d188542686ed23f957687c31"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "94ab9bc3de512dd5d026333f0f2e53e42e78b345"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d881e10b5ab65114d3e957dfa1c3af4c7701490e"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "78280fce0931638cffa2c24d435b78c80f7f5e30"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "31bc47f2d0e082328167f182fde987650e982632"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9babe73314c3fe1e9e24a9083a87d74b1c180d11"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b7b8eb7fb8a0f72016a2910d7a60e5c413494f81"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "598ec267c086f6ddc6123d34d2a9fb143ecdef6e"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ebaff2bc5d0dce67e68ed81df9f706ef7286ca46"
+  },
+  {
+    "change": "c01",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a836b41b1722f4064fc1c5ae3d42682f4445ffee"
+  },
+  {
+    "change": "c01",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "92807dcc396ecf664aaeca6c7f69a6db60d7120b"
+  },
+  {
+    "change": "c01",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9e6acd7a63b129fb599abc6280b9b044a9fa3b1e"
+  },
+  {
+    "change": "c01",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4c7201b87223bef3e3d3dae02a6970ef249e6587"
+  },
+  {
+    "change": "c01",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7e22ae8288b64d9a9c5204fcc2dc69cd3d245865"
+  },
+  {
+    "change": "c02",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "32d33ec36a89daf7fdb1757cd97d43f3d902f239"
+  },
+  {
+    "change": "c02",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "966996e33731d1d6497d40aea043c839902f9145"
+  },
+  {
+    "change": "c02",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7fadf425d2b50b93cdf18600c16eff4fb1ed931d"
+  },
+  {
+    "change": "c02",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f0df6947a4028b599ec8f06a228999b5a0c10eab"
+  },
+  {
+    "change": "c02",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "83dd14059227da97be16880952349708c5dab2ca"
+  },
+  {
+    "change": "c02",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "bfb8e15d6384b498a078294ed87b42f08a25aad2"
+  },
+  {
+    "change": "c02",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "704055ba8baaed0aeb5d5c5d02ffff1c885f4641"
+  },
+  {
+    "change": "c02",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "457ce539cbc6e83b24a51e371fdedaf691775b4f"
+  },
+  {
+    "change": "c02",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9268362eed284d982c1a023d205b4ada302c8c45"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9f17bccf4805b22e15912e09df89ec1ba2696470"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5c07089a3af217f05602328c31b35e866bc68881"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6a965517599b622398de6b43b2f5baaa58fbe36f"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f05aef050cd531ffcc32a286a215954569d91760"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "84f8ec1884dd44e779420d65530786d67173090e"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b1e6ae9ed3210a44d4835dd61c4cb615096b4527"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0016faf183ec7cfb511e73f8b92a902362b61cac"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "69bd286d35ee90f898c77e5b279d891b84cd68fc"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4b8bf91c8da85272b467072e2cced8f1bec31b57"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9c449ddfa146f6f926cb2ac8d61ea0ca2565cb89"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "003280085a6ffbc88f56ce98d77405ef667d4d26"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ff6235633a05ae0fa035aea1c6e597a1c9bb99aa"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "635d2ddccb891409957635adb7d5ac92f0bb7e63"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4e8b7f4d060e746e0497a41cf26751ac6088c5f8"
+  },
+  {
+    "change": "c02",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d60c168ca8d698bfb424173e659740e48fdb782e"
+  },
+  {
+    "change": "c02",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "757d3205756a88131b601159549229457f855aad"
+  },
+  {
+    "change": "c02",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d1f82e4d5a5ae840fd33f21ab326ef605207ea92"
+  },
+  {
+    "change": "c02",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f11182fc579cc619aed645e177777910831e13a7"
+  },
+  {
+    "change": "c02",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "639d0984ae96ddec09eea08285a07768e766c267"
+  },
+  {
+    "change": "c03",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "40ac619e2478f9c67ba901a50db3dff7137abc21"
+  },
+  {
+    "change": "c03",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "863ef8dff108fc067d2979c2a01f1b5ff04dd1c1"
+  },
+  {
+    "change": "c03",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "034cf9dc2d12cbb36be542ae1f20faa81fe6cf5e"
+  },
+  {
+    "change": "c03",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b4307bd5b9775ea5b466383bf650633907234112"
+  },
+  {
+    "change": "c03",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4a8ab26ce506ede6a440473f40402ce61c11b355"
+  },
+  {
+    "change": "c03",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9b56abb4f1dba5e2ca004e7b04189b387014075f"
+  },
+  {
+    "change": "c03",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "11e850fd9e01d66989a7c18a1a70c7c203a90783"
+  },
+  {
+    "change": "c03",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "54b5e3a4c0b082a2c55922b608db905530f72203"
+  },
+  {
+    "change": "c03",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9ce04661e7a6194142190781164406111ce4683f"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c470659c85b2adc18a187b9781f1017a32b6e1d6"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ca5e3c74701a53646cfbec05d96ed32f50d341d3"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a19632623ca65586ea913976eb1753b70a870e20"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d02d46b1e0fa4cc0010b2b52e5b4c3e80cc0ad06"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "02c90ebcc683512cbf2918c5e4e03c10041e4c91"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8b7f4bd30b3bdc9e806aa295ea6d550f956d68d4"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4645bfd4f32417c4e65af30e995164740141c9e1"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1d30c89ed318020f047ad175fcb9f7421974cd1f"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "778232c92486492421dc753e4c30b2fd1961103d"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1226844eda4b90903a688f4d46d5ba31f7a29a7b"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "33f9a71366fabafb578f5435124d01702a21124d"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "05aaf5e7a8b36f0d443fb626e4d7896464131ee1"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "032c209c5941476d7bdd4a199be54dfaa6c44b50"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6b8b056ba63402e586e4b0ee95b46090aa6c9454"
+  },
+  {
+    "change": "c03",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "77ff485af88413f9d3d0e8b8d1a67e0db887e472"
+  },
+  {
+    "change": "c03",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "366bfe7f04b7c52d5c6dca638c2ae1debf7b67c9"
+  },
+  {
+    "change": "c03",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "897ab05238c8de91b75c4730f37995bc5a4f95a2"
+  },
+  {
+    "change": "c03",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b435a3380ebbf1343907e00db8387f928c39e311"
+  },
+  {
+    "change": "c03",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "74cbc5d37813ece8ea9a58f634fab041871458d7"
+  },
+  {
+    "change": "c04",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f816a74781e81c5f4fcabce45bb3d900b1078375"
+  },
+  {
+    "change": "c04",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2d82e75ced910be780a3c3fb7609ed28e232ef3f"
+  },
+  {
+    "change": "c04",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e10f7b25c88df9b8c721bc114ee740ecd65da7d1"
+  },
+  {
+    "change": "c04",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e233ceec9e4990fe788890df8ad42e669c6a9af3"
+  },
+  {
+    "change": "c04",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "609689aaa57ab434cf071a138e58ba698decacd8"
+  },
+  {
+    "change": "c04",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8f262792817b528d5eedb24069d133bb59dac691"
+  },
+  {
+    "change": "c04",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "20b6e74b488e6efd1e80c890f4ffff4ad43f01c7"
+  },
+  {
+    "change": "c04",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "14413ad4d7d2a61e0db7840ce819e0e814c04a2c"
+  },
+  {
+    "change": "c04",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "68f47bd7df58b6a7282da7c3f0c5dbf7a3246aa2"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c7e054a3cd08d0113646de5b729eaf0d4d34cba1"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "cf4500a68069860f0a0debeac776123724890cc9"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c37ba432d409dee47dbc4988b202edb3f033cfd0"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5c96992fda02306b0252ef7265c853b26121eed1"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "326063a64c3fd23948c45b9aa8f8e821369c69e5"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c27ef576dfc385ea3f63404ead462b5093eceab0"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "76fc102e8015fcfde8c8e86a5d754cb5bb730388"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d7867ba6086f88341af257819c0c9c48c4e55f2a"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7ae6c86dbf82bf011e79849c25f3701ae39c54db"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ae6643be4d5f9bcf19928931a0afa5b737be099f"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "72af6a2b64ca7ae92d086d8fbaa4085f375c8ea1"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6e2323506260a556bdc5887d66b166565b1092c2"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "26f71d5fe158693ba1374de2acdcf79a656001c8"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "52060bc0b7cf00288526f14f3c3c7b13f4bbadc7"
+  },
+  {
+    "change": "c04",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "14f0549283b75ecf6807a0d136673f1f76e47a61"
+  },
+  {
+    "change": "c04",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8802156326e521ed8346c1755bfca7b397fd5e34"
+  },
+  {
+    "change": "c04",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "55cda243c3cc3cfe5b6bd33db0cedc8fb6586ee8"
+  },
+  {
+    "change": "c04",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f32d154626ba40bae90d5fcd78f29e2a0594029b"
+  },
+  {
+    "change": "c04",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "bfac2614280c5e563c302a0c5d3d26ac670e57ac"
+  },
+  {
+    "change": "c05",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c8c46e11c68ca1dbe2d358ad138645f47f756c9c"
+  },
+  {
+    "change": "c05",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "149195a83cf90ee08644ac629ad26acd58249dc4"
+  },
+  {
+    "change": "c05",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f1bfb8b4433c455610ec793be127322468bdaa70"
+  },
+  {
+    "change": "c05",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "481f304092dbed961c80e6acbe032fcd2db150f3"
+  },
+  {
+    "change": "c05",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9e767d4c8d1fcd0506b3fdee5e38d4caad5b90db"
+  },
+  {
+    "change": "c05",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/web/web-fetch-http/src/provider.ts",
+      "error: could not apply 43309e5a78... carry c05"
+    ]
+  },
+  {
+    "change": "c05",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/web/web-fetch-http/src/provider.ts",
+      "error: could not apply 43309e5a78... carry c05"
+    ]
+  },
+  {
+    "change": "c05",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/web/web-fetch-http/src/provider.ts",
+      "error: could not apply 43309e5a78... carry c05"
+    ]
+  },
+  {
+    "change": "c05",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/web/web-fetch-http/src/provider.ts",
+      "error: could not apply 43309e5a78... carry c05"
+    ]
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2a810cd32c7526381a792f2313012530f83925e5"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "81a239f81520337f721e67c266014ef7763870d4"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "45c515588fa09250241d8e992c265f0f5fea3584"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6c8bac06326b524c13a4d3e154d8dd8dc50b0d3e"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "75af37577a805139db33433ad17a881ccb470aca"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f371f0ec8b2496291df4622421736be9a9c3ac2d"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "33868bf938f318f33708a8662f302e9e976f31c6"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d709253e2feffe08177d12028fbab0c5c212141d"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "72d8370a6b75c287ee9fd953b03e5480843ea3c8"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b6a6fa1b5fb8cc2cd9fbe423f13a9c3202bd4a63"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2a956f9a144dabf6753e21d89841dad6182049c1"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "310e0fa9920b7a0fb4957b516c7a8c72a4f5b80b"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "65af850bd85580aabdc2c9425bbbae19c9ab74ea"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "13b77eeb4b536267cd053cc86729cb2a9b72441d"
+  },
+  {
+    "change": "c05",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6abd237284188d30ccdadfa380f4b48c2d43db91"
+  },
+  {
+    "change": "c05",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/web/web-fetch-http/src/provider.ts",
+      "error: could not apply 43309e5a78... carry c05"
+    ]
+  },
+  {
+    "change": "c05",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/web/web-fetch-http/src/provider.ts",
+      "error: could not apply 43309e5a78... carry c05"
+    ]
+  },
+  {
+    "change": "c05",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/web/web-fetch-http/src/provider.ts",
+      "error: could not apply 43309e5a78... carry c05"
+    ]
+  },
+  {
+    "change": "c05",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/web/web-fetch-http/src/provider.ts",
+      "error: could not apply 43309e5a78... carry c05"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ac0f5f293606049c6a30199b8a930a00ca021d41"
+  },
+  {
+    "change": "c06",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "54ab6411fedbc11f2239ceaa5addf02941780f39"
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "10a30b4993cf7a4ef9a724eaf2a561b0417b8f15"
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/experimental/tool-terminal/src/index.ts",
+      "error: could not apply 442f1e71c2... carry c06"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "63df107380d132e23cde2c8cd40e54e4638627d6"
+  },
+  {
+    "change": "c07",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e6847bab11144682424b3572fbbf7a3d8a511038"
+  },
+  {
+    "change": "c07",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3bbaee7bf7afb646ca54fdd6d068b6a5d9daa59c"
+  },
+  {
+    "change": "c07",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1affc947dde0946bf3cc6bbc6589835722530b78"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "36dfaaff5f55db7f761a0c4ecb1dd2eae50d36d2"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "daf2a815cbaec1858e269f0be6bdc84f32f8dba9"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "419ea35124c835158848a64bd9daa3dcf2230282"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "75d036fb2b3ca38fd0f5763620a7ccf022cac2ed"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ea967a9153cc1679d869a4f1934806740e5b2114"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "dfa1d34d787656a1839f0dae026db7ec7e9cac78"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "04bf23da8e2a3308c77c0b7bee9454bcd5ec5cd5"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4288e0d01b7d4d6a656852e1e51c843791f15367"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a9082213b8065574453713d681ec3f76bbfb045a"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7e360ff3cad8e7f5455a7618c6800e6366adf523"
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c07",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/schedule/schedule/src/domain.ts",
+      "error: could not apply ff62d53b59... carry c07"
+    ]
+  },
+  {
+    "change": "c08",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "04cb8b0af96fb2d3d0c3d799322fb5adab4c6a31"
+  },
+  {
+    "change": "c08",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "38af82bc182efa656a498da2c6d155e2f4b4efb7"
+  },
+  {
+    "change": "c08",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8839e742cc36362db21649e32c85aaac648e76dc"
+  },
+  {
+    "change": "c08",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8722054eb3a9f9fc72277a168aa46fdd681e6f72"
+  },
+  {
+    "change": "c08",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c50ee7227c8b2129b4960cbe9540a74584efe8e8"
+  },
+  {
+    "change": "c08",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8caaf6e37f830c6e8fbe05b028c42a441b91897e"
+  },
+  {
+    "change": "c08",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "904436b61d569ba13b3de707ab46f067ffd80aa4"
+  },
+  {
+    "change": "c08",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f380b4bafedce564c9b386001c6aacb2bb310b9d"
+  },
+  {
+    "change": "c08",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1eb1a24f2e8ce4538edecbf46f403ce28e17cfbc"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4daf60546b9765c88120a564a6c91e9888b5cd5e"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "325e155b012a152c3bf2652c46e64fd69006422b"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "842102e56cb480edb33b04fb5c621833ec5e4e40"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "336520937054b0830ad77d73280aea1ae3724d36"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "17c32b0f1048f95f55f5b2ec8c829a4c7e022fdd"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "640ffd170e420cbd1d54ee6bea8bc7ec32dbc2d8"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "81cec02e35e480a5bb1da2f20983234b095c3136"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d587243a09f9a8ed954d79df242597532bd21bab"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a85ff17e9065a8485966b44f229d7927c2c8c483"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f02cff9e350b66e07192567e1ea9dd01bb8623ed"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e7897e8ed5478a86d8443a2f0c44ab18e71e3097"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c57571d19422b45d2bd18936b7f6b57a01db4487"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2dfe2b2f908625ddc83ca4623afc2f03194dd360"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2185c246089ea4f5bbb3dedfe0ad03fd1e3bc108"
+  },
+  {
+    "change": "c08",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7cdb7bb3df7a04815f20628a51e7cdbf5282c7a3"
+  },
+  {
+    "change": "c08",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e9345a909606e86876a944b4678de30c20949cfd"
+  },
+  {
+    "change": "c08",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8750fb8caf9a61f15b5813905b9dcebf8ca7061b"
+  },
+  {
+    "change": "c08",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1caab0a78cf29f2c2db9669f5f024936f5a82c58"
+  },
+  {
+    "change": "c08",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "273bded43066b448a3215359638ab60c57e22e6b"
+  },
+  {
+    "change": "c09",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "303658bf1bdb7acaa73a2dbe5a77a1a3e62b10b1"
+  },
+  {
+    "change": "c09",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2847da2c01f3d5bc6904380d7f11074930d9eff5"
+  },
+  {
+    "change": "c09",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "15564629b7e7ba668429a9b577668f7ebdf3630c"
+  },
+  {
+    "change": "c09",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ab995729b623199e942558b3b419797736e2cea2"
+  },
+  {
+    "change": "c09",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5cd2e4a9e363aeaa04b3553a640631a57005cb7c"
+  },
+  {
+    "change": "c09",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/context/agent-instructions/src/config.ts",
+      "error: could not apply f4f59048f7... carry c09"
+    ]
+  },
+  {
+    "change": "c09",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/context/agent-instructions/src/config.ts",
+      "error: could not apply f4f59048f7... carry c09"
+    ]
+  },
+  {
+    "change": "c09",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/context/agent-instructions/src/config.ts",
+      "error: could not apply f4f59048f7... carry c09"
+    ]
+  },
+  {
+    "change": "c09",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/context/agent-instructions/src/config.ts",
+      "error: could not apply f4f59048f7... carry c09"
+    ]
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6a193e52039c02d205a7ac60fe2291a6d24024e1"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2d0210df553660d8d8debc3ef4939c5f39dd3c88"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "cbde5d8f3c0c1fc8cd3e5452ece4ebeba1ebd27f"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "037d5a7b616b9cb49e6fe917e4d2807ad5aeff39"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "bed664f3e908e213052e5a50c5ef4ef99169c47f"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a84f6853aa6d27209b9fef86930a440842682574"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "45aa35483dba7e1e4aebd0f70fc6e5d22ab3ca1c"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c9f22ed0e72f16b64cd6b22b52fd1bc0b4a9f8e0"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f3f61c12cf9d97f506e040a62a8d5cbcba26a194"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a503eb6b5aa5c361bdc71e6808a799996de224a3"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e9ebbfe422b4d99e3c315a6cc755856fd74b58af"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f21db92b34fb7caca1ef45dbd275f85d19d105d1"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9a934ba2e12584d3a997d0e7bdb7f43eeab5cb60"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "518ecad2630e36c5ba2d0dd70f25eab9aab40b97"
+  },
+  {
+    "change": "c09",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a7d0859cff7af7df797ac4ba34cdfa72562582a2"
+  },
+  {
+    "change": "c09",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/context/agent-instructions/src/config.ts",
+      "error: could not apply f4f59048f7... carry c09"
+    ]
+  },
+  {
+    "change": "c09",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/context/agent-instructions/src/config.ts",
+      "error: could not apply f4f59048f7... carry c09"
+    ]
+  },
+  {
+    "change": "c09",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/context/agent-instructions/src/config.ts",
+      "error: could not apply f4f59048f7... carry c09"
+    ]
+  },
+  {
+    "change": "c09",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "conflict",
+    "conflicts": [
+      "CONFLICT (content): Merge conflict in packages/context/agent-instructions/src/config.ts",
+      "error: could not apply f4f59048f7... carry c09"
+    ]
+  },
+  {
+    "change": "c10",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "654da621b0d9a02364f084c9d1d80f47034a9530"
+  },
+  {
+    "change": "c10",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9c31172d5b3eed522cb3fc9a1fcc23f77104ef85"
+  },
+  {
+    "change": "c10",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "801aa6e845dc25ebb367f60d606d221aecc0ad44"
+  },
+  {
+    "change": "c10",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6a2691aaf176def8d60d19eba0a38a8ea2e0a264"
+  },
+  {
+    "change": "c10",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ed2bbbe2a37e53b8e9753a1f4ce022f6b7e6f8ef"
+  },
+  {
+    "change": "c10",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "88a16b27cc36938cc95aecd9e7906c3ed59ee31d"
+  },
+  {
+    "change": "c10",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "cd92ee2ef45280edd2bfadca36e9ec9050cce735"
+  },
+  {
+    "change": "c10",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "851325726041c0b55919b5e8cac73bc82fb4ded2"
+  },
+  {
+    "change": "c10",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0f4e24ca66ea111c28978ab69de27d969a5fd89b"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "165e33f11af963c6f22c7be6a84a6e3f5a2c5d17"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9809f39fa566828a3916253da51036a8987e420f"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d4c945a260e8a453a8aab638c259a2d210f5138c"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ad3aae7a12c54df5b600a57aef74e014d9fc8878"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0b1205428ea73607aeaa877601a7562200e8b064"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7ce441102dc1263a8473d8c942c2ccdd1a1930d9"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fd727e591c3ea75bf9873addf606908207aed153"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c622710cd3ce13fb200149163eebc47a5c1d4c44"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3526c851f69e6438ac0cb7fd3f9133ec5387bd76"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "543bfe2ef236e2c801b47689662c8868bf615792"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a47bb1b69a1a23c3833ac8fa20e62ef440fd97e4"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "47c81195a08087a43973551b5e905753eab234b2"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "538fffb15ebdab581fe8185ec51a07a398fdb6d9"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c8b5327db98ec3a911bb99b24e951acf7d3d6f3e"
+  },
+  {
+    "change": "c10",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "79b60d06f67b40834c55fd777f81cb5caf997216"
+  },
+  {
+    "change": "c10",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "cf007ed264c2000991172bfda6cfecaef0daea70"
+  },
+  {
+    "change": "c10",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3a7d190325a29d559dfb8fde818d47fa6a85db0b"
+  },
+  {
+    "change": "c10",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "08cdd8395e15e9e594f22fb1bd0e029c8e01ff83"
+  },
+  {
+    "change": "c10",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f978a09f28d0c5602b41cf15a8d5086961d040a6"
+  },
+  {
+    "change": "c11",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "54c31d52d744842bf1b3989a2946b8fd759b55ee"
+  },
+  {
+    "change": "c11",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3c4dd2205e8e8e5f4873599634a43ade80fa97dd"
+  },
+  {
+    "change": "c11",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1dab80789b6562f0c248fb284f99cd36164dd8c2"
+  },
+  {
+    "change": "c11",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3c6b3d4bc5bab39af70a4b04751b017074d2af98"
+  },
+  {
+    "change": "c11",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "35efa71c43969f86a21ff0dad0250632daad7f6a"
+  },
+  {
+    "change": "c11",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fb20df3bf1d9494da1aab0d7d3dbb0fd7b5cabf6"
+  },
+  {
+    "change": "c11",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9f0368cbadc875f34de80876e7900416713566da"
+  },
+  {
+    "change": "c11",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "40885cb82e0bc5b407f36f9bd693ea6aafbae290"
+  },
+  {
+    "change": "c11",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e559eaf08ba8e47cc560a36cffb2c7422d72145f"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "484e35363ab4629e6cd545c1b26acd044cd7c395"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "922c6c2f8438241c6020d643ee85ed063d552866"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "85faddd99adf3c58f6a13f19d2b8b63ae6473586"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "552d0dd256b36b08db2cf600e88d038c8e6be449"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "07de169eea010fbe68b7e0cbe6b5178bd6973840"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "13b3c09e3da3b30f367503f8ad2aae3b579f1874"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "709370b7c6b1dc3aa08f90f0bf9cdffe842ea7f2"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "40398fe14dcb2a259bf338dd032c63fe8bb57ef3"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3e92558c98ee917351271625c261babee6e3281b"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b44f2ca4c30a5060eb129f7f28106d27e7078ecc"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7276c36329d99a28d0adf8c5f12dd737fd2b23a5"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "044f81066d7c453f85961fabfa22eb793e7e6437"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "36ccb9c3cb2746fce1807f3b43a60ac91f0eba46"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "44d301d3d5a7f910660ff80541c5cd739168df11"
+  },
+  {
+    "change": "c11",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ae3ec24955cdca4e4e64620fcadf805dedc10b8d"
+  },
+  {
+    "change": "c11",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a4d03fba645f02644c0b99e499f8dda158e09377"
+  },
+  {
+    "change": "c11",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c27279a4317d51b36ee522ab38ddb2789ffa2b87"
+  },
+  {
+    "change": "c11",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2a7525d4a17836833f82e1e3b4d7cf4090e0dd0e"
+  },
+  {
+    "change": "c11",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "55c969b30281c99f260ba01f99899154a855a5e3"
+  },
+  {
+    "change": "c12",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "073856490a3c87b79b4b7d7119118c5fee2009ed"
+  },
+  {
+    "change": "c12",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "40733f190b5b01c6230f82477828466a58f234f3"
+  },
+  {
+    "change": "c12",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4471a590e4c9d7c09dd202e34a857ac6578e4cfa"
+  },
+  {
+    "change": "c12",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9f41b246c6a7aa61d924762e80604f7659b96c78"
+  },
+  {
+    "change": "c12",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8a5ec3b7da0349d678e6219a25237502959d8a94"
+  },
+  {
+    "change": "c12",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9fbc6484b72f3cff8ea28c5213232ee92a148514"
+  },
+  {
+    "change": "c12",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "14bea458f73723a7471444a9b2f8a0e646f65fbf"
+  },
+  {
+    "change": "c12",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9f6b4440df25df851d83588ad0d36b217125c7b5"
+  },
+  {
+    "change": "c12",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5d8294414cf77651009088eb2ce938fbdd00d1c4"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ec63a1a59c72f3832ac3aba2e584201b61a429ea"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4963258703b2c2268ae90d961fe1ea39a6b57a7e"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "547e9929acb30a9c74aa6219d21ad4b98a0082b8"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fdd5f5e592cb1bc3b08f5fff7130d83f62894168"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f66454a9404c37c1a4adf784c2dfab3b0f408b87"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d638528af775ba8b24b96a5e5abcb5d02e5c43cf"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8006c55f0468f8858317a2788627dcbb3548a7d8"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8dd40fc526e5d2ff4b7867af0ca19cc075f5e576"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d1e0b943ba8f1eb635b3a6bdeecd301e8e78f765"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "aeef71a1d935c628465f61dc63caeccd13614e6d"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e377678f4eb070cc78397103128da7ce6e606412"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b81f05bb36b7d6b44ac876125e2bc59d67b3368f"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "322dd554e7ab243c4c51bbf666c341d3a92e269f"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7d7370718fb064f498818f9162237c448a46a9c6"
+  },
+  {
+    "change": "c12",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "983c7fab97e94bfebc6e7c302096ddec450c788e"
+  },
+  {
+    "change": "c12",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c212effb459db51121f6f9c6c177c7856f0e3d21"
+  },
+  {
+    "change": "c12",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "63c1601896f8a2ce6984f4914c2466ce8d786fbc"
+  },
+  {
+    "change": "c12",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1f82eee37f11e19137d738f532e6ba6bd89c6fb0"
+  },
+  {
+    "change": "c12",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c4c0b3e93a88678a8899615c4888427ca43f8565"
+  },
+  {
+    "change": "i01",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6a3d0062359b2dbc00cf3ffd5b5735515ffc455d"
+  },
+  {
+    "change": "i01",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "53e09c38221c8af8bc61ec346f08b6d1a5b9ad6e"
+  },
+  {
+    "change": "i01",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "60377e97fd63bb6e79f34d858bd7559cfd857035"
+  },
+  {
+    "change": "i01",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0d6791dab147f5702def5fe88fb772a9a571e132"
+  },
+  {
+    "change": "i01",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b00697b7de7f9291acc999b932ea64119299e84b"
+  },
+  {
+    "change": "i01",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "528f44f1b209c8be371a3776504b09b602f4d9b0"
+  },
+  {
+    "change": "i01",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d0966389a5fe76df6b9e51aefc975b1bb6ae0d09"
+  },
+  {
+    "change": "i01",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "92d63eba6974d51f1cc5638f930d2912d1ebfe49"
+  },
+  {
+    "change": "i01",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "678dda35bbe96a63aaa0992bdf1a09e0523235e4"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "99f84cfc21b8360227f170ec2601aff7d6b7093a"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ac0d67d171f43fa824ceb359a0c0d838363d2741"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c4a2c3dd7023687560259cf9963e5a2e36f26d53"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4101833760ed4a7d6ee1b7191135549ba4cf21a5"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fd894acb11699c46edc81ccc09cf5a70281262e4"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b485c508453c6e6dd16db4e4b5edd55a39f196d0"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e292552be0c110fb288201ede39a5c85aa8dc022"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "58d293e819d4b979d9a83f4f1dd3e6ede4b8d989"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "95678cc873c7f3a50c588455227f3a8f84931bf8"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a2231d56eaa8f4c4e9ded019030495922ac089e0"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5554fab81152a9dbe2878752180d5a9189e149ec"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "08492fd639c41c3082794f290422d0c7ba69b85f"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a43b755552ec414d67634a90e493362a4531c218"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "de9b54b64183d3817841efe1e3ccb86e5a3a88ae"
+  },
+  {
+    "change": "i01",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f6eb43566d880a5c89a09722cbdb1bdb70b59369"
+  },
+  {
+    "change": "i01",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "bcb53546b0c9b63e802829930bea052290f8a2f1"
+  },
+  {
+    "change": "i01",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "afdee90aa1b80e4b50850449cd7c4496a4c62a58"
+  },
+  {
+    "change": "i01",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9adab5cb93f064a7202dcec2663be73deb8b484d"
+  },
+  {
+    "change": "i01",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "66271efd4594b98411c7bf45a27971d24b5e18d3"
+  },
+  {
+    "change": "i02",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "602ea5ef34902c126b0827d256fcd3624ee10f44"
+  },
+  {
+    "change": "i02",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "bf234811b8f9c2a62faab474bbdc4caf5c7e99ba"
+  },
+  {
+    "change": "i02",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d45b248c184f89e0273a9d7a54a2771e794da247"
+  },
+  {
+    "change": "i02",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7c0dcd91929882ad867654d8394185d28fc31b92"
+  },
+  {
+    "change": "i02",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "261e3db034b2ecfe238f8978ba7745432f8ea58c"
+  },
+  {
+    "change": "i02",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "420e3fd4888ac50982aea5e4ebdaf402e7668454"
+  },
+  {
+    "change": "i02",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "db5decbdde31fe24c28f1533349a9f2918080ad9"
+  },
+  {
+    "change": "i02",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7b93187158479ac21de57bdf93fbcef58eb8bbcf"
+  },
+  {
+    "change": "i02",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "adf6585944e11dbe78fae8157171ac3186bef411"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "23d0d357f79080252b801ba319a54e13c582dccf"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ada686d786c54835063f2974564343ff3aa6ed64"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3e6e190f652a4b8a11503a568512412f4544e7d4"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "30cd517e3962df431ac20f18e3d4ca34b7a1075f"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "83b96ad26f4cb88a8638a6f10cce5d982018f8cb"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9d2264bad446296e2afe7345c031cce8b1faf8dd"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1cdc70302abdfdc8a088f561d6b9244a3b01d400"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "809c92948be07a03b76dff2c2ed000bd0f22021a"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fe9de51a16e66696ace359b84255530222f894bd"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "24608cea675fa4509f1b21fb16151ab060662055"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8409e0b2c30ad677f309c2d70ab04d3140e702d6"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e19a64c1e5572e4386f54619fbae4782d390564d"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8655265a2e489e288b18142ac7c8a4a8605ee7c1"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "30b78ee5284eab6e30014b52ca6537605b8e84a5"
+  },
+  {
+    "change": "i02",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "35beb8fd8c6426ab977a843212347981bf3107d3"
+  },
+  {
+    "change": "i02",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3eaf261e59b522cec2fdfc57d631a14b08ad11ff"
+  },
+  {
+    "change": "i02",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "34917e00b53637e63a005d33c59ba574cab7fc7a"
+  },
+  {
+    "change": "i02",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fd04659503beeb600e29fe48415913987b1f51b3"
+  },
+  {
+    "change": "i02",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "15105e1592b7469a21df6e03226bf5d2daa2897c"
+  },
+  {
+    "change": "p01",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "abfffbad317ae0a7193b6e02c5550bfa96e9f0ea"
+  },
+  {
+    "change": "p01",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "57e2ac79d06de50a5e268d18376e426cb8df3d85"
+  },
+  {
+    "change": "p01",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "75c8804c8f7217debfca0277146b561ef1f40379"
+  },
+  {
+    "change": "p01",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2223930d92df555f809fe3b703a54677335264e3"
+  },
+  {
+    "change": "p01",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fc0a88cb30211d286e4dd9ea5caa268eac36cc2a"
+  },
+  {
+    "change": "p01",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6f9f4fe4547e10425951afd940e4c7c5bbdf1668"
+  },
+  {
+    "change": "p01",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5f04807b8859f66a44b6dfc8b45b75ed3a28cc53"
+  },
+  {
+    "change": "p01",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "895736fbde2c568c3376e7ae753fbd8aa3af9aa7"
+  },
+  {
+    "change": "p01",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5ed61dc8ca776eb101d82cc1139ab26ee0bf6616"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "efef940742345926382a025d7f33f3568a5765c9"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a154dbe48a55d83472ec96d09ec0909f2f9dce15"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a923ccbd3948728e6ea9faf980f7a216a2060cd3"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "d2017147c6acd44ef5e14c3a571d0055f74e2dcd"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a3a86eebd168859e69846a04f4ccb20e9c9c2743"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "28c265018ec04eab50303396f5c4dcb652273604"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2187ff33bc2f6d1fffd1b09a7dbdc9ae3f20ce36"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "19b64ac6606a4b1dfeb496c9d544cbd3ae860371"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "df240007028296e7763858575c8feebb48e84658"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "924781e5db0437a5f35ac4cddbb048ae5fe6217e"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a49fc47c8cde400d7175af4c8a79a6bce7de62c1"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6ddb4d75c7025b3dd95abf55c1764556ed73bfdb"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "71078c6ec5355b83714652ec1114f8beee1703f2"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "15ac19177e280df05c661821c091ddcab4753047"
+  },
+  {
+    "change": "p01",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0442e29c3e06de71a7a51f1cafe3bac3a19e69bb"
+  },
+  {
+    "change": "p01",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ec71079d1c6bcee15cc4ea7d887f571c85797ddd"
+  },
+  {
+    "change": "p01",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "04ad9db0fc86acd1ad5bfffba14f55b1fda7c0e5"
+  },
+  {
+    "change": "p01",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "55fb21273109aa671f71921531bcf66f1fe9c946"
+  },
+  {
+    "change": "p01",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f6afea2fe0a35802bf808793ae044628fb33024d"
+  },
+  {
+    "change": "p02",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "324c53738a9b1e8c0a543dd9e95a75c6ba235482"
+  },
+  {
+    "change": "p02",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3b74037022c5de1433f4a5743ca5987683ace406"
+  },
+  {
+    "change": "p02",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "bccbb0ef334d8e19abc7f7b7a253ee7ccb4e1d22"
+  },
+  {
+    "change": "p02",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a00f704d3b3db9def5ca203aaff74c281aff207e"
+  },
+  {
+    "change": "p02",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "43a140624cb40fd5a5c56066e960df180a05ac2c"
+  },
+  {
+    "change": "p02",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "31a3c05e6d6835cbc4f88944da9f9d4c852ddee4"
+  },
+  {
+    "change": "p02",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3a67ccd8b059df8848935e3326e050d4a3fe0723"
+  },
+  {
+    "change": "p02",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c9882b09145198098405b195fcd86e366bedcf6a"
+  },
+  {
+    "change": "p02",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "61ab477dbd70b988bace77a85643ada58ec3df93"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "13a0edfbcd9d376df967e29cd4785aa982dd7db3"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "93aa52caa2e074a3dacced701e385257ca36628e"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1b954c805893d7a289f67b9afce165e9fb3cb9b7"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b9f7211ff6e03619799f4b473f6193387896852c"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e81f230a4a41bfe3d82def26eb234782f3443683"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6ba8624cc2fadcb8049fc913b13acfbd46b917fa"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8be186e3aa9bcffd2371939ad32ae43124a78945"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5185e358080279ca263caf5e81d79e0af8ff73b7"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f23a5760eba335ed2e49169cfc39f546b8d61cfa"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4a319c3b120af0ad0e33079cb9b5cdb67f8cd2a8"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "cba26ba707c38688dafebaf745a06c72b3f81f34"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a3e7c967b2389752efb595771974d350055a9360"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c22001e50e911d0fa5e6aae12e3c812052e5ad11"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "add03375bf54b609d7ee5895237b8d5f414d4053"
+  },
+  {
+    "change": "p02",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "79d53c90dc29f454db47fff3841d2df2341a7746"
+  },
+  {
+    "change": "p02",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c7668d492102ab9070b215983db0c173da2e8484"
+  },
+  {
+    "change": "p02",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "da5bdacc35103fbaaf0f9155c6abab464c9a28ff"
+  },
+  {
+    "change": "p02",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "75f09691312de2d1d017ad12e15002d9be27e603"
+  },
+  {
+    "change": "p02",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0711b056670ef61e1ddb525c29a4ef2d5fe42f70"
+  },
+  {
+    "change": "p03",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f8c019eb4b22bc8f28b917a06d7ae2127712eb3f"
+  },
+  {
+    "change": "p03",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "289384811e7c494ce12b43205034a10d9dc37f57"
+  },
+  {
+    "change": "p03",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8e4849c5d8d81816ee0b00ea0c8fcf35311be316"
+  },
+  {
+    "change": "p03",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "74f4bd3c96c6c6d0806793cf0b08f4cbcbfd99ae"
+  },
+  {
+    "change": "p03",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "658b3264cfb69ec9e6cf81dae8c41b70e677df6f"
+  },
+  {
+    "change": "p03",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "34d98012876bc5cb73818d4e41368f94ea8c630f"
+  },
+  {
+    "change": "p03",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4f77aa8992f4dda0a4a453426bc93539cdd246d1"
+  },
+  {
+    "change": "p03",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c2a6d2e323b2c238a686c5dff856091dcc573718"
+  },
+  {
+    "change": "p03",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a320191b16925a8132c66b7d68df005a7093a936"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3153e656ed7eae83e829cce8f26f4c1e1ce65426"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "62003f088e7754e1c6baa847fce108ad735f153d"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3331f8a48bdb83278a1d6d81defedb86c26876dc"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "22250571fc2d59e0ea369177657618bbc44bb0a7"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "435e27e0f32e7098bfd6d00f79033e8629f12f99"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "eb21edd3eee098e192521cb0dd1ca0af5f6ed84d"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0228bedd4ff59628f2cb62612b4286eb7b1a37df"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "251b335bbdd4007322702a4441ea5255d654537a"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8b4631a2da4e8a840964244f24c2241c747937d6"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "75c21f03df97eb5a8464f8231574f0c0440f6ffb"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "aefbd9e3c0e17d9656a11342155fcf6fdc4c1b42"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "bc8500f8b8ca9d9a3d357e103d94a6a1cbdfa89b"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2be82c76bfe7a5abaa8a97ec53959758565f4d01"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f0d58ba19256c3c017f115aefb78f11ed916616d"
+  },
+  {
+    "change": "p03",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "032739380cb72d886dbd01c1733a58c342870c8b"
+  },
+  {
+    "change": "p03",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a01ab7bddad7740a4ce49ce352c652ebc8e7fb11"
+  },
+  {
+    "change": "p03",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "60d7b4f9b9d744b4823dfdb6dea0dacddb4e960e"
+  },
+  {
+    "change": "p03",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4fa85a7333d8954ce80c3ffcae0bfbba275f6e60"
+  },
+  {
+    "change": "p03",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "02e5142802871a6190b86b23905ef1ad7e45639f"
+  },
+  {
+    "change": "p04",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "05f8edbba2adbd76add41e9074555cdbdcd2df74"
+  },
+  {
+    "change": "p04",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3fa5b4a2b867eebddf543dcc4b1f24c13b3edf83"
+  },
+  {
+    "change": "p04",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a136a9e7d2fa2636d4573b45300b32afc55745b8"
+  },
+  {
+    "change": "p04",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8a1334df0522b52a89a602205178fc29484cfc39"
+  },
+  {
+    "change": "p04",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4895d3c5bd43edb058c3407983504f2feb4da683"
+  },
+  {
+    "change": "p04",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "61ee66cccd26a6cf6a821adacfe8f481f2abd7dd"
+  },
+  {
+    "change": "p04",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "8f91d0ae80cf48407360104ed58aee0795fa182e"
+  },
+  {
+    "change": "p04",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0c80830fbf7ddbca85731845a5652073570caf6c"
+  },
+  {
+    "change": "p04",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "51b06e2d321f2b983a4fd457f38813137cf702ef"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "370effe7722a6cd670c69bb74116f38b2108d638"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1f18eb946deb1ec2c40c5f7e5d5ee12b7a859065"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "cb70330f3fdda6f0b415d44b724df1e386e3d991"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "aa1f6548b689bda810a16e394d35e4c8610ee126"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "12c8b75c2e3ccff3743913166b97536e9d763108"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "03d34af001f1a4ff2d8d3ef2dc6da47d5795b3d3"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "091f2a77812fe5c26e03aa6d442b9c9ef3486cef"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "95ed5edf57238cf48a957fa28d18e8b0d610263f"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1bab70b43c9db5d6bc9c4df18efbb67539059e72"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b93904c61a181a9349d8c3ac1dd744f4036fbce9"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0e9d9c411659d7ea3144ed8a357187e7e1c011f9"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e51c7b5000310e26d67413520c921bde7854cacc"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "7d5c817229766121114d27dbfbc8fdad5db1756b"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a22dd613d623dbe614584fb6e50d1584e9dc5f4c"
+  },
+  {
+    "change": "p04",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a304c82da1c82d0276fd5cd93218eb7a44be82aa"
+  },
+  {
+    "change": "p04",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "42053e0ff6e1aee630126498978e28a6fca6b836"
+  },
+  {
+    "change": "p04",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9a46ce35bc68f9f7ebe438af194cda85290c2dbd"
+  },
+  {
+    "change": "p04",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "1f5507015dc13ea0bb80a21a3f7f836c0dcb6028"
+  },
+  {
+    "change": "p04",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c0799dd055d2a69489de04fba0bb060fa9dbfc76"
+  },
+  {
+    "change": "s01",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "91a5a02b4ea4e5a060c2b2232ec2251b87021908"
+  },
+  {
+    "change": "s01",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "377230e02a8b400c80b8d908d4e5dc19a490529a"
+  },
+  {
+    "change": "s01",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "28260cb17053ce468fff1866f86cd95fed3f7ca9"
+  },
+  {
+    "change": "s01",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "45a9f8fa7fc457b95358aacd56068d8340956554"
+  },
+  {
+    "change": "s01",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5badf0f0b8e31d9484bba47666aac3ff227cc0ea"
+  },
+  {
+    "change": "s01",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "337809c3f4a8856c39fef93519f9c686ef952d19"
+  },
+  {
+    "change": "s01",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "79e532cd35274e5fb7afe48c6b4fcecca3b33301"
+  },
+  {
+    "change": "s01",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "db60c97b0c79c88bddf3be1f219b44afc4130ee6"
+  },
+  {
+    "change": "s01",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "797ad673451dc2699a7bea8c27bbc6aa9249c051"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "44559ef4d760c525dd493b88cb687867b3ef79be"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "409d08a56430ee6ee09110c37b2945afceeef306"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e4879142a96a65ef207b96f2884e50cf46b6b758"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "46331a70a2b4feed30ce6ef4a45f79482938e58b"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "172d8826e9a70bb6632aabef8e1b9e0887ac5286"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f9ad1e30a604f975e5a444ba848e0654bee56c7e"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "67fdfe350241a8fd26e854a5a3c8a7cc5ed2422e"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6c3c398578d73a86c83395d3411f6cccbf5b0f4b"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2c0ea2ae2e26d68488a79d31dc07af9acaddf023"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "71cf5a079a119c4e9db4bf37f6985d0fd9956c89"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0767f537afdf53fb959ece4c8e18e5d00552c39b"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4810410b07b144311f65cd563b6a92d153a7adfc"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "47cdd8309b0a393f0222fd9f2664ae0945da3eab"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "c596d70062428d49ffbd7c7fe354eeda74483ac7"
+  },
+  {
+    "change": "s01",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "5c6725cc0525423b1e24ae52a6862fe2b095beda"
+  },
+  {
+    "change": "s01",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "6b0997591e4b4272b1c10dad1a79ce9eb6a2fc88"
+  },
+  {
+    "change": "s01",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "af8962c96cd539774340867fa28e16e230bf3d45"
+  },
+  {
+    "change": "s01",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "ef3c9678f0b077a55dec84b5b282846144f485c2"
+  },
+  {
+    "change": "s01",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e7ee47ba1ab3978cce33821a19e2feab96cdfcb2"
+  },
+  {
+    "change": "s02",
+    "point": "w01-2026-10-08",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "4a421bbec1c9e2f0f85061690d57b23cb099cb66"
+  },
+  {
+    "change": "s02",
+    "point": "w02-2026-10-15",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fd1a0415535228150e3a3c8b1a56d797bec1d5a7"
+  },
+  {
+    "change": "s02",
+    "point": "w03-2026-10-22",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "01dfbfaa8264ff72270adcb8cccc1dcb1c797cc1"
+  },
+  {
+    "change": "s02",
+    "point": "w04-2026-10-29",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "28e0b66adf5cf9a12669204018fa407d53d78e56"
+  },
+  {
+    "change": "s02",
+    "point": "w05-2026-11-05",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "b560690f0edf454a03f760cb05f70d2bb621e260"
+  },
+  {
+    "change": "s02",
+    "point": "w06-2026-11-12",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3568f910822b4d770b8aceeb7ff9bcd5f91d5052"
+  },
+  {
+    "change": "s02",
+    "point": "w07-2026-11-19",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "e3388eb5e75c290ec73aedfd6088a7ee571dad11"
+  },
+  {
+    "change": "s02",
+    "point": "w08-2026-11-26",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "9110e5eb4de6a5b38808b1e2900cd5bbc4556943"
+  },
+  {
+    "change": "s02",
+    "point": "main-end",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "096431edb7cbc2aeecc64c37f91f12310d843379"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-alpha.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "a422a3b3bc46ff3e95088ed296e2b34776db3cf2"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "777444d23aea208da228632f6e7e595d5f92dad7"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "710ca74fd68285aa9a9f93ff1cd825084166aaad"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-alpha.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0fef7d9b34dac23b219d6fd3728a921b302def05"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-alpha.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "12d96c31aa8a5c6f25ef539cdfc6be6e47035bf7"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "f6b0f39fa02f0109d6fd0b0f5c304d4ab05f5e17"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "028a955dd5a672ec32b26fdae728b9f2c4ea7dce"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "cb2f9cd626ccad7af1c671d014377404233577fb"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-rc.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "818c92c871cecaabd05e3420f663c45f3943f4d8"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.2-alpha.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "3d4d88db7bcc3c9adeb9af4f9a45a5911eb9b4b9"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.1-rc.5",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "2890800dc26871cdca36090b9c47df8d0a419259"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.2-alpha.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "20dbd75a1c6600bd18c45bf74d87a19702ea8b39"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.2-rc.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "83d2cd9849be02ded871fcb014b09b2a76ea699c"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.2-rc.2",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "fab3d1981247ebbf517a53b9d7f0fbcc33ba534e"
+  },
+  {
+    "change": "s02",
+    "point": "dsh-v0.2.2-rc.3",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "12c7d4fb7edb6a610e43083b2557591ba6bb9612"
+  },
+  {
+    "change": "s02",
+    "point": "v0.1.0-preview.2.6",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "06ab15d122b09f0cc7d5e3d90eeabf48cb3950a5"
+  },
+  {
+    "change": "s02",
+    "point": "v0.1.0-preview.2.7",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0b3b43149a39849396c913eeac2c8be3233c83b5"
+  },
+  {
+    "change": "s02",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "58d1e1c15b514324ae74a957a3dc4ebd5fa3375f"
+  },
+  {
+    "change": "s02",
+    "point": "v0.1.0-preview.4",
+    "from": "p00-base",
+    "outcome": "clean",
+    "conflicts": [],
+    "result": "0c54d0adf79965a04157b5e260f98c95b931c329"
+  }
+]

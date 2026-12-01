@@ -9,6 +9,7 @@
  * - `git`: carry every change from the base directly onto every point, by git alone.
  * - `chain`: carry every change step by step along the weekly chain, continuing past a conflict only where a redo
  *   exists in the corpus.
+ * - `without`: run each rung-4 check on the bare base, in the base's clone, to prove it fails without its change.
  * - `test <point>`: in the point's own clone under `.proto/points/<point>`, apply each change that carried cleanly and run
  *   its check. Run it inside a `with-slots` grant; the clone must be installed first.
  *
@@ -118,7 +119,7 @@ export function points(end: string): Point[] {
  * @returns the directory names under the corpus.
  */
 export function changes(): string[] {
-  return readdirSync(CORPUS, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
+  return readdirSync(CORPUS, { withFileTypes: true }).filter(entry => entry.isDirectory() && existsSync(join(CORPUS, entry.name, 'rung'))).map(entry => entry.name).sort()
 }
 
 /**
@@ -281,6 +282,30 @@ function test(name: string): void {
 }
 
 /**
+ * Prove each rung-4 check depends on its change: in the base's installed clone, apply only the check files of each
+ * change (the paths matching `carry-<id>`) and run them on the bare base. A check that passes there proves nothing.
+ * Run it inside a `with-slots` grant.
+ */
+function without(): void {
+  const clone = join(PROTO, 'points', 'p00-base')
+  if (!existsSync(join(clone, 'node_modules'))) throw new Error(`${clone} is not installed`)
+  const records = []
+  for (const id of changes().filter(change => readFileSync(join(CORPUS, change, 'rung'), 'utf8').trim() === '4')) {
+    git(clone, ['checkout', '--quiet', '--force', '--detach', BASE])
+    git(clone, ['clean', '-fdq'])
+    git(clone, ['apply', `--include=*carry-${id}*`, join(CORPUS, id, 'change.patch')])
+    const specs = git(clone, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(path => path !== '')
+    const vitest = spawnSync('node_modules/.bin/vitest', ['run', '--config', 'vitest.config.ts', ...specs], { cwd: clone, encoding: 'utf8', timeout: 600_000, env: { ...process.env, CI: '1' } })
+    const summary = `${vitest.stdout}${vitest.stderr}`.split('\n').filter(line => /Tests {2}/u.test(line)).join(' ').trim()
+    records.push({ change: id, specs, failsWithoutChange: vitest.status !== 0, summary })
+    console.log(`carry without ${id}: ${vitest.status !== 0 ? 'fails without the change' : 'PASSES without the change'} (${summary})`)
+  }
+  git(clone, ['checkout', '--quiet', '--force', '--detach', BASE])
+  git(clone, ['clean', '-fdq'])
+  writeFileSync(join(RESULTS, 'without.json'), `${JSON.stringify(records, null, 2)}\n`)
+}
+
+/**
  * Make a point's standalone clone, detached at the point, ready for `pnpm install --frozen-lockfile`.
  * @param name - the point's name.
  */
@@ -310,8 +335,9 @@ else if (command === 'git') direct()
 else if (command === 'chain') chain()
 else if (command === 'test' && argument !== undefined) test(argument)
 else if (command === 'prepare' && argument !== undefined) prepare(argument)
+else if (command === 'without') without()
 else if (command === 'drop' && argument !== undefined) drop(argument)
 else {
-  console.error('usage: carry.ts points | lab | git | chain | prepare <point> | test <point> | drop <point>')
+  console.error('usage: carry.ts points | lab | git | chain | without | prepare <point> | test <point> | drop <point>')
   process.exitCode = 2
 }

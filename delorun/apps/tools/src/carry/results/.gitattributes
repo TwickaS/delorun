@@ -1,0 +1,2 @@
+# Blind-redo diffs are git diffs: a blank context line is a single space by format.
+*.diff whitespace=-trailing-space,-space-before-tab

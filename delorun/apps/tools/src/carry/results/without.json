@@ -1,0 +1,98 @@
+[
+  {
+    "change": "c01",
+    "specs": [
+      "packages/core/agent-loop/tests/carry-c01.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "c02",
+    "specs": [
+      "packages/client/ui-theme/tests/carry-c02.client.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "c03",
+    "specs": [
+      "packages/context/file-reference-local/tests/carry-c03.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "c04",
+    "specs": [
+      "packages/web/web-fetch-http/tests/carry-c04.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "c05",
+    "specs": [
+      "packages/web/web-fetch-http/tests/carry-c05.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "c06",
+    "specs": [
+      "packages/terminal/tool-terminal/tests/carry-c06.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "c07",
+    "specs": [
+      "packages/schedule/schedule/tests/carry-c07.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "c08",
+    "specs": [
+      "packages/context/session-reference/tests/carry-c08.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "c09",
+    "specs": [
+      "packages/context/agent-instructions/tests/carry-c09.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  1 failed (1)"
+  },
+  {
+    "change": "c10",
+    "specs": [
+      "packages/llm/llm-deepseek/tests/carry-c10.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "c11",
+    "specs": [
+      "packages/compaction/compaction-basic/tests/carry-c11.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed (2)"
+  },
+  {
+    "change": "c12",
+    "specs": [
+      "packages/terminal/tool-terminal/tests/carry-c12.spec.ts"
+    ],
+    "failsWithoutChange": true,
+    "summary": "Tests  2 failed | 1 passed (3)"
+  }
+]

@@ -1,0 +1,130 @@
+[
+  {
+    "change": "c01",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c02",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c03",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  1 passed (1)"
+  },
+  {
+    "change": "c04",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": false,
+    "output": "      Tests  no tests\n FAIL  |thread-safe| packages/web/web-fetch-http/tests/carry-c04.spec.ts [ packages/web/web-fetch-http/tests/carry-c04.spec.ts ]\nError: Cannot find module '../src/network.ts' imported from /home/ubuntu/delorun/worktrees/proto-carry/.proto/points/v0.1.0-preview.3.1/packages/web/web-fetch-http/tests/carry-c04.spec.ts"
+  },
+  {
+    "change": "c08",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c10",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c11",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "c12",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  3 passed (3)"
+  },
+  {
+    "change": "i01",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "i02",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p01",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p02",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": false,
+    "output": "     × counts the words in \"one two three\" as 3 10ms\n      Tests  1 failed | 1 passed (2)\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n FAIL  |thread-safe| packages/mine/p02/tests/carry-p02.spec.ts > mine p02: word_count tool > counts the words in \"one two three\" as 3\nToolExecutorUnavailableError: The selected tool executor is unavailable. Load an executor in this composition before running the agent.\n    365|     if (executor === undefined) throw new ToolExecutorUnavailableError…"
+  },
+  {
+    "change": "p03",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "p04",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "s01",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  },
+  {
+    "change": "s02",
+    "point": "v0.1.0-preview.3.1",
+    "from": "p00-base",
+    "redo": false,
+    "pass": true,
+    "output": "      Tests  2 passed (2)"
+  }
+]

@@ -1,0 +1,41 @@
+diff --git a/packages/web/tool-web/src/fetch.ts b/packages/web/tool-web/src/fetch.ts
+index 8eeab618ce..f8081df35f 100644
+--- a/packages/web/tool-web/src/fetch.ts
++++ b/packages/web/tool-web/src/fetch.ts
+@@ -94,6 +94,27 @@ turndown.addRule('tableRowWithoutSpanExpansion', {
+   },
+ })
+ 
++/**
++ * Drop `utm_` tracking parameters from a URL's query. A URL that does not parse,
++ * or carries none, is returned unchanged so the provider's own validation still
++ * reports it.
++ *
++ * @param url - the URL as the model wrote it.
++ * @returns the URL without `utm_` query parameters.
++ */
++function stripUtmParams(url: string): string {
++  let parsed: URL
++  try {
++    parsed = new URL(url)
++  } catch {
++    return url
++  }
++  const tracking = [...parsed.searchParams.keys()].filter(key => key.toLowerCase().startsWith('utm_'))
++  if (tracking.length === 0) return url
++  for (const key of tracking) parsed.searchParams.delete(key)
++  return parsed.toString()
++}
++
+ /**
+  * Validate value constraints the schema DSL can't express: a non-blank `url`.
+  * Throws a plain `Error` otherwise. No timeout parameter — the tool-call budget
+@@ -105,7 +126,7 @@ turndown.addRule('tableRowWithoutSpanExpansion', {
+  */
+ export function parseFetchArgs(args: { url: string }): { url: string } {
+   if (args.url.trim().length === 0) throw new Error('url must be a non-empty string')
+-  return { url: args.url }
++  return { url: stripUtmParams(args.url) }
+ }
+ 
+ /**
