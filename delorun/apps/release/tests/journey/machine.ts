@@ -39,6 +39,13 @@ const live = new Set<Network>()
 /** Whether the stopping-signal handler is installed. */
 let installed = false
 
+/**
+ * How long each Docker command of the stopping-signal handler may take. The handler runs synchronously and a later signal
+ * cannot interrupt it, so a hung engine must not hold the stop: what is not removed in time carries the owner label, and
+ * the sweep removes it.
+ */
+export const SIGNAL_DOCKER_TIMEOUT_MS = 20_000
+
 /** The signals that stop a run: the check runner's on a stop or a timeout, a terminal's interrupt and hang-up. */
 const STOPPING = ['SIGTERM', 'SIGINT', 'SIGHUP'] as const
 
@@ -56,10 +63,10 @@ export interface SignalTarget {
  * On a stopping signal, remove every network this process made and has not removed, its containers and forwarder with
  * it, then let the signal end the process as it would have. A check runner that stops a run sends SIGTERM to the whole
  * process group, so the spec's own teardown never runs. {@link trackNetwork} installs it with the first network.
- * @param remove - removes one network; {@link removeNetwork} by default.
+ * @param remove - removes one network; {@link removeNetwork} with {@link SIGNAL_DOCKER_TIMEOUT_MS} by default.
  * @param target - the process to listen on; this one by default.
  */
-export function removeOnSignal(remove: (network: Network) => void = removeNetwork, target: SignalTarget = process): void {
+export function removeOnSignal(remove: (network: Network) => void = (network) => { removeNetwork(network, SIGNAL_DOCKER_TIMEOUT_MS) }, target: SignalTarget = process): void {
   installed = true
   const handler = (signal: NodeJS.Signals): void => {
     for (const each of STOPPING) target.off(each, handler)
@@ -347,11 +354,12 @@ function gatewaysOf(network: string): string[] {
  * Remove every container and network that carries one run's label.
  * @param id - the run's id.
  * @param name - the network's name.
+ * @param timeout - milliseconds each Docker command may take.
  */
-function removeLabelled(id: string, name: string): void {
-  const containers = docker(['ps', '-aq', '--filter', `label=${JOURNEY_LABEL}=${id}`]).split('\n').filter(line => line !== '')
-  if (containers.length > 0) docker(['rm', '--force', '--volumes', ...containers])
-  docker(['network', 'rm', name])
+function removeLabelled(id: string, name: string, timeout?: number): void {
+  const containers = docker(['ps', '-aq', '--filter', `label=${JOURNEY_LABEL}=${id}`], timeout).split('\n').filter(line => line !== '')
+  if (containers.length > 0) docker(['rm', '--force', '--volumes', ...containers], timeout)
+  docker(['network', 'rm', name], timeout)
 }
 
 /**
@@ -429,12 +437,13 @@ export async function journeyContainer(network: Network, role: string): Promise<
 /**
  * Remove every container and network of one run, and end the forwarder on this computer.
  * @param network - the network, or `undefined` when none was created.
+ * @param timeout - milliseconds each Docker command may take; {@link docker}'s default when undefined.
  */
-export function removeNetwork(network: Network | undefined): void {
+export function removeNetwork(network: Network | undefined, timeout?: number): void {
   if (network === undefined) return
   live.delete(network)
   try {
-    removeLabelled(network.id, network.name)
+    removeLabelled(network.id, network.name, timeout)
   } finally {
     closeHostRoute(network)
   }
