@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zstdCompressSync } from 'node:zlib'
 import { afterEach, describe, expect, it } from 'vitest'
-import { CARD_ROUTES, type CardTransport, deviceCards, mcpCards, pollCards } from '../src/person/cards.ts'
+import { CARD_ROUTES, type CardTransport, deviceCards, elevationCards, mcpCards, pollCards, watchCards } from '../src/person/cards.ts'
 import { APPROVAL_ALLOWED, APPROVAL_REJECTED, askOfWaterfall, type EventsResult, outcomeOf, parseEventsFrame, pumpEvents } from '../src/person/events.ts'
 import { createPerson, type Person, PromptCountError } from '../src/person/person.ts'
 import { findSeams, SEAM_RULES, SEAMS, unreadSeams } from '../src/person/seams.ts'
-import { loggedApprovals, uncountedApprovals } from '../src/person/sessions.ts'
+import { logBaseline, loggedApprovals, uncountedApprovals } from '../src/person/sessions.ts'
 import { keysOf, pendingQuestion, runOnTerminal } from '../src/person/terminal.ts'
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -97,6 +97,15 @@ describe('the person', () => {
     expect(() => createPerson().expect('approval', /x/u).times(0)).toThrow('at least once')
   })
 
+  it('matches with a global pattern every time, not every other time', () => {
+    const person = createPerson()
+    person.expect('approval', /bash/gu).allow().times(2)
+    person.ask({ kind: 'approval', text: 'bash: a' })
+    person.ask({ kind: 'approval', text: 'bash: b' })
+    expect(person.signal.aborted).toBe(false)
+    person.finish(2)
+  })
+
   it('takes cross-check findings into its end', () => {
     expect(() => { createPerson().finish(0, ['an approval nobody saw']) }).toThrow('an approval nobody saw')
   })
@@ -122,8 +131,8 @@ describe('the events channel', () => {
   })
 
   it('shows an approval by its tool and the reason the studio shows, and a question by its text', () => {
-    expect(askOfWaterfall('approval/request', { toolName: 'bash', reason: 'raw', displayReason: 'shown' })).toEqual({ kind: 'approval', text: 'bash: shown' })
-    expect(askOfWaterfall('approval/request', { toolName: 'bash', reason: 'raw' })).toEqual({ kind: 'approval', text: 'bash: raw' })
+    expect(askOfWaterfall('approval/request', { toolName: 'bash', reason: 'raw', displayReason: 'shown' })).toEqual({ kind: 'approval', text: 'bash: shown', tool: 'bash' })
+    expect(askOfWaterfall('approval/request', { toolName: 'bash', reason: 'raw' })).toEqual({ kind: 'approval', text: 'bash: raw', tool: 'bash' })
     expect(askOfWaterfall('user-questions/request', { questions: [{ id: 'q1', question: 'Which colour?' }, { id: 'q2', question: 'How many?' }] })).toEqual({ kind: 'question', text: 'Which colour?\nHow many?' })
     expect(askOfWaterfall('other/request', {})).toBeUndefined()
   })
@@ -167,6 +176,18 @@ describe('the events channel', () => {
     expect(sent[0]?.outcome).toMatchObject({ kind: 'rejected' })
   })
 
+  it('fails the person when the stream ends before the person closes it', async () => {
+    async function* stream(): AsyncGenerator<unknown> {
+      yield { type: 'ready', clientId: 'c1' }
+    }
+    const dropped = createPerson()
+    await pumpEvents(stream(), async () => {}, dropped, () => false)
+    expect(String(dropped.signal.reason)).toContain('the $events stream ended while the scenario ran')
+    const closed = createPerson()
+    await pumpEvents(stream(), async () => {}, closed, () => true)
+    expect(closed.signal.aborted).toBe(false)
+  })
+
   it('refuses a stream that does not open with ready, and fails the person when an answer is refused', async () => {
     async function* stream(): AsyncGenerator<unknown> {
       yield approvalFrame('e1', 'bash', 'r')
@@ -206,8 +227,8 @@ describe('the session-log cross-check', () => {
   it('names each approval in the logs the person did not count, pairing them by tool', () => {
     const home = folder()
     log(home, '--p--', 's1', 'session.jsonl', [asked(1, 'bash', 'make'), asked(2, 'bash', 'test'), asked(3, 'external-agent', 'run')])
-    expect(uncountedApprovals(home, [{ kind: 'approval', text: 'bash: shown make' }, { kind: 'approval', text: 'bash: shown test' }, { kind: 'approval', text: 'external-agent: run' }])).toEqual([])
-    const left = uncountedApprovals(home, [{ kind: 'approval', text: 'bash: shown make' }, { kind: 'terminal', text: 'bash: no' }])
+    expect(uncountedApprovals(home, [{ kind: 'approval', text: 'bash: shown make', tool: 'bash' }, { kind: 'approval', text: 'bash: shown test', tool: 'bash' }, { kind: 'approval', text: 'external-agent: run', tool: 'external-agent' }])).toEqual([])
+    const left = uncountedApprovals(home, [{ kind: 'approval', text: 'bash: shown make', tool: 'bash' }, { kind: 'terminal', text: 'bash: no' }])
     expect(left).toHaveLength(2)
     expect(left[0]).toContain('approval "bash: test"')
     expect(left[1]).toContain('approval "external-agent: run"')
@@ -215,8 +236,18 @@ describe('the session-log cross-check', () => {
     expect(uncountedApprovals(folder(), [])).toEqual([])
   })
 
+  it('pairs a tool whose name holds a colon, and leaves out the records from before the scenario', () => {
+    const home = folder()
+    log(home, '--p--', 's1', 'session.jsonl', [asked(1, 'mcp:files', 'read')])
+    const baseline = logBaseline(home)
+    expect(uncountedApprovals(home, [], baseline)).toEqual([])
+    log(home, '--p--', 's1', 'session.jsonl', [asked(1, 'mcp:files', 'read'), asked(2, 'mcp:files', 'write')])
+    expect(uncountedApprovals(home, [{ kind: 'approval', text: 'mcp:files: write', tool: 'mcp:files' }], baseline)).toEqual([])
+    expect(uncountedApprovals(home, [], baseline)).toEqual([expect.stringContaining('approval "mcp:files: write"')])
+  })
+
   it('names a counted approval no log records, so logs read from the wrong place fail the check', () => {
-    const left = uncountedApprovals(folder(), [{ kind: 'approval', text: 'bash: make' }, { kind: 'approval', text: 'bash: test' }])
+    const left = uncountedApprovals(folder(), [{ kind: 'approval', text: 'bash: make', tool: 'bash' }, { kind: 'approval', text: 'bash: test', tool: 'bash' }])
     expect(left).toEqual([expect.stringContaining('2 approval(s) of bash the person answered that no session log under')])
   })
 })
@@ -258,7 +289,9 @@ describe('the terminal channel', () => {
 
 describe('the card channel', () => {
   const devices = { pending: [{ requestId: 'd1', label: 'Phone', platform: 'ios', address: '192.0.2.10', createdAt: 1, expiresAt: 2 }] }
-  const servers = { servers: [{ serverName: 'files', reviewId: 'v1', command: '/usr/bin/mcp-files' }], accepted: [] }
+  const servers = { servers: [{ serverName: 'files', reviewId: 'v1', command: '/usr/bin/mcp-files', state: 'waiting' }, { serverName: 'old', reviewId: 'v0', command: '/usr/bin/mcp-old', state: 'declined' }], accepted: [] }
+  const elevations = { pending: [{ requestId: 'e1', deviceId: 'dev-1', listener: 'l1', sessionId: 's', requestedAt: 1, expiresAt: 2 }], running: [] }
+  const routes = (route: string): unknown => route === CARD_ROUTES.devicesPending ? devices : route === CARD_ROUTES.elevationPending ? elevations : servers
 
   it('reads the device and MCP cards, and the call each decision makes', () => {
     const [device] = deviceCards(devices)
@@ -269,24 +302,56 @@ describe('the card channel', () => {
     expect(server?.ask).toEqual({ kind: 'mcp-consent', text: 'files: /usr/bin/mcp-files' })
     expect(server?.answer({ kind: 'allow' })).toEqual({ route: CARD_ROUTES.mcpAccept, body: { serverName: 'files', reviewId: 'v1', confirmed: true } })
     expect(server?.answer({ kind: 'deny' })).toEqual({ route: CARD_ROUTES.mcpDecline, body: { serverName: 'files', reviewId: 'v1' } })
+    expect(mcpCards(servers).map(card => card.id), 'a declined review waits on no one').toEqual(['mcp:v1'])
+    const [elevation] = elevationCards(elevations)
+    expect(elevation?.ask).toEqual({ kind: 'device', text: 'unlock for device dev-1' })
+    expect(elevation?.answer({ kind: 'answer', value: '87654321' })).toEqual({ route: CARD_ROUTES.elevationApprove, body: { requestId: 'e1', typedCode: '87654321' } })
+    expect(elevation?.answer({ kind: 'deny' })).toEqual({ route: CARD_ROUTES.elevationRevoke, body: { id: 'e1' } })
     expect(deviceCards({})).toEqual([])
     expect(mcpCards({ servers: [{ serverName: 'x' }] })).toEqual([])
+  })
+
+  it('fails the scenario when a card that takes a code is given allow(), and declines it', async () => {
+    const posted: string[] = []
+    const person = createPerson()
+    person.expect('device', /^Phone/u).allow()
+    person.expect('device', /^unlock/u).answer('87654321')
+    person.expect('mcp-consent', /^files: /u).allow()
+    await pollCards({ get: async route => routes(route), post: async route => { posted.push(route) } }, person, new Set())
+    expect(String(person.signal.reason)).toContain('a device is approved with the code it shows')
+    expect(posted).toEqual([CARD_ROUTES.devicesCancel, CARD_ROUTES.elevationApprove, CARD_ROUTES.mcpAccept])
+  })
+
+  it('reads the cards once more when stopped, so a card that came after the last read is asked', async () => {
+    let reads = 0
+    const person = createPerson()
+    person.expect('mcp-consent', /^files: /u).allow()
+    const stop = watchCards({ get: async route => {
+      if (route === CARD_ROUTES.mcpPending) reads += 1
+      return route === CARD_ROUTES.mcpPending && reads > 1 ? servers : {}
+    }, post: async () => {} }, person, 60_000)
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(person.asks).toHaveLength(0)
+    await stop()
+    expect(person.asks).toHaveLength(1)
+    person.finish(1)
   })
 
   it('asks each card once however often it is read', async () => {
     const posted: { route: string; body: unknown }[] = []
     const transport: CardTransport = {
-      get: async route => route === CARD_ROUTES.devicesPending ? devices : servers,
+      get: async route => routes(route),
       post: async (route, body) => { posted.push({ route, body }) },
     }
     const person = createPerson()
     person.expect('device', /^Phone/u).answer('12345678')
+    person.expect('device', /^unlock/u).deny()
     person.expect('mcp-consent', /^files: /u).deny()
     const asked = new Set<string>()
     await pollCards(transport, person, asked)
     await pollCards(transport, person, asked)
-    expect(posted.map(call => call.route)).toEqual([CARD_ROUTES.devicesApprove, CARD_ROUTES.mcpDecline])
-    person.finish(2)
+    expect(posted.map(call => call.route)).toEqual([CARD_ROUTES.devicesApprove, CARD_ROUTES.elevationRevoke, CARD_ROUTES.mcpDecline])
+    person.finish(3)
   })
 })
 
@@ -305,10 +370,26 @@ describe('the seams', () => {
     writeFileSync(join(root, 'delorun/packages/plugin-new/tests/index.spec.ts'), "await ctx.approval.request({ agent, toolName: 'new' })\n")
     expect(unreadSeams(findSeams(root, SEAM_RULES)).unread).toEqual(['delorun/packages/plugin-new/src/index.ts (approval-service)'])
     const found = new Set(findSeams(ROOT).map(seam => seam.file))
-    for (const file of ['packages/interaction/tool-ask-user/src/index.ts', 'delorun/packages/home-auth/src/reach-routes.ts', 'delorun/packages/plugin-agent-seats/src/relay/relay.ts', 'delorun/packages/plugin-permission-defaults/src/abstract-socket-consent.ts', 'delorun/apps/cli/src/devices/command.ts', 'delorun/apps/cli/src/import/index.ts']) {
+    for (const file of ['delorun/apps/cli/src/mcp/command.ts', 'delorun/apps/cli/src/logs/command.ts', 'delorun/apps/npm-launcher/src/repair.ts', 'delorun/packages/home-auth/src/elevation-routes.ts', 'packages/interaction/tool-ask-user/src/index.ts', 'delorun/packages/home-auth/src/reach-routes.ts', 'delorun/packages/plugin-agent-seats/src/relay/relay.ts', 'delorun/packages/plugin-permission-defaults/src/abstract-socket-consent.ts', 'delorun/apps/cli/src/devices/command.ts', 'delorun/apps/cli/src/import/index.ts']) {
       expect(found, file).toContain(file)
     }
     expect(SEAMS['delorun/apps/cli/src/setup/prompts.ts']).toEqual({ notCounted: 'the onboarding form' })
+  })
+
+  it('reads the card routes the source declares', () => {
+    const declared = (file: string, key: string): string => {
+      const found = new RegExp(`\\b${key}: '([^']+)'`, 'u').exec(readFileSync(join(ROOT, file), 'utf8'))
+      if (found === null) throw new Error(`${file} declares no ${key} route`)
+      return found[1]!
+    }
+    expect(CARD_ROUTES.devicesPending).toBe(declared('delorun/packages/bundle-local/src/client/devices-api.ts', 'pending'))
+    expect(CARD_ROUTES.devicesApprove).toBe(declared('delorun/packages/bundle-local/src/client/devices-api.ts', 'approve'))
+    expect(CARD_ROUTES.elevationPending).toBe(declared('delorun/packages/home-auth/src/elevation-routes.ts', 'pending'))
+    expect(CARD_ROUTES.elevationApprove).toBe(declared('delorun/packages/home-auth/src/elevation-routes.ts', 'approve'))
+    expect(CARD_ROUTES.elevationRevoke).toBe(declared('delorun/packages/home-auth/src/elevation-routes.ts', 'revoke'))
+    expect(CARD_ROUTES.mcpPending).toBe(declared('delorun/packages/plugin-mcp-consent/src/wire.ts', 'pending'))
+    expect(CARD_ROUTES.mcpAccept).toBe(declared('delorun/packages/plugin-mcp-consent/src/wire.ts', 'accept'))
+    expect(CARD_ROUTES.mcpDecline).toBe(declared('delorun/packages/plugin-mcp-consent/src/wire.ts', 'decline'))
   })
 
   it('reads every waterfall the Gateway forwards to a studio', () => {
