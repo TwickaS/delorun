@@ -48,13 +48,15 @@ const LATER: Readonly<Record<string, string>> = {
  * @throws {ShakeUsageError} on an unknown or misused option.
  */
 export function parseShakeArgs(argv: readonly string[]): ShakeCommandLine {
+  // `pnpm run shake -- <options>` passes the separator through.
+  const args = argv[0] === '--' ? argv.slice(1) : argv
   for (const [name, when] of Object.entries(LATER)) {
-    if (argv.some(arg => arg === `--${name}` || arg.startsWith(`--${name}=`))) throw new ShakeUsageError(`--${name} is not built yet; it comes with ${when}`)
+    if (args.some(arg => arg === `--${name}` || arg.startsWith(`--${name}=`))) throw new ShakeUsageError(`--${name} is not built yet; it comes with ${when}`)
   }
   let values
   try {
     ({ values } = parseArgs({
-      args: [...argv],
+      args: [...args],
       options: {
         set: { type: 'string', multiple: true },
         closure: { type: 'string' },
@@ -71,6 +73,7 @@ export function parseShakeArgs(argv: readonly string[]): ShakeCommandLine {
   }
   const sets = (values.set ?? ['pr']).flatMap(value => value.split(',')).map(value => value.trim()).filter(value => value !== '')
   if (sets.length === 0) throw new ShakeUsageError('--set names nothing')
+  if (values.report === '') throw new ShakeUsageError('--report names no file')
   return { sets, ...values.closure === undefined ? {} : { closure: values.closure }, keep: values.keep, ...values.report === undefined ? {} : { report: values.report }, list: values.list, prepare: values.prepare }
 }
 
