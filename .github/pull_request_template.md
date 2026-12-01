@@ -10,7 +10,7 @@
 
 ## Scope
 
-<!-- What it leaves alone. If a file outside delorun/ changes, name the Delorun feature the change serves. -->
+<!-- What it leaves alone. If a file outside delorun/ changes, say why and name the Delorun feature the change serves, so maintainers can record why Delorun differs from upstream there. -->
 
 ## Verification
 
