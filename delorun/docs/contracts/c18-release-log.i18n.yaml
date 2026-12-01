@@ -12,8 +12,8 @@
   en: 35bf8d2da2c2605d
   zh: c5cc4bbd3bcf89fb
 /c18-release-log-and-witness/status:
-  en: b25a9d3043ba907d
-  zh: 898f0e9784832e8c
+  en: 0469598d1c7a1e18
+  zh: 31f18893410f3e3e
 /c18-release-log-and-witness/contents:
   en: e3882b3f552e7ab7
   zh: 5599def4d6f40b7c
@@ -36,11 +36,11 @@
   en: 6b69ed4301247b68
   zh: 8352c08e63fe718a
 /c18-release-log-and-witness/behaviour-per-client:
-  en: a59cb893f463e21b
-  zh: 8339c36393299747
+  en: 0cf2e583bc5d63b7
+  zh: 9c460f2fe4997641
 /c18-release-log-and-witness/values-and-limits:
-  en: 1f7a6573040ea4c4
-  zh: 10fab7b1bb2d349f
+  en: 9d8122b7839dc387
+  zh: 29c8e2437eadde23
 /c18-release-log-and-witness/consumers:
   en: 7b9eebe74740b058
   zh: 3a3d98e0f5e52787
@@ -54,8 +54,8 @@
   en: 75b9b8ec5498bd7c
   zh: d7201bb2c63b1094
 /c18-release-log-and-witness/security/denial-tests:
-  en: 99817f935158bfb5
-  zh: c9caec8c4619c435
+  en: b6cac2227be9dbac
+  zh: 08c4394eecd4cf17
 /c18-release-log-and-witness/security/what-this-does-not-prove:
   en: 7dea7b8a180eb506
   zh: 8062ac85f26eb3ca
