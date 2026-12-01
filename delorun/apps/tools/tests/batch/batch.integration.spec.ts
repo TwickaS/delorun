@@ -234,6 +234,23 @@ describe('attribution', () => {
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: other\nfeat: app\nchore: the trunk\n')
   })
 
+  it('runs a failing web e2e spec by path on a candidate whose changes no longer select it, as batch 4\'s trials did not', { timeout: TIMEOUT }, () => {
+    const sandbox = makeSandbox()
+    sandbox.lane('lane/app', [{ files: { [A]: 'a2\n' }, message: 'feat: app' }])
+    sandbox.lane('lane/other', [{ files: { [B]: 'b2\n' }, message: 'feat: other' }])
+    sandbox.lane('lane/scan', [{ files: { 'tools/canaries.ts': 'canary\n' }, message: 'feat: scan' }])
+    // The web lane selects its specs from the changes, here app a's, or runs the specs a run names; by name alone it
+    // declines its whole inventory. A trial without lane/app must name the failing spec, or it would pass without
+    // running it (batch 4) or be declined.
+    const spec = 'apps/web/tests/official-subagent-bundle.e2e.ts'
+    const web: Rule = { check: 'tests:web-changed', scope: ['delorun/apps/a/', spec], declinedWhole: 'the whole inventory is above the cap', fails: read => read('tools/canaries.ts') !== undefined, log: ' FAIL  apps/web/tests/official-subagent-bundle.e2e.ts > web snapshot: Official native subagent bundle\n' }
+    const { code, fake } = runIn(sandbox, start(['lane/app', 'lane/other', 'lane/scan']), [passing, web])
+    expect(code).toBe(0)
+    expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:web-changed (removal-fixes)')
+    expect(fake.runs).toContainEqual(['--only', 'tests:web-changed', '--tier', 'merge', '--no-cache', join(sandbox.root, spec)])
+    expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: other\nfeat: app\nchore: the trunk\n')
+  })
+
   it('runs a failing check by name on a candidate whose changes no longer select it, so the lane that alone selects it is found', { timeout: TIMEOUT }, () => {
     const sandbox = makeSandbox()
     sandbox.lane('lane/app', [{ files: { [A]: 'broken\n' }, message: 'feat: app' }])
