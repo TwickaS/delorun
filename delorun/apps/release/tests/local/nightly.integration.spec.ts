@@ -14,7 +14,7 @@
  */
 import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { builderNeedles, currentBuilder } from '@delorun/release-formats/gate/home-paths'
@@ -26,7 +26,7 @@ import { Downloader, isInstallError, LauncherChannel, readChannelRecord } from '
 import { buildLauncher } from '../../../npm-launcher/src/build.ts'
 import { channelPlan } from '../../../npm-launcher/src/platform.ts'
 import { ROOTS_DIRECTORY } from '../../../npm-launcher/src/root.ts'
-import { cutNightly, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, type NightlyDeps } from '../../scripts/cut-nightly.ts'
+import { cutNightly, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, parseReverifyArgs, readUnverified, reverifyNightly, unverifiedPath, type NightlyDeps } from '../../scripts/cut-nightly.ts'
 import { verifyChannel, type RunResult } from '../../scripts/cut-rc.ts'
 import { rootFile } from '../sign/fixture.ts'
 import { REPO, scratch } from '../support.ts'
@@ -172,6 +172,16 @@ interface Finished {
 }
 
 /**
+ * The versions a channel folder holds.
+ * @param channel - the channel folder.
+ * @returns them, without the leading `v`, in name order.
+ */
+function released(channel: string): string[] {
+  const directory = join(channel, 'releases', 'download')
+  return existsSync(directory) ? readdirSync(directory).map(name => name.slice(1)).sort() : []
+}
+
+/**
  * Run a built launcher's `bin` with Node, in an environment that holds only a path and the Delorun home, without
  * blocking this process, because the servers the launcher talks to run in it.
  * @param launcher - the staged launcher package.
@@ -291,13 +301,63 @@ describe('cutting nightlies', () => {
     expect(verifyChannel(channel, '1.0.0-nightly.1', now())).toMatchObject({ release: '1.0.0-nightly.1', others: [] })
   }, 120_000)
 
-  it('fails its own verification when the manifest does not sign the notes given, or the nightly before is gone', async (test) => {
+  it('fails its own verification when the manifest does not sign the notes given, records the nightly as not verified, and cuts no later one', async (test) => {
     const { channel, directory, lines, cut } = await cutter(test)
+    const state = join(directory, 'keys', 'state.json')
     expect(await cut('1.0.0-nightly.1', { notes: NOTES, afterSign: () => writeFileSync(join(directory, 'notes-1.0.0-nightly.1.txt'), 'Other notes.\n') })).toBe(1)
     expect(lines.join('\n')).toContain('the manifest does not sign the notes this nightly was given, and nothing else; 1.0.0-nightly.1 is already in the channel folder')
-    expect(await cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n', afterSign: () => rmSync(join(channel, 'releases', 'download', 'v1.0.0-nightly.1'), { recursive: true }) })).toBe(1)
-    expect(lines.join('\n')).toContain('1.0.0-nightly.1 is no longer in the channel')
+    expect(readUnverified(state)).toMatchObject({ version: '1.0.0-nightly.1', notesSha256: createHash('sha256').update('Other notes.\n').digest('hex') })
+    // The channel serves .1, so the next cut would find it the latest and pass over it: it stops before its first step.
+    lines.length = 0
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n' })).toBe(1)
+    expect(lines[0]).toMatch(/^cut-nightly: stopped before the first step: 1\.0\.0-nightly\.1 at [0-9a-f]{40} is in the channel, but its verify step did not pass/u)
+    expect(lines[1]).toContain(`cut-nightly.ts --reverify --version 1.0.0-nightly.1 --channel ${channel} --state ${state} --root ${join(directory, 'keys', '1.root.json')}`)
+    expect(released(channel)).toEqual(['1.0.0-nightly.1'])
+    // Its verify step run again fails the same way, and the record stays.
+    const said: string[] = []
+    const reverify = parseReverifyArgs(['--reverify', '--version', '1.0.0-nightly.1', '--channel', channel, '--state', state, '--root', join(directory, 'keys', '1.root.json')])
+    expect(reverifyNightly(reverify, { say: line => said.push(line), now: () => Date.now() })).toBe(1)
+    expect(said[0]).toBe('cut-nightly: stopped: the manifest does not sign the notes this nightly was given, and nothing else; 1.0.0-nightly.1 stays recorded as not verified')
+    expect(existsSync(unverifiedPath(state))).toBe(true)
   }, 120_000)
+
+  it('records the nightly as not verified when its notes no longer read once it is signed, and cuts no later one', async (test) => {
+    const { directory, lines, cut } = await cutter(test)
+    const state = join(directory, 'keys', 'state.json')
+    expect(await cut('1.0.0-nightly.1', { notes: NOTES, afterSign: () => rmSync(join(directory, 'notes-1.0.0-nightly.1.txt')) })).toBe(1)
+    expect(lines.join('\n')).toContain(`notes-1.0.0-nightly.1.txt no longer reads (ENOENT`)
+    expect(lines.join('\n')).toContain(`1.0.0-nightly.1 is already in the channel folder, recorded as not verified in ${unverifiedPath(state)}`)
+    expect(readUnverified(state)).toMatchObject({ version: '1.0.0-nightly.1', notesSha256: null })
+    lines.length = 0
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n' })).toBe(1)
+    expect(lines[0]).toMatch(/^cut-nightly: stopped before the first step: 1\.0\.0-nightly\.1 at [0-9a-f]{40} is in the channel, but its verify step did not pass/u)
+  }, 120_000)
+
+  it('records a nightly whose verify step found the nightly before it gone, and --reverify removes the record once the channel is whole again', async (test) => {
+    const { channel, directory, lines, cut } = await cutter(test)
+    const state = join(directory, 'keys', 'state.json')
+    const first = join(channel, 'releases', 'download', 'v1.0.0-nightly.1')
+    const kept = join(directory, 'nightly-1-kept')
+    expect(await cut('1.0.0-nightly.1'), lines.join('\n')).toBe(0)
+    expect(existsSync(unverifiedPath(state))).toBe(false)
+    expect(await cut('1.0.0-nightly.2', { entry: '\n// nightly 2\n', afterSign: () => renameSync(first, kept) })).toBe(1)
+    expect(lines.join('\n')).toContain('1.0.0-nightly.1 is no longer in the channel; 1.0.0-nightly.2 is already in the channel folder, recorded as not verified')
+    expect(readUnverified(state)).toMatchObject({ version: '1.0.0-nightly.2', notesSha256: null })
+    const said: string[] = []
+    const reverify = (version: string): number => reverifyNightly(parseReverifyArgs(['--reverify', '--version', version, '--channel', channel, '--state', state, '--root', join(directory, 'keys', '1.root.json')]), { say: line => said.push(line), now: () => Date.now() })
+    expect(reverify('1.0.0-nightly.1')).toBe(1)
+    expect(said.at(-2)).toBe(`cut-nightly: stopped: ${unverifiedPath(state)} records 1.0.0-nightly.2, not 1.0.0-nightly.1`)
+    expect(reverify('1.0.0-nightly.2')).toBe(1)
+    expect(said.at(-2)).toBe('cut-nightly: stopped: 1.0.0-nightly.1 is no longer in the channel; 1.0.0-nightly.2 stays recorded as not verified')
+    renameSync(kept, first)
+    expect(reverify('1.0.0-nightly.2')).toBe(0)
+    expect(said.at(-1)).toMatch(/^cut-nightly: 1\.0\.0-nightly\.2 at [0-9a-f]{40} verified \(timestamp \d+; also in the channel: 1\.0\.0-nightly\.1\); .* removed$/u)
+    expect(readUnverified(state)).toBeUndefined()
+    expect(reverify('1.0.0-nightly.2')).toBe(1)
+    expect(said.at(-2)).toBe(`cut-nightly: stopped: no nightly is recorded as not verified beside ${state}`)
+    expect(await cut('1.0.0-nightly.3', { entry: '\n// nightly 3\n' }), lines.join('\n')).toBe(0)
+    expect(released(channel)).toEqual(['1.0.0-nightly.1', '1.0.0-nightly.2', '1.0.0-nightly.3'])
+  }, 180_000)
 
   it('refuses a number the timestamp still names after its release directory is gone', async (test) => {
     const { channel, lines, ran, cut } = await cutter(test)

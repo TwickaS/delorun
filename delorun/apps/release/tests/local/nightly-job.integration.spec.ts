@@ -14,14 +14,14 @@
  */
 import { execFile } from 'node:child_process'
 import { createHash, createPrivateKey } from 'node:crypto'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { builderNeedles, currentBuilder } from '@delorun/release-formats/gate/home-paths'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { readEnvelope } from '@delorun/release-formats/sign/schemas'
 import { createRecord } from '../../src/closure/build-root.ts'
-import { cutNightly, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, type NightlyDeps, type RefusedKey } from '../../scripts/cut-nightly.ts'
+import { clearUnverified, cutNightly, markUnverified, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, parseReverifyArgs, readUnverified, reverifyNightly, unverifiedPath, type NightlyDeps, type RefusedKey } from '../../scripts/cut-nightly.ts'
 import type { RunResult } from '../../scripts/cut-rc.ts'
 import { resignChannel } from '../../scripts/local-channel.ts'
 import { buildPhase, EXIT_INSTALL, HANDOFF_FILE, handoffText, NOTES_FILE, parseNightlyJobArgs, publishPhase, readHandoff, RESIGN_DUE_SECONDS, type BuildRequest, type Handoff, type JobDeps, type PublishRequest } from '../../scripts/nightly.ts'
@@ -73,6 +73,8 @@ interface PhaseOptions {
   readonly refusedKeys?: readonly RefusedKey[]
   /** The exit status a cut that published reports instead of 0, as a cut that published and then failed its verify step would. */
   readonly cutExit?: number
+  /** Runs once the cut's signing step put the nightly in the channel, before its verify step. */
+  readonly cutAfterSign?: () => void
 }
 
 /** A scratch nightly channel, a scripted `main`, and the two phases of the job over them. */
@@ -163,6 +165,8 @@ async function job(test: TestContext): Promise<Job> {
   }
 
   // The cut's own commands: git stood in, the closure build refused, and the signing and log probe run for real.
+  // The publish phase running now sets it from its options.
+  let cutAfterSign: (() => void) | undefined
   const cutRun = (command: string, args: readonly string[], logFile: string): Promise<RunResult> => new Promise((done) => {
     appendFileSync(logFile, `$ ${command} ${args.join(' ')}\n`)
     if (command === 'git') {
@@ -177,6 +181,7 @@ async function job(test: TestContext): Promise<Job> {
     const signing = args[0]!.endsWith('local-release.ts') && FIXTURE_NAMES_BUILDER ? [...args, '--allow-builder-paths'] : args
     execFile(command, [...signing], { cwd: REPO, env: { ...process.env, CI: '' } }, (error, stdout, stderr) => {
       appendFileSync(logFile, stdout + stderr)
+      if (error === null && args[0]!.endsWith('local-release.ts')) cutAfterSign?.()
       done({ status: error === null ? 0 : typeof error.code === 'number' ? error.code : null, stdout })
     })
   })
@@ -264,6 +269,7 @@ async function job(test: TestContext): Promise<Job> {
       return buildPhase(request, deps('build', options.view ?? closed.view(), options.smoke ?? 0, options.later ?? 0))
     },
     publish: (options = {}) => {
+      cutAfterSign = options.cutAfterSign
       const request = parseNightlyJobArgs([
         'publish', '--handoff', handoff, '--channel', channel, '--root', root, '--keys', keys, '--state', join(keys, 'state.json'), '--work', publishWork, '--signer-dir', keys,
         '--log-submit', log.submit, '--log-checkpoint', log.checkpoint, '--log-tiles', log.tiles, '--log-poll-seconds', '0',
@@ -554,6 +560,8 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
       { what: 'the closure lacks a file the stamp lists', reason: 'delorun-1.0.0-nightly.2-linux-x64.tar.gz is missing', change: () => rmSync(archive), undo: () => writeFileSync(archive, archiveBytes) },
       { what: 'the closure holds a FIFO', reason: 'pipe is not a regular file; a hand-off holds regular files only', change: () => fifo(join(closure, 'pipe')), undo: () => rmSync(join(closure, 'pipe')) },
       { what: 'the stamp is gone', reason: `${stamp} cannot be opened (ENOENT)`, change: () => rmSync(stamp), undo: () => undefined },
+      { what: 'a nightly the channel serves did not pass its verify step', reason: `nightly publish: refused: 1.0.0-nightly.1 at ${first.sha} is in the channel, but its verify step did not pass`, change: () => markUnverified(join(run.keys, 'state.json'), { version: '1.0.0-nightly.1', commit: first.sha, notesSha256: null, at: '2026-12-01T00:00:00.000Z' }), undo: () => clearUnverified(join(run.keys, 'state.json')) },
+      { what: 'the record of a nightly not verified does not read', reason: `nightly publish: refused: the record of a nightly not yet verified, ${unverifiedPath(join(run.keys, 'state.json'))}, does not read`, change: () => writeFileSync(unverifiedPath(join(run.keys, 'state.json')), '{"schema":"delorun.nightly-unverified/1"}\n'), undo: () => clearUnverified(join(run.keys, 'state.json')) },
     ]
     for (const [index, entry] of cases.entries()) {
       await entry.change()
@@ -588,6 +596,53 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
       `nightly publish: the channel's latest nightly is no longer 1.0.0-nightly.1 at ${first.sha}, so this run re-signs nothing`,
     ])
     expect(run.resigned).toBe(0)
+  })
+
+  it('refuses, never reports nothing new, while the channel serves a nightly whose verify step did not pass, until it is verified again', async (test) => {
+    const run = await job(test)
+    const state = join(run.keys, 'state.json')
+    const roots = ['--root', join(run.keys, '1.root.json')]
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(await run.publish(), run.lines.join('\n')).toBe(0)
+    const second = commit(run.commits[1]!, 'docs: a clearer page (#301)', { files: ['docs/page.md'] })
+    run.history.push(second)
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    // The cut signs .2 into the channel, then its verify step finds .1 gone.
+    const first = join(run.channel, 'releases', 'download', 'v1.0.0-nightly.1')
+    const kept = join(run.keys, '..', 'nightly-1-kept')
+    expect(await run.publish({ cutAfterSign: () => renameSync(first, kept) })).toBe(1)
+    expect(run.lines.join('\n')).toContain('1.0.0-nightly.1 is no longer in the channel; 1.0.0-nightly.2 is already in the channel folder, recorded as not verified')
+    expect(readUnverified(state)).toMatchObject({ version: '1.0.0-nightly.2', commit: second.sha })
+    renameSync(kept, first)
+
+    // The channel's latest nightly is now the hand-off's commit, which once read as nothing new. The refusal goes on to
+    // the timestamp, as every refusal does; the case above shows it re-signs one that is due.
+    const ranBefore = run.ran.length
+    let linesBefore = run.lines.length
+    expect(await run.publish()).toBe(1)
+    expect(run.ran.slice(ranBefore)).toEqual([])
+    expect(run.lines.slice(linesBefore)).toEqual([
+      `nightly publish: refused: 1.0.0-nightly.2 at ${second.sha} is in the channel, but its verify step did not pass (it was signed at ${readUnverified(state)!.at}), so no later nightly is cut or reported as nothing new`,
+      `nightly publish: next: run its verify step again: tsx delorun/apps/release/scripts/cut-nightly.ts --reverify --version 1.0.0-nightly.2 --channel ${run.channel} --state ${state} ${roots.join(' ')}; while it fails, do not serve the channel, and inspect it and the log`,
+      expect.stringMatching(/^nightly publish: the timestamp is \d+\.\d h old, not yet due for re-signing/u),
+    ])
+    expect(run.resigned).toBe(0)
+    expect(released(run.channel)).toEqual(['1.0.0-nightly.1', '1.0.0-nightly.2'])
+
+    // A later commit's hand-off is refused the same way, and no cut runs.
+    run.history.push(commit(run.commits[2]!, 'fix: a smaller fix (#302)', { files: ['delorun/apps/cli/src/start.ts'] }))
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    linesBefore = run.lines.length
+    expect(await run.publish()).toBe(1)
+    expect(run.lines[linesBefore]).toMatch(/^nightly publish: refused: 1\.0\.0-nightly\.2 at [0-9a-f]{40} is in the channel, but its verify step did not pass/u)
+    expect(run.cutRan.filter(script => script === 'local-release.ts')).toHaveLength(2)
+
+    // Verified again, the record is gone, and the next publish cuts .3.
+    const said: string[] = []
+    expect(reverifyNightly(parseReverifyArgs(['--reverify', '--version', '1.0.0-nightly.2', '--channel', run.channel, '--state', state, ...roots]), { say: line => said.push(line), now: () => Date.now() }), said.join('\n')).toBe(0)
+    expect(existsSync(unverifiedPath(state))).toBe(false)
+    expect(await run.publish(), run.lines.join('\n')).toBe(0)
+    expect(released(run.channel)).toEqual(['1.0.0-nightly.1', '1.0.0-nightly.2', '1.0.0-nightly.3'])
   })
 
   it('refuses to re-sign with a refused key, and re-signs nothing', async (test) => {
