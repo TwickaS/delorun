@@ -88,6 +88,21 @@ describe('the model stub server', () => {
     expect(stub.unscripted).toBe(0)
   })
 
+  it('serves each keyed chat from its own script, and other turn requests from the shared one', async () => {
+    const stub = await startModelStub()
+    stubs.push(stub)
+    stub.script([{ kind: 'text', chunks: ['shared'] }])
+    stub.scriptFor('a', [{ kind: 'text', chunks: ['for a'] }])
+    stub.scriptFor('b', [{ kind: 'text', chunks: ['for b'] }])
+    const chat = (key: string) => ({ ...TURN, messages: [{ role: 'user', content: `Chat ${key}: go` }] })
+    expect((await post(stub, chat('b'))).text).toContain('"text":"for b"')
+    expect((await post(stub, TURN)).text).toContain('"text":"shared"')
+    expect((await post(stub, chat('a'))).text).toContain('"text":"for a"')
+    expect((await post(stub, chat('a'))).status).toBe(500)
+    expect(stub.exchanges.map(exchange => exchange.key)).toEqual(['b', undefined, 'a', 'a'])
+    expect(stub.unscripted).toBe(1)
+  })
+
   it('answers a turn request with no reply left with a 500 and counts it', async () => {
     const stub = await startModelStub()
     stubs.push(stub)

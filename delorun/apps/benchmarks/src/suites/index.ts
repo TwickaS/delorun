@@ -10,10 +10,11 @@ import { dataSuite } from './data/index.ts'
 import { installSuite } from './install/index.ts'
 import { pluginsSuite } from './plugins/index.ts'
 import { recoverySuite } from './recovery/index.ts'
+import { resumeSuite } from './resume/index.ts'
 import { startSuite } from './start/index.ts'
 import { studioSuite } from './studio/index.ts'
 import { turnSuite } from './turn/index.ts'
 import { updateSuite } from './update/index.ts'
 
 /** The suites. */
-export const SUITES: readonly Suite[] = [updateSuite, cliSuite, startSuite, installSuite, recoverySuite, dataSuite, pluginsSuite, turnSuite, studioSuite]
+export const SUITES: readonly Suite[] = [updateSuite, cliSuite, startSuite, installSuite, recoverySuite, dataSuite, pluginsSuite, turnSuite, studioSuite, resumeSuite]

@@ -42,6 +42,8 @@ export interface StubExchange {
   readonly reply: ScriptedReply | undefined
   /** The tool results the request carried, by tool call id. */
   readonly toolResults: readonly ToolResult[]
+  /** The key of the chat whose script served the request, when the request was keyed ({@link ModelStub.scriptFor}). */
+  readonly key?: string
 }
 
 /** One tool result a request carried back to the model. */
@@ -159,6 +161,11 @@ export interface ModelStub {
    * @param replies - the replies.
    */
   script(replies: readonly ScriptedReply[]): void
+  /**
+   * Queue one chat's replies, taken by the turn requests whose first message contains `Chat <key>:`, so chats that
+   * run at once each get their own script; other turn requests take {@link ModelStub.script}'s queue.
+   */
+  scriptFor(key: string, replies: readonly ScriptedReply[]): void
   /** The turn requests that found no reply left: each was answered with an HTTP 500. */
   readonly unscripted: number
   /**
@@ -190,6 +197,11 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
  */
 export async function startModelStub(): Promise<ModelStub> {
   const queue: ScriptedReply[] = []
+  const keyed = new Map<string, ScriptedReply[]>()
+  const keyOf = (body: unknown): string | undefined => {
+    const first = isRecord(body) && Array.isArray(body.messages) ? JSON.stringify(body.messages[0]) : ''
+    return [...keyed.keys()].find(key => first.includes(`Chat ${key}:`))
+  }
   const exchanges: StubExchange[] = []
   let unscripted = 0
   const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
@@ -201,8 +213,9 @@ export async function startModelStub(): Promise<ModelStub> {
     }
     const body = await readBody(request)
     const turn = isTurnRequest(body)
-    const reply = turn ? queue.shift() : { kind: 'text', chunks: [SIDE_TEXT] } as const
-    const exchange: StubExchange = { turn, arrivedAt, firstTextAt: undefined, endedAt: undefined, reply: turn ? reply : undefined, toolResults: toolResultsOf(body) }
+    const key = turn ? keyOf(body) : undefined
+    const reply = turn ? (key === undefined ? queue : keyed.get(key)!).shift() : { kind: 'text', chunks: [SIDE_TEXT] } as const
+    const exchange: StubExchange = { turn, arrivedAt, firstTextAt: undefined, endedAt: undefined, reply: turn ? reply : undefined, toolResults: toolResultsOf(body), ...key === undefined ? {} : { key } }
     exchanges.push(exchange)
     if (reply === undefined) {
       unscripted++
@@ -212,6 +225,7 @@ export async function startModelStub(): Promise<ModelStub> {
     }
     response.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache' })
     for (const event of replyEvents(reply)) {
+      if (response.destroyed) break
       if (event.type === 'content_block_delta' && exchange.firstTextAt === undefined && reply.kind === 'text') exchange.firstTextAt = Date.now()
       response.write(sseFrame(event))
     }
@@ -230,6 +244,7 @@ export async function startModelStub(): Promise<ModelStub> {
     baseURL: `http://127.0.0.1:${String(port)}`,
     exchanges,
     script(replies) { queue.push(...replies) },
+    scriptFor(key, replies) { keyed.set(key, [...keyed.get(key) ?? [], ...replies]) },
     get unscripted() { return unscripted },
     close: () => new Promise<void>((resolve) => {
       server.close(() => { resolve() })
