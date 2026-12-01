@@ -6,6 +6,7 @@
  * @module @delorun/home-process/chat-gate
  */
 import { HomeProcessError } from './errors.ts'
+import type { SuspendedChat } from './restart.ts'
 import type { ChatGate } from './seams.ts'
 
 /** A {@link ChatGate} that counts registered chats. */
@@ -80,7 +81,7 @@ export class CountingChatGate implements ChatGate {
     })
   }
 
-  private suspender: { suspend: (signal: AbortSignal) => Promise<readonly string[]>, resume: (ids: readonly string[]) => Promise<void> } | undefined
+  private suspender: { suspend: (signal: AbortSignal) => Promise<readonly SuspendedChat[]>, resume: (ids: readonly string[]) => Promise<void> } | undefined
 
   /**
    * Attach the Host's turn suspender, which {@link suspendAll} and {@link resumeSuspended} use; without one, a
@@ -88,13 +89,13 @@ export class CountingChatGate implements ChatGate {
    * @param suspender - pauses turns at safe points, and continues them.
    * @returns the detach function.
    */
-  attachSuspender(suspender: { suspend: (signal: AbortSignal) => Promise<readonly string[]>, resume: (ids: readonly string[]) => Promise<void> }): () => void {
+  attachSuspender(suspender: { suspend: (signal: AbortSignal) => Promise<readonly SuspendedChat[]>, resume: (ids: readonly string[]) => Promise<void> }): () => void {
     this.suspender = suspender
     return () => { if (this.suspender === suspender) this.suspender = undefined }
   }
 
   /** @inheritdoc */
-  async suspendAll(signal: AbortSignal): Promise<readonly string[] | undefined> {
+  async suspendAll(signal: AbortSignal): Promise<readonly SuspendedChat[] | undefined> {
     return this.suspender?.suspend(signal)
   }
 

@@ -9,9 +9,22 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { HomeStatus } from '@delorun/contract-home-process'
 import { readHomeLock, runDirectory, writeProtectedFile } from '@delorun/home'
-import { afterEach, describe, expect, it } from 'vitest'
-import { journalPath, queryHomeStatus, sendHomeRequest, stashPath, suspendedChatsPath, writeJournal, type RestartSupport } from '../src/index.ts'
-import { FixtureStore, installFixture, killLockHolder, PROFILE, readPointer, startHome, tempHome, until, V0, V1, V2, type InProcessHome, type TempHome } from './support.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+/** Runs while the restart writes a file through `@delorun/home`, to land a cancel during the record's write. */
+const writing = vi.hoisted(() => ({ during: undefined as ((path: string) => void) | undefined }))
+vi.mock('@delorun/home', async (original) => {
+  const home = await original<typeof import('@delorun/home')>()
+  return {
+    ...home,
+    writeProtectedFile: async (...args: Parameters<typeof home.writeProtectedFile>) => {
+      writing.during?.(args[0])
+      return home.writeProtectedFile(...args)
+    },
+  }
+})
+import { journalPath, parseSuspendedChatsRecord, queryHomeStatus, sendHomeRequest, stashPath, suspendedChatsPath, writeJournal, type RestartSupport } from '../src/index.ts'
+import { FixtureStore, installFixture, killLockHolder, PROFILE, readPointer, startHome, tempHome, TOOK_OVER_MARKER, until, V0, V1, V2, type InProcessHome, type TempHome } from './support.ts'
 
 let temp: TempHome | undefined
 const homes: InProcessHome[] = []
@@ -101,24 +114,81 @@ describe('restart keeps previous and its runtime', TIMEOUT, () => {
   })
 })
 
+/** One suspended chat, as the Host's suspender reports it. */
+const CHAT = { id: 'chat-1', turn: 1, step: 1, lastSeq: 4 }
+
 describe('restart with resumeChats (L385)', TIMEOUT, () => {
-  it('suspends the running chats, records them for the next Host before it stops this one, and hands over', async () => {
+  it('suspends the running chats, records them bound to this restart before it stops this Host, and hands over', async () => {
     const home = await setUp()
     const running = await start(home)
+    const writer = readHomeLock(runDirectory(home, PROFILE))?.startId
     const end = running.hosts.latest.chats.begin(() => {})
     const resumed: (readonly string[])[] = []
     let recordAtSuspension: boolean | undefined
     running.hosts.latest.chats.attachSuspender({
-      suspend: () => { end(); recordAtSuspension = existsSync(suspendedChatsPath(home, PROFILE)); return Promise.resolve(['chat-1']) },
+      suspend: () => { end(); recordAtSuspension = existsSync(suspendedChatsPath(home, PROFILE)); return Promise.resolve([CHAT]) },
       resume: (ids) => { resumed.push(ids); return Promise.resolve() },
     })
 
+    const before = Date.now()
     const begun = await running.process.restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 60 })
     expect(await begun.done).toEqual({ outcome: 'restarted' })
 
     expect(recordAtSuspension).toBe(false)
-    expect(JSON.parse(readFileSync(suspendedChatsPath(home, PROFILE), 'utf8'))).toEqual(['chat-1'])
+    const record = parseSuspendedChatsRecord(readFileSync(suspendedChatsPath(home, PROFILE), 'utf8'))
+    // The successor took the lock under the start id the record names, and the record names this process as its writer.
+    expect(record).toMatchObject({ v: 1, writer, successor: readHomeLock(runDirectory(home, PROFILE))?.startId, version: V1, chats: [CHAT] })
+    expect(record.successor).not.toBe(writer)
+    expect(Date.parse(record.writtenAt)).toBeGreaterThanOrEqual(before - 1000)
     expect(resumed).toEqual([])
+    // The successor's Host heard that it took over, from which a real Host continues the chats.
+    await until(() => Promise.resolve(existsSync(join(home, TOOK_OVER_MARKER))), 10_000, 'the successor\'s Host to hear it took over')
+  })
+
+  it('leaves the record to this process\'s Host, which boots again, when the successor fails its health check', async () => {
+    const home = await setUp({ unhealthySuccessor: true })
+    const running = await start(home)
+    const writer = readHomeLock(runDirectory(home, PROFILE))?.startId
+    const end = running.hosts.latest.chats.begin(() => {})
+    running.hosts.latest.chats.attachSuspender({
+      suspend: () => { end(); return Promise.resolve([CHAT]) },
+      resume: () => Promise.reject(new Error('the stopped Host continues nothing')),
+    })
+
+    const begun = await running.process.restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 60 })
+    expect(await begun.done).toEqual({ outcome: 'kept', reason: 'health' })
+
+    // The Host booted again reads a record that names this process as its writer: the one a Host here continues.
+    expect(running.hosts.booted).toHaveLength(2)
+    // The failed successor never heard that it took over, so it continued nothing.
+    expect(existsSync(join(home, TOOK_OVER_MARKER))).toBe(false)
+    expect(parseSuspendedChatsRecord(readFileSync(suspendedChatsPath(home, PROFILE), 'utf8'))).toMatchObject({ writer, chats: [CHAT] })
+    expect(readHomeLock(runDirectory(home, PROFILE))?.startId).toBe(writer)
+  })
+
+  it('removes the record and continues the chats here when a cancel lands while the record is written', async () => {
+    const home = await setUp()
+    const running = await start(home)
+    const end = running.hosts.latest.chats.begin(() => {})
+    const resumed: (readonly string[])[] = []
+    running.hosts.latest.chats.attachSuspender({
+      suspend: () => { end(); return Promise.resolve([CHAT]) },
+      resume: (ids) => { resumed.push(ids); return Promise.resolve() },
+    })
+    let cancelled: Promise<boolean> | undefined
+    writing.during = (path) => { if (path === suspendedChatsPath(home, PROFILE)) cancelled ??= running.process.restart.cancel() }
+    try {
+      const begun = await running.process.restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 60 })
+      expect(await begun.done).toEqual({ outcome: 'cancelled' })
+    } finally {
+      writing.during = undefined
+    }
+
+    expect(await cancelled).toBe(true)
+    expect(resumed).toEqual([[CHAT.id]])
+    expect(existsSync(suspendedChatsPath(home, PROFILE))).toBe(false)
+    expect(running.hosts.booted).toHaveLength(1)
+    expect(await status(home)).toMatchObject({ state: 'running' })
   })
 
   it('continues the suspended chats in this Host, with no record left, when the wait ends at its bound', async () => {
@@ -129,7 +199,7 @@ describe('restart with resumeChats (L385)', TIMEOUT, () => {
     const helper = running.hosts.latest.chats.begin(() => {})
     const resumed: (readonly string[])[] = []
     running.hosts.latest.chats.attachSuspender({
-      suspend: () => { chat(); return Promise.resolve(['chat-1']) },
+      suspend: () => { chat(); return Promise.resolve([CHAT]) },
       resume: (ids) => { resumed.push(ids); return Promise.resolve() },
     })
 

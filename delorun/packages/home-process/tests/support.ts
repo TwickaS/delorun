@@ -65,6 +65,8 @@ export const V0 = brandString<RuntimeVersion>('0.9.0')
 
 /** How a fixture version's Host behaves, from `runtimes/<version>/fixture.json`. */
 export interface FixtureBehaviour {
+  /** A file its Host writes when the home process tells it that it took over; set in a successor. */
+  readonly tookOverMarker?: string
   /** Whether its studio listener answers the health request. */
   readonly healthy: boolean
   /** The plugins it disables at boot. */
@@ -148,6 +150,9 @@ export function installFixture(home: string, version: RuntimeVersion, behaviour:
  * @param version - the version.
  * @returns the behaviour.
  */
+/** The file, under the home, a successor's fixture Host writes once its home process took over. */
+export const TOOK_OVER_MARKER = 'fixture-took-over'
+
 export function behaviourOf(home: string, version: RuntimeVersion): FixtureBehaviour {
   return JSON.parse(readFileSync(join(home, 'runtimes', version, 'fixture.json'), 'utf8')) as FixtureBehaviour
 }
@@ -498,6 +503,10 @@ export class FixtureHost implements RunningHost {
     this.stops.push('suspend')
     await this.behaviour.suspend?.()
     this.closed = true
+  }
+
+  tookOver(): void {
+    if (this.behaviour.tookOverMarker !== undefined) writeFileSync(this.behaviour.tookOverMarker, 'took over')
   }
 }
 

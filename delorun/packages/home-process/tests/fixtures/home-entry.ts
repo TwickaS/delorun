@@ -4,11 +4,12 @@
  * `fixture.json` says, its chats are a counting gate nobody feeds, and it logs to the profile's `home-<profile>`
  * surface. Arguments: `<mode> <home> <profile> <version>`; nothing secret is among them.
  */
+import { join } from 'node:path'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { RuntimeVersion } from '@delorun/contract-home-layout'
 import { newStartId } from '@delorun/home'
 import { HomeProcess, listenProcessSignals, openHandoverPipe, openHomeLog, updateChannelProbe, type HomeProcessOptions } from '../../src/index.ts'
-import { behaviourOf, FixtureCopies, type FixtureBehaviour, FixtureHarness, FixtureHostRunner, FixtureSnapshots, FixtureStore } from '../support.ts'
+import { behaviourOf, TOOK_OVER_MARKER, FixtureCopies, type FixtureBehaviour, FixtureHarness, FixtureHostRunner, FixtureSnapshots, FixtureStore } from '../support.ts'
 
 const [mode, home = '', profile = '', versionText = ''] = process.argv.slice(2)
 const version = brandString<RuntimeVersion>(versionText)
@@ -21,7 +22,7 @@ const version = brandString<RuntimeVersion>(versionText)
  */
 function successorBehaviour(behaviour: FixtureBehaviour): FixtureBehaviour {
   if (mode !== 'successor') return behaviour
-  return { ...behaviour, ...behaviour.unhealthySuccessor === true ? { healthy: false } : {}, ...behaviour.successorDisabled === undefined ? {} : { disabled: behaviour.successorDisabled } }
+  return { ...behaviour, tookOverMarker: join(home, TOOK_OVER_MARKER), ...behaviour.unhealthySuccessor === true ? { healthy: false } : {}, ...behaviour.successorDisabled === undefined ? {} : { disabled: behaviour.successorDisabled } }
 }
 
 /**
