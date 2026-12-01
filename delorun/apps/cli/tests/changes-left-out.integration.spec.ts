@@ -6,13 +6,14 @@
  */
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RunProfileOptions } from '@deepseek-ai/dsh/profile-boot'
 import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+import { runDirectory } from '@delorun/home'
 import { resolveSurface } from '@delorun/logs'
 import { setPatchRow, studioRow } from '@delorun/setup-apply'
 import { activeDirectory, applyChange, attestTerminal, enforceApprovedContent, listChanges, readChangeLog, setProtection, type ChangeEntry } from '@delorun/changes'
@@ -334,6 +335,38 @@ describe('a start whose process ended while its Host loaded (#276, stage 1 break
     expect(await startForeground(request(), plain.dependencies)).toBeUndefined()
     expect(plain.runs.boots).toEqual([{ exits: 'export default "two"\n' }])
     expect(stderr.join('')).not.toContain('Delorun did not start with')
+  })
+
+  it('records no code when the CLI\'s last-resort handler ends the start for the runtime store\'s refusal, so the next start leaves nothing out', async () => {
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { exits } = await linkedPlugins('exits')
+    await applyEdit(exits!, new Date())
+    stderr.length = 0
+    // The real start's wiring: the handler that ends the process, the failure it remembers, the exit listener's check.
+    const ended = await startEndingWhileLoading('throw:store')
+    expect(ended.code).toBe(1)
+    const record = await readBootMarker(delorunHome, PROFILE)
+    expect(record).toMatchObject({ pid: ended.pid })
+    expect(record).not.toHaveProperty('exit')
+    const plain = breakingDependencies(['exits'], () => false)
+    expect(await startForeground(request(), plain.dependencies)).toBeUndefined()
+    expect(plain.runs.boots).toEqual([{ exits: 'export default "two"\n' }])
+    expect(stderr.join('')).not.toContain('Delorun did not start with')
+  })
+
+  it('records the code when the last-resort handler ends the start for a full disk the real probe write does not find, so the next start leaves the change out', async () => {
+    expect(await main(['setup', '--yes'], context)).toBe(EXIT.ok)
+    const { exits } = await linkedPlugins('exits')
+    const change = await applyEdit(exits!, new Date())
+    stderr.length = 0
+    const ended = await startEndingWhileLoading('throw:disk')
+    expect(ended.code).toBe(1)
+    expect(await readBootMarker(delorunHome, PROFILE)).toMatchObject({ pid: ended.pid, exit: 1 })
+    expect(readdirSync(runDirectory(delorunHome, PROFILE)).filter(name => name.startsWith('.write-probe-'))).toEqual([])
+    const { dependencies, runs } = breakingDependencies(['exits'])
+    expect(await startForeground(request(), dependencies)).toBeUndefined()
+    expect(runs.boots).toEqual([{ exits: 'export default "one"\n' }])
+    expect(stderr.join('')).toContain(`Delorun did not start with your latest change to exits (${change.id}): Delorun ended with exit code 1 while it loaded its plugins.\n`)
   })
 
   it('names the start\'s own process while its Host loads, and is gone after a boot that succeeds, fails or is refused', async () => {

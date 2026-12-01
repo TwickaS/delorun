@@ -533,4 +533,21 @@ describe('a start the last-resort handler ended while its Host loaded (#266 with
     expect(await endedBy({ error: undefined }, true)).toEqual({ exit: 1, probes: 0 })
     expect(await endedBy(undefined, true)).toEqual({ exit: 1, probes: 0 })
   })
+
+  it('records the code for a refusal of the change\'s own plugin\'s row, as the failure path leaves the change out for it', async () => {
+    await profileWithAppliedChange()
+    const listeners: Array<(code: number) => void> = []
+    let fatal: { readonly error: unknown } | undefined
+    let probes = 0
+    const retry = startRetry({
+      home, profile: PROFILE, env: {}, successor: false, output, logger, onExit: (listener) => { listeners.push(listener) },
+      fatal: () => fatal, diskRefusesNow: () => { probes += 1; return true },
+    })
+    await retry.beforeBoot()
+    const refusal = await retry.checkRows([{ id: 'ENOSPC: no space left on device', name: 'plug/listen EADDRINUSE', disabled: false, state: 'failed' }]).then(() => undefined, (error: unknown) => error)
+    expect(refusal).toBeInstanceOf(CliError)
+    fatal = { error: refusal }
+    listeners[0]!(1)
+    expect({ exit: (await readBootMarker(home, PROFILE))?.exit, probes }).toEqual({ exit: 1, probes: 0 })
+  })
 })

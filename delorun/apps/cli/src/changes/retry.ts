@@ -20,7 +20,7 @@
  *   exits, the signed process after the composed tree's `delorun` exits, and otherwise the next start, before its
  *   pre-start steps ({@link leaveOutEndedBoot}). A record whose process exited with a failure leaves the newest change out
  *   when it was decided before that start began to load, and the start then runs as the second start. A process the
- *   last-resort handler ends for a cause no change makes, proved as below, records no code, so it is not judged.
+ *   last-resort handler ends for a cause no change makes, judged as below, records no code, so it is not judged.
  * - A failure no change causes leaves no change out ({@link noChangeCause}): a disk Delorun writes to is full, over this
  *   user's quota or read-only, which a write in the home proves from outside the Host ({@link diskRefusesWrite}), or the
  *   runtime store refused the start. The start fails as before, prints the change it kept with the command that leaves
@@ -41,7 +41,7 @@
 import { isChangesError, lastLeftOut, leaveOutNewestChange, readBootRecord, leaveOutNewestHarnessChange, leftOutFact, leftOutWords, newestAppliedHarnessChange, newestLeavableChange, pluginRows, SECOND_FAILURE_LINE, type ChangeEntry, type ChangeId, type LeftOutFact } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
 import { randomBytes } from 'node:crypto'
-import { closeSync, fsyncSync, openSync, rmSync, writeSync } from 'node:fs'
+import { closeSync, openSync, rmSync, writeSync } from 'node:fs'
 import { open, rm, type FileHandle } from 'node:fs/promises'
 import { join } from 'node:path'
 import { runDirectory } from '@delorun/home'
@@ -93,7 +93,7 @@ export interface StartRetryRequest {
   readonly diskRefuses?: (codes: ReadonlySet<string>) => Promise<boolean>
   /**
    * The failure this process's last-resort handler ends it for, if any (the CLI's `fatalFailure`). When it is one no
-   * change causes ({@link noChangeCause}), proved as {@link StartRetry.afterFailure} proves it, the `exit` listener records
+   * change causes ({@link noChangeCause}), judged as {@link StartRetry.afterFailure} judges it, the `exit` listener records
    * no code, so no judgment of the ended start leaves a change out for it.
    */
   readonly fatal?: () => { readonly error: unknown } | undefined
@@ -373,8 +373,10 @@ export async function diskRefusesWrite(home: string, profile: string, codes: Rea
 }
 
 /**
- * {@link diskRefusesWrite} without awaiting anything, for a process inside its `exit` event: writes, flushes and removes
- * the same probe file in the profile's `run/` folder.
+ * {@link diskRefusesWrite} without awaiting anything, for a process inside its `exit` event: writes and removes the same
+ * probe file in the profile's `run/` folder, without flushing it. The exit's own record is written there the same way,
+ * so a disk that stalls this probe stalls the exit anyway; a refusal that only a flush would show is missed, and the
+ * start is then judged, as before #266.
  * @param home - the Delorun home.
  * @param profile - the CLI profile.
  * @param codes - the codes that count as refused.
@@ -386,16 +388,20 @@ export function diskRefusesWriteNow(home: string, profile: string, codes: Readon
   try {
     descriptor = openSync(path, 'wx', 0o600)
     writeSync(descriptor, Buffer.alloc(PROBE_BYTES))
-    fsyncSync(descriptor)
     return false
   } catch (error) {
     return codes.has((error as NodeJS.ErrnoException).code ?? '')
   } finally {
+    // The process is ending: a probe file that stays holds no record and nothing reads it, so neither step may throw.
     try {
       if (descriptor !== undefined) closeSync(descriptor)
+    } catch (_unclosed) {
+      // The remove below still runs.
+    }
+    try {
       rmSync(path, { force: true })
     } catch (_unremoved) {
-      // The process is ending; a probe file left behind holds no record and nothing reads it.
+      // Left behind, as above.
     }
   }
 }
@@ -438,13 +444,19 @@ export function startRetry(request: StartRetryRequest): StartRetry {
   // A refusal for a row of the change's own plugin is that change's failure, whatever its row ids say.
   const rowRefusals = new WeakSet<object>()
   /**
-   * Whether the last-resort handler ends this process for a cause no change makes, proved now as
-   * {@link StartRetry.afterFailure} proves it: a disk cause holds only when a probe write fails the same way.
+   * The cause no change makes that a failure names, as both the failure path and the `exit` listener judge it.
+   * @param error - the failure.
+   * @returns the cause, or undefined for a failure a change may cause, a refusal for its own plugin's row among them.
+   */
+  const causeOf = (error: unknown): NoChangeCause | undefined => typeof error === 'object' && error !== null && rowRefusals.has(error) ? undefined : noChangeCause(error)
+  /**
+   * Whether the last-resort handler ends this process for a cause no change makes, judged now as
+   * {@link StartRetry.afterFailure} judges it: a disk cause holds only when a probe write fails the same way.
    * @returns whether the `exit` listener records no code.
    */
   const endedForNoChangeCause = (): boolean => {
     const fatal = request.fatal?.()
-    const cause = fatal === undefined ? undefined : noChangeCause(fatal.error)
+    const cause = fatal === undefined ? undefined : causeOf(fatal.error)
     if (cause === undefined) return false
     return cause.probe === undefined || (request.diskRefusesNow ?? (codes => diskRefusesWriteNow(home, profile, codes)))(cause.probe)
   }
@@ -499,7 +511,7 @@ export function startRetry(request: StartRetryRequest): StartRetry {
     },
     async afterFailure(error) {
       if (role !== 'first') return
-      const cause = typeof error === 'object' && error !== null && rowRefusals.has(error) ? undefined : noChangeCause(error)
+      const cause = causeOf(error)
       if (cause !== undefined && (cause.probe === undefined || await refuses(cause.probe))) {
         const kept = await newestLeavableChange(ctx, request.runtime).catch((readError: unknown) => {
           warn('Delorun could not read which change it kept', readError)
