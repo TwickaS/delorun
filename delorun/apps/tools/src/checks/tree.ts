@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { MANIFEST_PATH, parseManifest } from '../fork-boundary.ts'
-import { declaredBuildOutputs, JOURNEY_SPEC, withSecurityPackages, type ForkPackage, type ForkTree, type Program, type UpstreamPackage } from './plan.ts'
+import { declaredBuildOutputs, JOURNEY_SPEC, namedLibOutputs, withSecurityPackages, type ForkPackage, type ForkTree, type Program, type UpstreamPackage } from './plan.ts'
 import { readWebSpecs } from './web.ts'
 
 /** The `package.json` fields the tree reading uses. */
@@ -93,6 +93,7 @@ export function readTree(root: string): ForkTree {
       dependencies: upstreamOnly(Object.keys({ ...manifest.dependencies, ...manifest.devDependencies, ...manifest.peerDependencies })),
       runtimeDependencies: upstreamOnly(Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })),
       specs: testEntries(root, dir).filter(entry => SPEC.test(entry)).length,
+      runtimeOutputs: namedLibOutputs(manifest).filter(path => !path.startsWith('lib/types/')),
     })
   }
   const patches = existsSync(join(root, MANIFEST_PATH)) ? parseManifest(readFileSync(join(root, MANIFEST_PATH), 'utf8')).patches : []

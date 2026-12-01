@@ -163,19 +163,22 @@ function newestFile(dir: string, withoutTypes: boolean): number {
  * Upstream packages whose runtime bundles are missing or older than their
  * sources, so a lane that runs upstream's built code would fail on the build
  * rather than on the change. A checkout that never ran `build:artifacts` has
- * no `apps/cli/lib/bin.js`; a package whose build emits only declarations is
- * not part of the runtime build.
+ * no `apps/cli/lib/bin.js`. A package whose manifest names runtime files
+ * (`runtimeOutputs`) and whose `lib/` holds none, such as one added since the
+ * last build, was never built; a package whose build emits only declarations
+ * names none and is not part of the runtime build.
  * @param root - the repository root.
  * @param upstream - upstream's packages.
- * @returns their directories, empty when the build is current.
+ * @returns why each stale package needs a build, empty when the build is current.
  */
-function staleRuntime(root: string, upstream: readonly UpstreamPackage[]): string[] {
+export function staleRuntime(root: string, upstream: readonly UpstreamPackage[]): string[] {
   if (!existsSync(join(root, 'apps', 'cli', 'lib', 'bin.js'))) return ['apps/cli has never been built']
-  return upstream.filter(pkg => {
-    if (!existsSync(join(root, pkg.dir, 'src'))) return false
+  return upstream.flatMap((pkg) => {
+    if (!existsSync(join(root, pkg.dir, 'src'))) return []
     const built = newestFile(join(root, pkg.dir, 'lib'), true)
-    return built > 0 && newestFile(join(root, pkg.dir, 'src'), false) > built
-  }).map(pkg => `${pkg.dir} is older than its sources`)
+    if (built === 0) return (pkg.runtimeOutputs ?? []).length > 0 ? [`${pkg.dir} has never been built`] : []
+    return newestFile(join(root, pkg.dir, 'src'), false) > built ? [`${pkg.dir} is older than its sources`] : []
+  })
 }
 
 /**

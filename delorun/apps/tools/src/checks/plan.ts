@@ -176,6 +176,12 @@ export interface UpstreamPackage {
   readonly specs: number
   /** True when a `security` ledger entry lies in the package: a change to it always runs its direct dependents' specs in the merge tier. */
   readonly security?: boolean
+  /**
+   * The runtime files its manifest names under `lib/`, outside the declarations in `lib/types/`: a package that names one
+   * is built into runnable code, so a missing `lib/` means it was never built. Absent or empty for a package whose build
+   * writes only declarations.
+   */
+  readonly runtimeOutputs?: readonly string[]
 }
 
 /** What the runner found in the tree. */
@@ -354,7 +360,16 @@ export const BENCHMARK_CHECK_ID = 'benchmark:delorun'
  * @returns the paths relative to the package, such as `lib/index.js`, in first-seen order.
  */
 export function declaredBuildOutputs(manifest: { readonly scripts?: Readonly<Record<string, string>> | undefined, readonly exports?: unknown, readonly files?: readonly string[] | undefined }): string[] {
-  if (manifest.scripts?.['build'] === undefined) return []
+  return manifest.scripts?.['build'] === undefined ? [] : namedLibOutputs(manifest)
+}
+
+/**
+ * The JavaScript files under `lib/` that a manifest's `exports` and `files` name, without a pattern or a declaration file,
+ * whatever builds them: upstream's packages are built by the repository's `build:artifacts`, not by a script of their own.
+ * @param manifest - the `exports` and `files` fields of its `package.json`.
+ * @returns the paths relative to the package, such as `lib/index.js`, in first-seen order.
+ */
+export function namedLibOutputs(manifest: { readonly exports?: unknown, readonly files?: readonly string[] | undefined }): string[] {
   const named: string[] = []
   const collect = (value: unknown): void => {
     if (typeof value === 'string') named.push(value)
