@@ -64,18 +64,36 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
     },
     link: async () => 'http://127.0.0.1:2/?token=u',
     connect: async () => ({
-      studio: { chat: async () => 's1', send: async () => {}, chats: async () => ['s1'], history: async () => '' },
+      studio: { chat: async () => 's1', send: async () => {}, chats: async () => ['s1'], history: async () => '', rows: async () => [] },
       reconnect: async () => {},
       close: () => { events.push('close studio') },
     }),
-    delorun: async (_home, args) => finished(args[0] === 'logs' ? ['home log line'] : []),
+    delorun: async (_home, args) => {
+      if (args[0] === 'stop') events.push('delorun stop')
+      return finished(args[0] === 'logs' ? ['home log line'] : [])
+    },
+    freshInstall: async (_home, delorunHome) => {
+      events.push(`fresh install ${delorunHome}`)
+      return finished([])
+    },
     stop: async () => { events.push('stop') },
     openPage: async () => { throw new Error('no browser in specs') },
   }
   return { events, model, run: { driver, interrupt: createInterrupt(), warnings: [], log: () => {} } }
 }
 
-const prepared = (events: Events): Prepared => ({ template: root('template', events), launcher: '/fake/launcher.js' })
+const prepared = (events: Events): Prepared => ({
+  template: root('template', events),
+  launcher: '/fake/launcher.js',
+  trust: {
+    logMode: (mode) => { events.push(`log ${mode}`) },
+    serveTampered: async () => {
+      events.push('serve tampered')
+      return '0.4.0'
+    },
+    reset: () => { events.push('reset trust') },
+  },
+})
 
 const declared = (run: Scenario['run'], model: Scenario['model'] = []): Scenario => scenario({ id: 'fake', title: 'A fake scenario', sets: ['pr'], prompts: 0, model, run })
 
@@ -89,7 +107,39 @@ describe('one scenario', () => {
       throw new Error('the studio lists []')
     }), prepared(events), false, run)
     expect(outcome).toMatchObject({ outcome: 'failed', failure: { step: 'the chats are listed', message: 'the studio lists []' }, logTail: ['home log line'] })
-    expect(events).toEqual(['copy home', 'start', 'close studio', 'stop', 'close model', 'dispose scenario-1'])
+    expect(events).toEqual(['copy home', 'start', 'reset trust', 'close studio', 'stop', 'close model', 'dispose scenario-1'])
+  })
+
+  it('gives a scenario fresh installs in its own root and the trust handle, and puts the channel and log back after a failure', async () => {
+    const { events, run } = fake()
+    const homes: string[] = []
+    const outcome = await runScenario(declared(async ({ trust, freshInstall }) => {
+      trust.logMode('silent')
+      expect(await trust.serveTampered()).toBe('0.4.0')
+      homes.push((await freshInstall('silent-home')).home)
+      throw new Error('the install did not warn')
+    }), prepared(events), false, run)
+    expect(outcome.failure?.message).toBe('the install did not warn')
+    expect(homes).toEqual(['/fake/scenario-1/home/silent-home'])
+    expect(events).toEqual(['copy home', 'start', 'log silent', 'serve tampered', 'fresh install /fake/scenario-1/home/silent-home', 'reset trust', 'close studio', 'stop', 'close model', 'dispose scenario-1'])
+  })
+
+  it('refuses a fresh install whose folder is not one plain name inside the scenario\'s home', async () => {
+    const { events, run } = fake()
+    for (const name of ['../escape', 'a/b', '', '.hidden']) {
+      const outcome = await runScenario(declared(async ({ freshInstall }) => { await freshInstall(name) }), prepared(events), false, run)
+      expect(outcome.failure?.message).toBe(`a fresh install's folder is one plain name, not ${JSON.stringify(name)}`)
+    }
+    expect(events.filter(event => event.startsWith('fresh install'))).toEqual([])
+  })
+
+  it('makes the changes a restart is given while Delorun is stopped, before it starts again', async () => {
+    const { events, run } = fake()
+    const outcome = await runScenario(declared(async ({ restart }) => {
+      await restart(() => { events.push('edit the profile') })
+    }), prepared(events), false, run)
+    expect(outcome.outcome).toBe('passed')
+    expect(events.slice(0, 5)).toEqual(['copy home', 'start', 'delorun stop', 'edit the profile', 'start'])
   })
 
   it('fails when the model has replies left that no turn took', async () => {
@@ -159,7 +209,7 @@ describe('a run', () => {
     }, run)
     expect(report.status).toBe('interrupted')
     expect(report.scenarios).toMatchObject([{ outcome: 'failed', failure: { step: 'wait for a turn that never ends', message: 'the run was interrupted by SIGINT' } }])
-    expect(events).toEqual(['copy home', 'start', 'close studio', 'stop', 'close model', 'dispose scenario-1', 'close channel'])
+    expect(events).toEqual(['copy home', 'start', 'reset trust', 'close studio', 'stop', 'close model', 'dispose scenario-1', 'close channel'])
     expect(exitCode(report)).toBe(130)
   })
 

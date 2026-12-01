@@ -67,6 +67,12 @@ describe('selecting scenarios', () => {
   it('has restart-keeps-chats in the pr set', () => {
     expect(selectScenarios(['pr'], SCENARIOS).map(item => item.id)).toContain('restart-keeps-chats')
   })
+
+  it('runs the journey\'s install trust and plugin steps in the nightly set only, the pr set staying quick', () => {
+    expect(selectScenarios(['nightly'], SCENARIOS).map(item => item.id)).toEqual(expect.arrayContaining(['install-trust', 'plugins-survive']))
+    expect(selectScenarios(['pr'], SCENARIOS).map(item => item.id)).not.toContain('install-trust')
+    expect(selectScenarios(['pr'], SCENARIOS).map(item => item.id)).not.toContain('plugins-survive')
+  })
 })
 
 describe('declaring a scenario', () => {

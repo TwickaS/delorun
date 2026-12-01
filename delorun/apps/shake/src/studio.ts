@@ -39,6 +39,44 @@ export interface ShakeStudio {
    * @returns the history's records, as JSON text.
    */
   history(sessionId: string): Promise<string>
+  /**
+   * Every Loader row of the running Host, as the studio's plugin inventory lists them (`pluginInventory/list`).
+   * @returns the rows.
+   */
+  rows(): Promise<readonly PluginRow[]>
+}
+
+/** One Loader row of the running Host. */
+export interface PluginRow {
+  /** The row's id, such as `preset-cordis`. */
+  readonly entryId: string
+  /** The module it loads. */
+  readonly moduleName: string
+  /** Whether the profile enables it. */
+  readonly enabled: boolean
+  /** Its fiber's phase, such as `active`; `null` when it has none. */
+  readonly fiberPhase: string | null
+  /** Why it is not active, when it is not. */
+  readonly diagnostic?: string
+}
+
+/**
+ * The rows of a `pluginInventory/list` value.
+ * @param value - the value.
+ * @returns the rows.
+ * @throws {Error} when the value lists no rows, or a row lacks its id, module, enablement or phase.
+ */
+export function inventoryRows(value: unknown): readonly PluginRow[] {
+  const entries = typeof value === 'object' && value !== null && 'entries' in value ? value.entries : undefined
+  if (!Array.isArray(entries)) throw new Error(`pluginInventory/list answered no entries: ${JSON.stringify(value)}`)
+  return entries.map((entry: unknown): PluginRow => {
+    const row: Readonly<Record<string, unknown>> = typeof entry === 'object' && entry !== null ? Object.fromEntries(Object.entries(entry)) : {}
+    const { entryId, moduleName, enabled, fiberPhase, diagnostic } = row
+    if (typeof entryId !== 'string' || typeof moduleName !== 'string' || typeof enabled !== 'boolean' || (fiberPhase !== null && typeof fiberPhase !== 'string')) {
+      throw new Error(`pluginInventory/list answered a row without its id, module, enablement or phase: ${JSON.stringify(entry)}`)
+    }
+    return { entryId, moduleName, enabled, fiberPhase, ...typeof diagnostic === 'string' ? { diagnostic } : {} }
+  })
 }
 
 /** The studio and the means to sign it in again. */
@@ -97,6 +135,9 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
     },
     async history(sessionId) {
       return JSON.stringify(await client.call('session/events', { address: { kind: 'session', sessionId } }))
+    },
+    async rows() {
+      return inventoryRows(await client.call('pluginInventory/list', {}, '_request'))
     },
   }
   return {
