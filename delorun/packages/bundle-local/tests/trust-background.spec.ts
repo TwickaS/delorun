@@ -50,7 +50,12 @@ const verified = (): TrustBill => bill({ stage: 'verify', generatedAt: '2026-11-
 
 /** The bill of a launcher run that printed no report: nothing was checked, so it carries no `checkedBy`. */
 const NOT_RUN_DETAIL = 'delorun verify did not run: the launcher exited with status 1: Another Delorun command is changing the installed runtimes.'
-const notRun = (): TrustBill => bill({ stage: 'verify', generatedAt: '2026-11-23T09:01:00.000Z', release: { ...bill().release, signature: 'unknown', files: 'unknown', detail: NOT_RUN_DETAIL } })
+const notRun = (): TrustBill => bill({
+  stage: 'verify',
+  generatedAt: '2026-11-23T09:01:00.000Z',
+  release: { ...bill().release, signature: 'unknown', files: 'unknown', detail: NOT_RUN_DETAIL },
+  releaseLog: { state: 'unknown', lastAttempt: null, uncheckedSince: null, detail: `not checked: ${NOT_RUN_DETAIL}` },
+})
 
 /** A source whose checks the spec finishes by hand. */
 function source(start: TrustBill = bill()) {

@@ -377,7 +377,7 @@ describe('Check now', () => {
 
   it('shows a check that did not run as not checked, in the warning tone, with its reason, and never as verified', async () => {
     const detail = 'delorun verify did not run: the launcher exited with status 1: Another Delorun command is changing the installed runtimes.'
-    const notRun = billWith(bill => ({ ...bill, release: { ...bill.release, signature: 'unknown', files: 'unknown', detail } }))
+    const notRun = billWith(bill => ({ ...bill, release: { ...bill.release, signature: 'unknown', files: 'unknown', detail }, releaseLog: { state: 'unknown', lastAttempt: null, uncheckedSince: null, detail: `not checked: ${detail}` } }))
     const { store } = storeOf(verifiedBill(), async () => ({ kind: 'checked', bill: notRun, checks: null }))
     renderBadge(store)
     const dialog = openAdvanced()

@@ -10,8 +10,9 @@ import { getPriority, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DELORUN_START_CHECK_ENV } from '@delorun/contract-home-layout'
-import { RuntimeStoreError, START_CHECK_SCHEMA, startCheckHandoffText } from '@delorun/runtime-store'
+import { parseRuntimeVersion, RuntimeStoreError, START_CHECK_SCHEMA, startCheckHandoffText } from '@delorun/runtime-store'
 import { TrustBillSchema } from '@delorun/bundle-local/trust-schema'
+import { failedStartText, rollbackRefusalText } from '../../../npm-launcher/src/launcher.ts'
 import { refusalFor } from '../../../npm-launcher/src/refusals.ts'
 import type { TrustSource } from '@delorun/bundle-local/trust'
 import { TRUST_BILL_SCHEMA, type TrustBill } from '@delorun/bundle-local/trust-bill'
@@ -244,14 +245,49 @@ describe('Check now through the launcher', () => {
     expect(contexts.filter(entry => entry.stage === 'verify')).toEqual([])
   })
 
+  /** A start bill whose start check passed the signature, the files and the release log, which a run without a report must not carry over. */
+  const passedAtStart = async (): Promise<TrustBill> => ({
+    ...bill('start'),
+    release: { ...bill('start').release, signature: 'pass', files: 'pass' },
+    releaseLog: { state: 'verified', lastAttempt: '2026-11-11T09:59:00Z', uncheckedSince: null },
+  })
+  const runtimeVersion = (text: string) => {
+    const parsed = parseRuntimeVersion(text)
+    if (parsed === undefined) throw new Error(`${text} is not a release version`)
+    return parsed
+  }
+
   it('c15-check-now-runs-through-launcher: a launcher that refuses to run delorun verify because the runtime\'s files changed makes a bill whose files failed, with its refusal', async () => {
     const { handoff } = launcherPackage()
     // The text the launcher prints for its start check's refusal, so this case moves with the launcher's own format.
     const changed = refusalFor(new RuntimeStoreError('RUNTIME_CHANGED', '/home/person/.delorun/runtimes/0.1.0', 'node/bin/node (sha256) differs from the signed manifest', ['reinstall']), { home: '/home/person/.delorun', profile: 'default' })
-    const { stages: value } = stages(undefined, async () => ({ status: changed.exit, stdout: '', stderr: changed.text, timedOut: false }))
+    const { stages: value } = stages(passedAtStart, async () => ({ status: changed.exit, stdout: '', stderr: changed.text, timedOut: false }))
     const checked = await trustSource({ ...options(logger()), env: { [DELORUN_START_CHECK_ENV]: handoff } }, value).check(5_000)
-    expect(checked).toMatchObject({ stage: 'verify', checkedBy: { via: 'launcher' }, release: { files: 'fail', signature: 'unknown' } })
+    expect(checked).toMatchObject({ stage: 'verify', checkedBy: { via: 'launcher' }, release: { files: 'fail', signature: 'unknown' }, releaseLog: { state: 'unknown', lastAttempt: null } })
     expect(checked.release.detail).toMatch(/^the launcher refused to run delorun verify: .*RUNTIME_CHANGED: node\/bin\/node \(sha256\) differs/u)
+  })
+
+  it('c15-check-now-runs-through-launcher: the launcher\'s refusal of a changed release that offers the rollback also makes a bill whose files failed', async () => {
+    const { handoff } = launcherPackage()
+    const error = new RuntimeStoreError('RUNTIME_CHANGED', '/home/person/.delorun/runtimes/0.1.0', 'node/bin/node (sha256) differs from the signed manifest', ['rollback'])
+    const text = rollbackRefusalText({ args: ['--profile', 'default', 'verify', '--release', '0.1.0', '--json'], profile: 'default' }, error, runtimeVersion('0.1.0'), runtimeVersion('0.0.9'))
+    const { stages: value } = stages(passedAtStart, async () => ({ status: 1, stdout: '', stderr: text, timedOut: false }))
+    const checked = await trustSource({ ...options(logger()), env: { [DELORUN_START_CHECK_ENV]: handoff } }, value).check(5_000)
+    expect(checked).toMatchObject({ checkedBy: { via: 'launcher' }, release: { files: 'fail', signature: 'unknown' }, releaseLog: { state: 'unknown' } })
+  })
+
+  it.each([
+    { form: 'a refusal of the log', check: { state: 'failed', stop: true, refusal: 'entry-signature-invalid', detail: 'the entry\'s signature over the manifest does not verify' } as const, then: 'delorun: Unexpected argument \'verify\'.\n', status: 2 },
+    { form: 'a missing bundle', check: { state: 'failed', stop: true, refusal: 'bundle-malformed', detail: 'no bundle', missingBundle: '/home/person/.delorun/runtimes/0.1.0/delorun-0.1.0.manifest.log.json' } as const, then: '', status: 1 },
+  ])('c15-check-now-runs-through-launcher: a launcher whose release-log check failed ($form) makes a bill whose release log failed, checked by the launcher', async ({ check, then, status }) => {
+    const { handoff } = launcherPackage()
+    // What the launcher prints before it still starts `delorun verify`, which then printed no report.
+    const printed = failedStartText(runtimeVersion('0.1.0'), check, 'default')
+    const { stages: value } = stages(passedAtStart, async () => ({ status, stdout: '', stderr: `${printed}${then}`, timedOut: false }))
+    const checked = await trustSource({ ...options(logger()), env: { [DELORUN_START_CHECK_ENV]: handoff } }, value).check(5_000)
+    expect(checked).toMatchObject({ checkedBy: { via: 'launcher' }, releaseLog: { state: 'failed' }, release: { signature: 'unknown', files: 'unknown' } })
+    expect(checked.releaseLog.detail).toMatch(new RegExp(`^the launcher's release-log check failed: .*${check.refusal}`, 'u'))
+    expect(TrustBillSchema.safeParse(checked).success).toBe(true)
   })
 
   const busy = refusalFor(new RuntimeStoreError('STORE_BUSY', '/home/person/.delorun/runtimes/.lock', 'process 42 has held it for longer than 30 s'), { home: '/home/person/.delorun', profile: 'default' })
@@ -263,9 +299,14 @@ describe('Check now through the launcher', () => {
     { run: 'a launcher a signal stopped', status: null, stdout: '', stderr: '', says: 'a signal stopped the launcher and printed no report' },
   ])('c15-check-now-runs-through-launcher: $run says the check did not run, checks neither the signature nor the files, and is no full check', async ({ status, stdout, stderr, says }) => {
     const { handoff } = launcherPackage()
-    const { stages: value } = stages(undefined, async () => ({ status, stdout, stderr, timedOut: false }))
+    const { stages: value } = stages(passedAtStart, async () => ({ status, stdout, stderr, timedOut: false }))
     const checked = await trustSource({ ...options(logger()), env: { [DELORUN_START_CHECK_ENV]: handoff } }, value).check(5_000)
-    expect(checked).toMatchObject({ stage: 'verify', release: { signature: 'unknown', files: 'unknown', detail: `delorun verify did not run: ${says}` }, checkNow: { via: 'launcher' } })
+    expect(checked).toMatchObject({
+      stage: 'verify',
+      release: { signature: 'unknown', files: 'unknown', detail: `delorun verify did not run: ${says}` },
+      releaseLog: { state: 'unknown', lastAttempt: null, detail: `not checked: delorun verify did not run: ${says}` },
+      checkNow: { via: 'launcher' },
+    })
     expect(checked.checkedBy).toBeUndefined()
     expect(TrustBillSchema.safeParse(checked).success).toBe(true)
   })

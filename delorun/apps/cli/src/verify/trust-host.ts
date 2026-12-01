@@ -30,7 +30,7 @@ import type { TrustCheckOptions, TrustSource } from '@delorun/bundle-local/trust
 import { TrustBillSchema } from '@delorun/bundle-local/trust-schema'
 import type { TrustBill, TrustCheckRoute, TrustHostCheckReason } from '@delorun/bundle-local/trust-bill'
 import type { DelorunLogger } from '@delorun/logs'
-import type { Fetch } from '@delorun/release-verify'
+import { RELEASE_LOG_REFUSALS, type Fetch } from '@delorun/release-verify'
 import { parseStartCheckHandoff } from '@delorun/runtime-store'
 import { printable } from '../terminal-text.ts'
 import { runVerifyStage, startBill, type BillContext, type ChangesReader, type PluginInstallCheck } from './bill.ts'
@@ -414,11 +414,19 @@ export function hostTrustOptions(base: Omit<TrustWatchOptions, 'plugins' | 'chan
 const RUNTIME_CHANGED_REASON = /^Why: RUNTIME_CHANGED(?::|$)/mu
 
 /**
- * The bill of a launcher run that printed no report, so `delorun verify` never ran. When the launcher's start check
- * refused the runtime because its files changed (`RUNTIME_CHANGED`), the launcher hashed them and they failed: the files
- * are `fail`, checked by the launcher. Any other run without a report checked nothing (another refusal, a command line
- * the launcher refused, a runtime that stopped before it reported): the signature and the files are `unknown`, the
- * detail says the check did not run and why, and the bill carries no `checkedBy`, so it never counts as a full check.
+ * The reason line the launcher prints when its start check's release-log check failed (`failedStartText`): one of
+ * contract C18's refusals, `Why: <refusal>: <detail>`. A check record that does not read is no verification failure,
+ * and the launcher stops on no other.
+ */
+const RELEASE_LOG_FAILED_REASON = new RegExp(`^Why: (?:${RELEASE_LOG_REFUSALS.filter(refusal => refusal !== 'check-state-invalid').join('|')})(?::|$)`, 'mu')
+
+/**
+ * The bill of a launcher run that printed no report, so `delorun verify` never ran. What the launcher's start check
+ * found before that still counts, checked by the launcher: runtime files that changed (`RUNTIME_CHANGED`) are `fail`,
+ * and a release-log check that failed (`failedStartText`) is a failed release log. Everything else this run did not
+ * check reads unknown, never the pass a start bill recorded earlier: the signature and the files, and the release log,
+ * whose detail says why. A run in which the launcher found nothing (another refusal, a command line it refused, a
+ * runtime that stopped before it reported) carries no `checkedBy`, so it never counts as a full check.
  * @param options - the home, the profile, the running version and the clocks.
  * @param stages - how a bill is produced; the start stage supplies the sections this run did not check.
  * @param run - the launcher run.
@@ -431,6 +439,7 @@ async function notRunBill(options: TrustWatchOptions, stages: TrustStages, run: 
   const { checkedBy: _startBillCheckedBy, ...start } = await stages.start(context)
   const said = run.stderr.trim().replace(/\s*\n\s*/gu, ' ')
   const changed = RUNTIME_CHANGED_REASON.test(run.stderr)
+  const logFailed = RELEASE_LOG_FAILED_REASON.test(run.stderr)
   const detail = changed
     ? `the launcher refused to run delorun verify: ${said}`
     : `delorun verify did not run: ${run.status === null ? 'a signal stopped the launcher' : `the launcher exited with status ${String(run.status)}`}${said === '' ? ' and printed no report' : `: ${said}`}`
@@ -439,9 +448,12 @@ async function notRunBill(options: TrustWatchOptions, stages: TrustStages, run: 
     stage: 'verify',
     generatedAt: utcText(context.now),
     release: { ...start.release, signature: 'unknown', files: changed ? 'fail' : 'unknown', detail: boundedDetail(detail) },
+    releaseLog: logFailed
+      ? { state: 'failed', lastAttempt: utcText(context.now), uncheckedSince: null, detail: boundedDetail(`the launcher's release-log check failed: ${said}`) }
+      : { state: 'unknown', lastAttempt: null, uncheckedSince: null, detail: boundedDetail(`not checked: ${detail}`) },
     checkNow,
   }
-  return changed ? { ...bill, checkedBy: { via: 'launcher', seconds } } : bill
+  return changed || logFailed ? { ...bill, checkedBy: { via: 'launcher', seconds } } : bill
 }
 
 /**
