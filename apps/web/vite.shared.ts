@@ -283,7 +283,7 @@ export function shellConfig(options: ShellBuildOptions): UserConfig {
       // from the importer's directory, so a diverging range ships a second React
       // and splits hook and element identity. Entries are package ids — they cover
       // react/jsx-runtime and react-dom/client — and resolve from this package's
-      // node_modules, so react must stay a devDependency here and any watcher must
+      // node_modules, so react must stay a dependency here and any watcher must
       // run vite from this directory (scripts/dev-web.ts). Workspace packages need
       // no entry: pnpm links each of them to a single directory.
       dedupe: ['react', 'react-dom'],
