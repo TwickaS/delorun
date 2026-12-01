@@ -38,7 +38,7 @@ const CLOSURE_VERSION = '0.0.0'
  * @returns the reason, or `undefined` on a `linux-x64` host.
  */
 export function closureHostProblem(platform: string, arch: string): string | undefined {
-  return `${platform}-${arch}` === CLOSURE_PLATFORM ? undefined : `the closure lane builds and boots the ${CLOSURE_PLATFORM} closure, and this host is ${platform}-${arch}`
+  return `${platform}-${arch}` === CLOSURE_PLATFORM ? undefined : `the closure lane and shake build and boot the ${CLOSURE_PLATFORM} closure, and this host is ${platform}-${arch}`
 }
 
 /**

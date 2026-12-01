@@ -18,7 +18,9 @@
  * tracked files must be unmodified), runs `pnpm install --frozen-lockfile` when the clone was not installed from the
  * commit's lockfile (this account holds no key, so the install's scripts may run), builds and stamps the closure as the cut does (`buildNightlyClosure`), and runs
  * `local-smoke.ts` on it: throwaway keys, a stand-in log on loopback and a scratch channel, with the latest nightly's
- * closure from the last hand-off when it holds that one. Only then does it replace the hand-off folder whole:
+ * closure from the last hand-off when it holds that one. Then it runs shake's nightly set on the closure's linux-x64 build
+ * (`delorun/apps/shake`), when the closure carries one, and a failing scenario stops the hand-off as a failing smoke does,
+ * named with its step. Only then does it replace the hand-off folder whole:
  * `handoff.json`, `notes.txt`, `closure-<version>/` and its stamp. It takes no log setting, contacts no release log and
  * writes nothing to the channel. `--dry-run` stops before the checkout and prints the version, the commit and the
  * notes, or that nothing is new; it writes nothing, not even the lock.
@@ -1065,7 +1067,7 @@ async function buildLocked(request: BuildRequest, deps: JobDeps, refuse: Refuse)
   if (request.dryRun) {
     say('nightly build: the notes:')
     for (const line of notes.trimEnd().split('\n')) say(`  ${line}`)
-    say(`nightly build: a run would check out ${commit}, build and stamp the closure, run the installed smoke on it with throwaway keys and a stand-in log, and write the hand-off to ${request.handoff}; a dry run builds, signs and logs nothing`)
+    say(`nightly build: a run would check out ${commit}, build and stamp the closure, run the installed smoke on it with throwaway keys and a stand-in log, ${request.platforms.includes(SHAKE_PLATFORM) ? 'run shake\'s nightly set on its linux-x64 build' : `skip shake, which needs a ${SHAKE_PLATFORM} build`}, and write the hand-off to ${request.handoff}; a dry run builds, signs and logs nothing`)
     return 0
   }
   const partial = `${request.handoff}.partial`
@@ -1122,6 +1124,20 @@ async function buildLocked(request: BuildRequest, deps: JobDeps, refuse: Refuse)
     rmSync(partial, { recursive: true, force: true })
     return refuse(`the installed smoke of ${version} failed, so nothing is handed off`, `read ${smokeLog} and ${logFile}`)
   }
+  if (request.platforms.includes(SHAKE_PLATFORM)) {
+    const shakeReport = join(request.work, `shake-${version}.json`)
+    const shakeLog = join(request.work, `shake-${version}.log`)
+    rmSync(shakeReport, { force: true })
+    say(`nightly build: shake's nightly set on ${version}`)
+    const shaken = await deps.run(tsx, [SHAKE_COMMAND, '--set', 'nightly', '--closure', builtClosureDirectory(into), '--report', shakeReport], shakeLog)
+    if (shaken.status !== 0) {
+      rmSync(partial, { recursive: true, force: true })
+      for (const line of failedScenarios(shakeReport)) say(`nightly build: shake: ${line}`)
+      return refuse(`shake's nightly set failed on ${version}, so nothing is handed off`, `read ${shakeReport} and ${shakeLog}`)
+    }
+  } else {
+    say(`nightly build: shake skipped: it installs the ${SHAKE_PLATFORM} build, and this closure carries ${request.platforms.join(', ')}`)
+  }
   try {
     writeFileSync(join(partial, NOTES_FILE), notes, { mode: 0o644 })
     writeFileSync(join(partial, HANDOFF_FILE), handoffText({ kind: 'release', version, commit, previous: latest ?? null, platforms: request.platforms }), { mode: 0o644 })
@@ -1131,6 +1147,40 @@ async function buildLocked(request: BuildRequest, deps: JobDeps, refuse: Refuse)
   }
   say(`nightly build: handed off ${version} at ${commit} in ${request.handoff}; the publish phase signs it`)
   return 0
+}
+
+/** The shake command the build phase runs on the closure, from the clone's root. */
+const SHAKE_COMMAND = 'delorun/apps/shake/src/run.ts'
+
+/** The platform whose build shake installs. */
+const SHAKE_PLATFORM: RuntimePlatform = 'linux-x64'
+
+/** The parts of shake's report the build phase names: each scenario's id and, when it failed, its step and message. */
+const ShakeReportSchema = z.object({
+  scenarios: z.array(z.object({
+    id: z.string(),
+    outcome: z.string(),
+    failure: z.object({ step: z.string(), message: z.string() }).optional(),
+  })),
+})
+
+/**
+ * The failing scenarios of a shake report, each with the step it failed in, for the build's lines.
+ * @param path - the report shake wrote.
+ * @returns one line per failing scenario, or one line saying the report could not be read.
+ */
+export function failedScenarios(path: string): string[] {
+  let report: z.infer<typeof ShakeReportSchema>
+  try {
+    report = ShakeReportSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
+  } catch (error) {
+    return [`no report to read at ${path} (${message(error)})`]
+  }
+  const failed = report.scenarios.filter(scenario => scenario.outcome !== 'passed')
+  if (failed.length === 0) return ['no scenario failed; shake itself stopped before or after them']
+  return failed.map(scenario => scenario.failure === undefined
+    ? `${plain(scenario.id)} failed`
+    : `${plain(scenario.id)} failed at step "${plain(scenario.failure.step)}": ${plain(scenario.failure.message.split('\n')[0] ?? '')}`)
 }
 
 /**
