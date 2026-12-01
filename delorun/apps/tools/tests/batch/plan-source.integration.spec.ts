@@ -5,8 +5,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { SPEC_LANES } from '../../src/batch/logs.ts'
 import { planSourceOf, readPlanSource } from '../../src/batch/plan-source.ts'
 import { readTree } from '../../src/checks/tree.ts'
+import { REPO } from '../gates/support.ts'
 import { cleanUp, tempDir } from './fixtures.ts'
 
 afterEach(cleanUp)
@@ -90,4 +92,15 @@ describe('planSourceOf', () => {
     const source = planSourceOf({ ...tree, packages: tree.packages.map(({ buildOutputs: _, ...pkg }) => pkg) }, { tiers: {}, checks: { boundary: { memoryGiB: 1 }, gates: { memoryGiB: 1 }, whitespace: { memoryGiB: 1 }, docs: { memoryGiB: 1 }, typecheck: { memoryGiB: 1 }, generate: { memoryGiB: 1 }, 'docs-site': { memoryGiB: 1 }, tests: { memoryGiB: 1 }, parity: { memoryGiB: 1 }, benchmark: { memoryGiB: 1 } } })
     expect(source.select(['delorun/apps/a/src/a.ts']).map(check => check.id)).not.toContain('build:delorun')
   })
+})
+
+describe('the checks a trial runs by spec path', () => {
+  it('include every check the repository\'s plan narrows to the changed paths, so no trial selects specs afresh (#330)', () => {
+    // A change to a Delorun app with Docker specs, an upstream package and the web client reaches every check the plan
+    // narrows by path; the plan gives exactly those a scope.
+    const scoped = readPlanSource(REPO).select(['delorun/apps/release/src/x.ts', 'packages/core/session/src/x.ts', 'apps/web/src/x.ts'])
+      .filter(check => check.scope !== undefined).map(check => check.id)
+    expect(scoped).toEqual(expect.arrayContaining(['tests:fork', 'tests:fork:integration', 'tests:docker', 'tests:upstream-changed', 'tests:web-changed']))
+    expect(scoped.filter(id => SPEC_LANES[id] === undefined)).toEqual([])
+  }, 120_000)
 })
