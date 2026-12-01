@@ -1,0 +1,53 @@
+[
+  {
+    "change": "c05",
+    "point": "w06-2026-11-12",
+    "outcome": "conflict",
+    "paths": [
+      {
+        "path": "packages/web/web-fetch-http/src/provider.ts",
+        "merged": false,
+        "ms": 106.5295900000001
+      }
+    ]
+  },
+  {
+    "change": "c06",
+    "point": "w02-2026-10-15",
+    "outcome": "resolved",
+    "paths": [
+      {
+        "path": "packages/experimental/tool-terminal/src/index.ts",
+        "merged": true,
+        "ms": 63.69424600000002
+      }
+    ],
+    "result": "c1e11e1510b6f3f86706999b0a4d8cf1c14e91d7"
+  },
+  {
+    "change": "c07",
+    "point": "w04-2026-10-29",
+    "outcome": "resolved",
+    "paths": [
+      {
+        "path": "packages/schedule/schedule/src/domain.ts",
+        "merged": true,
+        "ms": 150.70778699999937
+      }
+    ],
+    "result": "1c1ab798cb9d0958b7ac946fd75f7922e02d67e4"
+  },
+  {
+    "change": "c09",
+    "point": "w06-2026-11-12",
+    "outcome": "resolved",
+    "paths": [
+      {
+        "path": "packages/context/agent-instructions/src/config.ts",
+        "merged": true,
+        "ms": 28.71683799999937
+      }
+    ],
+    "result": "7002ecea4cf26abca062d6215411c632c40f2f6f"
+  }
+]

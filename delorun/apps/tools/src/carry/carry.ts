@@ -9,6 +9,7 @@
  * - `git`: carry every change from the base directly onto every point, by git alone.
  * - `chain`: carry every change step by step along the weekly chain, continuing past a conflict only where a redo
  *   exists in the corpus.
+ * - `mergiraf`: retry each conflicting chain carry with mergiraf under bubblewrap (`.proto/tools/bin/mergiraf`).
  * - `without`: run each rung-4 check on the bare base, in the base's clone, to prove it fails without its change.
  * - `test <point>`: in the point's own clone under `.proto/points/<point>`, apply each change that carried cleanly and run
  *   its check. Run it inside a `with-slots` grant; the clone must be installed first.
@@ -272,8 +273,14 @@ function test(name: string): void {
   const clone = join(PROTO, 'points', name)
   if (!existsSync(join(clone, 'node_modules'))) throw new Error(`${clone} is not installed; clone and install it first`)
   const carries = [
-    ...(JSON.parse(readFileSync(join(RESULTS, 'git-direct.json'), 'utf8')) as GitCarry[]),
-    ...(JSON.parse(readFileSync(join(RESULTS, 'git-chain.json'), 'utf8')) as GitCarry[]),
+    ...['git-direct.json', 'git-chain.json']
+      .filter(file => existsSync(join(RESULTS, file)))
+      .flatMap(file => JSON.parse(readFileSync(join(RESULTS, file), 'utf8')) as GitCarry[]),
+    ...existsSync(join(RESULTS, 'mergiraf.json'))
+      ? (JSON.parse(readFileSync(join(RESULTS, 'mergiraf.json'), 'utf8')) as MergirafCarry[])
+        .filter(carry => carry.result !== undefined)
+        .map((carry): GitCarry => ({ change: carry.change, point: carry.point, from: 'mergiraf', outcome: 'clean', conflicts: [], ...carry.result === undefined ? {} : { result: carry.result } }))
+      : [],
   ].filter(carry => carry.point === name && carry.result !== undefined)
   const commits = JSON.parse(readFileSync(join(RESULTS, 'commits.json'), 'utf8')) as Record<string, string>
   const base = point.kind === 'base' ? changes().map((id): GitCarry => ({ change: id, point: name, from: name, outcome: 'clean', conflicts: [], result: commits[id] ?? '' })) : []
@@ -294,7 +301,7 @@ function test(name: string): void {
       if (specs.length === 0) {
         outcome = { tree, pass: false, output: 'the check is missing from the carried tree' }
       } else {
-        const vitest = spawnSync('node_modules/.bin/vitest', ['run', '--config', 'vitest.config.ts', ...specs], { cwd: clone, encoding: 'utf8', timeout: 600_000, env: { ...process.env, CI: '1' } })
+        const vitest = vitestRun(clone, specs)
         const output = `${vitest.stdout}${vitest.stderr}`
         outcome = { tree, pass: vitest.status === 0, output: output.split('\n').filter(line => /Tests |FAIL|Error|×/u.test(line)).slice(0, 12).join('\n') }
       }
@@ -322,7 +329,7 @@ function without(): void {
     git(clone, ['clean', '-fdq'])
     git(clone, ['apply', `--include=*carry-${id}*`, join(CORPUS, id, 'change.patch')])
     const specs = git(clone, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(path => path !== '')
-    const vitest = spawnSync('node_modules/.bin/vitest', ['run', '--config', 'vitest.config.ts', ...specs], { cwd: clone, encoding: 'utf8', timeout: 600_000, env: { ...process.env, CI: '1' } })
+    const vitest = vitestRun(clone, specs)
     const summary = `${vitest.stdout}${vitest.stderr}`.split('\n').filter(line => /Tests {2}/u.test(line)).join(' ').trim()
     records.push({ change: id, specs, failsWithoutChange: vitest.status !== 0, summary })
     console.log(`carry without ${id}: ${vitest.status !== 0 ? 'fails without the change' : 'PASSES without the change'} (${summary})`)
@@ -330,6 +337,105 @@ function without(): void {
   git(clone, ['checkout', '--quiet', '--force', '--detach', BASE])
   git(clone, ['clean', '-fdq'])
   writeFileSync(join(RESULTS, 'without.json'), `${JSON.stringify(records, null, 2)}\n`)
+}
+
+/** Where the pinned mergiraf binary is kept: a measuring tool only, downloaded into the scratch and never on PATH. */
+const MERGIRAF = join(ROOT, '.proto/tools/bin/mergiraf')
+
+/** The outcome of one syntax-aware merge of a conflicting carry. */
+export interface MergirafCarry {
+  readonly change: string
+  readonly point: string
+  readonly outcome: 'resolved' | 'conflict'
+  /** Per conflicting path: whether mergiraf merged it without conflict markers. */
+  readonly paths: readonly { readonly path: string; readonly merged: boolean; readonly ms: number }[]
+  /** The commit holding the merged tree, when every path merged. */
+  readonly result?: string
+}
+
+/**
+ * Run mergiraf on three versions of one file under bubblewrap: no network, no home, only the folder holding the three
+ * files bound in, and the binary read-only.
+ * @param dir - the folder holding `base`, `left` and `right` with the file's extension.
+ * @param name - the file's name, which picks the language.
+ * @returns whether it merged without conflict, and the milliseconds it took.
+ */
+function mergirafOne(dir: string, name: string): { readonly merged: boolean; readonly ms: number } {
+  const began = performance.now()
+  const result = spawnSync('bwrap', ['--unshare-all', '--die-with-parent', '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64',
+    '--proc', '/proc', '--dev', '/dev', '--tmpfs', '/tmp', '--ro-bind', MERGIRAF, '/mergiraf', '--bind', dir, '/work', '--chdir', '/work',
+    '/mergiraf', 'merge', '--path-name', name, '--output', `/work/merged-${name}`, `/work/base-${name}`, `/work/left-${name}`, `/work/right-${name}`], { encoding: 'utf8', timeout: 120_000 })
+  const ms = performance.now() - began
+  const output = join(dir, `merged-${name}`)
+  const merged = result.status === 0 && existsSync(output) && !/^(<{7}|>{7})/mu.test(readFileSync(output, 'utf8'))
+  return { merged, ms }
+}
+
+/**
+ * Retry each conflicting chain carry with mergiraf, the syntax-aware merge, on every path git left in conflict.
+ * Needs `chain` first and the pinned binary under `.proto/tools/bin/`.
+ */
+function mergiraf(): void {
+  if (!existsSync(MERGIRAF)) throw new Error(`${MERGIRAF} is missing`)
+  const commits = JSON.parse(readFileSync(join(RESULTS, 'commits.json'), 'utf8')) as Record<string, string>
+  const chainCarries = JSON.parse(readFileSync(join(RESULTS, 'git-chain.json'), 'utf8')) as GitCarry[]
+  const byName = new Map(points(end()).map(point => [point.name, point]))
+  const records: MergirafCarry[] = []
+  for (const [index, carry] of chainCarries.entries()) {
+    if (carry.outcome !== 'conflict') continue
+    const previous = chainCarries.slice(0, index).findLast(candidate => candidate.change === carry.change)
+    const carried = previous === undefined ? commits[carry.change] : previous.result
+    const point = byName.get(carry.point)
+    if (carried === undefined || point === undefined) continue
+    git(LAB, ['checkout', '--quiet', '--force', '--detach', point.commit])
+    git(LAB, ['clean', '-fdxq'])
+    run(LAB, ['-c', 'merge.directoryRenames=true', '-c', 'merge.renames=true', '-c', 'rerere.enabled=false', ...IDENTITY, 'cherry-pick', '--no-commit', carried])
+    const unmerged = git(LAB, ['diff', '--name-only', '--diff-filter=U']).split('\n').filter(path => path !== '')
+    const paths = []
+    for (const path of unmerged) {
+      const dir = join(PROTO, 'mergiraf', `${carry.change}-${carry.point}`, String(paths.length))
+      rmSync(dir, { recursive: true, force: true })
+      mkdirSync(dir, { recursive: true })
+      const name = path.split('/').at(-1) ?? 'file'
+      for (const [stage, side] of [['1', 'base'], ['2', 'left'], ['3', 'right']] as const) {
+        const version = run(LAB, ['show', `:${stage}:${path}`])
+        writeFileSync(join(dir, `${side}-${name}`), version.status === 0 ? version.output : '')
+      }
+      const outcome = mergirafOne(dir, name)
+      if (outcome.merged) {
+        writeFileSync(join(LAB, path), readFileSync(join(dir, `merged-${name}`)))
+        git(LAB, ['add', path])
+      }
+      paths.push({ path, ...outcome })
+    }
+    const resolved = paths.length > 0 && paths.every(path => path.merged)
+    let result: string | undefined
+    if (resolved) {
+      git(LAB, [...IDENTITY, 'commit', '--quiet', '--allow-empty', '-m', `mergiraf ${carry.change} onto ${carry.point}`])
+      result = git(LAB, ['rev-parse', 'HEAD'])
+    } else {
+      run(LAB, ['cherry-pick', '--abort'])
+      run(LAB, ['reset', '--quiet', '--hard'])
+    }
+    records.push({ change: carry.change, point: carry.point, outcome: resolved ? 'resolved' : 'conflict', paths, ...result === undefined ? {} : { result } })
+    console.log(`carry mergiraf ${carry.change} at ${carry.point}: ${resolved ? 'resolved' : 'still conflicting'} (${paths.map(path => `${path.path} ${path.merged ? 'merged' : 'conflict'} ${Math.round(path.ms)} ms`).join('; ')})`)
+  }
+  writeFileSync(join(RESULTS, 'mergiraf.json'), `${JSON.stringify(records, null, 2)}\n`)
+}
+
+/**
+ * Run check specs under the vitest config that owns them: Delorun's packages have their own (`delorun/vitest.config.ts`),
+ * and stage 2 uses `vitest.carry.config.ts` beside this file.
+ * @param clone - the installed clone.
+ * @param specs - the spec paths, relative to the clone; all under `delorun/` or none.
+ * @returns vitest's result.
+ */
+function vitestRun(clone: string, specs: readonly string[]): ReturnType<typeof spawnSync<string>> {
+  // Stage 2's checks import Delorun packages by name; its config resolves them to source, so a point needs no build.
+  const config = SET.prefix === 'd'
+    ? join(import.meta.dirname, 'vitest.carry.config.ts')
+    : specs.every(spec => spec.startsWith('delorun/')) ? 'delorun/vitest.config.ts' : 'vitest.config.ts'
+  return spawnSync('node_modules/.bin/vitest', ['run', '--root', '.', '--config', config, ...specs], { cwd: clone, encoding: 'utf8', timeout: 600_000, env: { ...process.env, CI: '1' } })
 }
 
 /**
@@ -363,8 +469,9 @@ else if (command === 'chain') chain()
 else if (command === 'test' && argument !== undefined) test(argument)
 else if (command === 'prepare' && argument !== undefined) prepare(argument)
 else if (command === 'without') without()
+else if (command === 'mergiraf') mergiraf()
 else if (command === 'drop' && argument !== undefined) drop(argument)
 else {
-  console.error('usage: carry.ts points | lab | git | chain | without | prepare <point> | test <point> | drop <point>')
+  console.error('usage: carry.ts points | lab | git | chain | without | mergiraf | prepare <point> | test <point> | drop <point>')
   process.exitCode = 2
 }

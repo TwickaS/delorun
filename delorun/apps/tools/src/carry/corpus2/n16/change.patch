@@ -1,0 +1,84 @@
+diff --git a/packages/web/tool-web/src/fetch.ts b/packages/web/tool-web/src/fetch.ts
+index 8eeab618ce..cd305e8317 100644
+--- a/packages/web/tool-web/src/fetch.ts
++++ b/packages/web/tool-web/src/fetch.ts
+@@ -95,17 +95,29 @@ turndown.addRule('tableRowWithoutSpanExpansion', {
+ })
+ 
+ /**
+- * Validate value constraints the schema DSL can't express: a non-blank `url`.
+- * Throws a plain `Error` otherwise. No timeout parameter — the tool-call budget
++ * Validate value constraints the schema DSL can't express: a non-blank `url` and, when given, a positive
++ * integer `max_chars`. Throws a plain `Error` otherwise. No timeout parameter — the tool-call budget
+  * is deployment policy declared via `fetchTimeoutMs` config and enforced by
+  * `@deepseek-ai/dsh-tool-call-timeout-policy`, not a model argument.
+  *
+  * @param args - the schema-validated `web_fetch` arguments.
+- * @returns the arguments as the seam's request fields.
++ * @returns the arguments as the seam's request fields, with the model's output cap when it passed one.
+  */
+-export function parseFetchArgs(args: { url: string }): { url: string } {
++export function parseFetchArgs(args: { url: string, max_chars?: number | undefined }): { url: string, maxChars?: number } {
+   if (args.url.trim().length === 0) throw new Error('url must be a non-empty string')
+-  return { url: args.url }
++  if (args.max_chars === undefined) return { url: args.url }
++  if (!Number.isInteger(args.max_chars) || args.max_chars < 1) throw new Error('max_chars must be a positive integer')
++  return { url: args.url, maxChars: args.max_chars }
++}
++
++/**
++ * The output cap of one call: the model's `max_chars` when it is smaller than the deployment cap, else the deployment cap.
++ * @param args - the `web_fetch` arguments.
++ * @param maxOutputChars - the deployment's output cap.
++ * @returns the cap that bounds this call's output.
++ */
++function outputCap(args: { max_chars?: number | undefined }, maxOutputChars: number): number {
++  return args.max_chars === undefined ? maxOutputChars : Math.min(args.max_chars, maxOutputChars)
+ }
+ 
+ /**
+@@ -460,6 +472,7 @@ export function applyWebFetchTool(ctx: Context, timeoutMs: number, maxOutputChar
+     description: 'Fetch the content of a specific HTTP(S) URL and return it decoded to text.',
+     parameters: {
+       url: { type: 'string', required: true, description: 'The HTTP(S) URL to fetch.' },
++      max_chars: { type: 'integer', description: 'Cap on the characters returned; the deployment cap still applies.' },
+     },
+     output: {
+       schema: {
+@@ -492,8 +505,8 @@ export function applyWebFetchTool(ctx: Context, timeoutMs: number, maxOutputChar
+           truncated: { type: 'boolean', required: true },
+         },
+       },
+-      render: (_args, value) => [{ type: 'text', text: formatFetchOutput(value, maxOutputChars) }],
+-      presentationMeta: (_args, value) => fetchMetaFromValue(value, maxOutputChars),
++      render: (args, value) => [{ type: 'text', text: formatFetchOutput(value, outputCap(args, maxOutputChars)) }],
++      presentationMeta: (args, value) => fetchMetaFromValue(value, outputCap(args, maxOutputChars)),
+     },
+     timeoutMs,
+     // Provider reads do not mutate parent-agent state.
+diff --git a/packages/web/tool-web/tests/carry-n16.spec.ts b/packages/web/tool-web/tests/carry-n16.spec.ts
+new file mode 100644
+index 0000000000..8edbd7a0b1
+--- /dev/null
++++ b/packages/web/tool-web/tests/carry-n16.spec.ts
+@@ -0,0 +1,20 @@
++import { describe, expect, it } from 'vitest'
++import { formatFetchOutput, parseFetchArgs } from '@deepseek-ai/dsh-tool-web'
++
++describe('web_fetch max_chars', () => {
++  it('returns the cap the model passed', () => {
++    expect(parseFetchArgs({ url: 'https://a.test', max_chars: 500 })).toEqual({ url: 'https://a.test', maxChars: 500 })
++    expect(parseFetchArgs({ url: 'https://a.test' })).toEqual({ url: 'https://a.test' })
++  })
++
++  it('refuses a cap that is not a positive integer', () => {
++    expect(() => parseFetchArgs({ url: 'https://a.test', max_chars: 0 })).toThrow('max_chars')
++    expect(() => parseFetchArgs({ url: 'https://a.test', max_chars: 1.5 })).toThrow('max_chars')
++  })
++
++  it('bounds the formatted output at the cap', () => {
++    const { maxChars } = parseFetchArgs({ url: 'https://a.test', max_chars: 300 })
++    const out = formatFetchOutput({ url: 'https://a.test', statusCode: 200, truncated: false, body: { kind: 'text', content: 'x'.repeat(5_000) } }, maxChars ?? 0)
++    expect(out.length).toBeLessThanOrEqual(300)
++  })
++})
