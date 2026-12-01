@@ -15,11 +15,19 @@ export { excerpt }
 /** The check runner's report, relative to the repository root. */
 export const REPORT_PATH = 'node_modules/.cache/delorun-checks/report.json'
 
-/** The test lanes whose logs name failing spec files: the directory the paths are relative to, and the configuration that runs one. */
-export const SPEC_LANES: Readonly<Record<string, { readonly root: string, readonly config: string }>> = {
+/**
+ * The test lanes whose logs name failing spec files: the directory the paths are relative to, and the configuration that
+ * runs one alone, absent for a lane whose specs need more than Vitest (the web lane builds the official client first).
+ * Every lane that selects its specs from the changed paths is here, so an attribution trial runs the failing files by
+ * path instead of selecting again from the trial's own changes, which may no longer reach them (#330). The moved-clock
+ * check is not: it runs the whole unit suite whatever changed.
+ */
+export const SPEC_LANES: Readonly<Record<string, { readonly root: string, readonly config?: string }>> = {
   'tests:fork': { root: 'delorun/', config: 'delorun/vitest.config.ts' },
+  'tests:fork:integration': { root: 'delorun/', config: 'delorun/vitest.config.ts' },
   'tests:docker': { root: 'delorun/', config: 'delorun/vitest.docker.config.ts' },
   'tests:upstream-changed': { root: '', config: 'vitest.config.ts' },
+  'tests:web-changed': { root: '' },
 }
 
 /** The range gates, whose logs name the commits they refuse. */
@@ -38,7 +46,7 @@ const ReportSchema = z.object({
 /** One check of the runner's report. */
 export type ReportEntry = z.infer<typeof ReportSchema>['checks'][number]
 
-const SPEC_PATH = /\bFAIL\s+(?:\|[^|\s]+\|\s+)?(\S+?\.(?:spec|test)\.[cm]?[jt]sx?)\b/
+const SPEC_PATH = /\bFAIL\s+(?:\|[^|\s]+\|\s+)?(\S+?\.(?:spec|test|e2e)\.[cm]?[jt]sx?)\b/
 const COMMIT_ID = /\b[0-9a-f]{7,64}\b/g
 /** A file path with at least one directory and an extension, relative or absolute, as a failure message names one. */
 const NAMED_PATH = /\/?(?:[\w.@-]+\/)+[\w.@-]+\.[A-Za-z]\w*/g

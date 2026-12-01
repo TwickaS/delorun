@@ -169,11 +169,17 @@ export interface Rule {
   /** The log a failure writes, or a function that writes it from the worktree's state. */
   readonly log?: string | (() => string)
   /**
-   * The directory the failing spec lives in. A run reaches it only when its explicit paths, or else its changed paths,
-   * fall under it; a run that does not reports the check passed while it selects other Delorun apps' specs, and leaves
-   * the check out when it selects none, as the runner's selection does. The full gate, a run with neither, reaches it.
+   * The directory the failing spec lives in, or the paths that select it. A run reaches it only when its explicit paths,
+   * or else its changed paths, fall under one; a run that does not reports the check passed while it selects other
+   * Delorun apps' specs, and leaves the check out when it selects none, as the runner's selection does. The full gate, a
+   * run with neither, reaches it.
    */
-  readonly scope?: string
+  readonly scope?: string | readonly string[]
+  /**
+   * Why the full gate declines the check, as the web lane declines its whole inventory above its cap; absent when the
+   * full gate runs it.
+   */
+  readonly declinedWhole?: string
 }
 
 /** One process the batch started. */
@@ -403,11 +409,13 @@ export function fakeExec(root: string, rules: readonly Rule[], options: FakeOpti
     const full = base === undefined && explicit.length === 0
     const paths = explicit.length > 0 ? explicit : base === undefined ? [] : git(root, ['diff', '--name-only', base, 'HEAD']).split('\n').filter(path => path.length > 0)
     const selectsApps = paths.some(path => path.startsWith('delorun/apps/'))
-    const chosen = rules.filter(rule => (ids.length === 0 || ids.includes(rule.check)) && (full || rule.scope === undefined || selectsApps || paths.some(path => path.startsWith(rule.scope ?? ''))))
+    const underScope = (rule: Rule): boolean => rule.scope === undefined || paths.some(path => [rule.scope ?? []].flat().some(entry => path.startsWith(entry)))
+    const chosen = rules.filter(rule => (ids.length === 0 || ids.includes(rule.check)) && (full || selectsApps || underScope(rule)))
     const logDir = join(root, 'node_modules/.cache/delorun-checks/logs')
     mkdirSync(logDir, { recursive: true })
     const checks = chosen.map(rule => {
-      const reached = full || rule.scope === undefined || paths.some(path => path.startsWith(rule.scope ?? ''))
+      if (full && rule.declinedWhole !== undefined) return { check: rule.check, status: 'declined', reason: rule.declinedWhole, logPath: null }
+      const reached = full || underScope(rule)
       const failed = reached && rule.fails(read)
       const logPath = `node_modules/.cache/delorun-checks/logs/${rule.check}.log`
       const log = typeof rule.log === 'function' ? rule.log() : rule.log
@@ -415,7 +423,7 @@ export function fakeExec(root: string, rules: readonly Rule[], options: FakeOpti
       return { check: rule.check, status: failed ? 'failed' : 'passed', reason: failed ? 'exit 1' : null, logPath }
     })
     const declined = (options.declined ?? []).map(({ check, reason }) => ({ check, status: 'declined', reason, logPath: null }))
-    const failed = checks.some(check => check.status === 'failed') || declined.length > 0
+    const failed = checks.some(check => check.status !== 'passed') || declined.length > 0
     if (!(failed && options.noReport === true)) writeFileSync(join(root, REPORT_PATH), JSON.stringify({ checks: [...checks, ...declined] }))
     return failed ? 1 : 0
   }

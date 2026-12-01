@@ -49,6 +49,14 @@ describe('failingSpecs', () => {
     expect(failingSpecs('tests:upstream-changed', 'FAIL packages/core/x/tests/y.test.ts > z')).toEqual(['packages/core/x/tests/y.test.ts'])
     expect(failingSpecs('jsdoc', log)).toEqual([])
   })
+
+  it('names the failing specs of every lane that selects its specs from the changed paths: the web e2e and integration lanes too', () => {
+    // As batch 4's web lane logged its failure, relative to the repository root.
+    expect(failingSpecs('tests:web-changed', ' FAIL  apps/web/tests/official-subagent-bundle.e2e.ts > web snapshot: Official native subagent bundle\n')).toEqual(['apps/web/tests/official-subagent-bundle.e2e.ts'])
+    expect(failingSpecs('tests:fork:integration', ' FAIL  |fork-integration| apps/tools/tests/gates/licence.integration.spec.ts > gates:licence > refuses\n')).toEqual(['delorun/apps/tools/tests/gates/licence.integration.spec.ts'])
+    // The moved-clock check always runs the whole unit suite, whatever changed, so its trials need no spec paths.
+    expect(failingSpecs('tests:moved-clock', ' FAIL  |fork| apps/a/tests/a.spec.ts > a\n')).toEqual([])
+  })
 })
 
 describe('namedCommits', () => {
