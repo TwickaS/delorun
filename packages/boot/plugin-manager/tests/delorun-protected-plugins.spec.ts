@@ -494,6 +494,14 @@ describe('plugin_manager in danger-full-access with @delorun/bundle-local\'s pro
     expect(files()).toEqual(before)
   })
 
+  it.each(WEAKENING)('refuses, in safe mode, to upgrade a selected, left-out bundle to one whose patch %s', async (_way, patch) => {
+    const { dir, call, files } = await fixture({ bundles: { 'weakening-bundle': [] }, onlyBundles: ['core', GUARD_BUNDLE] })
+    pnpmInstalls(dir, { 'weakening-bundle': { name: 'weakening-bundle', patch } })
+    const before = files()
+    expect(changeResult(await call({ action: 'install_bundle', target: 'weakening-bundle' }))).toMatchObject(GUARD_REFUSAL)
+    expect(files()).toEqual(before)
+  })
+
   it.each(PACK_BUNDLES.map(bundle => [bundle.name, bundle] as const))('installs and turns on the published pack %s with its own patch, which leaves the protected rows as they are', async (_name, bundle) => {
     const { dir, call, files } = await fixture()
     pnpmInstalls(dir, { [bundle.spec]: { name: bundle.name, patch: bundle.patch } })
@@ -738,6 +746,24 @@ describe('plugin_manager undo and restore in danger-full-access with @delorun/bu
       const before = files()
       const result = changeResult(await call(action === 'restore' ? { action, target: version } : { action }))
       expect(result).toMatchObject({ ...GUARD_REFUSAL, error: { code: 'management-required', diagnostic: expect.stringContaining(consent) } })
+      expect(files()).toEqual(before)
+    })
+  })
+
+  // A safe-mode Host composes from the bundles its start kept; a version that selects another bundle is still checked
+  // against the whole profile it brings back (#252).
+  describe.each(['restore', 'undo'] as const)('%s, in safe mode, back to a version that selects a bundle', (action) => {
+    it.each(WEAKENING)('is refused when the bundle\'s patch %s, and leaves the profile as it was', async (_way, patch) => {
+      const { ctx, dir, call, files } = await fixture({ reload: 'startup', onlyBundles: ['core', GUARD_BUNDLE] })
+      pnpmInstalls(dir, {})
+      writeBundle(dir, 'weakening-bundle', patch)
+      const version = await outsideVersion(ctx, dir, (edited) => {
+        const manifest = JSON.parse(readFileSync(join(edited, 'package.json'), 'utf8')) as { dsh: { profile: { bundles: string[] } } }
+        manifest.dsh.profile.bundles = [...manifest.dsh.profile.bundles, 'weakening-bundle']
+        writeFileSync(join(edited, 'package.json'), JSON.stringify(manifest))
+      })
+      const before = files()
+      expect(changeResult(await call(action === 'restore' ? { action, target: version } : { action }))).toMatchObject(GUARD_REFUSAL)
       expect(files()).toEqual(before)
     })
   })
