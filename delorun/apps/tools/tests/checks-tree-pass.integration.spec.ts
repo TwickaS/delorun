@@ -407,14 +407,14 @@ describe('the main fast-forward after a branch push', () => {
     git(root, ['commit', '-q', '-am', 'second'])
     const head = headOf(root)
     // The branch was pushed once at `previousTip`; the gate measures from the main merge base, not that tip.
-    expect(prePushBase(root, `refs/heads/feature ${head} refs/heads/feature ${previousTip}\n`, 'main', false)).toBe(base)
+    expect(prePushBase(root, `refs/heads/feature ${head} refs/heads/feature ${previousTip}\n`, 'main', false, 'origin/main')).toBe(base)
     const plan = [check('a', PASS), check('boundary', PASS, { history: true })]
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
 
     git(root, ['checkout', '-q', 'main'])
     git(root, ['merge', '-q', '--ff-only', 'feature'])
-    expect(prePushBase(root, `refs/heads/main ${head} refs/heads/main ${base}\n`, 'main', false)).toBe(base)
+    expect(prePushBase(root, `refs/heads/main ${head} refs/heads/main ${base}\n`, 'main', false, 'origin/main')).toBe(base)
     expect(lookup(root, plan, facts)).toMatchObject({ hit: true })
     expect(lookup(root, [...plan, check('extra', PASS)], facts)).toEqual({ hit: false, reason: 'the record has no extra' })
   })

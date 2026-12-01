@@ -207,14 +207,17 @@ const ZERO = /^0+$/
 /**
  * The commit a push's checks start from, from the lines git's pre-push hook reads (`<local ref> <local sha> <remote ref> <remote sha>`).
  * A push of `main` starts from the remote `main` tip. A push of any other branch starts from the older of its remote tip and its
- * merge base with `origin/main`, so the record it leaves covers the later fast-forward of `main` to the same tree.
+ * merge base with `origin/main`, so the record it leaves covers the later fast-forward of `main` to the same tree. `origin/main`
+ * is the commit the run pinned when it started, never the ref read again: another worktree's fetch moves the ref, and the
+ * changed paths must come from the same commit as the range gates.
  * @param root - the repository root.
  * @param input - the hook's standard input.
  * @param base - the integration branch a new branch is measured from when `origin/main` is absent.
  * @param fullGate - whether the environment asks for the full gate.
+ * @param trunk - the run's range base (`runRangeBase`): the commit `origin/main` named when the run started.
  * @returns the start commit; undefined for the full gate.
  */
-export function prePushBase(root: string, input: string, base: string, fullGate: boolean): string | undefined {
+export function prePushBase(root: string, input: string, base: string, fullGate: boolean, trunk: string): string | undefined {
   if (fullGate) return undefined
   const head = git(root, ['rev-parse', 'HEAD']).trim()
   const pushes = lines(input).map(line => line.split(' ')).filter(fields => fields.length === 4 && !ZERO.test(fields[1] ?? ''))
@@ -222,7 +225,7 @@ export function prePushBase(root: string, input: string, base: string, fullGate:
   const [, , remoteRef = '', remote = ''] = pushes[0]
   // A remote tip this clone lacks, such as one pushed from elsewhere, cannot be diffed against.
   const tip = ZERO.test(remote) || !commitExists(root, remote) ? undefined : remote
-  const trunkBase = remoteRef === TRUNK_REF ? undefined : mergeBase(root, 'origin/main')
+  const trunkBase = remoteRef === TRUNK_REF ? undefined : mergeBase(root, trunk)
   if (trunkBase === undefined) return tip ?? (ZERO.test(remote) ? mergeBase(root, base) : undefined)
   // The older of the two starts the wider range, which the later fast-forward of main needs.
   if (tip !== undefined && runGit(root, ['merge-base', '--is-ancestor', tip, trunkBase]).status === 0) return tip
@@ -325,15 +328,27 @@ function mergeBase(root: string, ref: string): string | undefined {
   return run.status === 0 ? run.stdout.trim() : undefined
 }
 
+/** What a change run measures: the paths and the commit they were measured from. */
+export interface MeasuredChange {
+  /** The ref or commit the run was asked to measure from, as given, for the run's messages. */
+  readonly base: string
+  /** The merge base of `base` and HEAD, read once: the commit every path was measured from, whose tree the pass record keeps. */
+  readonly mergeBase: string
+  /** Every path that differs from `mergeBase`, committed or not, and every untracked path, sorted. */
+  readonly paths: string[]
+}
+
 /**
- * Every path that differs from the merge base with `base`, committed or not, and every untracked path.
+ * Every path that differs from the merge base with `base`, committed or not, and every untracked path. The merge base is
+ * read once, so a fetch or a branch update during the run cannot change what the paths and the record name.
  * @param root - the repository root.
- * @param base - the ref to measure from.
- * @returns the sorted paths.
+ * @param base - the ref or commit to measure from.
+ * @returns the paths and the merge base they were measured from.
  */
-function changedPaths(root: string, base: string): string[] {
+export function changedPaths(root: string, base: string): MeasuredChange {
   const mergeBase = git(root, ['merge-base', base, 'HEAD']).trim()
-  return [...new Set([...lines(git(root, ['diff', '--name-only', mergeBase])), ...lines(git(root, ['ls-files', '--others', '--exclude-standard']))])].sort()
+  const paths = [...new Set([...lines(git(root, ['diff', '--name-only', mergeBase])), ...lines(git(root, ['ls-files', '--others', '--exclude-standard']))])].sort()
+  return { base, mergeBase, paths }
 }
 
 /**
@@ -738,15 +753,16 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   let left: string[] = []
   // The base a pre-push run measures from and the changed paths it selects by; the tree pass below reads both.
   let pushBase: string | undefined
-  let changed: { readonly base: string, readonly paths: string[] } | undefined
+  let changed: MeasuredChange | undefined
   if (values['pre-commit']) {
     const staged = stagedPaths(root)
     plan = selectPreCommit(checks, staged)
     mode = `pre-commit tier, ${String(staged.length)} staged path(s)`
   } else {
-    pushBase = values['pre-push'] ? prePushBase(root, pushInput ?? '', values.base ?? DEFAULT_BASE, fullGate) : undefined
+    // The push's start comes from the range base pinned before the queue wait, never from origin/main read again.
+    pushBase = values['pre-push'] ? prePushBase(root, pushInput ?? '', values.base ?? DEFAULT_BASE, fullGate, rangeRef) : undefined
     const base = values.base ?? pushBase ?? DEFAULT_BASE
-    changed = values.changed || values.base !== undefined || pushBase !== undefined ? { base, paths: changedPaths(root, base) } : undefined
+    changed = values.changed || values.base !== undefined || pushBase !== undefined ? changedPaths(root, base) : undefined
     const targets = positionals.map(path => relative(root, resolve(invocationDir(env, process.cwd()), path)))
     const fullRun = changed === undefined && targets.length === 0
     gateTier = fullRun || fullGate ? undefined : changeTier(values.tier, pushInput, env)
@@ -916,7 +932,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   const machine = { waitedSeconds: Math.round((grant?.waitedMs ?? 0) / 100) / 10, slots: grant?.slots ?? null, ioPressureAtStart: ioAtStart ?? null, ioPressureAtEnd: ioAtEnd ?? null }
   writeReport(root, results, shared?.store.dir, machine, rangeRef)
   if (before !== undefined && !results.some(result => gateFailure(result, gateTier))) {
-    const written = recordTreePass(treeRecords, { before, after: treeState(root, rangeRef), base: changed === undefined ? null : treeOfRef(root, changed.base), plan, results }, facts, new Date())
+    const written = recordTreePass(treeRecords, { before, after: treeState(root, rangeRef), base: changed === undefined ? null : treeOfRef(root, changed.mergeBase), plan, results }, facts, new Date())
     console.log(written.recorded ? `delorun checks: this tree's pass is recorded in ${treePassPath(treeRecords, before.tree, process.version)}` : `delorun checks: this tree's pass is not recorded: ${written.reason}`)
   }
   const elapsed = (performance.now() - started) / 1000
