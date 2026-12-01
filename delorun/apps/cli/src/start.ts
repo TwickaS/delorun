@@ -71,7 +71,7 @@ import { printableText } from './terminal-text.ts'
 import { profileStudioPort } from './setup/sections.ts'
 import { CliError, EXIT } from './exit.ts'
 import { parseOptions, prepareHome, type CliCommand, type CommandOutput, type CommandResult } from './command.ts'
-import { restartPreflight as checkRestartProfile } from './update/restart-preflight.ts'
+import { restartPreflight as checkRestartProfile, removeRestartScratch } from './update/restart-preflight.ts'
 import { holderAlive, HomeLayoutError, isFailClosedStub, newStartId, readHomeLock, runDirectory, type HolderProbe } from '@delorun/home'
 import { DEFAULT_WORKSPACE_ENV, defaultWorkspaceRequest, resolveDefaultWorkspace } from './default-workspace.ts'
 import { DELORUN_PROFILE_BUNDLES, NPM_MIRROR_ENV } from '@delorun/bundle-local/profile'
@@ -904,6 +904,7 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
       return { kind: 'unknown' } as const
     })
   }
+  removeRestartScratch(request.home, request.profile)
   const composed = await composeDelorunProfile({ home: request.home, profile: request.profile, kind: 'cli', output: request.output, env: request.env, ...request.patchFiles === undefined ? {} : { patchFiles: request.patchFiles } }, {
     prepareProfile: dependencies.prepareProfile,
     approvedPluginContent: dependencies.approvedPluginContent,

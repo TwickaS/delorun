@@ -299,6 +299,30 @@ describe('a failed restart keeps the old Host and leaves the newest harness chan
     expect(await status(home)).toMatchObject({ state: 'running', pid: process.pid })
   })
 
+  it('checks the profile again once the wait ends, and on a refusal then continues the paused chats here and stops nothing', async () => {
+    const detail = 'delorun: the profile default would boot without protections Delorun requires'
+    const home = await setUp({ restartPreflightLater: { kind: 'refused', detail } })
+    const running = await start(home)
+    const chat = running.hosts.latest.chats.begin(() => {})
+    const resumed: (readonly string[])[] = []
+    running.hosts.latest.chats.attachSuspender({
+      suspend: () => { chat(); return Promise.resolve([CHAT]) },
+      resume: (ids) => { resumed.push(ids); return Promise.resolve() },
+    })
+
+    const begun = await running.process.restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 60 })
+    expect(await begun.done).toEqual({ outcome: 'kept', reason: 'profile' })
+
+    expect(running.hosts.latest.preflights).toBe(2)
+    expect(resumed).toEqual([['chat-1']])
+    expect(existsSync(suspendedChatsPath(home, PROFILE))).toBe(false)
+    expect(running.hosts.latest.stops).toEqual([])
+    expect(running.hosts.booted).toHaveLength(1)
+    expect(running.store?.commands).toEqual([])
+    expect(running.process.restart.view()).toMatchObject({ kind: 'failed', reason: 'profile', failure: detail })
+    expect(await status(home)).toMatchObject({ state: 'running', pid: process.pid })
+  })
+
   it('passes the rows the person\'s profile turned off to the successor\'s health check as named (L411)', async () => {
     const home = await setUp({ disabled: ['@scope/old'], successorDisabled: ['@scope/old', '@scope/new'], restartPreflight: { kind: 'passes', namedRows: ['@scope/new'] } })
     const running = await start(home)

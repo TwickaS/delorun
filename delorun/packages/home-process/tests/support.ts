@@ -68,6 +68,8 @@ export const V0 = brandString<RuntimeVersion>('0.9.0')
 export interface FixtureBehaviour {
   /** What its Host's restart preflight answers; without it the Host has none. */
   readonly restartPreflight?: RestartPreflight
+  /** What the preflight answers from its second call on, as when the profile changes during the wait. */
+  readonly restartPreflightLater?: RestartPreflight
   /** A file its Host writes when the home process tells it that it took over; set in a successor. */
   readonly tookOverMarker?: string
   /** Whether its studio listener answers the health request. */
@@ -509,8 +511,13 @@ export class FixtureHost implements RunningHost {
     this.closed = true
   }
 
+  /** How many times the restart asked for the preflight. */
+  preflights = 0
+
   async restartPreflight(): Promise<RestartPreflight> {
-    return Promise.resolve(this.behaviour.restartPreflight ?? { kind: 'passes', namedRows: [] })
+    this.preflights += 1
+    const later = this.preflights > 1 ? this.behaviour.restartPreflightLater : undefined
+    return Promise.resolve(later ?? this.behaviour.restartPreflight ?? { kind: 'passes', namedRows: [] })
   }
 
   tookOver(): void {

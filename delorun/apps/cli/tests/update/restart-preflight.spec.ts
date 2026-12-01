@@ -4,7 +4,7 @@
  * running Host's overlays; a profile the start refuses, or one with weaker sandbox protection than the running Host's,
  * refuses the restart with the start's own words; rows the person's profile turned off since boot pass as named.
  */
-import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,12 +12,12 @@ import { stringify } from 'yaml'
 import type { BootRow, HostProtection } from '@delorun/home-process'
 import { prepareHome, type CommandContext } from '../../src/command.ts'
 import { composeDelorunProfile, composedRows, NO_APPROVED_CONTENT, type ComposedStart } from '../../src/compose.ts'
-import { EXIT } from '../../src/exit.ts'
+import { CliError, EXIT } from '../../src/exit.ts'
 import { main } from '../../src/main.ts'
 import { NO_RELEASE_PACKS } from '../../src/release-packs.ts'
 import { upstreamDependencies } from '../../src/start.ts'
 import { bootProtectionOf } from '../../src/update/host.ts'
-import { restartPreflight, type RestartPreflightBaseline } from '../../src/update/restart-preflight.ts'
+import { removeRestartScratch, restartPreflight, type RestartPreflightBaseline } from '../../src/update/restart-preflight.ts'
 
 let osHome: string
 let delorunHome: string
@@ -136,9 +136,36 @@ describe('a restart\'s preflight (#368)', { timeout: 60_000 }, () => {
     expect(answer.kind === 'refused' ? answer.detail : '').toContain('would restart with weaker protection: the sandbox row no longer denies /run/booted-only.sock')
   })
 
-  it('refuses, failing closed, when the profile cannot be composed for a reason the start does not word', async () => {
-    const answer = await restartPreflight(delorunHome, 'default', () => Promise.reject(new Error('disk full')), await baselineOf())
-    expect(answer).toEqual({ kind: 'refused', detail: 'delorun: the profile default could not be checked before the restart: disk full' })
+  it('throws a failure the start does not word, for the restart to refuse and log, and leaves no folder behind', async () => {
+    const baseline = await baselineOf()
+    await expect(restartPreflight(delorunHome, 'default', () => Promise.reject(new Error('disk full')), baseline)).rejects.toThrow('disk full')
+    expect(readdirSync(join(delorunHome, 'run', 'default')).filter(name => name.startsWith('restart-preflight-'))).toEqual([])
+    // A run directory it cannot make its folder in throws too, before anything is composed.
+    let composed = 0
+    await expect(restartPreflight(delorunHome, 'gone', () => { composed += 1; return compose() }, baseline)).rejects.toThrow()
+    expect(composed).toBe(0)
+  })
+
+  it('escapes the characters a terminal acts on in a refusal and bounds its length', async () => {
+    const answer = await restartPreflight(delorunHome, 'default', () => Promise.reject(new CliError(EXIT.failed, `delorun: row \u001b[2Jx\n${'y'.repeat(5000)}`)), await baselineOf())
+    const detail = answer.kind === 'refused' ? answer.detail : ''
+    expect(detail).toContain('row \\u001b[2Jx\n')
+    expect(detail.length).toBeLessThanOrEqual(4001)
+  })
+
+  it('does not name an id two rows had at boot, nor one that is a plugin name in the composed profile', async () => {
+    const baseline = await baselineOf([row('twice', './a.js'), row('twice', './b.js'), row('@deepseek-ai/dsh-client-ui-settings-models', './c.js')])
+    expect(await preflight(baseline)).toEqual({ kind: 'passes', namedRows: [] })
+  })
+
+  it('leaves the folders a killed preflight left behind for the next boot to remove', () => {
+    const dir = join(delorunHome, 'run', 'default')
+    mkdirSync(join(dir, 'restart-preflight-abc123', 'nested'), { recursive: true })
+    writeFileSync(join(dir, 'kept.yml'), '[]\n')
+    removeRestartScratch(delorunHome, 'default')
+    expect(readdirSync(dir).filter(name => name.startsWith('restart-preflight-'))).toEqual([])
+    expect(existsSync(join(dir, 'kept.yml'))).toBe(true)
+    removeRestartScratch(delorunHome, 'no-such-profile')
   })
 
   it('in safe mode, writes its own safe-mode overlay in its folder and leaves the running Host\'s in place', async () => {

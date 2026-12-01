@@ -241,8 +241,11 @@ export type RestartStateView =
     readonly at: string
     /** Why, in the person's words. */
     readonly failure: string
-    /** `health`: the new start failed and this one kept running; `chats`: chats still ran when the wait ended; `host`: Delorun could not stop to restart. */
-    readonly reason: 'health' | 'chats' | 'host'
+    /**
+     * `health`: the new start failed and this one kept running; `chats`: chats still ran when the wait ended; `host`:
+     * Delorun could not stop to restart; `profile`: the profile changed during the wait into one it could not restart with.
+     */
+    readonly reason: 'health' | 'chats' | 'host' | 'profile'
     /** The change to Delorun itself it left out, when it left one out. */
     readonly leftOut?: { readonly id: string, readonly file: string }
   }

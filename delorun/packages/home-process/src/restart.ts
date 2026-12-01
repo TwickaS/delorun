@@ -65,6 +65,11 @@ export type RestartFailureReason =
   | 'chats'
   /** The Host did not stop for the switch; nothing was started and the Host runs again. */
   | 'host'
+  /**
+   * The profile changed during the wait into one the successor could not boot, or with a weaker sandbox; nothing was
+   * stopped, and the chats the wait paused continue in this Host (#368).
+   */
+  | 'profile'
 
 /** The restart as the studio reads it. */
 export type RestartView =
@@ -337,6 +342,7 @@ const FAILURE_WORDS: Readonly<Record<RestartFailureReason, string>> = {
   health: 'Delorun did not start with the changes, so it kept running as before',
   chats: 'chats were still running when the wait ended, so Delorun did not restart',
   host: 'Delorun could not stop to restart, so it kept running as before',
+  profile: 'the profile changed while Delorun waited into one it could not restart with, so it kept running as before',
 }
 
 /** One restart at a time for one home process. */
@@ -383,9 +389,7 @@ export class Restart implements RestartControl {
     if (record !== undefined && record.phase !== 'committed') throw new HomeProcessError('UPDATE_IN_PROGRESS', `an update is recorded in its ${record.phase} phase; restart once it has ended`)
     // A profile the successor cannot boot, or whose sandbox is weaker, is refused here, while this Host still runs: after
     // the stop, the same refusal would stop this process too when its own Host cannot boot again (#368).
-    const checkedFrom = performance.now()
-    const preflight = await this.subject.preflight()
-    if (preflight !== undefined) this.subject.logger.info('restart: checked the profile its successor boots', { data: { outcome: preflight.kind, ms: Math.round(performance.now() - checkedFrom), ...preflight.kind === 'passes' ? { namedRows: preflight.namedRows } : {} } })
+    const preflight = await this.checkProfile('begin')
     if (preflight?.kind === 'refused') throw new HomeProcessError('RESTART_PROFILE_REFUSED', preflight.detail)
     const namedRows = preflight?.namedRows ?? []
     // Checked again after the reads: another request may have begun meanwhile.
@@ -414,7 +418,24 @@ export class Restart implements RestartControl {
     if (this.current.kind === 'failed') this.current = { kind: 'idle' }
   }
 
-  private async run(request: RestartRequest, cancellation: AbortSignal, namedRows: readonly string[]): Promise<RestartOutcome> {
+  /**
+   * Ask the Host to check the profile its successor would boot, and log the outcome and its time. A check that throws
+   * refuses: the restart then stops nothing.
+   * @param at - `begin` before anything waits, or `switch` once the wait has ended.
+   * @returns the outcome, or undefined when the Host has no check.
+   */
+  private async checkProfile(at: 'begin' | 'switch'): Promise<RestartPreflight | undefined> {
+    const from = performance.now()
+    const outcome = await this.subject.preflight().catch((error: unknown): RestartPreflight => {
+      this.subject.logger.error('restart: the profile could not be checked', { err: error })
+      return { kind: 'refused', detail: 'Delorun could not check the profile it would restart with, so it did not restart.' }
+    })
+    if (outcome !== undefined) this.subject.logger.info('restart: checked the profile its successor boots', { data: { at, outcome: outcome.kind, ms: Math.round(performance.now() - from), ...outcome.kind === 'passes' ? { namedRows: outcome.namedRows } : {} } })
+    return outcome
+  }
+
+  private async run(request: RestartRequest, cancellation: AbortSignal, initialNamedRows: readonly string[]): Promise<RestartOutcome> {
+    let namedRows = initialNamedRows
     const { logger } = this.subject
     const runtime = this.subject.running
     let release: (() => void) | undefined
@@ -427,6 +448,14 @@ export class Restart implements RestartControl {
       const gate = this.subject.chats()
       release = gate?.hold()
       const { ended, suspended } = gate === undefined ? { ended: undefined, suspended: [] } : await this.drain(gate, request, cancellation)
+      // The profile may have changed during the wait: it is checked again before anything is recorded or stopped, and
+      // a refusal now continues the paused chats here, as a cancel does (#368).
+      const recheck = ended === undefined && !cancellation.aborted ? await this.checkProfile('switch') : undefined
+      if (recheck?.kind === 'refused') {
+        if (suspended.length > 0) await this.continueHere(gate, suspended.map(chat => chat.id))
+        return this.fail('profile', recheck.detail, undefined, release)
+      }
+      if (recheck !== undefined) namedRows = recheck.namedRows
       if (suspended.length > 0) {
         // A wait that ends without a new Host continues the suspended chats in this one. Otherwise the record carries
         // them to the successor, or, when the successor fails, to this process's Host, which boots again.
