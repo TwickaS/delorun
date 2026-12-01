@@ -83,7 +83,11 @@ const appPackageFiles: Readonly<Record<string, readonly string[]>> = {
   ],
   // The worker-preview surface (dist/preview.html and dist/preview/) backs
   // opt-in experimental packages and is not published.
-  '@deepseek-ai/dsh-web-frontend': ['dist', '!dist/preview.html', '!dist/preview', 'src'],
+  // The page's sources and its install build ship too, so a shell edit rebuilds in an install (#326).
+  '@deepseek-ai/dsh-web-frontend': [
+    'dist', '!dist/preview.html', '!dist/preview', 'src', 'public', 'index.html', 'katex-fonts.ts', 'vite.shared.ts',
+    'vite.install.config.ts', '.dsh-build/client-build-defines.json',
+  ],
 }
 
 /** The subset of package.json fields this constraint check cares about. */

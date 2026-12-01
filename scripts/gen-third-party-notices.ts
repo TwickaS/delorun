@@ -713,6 +713,37 @@ export function isPermissive(license: string): boolean {
 }
 
 /**
+ * The licence a package of the shell's build toolchain declares, which a release ships so a shell edit rebuilds in an
+ * install (Delorun's ruling L407): `lightningcss` and its platform builds under MPL-2.0, and Can I Use's data,
+ * `caniuse-lite`, which Babel's browser targets read, under CC-BY-4.0. Each is distributed unmodified.
+ * @param name - exact npm package identity.
+ * @returns the licence the ruling accepts for it, or undefined for any other package.
+ */
+export function shellToolchainLicense(name: string): string | undefined {
+  if (name === 'lightningcss' || /^lightningcss-[a-z0-9-]+$/u.test(name)) return 'MPL-2.0'
+  return name === 'caniuse-lite' ? 'CC-BY-4.0' : undefined
+}
+
+/**
+ * Render the shell build toolchain's notice: where the MPL-2.0 source is, and Can I Use's attribution.
+ * @param shipped - every package a release ships.
+ * @returns the section, or nothing when a release ships none of the toolchain.
+ */
+function renderShellToolchain(shipped: readonly ShippedRow[]): string {
+  const rows = shipped.filter(row => shellToolchainLicense(row.name) !== undefined)
+  if (rows.length === 0) return ''
+  const versions = (name: string): string => [...new Set(rows.filter(row => row.name === name).map(row => row.version))].sort().join(', ')
+  return `
+## The shell's build toolchain
+
+A release ships the toolchain that builds the studio page, so that a person's edit to the shell can be rebuilt in their install. Two of its packages are outside the permissive-license allowlist; the notices check accepts only these package identities at these terms, and Delorun distributes both unmodified.
+
+- \`lightningcss\` ${versions('lightningcss')} and its platform builds declare MPL-2.0. The corresponding source of each version is the [parcel-bundler/lightningcss repository](https://github.com/parcel-bundler/lightningcss) at the tag \`v<version>\`, and the [MPL-2.0 text](https://www.mozilla.org/MPL/2.0/) applies to those files.
+- \`caniuse-lite\` ${versions('caniuse-lite')} holds browser support data from [Can I Use](https://caniuse.com) by Alexis Deveria, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as packaged by the [browserslist/caniuse-lite](https://github.com/browserslist/caniuse-lite) project.
+`
+}
+
+/**
  * Reject unapproved non-permissive licenses on installed or browser-bundled code.
  * @param dependencies - Disclosed runtime package identities and declared licenses.
  * @throws When a runtime package has no permissive license or exact owner authorization.
@@ -720,7 +751,8 @@ export function isPermissive(license: string): boolean {
 export function assertRuntimeLicenses(dependencies: readonly { name: string; license: string }[]): void {
   const rejected = dependencies.filter(dep => !isPermissive(dep.license)
     && !isOwnerAuthorizedRuntime(dep.name)
-    && !(LIBREOFFICE_PACKAGES.has(dep.name) && dep.license === 'MPL-2.0'))
+    && !(LIBREOFFICE_PACKAGES.has(dep.name) && dep.license === 'MPL-2.0')
+    && shellToolchainLicense(dep.name) !== dep.license)
   if (rejected.length > 0) {
     throw new Error(`gen-third-party-notices: runtime ${rejected.map(dep => `${dep.name} (${dep.license})`).join(', ')} is not a permissive license; review the distribution terms and record the decision before regenerating.`)
   }
@@ -756,8 +788,9 @@ export interface ShippedRow {
  * @throws When the output is not a list of name, version and licence strings.
  */
 export function parseShippedRows(text: string): ShippedRow[] {
-  const rows: unknown[] = JSON.parse(text)
-  return rows.map((row) => {
+  const parsed: unknown = JSON.parse(text)
+  if (!Array.isArray(parsed)) throw new Error(`gen-third-party-notices: ${SHIPPED_PACKAGES} printed no list of rows`)
+  return parsed.map((row: unknown) => {
     if (typeof row !== 'object' || row === null || !('name' in row && 'version' in row && 'license' in row)
       || typeof row.name !== 'string' || typeof row.version !== 'string' || typeof row.license !== 'string') {
       throw new Error(`gen-third-party-notices: ${SHIPPED_PACKAGES} printed a row without a name, version and licence`)
@@ -831,7 +864,8 @@ export async function render(): Promise<string> {
   )
     ? collectClaudeDistribution(manifests)
     : undefined
-  const nonPermissiveDev = devDeps.filter(dep => !isPermissive(dep.license))
+  // A package a release ships is not development tooling alone, whatever else declares it for development.
+  const nonPermissiveDev = devDeps.filter(dep => !isPermissive(dep.license) && !shipped.some(row => row.name === dep.name))
   assertRuntimeLicenses(runtimeDeps)
   assertRuntimeLicenses(bundledPython)
   const patchedLines = patched.map(({ spec, patch }) => `- \`${spec}\` — [\`${patch}\`](${patch})`)
@@ -882,8 +916,7 @@ ${kitRuntime ? `
 ${[...LIBREOFFICE_PACKAGES].map(name => `\`${name}\``).join(', ')} declare MPL-2.0, which remains outside the permissive-license allowlist; the notices check accepts only these package identities at those terms. The [distribution decision](.agents/notes/implemented/architecture/2026-09-14-independent-libreoffice-kit.md) records the source obligations.
 
 The [kit repository](https://github.com/deepseek-ai/dsh-libreoffice-kit) supplies the corresponding LibreOffice source pin, modifications, build instructions, Node API, and artifact validation. Its engine packages retain their license and third-party notices; the Node API retains its MPL-2.0 declaration and NOTICE. Recipients must have access to those corresponding sources and notices.
-` : ''}
-
+` : ''}${renderShellToolchain(shipped)}
 ## Development-only npm dependencies
 
 External packages **directly declared** for development, tests, types, or tooling, without a runtime installation or distribution inside a Host or browser bundle. A package here may still be pulled in transitively by a runtime dependency — \`pnpm-lock.yaml\` is the authority on that full closure.

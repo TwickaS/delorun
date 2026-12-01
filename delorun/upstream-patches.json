@@ -1555,7 +1555,7 @@
       "path": "scripts/check-workspace-constraints.ts",
       "class": "security",
       "reason": "Reach listener Content Security Policy (C4): allows the client-web package to publish `lib/page-policy.js`. Lead verdict: keep, after the independent review round of WP5.1 PR 2 (2026-11-07); the policy text, the nonce plumbing and the lazy evaluator were reviewed line by line, and the recorded real-model GIF run exercised the reach listener end to end.",
-      "sha256": "af3e245abb7927379a0985b18f6dc41b09118942b5030d151c0a73baa4c261d7"
+      "sha256": "41359665d0b5e21f1a748d52568392268dcb6778683835b24375a1faf3386bca"
     },
     {
       "path": "scripts/cordis-loader-lazy-eval.spec.ts",
@@ -3986,6 +3986,18 @@
       "class": "generic-fix",
       "feature": "flock-host-addon",
       "reason": "A session write whose flock addon is missing or cannot load (MODULE_NOT_FOUND, ERR_DLOPEN_FAILED) failed with only the loader's bare system.node path. The lease now throws ERR_SESSION_LOCK_ADDON, naming @deepseek-ai/node-addon-system and, for a source checkout, pnpm run build:native-system, with the loader's error as its cause; the write still fails closed. Offer upstream."
+    },
+    {
+      "path": "apps/web/vite.install.config.ts",
+      "class": "delorun-feature",
+      "feature": "shell-rebuild-in-install",
+      "reason": "Builds the studio page alone in the copy `delorun changes edit-harness` makes, from the public build values the release's build recorded, so a person's edit to the shell rebuilds in their install (#326, ruling L407). It leaves out the worker preview and the product isolation check, which only the repository has."
+    },
+    {
+      "path": "apps/web/vite.shared.ts",
+      "class": "delorun-feature",
+      "feature": "shell-rebuild-in-install",
+      "reason": "The shell's build configuration, split out of vite.config.ts so the repository's build and a rebuild in an install share it (#326, ruling L407). It carries Delorun's title projection (product-name) unchanged, and reads the brand font's licence through @deepseek-ai/dsh-client-ui-theme's exports instead of a repository path."
     }
   ],
   "retired": []

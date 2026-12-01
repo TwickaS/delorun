@@ -18,6 +18,7 @@ import {
   parseVendoredRows,
   parseShippedRows,
   render,
+  shellToolchainLicense,
   tierExternalDeps,
   virtualManifest,
 } from './gen-third-party-notices.ts'
@@ -43,6 +44,11 @@ describe('THIRD_PARTY_NOTICES.md', () => {
     expect(generated.split('## Development-only npm dependencies')[0]).toContain('| [`chrome-devtools-frontend`]')
     expect(generated.split('## Development-only npm dependencies')[0]).toContain('| [`@botiverse/oar`]')
     expect(generated).toContain('third-party license and notice files supplied by the npm source')
+    // The shell's build toolchain ships (#326): its MPL source and its CC-BY attribution, and no claim it is tooling only.
+    expect(generated).toContain('## The shell\'s build toolchain')
+    expect(generated).toContain('[parcel-bundler/lightningcss repository](https://github.com/parcel-bundler/lightningcss) at the tag `v<version>`')
+    expect(generated).toContain('[Can I Use](https://caniuse.com) by Alexis Deveria, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)')
+    expect(generated).not.toMatch(/`lightningcss` \(MPL-2\.0\)[^\n]*only as development tooling/u)
     expect(readFileSync(resolve(root, 'THIRD_PARTY_NOTICES.md'), 'utf8'), 'stale notices — run `pnpm run gen-third-party-notices`').toBe(generated)
   })
 })
@@ -114,6 +120,24 @@ describe('tierExternalDeps', () => {
       expect(() => { assertRuntimeLicenses([dependency]) }).toThrow(`${dependency.name} (${dependency.license})`)
     }
     expect(isPermissive('MPL-2.0')).toBe(false)
+  })
+
+  it('limits the shell toolchain exception to lightningcss under MPL-2.0 and caniuse-lite under CC-BY-4.0', () => {
+    for (const [name, license] of [['lightningcss', 'MPL-2.0'], ['lightningcss-linux-x64-gnu', 'MPL-2.0'], ['lightningcss-linux-arm64-musl', 'MPL-2.0'], ['caniuse-lite', 'CC-BY-4.0']] as const) {
+      expect(shellToolchainLicense(name)).toBe(license)
+      expect(() => { assertRuntimeLicenses([{ name, license }]) }).not.toThrow()
+    }
+    for (const dependency of [
+      { name: 'lightningcss', license: 'GPL-3.0-only' },
+      { name: 'lightningcss-linux-x64-gnu', license: 'CC-BY-4.0' },
+      { name: 'caniuse-lite', license: 'MPL-2.0' },
+      { name: 'caniuse-db', license: 'CC-BY-4.0' },
+      { name: 'lightningcss-cli', license: 'GPL-3.0-only' },
+      { name: '@scope/lightningcss', license: 'MPL-2.0' },
+      { name: 'unrelated-library', license: 'CC-BY-4.0' },
+    ]) {
+      expect(() => { assertRuntimeLicenses([dependency]) }).toThrow(`${dependency.name} (${dependency.license})`)
+    }
   })
 
   it('keeps license rejection active when a browser library is declared for development', () => {
