@@ -84,12 +84,14 @@ function git(cwd: string, args: readonly string[]): string {
 }
 
 /**
- * The newest commit on `main`'s history before a date.
+ * The newest commit on `main`'s first-parent history, up to the pinned end, before 14:00 UTC on a date. A bare date
+ * would mean that day at the current time of day (git's approxidate), so the points would move with the time of the run.
  * @param date - an ISO date.
+ * @param end - the commit of `main` the run ends at.
  * @returns the abbreviated commit.
  */
-function mainBefore(date: string): string {
-  return git(SOURCE, ['rev-list', '-1', '--first-parent', '--abbrev-commit', '--abbrev=10', `--before=${date}`, 'origin/main'])
+function mainBefore(date: string, end: string): string {
+  return git(SOURCE, ['rev-list', '-1', '--first-parent', '--abbrev-commit', '--abbrev=10', `--before=${date}T14:00:00Z`, end])
 }
 
 /**
@@ -102,7 +104,7 @@ export function points(end: string): Point[] {
   const tags = git(SOURCE, ['tag', '--sort=creatordate', '--merged', end, '--contains', BASE]).split('\n').filter(tag => tag !== '')
   return [
     { name: 'p00-base', commit: BASE, kind: 'base', chain: true, tested: true },
-    ...weekly.map((date, index): Point => ({ name: `w${String(index + 1).padStart(2, '0')}-${date}`, commit: mainBefore(date), kind: 'weekly', chain: true, tested: true })),
+    ...weekly.map((date, index): Point => ({ name: `w${String(index + 1).padStart(2, '0')}-${date}`, commit: mainBefore(date, end), kind: 'weekly', chain: true, tested: true })),
     { name: 'main-end', commit: end, kind: 'main', chain: true, tested: true },
     ...tags.map((tag): Point => ({
       name: tag,
