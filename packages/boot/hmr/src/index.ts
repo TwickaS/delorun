@@ -1025,8 +1025,16 @@ class Hmr extends Service {
           return job !== undefined && namespaceOf(job) === undefined
         }))
       }, undefined)
-      const result = await recomposeProfile(this.ownerContext.root, patches, 'dsh', { requiredIds, running })
-      const restartReason = compared === undefined || unavailable ? 'module-comparison' : result.restartReason
+      const comparisonReason = compared === undefined || unavailable ? 'module-comparison' : undefined
+      let result: Awaited<ReturnType<typeof recomposeProfile>>
+      try {
+        result = await recomposeProfile(this.ownerContext.root, patches, 'dsh', { requiredIds, running })
+      } catch (error) {
+        // The changed modules left for a restart keep their previous code whatever the recomposition did.
+        this.reportRestart(pending, comparisonReason)
+        throw error
+      }
+      const restartReason = comparisonReason ?? result.restartReason
       this.reportRestart(pending, restartReason)
       return { warnings: result.warnings, pending, ...restartReason === undefined ? {} : { restartReason } }
     } finally {
