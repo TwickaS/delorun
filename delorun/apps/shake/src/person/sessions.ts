@@ -16,7 +16,10 @@ import { type Ask, describeAsk } from './person.ts'
 /** One `approval/asked` record. */
 export interface LoggedApproval {
   readonly log: string
-  /** When it was written, in milliseconds since the epoch, as the session stamps its events. */
+  /**
+   * When it was written, in milliseconds since the epoch, as the session stamps its events. A record without a time
+   * reads as written now, so the baseline never leaves it out: an unknown time counts toward the scenario.
+   */
   readonly time: number
   readonly toolName: string
   readonly reason: string
@@ -77,7 +80,7 @@ export function loggedApprovals(log: string): LoggedApproval[] {
     if (typeof data !== 'object' || data === null) continue
     out.push({
       log,
-      time: 'time' in record && typeof record.time === 'number' ? record.time : 0,
+      time: 'time' in record && typeof record.time === 'number' ? record.time : Number.POSITIVE_INFINITY,
       toolName: 'toolName' in data && typeof data.toolName === 'string' ? data.toolName : '?',
       reason: 'reason' in data && typeof data.reason === 'string' ? data.reason : '',
     })

@@ -249,6 +249,12 @@ describe('the session-log cross-check', () => {
     expect(uncountedApprovals(home, [], baseline)).toEqual([expect.stringContaining('approval "mcp:files: write"')])
   })
 
+  it('counts a record without a time as the scenario\'s, so it cannot slip under the baseline', () => {
+    const home = folder()
+    log(home, '--p--', 's1', 'session.jsonl', [{ type: 'approval/asked', seq: 1, data: { id: 'r1', toolName: 'bash', reason: 'make' } }])
+    expect(uncountedApprovals(home, [], logBaseline(150))).toEqual([expect.stringContaining('approval "bash: make"')])
+  })
+
   it('names a counted approval no log records, so logs read from the wrong place fail the check', () => {
     const left = uncountedApprovals(folder(), [{ kind: 'approval', text: 'bash: make', tool: 'bash' }, { kind: 'approval', text: 'bash: test', tool: 'bash' }])
     expect(left).toEqual([expect.stringContaining('2 approval(s) of bash the person answered that no session log under')])
