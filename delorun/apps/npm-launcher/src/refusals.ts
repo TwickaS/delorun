@@ -7,7 +7,7 @@
  * @module @delorun/npm-launcher/refusals
  */
 import { describeFailure, homeLayoutDescriber, installLastResort, renderRefusal, type FatalProcess, type Refusal, type RefusalDescriber } from '@delorun/home'
-import { fileSystemDescriber, installDescriber } from '@delorun/install'
+import { fileSystemDescriber, installDescriber, watchLimitDescriber } from '@delorun/install'
 import { Redactor } from '@delorun/logs'
 import { RELEASE_VERIFY_DESCRIBERS } from '@delorun/release-verify/refusal'
 import { runtimeStoreDescriber } from '@delorun/runtime-store'
@@ -48,7 +48,7 @@ export interface RemedyContext {
  * store's and the release-log check's; then, last, a write the file system refused because its disk is full or
  * read-only, which no typed error carries.
  */
-export const LAUNCHER_DESCRIBERS: readonly RefusalDescriber[] = [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber]
+export const LAUNCHER_DESCRIBERS: readonly RefusalDescriber[] = [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber, watchLimitDescriber]
 
 /** The launcher's redactor: `@delorun/logs`'s listed secret forms, since the launcher registers no secret value. */
 const REDACTOR = new Redactor()

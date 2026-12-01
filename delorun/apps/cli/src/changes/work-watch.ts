@@ -31,6 +31,7 @@ import {
   type WorkSync,
 } from '@delorun/changes'
 import { PRIVATE_DIR_MODE } from '@delorun/contract-home-layout'
+import { isWatchLimitFailure, watchLimitFacts, watchLimitReason, watchLimitRemedies, watchLimitWarning } from '@delorun/install'
 import type { DelorunLogger } from '@delorun/logs'
 
 /** How long, in milliseconds, the folder and the session record stay quiet before a change loads. */
@@ -94,6 +95,55 @@ export function openWatch(logger: DelorunLogger, path: string, recursive: boolea
 }
 
 /**
+ * Watch a path the home process can run without. When this computer's limit of watched folders is used up (#293), it
+ * logs a warning in the limit's own words, naming what Delorun does not follow, and goes on without the watch.
+ * @param logger - receives the warning and a later failure.
+ * @param path - the folder or directory.
+ * @param recursive - whether to watch below it.
+ * @param listener - receives each event.
+ * @param notFollowed - what Delorun does not follow without this watch, as one or more sentences.
+ * @returns the watcher, or undefined when the limit kept the watch from opening.
+ * @throws any other filesystem error the watch raises.
+ */
+export function openOptionalWatch(logger: DelorunLogger, path: string, recursive: boolean, listener: WatchListener<string>, notFollowed: string): FSWatcher | undefined {
+  const opened = openWatchUnlessLimit(logger, path, recursive, listener)
+  if (opened instanceof Error) {
+    logger.warn(watchLimitWarning(opened, notFollowed))
+    return undefined
+  }
+  return opened
+}
+
+/**
+ * Watch a path, or hand back the watch limit's error when this computer's limit of watched folders is used up.
+ * @param logger - receives a later failure.
+ * @param path - the folder or directory.
+ * @param recursive - whether to watch below it.
+ * @param listener - receives each event.
+ * @returns the watcher, or the watch limit's error.
+ * @throws any other filesystem error the watch raises.
+ */
+export function openWatchUnlessLimit(logger: DelorunLogger, path: string, recursive: boolean, listener: WatchListener<string>): FSWatcher | Error {
+  try {
+    return openWatch(logger, path, recursive, listener)
+  } catch (error) {
+    if (error instanceof Error && isWatchLimitFailure(error)) return error
+    throw error
+  }
+}
+
+/**
+ * Why a watch failed, in the watch limit's own words when it was the limit.
+ * @param error - what the watch threw.
+ * @returns the words.
+ */
+export function watchFailureText(error: unknown): string {
+  if (!(error instanceof Error && isWatchLimitFailure(error))) return error instanceof Error ? error.message : String(error)
+  const facts = watchLimitFacts(error)
+  return `${watchLimitReason(facts)}. ${watchLimitRemedies(facts).join(' ')}`
+}
+
+/**
  * Follow the profile's work sessions and load each settled change of the open session's folder.
  * @param options - the profile, the Host's reload, the logger and the debounce.
  * @returns the watcher.
@@ -125,7 +175,7 @@ export function watchWork(options: WorkWatchOptions): WorkWatch {
     try {
       folder = { source, watcher: open(source, true, (_event, name) => { if (!inGit(name)) schedule() }) }
     } catch (error) {
-      logger.warn(`Delorun cannot watch ${source} for your work session: ${(error as Error).message}`)
+      logger.warn(`Delorun cannot watch ${source} for your work session: ${watchFailureText(error)}`)
     }
   }
   const endAt = (endsAt: string | undefined): void => {
@@ -166,13 +216,13 @@ export function watchWork(options: WorkWatchOptions): WorkWatch {
 
   const directory = profileChangesDirectory(home, profile)
   mkdirSync(directory, { recursive: true, mode: PRIVATE_DIR_MODE })
-  const sessions = open(directory, false, (_event, name) => { if (name === CHANGES_ENTRIES.workSession) schedule() })
+  const sessions = openOptionalWatch(logger, directory, false, (_event, name) => { if (name === CHANGES_ENTRIES.workSession) schedule() }, 'Delorun does not notice a work session opened or closed with delorun changes work or done while it runs until the next start; a session open now is still followed.')
   schedule()
   return {
     close: async () => {
       clearTimeout(timer)
       clearTimeout(ending)
-      sessions.close()
+      sessions?.close()
       folder?.watcher.close()
       // A load already queued still runs, so the Host takes the last edit before the session ends; a folder it began
       // watching meanwhile is closed after it.

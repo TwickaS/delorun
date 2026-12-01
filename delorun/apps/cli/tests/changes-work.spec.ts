@@ -15,13 +15,15 @@ import type { DelorunLogger } from '@delorun/logs'
 import { afterChangesBoot, startChanges } from '../src/changes/start.ts'
 import { WORK_DEBOUNCE_MS, watchWork, type WorkWatch } from '../src/changes/work-watch.ts'
 
-const watched = vi.hoisted(() => ({ calls: [] as { readonly path: string, readonly watcher: FSWatcher, readonly listener: WatchListener<string> }[] }))
+const watched = vi.hoisted(() => ({ calls: [] as { readonly path: string, readonly watcher: FSWatcher, readonly listener: WatchListener<string> }[], fail: undefined as ((path: string) => Error | undefined) | undefined }))
 
 vi.mock('node:fs', async (importOriginal) => {
   const fs = await importOriginal<typeof import('node:fs')>()
   return {
     ...fs,
     watch: (path: string, options: { readonly recursive: boolean, readonly persistent: boolean }, listener: WatchListener<string>) => {
+      const failure = watched.fail?.(path)
+      if (failure !== undefined) throw failure
       const watcher = fs.watch(path, options, listener)
       watched.calls.push({ path, watcher, listener })
       return watcher
@@ -66,6 +68,7 @@ beforeEach(async () => {
   }
   open = []
   watched.calls = []
+  watched.fail = undefined
 })
 
 afterEach(async () => {
@@ -194,6 +197,15 @@ describe('a failed reload in a work session leaves the previous version running'
   })
 })
 
+/**
+ * The error `fs.watch` throws when this computer's limit of watched folders is used up.
+ * @param path - the folder.
+ * @returns the error.
+ */
+function limitError(path: string): Error {
+  return Object.assign(new Error(`ENOSPC: System limit for number of file watchers reached, watch '${path}'`), { code: 'ENOSPC', syscall: 'watch', path, errno: -28 })
+}
+
 describe('the watcher', () => {
   it('reports a folder that is gone, one it cannot watch, a watch error and a record it cannot read', async () => {
     await startWork(ctx(), 'plug', terminal(), host())
@@ -211,6 +223,30 @@ describe('the watcher', () => {
     sessions.listener('change', null)
     writeFileSync(join(sessions.path, 'work-session.json'), '{}\n', { mode: 0o600 })
     await vi.waitFor(() => { expect(messages('warn')).toEqual(expect.arrayContaining([expect.stringMatching(/^Delorun could not load your work session's folder: .*work-session\.json is not a record Delorun wrote/)])) }, { timeout: 60_000, interval: 50 })
+  })
+
+  it('starts without the sessions watch when the watch limit is used up, says what it does not notice, and still follows a session open now (#293)', async () => {
+    await startWork(ctx(), 'plug', terminal(), host())
+    const sessions = join(home, 'changes', 'profiles', PROFILE)
+    watched.fail = path => path === sessions ? limitError(path) : undefined
+    const watcherHost = host()
+    const watcher = watching(watcherHost.reload)
+    const warning = messages('warn').find(message => message.includes('WATCH_LIMIT'))
+    expect(warning).toContain(`Delorun runs on without watching ${sessions}: WATCH_LIMIT: this computer's limit of watched folders is used up`)
+    expect(warning).toContain('Delorun does not notice a work session opened or closed with delorun changes work or done while it runs until the next start; a session open now is still followed.')
+    await vi.waitFor(() => { expect(watched.calls.some(call => call.path === source)).toBe(true) }, { timeout: 60_000, interval: 50 })
+    writeFileSync(join(source, 'index.js'), 'export default "two"\n')
+    await vi.waitFor(() => { expect(activeIndex()).toBe('export default "two"\n') }, { timeout: 60_000, interval: 50 })
+    await watcher.close()
+  })
+
+  it('reports the session folder\'s watch limit in its words, and still stops the start for another error of the sessions watch', async () => {
+    await startWork(ctx(), 'plug', terminal(), host())
+    watched.fail = path => path === source ? limitError(path) : undefined
+    watching(host().reload)
+    await vi.waitFor(() => { expect(messages('warn')).toEqual(expect.arrayContaining([expect.stringMatching(new RegExp(`^Delorun cannot watch ${source} for your work session: WATCH_LIMIT: .*close other programs that watch many folders`))])) }, { timeout: 60_000, interval: 50 })
+    watched.fail = path => Object.assign(new Error(`EACCES: permission denied, watch '${path}'`), { code: 'EACCES', syscall: 'watch', path })
+    expect(() => watchWork({ home, profile: PROFILE, profileDir, reload: host().reload, logger, expire: async () => Promise.resolve(undefined) })).toThrow('EACCES')
   })
 
   it('reports a failure that is not one of Changes, and closes without a session', async () => {
