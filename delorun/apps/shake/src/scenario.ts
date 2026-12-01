@@ -1,0 +1,102 @@
+/**
+ * What a shake scenario is: one module under `scenarios/` that names the sets it belongs to, the exact number of times
+ * the harness may wait on the person's decision, the model's script, and the steps it runs against an installed home.
+ * Adding one is a file and a line in `scenarios/index.ts`.
+ *
+ * @module @delorun/shake/scenario
+ */
+import type { Finished } from './harness/processes.ts'
+import type { Page } from 'playwright'
+import type { InstalledHome } from './fixtures/home.ts'
+import type { PendingMark } from './pending.ts'
+import type { ModelStub, ScriptedReply } from './standins/model.ts'
+import type { ShakeStudio } from './studio.ts'
+
+/** The sets a scenario can belong to. `pr` runs on every pull request, `nightly` on each nightly, `release` at a cut. */
+export const SHAKE_SETS = ['pr', 'nightly', 'release'] as const
+
+/** One of {@link SHAKE_SETS}. */
+export type ShakeSet = (typeof SHAKE_SETS)[number]
+
+/** What a scenario's steps get. */
+export interface ScenarioContext {
+  /** The installed home, a copy of the run's template. */
+  readonly home: InstalledHome
+  /**
+   * Run `delorun <args>` through the installed launcher.
+   * @param args - the arguments.
+   * @param timeoutMs - the deadline.
+   * @returns how it finished.
+   */
+  delorun(args: readonly string[], timeoutMs?: number): Promise<Finished>
+  /** Restart Delorun as a person does: `delorun stop`, `delorun start`, and sign the studio client in again. */
+  restart(): Promise<void>
+  /** The signed-in studio. */
+  readonly studio: ShakeStudio
+  /**
+   * A headless Chromium page signed in to the studio, opened on the first call; later calls return the same page.
+   * @returns the page.
+   */
+  page(): Promise<Page>
+  /** The stand-in model: its script and what it saw. */
+  readonly model: ModelStub
+  /**
+   * Name the step that runs next; a failure reports the last step named.
+   * @param name - the step.
+   */
+  step(name: string): void
+  /**
+   * Record a step a later stage builds: the report lists it and the scenario does not fail on it.
+   * @param mark - the step's mark in `src/pending.ts`.
+   */
+  pending(mark: PendingMark): void
+  /**
+   * Write a progress line.
+   * @param text - the line.
+   */
+  log(text: string): void
+}
+
+/** One scenario. */
+export interface Scenario {
+  /** Kebab-case, unique; the name `--set` selects it by. */
+  readonly id: string
+  /** One line: what it proves. */
+  readonly title: string
+  /** The sets it belongs to. */
+  readonly sets: readonly ShakeSet[]
+  /** The exact number of times the harness waits on the person's decision. */
+  readonly prompts: number
+  /** The model's replies to the scenario's turns, in order. */
+  readonly model: readonly ScriptedReply[]
+  /**
+   * The steps.
+   * @param context - what the steps get.
+   */
+  run(context: ScenarioContext): Promise<void>
+}
+
+const ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u
+
+/**
+ * Declare a scenario, checking its fields.
+ * @param declared - the scenario.
+ * @returns it, unchanged.
+ * @throws {Error} when the id is not kebab-case, it names no set, or its prompt count is not a whole number.
+ */
+export function scenario(declared: Scenario): Scenario {
+  if (!ID.test(declared.id)) throw new Error(`scenario id ${JSON.stringify(declared.id)} is not kebab-case`)
+  if (declared.sets.length === 0) throw new Error(`scenario ${declared.id} names no set`)
+  if (!Number.isSafeInteger(declared.prompts) || declared.prompts < 0) throw new Error(`scenario ${declared.id}: prompts must be a whole number`)
+  return declared
+}
+
+/**
+ * A text reply of the model.
+ * @param chunks - the streamed pieces of the answer.
+ * @returns the reply.
+ */
+export function text(...chunks: readonly string[]): ScriptedReply {
+  if (chunks.length === 0) throw new Error('a text reply needs at least one chunk')
+  return { kind: 'text', chunks }
+}
