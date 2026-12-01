@@ -18,7 +18,7 @@ const outcome = (id: string, passed: boolean): ScenarioOutcome => ({
   milliseconds: 1500,
 })
 
-const report = (scenarios: readonly ScenarioOutcome[]): ShakeReport => ({ schema: REPORT_SCHEMA, commit: 'c', startedAt: 't', sets: ['pr'], scenarios })
+const report = (scenarios: readonly ScenarioOutcome[], more: Partial<ShakeReport> = {}): ShakeReport => ({ schema: REPORT_SCHEMA, commit: 'c', startedAt: 't', sets: ['pr'], status: 'completed', warnings: [], scenarios, ...more })
 
 describe('the shake command line', () => {
   it('runs the pr set when no set is named', () => {
@@ -87,6 +87,20 @@ describe('the report', () => {
     expect(exitCode(report([outcome('a', true)]))).toBe(0)
     expect(exitCode(report([outcome('a', true), outcome('b', false)]))).toBe(1)
     expect(exitCode(report([]))).toBe(1)
+  })
+
+  it('exits 2 on a harness error and 130 when interrupted, whatever the scenarios did', () => {
+    expect(exitCode(report([outcome('a', true)], { status: 'error', error: { step: 'install the template home', message: 'x' } }))).toBe(2)
+    expect(exitCode(report([outcome('a', true)], { status: 'interrupted' }))).toBe(130)
+  })
+
+  it('prints the warnings and how the run ended', () => {
+    expect(summaryLines(report([], { status: 'error', error: { step: 'install the template home', message: 'x' }, warnings: ['removing a root failed: busy'] }))).toEqual([
+      'warning: removing a root failed: busy',
+      'shake: the harness failed at step "install the template home": x',
+      'shake: 0 passed, 0 failed',
+    ])
+    expect(summaryLines(report([], { status: 'interrupted' }))).toEqual(['shake: interrupted', 'shake: 0 passed, 0 failed'])
   })
 
   it('prints each scenario, the failing step and the pending steps', () => {
