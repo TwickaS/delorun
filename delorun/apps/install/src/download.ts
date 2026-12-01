@@ -12,8 +12,10 @@
  */
 import { createHash } from 'node:crypto'
 import { open as openFile, rm, type FileHandle } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { DOWNLOAD_CONNECT_TIMEOUT_MS, DOWNLOAD_STALL_TIMEOUT_MS, RELEASE_DOWNLOAD_HOSTS } from '@delorun/contract-home-layout'
 import { InstallError, messageOf } from './errors.ts'
+import { removeAfterFailure, writeFailure } from './write-failure.ts'
 
 type Fetch = typeof globalThis.fetch
 type FetchResponse = Awaited<ReturnType<Fetch>>
@@ -77,16 +79,17 @@ interface Open {
 }
 
 /**
- * The refusal for a file that opened but could not be written to completion, such as a filesystem that filled
- * (`ENOSPC`) or a file that passed its size limit (`EFBIG`): the same typed refusal a file that cannot be created
- * raises, so no raw `fs` error reaches a caller.
+ * The refusal for a file that cannot be created or written to completion: a full disk is `NO_SPACE`, naming what the
+ * download needs; a folder this user may not write is `NOT_WRITABLE`; another failure, such as a file that passed its
+ * size limit (`EFBIG`), is `DOWNLOAD_FAILED`. No raw `fs` error reaches a caller.
  * @param url - the URL the body came from.
  * @param path - the file being written.
+ * @param limit - the most bytes the file may hold, which the download needs free.
  * @param error - what the write raised.
  * @returns the refusal, or the error itself when it is already one.
  */
-function writeRefused(url: string, path: string, error: unknown): InstallError {
-  return error instanceof InstallError ? error : new InstallError('DOWNLOAD_FAILED', url, `${path} cannot be written: ${messageOf(error)}`, { cause: error })
+function writeRefused(url: string, path: string, limit: number, error: unknown): Promise<InstallError> {
+  return writeFailure({ path, folder: dirname(path), step: 'the download', needs: limit, source: url }, error)
 }
 
 /**
@@ -164,7 +167,8 @@ export class Downloader {
    * @param onBytes - told how many bytes are on disk after each piece; a display only, which decides nothing.
    * @returns the answering URL, the length and the SHA-256 of what was written.
    * @throws {InstallError} `DOWNLOAD_REFUSED` or `DOWNLOAD_FAILED`, as {@link Downloader.bytes} does; a file that
-   *   cannot be created, written to completion or closed is the same `DOWNLOAD_FAILED`.
+   *   cannot be created, written to completion or closed is `NO_SPACE` on a full disk, `NOT_WRITABLE` in a folder this
+   *   user may not write, and `DOWNLOAD_FAILED` otherwise.
    */
   async file(url: string, limit: number, path: string, onBytes?: (written: number) => void): Promise<{ readonly url: string, readonly length: number, readonly sha256: string }> {
     const total = this.deadline()
@@ -194,7 +198,7 @@ export class Downloader {
       out = await this.openFile(path, 'wx', 0o600)
     } catch (error) {
       open.controller.abort()
-      throw writeRefused(open.url, path, error)
+      throw await writeRefused(open.url, path, limit, error)
     }
     let written = 0
     try {
@@ -206,20 +210,20 @@ export class Downloader {
         try {
           await out.write(chunk)
         } catch (error) {
-          throw writeRefused(open.url, path, error)
+          throw await writeRefused(open.url, path, limit, error)
         }
         onBytes?.(written)
       }
       try {
         await out.close()
       } catch (error) {
-        throw writeRefused(open.url, path, error)
+        throw await writeRefused(open.url, path, limit, error)
       }
       return { url: open.url, length: written, sha256: hash.digest('hex') }
     } catch (error) {
       await out.close().catch(() => undefined)
-      await rm(path, { force: true })
-      throw error
+      // A removal that fails too, as on a file system that went read-only, never replaces the refusal.
+      throw await removeAfterFailure(error, path, () => rm(path, { force: true }))
     } finally {
       open.controller.abort()
     }

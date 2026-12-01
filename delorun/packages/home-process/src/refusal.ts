@@ -47,6 +47,10 @@ function homeProcessRefusal(error: HomeProcessError, context: RefusalContext): O
       return { lead: 'Delorun refused a release that did not verify.', remedies: ['See every check: delorun verify'] }
     case 'CHANNEL_UNREACHABLE':
       return { lead: 'Delorun did not update: the release channel could not be reached, and nothing was downloaded or changed.', remedies: ['Check this computer\'s connection, then run the same command again.'] }
+    case 'UPDATE_NO_SPACE':
+      return { lead: 'Delorun did not update: there is no room left on the disk where it writes the new release, and nothing was changed. The reason names the folder.', remedies: ['Free space on that disk, or have this user\'s disk quota raised, then run the same command again.'] }
+    case 'HOME_NOT_WRITABLE':
+      return { lead: 'Delorun did not update: it cannot write the new release to its folder, and nothing was changed. The reason names the folder.', remedies: ['Make that folder writable for the user that runs Delorun, then run the same command again.'] }
     case 'GIT_UNAVAILABLE':
       return { lead: 'Delorun did not go ahead: git, which saves and restores the profile\'s history, cannot run here, and nothing was changed.', remedies: ['Install git, then run the same command again.'] }
     case 'HARNESS_CHANGES_PENDING':

@@ -32,6 +32,8 @@ const SAID: Readonly<Record<string, Said>> = {
   NO_RUNTIME_STORE: { status: 409, code: 'NO_RUNTIME_STORE', sentence: 'Delorun updates itself only as an installed release started with delorun start.' },
   VERIFY_FAILED: { status: 502, code: 'VERIFY_FAILED', sentence: 'Delorun could not verify the release, so it installed nothing.' },
   CHANNEL_UNREACHABLE: { status: 502, code: 'CHANNEL_UNREACHABLE', sentence: 'Delorun could not reach the release channel. Check your connection and try again.' },
+  UPDATE_NO_SPACE: { status: 409, code: 'UPDATE_NO_SPACE', sentence: 'There is no room left on the disk for the new release, so Delorun did not update. Free some space and try again.' },
+  HOME_NOT_WRITABLE: { status: 409, code: 'HOME_NOT_WRITABLE', sentence: 'Delorun cannot write the new release to its folder, so it did not update. The Host log names the folder.' },
   GIT_UNAVAILABLE: { status: 409, code: 'GIT_UNAVAILABLE', sentence: 'Delorun needs git to keep your settings safe across the update, and cannot run it. Install git and try again.' },
   TARGET_LOWER: { status: 409, code: 'TARGET_LOWER', sentence: 'The newest release is older than the one you run, so Delorun did not install it.' },
 }

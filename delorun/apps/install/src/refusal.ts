@@ -17,6 +17,10 @@ export function installRemedies(code: InstallErrorCode): readonly string[] {
   switch (code) {
     case 'DOWNLOAD_FAILED':
       return ['Check this computer\'s connection, then run the same command again.']
+    case 'NO_SPACE':
+      return ['Free space on that disk, or have this user\'s disk quota raised, then run the same command again.']
+    case 'NOT_WRITABLE':
+      return ['Make that folder writable for the user that runs Delorun, then run the same command again.']
     case 'NO_TRUSTED_ROOT':
       return ['Run npx delorun@latest, which ships the current release roots.']
     case 'TRUST_STATE_INVALID':
@@ -45,6 +49,10 @@ function installLead(error: InstallError): string {
       return `Delorun refused to download ${error.source}.`
     case 'DOWNLOAD_FAILED':
       return `The download of ${error.source} did not finish.`
+    case 'NO_SPACE':
+      return `Delorun stopped because there is no room left to write to ${error.source}. Nothing was installed.`
+    case 'NOT_WRITABLE':
+      return `Delorun stopped because it cannot write to ${error.source}. Nothing was installed.`
     case 'INSTALL_VERIFY_FAILED':
       return `Delorun refused release ${error.source}, which did not verify. Nothing was installed.`
     case 'ARCHIVE_REFUSED':

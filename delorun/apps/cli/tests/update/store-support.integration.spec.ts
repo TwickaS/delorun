@@ -128,6 +128,33 @@ describe('the prepare of an update', () => {
     await expect(preparing(() => Promise.reject(cases[0]![0]))).rejects.toMatchObject({ detail: expect.stringContaining('Check this computer\'s connection') })
   })
 
+  it('reports a full disk as UPDATE_NO_SPACE and a home it may not write as HOME_NOT_WRITABLE, never as the connection', async () => {
+    const cases: readonly [InstallError, string, string][] = [
+      [new InstallError('NO_SPACE', '/home/person/.delorun/staging/0123456789abcdef', 'the disk that holds /home/person/.delorun/staging/0123456789abcdef is full: unpacking the runtime needs 712.4 MB there, and less than 1 kB was free when it could not be written (ENOSPC)'), 'UPDATE_NO_SPACE', 'Free space on that disk, or have this user\'s disk quota raised, then run the same command again.'],
+      [new InstallError('NOT_WRITABLE', '/home/person/.delorun/staging', 'this user may not write to /home/person/.delorun/staging (EACCES)'), 'HOME_NOT_WRITABLE', 'Make that folder writable for the user that runs Delorun'],
+    ]
+    for (const [failure, code, remedy] of cases) {
+      const refused = preparing(() => Promise.reject(failure))
+      await expect(refused).rejects.toMatchObject({ code, detail: expect.stringContaining(failure.detail) })
+      const detail = await refused.then(() => '', (error: unknown) => error instanceof HomeProcessError ? error.detail ?? '' : '')
+      expect(detail).toContain(remedy)
+      expect(detail).not.toContain('connection')
+    }
+  })
+
+  it('reads a staging or store folder the store cannot create for lack of room or permission as the same two codes, and leaves other failures raw', async () => {
+    const raw = (code: string, syscall: string, path: string): NodeJS.ErrnoException => Object.assign(new Error(`${code}: what the file system said, ${syscall} '${path}'`), { code, syscall, path })
+    const staging = join(home, DELORUN_HOME_ENTRIES.staging, '0123456789abcdef')
+    await expect(preparing(() => Promise.reject(raw('ENOSPC', 'mkdir', staging)))).rejects.toMatchObject({ code: 'UPDATE_NO_SPACE', detail: expect.stringContaining(`the disk that holds ${join(home, DELORUN_HOME_ENTRIES.staging)}`) })
+    await expect(preparing(() => Promise.reject(raw('EACCES', 'mkdir', join(home, DELORUN_HOME_ENTRIES.runtimes))))).rejects.toMatchObject({ code: 'HOME_NOT_WRITABLE', detail: expect.stringContaining(`this user may not write to ${home}`) })
+    // A read the home refuses, a folder outside the store, a folder inside a sealed installation and an error the disk
+    // did not raise keep their own failure.
+    const sealed = join(home, DELORUN_HOME_ENTRIES.runtimes, '1.0.0', 'x')
+    for (const other of [raw('EACCES', 'open', staging), raw('EACCES', 'mkdir', join(base, 'elsewhere')), raw('EACCES', 'mkdir', sealed), raw('EIO', 'mkdir', staging)]) {
+      await expect(preparing(() => Promise.reject(other))).rejects.toBe(other)
+    }
+  })
+
   it('refuses with GIT_UNAVAILABLE before it opens the channel when git cannot run', async () => {
     let opened = false
     await withoutGit(async () => {

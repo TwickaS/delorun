@@ -4,7 +4,7 @@
  * caller's removal of the staging directory is not undone by a write still in flight.
  */
 import { existsSync, lstatSync } from 'node:fs'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { tmpdir } from 'node:os'
@@ -106,5 +106,41 @@ describe('an archive of many files', () => {
     await rm(directory, { recursive: true, force: true })
     await sleep(300)
     expect(existsSync(directory)).toBe(false)
+  })
+})
+
+describe('the boundary between a refused archive and a failed write', () => {
+  it.skipIf(process.getuid?.() === 0)('keeps an archive it may not read as ARCHIVE_REFUSED, not a write failure', async () => {
+    const entries = manyEntries(2)
+    const archive = await archiveOf(entries)
+    // The scratch folder stays writable, so the spec's cleanup removes the unreadable archive.
+    await chmod(archive, 0o000)
+    const error: unknown = await extractArchive({ archive, format: 'tar.gz', files: fileList(entries), directory: join(await scratch(), 'staging') }).then(() => undefined, (failure: unknown) => failure)
+    expect(isInstallError(error, 'ARCHIVE_REFUSED'), String(error)).toBe(true)
+    expect((error as Error).message).toContain('EACCES')
+  })
+
+  it('refuses the entry after a write that found the disk full as INSTALL_VERIFY_FAILED when the list contradicts its digest', async () => {
+    // The list and digest checks run before an entry joins the writes, and the writes' first failure is read only
+    // when the next entry joins them, so a contradicted digest on that entry is reported as what it is.
+    const [first] = manyEntries(1)
+    const late: ArchiveEntry = { path: 'node/bin/node', mode: '0755', data: Buffer.from('#!/bin/sh\nexit 0\n') }
+    const list = fileList([first!, late])
+    const tampered: RuntimeFileList = { ...list, files: list.files.map(file => file.path === late.path ? { ...file, sha256: brandString<Sha256Hex>('0'.repeat(64)) } : file) }
+    let opened = 0
+    const full = Object.assign(new Error('ENOSPC: no space left on device, open'), { code: 'ENOSPC' })
+    const error: unknown = await extractArchive({
+      archive: await archiveOf([first!, late]),
+      format: 'tar.gz',
+      files: tampered,
+      directory: join(await scratch(), 'staging'),
+      openFile: () => {
+        opened += 1
+        return Promise.reject(full)
+      },
+    }).then(() => undefined, (failure: unknown) => failure)
+    // The refusal returns after every write has ended, so the first entry's write has failed by then.
+    expect(opened).toBe(1)
+    expect(isInstallError(error, 'INSTALL_VERIFY_FAILED'), String(error)).toBe(true)
   })
 })

@@ -10,11 +10,14 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
+import { describeFailure, renderRefusal } from '@delorun/home'
+import { RuntimeStore } from '@delorun/runtime-store'
 import type { RuntimeVersion } from '@delorun/contract-home-layout'
 import { RELEASE_METADATA_ORIGIN } from '@delorun/contract-release-manifest'
 import { LOCAL_RELEASE_BUILDER } from '@delorun/release-formats/sign/schemas'
 import { Downloader } from '../src/download.ts'
 import { isInstallError, type InstallError } from '../src/errors.ts'
+import { installDescriber } from '../src/refusal.ts'
 import { LauncherChannel, MAX_ROOT_ROTATIONS, RELEASE_SOURCE, type LauncherChannelOptions, type ReleaseSource } from '../src/channel.ts'
 import { leafHash, treeRoot } from '@delorun/release-formats/log/merkle'
 import { checkpointBody, signatureLine } from '@delorun/release-formats/log/note'
@@ -107,6 +110,9 @@ async function staging(): Promise<string> {
   await mkdir(directory, { mode: 0o700 })
   return directory
 }
+
+/** Renders a refusal's text as it is, for a spec that reads it. */
+const AS_IS = { text: (text: string): string => text }
 
 describe('a release the channel can verify', () => {
   it('names it, and installs its archive into the staging directory', async () => {
@@ -266,6 +272,70 @@ describe('an artifact that is not the one the release signs', () => {
     await writeFile(join(left, 'delorun.tar.gz'), 'half')
     await channel.fill(await channel.resolve(), directory)
     expect((await readdir(dirname(directory))).filter(name => name.startsWith('.download-'))).toEqual([])
+  })
+
+  it('refuses an unpacking the disk cannot hold as NO_SPACE, naming the folder and the space, not the connection, and leaves nothing in staging', async () => {
+    const fixture = await fixtureRelease()
+    // A disk that fills refuses the next file the unpacking creates, after the download was written whole.
+    const full = Object.assign(new Error('ENOSPC: no space left on device, open'), { code: 'ENOSPC' })
+    const { channel, home } = await harness(fixture, { openFile: () => Promise.reject(full) })
+    const store = new RuntimeStore({ home, platform: fixture.platform, logger: { error: () => {}, warn: () => {}, info: () => {}, debug: () => {} } })
+    const release = await channel.resolve()
+    let directory = ''
+    const error = await refusal(store.install({ version: release.version, root: release.root, fill: (staged) => {
+      directory = staged
+      return channel.fill(release, staged)
+    } }), 'NO_SPACE')
+    expect(error.source).toBe(directory)
+    // This machine's disk has room, so the detail may say a limit other than the free space refused the write.
+    expect(error.detail).toMatch(/^the disk that holds .+ (is full: unpacking the runtime needs (less than 1 kB|\d+(\.\d)? (kB|MB|GB)) there, and .+ was free when .+ could not be written|refused .+ as full, though .+ is free and unpacking the runtime needs (less than 1 kB|\d+(\.\d)? (kB|MB|GB)): a quota or another limit of the file system is used up) \(ENOSPC: no space left on device, open\)$/u)
+    const text = renderRefusal(describeFailure(error, [installDescriber]), AS_IS)
+    expect(text).toContain(`Delorun stopped because there is no room left to write to ${directory}. Nothing was installed.`)
+    expect(text).toContain('Free space on that disk, or have this user\'s disk quota raised, then run the same command again.')
+    expect(text).not.toMatch(/connection|did not finish/u)
+    // Neither the staging directory nor the downloaded archive is left to keep the disk full.
+    expect(await readdir(dirname(directory))).toEqual([])
+  })
+
+  it('refuses an unpacking into a folder this user may not write as NOT_WRITABLE, not as the connection', async () => {
+    const fixture = await fixtureRelease()
+    const denied = Object.assign(new Error('EACCES: permission denied, open'), { code: 'EACCES' })
+    const { channel } = await harness(fixture, { openFile: () => Promise.reject(denied) })
+    const directory = await staging()
+    const error = await refusal(channel.fill(await channel.resolve(), directory), 'NOT_WRITABLE')
+    expect(error.detail).toContain(`this user may not write to ${directory}, or its file system is read-only (EACCES: permission denied, open)`)
+    expect(renderRefusal(describeFailure(error, [installDescriber]), AS_IS)).toContain('Make that folder writable for the user that runs Delorun')
+  })
+
+  // A root user ignores the folder's mode, so the removal cannot be made to fail.
+  it.skipIf(process.getuid?.() === 0)('keeps NOT_WRITABLE when a file system that went read-only also refuses the cleanup, and says what was left', async () => {
+    const fixture = await fixtureRelease()
+    const warned: string[] = []
+    let parent = ''
+    // The file system turns read-only under the install: the unpacking's write fails, and so does every removal in
+    // the staging parent afterwards.
+    const readOnly = Object.assign(new Error('EROFS: read-only file system, open'), { code: 'EROFS' })
+    const { channel, home } = await harness(fixture, {
+      openFile: async () => {
+        await chmod(parent, 0o555)
+        throw readOnly
+      },
+    })
+    const store = new RuntimeStore({ home, platform: fixture.platform, logger: { error: () => {}, warn: (message: string) => { warned.push(message) }, info: () => {}, debug: () => {} } })
+    const release = await channel.resolve()
+    let error: InstallError
+    try {
+      error = await refusal(store.install({ version: release.version, root: release.root, fill: (staged) => {
+        parent = dirname(staged)
+        return channel.fill(release, staged)
+      } }), 'NOT_WRITABLE')
+    } finally {
+      // The spec's own cleanup removes the home after the test, so the folder is writable again first.
+      if (parent !== '') await chmod(parent, 0o755)
+    }
+    expect(error.detail).toContain('(EROFS: read-only file system, open)')
+    expect(error.detail).toMatch(/; .+\.download-.+ could not be removed either: EACCES/u)
+    expect(warned).toEqual(['the runtime store could not remove a failed install\'s staging directory; the next retention removes it'])
   })
 
   it('refuses a file list whose bytes are not the manifest’s', async () => {

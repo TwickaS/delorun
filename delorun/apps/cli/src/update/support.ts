@@ -7,15 +7,15 @@
  *
  * @module @delorun/cli/update/support
  */
-import { join } from 'node:path'
-import type { RuntimeVersion } from '@delorun/contract-home-layout'
+import { dirname, join } from 'node:path'
+import { DELORUN_HOME_ENTRIES, type RuntimeVersion } from '@delorun/contract-home-layout'
 import type { UpdateJournal } from '@delorun/contract-home-process'
 import { HomeProcessError, type ProfileSnapshots, type RollbackSteps, type SessionDataCopies, type UpdateSupport } from '@delorun/home-process'
 import { historyGitProblem, readSafetyRecord, recordSnapshot, rollbackToSnapshot, withProfileLock, withUpdate, writeSafetyRecord } from '@delorun/profile-safety'
 import type { ProfileVersionId, VersionAdmission } from '@deepseek-ai/dsh-plugin-manager/history'
 import { assertSoleDataUser, DataInUseError } from '../home-exclusion.ts'
 import { describeFailure, renderRefusal } from '@delorun/home'
-import { isInstallError } from '@delorun/install'
+import { isInstallError, writeFailure, type InstallError } from '@delorun/install'
 import { CLI_DESCRIBERS, cliRedactor } from '../refusals.ts'
 import { storeHarnessCarry } from './harness-carry.ts'
 import { isChangesError } from '@delorun/changes'
@@ -184,7 +184,7 @@ export function sessionDataCopies(options: Pick<UpdateSupportOptions, 'home' | '
 }
 
 /**
- * The detail of a prepare's `VERIFY_FAILED` or `CHANNEL_UNREACHABLE` line: the refusal `delorun` prints for the same
+ * The detail of a prepare's `VERIFY_FAILED`, `CHANNEL_UNREACHABLE`, `UPDATE_NO_SPACE` or `HOME_NOT_WRITABLE` line: the refusal `delorun` prints for the same
  * failure, from the one refusal format with its remedies and through the same redactor, so `delorun update` explains
  * it as the launcher does.
  * @param error - the failure.
@@ -193,6 +193,27 @@ export function sessionDataCopies(options: Pick<UpdateSupportOptions, 'home' | '
  */
 export function prepareRefusal(error: unknown, profile: string): string {
   return renderRefusal(describeFailure(error, CLI_DESCRIBERS, { profile }), cliRedactor()).trimEnd()
+}
+
+/**
+ * The install refusal for a folder the runtime store could not create before anything was downloaded: `staging/`, a
+ * new staging directory in it, or the store's own `runtimes/`. The store raises the file system's error for these; the refusal is the one
+ * a download or an unpacking that cannot be written raises, so a full disk or a home this user may not write reads the
+ * same wherever the update stopped.
+ * @param error - what the prepare threw.
+ * @param home - the resolved Delorun home, which holds `staging/` and `runtimes/`.
+ * @returns `NO_SPACE` or `NOT_WRITABLE`, or undefined for any other failure.
+ */
+async function storeWriteRefusal(error: unknown, home: string): Promise<InstallError | undefined> {
+  if (isInstallError(error) || !(error instanceof Error)) return undefined
+  const { syscall, path } = error as NodeJS.ErrnoException
+  if (syscall !== 'mkdir' || path === undefined) return undefined
+  // Only the folders the store creates before an install: `staging/`, a new `staging/<id>/` and `runtimes/`. A folder
+  // deeper down, such as one inside a sealed installation, is not this user's to make writable.
+  const staging = join(home, DELORUN_HOME_ENTRIES.staging)
+  if (path !== staging && dirname(path) !== staging && path !== join(home, DELORUN_HOME_ENTRIES.runtimes)) return undefined
+  const refusal = await writeFailure({ path, folder: dirname(path), step: 'the update', source: path }, error)
+  return refusal.code === 'DOWNLOAD_FAILED' ? undefined : refusal
 }
 
 /**
@@ -210,7 +231,8 @@ function soleDataUser(home: string): void {
 
 /**
  * C1's store as the home process drives it, with C19's codes for the store refusals the handshake answers with a line
- * a person reads: a prepare whose download did not finish is `CHANNEL_UNREACHABLE`, and one whose release the channel
+ * a person reads: a prepare whose files do not fit on the home's disk is `UPDATE_NO_SPACE`, one that may not write
+ * them `HOME_NOT_WRITABLE`, one whose download did not finish otherwise `CHANNEL_UNREACHABLE`, and one whose release the channel
  * refuses, whose target is lower than the running version, or whose installed runtime, stored root or a target file the
  * report reads fails its check, is `VERIFY_FAILED`, each with the refusal `delorun` prints for the same failure as its
  * detail ({@link prepareRefusal}); a version to roll back to that is not
@@ -242,8 +264,13 @@ class CliHomeRuntimeStore extends HomeRuntimeStore {
     await assertHistoryGit()
     try {
       return await super.prepare(...args)
-    } catch (error) {
-      // A download that did not finish is the network's or the disk's, not a release that failed a check.
+    } catch (thrown) {
+      const error = await storeWriteRefusal(thrown, this.dataHome) ?? thrown
+      // A disk with no room or a home this user may not write is not the network's: the person frees space or fixes
+      // the home's permissions, where a retry alone fails the same way.
+      if (isInstallError(error, 'NO_SPACE')) throw new HomeProcessError('UPDATE_NO_SPACE', prepareRefusal(error, this.profile))
+      if (isInstallError(error, 'NOT_WRITABLE')) throw new HomeProcessError('HOME_NOT_WRITABLE', prepareRefusal(error, this.profile))
+      // A download that did not finish for another reason is the network's, not a release that failed a check.
       if (isInstallError(error, 'DOWNLOAD_FAILED') && !error.oversize) throw new HomeProcessError('CHANNEL_UNREACHABLE', prepareRefusal(error, this.profile))
       if (isInstallError(error) || isStoreError(error, 'ROOT_NOT_ANCHORED', 'INSTALL_VERIFY_FAILED', 'RUNTIME_CHANGED', 'TARGET_LOWER') || (isChangesError(error) && error.code === 'RUNTIME_CHANGED')) throw new HomeProcessError('VERIFY_FAILED', prepareRefusal(error, this.profile))
       throw error

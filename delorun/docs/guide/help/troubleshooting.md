@@ -157,6 +157,8 @@ The npm launcher and `delorun update` verify every [release](../../reference/glo
 | Code | What it means | What to do |
 | --- | --- | --- |
 | `DOWNLOAD_FAILED` | The download did not finish. | Check the connection and run the same command again. |
+| `NO_SPACE` | The download or the unpacked runtime does not fit: the disk is full, or this user's disk quota is used up. The message names the folder and, where known, the space needed and the space that was free. | Free space on that disk, or have the quota raised, and run the same command again. |
+| `NOT_WRITABLE` | Delorun may not write the folder it downloads or unpacks the release into, or that disk is read-only. The message names the folder. | Make that folder writable for the user that runs Delorun, then run the command again. |
 | `INSTALL_VERIFY_FAILED` | The release's signature or its signed file list did not match what was downloaded. | Run the same command again when the release page names a newer release; report it if it repeats. |
 | `RELEASE_LOG_FAILED` | The release's entry in the public release log did not verify. | As above. `delorun verify` shows every check. |
 | `ARCHIVE_REFUSED` | The runtime archive held something Delorun does not install. | As above. |
@@ -177,6 +179,8 @@ Two refusals come from the public release log itself. "Delorun could not reach t
 | Code | What it means | What to do |
 | --- | --- | --- |
 | `CHANNEL_UNREACHABLE` | The release channel could not be reached; nothing was downloaded. | Check the connection and try again. |
+| `UPDATE_NO_SPACE` | The new release does not fit where Delorun creates its staging folder, downloads or unpacks it: the disk is full, or this user's disk quota is used up. Delorun removes what it downloaded. If it cannot, the message names a download left behind, and the Host log names a staging folder left behind, which Delorun removes at its next clean-up. The message names the folder and, where known, the space needed and the space that was free. | Free space on that disk, or have the quota raised, and run `delorun update` again. |
+| `HOME_NOT_WRITABLE` | Delorun may not write the folder where it creates its staging folder, downloads or unpacks the new release, or that disk is read-only. The message names the folder. | Make that folder writable for the user that runs Delorun, then run `delorun update` again. |
 | `GIT_UNAVAILABLE` | Delorun saves your [profile](../../reference/glossary.md#profile)'s history with git before an update, so it can go back, and git cannot run here. | Install git and run `delorun update` again. |
 | `REPORT_EXPIRED` | You confirmed a report that is older than ten minutes or unknown. | Run `delorun update` again to read a fresh report. |
 | `CHATS_RUNNING`, `DRAIN_TIMEOUT` | Chats are running, or did not finish in time, so the update did not start. | Wait for the chats to finish and run the command again. |

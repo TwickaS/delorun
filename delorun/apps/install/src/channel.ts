@@ -43,7 +43,8 @@ import { checkAndStore, recordResult } from '@delorun/release-verify/record'
 import type { StartCheckResult } from '@delorun/release-verify/start'
 import { Downloader, type Downloaded } from './download.ts'
 import { InstallError, isInstallError, messageOf } from './errors.ts'
-import { extractArchive } from './extract.ts'
+import { extractArchive, type ExtractRequest } from './extract.ts'
+import { removeAfterFailure, writeFailure } from './write-failure.ts'
 import type { InstallProgress } from './progress.ts'
 import { readStoredRootBytes, readStoredRootChain, readStoredTimestamp, writeStoredRootChain, writeStoredTimestamp, writeTrustedRoot } from './state.ts'
 import { newestRootVersion, rootVersionOf, trustedChain, verifyChannelRelease, verifyDownloadedFile, verifyPlatformFiles, verifyStoredRoot, verifyTimestampUnderRoots, verifyUnconfirmedRelease, type VerifiedChannelRelease } from './verify.ts'
@@ -134,6 +135,8 @@ export interface LauncherChannelOptions {
   readonly source?: ReleaseSource
   /** The downloader; contract C1's rule over this process's `fetch` by default. */
   readonly downloader?: Downloader
+  /** Opens each unpacked file to write; the file system's own by default, and a spec's stand-in for a disk that fills. */
+  readonly openFile?: ExtractRequest['openFile']
   /** The clock, in milliseconds; `Date.now` by default. */
   readonly now?: () => number
   /** Told of each step that finishes; nothing by default. */
@@ -590,7 +593,9 @@ export class LauncherChannel implements RuntimeChannel {
    *   extracted file's identity against the verified file list. Each download is held to the length the signed
    *   manifest gives it.
    * @throws {InstallError} `INSTALL_VERIFY_FAILED` when a file is not the manifest's or the archive is not the list's;
-   *   `ARCHIVE_REFUSED` when the archive holds an entry it may not; `DOWNLOAD_REFUSED` or `DOWNLOAD_FAILED`.
+   *   `ARCHIVE_REFUSED` when the archive holds an entry it may not; `DOWNLOAD_REFUSED` or `DOWNLOAD_FAILED`; `NO_SPACE`
+   *   or `NOT_WRITABLE` when the download or an unpacked file cannot be written. The download directory is removed
+   *   whatever the outcome, and the caller removes the staging directory.
    */
   async fill(release: ChannelRelease, directory: string): Promise<FilledRelease> {
     const resolved = this.resolved.get(release.version)
@@ -601,7 +606,13 @@ export class LauncherChannel implements RuntimeChannel {
     const format = archiveFormat(this.options.platform)
     // The store holds its lock while it fills, so no other install owns a download directory of a past run.
     await sweepDownloads(dirname(directory))
-    const scratch = await mkdtemp(join(dirname(directory), DOWNLOAD_PREFIX))
+    let scratch: string
+    try {
+      scratch = await mkdtemp(join(dirname(directory), DOWNLOAD_PREFIX))
+    } catch (error) {
+      throw await writeFailure({ path: join(dirname(directory), DOWNLOAD_PREFIX), folder: dirname(directory), step: 'the download', needs: artifacts.archive.length, source: dirname(directory) }, error)
+    }
+    let filled: FilledRelease
     try {
       const archivePath = join(scratch, artifacts.archive.name)
       const { name, length } = artifacts.archive
@@ -619,11 +630,14 @@ export class LauncherChannel implements RuntimeChannel {
       const files = verifyPlatformFiles({ root: release.root, manifest, platform: this.options.platform, bytes: list.bytes })
       this.options.progress?.({ step: 'unpacking', files: files.files.length })
       const onFile = this.throttled((written: number, total: number) => ({ step: 'unpack-files', written, total }), files.files.length)
-      const extracted = await extractArchive({ archive: archivePath, format, files, directory, onFile })
-      return { manifest: resolved.manifestBytes, files: list.bytes, bundle: resolved.bundleBytes, staged: { fileList: artifacts.files.sha256, identities: extracted.identities } }
-    } finally {
-      await rm(scratch, { recursive: true, force: true })
+      const extracted = await extractArchive({ archive: archivePath, format, files, directory, onFile, ...this.options.openFile === undefined ? {} : { openFile: this.options.openFile } })
+      filled = { manifest: resolved.manifestBytes, files: list.bytes, bundle: resolved.bundleBytes, staged: { fileList: artifacts.files.sha256, identities: extracted.identities } }
+    } catch (error) {
+      // A removal that fails too, as on a file system that went read-only, never replaces the refusal.
+      throw await removeAfterFailure(error, scratch, () => rm(scratch, { recursive: true, force: true }))
     }
+    await rm(scratch, { recursive: true, force: true })
+    return filled
   }
 
   /**

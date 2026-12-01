@@ -16,7 +16,11 @@ export type InstallLayoutCode = Extract<HomeLayoutErrorCode, 'DOWNLOAD_REFUSED' 
  * - C1's `DOWNLOAD_REFUSED`: a URL that is not HTTPS, names a host outside contract C1's list, or redirects to one.
  * - C1's `INSTALL_VERIFY_FAILED`: a signature, digest or length check of contract C2 failed.
  * - `DOWNLOAD_FAILED`: a connection that did not open or stalled, a response other than 200, a file above its limit,
- *   or a file that cannot be created, written to completion or closed.
+ *   or a file that cannot be created, written to completion or closed for a reason other than the two below.
+ * - `NO_SPACE`: a download or an unpacked file did not fit, because its disk or this user's quota is full
+ *   (`ENOSPC`, `EDQUOT`); the detail names the folder, the space the step needs and the space that was free.
+ * - `NOT_WRITABLE`: a download or an unpacked file cannot be written because this user may not write the folder or
+ *   its file system is read-only (`EACCES`, `EPERM`, `EROFS`).
  * - `ARCHIVE_REFUSED`: the archive holds an entry its format forbids or its signed file list does not name.
  * - `RELEASE_LOG_FAILED`: contract C18's bundle or online check failed verifiably. An online check that could not run
  *   is not an error: the install warns and records it.
@@ -29,6 +33,8 @@ export type InstallLayoutCode = Extract<HomeLayoutErrorCode, 'DOWNLOAD_REFUSED' 
 export type InstallErrorCode =
   | InstallLayoutCode
   | 'DOWNLOAD_FAILED'
+  | 'NO_SPACE'
+  | 'NOT_WRITABLE'
   | 'ARCHIVE_REFUSED'
   | 'RELEASE_LOG_FAILED'
   | 'RELEASE_NOT_OFFERED'

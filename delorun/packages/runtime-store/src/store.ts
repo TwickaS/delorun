@@ -340,7 +340,7 @@ export class RuntimeStore {
    * reports with an identity its `lstat` still shows, against the same file list, is not read again, where change
    * times are trusted; every other file is hashed. The identity record is then written under the lock. An installed copy of
    * the same version is moved out just before. A failed install removes its staging directory and leaves every
-   * pointer and installation as it was. When `store.json` is absent or unreadable it is written, and when `current`
+   * pointer and installation as it was; a removal that fails too is logged, and the install's own failure is thrown. When `store.json` is absent or unreadable it is written, and when `current`
    * is absent or malformed it is set to the installed version: C1's first install.
    * @param request - the version, the root and the fill step.
    * @returns the installed, verified runtime.
@@ -395,7 +395,11 @@ export class RuntimeStore {
         }
         return { version: request.version, ...release }
       } catch (error) {
-        await removeTree(staging)
+        // A removal that fails too, as on a file system that went read-only, is logged and never replaces the
+        // install's own failure, which says why the install stopped.
+        await removeTree(staging).catch((cleanup: unknown) => {
+          this.options.logger.warn('the runtime store could not remove a failed install\'s staging directory; the next retention removes it', { err: cleanup, data: { path: staging } })
+        })
         throw error
       }
     })
