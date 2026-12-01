@@ -13,6 +13,11 @@ import { parse } from 'yaml'
 import type { CommandContext } from '../src/command.ts'
 import { CliError, EXIT } from '../src/exit.ts'
 import { addDevRoot, HMR_ROW, isSourceChange, linkState, removeDevRoot, runPluginDev, type DevDependencies } from '../src/plugin-dev.ts'
+import { devBuildsSource, PLUGIN_DEV_COMMAND } from '../src/changes/plugin-dev-patch.ts'
+import { registerDataUser } from '../src/home-exclusion.ts'
+
+/** A process id no process has: above the largest Linux allows (`PID_MAX_LIMIT`), as a plugin dev that has ended. */
+const ENDED_PID = 4_194_305
 
 /** How long a spec waits for the command's next step: it reads the installation's runtime resolution first. */
 const WAIT = { timeout: 10_000 }
@@ -142,6 +147,50 @@ describe('the HMR patch in the profile patch', () => {
     expect(() => addDevRoot('- id: hmr\n  config:\n    root: ["."]\n', '/work/a', path)).toThrow('already sets the hmr row')
     expect(() => addDevRoot('id: hmr\n', '/work/a', path)).toThrow('is not a YAML list of patches')
     expect(() => addDevRoot('- [\n', '/work/a', path)).toThrow('is not YAML')
+  })
+})
+
+describe('the folders `plugin dev` builds', () => {
+  it('are the folders its entry lists whose package has a build script, while a plugin dev runs, which the home process reads to leave their src/ changes to the build', () => {
+    const path = join(profileDir, 'cordis.patch.yml')
+    const manifest = (scripts: Record<string, string>): void => { writeFileSync(join(folder, 'package.json'), JSON.stringify({ name: 'my-plugin', scripts })) }
+    // The parent of this spec's process stands for a running plugin dev: a live process other than the home process.
+    const running = registerDataUser(delorunHome, 'shared', PLUGIN_DEV_COMMAND, process.ppid)
+    manifest({ build: 'tsdown' })
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    writeFileSync(path, addDevRoot(TEMPLATE, folder, path))
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(true)
+    manifest({ test: 'vitest' })
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    manifest({ build: 'tsdown' })
+    writeFileSync(path, removeDevRoot(readFileSync(path, 'utf8'), folder, path))
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    // Another entry of the HMR row is the person's own, not a sign that `plugin dev` runs.
+    writeFileSync(path, `- id: hmr\n  config:\n    root: [${JSON.stringify(folder)}]\n`)
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    writeFileSync(path, '- [\n')
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    writeFileSync(path, addDevRoot(TEMPLATE, folder, path))
+    rmSync(join(folder, 'package.json'))
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    running()
+  })
+
+  it('count for nothing when no plugin dev runs: an entry a plugin dev left when it did not end cleanly, or one that ended', () => {
+    const path = join(profileDir, 'cordis.patch.yml')
+    writeFileSync(path, addDevRoot(TEMPLATE, folder, path))
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    // A process that has exited, as a plugin dev whose terminal closed.
+    const gone = registerDataUser(delorunHome, 'shared', PLUGIN_DEV_COMMAND, ENDED_PID)
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    gone()
+    // A live process of another command.
+    const other = registerDataUser(delorunHome, 'shared', 'headless', process.ppid)
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(false)
+    other()
+    const running = registerDataUser(delorunHome, 'shared', PLUGIN_DEV_COMMAND, process.ppid)
+    expect(devBuildsSource(delorunHome, profileDir, folder)).toBe(true)
+    running()
   })
 })
 

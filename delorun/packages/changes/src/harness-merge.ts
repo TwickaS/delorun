@@ -437,7 +437,7 @@ async function writeCarry(request: HarnessCarryRequest, at: string): Promise<Har
   const keptBeside: string[] = []
   if (copy) {
     await writeHarnessCopy(home, to, await target(), writes.record)
-    for (const { file, bytes } of writes.kept) keptBeside.push(await keepBeside(home, to, file, bytes))
+    for (const { file, bytes } of writes.kept) keptBeside.push(await keepBeside(home, to, file, bytes, await target()))
   }
   // The log is written last, so a failure before it leaves no entry naming a target directory that is removed.
   if (writes.entries.length > 0) await writeHarnessLog(home, writes.entries.reduce(withEntry, log))

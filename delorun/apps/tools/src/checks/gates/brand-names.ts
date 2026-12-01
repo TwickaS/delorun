@@ -36,7 +36,7 @@
  * that must keep a spelling is listed with a reason in `brand-names.allowlist.json`; the list only shrinks and starts
  * empty.
  *
- * Paths read: `delorun/**`, `.agents/skills/delorun-*`, `.agents/notes` files named `*-delorun-*`, `.github/**` (A555),
+ * Paths read: `delorun/**`, `.agents/skills/**`, `.agents/notes` files named `*-delorun-*`, `.github/**` (A555),
  * and the root files Delorun owns (`README*`, `BRAND_GUIDELINES*`, `CONTRIBUTING*`, `GOVERNANCE.md`, `LICENSE`).
  * Never read: the changelog files that record history (`delorun/changelog/releases/**`,
  * `delorun/changelog/changelog.json`), `delorun/upstream-patches.json`, whose reasons may quote history, this file and
@@ -80,7 +80,7 @@ export interface Finding {
 /** The paths Delorun owns and the gate reads (A564). */
 const READ = [
   /^delorun\//,
-  /^\.agents\/skills\/delorun-[^/]+\//,
+  /^\.agents\/skills\//,
   /^\.agents\/notes\/(?:[^/]+\/)*[^/]*-delorun-[^/]*$/,
   /^\.github\//,
   /^(?:README|BRAND_GUIDELINES|CONTRIBUTING)[^/]*$/,

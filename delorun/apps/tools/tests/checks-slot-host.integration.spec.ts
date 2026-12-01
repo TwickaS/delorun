@@ -461,6 +461,12 @@ describe('the wrapper for ad-hoc commands', () => {
     expect(await runGrant(plan, { ...options, env: { [GRANT_ENV]: `2:${String(3 * GIB)}:0:42` } })).toMatchObject({ holder: 42 })
     // A check larger than the whole machine is declined on any run of this host, so a grant is not refused for it.
     expect(await runGrant([check('huge', { memoryBytes: 30 * GIB })], { ...options, env: { [GRANT_ENV]: `2:${String(3 * GIB)}:0` } })).toMatchObject({ share: { memoryBytes: 3 * GIB } })
+    // A test runner budgeted per worker is fitted to the grant before it is compared with it: unfitted, twenty workers at
+    // 0.5 GiB need 10 GiB, more than the 3 GiB grant; fitted to its two slots they need 1 GiB, so the run is not refused.
+    const runner = check('tests:fork', { command: ['vitest', 'run', '--maxWorkers=20'], cpus: 20, memoryBytes: 10 * GIB, budget: { memoryGiB: 0.5, perWorker: true } })
+    const fitted = await runGrant([runner], { ...options, env: { [GRANT_ENV]: `2:${String(3 * GIB)}:0` } })
+    expect(fitted.share.plan).toMatchObject([{ id: 'tests:fork', command: ['vitest', 'run', '--maxWorkers=2'], memoryBytes: GIB }])
+    expect(fitted.share.memoryBytes).toBe(3 * GIB)
   })
 
   it('takes four slots by default', async () => {

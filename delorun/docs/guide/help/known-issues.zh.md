@@ -34,7 +34,7 @@ description: "你在 Delorun 预览版中可能遇到的毛边，每条都写明
 
 **会发生什么。** Delorun 在 Linux（x64）上运行，也可通过 WSL2 在 Windows 上运行。Delorun 不能在 ARM（arm64）上的 Linux 上运行。它不能在 macOS 或原生 Windows 上运行。
 
-**该怎么做。** 在 Windows 上，请安装 WSL2 并在其中运行 Delorun（[安装与首次运行](../get-started/install.zh.md#windows-through-wsl2)）。在 macOS 上，没有受支持的方式运行 Delorun；[路线图](../roadmap.zh.md#next)把桌面应用列为下一阶段。
+**该怎么做。** 在 Windows 上，请安装 WSL2 并在其中运行 Delorun（[安装与首次运行](../get-started/install.zh.md#windows-through-wsl2)）。在 macOS 上，没有受支持的方式运行 Delorun；[路线图](../roadmap.zh.md#the-stages-to-10)把桌面应用列为通往 1.0 的阶段之一。
 
 <a id="what-undo-covers"></a>
 ## 撤销涵盖什么

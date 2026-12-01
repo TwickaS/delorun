@@ -10,6 +10,9 @@ import { describe, expect, it } from 'vitest'
 const packageRoot = resolve(import.meta.dirname, '..')
 const bundlePath = join(packageRoot, 'lib/client.js')
 const pdfChunkPath = join(packageRoot, 'lib/client.pdf.js')
+// A successful `pnpm run build:artifacts` writes this stamp and a failed one removes it. A lane that built the artifacts
+// must check the packed chunks, so the spec skips only in a tree that has neither the bundle nor the stamp.
+const buildStampPath = resolve(packageRoot, '../../..', '.dsh-build/build-stamp.json')
 const require = createRequire(import.meta.url)
 const licenseNames = [
   'LICENSE',
@@ -44,7 +47,8 @@ function runPnpm(args: string[], cwd: string, timeout: number): string {
 }
 
 describe('published document preview licenses', () => {
-  it.skipIf(!existsSync(bundlePath))('keeps bundled licenses in the packed lazy chunks', ({ task }) => {
+  it.skipIf(!existsSync(bundlePath) && !existsSync(buildStampPath))('keeps bundled licenses in the packed lazy chunks', ({ task }) => {
+    expect(existsSync(bundlePath), 'the artifacts were built, so lib/client.js must exist').toBe(true)
     expect(existsSync(pdfChunkPath)).toBe(true)
     const output = mkdtempSync(join(tmpdir(), 'dsh-document-preview-pack-'))
     try {

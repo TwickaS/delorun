@@ -64,7 +64,7 @@ import { provideChangesRestart, restartSupport, type RunningHolder } from './cha
 import { provideUpdateChannel } from './update/channel-service.ts'
 import { providePackLayers } from './pack-layers-service.ts'
 import type { DelorunPackLayers } from '@delorun/plugin-mcp-consent'
-import { relaunchForeground, retryDetached, retryForeground, retryHandOff, startRetry, type DetachedOutcome, type ForegroundRelaunch, type StartRetry } from './changes/retry.ts'
+import { endedBootJudge, relaunchForeground, retryDetached, retryEndedHandOff, retryForeground, retryHandOff, startRetry, type DetachedOutcome, type ForegroundRelaunch, type StartRetry } from './changes/retry.ts'
 import { CliError, EXIT } from './exit.ts'
 import { parseOptions, prepareHome, type CliCommand, type CommandOutput, type CommandResult } from './command.ts'
 import { holderAlive, HomeLayoutError, isFailClosedStub, newStartId, readHomeLock, runDirectory, type HolderProbe } from '@delorun/home'
@@ -136,8 +136,8 @@ export interface StartDependencies {
    * @returns the disposer that unregisters it.
    */
   readonly fatalRelease: (release: () => Promise<void>) => () => void
-  /** Registers a listener for this process's exit. */
-  readonly onExit: (listener: () => void) => void
+  /** Registers a listener for this process's exit, which receives the exit code. */
+  readonly onExit: (listener: (code: number) => void) => void
   /** Ends the process after a stop or a handover. */
   readonly exit: (code: number) => void
   /**
@@ -616,9 +616,21 @@ export function upstreamDependencies(): StartDependencies {
  *   {@link EXIT.failed} in the next turn of the event loop, once the refusal has been reported.
  */
 export async function startForeground(request: StartRequest, dependencies: StartDependencies = upstreamDependencies()): Promise<CommandResult> {
+  const since = new Date()
   const handed = await dependencies.handOff(request)
   if (handed === undefined) return retryForeground(request, () => startHomeProcess(request, dependencies), dependencies.relaunch)
-  if (handed.kind === 'ran') return handed.ran
+  if (handed.kind === 'ran') {
+    // The composed tree's start ran and its process may have ended while its Host loaded, before its own failure path.
+    const code = typeof process.exitCode === 'number' ? process.exitCode : undefined
+    const runtime = (): string | undefined => {
+      const running = dependencies.runtime(request.home)
+      return running.store ? running.version : undefined
+    }
+    const again = await retryEndedHandOff({ home: request.home, profile: request.profile, env: request.env, output: request.output, runtime }, code, since)
+    if (again === undefined) return handed.ran
+    process.exitCode = undefined
+    return startForeground({ ...request, env: again }, dependencies)
+  }
   const next = await retryHandOff(request, handed)
   if (next.kind === 'again') return startForeground({ ...request, env: next.env }, dependencies)
   process.exitCode = next.code
@@ -670,7 +682,10 @@ async function startHomeProcess(request: StartRequest, dependencies: StartDepend
   let current: BootedProfile | undefined
   const unregisterRelease = dependencies.fatalRelease(async () => { await current?.dispose() })
   const tracked: StartDependencies = { ...dependencies, runProfile: async options => (current = await dependencies.runProfile(options)) }
-  const retry = startRetry({ home: request.home, profile: request.profile, env: request.env, successor: handover !== undefined, output: request.output, logger: homeLog.logger, ...runtime.store ? { runtime: runtime.version } : {} })
+  const retry = startRetry({ home: request.home, profile: request.profile, env: request.env, successor: handover !== undefined, output: request.output, logger: homeLog.logger, onExit: dependencies.onExit, ...runtime.store ? { runtime: runtime.version } : {} })
+  // An earlier start that ended while its Host loaded is judged before this start's pre-start steps, which then load
+  // without the change it left out.
+  await retry.afterEndedBoot()
   const booted: RunningHolder = { current: { kind: 'unknown' }, read: false }
   try {
     const running = handover?.handover.to ?? runtime.version
@@ -704,7 +719,11 @@ async function startHomeProcess(request: StartRequest, dependencies: StartDepend
       supervisor: undefined,
       onSignal: dependencies.onSignal,
       onExit: dependencies.onExit,
-      exit: dependencies.exit,
+      // Every end the home process makes is Delorun's own: a stop, a termination signal or a hand-over.
+      exit: (code) => {
+        retry.endsItself()
+        dependencies.exit(code)
+      },
     }
     if (handover === undefined) await HomeProcess.start(options)
     else await HomeProcess.takeOver(options, handover)
@@ -858,6 +877,8 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
     throw error
   }
   let booted: BootedProfile
+  // From here the Host loads; a process that ends before the start judged its boot is judged from outside it.
+  await retry.beforeBoot()
   try {
     booted = await runHost(dependencies, homeLog, {
       profile: request.profile,
@@ -867,6 +888,7 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
       args: ['--no-open'],
     }, harnessContextOf(request.home, dependencies.runtime(request.home), request.env, logger), stored === undefined ? undefined : { control: restart.control, running: restart.running.current, channel: restart.channel }, packLayersOf(composed.request, composed.resolvedProfile.profile.dir, composed.releasePacks))
   } catch (error) {
+    await retry.afterBoot()
     await recordChangesBoot({ home: request.home, profile: request.profile, logger }, [], error)
     await removeSandboxOverlay(request.home, request.profile)
     await retry.afterFailure(error)
@@ -880,6 +902,7 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
     assertDelorunInvariants(composed, booted)
     await retry.checkRows(booted.rows())
   } catch (error) {
+    await retry.afterBoot()
     // The refused Host stops through its own teardown, which ends no process, so the home process's failed start runs.
     await refuseBootedHost(() => booted.dispose(), error).catch(async (failure: unknown) => {
       if (failure instanceof HostNotStoppedError) {
@@ -894,6 +917,7 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
       throw failure
     })
   }
+  await retry.afterBoot()
   await settleSecrets(booted, request.home, request.profile, request.output, logger)
   booted.releaseTurns()
   if (stored !== undefined) {
@@ -1031,17 +1055,20 @@ export async function startDetached(home: string, profile: string, output: Comma
   if (argument === undefined) throw new CliError(EXIT.failed, 'delorun: the command\'s own entry point is unknown, so the home process cannot be started')
   // The signed installation's entry, which hands off to the composed tree itself when the harness has approved files.
   const entry = startEntry({ node: process.execPath, entry: argument })
-  const handing = await handsOff(home, profile, runtimeOfFile(home, fileURLToPath(import.meta.url)))
+  const runtime = runtimeOfFile(home, fileURLToPath(import.meta.url))
+  const handing = await handsOff(home, profile, runtime)
   return retryDetached({ home, profile, output }, async (variables) => {
     const outcome = await launchDetached(home, profile, output, { ...entry, handsOff: handing }, variables, forwarded)
     if (outcome.kind === 'running') await announceStudio(home, profile, open, output, opener, false)
     return outcome
-  })
+  }, endedBootJudge({ home, profile, runtime: runtime.store ? runtime.version : undefined, output }))
 }
 
 /**
- * Start `delorun start --foreground` detached and wait for it to report `running`, saying how it went; a home process
- * that exited with {@link EXIT.changeLeftOut} is left to its starter's words.
+ * Start `delorun start --foreground` detached and wait for it to report `running`, saying how it went. A home process
+ * that exited is reported to the starter with the process it started and the words of the failed start, which the
+ * starter prints when it does not start again ([retry](./changes/retry.ts)); one that exited with
+ * {@link EXIT.changeLeftOut} has no such words, since the starter names the change.
  * @param home - the prepared Delorun home.
  * @param profile - the CLI profile.
  * @param output - where the command writes.
@@ -1052,6 +1079,7 @@ export async function startDetached(home: string, profile: string, output: Comma
  * @returns how the start ended.
  */
 async function launchDetached(home: string, profile: string, output: CommandOutput, entry: { readonly node: string, readonly entry: string, readonly handsOff: boolean }, variables: Readonly<Record<string, string>>, forwarded: readonly string[]): Promise<DetachedOutcome> {
+  const since = new Date()
   const child = spawn(entry.node, [...process.execArgv, entry.entry, 'start', '--foreground', '--profile', profile, ...forwarded], { detached: true, stdio: 'ignore', env: { ...process.env, ...variables } })
   let exitCode: number | null | undefined
   child.once('exit', (code) => { exitCode = code })
@@ -1078,8 +1106,12 @@ async function launchDetached(home: string, profile: string, output: CommandOutp
     }
     if (exitCode !== undefined) {
       spinner.stop('fail', 'Delorun did not start')
-      if (exitCode !== EXIT.changeLeftOut) output.stderr(startFailure(profile, `Delorun stopped with exit code ${String(exitCode)} before it was running`, log))
-      return { kind: 'exited', code: exitCode }
+      return {
+        kind: 'exited',
+        code: exitCode,
+        ...exitCode === EXIT.changeLeftOut ? {} : { report: startFailure(profile, `Delorun stopped with exit code ${String(exitCode)} before it was running`, log) },
+        ...child.pid === undefined ? {} : { started: { pid: child.pid, since } },
+      }
     }
     await sleep(100)
   }

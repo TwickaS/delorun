@@ -7,7 +7,7 @@
  * @module @delorun/benchmarks/harness/result
  */
 import { userInfo } from 'node:os'
-import type { MachineFacts } from './machine.ts'
+import type { MachineFacts } from '@delorun/shake/harness/machine'
 import { summarize, type Summary } from './stats.ts'
 
 /** The result format. */

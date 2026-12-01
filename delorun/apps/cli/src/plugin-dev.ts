@@ -31,13 +31,13 @@ import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import { PROFILE_PATCH_FILENAME } from '@deepseek-ai/dsh-app-boot'
 import { HOME_STATUS_TIMEOUT_MS } from '@delorun/contract-home-layout'
 import { queryHomeStatus } from '@delorun/home-process'
-import type { YAMLMap } from 'yaml'
-import { isMap, isScalar, isSeq, parseDocument, type Document, type YAMLSeq } from 'yaml'
+import { isMap } from 'yaml'
 import { parseCommandLine, prepareHome, type CommandContext, type CommandResult } from './command.ts'
 import { CliError, EXIT } from './exit.ts'
 import { useHomeShared } from './home-exclusion.ts'
 import { shippedPackageManager } from './package-manager.ts'
 import { readPluginManifest } from './plugin-check.ts'
+import { DEV_MARKER, HMR_ROW, hasBuildScript, isDevEntry, isSourceChange, patchList, PLUGIN_DEV_COMMAND, rootsOf } from './changes/plugin-dev-patch.ts'
 import { installationShips, RESERVED_SCOPES, runningInstallation } from '@delorun/plugin-scaffold'
 import { hasCliProfile, profileDirectory } from './profile.ts'
 import { printable } from './terminal-text.ts'
@@ -45,23 +45,10 @@ import { printable } from './terminal-text.ts'
 /** The usage line. */
 const USAGE = 'usage: delorun plugin dev <folder> [--profile <name>]'
 
-/** The id of upstream's HMR row, which `@deepseek-ai/dsh-base` inserts with `root: []`. */
-export const HMR_ROW = 'hmr'
-
-/** The comment that marks the profile patch's entry `plugin dev` owns. */
-export const DEV_MARKER = ' delorun plugin dev: the folders it watches; it removes this entry when it ends'
+export { DEV_MARKER, HMR_ROW, isSourceChange }
 
 /** How long, in milliseconds, the folder stays quiet before a build runs. */
 export const DEV_DEBOUNCE_MS = 300
-
-/**
- * Whether a patch entry is the one `plugin dev` owns.
- * @param item - a top-level entry of the profile patch.
- * @returns true for a mapping with the HMR row's id and the marker comment.
- */
-function isDevEntry(item: unknown): item is YAMLMap {
-  return isMap(item) && item.get('id') === HMR_ROW && (item.commentBefore ?? '').includes(DEV_MARKER.trim())
-}
 
 /**
  * Whether a patch entry sets the HMR row and is not the one `plugin dev` owns.
@@ -70,33 +57,6 @@ function isDevEntry(item: unknown): item is YAMLMap {
  */
 function isOtherHmrEntry(item: unknown): boolean {
   return isMap(item) && item.get('id') === HMR_ROW && !isDevEntry(item)
-}
-
-/**
- * Parse the profile patch as a YAML document whose contents are a sequence.
- * @param text - the patch file's text.
- * @param path - the file, for the refusal.
- * @returns the document and its list of patches.
- * @throws {Error} when the text is not YAML or its contents are not a sequence.
- */
-function patchList(text: string, path: string): { readonly document: Document, readonly list: YAMLSeq } {
-  const parsed = parseDocument(text)
-  // A file of comments alone holds no list yet; the comments stay above the one added.
-  const document = parsed.contents === null && parsed.errors.length === 0 ? parseDocument(`${text}${text.endsWith('\n') || text === '' ? '' : '\n'}[]\n`) : parsed
-  if (document.errors[0] !== undefined) throw new Error(`${path} is not YAML: ${document.errors[0].message}`)
-  const list = document.contents
-  if (!isSeq(list)) throw new Error(`${path} is not a YAML list of patches`)
-  return { document, list }
-}
-
-/**
- * The folders the owned entry's `root` lists.
- * @param entry - the owned entry.
- * @returns the folders.
- */
-function rootsOf(entry: YAMLMap): string[] {
-  const root = entry.getIn(['config', 'root'])
-  return isSeq(root) ? root.items.flatMap(item => isScalar(item) && typeof item.value === 'string' ? [item.value] : []) : []
 }
 
 /**
@@ -195,15 +155,6 @@ function bundleListed(profileDir: string, name: string): boolean {
   const manifest: unknown = JSON.parse(readFileSync(join(profileDir, 'package.json'), 'utf8'))
   const bundles = (manifest as { dsh?: { profile?: { bundles?: unknown } } } | null)?.dsh?.profile?.bundles
   return Array.isArray(bundles) && bundles.includes(name)
-}
-
-/**
- * Whether a changed path, relative to the folder, is a source change that needs a build.
- * @param name - the path a watch event names, relative to the folder.
- * @returns true for a path under `src/`.
- */
-export function isSourceChange(name: string | null): boolean {
-  return name !== null && name.split(/[\\/]/)[0] === 'src'
 }
 
 /** A running watch. */
@@ -321,8 +272,7 @@ async function devPackage(folder: string): Promise<{ readonly name: string, read
   if (RESERVED_SCOPES.some(scope => name.startsWith(scope)) || await installationShips(runningInstallation(), name)) {
     throw new CliError(EXIT.failed, `delorun plugin dev: ${printable(name)} is the name of a package Delorun ships, or uses a scope whose packages ship with Delorun, and a shipped package loads in place of a profile install of the same name; give your fork its own package name`)
   }
-  const scripts = manifest['scripts']
-  return { name, builds: typeof scripts === 'object' && scripts !== null && typeof (scripts as Record<string, unknown>)['build'] === 'string' }
+  return { name, builds: hasBuildScript(manifest) }
 }
 
 /**
@@ -356,7 +306,7 @@ export async function runPluginDev(args: readonly string[], context: CommandCont
   } else if (!bundleListed(profileDir, name)) {
     context.stderr(`delorun plugin dev: ${printable(name)} is linked but its bundle is off in the profile ${profile}; turn it on in the studio's Plugins page to load it.\n`)
   }
-  const release = await useHomeShared(home.path, 'plugin dev')
+  const release = await useHomeShared(home.path, PLUGIN_DEV_COMMAND)
   try {
     try {
       await changeProfilePatch(profileDir, (text, path) => addDevRoot(text, folder, path))

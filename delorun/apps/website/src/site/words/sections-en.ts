@@ -68,7 +68,7 @@ export const SECTIONS_EN = {
   },
   next: {
     heading: 'What comes next, and teams',
-    roadmap: { before: 'The desktop app, a free relay and more machines are planned in order, with no dates: ', linkText: 'read the roadmap', after: '.' },
+    roadmap: { before: 'The desktop app, macOS and native Windows are stages on the way to 1.0, in order and with no dates: ', linkText: 'read the roadmap', after: '.' },
     roadmapHref: `${DOCS_URL}/guide/roadmap`,
     teams: { before: 'From 1.0.0, teams can have Delorun shaped to their work with custom plugins and integrations. ', linkText: `Write to ${SUPPORT_EMAIL}`, after: '.' },
     teamsHref: `mailto:${SUPPORT_EMAIL}`,

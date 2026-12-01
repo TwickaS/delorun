@@ -11,14 +11,14 @@ import { writeChannelRecord } from '@delorun/install'
 import { UPDATE_CHANNEL_PATH, UPDATE_NOTES_PATH, UPDATE_NOTICE_PATH, type UpdateNotice } from '@delorun/contract-update-report'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import * as UpdateCheck from '../src/update-check.ts'
-import { Config, MAX_INTERVAL_HOURS, UPDATE_CHECK_DEFAULTS, type UpdateCheckSource, type UpdateCheckState, type UpdateNotes } from '../src/update-check.ts'
+import { Config, lastStruck, MAX_INTERVAL_HOURS, UPDATE_CHECK_DEFAULTS, type UpdateCheckSource, type UpdateCheckState, type UpdateNotes } from '../src/update-check.ts'
 
 const HOUR = 3_600_000
 /** A semantic version as the notice's types brand it. */
 type SemanticVersion = UpdateNotice['release']['delorun']
 const semantic = (text: string): SemanticVersion => text as SemanticVersion
 /** A row's configuration as written: plain values, before the Loader wraps `enabled` as a volatile. */
-interface ConfigInput { readonly enabled?: boolean; readonly intervalHours?: number; readonly timeoutSeconds?: number }
+interface ConfigInput { readonly enabled?: boolean; readonly intervalHours?: number; readonly checkHour?: number; readonly timeoutSeconds?: number }
 
 /**
  * Validate a configuration as the Loader does, with the fields the row leaves out.
@@ -111,6 +111,14 @@ describe('the switch', () => {
     expect(() => parse({ intervalHours: MAX_INTERVAL_HOURS + 1 })).toThrow()
     expect(() => parse({ timeoutSeconds: 0 })).toThrow()
   })
+
+  it('leaves the check hour unset by default and takes an hour of the day', () => {
+    expect(parse({ enabled: true }).checkHour).toBeUndefined()
+    expect(parse({ checkHour: 0 }).checkHour).toBe(0)
+    expect(parse({ checkHour: 23 }).checkHour).toBe(23)
+    expect(() => parse({ checkHour: 24 })).toThrow()
+    expect(() => parse({ checkHour: 6.5 })).toThrow()
+  })
 })
 
 describe('the schedule', () => {
@@ -171,6 +179,57 @@ describe('the schedule', () => {
     vi.setSystemTime(Date.now() + 72 * HOUR)
     await vi.advanceTimersByTimeAsync(HOUR)
     expect(calls.check).toHaveLength(1)
+  })
+
+  it('update-morning-offer: with a check hour, checks at the first wake after that hour strikes, inside the interval', async () => {
+    // Local times, so the test holds in any time zone: 05:30 on one day, the last check at 05:00.
+    vi.setSystemTime(new Date(2027, 0, 10, 5, 30).getTime())
+    const { ctx } = await mount({ enabled: true, intervalHours: 48, checkHour: 7 })
+    const at: Date[] = []
+    ctx.delorunUpdateCheck.attach({
+      read: async () => ({ checked: new Date(2027, 0, 10, 5, 0).getTime() }),
+      notes: async () => undefined,
+      check: async () => { at.push(new Date(Date.now())); return { checked: Date.now() } },
+    })
+    await vi.advanceTimersByTimeAsync(HOUR)
+    expect(at).toEqual([])
+    await vi.advanceTimersByTimeAsync(HOUR)
+    expect(at.map(time => [time.getDate(), time.getHours(), time.getMinutes()])).toEqual([[10, 7, 30]])
+    // The next morning, well inside the 48-hour interval.
+    await vi.advanceTimersByTimeAsync(24 * HOUR)
+    expect(at.map(time => [time.getDate(), time.getHours(), time.getMinutes()])).toEqual([[10, 7, 30], [11, 7, 30]])
+  })
+
+  it('without a check hour, the same morning waits out the interval', async () => {
+    vi.setSystemTime(new Date(2027, 0, 10, 5, 30).getTime())
+    const { ctx } = await mount({ enabled: true, intervalHours: 48 })
+    const { source: attached, calls } = source({ checked: new Date(2027, 0, 10, 5, 0).getTime() }, { checked: Date.now() })
+    ctx.delorunUpdateCheck.attach(attached)
+    await vi.advanceTimersByTimeAsync(30 * HOUR)
+    expect(calls.check).toEqual([])
+  })
+
+  it('after a failure, the backoff alone decides, even past the check hour', async () => {
+    // Failed at 03:00, then at 04:00 and 06:00: the next try waits four hours, to 10:00, through 07:00.
+    vi.setSystemTime(new Date(2027, 0, 10, 3, 0).getTime())
+    const { ctx } = await mount({ enabled: true, intervalHours: 24, checkHour: 7 })
+    const started = Date.now()
+    const at: number[] = []
+    ctx.delorunUpdateCheck.attach({
+      read: async () => ({ checked: started, failed: true }),
+      notes: async () => undefined,
+      check: async () => { at.push((Date.now() - started) / HOUR); return { checked: Date.now(), failed: true } },
+    })
+    await vi.advanceTimersByTimeAsync(8 * HOUR)
+    expect(at).toEqual([1, 3, 7])
+  })
+
+  it('finds when an hour last struck: today once it has, yesterday before', () => {
+    const now = new Date(2027, 0, 10, 8, 15).getTime()
+    expect(lastStruck(7, now)).toBe(new Date(2027, 0, 10, 7, 0).getTime())
+    expect(lastStruck(8, now)).toBe(new Date(2027, 0, 10, 8, 0).getTime())
+    expect(lastStruck(9, now)).toBe(new Date(2027, 0, 9, 9, 0).getTime())
+    expect(lastStruck(0, new Date(2027, 0, 1, 0, 0).getTime())).toBe(new Date(2027, 0, 1, 0, 0).getTime())
   })
 
   it('stops when detached, and refuses a second check while one is attached', async () => {

@@ -201,6 +201,33 @@ it('requests the host full-reload hook for framework files', async () => {
   expect(exit).toHaveBeenCalledOnce()
 })
 
+it('warns that a changed framework file runs its previous code until a restart, and still applies the rest of its batch', async () => {
+  const { ctx, dir, hmr } = await fixture()
+  const framework = join(dir, 'framework.mjs')
+  const source = join(dir, 'source.mjs')
+  writeFileSync(framework, 'export {}')
+  writeFileSync(source, 'export {}')
+  const url = pathToFileURL(join(realpathSync(dir), 'framework.mjs')).href
+  const externals: unknown = Reflect.get(hmr, 'externals')
+  if (!(externals instanceof Set)) throw new TypeError('HMR keeps the host graph in a Set')
+  externals.add(url)
+  const cached = vi.spyOn(ctx.loader.internal!.loadCache, 'has').mockReturnValue(true)
+  const exit = vi.spyOn(ctx.loader, 'exit').mockImplementation(() => {})
+  const replaced = Promise.withResolvers<undefined>()
+  let replacements = 0
+  // An own property shadows the private method, so the spec sees the batch's module replacement without running it.
+  Reflect.set(hmr, 'partialReload', async () => { replacements += 1; replaced.resolve(undefined) })
+  const warn = vi.spyOn(ctx.logger, 'warn')
+  onTestFinished(() => { cached.mockRestore(); exit.mockRestore(); warn.mockRestore() })
+  watchers.at(-1)!.emit('change', framework)
+  watchers.at(-1)!.emit('change', source)
+  await replaced.promise
+  await hmr.runExclusive(async () => {})
+  expect(warn).toHaveBeenCalledWith('changed modules keep running their previous code until a restart: %o', [{ url, reason: 'host-module' }])
+  expect(exit).toHaveBeenCalledOnce()
+  expect(replacements).toBe(1)
+})
+
 
 it('closes an exact watcher from its running transaction', async () => {
   const { hmr, dir } = await fixture()

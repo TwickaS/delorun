@@ -30,7 +30,7 @@ const WORKSPACE_DIRS = ['delorun/packages', 'delorun/apps'] as const
 
 /**
  * The directories whose packages the user installs or the repository releases or runs as its own tooling, such as the
- * check runner and the wait-time benchmarks; reachability starts here.
+ * check runner, the shake test and the wait-time benchmarks; reachability starts here.
  */
 export const ROOT_DIRS = [
   'delorun/apps/benchmarks',
@@ -39,6 +39,7 @@ export const ROOT_DIRS = [
   'delorun/apps/install',
   'delorun/apps/release',
   'delorun/apps/release-channel',
+  'delorun/apps/shake',
   'delorun/apps/tools',
   'delorun/apps/docs',
   'delorun/apps/website',

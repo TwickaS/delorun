@@ -2,9 +2,10 @@
  * The closure lane: build the `linux-x64` runtime closure of `HEAD` from the worktree's built artifacts with the release
  * recipe (`delorun/apps/release/src/build-closure.ts --artifacts existing`), then run the closure specs
  * (`delorun/apps/release/tests/closure/boot.closure.integration.spec.ts`) against the archive: setup and start from the
- * extracted closure, the studio on loopback, and `--version` with one command of every top-level command. A dependency
- * cycle among the release tooling's packages, a module the closure does not carry, or a command that crashes instead of
- * refusing fails the lane before the change reaches the trunk. The lane fails too when the spec file is missing, or
+ * extracted closure, the studio on loopback, `--version` with one command of every top-level command, and the copy
+ * `delorun changes edit-harness` would make, counted from the signed file list. A dependency cycle among the release
+ * tooling's packages, a module the closure does not carry, a command that crashes instead of refusing, or a release whose
+ * harness copy passes the limits of its scan fails the lane before the change reaches the trunk. The lane fails too when the spec file is missing, or
  * when the run passes no test or skips one, so a renamed spec or an archive the spec does not see never passes. The
  * module is the check's command; the archive and the build's directory are removed when it ends.
  *

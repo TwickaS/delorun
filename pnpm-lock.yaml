@@ -1225,18 +1225,15 @@ importers:
       '@deepseek-ai/dsh-benchmarks':
         specifier: workspace:*
         version: link:../../../benchmarks
-      '@delorun/contract-update-report':
-        specifier: workspace:*
-        version: link:../../packages/contract-update-report
       '@delorun/logs':
         specifier: workspace:*
         version: link:../../packages/logs
       '@delorun/release':
         specifier: workspace:*
         version: link:../release
-      '@delorun/update':
+      '@delorun/shake':
         specifier: workspace:*
-        version: link:../../packages/update
+        version: link:../shake
       zod:
         specifier: ^4.4.3
         version: 4.6.6
@@ -1746,6 +1743,18 @@ importers:
       '@delorun/runtime-store':
         specifier: workspace:*
         version: link:../../packages/runtime-store
+
+  delorun/apps/shake:
+    dependencies:
+      '@delorun/contract-update-report':
+        specifier: workspace:*
+        version: link:../../packages/contract-update-report
+      '@delorun/release':
+        specifier: workspace:*
+        version: link:../release
+      '@delorun/update':
+        specifier: workspace:*
+        version: link:../../packages/update
 
   delorun/apps/tools:
     dependencies:

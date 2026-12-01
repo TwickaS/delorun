@@ -58,7 +58,7 @@ vi.mock('@delorun/plugin-packs/environment', () => ({
 let osHome: string
 let home: string
 let context: CommandContext
-const exits: (() => void)[] = []
+const exits: ((code: number) => void)[] = []
 /** A loopback listener standing in for the Host's studio, whose health route answers 204 unless `studioStatus` says otherwise. */
 let studio: Server
 let studioStatus = 204
@@ -81,7 +81,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  for (const exit of exits.splice(0)) exit()
+  for (const exit of exits.splice(0)) exit(0)
   await new Promise(resolve => studio.close(resolve))
   vi.unstubAllEnvs()
   rmSync(osHome, { recursive: true, force: true })

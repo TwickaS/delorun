@@ -105,7 +105,7 @@ describe('the brand names gate', () => {
       for (const path of [
         'delorun/packages/home/src/index.ts',
         'delorun/docs/guide/x.zh.md',
-        '.agents/skills/delorun-dev-workflow/SKILL.md',
+        '.agents/skills/make-a-change/SKILL.md',
         '.agents/notes/implemented/process/2026-11-06-delorun-contributions.md',
         '.github/workflows/ci.yml',
         'README.md',
@@ -124,7 +124,7 @@ describe('the brand names gate', () => {
         'CHANGELOG.md',
         'snapshots/x/expected.txt',
         'website/index.md',
-        '.agents/skills/dsh-pre-push-checks/SKILL.md',
+        'packages/preset/agent-preset/skills/dsh-doc/SKILL.md',
         '.agents/notes/implemented/process/2026-08-10-npm-release-sequences.md',
         'delorun/changelog/releases/0.1.0-preview.1.md',
         'delorun/changelog/changelog.json',

@@ -14,9 +14,9 @@
  * @module @delorun/benchmarks/suites/start
  */
 import { readLines, resolveSurface } from '@delorun/logs'
-import { copyHome, delorun, delorunRequest, PROFILE, stopHome, type InstalledHome } from '../../fixtures/home.ts'
+import { copyHome, delorun, delorunRequest, PROFILE, stopHome, type InstalledHome } from '@delorun/shake/fixtures/home'
 import { installedChannel, templateHome } from '../../fixtures/releases.ts'
-import { expectSuccess, run, type Finished } from '../../harness/processes.ts'
+import { expectSuccess, run, type Finished } from '@delorun/shake/harness/processes'
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
 import type { Suite, SuiteContext } from '../../harness/suite.ts'
 

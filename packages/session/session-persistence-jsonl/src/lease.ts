@@ -24,7 +24,8 @@
  * materializing session, and the surviving file keeps the stable inode later
  * lockers verify against. The browser worker stubs the native flock entry to
  * immediate success: it is single-process, so the in-process write claim
- * already excludes every writer.
+ * already excludes every writer. An addon that cannot load fails the write
+ * with an error naming it; there is no unlocked fallback.
  * @module @deepseek-ai/dsh-session-persistence-jsonl/lease
  */
 
@@ -49,6 +50,25 @@ function isLockContention(error: unknown): boolean {
   const code = (error as NodeJS.ErrnoException | null)?.code
   // flock(2) reports EAGAIN; some libcs spell it EWOULDBLOCK.
   return code === 'EAGAIN' || code === 'EWOULDBLOCK'
+}
+
+/** Node's codes for a native addon that is absent or cannot be loaded. */
+const ADDON_LOAD_FAILURES: ReadonlySet<unknown> = new Set(['MODULE_NOT_FOUND', 'ERR_DLOPEN_FAILED'])
+
+/**
+ * Name the missing lock addon and how a source checkout builds it, in place
+ * of the loader's bare `.node` path; any other failure passes unchanged.
+ * @param error - the flock call's rejection.
+ * @param id - the session whose write the lock guards.
+ * @returns the error to throw.
+ */
+function explainLockFailure(error: unknown, id: SessionId): unknown {
+  if (!ADDON_LOAD_FAILURES.has((error as NodeJS.ErrnoException | null)?.code)) return error
+  return Object.assign(new Error(
+    `session "${id}" cannot be written: the native lock addon of @deepseek-ai/node-addon-system could not be loaded, `
+    + 'and no write proceeds without its lock. In a source checkout, build it with `pnpm run build:native-system`.',
+    { cause: error },
+  ), { code: 'ERR_SESSION_LOCK_ADDON' })
 }
 
 /**
@@ -94,7 +114,7 @@ export class SessionWriteLease {
           await tryLockExclusive(handle.fd)
         } catch (error: unknown) {
           if (isLockContention(error)) throw new SessionAlreadyOwnedError(id)
-          throw error
+          throw explainLockFailure(error, id)
         }
         const held = await handle.stat({ bigint: true })
         const current = await stat(path, { bigint: true }).catch((error: unknown) => {

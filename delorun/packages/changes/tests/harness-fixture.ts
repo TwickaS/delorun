@@ -62,12 +62,13 @@ export function listOf(directory: string): SignedFile[] {
 /**
  * A home whose store has runtime {@link RUNTIME} installed with {@link SIGNED_FILES}, read-only as an installation is.
  * @param now - the clock of the context.
+ * @param files - the installation's files and their content, {@link SIGNED_FILES} by default.
  * @returns the fixture.
  */
-export function harnessFixture(now?: () => Date): HarnessFixture {
+export function harnessFixture(now?: () => Date, files: Readonly<Record<string, string>> = SIGNED_FILES): HarnessFixture {
   const home = temporaryDirectory('delorun-harness-')
   const directory = join(home, 'runtimes', RUNTIME)
-  writeFiles(directory, SIGNED_FILES)
+  writeFiles(directory, files)
   for (const path of EXECUTABLE) chmodSync(join(directory, ...path.split('/')), 0o755)
   const signed: SignedRuntime = { directory, files: listOf(directory) }
   let reads = 0

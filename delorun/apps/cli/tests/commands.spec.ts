@@ -59,3 +59,48 @@ describe('the lazily loaded command table', () => {
     expect((await run(['stat'])).stderr).toContain('Did you mean "status"?')
   })
 })
+
+describe('a profile before the command word', () => {
+  it('runs the command for that profile, in the order the npm launcher passes it on', async () => {
+    for (const line of [['--profile', 'work', 'logs'], ['--profile=work', 'logs']]) {
+      const { exit, stdout, stderr } = await run(line)
+      expect(stderr, line.join(' ')).toBe('')
+      expect(exit, line.join(' ')).toBe(EXIT.ok)
+      expect(stdout, line.join(' ')).toContain(join(home, '.delorun', 'logs', 'home-work', 'home.log'))
+    }
+  })
+
+  it('accepts the same profile after the command word too', async () => {
+    const { stdout, stderr } = await run(['--profile', 'work', 'status', '--profile', 'work', '--json'])
+    expect(stderr).toBe('')
+    expect(JSON.parse(stdout)).toMatchObject({ state: 'not-running' })
+  })
+
+  it('refuses a profile before the command word and another after it, with the usage code', async () => {
+    for (const after of [['--profile', 'other'], ['--profile=other']]) {
+      const { exit, stdout, stderr } = await run(['--profile', 'work', 'status', ...after])
+      expect(exit, after.join(' ')).toBe(EXIT.usage)
+      expect(stdout).toBe('')
+      expect(stderr).toContain('--profile "work" before status and --profile "other" after it name two profiles; give one.')
+    }
+  })
+
+  it('refuses a name C1\'s profile rule refuses, naming --profile, and runs nothing', async () => {
+    const { exit, stdout, stderr } = await run(['--profile', '../work', 'logs'])
+    expect(exit).toBe(EXIT.usage)
+    expect(stdout).toBe('')
+    expect(stderr).toContain('--profile is refused')
+  })
+
+  it('repeats the profile given before the command word in a refusal\'s remedies', async () => {
+    const { exit, stderr } = await run(['--profile', 'work', 'recover', 'discard', join(home, 'nothing')])
+    expect(exit).toBe(EXIT.failed)
+    expect(stderr).toContain('See what Delorun keeps: delorun recover status --profile work\n')
+  })
+
+  it('leaves a profile with no command word after it to the bare command', async () => {
+    const { exit, stderr } = await run(['--profile', 'work', '--foreground', '--background'])
+    expect(exit).toBe(EXIT.usage)
+    expect(stderr).not.toContain('name two profiles')
+  })
+})

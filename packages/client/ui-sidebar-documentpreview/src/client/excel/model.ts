@@ -1,5 +1,6 @@
 /** Shared display cells, resource limits, and parser failure categories. */
 import { update as formatNumber, type Cell, type Sheet, type SheetConfig } from '@fortune-sheet/core'
+import type { Button } from '@delorun/brand'
 
 /** Resource limits applied before allocating FortuneSheet's dense cell matrices. */
 export interface ExcelLimits {
@@ -19,6 +20,8 @@ export interface ExcelBodyInjected {
    * @returns the URL the `Worker` constructor accepts.
    */
   readonly workerScriptUrl: (url: string) => string
+  /** Main-bundle brand button, so the lazy spreadsheet chunk shares no bundled brand code with the PDF chunk. */
+  readonly Button: typeof Button
 }
 
 /** Content categories reported in stable order when XLSX preview omits them. */

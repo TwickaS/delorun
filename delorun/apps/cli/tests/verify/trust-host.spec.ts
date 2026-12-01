@@ -5,7 +5,7 @@
  * service whenever the service is present.
  */
 import { Context } from '@deepseek-ai/cordis'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { getPriority, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
@@ -14,6 +14,8 @@ import { START_CHECK_SCHEMA, startCheckHandoffText } from '@delorun/runtime-stor
 import type { TrustSource } from '@delorun/bundle-local/trust'
 import { TRUST_BILL_SCHEMA, type TrustBill } from '@delorun/bundle-local/trust-bill'
 import type { DelorunLogger } from '@delorun/logs'
+import { parseCommandLine } from '../../../npm-launcher/src/bin.ts'
+import { main } from '../../src/main.ts'
 import type { BillContext } from '../../src/verify/bill.ts'
 import type { ReleaseCheckOutcome } from '../../src/verify/checks.ts'
 import { BACKGROUND_NICE, billOfVerifyOutput, childRunner, hostTrustOptions, launcherVerifyCommand, runChild, trustSource, watchTrust, type ChildRun, type RunChild, type TrustStages, type TrustWatchOptions } from '../../src/verify/trust-host.ts'
@@ -168,6 +170,28 @@ describe('Check now through the launcher', () => {
       args: [join(directory, 'dist', 'bin.js'), '--profile', 'work', '--', 'verify', '--release', '0.1.0', '--json'],
       env: { PATH: '/bin', DELORUN_HOME: '/home/person/.delorun', DELORUN_PROFILE: 'work' },
     })
+  })
+
+  it('c15-check-now-runs-through-launcher: hands the runtime, through the launcher, a command line on which delorun verify runs', async () => {
+    const { handoff } = launcherPackage()
+    const command = await launcherVerifyCommand({ home: '/h', profile: 'work', node: '/n', running: '0.1.0', env: { [DELORUN_START_CHECK_ENV]: handoff } })
+    if (typeof command === 'string') throw new Error(`no launcher command: ${command}`)
+    // The launcher keeps `--profile <name>` ahead of the command word and drops its own `--`.
+    const { runtimeArgs } = parseCommandLine(command.args.slice(1))
+    expect(runtimeArgs).toEqual(['--profile', 'work', 'verify', '--release', '0.1.0', '--json'])
+    const home = mkdtempSync(join(tmpdir(), 'delorun-verify-line-'))
+    onTestFinished(() => { rmSync(home, { recursive: true, force: true }) })
+    let stdout = ''
+    let stderr = ''
+    // `--offline` keeps the spec off the network; the order that matters, the profile before the command word, is the launcher's.
+    await main([...runtimeArgs, '--offline'], { env: { DELORUN_HOME: join(home, '.delorun') }, stdout: text => void (stdout += text), stderr: text => void (stderr += text) })
+    expect(stderr).not.toContain('Unexpected argument')
+    // The bill Check now reads, as `trustSource.check` reads it, and of the running release.
+    expect(billOfVerifyOutput(stdout)).toMatchObject({ stage: 'verify', release: { version: '0.1.0' } })
+    // The check ran for the profile the launcher named, and the default profile was never prepared.
+    expect(JSON.parse(stdout)).toMatchObject({ changes: { profile: 'work' } })
+    expect(existsSync(join(home, '.delorun', 'run', 'work'))).toBe(true)
+    expect(existsSync(join(home, '.delorun', 'run', 'default'))).toBe(false)
   })
 
   it.each<[string, () => Readonly<Record<string, string | undefined>>, string]>([

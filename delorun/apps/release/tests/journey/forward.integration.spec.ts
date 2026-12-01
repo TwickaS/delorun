@@ -92,22 +92,22 @@ describe('the journey gateway\'s route to this computer', () => {
 
   it('starts the gateway with no capability on either route', () => {
     for (const route of [{ kind: 'name' } as const, { kind: 'sockets', directory: '/run/sockets', user: '0:0' } as const]) {
-      const args = gatewayArguments('gateway', 'label=1', 'image:tag', [4001], route)
-      expect(args.slice(7, 11)).toEqual(['--cap-drop', 'ALL', '--security-opt', 'no-new-privileges'])
+      const args = gatewayArguments('gateway', 'label=1', 'image:tag', [4001], route, 'owner=1:2')
+      expect(args.slice(9, 13)).toEqual(['--cap-drop', 'ALL', '--security-opt', 'no-new-privileges'])
       expect(args.indexOf('--cap-drop')).toBeLessThan(args.indexOf('image:tag'))
     }
   })
 
   it('starts the gateway towards the name without a user or a socket directory', () => {
-    const args = gatewayArguments('gateway', 'label=1', 'image:tag', [4001, 4002], { kind: 'name' })
-    expect(args.slice(0, 7)).toEqual(['run', '--detach', '--init', '--name', 'gateway', '--label', 'label=1'])
+    const args = gatewayArguments('gateway', 'label=1', 'image:tag', [4001, 4002], { kind: 'name' }, 'owner=1:2')
+    expect(args.slice(0, 9)).toEqual(['run', '--detach', '--init', '--name', 'gateway', '--label', 'label=1', '--label', 'owner=1:2'])
     expect(args.slice(-7)).toEqual(['image:tag', 'node', `${MOUNT}/forward.mjs`, '0.0.0.0', 'host.docker.internal', '4001', '4002'])
     expect(args).not.toContain('--user')
     expect(args.filter(arg => arg === '--volume')).toHaveLength(1)
   })
 
   it('starts the gateway towards the sockets with their directory mounted read-only and the user that may connect', () => {
-    const args = gatewayArguments('gateway', 'label=1', 'image:tag', [4001, 4002], { kind: 'sockets', directory: '/run/sockets', user: '0:0' })
+    const args = gatewayArguments('gateway', 'label=1', 'image:tag', [4001, 4002], { kind: 'sockets', directory: '/run/sockets', user: '0:0' }, 'owner=1:2')
     expect(args.slice(args.indexOf('--user'), args.indexOf('image:tag'))).toEqual(['--user', '0:0', '--volume', '/run/sockets:/journey-sockets:ro'])
     expect(args.slice(args.indexOf('image:tag'))).toEqual(['image:tag', 'node', `${MOUNT}/forward.mjs`, '0.0.0.0', 'unix:/journey-sockets', '4001', '4002'])
     expect(args).not.toContain('host.docker.internal')

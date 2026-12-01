@@ -1,7 +1,7 @@
 /**
  * The turn suite: what Delorun adds to a chat turn around the model, and to each tool call in it. Each repetition copies
- * an installed home, starts it with `delorun start` against the loopback model stub ({@link ./model-stub.ts}), signs in
- * to the studio with the start link and drives one new chat through the studio's Web API ({@link ./studio-client.ts}),
+ * an installed home, starts it with `delorun start` against the loopback model stub ({@link @delorun/shake/standins/model}), signs in
+ * to the studio with the start link and drives one new chat through the studio's Web API ({@link @delorun/shake/studio-client}),
  * the path the studio's page takes. The chat's folder is a project folder outside the Delorun home. In order, it sends:
  *
  * - the chat's first message, answered with text (cold: the first turn of the Host, with the chat's title request);
@@ -26,14 +26,14 @@
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { copyHome, killLeftovers, PROFILE, runtimeDirectory, stopHome, type InstalledHome } from '../../fixtures/home.ts'
+import { copyHome, killLeftovers, PROFILE, runtimeDirectory, stopHome, type InstalledHome } from '@delorun/shake/fixtures/home'
 import { INSTALLED_VERSION, installedChannel, templateHome } from '../../fixtures/releases.ts'
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
-import type { BenchRoot } from '../../harness/roots.ts'
+import type { BenchRoot } from '@delorun/shake/harness/roots'
 import type { Suite, SuiteContext } from '../../harness/suite.ts'
 import { startForLink } from '../start/index.ts'
-import { startModelStub, turnScript, type ModelStub, type ScriptedTool, type StubExchange } from './model-stub.ts'
-import { openStudio, sessionIdOf, type TurnTimes } from './studio-client.ts'
+import { startModelStub, turnScript, type ModelStub, type ScriptedTool, type StubExchange } from '@delorun/shake/standins/model'
+import { openStudio, sessionIdOf, type TurnTimes } from '@delorun/shake/studio-client'
 
 /** Tool calls in each tool turn: enough that the first call's one-time work is one sample among many. */
 export const TOOL_CALLS = 20

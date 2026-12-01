@@ -6,8 +6,8 @@
  */
 import { DOCS_URL, TRADING_NAME } from '../config.ts'
 
-/** The roadmap entry that the desktop button's note links to: the "Next" section, which lists the desktop app first. */
-export const ROADMAP_DESKTOP_HREF = `${DOCS_URL}/guide/roadmap#next`
+/** The roadmap entry that the desktop button's note links to: the stages to 1.0, whose Platforms stage names the desktop app. */
+export const ROADMAP_DESKTOP_HREF = `${DOCS_URL}/guide/roadmap#the-stages-to-10`
 
 /** Every string the site shows in English, with the documentation link each claim points to. */
 export const EN = {

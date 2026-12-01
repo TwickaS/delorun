@@ -41,6 +41,8 @@ const refuse = vi.hoisted(() => ({
   flock: false,
   /** Next flock call fails EWOULDBLOCK. */
   flockBusy: false,
+  /** Next flock call fails as a loader does when the native addon is absent or broken: the Node error code. */
+  flockLoad: undefined as string | undefined,
   /** Next stat of a lock file fails EACCES (unreadable path). */
   lockStat: false,
   /** For N further lock-path stats: unlink and recreate the file first, so the locked inode is orphaned. */
@@ -92,6 +94,11 @@ vi.mock('@deepseek-ai/node-addon-system/flock', async (importOriginal) => {
         refuse.flock = false
         throw Object.assign(new Error('EACCES: injected flock refusal'), { code: 'EACCES' })
       }
+      if (refuse.flockLoad !== undefined) {
+        const code = refuse.flockLoad
+        refuse.flockLoad = undefined
+        throw Object.assign(new Error("Cannot find module '/injected/bin/glibc/system.node'"), { code })
+      }
       if (refuse.flockBusy) {
         refuse.flockBusy = false
         throw Object.assign(new Error('EWOULDBLOCK: injected contention'), { code: 'EWOULDBLOCK' })
@@ -108,6 +115,7 @@ afterEach(async () => {
   refuse.lockOpen = false
   refuse.flock = false
   refuse.flockBusy = false
+  refuse.flockLoad = undefined
   refuse.lockStat = false
   refuse.swapLockOnStat = 0
   refuse.dropLockOnStat = false
@@ -282,6 +290,34 @@ describe('cross-process write lock', () => {
 
     refuse.flock = true
     await expect(backend.open(SessionId('flock-blocked'), 'write')).rejects.toThrow(/EACCES/)
+  })
+
+  for (const code of ['MODULE_NOT_FOUND', 'ERR_DLOPEN_FAILED']) {
+    it.skipIf(process.platform === 'win32')(`refuses a first write without the lock addon (${code}), naming it and its build`, async () => {
+      const root = await freshRoot()
+      const backend = await mount(root)
+      const handle = await backend.create(meta('no-addon'))
+      refuse.flockLoad = code
+      const failure: unknown = await handle.append([...EVENTS]).then(() => undefined, (error: unknown) => error)
+      expect(failure).toBeInstanceOf(Error)
+      expect(failure).toMatchObject({ code: 'ERR_SESSION_LOCK_ADDON', cause: { code } })
+      expect((failure as Error).message).toMatch(/native lock addon of @deepseek-ai\/node-addon-system.*`pnpm run build:native-system`/su)
+      // Fail closed: the lock file stands, but no log byte was written without the lock.
+      expect(await readdir(join(lockPath(root, 'no-addon'), '..'))).toEqual([LEASE_FILENAME])
+      await handle.close()
+      await expect(backend.stat(SessionId('no-addon'))).resolves.toBeUndefined()
+    })
+  }
+
+  it.skipIf(process.platform === 'win32')('names the lock addon when a write-open cannot load it', async () => {
+    const root = await freshRoot()
+    const backend = await mount(root)
+    const writer = await backend.create(meta('reopen-no-addon'))
+    await writer.append([...EVENTS])
+    await writer.close()
+
+    refuse.flockLoad = 'MODULE_NOT_FOUND'
+    await expect(backend.open(SessionId('reopen-no-addon'), 'write')).rejects.toMatchObject({ code: 'ERR_SESSION_LOCK_ADDON' })
   })
 
   it.skipIf(process.platform === 'win32')('maps the EWOULDBLOCK contention spelling to already-owned', async () => {

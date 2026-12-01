@@ -12,7 +12,7 @@ Delorun and upstream need the same agent instructions and documentation rules, b
 
 The repository has one root agent guide, `AGENTS.md`, with `CLAUDE.md` as its symlink. It has one documentation standard, `docs/AGENTS.md`, one skills folder, `.agents/skills/`, and one notes tree, `.agents/notes/`. Delorun edits each of these files in place from upstream's version. Each rule has one home, and Delorun's rules sit beside upstream's rules in the same file.
 
-Delorun's documentation lives under `delorun/docs/` in upstream's tiers, and Delorun's decisions are Agent Notes in `.agents/notes/` beside upstream's. Delorun's own skills are the `.agents/skills/delorun-*/` folders. Upstream's changes to these files are merged by hand, as for any upstream file that Delorun changes, and generated files are regenerated rather than merged.
+Delorun's documentation lives under `delorun/docs/` in upstream's tiers, and Delorun's decisions are Agent Notes in `.agents/notes/` beside upstream's. Delorun's own skills are the folders under `.agents/skills/`. Upstream's changes to these files are merged by hand, as for any upstream file that Delorun changes, and generated files are regenerated rather than merged.
 
 ## Verification
 

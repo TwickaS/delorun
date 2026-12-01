@@ -14,6 +14,12 @@
  * - `delorun start` in the background marks its child with {@link CHANGES_STARTER_ENV}, so the child exits with the code
  *   instead, and starts it once more with {@link CHANGES_RETRY_ENV}.
  * - The second start never leaves a change out; when it fails, the start prints {@link SECOND_FAILURE_LINE}.
+ * - A start whose process ends while its Host loads, as one a plugin ends by calling `process.exit` when it is
+ *   imported, runs none of these paths, so it is judged from outside its process, from the record a fresh first start
+ *   keeps while its Host loads ([boot marker](./boot-marker.ts)): `delorun start` in the background after its child
+ *   exits, the signed process after the composed tree's `delorun` exits, and otherwise the next start, before its
+ *   pre-start steps ({@link leaveOutEndedBoot}). A record whose process exited with a failure leaves the newest change out
+ *   when it was decided before that start began to load, and the start then runs as the second start.
  * - When the signed installation handed off and the composed tree's `delorun` exited with a failure before its start ran
  *   ([harness start](./harness-start.ts)), the signed process leaves the runtime's newest harness change out, prints the
  *   words that name it and starts once more in the same process with {@link CHANGES_RETRY_ENV} set, through the same
@@ -26,13 +32,14 @@
  *
  * @module @delorun/cli/changes/retry
  */
-import { isChangesError, lastLeftOut, leaveOutNewestChange, leaveOutNewestHarnessChange, leftOutFact, leftOutWords, newestAppliedHarnessChange, newestLeavableChange, pluginRows, SECOND_FAILURE_LINE, type ChangeId } from '@delorun/changes'
+import { isChangesError, lastLeftOut, leaveOutNewestChange, readBootRecord, leaveOutNewestHarnessChange, leftOutFact, leftOutWords, newestAppliedHarnessChange, newestLeavableChange, pluginRows, SECOND_FAILURE_LINE, type ChangeEntry, type ChangeId, type LeftOutFact } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
 import type { CommandOutput, CommandResult } from '../command.ts'
 import type { BootedRow } from '../delorun-bundles.ts'
 import { CliError, EXIT } from '../exit.ts'
 import { profileDirectory } from '../profile.ts'
 import { printableText } from '../terminal-text.ts'
+import { readBootMarker, recordBootExit, removeBootMarker, writeBootMarker, type BootMarker } from './boot-marker.ts'
 import { runChild, startEntry } from './harness-start.ts'
 
 export { SECOND_FAILURE_LINE }
@@ -62,6 +69,11 @@ export interface StartRetryRequest {
   readonly logger: DelorunLogger
   /** The runtime version the start runs from the runtime store, whose harness changes it may leave out; absent outside the store. */
   readonly runtime?: string
+  /**
+   * Registers a listener for this process's `exit` event, which records the exit code of a process that ends while its
+   * Host loads; without it, nothing records one and such a start is not judged.
+   */
+  readonly onExit?: (listener: (code: number) => void) => void
 }
 
 /**
@@ -69,7 +81,22 @@ export interface StartRetryRequest {
  * start (`retry`) prints {@link SECOND_FAILURE_LINE} when it fails; a successor (`none`) does neither.
  */
 export interface StartRetry {
+  /** `retry` too for a first start that left out the change of an earlier start that ended while its Host loaded. */
   readonly role: 'first' | 'retry' | 'none'
+  /**
+   * Judge an earlier start of the profile that ended while its Host loaded, before this start's pre-start steps: leave
+   * its newest change out ({@link leaveOutEndedBoot}), print the words that name it, and run on as the second start.
+   */
+  readonly afterEndedBoot: () => Promise<void>
+  /** Before the Host loads: record that it loads, so a process that ends meanwhile is judged from outside it. */
+  readonly beforeBoot: () => Promise<void>
+  /** Once the start has judged its boot itself, or the Host booted: remove that record. */
+  readonly afterBoot: () => Promise<void>
+  /**
+   * Delorun ends this process itself: its own stop, a termination signal or a hand-over, each through the home process's
+   * exit. The record that its Host loads then gets no exit code, so no start judges this end.
+   */
+  readonly endsItself: () => void
   /**
    * Refuse a booted Host in which a row of the plugin of the newest change Changes may leave out did not activate.
    * @param rows - the Loader's rows after startup settled.
@@ -112,6 +139,120 @@ function printed(text: string): string {
 }
 
 /**
+ * Whether a start that ended while its Host loaded failed, by its exit code. Delorun's own ends record no code
+ * ({@link StartRetry.endsItself}), so a recorded code is one a plugin's module or a crash ended the process with, and
+ * counts whatever it is, 0 and 130 included.
+ * @param code - the exit code a process ended with while its Host loaded.
+ * @returns whether it is a failure a change may have caused: any code but {@link EXIT.changeLeftOut}, which a start
+ *   that left its own change out ends with.
+ */
+export function failedWhileLoading(code: number): boolean {
+  return code !== EXIT.changeLeftOut
+}
+
+/**
+ * The failure the change log records for a start that ended while its Host loaded.
+ * @param code - the exit code.
+ * @returns what a start that ended with it while its Host loaded failed with, as the change log records it.
+ */
+export function endedWhileLoading(code: number): string {
+  return `Delorun ended with exit code ${String(code)} while it loaded its plugins`
+}
+
+/** What the process that started a home process saw of it: who it started, when, and the code it exited with. */
+export interface StartedChild {
+  /** The process it started: the home process, or the signed installation that handed off to it. */
+  readonly pid: number
+  /** When, before it started it. */
+  readonly since: Date
+  /** The code it exited with. */
+  readonly code: number
+}
+
+/** A start judged from outside its process: the profile, and the runtime whose harness changes it may leave out. */
+export interface EndedBootRequest {
+  readonly home: string
+  readonly profile: string
+  /** The runtime version the start runs from the runtime store; absent outside the store. */
+  readonly runtime?: string | undefined
+  /** Records what Delorun could not do, and why. */
+  readonly warn: (what: string, error: unknown) => void
+  /** The process that started it, when this process did; otherwise the start is an earlier one of the profile's. */
+  readonly child?: StartedChild | undefined
+}
+
+/**
+ * @param pid - a process id.
+ * @returns whether a process with that id runs, which another user's process also counts as.
+ */
+function running(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+/**
+ * Whether a record of a start that ended while its Host loaded is bound to the start it names. Any process of this
+ * user can write the record, a plugin's included, so a record that does not hold is not judged.
+ * - For the process that started it: the record names that child, or that child as its parent (a hand-off), it was
+ *   written after the child was started, and its code is the one the child exited with.
+ * - For a later start: the record's process no longer runs, and the record is newer than the profile's last recorded
+ *   boot, since every start judges a record before its own boot.
+ * - Either way, the record is not from the future.
+ * @param marker - the record, with its exit code.
+ * @param request - the profile and the child, if any.
+ * @returns whether it holds.
+ */
+async function boundToItsStart(marker: BootMarker & { readonly exit: number }, request: EndedBootRequest): Promise<boolean> {
+  const at = Date.parse(marker.at)
+  const { child } = request
+  if (at > Date.now()) return false
+  if (child !== undefined) return (marker.pid === child.pid || marker.parent === child.pid) && at >= child.since.getTime() && marker.exit === child.code
+  // A process that is still exiting, or not yet reaped, counts as running: its record is overwritten at this start's boot,
+  // and its change is judged at a later failure.
+  if (running(marker.pid)) return false
+  const boot = await readBootRecord(request.home, request.profile).catch((error: unknown) => {
+    request.warn('Delorun could not read its last start\'s record, so it does not judge a start that ended while it loaded', error)
+    return null
+  })
+  return boot !== null && (boot === undefined || Date.parse(boot.at) < at)
+}
+
+/**
+ * Judge a start of the profile whose process ended while its Host loaded, from the record that start kept
+ * ([boot marker](./boot-marker.ts)), when the record is bound to that start. A record whose process exited with a
+ * failure ({@link failedWhileLoading}) leaves the newest change out, as the start's own failure path would have, unless
+ * that change was decided after the start began to load. A bound record is judged once: it goes whatever the outcome.
+ * A record with no exit code, or one that is not bound, stays until the next boot writes over it.
+ *
+ * What a forged record can do is bounded: it leaves out at most the newest change the person decided before it, once,
+ * with the words that name it at this start and at every later one; a second record leaves nothing more out, since the
+ * newest decision is then the one this left out.
+ * @param request - the home, the profile, the runtime, where a failure to judge is recorded, and the child, if any.
+ * @returns the change it left out, or undefined when it left nothing out.
+ */
+export async function leaveOutEndedBoot(request: EndedBootRequest): Promise<ChangeEntry | undefined> {
+  const { home, profile, warn } = request
+  const marker = await readBootMarker(home, profile).catch((error: unknown) => {
+    warn('Delorun could not read whether its last start ended while it loaded', error)
+    return undefined
+  })
+  if (marker?.exit === undefined || !(await boundToItsStart({ ...marker, exit: marker.exit }, request))) return undefined
+  const ctx = { home, profile, profileDir: profileDirectory(home, profile) }
+  const entry = failedWhileLoading(marker.exit)
+    ? await leaveOutNewestChange(ctx, endedWhileLoading(marker.exit), request.runtime, marker.at).catch((error: unknown) => {
+      warn('Delorun could not leave the newest change out after a start ended while it loaded', error)
+      return undefined
+    })
+    : undefined
+  await removeBootMarker(home, profile).catch((error: unknown) => { warn('Delorun could not remove the record of a start that ended while it loaded', error) })
+  return entry
+}
+
+/**
  * The retry part of one start of the home process. Removes both markers from this process's environment.
  * @param request - the home, the profile, the start's environment, whether it is a successor, the output and the logger.
  * @returns what the start's failure paths call.
@@ -120,7 +261,9 @@ export function startRetry(request: StartRetryRequest): StartRetry {
   const { home, profile, logger } = request
   delete process.env[CHANGES_RETRY_ENV]
   delete process.env[CHANGES_STARTER_ENV]
-  const role = request.successor ? 'none' : request.env[CHANGES_RETRY_ENV] === '1' ? 'retry' : 'first'
+  let role: StartRetry['role'] = request.successor ? 'none' : request.env[CHANGES_RETRY_ENV] === '1' ? 'retry' : 'first'
+  let listening = false
+  let ownEnd = false
   const ctx = { home, profile, profileDir: profileDirectory(home, profile) }
   /**
    * @param what - what Delorun could not do, for the log.
@@ -130,7 +273,38 @@ export function startRetry(request: StartRetryRequest): StartRetry {
     logger.warn(`${what}: ${detailOf(error)}`)
   }
   return {
-    role,
+    get role() {
+      return role
+    },
+    async afterEndedBoot() {
+      if (role !== 'first') return
+      const entry = await leaveOutEndedBoot({ home, profile, runtime: request.runtime, warn })
+      if (entry === undefined) return
+      request.output.stderr(printed(leftOutWords(leftOutFact(entry))))
+      role = 'retry'
+    },
+    async beforeBoot() {
+      if (role !== 'first') return
+      if (!listening && request.onExit !== undefined) {
+        listening = true
+        const pid = process.pid
+        request.onExit((code) => {
+          if (!ownEnd) recordBootExit(home, profile, pid, code)
+        })
+      }
+      await writeBootMarker(home, profile, { pid: process.pid, parent: process.ppid }, new Date()).catch((error: unknown) => {
+        warn('Delorun could not record that its Host loads, so a start that ends while it loads leaves nothing out', error)
+      })
+    },
+    async afterBoot() {
+      if (role !== 'first') return
+      await removeBootMarker(home, profile).catch((error: unknown) => {
+        warn('Delorun could not remove the record that its Host loads', error)
+      })
+    },
+    endsItself() {
+      ownEnd = true
+    },
     async checkRows(rows) {
       if (role !== 'first') return
       const newest = await newestLeavableChange(ctx, request.runtime).catch((error: unknown) => {
@@ -224,31 +398,93 @@ export function relaunchForeground(request: ForegroundRequest, command: { readon
 export type DetachedOutcome =
   /** The home process reported `running`. */
   | { readonly kind: 'running' }
-  /** It exited before it ran, with this code. */
-  | { readonly kind: 'exited', readonly code: number | null }
+  /**
+   * It exited before it ran, with this code; `report` is the failed start's words, which the starter prints when it does
+   * not start again, and `started` the process it started and when.
+   */
+  | { readonly kind: 'exited', readonly code: number | null, readonly report?: string, readonly started?: Omit<StartedChild, 'code'> }
   /** It did not report `running` in time. */
   | { readonly kind: 'timeout' }
 
 /**
  * Start the home process in the background, and when it exited with {@link EXIT.changeLeftOut}, print the words that
- * name the change it left out and start it once more without it.
+ * name the change it left out and start it once more without it. A start that ended while its Host loaded is judged
+ * here, outside it ({@link leaveOutEndedBoot}): an earlier one before the first launch, this one after its child exited;
+ * when that leaves a change out, the words name it and the home process starts as the second start.
  * @param request - the home, the profile and the output.
  * @param launch - starts the home process detached with these variables added and waits for it.
+ * @param judge - judges a start that ended while its Host loaded, the child this process started when it names one,
+ *   and returns the change it left out; {@link endedBootJudge} in a real start.
  * @returns {@link EXIT.ok} when a start runs, otherwise {@link EXIT.failed}.
  */
-export async function retryDetached(request: { readonly home: string, readonly profile: string, readonly output: CommandOutput }, launch: (variables: Readonly<Record<string, string>>) => Promise<DetachedOutcome>): Promise<CommandResult> {
+export async function retryDetached(request: { readonly home: string, readonly profile: string, readonly output: CommandOutput }, launch: (variables: Readonly<Record<string, string>>) => Promise<DetachedOutcome>, judge: (child?: StartedChild) => Promise<LeftOutFact | undefined> = () => Promise.resolve(undefined)): Promise<CommandResult> {
+  const second = async (): Promise<CommandResult> => {
+    const outcome = await launch({ [CHANGES_STARTER_ENV]: 'detached', [CHANGES_RETRY_ENV]: '1' })
+    if (outcome.kind === 'running') return EXIT.ok
+    if (outcome.kind === 'exited' && outcome.report !== undefined) request.output.stderr(outcome.report)
+    request.output.stderr(`${SECOND_FAILURE_LINE}\n`)
+    return EXIT.failed
+  }
+  const earlier = await judge()
+  if (earlier !== undefined) {
+    request.output.stderr(printed(leftOutWords(earlier)))
+    return second()
+  }
   const first = await launch({ [CHANGES_STARTER_ENV]: 'detached' })
   if (first.kind === 'running') return EXIT.ok
-  if (first.kind !== 'exited' || first.code !== EXIT.changeLeftOut) return EXIT.failed
-  const left = await lastLeftOut(request.home, request.profile).catch((error: unknown) => {
-    // The words come from the change log; the second start still runs, and its notice names the change.
-    request.output.stderr(printed(`Delorun left a change out but could not read which: ${detailOf(error)}`))
-    return undefined
-  })
-  if (left !== undefined) request.output.stderr(printed(leftOutWords(left)))
-  if ((await launch({ [CHANGES_STARTER_ENV]: 'detached', [CHANGES_RETRY_ENV]: '1' })).kind === 'running') return EXIT.ok
-  request.output.stderr(`${SECOND_FAILURE_LINE}\n`)
+  if (first.kind !== 'exited') return EXIT.failed
+  if (first.code === EXIT.changeLeftOut) {
+    const left = await lastLeftOut(request.home, request.profile).catch((error: unknown) => {
+      // The words come from the change log; the second start still runs, and its notice names the change.
+      request.output.stderr(printed(`Delorun left a change out but could not read which: ${detailOf(error)}`))
+      return undefined
+    })
+    if (left !== undefined) request.output.stderr(printed(leftOutWords(left)))
+    return second()
+  }
+  const ended = first.code === null || first.started === undefined ? undefined : await judge({ ...first.started, code: first.code })
+  if (ended !== undefined) {
+    request.output.stderr(printed(leftOutWords(ended)))
+    return second()
+  }
+  if (first.report !== undefined) request.output.stderr(first.report)
   return EXIT.failed
+}
+
+/**
+ * The judge a real background start passes to {@link retryDetached}.
+ * @param request - the home, the profile, the runtime the start runs from the store, if any, and the output, which a
+ *   failure to judge is printed to.
+ * @returns the judge.
+ */
+export function endedBootJudge(request: { readonly home: string, readonly profile: string, readonly runtime?: string | undefined, readonly output: CommandOutput }): (child?: StartedChild) => Promise<LeftOutFact | undefined> {
+  return async (child) => {
+    const entry = await leaveOutEndedBoot({ ...request, child, warn: (what, error) => { request.output.stderr(printed(`${what}: ${detailOf(error)}`)) } })
+    return entry === undefined ? undefined : leftOutFact(entry)
+  }
+}
+
+/**
+ * After the composed tree's `delorun` ran its start and exited with a failure, judge that start from this process: when
+ * it ended while its Host loaded ({@link leaveOutEndedBoot}) and left a change out, print the words that name the change
+ * and return the second start's environment, which carries {@link CHANGES_RETRY_ENV}. A second start, and a home process
+ * `delorun start` started in the background, whose starter judges it, judge nothing here.
+ * @param request - the home, the profile, the environment `delorun` was started with, the output, and the runtime,
+ *   read only when the child left a record with a code.
+ * @param code - the code the child exited with.
+ * @param since - when, before it handed off, this process started the child, whose record names this process as its
+ *   parent.
+ * @returns the second start's environment, or undefined when nothing was left out.
+ */
+export async function retryEndedHandOff(request: { readonly home: string, readonly profile: string, readonly env: Environment, readonly output: CommandOutput, readonly runtime: () => string | undefined }, code: number | undefined, since: Date): Promise<Environment | undefined> {
+  const { home, profile, env, output } = request
+  if (code === undefined || !failedWhileLoading(code) || env[CHANGES_RETRY_ENV] === '1' || env[CHANGES_STARTER_ENV] === 'detached') return undefined
+  // A child that left no record with a code ended outside its Host's load; the judgement below reads it again.
+  if ((await readBootMarker(home, profile).catch(() => undefined))?.exit === undefined) return undefined
+  const fact = await endedBootJudge({ home, profile, output, runtime: request.runtime() })({ pid: process.pid, since, code })
+  if (fact === undefined) return undefined
+  output.stderr(printed(leftOutWords(fact)))
+  return { ...env, [CHANGES_RETRY_ENV]: '1' }
 }
 
 /**

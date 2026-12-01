@@ -1,6 +1,6 @@
 /** PDF page presentation; binary content and tab information come from the document owner. */
 import { useCallback, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
-import { Button } from '@delorun/brand'
+import type { Button } from '@delorun/brand'
 import type { PropsLocale, PropsStore } from '@deepseek-ai/dsh-client-ui-slots'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit'
 import type { DocumentPreviewProps } from '../document/contract.ts'
@@ -13,6 +13,9 @@ import type { ZoomViewportProps } from '../zoom/ZoomViewport.tsx'
 import type { ZoomLabels, ZoomPreference } from '../zoom/types.ts'
 import type {} from './locales.ts'
 import css from './PdfBody.module.css'
+
+/** The brand button the main bundle supplies. */
+type BrandButton = typeof Button
 
 /** A record's viewing preferences survive body unmounts and leave with the tab. */
 export interface PdfBodyInjected {
@@ -32,6 +35,8 @@ export interface PdfBodyInjected {
    * @returns the URL the `Worker` constructor accepts.
    */
   readonly workerScriptUrl: (url: string) => string
+  /** Main-bundle brand button, so the lazy PDF chunk shares no bundled brand code with the spreadsheet chunk. */
+  readonly Button: BrandButton
 }
 
 /** Standard document props plus the PDF entry's locale, viewing store, and lifetime callback. */
@@ -56,7 +61,7 @@ export function PdfBody(props: PdfBodyProps & { readonly loading: ReactNode }): 
   const [attempt, setAttempt] = useState(0)
   const [pageWidth, setPageWidth] = useState<number>()
   const [renderZoom, setRenderZoom] = useState(1)
-  const { retainTab, actions, t, ZoomViewport, zoomSurfaceClass, workerScriptUrl } = props
+  const { retainTab, actions, t, ZoomViewport, zoomSurfaceClass, workerScriptUrl, Button } = props
   const preference = view.zoom ?? FIT_WIDTH
   const labels: ZoomLabels = {
     controls: t('zoomControls'), menu: t('zoomMenu'), out: t('zoomOut'), into: t('zoomIn'),
@@ -99,7 +104,7 @@ export function PdfBody(props: PdfBodyProps & { readonly loading: ReactNode }): 
     {Array.from({ length: load.document.numPages }, (_, index) => (
       <PdfPage key={index} document={load.document} page={index + 1}
         requested={index === 0 || view.page === index + 1} onVisible={pageVisible} signal={tab.signal}
-        onWidth={index === 0 ? setPageWidth : undefined} zoom={renderZoom} zoomSurfaceClass={zoomSurfaceClass} t={t} />
+        onWidth={index === 0 ? setPageWidth : undefined} zoom={renderZoom} zoomSurfaceClass={zoomSurfaceClass} Button={Button} t={t} />
     ))}
   </section>
   return <ZoomViewport preference={preference} intrinsicWidth={pageWidth} horizontalInset={24} labels={labels}
@@ -108,7 +113,7 @@ export function PdfBody(props: PdfBodyProps & { readonly loading: ReactNode }): 
   </ZoomViewport>
 }
 
-function PdfPage({ document, page, requested: initiallyRequested, onVisible, signal, onWidth, zoom, zoomSurfaceClass, t }: {
+function PdfPage({ document, page, requested: initiallyRequested, onVisible, signal, onWidth, zoom, zoomSurfaceClass, Button, t }: {
   readonly document: PdfDocument
   readonly page: number
   readonly requested: boolean
@@ -117,6 +122,7 @@ function PdfPage({ document, page, requested: initiallyRequested, onVisible, sig
   readonly onWidth: ((width: number) => void) | undefined
   readonly zoom: number
   readonly zoomSurfaceClass: string
+  readonly Button: BrandButton
 } & PropsLocale<'sidebarPdf'>): ReactNode {
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)

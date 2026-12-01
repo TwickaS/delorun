@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { corpusModules } from '../src/fixtures/data.ts'
-import type { BenchRoot } from '../src/harness/roots.ts'
+import type { BenchRoot } from '@delorun/shake/harness/roots'
 import {
   appendProfileRows, initScript, INPUT_GLOBAL, LOOKS, NOTICE_KEY, ONBOARDING_DONE_ROW, ONBOARDING_STEPS, onboardingPresses, onboardingStepItem, probeCounts,
   probeDone, probeFailure, probes, RESET_INPUT, SETTINGS_BUTTON, STOCK_LOOK_ROW, STUDIO_ITEMS, STUDIO_SKIPPED, studioParameters, studioSuite, workspacePlan,

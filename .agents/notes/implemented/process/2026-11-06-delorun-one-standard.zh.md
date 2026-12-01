@@ -12,7 +12,7 @@ Delorun 与上游需要相同的 agent 指令与文档规则，因为同一批 a
 
 仓库只有一份根 agent 指南 `AGENTS.md`，`CLAUDE.md` 是它的符号链接。仓库只有一份文档标准 `docs/AGENTS.md`、一个 skill 目录 `.agents/skills/`，以及一棵 notes 树 `.agents/notes/`。Delorun 以上游的版本为基础就地编辑这些文件。每条规则只有一个归属，Delorun 的规则与上游规则并列放在同一个文件中。
 
-Delorun 的文档位于 `delorun/docs/` 之下，遵循上游的文档层级；Delorun 的决策是 `.agents/notes/` 中与上游决策并列的 Agent Note。Delorun 自有的 skill 位于 `.agents/skills/delorun-*/` 目录中。上游对这些文件的改动与 Delorun 所改动的其他上游文件一样，由人工合并；生成文件则重新生成，而不是合并。
+Delorun 的文档位于 `delorun/docs/` 之下，遵循上游的文档层级；Delorun 的决策是 `.agents/notes/` 中与上游决策并列的 Agent Note。Delorun 自有的 skill 位于 `.agents/skills/` 下的各目录中。上游对这些文件的改动与 Delorun 所改动的其他上游文件一样，由人工合并；生成文件则重新生成，而不是合并。
 
 ## 验证
 

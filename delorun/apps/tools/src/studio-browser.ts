@@ -5,7 +5,7 @@
  * ready, and `... run --url <studio url> (--file <script.js> | --code '<js>') [--record <out.webm>] [--timeout-ms n]`
  * runs a script and prints what it returns. Exit codes: 0 done, 1 the script or browser failed, 2 usage error.
  * Only loopback studio addresses are reachable, and nothing widens that. The procedure is in
- * `.agents/skills/delorun-studio-browser/SKILL.md`.
+ * `.agents/skills/check-in-the-studio/SKILL.md`.
  *
  * @module @delorun/tools/studio-browser
  */

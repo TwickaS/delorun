@@ -3,11 +3,11 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/benchmarks/README.md
 /delorun-benchmarks:
-  en: 551c84194e8ca9b4
-  zh: b42335dd18230dff
+  en: 6fdc2c302dae10ac
+  zh: eda43fe969aa2769
 /delorun-benchmarks/modules:
-  en: ba3584b7338f7f6c
-  zh: 3601d47326d5c609
+  en: 484f46bb93230a26
+  zh: 381c1d26c22cb78c
 /delorun-benchmarks/adding-a-suite:
   en: 8bbabb5b4330395c
   zh: 8b41ec0fdea32dee

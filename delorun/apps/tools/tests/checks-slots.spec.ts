@@ -537,6 +537,54 @@ describe('a run that starts beside a blocked head', () => {
     expect(decide({ ...tierState, oldWaiting: [] }, 2, machine)).toEqual({ slots: 2, memoryBytes: GIB })
   })
 
+  it('bounds a run that would start beside them by every waiting request ahead of it, not only the first', () => {
+    // A holds 10 of 16; H1 needs 8 and H2 needs 14, both blocked; B, after both, needs 6.
+    const second = request(2, { min: 14, since: 11 })
+    const state = { oldWaiting: [], holders: [holder(9, 10, 0)], waiting: [head, second, request(3, { min: 6, since: 12 })] }
+    // B fits H1's bound (6 <= 16 - 8) but not H2's (6 > 16 - 14): started, it would hold 6 when A and H1 have finished and H2
+    // needs 14 of the 16.
+    expect(decide(state, 3, small)).toEqual(waits)
+    // Two slots leave H2 its 14 once the runs ahead of it finish, so a 2-slot request starts.
+    expect(decide({ ...state, waiting: [head, second, request(3, { since: 12 })] }, 3, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+    // Once H1 holds, H2 is the first blocked request and B still waits for it.
+    expect(decide({ ...state, holders: [holder(1, 8, 20, { requested: 10 })], waiting: [second, request(3, { min: 6, since: 12 })] }, 3, small)).toEqual({ waits: 'the request of process 2 is ahead in the queue' })
+  })
+
+  it('counts against each waiting request the runs granted after it asked, each with its own sum', () => {
+    const first = request(1, { min: 6, since: 10 })
+    const second = request(2, { min: 12, since: 20 })
+    const later = (requested: number) => holder(8, 2, requested)
+    const ask = (min: number) => ({ oldWaiting: [], holders: [holder(9, 9, 0), later(15)], waiting: [first, second, request(3, { min, since: 30 })] })
+    // 5 of 16 are free, so neither waiting request fits. The 2-slot run granted at 15 came after the first asked and before
+    // the second: late for the first only. 4 more slots leave the first its 6 (2 + 4 <= 10) and the second its 12 (0 + 4 <= 4).
+    expect(decide(ask(4), 3, small)).toEqual({ slots: 4, memoryBytes: 4 * GIB })
+    // Granted at 25, after both asked, it is late for the second too, and 4 more would leave it only 10.
+    expect(decide({ ...ask(4), holders: [holder(9, 9, 0), later(25)] }, 3, small)).toEqual(waits)
+    expect(decide({ ...ask(2), holders: [holder(9, 9, 0), later(25)] }, 3, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+  })
+
+  it('bounds it by a request of older code waiting ahead, which fits but is not counted on to start', () => {
+    // H1 waits for memory; X, of older code, fits but this code does not count on it to start beside the head, so it
+    // waits ahead too. Y's 9 slots leave H1 its 2 but not X its 8.
+    const memoryHead = request(1, { min: 2, memoryBytes: 12 * GIB, since: 10 })
+    const older = { ...request(2, { min: 8, since: 11 }), oldRule: true as const }
+    const state = { oldWaiting: [], holders: [holder(9, 6, 0, { memoryBytes: 6 * GIB })], waiting: [memoryHead, older, request(3, { min: 9, memoryBytes: GIB, since: 12 })] }
+    expect(decide(state, 3, small)).toEqual(waits)
+    expect(decide({ ...state, waiting: [memoryHead, older, request(3, { min: 8, memoryBytes: GIB, since: 12 })] }, 3, small)).toEqual({ slots: 8, memoryBytes: GIB })
+  })
+
+  it('bounds the memory and the disk-heavy places by each waiting request\'s own need', () => {
+    // H1 needs 8 slots and 8 GiB; H2 needs 2 slots and 13 GiB, so 3 GiB may be held by later runs while H2 waits.
+    const memoryState = { oldWaiting: [], holders: [holder(9, 10, 0, { memoryBytes: 10 * GIB })], waiting: [head, request(2, { min: 2, memoryBytes: 13 * GIB, since: 11 }), request(3, { memoryBytes: 4 * GIB, since: 12 })] }
+    expect(decide(memoryState, 3, small)).toEqual(waits)
+    expect(decide({ ...memoryState, waiting: [head, request(2, { min: 2, memoryBytes: 13 * GIB, since: 11 }), request(3, { memoryBytes: 3 * GIB, since: 12 })] }, 3, small)).toEqual({ slots: 2, memoryBytes: 3 * GIB })
+    // H1 needs no disk-heavy place, H2 needs one, and a disk-heavy run granted after both asked holds one of the two: a
+    // further disk-heavy run would leave H2 none when the runs ahead of it finish.
+    const diskState = { oldWaiting: [], holders: [holder(9, 10, 0), holder(8, 2, 25, { disk: true })], waiting: [head, request(2, { min: 6, disk: true, since: 20 }), request(3, { disk: true, since: 30 })] }
+    expect(decide(diskState, 3, small)).toEqual(waits)
+    expect(decide({ ...diskState, waiting: [head, request(2, { min: 6, disk: true, since: 20 }), request(3, { since: 30 })] }, 3, small)).toEqual({ slots: 2, memoryBytes: 2 * GIB })
+  })
+
   it('starts the head as soon as the earlier holder leaves, with the backfilled runs still holding', () => {
     const state = { oldWaiting: [], holders: [holder(9, 12, 0)], waiting: [head, request(2, { since: 11 }), request(3, { since: 12 })] }
     const backfilled = [holder(2, 2, 13), holder(3, 2, 14)]
@@ -608,7 +656,8 @@ describe('a run that starts beside a blocked head', () => {
 
   it('keeps no room for a request of older code that would start beside the head, and keeps it for one of this code', () => {
     // Behind the 8-slot head 4 slots are free: the two 2-slot requests of this code take them and a third waits. A request
-    // without this rule's mark may never start there, so the requests behind it are not held back for it.
+    // without this rule's mark may never start there, so no room is kept for it; it counts as waiting ahead, so the requests
+    // behind it are held only to its bound against the whole machine.
     const state = { oldWaiting: [], holders: [holder(9, 12, 0)], waiting: [head, request(2, { since: 11 }), request(3, { since: 12 }), request(4, { since: 13 })] }
     expect(decide(state, 4, small)).toEqual(waits)
     const older = { ...state, waiting: state.waiting.map(each => each.pid === 2 ? { ...each, oldRule: true as const } : each) }
@@ -834,8 +883,12 @@ describe('a machine hold', () => {
     machine.files.set('/s/rule-1.json', JSON.stringify({ pid: 1, backfill: BACKFILL_RULE }))
     machine.files.set('/s/rule-3.json', JSON.stringify({ pid: 3, backfill: BACKFILL_RULE + 1 }))
     machine.files.set('/s/rule-5.json', JSON.stringify({ pid: 5, backfill: BACKFILL_RULE }))
+    // Rule 1 bounded a run beside the head by the head alone: this code does not count on it.
+    ask(machine, 4, { since: 1003 })
+    machine.files.set('/s/rule-4.json', JSON.stringify({ pid: 4, backfill: 1 }))
+    expect(BACKFILL_RULE).toBe(2)
     const state = readSlots(machine.host(9), paths)
-    expect(state.waiting.map(each => [each.pid, each.oldRule ?? false])).toEqual([[1, false], [2, true], [3, true]])
+    expect(state.waiting.map(each => [each.pid, each.oldRule ?? false])).toEqual([[1, false], [2, true], [3, true], [4, true]])
     expect(machine.files.has('/s/rule-5.json')).toBe(false)
     expect(machine.files.has('/s/rule-1.json')).toBe(true)
   })

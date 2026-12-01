@@ -20,8 +20,8 @@ import { EntryTypeRefused, LogStandIn, WitnessStandIn } from '../log/standin.ts'
 import { REPO, scratch, writeTree, type RunResult } from '../support.ts'
 
 /**
- * Registers a cleanup that runs when its owner ends: a Vitest test context, or a benchmark run of
- * `@delorun/benchmarks`, which reuses these fixtures.
+ * Registers a cleanup that runs when its owner ends: a Vitest test context, or a run of the install harness in
+ * `@delorun/shake`, which reuses these fixtures.
  */
 export interface CleanupScope {
   /**

@@ -86,6 +86,7 @@ delorun/        Delorun-owned code and documentation
   apps/relay            self-hostable passthrough relay
   apps/runtime-closure  root package of the release's runtime closures
   apps/benchmarks       wait-time benchmarks
+  apps/shake            shake test: scenarios against a real install; the install harness
   apps/tools            check runner, gates, fork tooling
   packages/             @delorun/* plugins and libraries (see Delorun packages)
   packages/site-design  design the two websites import by path

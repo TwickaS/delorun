@@ -2,7 +2,8 @@
  * The record of which plugins under Changes loaded at the profile's last start, `run/<profile>/changes-boot.json`
  * (contract C1). The home process writes it after each start, from the Loader's rows or the start's failure, and
  * `delorun doctor` reads it to name a plugin that did not load and the change that touched it. It is a help for that
- * report and decides nothing: a start never reads it.
+ * report: a start reads only its time, to tell a stale `changes-booting.json` (contract C21), and nothing else decides
+ * from it.
  *
  * The record is a protected file: written at mode 0600 by an atomic rename, and refused on read with
  * `RECORD_UNREADABLE` when another user could read it or when it is not a record Delorun wrote.

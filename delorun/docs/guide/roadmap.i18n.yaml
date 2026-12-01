@@ -3,35 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/roadmap.md
 /:
-  en: 361414043cb7bf3d
-  zh: 7448a8f8dc61b0ba
+  en: d4f889a590c33ff8
+  zh: 3933f73354e9b31d
 /roadmap:
   en: b5fb2a8234623693
   zh: b0571911d10f9edf
 /roadmap/summary:
-  en: 398d1df780875cc9
-  zh: 02ab4436538f1b63
+  en: 69824be5d516dae6
+  zh: 30eedbca48458ea6
 /roadmap/contents:
-  en: 51747601e074e46c
-  zh: dddcdcfd738b5a9f
+  en: c7bceb2ae87ff136
+  zh: 4a14fb437091dae4
 /roadmap/what-delorun-is-for:
-  en: fc5a34b96b306a61
-  zh: 744d6e6e8fe0c5ad
-/roadmap/now:
-  en: f08d7d28ed0c5c88
-  zh: de32eddbe5cccd48
-/roadmap/next:
-  en: 8511804dbcc568cc
-  zh: fc3b1e4037d5e8c4
-/roadmap/later:
-  en: f8bdea3fe5b1519f
-  zh: ac98aba53f3fe36b
+  en: 3927e322a72f0da2
+  zh: d9e6a12f042bfbdd
+/roadmap/the-stages-to-1-0:
+  en: 1bcf3a05d147c3f5
+  zh: aac43c46822926de
+/roadmap/after-1-0:
+  en: afb885e4e7314a07
+  zh: c10dfda057d8e377
 /roadmap/how-delorun-earns:
   en: 9037f8b317c225b3
   zh: 8c86348b538bf1b7
 /roadmap/not-planned:
-  en: 07a933a8c9c53622
-  zh: 15b7b886fe73abc8
+  en: 0f42be43d878ad19
+  zh: 701c610b6c5c87f8
 /roadmap/follow-along:
   en: a1c4105ba4000230
   zh: 3f3f3ad032281ae7
