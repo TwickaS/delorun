@@ -819,6 +819,11 @@ export function workRefusal(work: string, uid: number): string | undefined {
 export interface JobDeps {
   /** The job's clone of the repository: the tools run from it and `git` runs in it. */
   readonly repository: string
+  /**
+   * Where shake keeps the releases it derives from a closure given with `--closure`: `.cache/delorun-shake/closures`
+   * under the clone. Absent counts as that folder.
+   */
+  readonly shakeReleases?: string
   /** Runs `git` in the clone; nothing is logged. */
   readonly git: (args: readonly string[]) => Promise<RunResult>
   /** Runs a command in the clone, its output appended to the log file. */
@@ -1129,7 +1134,9 @@ async function buildLocked(request: BuildRequest, deps: JobDeps, refuse: Refuse)
     const shakeLog = join(request.work, `shake-${version}.log`)
     rmSync(shakeReport, { force: true })
     say(`nightly build: shake's nightly set on ${version}`)
+    removeDerivedShakeReleases(shakeReleasesOf(deps))
     const shaken = await deps.run(tsx, [SHAKE_COMMAND, '--set', 'nightly', '--closure', builtClosureDirectory(into), '--report', shakeReport], shakeLog)
+    removeDerivedShakeReleases(shakeReleasesOf(deps))
     if (shaken.status !== 0) {
       rmSync(partial, { recursive: true, force: true })
       for (const line of failedScenarios(shakeReport)) say(`nightly build: shake: ${line}`)
@@ -1155,8 +1162,51 @@ const SHAKE_COMMAND = 'delorun/apps/shake/src/run.ts'
 /** The platform whose build shake installs. */
 const SHAKE_PLATFORM: RuntimePlatform = 'linux-x64'
 
-/** The parts of shake's report the build phase names: each scenario's id and, when it failed, its step and message. */
+/**
+ * Where shake keeps the release it derives from a closure given with `--closure`, under the clone: one directory per
+ * closure, `from-<the file list's hash>`, which no later nightly reuses, since each builds a new closure.
+ */
+const SHAKE_DERIVED_RELEASES = ['.cache', 'delorun-shake', 'closures'] as const
+
+/**
+ * The folder of shake's derived releases a phase cleans.
+ * @param deps - the phase's facts.
+ * @returns the folder.
+ */
+function shakeReleasesOf(deps: Pick<JobDeps, 'repository' | 'shakeReleases'>): string {
+  return deps.shakeReleases ?? join(deps.repository, ...SHAKE_DERIVED_RELEASES)
+}
+
+/** The longest failure text the build prints for one scenario; shake's report holds the whole of it. */
+const SHAKE_MESSAGE_LIMIT = 300
+
+/**
+ * Remove the releases shake derived from earlier closures given with `--closure`, so the unattended clone does not
+ * grow by one release each night. The base closures shake builds for a commit of its own are left alone.
+ * @param directory - the folder of shake's derived releases.
+ */
+function removeDerivedShakeReleases(directory: string): void {
+  if (!existsSync(directory)) return
+  for (const name of readdirSync(directory)) if (name.startsWith('from-')) rmSync(join(directory, name), { recursive: true, force: true })
+}
+
+/**
+ * A report's text as one short printable line.
+ * @param text - text shake's report holds.
+ * @returns its first line, with control characters replaced and cut to {@link SHAKE_MESSAGE_LIMIT}.
+ */
+function shortText(text: string): string {
+  const line = plain(text.split('\n')[0] ?? '')
+  return line.length > SHAKE_MESSAGE_LIMIT ? `${line.slice(0, SHAKE_MESSAGE_LIMIT)}…` : line
+}
+
+/**
+ * The parts of shake's report the build phase names: how the run ended, the harness step that stopped it, and each
+ * scenario's id with, when it failed, its step and message.
+ */
 const ShakeReportSchema = z.object({
+  status: z.string().optional(),
+  error: z.object({ step: z.string(), message: z.string() }).optional(),
   scenarios: z.array(z.object({
     id: z.string(),
     outcome: z.string(),
@@ -1165,22 +1215,27 @@ const ShakeReportSchema = z.object({
 })
 
 /**
- * The failing scenarios of a shake report, each with the step it failed in, for the build's lines.
+ * What stopped a shake run, for the build's lines: the harness step when shake itself failed or was interrupted, and
+ * each failing scenario with the step it failed in.
  * @param path - the report shake wrote.
- * @returns one line per failing scenario, or one line saying the report could not be read.
+ * @returns one line per failure, or one line saying the report could not be read.
  */
 export function failedScenarios(path: string): string[] {
   let report: z.infer<typeof ShakeReportSchema>
   try {
     report = ShakeReportSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
   } catch (error) {
-    return [`no report to read at ${path} (${message(error)})`]
+    return [`no report to read at ${path} (${shortText(message(error))})`]
   }
-  const failed = report.scenarios.filter(scenario => scenario.outcome !== 'passed')
-  if (failed.length === 0) return ['no scenario failed; shake itself stopped before or after them']
-  return failed.map(scenario => scenario.failure === undefined
-    ? `${plain(scenario.id)} failed`
-    : `${plain(scenario.id)} failed at step "${plain(scenario.failure.step)}": ${plain(scenario.failure.message.split('\n')[0] ?? '')}`)
+  const lines: string[] = []
+  if (report.error !== undefined) lines.push(`the harness stopped at step "${shortText(report.error.step)}": ${shortText(report.error.message)}`)
+  else if (report.status === 'interrupted') lines.push('the run was interrupted')
+  for (const scenario of report.scenarios.filter(each => each.outcome !== 'passed')) {
+    lines.push(scenario.failure === undefined
+      ? `${shortText(scenario.id)} failed`
+      : `${shortText(scenario.id)} failed at step "${shortText(scenario.failure.step)}": ${shortText(scenario.failure.message)}`)
+  }
+  return lines.length === 0 ? ['no scenario failed and the report names no harness error; read the log'] : lines
 }
 
 /**

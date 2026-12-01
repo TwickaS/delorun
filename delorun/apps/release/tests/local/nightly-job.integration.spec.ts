@@ -66,8 +66,8 @@ interface PhaseOptions {
   readonly view?: AccountView
   /** The installed smoke's exit status; 0 by default. */
   readonly smoke?: number
-  /** Shake's exit status, and the scenarios its report lists; 0 and one passing scenario by default. */
-  readonly shake?: { readonly status: number, readonly scenarios: readonly unknown[] }
+  /** Shake's exit status, the scenarios its report lists and its other fields; 0 and one passing scenario by default. */
+  readonly shake?: { readonly status: number, readonly scenarios: readonly unknown[], readonly report?: Record<string, unknown> }
   /** Flags added to the command line. */
   readonly extra?: readonly string[]
   /** Seconds the phase's clock runs ahead of this process's; 0 by default. */
@@ -86,6 +86,8 @@ interface Job {
   readonly keys: string
   readonly handoff: string
   readonly buildWork: string
+  /** The scratch folder of shake's derived releases. */
+  readonly shakeReleases: string
   readonly publishWork: string
   readonly trusted: Trust
   /** The build account's view, which passes the runner check unless a case changes it. */
@@ -130,6 +132,8 @@ async function job(test: TestContext): Promise<Job> {
   writeFileSync(root, trusted.root)
   const closed = closedSigner(test, directory)
   const [channel, handoff, buildWork, publishWork] = ['channel', 'handoff', 'build-work', 'publish-work'].map(name => join(directory, name)) as [string, string, string, string]
+  // Shake's derived releases, which the build removes around each shake run; a scratch folder, not the clone's cache.
+  const shakeReleases = join(directory, 'shake-releases')
   // The scripted history follows real first-parent ancestry, so `local-release.ts` can resolve each commit it signs.
   const commits = (await new Promise<string>((done, failed) => execFile('git', ['rev-list', '--first-parent', '--max-count=4', 'HEAD'], { cwd: REPO }, (error, stdout) => error === null ? done(stdout) : failed(error)))).trim().split('\n').reverse()
   expect(commits, 'four first-parent commits of HEAD; the spec needs a clone with that much history').toHaveLength(4)
@@ -193,6 +197,7 @@ async function job(test: TestContext): Promise<Job> {
   const passingShake: NonNullable<PhaseOptions['shake']> = { status: 0, scenarios: [{ id: 'restart-keeps-chats', outcome: 'passed' }] }
   const deps = (phase: 'build' | 'publish', view: AccountView, smoke: number, later: number, refusedKeys: () => readonly RefusedKey[] = nightlyRefusedKeys, cutExit?: number, shake: NonNullable<PhaseOptions['shake']> = passingShake): JobDeps => ({
     repository: REPO,
+    shakeReleases,
     // A checkout is recorded among the phase's commands, so a case sees what ran before and after it.
     git: (args) => {
       if (args[0] === 'checkout') {
@@ -219,7 +224,10 @@ async function job(test: TestContext): Promise<Job> {
       if (script === 'local-smoke.ts') return answer('', smoke)
       // Shake writes its report where it is told, then exits with its status.
       if (script === 'run.ts' && args[0] === 'delorun/apps/shake/src/run.ts') {
-        writeFileSync(flag('--report'), JSON.stringify({ schema: 1, scenarios: shake.scenarios }))
+        // Shake derives a release from the closure it was given, and keeps a commit's own base closure beside it.
+        mkdirSync(join(shakeReleases, 'from-0123456789abcdef'), { recursive: true })
+        mkdirSync(join(shakeReleases, 'a'.repeat(40)), { recursive: true })
+        writeFileSync(flag('--report'), JSON.stringify({ schema: 1, ...shake.report, scenarios: shake.scenarios }))
         return answer('', shake.status)
       }
       if (script === 'cut-nightly.ts') {
@@ -260,6 +268,7 @@ async function job(test: TestContext): Promise<Job> {
     keys,
     handoff,
     buildWork,
+    shakeReleases,
     publishWork,
     trusted,
     commits,
@@ -542,6 +551,29 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     expect(text).toContain('shake\'s nightly set failed on 1.0.0-nightly.1, so nothing is handed off')
     expect(existsSync(run.handoff)).toBe(false)
     expect(existsSync(`${run.handoff}.partial`)).toBe(false)
+    // The release shake derived from this closure is removed; a commit's own base closure is not.
+    expect(readdirSync(run.shakeReleases)).toEqual(['a'.repeat(40)])
+  })
+
+  it('shake-nightly-harness: names the harness step that stopped shake, its text made printable and short, and hands nothing off', async (test) => {
+    const run = await job(test)
+    const long = `channel \u001b[2J${'x'.repeat(400)}\nsecond line`
+    expect(await run.build({ shake: { status: 2, scenarios: [], report: { status: 'error', error: { step: 'sign the release into the local channel', message: long } } } })).toBe(1)
+    const line = run.lines.find(each => each.startsWith('nightly build: shake: the harness stopped at step "sign the release into the local channel": channel ?[2J'))
+    expect(line).toBeDefined()
+    expect(line).not.toContain('\u001b')
+    expect(line).not.toContain('second line')
+    expect(line!.endsWith('…')).toBe(true)
+    expect(run.lines.join('\n')).toContain('shake\'s nightly set failed on 1.0.0-nightly.1, so nothing is handed off')
+    expect(existsSync(run.handoff)).toBe(false)
+  })
+
+  it('shake-nightly-skip: skips shake with one line when the closure carries no linux-x64 build, and still hands off', async (test) => {
+    const run = await job(test)
+    expect(await run.build({ extra: ['--platform', 'darwin-arm64'] })).toBe(0)
+    expect(scripts(run, 'build')).not.toContain('run.ts')
+    expect(run.lines).toContain('nightly build: shake skipped: it installs the linux-x64 build, and this closure carries darwin-arm64')
+    expect(readHandoff(run.handoff).platforms).toEqual(['darwin-arm64'])
   })
 
   it('hands nothing off when the installed smoke fails, and keeps the last hand-off', async (test) => {

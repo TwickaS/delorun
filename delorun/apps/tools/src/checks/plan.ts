@@ -1079,6 +1079,34 @@ export function declineUnansweredDocker(plan: readonly Planned[], probe: () => s
 }
 
 /**
+ * Why shake cannot make its namespaces here: it re-runs itself in a user and network namespace of its own
+ * (`delorun/apps/shake/src/harness/isolation.ts`), which a kernel or policy that keeps unprivileged user namespaces off
+ * refuses.
+ * @param spawn - runs a command with a timeout in milliseconds.
+ * @returns the reason, or undefined when the namespaces can be made.
+ */
+export function namespaceProblem(spawn: (command: string, args: readonly string[], timeout: number) => { readonly status: number | null, readonly stderr: string }): string | undefined {
+  const tried = spawn('unshare', ['--user', '--map-root-user', '--net', 'true'], 10_000)
+  if (tried.status === 0) return undefined
+  const why = tried.stderr.trim().split('\n')[0] ?? ''
+  return `shake runs its scenarios in a user and network namespace of its own, and this user cannot make one here (unshare --user --map-root-user --net: ${why === '' ? `exit ${String(tried.status)}` : why}); allow unprivileged user namespaces, or run the merge tier on a host that does`
+}
+
+/**
+ * Decline shake on a host where this user cannot make the user and network namespaces it runs its scenarios in, as a
+ * limit of the host, so a merge-tier run fails at plan time with the reason instead of late with `unshare`'s error.
+ * Probes once, and only when the plan holds shake.
+ * @param plan - the plan.
+ * @param probe - tries the namespaces; returns why they cannot be made, or undefined when they can.
+ * @returns the plan, with shake declined for a host limit when the probe names a reason.
+ */
+export function declineShakeWithoutNamespaces(plan: readonly Planned[], probe: () => string | undefined): Planned[] {
+  if (!plan.some(check => check.id === SHAKE_CHECK_ID && check.declined === undefined)) return [...plan]
+  const reason = probe()
+  return plan.map(check => check.id === SHAKE_CHECK_ID && check.declined === undefined && reason !== undefined ? { ...check, declined: reason, declinedByHost: true } : check)
+}
+
+/**
  * Why this host cannot build the product website: its home page shows real screenshots of the studio, which are not in
  * the repository, so the build reads them from the folder {@link WEBSITE_PICTURES_VARIABLE} names and fails without it.
  * @param env - the environment the check would run with.
