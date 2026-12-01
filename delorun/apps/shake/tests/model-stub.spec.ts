@@ -42,6 +42,19 @@ describe('the model stub script', () => {
     expect(events[4]).toMatchObject({ delta: { stop_reason: 'tool_use' } })
   })
 
+  it('writes a tool reply with lead text as a text block, then the tool_use block, that stops for tool use', () => {
+    const events = replyEvents({ kind: 'tool', id: 'toolu_1', name: 'read', input: '{"path":"a"}', text: ['Reading ', 'a.'] })
+    expect(events.map(event => `${event.type}${typeof event.index === 'number' ? `:${String(event.index)}` : ''}`)).toEqual([
+      'message_start', 'content_block_start:0', 'content_block_delta:0', 'content_block_delta:0', 'content_block_stop:0',
+      'content_block_start:1', 'content_block_delta:1', 'content_block_stop:1', 'message_delta', 'message_stop',
+    ])
+    expect(events.filter(event => event.type === 'content_block_delta').map(event => event.delta)).toEqual([
+      { type: 'text_delta', text: 'Reading ' }, { type: 'text_delta', text: 'a.' }, { type: 'input_json_delta', partial_json: '{"path":"a"}' },
+    ])
+    expect(events[5]).toMatchObject({ content_block: { type: 'tool_use', id: 'toolu_1', name: 'read' } })
+    expect(events.at(-2)).toMatchObject({ delta: { stop_reason: 'tool_use' }, usage: { output_tokens: 3 } })
+  })
+
   it('writes a text reply as one delta per chunk that ends the turn', () => {
     const events = replyEvents({ kind: 'text', chunks: ['a', 'b'] })
     expect(events.filter(event => event.type === 'content_block_delta')).toHaveLength(2)
