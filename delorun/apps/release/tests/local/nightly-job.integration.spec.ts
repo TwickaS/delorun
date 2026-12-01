@@ -66,6 +66,8 @@ interface PhaseOptions {
   readonly view?: AccountView
   /** The installed smoke's exit status; 0 by default. */
   readonly smoke?: number
+  /** Shake's exit status, and the scenarios its report lists; 0 and one passing scenario by default. */
+  readonly shake?: { readonly status: number, readonly scenarios: readonly unknown[] }
   /** Flags added to the command line. */
   readonly extra?: readonly string[]
   /** Seconds the phase's clock runs ahead of this process's; 0 by default. */
@@ -188,7 +190,8 @@ async function job(test: TestContext): Promise<Job> {
   })
 
   const checkedOut = { build: history[0]!.sha, publish: history[0]!.sha }
-  const deps = (phase: 'build' | 'publish', view: AccountView, smoke: number, later: number, refusedKeys: () => readonly RefusedKey[] = nightlyRefusedKeys, cutExit?: number): JobDeps => ({
+  const passingShake: NonNullable<PhaseOptions['shake']> = { status: 0, scenarios: [{ id: 'restart-keeps-chats', outcome: 'passed' }] }
+  const deps = (phase: 'build' | 'publish', view: AccountView, smoke: number, later: number, refusedKeys: () => readonly RefusedKey[] = nightlyRefusedKeys, cutExit?: number, shake: NonNullable<PhaseOptions['shake']> = passingShake): JobDeps => ({
     repository: REPO,
     // A checkout is recorded among the phase's commands, so a case sees what ran before and after it.
     git: (args) => {
@@ -214,6 +217,11 @@ async function job(test: TestContext): Promise<Job> {
         return answer('')
       }
       if (script === 'local-smoke.ts') return answer('', smoke)
+      // Shake writes its report where it is told, then exits with its status.
+      if (script === 'run.ts' && args[0] === 'delorun/apps/shake/src/run.ts') {
+        writeFileSync(flag('--report'), JSON.stringify({ schema: 1, scenarios: shake.scenarios }))
+        return answer('', shake.status)
+      }
       if (script === 'cut-nightly.ts') {
         // The commit the cut checks out is the one it was given: HEAD answers it.
         const checked = flag('--commit')
@@ -267,7 +275,7 @@ async function job(test: TestContext): Promise<Job> {
     installed: { build: LOCKFILE, publish: LOCKFILE },
     build: (options = {}) => {
       const request = parseNightlyJobArgs(['build', '--channel', channel, '--work', buildWork, '--handoff', handoff, '--signer-dir', closed.keys, '--repository', 'example/delorun', '--required-check', 'gates', ...options.extra ?? []]) as BuildRequest
-      return buildPhase(request, deps('build', options.view ?? closed.view(), options.smoke ?? 0, options.later ?? 0))
+      return buildPhase(request, deps('build', options.view ?? closed.view(), options.smoke ?? 0, options.later ?? 0, undefined, undefined, options.shake))
     },
     publish: (options = {}) => {
       cutAfterSign = options.cutAfterSign
@@ -353,7 +361,7 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     expect(await run.build(), run.lines.join('\n')).toBe(0)
     expect(readHandoff(run.handoff)).toEqual({ kind: 'release', version: '1.0.0-nightly.1', commit: first.sha, previous: null, platforms: ['linux-x64'] })
     expect(readFileSync(join(run.handoff, NOTES_FILE), 'utf8')).toBe(`Delorun 1.0.0-nightly.1, built at ${first.sha}.\nThe first nightly: there is no earlier nightly to list changes since.\n`)
-    expect(scripts(run, 'build')).toEqual(['checkout', 'build-closure.ts', 'local-smoke.ts'])
+    expect(scripts(run, 'build')).toEqual(['checkout', 'build-closure.ts', 'local-smoke.ts', 'run.ts'])
     // The closure is built and stamped at the full commit id, as the cut builds it at its resolved commit.
     expect(first.sha).toMatch(/^[0-9a-f]{40}$/u)
     const built = run.ran.find(entry => entry[1] === 'build-closure.ts')!
@@ -409,7 +417,7 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     // hand-off's closure, and its notes carry the flags.
     let since = from()
     expect(await run.build(), run.lines.join('\n')).toBe(0)
-    expect(since('build')).toEqual(['checkout', 'pnpm', 'build-closure.ts', 'local-smoke.ts'])
+    expect(since('build')).toEqual(['checkout', 'pnpm', 'build-closure.ts', 'local-smoke.ts', 'run.ts'])
     expect(run.ran.find(entry => entry[1] === 'pnpm')).toEqual(['build', 'pnpm', 'install', '--frozen-lockfile'])
     expect(readHandoff(run.handoff)).toEqual({ kind: 'release', version: '1.0.0-nightly.2', commit: flagged.sha, previous: { version: '1.0.0-nightly.1', commit: first.sha }, platforms: ['linux-x64'] })
     expect(readFileSync(join(run.handoff, NOTES_FILE), 'utf8')).toBe(expectedNotes)
@@ -517,6 +525,23 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     expect(run.resigned).toBe(0)
     expect(run.trusted.log.submitted).toEqual([])
     expect(existsSync(run.channel)).toBe(false)
+  })
+
+  it('shake-nightly: runs shake\'s nightly set on the built closure after the smoke, and hands nothing off when a scenario fails, naming it and its step', async (test) => {
+    const run = await job(test)
+    const failing = { status: 1, scenarios: [
+      { id: 'restart-keeps-chats', outcome: 'failed', failure: { step: 'list the chats after the restart', message: 'Expected 2 chats\nreceived 1' } },
+      { id: 'other', outcome: 'passed' },
+    ] }
+    expect(await run.build({ shake: failing })).toBe(1)
+    const shake = run.ran.find(entry => entry[1] === 'run.ts')!
+    expect(shake.slice(2, 6)).toEqual(['--set', 'nightly', '--closure', join(`${run.handoff}.partial`, 'closure-1.0.0-nightly.1')])
+    const text = run.lines.join('\n')
+    expect(text).toContain('nightly build: shake: restart-keeps-chats failed at step "list the chats after the restart": Expected 2 chats')
+    expect(text).not.toContain('other failed')
+    expect(text).toContain('shake\'s nightly set failed on 1.0.0-nightly.1, so nothing is handed off')
+    expect(existsSync(run.handoff)).toBe(false)
+    expect(existsSync(`${run.handoff}.partial`)).toBe(false)
   })
 
   it('hands nothing off when the installed smoke fails, and keeps the last hand-off', async (test) => {
@@ -686,7 +711,7 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     const handoffBefore = readFileSync(join(run.handoff, HANDOFF_FILE))
     expect(await run.build()).toBe(1)
     expect(run.lines.join('\n')).toContain(`nightly build: refused: the channel's latest nightly, 1.0.0-nightly.1, was built at ${first.sha}, which is not an ancestor of ${rewritten.sha} on main`)
-    expect(scripts(run, 'build')).toEqual(['checkout', 'build-closure.ts', 'local-smoke.ts'])
+    expect(scripts(run, 'build')).toEqual(['checkout', 'build-closure.ts', 'local-smoke.ts', 'run.ts'])
     expect(readFileSync(join(run.handoff, HANDOFF_FILE))).toEqual(handoffBefore)
   })
 
