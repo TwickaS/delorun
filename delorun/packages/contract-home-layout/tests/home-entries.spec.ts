@@ -76,6 +76,7 @@ const NOT_THE_HOME: Readonly<Record<string, string>> = {
   'apps/shake/src/harness/roots.ts: \'.delorun\'': 'the OS home of a throwaway shake or benchmark root: the Delorun home itself',
   'apps/benchmarks/src/suites/studio/index.ts: \'workspaces\'': 'the OS home of a throwaway benchmark root: the folders its workspaces point at',
   'apps/benchmarks/src/suites/turn/index.ts: PROJECT_DIRECTORY': 'the OS home of a throwaway benchmark root: the project folder a measured turn reads and writes',
+  'apps/shake/src/studio.ts: PROJECT_DIRECTORY': 'the OS home of a throwaway shake root: the folder a scenario\'s chats work in',
   'apps/cli/src/import-home/index.ts: UPSTREAM_HOME_DIR_NAME': 'the person\'s OS home: the stock DeepSeek Harness home ~/.dsh, which the import reads',
   'apps/tools/src/checks/shared-cache.ts: \'.cache\'': 'the OS home of a developer machine: the check runner\'s shared cache',
   'packages/archive/src/dsh-import/profiles.ts: \'profile\'': 'a scratch directory under the system\'s temporary directory',
