@@ -1,8 +1,15 @@
 /**
- * The person's `card` channel: the two cards the studio polls for rather than receiving as a waterfall. A device's
- * pairing request (`GET /auth/devices/pending`, answered with `/auth/devices/approve` and the code the device shows,
- * or `/auth/devices/cancel`) and a stdio MCP server's start held for consent (`GET /api/delorunMcpConsent.pending`,
- * answered with `.accept` and `confirmed: true`, or `.decline`). Each request or review id is asked once.
+ * The person's `card` channel: the cards the studio polls for rather than receiving as a waterfall.
+ * - A device's pairing request: `GET /auth/devices/pending`, answered with `/auth/devices/approve` and the code the
+ *   device shows, or `/auth/devices/cancel`.
+ * - A device's request to unlock (elevation): `GET /auth/elevation/pending`, answered with `/auth/elevation/approve`
+ *   and the code the device shows, or `/auth/elevation/revoke`.
+ * - A stdio MCP server's start held for consent: `GET /api/delorunMcpConsent.pending`, a review that is `waiting`,
+ *   answered with `.accept` and `confirmed: true`, or `.decline`. A declined or revoked review stays listed but waits
+ *   on no one.
+ *
+ * Each request or review id is asked once. A card that takes the device's code is approved only with `answer(code)`;
+ * `allow()` there fails the scenario and declines the card.
  *
  * @module @delorun/shake/person/cards
  */
@@ -19,6 +26,9 @@ export const CARD_ROUTES = {
   devicesPending: '/auth/devices/pending',
   devicesApprove: '/auth/devices/approve',
   devicesCancel: '/auth/devices/cancel',
+  elevationPending: '/auth/elevation/pending',
+  elevationApprove: '/auth/elevation/approve',
+  elevationRevoke: '/auth/elevation/revoke',
   mcpPending: '/api/delorunMcpConsent.pending',
   mcpAccept: '/api/delorunMcpConsent.accept',
   mcpDecline: '/api/delorunMcpConsent.decline',
@@ -29,6 +39,8 @@ export interface Card {
   /** The request or review id, which the card is asked under once. */
   readonly id: string
   readonly ask: Ask
+  /** Set when only `answer(code)` approves the card: what to say when the scenario gave `allow()` instead. */
+  readonly needsCode?: string
   /**
    * The call that sends a decision.
    * @param decision - the person's decision.
@@ -49,11 +61,30 @@ export function deviceCards(value: unknown): Card[] {
     return {
       id: `device:${requestId}`,
       ask: { kind: 'device', text: `${String(item.label)} (${String(item.platform)}) from ${String(item.address)}` },
-      answer: decision => {
-        if (decision.kind === 'answer') return { route: CARD_ROUTES.devicesApprove, body: { requestId, typedCode: String(decision.value) } }
-        // A device is approved only with the code it shows, which the scenario gives with answer().
-        return { route: CARD_ROUTES.devicesCancel, body: { requestId } }
-      },
+      needsCode: `a device is approved with the code it shows: answer(code), not allow(), for device ${String(item.label)}`,
+      answer: decision => decision.kind === 'answer'
+        ? { route: CARD_ROUTES.devicesApprove, body: { requestId, typedCode: String(decision.value) } }
+        : { route: CARD_ROUTES.devicesCancel, body: { requestId } },
+    }
+  })
+}
+
+/**
+ * The unlock cards of a `GET /auth/elevation/pending` answer.
+ * @param value - the answer.
+ * @returns one card for each waiting request; the running elevations are not asks.
+ */
+export function elevationCards(value: unknown): Card[] {
+  const pending = isRecord(value) && Array.isArray(value.pending) ? value.pending : []
+  return pending.filter(isRecord).filter(item => typeof item.requestId === 'string').map(item => {
+    const requestId = String(item.requestId)
+    return {
+      id: `elevation:${requestId}`,
+      ask: { kind: 'device', text: `unlock for device ${String(item.deviceId)}` },
+      needsCode: `an unlock is approved with the code the device shows: answer(code), not allow(), for device ${String(item.deviceId)}`,
+      answer: decision => decision.kind === 'answer'
+        ? { route: CARD_ROUTES.elevationApprove, body: { requestId, typedCode: String(decision.value) } }
+        : { route: CARD_ROUTES.elevationRevoke, body: { id: requestId } },
     }
   })
 }
@@ -65,7 +96,7 @@ export function deviceCards(value: unknown): Card[] {
  */
 export function mcpCards(value: unknown): Card[] {
   const servers = isRecord(value) && Array.isArray(value.servers) ? value.servers : []
-  return servers.filter(isRecord).filter(item => typeof item.serverName === 'string' && typeof item.reviewId === 'string').map(item => {
+  return servers.filter(isRecord).filter(item => typeof item.serverName === 'string' && typeof item.reviewId === 'string' && item.state === 'waiting').map(item => {
     const serverName = String(item.serverName)
     const reviewId = String(item.reviewId)
     return {
@@ -91,11 +122,20 @@ export interface CardTransport {
  * @param asked - the ids already asked, which this adds to.
  */
 export async function pollCards(transport: CardTransport, person: Person, asked: Set<string>): Promise<void> {
-  const cards = [...deviceCards(await transport.get(CARD_ROUTES.devicesPending)), ...mcpCards(await transport.get(CARD_ROUTES.mcpPending))]
+  const cards = [
+    ...deviceCards(await transport.get(CARD_ROUTES.devicesPending)),
+    ...elevationCards(await transport.get(CARD_ROUTES.elevationPending)),
+    ...mcpCards(await transport.get(CARD_ROUTES.mcpPending)),
+  ]
   for (const card of cards) {
     if (asked.has(card.id)) continue
     asked.add(card.id)
-    const call = card.answer(person.ask(card.ask))
+    let decision = person.ask(card.ask)
+    if (decision.kind === 'allow' && card.needsCode !== undefined) {
+      person.fail(card.needsCode)
+      decision = { kind: 'deny' }
+    }
+    const call = card.answer(decision)
     await transport.post(call.route, call.body)
   }
 }
@@ -105,11 +145,13 @@ export async function pollCards(transport: CardTransport, person: Person, asked:
  * @param transport - the studio's routes.
  * @param person - the person.
  * @param intervalMs - the time between two reads; the studio's own is 2 s.
- * @returns a stop function, which resolves after the read under way.
+ * @returns a stop function, which resolves after the read under way and one last read, so a card that came after the
+ * previous read is still asked.
  */
 export function watchCards(transport: CardTransport, person: Person, intervalMs: number): () => Promise<void> {
   const asked = new Set<string>()
   let stopped = false
+  let wake: (() => void) | undefined
   const loop = (async () => {
     while (!stopped && !person.signal.aborted) {
       try {
@@ -117,12 +159,22 @@ export function watchCards(transport: CardTransport, person: Person, intervalMs:
       } catch (error) {
         person.fail(`reading the studio's cards failed: ${error instanceof Error ? error.message : String(error)}`)
       }
-      await new Promise(resolve => setTimeout(resolve, intervalMs))
+      await new Promise<void>(resolve => {
+        const timer = setTimeout(resolve, intervalMs)
+        wake = () => { clearTimeout(timer); resolve() }
+      })
     }
   })()
   return async () => {
     stopped = true
+    wake?.()
     await loop
+    if (person.signal.aborted) return
+    try {
+      await pollCards(transport, person, asked)
+    } catch (error) {
+      person.fail(`reading the studio's cards failed: ${error instanceof Error ? error.message : String(error)}`)
+    }
   }
 }
 

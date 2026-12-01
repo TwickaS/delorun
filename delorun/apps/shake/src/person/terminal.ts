@@ -29,14 +29,23 @@ const CONTROL = /\u001b\[[0-?]*[ -/]*[@-~]|\u001b\][^\u0007]*\u0007|\u001b[()][A
  * @returns the question's line, or undefined when the output does not end with one.
  */
 export function pendingQuestion(output: string): string | undefined {
+  return pendingPrompt(output)?.text
+}
+
+/**
+ * The question a terminal's output ends with, and whether clack drew it.
+ * @param output - the output since the last answer.
+ * @returns the question, or undefined when the output does not end with one.
+ */
+function pendingPrompt(output: string): { readonly text: string; readonly clack: boolean } | undefined {
   const text = output.replace(CONTROL, '')
   const lines = text.split('\n')
   const last = lines.at(-1) ?? ''
-  if (/\[y\/N\] ?$/u.test(last) || /: $/u.test(last)) return last.trim()
+  if (/\[y\/N\] ?$/u.test(last) || /: $/u.test(last)) return { text: last.trim(), clack: false }
   // clack draws an active prompt as `◆  <message>` (`▲` after a refused value) and redraws it as `◇` once submitted or
   // `■` once cancelled, so a question is pending only when an active mark comes after the last closing one.
   const active = Math.max(text.lastIndexOf('◆'), text.lastIndexOf('▲'))
-  if (active !== -1 && active > Math.max(text.lastIndexOf('◇'), text.lastIndexOf('■'))) return text.slice(active + 1).split('\n')[0]!.trim()
+  if (active !== -1 && active > Math.max(text.lastIndexOf('◇'), text.lastIndexOf('■'))) return { text: text.slice(active + 1).split('\n')[0]!.trim(), clack: true }
   return undefined
 }
 
@@ -101,21 +110,30 @@ export async function runOnTerminal(person: Person, command: readonly string[], 
   let output = ''
   let unread = ''
   let settle: NodeJS.Timeout | undefined
-  const onData = (chunk: Buffer): void => {
-    output += chunk.toString('utf8')
-    unread += chunk.toString('utf8')
+  // A clack prompt redraws itself while it takes the typed keys; until it closes, a redraw is the same question.
+  let closing: string | undefined
+  const onData = (chunk: string): void => {
+    output += chunk
+    unread += chunk
     clearTimeout(settle)
     settle = setTimeout(() => {
-      const question = pendingQuestion(unread)
-      if (question === undefined) return
+      if (closing !== undefined && /[◇■]/u.test(unread)) closing = undefined
+      const prompt = pendingPrompt(unread)
+      if (prompt === undefined || (prompt.clack && prompt.text === closing)) return
       unread = ''
-      child.stdin.write(keysOf(person.ask({ kind: 'terminal', text: question })))
+      closing = prompt.clack ? prompt.text : undefined
+      child.stdin.write(keysOf(person.ask({ kind: 'terminal', text: prompt.text })))
     }, SETTLE_MS)
   }
+  // Decoded as a stream, so a character split across two reads (clack's marks are three bytes) stays whole.
+  child.stdout.setEncoding('utf8')
+  child.stderr.setEncoding('utf8')
   child.stdout.on('data', onData)
   child.stderr.on('data', onData)
+  // A command that ends while an answer is being typed closes its input; the write's error is not the scenario's.
+  child.stdin.on('error', () => {})
   const timer = setTimeout(() => {
-    person.fail(`${command.join(' ')} did not end within ${String(options.timeoutMs)} ms`)
+    person.fail(`${command.join(' ')} did not end within ${String(options.timeoutMs)} ms; its output ended with: ${JSON.stringify(output.replace(CONTROL, '').slice(-400))}`)
     child.kill('SIGKILL')
   }, options.timeoutMs)
   const code = await new Promise<number | null>((resolve, reject) => {

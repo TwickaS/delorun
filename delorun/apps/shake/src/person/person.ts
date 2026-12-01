@@ -32,6 +32,8 @@ export interface Ask {
   readonly kind: AskKind
   /** The words the person is shown, which an expectation matches. */
   readonly text: string
+  /** An approval's tool, which pairs it with its `approval/asked` record in the session log. */
+  readonly tool?: string
 }
 
 /** The person's answer to one ask. */
@@ -104,7 +106,9 @@ export class Person {
    * @returns the expectation, whose answer the scenario sets next.
    */
   expect(kind: AskKind, match: RegExp | string): Expectation {
-    const entry: Expected = { kind, match: typeof match === 'string' ? new RegExp(match.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&'), 'u') : match, decision: undefined, remaining: 1, declared: 1 }
+    // A global or sticky pattern keeps its last index between tests, so a second matching ask would look unexpected.
+    const pattern = typeof match === 'string' ? new RegExp(match.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&'), 'u') : new RegExp(match.source, match.flags.replaceAll(/[gy]/gu, ''))
+    const entry: Expected = { kind, match: pattern, decision: undefined, remaining: 1, declared: 1 }
     this.#expected.push(entry)
     const decide = (decision: Decision): Expectation => {
       if (entry.decision !== undefined) throw new Error(`the expectation of ${kind} ${String(entry.match)} already has its answer`)

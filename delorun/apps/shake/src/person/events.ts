@@ -60,7 +60,8 @@ export function parseEventsFrame(value: unknown): EventsFrame {
 export function askOfWaterfall(event: string, request: JsonRecord): Ask | undefined {
   if (event === 'approval/request') {
     const reason = typeof request.displayReason === 'string' ? request.displayReason : typeof request.reason === 'string' ? request.reason : ''
-    return { kind: 'approval', text: `${typeof request.toolName === 'string' ? request.toolName : '?'}: ${reason}` }
+    const tool = typeof request.toolName === 'string' ? request.toolName : '?'
+    return { kind: 'approval', text: `${tool}: ${reason}`, tool }
   }
   if (event === 'user-questions/request') {
     const questions = Array.isArray(request.questions) ? request.questions : []
@@ -101,9 +102,11 @@ export interface EventsResult {
  * @param frames - the stream's item values, the `ready` frame first.
  * @param send - sends one answer.
  * @param person - the person.
+ * @param closing - whether the person is closing the stream; one that ends otherwise fails the person, since nobody
+ *   answers once it is gone. Always true by default.
  * @returns when the stream ends; it rejects when the stream does not open with `ready` or sends another item.
  */
-export async function pumpEvents(frames: AsyncIterable<unknown>, send: (result: EventsResult) => Promise<void>, person: Person): Promise<void> {
+export async function pumpEvents(frames: AsyncIterable<unknown>, send: (result: EventsResult) => Promise<void>, person: Person, closing: () => boolean = () => true): Promise<void> {
   let clientId: string | undefined
   const answers: Promise<void>[] = []
   for await (const value of frames) {
@@ -125,11 +128,15 @@ export async function pumpEvents(frames: AsyncIterable<unknown>, send: (result: 
     }))
   }
   await Promise.all(answers)
+  if (!closing()) person.fail('the $events stream ended while the scenario ran')
 }
+
+/** The longest the stream may take to open, and an answer to be accepted. */
+export const EVENTS_TIMEOUT_MS = 30_000
 
 /** The person's connection to one studio's `$events` stream. */
 export interface PersonEvents {
-  /** Settles when the stream closes; the person is failed if it closed with an error. */
+  /** Settles when the stream closes; the person is failed if it closed with an error or before {@link PersonEvents.close}. */
   readonly done: Promise<void>
   /** Close the WebSocket. */
   close(): void
@@ -187,14 +194,25 @@ export async function openPersonEvents(origin: string, cookie: string, person: P
   const send = async (result: EventsResult): Promise<void> => {
     const rpcId = randomUUID()
     const body = { type: 'client-request', rpcId, method: EVENTS_RESULT_ENDPOINT, payload: { args: result } }
-    const response = await fetch(`${origin}/api/${EVENTS_RESULT_ENDPOINT}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body) })
+    const response = await fetch(`${origin}/api/${EVENTS_RESULT_ENDPOINT}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body), signal: AbortSignal.timeout(EVENTS_TIMEOUT_MS) })
     const answer: unknown = response.ok ? await response.json() : undefined
     if (!isRecord(answer) || answer.rpcId !== rpcId || !isRecord(answer.result) || answer.result.ok !== true) throw new Error(`${EVENTS_RESULT_ENDPOINT} refused the answer: HTTP ${String(response.status)} ${JSON.stringify(answer)}`)
   }
   socket.send(JSON.stringify({ type: 'open', streamId, endpoint: EVENTS_ENDPOINT, payload: { args: {} } }))
-  const done = pumpEvents(frames(), send, person).catch((error: unknown) => {
+  let closing = false
+  const done = pumpEvents(frames(), send, person, () => closing).catch((error: unknown) => {
     person.fail(error instanceof Error ? error.message : String(error))
   })
-  await Promise.race([ready, done])
-  return { done, close: () => { socket.close() } }
+  let timer: NodeJS.Timeout | undefined
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => { reject(new Error(`the $events stream did not open within ${String(EVENTS_TIMEOUT_MS)} ms`)) }, EVENTS_TIMEOUT_MS) })
+  try {
+    await Promise.race([ready, done, late])
+  } catch (error) {
+    closing = true
+    socket.close()
+    throw error
+  } finally {
+    clearTimeout(timer)
+  }
+  return { done, close: () => { closing = true; socket.close() } }
 }

@@ -32,7 +32,7 @@ import { parseShakeArgs, selectScenarios, ShakeUsageError, USAGE, type ShakeComm
 import { PENDING_MARKS, type PendingMark } from './pending.ts'
 import { exitCode, REPORT_SCHEMA, summaryLines, type ScenarioOutcome, type ShakeReport } from './report.ts'
 import { createPerson, type Ask, type Person } from './person/person.ts'
-import { uncountedApprovals } from './person/sessions.ts'
+import { logBaseline, uncountedApprovals, type LogBaseline } from './person/sessions.ts'
 import { runOnTerminal, type TerminalRun } from './person/terminal.ts'
 import { failed, watchStudio, type PersonWatch } from './person/watch.ts'
 import type { Scenario, ScenarioContext } from './scenario.ts'
@@ -72,8 +72,10 @@ export interface ShakeDriver {
   watch(person: Person, link: string): Promise<PersonWatch>
   /** Run `delorun <args>` on a terminal, the person answering its questions. */
   terminal(person: Person, home: InstalledHome, args: readonly string[], timeoutMs: number): Promise<TerminalRun>
-  /** The approvals the home's session logs and the person's count do not share. */
-  uncounted(home: InstalledHome, asks: readonly Ask[]): readonly string[]
+  /** The `approval/asked` records the home's session logs hold now, which the scenario's cross-check leaves out. */
+  logBaseline(home: InstalledHome): LogBaseline
+  /** The approvals the home's session logs, past the baseline, and the person's count do not share. */
+  uncounted(home: InstalledHome, asks: readonly Ask[], baseline: LogBaseline): readonly string[]
 }
 
 /** The driver of real runs. */
@@ -98,7 +100,8 @@ export const REAL_DRIVER: ShakeDriver = {
     const request = delorunRequest(home, args, timeoutMs)
     return runOnTerminal(person, [request.command, ...request.args], { cwd: request.cwd, env: request.env, timeoutMs })
   },
-  uncounted: (home, asks) => uncountedApprovals(home.root.delorunHome, asks),
+  logBaseline: home => logBaseline(home.root.delorunHome),
+  uncounted: (home, asks, baseline) => uncountedApprovals(home.root.delorunHome, asks, baseline),
 }
 
 /** A harness step that failed: the run stops with an `error` report naming it. */
@@ -168,6 +171,9 @@ export function checkScript(scenario: Scenario, stub: ModelStub): void {
   if (unused > 0) throw new Error(`the model's script has ${String(unused)} reply(ies) left unused: the scenario ran fewer turns than it scripted`)
 }
 
+/** How long a scenario's steps get to settle after the person failed it, before the cleanup. */
+export const SETTLE_AFTER_FAILURE_MS = 10_000
+
 /** The template home a run's scenarios copy, and the launcher that installed it. */
 export interface Prepared {
   readonly template: BenchRoot
@@ -213,20 +219,35 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     const studio = await driver.connect(await driver.start(home, env), root.home)
     handle = studio
     step = 'the person signs in'
+    const baseline = driver.logBaseline(home)
     watch = await driver.watch(person, await driver.link(home))
+    // Once the person has failed the scenario, its steps may still be running; none of them starts anything more.
+    const live = (): void => { person.signal.throwIfAborted() }
     const context: ScenarioContext = {
       home,
-      delorun: (args, timeoutMs) => driver.delorun(home, args, timeoutMs),
-      terminal: (args, timeoutMs = COMMAND_TIMEOUT_MS) => driver.terminal(person, home, args, timeoutMs),
+      delorun: async (args, timeoutMs) => {
+        live()
+        return driver.delorun(home, args, timeoutMs)
+      },
+      terminal: async (args, timeoutMs = COMMAND_TIMEOUT_MS) => {
+        live()
+        return driver.terminal(person, home, args, timeoutMs)
+      },
       person,
       async restart() {
+        live()
         await watch?.close()
         watch = undefined
         expectSuccess(await driver.delorun(home, ['stop'], COMMAND_TIMEOUT_MS), '`delorun stop`')
         await studio.reconnect(await driver.start(home, env))
         watch = await driver.watch(person, await driver.link(home))
       },
-      studio: studio.studio,
+      studio: {
+        chat: async message => { live(); return studio.studio.chat(message) },
+        send: async (sessionId, message) => { live(); return studio.studio.send(sessionId, message) },
+        chats: async () => { live(); return studio.studio.chats() },
+        history: async sessionId => { live(); return studio.studio.history(sessionId) },
+      },
       async page() {
         browser ??= await driver.openPage(root, await driver.link(home))
         return browser.page
@@ -237,14 +258,21 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       log: run.log,
     }
     step = 'the scenario\'s first step'
-    // The first unexpected ask stops the scenario there, with its kind and text.
-    await Promise.race([scenario.run(context), failed(person)])
+    // The first unexpected ask stops the scenario there, with its kind and text. Its steps are given a moment to see
+    // the refusal and settle before the cleanup stops Delorun under them.
+    const running = scenario.run(context)
+    try {
+      await Promise.race([running, failed(person)])
+    } catch (error) {
+      if (person.signal.aborted) await Promise.race([running.catch(() => {}), new Promise(resolve => setTimeout(resolve, SETTLE_AFTER_FAILURE_MS))])
+      throw error
+    }
     step = 'the model\'s script'
     checkScript(scenario, stub)
     step = 'the prompt count'
     await watch.close()
     watch = undefined
-    person.finish(scenario.prompts, driver.uncounted(home, person.asks))
+    person.finish(scenario.prompts, driver.uncounted(home, person.asks, baseline))
   }
   try {
     await interrupt.guard(steps())

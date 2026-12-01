@@ -36,12 +36,13 @@ const NOT_SOURCE = /(?:\/tests?\/|\/__tests__\/|\.spec\.|\.test\.|\.d\.ts$|\/lib
 
 /** The rules of issue #309, step 5. */
 export const SEAM_RULES: readonly SeamRule[] = [
-  { id: 'approval-service', roots: ['packages', 'delorun/packages', 'delorun/apps'], files: SOURCE, marks: /\bapproval\??\.request\(|\.request\(\{[\s\S]{0,600}?\btoolName\b|\bapproveEscalation\(|\bserviceAsk\(/u },
+  { id: 'approval-service', roots: ['packages', 'delorun/packages', 'delorun/apps'], files: SOURCE, marks: /\b\w*[aA]pprov\w*\??\.request\(|\.request\(\{[\s\S]{0,600}?\btoolName\b|\bapproveEscalation\(|\bserviceAsk\(/u },
   { id: 'user-questions', roots: ['packages', 'delorun/packages', 'delorun/apps'], files: SOURCE, marks: /\buserQuestions\??\.(?:ask|askTimed)\(/u },
   { id: 'consent-plugins', roots: ['delorun/packages'], files: /^delorun\/packages\/plugin-[a-z-]+-consent\/src\/(?:.*\/)?[^/]+\.ts$/u, marks: /\bapproval\??\.request\(|\bconfirmed\??:|\breviewId\b/u },
-  { id: 'device-approval', roots: ['delorun/packages'], files: SOURCE, marks: /\brequestApproval\(/u },
+  { id: 'device-approval', roots: ['delorun/packages'], files: SOURCE, marks: /\brequestApproval\(|\bELEVATION_PATHS\b/u },
   { id: 'studio-confirmations', roots: ['delorun/packages'], files: /^delorun\/packages\/[^/]+\/src\/wire\.ts$/u, marks: /\b(?:confirmed|confirmedRisk|acknowledged)\b/u },
-  { id: 'cli-terminal', roots: ['delorun/apps/cli/src'], files: SOURCE, marks: /\baskOnTerminal\b|\baskInTerminal\(|\bconfirmed\(|\bUNVERIFIED_CONFIRMATION\b|from '@clack\/prompts'/u },
+  // A terminal question: the CLI's helpers, any other helper named like them, clack, and readline's question.
+  { id: 'cli-terminal', roots: ['delorun/apps/cli/src', 'delorun/apps/npm-launcher/src'], files: SOURCE, marks: /\b(?:ask|confirm)(?:On|In)Terminal\b|\bconfirmed\(|\bUNVERIFIED_CONFIRMATION\b|from '@clack\/prompts'|from 'node:readline(?:\/promises)?'|\.question\(|\[y\/N\]/u },
 ]
 
 /** A seam the counter does not count, with the reason; the issue names the only ones: the person's own messages and the onboarding form. */
@@ -76,9 +77,12 @@ export const SEAMS: Readonly<Record<string, Channel | NotCounted>> = {
   // A question from the model.
   'packages/interaction/tool-ask-user/src/index.ts': 'events',
   'packages/interaction/tool-ask-user/src/timed.ts': 'events',
-  // Cards the studio polls: a device's pairing request and an MCP server's start.
+  // Cards the studio polls: a device's pairing request, a device's request to unlock, and an MCP server's start.
   'delorun/packages/home-auth/src/home-auth.ts': 'card',
   'delorun/packages/home-auth/src/reach-routes.ts': 'card',
+  'delorun/packages/home-auth/src/elevation-routes.ts': 'card',
+  'delorun/packages/home-auth/src/index.ts': 'card',
+  'delorun/packages/home-auth/src/service.ts': 'card',
   'delorun/packages/plugin-mcp-consent/src/index.ts': 'card',
   'delorun/packages/plugin-mcp-consent/src/review.ts': 'card',
   'delorun/packages/plugin-mcp-consent/src/routes.ts': 'card',
@@ -93,6 +97,16 @@ export const SEAMS: Readonly<Record<string, Channel | NotCounted>> = {
   'delorun/apps/cli/src/changes/command.ts': 'terminal',
   'delorun/apps/cli/src/changes/harness-command.ts': 'terminal',
   'delorun/apps/cli/src/changes/work-command.ts': 'terminal',
+  'delorun/apps/cli/src/changes/setup-transfer.ts': 'terminal',
+  'delorun/apps/cli/src/export/index.ts': 'terminal',
+  'delorun/apps/cli/src/import-home/index.ts': 'terminal',
+  'delorun/apps/cli/src/import-home/preview.ts': 'terminal',
+  'delorun/apps/cli/src/logs/command.ts': 'terminal',
+  'delorun/apps/cli/src/mcp/command.ts': 'terminal',
+  'delorun/apps/cli/src/trash/index.ts': 'terminal',
+  // The launcher's own questions, before Delorun runs: a release it cannot confirm, keys, an older release.
+  'delorun/apps/npm-launcher/src/bin.ts': 'terminal',
+  'delorun/apps/npm-launcher/src/repair.ts': 'terminal',
   'delorun/apps/cli/src/devices/command.ts': 'terminal',
   'delorun/apps/cli/src/export/command.ts': 'terminal',
   'delorun/apps/cli/src/import-home/command.ts': 'terminal',
