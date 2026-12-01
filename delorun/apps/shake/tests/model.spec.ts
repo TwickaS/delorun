@@ -111,6 +111,7 @@ describe('the stand-in model on the OpenAI-compatible wire', () => {
       { role: 'tool', tool_call_id: 'call_1', content: [{ type: 'text', text: 'file text' }] },
     ] })
     expect(model.exchanges.map(exchange => exchange.turn)).toEqual([false, true])
+    expect(model.sideRequests).toBe(1)
     expect(model.exchanges[1]).toMatchObject({ reply: text('the answer'), toolResults: [{ id: 'call_1', isError: false, content: 'file text' }], lastMessage: 'file text' })
   })
 
@@ -121,6 +122,70 @@ describe('the stand-in model on the OpenAI-compatible wire', () => {
     expect(await response.json()).toEqual({ error: { message: 'the stand-in model has no reply left for this turn', type: 'server_error', param: null, code: null } })
     expect(model.unscripted).toBe(1)
     expect(model.exchanges).toMatchObject([{ outcome: 'overrun', turn: true, lastMessage: 'loop again', reply: undefined }])
+  })
+})
+
+describe('the stand-in model\'s script and record', () => {
+  it('answers a body that is not JSON 400, records it as malformed, and takes neither the script nor a side answer', async () => {
+    const model = await start()
+    model.script([text('kept')])
+    const response = await fetch(`${model.openAIBaseURL}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"model": "stand-in", "tools": [' })
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: { message: 'the request body is not JSON', type: 'invalid_request_error', param: null, code: null } })
+    const empty = await fetch(`${model.openAIBaseURL}/chat/completions`, { method: 'POST' })
+    expect(empty.status).toBe(400)
+    expect(model.exchanges.map(exchange => exchange.outcome)).toEqual(['malformed', 'malformed'])
+    expect([model.sideRequests, model.pending, model.unscripted]).toEqual([0, 1, 0])
+  })
+
+  it('answers a body over the limit 413 as malformed', async () => {
+    const model = await start({ maxBodyBytes: 64 })
+    const response = await complete(model, { tools: TOOLS, messages: [{ role: 'user', content: 'x'.repeat(200) }] })
+    expect(response.status).toBe(413)
+    expect(await response.json()).toMatchObject({ error: { message: 'the request body is larger than 64 bytes', type: 'invalid_request_error' } })
+    expect(model.exchanges).toMatchObject([{ outcome: 'malformed', turn: false }])
+  })
+
+  it('counts side requests, streamed or not, so a turn that lost its tools does not pass unseen', async () => {
+    const model = await start()
+    model.script([text('the turn\'s answer')])
+    const plain = await (await complete(model, {})).json() as { choices: { message: { content: string } }[] }
+    expect(plain.choices[0]?.message.content).toBe(SIDE_TEXT)
+    const streamed = await dataLines(await complete(model, { stream: true, tools: [] }))
+    expect(streamed.at(-1)).toBe('[DONE]')
+    expect(model.sideRequests).toBe(2)
+    // The script is untouched: a scenario that expected a turn sees one reply pending.
+    expect(model.pending).toBe(1)
+  })
+
+  it('shows a script left over in pending, and reset() clears the script, the record and the counts', async () => {
+    const model = await start()
+    model.script([text('one'), text('two'), text('three')])
+    await complete(model, { tools: TOOLS })
+    await complete(model, {})
+    expect([model.pending, model.sideRequests, model.exchanges.length]).toEqual([2, 1, 2])
+    const record = model.exchanges
+    model.reset()
+    expect([model.pending, model.sideRequests, model.unscripted, model.exchanges.length]).toEqual([0, 0, 0, 0])
+    expect(record).toHaveLength(0)
+    expect((await complete(model, { tools: TOOLS })).status).toBe(500)
+    expect(model.unscripted).toBe(1)
+  })
+
+  it('given models, refuses a request naming another 404 in the wire\'s shape; without them, any model is answered', async () => {
+    const model = await start({ models: ['local-model'] })
+    model.script([text('kept')])
+    const other = await complete(model, { model: 'gpt-typo', tools: TOOLS })
+    expect(other.status).toBe(404)
+    expect(await other.json()).toEqual({ error: { message: 'the model "gpt-typo" does not exist', type: 'invalid_request_error', param: 'model', code: 'model_not_found' } })
+    const messages = await fetch(`${model.baseURL}/v1/messages`, { method: 'POST', body: JSON.stringify({ model: 'deepseek-chat', tools: [{ name: 'read' }] }) })
+    expect(messages.status).toBe(404)
+    expect(await messages.json()).toMatchObject({ type: 'error', error: { type: 'not_found_error' } })
+    expect((await complete(model, { model: 'local-model', tools: TOOLS })).status).toBe(200)
+    expect(model.exchanges.map(exchange => exchange.outcome)).toEqual(['unknown-model', 'unknown-model', 'answered'])
+    const open = await start()
+    open.script([text('any')])
+    expect((await complete(open, { model: 'deepseek-chat', tools: TOOLS })).status).toBe(200)
   })
 })
 
@@ -185,6 +250,16 @@ describe('the stand-in model\'s address', () => {
     expect(model.port).toBe(port)
     expect(model.baseURL).toBe(`http://127.0.0.1:${String(port)}`)
     expect(model.openAIBaseURL).toBe(`http://127.0.0.1:${String(port)}/v1`)
+  })
+
+  it('binds the IPv6 loopback address when asked, and a second close resolves as the first', async () => {
+    const model = await startStandInModel({ host: '::1' })
+    expect(model.baseURL).toBe(`http://[::1]:${String(model.port)}`)
+    const listing = await fetch(`${model.openAIBaseURL}/models`)
+    expect(listing.status).toBe(200)
+    await model.close()
+    await model.close()
+    await expect(fetch(`${model.openAIBaseURL}/models`)).rejects.toThrow()
   })
 
   it('binds only a loopback address', async () => {

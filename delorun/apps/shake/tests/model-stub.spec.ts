@@ -96,14 +96,16 @@ describe('the model stub server', () => {
     expect(stub.exchanges[0]!.endedAt).toBeDefined()
   })
 
-  it('answers other paths with a 404 and treats an unreadable body as a side request', async () => {
+  it('answers other paths with a 404 and an unreadable body with a 400', async () => {
     const stub = await startModelStub()
     stubs.push(stub)
     // The stand-in serves /v1/models since #307 (model.spec.ts); a route it does not serve is still a 404.
     expect((await fetch(`${stub.baseURL}/v1/embeddings`)).status).toBe(404)
     const response = await fetch(`${stub.baseURL}/v1/messages`, { method: 'POST', body: 'not json' })
-    expect(await response.text()).toContain(SIDE_TEXT)
-    // Every request is recorded, the 404 too.
-    expect(stub.exchanges.map(exchange => [exchange.outcome, exchange.turn])).toEqual([['not-found', false], ['answered', false]])
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ type: 'error', error: { type: 'invalid_request_error', message: 'the request body is not JSON' } })
+    // Every request is recorded, the 404 too; an unreadable body is malformed, never a side request.
+    expect(stub.exchanges.map(exchange => [exchange.outcome, exchange.turn])).toEqual([['not-found', false], ['malformed', false]])
+    expect(stub.sideRequests).toBe(0)
   })
 })

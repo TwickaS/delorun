@@ -9,8 +9,11 @@
  *   `message_stop`. The turn suite of the benchmarks measures the Host through it.
  *
  * A request that carries tool definitions belongs to the turn and takes the script's next reply; any other request, such
- * as the title of a new chat, is a side request and gets {@link SIDE_TEXT}. A turn request past the script is answered 500
- * in the wire's error shape and recorded as an `overrun`, so a turn that loops fails its scenario instead of hanging.
+ * as the title of a new chat, is a side request and gets {@link SIDE_TEXT}; the stand-in counts them, so a scenario
+ * asserts how many it expects. A turn request past the script is answered 500 in the wire's error shape and recorded as
+ * an `overrun`, so a turn that loops fails its scenario instead of hanging; `pending` shows a script left over, and
+ * `reset()` clears the script and the record between scenarios. A body that is not JSON or is too large is answered 400
+ * or 413 and recorded as `malformed`, never as a side request.
  *
  * Every request is recorded ({@link Exchange}): its wire, path, model, the tools it offered, the tool results it carried,
  * its last message, whether it carried a credential header (never the header's value), and when it arrived, sent its
@@ -33,6 +36,9 @@ export const STAND_IN_MODEL = 'stand-in'
 /** How much of a request's last message an exchange keeps. */
 const LAST_MESSAGE_CHARS = 2000
 
+/** The largest request body the stand-in reads by default: far above a long chat's history, far below the machine's memory. */
+export const MAX_BODY_BYTES = 32 * 1024 * 1024
+
 /** One scripted reply of a turn request. */
 export type ScriptedReply =
   | { readonly kind: 'tool', readonly id: string, readonly name: string, readonly input: string }
@@ -42,10 +48,11 @@ export type ScriptedReply =
 export type Wire = 'chat-completions' | 'messages' | 'models'
 
 /**
- * What became of a request: answered from the script or as a side request, refused for its key, past the script, or
- * not a route the stand-in serves.
+ * What became of a request: answered from the script or as a side request; refused for its key; past the script; a
+ * body that is not JSON or is too large (`malformed`, 400 or 413); a model the stand-in does not list; or not a route it
+ * serves.
  */
-export type Outcome = 'answered' | 'refused' | 'overrun' | 'not-found'
+export type Outcome = 'answered' | 'refused' | 'overrun' | 'malformed' | 'unknown-model' | 'not-found'
 
 /** One tool result a request carried back to the model. */
 export interface ToolResult {
@@ -117,8 +124,14 @@ export interface StandInOptions {
   readonly host?: '127.0.0.1' | '::1'
   /** The only key accepted, as a bearer token or `x-api-key`; without one, every request is accepted, with a key or without. */
   readonly key?: string
-  /** The models `GET /v1/models` lists; {@link STAND_IN_MODEL} by default. */
+  /**
+   * The models `GET /v1/models` lists and a request may name; a request naming another is refused 404 in the wire's
+   * shape. Without it the listing names {@link STAND_IN_MODEL} and a request may name any model, as the turn suite's
+   * DeepSeek adapter does.
+   */
   readonly models?: readonly string[]
+  /** The largest request body read, {@link MAX_BODY_BYTES} by default; a larger one is answered 413. */
+  readonly maxBodyBytes?: number
 }
 
 /** A running stand-in. */
@@ -138,6 +151,15 @@ export interface StandInModel {
   script(replies: readonly ScriptedReply[]): void
   /** The turn requests that found no reply left: each was answered 500 and recorded as an `overrun`. */
   readonly unscripted: number
+  /** The scripted replies no turn request has taken yet: a scenario that ends with any left under-ran its script. */
+  readonly pending: number
+  /**
+   * The requests answered as side requests: well-formed, offering no tools, answered {@link SIDE_TEXT}. A scenario
+   * asserts the number it expects, so that a turn which lost its tools is not answered with a plausible title unseen.
+   */
+  readonly sideRequests: number
+  /** Forget the script, the record and the counts, so that nothing of one scenario reaches the next. */
+  reset(): void
   /**
    * Stop the server and close open connections.
    * @returns when it stopped.
@@ -381,30 +403,40 @@ function wireOf(method: string, path: string): Wire | undefined {
  * @param wire - the wire; the OpenAI shape for a listing or an unknown route.
  * @param status - the HTTP status.
  * @param message - the message.
+ * @param code - the OpenAI shape's code, where the status's default does not fit.
  * @returns the JSON text.
  */
-function errorBody(wire: Wire | undefined, status: number, message: string): string {
+function errorBody(wire: Wire | undefined, status: number, message: string, code: string | null = null): string {
   if (wire === 'messages') {
-    const type = status === 401 ? 'authentication_error' : status === 404 ? 'not_found_error' : 'api_error'
+    const type = status === 401 ? 'authentication_error' : status === 404 ? 'not_found_error' : status < 500 ? 'invalid_request_error' : 'api_error'
     return JSON.stringify({ type: 'error', error: { type, message } })
   }
-  const [type, code] = status === 401 ? ['invalid_request_error', 'invalid_api_key'] : status === 404 ? ['invalid_request_error', 'not_found'] : ['server_error', null]
-  return JSON.stringify({ error: { message, type, param: null, code } })
+  const [type, fallback] = status === 401 ? ['invalid_request_error', 'invalid_api_key'] : status === 404 ? ['invalid_request_error', 'not_found'] : status < 500 ? ['invalid_request_error', null] : ['server_error', null]
+  return JSON.stringify({ error: { message, type, param: code === 'model_not_found' ? 'model' : null, code: code ?? fallback } })
 }
 
+/** A request body as read: its JSON, or why it cannot be read and the status that says so. */
+type Body = { readonly kind: 'json', readonly value: unknown } | { readonly kind: 'malformed', readonly status: 400 | 413, readonly reason: string }
+
 /**
- * Read a request's body as JSON.
+ * Read a request's body as JSON, keeping at most a limit of bytes.
  * @param request - the request.
- * @returns the parsed body, or `undefined` when it is empty or not JSON.
+ * @param limit - the largest body read; the rest of a larger one is drained and dropped.
+ * @returns the parsed body, or why it is malformed: empty, not JSON, or larger than the limit.
  */
-async function readBody(request: IncomingMessage): Promise<unknown> {
+async function readBody(request: IncomingMessage, limit: number): Promise<Body> {
   const chunks: Buffer[] = []
-  for await (const chunk of request) chunks.push(chunk as Buffer)
+  let size = 0
+  for await (const chunk of request) {
+    size += (chunk as Buffer).length
+    if (size <= limit) chunks.push(chunk as Buffer)
+  }
+  if (size > limit) return { kind: 'malformed', status: 413, reason: `the request body is larger than ${String(limit)} bytes` }
   try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    const value: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    return { kind: 'json', value }
   } catch (_notJson) {
-    // A body it cannot read is answered as a side request; the Host never sends one.
-    return undefined
+    return { kind: 'malformed', status: 400, reason: 'the request body is not JSON' }
   }
 }
 
@@ -420,13 +452,15 @@ export async function startStandInModel(options: StandInOptions = {}): Promise<S
   const queue: ScriptedReply[] = []
   const exchanges: Exchange[] = []
   let unscripted = 0
+  let sideRequests = 0
 
   const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     const arrivedAt = Date.now()
     const method = request.method ?? ''
     const path = (request.url ?? '').split('?')[0] ?? ''
     const wire = wireOf(method, path)
-    const body = wire === 'chat-completions' || wire === 'messages' ? await readBody(request) : undefined
+    const read = wire === 'chat-completions' || wire === 'messages' ? await readBody(request, options.maxBodyBytes ?? MAX_BODY_BYTES) : undefined
+    const body = read?.kind === 'json' ? read.value : undefined
     const requestedModel = isRecord(body) && typeof body.model === 'string' ? body.model : undefined
     const turn = wire !== 'models' && isTurnRequest(body)
     const credential = credentialOf(request)
@@ -440,9 +474,9 @@ export async function startStandInModel(options: StandInOptions = {}): Promise<S
       exchanges.push(exchange)
       return exchange
     }
-    const refuse = (outcome: Outcome, status: number, message: string): void => {
+    const refuse = (outcome: Outcome, status: number, message: string, code?: string): void => {
       const exchange = record(outcome, undefined)
-      response.writeHead(status, { 'content-type': 'application/json' }).end(errorBody(wire, status, message))
+      response.writeHead(status, { 'content-type': 'application/json' }).end(errorBody(wire, status, message, code))
       exchange.endedAt = Date.now()
     }
 
@@ -461,7 +495,16 @@ export async function startStandInModel(options: StandInOptions = {}): Promise<S
       exchange.endedAt = Date.now()
       return
     }
+    if (read?.kind === 'malformed') {
+      refuse('malformed', read.status, read.reason)
+      return
+    }
+    if (options.models !== undefined && requestedModel !== undefined && !models.includes(requestedModel)) {
+      refuse('unknown-model', 404, `the model ${JSON.stringify(requestedModel)} does not exist`, 'model_not_found')
+      return
+    }
     const reply = turn ? queue.shift() : text(SIDE_TEXT)
+    if (!turn) sideRequests++
     if (reply === undefined) {
       unscripted++
       refuse('overrun', 500, 'the stand-in model has no reply left for this turn')
@@ -509,6 +552,15 @@ export async function startStandInModel(options: StandInOptions = {}): Promise<S
     exchanges,
     script(replies) { queue.push(...replies) },
     get unscripted() { return unscripted },
+    get pending() { return queue.length },
+    get sideRequests() { return sideRequests },
+    reset() {
+      queue.length = 0
+      exchanges.length = 0
+      unscripted = 0
+      sideRequests = 0
+    },
+    // A second close finds the server stopped and resolves as the first did.
     close: () => new Promise<void>((resolve) => {
       server.close(() => { resolve() })
       server.closeAllConnections()
