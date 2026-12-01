@@ -143,7 +143,7 @@ export interface CheckOutcome {
 /** Runs one change's check on a tree: the clone is at `to` with the change's diff applied. */
 export type CheckRunner = (clone: string, spec: string) => CheckOutcome
 
-const IDENTITY = ['-c', 'user.name=Delorun carry', '-c', 'user.email=carry@delorun.invalid'] as const
+export const IDENTITY = ['-c', 'user.name=Delorun carry', '-c', 'user.email=carry@delorun.invalid'] as const
 const MERGE = ['-c', 'merge.renames=true', '-c', 'merge.directoryRenames=true', '-c', 'rerere.enabled=false'] as const
 
 /**
@@ -153,7 +153,7 @@ const MERGE = ['-c', 'merge.renames=true', '-c', 'merge.directoryRenames=true', 
  * @param input - text for git's standard input.
  * @returns the exit status and the combined output.
  */
-function run(cwd: string, args: readonly string[], input?: string): { readonly status: number, readonly output: string } {
+export function run(cwd: string, args: readonly string[], input?: string): { readonly status: number, readonly output: string } {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8', input, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 })
   return { status: result.status ?? 1, output: `${result.stdout}${result.stderr}` }
 }
@@ -166,7 +166,7 @@ function run(cwd: string, args: readonly string[], input?: string): { readonly s
  * @returns the standard output, trimmed.
  * @throws {Error} when git fails.
  */
-function git(cwd: string, args: readonly string[], input?: string): string {
+export function git(cwd: string, args: readonly string[], input?: string): string {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8', input, maxBuffer: 64 * 1024 * 1024, timeout: 600_000 })
   if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed in ${cwd}: ${result.stderr}`)
   return result.stdout.trim()
@@ -277,7 +277,7 @@ function commitPatch(lab: string, point: string, patch: string, message: string)
  * @param message - the commit message.
  * @returns the new commit, or git's conflict lines.
  */
-function pick(lab: string, commit: string, point: string, message: string): { readonly commit: string } | { readonly conflicts: string[] } {
+export function pick(lab: string, commit: string, point: string, message: string): { readonly commit: string } | { readonly conflicts: string[] } {
   git(lab, ['checkout', '--quiet', '--force', '--detach', point])
   git(lab, ['clean', '-fdxq'])
   const result = run(lab, [...MERGE, ...IDENTITY, 'cherry-pick', '--no-commit', commit])
