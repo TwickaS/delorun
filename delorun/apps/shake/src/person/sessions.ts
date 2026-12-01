@@ -16,6 +16,8 @@ import { type Ask, describeAsk } from './person.ts'
 /** One `approval/asked` record. */
 export interface LoggedApproval {
   readonly log: string
+  /** When it was written, in milliseconds since the epoch, as the session stamps its events. */
+  readonly time: number
   readonly toolName: string
   readonly reason: string
 }
@@ -75,6 +77,7 @@ export function loggedApprovals(log: string): LoggedApproval[] {
     if (typeof data !== 'object' || data === null) continue
     out.push({
       log,
+      time: 'time' in record && typeof record.time === 'number' ? record.time : 0,
       toolName: 'toolName' in data && typeof data.toolName === 'string' ? data.toolName : '?',
       reason: 'reason' in data && typeof data.reason === 'string' ? data.reason : '',
     })
@@ -82,16 +85,21 @@ export function loggedApprovals(log: string): LoggedApproval[] {
   return out
 }
 
-/** How many `approval/asked` records each log held before a scenario, which the cross-check then leaves out. */
-export type LogBaseline = ReadonlyMap<string, number>
+/**
+ * When a scenario started: the cross-check leaves out records written before it (a template home's own). It is a time,
+ * not a count per log, so a log that is rotated or compressed under a new name during the scenario is not read twice.
+ */
+export interface LogBaseline {
+  readonly since: number
+}
 
 /**
- * The records a home's logs hold now, so records written before the scenario (a template home's own) are not its asks.
- * @param home - the Delorun home, which holds `sessions/`.
- * @returns each log's count of `approval/asked` records.
+ * The baseline of a scenario that starts now.
+ * @param now - the time; the clock by default.
+ * @returns the baseline.
  */
-export function logBaseline(home: string): LogBaseline {
-  return new Map(sessionLogs(home).map(log => [log, loggedApprovals(log).length]))
+export function logBaseline(now = Date.now()): LogBaseline {
+  return { since: now }
 }
 
 /**
@@ -101,10 +109,10 @@ export function logBaseline(home: string): LogBaseline {
  * the service writes before any answer, so the logs were not where this reads them.
  * @param home - the Delorun home, which holds `sessions/`.
  * @param asks - the person's asks.
- * @param baseline - the records each log held before the scenario; none by default.
+ * @param baseline - when the scenario started; every record by default.
  * @returns one line for each record or approval left over, empty when they pair.
  */
-export function uncountedApprovals(home: string, asks: readonly Ask[], baseline: LogBaseline = new Map()): string[] {
+export function uncountedApprovals(home: string, asks: readonly Ask[], baseline: LogBaseline = { since: 0 }): string[] {
   const counted = new Map<string, number>()
   for (const ask of asks) {
     if (ask.kind !== 'approval') continue
@@ -113,7 +121,7 @@ export function uncountedApprovals(home: string, asks: readonly Ask[], baseline:
   }
   const left: string[] = []
   for (const log of sessionLogs(home)) {
-    for (const record of loggedApprovals(log).slice(baseline.get(log) ?? 0)) {
+    for (const record of loggedApprovals(log).filter(written => written.time >= baseline.since)) {
       const remaining = counted.get(record.toolName) ?? 0
       if (remaining > 0) counted.set(record.toolName, remaining - 1)
       else left.push(`${describeAsk({ kind: 'approval', text: `${record.toolName}: ${record.reason}` })} in ${record.log}, which the person never saw`)

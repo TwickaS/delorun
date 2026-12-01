@@ -37,15 +37,17 @@ export function pendingQuestion(output: string): string | undefined {
  * @param output - the output since the last answer.
  * @returns the question, or undefined when the output does not end with one.
  */
-function pendingPrompt(output: string): { readonly text: string; readonly clack: boolean } | undefined {
+function pendingPrompt(output: string): { readonly text: string; readonly redraw: boolean } | undefined {
   const text = output.replace(CONTROL, '')
   const lines = text.split('\n')
   const last = lines.at(-1) ?? ''
-  if (/\[y\/N\] ?$/u.test(last) || /: $/u.test(last)) return { text: last.trim(), clack: false }
+  if (/\[y\/N\] ?$/u.test(last) || /: $/u.test(last)) return { text: last.trim(), redraw: false }
   // clack draws an active prompt as `◆  <message>` (`▲` after a refused value) and redraws it as `◇` once submitted or
   // `■` once cancelled, so a question is pending only when an active mark comes after the last closing one.
   const active = Math.max(text.lastIndexOf('◆'), text.lastIndexOf('▲'))
-  if (active !== -1 && active > Math.max(text.lastIndexOf('◇'), text.lastIndexOf('■'))) return { text: text.slice(active + 1).split('\n')[0]!.trim(), clack: true }
+  // `◆` may be a redraw while the prompt takes typed keys; `▲` is drawn only when the prompt refused the value, so it
+  // asks again even with the same words.
+  if (active !== -1 && active > Math.max(text.lastIndexOf('◇'), text.lastIndexOf('■'))) return { text: text.slice(active + 1).split('\n')[0]!.trim(), redraw: text[active] === '◆' }
   return undefined
 }
 
@@ -119,9 +121,9 @@ export async function runOnTerminal(person: Person, command: readonly string[], 
     settle = setTimeout(() => {
       if (closing !== undefined && /[◇■]/u.test(unread)) closing = undefined
       const prompt = pendingPrompt(unread)
-      if (prompt === undefined || (prompt.clack && prompt.text === closing)) return
+      if (prompt === undefined || (prompt.redraw && prompt.text === closing)) return
       unread = ''
-      closing = prompt.clack ? prompt.text : undefined
+      closing = prompt.text
       child.stdin.write(keysOf(person.ask({ kind: 'terminal', text: prompt.text })))
     }, SETTLE_MS)
   }

@@ -88,7 +88,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
       return { close: async () => { events.push('person stops'); watching = undefined } }
     },
     terminal: async () => { throw new Error('no terminal in specs') },
-    logBaseline: () => new Map(),
+    logBaseline: () => ({ since: 0 }),
     uncounted: () => options.logged ?? [],
   }
   const approval = (toolName: string): string => {
