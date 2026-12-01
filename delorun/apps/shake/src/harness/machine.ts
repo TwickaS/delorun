@@ -4,7 +4,7 @@
  * support of the directory the roots live in, and the load averages before and after the run. No host name, user
  * name or path is read.
  *
- * @module @delorun/benchmarks/harness/machine
+ * @module @delorun/shake/harness/machine
  */
 import { execFileSync } from 'node:child_process'
 import { constants, copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

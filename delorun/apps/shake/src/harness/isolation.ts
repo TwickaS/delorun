@@ -6,13 +6,13 @@
  * ownership checks and its sandbox behave as they do outside. No privilege is needed beyond unprivileged user
  * namespaces; where they are missing the harness refuses to measure.
  *
- * @module @delorun/benchmarks/harness/isolation
+ * @module @delorun/shake/harness/isolation
  */
 import { spawn } from 'node:child_process'
 import { networkInterfaces } from 'node:os'
 
 /** The variable the re-run carries, so the run inside the namespace does not re-run itself again. */
-export const ISOLATED_ENV = 'DELORUN_BENCHMARK_NETNS'
+export const ISOLATED_ENV = 'DELORUN_ISOLATED_NETNS'
 
 /** A refusal to measure without the isolated network. */
 export class IsolationRefusal extends Error {
@@ -47,7 +47,7 @@ export function nonLoopbackInterfaces(interfaces: ReturnType<typeof networkInter
  * @throws {IsolationRefusal} when another interface is present.
  */
 export function assertIsolated(env: NodeJS.ProcessEnv = process.env, interfaces: ReturnType<typeof networkInterfaces> = networkInterfaces()): void {
-  if (env[ISOLATED_ENV] !== '1') throw new IsolationRefusal('the measured run must start inside the isolated network; run it through the benchmark command')
+  if (env[ISOLATED_ENV] !== '1') throw new IsolationRefusal('the run must start inside the isolated network; run it through the shake or benchmark command')
   const others = nonLoopbackInterfaces(interfaces)
   if (others.length > 0) throw new IsolationRefusal(`the run sees network interfaces other than loopback (${others.join(', ')}); refusing to measure where a request could leave the machine`)
 }
@@ -63,7 +63,7 @@ export async function rerunIsolated(argv: readonly string[]): Promise<number> {
   const isolated = isolatedCommand(process.execPath, argv, { uid, gid })
   const child = spawn(isolated.command, [...isolated.args], { stdio: 'inherit', env: { ...process.env, [ISOLATED_ENV]: '1' } })
   return new Promise((resolve, reject) => {
-    child.once('error', (error) => { reject(new IsolationRefusal(`unshare could not start (${error.message}); the benchmark needs unprivileged user and network namespaces`)) })
+    child.once('error', (error) => { reject(new IsolationRefusal(`unshare could not start (${error.message}); the isolated run needs unprivileged user and network namespaces`)) })
     child.once('exit', (code, signal) => { resolve(code ?? (signal === null ? 1 : 128)) })
   })
 }

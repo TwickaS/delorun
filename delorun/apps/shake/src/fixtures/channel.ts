@@ -4,7 +4,7 @@
  * launcher built for that origin and that log (`build.ts`), and the signing of releases into channel directories with
  * `local-release.ts`. The keys, the root and the log live only as long as the run; nothing is published.
  *
- * @module @delorun/benchmarks/fixtures/channel
+ * @module @delorun/shake/fixtures/channel
  */
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

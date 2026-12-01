@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { Finished } from '../src/harness/processes.ts'
+import type { Finished } from '@delorun/shake/harness/processes'
 import { difference, readMarks, splitRecord, rollbackItems, UPDATE_ITEMS, UPDATE_SCENARIOS, UpdateTimeline, updateItems } from '../src/suites/update/index.ts'
 
 const made: string[] = []

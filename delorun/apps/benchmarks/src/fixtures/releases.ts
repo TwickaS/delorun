@@ -4,10 +4,10 @@
  *
  * @module @delorun/benchmarks/fixtures/releases
  */
-import type { BenchRoot } from '../harness/roots.ts'
+import type { BenchRoot } from '@delorun/shake/harness/roots'
 import type { SharedFixtures, SuiteContext } from '../harness/suite.ts'
 import { addChats, chatCorpus } from './data.ts'
-import { installHome } from './home.ts'
+import { installHome } from '@delorun/shake/fixtures/home'
 
 /** The release every installed home starts on. */
 export const INSTALLED_VERSION = '0.1.0'

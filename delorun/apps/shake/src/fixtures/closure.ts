@@ -9,7 +9,7 @@
  * Building the base closure is a release build, not a measurement: `benchmark:delorun -- --prepare` runs it outside the
  * isolated network, and the measured run refuses to start without it.
  *
- * @module @delorun/benchmarks/fixtures/closure
+ * @module @delorun/shake/fixtures/closure
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'

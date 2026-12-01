@@ -4,7 +4,7 @@
  * child runs in its own process group with a deadline; on the deadline, or when the harness ends it, the whole group
  * is killed.
  *
- * @module @delorun/benchmarks/harness/processes
+ * @module @delorun/shake/harness/processes
  */
 import { spawn, type ChildProcess } from 'node:child_process'
 

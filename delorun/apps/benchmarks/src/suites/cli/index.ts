@@ -10,9 +10,9 @@
  */
 import { join } from 'node:path'
 import { writePnpmShim } from '../plugins/index.ts'
-import { copyHome, delorun, delorunEnvironment, delorunRequest, PROFILE, runtimeDirectory, stopHome, type InstalledHome } from '../../fixtures/home.ts'
+import { copyHome, delorun, delorunEnvironment, delorunRequest, PROFILE, runtimeDirectory, stopHome, type InstalledHome } from '@delorun/shake/fixtures/home'
 import { INSTALLED_VERSION, installedChannel, templateHome } from '../../fixtures/releases.ts'
-import { expectSuccess, run, type Finished } from '../../harness/processes.ts'
+import { expectSuccess, run, type Finished } from '@delorun/shake/harness/processes'
 import { Samples, type ScenarioResult, type SuiteResult } from '../../harness/result.ts'
 import type { Suite, SuiteContext } from '../../harness/suite.ts'
 

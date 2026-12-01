@@ -14,8 +14,8 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { removeTree } from '../harness/roots.ts'
-import { PROFILE } from './home.ts'
+import { removeTree } from '@delorun/shake/harness/roots'
+import { PROFILE } from '@delorun/shake/fixtures/home'
 
 /** The parts of upstream's corpus modules the benchmark uses. */
 export interface CorpusModules {

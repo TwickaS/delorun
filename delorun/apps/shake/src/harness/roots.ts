@@ -5,7 +5,7 @@
  * harness refuses to run otherwise. Child processes get an environment built from nothing: no variable of the person's
  * shell reaches them.
  *
- * @module @delorun/benchmarks/harness/roots
+ * @module @delorun/shake/harness/roots
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
@@ -77,7 +77,7 @@ function within(path: string, directory: string): boolean {
 export function assertThrowaway(candidate: string, homes: readonly string[] = realHomes()): void {
   const path = canonical(candidate)
   for (const home of homes) {
-    if (within(home, path)) throw new RealHomeRefusal(`refusing to use ${path}: it is or contains the real home directory; the benchmark works only in a throwaway directory`)
+    if (within(home, path)) throw new RealHomeRefusal(`refusing to use ${path}: it is or contains the real home directory; the harness works only in a throwaway directory`)
     for (const data of ['.delorun', '.dsh']) {
       if (within(path, join(home, data))) throw new RealHomeRefusal(`refusing to use ${path}: it lies inside the real home's ${data}`)
     }

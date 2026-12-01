@@ -10,10 +10,9 @@
   },
   "dependencies": {
     "@deepseek-ai/dsh-benchmarks": "workspace:*",
-    "@delorun/contract-update-report": "workspace:*",
     "@delorun/logs": "workspace:*",
     "@delorun/release": "workspace:*",
-    "@delorun/update": "workspace:*",
+    "@delorun/shake": "workspace:*",
     "zod": "^4.4.3"
   },
   "devDependencies": {

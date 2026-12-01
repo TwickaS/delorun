@@ -5,7 +5,7 @@
  * Host already runs on the machine. Commands run through the launcher, which checks the installed runtime before each
  * start, as a person's `delorun` does.
  *
- * @module @delorun/benchmarks/fixtures/home
+ * @module @delorun/shake/fixtures/home
  */
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, chmodSync, copyFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync } from 'node:fs'

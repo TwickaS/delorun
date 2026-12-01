@@ -6,7 +6,7 @@
  * timed when it arrives, so a {@link TurnRecorder} reads what the person sees: the first text of the answer, each tool
  * call and result, and the turn's end.
  *
- * @module @delorun/benchmarks/suites/turn/studio-client
+ * @module @delorun/shake/studio-client
  */
 import { randomUUID } from 'node:crypto'
 

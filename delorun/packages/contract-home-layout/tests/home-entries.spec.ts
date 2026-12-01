@@ -70,10 +70,10 @@ const TRANSIENT: Readonly<Record<string, string>> = {
  * `<file relative to delorun/>: <segment expression>`, each with the directory it is. Each was read by hand.
  */
 const NOT_THE_HOME: Readonly<Record<string, string>> = {
-  'apps/benchmarks/src/fixtures/home.ts: entry': 'the OS home of a throwaway benchmark root: its entries other than the Delorun home, which the copy reads',
-  'apps/benchmarks/src/fixtures/home.ts: \'.delorun\'': 'the OS home of a throwaway benchmark root: the Delorun home itself',
-  'apps/benchmarks/src/harness/roots.ts: data': 'the person\'s OS home: its .delorun and .dsh, which the benchmark refuses to use and never writes',
-  'apps/benchmarks/src/harness/roots.ts: \'.delorun\'': 'the OS home of a throwaway benchmark root: the Delorun home itself',
+  'apps/shake/src/fixtures/home.ts: entry': 'the OS home of a throwaway shake or benchmark root: its entries other than the Delorun home, which the copy reads',
+  'apps/shake/src/fixtures/home.ts: \'.delorun\'': 'the OS home of a throwaway shake or benchmark root: the Delorun home itself',
+  'apps/shake/src/harness/roots.ts: data': 'the person\'s OS home: its .delorun and .dsh, which the harness refuses to use and never writes',
+  'apps/shake/src/harness/roots.ts: \'.delorun\'': 'the OS home of a throwaway shake or benchmark root: the Delorun home itself',
   'apps/benchmarks/src/suites/studio/index.ts: \'workspaces\'': 'the OS home of a throwaway benchmark root: the folders its workspaces point at',
   'apps/benchmarks/src/suites/turn/index.ts: PROJECT_DIRECTORY': 'the OS home of a throwaway benchmark root: the project folder a measured turn reads and writes',
   'apps/cli/src/import-home/index.ts: UPSTREAM_HOME_DIR_NAME': 'the person\'s OS home: the stock DeepSeek Harness home ~/.dsh, which the import reads',

@@ -9,7 +9,7 @@
  * arrived, when its first text delta and its last byte left, and the tool results it carried, so the suite reads the
  * Host's time between a tool call leaving the model and the next request arriving without asking the Host.
  *
- * @module @delorun/benchmarks/suites/turn/model-stub
+ * @module @delorun/shake/standins/model
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'

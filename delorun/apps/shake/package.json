@@ -1,0 +1,22 @@
+{
+  "name": "@delorun/shake",
+  "description": "Delorun's shake test: a release built from the tree, installed into throwaway homes inside a loopback-only network namespace, with stand-ins for the model and the other programs Delorun meets; its install harness is shared with the wait-time benchmarks",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./harness/*": "./src/harness/*.ts",
+    "./fixtures/*": "./src/fixtures/*.ts",
+    "./standins/*": "./src/standins/*.ts",
+    "./studio-client": "./src/studio-client.ts"
+  },
+  "dependencies": {
+    "@delorun/contract-update-report": "workspace:*",
+    "@delorun/release": "workspace:*",
+    "@delorun/update": "workspace:*"
+  },
+  "delorun": {
+    "state": "shipped"
+  }
+}
