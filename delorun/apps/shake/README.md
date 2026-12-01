@@ -18,7 +18,9 @@ Installing from a signed channel folder (`--channel`, `--launcher`) comes with #
 
 ## Scenarios
 
-A scenario is a module in `scenarios/` and a line in `scenarios/index.ts`. It declares its id, its title, its sets, the exact number of times it waits on the person's decision, and the model's replies, and its `run` gets the installed home, `delorun`, `restart()` (`delorun stop`, `delorun start` and a new sign-in), the signed-in studio, `page()` (a headless Chromium page signed in to the studio), the model, `step()` to name the step a failure reports, and `pending()` to record a step a later stage builds. Every pending mark is listed in `src/pending.ts`, and the issue that builds a step deletes its mark there. Scenarios assert with `node:assert/strict`. Counting the person's decisions against the declared number comes with #309.
+A scenario is a module in `scenarios/` and a line in `scenarios/index.ts`. It declares its id, its title, its sets, the exact number of times it waits on the person's decision, and the model's replies, and its `run` gets the installed home, `delorun`, `restart()` (`delorun stop`, `delorun start` and a new sign-in), the signed-in studio, `page()` (a headless Chromium page signed in to the studio), the model, `step()` to name the step a failure reports, `pending()` to record a step a later stage builds, `person`, and `terminal()` to run `delorun` on a terminal as a person types it. Every pending mark is listed in `src/pending.ts`, and the issue that builds a step deletes its mark there. Scenarios assert with `node:assert/strict`.
+
+The person is the only thing that answers when Delorun waits on a decision. A scenario declares each ask it meets with `person.expect(kind, match)` and its answer (`allow()`, `deny()` or `answer(value)`). The first unexpected ask stops the scenario with its kind and text. At the end, the run fails unless the count equals the declared number, every expectation was met, and the count agrees with the `approval/asked` records in the home's session logs. The report gives both numbers. The person's own messages and the onboarding form are not counted.
 
 - `restart-keeps-chats` (pr, nightly): two chats with answers survive `delorun stop` and `delorun start`, are listed with their history, and one continues.
 
@@ -29,6 +31,12 @@ A scenario is a module in `scenarios/` and a line in `scenarios/index.ts`. It de
 - `src/standins/` holds the stand-ins: `model.ts`, a loopback model that answers from a script on the DeepSeek Messages wire.
 - `src/studio-client.ts` drives the studio's Web API: signing in with the start link, opening a chat and recording a turn. `src/studio.ts` is the studio as a scenario uses it: chats created, sent to, listed and read back.
 - `src/run.ts` is the command; `src/options.ts` its command line, `src/scenario.ts` the scenario format, `src/report.ts` the report, `src/pending.ts` the pending marks and `src/interrupt.ts` how SIGINT and SIGTERM stop a run.
-- `tests/` holds the specs of the harness, the stand-in model, the studio client and the command.
+- `src/person/` holds the person (`person.ts`) and the channels its asks arrive through:
+  - `events.ts`: the studio's `$events` stream, which carries the approval service's requests and the model's questions;
+  - `cards.ts`: the cards the studio polls: a device's pairing request or request to unlock, and an MCP server's start waiting for consent. The person reads them once more when the scenario ends, but a card created after that last read is not seen, and cards have no log to check the count against;
+  - `person.confirm`: confirmations a scenario sends to studio routes. Nothing stops a scenario sending a confirmation without it, so a reviewer checks that each one goes through it;
+  - `terminal.ts`: CLI questions on a pseudo-terminal.
+  `watch.ts` signs the person in to a running studio. `sessions.ts` cross-checks the count against the session logs, leaving out records the home held before the scenario. `seams.ts` finds by rule every place in the tree that asks the person, and its spec fails on one its table does not list.
+- `tests/` holds the specs of the harness, the stand-in model, the studio client, the command and the person.
 
 Each module is imported by its path, such as `@delorun/shake/harness/roots`. The package depends on `@delorun/release` for the closure and signing tools, so `@delorun/cli`, which the release's runtime closure contains, never depends on it.

@@ -20,7 +20,9 @@
 
 ## 场景
 
-一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录）、已登录的 studio、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`，以及用于记录由后续阶段构建的步骤的 `pending()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。按声明次数统计用户决定随 #309 提供。
+一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录）、已登录的 studio、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`、用于记录由后续阶段构建的步骤的 `pending()`、`person`，以及像用户输入那样在终端上运行 `delorun` 的 `terminal()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。
+
+person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expect(kind, match)` 声明它遇到的每次询问及其回答（`allow()`、`deny()` 或 `answer(value)`）。第一次意外询问会使场景停下，并给出其种类和文本。结束时，除非计数等于声明的次数、每个预期都已满足、且计数与 home 会话日志中的 `approval/asked` 记录一致，否则运行失败。报告给出这两个数字。person 自己的消息和引导表单不计数。
 
 - `restart-keeps-chats`（pr、nightly）：两个已有回答的 chat 在 `delorun stop` 和 `delorun start` 之后依然保留，带着历史被列出，其中一个可以继续。
 
@@ -31,6 +33,12 @@
 - `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本以 DeepSeek Messages 协议作答的模型。
 - `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回。
 - `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
-- `tests/` 存放 harness、替身模型、studio 客户端和命令的规格。
+- `src/person/` 存放 person（`person.ts`）以及其询问到达的渠道：
+  - `events.ts`：studio 的 `$events` 流，承载审批服务的请求和模型的提问；
+  - `cards.ts`：studio 轮询的卡片：设备的配对请求或解锁请求，以及等待同意的 MCP 服务器启动。场景结束时 person 会再读一次，但在这最后一次读取之后创建的卡片不会被看到，而且卡片没有可用于核对计数的日志；
+  - `person.confirm`：场景发往 studio 路由的确认。没有任何机制阻止场景绕过它直接发送确认，因此由评审者检查每个确认都经过它；
+  - `terminal.ts`：伪终端上的 CLI 问题。
+  `watch.ts` 让 person 登录到运行中的 studio。`sessions.ts` 用会话日志核对计数，不计场景开始前 home 已有的记录。`seams.ts` 按规则找出源码树中每个询问 person 的位置，若其表格漏列一处，其规格即失败。
+- `tests/` 存放 harness、替身模型、studio 客户端、命令和 person 的规格。
 
 每个模块按路径导入，例如 `@delorun/shake/harness/roots`。本包依赖 `@delorun/release` 提供的闭包和签名工具，因此发布版运行时闭包所包含的 `@delorun/cli` 永远不依赖本包。

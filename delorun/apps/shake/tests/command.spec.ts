@@ -13,7 +13,7 @@ const outcome = (id: string, passed: boolean): ScenarioOutcome => ({
   outcome: passed ? 'passed' : 'failed',
   ...passed ? {} : { failure: { step: 'restart', message: 'boom' } },
   pending: [],
-  prompts: { declared: 0 },
+  prompts: { declared: 0, met: 0 },
   model: { turnRequests: 1, unscripted: 0 },
   milliseconds: 1500,
 })

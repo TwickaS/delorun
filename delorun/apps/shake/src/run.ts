@@ -23,7 +23,7 @@ import type { CleanupScope } from '@delorun/release/tests/local/support'
 import { SCENARIOS } from '../scenarios/index.ts'
 import { createChannel } from './fixtures/channel.ts'
 import { BENCH_PLATFORM, buildBase, cachedBase, closureCache, closureFrom, derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
-import { copyHome, delorun, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
+import { copyHome, delorun, delorunRequest, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
 import { assertIsolated, ISOLATED_ENV, rerunIsolated } from './harness/isolation.ts'
 import { expectSuccess, type Finished } from './harness/processes.ts'
 import { canonical, childEnvironment, createRoot, realHomes, type BenchRoot } from './harness/roots.ts'
@@ -31,6 +31,10 @@ import { createInterrupt, Interrupted, INTERRUPT_SIGNALS, interruptOnSignals, ty
 import { parseShakeArgs, selectScenarios, ShakeUsageError, USAGE, type ShakeCommandLine } from './options.ts'
 import { PENDING_MARKS, type PendingMark } from './pending.ts'
 import { exitCode, REPORT_SCHEMA, summaryLines, type ScenarioOutcome, type ShakeReport } from './report.ts'
+import { createPerson, type Ask, type Person } from './person/person.ts'
+import { logBaseline, uncountedApprovals, type LogBaseline } from './person/sessions.ts'
+import { runOnTerminal, type TerminalRun } from './person/terminal.ts'
+import { failed, watchStudio, type PersonWatch } from './person/watch.ts'
 import type { Scenario, ScenarioContext } from './scenario.ts'
 import { startModelStub, type ModelStub } from './standins/model.ts'
 import { connectStudio, type ShakeStudioHandle } from './studio.ts'
@@ -64,6 +68,14 @@ export interface ShakeDriver {
   stop(home: InstalledHome): Promise<void>
   /** Open a headless browser page at a link. */
   openPage(root: BenchRoot, link: string): Promise<{ readonly page: Page, close(): Promise<void> }>
+  /** Sign the person in with a link of its own and answer the studio's asks until closed. */
+  watch(person: Person, link: string): Promise<PersonWatch>
+  /** Run `delorun <args>` on a terminal, the person answering its questions. */
+  terminal(person: Person, home: InstalledHome, args: readonly string[], timeoutMs: number): Promise<TerminalRun>
+  /** The start of the scenario's cross-check: records written before it are the home's, not the scenario's. */
+  logBaseline(): LogBaseline
+  /** The approvals the home's session logs, past the baseline, and the person's count do not share. */
+  uncounted(home: InstalledHome, asks: readonly Ask[], baseline: LogBaseline): readonly string[]
 }
 
 /** The driver of real runs. */
@@ -83,6 +95,13 @@ export const REAL_DRIVER: ShakeDriver = {
     await page.goto(link)
     return { page, close: () => browser.close() }
   },
+  watch: watchStudio,
+  terminal(person, home, args, timeoutMs) {
+    const request = delorunRequest(home, args, timeoutMs)
+    return runOnTerminal(person, [request.command, ...request.args], { cwd: request.cwd, env: request.env, timeoutMs })
+  },
+  logBaseline: () => logBaseline(),
+  uncounted: (home, asks, baseline) => uncountedApprovals(home.root.delorunHome, asks, baseline),
 }
 
 /** A harness step that failed: the run stops with an `error` report naming it. */
@@ -152,6 +171,9 @@ export function checkScript(scenario: Scenario, stub: ModelStub): void {
   if (unused > 0) throw new Error(`the model's script has ${String(unused)} reply(ies) left unused: the scenario ran fewer turns than it scripted`)
 }
 
+/** How long a scenario's steps get to settle after the person failed it, before the cleanup. */
+export const SETTLE_AFTER_FAILURE_MS = 10_000
+
 /** The template home a run's scenarios copy, and the launcher that installed it. */
 export interface Prepared {
   readonly template: BenchRoot
@@ -185,6 +207,8 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
   const pending: string[] = []
   let step = 'start Delorun and sign in'
   let handle: ShakeStudioHandle | undefined
+  const person = createPerson()
+  let watch: PersonWatch | undefined
   let browser: Awaited<ReturnType<ShakeDriver['openPage']>> | undefined
   const startedAt = Date.now()
   let failure: ScenarioOutcome['failure']
@@ -194,14 +218,36 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     driver.copyHome(prepared.template, root)
     const studio = await driver.connect(await driver.start(home, env), root.home)
     handle = studio
+    step = 'the person signs in'
+    const baseline = driver.logBaseline()
+    watch = await driver.watch(person, await driver.link(home))
+    // Once the person has failed the scenario, its steps may still be running; none of them starts anything more.
+    const live = (): void => { person.signal.throwIfAborted() }
     const context: ScenarioContext = {
       home,
-      delorun: (args, timeoutMs) => driver.delorun(home, args, timeoutMs),
+      delorun: async (args, timeoutMs) => {
+        live()
+        return driver.delorun(home, args, timeoutMs)
+      },
+      terminal: async (args, timeoutMs = COMMAND_TIMEOUT_MS) => {
+        live()
+        return driver.terminal(person, home, args, timeoutMs)
+      },
+      person,
       async restart() {
+        live()
+        await watch?.close()
+        watch = undefined
         expectSuccess(await driver.delorun(home, ['stop'], COMMAND_TIMEOUT_MS), '`delorun stop`')
         await studio.reconnect(await driver.start(home, env))
+        watch = await driver.watch(person, await driver.link(home))
       },
-      studio: studio.studio,
+      studio: {
+        chat: async message => { live(); return studio.studio.chat(message) },
+        send: async (sessionId, message) => { live(); return studio.studio.send(sessionId, message) },
+        chats: async () => { live(); return studio.studio.chats() },
+        history: async sessionId => { live(); return studio.studio.history(sessionId) },
+      },
       async page() {
         browser ??= await driver.openPage(root, await driver.link(home))
         return browser.page
@@ -212,9 +258,28 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       log: run.log,
     }
     step = 'the scenario\'s first step'
-    await scenario.run(context)
+    // The first unexpected ask stops the scenario there, with its kind and text. Its steps are given a moment to see
+    // the refusal and settle before the cleanup stops Delorun under them.
+    const running = scenario.run(context)
+    try {
+      await Promise.race([running, failed(person)])
+    } catch (error) {
+      if (person.signal.aborted) {
+        let timer: NodeJS.Timeout | undefined
+        try {
+          await Promise.race([running.catch(() => {}), new Promise(resolve => { timer = setTimeout(resolve, SETTLE_AFTER_FAILURE_MS) })])
+        } finally {
+          clearTimeout(timer)
+        }
+      }
+      throw error
+    }
     step = 'the model\'s script'
     checkScript(scenario, stub)
+    step = 'the prompt count'
+    await watch.close()
+    watch = undefined
+    person.finish(scenario.prompts, driver.uncounted(home, person.asks, baseline))
   }
   try {
     await interrupt.guard(steps())
@@ -226,6 +291,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       logTail = logs?.lines.map(line => line.text)
     }
   } finally {
+    await cleanly(run, 'closing the person\'s watch', () => watch?.close())
     await cleanly(run, 'closing the browser', () => browser?.close())
     await cleanly(run, 'closing the studio client', () => handle?.close())
     await cleanly(run, 'stopping Delorun', () => driver.stop(home))
@@ -239,7 +305,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     outcome: failure === undefined ? 'passed' : 'failed',
     ...failure === undefined ? {} : { failure },
     pending,
-    prompts: { declared: scenario.prompts },
+    prompts: { declared: scenario.prompts, met: person.asks.length },
     model: { turnRequests: stub.exchanges.filter(exchange => exchange.turn).length, unscripted: stub.unscripted },
     milliseconds: Date.now() - startedAt,
     ...logTail === undefined ? {} : { logTail },

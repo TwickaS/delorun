@@ -20,8 +20,8 @@ export interface ScenarioOutcome {
   readonly failure?: { readonly step: string, readonly message: string }
   /** The steps a later stage builds, as the scenario marked them. */
   readonly pending: readonly string[]
-  /** The prompt count the scenario declares; the count itself is checked once the prompt counter exists (#309). */
-  readonly prompts: { readonly declared: number }
+  /** The prompts the scenario declares, and the asks the person met. */
+  readonly prompts: { readonly declared: number; readonly met: number }
   /** The turn requests the stand-in model answered, and those it had no reply for. */
   readonly model: { readonly turnRequests: number, readonly unscripted: number }
   readonly milliseconds: number

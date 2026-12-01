@@ -9,6 +9,8 @@ import type { Finished } from './harness/processes.ts'
 import type { Page } from 'playwright'
 import type { InstalledHome } from './fixtures/home.ts'
 import type { PendingMark } from './pending.ts'
+import type { Person } from './person/person.ts'
+import type { TerminalRun } from './person/terminal.ts'
 import type { ModelStub, ScriptedReply } from './standins/model.ts'
 import type { ShakeStudio } from './studio.ts'
 
@@ -29,6 +31,20 @@ export interface ScenarioContext {
    * @returns how it finished.
    */
   delorun(args: readonly string[], timeoutMs?: number): Promise<Finished>
+  /**
+   * Run `delorun <args>` on a terminal, as a person types it; the person answers each question it asks there. A command
+   * run with {@link ScenarioContext.delorun} has no terminal, so it never asks.
+   * @param args - the arguments.
+   * @param timeoutMs - the deadline.
+   * @returns how it ended and what it printed.
+   */
+  terminal(args: readonly string[], timeoutMs?: number): Promise<TerminalRun>
+  /**
+   * The person, the only one who answers when Delorun waits on a decision. Declare each ask the scenario meets with
+   * `person.expect(kind, match)` and its answer, and confirm a studio action with `person.confirm(text)`; every ask
+   * counts toward the scenario's `prompts`.
+   */
+  readonly person: Person
   /** Restart Delorun as a person does: `delorun stop`, `delorun start`, and sign the studio client in again. */
   restart(): Promise<void>
   /** The signed-in studio. */
