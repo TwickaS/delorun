@@ -118,10 +118,19 @@ const StepSchema = z.discriminatedUnion('kind', [
   /** The failing checks rerun once on the same candidate: those still failing, and those that passed. */
   z.object({ kind: z.literal('rerun'), failing: z.array(z.string()), flaky: z.array(z.string()) }),
   /**
-   * The failing checks on a candidate of some lanes: `inconclusive` when one of them was declined, skipped or not selected
-   * there, `unbuildable` when a lane no longer applies without the others.
+   * Some failing checks on a candidate of some lanes: `inconclusive` when one of them was declined, skipped or not selected
+   * there, `unbuildable` when a lane no longer applies without the others; the checks run, those that failed and those
+   * that neither passed nor failed. A trial recorded before checks were narrowed one by one ran every failing check and
+   * names none.
    */
-  z.object({ kind: z.literal('trial'), lanes: z.array(z.string()), result: z.enum(['passed', 'failed', 'inconclusive', 'unbuildable']), failing: z.array(z.string()) }),
+  z.object({
+    kind: z.literal('trial'),
+    lanes: z.array(z.string()),
+    checks: z.array(z.string()).optional(),
+    result: z.enum(['passed', 'failed', 'inconclusive', 'unbuildable']),
+    failing: z.array(z.string()),
+    inconclusive: z.array(z.string()).optional(),
+  }),
   z.object({ kind: z.literal('verdict'), verdict: VerdictSchema }),
   /** A pull request's branch to be pointed at the candidate's tree after its lane on the trunk of the time, recorded before the push. */
   z.object({ kind: z.literal('lane-pushed'), lane: z.string(), pr: z.number().int().positive(), commit: Sha }),

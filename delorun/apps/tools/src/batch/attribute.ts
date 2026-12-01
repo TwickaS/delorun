@@ -44,6 +44,8 @@ export interface Suspects {
   readonly check: string
   /** The suspect lanes, in batch order. */
   readonly lanes: readonly string[]
+  /** The suspects that changed a file the check's log names, in batch order: the first guess, tried before the others. */
+  readonly guess?: readonly string[]
 }
 
 /**
@@ -53,7 +55,7 @@ export interface Suspects {
  * @returns the lanes, in batch order; empty when no lane's selection picks the check.
  */
 export function suspectsFor(failure: FailedCheck, lanes: readonly LaneFacts[]): string[] {
-  const named = new Set(lanes.filter(lane => (failure.paths ?? []).some(path => lane.paths.some(changed => namesPath(changed, path)))).map(lane => lane.name))
+  const named = new Set(guessFor(failure, lanes))
   const withNamed = (chosen: readonly string[]): string[] => lanes.map(lane => lane.name).filter(lane => chosen.includes(lane) || named.has(lane))
   const selecting = lanes.flatMap(lane => lane.selected.filter(check => check.id === failure.check).map(check => ({ lane: lane.name, scope: check.scope })))
   const reaching = selecting.filter(({ scope }) => scope === undefined || failure.specs.some(spec => scope.some(entry => spec.startsWith(entry))))
@@ -64,41 +66,62 @@ export function suspectsFor(failure: FailedCheck, lanes: readonly LaneFacts[]): 
 }
 
 /**
+ * The lanes that changed a file a failing check's log names.
+ * @param failure - the failing check, with the paths its log names.
+ * @param lanes - the candidate's lanes, in batch order.
+ * @returns the lanes' names, in batch order.
+ */
+export function guessFor(failure: FailedCheck, lanes: readonly LaneFacts[]): string[] {
+  return lanes.filter(lane => (failure.paths ?? []).some(path => lane.paths.some(changed => namesPath(changed, path)))).map(lane => lane.name)
+}
+
+/**
  * The suspects of each failing check.
  * @param failures - the failing checks.
  * @param lanes - the candidate's lanes, in batch order.
  * @returns one entry per failing check, in failure order.
  */
 export function suspectsOf(failures: readonly FailedCheck[], lanes: readonly LaneFacts[]): Suspects[] {
-  return failures.map(failure => ({ check: failure.check, lanes: suspectsFor(failure, lanes) }))
+  return failures.map(failure => ({ check: failure.check, lanes: suspectsFor(failure, lanes), guess: guessFor(failure, lanes) }))
 }
 
 /**
- * The result of rerunning the failing checks on a candidate of some lanes: `inconclusive` when one of them was declined,
- * skipped or not selected there, so it neither passed nor failed; `unbuildable` when a lane does not apply without the others.
+ * The result of rerunning a failing check on a candidate of some lanes: `inconclusive` when it was declined, skipped or
+ * not selected there, so it neither passed nor failed; `unbuildable` when a lane does not apply without the others.
  */
 export type TrialResult = 'passed' | 'failed' | 'inconclusive' | 'unbuildable'
 
 /**
- * Find which lanes a failure belongs to among some suspects. The rules, in order:
+ * Reruns some failing checks on the trunk with the given lanes, in batch order, in one run.
+ * @returns each check's result.
+ */
+export type Trial = (lanes: readonly string[], checks: readonly string[]) => ReadonlyMap<string, TrialResult>
+
+/** One failing check's trial: the check rerun on the trunk with the given lanes. */
+type CheckTrial = (lanes: readonly string[]) => TrialResult
+
+/**
+ * Find which lanes one check's failure belongs to among its suspects, by the rules that do not assume one culprit. The
+ * rules, in order:
  *
  * 1. With no suspect, the suspects do not explain the failure.
- * 2. When removing exactly one suspect makes every failing check pass, that lane is at fault.
+ * 2. When removing exactly one suspect makes the check pass, that lane is at fault.
  * 3. When removing any one of several suspects does, each of them is run alone on the trunk: those that fail alone are
  *    at fault; when none does, they fail together and are faulted as one group if the trunk with just them fails.
  * 4. When no single removal does, every suspect is removed at once. When that passes, each suspect runs alone on the
  *    trunk: those that fail alone are at fault; when none does, the suspects fail together if the trunk with just them
  *    fails. Otherwise the suspects do not explain the failure.
  * @param included - the candidate's lanes, in batch order.
- * @param suspects - each failing check's suspects.
- * @param trial - reruns the failing checks on the trunk with the given lanes, in batch order.
+ * @param check - the failing check.
+ * @param suspects - its suspects, in batch order.
+ * @param trial - reruns the check on the trunk with the given lanes.
  * @returns the verdict, or `unexplained`.
  */
-function narrowAmong(included: readonly string[], suspects: readonly Suspects[], trial: (lanes: readonly string[]) => TrialResult): Verdict | 'unexplained' {
-  const all = included.filter(lane => suspects.some(entry => entry.lanes.includes(lane)))
+function narrowAmong(included: readonly string[], check: string, suspects: readonly string[], trial: CheckTrial): Verdict | 'unexplained' {
+  const all = included.filter(lane => suspects.includes(lane))
   if (all.length === 0) return 'unexplained'
   const without = (removed: readonly string[]): string[] => included.filter(lane => !removed.includes(lane))
-  const fault = (lanes: readonly string[], why: Fault['why']): Fault => ({ lanes: [...lanes], why, checks: suspects.filter(entry => entry.lanes.some(lane => lanes.includes(lane))).map(entry => entry.check) })
+  const fault = (lanes: readonly string[], why: Fault['why']): Fault => ({ lanes: [...lanes], why, checks: [check] })
   const aloneOrTogether = (group: readonly string[]): Verdict | 'unexplained' => {
     const alone = group.filter(lane => trial([lane]) === 'failed')
     if (alone.length > 0) return { kind: 'faulted', faults: alone.map(lane => fault([lane], 'fails-alone')) }
@@ -113,25 +136,110 @@ function narrowAmong(included: readonly string[], suspects: readonly Suspects[],
 }
 
 /**
- * Find which lanes a failure belongs to. The trials must first fail on the whole candidate, or they do not reproduce
- * the failure and say nothing about the lanes. Then among the suspects ({@link narrowAmong}); when they do not explain
- * it, the failing checks run on the trunk itself. When they pass there, every lane of the candidate is a suspect and the
- * rules run once more. The failure is not attributable when the trials do not reproduce it, when the trunk itself fails
- * the checks or cannot run them, or when only every lane together explains it, which names no lane.
+ * The rules that do not assume one culprit, for one check. The trials must first fail on the whole candidate, or they do
+ * not reproduce the failure and say nothing about the lanes. Then among the suspects ({@link narrowAmong}); when they do
+ * not explain it and the trunk itself passes the check, every lane of the candidate is a suspect and the rules run once
+ * more. The failure is not attributable when the trials do not reproduce it, when the trunk itself fails the check or
+ * cannot run it, or when only every lane together explains it, which names no lane.
  * @param included - the candidate's lanes, in batch order.
- * @param suspects - each failing check's suspects.
- * @param trial - reruns the failing checks on the trunk with the given lanes, in batch order.
+ * @param check - the failing check.
+ * @param suspects - its suspects, in batch order.
+ * @param trial - reruns the check on the trunk with the given lanes.
  * @returns the verdict.
  */
-export function narrow(included: readonly string[], suspects: readonly Suspects[], trial: (lanes: readonly string[]) => TrialResult): Verdict {
-  const checks = suspects.map(entry => entry.check)
-  const unattributable: Verdict = { kind: 'not-attributable', checks, reason: 'unexplained' }
-  if (trial(included) !== 'failed') return { kind: 'not-attributable', checks, reason: 'not-reproduced' }
-  const among = narrowAmong(included, suspects, trial)
+function narrowByRemoval(included: readonly string[], check: string, suspects: readonly string[], trial: CheckTrial): Verdict {
+  const unattributable: Verdict = { kind: 'not-attributable', checks: [check], reason: 'unexplained' }
+  if (trial(included) !== 'failed') return { kind: 'not-attributable', checks: [check], reason: 'not-reproduced' }
+  const among = narrowAmong(included, check, suspects, trial)
   if (among !== 'unexplained') return among
   if (trial([]) !== 'passed') return unattributable
-  const everyLane = narrowAmong(included, suspects.map(entry => ({ check: entry.check, lanes: [...included] })), trial)
+  const everyLane = narrowAmong(included, check, included, trial)
   if (everyLane === 'unexplained') return unattributable
   const all = (fault: Fault): boolean => fault.why === 'together' && included.every(lane => fault.lanes.includes(lane))
   return everyLane.kind === 'faulted' && everyLane.faults.some(all) ? unattributable : everyLane
+}
+
+/**
+ * Bisect one check's suspects for the lane that fails it alone on the trunk, assuming one culprit: the guess first, as a
+ * group, then halves. The trunk with a group of suspects fails when the culprit is among them, so a group that fails is
+ * kept and one that passes leaves the others; the last suspect is run alone unless it already was. The trunk itself
+ * must pass the check.
+ * @param check - the failing check, with its suspects.
+ * @param trial - reruns the check on the trunk with the given lanes.
+ * @returns the lane that fails alone, or `undefined` when a trial says nothing about the lanes (inconclusive,
+ *   unbuildable), or the last suspect passes alone: lanes that fail only together, or one that needs a lane that is
+ *   not a suspect.
+ */
+function bisect(check: Suspects, trial: CheckTrial): string | undefined {
+  let candidates = [...check.lanes]
+  // The last group that failed, when it was a single lane.
+  let failedAlone: string | undefined
+  const keep = (group: readonly string[]): boolean | undefined => {
+    const result = trial(group)
+    if (result === 'failed') {
+      candidates = [...group]
+      failedAlone = group.length === 1 ? group[0] : undefined
+      return true
+    }
+    if (result !== 'passed') return undefined
+    candidates = candidates.filter(lane => !group.includes(lane))
+    failedAlone = undefined
+    return false
+  }
+  const guess = (check.guess ?? []).filter(lane => candidates.includes(lane))
+  if (guess.length > 0 && guess.length < candidates.length && keep(guess) === undefined) return undefined
+  while (candidates.length > 1) {
+    if (keep(candidates.slice(0, Math.ceil(candidates.length / 2))) === undefined) return undefined
+  }
+  const [last] = candidates
+  if (last === undefined) return undefined
+  return failedAlone === last || trial([last]) === 'failed' ? last : undefined
+}
+
+/**
+ * Find which lanes a failure belongs to. Each failing check is narrowed on its own, since two lanes can each break a
+ * different check, and the faults are the union. First, one trial runs every failing check on the trunk itself: a check
+ * that fails there is not attributable. For a check the trunk passes, its suspects are bisected ({@link bisect}); a
+ * check the trunk cannot run, or whose bisection says nothing, falls back to the rules that do not assume one culprit
+ * ({@link narrowByRemoval}). A set of lanes is tried once per check. Several culprits of one check are found one per
+ * round: the candidate is rebuilt without the faulted lanes and gated again.
+ * @param included - the candidate's lanes, in batch order.
+ * @param suspects - each failing check's suspects.
+ * @param trial - reruns failing checks on the trunk with the given lanes, in batch order.
+ * @returns the verdict: the faults of every check that has one, otherwise not attributable, `not-reproduced` only when no
+ *   check's failure came back.
+ */
+export function narrow(included: readonly string[], suspects: readonly Suspects[], trial: Trial): Verdict {
+  const checks = suspects.map(entry => entry.check)
+  const seen = new Map<string, TrialResult>()
+  const key = (lanes: readonly string[], check: string): string => `${check}\n${lanes.join(',')}`
+  const run = (lanes: readonly string[], wanted: readonly string[]): void => {
+    const missing = wanted.filter(check => !seen.has(key(lanes, check)))
+    if (missing.length === 0) return
+    const results = trial(lanes, missing)
+    for (const check of missing) seen.set(key(lanes, check), results.get(check) ?? 'inconclusive')
+  }
+  const of = (check: string): CheckTrial => lanes => {
+    const ordered = included.filter(lane => lanes.includes(lane))
+    run(ordered, [check])
+    return seen.get(key(ordered, check)) ?? 'inconclusive'
+  }
+  run([], checks)
+  const verdicts = suspects.map((entry): Verdict => {
+    const trunk = of(entry.check)([])
+    if (trunk === 'failed') return { kind: 'not-attributable', checks: [entry.check], reason: 'unexplained' }
+    const lanes = included.filter(lane => entry.lanes.includes(lane))
+    const culprit = trunk === 'passed' && lanes.length > 0 ? bisect({ ...entry, lanes }, of(entry.check)) : undefined
+    if (culprit !== undefined) return { kind: 'faulted', faults: [{ lanes: [culprit], why: 'fails-alone', checks: [entry.check] }] }
+    return narrowByRemoval(included, entry.check, lanes, of(entry.check))
+  })
+  const faults: Fault[] = []
+  for (const fault of verdicts.flatMap(verdict => verdict.kind === 'faulted' ? verdict.faults : [])) {
+    const same = faults.find(found => found.why === fault.why && found.lanes.join(',') === fault.lanes.join(','))
+    if (same === undefined) faults.push({ ...fault, checks: [...fault.checks] })
+    else same.checks.push(...fault.checks.filter(check => !same.checks.includes(check)))
+  }
+  if (faults.length > 0) return { kind: 'faulted', faults }
+  const reproduced = verdicts.some(verdict => verdict.kind === 'not-attributable' && verdict.reason !== 'not-reproduced')
+  return { kind: 'not-attributable', checks, reason: reproduced ? 'unexplained' : 'not-reproduced' }
 }

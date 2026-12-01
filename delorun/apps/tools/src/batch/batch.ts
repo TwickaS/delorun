@@ -35,7 +35,7 @@ import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { treeOfRef, treeRecordsDir, readTreePass } from '../checks/tree-pass.ts'
 import { repositoryRoot } from '../git.ts'
-import { narrow, suspectsOf, type LaneFacts, type TrialResult } from './attribute.ts'
+import { narrow, suspectsOf, type LaneFacts, type Trial, type TrialResult } from './attribute.ts'
 import { applyLane, assemble, assertCurrentLane, assertLaneName, commitOf, currentBranch, gitText, inspectLane, isClean, laneTip, lines, resetTo } from './candidate.ts'
 import { BatchError } from './errors.ts'
 import { assertHooksInstalled } from './hooks.ts'
@@ -342,9 +342,9 @@ function proceed(state: BatchState, deps: BatchDeps): number {
    * No cache serves a trial: a flaky check's earlier pass would read as evidence about the lanes.
    * @param failures - the failing checks.
    * @returns `failed` with the checks that failed, `inconclusive` when none failed but one was declined, skipped or left
-   *   out of a run's report, otherwise `passed`.
+   *   out of a run's report, otherwise `passed`; and the checks that neither passed nor failed.
    */
-  const trialRun = (failures: readonly FailedCheck[]): { result: 'passed' | 'failed' | 'inconclusive', failing: string[] } => {
+  const trialRun = (failures: readonly FailedCheck[]): { result: 'passed' | 'failed' | 'inconclusive', failing: string[], inconclusive: string[] } => {
     // Spec paths are made absolute against the repository root, so none reads as an option and none depends on the
     // runner's working directory. The other checks run by name as a full gate, whatever the lanes' changes select, so a
     // check only a removed lane selected still runs and its result says something about the lanes.
@@ -360,8 +360,9 @@ function proceed(state: BatchState, deps: BatchDeps): number {
       return trialOutcomes(checks, readReport(deps.files, deps.root), status)
     })
     const failing = outcomes.filter(({ outcome }) => outcome === 'failed').map(({ check }) => check)
-    if (failing.length > 0) return { result: 'failed', failing }
-    return { result: outcomes.some(({ outcome }) => outcome === 'inconclusive') ? 'inconclusive' : 'passed', failing }
+    const inconclusive = outcomes.filter(({ outcome }) => outcome === 'inconclusive').map(({ check }) => check)
+    if (failing.length > 0) return { result: 'failed', failing, inconclusive }
+    return { result: inconclusive.length > 0 ? 'inconclusive' : 'passed', failing, inconclusive }
   }
 
   const gateOf = (detail: string): Gate => {
@@ -433,12 +434,20 @@ function proceed(state: BatchState, deps: BatchDeps): number {
       continue
     }
     const still: FailedCheck[] = gated.failing.filter(failure => rerun.failing.includes(failure.check))
-    const trial = (lanes: readonly string[]): TrialResult => step(`round:${String(round)}:trial:${lanes.join(',')}`, ofKind('trial'), () => {
-      deps.say(`delorun batch: ${rerun.failing.join(', ')} on the trunk with ${lanes.join(', ') || 'no lane'}`)
-      const assembly = assemble(git, state.start, state.lanes.filter(lane => lanes.includes(lane.name)), deps.ports.pairing)
-      if (assembly.setAside.length > 0) return { kind: 'trial', lanes: [...lanes], result: 'unbuildable', failing: [] }
-      return { kind: 'trial', lanes: [...lanes], ...trialRun(still) }
-    }).result
+    // A trial's key names its checks: each failing check is narrowed on its own, so one set of lanes can be tried for
+    // one check and later for another.
+    const trial: Trial = (lanes, checks) => {
+      const recorded = step(`round:${String(round)}:trial:${lanes.join(',')} for ${checks.join(',')}`, ofKind('trial'), () => {
+        deps.say(`delorun batch: ${checks.join(', ')} on the trunk with ${lanes.join(', ') || 'no lane'}`)
+        const assembly = assemble(git, state.start, state.lanes.filter(lane => lanes.includes(lane.name)), deps.ports.pairing)
+        if (assembly.setAside.length > 0) return { kind: 'trial', lanes: [...lanes], checks: [...checks], result: 'unbuildable', failing: [], inconclusive: [] }
+        return { kind: 'trial', lanes: [...lanes], checks: [...checks], ...trialRun(still.filter(failure => checks.includes(failure.check))) }
+      })
+      const resultOf = (check: string): TrialResult => recorded.result === 'unbuildable' ? 'unbuildable'
+        : recorded.failing.includes(check) ? 'failed'
+          : (recorded.inconclusive ?? []).includes(check) ? 'inconclusive' : 'passed'
+      return new Map(checks.map(check => [check, resultOf(check)]))
+    }
     const verdict = step(`round:${String(round)}:verdict`, ofKind('verdict'), () => {
       const facts: LaneFacts[] = state.lanes.flatMap(lane => {
         const first = own.get(lane.name)
