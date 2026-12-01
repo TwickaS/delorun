@@ -276,25 +276,25 @@
       "path": "packages/boot/app-boot/README.i18n.yaml",
       "class": "security",
       "reason": "Re-records the `/use-this-package/profiles` section hashes of both README sides after the `.env` refusal bullet changed in each, so the bilingual pairing gate reports the pair consistent. Lead verdict (2026-11-11): kept; re-recorded translation hashes for the home `.env` bullet. Lead verdict (2026-11-11): kept; re-recorded section hashes of both sides for the `PATHEXT` and `COMSPEC` bullet. Lead verdict (2026-11-13): kept; re-recorded section hashes of both sides for the bullet that adds the loader, OpenSSL, C library and Node data names.",
-      "sha256": "5359b3f62a53e6899ac32cd33d359b538b7c94376f135cf0c6e59883c30b7a90"
+      "sha256": "047e5e87534c204477eb1c6d8f9ab310af77e8bd76853edc6b980d4f334f0f63"
     },
     {
       "path": "packages/boot/app-boot/README.md",
       "class": "security",
-      "reason": "Documents the Harness-home `.env` refusal beside the existing layer rules: the file must be the user's own owner-only regular file, and the bullet names the `chmod 600` fix. The refused names include `PATHEXT` and `COMSPEC`. Lead verdict (2026-11-11): kept; the home `.env` bullet adds `PATHEXT` and `COMSPEC` to the names a discovered file may not set, matching `BOOTSTRAP_NAMES`. Lead verdict (2026-11-13): kept; the bullet also names `LD_*`, `OPENSSL_CONF`, `GCONV_PATH` and Node's ICU data among the names a discovered file may not set, matching `BOOTSTRAP_NAMES` and `BOOTSTRAP_PREFIXES`.",
-      "sha256": "52eb977f2b722e0a9adffe41aca4f7e0008a013e5fda260fc78a421ca0e7b08b"
+      "reason": "Documents the Harness-home `.env` refusal beside the existing layer rules: the file must be the user's own owner-only regular file, and the bullet names the `chmod 600` fix. The refused names include `PATHEXT` and `COMSPEC`. Lead verdict (2026-11-11): kept; the home `.env` bullet adds `PATHEXT` and `COMSPEC` to the names a discovered file may not set, matching `BOOTSTRAP_NAMES`. Lead verdict (2026-11-13): kept; the bullet also names `LD_*`, `OPENSSL_CONF`, `GCONV_PATH` and Node's ICU data among the names a discovered file may not set, matching `BOOTSTRAP_NAMES` and `BOOTSTRAP_PREFIXES`. The profile launch data names `bootRead`, the boot's reading of the files HMR watches, and `readBootProfilePatches()` (#209).",
+      "sha256": "da7f75110364f58a094c8dbf84b4669d6be948401e58713ae8aead5dbf14defb"
     },
     {
       "path": "packages/boot/app-boot/README.zh.md",
       "class": "security",
-      "reason": "The Chinese counterpart of the Harness-home `.env` refusal bullet. Lead verdict (2026-11-11): kept; the Chinese twin of the home `.env` refusal bullet. Lead verdict (2026-11-11): kept; the Chinese twin of the bullet that adds `PATHEXT` and `COMSPEC`. Lead verdict (2026-11-13): kept; the Chinese twin of the bullet that adds the loader, OpenSSL, C library and Node data names.",
-      "sha256": "974f24c738bc03d8ad1be14cab7598103462a018d475665c9f7155f4d362f043"
+      "reason": "The Chinese counterpart of the Harness-home `.env` refusal bullet. Lead verdict (2026-11-11): kept; the Chinese twin of the home `.env` refusal bullet. Lead verdict (2026-11-11): kept; the Chinese twin of the bullet that adds `PATHEXT` and `COMSPEC`. Lead verdict (2026-11-13): kept; the Chinese twin of the bullet that adds the loader, OpenSSL, C library and Node data names. The profile launch data names `bootRead`, the boot's reading of the files HMR watches, and `readBootProfilePatches()` (#209).",
+      "sha256": "6411ba1592884c3720aefd5d08e8807c2f49003998d8846b25bb008d8c144d01"
     },
     {
       "path": "packages/boot/app-boot/src/index.ts",
       "class": "security",
-      "reason": "Code refusal switch: `loadOptionalPatches` and `loadOverlayPatches` take the optional `refuseCode` flag a host passes beside the loader's `refuseCode`, and with it on `parsePatchList` — the parse point that runs at load — refuses `insert` rows with the same typed `RefusedCodeError` naming the patch file and the row's path, before any row is anchored or applied. The flag defaults to false, so every existing caller parses exactly as upstream does. Also exports contract C17's Delorun axis from `./plugin-compatibility.ts`: `DELORUN_VERSION_ENV`, `evaluateDelorunRequirement`, `getDelorunRuntimeVersion` and the `DelorunRequirement` type. `COMSPEC` and `PATHEXT` join `BOOTSTRAP_NAMES`, so a discovered `.env` cannot choose the Windows command shell or the extensions the `PATH` lookup tries. Lead verdict (2026-11-11): kept; COMSPEC and PATHEXT join the bootstrap-only names, so a discovered .env cannot choose the shell or the extension list a Windows start runs with. A discovered `.env` also cannot set NODE_COMPILE_CACHE, NODE_V8_COVERAGE, NODE_ICU_DATA, OPENSSL_CONF, OPENSSL_MODULES, OPENSSL_ENGINES, GCONV_PATH, LOCPATH, or any name starting with `LD_` or `DELORUN_LAUNCHER_`. Lead verdict (2026-11-13): approved; the refusal only widens, and the home `.env` rules are unchanged. Lead verdict (2026-11-23): approved; DELORUN_VERSION joins the bootstrap-only names, so a discovered .env cannot switch a plugin's engines.dsh check off; only Delorun's launcher sets it, from code. The live reload also stops a row the new generation still lists but now disables, and awaits its disposal before the replacement starts, so a bundle patch that swaps a service provider cannot register twice; and a change that turns off a row provisioning a service on CORE_SERVICES answers restart-required with the reason service-replaced instead of applying live.",
-      "sha256": "7c1672dc638a7625fa6ad72e1a6c70edf1d4de157859a2cf9e32a7f357e0e87b"
+      "reason": "Code refusal switch: `loadOptionalPatches` and `loadOverlayPatches` take the optional `refuseCode` flag a host passes beside the loader's `refuseCode`, and with it on `parsePatchList` — the parse point that runs at load — refuses `insert` rows with the same typed `RefusedCodeError` naming the patch file and the row's path, before any row is anchored or applied. The flag defaults to false, so every existing caller parses exactly as upstream does. Also exports contract C17's Delorun axis from `./plugin-compatibility.ts`: `DELORUN_VERSION_ENV`, `evaluateDelorunRequirement`, `getDelorunRuntimeVersion` and the `DelorunRequirement` type. `COMSPEC` and `PATHEXT` join `BOOTSTRAP_NAMES`, so a discovered `.env` cannot choose the Windows command shell or the extensions the `PATH` lookup tries. Lead verdict (2026-11-11): kept; COMSPEC and PATHEXT join the bootstrap-only names, so a discovered .env cannot choose the shell or the extension list a Windows start runs with. A discovered `.env` also cannot set NODE_COMPILE_CACHE, NODE_V8_COVERAGE, NODE_ICU_DATA, OPENSSL_CONF, OPENSSL_MODULES, OPENSSL_ENGINES, GCONV_PATH, LOCPATH, or any name starting with `LD_` or `DELORUN_LAUNCHER_`. Lead verdict (2026-11-13): approved; the refusal only widens, and the home `.env` rules are unchanged. Lead verdict (2026-11-23): approved; DELORUN_VERSION joins the bootstrap-only names, so a discovered .env cannot switch a plugin's engines.dsh check off; only Delorun's launcher sets it, from code. The live reload also stops a row the new generation still lists but now disables, and awaits its disposal before the replacement starts, so a bundle patch that swaps a service provider cannot register twice; and a change that turns off a row provisioning a service on CORE_SERVICES answers restart-required with the reason service-replaced instead of applying live. `readOptionalPatchFile` reads an optional patch file once and returns its text with the parsed patches, which `loadOptionalPatches` now wraps, so the boot can hand hot reload the exact text it composed from (#209).",
+      "sha256": "0f6ce3458e8ca3482e7ee9caef5e04753bd5f9bb1dc161ea9a8850f91b56d120"
     },
     {
       "path": "packages/boot/app-boot/src/plugin-compatibility.ts",
@@ -1878,7 +1878,7 @@
       "path": "apps/cli/src/profile-boot.ts",
       "class": "delorun-feature",
       "feature": "home-process-signals",
-      "reason": "runProfile's optional signals and failLoud flags, both true by default, let a caller that owns the process's termination signals and its last-resort error handler boot a profile without the per-run SIGTERM and SIGINT handlers and fail-loud listeners, so one handler of each serves the process across several Host boots in it. The optional `prepare` callback receives the root context before the first config-tree entry mounts, so a caller's listeners, such as Delorun's refusal of a secret-role value (C1), also see the edits plugins save while the profile boots; without it boot is unchanged."
+      "reason": "runProfile's optional signals and failLoud flags, both true by default, let a caller that owns the process's termination signals and its last-resort error handler boot a profile without the per-run SIGTERM and SIGINT handlers and fail-loud listeners, so one handler of each serves the process across several Host boots in it. The optional `prepare` callback receives the root context before the first config-tree entry mounts, so a caller's listeners, such as Delorun's refusal of a secret-role value (C1), also see the edits plugins save while the profile boots; without it boot is unchanged. The boot's patches come from app-boot's `readBootProfilePatches`, and what it read goes into `profileContext.bootRead`, so hot reload's first report of unchanged files recomposes nothing (#209)."
     },
     {
       "path": "packages/sandbox/sandbox-local/src/seccomp.ts",
@@ -2177,8 +2177,8 @@
     {
       "path": "packages/boot/hmr/src/index.ts",
       "class": "security",
-      "reason": "Changes (C21): the optional `profileReconcileCheck` service, which `reconcileProfile` awaits inside `runExclusive` before any plugin stops or module is evicted, so every recomposition (Plugin Manager's restore, undo and settings changes, the profile's own file watch, `changes.reload`) can be refused; `@delorun/plugin-changes` provides it to move folder links to their active directories and refuse content the person did not approve. Without the service HMR behaves as stock. It decides what code loads. ProfileReconciliation.restartReason also carries service-replaced, the reason a change that turns off a core service provider waits for the next start.",
-      "sha256": "43a5a680a265b92956a5d2881ce18f94ef76e7fcc3f3d169cadb2df74ca2b379"
+      "reason": "Changes (C21): the optional `profileReconcileCheck` service, which `reconcileProfile` awaits inside `runExclusive` before any plugin stops or module is evicted, so every recomposition (Plugin Manager's restore, undo and settings changes, the profile's own file watch, `changes.reload`) can be refused; `@delorun/plugin-changes` provides it to move folder links to their active directories and refuse content the person did not approve. Without the service HMR behaves as stock. It decides what code loads. ProfileReconciliation.restartReason also carries service-replaced, the reason a change that turns off a core service provider waits for the next start. `lastInputs` starts from `profileContext.bootRead`, the bundle list and both user patch files as the boot read them, so the configuration watchers' first report of unchanged files no longer runs a full recomposition about two seconds into every start (#209), which a dispose had to wait behind (#205); a file edited, created or removed since the boot's read differs from it and recomposes at that first report, and the manifest's report compares the patch files too once a reading exists, the only report a removed patch file gets when no other one is left. A launcher that supplies no reading leaves it unset, and the first report recomposes as before.",
+      "sha256": "e679576cbaa8c9de9eacc1d4c1af50d4ee2d181ae68801fc71ff06b4d68cc11b"
     },
     {
       "path": "packages/client/web/src/boot-page.module.css",
@@ -3721,6 +3721,18 @@
       "class": "generic-fix",
       "feature": "flock-host-addon",
       "reason": "The addon probe asked for every binary in the platform's prebuilds.json, so on a Linux host without musl-gcc, where build:native-system makes only the glibc addon, the flock addon always looked missing. It now checks only the addon the flock entry loads on this host: bin/system.node on macOS, and the glibc or musl bin/<libc>/system.node by the running Node's libc on Linux. The build fallback ran npm_execpath through Node, which fails when it is pnpm's standalone executable; it now runs it through the shared pnpm invocation helper, Node for a .js, .cjs or .mjs entry and the file itself otherwise, and names npm_execpath when neither starts. Offer upstream."
+    },
+    {
+      "path": "packages/boot/app-boot/src/profile-context.ts",
+      "class": "generic-fix",
+      "feature": "profile-boot-read",
+      "reason": "`ProfileContext` gains the optional `bootRead`, the bundle list and both user patch files as the boot read them, and `readBootProfilePatches` returns the boot's patches together with that reading, reading the home patch once; `readProfilePatches` is unchanged. Hot reload compares its watchers' first reports with it, so an unchanged start no longer recomposes the profile about two seconds in (#209). Offer upstream."
+    },
+    {
+      "path": "packages/boot/app-boot/src/profile.ts",
+      "class": "generic-fix",
+      "feature": "profile-boot-read",
+      "reason": "A profile's load records `filesRead`, the manifest's bundle list and the profile patch file's text exactly as it read them (`null` when absent), and reads the user layer once through `readOptionalPatchFile` instead of an existence test and a second read, so a file removed between the two is absent rather than an error. The launcher hands that reading to hot reload, whose watchers' first report of unchanged files then recomposes nothing (#209). Offer upstream."
     }
   ],
   "retired": []

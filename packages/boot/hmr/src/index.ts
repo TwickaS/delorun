@@ -401,24 +401,33 @@ class Hmr extends Service {
       yield () => { unsubscribe(); started.resolve(false); return Promise.resolve() }
       const manifestPath = join(profile.dir, 'package.json')
       const patchFiles = [profile.patchPath, join(profile.home, PROFILE_PATCH_FILENAME)]
-      let lastInputs: string | undefined
-      let lastBundles = JSON.stringify(profile.startedBundles)
+      const readPatch = (filename: string): string | null => {
+        try { return readFileSync(filename, 'utf8') }
+        catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+          throw error
+        }
+      }
+      const inputsOf = (bundles: readonly string[], patches: readonly (string | null)[]): string =>
+        JSON.stringify([JSON.stringify(bundles), ...patches])
+      const startedBundles = JSON.stringify(profile.startedBundles)
+      // The watchers report each existing file once when they start. Seeded with what the boot read, a first report of
+      // the same contents recomposes nothing (#209), and a file edited, created or removed since the boot's read differs
+      // and recomposes. A launcher that supplies no reading leaves it unset, so the first report always recomposes.
+      const { bootRead } = profile
+      let lastInputs = bootRead === undefined ? undefined : inputsOf(bootRead.bundles, [bootRead.profilePatch, bootRead.homePatch])
       const refresh = async (manifestOnly: boolean): Promise<void> => {
-        const bundles = JSON.stringify(readProfileManifest('dsh', profile.dir).dsh?.profile?.bundles ?? [])
-        if (manifestOnly && bundles === lastBundles) return
-        const inputs = JSON.stringify([bundles, ...patchFiles.map((filename) => {
-          try { return readFileSync(filename, 'utf8') }
-          catch (error) {
-            if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
-            throw error
-          }
-        })])
+        const bundles = readProfileManifest('dsh', profile.dir).dsh?.profile?.bundles ?? []
+        // Without a reading to compare, a manifest whose bundles did not change is no edit to the composition. With one,
+        // the manifest's report compares the patch files too, the only report a patch file removed since the boot's read
+        // gets when no other patch file exists.
+        if (manifestOnly && lastInputs === undefined && JSON.stringify(bundles) === startedBundles) return
+        const inputs = inputsOf(bundles, patchFiles.map(readPatch))
         if (inputs === lastInputs) return
         const { warnings, pending, restartReason } = await this.reconcileProfile()
         if (restartReason !== undefined) this.ctx.logger.warn('restart required: %s', restartReason)
         if (pending.length > 0) this.ctx.logger.warn('changed modules keep running their previous code until a restart: %o', pending)
         lastInputs = inputs
-        lastBundles = bundles
         for (const diagnostic of warnings) this.ctx.logger.warn(diagnostic)
       }
       for (const filename of patchFiles) await this.watchConfig(filename, () => refresh(false))

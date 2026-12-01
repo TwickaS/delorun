@@ -20,7 +20,7 @@ import Include, { applyEntryPatches, entryListSchema, type PatchOptions } from '
 import Group from '@deepseek-ai/cordis-plugin-group'
 import { dshHomePath, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import { createLaunchEnvironmentSnapshot, type LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
-export { readBundlePatches, readProfilePatches, resolveTelemetryPatch, type ProfileContext, type ProfilePnpmInvocation } from './profile-context.ts'
+export { readBootProfilePatches, readBundlePatches, readProfilePatches, resolveTelemetryPatch, type ProfileBootRead, type ProfileContext, type ProfilePnpmInvocation } from './profile-context.ts'
 export { sanitizeProfile } from './profile-sanitize.ts'
 export {
   DELORUN_VERSION_ENV, evaluateDelorunRequirement, getDelorunRuntimeVersion, getDshRuntimeVersion,
@@ -79,6 +79,7 @@ export {
   resolveProfileDir,
   writeProfileManifest,
   type Profile,
+  type ProfileFilesRead,
   type ProfileLayer,
   type SkippedBundle,
   type ProfileManifest,
@@ -647,14 +648,37 @@ async function resume(ctx: Context, invalidated: readonly Entry[]): Promise<void
  * @returns the parsed patches, or `undefined` when the file does not exist.
  */
 export function loadOptionalPatches(binName: string, file: string, refuseCode = false): PatchOptions[] | undefined {
+  return readOptionalPatchFile(binName, file, refuseCode)?.patches
+}
+
+/** An optional patch file as one read saw it. */
+export interface PatchFileRead {
+  /** The file's text, exactly as read. */
+  readonly text: string
+  /** The patches parsed from that text. */
+  readonly patches: PatchOptions[]
+}
+
+/**
+ * Read an optional patch file once, as {@link loadOptionalPatches} does, and keep the text the patches were parsed
+ * from, so a caller can later tell the same contents from an edit.
+ * @param binName - the diagnostic prefix on the thrown error.
+ * @param file - absolute path of the patch file.
+ * @param refuseCode - when true, refuse `insert` rows with a `RefusedCodeError`.
+ * @param label - what to call this list in errors (`patches`, `overlay`).
+ * @returns the text and its patches, or `undefined` when the file does not exist.
+ */
+export function readOptionalPatchFile(
+  binName: string, file: string, refuseCode = false, label = 'patches',
+): PatchFileRead | undefined {
   let content: string
   try {
     content = readFileSync(file, 'utf8')
   } catch (error) {
     if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') return undefined
-    throw new Error(`${binName}: failed to read patches ${file}: ${String(error)}`)
+    throw new Error(`${binName}: failed to read ${label} ${file}: ${String(error)}`)
   }
-  return parsePatchList(binName, file, content, 'patches', refuseCode)
+  return { text: content, patches: parsePatchList(binName, file, content, label, refuseCode) }
 }
 
 /**

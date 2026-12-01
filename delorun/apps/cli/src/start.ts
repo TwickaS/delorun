@@ -443,8 +443,13 @@ export interface UpstreamProcessHandlers {
  * never settles: the `hmr` row's teardown waits for it, and it waits for the rows the root is unloading. Run inside that
  * queue, the dispose waits for the recomposition, and the row's teardown, inside the queue's own transaction, waits for
  * nothing. Every caller bounds the dispose (a refused start's and an update's five seconds, the last-resort handler's
- * timeout), so a recomposition that never ends delays nothing past those bounds. Upstream's bounded shutdown does not
- * come here: it arms its exit timer before it disposes.
+ * two), so a recomposition that never ends delays nothing past those bounds. A dispose still queued when its caller's
+ * bound passes stays queued and runs once the recomposition ends, if the process still runs: the caller has by then
+ * reported a Host that did not stop, after which nothing more runs on the profile's data ({@link HostNotStoppedError}),
+ * or is ending the process, so the late dispose only finishes the teardown the caller asked for. A crash during a slow
+ * recomposition can so end the process at the last-resort handler's bound before the root is disposed, where the root
+ * used to start unloading at once and deadlock. Upstream's bounded shutdown does not come here: it arms its exit timer
+ * before it disposes.
  * @param ctx - the booted root context.
  * @returns when the root was disposed.
  * @throws what the root's dispose threw.

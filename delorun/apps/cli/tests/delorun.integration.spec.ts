@@ -638,6 +638,8 @@ describe('starting a set-up home with the real profile runner', { timeout: 180_0
     readonly unconfined?: ConfinementAttempt
     readonly reconcileHeld?: boolean
     readonly rootUnloadedWhileReloadHeld?: boolean
+    readonly firstReportsSettled?: boolean
+    readonly recompositions?: number
   }
 
   /** What the workspace command of `--probe-confinement` reports. */
@@ -681,6 +683,16 @@ describe('starting a set-up home with the real profile runner', { timeout: 180_0
     expect(started.report.rows.filter(row => !row.disabled && row.state !== 'active')).toEqual([])
     expect(started.report.rows.find(row => row.id === 'delorun-privacy')).toMatchObject({ name: LOCAL_BUNDLE, state: 'active', disabled: false })
     expect(started.report.sessionLogEnabled).toBe(false)
+  })
+
+  it('runs no recomposition when hot reload\'s watchers first report the files the boot read unchanged', () => {
+    expect(delorun(['setup', '--yes']).status).toBe(EXIT.ok)
+    const started = startDriver('--count-first-reports')
+    expect(started.report.outcome, started.stderr).toBe('started')
+    // Every existing profile file was reported and handled before the driver stopped the Host (#209).
+    expect(started.report.firstReportsSettled).toBe(true)
+    expect(started.report.recompositions).toBe(0)
+    expect(started.status).toBe(0)
   })
 
   it('moves a plugin key a patch file holds into the credentials file and starts, so an update from a Delorun that saved one commits', () => {
@@ -759,7 +771,8 @@ describe('starting a set-up home with the real profile runner', { timeout: 180_0
 
   it('disposes a refused Host only after the hot reload\'s running recomposition, so the refusal is reported and no teardown deadlocks', () => {
     setUpWithBrokenPrivacyBundle()
-    // The watchers' first recomposition waits on the driver's gate while the refused Host's dispose starts (#205).
+    // The driver edits the profile's patch file after the boot read it, so hot reload recomposes when its watchers report
+    // it; that recomposition waits on the driver's gate while the refused Host's dispose starts (#205).
     const refused = startDriver('--hold-first-reconcile')
     expect(refused.report.reconcileHeld).toBe(true)
     // A dispose that started during the recomposition never settled, and the start reported a Host that did not stop.
