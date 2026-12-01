@@ -32,6 +32,7 @@ const PROJECT = 'project'
 /** The suite's items. */
 export const RESUME_ITEMS: Readonly<Record<string, string>> = {
   'preflight': 'The restart\'s check of the profile its successor boots: a dry-run composition, before anything pauses (home log)',
+  'recheck': 'The same check once the wait has ended, before anything is recorded or stopped (home log)',
   'refusal': 'Protected row: from asking for the restart to its 409 answer, the preflight\'s refusal included',
   'drain': 'From the restart beginning to wait to the old Host suspending the chats at safe points (home log)',
   'successor-resume': 'From the suspension to the new Host continuing the first chat (home log)',
@@ -100,15 +101,15 @@ function readHomeLog(root: BenchRoot): string[] {
   return existsSync(path) ? readFileSync(path, 'utf8').split('\n') : []
 }
 
-/** The restart preflight's home-log line: its outcome and how long it took. */
-function preflightOf(root: BenchRoot): { readonly outcome: string, readonly ms: number } | undefined {
+/** The restart's profile checks in the home log, in order: when each ran (`begin` or `switch`), its outcome and time. */
+function preflightsOf(root: BenchRoot): Array<{ readonly at: string, readonly outcome: string, readonly ms: number }> {
   const part = 'restart: checked the profile its successor boots '
-  const line = readHomeLog(root).find(each => each.includes(part))
-  if (line === undefined) return undefined
-  // The logger appends a record's data to its message as JSON.
-  const msg = String((JSON.parse(line) as { msg?: unknown }).msg)
-  const data = JSON.parse(msg.slice(msg.indexOf(part) + part.length)) as { outcome?: unknown, ms?: unknown } | undefined
-  return typeof data?.outcome === 'string' && typeof data.ms === 'number' ? { outcome: data.outcome, ms: data.ms } : undefined
+  return readHomeLog(root).filter(each => each.includes(part)).flatMap((line) => {
+    // The logger appends a record's data to its message as JSON.
+    const msg = String((JSON.parse(line) as { msg?: unknown }).msg)
+    const data = JSON.parse(msg.slice(msg.indexOf(part) + part.length)) as { at?: unknown, outcome?: unknown, ms?: unknown } | undefined
+    return typeof data?.at === 'string' && typeof data.outcome === 'string' && typeof data.ms === 'number' ? [{ at: data.at, outcome: data.outcome, ms: data.ms }] : []
+  })
 }
 
 /** How many home-log lines contain a part of a message. */
@@ -434,15 +435,16 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
     continuedBy: logStartIds(home.root, 'turn suspender: continued chat'),
     successorIds: logStartIds(home.root, 'the Host booted on the new runtime; checking its health'),
     notContinuedLines: logCount(home.root, 'did not continue'),
-    preflight: preflightOf(home.root),
+    preflights: preflightsOf(home.root),
     startedSuccessors: logCount(home.root, 'restart: waiting for running chats'),
   }
   context.log(`resume/${scenario.id}: ${JSON.stringify(detail)}`)
   const problems: string[] = []
   if (stub.unscripted > 0) problems.push('an unscripted model request')
   if (detail.suspendedLines !== (scenario.fault === 'protected-row' ? 0 : 1)) problems.push(`${String(detail.suspendedLines)} suspension line(s) on the old Host`)
-  const preflightOutcome = scenario.fault === 'protected-row' ? 'refused' : 'passes'
-  if (detail.preflight?.outcome !== preflightOutcome) problems.push(`the preflight answered ${JSON.stringify(detail.preflight)}, not ${preflightOutcome}`)
+  // A refused restart checks once; an accepted one checks again once its wait has ended, and passes both times.
+  const checks = scenario.fault === 'protected-row' ? 'begin:refused' : 'begin:passes,switch:passes'
+  if (detail.preflights.map(check => `${check.at}:${check.outcome}`).join(',') !== checks) problems.push(`the profile checks were ${JSON.stringify(detail.preflights)}, not ${checks}`)
   if (scenario.fault === 'protected-row') {
     // Refused before the wait began: nothing paused, no successor, and the answer names the row the start would refuse.
     const refusal = held.refusal as { code?: string, message?: string } | undefined
@@ -494,7 +496,8 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
   }
   if (problems.length > 0) throw new Error(`${problems.join('; ')}: ${JSON.stringify(detail)}`)
   const items: Record<string, number | undefined> = {
-    'preflight': detail.preflight?.ms,
+    'preflight': detail.preflights.find(check => check.at === 'begin')?.ms,
+    'recheck': detail.preflights.find(check => check.at === 'switch')?.ms,
     'refusal': held.refusedAfterMs,
     'drain': detail.drainMs,
     'successor-resume': detail.successorResumeMs,
