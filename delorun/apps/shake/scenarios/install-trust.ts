@@ -8,7 +8,7 @@
  * @module @delorun/shake/scenarios/install-trust
  */
 import assert from 'node:assert/strict'
-import { chmodSync, existsSync, lstatSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runtimeDirectory } from '../src/fixtures/home.ts'
 import type { Finished } from '../src/harness/processes.ts'
@@ -36,10 +36,10 @@ function installChecklist(finished: Finished): string[] {
 }
 
 /**
- * Every file under a directory with its size and modification time, so a refused update can be shown to have changed
- * nothing; links are listed by their target.
- * @param directory - the directory; an absent one has no files.
- * @returns one line per file, sorted.
+ * Every entry under a directory: each file with its size and modification time, each link with its target, and each
+ * folder, so a refused update can be shown to have changed nothing.
+ * @param directory - the directory; an absent one has no entries.
+ * @returns one line per entry, sorted.
  */
 function files(directory: string): string[] {
   if (!existsSync(directory)) return []
@@ -48,7 +48,10 @@ function files(directory: string): string[] {
     for (const name of readdirSync(folder).sort()) {
       const path = join(folder, name)
       const stat = lstatSync(path)
-      if (stat.isDirectory()) walk(path, `${prefix}${name}/`)
+      if (stat.isDirectory()) {
+        lines.push(`${prefix}${name}/`)
+        walk(path, `${prefix}${name}/`)
+      } else if (stat.isSymbolicLink()) lines.push(`${prefix}${name} -> ${readlinkSync(path)}`)
       else lines.push(`${prefix}${name} ${String(stat.size)} ${String(stat.mtimeMs)}`)
     }
   }
@@ -111,6 +114,8 @@ export default scenario({
 
     step('journey 10: delorun verify names a runtime file changed in place')
     const runtime = runtimeDirectory(home.root, INSTALLED_VERSION)
+    // Resolved through links, so a runtime folder that were a link into the run's template would show here.
+    assert.ok(runtime.startsWith(`${home.root.path}/`), `the installed runtime ${runtime} is outside the scenario's root`)
     const target = join(runtime, TAMPERED_FILE)
     const original = readFileSync(target, 'utf8')
     const modes = { runtime: statSync(runtime).mode & 0o7777, target: statSync(target).mode & 0o7777 }
@@ -126,8 +131,11 @@ export default scenario({
       assert.notEqual(changed.code, 0, output(changed))
       assert.match(output(changed), new RegExp(TAMPERED_FILE.replace('.', '\\.'), 'u'))
     } finally {
-      replace(original)
-      chmodSync(runtime, modes.runtime)
+      try {
+        replace(original)
+      } finally {
+        chmodSync(runtime, modes.runtime)
+      }
     }
   },
 })

@@ -1,6 +1,7 @@
 /**
  * The local release channel of one benchmark run: throwaway keys and a root over them, the release tooling's stand-in
- * release log served on loopback (the journey's, which a scenario switches to silent or contradicting), one loopback origin that serves whichever channel directory a suite selects, the
+ * release log served on loopback (the journey's, which a shake scenario switches to silent or contradicting), one
+ * loopback origin that serves whichever channel directory a suite selects, the
  * launcher built for that origin and that log (`build.ts`), and the signing of releases into channel directories with
  * `local-release.ts`. The keys, the root and the log live only as long as the run; nothing is published.
  *
@@ -35,11 +36,6 @@ export interface LocalChannel {
    * @param directory - the directory {@link LocalChannel.publish} returned.
    */
   serve(directory: string): void
-  /**
-   * The channel directory served now.
-   * @returns the directory {@link LocalChannel.serve} last selected.
-   */
-  serving(): string
   /**
    * How the log answers the launcher's reads from now on: `agree` as the log the releases were submitted to, `silent`
    * as an unreachable log, `contradict` as a fork signed with the same key that never held the releases. Signing always
@@ -105,7 +101,6 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
     serve(channelDirectory) {
       served = channelDirectory
     },
-    serving: () => served,
     logMode(mode) {
       log.mode = mode
     },

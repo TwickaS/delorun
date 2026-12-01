@@ -13,7 +13,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -64,8 +64,8 @@ export interface ShakeDriver {
   link(home: InstalledHome): Promise<string>
   /** Sign a studio client in. */
   connect(link: string, home: string): Promise<ShakeStudioHandle>
-  /** Run `delorun <args>`. */
-  delorun(home: InstalledHome, args: readonly string[], timeoutMs?: number): Promise<Finished>
+  /** Run `delorun <args>`, with variables set over the home's environment. */
+  delorun(home: InstalledHome, args: readonly string[], timeoutMs?: number, env?: Readonly<Record<string, string>>): Promise<Finished>
   /** Run the launcher's first run, `delorun --version`, into another Delorun home of the root. */
   freshInstall(home: InstalledHome, delorunHome: string): Promise<Finished>
   /** Stop Delorun and anything still running from the root. */
@@ -206,7 +206,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     handle = studio
     const context: ScenarioContext = {
       home,
-      delorun: (args, timeoutMs) => driver.delorun(home, args, timeoutMs),
+      delorun: (args, timeoutMs, extra) => driver.delorun(home, args, timeoutMs, extra),
       async restart(whileStopped) {
         expectSuccess(await driver.delorun(home, ['stop'], COMMAND_TIMEOUT_MS), '`delorun stop`')
         await whileStopped?.()
@@ -215,6 +215,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       async freshInstall(name) {
         if (!FRESH_HOME_NAME.test(name)) throw new Error(`a fresh install's folder is one plain name, not ${JSON.stringify(name)}`)
         const target = join(root.home, name)
+        if (existsSync(target)) throw new Error(`a fresh install goes into a new folder, and ${name} is already there`)
         return { finished: await driver.freshInstall(home, target), home: target }
       },
       trust: { logMode: mode => prepared.trust.logMode(mode), serveTampered: () => prepared.trust.serveTampered() },
