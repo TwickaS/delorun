@@ -190,6 +190,7 @@ export function readCorpora(corpora: readonly string[]): Change[] {
           .map(line => /^\+\+\+ b\/(?<path>.+\/tests\/carry-[^/]+\.spec\.ts)$/u.exec(line)?.groups?.path)
           .find(path => path !== undefined)
         if (spec === undefined) throw new Error(`carry: ${entry.name} in ${corpus} has no tests/carry-<id>.spec.ts check`)
+        if (!/^[a-z][a-z0-9-]*$/u.test(entry.name)) throw new Error(`carry: the change id ${entry.name} in ${corpus} is not lower-case letters, digits and dashes`)
         return { id: entry.name, corpus, base, patch, spec }
       })
   })
@@ -299,9 +300,9 @@ function ensureLab(source: string, lab: string): void {
   if (!existsSync(join(lab, '.git'))) {
     mkdirSync(lab, { recursive: true })
     git(lab, ['clone', '--quiet', '--shared', '--no-checkout', resolve(source), '.'])
-    // Carried commits live only in the lab; they also get refs (`refs/carry/<id>`), and the lab never collects garbage.
-    git(lab, ['config', 'gc.auto', '0'])
   }
+  // Carried commits live only in the lab; they also get refs (`refs/carry/<id>`), and the lab never collects garbage.
+  git(lab, ['config', 'gc.auto', '0'])
   git(lab, ['fetch', '--quiet', resolve(source), '+refs/heads/*:refs/remotes/source/*'])
 }
 
@@ -430,10 +431,10 @@ export function carryNight(options: NightOptions): NightReport {
       const outcome = checkChange(lab, options.checks as { clone: string, runner: CheckRunner }, change, now.commit, to)
       if (outcome.pass) return carry
       // The change is held where it stood before tonight, so a broken carry is not carried on. A change already held
-      // before tonight is still held, not newly failed.
+      // before tonight is still held, not newly failed, unless tonight applied its redo and the redo failed.
       const held = atStart.get(carry.id) as ChangeState
       standing.set(carry.id, { commit: held.commit, point: held.point, status: 'redo-needed', target: to, reason: 'check' })
-      return { ...carry, outcome: held.status === 'redo-needed' ? 'held' as const : 'check-failed' as const, detail: outcome.detail }
+      return { ...carry, outcome: held.status === 'redo-needed' && carry.outcome !== 'redone' ? 'held' as const : 'check-failed' as const, detail: outcome.detail }
     })
     updates[updates.length - 1] = { point: last.point, carries: checked, needsHand: checked.some(carry => carry.outcome !== 'clean' && carry.outcome !== 'redone') }
   }
@@ -535,26 +536,41 @@ export function sandboxed(clone: string, argv: readonly string[]): ReturnType<ty
     // by a check would run outside this sandbox, where the state is writable.
     ...(existsSync(join(clone, '.git')) ? ['--ro-bind', join(clone, '.git'), join(clone, '.git')] : []),
     '--chdir', clone, '--', ...argv,
-  ], { encoding: 'utf8', timeout: 600_000, maxBuffer: 64 * 1024 * 1024 })
+  ], { encoding: 'utf8', timeout: CHECK_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 })
 }
 
 /**
- * Run one check with vitest in the clone, in its own sandbox ({@link sandboxed}).
+ * Judge one finished check run. Every way the check itself can fail (a failing test, a spec that no longer loads or is
+ * gone, a run past its time limit) holds the change; only a run the machine broke (no sandbox, a kill signal, a spawn
+ * error) throws, so that a broken machine stops the night instead of holding every change.
+ * @param spec - the spec path, for the message.
+ * @param result - the finished process.
+ * @returns the outcome, with vitest's summary lines.
+ * @throws {Error} when the machine, not the check, stopped the run.
+ */
+export function judgeCheck(spec: string, result: Pick<ReturnType<typeof spawnSync<string>>, 'status' | 'signal' | 'error' | 'stdout' | 'stderr'>): CheckOutcome {
+  const output = stripVTControlCharacters(`${result.stdout ?? ''}${result.stderr ?? ''}`)
+  const lines = output.split('\n')
+  if ((result.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT') return { pass: false, detail: [`${spec}: no result within ${CHECK_TIMEOUT_MS / 1000} s`] }
+  if (result.error !== undefined || result.status === null || lines.some(line => line.startsWith('bwrap: '))) {
+    throw new Error(`carry: the check ${spec} was stopped by the machine (${result.error?.message ?? result.signal ?? 'bubblewrap'}): ${output.trim().split('\n').slice(-3).join(' | ')}`)
+  }
+  const detail = lines.filter(line => /Test Files |Tests |No test files|AssertionError|Error:/u.test(line)).slice(0, 5).map(line => line.trim())
+  return { pass: result.status === 0, detail }
+}
+
+/** How long one check may run before it counts as failed. */
+export const CHECK_TIMEOUT_MS = 600_000
+
+/**
+ * Run one check with vitest in the clone, in its own sandbox ({@link sandboxed}), and judge it ({@link judgeCheck}).
  * @param clone - the installed clone, with the change applied.
  * @param spec - the spec path.
  * @returns the outcome, with vitest's summary lines.
- * @throws {Error} when vitest did not run to a result (no sandbox, a signal, a timeout, no test summary), so that an
- *   infrastructure failure stops the night instead of holding every change as a failed check.
  */
 export function vitestCheck(clone: string, spec: string): CheckOutcome {
   writeFileSync(join(clone, CHECK_CONFIG_NAME), CHECK_CONFIG)
-  const result = sandboxed(clone, ['node_modules/.bin/vitest', 'run', '--root', '.', '--config', CHECK_CONFIG_NAME, spec])
-  const output = stripVTControlCharacters(`${result.stdout}${result.stderr}`)
-  if (result.error !== undefined || result.status === null || !/Tests\s+\d/u.test(output)) {
-    throw new Error(`carry: the check ${spec} did not run to a result (${result.error?.message ?? result.signal ?? 'no test summary'}): ${output.trim().split('\n').slice(-3).join(' | ')}`)
-  }
-  const detail = output.split('\n').filter(line => /Tests |AssertionError|Error:/u.test(line)).slice(0, 5).map(line => line.trim())
-  return { pass: result.status === 0, detail }
+  return judgeCheck(spec, sandboxed(clone, ['node_modules/.bin/vitest', 'run', '--root', '.', '--config', CHECK_CONFIG_NAME, spec]))
 }
 
 /**

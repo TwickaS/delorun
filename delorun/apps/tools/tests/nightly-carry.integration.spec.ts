@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { CORPORA, carryNight, dailyPoints, findRedo, parseArgs, readCorpora, readState, sandboxed, type Change, type CheckRunner } from '../src/carry/nightly.ts'
+import { CHECK_TIMEOUT_MS, CORPORA, carryNight, dailyPoints, findRedo, judgeCheck, parseArgs, readCorpora, readState, sandboxed, type Change, type CheckRunner } from '../src/carry/nightly.ts'
 
 let root: string
 let source: string
@@ -202,6 +202,29 @@ describe('carryNight', () => {
     expect(second.line).toContain('new conflicts 0')
   })
 
+  it('reports a redo that fails its check as a new failure, not as still held', () => {
+    const day1 = upstream({ 2: 'upstream rewrote line 2' }, '2026-11-16T10:00:00Z')
+    expect(night(day1, '2026-11-16').updates[0]?.carries.find(carry => carry.id === 'x')?.outcome).toBe('conflict')
+    git(['checkout', '--quiet', '--detach', day1])
+    writeFileSync(join(source, 'pkg/src/a.ts'), lines({ 2: 'upstream rewrote line 2, edited by x' }))
+    mkdirSync(join(source, 'pkg/tests'), { recursive: true })
+    writeFileSync(join(source, 'pkg/tests/carry-x.spec.ts'), '// check x\n')
+    git(['add', '-A'])
+    mkdirSync(join(state, 'redo', 'x'), { recursive: true })
+    writeFileSync(join(state, 'redo', 'x', `${day1.slice(0, 12)}.patch`), `${git(['diff', '--cached', '--binary'])}\n`)
+    git(['reset', '--quiet', '--hard'])
+    git(['checkout', '--quiet', 'main'])
+    const day2 = upstream({ 2: 'upstream rewrote line 2', 5: 'upstream 5' }, '2026-11-17T10:00:00Z')
+    const clone = join(root, 'clone')
+    execFileSync('git', ['clone', '--quiet', source, clone], { timeout: 60_000 })
+    const runner: CheckRunner = (_dir, spec) => ({ pass: !spec.endsWith('carry-x.spec.ts'), detail: [] })
+    const second = night(day2, '2026-11-17', { clone, runner })
+    expect(second.updates[0]?.carries.map(carry => [carry.id, carry.outcome])).toEqual([['x', 'check-failed'], ['y', 'clean']])
+    // Held where it stood before the night, the base, now needing a redo at day2: the redo made for day1 failed.
+    expect(readState(state).changes.x).toMatchObject({ status: 'redo-needed', reason: 'check', target: day2 })
+    expect(readState(state).changes.x?.point).not.toBe(day1)
+  })
+
   it('writes nothing when a check cannot run, so a broken sandbox does not hold every change', () => {
     const day1 = upstream({ 5: 'upstream 5' }, '2026-11-16T10:00:00Z')
     const clone = join(root, 'clone')
@@ -220,6 +243,27 @@ describe('carryNight', () => {
     expect(report.rewound).toBe(true)
     expect(report.updates.map(update => update.point)).toEqual([other])
     expect(report.line).toContain('history rewound')
+  })
+})
+
+describe('judgeCheck', () => {
+  const ran = (status: number | null, stdout: string, extra: { signal?: NodeJS.Signals, error?: Error } = {}) => ({ status, stdout, stderr: '', signal: extra.signal ?? null, error: extra.error })
+
+  it('holds the change for every way the check itself fails', () => {
+    expect(judgeCheck('a.spec.ts', ran(0, ' Test Files  1 passed (1)\n      Tests  2 passed (2)\n')).pass).toBe(true)
+    expect(judgeCheck('a.spec.ts', ran(1, ' Test Files  1 failed (1)\n      Tests  1 failed (1)\nAssertionError: expected 1 to be 2\n')).pass).toBe(false)
+    // A spec whose import no longer resolves, as a carried change or an upstream rename leaves it, coloured as vitest prints it.
+    expect(judgeCheck('a.spec.ts', ran(1, ' \u001B[2mTest Files \u001B[22m \u001B[1m\u001B[31m1 failed\u001B[39m\u001B[22m (1)\n      Tests  no tests\n'))).toEqual({ pass: false, detail: ['Test Files  1 failed (1)', 'Tests  no tests'] })
+    expect(judgeCheck('a.spec.ts', ran(1, 'No test files found, exiting with code 1\n')).pass).toBe(false)
+    const timedOut = Object.assign(new Error('spawnSync bwrap ETIMEDOUT'), { code: 'ETIMEDOUT' })
+    expect(judgeCheck('a.spec.ts', ran(null, '', { signal: 'SIGTERM', error: timedOut }))).toEqual({ pass: false, detail: [`a.spec.ts: no result within ${CHECK_TIMEOUT_MS / 1000} s`] })
+  })
+
+  it('stops the night when the machine, not the check, stopped the run', () => {
+    expect(() => judgeCheck('a.spec.ts', ran(null, '', { signal: 'SIGKILL' }))).toThrow(/stopped by the machine \(SIGKILL\)/u)
+    expect(() => judgeCheck('a.spec.ts', ran(1, 'bwrap: Creating new namespace failed: Operation not permitted\n'))).toThrow(/stopped by the machine/u)
+    const missing = Object.assign(new Error('spawnSync bwrap ENOENT'), { code: 'ENOENT' })
+    expect(() => judgeCheck('a.spec.ts', ran(null, '', { error: missing }))).toThrow(/ENOENT/u)
   })
 })
 

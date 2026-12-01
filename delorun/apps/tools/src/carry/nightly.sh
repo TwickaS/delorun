@@ -19,14 +19,22 @@ ROOT=$(git -C "$(dirname "$(realpath "$0")")" rev-parse --show-toplevel)
 NODE_DIR=$(dirname "$(dirname "$(realpath "$(command -v node)")")")
 
 [ -d "$STATE/source/.git" ] || git clone --quiet --no-checkout "$REMOTE" "$STATE/source"
+# The lab borrows this clone's objects, so it never collects garbage: a rewritten main must not prune a carried commit.
+git -C "$STATE/source" config gc.auto 0
 git -C "$STATE/source" fetch --quiet origin main
 TO=${2:-$(git -C "$STATE/source" rev-list -1 --first-parent --before="$(date -u +%F)T14:00:00Z" origin/main)}
 TO=$(git -C "$STATE/source" rev-parse "$TO^{commit}")
 
+# A check may have left a directory it cannot be removed from; make it removable first.
+[ ! -e "$STATE/check" ] || chmod -R u+rwX "$STATE/check"
 rm -rf "$STATE/check"
 git clone --quiet --shared --no-checkout "$STATE/source" "$STATE/check"
 git -C "$STATE/check" checkout --quiet --detach "$TO"
-(cd "$STATE/check" && pnpm install --silent --frozen-lockfile --ignore-scripts --ignore-pnpmfile)
+# Copied, not hard-linked from pnpm's shared store: a check can write node_modules, and a hard link would let it change
+# the same file in every other install on the machine. Refuse the night if any shared link remains.
+(cd "$STATE/check" && pnpm install --silent --frozen-lockfile --ignore-scripts --ignore-pnpmfile --package-import-method=copy)
+LINKED=$(find "$STATE/check" -xdev -type f -links +1 -print -quit)
+[ -z "$LINKED" ] || { echo "nightly.sh: $LINKED is hard-linked outside the check clone" >&2; exit 1; }
 mkdir -p "$STATE/carry"
 
 exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
