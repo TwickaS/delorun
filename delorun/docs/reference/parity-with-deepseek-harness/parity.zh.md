@@ -12,7 +12,7 @@
 
 每行给出一项证据。规格路径指向断言该行的测试文件。以「Manual check:」开头的条目指出审阅者用来确认该行的源码行。
 
-对模型可见的开关 `preset_inspect`、`plugin_manager_read_exemption`、`profile_history`、`container_denial_marker`、`tool_failure_guard` 和 `use_my_browser` 在 `snapshots/` 之下有已录制的开关开启场景，`tests:snapshots` 会回放它们。其余已构建的开关没有已录制的场景，因此本页对它们不声称任何回放结果。
+对模型可见的开关 `preset_inspect`、`plugin_manager_read_exemption`、`profile_history`、`container_denial_marker`、`tool_failure_guard`、`use_my_browser`、`live_agents` 和 `model_prompt` 在 `snapshots/` 之下有已录制的开关开启场景，`tests:snapshots` 会回放它们。其余已构建的开关没有已录制的场景，因此本页对它们不声称任何回放结果。
 
 ## Liveshare
 

@@ -10,7 +10,7 @@ The status column states what this tree does. `built` means the change is in the
 
 Each row gives one evidence. A spec path names a test file that asserts the row. An entry that begins with Manual check: names the source lines that a reviewer reads to confirm the row.
 
-The model-visible switches `preset_inspect`, `plugin_manager_read_exemption`, `profile_history`, `container_denial_marker`, `tool_failure_guard` and `use_my_browser` have a recorded switch-on scenario under `snapshots/`, which `tests:snapshots` replays. The other built switches have no recorded scenario, so this page claims no replay result for them.
+The model-visible switches `preset_inspect`, `plugin_manager_read_exemption`, `profile_history`, `container_denial_marker`, `tool_failure_guard`, `use_my_browser`, `live_agents` and `model_prompt` have a recorded switch-on scenario under `snapshots/`, which `tests:snapshots` replays. The other built switches have no recorded scenario, so this page claims no replay result for them.
 
 ## Liveshare
 
