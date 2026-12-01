@@ -79,6 +79,57 @@ export async function fetchUpdateNotes(signal: AbortSignal): Promise<{ readonly 
   }
 }
 
+/** One change a nightly's notes list: the pull request that merged it, or its commit, its subject and its flags. */
+export interface MergedChange {
+  /** `#<n>` for a pull request, or the commit's first 12 characters for a commit no pull request merged. */
+  readonly label: string
+  /** The change's subject. */
+  readonly subject: string
+  /** Why the change is flagged, one reason per line without its mark; empty when it is not flagged. */
+  readonly flags: readonly string[]
+}
+
+/** A nightly's notes read as a list of merged changes. */
+export interface MergedNotes {
+  /** The notes' opening lines, as written: the release and what it was built from, and what merged since the last nightly. */
+  readonly heading: readonly string[]
+  /** The changes, oldest first. */
+  readonly changes: readonly MergedChange[]
+  /** The notes' last line when the list did not fit, naming how many more changes there are; absent when all fit. */
+  readonly more?: string
+}
+
+/** A change line: `- #<n> <subject>` or `- <12 hex> <subject>`. */
+const CHANGE_LINE = /^- (#\d{1,9}|[0-9a-f]{12}) (.+)$/u
+/** A flag line under a change: two spaces and `!`, then the reason. */
+const FLAG_LINE = /^ {2}! (.+)$/u
+/** The last line of notes whose list did not fit. */
+const MORE_LINE = /^- and \d{1,9} more; /u
+
+/**
+ * Read a nightly's notes, as the nightly job writes them, as a list of merged changes, so the studio can put the flags
+ * first. Notes in any other shape, a release's changelog notes among them, read as undefined and show as plain text.
+ * @param text - the verified notes.
+ * @returns the heading, the changes and the overflow line, or undefined for notes that are not a nightly's list.
+ */
+export function readMergedNotes(text: string): MergedNotes | undefined {
+  const lines = text.replace(/\n$/u, '').split('\n')
+  const blank = lines.indexOf('')
+  if (!/^Delorun \S+, built at [0-9a-f]{40,64}\.$/u.test(lines[0] ?? '') || blank < 2) return undefined
+  const changes: { label: string, subject: string, flags: string[] }[] = []
+  let more: string | undefined
+  for (const line of lines.slice(blank + 1)) {
+    const change = CHANGE_LINE.exec(line)
+    const flag = FLAG_LINE.exec(line)
+    if (more !== undefined) return undefined
+    if (MORE_LINE.test(line)) more = line.slice(2)
+    else if (change !== null) changes.push({ label: change[1]!, subject: change[2]!, flags: [] })
+    else if (flag !== null && changes.length > 0) changes.at(-1)!.flags.push(flag[1]!)
+    else if (!(changes.length === 0 && line.startsWith('No change:'))) return undefined
+  }
+  return { heading: lines.slice(0, blank), changes, ...more === undefined ? {} : { more } }
+}
+
 /** Where the dismissed version is kept: a per-viewer preference, which may refuse. */
 export interface DismissalStorage {
   read(key: string): string | null

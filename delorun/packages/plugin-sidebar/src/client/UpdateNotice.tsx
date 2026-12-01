@@ -14,6 +14,7 @@ import { Alert } from '@delorun/brand/alert'
 import { UPDATE_COMMAND, type UpdateNotice } from '@delorun/contract-update-report'
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import css from './UpdateNotice.module.css'
+import { readMergedNotes, type MergedNotes } from './update-notice.ts'
 
 /** What the notice reads and does. */
 export interface UpdateNoticeFace {
@@ -110,12 +111,12 @@ export function UpdateNoticeCard({ face, t }: UpdateNoticeCardProps) {
   const notesDialog = notesOpen && (
     <Modal open onClose={() => { setNotesOpen(false) }} closeLabel={t('update.whatsNewClose')}
       title={t('update.whatsNewTitle', { version: release.delorun })}>
-      {/* The notes are signed plain text: rendered as text in a pre, never as markup. */}
+      {/* The notes are signed plain text: rendered as text, never as markup. A nightly's list shows its flags first. */}
       {notes === undefined
         ? <p>{t('update.whatsNewLoading')}</p>
         : notes === null
           ? <p>{t('update.whatsNewUnavailable')}</p>
-          : <pre className={css.notes} data-update-notes>{notes}</pre>}
+          : <NotesView text={notes} t={t} />}
     </Modal>
   )
   // A remote page is a phone's: the short title, and the details open under What's new.
@@ -150,5 +151,56 @@ export function UpdateNoticeCard({ face, t }: UpdateNoticeCardProps) {
         line={<>{facts}{summary}{whatsNew}{run}</>} />
       {notesDialog}
     </>
+  )
+}
+
+/**
+ * Show verified notes: a nightly's list of merged changes with the flagged ones first under a plain mark, or any other
+ * notes as the text they are.
+ * @param props - the notes' text and the sidebar's copy.
+ * @returns the notes.
+ */
+function NotesView({ text, t }: { readonly text: string } & PropsLocale<'delorunSidebar'>) {
+  const merged = readMergedNotes(text)
+  if (merged === undefined) return <pre className={css.notes} data-update-notes>{text}</pre>
+  return (
+    <div className={css.notes} data-update-notes data-update-merged>
+      <FlagsView merged={merged} t={t} />
+      {merged.heading.map(line => <p key={line} className={css.notesLine}>{line}</p>)}
+      {merged.changes.length > 0 && (
+        <ul className={css.changes}>
+          {merged.changes.map(change => (
+            <li key={change.label} data-update-change={change.label}>
+              <code className={css.changeLabel}>{change.label}</code>{' '}{change.subject}
+              {change.flags.length > 0 && <span className={css.flagged}>{t('update.flagged')}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {merged.more !== undefined && <p className={css.notesLine}>{merged.more}</p>}
+    </div>
+  )
+}
+
+/**
+ * The flagged changes ahead of the list: each one with every reason it is flagged, or one line saying none is.
+ * @param props - the notes and the sidebar's copy.
+ * @returns the flag section.
+ */
+function FlagsView({ merged, t }: { readonly merged: MergedNotes } & PropsLocale<'delorunSidebar'>) {
+  const flagged = merged.changes.filter(change => change.flags.length > 0)
+  if (flagged.length === 0) return <p className={css.noFlags} data-update-flags="0">{t('update.flags.none')}</p>
+  return (
+    <section className={css.flags} data-update-flags={flagged.length} aria-label={t('update.flags.label')}>
+      <p className={css.flagsTitle}>{t(flagged.length === 1 ? 'update.flags.one' : 'update.flags.other', { count: flagged.length })}</p>
+      <ul className={css.changes}>
+        {flagged.map(change => (
+          <li key={change.label}>
+            <code className={css.changeLabel}>{change.label}</code>{' '}{change.subject}
+            <ul className={css.reasons}>{change.flags.map(flag => <li key={flag}>{flag}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

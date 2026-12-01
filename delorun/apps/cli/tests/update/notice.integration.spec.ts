@@ -6,11 +6,11 @@
  */
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync, type Dirent } from 'node:fs'
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { Context } from '@deepseek-ai/cordis'
@@ -170,6 +170,19 @@ afterAll(() => {
   execFileSync('chmod', ['-R', 'u+rwX', base], { timeout: 30_000 })
   rmSync(base, { recursive: true, force: true })
 })
+
+/**
+ * Every file of the home outside `run/`, with a digest of its bytes.
+ * @returns the relative paths and digests, sorted.
+ */
+function homeOutsideRun(): string[] {
+  return (readdirSync(home, { recursive: true, withFileTypes: true }) as Dirent[])
+    .filter(entry => entry.isFile())
+    .map(entry => relative(home, join(entry.parentPath, entry.name)))
+    .filter(path => !path.startsWith(`${DELORUN_HOME_ENTRIES.run}/`))
+    .map(path => `${path} ${createHash('sha256').update(readFileSync(join(home, path))).digest('hex')}`)
+    .sort()
+}
 
 const NOTES = Buffer.from('Delorun 0.2.0\n\nChats\n- You can now see what changed in a release.\n')
 
@@ -522,6 +535,29 @@ describe('in a running Host', { timeout: 60_000 }, () => {
     await watchUpdates(on, { home, profile: PROFILE, platform, running: RUNNING, anchor, line: () => {}, publication, now: clock })
     expect((await on.delorunUpdateCheck.notice())?.release.delorun).toBe('0.2.0')
     await on.fiber.dispose()
+  })
+
+  it('update-notice-downloads-nothing-before-update: a Host whose row checks at start and on Check now, and serves the notice and its notes, fetches no archive and installs nothing', async () => {
+    await checkWithNotes()
+    server.seen.length = 0
+    const before = homeOutsideRun()
+    const ctx = new Context()
+    await ctx.plugin(UpdateCheck, { enabled: true, intervalHours: 24, checkHour: 7, timeoutSeconds: 15 } as never)
+    await watchUpdates(ctx, { home, profile: PROFILE, platform, running: RUNNING, anchor, line: () => {}, publication, now: clock })
+    await ctx.delorunUpdateCheck.checkNow()
+    expect((await ctx.delorunUpdateCheck.notice())?.release.delorun).toBe('0.2.0')
+    expect((await ctx.delorunUpdateCheck.notes())?.text).toBe(NOTES.toString())
+    await ctx.fiber.dispose()
+
+    // The host serves the release's archive and file list; nothing before Update asks for either.
+    const archive = [...server.files.keys()].filter(path => path.endsWith('.tar.gz') || path.endsWith('.files.json'))
+    expect(archive).toHaveLength(2)
+    expect(server.seen.length).toBeGreaterThan(0)
+    for (const request of server.seen) {
+      expect(['/timestamp.json', '/releases/0.2.0/delorun-0.2.0.manifest.json', '/releases/0.2.0/delorun-0.2.0.manifest.log.json', '/releases/0.2.0/delorun-0.2.0.notes.txt']).toContain(request.url)
+    }
+    // The check writes only its record and the notes under run/; the store, the trust files and the rest are as they were.
+    expect(homeOutsideRun()).toEqual(before)
   })
 
   it('update-notice-running-release-retried: reads the running release again after a read that failed', async () => {

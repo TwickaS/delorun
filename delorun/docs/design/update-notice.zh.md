@@ -50,14 +50,14 @@ description: "更新通知的设计：验证渠道最新发布版本且不发送
 
 ### 它何时运行
 
-9. 检查是 `@delorun/bundle-local` 的 `delorun-update-check` 行。它的 Config 包含 `enabled`（C16 的开关 `update_check`）、`intervalHours`（至少为 1，默认 24）和 `timeoutSeconds`。该行提供 `delorunUpdateCheck` 服务，`delorun` 在 profile 启动之后把检查附加到它上面，仅当运行时从存储中运行时才这样做。
-10. 该行在启动时查看一次，然后按挂钟时间每小时一次，所以休眠过的机器会在第一次唤醒时检查。当上一次检查至少已有间隔那么久时它才检查；失败之后，它在一小时后重试，然后是两小时、四小时，依此类推，但绝不晚于间隔。启动从不等待它。
+9. 检查是 `@delorun/bundle-local` 的 `delorun-update-check` 行。它的 Config 包含 `enabled`（C16 的开关 `update_check`）、`intervalHours`（至少为 1，默认 24）、`checkHour`（按本机时钟的一天中的某个小时，0 到 23，默认不设置）和 `timeoutSeconds`。该行提供 `delorunUpdateCheck` 服务，`delorun` 在 profile 启动之后把检查附加到它上面，仅当运行时从存储中运行时才这样做。
+10. 该行在启动时查看一次，然后按挂钟时间每小时一次，所以休眠过的机器会在第一次唤醒时检查。当上一次检查至少已有间隔那么久时，或者在设置了 `checkHour` 时自该小时上次到来后还没有检查过时，它才检查，因此每天早上都会提供更新的发布；失败之后，它在一小时后重试，然后是两小时、四小时，依此类推，但绝不晚于间隔。启动从不等待它。
 11. Delorun 项目不保持与任何安装的连接，也不推送任何东西；每次检查都从这台机器上开始。
 
 ### 它在哪里显示
 
 12. 终端显示一行，例如 `Delorun 0.1.3 is available (security fix; all your plugins stay compatible). Run: delorun update`。`delorun start` 和不带命令的 `delorun` 在 home 进程运行之后，只根据最近一次检查打印那一行；前台启动在它的第一次检查完成时打印它。`delorun update --check` 还会在其下方打印发布版本的摘要，标记为 `Release note:`，所以发布版本的文字绝不会被当作 Delorun 的指令来读。
-13. studio 的侧边栏显示一条安静的通知，带有版本、更新的类型、插件数量、标记为发布说明的摘要以及命令。它通过 studio 的连接读取 `/api/delorunUpdateCheck.notice`，并在重新连接、获得焦点和按间隔时刷新。它可以针对该版本被忽略，并在更新的版本出现时回来。通过远程访问登录的设备会被该路由拒绝，该路由指出正在运行的发布版本和插件数量，所以手机不显示通知；能读取该路由的远程页面则显示文字而不带控件。
+13. studio 的侧边栏显示一条安静的通知，带有版本、更新的类型、插件数量、标记为发布说明的摘要以及命令。它通过 studio 的连接读取 `/api/delorunUpdateCheck.notice`，并在重新连接、获得焦点和按间隔时刷新。它可以针对该版本被忽略，并在更新的版本出现时回来。“新功能”以文本显示该发布经过验证的说明；nightly 的说明列出自上一个 nightly 以来合并的拉取请求，会先在明确的标记下显示被标记的改动及每项原因，然后列出全部合并的改动。在用户按下“立即更新…”或运行 `delorun update` 之前，不会下载或安装任何内容。通过远程访问登录的设备会被该路由拒绝，该路由指出正在运行的发布版本和插件数量，所以手机不显示通知；能读取该路由的远程页面则显示文字而不带控件。
 14. `delorun update --check` 按需运行检查，无论开关怎么说，并打印同样的一行、摘要和任何故障。`delorun update --report` 通过 home 进程准备更新并打印它的完整报告，包括它会关闭哪些插件及原因，且不应用任何东西。`delorun doctor` 报告最近一次检查。
 
 ### 同意与控制
@@ -102,6 +102,9 @@ description: "更新通知的设计：验证渠道最新发布版本且不发送
 | `update-notice-hostile-text` | 主机选择的文字既不会进入记录，也不会进入终端。 |
 | `update-notice-manifest-length-capped` | 陈述 manifest 过大的时间戳，会在获取 manifest 之前被拒绝。 |
 | `update-notice-retries-after-failure`、`update-notice-wall-clock` | 故障会在一小时、两小时和四小时之后重试，休眠过的机器会在第一次每小时唤醒时检查。 |
+| `update-morning-offer` | 设置检查小时后，检查会在该小时到来后的第一次每小时唤醒时运行，即使仍在间隔之内；失败之后只由退避决定。 |
+| `update-notice-downloads-nothing-before-update`、`update-morning-offer-nothing-before-update` | 检查、提供通知和读取其说明都不会获取任何归档，也不会更改 `run/` 之外的任何内容；只有“立即更新…”会打开更新。 |
+| `update-morning-offer-flags-first` | nightly 中被标记的改动先显示，每项附带原因，然后以文本列出全部合并的改动。 |
 | `update-notice-off-makes-no-request` | 开关关闭时，该行不注册任何东西，也不发出任何请求。 |
 | `update-notice-remote-session-offers-no-action` | 远程会话的通知不提供任何控件。 |
 | `c02-summary-control-characters-refused` | 含有转义符、换行或方向覆盖符的摘要，会被读取方和签名拒绝。 |

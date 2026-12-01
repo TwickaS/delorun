@@ -10,7 +10,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { preference } from '../src/client/index.ts'
 import { en, zh } from '../src/client/locales.ts'
-import { DISMISSED_KEY, fetchUpdateNotice, UpdateNoticeStore, type DismissalStorage } from '../src/client/update-notice.ts'
+import { DISMISSED_KEY, fetchUpdateNotice, readMergedNotes, UpdateNoticeStore, type DismissalStorage } from '../src/client/update-notice.ts'
 import { UpdateNoticeCard, type UpdateNoticeFace } from '../src/client/UpdateNotice.tsx'
 
 afterEach(() => {
@@ -93,6 +93,94 @@ describe('what\'s new', () => {
     render(<UpdateNoticeCard face={face} t={makeTranslate(zh)} />)
     fireEvent.click(screen.getByText('新功能'))
     expect((await screen.findByText(/更新/u)).closest('pre')?.textContent).toBe('- 更新')
+  })
+})
+
+/** A nightly's notes as the nightly job writes them: two changes, one flagged twice. */
+const NIGHTLY = [
+  `Delorun 1.0.0-nightly.4, built at ${'c'.repeat(40)}.`,
+  'Merged since 1.0.0-nightly.3 (bbbbbbbbbbbb): 3 changes, 1 flagged.',
+  '',
+  '- #301 docs: say what the sandbox refuses',
+  '- #302 feat(reach): add a device name',
+  '  ! security core: delorun/packages/home-auth/**',
+  '  ! new third-party dependencies: left-pad',
+  '- 0123456789ab chore: bump the lockfile',
+  '',
+].join('\n')
+
+describe('a nightly\'s notes', () => {
+  it('reads the nightly job\'s list as merged changes with their flags', () => {
+    expect(readMergedNotes(NIGHTLY)).toEqual({
+      heading: [`Delorun 1.0.0-nightly.4, built at ${'c'.repeat(40)}.`, 'Merged since 1.0.0-nightly.3 (bbbbbbbbbbbb): 3 changes, 1 flagged.'],
+      changes: [
+        { label: '#301', subject: 'docs: say what the sandbox refuses', flags: [] },
+        { label: '#302', subject: 'feat(reach): add a device name', flags: ['security core: delorun/packages/home-auth/**', 'new third-party dependencies: left-pad'] },
+        { label: '0123456789ab', subject: 'chore: bump the lockfile', flags: [] },
+      ],
+    })
+  })
+
+  it('keeps the overflow line, reads a nightly with no change, and leaves every other shape as text', () => {
+    const more = NIGHTLY.replace(/\n$/u, '\n- and 40 more; git log --first-parent bbbbbbbbbbbb..cccccccccccc lists them all\n')
+    expect(readMergedNotes(more)?.more).toBe('and 40 more; git log --first-parent bbbbbbbbbbbb..cccccccccccc lists them all')
+    const none = [`Delorun 1.0.0-nightly.5, built at ${'c'.repeat(40)}.`, 'Merged since 1.0.0-nightly.4 (cccccccccccc): 0 changes, 0 flagged.', '', 'No change: the nightly rebuilds the same commit.', ''].join('\n')
+    expect(readMergedNotes(none)?.changes).toEqual([])
+    expect(readMergedNotes(`Delorun 1.0.0-nightly.1, built at ${'c'.repeat(40)}.\nThe first nightly: there is no earlier nightly to list changes since.\n`)).toBeUndefined()
+    expect(readMergedNotes('Delorun 0.2.0\n\nChats\n- You can now see what changed in a release.\n')).toBeUndefined()
+    expect(readMergedNotes(`${NIGHTLY}stray text after the list\n`)).toBeUndefined()
+  })
+
+  it('update-morning-offer-flags-first: shows the flagged changes first, plainly marked with each reason, then every merged change', async () => {
+    show(noticeOf({ notes: true }), vi.fn(), async () => ({ version: v('0.1.3'), notes: NIGHTLY }))
+    fireEvent.click(screen.getByText('What\'s new'))
+    const flags = await screen.findByRole('region', { name: en['update.flags.label'] })
+    const notes = flags.closest('[data-update-notes]')!
+    expect(notes.firstElementChild).toBe(flags)
+    expect(flags.textContent).toContain('Flagged: 1 change needs your look before you update')
+    expect([...flags.querySelectorAll('ul ul li')].map(item => item.textContent)).toEqual(['security core: delorun/packages/home-auth/**', 'new third-party dependencies: left-pad'])
+    expect([...notes.querySelectorAll('[data-update-change]')].map(item => item.getAttribute('data-update-change'))).toEqual(['#301', '#302', '0123456789ab'])
+    expect(notes.querySelector('[data-update-change="#302"]')?.textContent).toContain('flagged')
+  })
+
+  it('update-morning-offer-notes-as-text: markup and control characters planted in a nightly\'s subjects and flags render as text, never as elements', async () => {
+    const planted = NIGHTLY
+      .replace('docs: say what the sandbox refuses', '<img src=x onerror="window.hacked=1"> \u202eevil\u001b[2J')
+      .replace('security core: delorun/packages/home-auth/**', '<script>window.hacked=2</script>')
+    expect(readMergedNotes(planted)?.changes[0]?.subject).toBe('<img src=x onerror="window.hacked=1"> \u202eevil\u001b[2J')
+    show(noticeOf({ notes: true }), vi.fn(), async () => ({ version: v('0.1.3'), notes: planted }))
+    fireEvent.click(screen.getByText('What\'s new'))
+    const notes = (await screen.findByRole('region', { name: en['update.flags.label'] })).closest('[data-update-notes]')!
+    expect(notes.querySelector('img, script')).toBeNull()
+    expect(document.querySelector('img[src="x"]')).toBeNull()
+    expect(notes.textContent).toContain('<img src=x onerror="window.hacked=1">')
+    expect(notes.textContent).toContain('<script>window.hacked=2</script>')
+    expect((window as { hacked?: unknown }).hacked).toBeUndefined()
+  })
+
+  it('says plainly when nothing is flagged, in English and in Chinese', async () => {
+    const quiet = NIGHTLY.replace(/ {2}! [^\n]*\n/gu, '')
+    show(noticeOf({ notes: true }), vi.fn(), async () => ({ version: v('0.1.3'), notes: quiet }))
+    fireEvent.click(screen.getByText('What\'s new'))
+    expect((await screen.findByText('No change in this release is flagged.')).closest('[data-update-notes]')?.firstElementChild?.textContent).toBe('No change in this release is flagged.')
+    cleanup()
+    const face: UpdateNoticeFace = { notice: createSnapshotStore<UpdateNotice | null>(noticeOf({ notes: true })), notes: async () => ({ version: v('0.1.3'), notes: NIGHTLY }), open: null, canOpen: createSnapshotStore(false), dismiss: vi.fn(), remote: false }
+    render(<UpdateNoticeCard face={face} t={makeTranslate(zh)} />)
+    fireEvent.click(screen.getByText('新功能'))
+    expect(await screen.findByText('已标记：更新前请查看 1 项改动')).toBeTruthy()
+  })
+
+  it('update-morning-offer-nothing-before-update: showing the notice and reading its notes start nothing until Update now… is pressed', async () => {
+    const open = vi.fn()
+    const notes = vi.fn(async () => ({ version: v('0.1.3'), notes: NIGHTLY }))
+    const face: UpdateNoticeFace = { notice: createSnapshotStore<UpdateNotice | null>(noticeOf({ notes: true })), notes, open, canOpen: createSnapshotStore(true), dismiss: vi.fn(), remote: false }
+    render(<UpdateNoticeCard face={face} t={t} />)
+    fireEvent.click(screen.getByText('What\'s new'))
+    await screen.findByRole('region', { name: en['update.flags.label'] })
+    expect(notes).toHaveBeenCalledTimes(1)
+    expect(open).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText(en['update.now']))
+    expect(open).toHaveBeenCalledTimes(1)
   })
 })
 
