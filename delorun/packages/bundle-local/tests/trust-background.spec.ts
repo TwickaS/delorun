@@ -48,6 +48,10 @@ function bill(overrides: Partial<TrustBill> = {}): TrustBill {
 /** The bill a full check through the launcher produces. */
 const verified = (): TrustBill => bill({ stage: 'verify', generatedAt: '2026-11-23T09:01:00.000Z', checkedBy: { via: 'launcher', seconds: 9.5 } })
 
+/** The bill of a launcher run that printed no report: nothing was checked, so it carries no `checkedBy`. */
+const NOT_RUN_DETAIL = 'delorun verify did not run: the launcher exited with status 1: Another Delorun command is changing the installed runtimes.'
+const notRun = (): TrustBill => bill({ stage: 'verify', generatedAt: '2026-11-23T09:01:00.000Z', release: { ...bill().release, signature: 'unknown', files: 'unknown', detail: NOT_RUN_DETAIL } })
+
 /** A source whose checks the spec finishes by hand. */
 function source(start: TrustBill = bill()) {
   const checks: { options: TrustCheckOptions | undefined, resolve: (value: TrustBill) => void, reject: (error: Error) => void }[] = []
@@ -223,6 +227,20 @@ describe('the background full check', () => {
     expect(trustRows(answer.bill, answer.checks)[0]?.state).toBe('checked-at-start')
   })
 
+  it('counts a run that did not check as failed, never as done, serves its bill and logs why', async () => {
+    const { source: value, checks } = source()
+    const { ctx, routes } = await mount(value)
+    const warn = vi.spyOn(ctx.logger, 'warn')
+    await vi.advanceTimersByTimeAsync(IDLE_MS)
+    checks[0]?.resolve(notRun())
+    await vi.advanceTimersByTimeAsync(0)
+    const answer = await read(routes)
+    expect(answer.checks.release.full).toEqual({ state: 'unavailable', reason: 'failed' })
+    expect(answer.bill.release).toMatchObject({ signature: 'unknown', files: 'unknown', detail: NOT_RUN_DETAIL })
+    expect(trustRows(answer.bill, answer.checks)[0]).toMatchObject({ state: 'unknown', tone: 'amber' })
+    expect(warn).toHaveBeenCalledWith(`delorun-trust: the background full check did not run: ${NOT_RUN_DETAIL}`)
+  })
+
   it('lets Check now start its own run while a turn is stopping the background one', async () => {
     // The stopped background run has not ended yet, as while its child is in its kill grace.
     const runs: (TrustCheckOptions | undefined)[] = []
@@ -304,6 +322,39 @@ describe('the schedule\'s start', () => {
   })
 })
 
+describe('a Check now that did not check', () => {
+  it('leaves the background full check waiting, which still runs once idle', async () => {
+    const { source: value, checks } = source()
+    const { routes } = await mount(value)
+    const check = routes.get(TRUST_CHECK_PATH)?.fetch(new Request(`http://127.0.0.1${TRUST_CHECK_PATH}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(checks[0]?.options?.signal).toBeUndefined()
+    checks[0]?.resolve(notRun())
+    expect((await check)?.status).toBe(200)
+    const answer = await read(routes)
+    expect(answer.checks.release.full).toEqual({ state: 'waiting' })
+    expect(answer.bill.release.detail).toBe(NOT_RUN_DETAIL)
+    await vi.advanceTimersByTimeAsync(IDLE_MS)
+    expect(checks).toHaveLength(2)
+    expect(checks[1]?.options?.lowPriority).toBe(true)
+  })
+
+  it('starts the schedule with a full check to wait for when it finished before the start bill read', async () => {
+    const { source: value, checks } = source()
+    let release: (bill: TrustBill) => void = () => {}
+    const slow: TrustSource = { ...value, read: () => new Promise<TrustBill>((resolve) => { release = resolve }) }
+    const { routes } = await mount(slow)
+    const check = routes.get(TRUST_CHECK_PATH)?.fetch(new Request(`http://127.0.0.1${TRUST_CHECK_PATH}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }))
+    await vi.advanceTimersByTimeAsync(0)
+    checks[0]?.resolve(notRun())
+    expect((await check)?.status).toBe(200)
+    release(bill())
+    await vi.advanceTimersByTimeAsync(IDLE_MS * 2)
+    expect(checks).toHaveLength(2)
+    expect((await read(routes)).checks.release.full).not.toEqual({ state: 'done' })
+  })
+})
+
 describe('key moments', () => {
   it('read plugins and changes again once, after the loader reloads, and keep the release as it was', async () => {
     const start = bill({ checkNow: { via: 'host', reason: 'no-launcher' } })
@@ -354,6 +405,18 @@ describe('key moments', () => {
     emit(ctx, 'agent/status', { agent, status: 'idle' })
     await vi.advanceTimersByTimeAsync(0)
     expect(refreshes).toHaveLength(1)
+  })
+
+  it('runs the full check again at the next key moment for the release after a run that did not check', async () => {
+    const { source: value, checks } = source()
+    const { service } = await mount(value)
+    await vi.advanceTimersByTimeAsync(IDLE_MS)
+    checks[0]?.resolve(notRun())
+    await vi.advanceTimersByTimeAsync(0)
+    service.keyMoment('release')
+    await vi.advanceTimersByTimeAsync(IDLE_MS)
+    expect(checks).toHaveLength(2)
+    expect(checks[1]?.options?.lowPriority).toBe(true)
   })
 
   it('ask for another full check after an update is applied, which waits for idle', async () => {

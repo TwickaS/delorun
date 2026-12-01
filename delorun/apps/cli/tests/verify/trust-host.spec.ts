@@ -10,7 +10,9 @@ import { getPriority, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { DELORUN_START_CHECK_ENV } from '@delorun/contract-home-layout'
-import { START_CHECK_SCHEMA, startCheckHandoffText } from '@delorun/runtime-store'
+import { RuntimeStoreError, START_CHECK_SCHEMA, startCheckHandoffText } from '@delorun/runtime-store'
+import { TrustBillSchema } from '@delorun/bundle-local/trust-schema'
+import { refusalFor } from '../../../npm-launcher/src/refusals.ts'
 import type { TrustSource } from '@delorun/bundle-local/trust'
 import { TRUST_BILL_SCHEMA, type TrustBill } from '@delorun/bundle-local/trust-bill'
 import type { DelorunLogger } from '@delorun/logs'
@@ -242,12 +244,30 @@ describe('Check now through the launcher', () => {
     expect(contexts.filter(entry => entry.stage === 'verify')).toEqual([])
   })
 
-  it('c15-check-now-runs-through-launcher: a launcher that refuses to run delorun verify makes a bill whose files failed, with its refusal', async () => {
+  it('c15-check-now-runs-through-launcher: a launcher that refuses to run delorun verify because the runtime\'s files changed makes a bill whose files failed, with its refusal', async () => {
     const { handoff } = launcherPackage()
-    const { stages: value } = stages(undefined, async () => ({ status: 1, stdout: '', stderr: 'Delorun did not run delorun verify: release 0.1.0 failed its start check.\nWhy: RUNTIME_CHANGED: node/bin/node (sha256)\n', timedOut: false }))
+    // The text the launcher prints for its start check's refusal, so this case moves with the launcher's own format.
+    const changed = refusalFor(new RuntimeStoreError('RUNTIME_CHANGED', '/home/person/.delorun/runtimes/0.1.0', 'node/bin/node (sha256) differs from the signed manifest', ['reinstall']), { home: '/home/person/.delorun', profile: 'default' })
+    const { stages: value } = stages(undefined, async () => ({ status: changed.exit, stdout: '', stderr: changed.text, timedOut: false }))
     const checked = await trustSource({ ...options(logger()), env: { [DELORUN_START_CHECK_ENV]: handoff } }, value).check(5_000)
     expect(checked).toMatchObject({ stage: 'verify', checkedBy: { via: 'launcher' }, release: { files: 'fail', signature: 'unknown' } })
-    expect(checked.release.detail).toContain('RUNTIME_CHANGED: node/bin/node (sha256)')
+    expect(checked.release.detail).toMatch(/^the launcher refused to run delorun verify: .*RUNTIME_CHANGED: node\/bin\/node \(sha256\) differs/u)
+  })
+
+  const busy = refusalFor(new RuntimeStoreError('STORE_BUSY', '/home/person/.delorun/runtimes/.lock', 'process 42 has held it for longer than 30 s'), { home: '/home/person/.delorun', profile: 'default' })
+  it.each([
+    { run: 'another refusal of the launcher', status: busy.exit, stdout: '', stderr: busy.text, says: `the launcher exited with status 1: ${busy.text.trim().replace(/\s*\n\s*/gu, ' ')}` },
+    { run: 'a command line the launcher refused', status: 2, stdout: '', stderr: 'delorun: --profile needs a profile name\n', says: 'the launcher exited with status 2: delorun: --profile needs a profile name' },
+    { run: 'a runtime that stopped before it reported', status: 1, stdout: '', stderr: '', says: 'the launcher exited with status 1 and printed no report' },
+    { run: 'a run that printed something other than a report', status: 0, stdout: 'not a report\n', stderr: '', says: 'the launcher exited with status 0 and printed no report' },
+    { run: 'a launcher a signal stopped', status: null, stdout: '', stderr: '', says: 'a signal stopped the launcher and printed no report' },
+  ])('c15-check-now-runs-through-launcher: $run says the check did not run, checks neither the signature nor the files, and is no full check', async ({ status, stdout, stderr, says }) => {
+    const { handoff } = launcherPackage()
+    const { stages: value } = stages(undefined, async () => ({ status, stdout, stderr, timedOut: false }))
+    const checked = await trustSource({ ...options(logger()), env: { [DELORUN_START_CHECK_ENV]: handoff } }, value).check(5_000)
+    expect(checked).toMatchObject({ stage: 'verify', release: { signature: 'unknown', files: 'unknown', detail: `delorun verify did not run: ${says}` }, checkNow: { via: 'launcher' } })
+    expect(checked.checkedBy).toBeUndefined()
+    expect(TrustBillSchema.safeParse(checked).success).toBe(true)
   })
 
   it('refuses a bill of another release than the running one', async () => {

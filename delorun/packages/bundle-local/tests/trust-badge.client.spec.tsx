@@ -375,6 +375,25 @@ describe('Check now', () => {
     expect(within(dialog).getByText(en[`checked.host.${reason}`].replace('{seconds}', '9.0'))).toBeTruthy()
   })
 
+  it('shows a check that did not run as not checked, in the warning tone, with its reason, and never as verified', async () => {
+    const detail = 'delorun verify did not run: the launcher exited with status 1: Another Delorun command is changing the installed runtimes.'
+    const notRun = billWith(bill => ({ ...bill, release: { ...bill.release, signature: 'unknown', files: 'unknown', detail } }))
+    const { store } = storeOf(verifiedBill(), async () => ({ kind: 'checked', bill: notRun, checks: null }))
+    renderBadge(store)
+    const dialog = openAdvanced()
+    await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: 'Check now' })) })
+    const release = within(dialog).getByRole('button', { name: /^Signed release/ })
+    expect(release.textContent).toBe(`Signed release${en['state.unknown']}`)
+    expect(release.closest('li')?.getAttribute('data-tone')).toBe('amber')
+    expect(within(dialog).getByText(en['overview.copy.unchecked'])).toBeTruthy()
+    expect(within(dialog).queryByText(/signature verified/iu)).toBeNull()
+    expect(within(dialog).queryByText(/^Checked /u)).toBeNull()
+    fireEvent.click(release)
+    const field = (label: string): string | null | undefined => within(dialog).getByText(label, { selector: 'dt' }).nextElementSibling?.textContent
+    expect([field(en['release.signature']), field(en['release.files']), field(en.detail)]).toEqual([en['result.unknown'], en['result.unknown'], detail])
+    expect(screen.queryByRole('button', { name: /^Trust: Verified/u })).toBeNull()
+  })
+
   it('reports a failed check in place and keeps the last bill', async () => {
     const { store } = storeOf(verifiedBill(), async () => ({ kind: 'failed' }))
     renderBadge(store)

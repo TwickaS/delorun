@@ -408,12 +408,50 @@ export function hostTrustOptions(base: Omit<TrustWatchOptions, 'plugins' | 'chan
 }
 
 /**
+ * The reason line the launcher prints when its start check finds that the installed runtime changed: the runtime
+ * store's `RUNTIME_CHANGED`, in the refusal format every Delorun program prints (`Why: <code>: <detail>`).
+ */
+const RUNTIME_CHANGED_REASON = /^Why: RUNTIME_CHANGED(?::|$)/mu
+
+/**
+ * The bill of a launcher run that printed no report, so `delorun verify` never ran. When the launcher's start check
+ * refused the runtime because its files changed (`RUNTIME_CHANGED`), the launcher hashed them and they failed: the files
+ * are `fail`, checked by the launcher. Any other run without a report checked nothing (another refusal, a command line
+ * the launcher refused, a runtime that stopped before it reported): the signature and the files are `unknown`, the
+ * detail says the check did not run and why, and the bill carries no `checkedBy`, so it never counts as a full check.
+ * @param options - the home, the profile, the running version and the clocks.
+ * @param stages - how a bill is produced; the start stage supplies the sections this run did not check.
+ * @param run - the launcher run.
+ * @param checkNow - the route Check now takes.
+ * @param seconds - how long the run took.
+ * @returns the bill.
+ */
+async function notRunBill(options: TrustWatchOptions, stages: TrustStages, run: ChildRun, checkNow: TrustCheckRoute, seconds: number): Promise<TrustBill> {
+  const context = billContext(options)
+  const { checkedBy: _startBillCheckedBy, ...start } = await stages.start(context)
+  const said = run.stderr.trim().replace(/\s*\n\s*/gu, ' ')
+  const changed = RUNTIME_CHANGED_REASON.test(run.stderr)
+  const detail = changed
+    ? `the launcher refused to run delorun verify: ${said}`
+    : `delorun verify did not run: ${run.status === null ? 'a signal stopped the launcher' : `the launcher exited with status ${String(run.status)}`}${said === '' ? ' and printed no report' : `: ${said}`}`
+  const bill: TrustBill = {
+    ...start,
+    stage: 'verify',
+    generatedAt: utcText(context.now),
+    release: { ...start.release, signature: 'unknown', files: changed ? 'fail' : 'unknown', detail: boundedDetail(detail) },
+    checkNow,
+  }
+  return changed ? { ...bill, checkedBy: { via: 'launcher', seconds } } : bill
+}
+
+/**
  * The source `delorun` attaches to the Host's `delorunTrust` service.
  * @param options - the home, the profile, the platform, the running version, the environment, the log and the clocks.
  * @param stages - how a bill is produced.
  * @returns the source: `read` produces the start bill once and answers it after, and a read that failed is produced
  *   again on the next call; `refresh` produces a new start bill each time; `check` runs `delorun verify --json` through the launcher, or the `verify` stage in this
- *   process when no launcher can be run, and logs what the check warned about.
+ *   process when no launcher can be run, and logs what the check warned about; a launcher run that printed no report
+ *   answers {@link notRunBill}.
  */
 export function trustSource(options: TrustWatchOptions, stages: TrustStages): TrustSource {
   let start: Promise<TrustBill> | undefined
@@ -449,18 +487,7 @@ export function trustSource(options: TrustWatchOptions, stages: TrustStages): Tr
         if (checked.release.version !== options.running) throw new Error(`delorun verify through the launcher reported release ${String(checked.release.version)}, not the running ${options.running}`)
         return { ...checked, checkedBy: { via: 'launcher', seconds: seconds() }, checkNow: routeOf(command) }
       }
-      // No report: the launcher refused to start `delorun verify`, which it does when a runtime file fails its hash.
-      const context = billContext(options)
-      const refused = await stages.start(context)
-      const reason = run.stderr.trim() === '' ? `the launcher exited with status ${String(run.status)} and printed no report` : run.stderr.trim()
-      return {
-        ...refused,
-        stage: 'verify',
-        generatedAt: utcText(context.now),
-        release: { ...refused.release, signature: 'unknown', files: 'fail', detail: boundedDetail(`the launcher refused to run delorun verify: ${reason.replace(/\s*\n\s*/gu, ' ')}`) },
-        checkedBy: { via: 'launcher', seconds: seconds() },
-        checkNow: routeOf(command),
-      }
+      return notRunBill(options, stages, run, routeOf(command), seconds())
     },
   }
 }

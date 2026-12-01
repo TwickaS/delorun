@@ -79,7 +79,7 @@ export const OVERVIEW_OPEN_CAUSES = [
   'undo.broken', 'undo.unread',
   'reach.phone', 'reach.unseen', 'reach.unread',
   'addons.unlisted', 'addons.unrestricted', 'addons.mcp-waiting', 'addons.unchecked', 'addons.advisory', 'addons.changed', 'addons.unread',
-  'copy.not-full', 'copy.log', 'copy.security-update', 'copy.failed', 'copy.unread',
+  'copy.not-full', 'copy.unchecked', 'copy.log', 'copy.security-update', 'copy.failed', 'copy.unread',
 ] as const
 
 /** The cause of a row's status. */
@@ -215,8 +215,9 @@ function addonsRow(facts: OverviewFacts): OverviewRow {
 }
 
 /**
- * This copy of Delorun: red when the signature, the files or the release log failed; a look when the log could not
- * check it, when only part of the files were hashed and no full check can run, or for a security update; green while
+ * This copy of Delorun: red when the signature, the files or the release log failed; a look when the signature was not
+ * checked, when the log could not check it, when only part of the files were hashed and no full check can run, or for a
+ * security update; green while
  * the full check waits or runs and once it passed.
  * @param facts - the facts.
  * @returns the row.
@@ -227,6 +228,8 @@ function copyRow(facts: OverviewFacts): OverviewRow {
   if (bill === null) return row('copy', 'look', 'copy.unread', { kind: 'fault', action: check })
   const [release, log] = trustRows(bill, facts.checks)
   if (release?.state === 'failed' || log?.state === 'failed') return row('copy', 'red', 'copy.failed', { kind: 'fault', action: check })
+  // An unknown release whose signature did not pass was not checked at all, and never reads as a verified signature.
+  if (release?.state === 'unknown' && bill.release.signature !== 'pass') return row('copy', 'look', 'copy.unchecked', { kind: 'fault', action: check })
   if (release?.state === 'unknown' || release?.state === 'checked-at-start' || release?.state === 'checked-in-studio') {
     return row('copy', 'look', 'copy.not-full', { kind: 'fault', action: check })
   }
