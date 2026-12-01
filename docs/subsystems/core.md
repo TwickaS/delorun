@@ -565,6 +565,14 @@ async create(id: SessionId, options: AgentOptions = {}, meta: Pick<SessionHeader
 async createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle>
 
 /**
+ * Continue a live agent's turn that a `suspended` cancel left open, in this Host (a restart that suspended its turns
+ * and then ended without a new Host).
+ * @param agent - the agent.
+ * @returns whether it had a suspended turn and now continues it.
+ */
+continueSuspendedTurn(agent: Agent): boolean
+
+/**
  * Resume an owned agent from the configured persistence service.
  * @param ownerCtx - caller context that owns load, setup, and the live lifecycle.
  * @param options - persisted identity, optional live parent, loop options, setup, and cancellation.

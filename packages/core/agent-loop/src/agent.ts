@@ -373,6 +373,8 @@ export class ReactLoopAgent implements Agent {
     phase.turn = turn
     this.suspendedAt = undefined
     let turnEnds: TurnEndReason | null = null
+    // A suspended turn has no ending: it stays open for a continuation.
+    let suspended = false
     let target: InboxTarget = resuming === undefined ? 'next-turn' : 'next-step'
     try {
       while (true) {
@@ -437,7 +439,8 @@ export class ReactLoopAgent implements Agent {
       // A cause is present exactly while the signal is aborted.
       const cause = abortedCancelCause(signal)
       if (cause !== undefined) {
-        turnEnds = { kind: 'aborted', reason: cause }
+        if (cause.kind === 'suspended') suspended = true
+        else turnEnds = { kind: 'aborted', reason: cause }
         throw error
       }
       // Every failure is structured: an `LlmError` keeps its facts, a tool
@@ -453,7 +456,7 @@ export class ReactLoopAgent implements Agent {
     } finally {
       try {
         // A suspended turn stays open for a continuation: no `turn/end` is written.
-        if (turnEnds?.kind === 'aborted' && turnEnds.reason.kind === 'suspended') {
+        if (suspended) {
           this.suspendedAt = { turn, step: phase.step }
         } else {
           // oxlint-disable-next-line typescript/no-non-null-assertion -- every exit assigns a turn ending

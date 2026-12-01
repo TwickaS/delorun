@@ -202,8 +202,11 @@ export type AgentCancelCause =
    */
   | { readonly kind: 'suspended' }
 
-/** Durable cancellation cause, including imports whose original coarse record carried no cause. */
-export type TurnEndCancelCause = AgentCancelCause | { readonly kind: 'legacy' }
+/**
+ * Durable cancellation cause, including imports whose original coarse record carried no cause. A suspended turn stays
+ * open, so `suspended` is never a durable cause.
+ */
+export type TurnEndCancelCause = Exclude<AgentCancelCause, { readonly kind: 'suspended' }> | { readonly kind: 'legacy' }
 
 /**
  * Why a turn ended. Merge-extensible sum type.
