@@ -59,7 +59,7 @@ describe('the model stub script', () => {
 
   it('reads the tool results of the last message', () => {
     const body = { messages: [{ role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', content: 'x' }, { type: 'tool_result', tool_use_id: 'toolu_2', is_error: true }, { type: 'text', text: 'y' }, 'bare', { type: 'tool_result' }] }] }
-    expect(toolResultsOf(body)).toEqual([{ id: 'toolu_1', isError: false }, { id: 'toolu_2', isError: true }])
+    expect(toolResultsOf(body)).toEqual([{ id: 'toolu_1', isError: false, content: 'x' }, { id: 'toolu_2', isError: true, content: '' }])
     expect(toolResultsOf({ messages: [{ role: 'user', content: 'text' }] })).toEqual([])
     expect(toolResultsOf({ messages: [] })).toEqual([])
     expect(toolResultsOf({ messages: 'none' })).toEqual([])
@@ -84,7 +84,7 @@ describe('the model stub server', () => {
     expect(first!.firstTextAt).toBeUndefined()
     expect(first!.endedAt).toBeGreaterThanOrEqual(first!.arrivedAt)
     expect(last!.firstTextAt).toBeGreaterThanOrEqual(last!.arrivedAt)
-    expect(last!.toolResults).toEqual([{ id: 'toolu_s_1', isError: false }])
+    expect(last!.toolResults).toEqual([{ id: 'toolu_s_1', isError: false, content: 'x' }])
     expect(stub.unscripted).toBe(0)
   })
 
@@ -99,9 +99,11 @@ describe('the model stub server', () => {
   it('answers other paths with a 404 and treats an unreadable body as a side request', async () => {
     const stub = await startModelStub()
     stubs.push(stub)
-    expect((await fetch(`${stub.baseURL}/v1/models`)).status).toBe(404)
+    // The stand-in serves /v1/models since #307 (model.spec.ts); a route it does not serve is still a 404.
+    expect((await fetch(`${stub.baseURL}/v1/embeddings`)).status).toBe(404)
     const response = await fetch(`${stub.baseURL}/v1/messages`, { method: 'POST', body: 'not json' })
     expect(await response.text()).toContain(SIDE_TEXT)
-    expect(stub.exchanges).toHaveLength(1)
+    // Every request is recorded, the 404 too.
+    expect(stub.exchanges.map(exchange => [exchange.outcome, exchange.turn])).toEqual([['not-found', false], ['answered', false]])
   })
 })

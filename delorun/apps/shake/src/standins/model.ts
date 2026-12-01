@@ -53,12 +53,28 @@ export interface ToolResult {
   readonly id: string
   /** Whether the Host reported the call as failed or refused; Chat Completions carries no such flag, so false there. */
   readonly isError: boolean
-  /** The result's text. */
-  readonly content: string
+  /** The result's text; the stand-in always records it, and a caller building a result may leave it out. */
+  readonly content?: string
+}
+
+/** What the turn suite reads of one request: whether it belonged to the turn, its reply, its tool results and its times. */
+export interface StubExchange {
+  /** Whether the request belonged to the turn: it offered tools. */
+  readonly turn: boolean
+  /** The reply it took, for an answered turn request. */
+  readonly reply: ScriptedReply | undefined
+  /** The tool results its messages carried. */
+  readonly toolResults: readonly ToolResult[]
+  /** When the request's headers arrived, in epoch milliseconds. */
+  readonly arrivedAt: number
+  /** When the first text delta was written, for a text reply. */
+  firstTextAt: number | undefined
+  /** When the response ended. */
+  endedAt: number | undefined
 }
 
 /** What the stand-in saw of one request and sent back. */
-export interface Exchange {
+export interface Exchange extends StubExchange {
   readonly wire: Wire | undefined
   readonly method: string
   readonly path: string
@@ -67,24 +83,12 @@ export interface Exchange {
   readonly model: string | undefined
   /** Whether it asked for a stream; false for a listing. */
   readonly streamed: boolean
-  /** Whether the request belonged to the turn: it offered tools. */
-  readonly turn: boolean
   /** The names of the tools it offered. */
   readonly tools: readonly string[]
-  /** The tool results its messages carried. */
-  readonly toolResults: readonly ToolResult[]
   /** The text of its last message, cut to 2000 characters: what a failing scenario reports. */
   readonly lastMessage: string | undefined
   /** Whether an `authorization` or `x-api-key` header came. Its value is never kept. */
   readonly authorization: boolean
-  /** The reply it took, for an answered turn request. */
-  readonly reply: ScriptedReply | undefined
-  /** When the request's headers arrived, in epoch milliseconds. */
-  readonly arrivedAt: number
-  /** When the first text delta was written, for a text reply. */
-  firstTextAt: number | undefined
-  /** When the response ended. */
-  endedAt: number | undefined
 }
 
 /** One Messages stream event. */
@@ -143,9 +147,6 @@ export interface StandInModel {
 
 /** The turn suite's name for a running stand-in. */
 export type ModelStub = StandInModel
-
-/** The turn suite's name for one exchange. */
-export type StubExchange = Exchange
 
 /**
  * The replies of a turn with a number of tool calls: one tool call per reply, then a text answer.
