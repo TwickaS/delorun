@@ -4,7 +4,7 @@
  * module, give its row id to another row, or deselect, remove, install or change the package that carries or provides
  * it, and the profile's files stay as they were.
  */
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -772,16 +772,25 @@ describe('plugin_manager undo and restore in danger-full-access with @delorun/bu
     })
   })
 
-  describe.each(['restore', 'undo'] as const)('%s back to a version whose home patch disables the guard row', (action) => {
+  // Both of the check's places: a version with the current dependency set, and one whose lockfile differs, which the
+  // restore reinstalls before it checks.
+  describe.each([
+    ['restore', 'the same'], ['undo', 'the same'], ['restore', 'another'], ['undo', 'another'],
+  ] as const)('%s back to a version with %s dependency set whose home patch disables the guard row', (action, dependencies) => {
     it('is refused, and leaves the home patch and the profile as they were', async () => {
       const { ctx, dir, call, files, guard, homePatchPath } = await fixture({ reload: 'startup', homePatch: true })
       pnpmInstalls(dir, {})
+      const lockfile = join(dir, 'pnpm-lock.yaml')
+      const lockText = existsSync(lockfile) ? readFileSync(lockfile, 'utf8') : undefined
       // A version saved while the home patch disabled the guard row, by a hand edit; then the home patch is repaired.
       writeFileSync(homePatchPath, JSON.stringify([{ id: GUARD_ROW, disabled: true }]))
+      if (dependencies === 'another') writeFileSync(lockfile, 'lockfileVersion: \'9.0\'\n')
       const saved = await ctx.pluginManager.history(1)
       if (!saved.available) throw new Error(saved.reason)
       const version = saved.versions[0]!.id
       writeFileSync(homePatchPath, '[]\n')
+      if (lockText === undefined) rmSync(lockfile, { force: true })
+      else writeFileSync(lockfile, lockText)
       await ctx.pluginManager.history(1)
       const before = { ...files(), copy: readFileSync(join(dir, HOME_PATCH_COPY), 'utf8') }
       expect(changeResult(await call(action === 'restore' ? { action, target: version } : { action }))).toMatchObject(GUARD_REFUSAL)
