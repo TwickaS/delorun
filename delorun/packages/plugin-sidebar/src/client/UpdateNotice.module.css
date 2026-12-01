@@ -126,7 +126,12 @@
 
 .changes {
   margin: 0 0 var(--delorun-space-3);
-  padding-inline-start: var(--delorun-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.changes > li + li {
+  margin-top: var(--delorun-space-1);
 }
 
 .changeLabel {
@@ -134,8 +139,9 @@
 }
 
 .flags {
-  margin: 0 0 var(--delorun-space-3);
+  margin: 0 0 var(--delorun-space-4);
   padding: var(--delorun-space-2) var(--delorun-space-3);
+  background: var(--dsw-alias-state-warn-tertiary);
   border-inline-start: 3px solid var(--dsw-alias-state-warn-primary);
 }
 
@@ -147,6 +153,8 @@
 .reasons {
   margin: var(--delorun-space-1) 0 0;
   padding-inline-start: var(--delorun-space-4);
+  list-style: none;
+  color: var(--dsw-alias-state-warn-label);
 }
 
 .noFlags {
