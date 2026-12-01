@@ -230,6 +230,9 @@ export function declaredLicence(manifest: { readonly license?: unknown, readonly
   return manifest.license === null ? UNREADABLE_LICENCE : NO_LICENCE
 }
 
+/** pnpm's record of what an install holds, which it writes into the virtual store on every install. */
+const CURRENT_LOCKFILE = 'lock.yaml'
+
 /** A plain semantic version, as pnpm writes in a registry package's key. */
 const PLAIN_SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 
@@ -371,8 +374,12 @@ interface RootState {
   readonly locked: ReadonlyMap<string, { readonly platformOnly: boolean }>
   /** The `name@version` of each package pnpm skipped on this machine. */
   readonly skipped: ReadonlySet<string>
-  /** The declared licence of each installed package, by `name@version`. */
+  /** The declared licence of each installed package, by `name@version`; a package pnpm left behind is not one. */
   readonly installed: ReadonlyMap<string, string>
+  /** How many packages pnpm left in its store that its record of the install no longer lists. */
+  readonly leftBehind: number
+  /** The store's record of the install (`lock.yaml` in the virtual store), relative to the repository root, when it is missing or unreadable. */
+  readonly missingRecord?: string
   /** What makes the root's virtual store ambiguous: a package installed twice with different licences, or a manifest without a name and version. */
   readonly storeProblems: readonly string[]
 }
@@ -412,8 +419,19 @@ function readRootState(root: string, dir: string): RootState | string {
   }
   const modules = modulesState.parse(yaml.load(readFileSync(modulesFile, 'utf8')))
   const skipped = new Set((modules.skipped ?? []).map(id => id.replace(/\(.*$/, '')))
-  const store = readStore(join(root, dir, 'node_modules', modules.virtualStoreDir ?? '.pnpm'))
-  return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, storeProblems: store.problems }
+  const storeDir = join(dir, 'node_modules', modules.virtualStoreDir ?? '.pnpm')
+  const store = readStore(join(root, storeDir))
+  // pnpm keeps a package an earlier install needed in its store until it ages out, and neither `pnpm install` nor
+  // `pnpm prune` removes it; its record of the install lists only what the install reaches, so the rest is skipped.
+  const recordPath = join(storeDir, CURRENT_LOCKFILE)
+  const record = existsSync(join(root, recordPath)) ? lockfile.safeParse(yaml.load(readFileSync(join(root, recordPath), 'utf8'))) : undefined
+  if (record?.success !== true) return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, leftBehind: 0, missingRecord: recordPath, storeProblems: store.problems }
+  const reached = new Set(Object.entries(record.data.packages ?? {}).map(([key, entry]) => {
+    const { name, version } = lockfilePackage(key, entry?.version)
+    return `${name}@${version}`
+  }))
+  const installed = new Map([...store.licences].filter(([id]) => reached.has(id) || locked.has(id)))
+  return { dir, lockfile: lockPath, locked, skipped, installed, leftBehind: store.licences.size - installed.size, storeProblems: store.problems }
 }
 
 /**
@@ -462,12 +480,14 @@ function recordsNeeded(state: DependencyState): Set<string> {
  * The licence violations of the pnpm roots' dependencies: each lockfile package that is neither installed nor skipped,
  * each platform-only or skipped package with no recorded licence or a record that differs from its installed
  * manifest, each package whose licence is not allowed and has no exception, each exception that no longer matches (its
- * package is in no lockfile, declares other terms, or no longer needs it) and each record no root needs.
+ * package is in no lockfile, declares other terms, or no longer needs it) and each record no root needs. A package pnpm
+ * left in its store that its record of the install no longer lists is not a dependency: it is skipped and counted.
  * @param root - the repository root, holding each root's lockfile and installed `node_modules`.
  * @param dirs - the pnpm roots to read, relative to the repository root; by default every root present.
+ * @param note - receives one line per root that had packages skipped.
  * @returns one message per violation; empty when every dependency's licence is allowed or excepted.
  */
-export function dependencyLicenceErrors(root: string, dirs: readonly string[] = presentRoots(root)): string[] {
+export function dependencyLicenceErrors(root: string, dirs: readonly string[] = presentRoots(root), note: (line: string) => void = () => {}): string[] {
   const state = readDependencyState(root, dirs)
   if (Array.isArray(state)) return state
   const { policy } = state
@@ -485,8 +505,14 @@ export function dependencyLicenceErrors(root: string, dirs: readonly string[] = 
   const lockedAnywhere = new Set<string>()
   for (const each of state.roots) {
     for (const problem of each.storeProblems) errors.add(problem)
-    for (const id of each.installed.keys()) {
-      if (!each.locked.has(id)) errors.add(`${id}: installed under ${each.dir === '.' ? '' : `${each.dir}/`}node_modules, but no entry in ${each.lockfile} maps to it, so its licence is not judged; run ${installCommand(each.dir)}`)
+    const modules = `${each.dir === '.' ? '' : `${each.dir}/`}node_modules`
+    if (each.leftBehind > 0) note(`${modules}: skipped ${String(each.leftBehind)} package(s) pnpm left in its store that the install no longer reaches`)
+    const unmapped = [...each.installed.keys()].filter(id => !each.locked.has(id))
+    if (each.missingRecord !== undefined) {
+      const named = `${unmapped.slice(0, 3).join(', ')}${unmapped.length > 3 ? ', …' : ''}`
+      if (unmapped.length > 0) errors.add(`${modules}: ${String(unmapped.length)} installed package(s) that no entry in ${each.lockfile} maps to (${named}), and pnpm's record of the install, ${each.missingRecord}, is missing or unreadable, so they cannot be told from packages pnpm left behind; remove ${modules} and run ${installCommand(each.dir)}`)
+    } else {
+      for (const id of unmapped) errors.add(`${id}: installed under ${modules}, but no entry in ${each.lockfile} maps to it, so its licence is not judged; run ${installCommand(each.dir)}`)
     }
     for (const id of each.locked.keys()) {
       lockedAnywhere.add(id)
@@ -582,17 +608,56 @@ export function sideRootInstall(dir: string): string[] {
   return ['--dir', dir, 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile']
 }
 
+/** What a pnpm run ended with: its exit status, and what it printed on stdout and stderr together. */
+export interface PnpmRun {
+  readonly status: number | null
+  readonly output: string
+  /** Why pnpm could not run or finish, such as a missing binary or a signal, when it did not exit by itself. */
+  readonly error?: string
+}
+
+/** One separate root the gate tried to install, and the lines its report carries when the install failed. */
+export interface SideRootInstall {
+  readonly dir: string
+  readonly errors: readonly string[]
+}
+
+/** The pnpm errors of a store that lacks a package or its metadata, which an offline install cannot fetch. */
+const STORE_MISSES = ['ERR_PNPM_NO_OFFLINE_TARBALL', 'ERR_PNPM_NO_OFFLINE_META']
+
+/**
+ * The report lines of a failed offline install: pnpm's own error lines, from stdout and stderr alike, or its last lines
+ * when none names an error; and, when the store lacks what the root locks, the one online install that fills it.
+ * @param dir - the root, relative to the repository root.
+ * @param run - how the install ended.
+ * @returns the lines; empty when the install succeeded.
+ */
+export function sideRootInstallErrors(dir: string, run: PnpmRun): string[] {
+  if (run.status === 0) return []
+  // pnpm colours its output when the environment asks for it; the codes are not part of what it said.
+  const lines = run.output.replace(/\u001b\[[0-9;]*m/gu, '').split('\n').map(line => line.trim()).filter(line => line !== '')
+  const named = lines.filter(line => line.includes('ERR_PNPM_'))
+  const said = [...new Set(named.length > 0 ? named : lines.slice(-3))]
+  const errors = said.map(line => `${dir}: the offline install failed: ${line}`)
+  if (run.error !== undefined) errors.unshift(`${dir}: the offline install did not finish: ${run.error}`)
+  else if (errors.length === 0) errors.push(`${dir}: the offline install failed with status ${String(run.status)} and printed nothing`)
+  if (STORE_MISSES.some(code => run.output.includes(code))) {
+    errors.push(`${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile --ignore-scripts --ignore-pnpmfile once while online, which fills the store`)
+  }
+  return errors
+}
+
 /**
  * Install each present separate root that has no `node_modules`, with {@link sideRootInstall}. A failed install leaves no
- * `.modules.yaml`, so {@link dependencyLicenceErrors} then reports the root as not installed, with the command to run.
+ * `.modules.yaml`, so {@link dependencyLicenceErrors} then reports the root as not installed; the install's own errors
+ * come back here, as {@link sideRootInstallErrors} words them.
  * @param root - the repository root.
- * @param run - runs `pnpm` with the given arguments from the repository root.
- * @returns the directories it tried to install.
+ * @param run - runs `pnpm` with the given arguments from the repository root and says how it ended.
+ * @returns each directory it tried to install, with the lines a failed install adds to the report.
  */
-export function installSideRoots(root: string, run: (args: readonly string[]) => void): string[] {
+export function installSideRoots(root: string, run: (args: readonly string[]) => PnpmRun): SideRootInstall[] {
   const missing = presentRoots(root).filter(dir => dir !== '.' && !existsSync(join(root, dir, 'node_modules', '.modules.yaml')))
-  for (const dir of missing) run(sideRootInstall(dir))
-  return missing
+  return missing.map(dir => ({ dir, errors: sideRootInstallErrors(dir, run(sideRootInstall(dir))) }))
 }
 
 /**
@@ -611,15 +676,19 @@ export function unreadLockfileErrors(root: string): string[] {
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = repositoryRoot(process.cwd())
-  installSideRoots(root, (args) => {
+  const installErrors = installSideRoots(root, (args) => {
     console.log(`gates:licence: installing ${args[1] ?? ''} from its lockfile and the pnpm store, offline, without install scripts`)
-    spawnSync('pnpm', args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] })
-  })
+    // pnpm prints some of its errors on stdout, so both streams are kept for the report.
+    const result = spawnSync('pnpm', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 })
+    const stopped = result.error?.message ?? (result.signal === null ? undefined : `pnpm was stopped by ${result.signal}`)
+    return { status: result.status, output: `${result.stdout ?? ''}\n${result.stderr ?? ''}`, ...stopped === undefined ? {} : { error: stopped } }
+  }).flatMap(each => each.errors)
   if (process.argv.includes('--record')) {
+    for (const error of installErrors) console.error(`gates:licence: ${error}`)
     const { added, dropped } = await recordPlatformLicences(root)
     console.log(`gates:licence: recorded ${String(added)} platform licence(s) and dropped ${String(dropped)} in ${ALLOWLIST_PATH}`)
   } else {
-    const errors = [...licenceErrors(root), ...unreadLockfileErrors(root), ...dependencyLicenceErrors(root)]
+    const errors = [...installErrors, ...licenceErrors(root), ...unreadLockfileErrors(root), ...dependencyLicenceErrors(root, undefined, line => { console.log(`gates:licence: ${line}`) })]
     for (const error of errors) console.error(`gates:licence: ${error}`)
     if (errors.length === 0) console.log('gates:licence: every package under delorun/ and the root LICENSE are MIT, and every dependency of every pnpm root has an allowed or excepted licence')
     process.exitCode = errors.length === 0 ? 0 : 1

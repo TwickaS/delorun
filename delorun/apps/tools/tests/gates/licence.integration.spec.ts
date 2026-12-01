@@ -1,7 +1,7 @@
-import { existsSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, GATE_PATH, installSideRoots, licenceAllowed, licenceErrors, sideRootInstall, UNREADABLE_LICENCE, unreadLockfileErrors } from '../../src/checks/gates/licence.ts'
+import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, GATE_PATH, installSideRoots, licenceAllowed, licenceErrors, sideRootInstall, sideRootInstallErrors, UNREADABLE_LICENCE, unreadLockfileErrors } from '../../src/checks/gates/licence.ts'
 import { scratchRepo, runTsx, gatePath } from './support.ts'
 
 const MIT_LICENSE = 'MIT License\n\nCopyright (c) 2026 Fixture\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n'
@@ -44,8 +44,8 @@ const split = (key: string): [string, string] => [key.slice(0, key.indexOf('@', 
 
 /**
  * The files of an installed pnpm tree: the lockfile, whose root importer names every package that is not a build or
- * needed only by one; pnpm's state file with the skipped ids; one virtual-store entry per installed package; and the
- * allow-list.
+ * needed only by one; pnpm's state file with the skipped ids and its record of the install, matching the lockfile; one
+ * virtual-store entry per installed package; and the allow-list.
  * @param installed - the packages present in the virtual store.
  * @param options - the rest of the tree.
  * @returns the files to write into a scratch repository.
@@ -65,6 +65,8 @@ function installedTree(installed: readonly Installed[], options: TreeOptions = {
     'LICENSE': MIT_LICENSE,
     'delorun/packages/core/package.json': JSON.stringify({ name: '@delorun/core', license: 'MIT' }),
     'pnpm-lock.yaml': JSON.stringify(lock),
+    // pnpm's record of what the install holds, which it rewrites on every install.
+    'node_modules/.pnpm/lock.yaml': JSON.stringify(lock),
     'node_modules/.modules.yaml': JSON.stringify({ virtualStoreDir: '.pnpm', skipped: options.skipped ?? [] }),
     [ALLOWLIST_PATH]: JSON.stringify({ licences: ALLOWED, exceptions: (options.exceptions ?? []).map(each => ({ scope: 'development', ...each })), platforms: options.platforms ?? {} }),
   }
@@ -288,10 +290,47 @@ describe('gates:licence', () => {
       'delorun/apps/docs/node_modules/.modules.yaml': JSON.stringify({ virtualStoreDir: '.pnpm', skipped: [] }),
     })
     const calls: (readonly string[])[] = []
-    expect(installSideRoots(repo.root, args => calls.push(args))).toEqual(['delorun/apps/website'])
+    expect(installSideRoots(repo.root, (args) => {
+      calls.push(args)
+      return { status: 0, output: 'Done\n' }
+    })).toEqual([{ dir: 'delorun/apps/website', errors: [] }])
     expect(calls).toEqual([['--dir', 'delorun/apps/website', 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile']])
     expect(sideRootInstall('delorun/apps/docs')).toEqual(['--dir', 'delorun/apps/docs', 'install', '--frozen-lockfile', '--offline', '--ignore-scripts', '--ignore-pnpmfile'])
   })
+
+  it('keeps pnpm\'s own error lines from a failed offline install, and names the online install a store miss needs', () => {
+    const dir = 'delorun/apps/docs'
+    const tarball = 'Progress: resolved 1, reused 0\n ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode\n'
+    expect(sideRootInstallErrors(dir, { status: 1, output: tarball })).toEqual([
+      `${dir}: the offline install failed: ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode`,
+      `${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile --ignore-scripts --ignore-pnpmfile once while online, which fills the store`,
+    ])
+    expect(sideRootInstallErrors(dir, { status: 1, output: '  ╰─▶ ERR_PNPM_NO_OFFLINE_META: Failed to resolve x in package mirror\n' })).toContain(`${dir}: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir ${dir} install --frozen-lockfile --ignore-scripts --ignore-pnpmfile once while online, which fills the store`)
+    expect(sideRootInstallErrors(dir, { status: 1, output: ' ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed with the frozen installation\n' })).toEqual([`${dir}: the offline install failed: ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed with the frozen installation`])
+    expect(sideRootInstallErrors(dir, { status: 1, output: 'one\ntwo\nthree\nfour\n' })).toEqual(['two', 'three', 'four'].map(line => `${dir}: the offline install failed: ${line}`))
+    expect(sideRootInstallErrors(dir, { status: 1, output: '' })).toEqual([`${dir}: the offline install failed with status 1 and printed nothing`])
+    expect(sideRootInstallErrors(dir, { status: null, output: '\n', error: 'spawnSync pnpm ENOENT' })).toEqual([`${dir}: the offline install did not finish: spawnSync pnpm ENOENT`])
+    expect(sideRootInstallErrors(dir, { status: 1, output: '\u001b[31m ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed\u001b[39m\n' })).toEqual([`${dir}: the offline install failed: ERR_PNPM_LOCKFILE_CONFIG_MISMATCH  Cannot proceed`])
+    expect(sideRootInstallErrors(dir, { status: 0, output: ' ERR_PNPM_NOTHING\n' })).toEqual([])
+  })
+
+  it('reports an offline install error pnpm prints only on stdout, from the command line', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')]),
+      'delorun/apps/docs/package.json': JSON.stringify({ name: '@delorun/docs', license: 'MIT', private: true }),
+      'delorun/apps/docs/pnpm-lock.yaml': installedTree([dep('plain', '1.0.0', 'MIT')])['pnpm-lock.yaml'] ?? '',
+    })
+    // A stand-in pnpm that fails the way a store without the root's tarballs does, writing its error to stdout only.
+    const bin = join(repo.root, 'stand-in-bin')
+    mkdirSync(bin)
+    writeFileSync(join(bin, 'pnpm'), '#!/bin/sh\necho " ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode"\nexit 1\n')
+    chmodSync(join(bin, 'pnpm'), 0o755)
+    const result = runTsx(repo.root, gatePath('licence'), [], { PATH: `${bin}:${process.env['PATH'] ?? ''}` })
+    expect(result.status).toBe(1)
+    expect(result.output).toContain('gates:licence: delorun/apps/docs: the offline install failed: ERR_PNPM_NO_OFFLINE_TARBALL  A package is missing from the store but cannot download it in offline mode')
+    expect(result.output).toContain('gates:licence: delorun/apps/docs: the pnpm store lacks packages this root locks, and an offline install cannot fetch them; run pnpm --dir delorun/apps/docs install --frozen-lockfile --ignore-scripts --ignore-pnpmfile once while online, which fills the store')
+  }, 60_000)
 
   it('keeps a registry package\'s id from its key, so an entry\'s own version cannot swap in a handwritten record', (test) => {
     const repo = scratchRepo(test)
@@ -314,16 +353,38 @@ describe('gates:licence', () => {
     expect(dependencyLicenceErrors(repo.root)).toEqual([])
   })
 
-  it('refuses an installed package no lockfile entry maps to, also under a lockfile with no packages', (test) => {
+  it('skips a package pnpm left in its store after an install that no longer reaches it, and says how many', (test) => {
     const repo = scratchRepo(test)
     repo.write({
       ...installedTree([dep('plain', '1.0.0', 'MIT')]),
-      'node_modules/.pnpm/orphan@1.0.0/node_modules/orphan/package.json': JSON.stringify({ name: 'orphan', version: '1.0.0', license: 'GPL-3.0-only' }),
+      // The version an earlier lockfile installed: pnpm keeps it in the store, but its record of the install drops it.
+      'node_modules/.pnpm/plain@0.9.0/node_modules/plain/package.json': JSON.stringify({ name: 'plain', version: '0.9.0', license: 'GPL-3.0-only' }),
+      'node_modules/.pnpm/gone@1.0.0/node_modules/gone/package.json': JSON.stringify({ name: 'gone', version: '1.0.0', license: 'GPL-3.0-only' }),
     })
-    const orphan = 'orphan@1.0.0: installed under node_modules, but no entry in pnpm-lock.yaml maps to it, so its licence is not judged; run pnpm install'
-    expect(dependencyLicenceErrors(repo.root)).toEqual([orphan])
-    repo.write({ 'pnpm-lock.yaml': JSON.stringify({ lockfileVersion: '9.0', importers: { '.': {} } }) })
-    expect(dependencyLicenceErrors(repo.root).sort()).toEqual([orphan, orphan.replace(/^orphan/, 'plain')].sort())
+    const notes: string[] = []
+    expect(dependencyLicenceErrors(repo.root, undefined, note => notes.push(note))).toEqual([])
+    expect(notes).toEqual(['node_modules: skipped 2 package(s) pnpm left in its store that the install no longer reaches'])
+  })
+
+  it('refuses an installed package the install reaches but no lockfile entry maps to, or any unmapped one without pnpm\'s record of the install', (test) => {
+    const repo = scratchRepo(test)
+    const tree = installedTree([dep('plain', '1.0.0', 'MIT'), dep('stale', '1.0.0', 'GPL-3.0-only')])
+    repo.write(tree)
+    // The lockfile moved on, and the install was not run again: pnpm's record still lists the old package.
+    repo.write({ 'pnpm-lock.yaml': installedTree([dep('plain', '1.0.0', 'MIT')])['pnpm-lock.yaml'] ?? '' })
+    expect(dependencyLicenceErrors(repo.root)).toEqual(['stale@1.0.0: installed under node_modules, but no entry in pnpm-lock.yaml maps to it, so its licence is not judged; run pnpm install'])
+    const unknown = 'node_modules: 1 installed package(s) that no entry in pnpm-lock.yaml maps to (stale@1.0.0), and pnpm\'s record of the install, node_modules/.pnpm/lock.yaml, is missing or unreadable, so they cannot be told from packages pnpm left behind; remove node_modules and run pnpm install'
+    repo.write({ 'node_modules/.pnpm/lock.yaml': JSON.stringify({ packages: 'not a map' }) })
+    expect(dependencyLicenceErrors(repo.root)).toEqual([unknown])
+    rmSync(join(repo.root, 'node_modules/.pnpm/lock.yaml'))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([unknown])
+  })
+
+  it('judges a package the lockfile locks even when pnpm\'s record of the install leaves it out', (test) => {
+    const repo = scratchRepo(test)
+    const tree = installedTree([dep('plain', '1.0.0', 'MIT'), dep('copyleft', '2.1.0', 'GPL-3.0-only')])
+    repo.write({ ...tree, 'node_modules/.pnpm/lock.yaml': installedTree([dep('plain', '1.0.0', 'MIT')])['pnpm-lock.yaml'] ?? '' })
+    expect(dependencyLicenceErrors(repo.root)).toEqual(['copyleft@2.1.0: declares GPL-3.0-only, which is not an allowed licence; add an exception with its reason to delorun/apps/tools/src/checks/gates/licence.allowlist.json, or drop the package'])
   })
 
   it('refuses one name and version installed twice with different licences, and a store manifest without a name and version', (test) => {
