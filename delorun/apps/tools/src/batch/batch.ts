@@ -5,32 +5,37 @@
  *
  * ```sh
  * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] [--trunk main] [--remote origin] [--no-land]
+ * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] --land-prs <message directory>
  * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] --plan
  * node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --resume <batch id>
  * ```
  *
  * The candidate branch `batch/<id>` starts at `<remote>/<trunk>` and each lane's commits are replayed onto it in order
- * (`candidate.ts`). The gate is the batch's own run of the check runner's `--changed --tier merge` on the candidate, which
+ * (`candidate.ts`); a lane whose only conflicts are in translation pairing records gets them re-recorded from the merged
+ * documents. The gate is the batch's own run of the check runner's `--changed --tier merge` on the candidate, which
  * must leave a merge-tier tree-pass record for the candidate's commit; the push is never trusted as the gate. A landing batch
- * then runs `git push <remote> batch/<id>:refs/heads/<trunk>`, and `--no-land` stops after the gate. A batch refuses to start
+ * then runs `git push <remote> batch/<id>:refs/heads/<trunk>`, and `--no-land` stops after the gate. `--land-prs` lands a
+ * passing candidate instead as its lanes' pull requests, squash-merged one by one in batch order (`land.ts`). A batch refuses to start
  * when the pre-push hook is missing or a variable bypasses it (`hooks.ts`). A failing gate's checks are
  * rerun once on the same candidate, the ones that pass are reported flaky, and the rest are attributed to lanes by rerunning
  * only them on candidates without some lanes (`attribute.ts`); the candidate is then rebuilt without the faulted lanes and
  * gated again. Every step's outcome is recorded in `<git common dir>/delorun-batch/<id>/state.json` before the next starts, and
- * the reports are written beside it (`report.ts`). The only process that can change the remote is the push, and every
- * process passes through the guard in `process.ts`.
+ * the reports are written beside it (`report.ts`). The only processes that can change the remote are the push to the trunk
+ * and, under `--land-prs`, the lease-guarded lane push and the squash merge; every process passes through a guard in
+ * `process.ts`.
  *
  * @module @delorun/tools/batch
  */
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { treeOfRef, treeRecordsDir, readTreePass } from '../checks/tree-pass.ts'
 import { repositoryRoot } from '../git.ts'
 import { narrow, suspectsOf, type LaneFacts, type TrialResult } from './attribute.ts'
-import { applyLane, assemble, commitOf, currentBranch, gitText, inspectLane, isClean, laneTip, lines, resetTo } from './candidate.ts'
+import { applyLane, assemble, assertCurrentLane, assertLaneName, commitOf, currentBranch, gitText, inspectLane, isClean, laneTip, lines, resetTo } from './candidate.ts'
 import { BatchError } from './errors.ts'
 import { assertHooksInstalled } from './hooks.ts'
+import { branchOf, landPullRequests } from './land.ts'
 import { failuresOf, readReport, REPORT_PATH } from './logs.ts'
 import { readPlanSource, type PlanSource, type SelectedCheck } from './plan-source.ts'
 import { processPorts, spawnExec, type Ports } from './process.ts'
@@ -40,7 +45,7 @@ import { nodeFiles, ofKind, parseState, stateText, STATE_VERSION, type Applicati
 /** What the command line asks for. */
 export type BatchOptions =
   /** Start a batch of these lanes, or print its plan. */
-  | { readonly kind: 'start', readonly lanes: readonly string[], readonly trunk: string, readonly remote: string, readonly land: boolean, readonly plan: boolean }
+  | { readonly kind: 'start', readonly lanes: readonly string[], readonly trunk: string, readonly remote: string, readonly land: boolean, readonly plan: boolean, readonly prs?: { readonly messages: string } }
   /** Continue a recorded batch. */
   | { readonly kind: 'resume', readonly id: string }
 
@@ -69,6 +74,11 @@ export interface BatchDeps {
    */
   readonly now: () => Date
   /**
+   * Block while GitHub computes a pull request's state.
+   * @param ms - the milliseconds.
+   */
+  readonly wait: (ms: number) => void
+  /**
    * Print one progress line.
    * @param line - the line.
    */
@@ -89,7 +99,7 @@ const NON_FAST_FORWARD = /\[rejected\].*\((?:non-fast-forward|fetch first)\)/
  * @throws BatchError with code `usage` on an unknown, missing or conflicting option.
  */
 export function parseOptions(argv: readonly string[]): BatchOptions {
-  let values: { lanes?: string | undefined, trunk?: string | undefined, remote?: string | undefined, resume?: string | undefined, plan: boolean, 'no-land': boolean }
+  let values: { lanes?: string | undefined, trunk?: string | undefined, remote?: string | undefined, resume?: string | undefined, 'land-prs'?: string | undefined, plan: boolean, 'no-land': boolean }
   try {
     values = parseArgs({
       args: [...argv],
@@ -98,6 +108,7 @@ export function parseOptions(argv: readonly string[]): BatchOptions {
         'trunk': { type: 'string' },
         'remote': { type: 'string' },
         'resume': { type: 'string' },
+        'land-prs': { type: 'string' },
         'plan': { type: 'boolean', default: false },
         'no-land': { type: 'boolean', default: false },
       },
@@ -107,7 +118,7 @@ export function parseOptions(argv: readonly string[]): BatchOptions {
     throw new BatchError('usage', String(error))
   }
   if (values.resume !== undefined) {
-    if (values.lanes !== undefined || values.trunk !== undefined || values.remote !== undefined || values.plan || values['no-land']) {
+    if (values.lanes !== undefined || values.trunk !== undefined || values.remote !== undefined || values['land-prs'] !== undefined || values.plan || values['no-land']) {
       throw new BatchError('usage', '--resume continues the recorded batch with its own lanes, trunk, remote and landing; give it alone')
     }
     if (!BATCH_ID.test(values.resume)) throw new BatchError('usage', `--resume takes a batch id such as 20261110-153000, got ${values.resume}`)
@@ -119,7 +130,12 @@ export function parseOptions(argv: readonly string[]): BatchOptions {
   const trunk = values.trunk ?? 'main'
   const remote = values.remote ?? 'origin'
   for (const name of [trunk, remote]) if (!REF_NAME.test(name)) throw new BatchError('usage', `--trunk and --remote take plain names, got ${name}`)
-  return { kind: 'start', lanes, trunk, remote, land: !values['no-land'], plan: values.plan }
+  const messages = values['land-prs']
+  if (messages === undefined) return { kind: 'start', lanes, trunk, remote, land: !values['no-land'], plan: values.plan }
+  if (values['no-land']) throw new BatchError('usage', '--land-prs lands the pull requests and --no-land lands nothing; give one of them')
+  if (messages.length === 0) throw new BatchError('usage', '--land-prs takes the directory of the squash messages, one <number>.txt per pull request')
+  // The direct push stays out of this mode: the trunk moves only through the pull requests' merges.
+  return { kind: 'start', lanes, trunk, remote, land: false, plan: values.plan, prs: { messages } }
 }
 
 /**
@@ -176,8 +192,9 @@ function printPlan(options: Extract<BatchOptions, { kind: 'start' }>, deps: Batc
 }
 
 /**
- * Start a batch: refuse a worktree that is dirty or detached, fetch the trunk, resolve the lanes, create the candidate
- * branch at the trunk and record the state.
+ * Start a batch: refuse a worktree that is dirty or detached, fetch the trunk and the lanes' branches, resolve the lanes,
+ * refusing a local lane branch that differs from the remote's, create the candidate branch at the trunk and record the
+ * state.
  * @param options - the lanes, trunk, remote and landing.
  * @param deps - the side effects.
  * @returns the recorded state.
@@ -188,13 +205,19 @@ function begin(options: Extract<BatchOptions, { kind: 'start' }>, deps: BatchDep
   if (currentBranch(git) === undefined) throw new BatchError('detached', 'HEAD is detached; check out a branch in the integrator worktree first')
   if (!isClean(git)) throw new BatchError('dirty-tree', 'the integrator worktree has uncommitted or untracked changes; commit, stash or remove them first')
   gitText(git, ['fetch', '--quiet', options.remote, options.trunk])
+  // Each lane's branch on the remote too, so a local branch that fell behind it is found; the clone's own fetch refspec
+  // updates its remote-tracking branch. The names are checked first and passed after `--` as a full ref name, so none reads
+  // as an option or a refspec. The status is ignored: a lane that exists only here has none to fetch.
+  for (const name of options.lanes) assertLaneName(git, name)
+  for (const name of options.lanes) git(['fetch', '--quiet', '--', options.remote, `refs/heads/${branchOf(name, options.remote)}`])
   const start = trunkCommit(deps.ports, options.remote, options.trunk)
   const tips = options.lanes.map(name => ({ name, tip: laneTip(git, name) }))
+  for (const { name, tip } of tips) assertCurrentLane(git, name, tip, options.remote)
   const id = batchId(deps.now())
   if (commitOf(git, `refs/heads/batch/${id}`) !== undefined) throw new BatchError('branch-exists', `the branch batch/${id} exists already; wait a second and start again`)
   const lanes = tips.map(({ name, tip }) => inspectLane(git, name, tip, start))
   gitText(git, ['checkout', '--quiet', '-b', `batch/${id}`, start])
-  const state: BatchState = { version: STATE_VERSION, id, trunk: options.trunk, remote: options.remote, land: options.land, start, lanes, candidate: start, steps: {}, outcome: null }
+  const state: BatchState = { version: STATE_VERSION, id, trunk: options.trunk, remote: options.remote, land: options.land, ...options.prs === undefined ? {} : { prs: options.prs }, start, lanes, candidate: start, steps: {}, outcome: null }
   const dir = batchDir(deps.ports, id)
   deps.files.write(join(dir, 'state.json'), stateText(state))
   deps.say(`delorun batch ${id}: ${String(lanes.length)} lane(s) onto ${options.remote}/${options.trunk} at ${start.slice(0, 12)}; state in ${dir}`)
@@ -271,7 +294,7 @@ function proceed(state: BatchState, deps: BatchDeps): number {
     const result = step(`lane:${lane.name}`, ofKind('applied', 'set-aside'), () => {
       deps.say(`delorun batch: replaying ${lane.name} (${String(lane.commits.length)} commit(s))`)
       resetTo(git, state.candidate)
-      const applied = applyLane(git, lane)
+      const applied = applyLane(git, lane, deps.ports.pairing, new Set([...own.values()].flatMap(({ commits }) => commits.map(({ original }) => original))))
       if (applied.kind === 'set-aside') return { kind: 'set-aside', lane: lane.name, reason: applied.reason }
       state.candidate = applied.application.after
       return { kind: 'applied', application: applied.application }
@@ -335,7 +358,7 @@ function proceed(state: BatchState, deps: BatchDeps): number {
     if (wanted.length !== build.applied.length) {
       const rebuilt = step(`round:${String(round)}:build`, ofKind('build'), () => {
         deps.say(`delorun batch: rebuilding the candidate with ${wanted.map(lane => lane.name).join(', ') || 'no lane'}`)
-        const assembly = assemble(git, state.start, wanted)
+        const assembly = assemble(git, state.start, wanted, deps.ports.pairing)
         state.candidate = assembly.commit
         return { kind: 'build', commit: assembly.commit, applied: [...assembly.applied], setAside: [...assembly.setAside] }
       })
@@ -346,6 +369,14 @@ function proceed(state: BatchState, deps: BatchDeps): number {
     if (included.length === 0) return end({ kind: 'nothing-to-land' }, included)
     const candidate = build.commit
     const gated = step(`round:${String(round)}:gate`, ofKind('gate'), () => ({ kind: 'gate', commit: candidate, gate: gate(candidate) })).gate
+    if (gated.kind === 'passed' && state.prs !== undefined) {
+      const lanes = build.applied.flatMap(application => state.lanes.filter(lane => lane.name === application.lane).map(lane => ({ lane, application })))
+      const steps = { recorded: (key: string): Step | undefined => state.steps[key], record: (key: string, recorded: Step): void => { state.steps[key] = recorded; save() } }
+      const landed = landPullRequests({ id: state.id, remote: state.remote, trunk: state.trunk, messages: state.prs.messages, lanes }, deps, steps)
+      // The candidate branch is where the gate left it, whatever the landing built beside it.
+      resetTo(git, candidate)
+      return end(landed, included)
+    }
     if (gated.kind === 'passed') return end(state.land ? { kind: 'landed', commit: candidate } : { kind: 'passed', commit: candidate }, included)
     if (gated.kind !== 'failed') return end(gated, included)
 
@@ -365,7 +396,7 @@ function proceed(state: BatchState, deps: BatchDeps): number {
     const still: FailedCheck[] = gated.failing.filter(failure => rerun.failing.includes(failure.check))
     const trial = (lanes: readonly string[]): TrialResult => step(`round:${String(round)}:trial:${lanes.join(',')}`, ofKind('trial'), () => {
       deps.say(`delorun batch: ${rerun.failing.join(', ')} on the trunk with ${lanes.join(', ') || 'no lane'}`)
-      const assembly = assemble(git, state.start, state.lanes.filter(lane => lanes.includes(lane.name)))
+      const assembly = assemble(git, state.start, state.lanes.filter(lane => lanes.includes(lane.name)), deps.ports.pairing)
       if (assembly.setAside.length > 0) return { kind: 'trial', lanes: [...lanes], result: 'unbuildable', failing: [] }
       const failing = stillFailing(rerun.failing)
       return { kind: 'trial', lanes: [...lanes], result: failing.length === 0 ? 'passed' : 'failed', failing }
@@ -419,7 +450,8 @@ export function mergeRecordOf(root: string): BatchDeps['mergeRecord'] {
  */
 export function main(argv: readonly string[], env: NodeJS.ProcessEnv = process.env, cwd: string = process.cwd()): number {
   try {
-    const options = parseOptions(argv)
+    const parsed = parseOptions(argv)
+    const options: BatchOptions = parsed.kind === 'start' && parsed.prs !== undefined ? { ...parsed, prs: { messages: resolve(cwd, parsed.prs.messages) } } : parsed
     const root = repositoryRoot(cwd)
     return runBatch(options, {
       root,
@@ -429,6 +461,7 @@ export function main(argv: readonly string[], env: NodeJS.ProcessEnv = process.e
       planSource: () => readPlanSource(root),
       mergeRecord: mergeRecordOf(root),
       now: () => new Date(),
+      wait: ms => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) },
       say: line => { console.log(line) },
     })
   } catch (error) {

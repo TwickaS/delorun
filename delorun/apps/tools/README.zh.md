@@ -428,11 +428,13 @@ fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts
 
 ## 批量集成
 
-[`src/batch/batch.ts`](src/batch/batch.ts) 一次落地多个 lane：`node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] [--trunk main] [--remote origin] [--no-land]`，在某个分支上的干净集成者工作树的根目录运行。它拒绝有未提交改动的工作树、分离的 HEAD、没有指名任何提交的 lane 分支，以及不是分支名的 lane 名。`--plan` 打印顺序、每个 lane 的提交数和包，以及每个检查会怀疑哪些 lane，不获取也不改变任何内容。
+[`src/batch/batch.ts`](src/batch/batch.ts) 一次落地多个 lane：`node_modules/.bin/tsx delorun/apps/tools/src/batch/batch.ts --lanes <branch>[,<branch>...] [--trunk main] [--remote origin] [--no-land | --land-prs <directory>]`，在某个分支上的干净集成者工作树的根目录运行。它拒绝有未提交改动的工作树、分离的 HEAD、没有指名任何提交的 lane 分支，以及不是分支名的 lane 名。它先检查每个 lane 名，再把它交给 git，然后从远程获取每个 lane 的分支，并拒绝用本地分支指名、且与远程同名分支不同的 lane，同时指出两个提交（`stale-lane`）：当 lane 从别处推送时，lane 工作树的分支会落后。请推送本地分支，或传入 `<remote>/<branch>` 以批处理已推送的那个。`--plan` 打印顺序、每个 lane 的提交数和包，以及每个检查会怀疑哪些 lane，不获取也不改变任何内容。
 
-该工具获取 `<remote>/<trunk>`，在那里创建候选分支 `batch/<id>`（id 是 UTC 开始时间，`YYYYMMDD-HHMMSS`），并用 `git cherry-pick` 一次一个地重放每个 lane 自其与主干的合并基准起的提交，保留作者、作者日期、消息和签名。候选分支已有的提交会被丢弃。有合并提交或没有提交的 lane 在应用之前就被放到一边，冲突的 lane 会被撤销并连同冲突路径一起放到一边。
+该工具获取 `<remote>/<trunk>`，在那里创建候选分支 `batch/<id>`（id 是 UTC 开始时间，`YYYYMMDD-HHMMSS`），并用 `git cherry-pick` 一次一个地重放每个 lane 自其与主干的合并基准起的提交，保留作者、作者日期、消息和签名。候选分支已有的提交会被丢弃。彼此叠加的 lane 都会一直追溯到主干，把更早 lane 的提交再次拣选到之后的 lane 已重新记录的配对记录上，会在其文档没有任何变化的地方产生冲突；因此，若某个提交的拣选只在记录中冲突、更早的 lane 已重放过它（同一提交，或经 `git cherry` 判定补丁相同），且拣选使其其他文件与候选分支中的一致，该提交也会被丢弃。主干或更早的 lane 做出后又还原的改动会被重放。有合并提交或没有提交的 lane 在应用之前就被放到一边，冲突的 lane 会被撤销并连同冲突路径一起放到一边。某个提交若只在翻译配对记录（`*.i18n.yaml`）中冲突、其文档已合并，则改为保留合并后的文档：每个这样的记录都用 `scripts/verify-translation-pairing.ts --write` 为其配对重新记录，并且该配对必须通过该工具的检查，否则该 lane 照旧被放到一边（[`src/batch/candidate.ts`](src/batch/candidate.ts)）。
 
-门禁是批量自己对候选提交运行的 `run-checks.ts --changed --base <start> --tier merge`。仅当运行器以 0 退出，并且已存下一个其 head 就是该提交的合并层级树通过记录时，它才通过；记录缺失、层级不同或 head 不同都是门禁错误。落地的批量随后用 `git push <remote> batch/<id>:refs/heads/<trunk>` 和 `DELORUN_TIER=merge` 推送候选，其 pre-push 钩子会找到该记录，`--no-land` 在门禁之后停止。远程因主干已移动而拒绝的推送会使批量停止；该工具从不重写远程，也从不向任何进程传入 `--force`、`--force-with-lease`、`--no-verify`、`+` 引用规格、`--tier agent`、`DELORUN_TIER=agent` 或 `DELORUN_PUSH_SKIP`（[`src/batch/process.ts`](src/batch/process.ts)）。
+门禁是批量自己对候选提交运行的 `run-checks.ts --changed --base <start> --tier merge`。仅当运行器以 0 退出，并且已存下一个其 head 就是该提交的合并层级树通过记录时，它才通过；记录缺失、层级不同或 head 不同都是门禁错误。落地的批量随后用 `git push <remote> batch/<id>:refs/heads/<trunk>` 和 `DELORUN_TIER=merge` 推送候选，其 pre-push 钩子会找到该记录，`--no-land` 在门禁之后停止。远程因主干已移动而拒绝的推送会使批量停止；该工具从不重写主干，也从不向任何进程传入 `--force`、`--no-verify`、`+` 引用规格、`--tier agent`、`DELORUN_TIER=agent` 或 `DELORUN_PUSH_SKIP`，除下文的 lane 推送外也不传入 `--force-with-lease`（[`src/batch/process.ts`](src/batch/process.ts)）。
+
+`--land-prs <directory>` 把通过的候选作为其 lane 的拉取请求落地，代替直接推送（[`src/batch/land.ts`](src/batch/land.ts)）。该目录为每个拉取请求存放一条 squash 消息，`<number>.txt`：一行主题、一个空行和正文；该工具从不自己撰写消息。它先找到每个被包含的 lane 唯一的打开的拉取请求（它必须以主干为目标，其 head 必须是批量过门禁时的 lane 末端）及其消息。然后按批量顺序，检查主干的树是否就是该 lane 之前的候选树。当 git 把该 head 合并进主干得不到该 lane 之后的候选树时（包括冲突），该工具把分支指向一个提交，其树就是那棵树、父提交是当前主干，带有 lane 末端的消息和作者，并以它所知的 head 用 `--force-with-lease` 推送；对主干以外的分支，pre-push 钩子以其默认层级运行。该工具按 GitHub 的方式预测合并，即使用 git 的文本合并：克隆配置的每个合并驱动（包括翻译记录的和台账的）都被关闭，因此其中某个驱动本会合并的文件算作冲突，分支随之被指向。GitHub 必须报告该拉取请求在那个 head 上可合并，并且主干不能已经移动；当 GitHub 报告某个并非该工具推送的 head 有冲突时，该工具按上述方式指向分支，然后再次询问。该工具随后用 `gh pr merge --squash --match-head-commit <head>` 做 squash 合并，并检查主干的树就是该 lane 之后的候选树。由主干决定，而不是调用的退出状态：GitHub 可能已经创建 squash 提交，却让调用失败并让拉取请求保持打开，因此一次失败的调用，若主干持有该 lane 的树，就算作已合并（请手动关闭该拉取请求）；在 `--resume` 时，已记录为请求过的合并，若主干持有那棵树，就算作已完成。每次合并都把某个 lane 之后的候选树放到主干上，而合并层级只把它作为整个候选的一部分过了门禁。落地在第一次拒绝或不一致时停止。每次推送和合并都在请求之前记录，因此 `--resume` 从最后一次之后继续，不会把同一次推送或合并做两次。
 
 当 pre-push 钩子可能被跳过时，批量以 `hooks-bypassed` 拒绝开始或恢复：环境中有不是 `1` 或 `true` 的 `LEFTHOOK`、`LEFTHOOK_EXCLUDE`、`LEFTHOOK_BIN`、`DELORUN_PUSH_SKIP` 或任何 `GIT_CONFIG*` 变量，`core.hooksPath` 不是安装器的 `dsh-hooks` 目录，`pre-push` 钩子不运行 lefthook，`lefthook-local.yml` 不包含 `delorun/lefthook.yml`，或缺少 `node_modules/.bin/lefthook`。这些变量从不到达批量自己的进程，它启动的任何进程也不会得到 `--skip` 或 `core.hooksPath` 覆盖，除了丢弃候选已有提交的 `git cherry-pick --skip`。
 
@@ -440,7 +442,7 @@ fork 套件的每个阶段为每个包记住一次通过（[`src/checks/units.ts
 
 每一步的结果在下一步开始之前，通过重命名到位的临时文件写入 `<git common dir>/delorun-batch/<id>/state.json`。`--resume <id>` 结束被中断所遗留的 cherry-pick，把 `batch/<id>` 重置到最后记录的候选，并从第一个未完成的步骤继续；推送只在它返回之后才记录。状态旁边，`summary.md` 列出已落地、被放到一边、有过错和不稳定的 lane，以及主干移动到的提交。每个被放到一边或有过错的 lane 得到 `<lane>.md`，其中含原因、每个失败检查的第一个失败的测试和断言或第一批错误行、它与哪些 lane 一起失败，以及在该 lane 自己的工作树中复现它的命令：冲突时是 `git fetch <remote> && git rebase <remote>/<trunk>`，失败时是 `node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --only <check> --changed --tier merge`，对规范则是 `node_modules/.bin/vitest run --config <config> <spec>`。
 
-候选已落地，或带 `--no-land` 通过时，退出状态为 0；批量未落地而停止时为 1；在任何内容改变之前被拒绝时为 2。
+候选已落地（包括其拉取请求），或带 `--no-land` 通过时，退出状态为 0；批量未落地而停止时为 1；在任何内容改变之前被拒绝时为 2。
 
 ## 替身栈
 

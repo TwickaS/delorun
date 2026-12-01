@@ -1,15 +1,17 @@
 /**
  * Fixtures for the batch specs: a temporary bare remote with a clone that serves as the integrator worktree, lane
  * branches, a stand-in check runner that fails chosen checks for chosen file contents, and a stand-in pre-push hook that
- * runs the same rules before a real push to the bare remote. No real check runner or remote is involved.
+ * runs the same rules before a real push to the bare remote, a stand-in translation pairing tool, and a stand-in GitHub
+ * whose pull requests merge in the bare remote. No real check runner, pairing tool, remote or GitHub is involved.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { REPORT_PATH } from '../../src/batch/logs.ts'
 import type { PlanSource } from '../../src/batch/plan-source.ts'
-import { processPorts, spawnExec, TSX, type Exec, type ProcessRun } from '../../src/batch/process.ts'
+import { PAIRING, processPorts, spawnExec, TSX, type Exec, type ProcessRun } from '../../src/batch/process.ts'
 import { nodeFiles, type Files } from '../../src/batch/state.ts'
 import type { BatchDeps } from '../../src/batch/batch.ts'
 
@@ -187,6 +189,129 @@ export interface Fake {
   readonly records: Map<string, { readonly tier: string, readonly head: string }>
 }
 
+/**
+ * The stand-in pairing tool's record of a pair: a hash of each language's text.
+ * @param english - `<name>.md`'s text.
+ * @param chinese - `<name>.zh.md`'s text.
+ * @returns the record's text.
+ */
+export function pairRecord(english: string, chinese: string): string {
+  const hash = (text: string): string => createHash('sha256').update(text).digest('hex').slice(0, 16)
+  return `en: ${hash(english)}\nzh: ${hash(chinese)}\n`
+}
+
+/** One pull request of the stand-in GitHub. */
+export interface FakePull {
+  readonly number: number
+  readonly branch: string
+  state: 'OPEN' | 'MERGED'
+  /** The branch it targets; `main` when not given. */
+  readonly base?: string
+}
+
+/** The stand-in GitHub: pull requests over the sandbox's bare remote, and what was asked of it. */
+export interface FakeGitHub {
+  readonly pulls: FakePull[]
+  /** The arguments of each `gh pr merge`. */
+  readonly merges: (readonly string[])[]
+  /** Answer `UNKNOWN` to this many `gh pr view` calls first, as GitHub does while it computes. */
+  unknown?: number
+  /** Runs before each `gh pr view`, such as another integrator moving the trunk. */
+  readonly beforeView?: () => void
+  /** Runs before each `gh pr list`, such as a lane pushing after the batch started. */
+  readonly beforeList?: () => void
+  /** Throw once after a merge is made, as an interruption before the batch records it would. */
+  interruptAfterMerge?: boolean
+  /** Make the squash commit, then fail the call, once, as GitHub's API sometimes does. */
+  failAfterMerge?: boolean
+  /** Fail every merge call without merging. */
+  readonly refuseMerge?: boolean
+  /** Leave a merged pull request open, as GitHub did when it failed a merge call it had made. */
+  readonly leaveOpen?: boolean
+  /** Heads GitHub reports conflicting and will not merge, whatever git's merge of them gives. */
+  readonly conflictingAt?: readonly string[]
+}
+
+/**
+ * Run git in the bare remote without throwing.
+ * @param remote - the bare remote.
+ * @param args - git's arguments.
+ * @returns the outcome.
+ */
+function inRemote(remote: string, args: readonly string[]): { status: number | null, stdout: string } {
+  const run = spawnSync('git', [...args], { cwd: remote, env: gitEnv(), encoding: 'utf8', timeout: 30_000 })
+  return { status: run.status, stdout: run.stdout }
+}
+
+/**
+ * Answer one `gh` command from the stand-in GitHub. A pull request's head is its branch in the remote; it merges when
+ * `git merge-tree` merges its head into `main`, and a squash merge commits that tree on `main` with the given subject and body.
+ * @param github - the stand-in.
+ * @param remote - the bare remote.
+ * @param args - the arguments after `gh`.
+ * @returns the outcome.
+ */
+function answerGitHub(github: FakeGitHub, remote: string, args: readonly string[]): ProcessRun {
+  const ok = (value: unknown): ProcessRun => ({ status: 0, stdout: JSON.stringify(value), stderr: '' })
+  const head = (pull: FakePull): string => inRemote(remote, ['rev-parse', `refs/heads/${pull.branch}`]).stdout.trim()
+  const merged = (commit: string): { status: number | null, tree: string } => {
+    if (github.conflictingAt?.includes(commit) === true) return { status: 1, tree: '' }
+    const run = inRemote(remote, ['merge-tree', '--write-tree', 'main', commit])
+    return { status: run.status, tree: run.stdout.split('\n')[0] ?? '' }
+  }
+  const pull = github.pulls.find(candidate => String(candidate.number) === args[2])
+  if (args[1] === 'list') {
+    github.beforeList?.()
+    const branch = args[args.indexOf('--head') + 1]
+    return ok(github.pulls.filter(each => each.branch === branch && each.state === 'OPEN').map(each => ({ number: each.number, headRefName: each.branch, headRefOid: head(each), baseRefName: each.base ?? 'main' })))
+  }
+  if (pull === undefined) return { status: 1, stdout: '', stderr: `no pull request ${args[2] ?? ''}` }
+  if (args[1] === 'view') {
+    github.beforeView?.()
+    const unknown = (github.unknown ?? 0) > 0
+    if (unknown) github.unknown = (github.unknown ?? 0) - 1
+    return ok({ state: pull.state, headRefOid: head(pull), mergeable: unknown ? 'UNKNOWN' : merged(head(pull)).status === 0 ? 'MERGEABLE' : 'CONFLICTING' })
+  }
+  github.merges.push([...args])
+  const at = args[args.indexOf('--match-head-commit') + 1] ?? ''
+  if (at !== head(pull)) return { status: 1, stdout: '', stderr: 'GraphQL: Head branch was modified. Review and try the merge again.' }
+  if (github.refuseMerge === true) return { status: 1, stdout: '', stderr: 'GraphQL: Base branch was modified. Review and try the merge again.' }
+  const result = merged(at)
+  if (result.status !== 0) return { status: 1, stdout: '', stderr: 'GraphQL: Pull Request is not mergeable' }
+  const message = `${args[args.indexOf('--subject') + 1] ?? ''}\n\n${args[args.indexOf('--body') + 1] ?? ''}`
+  const commit = execFileSync('git', ['commit-tree', result.tree, '-p', 'main', '-m', message], { cwd: remote, env: { ...gitEnv(), GIT_AUTHOR_NAME: 'GitHub', GIT_AUTHOR_EMAIL: 'noreply@github.com', GIT_COMMITTER_NAME: 'GitHub', GIT_COMMITTER_EMAIL: 'noreply@github.com' }, encoding: 'utf8', timeout: 30_000 }).trim()
+  inRemote(remote, ['update-ref', 'refs/heads/main', commit])
+  if (github.leaveOpen !== true) pull.state = 'MERGED'
+  if (github.failAfterMerge === true) {
+    github.failAfterMerge = false
+    return { status: 1, stdout: '', stderr: 'GraphQL: Something went wrong while executing your query.' }
+  }
+  if (github.interruptAfterMerge === true) {
+    github.interruptAfterMerge = false
+    throw new Error('interrupted')
+  }
+  return { status: 0, stdout: '', stderr: '' }
+}
+
+/**
+ * Answer the stand-in pairing tool: `--write <file>` writes a pair's record from its two documents, and `<file>` checks it.
+ * @param root - the integrator worktree.
+ * @param args - the tool's arguments.
+ * @param fails - whether a check fails whatever the record holds.
+ * @returns the outcome.
+ */
+function answerPairing(root: string, args: readonly string[], fails: boolean): ProcessRun {
+  const file = args.at(-1) ?? ''
+  const name = file.replace(/(\.zh)?\.md$|\.i18n\.yaml$/, '')
+  const read = (path: string): string => existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : ''
+  const record = pairRecord(read(`${name}.md`), read(`${name}.zh.md`))
+  if (args[0] === '--write') {
+    writeFileSync(join(root, `${name}.i18n.yaml`), record)
+    return { status: 0, stdout: '', stderr: '' }
+  }
+  return fails || read(`${name}.i18n.yaml`) !== record ? { status: 1, stdout: '', stderr: `${name}.i18n.yaml: out of sync` } : { status: 0, stdout: '', stderr: '' }
+}
+
 /** Options of the stand-in runner. */
 export interface FakeOptions {
   /** Throw from the n-th check-runner run (1-based), as an interruption would stop the batch. */
@@ -206,6 +331,10 @@ export interface FakeOptions {
   readonly record?: 'merge' | 'agent' | 'other' | 'none'
   /** Throw after this git invocation ran, as an interruption in the middle of a step would. */
   readonly interruptAfterGit?: (args: readonly string[]) => boolean
+  /** The stand-in GitHub and the bare remote it serves; without it every `gh` command fails. */
+  readonly github?: { readonly fake: FakeGitHub, readonly remote: string }
+  /** Fail every check of the stand-in pairing tool. */
+  readonly pairingFails?: boolean
 }
 
 /**
@@ -240,6 +369,8 @@ export function fakeExec(root: string, rules: readonly Rule[], options: FakeOpti
     records: new Map(),
     exec: (command, args, execOptions): ProcessRun => {
       fake.calls.push({ command, args: [...args], env: { ...execOptions.env } })
+      if (command === TSX && args[0] === PAIRING) return answerPairing(root, args.slice(1), options.pairingFails === true)
+      if (command === 'gh') return options.github === undefined ? { status: 1, stdout: '', stderr: 'gh: not signed in' } : answerGitHub(options.github.fake, options.github.remote, args)
       if (command === TSX) {
         fake.runs.push(args.slice(1))
         if (fake.runs.length === options.interruptAt) throw new Error('interrupted')
@@ -319,6 +450,7 @@ export function depsFor(root: string, fake: Fake, said: string[] = [], second = 
     planSource: () => fakePlan,
     mergeRecord: commit => fake.records.get(commit),
     now: () => new Date(Date.UTC(2026, 10, 10, 12, 0, seconds++)),
+    wait: () => undefined,
     say: line => { said.push(line) },
   }
 }

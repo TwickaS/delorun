@@ -156,6 +156,7 @@ export function outcomeLine(summary: BatchSummary): string {
     case 'not-attributable': return `stopped: ${outcome.checks.join(', ')} fail with every suspect lane removed, so the trunk, the environment or a flake is at fault; nothing landed`
     case 'flaky': return `stopped: ${outcome.checks.join(', ')} failed again after passing on a rerun; nothing landed, ${rerun}`
     case 'nothing-to-land': return 'stopped: every lane was set aside or faulted; nothing landed'
+    case 'land-stopped': return `stopped landing the pull requests (${outcome.detail}); merged before the stop: ${outcome.merged.join(', ') || 'none'}; ${rerun}`
   }
 }
 
