@@ -1,5 +1,5 @@
 diff --git a/dist/stdio.cjs b/dist/stdio.cjs
-index bcd6f78c6eebd0653e490e2746acebb1aa674d1d..523462be65470ad9ec659bd362e0f821fe72608e 100644
+index d3528f592ad9b8cd4fd1a185c1047816753e6b8b..24262019cd1819f84e0c9612e3e0902b83bab794 100644
 --- a/dist/stdio.cjs
 +++ b/dist/stdio.cjs
 @@ -86,7 +86,8 @@ var StdioClientTransport = class {
@@ -13,7 +13,7 @@ index bcd6f78c6eebd0653e490e2746acebb1aa674d1d..523462be65470ad9ec659bd362e0f821
  			this._process.on("error", (error) => {
  				reject(error);
 diff --git a/dist/stdio.d.cts b/dist/stdio.d.cts
-index c682d09290c9f54f4bd75682c13a8bb1c2d47a15..07864bd7b9125e1861dd036805786e532e439241 100644
+index ffe7c63d50851e0844abc77c9f53360da09792c4..b07418c61cd0d1465d5b69e9b2ab0b06d9a2d10c 100644
 --- a/dist/stdio.d.cts
 +++ b/dist/stdio.d.cts
 @@ -8,6 +8,12 @@ type StdioServerParameters = {
@@ -30,7 +30,7 @@ index c682d09290c9f54f4bd75682c13a8bb1c2d47a15..07864bd7b9125e1861dd036805786e53
     * Command line arguments to pass to the executable.
     */
 diff --git a/dist/stdio.d.mts b/dist/stdio.d.mts
-index 8e3b5df372af21665985059066d3e7f9be1f0da7..fc8035f82bf00656039c222e6928880886759d27 100644
+index 9cae2740a866c8b1e1140048efd3522b832ac7ea..09365fb6a4cd57f47a4439cbe80d2342f8dbee2e 100644
 --- a/dist/stdio.d.mts
 +++ b/dist/stdio.d.mts
 @@ -8,6 +8,12 @@ type StdioServerParameters = {
@@ -47,7 +47,7 @@ index 8e3b5df372af21665985059066d3e7f9be1f0da7..fc8035f82bf00656039c222e69288808
     * Command line arguments to pass to the executable.
     */
 diff --git a/dist/stdio.mjs b/dist/stdio.mjs
-index 30019b4d8bc460b5853414442d188fb02f87a430..4f37593000986c3a3c84981f8b9e3e0df9eef8ee 100644
+index 20e6bbdc3b9319b9fed3c2a2a365edcd808d1eab..003fd58e1d21924204235c9fe3dcd54d4e91eb85 100644
 --- a/dist/stdio.mjs
 +++ b/dist/stdio.mjs
 @@ -83,7 +83,8 @@ var StdioClientTransport = class {

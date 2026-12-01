@@ -51,10 +51,10 @@ External packages installed for runtime use or embedded in distributed Host or b
 | [`@lexical/plain-text`](https://github.com/facebook/lexical) | MIT |
 | [`@lexical/text`](https://github.com/facebook/lexical) | MIT |
 | [`@lexical/utils`](https://github.com/facebook/lexical) | MIT |
-| [`@modelcontextprotocol/client`](https://github.com/modelcontextprotocol/typescript-sdk) | MIT |
-| [`@modelcontextprotocol/node`](https://github.com/modelcontextprotocol/typescript-sdk) | MIT |
+| [`@modelcontextprotocol/client`](https://github.com/modelcontextprotocol/typescript-sdk) | Apache-2.0 |
+| [`@modelcontextprotocol/node`](https://github.com/modelcontextprotocol/typescript-sdk) | Apache-2.0 |
 | [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk) | MIT |
-| [`@modelcontextprotocol/server`](https://github.com/modelcontextprotocol/typescript-sdk) | MIT |
+| [`@modelcontextprotocol/server`](https://github.com/modelcontextprotocol/typescript-sdk) | Apache-2.0 |
 | [`@noble/curves`](https://github.com/paulmillr/noble-curves) | MIT |
 | [`@noble/hashes`](https://github.com/paulmillr/noble-hashes) | MIT |
 | [`@octokit/webhooks`](https://github.com/octokit/webhooks.js) | MIT |
@@ -180,7 +180,7 @@ pnpm applies local patches to the following packages at install time, so shipped
 - `@electron/osx-sign@1.3.3` — [`patches/@electron__osx-sign@1.3.3.patch`](patches/@electron__osx-sign@1.3.3.patch)
 - `@fortune-sheet/core@1.0.4` — [`patches/@fortune-sheet__core@1.0.4.patch`](patches/@fortune-sheet__core@1.0.4.patch)
 - `@fortune-sheet/react@1.0.4` — [`patches/@fortune-sheet__react@1.0.4.patch`](patches/@fortune-sheet__react@1.0.4.patch)
-- `@modelcontextprotocol/client@2.2.0` — [`patches/@modelcontextprotocol__client@2.2.0.patch`](patches/@modelcontextprotocol__client@2.2.0.patch)
+- `@modelcontextprotocol/client@2.4.0` — [`patches/@modelcontextprotocol__client@2.4.0.patch`](patches/@modelcontextprotocol__client@2.4.0.patch)
 - `@yao-pkg/pkg@6.21.0` — [`patches/@yao-pkg__pkg@6.21.0.patch`](patches/@yao-pkg__pkg@6.21.0.patch)
 - `app-builder-lib@26.17.0` — [`patches/app-builder-lib@26.17.0.patch`](patches/app-builder-lib@26.17.0.patch)
 - `exceljs@4.4.0` — [`patches/exceljs@4.4.0.patch`](patches/exceljs@4.4.0.patch)
@@ -247,7 +247,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`@fortune-sheet/react`](https://www.npmjs.com/package/@fortune-sheet/react/v/1.0.4) | 1.0.4 | MIT |
 | [`@google/genai`](https://www.npmjs.com/package/@google/genai/v/2.21.0) | 2.21.0 | Apache-2.0 |
 | [`@hexagon/base64`](https://www.npmjs.com/package/@hexagon/base64/v/1.1.28) | 1.1.28 | MIT |
-| [`@hono/node-server`](https://www.npmjs.com/package/@hono/node-server/v/1.19.17) | 1.19.17 | MIT |
+| [`@hono/node-server`](https://www.npmjs.com/package/@hono/node-server/v/2.1.11) | 2.1.11 | MIT |
 | [`@img/colour`](https://www.npmjs.com/package/@img/colour/v/1.1.0) | 1.1.0 | MIT |
 | [`@img/sharp-darwin-arm64`](https://www.npmjs.com/package/@img/sharp-darwin-arm64/v/0.35.5) | 0.35.5 | Apache-2.0 |
 | [`@img/sharp-darwin-x64`](https://www.npmjs.com/package/@img/sharp-darwin-x64/v/0.35.5) | 0.35.5 | Apache-2.0 |
@@ -306,11 +306,11 @@ Every external npm package a Delorun release carries, including those only other
 | [`@lexical/text`](https://www.npmjs.com/package/@lexical/text/v/0.49.0) | 0.49.0 | MIT |
 | [`@lexical/utils`](https://www.npmjs.com/package/@lexical/utils/v/0.49.0) | 0.49.0 | MIT |
 | [`@mixmark-io/domino`](https://www.npmjs.com/package/@mixmark-io/domino/v/2.2.0) | 2.2.0 | BSD-2-Clause |
-| [`@modelcontextprotocol/client`](https://www.npmjs.com/package/@modelcontextprotocol/client/v/2.2.0) | 2.2.0 | MIT |
-| [`@modelcontextprotocol/core`](https://www.npmjs.com/package/@modelcontextprotocol/core/v/2.2.0) | 2.2.0 | MIT |
-| [`@modelcontextprotocol/node`](https://www.npmjs.com/package/@modelcontextprotocol/node/v/2.0.0) | 2.0.0 | MIT |
-| [`@modelcontextprotocol/sdk`](https://www.npmjs.com/package/@modelcontextprotocol/sdk/v/1.31.0) | 1.31.0 | MIT |
-| [`@modelcontextprotocol/server`](https://www.npmjs.com/package/@modelcontextprotocol/server/v/2.2.0) | 2.2.0 | MIT |
+| [`@modelcontextprotocol/client`](https://www.npmjs.com/package/@modelcontextprotocol/client/v/2.4.0) | 2.4.0 | Apache-2.0 |
+| [`@modelcontextprotocol/core`](https://www.npmjs.com/package/@modelcontextprotocol/core/v/2.4.0) | 2.4.0 | Apache-2.0 |
+| [`@modelcontextprotocol/node`](https://www.npmjs.com/package/@modelcontextprotocol/node/v/2.1.2) | 2.1.2 | Apache-2.0 |
+| [`@modelcontextprotocol/sdk`](https://www.npmjs.com/package/@modelcontextprotocol/sdk/v/1.32.2) | 1.32.2 | MIT |
+| [`@modelcontextprotocol/server`](https://www.npmjs.com/package/@modelcontextprotocol/server/v/2.4.0) | 2.4.0 | Apache-2.0 |
 | [`@napi-rs/canvas`](https://www.npmjs.com/package/@napi-rs/canvas/v/1.0.8) | 1.0.8 | MIT |
 | [`@napi-rs/canvas-android-arm64`](https://www.npmjs.com/package/@napi-rs/canvas-android-arm64/v/1.0.8) | 1.0.8 | MIT |
 | [`@napi-rs/canvas-darwin-arm64`](https://www.npmjs.com/package/@napi-rs/canvas-darwin-arm64/v/1.0.8) | 1.0.8 | MIT |
@@ -478,14 +478,12 @@ Every external npm package a Delorun release carries, including those only other
 | [`balanced-match`](https://www.npmjs.com/package/balanced-match/v/4.0.4) | 4.0.4 | MIT |
 | [`base64-js`](https://www.npmjs.com/package/base64-js/v/1.5.1) | 1.5.1 | MIT |
 | [`bessel`](https://www.npmjs.com/package/bessel/v/1.0.2) | 1.0.2 | Apache-2.0 |
-| [`big-integer`](https://www.npmjs.com/package/big-integer/v/1.6.52) | 1.6.52 | Unlicense |
 | [`big.js`](https://www.npmjs.com/package/big.js/v/7.0.1) | 7.0.1 | MIT |
 | [`bignumber.js`](https://www.npmjs.com/package/bignumber.js/v/9.3.1) | 9.3.1 | MIT |
-| [`binary`](https://www.npmjs.com/package/binary/v/0.3.0) | 0.3.0 | MIT |
 | [`birpc`](https://www.npmjs.com/package/birpc/v/4.2.0) | 4.2.0 | MIT |
 | [`bl`](https://www.npmjs.com/package/bl/v/4.1.0) | 4.1.0 | MIT |
-| [`bluebird`](https://www.npmjs.com/package/bluebird/v/3.4.7) | 3.4.7 | MIT |
-| [`body-parser`](https://www.npmjs.com/package/body-parser/v/2.3.0) | 2.3.0 | MIT |
+| [`bluebird`](https://www.npmjs.com/package/bluebird/v/3.7.2) | 3.7.2 | MIT |
+| [`body-parser`](https://www.npmjs.com/package/body-parser/v/2.4.0) | 2.4.0 | MIT |
 | [`bowser`](https://www.npmjs.com/package/bowser/v/2.14.1) | 2.14.1 | MIT |
 | [`brace-expansion`](https://www.npmjs.com/package/brace-expansion/v/1.1.21) | 1.1.21 | MIT |
 | [`brace-expansion`](https://www.npmjs.com/package/brace-expansion/v/2.1.7) | 2.1.7 | MIT |
@@ -494,8 +492,6 @@ Every external npm package a Delorun release carries, including those only other
 | [`buffer`](https://www.npmjs.com/package/buffer/v/5.7.1) | 5.7.1 | MIT |
 | [`buffer-crc32`](https://www.npmjs.com/package/buffer-crc32/v/0.2.13) | 0.2.13 | MIT |
 | [`buffer-equal-constant-time`](https://www.npmjs.com/package/buffer-equal-constant-time/v/1.0.1) | 1.0.1 | BSD-3-Clause |
-| [`buffer-indexof-polyfill`](https://www.npmjs.com/package/buffer-indexof-polyfill/v/1.0.2) | 1.0.2 | MIT |
-| [`buffers`](https://www.npmjs.com/package/buffers/v/0.1.1) | 0.1.1 | none |
 | [`bundle-name`](https://www.npmjs.com/package/bundle-name/v/4.1.0) | 4.1.0 | MIT |
 | [`byte-counter`](https://www.npmjs.com/package/byte-counter/v/0.1.0) | 0.1.0 | MIT |
 | [`bytes`](https://www.npmjs.com/package/bytes/v/3.1.2) | 3.1.2 | MIT |
@@ -504,7 +500,6 @@ Every external npm package a Delorun release carries, including those only other
 | [`call-bind-apply-helpers`](https://www.npmjs.com/package/call-bind-apply-helpers/v/1.0.2) | 1.0.2 | MIT |
 | [`call-bound`](https://www.npmjs.com/package/call-bound/v/1.0.4) | 1.0.4 | MIT |
 | [`ccount`](https://www.npmjs.com/package/ccount/v/2.0.1) | 2.0.1 | MIT |
-| [`chainsaw`](https://www.npmjs.com/package/chainsaw/v/0.1.0) | 0.1.0 | MIT/X11 |
 | [`chalk`](https://www.npmjs.com/package/chalk/v/6.0.0) | 6.0.0 | MIT |
 | [`character-entities`](https://www.npmjs.com/package/character-entities/v/2.0.2) | 2.0.2 | MIT |
 | [`character-entities-html4`](https://www.npmjs.com/package/character-entities-html4/v/2.1.0) | 2.1.0 | MIT |
@@ -552,7 +547,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`dfa`](https://www.npmjs.com/package/dfa/v/1.2.0) | 1.2.0 | MIT |
 | [`diff`](https://www.npmjs.com/package/diff/v/8.0.4) | 8.0.4 | BSD-3-Clause |
 | [`diff`](https://www.npmjs.com/package/diff/v/9.0.0) | 9.0.0 | BSD-3-Clause |
-| [`dompurify`](https://www.npmjs.com/package/dompurify/v/3.4.16) | 3.4.16 | (MPL-2.0 OR Apache-2.0) |
+| [`dompurify`](https://www.npmjs.com/package/dompurify/v/3.4.17) | 3.4.17 | (MPL-2.0 OR Apache-2.0) |
 | [`dunder-proto`](https://www.npmjs.com/package/dunder-proto/v/1.0.1) | 1.0.1 | MIT |
 | [`duplexer2`](https://www.npmjs.com/package/duplexer2/v/0.1.4) | 0.1.4 | BSD-3-Clause |
 | [`ecdsa-sig-formatter`](https://www.npmjs.com/package/ecdsa-sig-formatter/v/1.0.11) | 1.0.11 | Apache-2.0 |
@@ -574,14 +569,14 @@ Every external npm package a Delorun release carries, including those only other
 | [`exceljs`](https://www.npmjs.com/package/exceljs/v/4.4.0) | 4.4.0 | MIT |
 | [`execa`](https://www.npmjs.com/package/execa/v/10.0.1) | 10.0.1 | MIT |
 | [`express`](https://www.npmjs.com/package/express/v/5.2.1) | 5.2.1 | MIT |
-| [`express-rate-limit`](https://www.npmjs.com/package/express-rate-limit/v/8.5.2) | 8.5.2 | MIT |
+| [`express-rate-limit`](https://www.npmjs.com/package/express-rate-limit/v/8.7.5) | 8.7.5 | MIT |
 | [`extend`](https://www.npmjs.com/package/extend/v/3.0.2) | 3.0.2 | MIT |
 | [`fast-csv`](https://www.npmjs.com/package/fast-csv/v/4.3.6) | 4.3.6 | MIT |
 | [`fast-deep-equal`](https://www.npmjs.com/package/fast-deep-equal/v/3.1.3) | 3.1.3 | MIT |
 | [`fast-sha256`](https://www.npmjs.com/package/fast-sha256/v/1.3.0) | 1.3.0 | Unlicense |
 | [`fast-string-truncated-width`](https://www.npmjs.com/package/fast-string-truncated-width/v/3.0.3) | 3.0.3 | MIT |
 | [`fast-string-width`](https://www.npmjs.com/package/fast-string-width/v/3.0.2) | 3.0.2 | MIT |
-| [`fast-uri`](https://www.npmjs.com/package/fast-uri/v/3.1.8) | 3.1.8 | BSD-3-Clause |
+| [`fast-uri`](https://www.npmjs.com/package/fast-uri/v/3.1.9) | 3.1.9 | BSD-3-Clause |
 | [`fast-wrap-ansi`](https://www.npmjs.com/package/fast-wrap-ansi/v/0.2.2) | 0.2.2 | MIT |
 | [`fast-xml-builder`](https://www.npmjs.com/package/fast-xml-builder/v/1.2.0) | 1.2.0 | MIT |
 | [`fast-xml-parser`](https://www.npmjs.com/package/fast-xml-parser/v/5.11.1) | 5.11.1 | MIT |
@@ -599,8 +594,8 @@ Every external npm package a Delorun release carries, including those only other
 | [`forwarded`](https://www.npmjs.com/package/forwarded/v/0.2.0) | 0.2.0 | MIT |
 | [`fresh`](https://www.npmjs.com/package/fresh/v/2.0.0) | 2.0.0 | MIT |
 | [`fs-constants`](https://www.npmjs.com/package/fs-constants/v/1.0.0) | 1.0.0 | MIT |
+| [`fs-extra`](https://www.npmjs.com/package/fs-extra/v/11.3.1) | 11.3.1 | MIT |
 | [`fs.realpath`](https://www.npmjs.com/package/fs.realpath/v/1.0.0) | 1.0.0 | ISC |
-| [`fstream`](https://www.npmjs.com/package/fstream/v/1.0.12) | 1.0.12 | ISC |
 | [`function-bind`](https://www.npmjs.com/package/function-bind/v/1.1.2) | 1.1.2 | MIT |
 | [`gaxios`](https://www.npmjs.com/package/gaxios/v/7.1.5) | 7.1.5 | Apache-2.0 |
 | [`gcp-metadata`](https://www.npmjs.com/package/gcp-metadata/v/8.1.2) | 8.1.2 | Apache-2.0 |
@@ -622,7 +617,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`hast-util-to-html`](https://www.npmjs.com/package/hast-util-to-html/v/9.0.5) | 9.0.5 | MIT |
 | [`hast-util-whitespace`](https://www.npmjs.com/package/hast-util-whitespace/v/3.0.0) | 3.0.0 | MIT |
 | [`highlight.js`](https://www.npmjs.com/package/highlight.js/v/10.7.3) | 10.7.3 | BSD-3-Clause |
-| [`hono`](https://www.npmjs.com/package/hono/v/4.13.7) | 4.13.7 | MIT |
+| [`hono`](https://www.npmjs.com/package/hono/v/4.13.23) | 4.13.23 | MIT |
 | [`hosted-git-info`](https://www.npmjs.com/package/hosted-git-info/v/9.0.3) | 9.0.3 | ISC |
 | [`html-void-elements`](https://www.npmjs.com/package/html-void-elements/v/3.0.0) | 3.0.0 | MIT |
 | [`http-cache-semantics`](https://www.npmjs.com/package/http-cache-semantics/v/4.2.0) | 4.2.0 | BSD-2-Clause |
@@ -641,7 +636,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`immer`](https://www.npmjs.com/package/immer/v/9.0.21) | 9.0.21 | MIT |
 | [`inflight`](https://www.npmjs.com/package/inflight/v/1.0.6) | 1.0.6 | ISC |
 | [`inherits`](https://www.npmjs.com/package/inherits/v/2.0.4) | 2.0.4 | ISC |
-| [`ip-address`](https://www.npmjs.com/package/ip-address/v/10.7.1) | 10.7.1 | MIT |
+| [`ip-address`](https://www.npmjs.com/package/ip-address/v/10.7.7) | 10.7.7 | MIT |
 | [`ipaddr.js`](https://www.npmjs.com/package/ipaddr.js/v/1.9.1) | 1.9.1 | MIT |
 | [`ipaddr.js`](https://www.npmjs.com/package/ipaddr.js/v/2.5.0) | 2.5.0 | MIT |
 | [`is-docker`](https://www.npmjs.com/package/is-docker/v/3.0.0) | 3.0.0 | MIT |
@@ -656,7 +651,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`isarray`](https://www.npmjs.com/package/isarray/v/1.0.0) | 1.0.0 | MIT |
 | [`isexe`](https://www.npmjs.com/package/isexe/v/2.0.0) | 2.0.0 | ISC |
 | [`jiti`](https://www.npmjs.com/package/jiti/v/2.7.0) | 2.7.0 | MIT |
-| [`jose`](https://www.npmjs.com/package/jose/v/6.2.3) | 6.2.3 | MIT |
+| [`jose`](https://www.npmjs.com/package/jose/v/6.2.15) | 6.2.15 | MIT |
 | [`js-tokens`](https://www.npmjs.com/package/js-tokens/v/4.0.0) | 4.0.0 | MIT |
 | [`js-yaml`](https://www.npmjs.com/package/js-yaml/v/4.3.2) | 4.3.2 | MIT |
 | [`jsbi`](https://www.npmjs.com/package/jsbi/v/4.3.2) | 4.3.2 | Apache-2.0 |
@@ -664,6 +659,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`json-schema-to-ts`](https://www.npmjs.com/package/json-schema-to-ts/v/3.1.1) | 3.1.1 | MIT |
 | [`json-schema-traverse`](https://www.npmjs.com/package/json-schema-traverse/v/1.0.0) | 1.0.0 | MIT |
 | [`json-schema-typed`](https://www.npmjs.com/package/json-schema-typed/v/8.0.2) | 8.0.2 | BSD-2-Clause |
+| [`jsonfile`](https://www.npmjs.com/package/jsonfile/v/6.2.1) | 6.2.1 | MIT |
 | [`jstat`](https://www.npmjs.com/package/jstat/v/1.9.6) | 1.9.6 | MIT |
 | [`jszip`](https://www.npmjs.com/package/jszip/v/3.10.1) | 3.10.1 | (MIT OR GPL-3.0-or-later) |
 | [`jwa`](https://www.npmjs.com/package/jwa/v/2.0.1) | 2.0.1 | MIT |
@@ -675,7 +671,6 @@ Every external npm package a Delorun release carries, including those only other
 | [`lazystream`](https://www.npmjs.com/package/lazystream/v/1.0.1) | 1.0.1 | MIT |
 | [`lexical`](https://www.npmjs.com/package/lexical/v/0.49.0) | 0.49.0 | MIT |
 | [`lie`](https://www.npmjs.com/package/lie/v/3.3.0) | 3.3.0 | MIT |
-| [`listenercount`](https://www.npmjs.com/package/listenercount/v/1.0.1) | 1.0.1 | ISC |
 | [`lodash`](https://www.npmjs.com/package/lodash/v/4.18.1) | 4.18.1 | MIT |
 | [`lodash.defaults`](https://www.npmjs.com/package/lodash.defaults/v/4.2.0) | 4.2.0 | MIT |
 | [`lodash.difference`](https://www.npmjs.com/package/lodash.difference/v/4.5.0) | 4.5.0 | MIT |
@@ -751,29 +746,28 @@ Every external npm package a Delorun release carries, including those only other
 | [`minimatch`](https://www.npmjs.com/package/minimatch/v/10.2.6) | 10.2.6 | BlueOak-1.0.0 |
 | [`minimatch`](https://www.npmjs.com/package/minimatch/v/3.1.5) | 3.1.5 | ISC |
 | [`minimatch`](https://www.npmjs.com/package/minimatch/v/5.1.9) | 5.1.9 | ISC |
-| [`minimist`](https://www.npmjs.com/package/minimist/v/1.2.8) | 1.2.8 | MIT |
 | [`minisearch`](https://www.npmjs.com/package/minisearch/v/7.2.0) | 7.2.0 | MIT |
-| [`mkdirp`](https://www.npmjs.com/package/mkdirp/v/0.5.6) | 0.5.6 | MIT |
 | [`modern-tar`](https://www.npmjs.com/package/modern-tar/v/0.8.5) | 0.8.5 | MIT |
 | [`ms`](https://www.npmjs.com/package/ms/v/2.0.0) | 2.0.0 | MIT |
 | [`ms`](https://www.npmjs.com/package/ms/v/2.1.3) | 2.1.3 | MIT |
 | [`negotiator`](https://www.npmjs.com/package/negotiator/v/0.6.4) | 0.6.4 | MIT |
 | [`negotiator`](https://www.npmjs.com/package/negotiator/v/1.1.0) | 1.1.0 | MIT |
 | [`node-addon-api`](https://www.npmjs.com/package/node-addon-api/v/7.1.1) | 7.1.1 | MIT |
-| [`node-addon-native-custom-loader`](https://www.npmjs.com/package/node-addon-native-custom-loader/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin`](https://www.npmjs.com/package/node-addon-require-builtin/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-darwin-arm64`](https://www.npmjs.com/package/node-addon-require-builtin-darwin-arm64/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-darwin-x64`](https://www.npmjs.com/package/node-addon-require-builtin-darwin-x64/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-linux-arm64-gnu`](https://www.npmjs.com/package/node-addon-require-builtin-linux-arm64-gnu/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-linux-arm64-musl`](https://www.npmjs.com/package/node-addon-require-builtin-linux-arm64-musl/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-linux-x64-gnu`](https://www.npmjs.com/package/node-addon-require-builtin-linux-x64-gnu/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-linux-x64-musl`](https://www.npmjs.com/package/node-addon-require-builtin-linux-x64-musl/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-win32-arm64-msvc`](https://www.npmjs.com/package/node-addon-require-builtin-win32-arm64-msvc/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-win32-ia32-msvc`](https://www.npmjs.com/package/node-addon-require-builtin-win32-ia32-msvc/v/0.1.9) | 0.1.9 | MIT |
-| [`node-addon-require-builtin-win32-x64-msvc`](https://www.npmjs.com/package/node-addon-require-builtin-win32-x64-msvc/v/0.1.9) | 0.1.9 | MIT |
+| [`node-addon-native-custom-loader`](https://www.npmjs.com/package/node-addon-native-custom-loader/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin`](https://www.npmjs.com/package/node-addon-require-builtin/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-darwin-arm64`](https://www.npmjs.com/package/node-addon-require-builtin-darwin-arm64/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-darwin-x64`](https://www.npmjs.com/package/node-addon-require-builtin-darwin-x64/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-linux-arm64-gnu`](https://www.npmjs.com/package/node-addon-require-builtin-linux-arm64-gnu/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-linux-arm64-musl`](https://www.npmjs.com/package/node-addon-require-builtin-linux-arm64-musl/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-linux-x64-gnu`](https://www.npmjs.com/package/node-addon-require-builtin-linux-x64-gnu/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-linux-x64-musl`](https://www.npmjs.com/package/node-addon-require-builtin-linux-x64-musl/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-win32-arm64-msvc`](https://www.npmjs.com/package/node-addon-require-builtin-win32-arm64-msvc/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-win32-ia32-msvc`](https://www.npmjs.com/package/node-addon-require-builtin-win32-ia32-msvc/v/0.1.10) | 0.1.10 | MIT |
+| [`node-addon-require-builtin-win32-x64-msvc`](https://www.npmjs.com/package/node-addon-require-builtin-win32-x64-msvc/v/0.1.10) | 0.1.10 | MIT |
 | [`node-domexception`](https://www.npmjs.com/package/node-domexception/v/1.0.0) | 1.0.0 | MIT |
 | [`node-fetch`](https://www.npmjs.com/package/node-fetch/v/2.7.0) | 2.7.0 | MIT |
 | [`node-fetch`](https://www.npmjs.com/package/node-fetch/v/3.3.2) | 3.3.2 | MIT |
+| [`node-int64`](https://www.npmjs.com/package/node-int64/v/0.4.0) | 0.4.0 | MIT |
 | [`node-pty`](https://www.npmjs.com/package/node-pty/v/1.2.0-beta.15) | 1.2.0-beta.15 | MIT |
 | [`normalize-path`](https://www.npmjs.com/package/normalize-path/v/3.0.0) | 3.0.0 | MIT |
 | [`normalize-url`](https://www.npmjs.com/package/normalize-url/v/8.1.1) | 8.1.1 | MIT |
@@ -823,7 +817,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`proxy-agent-negotiate`](https://www.npmjs.com/package/proxy-agent-negotiate/v/1.1.0) | 1.1.0 | MIT |
 | [`pvtsutils`](https://www.npmjs.com/package/pvtsutils/v/1.3.6) | 1.3.6 | MIT |
 | [`pvutils`](https://www.npmjs.com/package/pvutils/v/1.2.0) | 1.2.0 | MIT |
-| [`qs`](https://www.npmjs.com/package/qs/v/6.16.0) | 6.16.0 | BSD-3-Clause |
+| [`qs`](https://www.npmjs.com/package/qs/v/6.17.1) | 6.17.1 | BSD-3-Clause |
 | [`quick-lru`](https://www.npmjs.com/package/quick-lru/v/5.1.1) | 5.1.1 | MIT |
 | [`quickjs-wasi`](https://www.npmjs.com/package/quickjs-wasi/v/3.6.2) | 3.6.2 | MIT |
 | [`range-parser`](https://www.npmjs.com/package/range-parser/v/1.3.0) | 1.3.0 | MIT |
@@ -847,7 +841,6 @@ Every external npm package a Delorun release carries, including those only other
 | [`restructure`](https://www.npmjs.com/package/restructure/v/3.0.2) | 3.0.2 | MIT |
 | [`retry`](https://www.npmjs.com/package/retry/v/0.12.0) | 0.12.0 | MIT |
 | [`retry`](https://www.npmjs.com/package/retry/v/0.13.1) | 0.13.1 | MIT |
-| [`rimraf`](https://www.npmjs.com/package/rimraf/v/2.6.3) | 2.6.3 | ISC |
 | [`router`](https://www.npmjs.com/package/router/v/2.2.0) | 2.2.0 | MIT |
 | [`rrule`](https://www.npmjs.com/package/rrule/v/2.8.1) | 2.8.1 | BSD-3-Clause |
 | [`run-applescript`](https://www.npmjs.com/package/run-applescript/v/7.1.0) | 7.1.0 | MIT |
@@ -902,7 +895,6 @@ Every external npm package a Delorun release carries, including those only other
 | [`tmp`](https://www.npmjs.com/package/tmp/v/0.2.7) | 0.2.7 | MIT |
 | [`toidentifier`](https://www.npmjs.com/package/toidentifier/v/1.0.1) | 1.0.1 | MIT |
 | [`tr46`](https://www.npmjs.com/package/tr46/v/0.0.3) | 0.0.3 | MIT |
-| [`traverse`](https://www.npmjs.com/package/traverse/v/0.3.9) | 0.3.9 | MIT/X11 |
 | [`trim-lines`](https://www.npmjs.com/package/trim-lines/v/3.0.1) | 3.0.1 | MIT |
 | [`ts-algebra`](https://www.npmjs.com/package/ts-algebra/v/2.0.0) | 2.0.0 | MIT |
 | [`tslib`](https://www.npmjs.com/package/tslib/v/1.13.0) | 1.13.0 | 0BSD |
@@ -913,8 +905,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`type-is`](https://www.npmjs.com/package/type-is/v/2.1.0) | 2.1.0 | MIT |
 | [`typebox`](https://www.npmjs.com/package/typebox/v/1.3.27) | 1.3.27 | MIT |
 | [`typescript`](https://www.npmjs.com/package/typescript/v/6.0.3) | 6.0.3 | Apache-2.0 |
-| [`undici`](https://www.npmjs.com/package/undici/v/8.10.2) | 8.10.2 | MIT |
-| [`undici`](https://www.npmjs.com/package/undici/v/8.11.2) | 8.11.2 | MIT |
+| [`undici`](https://www.npmjs.com/package/undici/v/8.12.4) | 8.12.4 | MIT |
 | [`undici-types`](https://www.npmjs.com/package/undici-types/v/5.26.5) | 5.26.5 | MIT |
 | [`undici-types`](https://www.npmjs.com/package/undici-types/v/6.21.0) | 6.21.0 | MIT |
 | [`unicode-properties`](https://www.npmjs.com/package/unicode-properties/v/1.4.1) | 1.4.1 | MIT |
@@ -926,8 +917,9 @@ Every external npm package a Delorun release carries, including those only other
 | [`unist-util-stringify-position`](https://www.npmjs.com/package/unist-util-stringify-position/v/4.0.0) | 4.0.0 | MIT |
 | [`unist-util-visit`](https://www.npmjs.com/package/unist-util-visit/v/5.1.0) | 5.1.0 | MIT |
 | [`unist-util-visit-parents`](https://www.npmjs.com/package/unist-util-visit-parents/v/6.0.2) | 6.0.2 | MIT |
+| [`universalify`](https://www.npmjs.com/package/universalify/v/2.0.1) | 2.0.1 | MIT |
 | [`unpipe`](https://www.npmjs.com/package/unpipe/v/1.0.0) | 1.0.0 | MIT |
-| [`unzipper`](https://www.npmjs.com/package/unzipper/v/0.10.14) | 0.10.14 | MIT |
+| [`unzipper`](https://www.npmjs.com/package/unzipper/v/0.12.5) | 0.12.5 | MIT |
 | [`use-sync-external-store`](https://www.npmjs.com/package/use-sync-external-store/v/1.6.0) | 1.6.0 | MIT |
 | [`util-deprecate`](https://www.npmjs.com/package/util-deprecate/v/1.0.2) | 1.0.2 | MIT |
 | [`uuid`](https://www.npmjs.com/package/uuid/v/8.3.2) | 8.3.2 | MIT |
@@ -1096,7 +1088,7 @@ The [shared runtime lock](scripts/primary-runtime/lock.json) records each distri
 | [`numpy`](https://github.com/numpy/numpy) | 2.3.5 | BSD-3-Clause |
 | [`openpyxl`](https://foss.heptapod.net/openpyxl/openpyxl) | 3.1.5 | MIT |
 | [`pandas`](https://github.com/pandas-dev/pandas) | 3.0.1 | BSD-3-Clause |
-| [`pillow`](https://github.com/python-pillow/Pillow) | 12.3.0 | MIT-CMU |
+| [`pillow`](https://github.com/python-pillow/Pillow) | 13.0.0 | MIT-CMU |
 | [`python-dateutil`](https://github.com/dateutil/dateutil) | 2.9.0.post0 | Apache-2.0 OR BSD-3-Clause |
 | [`python-docx`](https://github.com/python-openxml/python-docx) | 1.2.0 | MIT |
 | [`python-pptx`](https://github.com/scanny/python-pptx) | 1.0.2 | MIT |
