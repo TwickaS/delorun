@@ -26,6 +26,8 @@ export const RUN_ROUTES = {
   reachPreview: '/api/delorunRun.reachPreview',
   /** `POST` `{ on: false }` or `{ on: true, ticket }`: turn phone access off or on; the computer only. */
   reach: '/api/delorunRun.reach',
+  /** `GET`: what hot reload could not swap since the Host started, as {@link RestartNeededAnswer}; any signed-in studio. */
+  restartNeeded: '/api/delorunRun.restartNeeded',
 } as const
 
 /** The largest request body a route reads, in bytes. */
@@ -131,6 +133,24 @@ const isNumber: Check = isTime
 const isRestart = fields({ restartNeeded: isBoolean })
 const all = (...checks: readonly Check[]): Check => value => checks.every(check => check(value))
 
+/**
+ * What waits for a restart since the Host started: hot reload left changed modules on their previous code, or the whole
+ * profile waits for one. The record lives in the Host's memory, so the next start clears it.
+ */
+export interface RestartNeededState {
+  /** Hot reload's reasons, sorted: `host-module`, `unmanaged-plugin`, `module-comparison`, `package-moved`, `service-replaced`. */
+  readonly reasons: readonly string[]
+  /** The changed modules as `package-name/path/in/package`, sorted; empty when only a profile-wide reason holds. */
+  readonly modules: readonly string[]
+}
+
+/** The answer of {@link RUN_ROUTES.restartNeeded}: null while nothing waits for a restart. */
+export interface RestartNeededAnswer {
+  readonly restartNeeded: RestartNeededState | null
+}
+
+const isRestartNeededAnswer: Check = fields({ restartNeeded: orNull(fields({ reasons: listOf(isString), modules: listOf(isString) })) })
+
 const isRunState: Check = fields({
   profile: isString,
   recorded: isBoolean,
@@ -156,6 +176,16 @@ const isReachWritten = all(isRestart, fields({ on: isBoolean, address: isString,
  */
 export function readRunState(fetch: HostFetch): Promise<RunState> {
   return call<RunState>(fetch, RUN_ROUTES.state, isRunState)
+}
+
+/**
+ * Read what waits for a restart.
+ * @param fetch - the request function.
+ * @returns the reasons and changed modules, or null while nothing waits.
+ * @throws {HostRequestError} for a refusal, an unreachable Host or an unreadable answer.
+ */
+export async function readRestartNeeded(fetch: HostFetch): Promise<RestartNeededState | null> {
+  return (await call<RestartNeededAnswer>(fetch, RUN_ROUTES.restartNeeded, isRestartNeededAnswer)).restartNeeded
 }
 
 /**

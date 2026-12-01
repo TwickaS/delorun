@@ -15,18 +15,24 @@
  *   unless all three match. Turning phone access on takes a ticket that `reachPreview` issued for the Tailscale name
  *   it read, because turning it on changes Tailscale.
  *
+ * - `restartNeeded` answers any signed-in studio: what hot reload could not swap since the Host started. The row keeps
+ *   it in memory from hot reload's `hmr/restart-needed` event, so the next start clears it; nothing here restarts.
+ *
  * Every state-changing request must come from the studio's own page ({@link fromStudioPage}). A profile whose setup has
  * not run has no answers record, and every change is refused `409 NOT_SET_UP`.
  *
  * @module @delorun/bundle-local/run-settings
  */
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { basename, dirname, join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Context } from '@deepseek-ai/cordis'
 // Type-only: the ctx.connection merge and its `connection/request` event.
 import type {} from '@deepseek-ai/dsh-client-connection'
-// Type-only: the `ctx.hmr` service, whose presence says the profile's patch file is watched and reloaded.
-import type {} from '@deepseek-ai/dsh-hmr'
+// Type-only: the `ctx.hmr` service, whose presence says the profile's patch file is watched and reloaded, and the
+// `hmr/restart-needed` event.
+import type { RestartNeeded } from '@deepseek-ai/dsh-hmr'
 import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
 import { DEFAULT_SERVE_PORT } from '@delorun/contract-reach-providers'
 import { DANGEROUS_PHRASE, SETUP_DEFAULT_PORT } from '@delorun/contract-setup-answers'
@@ -45,7 +51,7 @@ import { z } from 'zod'
 import {
   MAX_RUN_REQUEST_BYTES, RUN_ROUTES,
   type BackgroundWritten, type DangerousBegun, type DangerousConfirmed, type DangerousKind, type PortWritten, type PromptsWritten, type ReachPreview, type ReachWritten, type RunState,
-  type SettablePrompts,
+  type RestartNeededAnswer, type RestartNeededState, type SettablePrompts,
 } from './client/run-settings-api.ts'
 import { fromStudioPage } from './studio-page.ts'
 
@@ -656,22 +662,80 @@ function tightenFree(gate: ReturnType<typeof gateByClass>, free: (request: Reque
 const COMPUTER_PATHS: ReadonlySet<string> = new Set([RUN_ROUTES.dangerousBegin, RUN_ROUTES.dangerousConfirm, RUN_ROUTES.port, RUN_ROUTES.reachPreview, RUN_ROUTES.reach])
 
 /** The routes a paired device may also call, behind the unlock of its own level. */
-const DEVICE_PATHS: ReadonlySet<string> = new Set([RUN_ROUTES.state, RUN_ROUTES.prompts, RUN_ROUTES.background])
+const DEVICE_PATHS: ReadonlySet<string> = new Set([RUN_ROUTES.state, RUN_ROUTES.prompts, RUN_ROUTES.background, RUN_ROUTES.restartNeeded])
+
+/** The device routes that only read, so they need not come from the studio's own page. */
+const READ_PATHS: ReadonlySet<string> = new Set([RUN_ROUTES.state, RUN_ROUTES.restartNeeded])
+
+/** The deepest directory walk {@link moduleLabel} takes looking for a module's package. */
+const MAX_PACKAGE_DEPTH = 32
+
+/**
+ * Name a changed module by its package and its path inside it, so the answer carries no home directory.
+ * @param url - the module's URL, as hot reload reports it.
+ * @returns `package-name/path/in/package`, the file name when no named package holds it, or a URL that is not a file's.
+ */
+export function moduleLabel(url: string): string {
+  if (!url.startsWith('file:')) return url
+  const file = fileURLToPath(url)
+  let dir = dirname(file)
+  for (let depth = 0; depth < MAX_PACKAGE_DEPTH; depth++) {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+    } catch {
+      // No readable manifest here: look in the parent.
+      parsed = undefined
+    }
+    if (typeof parsed === 'object' && parsed !== null && 'name' in parsed && typeof parsed.name === 'string' && parsed.name !== '') {
+      return `${parsed.name}/${relative(dir, file).split(sep).join('/')}`
+    }
+    const parent = dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+  return basename(file)
+}
+
+/**
+ * What hot reload could not swap since the Host started: the union of every `hmr/restart-needed`. It lives in memory,
+ * so the next start clears it.
+ */
+export class RestartRecord {
+  readonly #reasons = new Set<string>()
+  readonly #modules = new Set<string>()
+
+  /**
+   * Add one report.
+   * @param restart - hot reload's reason and the changed modules' URLs.
+   */
+  add(restart: RestartNeeded): void {
+    this.#reasons.add(restart.reason)
+    for (const url of restart.modules) this.#modules.add(moduleLabel(url))
+  }
+
+  /** @returns the sorted reasons and module labels, or null while nothing waits for a restart. */
+  state(): RestartNeededState | null {
+    if (this.#reasons.size === 0) return null
+    return { reasons: [...this.#reasons].sort(), modules: [...this.#modules].sort() }
+  }
+}
 
 /**
  * Register the routes on a context that holds the Connection. The arrival and origin checks run on the Connection's
  * `connection/request` hook, before the route reads anything.
  * @param ctx - the context, whose disposal removes the routes and the hook.
  * @param service - the service the routes call.
+ * @param restarts - what hot reload could not swap, which `restartNeeded` answers.
  */
-export function registerRunRoutes(ctx: Context, service: RunSettings): void {
+export function registerRunRoutes(ctx: Context, service: RunSettings, restarts: RestartRecord = new RestartRecord()): void {
   ctx.on('connection/request', async (request, response, next) => {
     const path = routedPathname(request.url)
     const homeAuth = ctx.get('homeAuth')
     if (COMPUTER_PATHS.has(path) && !requireComputer(request, response, homeAuth, ACTION)) return
     if (DEVICE_PATHS.has(path)) {
       if (!requireComputerOrDevice(request, response, homeAuth, ACTION)) return
-      if (path !== RUN_ROUTES.state && !fromStudioPage(request, homeAuth?.arrivalOf(request).listener === 'loopback')) {
+      if (!READ_PATHS.has(path) && !fromStudioPage(request, homeAuth?.arrivalOf(request).listener === 'loopback')) {
         response.writeHead(403, { 'content-type': 'application/json', 'cache-control': 'no-store' })
         response.end(JSON.stringify({ error: 'FOREIGN_ORIGIN', message: `${ACTION} must come from the studio's own page.` }))
         return
@@ -689,6 +753,10 @@ export function registerRunRoutes(ctx: Context, service: RunSettings): void {
   ctx.connection.fetch.register({
     path: RUN_ROUTES.state, methods: ['GET'], requestBody: 'buffered', admitPeer: anyDevice,
     fetch: () => run(() => service.state()),
+  })
+  ctx.connection.fetch.register({
+    path: RUN_ROUTES.restartNeeded, methods: ['GET'], requestBody: 'buffered', admitPeer: anyDevice,
+    fetch: () => run(() => ({ restartNeeded: restarts.state() }) satisfies RestartNeededAnswer),
   })
   // `safer` only tightens, so any approved device may; `stock` turns questions off, so a device confirms it with Face ID or its PIN.
   // The home reads the body to tell them apart: a body that is not `safer` takes the class gate, which hashes the same bytes.
@@ -728,7 +796,10 @@ export function registerRunRoutes(ctx: Context, service: RunSettings): void {
  * @param ctx - the row's scope.
  */
 export function apply(ctx: Context): void {
+  // Listened for from the row's start, so a report made before the Connection is up is kept.
+  const restarts = new RestartRecord()
+  ctx.on('hmr/restart-needed', (restart) => { restarts.add(restart) })
   ctx.inject(['connection'], (scope) => {
-    registerRunRoutes(scope, new RunSettings(systemDependencies(scope)))
+    registerRunRoutes(scope, new RunSettings(systemDependencies(scope)), restarts)
   })
 }

@@ -72,6 +72,9 @@ import { VersionsSection, type VersionsSectionInjected } from './VersionsSection
 import { en as networkEn, zh as networkZh, type NetworkLocaleKey } from './network-locales.ts'
 import { NetworkSection, type NetworkSectionInjected } from './NetworkSection.tsx'
 import { en as setupCommandsEn, zh as setupCommandsZh, type SetupCommandsLocaleKey } from './setup-commands-locales.ts'
+import { en as restartNoticeEn, zh as restartNoticeZh, type RestartNoticeLocaleKey } from './restart-notice-locales.ts'
+import { RestartNeededStore } from './restart-needed.ts'
+import { RestartNotice, type RestartNoticeInjected } from './RestartNotice.tsx'
 import { SetupCommandsSection, type SetupCommandsSectionInjected } from './SetupCommandsSection.tsx'
 import { OPT_IN_FIELDS, OptIn, type OptInId, type OptInSettings } from './opt-in.ts'
 import { PluginInstallsSection, type PluginInstallsSectionInjected } from './PluginInstallsSection.tsx'
@@ -164,6 +167,9 @@ export type { DangerousBadgeInjected, DangerousBadgeProps } from './DangerousBad
 export type { ConsentToastProps, ConsentToastSource, ConsentToastState } from './ConsentToast.tsx'
 export type { NetworkLocaleKey } from './network-locales.ts'
 export type { SetupCommandsLocaleKey } from './setup-commands-locales.ts'
+export type { RestartNoticeLocaleKey } from './restart-notice-locales.ts'
+export { RestartNeededStore, REFRESH_SECONDS as RESTART_NEEDED_REFRESH_SECONDS } from './restart-needed.ts'
+export { RestartNotice, SHOWN_MODULES, type RestartNoticeInjected, type RestartNoticeProps } from './RestartNotice.tsx'
 export { SETUP_COMMANDS, type SetupCommandsSectionInjected, type SetupCommandsSectionProps } from './SetupCommandsSection.tsx'
 export type { VersionsLocaleKey } from './versions-locales.ts'
 export type { VersionsSectionInjected, VersionsSectionProps } from './VersionsSection.tsx'
@@ -224,6 +230,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
     'delorunNetwork': NetworkLocaleKey
     /** The "How Delorun runs" section's copy. */
     'delorunSetupCommands': SetupCommandsLocaleKey
+    /** The restart notice's copy: what hot reload could not swap, and how to restart. */
+    'delorunRestartNotice': RestartNoticeLocaleKey
     /** The Setup versions section's copy. */
     'delorunVersions': VersionsLocaleKey
     /** The "Needs setup" state's copy in Plugins. */
@@ -362,6 +370,12 @@ export const TRUST_NS = 'delorunTrust'
 
 /** The `sidebar.footer.action` id and order of the trust badge: after the foot's other actions, ending its row. */
 export const TRUST_BADGE = { id: 'delorun-trust', order: 10 } as const
+
+/** Dictionary namespace of the restart notice. */
+export const RESTART_NOTICE_NS = 'delorunRestartNotice'
+
+/** The restart notice's place at the sidebar's foot: above the undo notice (-2) and the update alert (-1). */
+export const RESTART_NOTICE = { id: 'delorun-run.restart-needed', order: -3 } as const
 
 /** Dictionary namespace of the consent surfaces. */
 export const CONSENTS_NS = 'delorunConsents'
@@ -641,6 +655,7 @@ export function apply(ctx: Context): void {
   ctx.slots.inject('settings.section.icon', () => ctx.slots.register({ name: 'settings.section.icon', id: DEVICES_SECTION_ID }, IconLinkOutlineMedium))
   ctx.slots.inject('settings.section.icon', () => ctx.slots.register({ name: 'settings.section.icon', id: PIN_MODE_SECTION_ID }, PinModeIcon))
   applyNeedsSetup(ctx, browserFetch)
+  applyRestartNotice(ctx, browserFetch)
   applyRemoteNotice(ctx)
   applyTrustBadge(ctx, trustApi(browserFetch), new OverviewStore(browserFetch), studioFetch)
   applyConsents(ctx, studioFetch)
@@ -672,6 +687,26 @@ export async function switchChat(live: Pick<ISession, 'command'> | undefined, cu
   if (!result.value.matched) throw new ChatSwitchRefused('the host offers no /permission command')
   // `command` reports whether a line matched, not whether it applied: an unknown preset answers with an error the result omits.
   if (currentPreset() !== preset) throw new ChatSwitchRefused('the chat\'s permission did not change')
+}
+
+/**
+ * Register the restart notice at the sidebar's foot and read what waits for a restart while the plugin lives. The
+ * notice names the changed modules and the commands; it restarts nothing.
+ * @param ctx - the browser plugin context.
+ * @param fetch - the request function.
+ */
+export function applyRestartNotice(ctx: Context, fetch: HostFetch): void {
+  ctx.effect(() => ctx.locale.register(RESTART_NOTICE_NS, { en: restartNoticeEn, zh: restartNoticeZh }), 'delorun-run: restart notice dictionaries')
+  const store = new RestartNeededStore(fetch)
+  ctx.effect(() => store.start(listener => ctx.on('connection/reset', listener)), 'delorun-run: restart notice reads')
+  const face: RestartNoticeInjected = { restartNeeded: store.answered }
+  ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
+    name: 'sidebar.footer.action',
+    id: RESTART_NOTICE.id,
+    order: RESTART_NOTICE.order,
+    locale: RESTART_NOTICE_NS,
+    inject: () => face,
+  }, RestartNotice))
 }
 
 /**
