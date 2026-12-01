@@ -47,7 +47,7 @@ export function nonLoopbackInterfaces(interfaces: ReturnType<typeof networkInter
  * @throws {IsolationRefusal} when another interface is present.
  */
 export function assertIsolated(env: NodeJS.ProcessEnv = process.env, interfaces: ReturnType<typeof networkInterfaces> = networkInterfaces()): void {
-  if (env[ISOLATED_ENV] !== '1') throw new IsolationRefusal('the run must start inside the isolated network; run it through the shake or benchmark command')
+  if (env[ISOLATED_ENV] !== '1') throw new IsolationRefusal('the run must start inside the isolated network; run it through the benchmark command')
   const others = nonLoopbackInterfaces(interfaces)
   if (others.length > 0) throw new IsolationRefusal(`the run sees network interfaces other than loopback (${others.join(', ')}); refusing to measure where a request could leave the machine`)
 }
