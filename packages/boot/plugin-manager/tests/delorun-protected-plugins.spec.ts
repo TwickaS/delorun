@@ -28,6 +28,7 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'v
 import PluginManager from '../src/index.ts'
 import type { PackFolderCheck, PluginInstallRequestId } from '../src/types.ts'
 import { DELORUN_PROFILE_BUNDLES } from '../../../../delorun/packages/bundle-local/src/profile.ts'
+import { HOME_PATCH_COPY, homePatchService } from './home-patch.ts'
 import { materialize, storeFolder } from '../../../../delorun/packages/changes/src/store.ts'
 import * as operations from '../src/operations.ts'
 import * as tool from '../src/tools.ts'
@@ -104,6 +105,8 @@ interface FixtureOptions {
   delorunDefault?: { packs: Record<string, string> }
   /** Boot as a safe-mode start does: compose from these bundles only, at the boot and at every recomposition. */
   onlyBundles?: readonly string[]
+  /** Provide the `profileHomePatch` service a Delorun profile has, so a version holds the home patch too. */
+  homePatch?: boolean
 }
 
 // The undo and restore cases run real Git, so the host's command-line configuration group must not reach it.
@@ -129,7 +132,7 @@ function writeBundle(dir: string, name: string, patch: Patch): void {
  * @param options - see {@link FixtureOptions}; live HMR and Delorun's config by default.
  */
 async function fixture(options: FixtureOptions = {}) {
-  const { config = delorunManagerConfig(), reload = 'live', bundles = {}, delorunDefault, onlyBundles } = options
+  const { config = delorunManagerConfig(), reload = 'live', bundles = {}, delorunDefault, onlyBundles, homePatch = false } = options
   const temporaryHome = mkdtempSync(join(tmpdir(), 'plugin-manager-delorun-'))
   let owner: Context | undefined
   onTestFinished(async () => { await owner?.fiber.dispose(); rmSync(temporaryHome, { recursive: true, force: true }) })
@@ -166,6 +169,7 @@ async function fixture(options: FixtureOptions = {}) {
     owner = ctx
     ctx.provide('appReady', { onReady: (listener: () => void) => { listener(); return () => {} } })
     ctx.provide('profileContext', profile)
+    if (homePatch) ctx.provide('profileHomePatch', homePatchService(home, dir).service)
     if (delorunDefault !== undefined) {
       const packs = delorunDefault.packs
       ctx.provide('packInstallTargets', {
@@ -199,7 +203,7 @@ async function fixture(options: FixtureOptions = {}) {
   }))
   /** The guard row as the Loader runs it. */
   const guard = () => [...ctx.loader.entries()].find(entry => entry.options.id === GUARD_ROW)
-  return { ctx, dir, call, files, guard }
+  return { ctx, dir, call, files, guard, homePatchPath: join(home, 'cordis.patch.yml') }
 }
 
 /**
@@ -765,6 +769,25 @@ describe('plugin_manager undo and restore in danger-full-access with @delorun/bu
       const before = files()
       expect(changeResult(await call(action === 'restore' ? { action, target: version } : { action }))).toMatchObject(GUARD_REFUSAL)
       expect(files()).toEqual(before)
+    })
+  })
+
+  describe.each(['restore', 'undo'] as const)('%s back to a version whose home patch disables the guard row', (action) => {
+    it('is refused, and leaves the home patch and the profile as they were', async () => {
+      const { ctx, dir, call, files, guard, homePatchPath } = await fixture({ reload: 'startup', homePatch: true })
+      pnpmInstalls(dir, {})
+      // A version saved while the home patch disabled the guard row, by a hand edit; then the home patch is repaired.
+      writeFileSync(homePatchPath, JSON.stringify([{ id: GUARD_ROW, disabled: true }]))
+      const saved = await ctx.pluginManager.history(1)
+      if (!saved.available) throw new Error(saved.reason)
+      const version = saved.versions[0]!.id
+      writeFileSync(homePatchPath, '[]\n')
+      await ctx.pluginManager.history(1)
+      const before = { ...files(), copy: readFileSync(join(dir, HOME_PATCH_COPY), 'utf8') }
+      expect(changeResult(await call(action === 'restore' ? { action, target: version } : { action }))).toMatchObject(GUARD_REFUSAL)
+      expect({ ...files(), copy: readFileSync(join(dir, HOME_PATCH_COPY), 'utf8') }).toEqual(before)
+      expect(readFileSync(homePatchPath, 'utf8')).toBe('[]\n')
+      expect(guard()).toMatchObject({ disabled: false, options: { config: { enabled: true } } })
     })
   })
 
