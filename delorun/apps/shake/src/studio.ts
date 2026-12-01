@@ -93,7 +93,7 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
     },
     send: turn,
     async chats() {
-      return listedChats(await client.call('session/list', {}))
+      return listedChats(await client.call('session/list', {}, '_request'))
     },
     async history(sessionId) {
       return JSON.stringify(await client.call('session/events', { address: { kind: 'session', sessionId } }))
