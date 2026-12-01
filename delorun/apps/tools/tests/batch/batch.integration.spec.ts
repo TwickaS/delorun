@@ -114,7 +114,7 @@ describe('attribution', () => {
     expect(fake.pushes).toBe(1)
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: good\nchore: the trunk\n')
     const bad = report(sandbox, 'lane/bad.md')
-    expect(bad).toContain('the failing checks fail on the trunk with this lane alone')
+    expect(bad).toContain('the checks it is faulted for fail on the trunk with this lane alone')
     expect(bad).toContain('AssertionError: expected 1 to be 2')
     expect(bad).toContain('node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --only tests:fork --changed --tier merge')
     expect(bad).toContain('node_modules/.bin/vitest run --config delorun/vitest.config.ts delorun/apps/a/tests/a.spec.ts')
@@ -215,8 +215,8 @@ describe('attribution', () => {
     expect(code).toBe(0)
     expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:fork (fails-alone)')
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: app\nchore: the trunk\n')
-    // The named file made the lane the first guess: after the trunk itself, it is tried alone, and nothing else is tried.
-    expect(said.filter(line => line.includes('on the trunk with'))).toEqual(['delorun batch: tests:fork on the trunk with no lane', 'delorun batch: tests:fork on the trunk with lane/scan'])
+    // The named file made the lane the first guess: it is tried alone, then the candidate without it, and nothing else.
+    expect(said.filter(line => line.includes('on the trunk with'))).toEqual(['delorun batch: tests:fork on the trunk with lane/scan', 'delorun batch: tests:fork on the trunk with lane/app'])
     expect(fake.runs).toContainEqual(['--only', 'tests:fork', '--tier', 'merge', '--no-cache', join(sandbox.root, 'delorun/apps/a/tests/entries.spec.ts')])
   })
 
@@ -276,8 +276,8 @@ describe('attribution', () => {
     sandbox.lane('lane/one', [{ files: { [A]: 'a2\n' }, message: 'feat: one' }])
     const { code, fake } = runIn(sandbox, start(['lane/one']), [{ check: 'elsewhere', fails: () => true }])
     expect(code).toBe(1)
-    // The gate, the rerun, and the run on the trunk itself, which comes first and blames the trunk.
-    expect(fake.runs).toHaveLength(3)
+    // The gate, the rerun, the trial on the whole candidate, and the run on the trunk itself before the trunk is blamed.
+    expect(fake.runs).toHaveLength(4)
     expect(report(sandbox, 'summary.md')).toContain('elsewhere fail on the trunk itself or cannot be run there')
   })
 })

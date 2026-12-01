@@ -94,45 +94,53 @@ const all = ['a', 'b', 'c']
 const everyone = [{ check: 'x', lanes: all }]
 
 describe('narrow', () => {
-  it('runs every failing check on the trunk first, and reports one that fails there as not attributable', () => {
+  it('reports a check with no suspect as not attributable when the trunk itself fails it', () => {
     const { trial, seen } = trialOf(() => 'failed')
     expect(narrow(all, [{ check: 'x', lanes: [] }], trial)).toEqual({ kind: 'not-attributable', checks: ['x'], reason: 'unexplained' })
-    expect(seen).toEqual(['x@'])
+    expect(seen).toEqual(['x@a,b,c', 'x@'])
   })
 
-  it('bisects a check\'s suspects on the trunk and faults the lane that fails alone', () => {
+  it('bisects a check\'s suspects on the trunk and faults the lane that fails alone when the candidate passes without it', () => {
     const { trial, seen } = trialOf(brokenBy('c'))
     expect(narrow(all, everyone, trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['c'], why: 'fails-alone', checks: ['x'] }] })
-    // The first half passes, so the culprit is in the other half, which is one lane: it runs alone.
-    expect(seen).toEqual(['x@', 'x@a,b', 'x@c'])
+    // The first half passes, so the culprit is the other half, which runs alone; the candidate without it is that half.
+    expect(seen).toEqual(['x@a,b', 'x@c'])
   })
 
   it('does not run a lane alone again when the last half that failed was that lane', () => {
     const { trial, seen } = trialOf(brokenBy('a'))
     expect(narrow(all, everyone, trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['a'], why: 'fails-alone', checks: ['x'] }] })
-    expect(seen).toEqual(['x@', 'x@a,b', 'x@a'])
+    expect(seen).toEqual(['x@a,b', 'x@a', 'x@b,c'])
   })
 
-  it('names two lanes that break two different checks in at most 2 log2 n + 3 trials, the trunk\'s included', () => {
+  it('does not fault a lane that fails alone when the candidate still fails without it', () => {
+    // x fails alone for want of w, which the candidate has; z is what the candidate fails for.
+    const { trial } = trialOf(lanes => (lanes.includes('x') && !lanes.includes('w')) || lanes.includes('z') ? 'failed' : 'passed')
+    expect(narrow(['w', 'x', 'z'], [{ check: 'c', lanes: ['x', 'z'] }], trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['z'], why: 'removal-fixes', checks: ['c'] }] })
+  })
+
+  it('names two lanes that break two different checks in at most 2 log2 n + 4 trials', () => {
     const many = Array.from({ length: 29 }, (_, index) => `l${String(index).padStart(2, '0')}`)
     const { trial, seen } = trialOf((lanes, check) => brokenBy(check === 'x' ? 'l07' : 'l20')(lanes))
     const verdict = narrow(many, [{ check: 'x', lanes: many }, { check: 'y', lanes: many }], trial)
     expect(verdict).toEqual({ kind: 'faulted', faults: [{ lanes: ['l07'], why: 'fails-alone', checks: ['x'] }, { lanes: ['l20'], why: 'fails-alone', checks: ['y'] }] })
-    expect(seen.length).toBeLessThanOrEqual(2 * Math.ceil(Math.log2(many.length)) + 3)
-    // The trunk is tried once for both checks.
-    expect(seen[0]).toBe('x,y@')
+    expect(seen.length).toBeLessThanOrEqual(2 * Math.ceil(Math.log2(many.length)) + 4)
+    // A wrong guess for each check costs one trial each.
+    const guessed = trialOf((lanes, check) => brokenBy(check === 'x' ? 'l07' : 'l20')(lanes))
+    expect(narrow(many, [{ check: 'x', lanes: many, guess: ['l01'] }, { check: 'y', lanes: many, guess: ['l02', 'l03'] }], guessed.trial)).toEqual(verdict)
+    expect(guessed.seen.length).toBeLessThanOrEqual(2 * Math.ceil(Math.log2(many.length)) + 6)
   })
 
   it('tries the lanes that changed a file the log names first, alone on the trunk', () => {
     const { trial, seen } = trialOf(brokenBy('c'))
     expect(narrow(all, [{ check: 'x', lanes: all, guess: ['c'] }], trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['c'], why: 'fails-alone', checks: ['x'] }] })
-    expect(seen).toEqual(['x@', 'x@c'])
+    expect(seen).toEqual(['x@c', 'x@a,b'])
   })
 
   it('bisects the other suspects when the guess passes', () => {
     const { trial, seen } = trialOf(brokenBy('c'))
     expect(narrow(all, [{ check: 'x', lanes: all, guess: ['a'] }], trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['c'], why: 'fails-alone', checks: ['x'] }] })
-    expect(seen).toEqual(['x@', 'x@a', 'x@b', 'x@c'])
+    expect(seen).toEqual(['x@a', 'x@b', 'x@c', 'x@a,b'])
   })
 
   it('still names a pair that fails only together, by the rules that do not assume one culprit', () => {
@@ -143,15 +151,27 @@ describe('narrow', () => {
     expect(narrow(all, everyone, split.trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['a', 'c'], why: 'together', checks: ['x'] }] })
   })
 
-  it('finds one of two lanes that break the same check; the next round finds the other', () => {
+  it('names both lanes that break the same check: the candidate still fails without the first', () => {
     const { trial } = trialOf(brokenBy('a', 'c'))
-    expect(narrow(all, everyone, trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['a'], why: 'fails-alone', checks: ['x'] }] })
-    expect(narrow(['b', 'c'], [{ check: 'x', lanes: ['b', 'c'] }], trialOf(brokenBy('a', 'c')).trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['c'], why: 'fails-alone', checks: ['x'] }] })
+    expect(narrow(all, everyone, trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['a'], why: 'fails-alone', checks: ['x'] }, { lanes: ['c'], why: 'fails-alone', checks: ['x'] }] })
   })
 
-  it('reports one fault for a lane that breaks two checks', () => {
+  it('falls back when a trial in the middle of the bisection says nothing', () => {
+    const { trial } = trialOf(lanes => lanes.join(',') === 'a,b' ? 'inconclusive' : brokenBy('c')(lanes))
+    expect(narrow(all, everyone, trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['c'], why: 'fails-alone', checks: ['x'] }] })
+  })
+
+  it('reports one fault for a lane that breaks two checks, under the first check\'s reason', () => {
     const { trial } = trialOf(brokenBy('b'))
     expect(narrow(all, [{ check: 'x', lanes: all }, { check: 'y', lanes: ['b', 'c'] }], trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['b'], why: 'fails-alone', checks: ['x', 'y'] }] })
+    // y fails only with b and another lane, so its own reason would be the removal.
+    const mixed = trialOf((lanes, check) => check === 'x' ? brokenBy('b')(lanes) : lanes.includes('b') && lanes.length > 1 ? 'failed' : 'passed')
+    expect(narrow(all, [{ check: 'x', lanes: all }, { check: 'y', lanes: ['b'] }], mixed.trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['b'], why: 'fails-alone', checks: ['x', 'y'] }] })
+  })
+
+  it('leaves out a later group that shares a lane with an earlier one, for the next round', () => {
+    const { trial } = trialOf((lanes, check) => check === 'x' ? brokenBy('a')(lanes) : lanes.includes('a') && lanes.includes('b') ? 'failed' : 'passed')
+    expect(narrow(all, [{ check: 'x', lanes: all }, { check: 'y', lanes: all }], trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['a'], why: 'fails-alone', checks: ['x'] }] })
   })
 
   it('faults the lanes of one check even when another check fails on the trunk itself', () => {
@@ -163,7 +183,7 @@ describe('narrow', () => {
     const { trial, seen } = trialOf(() => 'passed')
     expect(narrow(all, everyone, trial)).toEqual({ kind: 'not-attributable', checks: ['x'], reason: 'not-reproduced' })
     // The bisection names no lane, so the other rules run, and they start on the whole candidate.
-    expect(seen).toEqual(['x@', 'x@a,b', 'x@c', 'x@a,b,c'])
+    expect(seen).toEqual(['x@a,b', 'x@c', 'x@a,b,c'])
     const twice = trialOf((_lanes, check) => check === 'y' ? 'failed' : 'passed')
     expect(narrow(all, [...everyone, { check: 'y', lanes: all }], twice.trial)).toEqual({ kind: 'not-attributable', checks: ['x', 'y'], reason: 'unexplained' })
   })
@@ -190,11 +210,6 @@ describe('narrow', () => {
   it('falls back when a half cannot be built, and counts a lane that does not apply alone as not failing alone', () => {
     const { trial } = trialOf(lanes => lanes.length === 1 ? 'unbuildable' : lanes.includes('a') && lanes.includes('b') ? 'failed' : 'passed')
     expect(narrow(all, everyone, trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['a', 'b'], why: 'together', checks: ['x'] }] })
-  })
-
-  it('faults the one lane whose removal fixes the check when the trunk cannot run it', () => {
-    const { trial } = trialOf(lanes => lanes.includes('b') ? 'failed' : lanes.length === 0 ? 'inconclusive' : 'passed')
-    expect(narrow(all, [{ check: 'x', lanes: ['b'] }], trial)).toEqual({ kind: 'faulted', faults: [{ lanes: ['b'], why: 'removal-fixes', checks: ['x'] }] })
   })
 
   it('reports a failure that persists without every suspect and on the trunk as not attributable', () => {

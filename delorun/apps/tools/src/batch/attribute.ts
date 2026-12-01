@@ -162,8 +162,8 @@ function narrowByRemoval(included: readonly string[], check: string, suspects: r
 /**
  * Bisect one check's suspects for the lane that fails it alone on the trunk, assuming one culprit: the guess first, as a
  * group, then halves. The trunk with a group of suspects fails when the culprit is among them, so a group that fails is
- * kept and one that passes leaves the others; the last suspect is run alone unless it already was. The trunk itself
- * must pass the check.
+ * kept and one that passes leaves the others; the last suspect is run alone unless it already was. A lane that fails
+ * alone is only a candidate culprit: {@link narrow} faults it when the whole candidate without it passes.
  * @param check - the failing check, with its suspects.
  * @param trial - reruns the check on the trunk with the given lanes.
  * @returns the lane that fails alone, or `undefined` when a trial says nothing about the lanes (inconclusive,
@@ -197,12 +197,31 @@ function bisect(check: Suspects, trial: CheckTrial): string | undefined {
 }
 
 /**
+ * Merge the faults of several checks: a group faulted for several checks is reported once, under the reason of the
+ * first check that faulted it, and a later group that shares a lane with an earlier one is left out, since each lane has
+ * one report. The check it was faulted for is narrowed again in the next round, on a candidate without the earlier
+ * group, if it still fails there.
+ * @param faults - the faults, in check order.
+ * @returns the merged faults.
+ */
+function mergeFaults(faults: readonly Fault[]): Fault[] {
+  const merged: Fault[] = []
+  for (const fault of faults) {
+    const same = merged.find(found => found.lanes.join(',') === fault.lanes.join(','))
+    if (same !== undefined) same.checks.push(...fault.checks.filter(check => !same.checks.includes(check)))
+    else if (!merged.some(found => found.lanes.some(lane => fault.lanes.includes(lane)))) merged.push({ ...fault, checks: [...fault.checks] })
+  }
+  return merged
+}
+
+/**
  * Find which lanes a failure belongs to. Each failing check is narrowed on its own, since two lanes can each break a
- * different check, and the faults are the union. First, one trial runs every failing check on the trunk itself: a check
- * that fails there is not attributable. For a check the trunk passes, its suspects are bisected ({@link bisect}); a
- * check the trunk cannot run, or whose bisection says nothing, falls back to the rules that do not assume one culprit
- * ({@link narrowByRemoval}). A set of lanes is tried once per check. Several culprits of one check are found one per
- * round: the candidate is rebuilt without the faulted lanes and gated again.
+ * different check, and the faults are the union ({@link mergeFaults}). A check's suspects are bisected ({@link bisect});
+ * the lane the bisection names is at fault when the whole candidate without it passes the check, so the lane both
+ * fails the check alone on the trunk and is what the candidate fails it for. A check with no suspect, whose bisection
+ * names no lane, or whose candidate still fails without that lane (another culprit of the same check, a lane that fails
+ * alone only for want of another, the trunk itself failing) falls back to the rules that do not assume one culprit
+ * ({@link narrowByRemoval}). A set of lanes is tried once per check.
  * @param included - the candidate's lanes, in batch order.
  * @param suspects - each failing check's suspects.
  * @param trial - reruns failing checks on the trunk with the given lanes, in batch order.
@@ -213,32 +232,21 @@ export function narrow(included: readonly string[], suspects: readonly Suspects[
   const checks = suspects.map(entry => entry.check)
   const seen = new Map<string, TrialResult>()
   const key = (lanes: readonly string[], check: string): string => `${check}\n${lanes.join(',')}`
-  const run = (lanes: readonly string[], wanted: readonly string[]): void => {
-    const missing = wanted.filter(check => !seen.has(key(lanes, check)))
-    if (missing.length === 0) return
-    const results = trial(lanes, missing)
-    for (const check of missing) seen.set(key(lanes, check), results.get(check) ?? 'inconclusive')
-  }
   const of = (check: string): CheckTrial => lanes => {
     const ordered = included.filter(lane => lanes.includes(lane))
-    run(ordered, [check])
+    if (!seen.has(key(ordered, check))) seen.set(key(ordered, check), trial(ordered, [check]).get(check) ?? 'inconclusive')
     return seen.get(key(ordered, check)) ?? 'inconclusive'
   }
-  run([], checks)
   const verdicts = suspects.map((entry): Verdict => {
-    const trunk = of(entry.check)([])
-    if (trunk === 'failed') return { kind: 'not-attributable', checks: [entry.check], reason: 'unexplained' }
     const lanes = included.filter(lane => entry.lanes.includes(lane))
-    const culprit = trunk === 'passed' && lanes.length > 0 ? bisect({ ...entry, lanes }, of(entry.check)) : undefined
-    if (culprit !== undefined) return { kind: 'faulted', faults: [{ lanes: [culprit], why: 'fails-alone', checks: [entry.check] }] }
-    return narrowByRemoval(included, entry.check, lanes, of(entry.check))
+    const check = of(entry.check)
+    const culprit = lanes.length > 0 ? bisect({ ...entry, lanes }, check) : undefined
+    if (culprit !== undefined && check(included.filter(lane => lane !== culprit)) === 'passed') {
+      return { kind: 'faulted', faults: [{ lanes: [culprit], why: 'fails-alone', checks: [entry.check] }] }
+    }
+    return narrowByRemoval(included, entry.check, lanes, check)
   })
-  const faults: Fault[] = []
-  for (const fault of verdicts.flatMap(verdict => verdict.kind === 'faulted' ? verdict.faults : [])) {
-    const same = faults.find(found => found.why === fault.why && found.lanes.join(',') === fault.lanes.join(','))
-    if (same === undefined) faults.push({ ...fault, checks: [...fault.checks] })
-    else same.checks.push(...fault.checks.filter(check => !same.checks.includes(check)))
-  }
+  const faults = mergeFaults(verdicts.flatMap(verdict => verdict.kind === 'faulted' ? verdict.faults : []))
   if (faults.length > 0) return { kind: 'faulted', faults }
   const reproduced = verdicts.some(verdict => verdict.kind === 'not-attributable' && verdict.reason !== 'not-reproduced')
   return { kind: 'not-attributable', checks, reason: reproduced ? 'unexplained' : 'not-reproduced' }

@@ -86,7 +86,7 @@ export type Gate = z.infer<typeof GateSchema>
 /** How narrowing faulted a group of lanes. */
 const FaultSchema = z.object({
   lanes: z.array(z.string()),
-  /** `removal-fixes`: removing this lane alone fixed every failing check; `fails-alone`: the lane fails on the trunk by itself; `together`: the lanes fail only together. */
+  /** `removal-fixes`: removing this lane alone fixed the group's checks; `fails-alone`: the lane fails them on the trunk by itself; `together`: the lanes fail them only together. */
   why: z.enum(['removal-fixes', 'fails-alone', 'together']),
   /** The failing checks the group is a suspect for. */
   checks: z.array(z.string()),
@@ -121,7 +121,7 @@ const StepSchema = z.discriminatedUnion('kind', [
    * Some failing checks on a candidate of some lanes: `inconclusive` when one of them was declined, skipped or not selected
    * there, `unbuildable` when a lane no longer applies without the others; the checks run, those that failed and those
    * that neither passed nor failed. A trial recorded before checks were narrowed one by one ran every failing check and
-   * names none.
+   * names none; its key names no check either, so a batch resumed from such a state runs its trials again.
    */
   z.object({
     kind: z.literal('trial'),
