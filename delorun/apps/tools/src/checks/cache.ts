@@ -14,7 +14,7 @@
  * @module @delorun/tools/checks/cache
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { git } from '../git.ts'
@@ -190,6 +190,48 @@ export function contentId(root: string, path: string): string {
   return `sha256:${createHash('sha256').update(readFileSync(absolute)).digest('hex')}`
 }
 
+/**
+ * The id of a check's input file as the fingerprint records it. A symbolic link is identified by its target path string, as
+ * git records a link, and is never read as a file: git lists an untracked link to a directory or to a missing target as one
+ * entry, and reading it would fail (EISDIR, ENOENT). A link that resolves to a regular file adds that file's content hash,
+ * so editing a target outside the check's patterns still changes the key. A link to a directory is keyed by its target
+ * string alone: the directory's content is not keyed, so a check that reads through such a link is not invalidated when
+ * that content changes. A directory git lists itself (an untracked nested repository, `dir/`, or a modified submodule) is
+ * identified as `directory`, its content and checked-out commit not keyed either. Any other path is identified as
+ * {@link contentId} identifies it.
+ * @param root - the repository root.
+ * @param path - a repository-relative path.
+ * @returns `link:<target>`, `link:<target>` NUL `sha256:<hex>` or `unreadable`, `directory`, `sha256:<hex>` or `deleted`.
+ */
+function inputId(root: string, path: string): string {
+  const absolute = join(root, path)
+  const entry = lstatSync(absolute, { throwIfNoEntry: false })
+  if (entry?.isDirectory() === true) return 'directory'
+  if (entry?.isSymbolicLink() !== true) return contentId(root, path)
+  const link = `link:${readlinkSync(absolute)}`
+  if (!resolvesToFile(absolute)) return link
+  try {
+    return `${link}\0${contentId(root, path)}`
+  } catch {
+    // A file the link resolves to but this process cannot read (EACCES): its target string and that it is unreadable.
+    return `${link}\0unreadable`
+  }
+}
+
+/**
+ * Whether a symbolic link resolves to a regular file.
+ * @param absolute - the link's absolute path.
+ * @returns false for a link to a directory or another non-file, a dangling link and a cycle.
+ */
+function resolvesToFile(absolute: string): boolean {
+  try {
+    return statSync(absolute, { throwIfNoEntry: false })?.isFile() === true
+  } catch {
+    // A cycle of links (ELOOP) or a target whose directory cannot be searched: identified by its target string alone.
+    return false
+  }
+}
+
 // The NUL-separated records of a `git ls-files -z` listing.
 function records(output: string): string[] {
   return output.split('\0').filter(entry => entry.length > 0)
@@ -198,7 +240,8 @@ function records(output: string): string[] {
 /**
  * The input files a set of git pathspecs names, each with its id, sorted: `path` NUL `id`. A tracked file that is unmodified
  * is identified by its index blob id, as `git ls-files -s` gives it; a modified, deleted or untracked file by the hash of its
- * content. Git's own pathspec matching decides which files a glob names, so `**` and ignored paths behave as in git.
+ * content; and a symbolic link, tracked or not, by its target as {@link inputId} describes. Git's own pathspec matching
+ * decides which files a glob names, so `**` and ignored paths behave as in git.
  * @param root - the repository root.
  * @param patterns - repository-relative globs, such as `delorun/**\/*.ts`.
  * @returns one entry per file, sorted.
@@ -216,9 +259,12 @@ export function inputFingerprint(root: string, patterns: readonly string[]): str
     const path = record.slice(tab + 1)
     // A six-digit mode and a one-digit stage surround the object id.
     const blob = record.slice(7, tab - 2)
-    entries.push(`${path}\0${modified.has(path) ? contentId(root, path) : blob}`)
+    // A tracked link's blob is only its target string, so it is identified as an untracked link is, through the file it
+    // resolves to, even when git sees no change.
+    const link = record.startsWith('120000 ')
+    entries.push(`${path}\0${link || modified.has(path) ? inputId(root, path) : blob}`)
   }
-  for (const path of untracked) entries.push(`${path}\0${contentId(root, path)}`)
+  for (const path of untracked) entries.push(`${path}\0${inputId(root, path)}`)
   return entries.sort()
 }
 
