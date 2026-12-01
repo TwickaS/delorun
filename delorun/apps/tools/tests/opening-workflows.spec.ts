@@ -253,9 +253,10 @@ function expressionEqual(left: ExpressionValue, right: ExpressionValue): boolean
 }
 
 /**
- * Evaluate a parsed expression against a context, short-circuiting `&&` and `||` as GitHub does. A read of a name or
- * property the context does not have, a property of anything but an object or array index, and any function but
- * `fromJSON` throw: the spec models GitHub's semantics only for what its pinned expressions use.
+ * Evaluate a parsed expression against a context, short-circuiting `&&` and `||` as GitHub does. A property of null is
+ * null, as in GitHub. A read of a name or property the context does not have, a property of anything else but an object
+ * or array index, and any function but `fromJSON` throw: the spec models GitHub's semantics only for what its pinned
+ * expressions use.
  */
 function runExpression(node: ExpressionNode, context: Readonly<Record<string, ExpressionValue>>): ExpressionValue {
   switch (node.kind) {
@@ -266,7 +267,9 @@ function runExpression(node: ExpressionNode, context: Readonly<Record<string, Ex
     case 'property': {
       const of = runExpression(node.of, context)
       const key = String(runExpression(node.key, context))
-      if (typeof of !== 'object' || of === null) throw new Error(`the expression reads ${key} of ${of === null ? 'null' : `a ${typeof of}`}, which the spec does not model`)
+      // GitHub reads any property of null as null: a deleted fork's pull request has a null `head.repo`.
+      if (of === null) return null
+      if (typeof of !== 'object') throw new Error(`the expression reads ${key} of a ${typeof of}, which the spec does not model`)
       if ((Array.isArray(of) && !/^\d+$/u.test(key)) || !Object.hasOwn(of, key)) throw new Error(`the expression reads ${key}, which the spec does not model`)
       return (of as Readonly<Record<string, ExpressionValue>>)[key]!
     }
@@ -326,36 +329,43 @@ const HOSTED_RUNNERS: Readonly<Record<string, readonly string[]>> = {
 /** The checks job's guard, whitespace normalised. */
 const GUARD_PIN = "github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]'"
 
-/** A text with each run of whitespace made one space, and none at either end. */
+/**
+ * A text with each run of spaces, tabs and line breaks made one space, none at either end and none inside parentheses,
+ * outside its `'…'` string literals. A literal is kept as written, and so is any other space character such as U+00A0,
+ * so a pin and an expression that differ only there do not compare equal.
+ */
 function normalised(text: string): string {
-  return text.replace(/\s+/gu, ' ').replace(/\( /gu, '(').replace(/ \)/gu, ')').trim()
+  return text.split(/('(?:[^']|'')*')/u)
+    .map((part, index) => index % 2 === 1 ? part : part.replace(/[ \t\r\n]+/gu, ' ').replace(/\( /gu, '(').replace(/ \)/gu, ')'))
+    .join('').trim()
 }
 
 /**
  * Every context a pinned expression is evaluated in: this repository, upstream's and a fork's; a login of someone,
- * Dependabot and a maintainer as the pull request's author and as the actor; a head branch in the repository or in a
- * fork; each event the workflow runs on; and each value the expression compares a repository variable with, or unset.
+ * Dependabot (also as `Dependabot[bot]`) and a maintainer as the pull request's author and as the actor; a head branch in
+ * the repository, in a fork, or in a deleted fork, whose `head.repo` GitHub gives as null; each event the workflow runs
+ * on; and each value the expression compares a repository variable with, or unset, as `''` and as null.
  * @param text - the expression.
  * @param events - the events its workflow runs on, of `pull_request` and `push`.
  * @returns the contexts.
  */
 function matrix(text: string, events: readonly string[]): Record<string, ExpressionValue>[] {
-  const compared = new Map<string, Set<string>>()
-  for (const [, key, value] of text.matchAll(/\bvars\.([A-Z0-9_]+) == '([^']*)'/gu)) compared.set(key!, new Set([...compared.get(key!) ?? [], value!, '']))
-  let variables: Record<string, string>[] = [{}]
+  const compared = new Map<string, Set<string | null>>()
+  for (const [, key, value] of text.matchAll(/\bvars\.([A-Z0-9_]+) == '([^']*)'/gu)) compared.set(key!, new Set([...compared.get(key!) ?? [], value!, '', null]))
+  let variables: Record<string, string | null>[] = [{}]
   for (const [key, values] of compared) variables = variables.flatMap(set => [...values].map(value => ({ ...set, [key]: value })))
-  const logins = ['someone', 'dependabot[bot]', 'a-maintainer']
+  const logins = ['someone', 'dependabot[bot]', 'Dependabot[bot]', 'a-maintainer']
   const contexts: Record<string, ExpressionValue>[] = []
   for (const repository of ['TwickaS/delorun', 'deepseek-ai/deepseek-harness', 'someone/delorun']) {
     for (const actor of logins) {
       for (const eventName of events) {
-        const heads = eventName === 'pull_request' ? [repository, 'a-fork/delorun'] : [undefined]
+        const heads = eventName === 'pull_request' ? [repository, 'a-fork/delorun', null] : [undefined]
         const authors = eventName === 'pull_request' ? logins : [undefined]
         for (const head of heads) {
           for (const author of authors) {
             const event = head === undefined || author === undefined
               ? { before: '0'.repeat(40), after: '1'.repeat(40) }
-              : { pull_request: { head: { repo: { full_name: head } }, user: { login: author } } }
+              : { pull_request: { head: { repo: head === null ? null : { full_name: head } }, user: { login: author } } }
             for (const vars of variables) contexts.push({ github: { repository, actor, event_name: eventName, event }, vars })
           }
         }
@@ -423,12 +433,19 @@ describe('the checks workflow on the self-hosted runner', () => {
   it('selects the self-hosted runner only under its guard: a run from a branch of this repository by anyone but Dependabot', () => {
     const guard = String(checksJob().if)
     expect(normalised(guard), 'the guard changed: a reviewer must read the change and update GUARD_PIN in this spec').toBe(GUARD_PIN)
-    for (const context of matrix(guard, ['pull_request'])) {
+    const contexts = matrix(guard, ['pull_request'])
+    // The rows the guard must refuse are in the matrix: a deleted fork, and Dependabot in another case as author and actor.
+    expect(contexts.some(context => JSON.stringify(context).includes('"head":{"repo":null}'))).toBe(true)
+    expect(contexts.some(context => JSON.stringify(context).includes('"login":"Dependabot[bot]"'))).toBe(true)
+    expect(contexts.some(context => record(context.github, 'github').actor === 'Dependabot[bot]')).toBe(true)
+    for (const context of contexts) {
       const github = record(context.github, 'github')
       const pullRequest = record(record(github.event, 'event').pull_request, 'pull_request')
-      const head = String(record(record(pullRequest.head, 'head').repo, 'repo').full_name)
+      const repo = record(pullRequest.head, 'head').repo
+      // A deleted fork's head repository is null, and the guard then compares null with the repository: false.
+      const head = repo === null ? undefined : String(record(repo, 'repo').full_name)
       const author = String(record(pullRequest.user, 'user').login)
-      const expected = head.toLowerCase() === String(github.repository).toLowerCase() && author.toLowerCase() !== 'dependabot[bot]' && String(github.actor).toLowerCase() !== 'dependabot[bot]'
+      const expected = head?.toLowerCase() === String(github.repository).toLowerCase() && author.toLowerCase() !== 'dependabot[bot]' && String(github.actor).toLowerCase() !== 'dependabot[bot]'
       expect(evaluate(guard, context), JSON.stringify(context)).toBe(expected)
     }
   })
@@ -444,6 +461,31 @@ describe('the checks workflow on the self-hosted runner', () => {
     expect(evaluate('${{ fromJSON(\'{"A":1}\').A }}', context)).toBe(1)
     expect(evaluate("${{ false && github.missing || 'ubuntu-latest' }}", context)).toBe('ubuntu-latest')
     expect(evaluate("${{ !github.repository == false }}", context)).toBe(true)
+  })
+
+  it("reads a quote written twice inside a literal as one, and compares with != as GitHub's == negated", () => {
+    const context = { github: { repository: 'TwickaS/delorun', event: { pull_request: { head: { repo: null } } } } }
+    expect(evaluate("${{ 'it''s' }}", context)).toBe("it's")
+    expect(evaluate("${{ 'it''s' == 'IT''S' }}", context)).toBe(true)
+    expect(evaluate("${{ '''' }}", context)).toBe("'")
+    expect(evaluate("${{ 'a' != 'b' }}", context)).toBe(true)
+    expect(evaluate("${{ 'dependabot[bot]' != 'Dependabot[bot]' }}", context)).toBe(false)
+    expect(evaluate("${{ github.repository != 'twickas/DELORUN' }}", context)).toBe(false)
+    expect(evaluate("${{ '' != 0 }}", context)).toBe(false)
+    expect(evaluate('${{ null != false }}', context)).toBe(false)
+    expect(evaluate("${{ '1' != 1 }}", context)).toBe(false)
+    expect(evaluate("${{ 'x' != 0 }}", context)).toBe(true)
+    // A property of null is null, as GitHub reads a deleted fork's head repository.
+    expect(evaluate('${{ github.event.pull_request.head.repo.full_name }}', context)).toBe(null)
+    expect(evaluate('${{ github.event.pull_request.head.repo.full_name == github.repository }}', context)).toBe(false)
+  })
+
+  it('normalises only spaces, tabs and line breaks, and nothing inside a literal', () => {
+    expect(normalised("x ==\n  ( 'a' )\t&& y")).toBe("x == ('a') && y")
+    expect(normalised("x == '( a'")).not.toBe(normalised("x == '(a'"))
+    expect(normalised("x == 'a  b'")).toBe("x == 'a  b'")
+    expect(normalised("x == 'it''s ( so'")).toBe("x == 'it''s ( so'")
+    expect(normalised('x\u00a0== y')).not.toBe(normalised('x == y'))
   })
 
   it('refuses a read the spec does not model: unknown context, prototype members, properties of a string', () => {
