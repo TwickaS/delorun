@@ -13,6 +13,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { requestDetails, type RequestDetails } from './request-details.ts'
 
 /** The text of a side request's answer: a chat title. */
 export const SIDE_TEXT = 'Benchmark chat'
@@ -42,6 +43,8 @@ export interface StubExchange {
   readonly reply: ScriptedReply | undefined
   /** The tool results the request carried, by tool call id. */
   readonly toolResults: readonly ToolResult[]
+  /** The tools the request offered and its tool results' text (`./request-details.ts`). */
+  readonly details: RequestDetails
 }
 
 /** One tool result a request carried back to the model. */
@@ -202,7 +205,7 @@ export async function startModelStub(): Promise<ModelStub> {
     const body = await readBody(request)
     const turn = isTurnRequest(body)
     const reply = turn ? queue.shift() : { kind: 'text', chunks: [SIDE_TEXT] } as const
-    const exchange: StubExchange = { turn, arrivedAt, firstTextAt: undefined, endedAt: undefined, reply: turn ? reply : undefined, toolResults: toolResultsOf(body) }
+    const exchange: StubExchange = { turn, arrivedAt, firstTextAt: undefined, endedAt: undefined, reply: turn ? reply : undefined, toolResults: toolResultsOf(body), details: requestDetails(body) }
     exchanges.push(exchange)
     if (reply === undefined) {
       unscripted++

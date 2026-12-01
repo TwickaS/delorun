@@ -64,7 +64,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
     },
     link: async () => 'http://127.0.0.1:2/?token=u',
     connect: async () => ({
-      studio: { chat: async () => 's1', send: async () => {}, chats: async () => ['s1'], history: async () => '' },
+      studio: { chat: async () => 's1', send: async () => {}, chats: async () => ['s1'], history: async () => '', plugins: async () => [] },
       reconnect: async () => {},
       close: () => { events.push('close studio') },
     }),
