@@ -12,10 +12,11 @@ Every signed release manifest of [C2](c02-release-manifest.md) has an entry in S
 
 ## Status
 
-The bundle format, its verification and the online check are built and reached at install, at every launcher start and by `delorun verify`; publishing a release is a command a person runs, the unattended nightly job logs each nightly as it signs it, and the running home's retries, the desktop updater and the mode switch are not built.
+The bundle format, its verification and the online check are built and reached at install, at every launcher start and by `delorun verify`; publishing a release is a command a person runs, the unattended nightly job logs each nightly as it signs it; the running home's retry is built but nothing runs it, and the desktop updater and the mode switch are not built.
 
 - **Built and reached:** the npm launcher and `delorun update` require a verified bundle and run the online check before anything installs; the launcher verifies the stored bundle and runs the online check at every start, warns and continues on `unchecked` and stops on `failed` or a missing stored bundle; `delorun verify` reports the state. The release's `log-release` command writes the entry and writes the bundle only after it verifies with the root's log and witness keys.
-- **Not built:** a release workflow in this repository that runs the log command and publishes a release's bundle, so publishing a release after verification rests on the person who runs the commands (the nightly job, `delorun/apps/release/scripts/nightly.ts`, does this for nightlies); the running home process's retry every 15 minutes, because the start check runs only in the launcher; the start warning in the operational log and in `delorun status`, which shows no release-log state; the studio's "Update now" and Verification panel; the desktop updater's checks; `integrity.mode: off`, which nothing reads, so the online check always runs.
+- **Built, reached by nothing:** the running home process's retry every 15 minutes. `ReleaseVerification` in `@delorun/release-verify` retries the online check while a release is `unchecked`, but no process mounts it, because the start check runs only in the launcher.
+- **Not built:** a release workflow in this repository that runs the log command and publishes a release's bundle, so publishing a release after verification rests on the person who runs the commands (the nightly job, `delorun/apps/release/scripts/nightly.ts`, does this for nightlies); the start warning in the operational log and in `delorun status`, which shows no release-log state; the studio's "Update now" and Verification panel; the desktop updater's checks; `integrity.mode: off`, which nothing reads, so the online check always runs.
 
 The requirements and denial tests below that this list names as not built or reached by nothing protect no one until a change builds and wires them.
 
@@ -121,8 +122,8 @@ Under `integrity.mode: off` ([C15](c15-verification-checks.md#modes)), the onlin
 | `delorun update` and the studio's "Update now" | Require a verified bundle for the target, and treat the online check as the launcher does: `unchecked` warns, continues and records, `failed` refuses the update with the reason. The update report shows the recorded state, and `--yes` does not confirm `unchecked`. | — |
 | CLI launcher, at every start | — | Verifies the stored bundle offline. With network, runs the online check. Without network, starts with the warning "Release <version> has not been checked against the release log; Delorun checks it at the next connection." and records `unchecked`. On `failed`, or with no stored bundle for a release the runtime store installed, stops in every verification mode and offers rollback. |
 | Headless home | — | As the CLI launcher; the warning goes to the terminal, the operational log ([C20](c20-operational-logs.md)) and `delorun status`. |
-| Home process while running | — | Not built. While the state is `unchecked`, retries the online check every 15 minutes until it passes or fails. Until it is built, the launcher's check at the next start is what checks an `unchecked` release again. |
-| Desktop updater | Requires a verified bundle before `quitAndInstall`, and for a requested rollback target; an online check that is `unchecked` warns and records, and one that is `failed` refuses. | At start, verifies its release's bundle when stored and runs the online check; without network, shows the same warning in the app and retries every 15 minutes. |
+| Home process while running | — | While the state is `unchecked`, retries the online check every 15 minutes until it passes or fails. Reached by nothing: `ReleaseVerification` does this, but no running process mounts it, so today the launcher's check at the next start is what checks an `unchecked` release again. |
+| Desktop updater | Requires a verified bundle before `quitAndInstall`, and for a requested rollback target; an online check that is `unchecked` warns and records, and one that is `failed` refuses. | At start, verifies its release's bundle when stored and runs the online check; without network, shows the same warning in the app and retries every 15 minutes. Not built. |
 | `delorun verify` | — | Reports `verified`, `unchecked` or `failed` for the active release, and fails on `failed` or on a missing bundle. It anchors the stored root on the roots the launcher that started it ships, which the launcher names in `DELORUN_LAUNCHER_ROOTS`, through the chain an install walked; without them it holds the root to its own signatures only and does not report the release signature as passed. It says since when a release has stayed `unchecked`, and exits 0 only when no check failed and the release signature passed or fell short only because the online check could not complete. |
 
 The first start of a desktop app installed from a downloaded installer has no stored bundle; it fetches the bundle from GitHub Releases, and without network it starts `unchecked` with the warning.
@@ -134,7 +135,7 @@ The first start of a desktop app installed from a downloaded installer has no st
 | Witness threshold | 1 listed witness |
 | Maximum age of the latest witnessed checkpoint for the online check | 24 hours |
 | Largest forward difference between a cosignature's time and the client's clock before it is not counted | 5 minutes |
-| Retry interval while `unchecked` | 15 minutes (the home process's and the desktop updater's retry, neither built) |
+| Retry interval while `unchecked` | 15 minutes (`UNCHECKED_RETRY_INTERVAL_SECONDS`; the home process's retry is reached by nothing, the desktop updater's is not built) |
 | Bundle size limit before parsing | 64 KiB |
 | Inclusion and consistency proof length | at most 64 hashes |
 | Request timeout to the log | 30 seconds a request |
@@ -144,7 +145,7 @@ The first start of a desktop app installed from a downloaded installer has no st
 
 - `delorun/apps/release/`: writes the entry, waits for a witnessed checkpoint and publishes the bundle.
 - `delorun/apps/install/` and `delorun/apps/npm-launcher/`: require the bundle and the online check before installing.
-- The CLI launcher and the home process: the start check, the warning and the retries.
+- The CLI launcher and the home process: the start check and the warning; the home process's retries once a running process mounts `ReleaseVerification`.
 - The desktop updater.
 - `delorun verify` and the Verification panel ([C15](c15-verification-checks.md)).
 
@@ -192,7 +193,7 @@ The bundle's `schema` names its major version. The log's origin and key and the 
 | `log-release-only-on-type-refusal` | `release` | The logging command stops at a 400 with another body or a 500 and submits no later request. |
 | `log-release-refuses-other-digest` | `release` | The logging command submits no request that does not verify under the root, such as one whose digest is another file's or whose key the root does not list. |
 | `c18-offline-start-warns` | CLI launcher, home process | A start with the log stand-in unreachable starts, prints the warning with the release's version and records `unchecked`. |
-| `c18-offline-recheck-on-connect` | home process | After the stand-ins become reachable, the home process's next retry records `verified`. Not built: no retry runs, so no test holds this yet. |
+| `c18-offline-recheck-on-connect` | home process | After the stand-ins become reachable, the home process's next retry records `verified`. Held by `delorun/packages/release-verify/tests/service.integration.spec.ts` for the service; reached by nothing until a running process mounts it. |
 | `c18-offline-install-continues` | `install`, home process, desktop updater | An install or update attempted while the log is unreachable or its newest witnessed checkpoint is stale prints the reason and the warning, installs, and records `unchecked` with the reason. |
 | `c18-missing-cosignature-install-continues` | `install`, home process, desktop updater | An install or update whose latest checkpoint carries no cosignature from a listed witness warns, installs, and records `unchecked` with the reason. |
 | `c18-invalid-cosignature-refuses-install` | `install`, home process, desktop updater | A cosignature from a listed witness that is present and does not verify installs nothing and records no check state. |

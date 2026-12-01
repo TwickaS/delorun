@@ -16,10 +16,11 @@ description: "约定 C18：每个 Delorun 发布 manifest 如何记录在 Sigsto
 
 ## 状态
 
-bundle 格式、其验证与在线检查已构建，并在安装时、启动器每次启动时以及 `delorun verify` 中被调用；发布一个正式版本是由人运行的命令，无人值守的 nightly 作业在签署每个 nightly 时把它写入日志，运行中 home 的重试、桌面更新器与模式开关尚未构建。
+bundle 格式、其验证与在线检查已构建，并在安装时、启动器每次启动时以及 `delorun verify` 中被调用；发布一个正式版本是由人运行的命令，无人值守的 nightly 作业在签署每个 nightly 时把它写入日志；运行中 home 的重试已构建但没有任何内容运行它，桌面更新器与模式开关尚未构建。
 
 - **已构建并被调用：** npm 启动器与 `delorun update` 在安装任何内容之前要求经过验证的 bundle 并运行在线检查；启动器在每次启动时验证已存储的 bundle 并运行在线检查，在 `unchecked` 时警告并继续，在 `failed` 或缺少已存储的 bundle 时停止；`delorun verify` 报告该状态。发布的 `log-release` 命令写入条目，并且只有在 bundle 用根的日志密钥与见证者密钥验证通过之后才写出 bundle。
-- **尚未构建：** 本仓库中运行日志命令并发布正式版本 bundle 的发布工作流，因此验证之后发布正式版本取决于运行这些命令的人（nightly 作业 `delorun/apps/release/scripts/nightly.ts` 为 nightly 完成这一步）；运行中的 home 进程每 15 分钟一次的重试，因为启动检查只在启动器中运行；运行日志与 `delorun status` 中的启动警告，`delorun status` 不显示任何发布日志状态；studio 的 "Update now" 与验证面板；桌面更新器的检查；`integrity.mode: off`，没有任何内容读取它，因此在线检查总会运行。
+- **已构建、但没有任何内容调用：** 运行中的 home 进程每 15 分钟一次的重试。`@delorun/release-verify` 中的 `ReleaseVerification` 会在版本为 `unchecked` 期间重试在线检查，但没有任何进程挂载它，因为启动检查只在启动器中运行。
+- **尚未构建：** 本仓库中运行日志命令并发布正式版本 bundle 的发布工作流，因此验证之后发布正式版本取决于运行这些命令的人（nightly 作业 `delorun/apps/release/scripts/nightly.ts` 为 nightly 完成这一步）；运行日志与 `delorun status` 中的启动警告，`delorun status` 不显示任何发布日志状态；studio 的 "Update now" 与验证面板；桌面更新器的检查；`integrity.mode: off`，没有任何内容读取它，因此在线检查总会运行。
 
 下文中被此列表列为尚未构建或没有任何内容调用的要求与拒绝测试，在某次变更构建并接入它们之前不保护任何人。
 
@@ -139,8 +140,8 @@ bundle 发布到 GitHub Releases，与 manifest 放在一起。`log-release` 命
 | `delorun update` 与 studio 的 "Update now" | 需要目标版本经过验证的 bundle，并像启动器一样对待在线检查：`unchecked` 时警告、继续并记录，`failed` 时拒绝更新并给出原因。更新报告显示所记录的状态，`--yes` 不会确认 `unchecked`。 | — |
 | CLI（命令行界面）启动器，每次启动时 | — | 离线验证已存储的 bundle。有网络时，运行在线检查。没有网络时，带着警告 "Release <version> has not been checked against the release log; Delorun checks it at the next connection." 启动，并记录 `unchecked`。为 `failed` 时，或运行时仓库安装的发布版本没有已存储的 bundle 时，在每种验证模式下都停止，并提供回滚。 |
 | 无界面 home | — | 与 CLI 启动器相同；警告输出到终端、运行日志（[C20](c20-operational-logs.zh.md)）与 `delorun status`。 |
-| 运行中的 home 进程（home process） | — | 尚未构建。状态为 `unchecked` 期间，每 15 分钟重试在线检查，直到通过或失败。在它构建之前，由启动器在下一次启动时的检查再次检查 `unchecked` 的版本。 |
-| 桌面更新器 | 在 `quitAndInstall` 之前，以及对请求的回滚目标，需要经过验证的 bundle；在线检查为 `unchecked` 时警告并记录，为 `failed` 时拒绝。 | 启动时，若已存储其发布版本的 bundle 则验证它，并运行在线检查；没有网络时，在应用中显示同一条警告，并每 15 分钟重试。 |
+| 运行中的 home 进程（home process） | — | 状态为 `unchecked` 期间，每 15 分钟重试在线检查，直到通过或失败。没有任何内容调用：`ReleaseVerification` 会这样做，但没有任何运行中的进程挂载它，所以目前由启动器在下一次启动时的检查再次检查 `unchecked` 的版本。 |
+| 桌面更新器 | 在 `quitAndInstall` 之前，以及对请求的回滚目标，需要经过验证的 bundle；在线检查为 `unchecked` 时警告并记录，为 `failed` 时拒绝。 | 启动时，若已存储其发布版本的 bundle 则验证它，并运行在线检查；没有网络时，在应用中显示同一条警告，并每 15 分钟重试。尚未构建。 |
 | `delorun verify` | — | 报告当前生效发布版本的 `verified`、`unchecked` 或 `failed`，并在 `failed` 或缺少 bundle 时失败。它通过安装所走过的链，把已存储的根锚定在启动它的启动器所携带的根上，启动器在 `DELORUN_LAUNCHER_ROOTS` 中指定这些根；没有它们时，它只按根自身的签名核对根，且不把发布签名报告为通过。它说明发布版本自何时起一直处于 `unchecked`，并且只有在没有检查失败、且发布签名通过或仅因在线检查无法完成而未达通过时才以 0 退出。 |
 
 从下载的安装程序安装的桌面应用首次启动时没有已存储的 bundle；它从 GitHub Releases 获取 bundle，没有网络时则以 `unchecked` 状态带着警告启动。
@@ -154,7 +155,7 @@ bundle 发布到 GitHub Releases，与 manifest 放在一起。`log-release` 命
 | 见证者阈值 | 1 个所列见证者 |
 | 在线检查所接受的最新经见证检查点的最大时长 | 24 小时 |
 | 共同签名时间超前客户端时钟、仍被计入的最大差值 | 5 分钟 |
-| `unchecked` 期间的重试间隔 | 15 分钟（home 进程与桌面更新器的重试，两者都尚未构建） |
+| `unchecked` 期间的重试间隔 | 15 分钟（`UNCHECKED_RETRY_INTERVAL_SECONDS`；home 进程的重试没有任何内容调用，桌面更新器的重试尚未构建） |
 | 解析前的 bundle 大小上限 | 64 KiB |
 | 包含证明与一致性证明的长度 | 最多 64 个哈希 |
 | 向日志发出请求的超时 | 每个请求 30 秒 |
@@ -166,7 +167,7 @@ bundle 发布到 GitHub Releases，与 manifest 放在一起。`log-release` 命
 
 - `delorun/apps/release/`：写入条目，等待经见证的检查点，并发布 bundle。
 - `delorun/apps/install/` 与 `delorun/apps/npm-launcher/`：在安装之前要求 bundle 与在线检查。
-- CLI 启动器与 home 进程：启动检查、警告与重试。
+- CLI 启动器与 home 进程：启动检查与警告；一旦某个运行中的进程挂载 `ReleaseVerification`，还有 home 进程的重试。
 - 桌面更新器。
 - `delorun verify` 与验证面板（[C15](c15-verification-checks.zh.md)）。
 
@@ -222,7 +223,7 @@ bundle 的 `schema` 指明其主版本。日志的 origin 与密钥以及见证�
 | `log-release-only-on-type-refusal` | `release` | 记录命令在主体不同的 400 或 500 处停止，不提交任何较晚的请求。 |
 | `log-release-refuses-other-digest` | `release` | 记录命令不提交任何在根之下无法验证的请求，例如摘要属于另一个文件、或其密钥不在根所列之中的请求。 |
 | `c18-offline-start-warns` | CLI 启动器, home 进程 | 在日志替身无法访问时启动，仍会启动，打印带有该发布版本号的警告，并记录 `unchecked`。 |
-| `c18-offline-recheck-on-connect` | home 进程 | 替身变为可访问后，home 进程的下一次重试记录 `verified`。尚未构建：没有任何重试运行，因此目前没有测试守住这一点。 |
+| `c18-offline-recheck-on-connect` | home 进程 | 替身变为可访问后，home 进程的下一次重试记录 `verified`。由 `delorun/packages/release-verify/tests/service.integration.spec.ts` 针对该服务守住；在某个运行中的进程挂载它之前，没有任何内容调用。 |
 | `c18-offline-install-continues` | `install`, home 进程, 桌面更新器 | 在日志无法访问或其最新经见证检查点已过时时尝试的安装或更新，会打印原因与警告，进行安装，并记录带原因的 `unchecked`。 |
 | `c18-missing-cosignature-install-continues` | `install`, home 进程, 桌面更新器 | 最新检查点不带任何所列见证者共同签名的安装或更新会发出警告，进行安装，并记录带原因的 `unchecked`。 |
 | `c18-invalid-cosignature-refuses-install` | `install`, home 进程, 桌面更新器 | 所列见证者的共同签名存在但无法通过验证时，不安装任何内容，也不记录检查状态。 |
