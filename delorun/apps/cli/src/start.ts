@@ -675,6 +675,8 @@ async function startHomeProcess(request: StartRequest, dependencies: StartDepend
   const tracked: StartDependencies = { ...dependencies, runProfile: async options => (current = await dependencies.runProfile(options)) }
   const retry = startRetry({ home: request.home, profile: request.profile, env: request.env, successor: handover !== undefined, output: request.output, logger: homeLog.logger, ...runtime.store ? { runtime: runtime.version } : {} })
   const booted: RunningHolder = { current: { kind: 'unknown' }, read: false }
+  // A successor's first Host boots before its health check; it continues suspended chats only once it has taken over.
+  let takeover = handover !== undefined
   try {
     const running = handover?.handover.to ?? runtime.version
     // A successor that fails its own start check does not boot, so the predecessor's health check fails and it rolls back.
@@ -686,7 +688,11 @@ async function startHomeProcess(request: StartRequest, dependencies: StartDepend
       startId,
       // A Host booted again after the first, as after a failed switch, finds its active copies pointed at the release
       // that failed; a successor's first boot finds them pointed at its predecessor's.
-      host: repointingBoot({ home: request.home, profile: request.profile, ...updatedFrom === undefined ? {} : { updatedFrom }, write: text => { homeLog.logger.info(text.trimEnd()) } }, handover !== undefined, async (access: Parameters<HomeProcessOptions['host']['boot']>[0], controls: Parameters<HomeProcessOptions['host']['boot']>[1]) => bootProfile(handover === undefined ? startRequest : { ...startRequest, open: false }, tracked, runtime.store ? { version: running, composed: runtime.composed } : undefined, homeLog, retry, { control: controls.restart, running: booted, channel: access })),
+      host: repointingBoot({ home: request.home, profile: request.profile, ...updatedFrom === undefined ? {} : { updatedFrom }, write: text => { homeLog.logger.info(text.trimEnd()) } }, handover !== undefined, async (access: Parameters<HomeProcessOptions['host']['boot']>[0], controls: Parameters<HomeProcessOptions['host']['boot']>[1]) => {
+        const first = takeover
+        takeover = false
+        return bootProfile(handover === undefined ? startRequest : { ...startRequest, open: false }, tracked, runtime.store ? { version: running, composed: runtime.composed } : undefined, homeLog, retry, { control: controls.restart, running: booted, channel: access, startId, takeover: first })
+      }),
       ...runtime.store ? { restart: restartSupport(request.home, running, booted) } : {},
       preStart: () => runPreStartSteps(dependencies.preStartSteps, {
         home: request.home,
@@ -834,7 +840,7 @@ export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' 
  *   values for secret-role fields its patch files hold are moved into the credentials store ({@link settleSecrets}).
  * @throws {HostNotStoppedError} carrying the refusal when that teardown failed or overran.
  */
-async function bootProfile(request: StartRequest, dependencies: StartDependencies, stored: { readonly version: RuntimeVersion, readonly composed: string | undefined } | undefined, homeLog: HomeLog, retry: StartRetry, restart: { readonly control: RestartControl, readonly running: RunningHolder, readonly channel: UpdateChannelAccess }): Promise<RunningHost> {
+async function bootProfile(request: StartRequest, dependencies: StartDependencies, stored: { readonly version: RuntimeVersion, readonly composed: string | undefined } | undefined, homeLog: HomeLog, retry: StartRetry, restart: { readonly control: RestartControl, readonly running: RunningHolder, readonly channel: UpdateChannelAccess, readonly startId: string, readonly takeover: boolean }): Promise<RunningHost> {
   const logger = homeLog.logger
   // What this process runs, read before its first Host boots: its tree never changes, so a Host it boots again after a
   // failed restart runs the same files. A record that cannot be read leaves it unknown, so every change waits for a restart.
@@ -863,8 +869,9 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
     await removeSandboxOverlay(request.home, request.profile)
     throw error
   }
-  // A restart that suspended chats left their record; the Host marks them before it serves ([suspend](./update/suspend.ts)).
-  const suspended = new SuspendedChats(request.home, request.profile, (text) => { logger.warn(text) })
+  // A restart that suspended chats left their record; the Host marks them before it serves, when the record is this
+  // process's ([suspend](./update/suspend.ts)).
+  const suspended = new SuspendedChats(request.home, request.profile, { startId: restart.startId, version: stored?.version }, (text) => { logger.warn(text) })
   let booted: BootedProfile
   try {
     booted = await runHost(dependencies, homeLog, {
@@ -904,20 +911,25 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
   }
   await settleSecrets(booted, request.home, request.profile, request.output, logger)
   booted.releaseTurns()
-  // Once turns may start, the suspended chats go on; a route that resumed one first has already continued it.
-  if (suspended.ids.length > 0) {
+  // The suspended chats go on once turns may start, and for a successor only once it has taken over, after its health
+  // check: until then a continued turn's steps wait, and a successor that fails leaves the record to its predecessor's
+  // Host. A route that resumed a chat first has already continued it.
+  const continueChats = (): void => {
+    if (!suspended.accept() || suspended.ids.length === 0) return
     void booted.resumeChats?.(suspended.ids).catch((error: unknown) => { logger.error('the suspended chats did not all continue', { err: error }) })
   }
+  if (!restart.takeover) continueChats()
   if (stored !== undefined) {
     await booted.watchUpdates({ home: request.home, profile: request.profile, platform: runtimePlatformOf(process.platform, process.arch), running: stored.version, anchor: launcherAnchor(request.home, request.env), line: (text) => { request.output.stdout(`${text}\n`) }, log: (text) => { logger.warn(text) } })
     booted.watchTrust?.(hostTrustOptions({ home: request.home, profile: request.profile, platform: `${process.platform}-${process.arch}`, running: stored.version, env: request.env, logger, node: process.execPath, fetch: PROCESS_FETCH, now: () => Math.floor(Date.now() / 1000), elapsed: () => performance.now() }))
   }
-  return runningHost(booted, request, composed.startOnlySockets, async () => {
+  const host = runningHost(booted, request, composed.startOnlySockets, async () => {
     if (stored !== undefined) await dependencies.checkRuntime(request.home, stored.version, logger, launcherAnchor(request.home, request.env).root, fullCheckDaysOf(request.env), stored.composed)
   }, afterChangesBoot({ home: request.home, profile: request.profile, logger }, booted), stored === undefined ? undefined : {
     version: stored.version,
     settings: previous => signedSettingChanges({ home: request.home, bundles: DELORUN_PROFILE_BUNDLES, running: stored.version, check: version => checkStoredRuntime(request.home, version, logger, launcherAnchor(request.home, request.env).root, fullCheckDaysOf(request.env)) }, previous),
   })
+  return restart.takeover ? Object.assign(host, { tookOver: continueChats }) : host
 }
 
 /**
