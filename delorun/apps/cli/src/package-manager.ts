@@ -16,6 +16,14 @@ import { CliError, EXIT } from './exit.ts'
 /** The closure-relative path of pnpm's entry file, inside the `pnpm` package the release build stages. */
 export const CLOSURE_PNPM_ENTRY = 'pnpm/bin/pnpm.cjs'
 
+/**
+ * The pnpm settings every run of the closure's pnpm takes from its environment. pnpm's update notifier would ask the
+ * registry for `pnpm@latest` at each `add` and `install`, a request the person did not ask for, to npm's registry by
+ * default and to the one `--registry` names otherwise; it is turned off. pnpm 11 reads its settings from
+ * `pnpm_config_*` variables. A source checkout runs the developer's own `pnpm` from `PATH` with that pnpm's settings.
+ */
+export const PNPM_SETTINGS_ENV: Readonly<Record<string, string>> = { pnpm_config_update_notifier: 'false' }
+
 /** Where the running `delorun` comes from, as {@link packageManagerFor} reads it. */
 export interface PackageManagerSource {
   /** The `delorun` entry file this process loaded. */
@@ -41,7 +49,7 @@ export function closureRootOf(entry: string): string | undefined {
  * The pnpm invocation for upstream's package operations.
  * @param source - the running entry file, Node executable and `PATH`.
  * @returns the closure's pnpm run by this Node, with this Node's directory first on `PATH` for the scripts pnpm
- * starts; `undefined` outside a closure, where upstream runs `pnpm` from `PATH`.
+ * starts and {@link PNPM_SETTINGS_ENV}; `undefined` outside a closure, where upstream runs `pnpm` from `PATH`.
  * @throws {CliError} `EXIT.failed` when the closure lacks its pnpm.
  */
 export function packageManagerFor(source: PackageManagerSource): ProfilePnpmInvocation | undefined {
@@ -52,7 +60,7 @@ export function packageManagerFor(source: PackageManagerSource): ProfilePnpmInvo
   return {
     command: source.execPath,
     args: [pnpm],
-    env: { PATH: source.path === undefined || source.path === '' ? dirname(source.execPath) : `${dirname(source.execPath)}${delimiter}${source.path}` },
+    env: { PATH: source.path === undefined || source.path === '' ? dirname(source.execPath) : `${dirname(source.execPath)}${delimiter}${source.path}`, ...PNPM_SETTINGS_ENV },
   }
 }
 

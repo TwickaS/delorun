@@ -27,9 +27,17 @@ describe('the pnpm of upstream\'s package operations', () => {
     expect(packageManagerFor({ entry, execPath: node, path: `${sep}usr${sep}bin` })).toEqual({
       command: node,
       args: [join(root, 'pnpm', 'bin', 'pnpm.cjs')],
-      env: { PATH: `${join(root, 'node', 'bin')}${delimiter}${sep}usr${sep}bin` },
+      env: { PATH: `${join(root, 'node', 'bin')}${delimiter}${sep}usr${sep}bin`, pnpm_config_update_notifier: 'false' },
     })
-    expect(packageManagerFor({ entry, execPath: node, path: undefined })?.env).toEqual({ PATH: join(root, 'node', 'bin') })
+    expect(packageManagerFor({ entry, execPath: node, path: undefined })?.env).toEqual({ PATH: join(root, 'node', 'bin'), pnpm_config_update_notifier: 'false' })
+  })
+
+  it('turns off pnpm\'s update notifier, which would ask the registry for pnpm@latest on every run', (test) => {
+    const { root, entry } = closure(test, true)
+    const env = packageManagerFor({ entry, execPath: join(root, 'node', 'bin', 'node'), path: '' })?.env ?? {}
+    // pnpm 11 reads its settings from `pnpm_config_*` variables; the `npm_config_*` spelling is not read.
+    expect(env.pnpm_config_update_notifier).toBe('false')
+    expect(Object.keys(env).filter(key => key.startsWith('npm_config_'))).toEqual([])
   })
 
   it('leaves a source checkout to the pnpm on PATH', () => {

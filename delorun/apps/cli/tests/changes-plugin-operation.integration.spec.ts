@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyInstallChange, attestTerminal, ChangesError, readChangeLog, recordPluginRequest, type ChangesContext } from '@delorun/changes'
 import type { PackageOperationContext, PackageOperationOptions } from '@deepseek-ai/dsh-plugin-manager/operations'
 import { loadUpstream, upstreamPluginOperation, type UpstreamOperation } from '../src/changes/plugin-operation.ts'
+import { PNPM_SETTINGS_ENV } from '../src/package-manager.ts'
 
 // Loading upstream's profile boot module and running pnpm take several seconds under a loaded host.
 vi.setConfig({ testTimeout: 120_000 })
@@ -91,6 +92,15 @@ describe('upstreamPluginOperation', () => {
     // The shared operation's checks run here too.
     const plain = stubbed(ctx, { dependencies: { x: '1.0.0', plain: '1.0.0' } }, { bundleManifest: () => undefined })
     expect(await upstreamPluginOperation(ctx, QUIET, plain.load)(['add', 'plain'])).toMatchObject({ exitCode: 1, failure: 'plain is no DSH plugin bundle: its package.json declares no dsh.bundle.patch, so nothing was installed' })
+  })
+
+  it('runs the installation\'s pnpm with its settings, so pnpm\'s update notifier stays off', async () => {
+    const { ctx } = profile()
+    const { load, runProfilePnpm } = stubbed(ctx, { exitCode: 1 })
+    const pnpm = { command: '/runtime/node/bin/node', args: ['/runtime/pnpm/bin/pnpm.cjs'], env: { PATH: '/runtime/node/bin', ...PNPM_SETTINGS_ENV } }
+    await upstreamPluginOperation(ctx, QUIET, load, pnpm)(['remove', 'x'])
+    expect(runProfilePnpm).toHaveBeenCalledWith(expect.anything(), ['remove', 'x'], expect.objectContaining({ command: pnpm.command, args: pnpm.args, env: pnpm.env }))
+    expect(runProfilePnpm.mock.calls[0]![2].env).toMatchObject({ pnpm_config_update_notifier: 'false' })
   })
 
   it('loads upstream\'s operation, checks and this installation\'s anchor by default', async () => {
