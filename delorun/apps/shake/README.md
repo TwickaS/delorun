@@ -6,7 +6,7 @@ English | [中文](README.zh.md)
 
 ## Running it
 
-`pnpm run shake` builds a runtime closure from the tree (cached per commit under `.cache/delorun-shake/`), then re-runs itself in a loopback-only network namespace. There it signs a release into a local channel with throwaway keys, installs it into a template home with the launcher as a person does, and runs each selected scenario in its own copy of that home against its own stand-in model. It writes a JSON report and exits 1 when a scenario failed, 2 on a usage mistake.
+`pnpm run shake` builds a runtime closure from the tree (cached per commit under `.cache/delorun-shake/`), then re-runs itself in a loopback-only network namespace. There it signs a release into a local channel with throwaway keys, installs it into a template home with the launcher as a person does, and runs each selected scenario in its own copy of that home against its own stand-in model. It writes a JSON report and exits 1 when a scenario failed. When the harness itself fails (the channel, the template home's install, a stand-in), the report's status is `error`, naming the step, and the run exits 2, as it does on a usage mistake. SIGINT or SIGTERM stops the step in flight, stops Delorun and the stand-ins, removes the throwaway roots, writes the report as `interrupted` and exits 130. A cleanup step that fails is a warning in the report. A scenario fails when the stand-in model got a turn request past its script or has replies left unused, and a studio call or chat follow that waits more than a minute fails it too.
 
 - `--set pr|nightly|release|<scenario ids>` picks the scenarios, comma-separated or repeated; `pr` when left out.
 - `--closure <dir>` installs from a closure built elsewhere.
@@ -28,7 +28,7 @@ A scenario is a module in `scenarios/` and a line in `scenarios/index.ts`. It de
 - `src/fixtures/` holds the install fixtures: the base runtime closure built from the tree and the release closures derived from it (`closure.ts`), a run's local signed channel, stand-in release log and launcher (`channel.ts`), and installed homes with the commands run in them (`home.ts`).
 - `src/standins/` holds the stand-ins: `model.ts`, a loopback model that answers from a script on the DeepSeek Messages wire.
 - `src/studio-client.ts` drives the studio's Web API: signing in with the start link, opening a chat and recording a turn. `src/studio.ts` is the studio as a scenario uses it: chats created, sent to, listed and read back.
-- `src/run.ts` is the command; `src/options.ts` its command line, `src/scenario.ts` the scenario format `src/report.ts` the report and `src/pending.ts` the pending marks.
+- `src/run.ts` is the command; `src/options.ts` its command line, `src/scenario.ts` the scenario format, `src/report.ts` the report, `src/pending.ts` the pending marks and `src/interrupt.ts` how SIGINT and SIGTERM stop a run.
 - `tests/` holds the specs of the harness, the stand-in model, the studio client and the command.
 
 Each module is imported by its path, such as `@delorun/shake/harness/roots`. The package depends on `@delorun/release` for the closure and signing tools, so `@delorun/cli`, which the release's runtime closure contains, never depends on it.
