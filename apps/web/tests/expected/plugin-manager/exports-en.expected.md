@@ -17,22 +17,10 @@
 - heading "Components" [level=4]
 - text: 3 total · 3 off
 - list:
-  - listitem:
-    - text: "@fixture/bundle Registry description for the fixture bundle."
-    - code: fixture-row
-    - text: "Off"
-  - listitem:
-    - text: File Search
-    - code: fixture-search
-    - code: "@fixture/bundle/search"
-    - text: "Off"
-  - listitem:
-    - text: "@fixture/bundle/review"
-    - code: fixture-review
-    - text: "Off"
+  - listitem: "@fixture/bundle Registry description for the fixture bundle. Off"
+  - listitem: File Search Off
+  - listitem: "@fixture/bundle/review Off"
 - heading "Source" [level=4]
 - term: Code source
 - definition:
   - code: file:{{fixtures}}/fixture-bundle
-- term: Current version
-- definition: 0.0.1
