@@ -192,6 +192,8 @@ WantedBy=default.target
 
 每一步都连同耗时记入日志；所有命令输出都写入 `<work>/cut-rc-<version>.log`。失败时会指出步骤和下一步操作，渠道仍提供原来所提供的内容。如果日志提交已成功但等待超时，用相同的端点运行 `log-release.ts`，而不要再次提交。该命令从不打标签、推送，也不触碰已安装的 home。它最后打印这些命令：标签及其推送、保持[本地渠道](#the-local-rc-channel)持续提供服务，以及在已安装的 `~/delorun-rc` home 中用运行手册的包装器执行 `rc update --check` / `rc update`。`tests/local/cut-rc.integration.spec.ts` 用一次性密钥把 `preview.1`、其测试版本 `preview.1.1` 与 `preview.2` 切入一个临时渠道，检查每一个都为其说明签名，且其前一个仍作为供更新使用的发布而被提供。
 
+<a id="cutting-a-nightly"></a>
+
 ## 切出每夜版
 
 `node_modules/.bin/tsx delorun/apps/release/scripts/cut-nightly.ts --version 1.0.0-nightly.<n> --channel <dir> --state <signer state file> --keys <dir> --root <root file>... --commit <sha> [--notes <file>] [--summary <text>] [--work <dir>] [--closures-from <dir>] [--artifacts build] [--platform <platform>]... [--log-submit <url> --log-checkpoint <url> --log-tiles <url>] [--log-poll-seconds <n>] [--first] [--dry-run]` 把一个每夜版签入每夜版渠道文件夹，在 `--commit` 的检出中运行。`--dry-run` 运行第一步之前的各项拒绝检查，在没有任何拒绝时打印计划和命令；它不运行任何命令，也不写入任何内容。
