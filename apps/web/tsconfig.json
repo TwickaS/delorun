@@ -275,6 +275,7 @@
     "tests/delorun-setup-versions.e2e.ts",
     "tests/delorun-multiview-restore.e2e.ts",
     "tests/delorun-mcp-start-card.e2e.ts",
+    "tests/delorun-restart-continued.e2e.ts",
     "tests/multiview-panes.perf.ts"
   ],
   "references": [

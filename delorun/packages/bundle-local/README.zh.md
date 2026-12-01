@@ -21,6 +21,7 @@ kind: "package-bundle"
 - [设备上的 PIN 模式](#pin-mode-on-a-device)
 - [PIN 模式分区](#the-pin-mode-section)
 - [同意界面](#the-consent-surfaces)
+- [重启后继续的轮次](#a-turn-continued-after-a-restart)
 - [“浏览器”页面路由](#the-browser-page-routes)
 - [测试](#tests)
 - [限制](#limits)
@@ -153,6 +154,11 @@ setup 与其他界面通过 `ctx.settingsShell.openSection('delorun-privacy')` �
 
 **How Delorun runs** 分节（`delorun-setup-commands`，`SETUP_COMMANDS_SECTION_ID`，位于 About 之后，`src/client/SetupCommandsSection.tsx`）更改首次运行引导所略过的那些选择，每一项旁边都给出做出同样更改的确切命令：Delorun 询问多少（`delorun setup prompts`）、在后台运行（`delorun setup background`）、profile 名称与 studio 端口（`delorun setup profile`）以及手机访问（`delorun setup reach`）。页面读取 `GET /api/delorunRun.state`，并通过 `delorun-run-settings` 行的路由（[`src/run-settings.ts`](src/run-settings.ts)）更改答案，这些路由经由 [`@delorun/setup-apply`](../setup-apply/README.zh.md)、在 profile 的写锁之下写入 `delorun setup` 所写入的内容。任何已登录的 studio 都可以读取该状态。设备可以把 Delorun 询问多少设为 Ask me first 而无需确认，而设为 Ask less 或设置后台运行则需要对该调用进行 Face ID 或 PIN 确认；没有 PIN 的设备会被拒绝，而 Face ID 通行期绝不覆盖 Ask less。危险模式、studio 端口和手机访问只在回环监听器上、在 home 的电脑上应答：已配对的设备无论解锁了什么都会得到 `403 LOOPBACK_REQUIRED`，在危险模式下也是如此，而且每项更改都必须来自 studio 自己的页面。开启危险模式需要两次请求：`dangerousBegin` 应答警告和一个持续五分钟的一次性代码，而 `dangerousConfirm` 接收该代码、一个 yes 以及输入的短语 `full access everywhere`，home 在写入各行、授权文件和答案记录之前会检查它们；错误或用过的代码、错误的短语、缺少 yes 以及 root 用户都会被拒绝，且不写入任何内容。页面先显示带 No 的警告，然后显示该短语。更改端口会拒绝被占用的端口、正在使用的端口、Web 浏览器屏蔽的端口（6000、6665 到 6669、6697 和 10080）以及手机访问所监听的端口（`400 BAD_REQUEST`），并说明需要重启以及登录地址会改变（`delorun open`）。提示词答案与危险模式在 home 重新加载 profile 之后应答 `restartNeeded`（即 `changes.reload` 所运行的重新组合，位于热重载服务的队列中）：当该服务未挂载、重新加载失败或它指名了重启原因时为 true，因为同意插件随后只在下次启动时读取新行，而页面会显示其重启说明。开启手机访问会先显示地址和信任声明（`reachPreview`），而确认会携带一个针对该预览所读取的 Tailscale 名称的一次性票据，因为开启它会更改 Tailscale；serve 访问检查在写入任何内容之前运行，而行会在写锁之下为这次写入再次读取。关闭手机访问会让每台已配对设备退出登录（`signAllDevicesOut`：会话与 Face ID 通行期结束，已配对列表保留），并重置谁可以在没有窗口的情况下请求配对，因此再次开启不会恢复任何会话；该行用一句话说明这一点。危险模式代码在任何可能拒绝该调用的检查之前就被用掉，并按摘要比较，而请求主体会按其声明长度或在到达时被拒绝超过 2048 字节的内容。setup 未运行过的 profile 没有答案记录，每项更改都会以 `409 NOT_SET_UP` 被拒绝。Delorun 的设置布局把该分节放在 General 页面上。
 
+<a id="a-turn-continued-after-a-restart"></a>
+## 重启后继续的轮次
+
+当 Delorun 的重启在安全点暂停一个正在运行的聊天、并由新的 Host 继续它时（[C19，重启](../../docs/contracts/c19-home-process.zh.md#the-restart)，lead 决定 L385），该轮次保持打开，并以它的下一步继续，因此聊天把它画成同一个轮次。Chat 行 `delorun-restart-continued`（[`src/client/restart-continued.ts`](src/client/restart-continued.ts)、[`src/client/RestartContinuedNotice.tsx`](src/client/RestartContinuedNotice.tsx)）在重启之前的各步与重启之后的各步之间加一行：“在 Delorun 重启期间暂停，随后继续。”它不读取新的 Session 事件：新 Host 的第一个请求以原因 `resume` 记录它的请求头，只有当该请求位于其轮次第一步之后的某一步时才画出这一行，而重启之后的新轮次从不如此。在同一个 Host 中继续的轮次（重启结束时没有新的 Host）不会得到这一行。studio 的“重启”尚不请求暂停聊天，因此要等它这样做之后这一行才会出现。
+
 <a id="the-browser-page-routes"></a>
 ## “浏览器”页面路由
 
@@ -183,6 +189,7 @@ setup 与其他界面通过 `ctx.settingsShell.openSection('delorun-privacy')` �
 - [`update-gate.spec.ts`](tests/update-gate.spec.ts) 在上游的生产 agent loop 上用脚本化的模型运行更新闸门：只要有已挂接的来源处于保持状态，新轮次就在任何模型请求之前、也在任何其他 `agent/pre-step` 监听器之前以 `UPDATE_PENDING` 结束，来源释放之后下一个轮次运行；闸门由某个工具保持的轮次可进行下一步；启动保持打开时，轮次等待释放，超出期限（假计时器）后以 `START_CHECK_PENDING` 结束，在期限之前被释放则继续，等待期间被中止仍会结束，超出 1 到 3600 的 `checkWaitSeconds`、小数或非有限值在加载时失败；只要有任一已挂接的来源处于保持状态，闸门就保持，已解除挂接的来源不再计入；开关关闭时，不提供服务，也不拒绝任何轮次。
 - [`rows.spec.ts`](tests/rows.spec.ts) 检查 `LOCAL_ROWS` 把更新闸门列为新增行。
 - [`consents.client.spec.tsx`](tests/consents.client.spec.tsx) 在一个模拟 home 上驱动各同意界面：权限控件的询问放行除完全访问之外的每次切换，在没有该插件的 profile、已授权的工作区以及没有文件夹的 chat 中也放行，其余情况下显示同意；同意说明它允许什么及其风险，并在“详情”下给出文件夹，连同其审查与本人的回答记录授权，切换发起询问的 chat，并在取消、被取代、已陈旧或显示给远程 studio 时不记录任何内容；批准卡片的操作询问一次同意并回答卡片，回答的是 home 在点击时持有的完全访问而不是所展示的那一个，在已授权的工作区中不询问即切换 chat，同意被取消时让卡片保持未回答，告诉手机要在计算机上批准，并且对其他授权、同意自己的卡片、没有文件夹的 chat 以及没有该插件的 profile 不显示任何内容；MCP 服务器审查说明发生了什么变化并指出变化的变量，只对会改变所运行内容的变量显示其值，只在本人回答时接受，回答记录期间让“取消”保持禁用，在审查已陈旧时保持打开；等待服务器提示依次提供每个等待中服务器的审查，不提供本人已拒绝或已撤销的，并告诉只读取名称的手机要在那里批准；“权限”列出已授权的工作区并把其他工作区放在展开区之后，一键撤销完全访问和已允许的服务器并把结果放在各组之上，说明已授权工作区中的新 chat 以完全访问开始，把已拒绝或已撤销的服务器分开列出且仍可允许，在每个列表得到回答之前说明正在加载，就地审查或拒绝等待中的服务器，指出陈旧的撤销，告诉手机要在计算机上批准，并在未挂载这些插件的地方只说明该 profile 不询问；“外部 agent”关闭和打开外部 agent 同意，只在范围内写入运行时间限制，说明被拒绝的设置写入没有保存，在远程 studio 上禁用这些设置，并列出每个已允许的 agent 及其撤销；英文与中文文案的键相同。
+- [`restart-continued.client.spec.tsx`](tests/restart-continued.client.spec.tsx) 用上游的 Chat 定义加上这一行的定义，处理一个两步的轮次：重启后继续时，它与从未暂停的轮次是同一个轮次、节点相同、每条回复只出现一次，另外在两步之间多出这一行，页面重新读取日志之后也是如此；位于轮次第一步的恢复请求，或无法定位的请求，不画任何内容。e2e [`delorun-restart-continued.e2e.ts`](../../../apps/web/tests/delorun-restart-continued.e2e.ts) 从预置的日志在 studio 中检查同样的内容。
 - [`remote-notice.client.spec.tsx`](tests/remote-notice.client.spec.tsx) 为每个 `remote/answer-refused` 拒绝显示被拒绝回答的提示，分别指出完全访问升权、按标识符指出另一项操作，或不指出任何操作，英文与中文都有，直到它被关闭或其保持结束。
 - [`notice.client.spec.tsx`](tests/notice.client.spec.tsx) 渲染 Delorun 的预览提示：它说明 Delorun 自己的状态，每个提示版本在一个浏览器上只显示一次，被确认之后报告其引导步骤已完成。
 - [`privacy-section.client.spec.tsx`](tests/privacy-section.client.spec.tsx) 渲染该分区与发布检查的“通用”行：该分区以它的句子开头，显示两个选择加入项和反馈声明，既不显示发布检查，也不显示有自己分区的 npm 镜像；每个开关只有在对话框的“打开”之后才打开，只写入它自己的行，并可从同一个开关再关闭；发布检查默认打开，关闭时没有对话框；“取消”与对话框的关闭按钮不写入任何内容；在另一次写入尚在途中时进行的写入会被丢弃；失败的写入保留已接受的值；未提供的分析行或发布检查行显示其原因；该插件只在页面同时带有两个版本时才注册“隐私”与“关于”分区、发布检查的行、版本行和版本说明行以及 Delorun 侧边栏品牌占位项，在被销毁之前用产品名称作为页面标题，并把每个开关写入它的行。
