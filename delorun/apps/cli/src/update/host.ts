@@ -49,11 +49,22 @@ export const STOP_REASON = 'Delorun is stopping or updating'
  * @returns nothing; the listeners and the attachment are effects of `ctx` and go with it.
  */
 export function watchChats(ctx: Context, gate: CountingChatGate): void {
-  // A restart with `resumeChats` pauses top-level turns at safe points through this suspender (L385).
-  const suspender = new TurnSuspender(ctx)
-  ctx.effect(() => gate.attachSuspender({ suspend: signal => suspender.suspend(signal), resume: ids => suspender.resume(ids) }), 'delorun turn suspender')
   const ends = new Map<Agent, () => void>()
   const jobs = new Map<JobId, () => void>()
+  /** Each counted job's kill, which a restart's "stop what has not paused" calls. */
+  const kills = new Map<JobId, () => void>()
+  // A restart with `resumeChats` pauses top-level turns at safe points through this suspender (L385), names the chats it
+  // waits for, and stops what has not paused when the person asks: those turns, helpers and background jobs.
+  const suspender = new TurnSuspender(ctx)
+  ctx.effect(() => gate.attachSuspender({
+    suspend: signal => suspender.suspend(signal),
+    resume: ids => suspender.resume(ids),
+    chats: () => suspender.chats(),
+    stopUnpaused: () => {
+      suspender.stopUnpaused(STOP_REASON)
+      for (const kill of [...kills.values()]) kill()
+    },
+  }), 'delorun turn suspender')
   ctx.on('agent/status', ({ agent, status }) => {
     if (status === 'running') {
       // A stop that cancels running turns first (`delorun stop --now`, a restart with stopChats, an update in cancel
@@ -71,13 +82,15 @@ export function watchChats(ctx: Context, gate: CountingChatGate): void {
         const { id, owner, status } = event.job
         // Only a job that runs counts, and a job counts once: a second registration of an id keeps its first count.
         if (status !== 'running' || jobs.has(id)) return
-        jobs.set(id, gate.track(() => {
+        const kill = (): void => {
           try {
             scope.jobs.kill(id, owner, STOP_REASON)
           } catch (error) {
             scope.logger.warn(`the job ${id} could not be cancelled for the update or stop: ${String(error)}`)
           }
-        }))
+        }
+        kills.set(id, kill)
+        jobs.set(id, gate.track(kill))
         return
       }
       if (event.type !== 'settled' && event.type !== 'removed') return
@@ -85,6 +98,7 @@ export function watchChats(ctx: Context, gate: CountingChatGate): void {
       if (end === undefined) return
       end()
       jobs.delete(event.job.id)
+      kills.delete(event.job.id)
       // The plugin packs' queue waits on this notice, as it does for an agent that goes idle.
       ctx.get('delorunChatGate')?.chatEnded()
     }))
@@ -93,6 +107,7 @@ export function watchChats(ctx: Context, gate: CountingChatGate): void {
       const counted = jobs.size
       for (const end of jobs.values()) end()
       jobs.clear()
+      kills.clear()
       if (counted > 0) ctx.get('delorunChatGate')?.chatEnded()
     })
   })

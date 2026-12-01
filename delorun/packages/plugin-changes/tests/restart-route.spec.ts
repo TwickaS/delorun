@@ -17,6 +17,10 @@ import { CREDENTIAL, grantWorld, fromDevice, get, json, post, routeHarness, rout
 class FakeRestart implements ChangesRestartHost {
   readonly begun: { readonly stopChats: boolean, readonly drainTimeoutS: number, readonly resumeChats?: boolean }[] = []
   cancels = 0
+  keeps = 0
+  stops = 0
+  /** Whether a restart that pauses chats waits, as the two pause controls answer. */
+  pausing = true
   cleared = 0
   current: HarnessRestartView = { kind: 'idle' }
   refusal: string | undefined
@@ -48,6 +52,16 @@ class FakeRestart implements ChangesRestartHost {
     return Promise.resolve(true)
   }
 
+  keepWaiting(): boolean {
+    this.keeps += 1
+    return this.pausing
+  }
+
+  async stopUnpaused(): Promise<boolean> {
+    this.stops += 1
+    return Promise.resolve(this.pausing)
+  }
+
   clearFailure(): void {
     this.cleared += 1
   }
@@ -76,6 +90,7 @@ describe('the studio\'s Restart', () => {
     }
     expect(restart?.begun).toEqual([])
     expect(restart?.cancels).toBe(0)
+    expect([restart?.keeps, restart?.stops]).toEqual([0, 0])
   })
 
   it('a remote or locked session cannot restart', async () => {
@@ -96,6 +111,7 @@ describe('the studio\'s Restart', () => {
       }
       expect(restart?.begun).toEqual([])
       expect(restart?.cancels).toBe(0)
+      expect([restart?.keeps, restart?.stops]).toEqual([0, 0])
       expect(server.renewals()).toBe(0)
     }
   })
@@ -142,6 +158,21 @@ describe('the studio\'s Restart', () => {
     expect(json(await post(server.port, RESTART_PATHS.restart, { resumeChats: false }))).toEqual({ kind: 'restarting', runningChats: 2 })
     expect(restart?.begun).toEqual([{ stopChats: false, drainTimeoutS: 600, resumeChats: true }, { stopChats: false, drainTimeoutS: 600 }])
     expect((await post(server.port, RESTART_PATHS.restart, { resumeChats: 'yes' })).status).toBe(400)
+  })
+
+  it('at the computer keeps waiting or stops what has not paused, and says when no restart that pauses chats waits', async () => {
+    const { server, restart } = await restartServer()
+    expect(json(await post(server.port, RESTART_PATHS.keepWaiting, {}))).toEqual({ waiting: true })
+    expect(json(await post(server.port, RESTART_PATHS.stopUnpaused, {}))).toEqual({ waiting: true })
+    expect([restart?.keeps, restart?.stops]).toEqual([1, 1])
+    restart!.pausing = false
+    expect(json(await post(server.port, RESTART_PATHS.keepWaiting, {}))).toEqual({ waiting: false })
+    expect(json(await post(server.port, RESTART_PATHS.stopUnpaused, {}))).toEqual({ waiting: false })
+    // Neither takes a field.
+    for (const path of [RESTART_PATHS.keepWaiting, RESTART_PATHS.stopUnpaused]) {
+      expect(json(await post(server.port, path, { all: true })), path).toMatchObject({ code: 'BAD_REQUEST' })
+    }
+    expect([restart?.keeps, restart?.stops]).toEqual([2, 2])
   })
 
   it('answers the home process\'s refusals with their codes, and a Host without a restart with RESTART_UNAVAILABLE', async () => {
@@ -198,6 +229,12 @@ describe('the restart part of state', () => {
     const restart = new FakeRestart()
     restart.current = { kind: 'restarting', since: '2026-11-17T10:00:00.000Z', phase: 'waiting', runningChats: 1 }
     expect(await restartStateOf(restart, harness)).toEqual({ kind: 'restarting', since: '2026-11-17T10:00:00.000Z', phase: 'waiting', runningChats: 1 })
+    // A restart that pauses chats names them, counts the rest and says once it is overdue.
+    const chats = [{ id: 's1', title: 'Plan the trip', state: 'paused' }, { id: 's2', state: 'finishing-step' }] as const
+    restart.current = { kind: 'restarting', since: '2026-11-17T10:00:00.000Z', phase: 'waiting', runningChats: 3, chats, moreChats: 2, others: 1, overdue: true }
+    expect(await restartStateOf(restart, harness)).toEqual({ kind: 'restarting', since: '2026-11-17T10:00:00.000Z', phase: 'waiting', runningChats: 3, chats, moreChats: 2, others: 1, overdue: true })
+    restart.current = { kind: 'restarting', since: '2026-11-17T10:00:00.000Z', phase: 'waiting', runningChats: 1, chats: [], others: 0, overdue: false }
+    expect(await restartStateOf(restart, harness)).toEqual({ kind: 'restarting', since: '2026-11-17T10:00:00.000Z', phase: 'waiting', runningChats: 1, chats: [], others: 0 })
     restart.current = { kind: 'failed', at: '2026-11-17T10:01:00.000Z', failure: 'Delorun did not start with the changes', reason: 'health', leftOut: { id: 'c0123456789', file: RUNTIME_FILE } }
     expect(await restartStateOf(restart, harness)).toEqual({ kind: 'failed', at: '2026-11-17T10:01:00.000Z', failure: 'Delorun did not start with the changes', reason: 'health', leftOut: { id: 'c0123456789', file: RUNTIME_FILE } })
     expect(await restartStateOf(undefined, harness)).toBeUndefined()

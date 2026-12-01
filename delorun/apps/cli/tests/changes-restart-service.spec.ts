@@ -65,6 +65,8 @@ describe('the changesRestart service', () => {
         return Promise.resolve({ runningChats: 3, done: new Promise(() => {}) })
       },
       cancel: () => Promise.resolve(true),
+      keepWaiting: () => { calls.push('keep'); return true },
+      stopUnpaused: () => { calls.push('stop'); return Promise.resolve(false) },
       clearFailure: () => { calls.push('clear') },
     }
     const root = new Context()
@@ -75,8 +77,10 @@ describe('the changesRestart service', () => {
     expect(service.runningChats()).toBe(3)
     expect(await service.begin({ stopChats: true, drainTimeoutS: 60 })).toEqual({ runningChats: 3 })
     expect(await service.cancel()).toBe(true)
+    expect(service.keepWaiting()).toBe(true)
+    expect(await service.stopUnpaused()).toBe(false)
     service.clearFailure()
-    expect(calls).toEqual(['begin true 60', 'clear'])
+    expect(calls).toEqual(['begin true 60', 'keep', 'stop', 'clear'])
     const source = new Context()
     provideChangesRestart(source, undefined, { kind: 'unknown' })
     expect(serviceOf(source)).toBeUndefined()

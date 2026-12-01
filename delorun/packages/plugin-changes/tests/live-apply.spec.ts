@@ -62,6 +62,8 @@ function bootedSigned(running: RunningComposition = { kind: 'known', files: {} }
     runningChats: () => 0,
     begin: () => Promise.resolve({ runningChats: 0 }),
     cancel: () => Promise.resolve(false),
+    keepWaiting: () => false,
+    stopUnpaused: () => Promise.resolve(false),
     clearFailure() { this.cleared += 1 },
   }
 }

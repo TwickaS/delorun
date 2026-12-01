@@ -12,6 +12,9 @@
  * running chats when asked, or with `resumeChats` pauses them at safe points and writes them to the profile's
  * `suspended-chats.json` (L385), and waits for none to run within its bound; a wait that ends without a new Host,
  * or a cancel that lands while the record is written, removes the record and continues the paused chats in this one.
+ * While it pauses chats, its view names each running top-level chat with what it waits for, and once the resume bound
+ * ({@link RESUME_BOUND_S}) has passed with something not paused, the person may keep waiting another bound or stop what
+ * has not paused ({@link RestartControl.stopUnpaused}); the paused chats stay paused either way.
  * The record names this process's start id and the successor's, the runtime and the time, and where each chat's log
  * ended; a Host continues them only when it is one of those two processes, on that runtime, within ten minutes, and
  * only while each log still ends there. The successor continues none before it has passed its health check and taken
@@ -82,6 +85,17 @@ export type RestartView =
     readonly phase: 'waiting' | 'starting'
     /** The chats it waits for now. */
     readonly runningChats: number
+    /** While `waiting`, the top-level chats it waits for, at most {@link RESTART_CHATS_SHOWN}; absent without a Host's view. */
+    readonly chats?: readonly RestartChat[]
+    /** The top-level chats beyond those in {@link chats}. */
+    readonly moreChats?: number
+    /** While `waiting`, the helpers and background jobs it waits for: running work that is not a chat the person continues. */
+    readonly others?: number
+    /**
+     * True once the resume bound has passed while a restart that pauses chats still waits: the person may keep waiting
+     * ({@link RestartControl.keepWaiting}) or stop what has not paused ({@link RestartControl.stopUnpaused}).
+     */
+    readonly overdue?: boolean
   }
   | {
     readonly kind: 'failed'
@@ -105,6 +119,38 @@ export interface RestartRequest {
    * them to end (L385). Helpers and background jobs are still waited for. Ignored with {@link stopChats}.
    */
   readonly resumeChats?: boolean
+  /**
+   * With {@link resumeChats}, how long the restart waits before its view says it is overdue, in seconds;
+   * {@link RESUME_BOUND_S} by default. It does not end the wait, which {@link drainTimeoutS} bounds.
+   */
+  readonly resumeBoundS?: number
+}
+
+/** How long a restart that pauses chats waits for them to pause before the person is asked, in seconds (L385). */
+export const RESUME_BOUND_S = 60
+
+/** The most top-level chats a restart's view names; the rest are counted. */
+export const RESTART_CHATS_SHOWN = 20
+
+/** A top-level chat a restart waits for, as its view names it. */
+export interface RestartChat {
+  /** The chat's session id. */
+  readonly id: string
+  /** Its title, when it has one. */
+  readonly title?: string
+  /**
+   * What the restart waits for: `paused`, at a safe point or already stopped there, to continue after the restart;
+   * `finishing-step`, until its step reaches a safe point; `running`, until it ends, for a restart that pauses no chat.
+   */
+  readonly state: 'paused' | 'finishing-step' | 'running'
+}
+
+/** What a restart waits for now, as the Host's chats say. */
+export interface ChatWaits {
+  /** Every running or paused top-level chat. */
+  readonly chats: readonly RestartChat[]
+  /** The helpers and background jobs that run. */
+  readonly others: number
 }
 
 /**
@@ -244,6 +290,19 @@ export interface RestartControl {
    * @returns whether one was waiting; false once it is `starting` or when none runs.
    */
   cancel(): Promise<boolean>
+  /**
+   * Keep waiting for chats to pause: the view is no longer overdue, and becomes overdue again once another resume bound
+   * passes. The wait still ends at its own bound.
+   * @returns whether a restart that pauses chats was waiting.
+   */
+  keepWaiting(): boolean
+  /**
+   * Stop what a restart that pauses chats still waits for: each top-level turn not at a safe point, each helper and
+   * each background job, cancelled as `stopChats` cancels them. Paused chats stay paused and continue after the
+   * restart; a stopped turn ends and does not.
+   * @returns whether a restart that pauses chats was waiting.
+   */
+  stopUnpaused(): Promise<boolean>
   /** Forget the last restart's failure, as the next decision about a change to Delorun itself does. */
   clearFailure(): void
 }
@@ -350,6 +409,9 @@ export class Restart implements RestartControl {
   private current: RestartView = { kind: 'idle' }
   private waiting: AbortController | undefined
   private settled: Promise<unknown> = Promise.resolve()
+  /** While a restart that pauses chats waits: its resume bound, and the timer that marks it overdue. */
+  private bound: { readonly seconds: number, timer: ReturnType<typeof setTimeout> } | undefined
+  private overdue = false
 
   private readonly subject: RestartSubject
   private readonly support: RestartSupport | undefined
@@ -366,7 +428,12 @@ export class Restart implements RestartControl {
   /** @inheritdoc */
   view(): RestartView {
     if (this.current.kind !== 'restarting') return this.current
-    return { ...this.current, runningChats: this.runningChats() }
+    const view = { ...this.current, runningChats: this.runningChats() }
+    const waits = view.phase === 'waiting' ? this.subject.chats()?.waits?.() : undefined
+    if (waits === undefined) return view
+    const chats = waits.chats.slice(0, RESTART_CHATS_SHOWN)
+    const more = waits.chats.length - chats.length
+    return { ...view, chats, ...more > 0 ? { moreChats: more } : {}, others: waits.others, ...this.overdue ? { overdue: true } : {} }
   }
 
   /** @inheritdoc */
@@ -414,8 +481,43 @@ export class Restart implements RestartControl {
   }
 
   /** @inheritdoc */
+  keepWaiting(): boolean {
+    if (this.bound === undefined) return false
+    this.arm(this.bound.seconds)
+    return true
+  }
+
+  /** @inheritdoc */
+  async stopUnpaused(): Promise<boolean> {
+    const bound = this.bound
+    if (bound === undefined) return false
+    this.subject.logger.info('restart: stopping what has not paused', { data: { chats: this.runningChats() } })
+    await this.subject.chats()?.stopUnpaused?.()
+    // A turn that does not end at once is asked about again after another bound.
+    if (this.bound === bound) this.arm(bound.seconds)
+    return true
+  }
+
+  /** @inheritdoc */
   clearFailure(): void {
     if (this.current.kind === 'failed') this.current = { kind: 'idle' }
+  }
+
+  /**
+   * Start, or start again, the resume bound of a restart that pauses chats: the view is not overdue until it passes.
+   * @param seconds - the bound.
+   */
+  private arm(seconds: number): void {
+    if (this.bound !== undefined) clearTimeout(this.bound.timer)
+    this.overdue = false
+    this.bound = { seconds, timer: setTimeout(() => { this.overdue = true }, seconds * 1000) }
+  }
+
+  /** End the resume bound once the wait has ended. */
+  private disarm(): void {
+    if (this.bound !== undefined) clearTimeout(this.bound.timer)
+    this.bound = undefined
+    this.overdue = false
   }
 
   /**
@@ -536,7 +638,10 @@ export class Restart implements RestartControl {
     let suspended: readonly SuspendedChat[] = []
     try {
       if (request.stopChats) await gate.cancelAll()
-      else if (request.resumeChats === true) suspended = await gate.suspendAll?.(signal) ?? []
+      else if (request.resumeChats === true) {
+        this.arm(request.resumeBoundS ?? RESUME_BOUND_S)
+        suspended = await gate.suspendAll?.(signal) ?? []
+      }
       while (gate.running() > 0) await gate.idle(signal)
       if (signal.aborted) throw signal.reason as Error
       return { ended: undefined, suspended }
@@ -546,6 +651,7 @@ export class Restart implements RestartControl {
       throw error
     } finally {
       clearTimeout(timer)
+      this.disarm()
     }
   }
 

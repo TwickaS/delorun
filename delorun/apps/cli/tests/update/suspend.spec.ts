@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
 import { suspendedChatsPath, type SuspendedChatsRecord } from '@delorun/home-process'
-import { CONTINUATIONS_KEY, continueSuspendedChats, SuspendedChats, TurnSuspender, type SuspendedChatsBinding } from '../../src/update/suspend.ts'
+import { CONTINUATIONS_KEY, continueSuspendedChats, SuspendedChats, TITLE_LIMIT, TurnSuspender, type SuspendedChatsBinding } from '../../src/update/suspend.ts'
 
 const PROFILE = 'default'
 const homes: string[] = []
@@ -27,7 +27,12 @@ afterEach(() => {
 /** The parts of an agent the suspender and the continuation use. */
 interface StandInAgent {
   readonly id: string
-  readonly session: { readonly id: string, readonly seq: number, readonly header: { readonly id: string, readonly origin?: 'subagent' } }
+  readonly session: {
+    readonly id: string
+    readonly seq: number
+    readonly header: { readonly id: string, readonly origin?: 'subagent' }
+    readonly snapshotEvents?: () => readonly { readonly type: string, readonly data: unknown }[]
+  }
   suspendedAt?: { readonly turn: number, readonly step: number }
   cancel(cause: unknown, options: unknown): void
   whenIdle(): Promise<void>
@@ -43,14 +48,14 @@ interface StandIn {
 }
 
 /** @returns a stand-in agent whose cancel aborts its turn's signal with the cause, as the loop's driver does. */
-function standIn(id: string, origin?: 'subagent'): StandIn {
+function standIn(id: string, origin?: 'subagent', events?: readonly { readonly type: string, readonly data: unknown }[]): StandIn {
   let abort = new AbortController()
   const cancellations: unknown[] = []
   const spliced: unknown[][] = []
   const standInAgent: StandInAgent = {
     id,
     // Five events logged: the last one's seq is 4.
-    session: { id, seq: 5, header: { id, ...origin === undefined ? {} : { origin } } },
+    session: { id, seq: 5, header: { id, ...origin === undefined ? {} : { origin } }, ...events === undefined ? {} : { snapshotEvents: () => events } },
     cancel: (cause: unknown, options: unknown) => {
       cancellations.push({ cause, options })
       // The loop leaves a suspended turn open at its last closed step.
@@ -211,6 +216,39 @@ describe('TurnSuspender', () => {
     expect(parkedChat.spliced).toEqual([])
     // No request is pending, so a later step is not parked.
     await expect(preStep(ctx, parkedChat, 3)).resolves.toMatchObject({ kind: 'enter' })
+  })
+
+  it('names each top-level chat with its title and what a restart waits for, and stops only what has not paused', async () => {
+    const ctx = new Context()
+    const suspender = new TurnSuspender(ctx)
+    const first = standIn('chat-1', undefined, [{ type: 'session/title', data: { title: 'Old' } }, { type: 'session/title', data: { title: '  Plan the trip  ' } }])
+    const second = standIn('chat-2', undefined, [])
+    const helper = standIn('helper-1', 'subagent')
+    await running(ctx, first, second, helper)
+    // No suspension requested: each is waited for until it ends. A helper is not a chat the person continues.
+    expect(suspender.chats()).toEqual([{ id: 'chat-1', title: 'Plan the trip', state: 'running', live: true }, { id: 'chat-2', state: 'running', live: true }])
+    // A title written later is the one named, cut to TITLE_LIMIT characters.
+    ctx.emit('session/event' as never, { id: 'chat-2' } as never, { type: 'session/title', data: { title: 'B'.repeat(TITLE_LIMIT + 5) } } as never)
+    expect(suspender.chats()[1]).toEqual({ id: 'chat-2', title: `${'B'.repeat(TITLE_LIMIT - 1)}…`, state: 'running', live: true })
+
+    const suspension = suspender.suspend(new AbortController().signal)
+    const parked = preStep(ctx, first, 2)
+    await vi.waitFor(() => { expect(suspender.chats().map(chat => chat.state)).toEqual(['paused', 'finishing-step']) })
+    // Stop what has not paused: the turn still in its step and the helper, cancelled as a stop cancels them.
+    expect(suspender.stopUnpaused('stopped for the restart')).toBe(2)
+    const stopped = { cause: { kind: 'hook', reason: 'stopped for the restart' }, options: undefined }
+    expect(second.cancellations).toEqual([stopped])
+    expect(helper.cancellations).toEqual([stopped])
+    expect(first.cancellations).toEqual([])
+    for (const subject of [second, helper]) await ctx.parallel('agent/status', { agent: subject.agent, status: 'idle' })
+
+    expect(await suspension).toEqual([at('chat-1')])
+    await expect(parked).rejects.toEqual({ kind: 'suspended' })
+    await ctx.parallel('agent/status', { agent: first.agent, status: 'idle' })
+    // The suspended chat stays named as paused until it continues.
+    expect(suspender.chats()).toEqual([{ id: 'chat-1', title: 'Plan the trip', state: 'paused', live: false }])
+    await suspender.resume(['chat-1']).catch(() => undefined)
+    expect(suspender.chats()).toEqual([])
   })
 
   it('suspends nothing when no top-level turn runs', async () => {

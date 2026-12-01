@@ -33,6 +33,8 @@ export function provideChangesRestart(root: Context, control: RestartControl | u
       return { runningChats }
     },
     cancel: () => control.cancel(),
+    keepWaiting: () => control.keepWaiting(),
+    stopUnpaused: () => control.stopUnpaused(),
     clearFailure: () => { control.clearFailure() },
   }
   root.effect(() => root.provide('changesRestart', host), 'delorun changes restart')

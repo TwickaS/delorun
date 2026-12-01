@@ -16,6 +16,9 @@
  * folder's `suspended-chats.json`. Helpers (`origin: 'subagent'`) are never suspended: their parent link lives in
  * memory, so the restart waits for them.
  *
+ * While a restart waits, the suspender names each running top-level chat with its title and what the restart waits for
+ * ({@link TurnSuspender.chats}), and can stop what has not reached a safe point ({@link TurnSuspender.stopUnpaused}).
+ *
  * The next Host reads the record before its first row mounts ({@link SuspendedChats.provide}). It marks the chats for
  * the agent loop's resume only when the record names this process (as the successor of the restart or update that
  * wrote it, or as the process that wrote it and boots its Host again), names the runtime the record gives that process
@@ -30,7 +33,7 @@ import { readFileSync, rmSync } from 'node:fs'
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
-import { parseSuspendedChatsRecord, SUSPENDED_CHATS_MAX_AGE_MS, suspendedChatsPath, type SuspendedChat } from '@delorun/home-process'
+import { parseSuspendedChatsRecord, SUSPENDED_CHATS_MAX_AGE_MS, suspendedChatsPath, type SuspendedChat, type SuspenderChat } from '@delorun/home-process'
 
 /**
  * The agent loop's launcher slot for continuation marks (`SUSPENDED_TURN_CONTINUATIONS_KEY` of
@@ -56,6 +59,9 @@ type SuspendableAgent = Agent & { readonly suspendedAt?: { readonly turn: number
 /** How often the suspender looks at the running turns while it waits for safe points. */
 const POLL_MS = 10
 
+/** The longest chat title a restart's view carries, in characters. */
+export const TITLE_LIMIT = 80
+
 /** The Host's turn suspender. */
 export class TurnSuspender {
   private requested = false
@@ -69,6 +75,10 @@ export class TurnSuspender {
   private readonly asking = new Map<string, Map<string, string>>()
   /** Per session: tool calls the pipeline decided to ask about and has not dispatched. */
   private readonly beforeDispatch = new Map<string, Set<string>>()
+  /** Per session: its latest title, or null for none; read from its log once, then from its `session/title` events. */
+  private readonly titles = new Map<string, string | null>()
+  /** The chats the last suspension stopped, until they continue in this Host. */
+  private readonly held = new Map<string, Agent>()
 
   private readonly ctx: Context
 
@@ -142,6 +152,8 @@ export class TurnSuspender {
       case 'step/end': open.clear(); asking.clear(); this.beforeDispatch.get(session)?.clear(); break
       case 'approval/asked': if (data.id !== undefined && data.callId !== undefined) asking.set(data.id, data.callId); break
       case 'approval/decided': if (data.id !== undefined) asking.delete(data.id); break
+      // Kept only for a chat a restart has named; another is read from its log when one is first named.
+      case 'session/title': if (this.titles.has(session)) this.titles.set(session, titleText((event.data as { title?: unknown }).title)); break
       default: break
     }
   }
@@ -167,6 +179,7 @@ export class TurnSuspender {
    * @throws the signal's reason when it ends the wait first.
    */
   async suspend(signal: AbortSignal): Promise<readonly SuspendedChat[]> {
+    this.held.clear()
     this.requested = true
     this.released = Promise.withResolvers<void>()
     try {
@@ -184,6 +197,7 @@ export class TurnSuspender {
         // A turn the cancel did not leave open (it ended meanwhile) has nothing to continue.
         if (at === undefined) continue
         chats.push({ id: agent.id, turn: at.turn, step: at.step, lastSeq: Number(agent.session.seq) - 1 })
+        this.held.set(agent.id, agent)
       }
       this.ctx.logger.info(`turn suspender: suspended ${String(chats.length)} chat(s) at safe points`)
       return chats
@@ -199,7 +213,56 @@ export class TurnSuspender {
    * @returns when each has continued.
    */
   resume(ids: readonly string[]): Promise<void> {
+    this.held.clear()
     return continueSuspendedChats(this.ctx, ids)
+  }
+
+  /**
+   * Every running top-level chat, and each one the last suspension stopped until it continues, with what a restart
+   * waits for: `running` while no suspension is requested; else `paused` at a safe point or once stopped there, and
+   * `finishing-step` until its step reaches one.
+   * @returns the chats, each with its title when it has one.
+   */
+  chats(): readonly SuspenderChat[] {
+    const live = this.topLevel()
+    const running = new Set(live.map(agent => agent.id))
+    const state = (agent: Agent): SuspenderChat['state'] => !this.requested ? 'running' : this.safe(agent) ? 'paused' : 'finishing-step'
+    return [
+      ...live.map(agent => this.named(agent, state(agent), true)),
+      ...[...this.held.values()].filter(agent => !running.has(agent.id)).map(agent => this.named(agent, 'paused', false)),
+    ]
+  }
+
+  /**
+   * Cancel what a restart that pauses chats still waits for, as a stop cancels it: each running top-level turn not at a
+   * safe point, and each helper's turn. Turns at a safe point are left to the suspension.
+   * @param reason - the cancellation's reason.
+   * @returns how many turns were asked to stop.
+   */
+  stopUnpaused(reason: string): number {
+    const stopping = [...this.running].filter(agent => isHelper(agent) || !this.safe(agent))
+    for (const agent of stopping) agent.cancel({ kind: 'hook', reason })
+    if (stopping.length > 0) this.ctx.logger.info(`turn suspender: stopped ${String(stopping.length)} turn(s) not at a safe point`)
+    return stopping.length
+  }
+
+  private named(agent: Agent, state: SuspenderChat['state'], live: boolean): SuspenderChat {
+    const title = this.titleOf(agent)
+    return { id: agent.id, ...title === null ? {} : { title }, state, live }
+  }
+
+  /**
+   * @param agent - a top-level agent.
+   * @returns its chat's latest title, read from its log the first time and from its `session/title` events after.
+   */
+  private titleOf(agent: Agent): string | null {
+    const known = this.titles.get(agent.id)
+    if (known !== undefined) return known
+    const session = agent.session as { snapshotEvents?: () => readonly { readonly type: string, readonly data?: unknown }[] }
+    const event = session.snapshotEvents?.().findLast(entry => entry.type === 'session/title')
+    const title = titleText((event?.data as { title?: unknown } | undefined)?.title)
+    this.titles.set(agent.id, title)
+    return title
   }
 
   private topLevel(): Agent[] {
@@ -378,6 +441,18 @@ export class SuspendedChats {
       this.log(`the suspended chats' record is not removed: ${String(error)}`)
     }
   }
+}
+
+/**
+ * @param value - a title as a `session/title` event holds it.
+ * @returns it trimmed and cut to {@link TITLE_LIMIT} characters, or null for none.
+ */
+function titleText(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const title = value.trim()
+  if (title === '') return null
+  const characters = [...title]
+  return characters.length <= TITLE_LIMIT ? title : `${characters.slice(0, TITLE_LIMIT - 1).join('')}…`
 }
 
 /**

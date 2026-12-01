@@ -175,6 +175,32 @@ describe('watchChats over the job registry', () => {
     await ctx.fiber.dispose()
   })
 
+  it('names the top-level chats a restart waits for, counts helpers and jobs, and stops what has not paused, jobs included', async () => {
+    const ctx = new Context()
+    const gate = new CountingChatGate()
+    const jobs = fakeJobs()
+    ctx.provide('jobs', jobs.service)
+    watchChats(ctx, gate)
+    await settle()
+    const agentOf = (id: string, origin?: 'subagent') => Object.assign(fakeAgent(), { id, session: { id, header: { id, ...origin === undefined ? {} : { origin } } } })
+    const chat = agentOf('chat-1')
+    const helper = agentOf('helper-1', 'subagent')
+    jobs.emit({ type: 'registered', job: job('bash-1', 'chat-1') })
+    await ctx.parallel('agent/status', { agent: chat, status: 'running' })
+    await ctx.parallel('agent/status', { agent: helper, status: 'running' })
+    expect(gate.waits()).toEqual({ chats: [{ id: 'chat-1', state: 'running' }], others: 2 })
+
+    await gate.stopUnpaused()
+    expect(jobs.kills).toEqual([['bash-1', 'chat-1', STOP_REASON]])
+    expect(chat.cancellations).toEqual([{ kind: 'hook', reason: STOP_REASON }])
+    expect(helper.cancellations).toEqual([{ kind: 'hook', reason: STOP_REASON }])
+    // A settled job is not killed again.
+    jobs.emit({ type: 'settled', job: job('bash-1', 'chat-1'), cause: 'producer', awaited: false })
+    await gate.stopUnpaused()
+    expect(jobs.kills).toHaveLength(1)
+    await ctx.fiber.dispose()
+  })
+
   it('kills each running job as its owner with the stop reason when the gate cancels all chats, and a kill that throws stops no other', async () => {
     const ctx = new Context()
     const gate = new CountingChatGate()
