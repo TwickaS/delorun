@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ALLOWLIST_PATH, declaredLicence, dependencyLicenceErrors, GATE_PATH, installSideRoots, licenceAllowed, licenceErrors, sideRootInstall, sideRootInstallErrors, UNREADABLE_LICENCE, unreadLockfileErrors } from '../../src/checks/gates/licence.ts'
@@ -398,6 +398,70 @@ describe('gates:licence', () => {
     expect(errors).toHaveLength(2)
     expect(errors).toContainEqual(expect.stringMatching(/^plain@1\.0\.0: installed twice, declaring (MIT and GPL-3\.0-only|GPL-3\.0-only and MIT)$/))
     expect(errors).toContainEqual(expect.stringMatching(/broken\/package\.json: an installed manifest without a name and version, so its licence cannot be judged$/))
+  })
+
+  it('refuses a store package directory without a package.json, at either depth, so nothing installed goes unjudged', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT')]),
+      'node_modules/.pnpm/bare@1.0.0/node_modules/bare/index.js': 'module.exports = 1\n',
+      'node_modules/.pnpm/@scope+bare@1.0.0/node_modules/@scope/bare/index.js': 'module.exports = 1\n',
+    })
+    expect(dependencyLicenceErrors(repo.root).sort()).toEqual([
+      `${join(repo.root, 'node_modules/.pnpm/@scope+bare@1.0.0/node_modules/@scope/bare')}: a package directory in pnpm's store without a package.json, so its licence cannot be judged`,
+      `${join(repo.root, 'node_modules/.pnpm/bare@1.0.0/node_modules/bare')}: a package directory in pnpm's store without a package.json, so its licence cannot be judged`,
+    ])
+  })
+
+  it('refuses a link where pnpm writes a store entry or its own package, and keeps ignoring pnpm\'s dependency links', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('plain', '1.0.0', 'MIT'), dep('helper', '1.0.0', 'MIT')]),
+      'elsewhere/linked@1.0.0/node_modules/linked/package.json': JSON.stringify({ name: 'linked', version: '1.0.0', license: 'GPL-3.0-only' }),
+      'elsewhere/own/package.json': JSON.stringify({ name: 'own', version: '1.0.0', license: 'GPL-3.0-only' }),
+    })
+    const store = join(repo.root, 'node_modules/.pnpm')
+    // pnpm's own link: plain depends on helper, so plain's entry links helper's package.
+    symlinkSync('../../helper@1.0.0/node_modules/helper', join(store, 'plain@1.0.0/node_modules/helper'))
+    // pnpm's hoisting folder: links to entries, and its folder of executable links.
+    mkdirSync(join(store, 'node_modules/.bin'), { recursive: true })
+    symlinkSync('../helper@1.0.0/node_modules/helper', join(store, 'node_modules/helper'))
+    expect(dependencyLicenceErrors(repo.root)).toEqual([])
+    symlinkSync(join(repo.root, 'elsewhere/linked@1.0.0'), join(store, 'linked@1.0.0'))
+    mkdirSync(join(store, 'own@1.0.0/node_modules'), { recursive: true })
+    symlinkSync(join(repo.root, 'elsewhere/own'), join(store, 'own@1.0.0/node_modules/own'))
+    // A scope folder that is a link, beside the entry's own package.
+    symlinkSync(join(repo.root, 'elsewhere'), join(store, 'plain@1.0.0/node_modules/@scope'))
+    expect(dependencyLicenceErrors(repo.root).sort()).toEqual([
+      `${join(store, 'linked@1.0.0')}: a link where pnpm's store holds a directory, so the packages behind it are not judged`,
+      `${join(store, 'own@1.0.0')}: a store entry with no package directory of its own, only links, so its package is not judged`,
+      `${join(store, 'plain@1.0.0/node_modules/@scope')}: a link where pnpm's store holds a scope folder, so the packages behind it are not judged`,
+    ])
+  })
+
+  it('judges a package directory in pnpm\'s hoisting folder, which holds only links', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      // The lockfile locks it, and its only copy is the directory in the hoisting folder.
+      ...installedTree([dep('plain', '1.0.0', 'MIT')], { absent: ['hoisted@1.0.0'] }),
+      'node_modules/.pnpm/node_modules/hoisted/package.json': JSON.stringify({ name: 'hoisted', version: '1.0.0', license: 'GPL-3.0-only' }),
+    })
+    expect(dependencyLicenceErrors(repo.root)).toEqual([`hoisted@1.0.0: declares GPL-3.0-only, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`])
+  })
+
+  it('refuses a tarball entry whose recorded version takes on the id of another locked package', (test) => {
+    const repo = scratchRepo(test)
+    const tree = installedTree([dep('plain', '1.0.0', 'MIT')], { platforms: { 'plain@1.0.0': 'MIT' } })
+    const lock = JSON.parse(tree['pnpm-lock.yaml'] ?? '{}') as { packages: Record<string, unknown> }
+    // A build pnpm skips on this machine, so only its record could vouch for it, and the record is the registry package's.
+    lock.packages['plain@https://cdn.example/plain-gpl.tgz'] = { resolution: { tarball: 'https://cdn.example/plain-gpl.tgz' }, version: '1.0.0', os: ['darwin'] }
+    repo.write({ ...tree, 'pnpm-lock.yaml': JSON.stringify(lock) })
+    const refusal = 'pnpm-lock.yaml: plain@https://cdn.example/plain-gpl.tgz records version 1.0.0, so it and plain@1.0.0 both name plain@1.0.0, and their licences cannot be told apart'
+    expect(dependencyLicenceErrors(repo.root)).toContainEqual(refusal)
+    // The same refusal when the tarball's entry comes first in the lockfile.
+    const { 'plain@1.0.0': registry, ...rest } = lock.packages
+    repo.write({ 'pnpm-lock.yaml': JSON.stringify({ ...lock, packages: { ...rest, 'plain@1.0.0': registry } }) })
+    expect(dependencyLicenceErrors(repo.root)).toContainEqual(refusal)
   })
 
   it('refuses a lockfile package that is neither installed nor skipped', (test) => {
