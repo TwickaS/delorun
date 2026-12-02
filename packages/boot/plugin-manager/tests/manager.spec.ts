@@ -18,8 +18,7 @@ import {
 } from '@deepseek-ai/dsh-app-boot'
 import { OPTIONAL_BUNDLES, OFFICIAL_ON_DEMAND_CATALOG } from '@deepseek-ai/dsh-official-bundles'
 import PluginManager, { type Config, type PluginChange, type PluginInstallLogChunk, type PluginInstallProgress, type PluginInstallRequestId } from '../src/index.ts'
-import { PROFILE_FILES, ProfileHistory } from '../src/history.ts'
-import type { PluginEntryId, PluginOperation, ProfileHomePatch } from '../src/types.ts'
+import type { PluginEntryId, PluginOperation } from '../src/types.ts'
 import Hmr from '@deepseek-ai/dsh-hmr'
 import Timer from '@deepseek-ai/cordis-plugin-timer'
 import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
@@ -30,6 +29,7 @@ import { describeChanges } from '../src/tools.ts'
 import * as operations from '../src/operations.ts'
 import * as githubConnection from '../src/github-connection.ts'
 import * as gitTransport from '../src/git-transport.ts'
+import { HOME_PATCH_COPY, homePatchService } from './home-patch.ts'
 import { parse, parseDocument } from 'yaml'
 import ConfigEditor from '@deepseek-ai/dsh-config-editor'
 import Settings from '@deepseek-ai/dsh-settings'
@@ -2552,51 +2552,6 @@ it('refuses a version the history does not hold, and a history limit out of rang
   await expect(manager.history(0)).rejects.toThrow('limit must be an integer from 1 to 500')
   await expect(manager.history(501)).rejects.toThrow(RangeError)
 })
-
-/** The profile file a version holds the home patch in, as `@delorun/profile-safety` names it. */
-const HOME_PATCH_COPY = 'home-cordis.patch.yml'
-
-/**
- * A stand-in for the `profileHomePatch` service a Delorun profile provides: the home patch is a file beside the profile,
- * and a version holds it as a copy inside the profile, which the history tracks beside the managed files.
- * @param home - the Harness home.
- * @param profileDir - the profile directory.
- * @returns the service, and the home patch's path.
- */
-function homePatchService(home: string, profileDir: string): { service: ProfileHomePatch; patch: string } {
-  const patch = join(home, 'cordis.patch.yml')
-  const copy = join(profileDir, HOME_PATCH_COPY)
-  const read = (path: string): string | undefined => existsSync(path) ? readFileSync(path, 'utf8') : undefined
-  const history = (): ProfileHistory => new ProfileHistory(profileDir, [...PROFILE_FILES, HOME_PATCH_COPY], 'git', 30_000)
-  const held = async (version: ProfileVersionId): Promise<string | undefined> => (await history().filesAt(version)).get(HOME_PATCH_COPY)
-  return {
-    patch,
-    service: {
-      copyFilename: HOME_PATCH_COPY,
-      mirror: async () => {
-        const previous = read(copy)
-        const text = read(patch)
-        if (text === undefined) rmSync(copy, { force: true })
-        else writeFileSync(copy, text)
-        return previous
-      },
-      restoreCopy: async (text) => {
-        if (text === undefined) rmSync(copy, { force: true })
-        else writeFileSync(copy, text)
-      },
-      differs: async (version) => {
-        const text = await held(version)
-        return text !== undefined && text !== read(patch)
-      },
-      restore: async (version) => {
-        const text = await held(version)
-        if (text === undefined || text === read(patch)) return false
-        writeFileSync(patch, text)
-        return true
-      },
-    },
-  }
-}
 
 describe('the home patch in a harness point', () => {
   it('brings back a value set in the home patch when a version is restored', async () => {

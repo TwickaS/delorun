@@ -857,7 +857,7 @@ export class PluginManager extends TypertRemoteService {
       await this.auditRestored(audited)
       await writeProfileVersion(this.profile.dir, files)
       try {
-        this.assertProtectedRowsKept(rows, this.composedRows())
+        this.assertProtectedRowsKept(rows, this.composedRows(undefined, this.restoredHomePatch(files)))
         this.assertProtectedExemptionsKept(exemptions, readProfileVersionExemptions(this.profile.dir))
       } catch (error) {
         // The version's files go back as they were; its dependency set is the current one, so nothing is reinstalled.
@@ -883,7 +883,7 @@ export class PluginManager extends TypertRemoteService {
     if (!succeeded(result.packageResult)) throw new Error(result.packageResult.output)
     try {
       await this.auditRestored(audited, 'scripts')
-      this.assertProtectedRowsKept(rows, this.composedRows())
+      this.assertProtectedRowsKept(rows, this.composedRows(undefined, this.restoredHomePatch(files)))
       this.assertProtectedExemptionsKept(exemptions, readProfileVersionExemptions(this.profile.dir))
     } catch (error) {
       // No package the audit refused stays: the files go back as they were, and their installed set with them.
@@ -1858,15 +1858,29 @@ export class PluginManager extends TypertRemoteService {
    * bundle the files list composes, also in a Host that runs a subset of them (a safe-mode start's `onlyBundles`): the
    * protection check compares what runs once the whole profile does, so a change that a subset leaves out is still checked.
    * @param selecting - a bundle to compose as if it were selected after the others.
+   * @param homePatchPath - the home layer's file to compose with; omitted, the home's own.
    */
-  private composedRows(selecting?: string): EntryOptions[] {
+  private composedRows(selecting?: string, homePatchPath?: string): EntryOptions[] {
     const { onlyBundles: _subset, ...profile } = this.profile
     const loaded = loadProfileDirectory('dsh', profile.dir, profile.installAnchor)
     const selected = selecting === undefined || loaded.layers.some(layer => layer.packageName === selecting)
       ? []
       : [this.bundleLayer(selecting)]
     const layers = [...loaded.layers, ...selected.filter((layer): layer is ProfileLayer => layer !== undefined)]
-    return flatten(composeEntries([readProfilePatches('dsh', profile, { ...loaded, layers })]))
+    return flatten(composeEntries([readProfilePatches('dsh', profile, { ...loaded, layers }, homePatchPath)]))
+  }
+
+  /**
+   * The home patch a restore of a version leaves running, for the protection check that runs before the home patch is
+   * written: the version's copy, which the version's files have just put in the profile, or the home's own when the
+   * version holds none, which the restore leaves as it is.
+   * @param files - the version's files, as written into the profile.
+   * @returns the copy's path, or undefined for the home's own patch.
+   */
+  private restoredHomePatch(files: ReadonlyMap<string, string | undefined>): string | undefined {
+    const homePatch = this.homePatch()
+    if (homePatch === undefined || files.get(homePatch.copyFilename) === undefined) return undefined
+    return join(this.profile.dir, homePatch.copyFilename)
   }
 
   /**
