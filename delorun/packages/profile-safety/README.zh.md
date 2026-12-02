@@ -112,7 +112,7 @@ manifest 或补丁层无法读取的 profile 会以 `PROFILE_UNREADABLE` 拒绝�
 
 ## 安全模式
 
-安全模式在不加载第三方 bundle、也不加载本人为它们写的行的情况下启动 home。`delorun start` 会执行它：home 进程保留上游加载器返回的 profile，去掉其中的第三方层，并传入一个停用本人为它们写的行的覆盖补丁。它还把保留的 bundle（`onlyBundles`）交给上游的运行器，因此 Host 运行期间的每一次重新组合，无论来自编辑、重新加载还是插件变更，也都只从这些 bundle 组合，绝不加载被排除的 bundle 或之后新增的 bundle。唯一被写入的文件是标记 `run/<profile>/safe-mode.json`，位于 home 之下、profile 之外。因此以安全模式启动后，profile 的每个文件都保持原样——行、本地插件、设置、bundle 顺序与 eject——结束安全模式也无需修复。无法读取的标记会以 `SAFE_MODE_UNREADABLE` 拒绝，因此受损的 home 绝不会被当作正常的 home。
+安全模式在不加载第三方 bundle、也不加载本人为它们或为本地插件写的行的情况下启动 home。`delorun start` 会执行它：home 进程保留上游加载器返回的 profile，去掉其中的第三方层，并传入一个停用本人为它们和为本地插件写的行的覆盖补丁。它还把保留的 bundle（`onlyBundles`）交给上游的运行器，因此 Host 运行期间的每一次重新组合，无论来自编辑、重新加载还是插件变更，也都只从这些 bundle 组合，绝不加载被排除的 bundle 或之后新增的 bundle。覆盖补丁停用的是启动时本人已有的行：本人在安全模式期间为本地插件或第三方插件新增的行属于本人自己的编辑，会在下一次重新组合时运行。在安全模式期间安装或启用的 bundle 仍按整个 profile 检查，因此会移除、停用或更改受保护行的 bundle 会被拒绝，即使它要到安全模式结束后才会加载。唯一被写入的文件是标记 `run/<profile>/safe-mode.json`，位于 home 之下、profile 之外。因此以安全模式启动后，profile 的每个文件都保持原样——行、本地插件、设置、bundle 顺序与 eject——结束安全模式也无需修复。无法读取的标记会以 `SAFE_MODE_UNREADABLE` 拒绝，因此受损的 home 绝不会被当作正常的 home。
 
 <a id="delorun-recover"></a>
 
