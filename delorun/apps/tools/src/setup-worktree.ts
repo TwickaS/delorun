@@ -1,6 +1,7 @@
 /**
- * One-command setup for a Delorun checkout or worktree: the local hooks file, the install and the
- * documentation site's own install, the hooks, the merge drivers of the divergence ledger and the
+ * One-command setup for a Delorun checkout or worktree: the local hooks file, the install of every pnpm root the
+ * licence gate reads (the root workspace, the documentation site, the product website and the release channel's
+ * deploy tooling), the hooks, the merge drivers of the divergence ledger and the
  * translation pairing records, and the Node major check. Each step is safe to repeat. Run from the worktree's
  * root after `git worktree add`: `node delorun/apps/tools/src/setup-worktree.ts`, or with tsx once
  * dependencies exist. It changes only git-ignored files and this clone's git configuration.
@@ -11,6 +12,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { LOCKFILE_ROOTS } from './checks/gates/lockfile-roots.ts'
 
 /** The git-ignored file that merges Delorun's hooks over upstream's. */
 export const LEFTHOOK_LOCAL = 'lefthook-local.yml'
@@ -80,6 +82,33 @@ export function writeHooksFile(root: string): boolean {
 }
 
 /**
+ * The install of each separate pnpm root present in a checkout: every root the licence gate reads besides the root
+ * workspace, each with its own lockfile. The `docs-site` and `website-site` checks need theirs too.
+ * @param root - the worktree's root.
+ * @returns the pnpm arguments of each install, run from `root`.
+ */
+export function separateRootInstalls(root: string): string[][] {
+  return LOCKFILE_ROOTS.filter(dir => dir !== '.' && existsSync(join(root, dir, 'package.json')))
+    .map(dir => ['--dir', dir, 'install', '--frozen-lockfile'])
+}
+
+/**
+ * The commands the setup runs from the worktree's root, in order: the root install, each separate root's install, the
+ * hooks, and the two merge drivers.
+ * @param root - the worktree's root.
+ * @returns each command as the program and its arguments.
+ */
+export function setupSteps(root: string): (readonly [string, string[]])[] {
+  return [
+    ['pnpm', ['install', '--frozen-lockfile']],
+    ...separateRootInstalls(root).map(args => ['pnpm', args] as const),
+    ['node', ['scripts/install-lefthook.mjs']],
+    ['git', ['config', 'merge.delorun-ledger.driver', LEDGER_DRIVER]],
+    ['git', ['config', 'merge.delorun-i18n-record.driver', I18N_RECORD_DRIVER]],
+  ]
+}
+
+/**
  * Set up the worktree at `root`.
  * @param root - the worktree's root.
  */
@@ -87,15 +116,8 @@ export function setupWorktree(root: string): void {
   const warning = nodeWarning(process.version, pinnedNodeMajor(root))
   if (warning !== undefined) console.warn(warning)
   writeHooksFile(root)
-  step(root, 'pnpm', ['install', '--frozen-lockfile'])
-  // The documentation site is a workspace of its own with its own lockfile; the `docs-site` check refuses to run without it.
-  step(join(root, 'delorun', 'apps'), 'pnpm', ['--dir', 'docs', 'install', '--frozen-lockfile'])
-  // The product website is a workspace of its own too; the `website-site` check refuses to run without it.
-  step(join(root, 'delorun', 'apps'), 'pnpm', ['--dir', 'website', 'install', '--frozen-lockfile'])
-  step(root, 'node', ['scripts/install-lefthook.mjs'])
-  step(root, 'git', ['config', 'merge.delorun-ledger.driver', LEDGER_DRIVER])
-  step(root, 'git', ['config', 'merge.delorun-i18n-record.driver', I18N_RECORD_DRIVER])
-  console.log('setup-worktree: done: hooks file, install, documentation site and product website installs, hooks, and the ledger and translation-record merge drivers are in place; `pnpm check` runs the checks a change reaches')
+  for (const [command, args] of setupSteps(root)) step(root, command, args)
+  console.log('setup-worktree: done: hooks file, the install of every pnpm root, hooks, and the ledger and translation-record merge drivers are in place; `pnpm check` runs the checks a change reaches')
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
