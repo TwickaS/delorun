@@ -11,7 +11,7 @@ import { newStartId } from '@delorun/home'
 import { openHomeLog } from '@delorun/home-process'
 import { TrashError } from '@delorun/trash'
 import { afterAll, describe, expect, it, vi } from 'vitest'
-import { installCliLastResort, NO_LOG_POINTER, registerFatalRelease } from '../src/last-resort.ts'
+import { fatalFailure, installCliLastResort, NO_LOG_POINTER, registerFatalRelease } from '../src/last-resort.ts'
 
 /** A provider key in the form `@delorun/logs`'s redactor specs use. */
 const PROVIDER_KEY = ['sk', '0123456789abcdef0123456789abcdef'].join('-')
@@ -58,8 +58,13 @@ describe('the last-resort handler of a delorun process without a log', () => {
     let finish!: () => void
     const unregister = registerFatalRelease(() => new Promise<void>((resolve) => { finish = resolve }))
     expect(() => registerFatalRelease(async () => {})).toThrow('already registered')
-    emitter.emit('uncaughtException', new Error('first'))
+    expect(fatalFailure()).toBeUndefined()
+    const first = new Error('first')
+    emitter.emit('uncaughtException', first)
     emitter.emit('unhandledRejection', new Error('second'))
+    // The failure it ends the process for, which a start's exit listener reads, is the first one it reported.
+    expect(fatalFailure()).toEqual({ error: first })
+    expect(fatalFailure()?.error).toBe(first)
     await new Promise(resolve => setImmediate(resolve))
     expect(exits).toEqual([])
     finish()
@@ -67,6 +72,7 @@ describe('the last-resort handler of a delorun process without a log', () => {
     expect(output.join('')).toBe(`Delorun stopped: first\nWhat you can do:\n  ${NO_LOG_POINTER}\n`)
     unregister()
     uninstall()
+    expect(fatalFailure()).toBeUndefined()
   })
 
   it('exits inside the listener without a registered teardown, so a handler registered after it never runs', () => {

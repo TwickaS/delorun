@@ -137,7 +137,8 @@ Run delorun logs to see why, then delorun doctor to check your setup.
 <details>
 <summary>边界情况</summary>
 
-- 如果端口空闲而出现同样的消息，那么进程是因为别的原因停止的：请阅读消息所指的日志，或运行 `delorun logs home`。
+- 如果出现了这条消息，而你检查时端口是空闲的，那么另一个程序是在 Delorun 加载任何插件之前的自身检查之后才释放了它：请再次启动。
+- 如果启动停止时没有端口被占用的那一行，那么端口是空闲的，进程是因为别的原因停止的，即使日志中某个插件自己的端口报出了 `EADDRINUSE`。请阅读消息所指的日志，或运行 `delorun logs home`。
 - 如果 `delorun doctor` 说端口 “cannot be bound” 且代码不是 `EADDRINUSE`，那么系统拒绝打开该端口（代码指出原因）：请选择另一个端口。
 - 如果你给 `delorun doctor` 传入 `--port`，那么它会检查那个端口，而不是 profile 的端口。
 

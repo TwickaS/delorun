@@ -113,6 +113,8 @@ function stoppingAtPrepare(seen: (string | undefined)[], overrides: Partial<Star
     successorStartCheck: () => Promise.reject(new Error('a start outside the store has no successor')),
     handover: () => Promise.resolve(undefined),
     opener: { canOpen: () => false, link: () => Promise.reject(new Error('not reached')), open: () => Promise.reject(new Error('not reached')) },
+    studioPortTaken: () => Promise.resolve(false),
+    diskRefuses: () => Promise.resolve(false),
     relaunch: () => Promise.reject(new Error('no second start here')),
     handOff: () => Promise.resolve(undefined),
     ...overrides,

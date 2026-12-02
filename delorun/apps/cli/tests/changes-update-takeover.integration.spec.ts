@@ -169,6 +169,8 @@ function dependencies(pipe: HandoverPipe | undefined): StartDependencies {
     handover: () => Promise.resolve(pipe),
     handOff: () => Promise.resolve(undefined),
     opener: { canOpen: () => true, link: requestStudioLink, open: () => Promise.reject(new Error('no link reaches the browser here')) },
+    studioPortTaken: () => Promise.resolve(false),
+    diskRefuses: () => Promise.resolve(false),
     relaunch: () => Promise.reject(new Error('no second start here')),
   }
 }

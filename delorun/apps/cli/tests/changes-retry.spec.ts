@@ -3,15 +3,17 @@
  * background starter's second start. The profile runner and the child processes are replaced here; the whole start is
  * in `changes-left-out.integration.spec.ts`.
  */
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { activeDirectory, ACTIVE_RECORD_SCHEMA, APPROVED_RECORD_SCHEMA, CHANGE_LOG_SCHEMA, readChangeLog, writeActiveRecord, writeApproved, writeBootRecord, writeChangeLog, type ChangeEntry, type ChangeId, type ContentVersion, type LeftOutFact } from '@delorun/changes'
+import { runDirectory } from '@delorun/home'
 import type { DelorunLogger } from '@delorun/logs'
+import { RuntimeStoreError } from '@delorun/runtime-store'
 import { bootMarkerPath, readBootMarker, recordBootExit, writeBootMarker } from '../src/changes/boot-marker.ts'
-import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, endedWhileLoading, failedWhileLoading, leaveOutEndedBoot, retryDetached, retryEndedHandOff, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
+import { CHANGES_RETRY_ENV, CHANGES_STARTER_ENV, diskRefusesWrite, diskRefusesWriteNow, endedWhileLoading, failedWhileLoading, leaveOutEndedBoot, noChangeCause, retryDetached, retryEndedHandOff, retryForeground, SECOND_FAILURE_LINE, startRetry, type DetachedOutcome, type ForegroundRequest } from '../src/changes/retry.ts'
 import { CliError, EXIT } from '../src/exit.ts'
 import { profileDirectory } from '../src/profile.ts'
 
@@ -404,5 +406,159 @@ describe('a background start whose home process ended while its Host loaded (#27
     expect(await retryDetached({ home, profile: PROFILE, output }, launch([exited]), () => Promise.resolve(undefined))).toBe(EXIT.failed)
     expect(seen).toHaveLength(1)
     expect(printed).toEqual(['delorun start: Delorun did not start.\n'])
+  })
+})
+
+/** What upstream's runner throws for a required plugin whose own listen found its port taken. */
+const TAKEN_PORT = 'dsh: startup failed: 2 required plugins did not activate Failed plugins (1): webserver (required) Package: @deepseek-ai/dsh-host-webserver Error: listen EADDRINUSE: address already in use 127.0.0.1:20201'
+
+/** What upstream's runner throws for a required plugin whose write found the disk full. */
+const FULL_DISK = 'dsh: startup failed: 1 required plugin did not activate Failed plugins (1): store (required) Error: ENOSPC: no space left on device, write'
+
+/** The codes a probe write must fail with for a full or over-quota disk. */
+const NO_ROOM = new Set(['ENOSPC', 'EDQUOT'])
+
+describe('a failure no change causes (#266)', () => {
+  it('names a full, over-quota or read-only disk, each to be proved by a probe write, and the runtime store\'s refusal', () => {
+    expect(noChangeCause(new Error(FULL_DISK))).toEqual({ why: 'a disk Delorun writes to is full', probe: NO_ROOM })
+    expect(noChangeCause(Object.assign(new Error('the write failed'), { code: 'ENOSPC' }))).toEqual({ why: 'a disk Delorun writes to is full', probe: NO_ROOM })
+    expect(noChangeCause(new Error('the boot failed', { cause: Object.assign(new Error('x'), { code: 'EDQUOT' }) }))).toEqual({ why: 'this user\'s disk quota is used up', probe: NO_ROOM })
+    expect(noChangeCause(new AggregateError([new Error('boom'), new Error('EROFS: read-only file system, open \'/h/x\'')], 'two failures'))).toEqual({ why: 'a disk Delorun writes to is read-only', probe: new Set(['EROFS']) })
+    expect(noChangeCause(new RuntimeStoreError('RUNTIME_CHANGED', '/h/runtimes/1.0.0', 'app/x.js differs from the signed list', []))).toEqual({ why: 'the installed release failed its check' })
+    const busy = new RuntimeStoreError('STORE_BUSY', '/h/runtimes', 'another process holds the store', [])
+    expect(noChangeCause(busy)).toEqual({ why: `the runtime store refused the start: ${busy.message}` })
+  })
+
+  it('counts a taken port and any other failure as one a change may cause', () => {
+    for (const error of [new Error(TAKEN_PORT), Object.assign(new Error('listen'), { code: 'EADDRINUSE' }), new Error('SyntaxError: Unexpected token in plug'), 'boom', undefined, null, Object.assign(new Error('x'), { code: 'ENOENT' })]) {
+      expect(noChangeCause(error)).toBeUndefined()
+    }
+  })
+
+  it('reads each value once and at most 64 of them, and a field that throws as no cause', () => {
+    const cyclic = new Error('outer')
+    Object.defineProperty(cyclic, 'cause', { value: cyclic })
+    expect(noChangeCause(cyclic)).toBeUndefined()
+    const fanned = new AggregateError([], 'self')
+    Object.defineProperty(fanned, 'errors', { value: Array.from({ length: 1000 }, () => fanned) })
+    expect(noChangeCause(fanned)).toBeUndefined()
+    let deep: Error = Object.assign(new Error('the write failed'), { code: 'ENOSPC' })
+    for (let depth = 0; depth < 100; depth += 1) deep = new Error('wrapped', { cause: deep })
+    expect(noChangeCause(deep)).toBeUndefined()
+    const throwing = new Error('a getter')
+    Object.defineProperty(throwing, 'cause', { get: () => { throw new Error('no cause') } })
+    Object.defineProperty(throwing, 'code', { get: () => { throw new Error('no code') } })
+    expect(noChangeCause(throwing)).toBeUndefined()
+  })
+
+  it('keeps the change for a disk cause a probe write confirms, naming it and the command that leaves it out', async () => {
+    await profileWithAppliedChange()
+    const probes: ReadonlySet<string>[] = []
+    const kept = startRetry({ home, profile: PROFILE, env: {}, successor: false, output, logger, diskRefuses: async (codes) => { probes.push(codes); return Promise.resolve(true) } })
+    await expect(kept.afterFailure(new Error(FULL_DISK))).resolves.toBeUndefined()
+    expect(probes).toEqual([NO_ROOM])
+    expect((await readChangeLog(home, PROFILE)).entries).toEqual([APPLIED])
+    const line = `Delorun kept your latest change to plug (${ID}), since a disk Delorun writes to is full, which no change causes. If the change is the cause, leave it out: delorun changes undo ${ID}.`
+    // In the log as well, where a start in the background reads it.
+    expect(warnings).toEqual([line])
+    expect(printed).toEqual([`${line}\n`])
+  })
+
+  it('leaves the change out when the probe write succeeds, and for a taken port the start checked before its Host loaded', async () => {
+    await profileWithAppliedChange()
+    const passes = startRetry({ home, profile: PROFILE, env: {}, successor: false, output, logger, diskRefuses: async () => Promise.resolve(false) })
+    await expect(passes.afterFailure(new Error(FULL_DISK))).rejects.toMatchObject({ exit: EXIT.changeLeftOut })
+    await profileWithAppliedChange()
+    await expect(retryOf().afterFailure(new Error(TAKEN_PORT))).rejects.toMatchObject({ exit: EXIT.changeLeftOut })
+  })
+
+  it('leaves the change out for a refusal of its own plugin\'s row, whatever its row ids say', async () => {
+    await profileWithAppliedChange()
+    const retry = startRetry({ home, profile: PROFILE, env: {}, successor: false, output, logger, diskRefuses: async () => Promise.resolve(true) })
+    const refusal = await retry.checkRows([{ id: 'ENOSPC: no space left on device', name: 'plug/listen EADDRINUSE', disabled: false, state: 'failed' }]).then(() => undefined, (error: unknown) => error)
+    expect(refusal).toBeInstanceOf(CliError)
+    await expect(retry.afterFailure(refusal)).rejects.toMatchObject({ exit: EXIT.changeLeftOut })
+  })
+
+  it('writes and removes a probe file in the profile\'s run folder, and names only the codes asked for', async () => {
+    const run = runDirectory(home, PROFILE)
+    mkdirSync(run, { recursive: true, mode: 0o700 })
+    await expect(diskRefusesWrite(home, PROFILE, NO_ROOM)).resolves.toBe(false)
+    expect(diskRefusesWriteNow(home, PROFILE, NO_ROOM)).toBe(false)
+    expect(readdirSync(run)).toEqual([])
+    chmodSync(run, 0o500)
+    try {
+      await expect(diskRefusesWrite(home, PROFILE, NO_ROOM)).resolves.toBe(false)
+      await expect(diskRefusesWrite(home, PROFILE, new Set(['EACCES']))).resolves.toBe(true)
+      // The same probe without awaiting, as a process inside its exit event writes it.
+      expect(diskRefusesWriteNow(home, PROFILE, NO_ROOM)).toBe(false)
+      expect(diskRefusesWriteNow(home, PROFILE, new Set(['EACCES']))).toBe(true)
+    } finally {
+      chmodSync(run, 0o700)
+    }
+    expect(readdirSync(run)).toEqual([])
+  })
+})
+
+describe('a start the last-resort handler ended while its Host loaded (#266 with #276)', () => {
+  /**
+   * Run a fresh first start's exit listener for a process the last-resort handler ends while its Host loads.
+   * @param error - the failure the handler ends the process for, or nothing when it reported none.
+   * @param refuses - what the probe write finds.
+   * @returns the code the record holds, and how many probe writes ran.
+   */
+  async function endedBy(error: { readonly error: unknown } | undefined, refuses: boolean): Promise<{ readonly exit: number | undefined, readonly probes: number }> {
+    const listeners: Array<(code: number) => void> = []
+    let probes = 0
+    const retry = startRetry({
+      home, profile: PROFILE, env: {}, successor: false, output, logger, onExit: (listener) => { listeners.push(listener) },
+      fatal: () => error, diskRefusesNow: () => { probes += 1; return refuses },
+    })
+    await retry.beforeBoot()
+    listeners[0]!(1)
+    return { exit: (await readBootMarker(home, PROFILE))?.exit, probes }
+  }
+
+  it('records no code for a disk the probe write finds full, over quota or read-only, or the runtime store\'s refusal', async () => {
+    expect(await endedBy({ error: Object.assign(new Error('the write failed'), { code: 'ENOSPC' }) }, true)).toEqual({ exit: undefined, probes: 1 })
+    expect(await endedBy({ error: new Error(FULL_DISK) }, true)).toEqual({ exit: undefined, probes: 1 })
+    expect(await endedBy({ error: new Error('the boot failed', { cause: Object.assign(new Error('x'), { code: 'EROFS' }) }) }, true)).toEqual({ exit: undefined, probes: 1 })
+    expect(await endedBy({ error: new RuntimeStoreError('RUNTIME_CHANGED', '/h/runtimes/1.0.0', 'app/x.js differs from the signed list', []) }, false)).toEqual({ exit: undefined, probes: 0 })
+  })
+
+  it('records the code, so the start is judged, for a disk the probe write does not confirm, a stray EADDRINUSE, any other failure and none', async () => {
+    expect(await endedBy({ error: Object.assign(new Error('the write failed'), { code: 'ENOSPC' }) }, false)).toEqual({ exit: 1, probes: 1 })
+    expect(await endedBy({ error: Object.assign(new Error(TAKEN_PORT), { code: 'EADDRINUSE' }) }, true)).toEqual({ exit: 1, probes: 0 })
+    expect(await endedBy({ error: new Error('SyntaxError: Unexpected token in plug') }, true)).toEqual({ exit: 1, probes: 0 })
+    expect(await endedBy({ error: undefined }, true)).toEqual({ exit: 1, probes: 0 })
+    expect(await endedBy(undefined, true)).toEqual({ exit: 1, probes: 0 })
+  })
+
+  it('records the code for a refusal of the change\'s own plugin\'s row, as the failure path leaves the change out for it', async () => {
+    await profileWithAppliedChange()
+    const listeners: Array<(code: number) => void> = []
+    let fatal: { readonly error: unknown } | undefined
+    let probes = 0
+    const retry = startRetry({
+      home, profile: PROFILE, env: {}, successor: false, output, logger, onExit: (listener) => { listeners.push(listener) },
+      fatal: () => fatal, diskRefusesNow: () => { probes += 1; return true },
+    })
+    await retry.beforeBoot()
+    const refusal = await retry.checkRows([{ id: 'ENOSPC: no space left on device', name: 'plug/listen EADDRINUSE', disabled: false, state: 'failed' }]).then(() => undefined, (error: unknown) => error)
+    expect(refusal).toBeInstanceOf(CliError)
+    fatal = { error: refusal }
+    listeners[0]!(1)
+    expect({ exit: (await readBootMarker(home, PROFILE))?.exit, probes }).toEqual({ exit: 1, probes: 0 })
+
+    // Carried as a wrapper's cause, or among an aggregate's errors next to a disk's words, it is still the change's.
+    const wrapped = new Error(`the Host did not stop: ${String((refusal as Error).message)}`, { cause: refusal })
+    const aggregate = new AggregateError([Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' }), refusal], 'two failures')
+    for (const error of [wrapped, aggregate]) {
+      expect(noChangeCause(error)).toBeDefined()
+      await writeBootMarker(home, PROFILE, { pid: process.pid, parent: process.ppid }, new Date())
+      fatal = { error }
+      listeners[0]!(1)
+      expect({ exit: (await readBootMarker(home, PROFILE))?.exit, probes }).toEqual({ exit: 1, probes: 0 })
+    }
   })
 })
