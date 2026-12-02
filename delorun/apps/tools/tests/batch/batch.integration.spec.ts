@@ -114,11 +114,11 @@ describe('attribution', () => {
     expect(fake.pushes).toBe(1)
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: good\nchore: the trunk\n')
     const bad = report(sandbox, 'lane/bad.md')
-    expect(bad).toContain('removing this lane alone from the candidate made every failing check pass')
+    expect(bad).toContain('the checks it is faulted for fail on the trunk with this lane alone')
     expect(bad).toContain('AssertionError: expected 1 to be 2')
     expect(bad).toContain('node_modules/.bin/tsx delorun/apps/tools/src/run-checks.ts --only tests:fork --changed --tier merge')
     expect(bad).toContain('node_modules/.bin/vitest run --config delorun/vitest.config.ts delorun/apps/a/tests/a.spec.ts')
-    expect(report(sandbox, 'summary.md')).toContain('- lane/bad: tests:fork (removal-fixes)')
+    expect(report(sandbox, 'summary.md')).toContain('- lane/bad: tests:fork (fails-alone)')
     expect(said.some(line => line.includes('rerunning tests:fork once'))).toBe(true)
   })
 
@@ -175,7 +175,7 @@ describe('attribution', () => {
     const { code } = runIn(sandbox, start(['lane/m', 'lane/n', 'lane/k']), [first, second])
     expect(code).toBe(0)
     expect(report(sandbox, 'lane/m.md')).toContain('fail on the trunk with this lane alone')
-    expect(report(sandbox, 'lane/n.md')).toContain('removing this lane alone')
+    expect(report(sandbox, 'lane/n.md')).toContain('fail on the trunk with this lane alone')
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: k\nchore: the trunk\n')
   })
 
@@ -201,7 +201,7 @@ describe('attribution', () => {
     const { code } = runIn(sandbox, start(['lane/x', 'lane/y']), [why])
     expect(code).toBe(0)
     const state = parseState(report(sandbox, 'state.json'), 'state.json')
-    expect(state.steps['round:0:trial:lane/y']).toEqual({ kind: 'trial', lanes: ['lane/y'], result: 'unbuildable', failing: [] })
+    expect(state.steps['round:0:trial:lane/y for gates:dco']).toEqual({ kind: 'trial', lanes: ['lane/y'], checks: ['gates:dco'], result: 'unbuildable', failing: [], inconclusive: [] })
     expect(report(sandbox, 'lane/y.md')).toContain('removing this lane alone')
     expect(git(sandbox.remote, ['log', '-1', '--format=%s', 'main'])).toBe('fix: x restores the line\n')
   })
@@ -213,10 +213,10 @@ describe('attribution', () => {
     const scan: Rule = { check: 'tests:fork', fails: read => read('tools/canaries.ts') !== undefined, log: ' FAIL  |fork| apps/a/tests/entries.spec.ts > lists every entry\nAssertionError: unexpected entry tools/canaries.ts\n' }
     const { code, fake, said } = runIn(sandbox, start(['lane/app', 'lane/scan']), [passing, scan])
     expect(code).toBe(0)
-    expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:fork (removal-fixes)')
+    expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:fork (fails-alone)')
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: app\nchore: the trunk\n')
-    // The named file made the lane a suspect at once: the trunk itself never had to be tried.
-    expect(said.some(line => line.includes('on the trunk with no lane'))).toBe(false)
+    // The named file made the lane the first guess: it is tried alone, then the candidate without it, and nothing else.
+    expect(said.filter(line => line.includes('on the trunk with'))).toEqual(['delorun batch: tests:fork on the trunk with lane/scan', 'delorun batch: tests:fork on the trunk with lane/app'])
     expect(fake.runs).toContainEqual(['--only', 'tests:fork', '--tier', 'merge', '--no-cache', join(sandbox.root, 'delorun/apps/a/tests/entries.spec.ts')])
   })
 
@@ -230,7 +230,7 @@ describe('attribution', () => {
     const scan: Rule = { check: 'tests:fork', scope: 'delorun/apps/a/', fails: read => read('tools/canaries.ts') !== undefined, log: ' FAIL  |fork| apps/a/tests/entries.spec.ts > lists every entry\nAssertionError: unexpected entry tools/canaries.ts\n' }
     const { code } = runIn(sandbox, start(['lane/app', 'lane/other', 'lane/scan']), [passing, scan])
     expect(code).toBe(0)
-    expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:fork (removal-fixes)')
+    expect(report(sandbox, 'summary.md')).toContain('- lane/scan: tests:fork (fails-alone)')
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: other\nfeat: app\nchore: the trunk\n')
   })
 
@@ -338,7 +338,7 @@ describe('lanes set aside', () => {
     const { code } = runIn(sandbox, start(['lane/base', 'lane/stacked']), [stackedFails])
     expect(code).toBe(0)
     expect(git(sandbox.remote, ['log', '--format=%s', 'main'])).toBe('feat: base\nchore: the trunk\n')
-    expect(report(sandbox, 'lane/stacked.md')).toContain('removing this lane alone')
+    expect(report(sandbox, 'lane/stacked.md')).toContain('fail on the trunk with this lane alone')
     const state = parseState(report(sandbox, 'state.json'), 'state.json')
     const stacked = state.steps['lane:lane/stacked']
     expect(stacked?.kind === 'applied' ? stacked.application.commits.map(commit => commit.applied === null) : []).toEqual([true, false])
@@ -394,7 +394,7 @@ describe('gate failures that stop the batch', () => {
       return status
     } } })
     expect(code).toBe(1)
-    expect(report(sandbox, 'summary.md')).toContain('- lane/one: tests:fork (removal-fixes)')
+    expect(report(sandbox, 'summary.md')).toContain('- lane/one: tests:fork (fails-alone)')
   })
 })
 

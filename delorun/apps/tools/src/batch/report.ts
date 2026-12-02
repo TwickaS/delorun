@@ -69,8 +69,8 @@ function setAsideLine(entry: SetAsideLane): string {
  */
 function faultLine(fault: Fault): string {
   switch (fault.why) {
-    case 'removal-fixes': return 'removing this lane alone from the candidate made every failing check pass'
-    case 'fails-alone': return 'the failing checks fail on the trunk with this lane alone'
+    case 'removal-fixes': return 'removing this lane alone from the candidate made the checks it is faulted for pass'
+    case 'fails-alone': return 'the checks it is faulted for fail on the trunk with this lane alone'
     case 'together': return `these lanes fail together: removing any one of them fixes the failure, and each passes alone on the trunk (${fault.lanes.join(', ')})`
   }
 }
