@@ -4,14 +4,21 @@
  * @module @delorun/plugin-onboarding/client/providers-face
  */
 import type { Context } from '@deepseek-ai/cordis'
-// Type-only: the ctx.remote merge.
-import type {} from '@deepseek-ai/dsh-api-remotes/client'
+// Type-only: the ctx.remote merge, and the settings write op.
+import type { SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
 import { CUSTOM_PROVIDER, DECLARED_NAMESPACE, deriveKeyRef, listingOf, routeIdOf, type DirectoryEntry, type KeyProbe } from './providers.ts'
 import { isLoopbackBaseURL, type LocalServer } from '../wire.ts'
 import type { ProvidersFace } from './types.ts'
 
 /** The route ids and names a found local server is declared under. */
 const LOCAL_ROUTES = { 'ollama': 'Ollama', 'lm-studio': 'LM Studio' } as const
+
+/**
+ * The Authorization header a found local server's route carries while the person has given it no key. pi-ai's
+ * OpenAI-compatible protocol refuses a route with neither a key nor an Authorization header before any request, and a
+ * local server such as Ollama or LM Studio ignores the header. Only loopback routes carry it, so it never leaves the computer.
+ */
+const LOCAL_AUTHORIZATION = 'Bearer local'
 
 /** The wire protocol an endpoint a person declares speaks. */
 const CUSTOM_PROTOCOL = 'openai-completions'
@@ -86,7 +93,7 @@ export function createProvidersFace(ctx: Context): ProvidersFace {
         if (at(namespace?.value, ['providers', server.kind]) !== undefined) return false
         const profile = {
           displayName: LOCAL_ROUTES[server.kind], api: 'openai-completions', baseURL: server.baseURL,
-          models: server.models.map(id => ({ id, name: id })),
+          headers: { Authorization: LOCAL_AUTHORIZATION }, models: server.models.map(id => ({ id, name: id })),
         }
         const written = await ctx.remote.settings.mutate(PI_AI_NAMESPACE, [{ op: 'set' as const, path: ['providers', server.kind], value: profile }], namespace?.revision)
         return written.ok
@@ -129,10 +136,13 @@ export function createProvidersFace(ctx: Context): ProvidersFace {
         // As upstream's provider editor: a catalog route names the conventional reference only once a key is stored.
         const names = entry.settingsNs === PI_AI_NAMESPACE && at(namespace?.base, [...entry.settingsPath, 'apiKeyEnv']) === undefined && at(profile, ['apiKeyEnv']) === undefined
         const fields: Record<string, string> = { ...names ? { apiKeyEnv: ref } : {}, ...baseURL === undefined ? {} : { baseURL } }
-        if (Object.keys(fields).length > 0) {
-          const ops = profile === undefined
-            ? [{ op: 'set' as const, path: [...entry.settingsPath], value: fields }]
-            : Object.entries(fields).map(([field, value]) => ({ op: 'set' as const, path: [...entry.settingsPath, field], value }))
+        const ops: SettingsPathOpView[] = Object.keys(fields).length === 0 ? [] : profile === undefined
+          ? [{ op: 'set', path: [...entry.settingsPath], value: fields }]
+          : Object.entries(fields).map(([field, value]) => ({ op: 'set' as const, path: [...entry.settingsPath, field], value }))
+        // A route's headers are sent after its key's, so a local route's placeholder would replace the key stored now.
+        const authorization = [...entry.settingsPath, 'headers', 'Authorization'] // us-spelling: quoted output (the HTTP header's name)
+        if (entry.settingsNs === PI_AI_NAMESPACE && at(namespace?.value, authorization) === LOCAL_AUTHORIZATION) ops.push({ op: 'unset', path: authorization })
+        if (ops.length > 0) {
           const written = await ctx.remote.settings.mutate(entry.settingsNs, ops, namespace?.revision)
           if (!written.ok) return false
         }
