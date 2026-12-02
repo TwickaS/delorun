@@ -127,7 +127,8 @@ To fix it, either stop the other program, or run `delorun setup profile` (add `-
 <details>
 <summary>Edge cases</summary>
 
-- If the same message appears with the port free, then the process stopped for another reason — read the log the message names, or run `delorun logs home`.
+- If the message appears and the port is free when you check, then the other program let it go since Delorun's own check before it loaded any plugin: start again.
+- If the start stopped without the busy-port line, then the port was free and the process stopped for another reason, even when the log says `EADDRINUSE` for a plugin's own port. Read the log the message names, or run `delorun logs home`.
 - If `delorun doctor` says the port "cannot be bound" with a code other than `EADDRINUSE`, then the system refuses to open that port (the code names why) — choose another port.
 - If you pass `--port` to `delorun doctor`, then it checks that port instead of the profile's.
 

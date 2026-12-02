@@ -19,7 +19,13 @@
  *   keeps while its Host loads ([boot marker](./boot-marker.ts)): `delorun start` in the background after its child
  *   exits, the signed process after the composed tree's `delorun` exits, and otherwise the next start, before its
  *   pre-start steps ({@link leaveOutEndedBoot}). A record whose process exited with a failure leaves the newest change out
- *   when it was decided before that start began to load, and the start then runs as the second start.
+ *   when it was decided before that start began to load, and the start then runs as the second start. A process the
+ *   last-resort handler ends for a cause no change makes, judged as below, records no code, so it is not judged.
+ * - A failure no change causes leaves no change out ({@link noChangeCause}): a disk Delorun writes to is full, over this
+ *   user's quota or read-only, which a write in the home proves from outside the Host ({@link diskRefusesWrite}), or the
+ *   runtime store refused the start. The start fails as before, prints the change it kept with the command that leaves
+ *   it out ({@link keptWords}), and the log says why nothing was left out. A studio port another program holds fails
+ *   the start before its Host loads (the start's own probe), so a taken port reaching here is an ordinary failure.
  * - When the signed installation handed off and the composed tree's `delorun` exited with a failure before its start ran
  *   ([harness start](./harness-start.ts)), the signed process leaves the runtime's newest harness change out, prints the
  *   words that name it and starts once more in the same process with {@link CHANGES_RETRY_ENV} set, through the same
@@ -34,6 +40,12 @@
  */
 import { isChangesError, lastLeftOut, leaveOutNewestChange, readBootRecord, leaveOutNewestHarnessChange, leftOutFact, leftOutWords, newestAppliedHarnessChange, newestLeavableChange, pluginRows, SECOND_FAILURE_LINE, type ChangeEntry, type ChangeId, type LeftOutFact } from '@delorun/changes'
 import type { DelorunLogger } from '@delorun/logs'
+import { randomBytes } from 'node:crypto'
+import { closeSync, openSync, rmSync, writeSync } from 'node:fs'
+import { open, rm, type FileHandle } from 'node:fs/promises'
+import { join } from 'node:path'
+import { runDirectory } from '@delorun/home'
+import { RuntimeStoreError } from '@delorun/runtime-store'
 import type { CommandOutput, CommandResult } from '../command.ts'
 import type { BootedRow } from '../delorun-bundles.ts'
 import { CliError, EXIT } from '../exit.ts'
@@ -74,6 +86,22 @@ export interface StartRetryRequest {
    * Host loads; without it, nothing records one and such a start is not judged.
    */
   readonly onExit?: (listener: (code: number) => void) => void
+  /**
+   * Whether a probe write in the home fails with one of these codes; {@link diskRefusesWrite} by default. A disk cause
+   * leaves no change out only when it does.
+   */
+  readonly diskRefuses?: (codes: ReadonlySet<string>) => Promise<boolean>
+  /**
+   * The failure this process's last-resort handler ends it for, if any (the CLI's `fatalFailure`). When it is one no
+   * change causes ({@link noChangeCause}), judged as {@link StartRetry.afterFailure} judges it, the `exit` listener records
+   * no code, so no judgment of the ended start leaves a change out for it.
+   */
+  readonly fatal?: () => { readonly error: unknown } | undefined
+  /**
+   * Whether a probe write in the home fails with one of these codes now, from inside the `exit` event;
+   * {@link diskRefusesWriteNow} by default.
+   */
+  readonly diskRefusesNow?: (codes: ReadonlySet<string>) => boolean
 }
 
 /**
@@ -137,6 +165,20 @@ function detailOf(error: unknown): string {
 function printed(text: string): string {
   return printableText(text).map(line => `${line}\n`).join('')
 }
+
+/** A failure no change causes, and what proves it from outside the Host. */
+export interface NoChangeCause {
+  /** Why no change caused it, for the log and the words. */
+  readonly why: string
+  /** The codes a probe write in the home must fail with for the cause to hold; absent for one the start's own code raised. */
+  readonly probe?: ReadonlySet<string>
+}
+
+/** The codes of a disk with no room left, by blocks or by this user's quota. */
+const NO_ROOM_CODES: ReadonlySet<string> = new Set(['ENOSPC', 'EDQUOT'])
+
+/** The code of a file system mounted read-only. */
+const READ_ONLY_CODES: ReadonlySet<string> = new Set(['EROFS'])
 
 /**
  * Whether a start that ended while its Host loaded failed, by its exit code. Delorun's own ends record no code
@@ -253,6 +295,147 @@ export async function leaveOutEndedBoot(request: EndedBootRequest): Promise<Chan
 }
 
 /**
+ * The disk failures no change causes, by the code Node gives them and the words it writes for that code, which a failure
+ * upstream reports in its own message carries. A change can write either, so each holds only when a probe write in the
+ * home fails the same way.
+ */
+const DISK_CAUSES: ReadonlyArray<{ readonly code: string, readonly words: RegExp, readonly why: string, readonly probe: ReadonlySet<string> }> = [
+  { code: 'ENOSPC', words: /\bENOSPC\b|no space left on device/u, why: 'a disk Delorun writes to is full', probe: NO_ROOM_CODES },
+  { code: 'EDQUOT', words: /\bEDQUOT\b|disk quota exceeded/u, why: 'this user\'s disk quota is used up', probe: NO_ROOM_CODES },
+  { code: 'EROFS', words: /\bEROFS\b|read-only file system/u, why: 'a disk Delorun writes to is read-only', probe: READ_ONLY_CODES },
+]
+
+/** The runtime store's codes that mean the installed release failed its check. */
+const RELEASE_CHECK_CODES: ReadonlySet<string> = new Set(['RUNTIME_CHANGED', 'INSTALL_VERIFY_FAILED'])
+
+/** How many values {@link noChangeCause} reads at most: the error, its causes and the errors aggregates hold. */
+const CAUSE_READS = 64
+
+/**
+ * The cause no change makes that a failed start names, if any (contract C21, "When a start fails"): a full, over-quota
+ * or read-only disk, which holds only once {@link diskRefusesWrite} agrees, or the runtime store's refusal. The error,
+ * its causes and an aggregate's errors are read, each value once and at most {@link CAUSE_READS} of them, for a Node
+ * `code` and the words Node writes for it, since upstream reports a plugin that did not activate in a message of its
+ * own. A value whose fields throw when read counts as no cause.
+ * @param error - what the start failed with.
+ * @param own - failures a change made, such as a refusal of its own plugin's row: when any value read is one, the whole
+ *   failure is that change's, whatever the others say.
+ * @returns the cause, or undefined when a change may have caused it.
+ */
+export function noChangeCause(error: unknown, own?: WeakSet<object>): NoChangeCause | undefined {
+  const read = new Set<unknown>()
+  const pending: unknown[] = [error]
+  let found: NoChangeCause | undefined
+  while (pending.length > 0 && read.size < CAUSE_READS) {
+    const value = pending.shift()
+    if (read.has(value)) continue
+    read.add(value)
+    if (own !== undefined && typeof value === 'object' && value !== null && own.has(value)) return undefined
+    // Without failures of a change's own to look for, the first cause found decides.
+    if (found !== undefined && own === undefined) return found
+    try {
+      found ??= causeIn(value)
+      if (value instanceof AggregateError) {
+        const errors: unknown[] = value.errors
+        pending.push(...errors.slice(0, CAUSE_READS))
+      }
+      if (value instanceof Error && value.cause !== undefined) pending.push(value.cause)
+    } catch (_unreadable) {
+      // A field whose getter throws is no cause; the start keeps its own words.
+    }
+  }
+  return found
+}
+
+/**
+ * @param value - one value of a failure: the error, a cause or an aggregate's error.
+ * @returns the cause no change makes that it names by itself, if any.
+ * @throws whatever a field's getter throws.
+ */
+function causeIn(value: unknown): NoChangeCause | undefined {
+  if (value instanceof RuntimeStoreError) return { why: RELEASE_CHECK_CODES.has(value.code) ? 'the installed release failed its check' : `the runtime store refused the start: ${value.message}` }
+  const code = typeof value === 'object' && value !== null ? (value as { readonly code?: unknown }).code : undefined
+  const message = value instanceof Error ? value.message : typeof value === 'string' ? value : ''
+  const disk = DISK_CAUSES.find(cause => cause.words.test(message)) ?? DISK_CAUSES.find(cause => cause.code === code)
+  return disk === undefined ? undefined : { why: disk.why, probe: disk.probe }
+}
+
+/** The bytes the probe write holds: more than a record's, so a disk with no block left refuses it. */
+const PROBE_BYTES = 4096
+
+/**
+ * Whether the disk that holds the profile's `run/` folder refuses a small write now: writes, flushes and removes a
+ * probe file, from the process that judges the start, outside anything a change wrote.
+ * @param home - the Delorun home.
+ * @param profile - the CLI profile.
+ * @param codes - the codes that count as refused.
+ * @returns whether the write failed with one of them.
+ */
+export async function diskRefusesWrite(home: string, profile: string, codes: ReadonlySet<string>): Promise<boolean> {
+  const path = join(runDirectory(home, profile), `.write-probe-${randomBytes(6).toString('hex')}`)
+  let handle: FileHandle | undefined
+  try {
+    handle = await open(path, 'wx', 0o600)
+    await handle.write(Buffer.alloc(PROBE_BYTES))
+    await handle.sync()
+    return false
+  } catch (error) {
+    return codes.has((error as NodeJS.ErrnoException).code ?? '')
+  } finally {
+    await handle?.close().catch(() => undefined)
+    await rm(path, { force: true }).catch(() => undefined)
+  }
+}
+
+/**
+ * {@link diskRefusesWrite} without awaiting anything, for a process inside its `exit` event: writes and removes the same
+ * probe file in the profile's `run/` folder, without flushing it. The exit's own record is written there the same way,
+ * so a disk that stalls this probe stalls the exit anyway; a refusal that only a flush would show is missed, and the
+ * start is then judged, as before #266.
+ * @param home - the Delorun home.
+ * @param profile - the CLI profile.
+ * @param codes - the codes that count as refused.
+ * @returns whether the write failed with one of them.
+ */
+export function diskRefusesWriteNow(home: string, profile: string, codes: ReadonlySet<string>): boolean {
+  const path = join(runDirectory(home, profile), `.write-probe-${randomBytes(6).toString('hex')}`)
+  let descriptor: number | undefined
+  try {
+    descriptor = openSync(path, 'wx', 0o600)
+    writeSync(descriptor, Buffer.alloc(PROBE_BYTES))
+    return false
+  } catch (error) {
+    return codes.has((error as NodeJS.ErrnoException).code ?? '')
+  } finally {
+    // The process is ending: a probe file that stays holds no record and nothing reads it, so neither step may throw.
+    try {
+      if (descriptor !== undefined) closeSync(descriptor)
+    } catch (_unclosed) {
+      // The remove below still runs.
+    }
+    try {
+      rmSync(path, { force: true })
+    } catch (_unremoved) {
+      // Left behind, as above.
+    }
+  }
+}
+
+/** How the line of a failed start that kept its newest change begins, which a start in the background reads in the home log. */
+export const KEPT_LINE_START = 'Delorun kept your latest change to '
+
+/**
+ * The line a failed start prints, and writes to the home log, when it kept its newest change because no change causes
+ * the failure.
+ * @param fact - the kept change, named as a left-out one is.
+ * @param why - why no change caused the failure.
+ * @returns the line.
+ */
+export function keptWords(fact: Pick<LeftOutFact, 'id' | 'plugin'>, why: string): string {
+  return `${KEPT_LINE_START}${fact.plugin} (${fact.id}), since ${why}, which no change causes. If the change is the cause, leave it out: delorun changes undo ${fact.id}.`
+}
+
+/**
  * The retry part of one start of the home process. Removes both markers from this process's environment.
  * @param request - the home, the profile, the start's environment, whether it is a successor, the output and the logger.
  * @returns what the start's failure paths call.
@@ -272,6 +455,27 @@ export function startRetry(request: StartRetryRequest): StartRetry {
   const warn = (what: string, error: unknown): void => {
     logger.warn(`${what}: ${detailOf(error)}`)
   }
+  const refuses = request.diskRefuses ?? (async (codes: ReadonlySet<string>) => diskRefusesWrite(home, profile, codes))
+  // A refusal for a row of the change's own plugin is that change's failure, whatever its row ids say.
+  const rowRefusals = new WeakSet<object>()
+  /**
+   * The cause no change makes that a failure names, as both the failure path and the `exit` listener judge it.
+   * @param error - the failure.
+   * @returns the cause, or undefined for a failure a change may cause: one that is or holds, as a cause or among an
+   *   aggregate's errors, a refusal for its own plugin's row.
+   */
+  const causeOf = (error: unknown): NoChangeCause | undefined => noChangeCause(error, rowRefusals)
+  /**
+   * Whether the last-resort handler ends this process for a cause no change makes, judged now as
+   * {@link StartRetry.afterFailure} judges it: a disk cause holds only when a probe write fails the same way.
+   * @returns whether the `exit` listener records no code.
+   */
+  const endedForNoChangeCause = (): boolean => {
+    const fatal = request.fatal?.()
+    const cause = fatal === undefined ? undefined : causeOf(fatal.error)
+    if (cause === undefined) return false
+    return cause.probe === undefined || (request.diskRefusesNow ?? (codes => diskRefusesWriteNow(home, profile, codes)))(cause.probe)
+  }
   return {
     get role() {
       return role
@@ -289,7 +493,7 @@ export function startRetry(request: StartRetryRequest): StartRetry {
         listening = true
         const pid = process.pid
         request.onExit((code) => {
-          if (!ownEnd) recordBootExit(home, profile, pid, code)
+          if (!ownEnd && !endedForNoChangeCause()) recordBootExit(home, profile, pid, code)
         })
       }
       await writeBootMarker(home, profile, { pid: process.pid, parent: process.ppid }, new Date()).catch((error: unknown) => {
@@ -315,10 +519,30 @@ export function startRetry(request: StartRetryRequest): StartRetry {
       if (newest === undefined || newest.kind === 'harness-edit') return
       const plugin = newest.subject.plugin!
       const inactive = pluginRows(plugin, rows).filter(row => !row.disabled && row.state !== 'active')
-      if (inactive.length > 0) throw new CliError(EXIT.failed, `${plugin} did not load: ${inactive.map(row => `row ${row.id} is ${row.state}`).join(', ')}`)
+      if (inactive.length > 0) {
+        const refusal = new CliError(EXIT.failed, `${plugin} did not load: ${inactive.map(row => `row ${row.id} is ${row.state}`).join(', ')}`)
+        rowRefusals.add(refusal)
+        throw refusal
+      }
     },
     async afterFailure(error) {
       if (role !== 'first') return
+      const cause = causeOf(error)
+      if (cause !== undefined && (cause.probe === undefined || await refuses(cause.probe))) {
+        const kept = await newestLeavableChange(ctx, request.runtime).catch((readError: unknown) => {
+          warn('Delorun could not read which change it kept', readError)
+          return undefined
+        })
+        if (kept === undefined) {
+          logger.warn(`Delorun left no change out after the start failed, since no change causes this: ${cause.why}`)
+          return
+        }
+        // In the log too: a start in the background reads it there, since its process has no terminal.
+        const words = keptWords(leftOutFact(kept), cause.why)
+        logger.warn(words)
+        request.output.stderr(printed(words))
+        return
+      }
       const entry = await leaveOutNewestChange(ctx, messageOf(error), request.runtime).catch((leaveError: unknown) => {
         warn('Delorun could not leave the newest change out after the start failed', leaveError)
         return undefined

@@ -36,6 +36,7 @@
  */
 import { spawn } from 'node:child_process'
 import { closeSync, existsSync, fstatSync, openSync, readSync, rmSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -53,7 +54,7 @@ import { CountingChatGate, HomeProcess, HostNotStoppedError, listenProcessSignal
 import { appliedReachConfig, localReach } from './reach/host.ts'
 import { readReachRow } from './reach/row.ts'
 import { REACH_ROW_ID, reachRowsOf, type TailscalePrivateRow } from '@delorun/setup-apply'
-import { resolveSurface, type DelorunLogger } from '@delorun/logs'
+import { parseRecord, resolveSurface, type DelorunLogger } from '@delorun/logs'
 import { afterChangesBoot, changesApprovedContent, recordChangesBoot, repointingBoot } from './changes/start.ts'
 import { updateSource } from './changes/update-baseline.ts'
 import { reloadProfile } from './changes/reload.ts'
@@ -64,7 +65,10 @@ import { provideChangesRestart, restartSupport, type RunningHolder } from './cha
 import { provideUpdateChannel } from './update/channel-service.ts'
 import { providePackLayers } from './pack-layers-service.ts'
 import type { DelorunPackLayers } from '@delorun/plugin-mcp-consent'
-import { endedBootJudge, relaunchForeground, retryDetached, retryEndedHandOff, retryForeground, retryHandOff, startRetry, type DetachedOutcome, type ForegroundRelaunch, type StartRetry } from './changes/retry.ts'
+import { diskRefusesWrite, endedBootJudge, KEPT_LINE_START, relaunchForeground, retryDetached, retryEndedHandOff, retryForeground, retryHandOff, startRetry, type DetachedOutcome, type ForegroundRelaunch, type StartRetry } from './changes/retry.ts'
+import { STUDIO_DEFAULT_PORT } from './doctor/checks.ts'
+import { printableText } from './terminal-text.ts'
+import { profileStudioPort } from './setup/sections.ts'
 import { CliError, EXIT } from './exit.ts'
 import { parseOptions, prepareHome, type CliCommand, type CommandOutput, type CommandResult } from './command.ts'
 import { holderAlive, HomeLayoutError, isFailClosedStub, newStartId, readHomeLock, runDirectory, type HolderProbe } from '@delorun/home'
@@ -100,7 +104,7 @@ import { checkStoredRuntime, fullCheckDaysOf, storeUpdateSupport, successorStart
 import { launcherAnchor } from './update/trusted-root.ts'
 import { loadDelorunEnvironment } from './launch-environment.ts'
 import { attachHomeLogs, registerEnvironment } from './log-secrets.ts'
-import { registerFatalRelease } from './last-resort.ts'
+import { fatalFailure, registerFatalRelease } from './last-resort.ts'
 import { runtimePlatformOf } from './update/channel.ts'
 import { startNoticeLine, watchUpdates, type UpdateWatchOptions } from './update/notice-host.ts'
 import { hostTrustOptions, PROCESS_FETCH, TRUST_STAGES, watchTrust, type TrustWatchOptions } from './verify/trust-host.ts'
@@ -204,6 +208,17 @@ export interface StartDependencies {
   readonly preStartSteps: readonly PreStartStep[]
   /** The second start after a start left a change out ([retry](./changes/retry.ts)); {@link relaunchForeground} in a real start. */
   readonly relaunch: ForegroundRelaunch
+  /**
+   * Whether another program holds a port on the loopback address now; {@link studioPortTaken} in a real start. A fresh
+   * start asks it for the studio's port before its first Host loads, so a taken port fails the start before any change
+   * runs and leaves no change out.
+   */
+  readonly studioPortTaken: (port: number) => Promise<boolean>
+  /**
+   * Whether a probe write in the home fails with one of these codes; {@link diskRefusesWrite} in a real start. A failed
+   * start that names a full, over-quota or read-only disk leaves no change out only when it does.
+   */
+  readonly diskRefuses: (home: string, profile: string, codes: ReadonlySet<string>) => Promise<boolean>
 }
 
 /**
@@ -589,6 +604,8 @@ export function upstreamDependencies(): StartDependencies {
     handover: () => inheritedHandover(),
     opener: computerOpener(process.env),
     relaunch: request => relaunchForeground(request),
+    studioPortTaken,
+    diskRefuses: diskRefusesWrite,
   }
 }
 
@@ -682,10 +699,12 @@ async function startHomeProcess(request: StartRequest, dependencies: StartDepend
   let current: BootedProfile | undefined
   const unregisterRelease = dependencies.fatalRelease(async () => { await current?.dispose() })
   const tracked: StartDependencies = { ...dependencies, runProfile: async options => (current = await dependencies.runProfile(options)) }
-  const retry = startRetry({ home: request.home, profile: request.profile, env: request.env, successor: handover !== undefined, output: request.output, logger: homeLog.logger, onExit: dependencies.onExit, ...runtime.store ? { runtime: runtime.version } : {} })
+  const retry = startRetry({ home: request.home, profile: request.profile, env: request.env, successor: handover !== undefined, output: request.output, logger: homeLog.logger, onExit: dependencies.onExit, fatal: fatalFailure, diskRefuses: codes => dependencies.diskRefuses(request.home, request.profile, codes), ...runtime.store ? { runtime: runtime.version } : {} })
   // An earlier start that ended while its Host loaded is judged before this start's pre-start steps, which then load
   // without the change it left out.
   await retry.afterEndedBoot()
+  // Only a fresh start's first Host checks the studio's port: a restart's or a successor's predecessor may still hold it.
+  let probeStudio = handover === undefined
   const booted: RunningHolder = { current: { kind: 'unknown' }, read: false }
   try {
     const running = handover?.handover.to ?? runtime.version
@@ -698,7 +717,11 @@ async function startHomeProcess(request: StartRequest, dependencies: StartDepend
       startId,
       // A Host booted again after the first, as after a failed switch, finds its active copies pointed at the release
       // that failed; a successor's first boot finds them pointed at its predecessor's.
-      host: repointingBoot({ home: request.home, profile: request.profile, ...updatedFrom === undefined ? {} : { updatedFrom }, write: text => { homeLog.logger.info(text.trimEnd()) } }, handover !== undefined, async (access: Parameters<HomeProcessOptions['host']['boot']>[0], controls: Parameters<HomeProcessOptions['host']['boot']>[1]) => bootProfile(handover === undefined ? startRequest : { ...startRequest, open: false }, tracked, runtime.store ? { version: running, composed: runtime.composed } : undefined, homeLog, retry, { control: controls.restart, running: booted, channel: access })),
+      host: repointingBoot({ home: request.home, profile: request.profile, ...updatedFrom === undefined ? {} : { updatedFrom }, write: text => { homeLog.logger.info(text.trimEnd()) } }, handover !== undefined, async (access: Parameters<HomeProcessOptions['host']['boot']>[0], controls: Parameters<HomeProcessOptions['host']['boot']>[1]) => {
+        const probe = probeStudio
+        probeStudio = false
+        return bootProfile(handover === undefined ? startRequest : { ...startRequest, open: false }, tracked, runtime.store ? { version: running, composed: runtime.composed } : undefined, homeLog, retry, { control: controls.restart, running: booted, channel: access }, probe)
+      }),
       ...runtime.store ? { restart: restartSupport(request.home, running, booted) } : {},
       preStart: () => runPreStartSteps(dependencies.preStartSteps, {
         home: request.home,
@@ -838,6 +861,7 @@ export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' 
  * @param homeLog - the home process's log: its logger, and its redactor with which the Host registers its secrets.
  * @param retry - what leaves the newest change out when the boot fails or the booted Host is refused.
  * @param restart - the home process's restart, and the holder this boot records the composition it runs in.
+ * @param probeStudio - whether to check the studio's port before the Host loads: a fresh start's first boot.
  * @returns the running Host, whose running chats feed the home process's gate and whose health check is C3's.
  * Before the boot it sets {@link DEFAULT_WORKSPACE_ENV} to the studio's first-use workspace folder
  * ([default workspace](./default-workspace.ts)), and {@link NPM_MIRROR_ENV} to the profile's npm mirror setting.
@@ -847,7 +871,7 @@ export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' 
  *   values for secret-role fields its patch files hold are moved into the credentials store ({@link settleSecrets}).
  * @throws {HostNotStoppedError} carrying the refusal when that teardown failed or overran.
  */
-async function bootProfile(request: StartRequest, dependencies: StartDependencies, stored: { readonly version: RuntimeVersion, readonly composed: string | undefined } | undefined, homeLog: HomeLog, retry: StartRetry, restart: { readonly control: RestartControl, readonly running: RunningHolder, readonly channel: UpdateChannelAccess }): Promise<RunningHost> {
+async function bootProfile(request: StartRequest, dependencies: StartDependencies, stored: { readonly version: RuntimeVersion, readonly composed: string | undefined } | undefined, homeLog: HomeLog, retry: StartRetry, restart: { readonly control: RestartControl, readonly running: RunningHolder, readonly channel: UpdateChannelAccess }, probeStudio: boolean): Promise<RunningHost> {
   const logger = homeLog.logger
   // What this process runs, read before its first Host boots: its tree never changes, so a Host it boots again after a
   // failed restart runs the same files. A record that cannot be read leaves it unknown, so every change waits for a restart.
@@ -875,6 +899,13 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
   } catch (error) {
     await removeSandboxOverlay(request.home, request.profile)
     throw error
+  }
+  if (probeStudio) {
+    // Before any change's code runs, so a port the change itself takes later is an ordinary failure.
+    await refuseTakenStudioPort(request, dependencies, logger).catch(async (error: unknown) => {
+      await removeSandboxOverlay(request.home, request.profile)
+      throw error
+    })
   }
   let booted: BootedProfile
   // From here the Host loads; a process that ends before the start judged its boot is judged from outside it.
@@ -1124,7 +1155,8 @@ async function launchDetached(home: string, profile: string, output: CommandOutp
 const FAILURE_LOG_BYTES = 65_536
 
 /**
- * The failed-start report: what happened, a busy port when the log says so, and the commands that show why.
+ * The failed-start report: what happened, a busy studio port when the start's own check found it, the change a start
+ * kept, and the commands that show why.
  * @param profile - the CLI profile.
  * @param what - what happened, as a sentence without a full stop.
  * @param log - the home log's path.
@@ -1133,15 +1165,52 @@ const FAILURE_LOG_BYTES = 65_536
 export function startFailure(profile: string, what: string, log: string): string {
   const flag = profileFlag(profile)
   const tail = homeLogTail(log)
-  const busy = tail.some(line => /EADDRINUSE|address already in use/i.test(line))
+  // Only Delorun's own records count, not the output it captured, which a plugin writes. Only the start's own check names
+  // a taken port: a change's failure can carry `EADDRINUSE` for a port of its own.
+  const own = tail.flatMap(line => parseRecord(line) ?? []).filter(record => record.source === 'delorun').map(record => record.msg)
+  const busy = own.some(message => message.startsWith(STUDIO_PORT_TAKEN))
+  const kept = own.findLast(message => message.startsWith(KEPT_LINE_START))
   const unbuilt = tail.some(line => /(?:ERR_MODULE_NOT_FOUND|Cannot find module)[^]*\/lib\//.test(line))
   return [
     `delorun start: Delorun did not start. ${what}.`,
     ...unbuilt ? ['A built file is missing. In a source checkout, run pnpm run build:artifacts and pnpm --filter @delorun/bundle-local run build, then start again.'] : [],
     ...busy ? [`Another program is using the studio's port. Choose another port with delorun setup profile${flag}, or set the port to 0 in the profile so Delorun picks a free one.`] : [],
+    ...kept === undefined ? [] : printableText(kept),
     `Run delorun logs${flag} to see why, then delorun doctor${flag} to check your setup.`,
     '',
   ].join('\n')
+}
+
+/** The home log's line of a start that found the studio's port taken before its Host loaded, which {@link startFailure} reads. */
+export const STUDIO_PORT_TAKEN = 'Delorun loaded no Host, since another process holds the studio\'s port'
+
+/**
+ * Whether another program holds a port on the loopback address: only a listen that fails with `EADDRINUSE` says so,
+ * as `delorun doctor`'s port check reads it.
+ * @param port - the port, from 1 to 65535.
+ * @returns whether it is taken.
+ */
+export function studioPortTaken(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const server = createServer()
+    server.once('error', (error: NodeJS.ErrnoException) => { resolve(error.code === 'EADDRINUSE') })
+    server.listen({ host: '127.0.0.1', port }, () => { server.close(() => { resolve(false) }) })
+  })
+}
+
+/**
+ * Fail a fresh start before its Host loads when another program holds the studio's port: the port the profile's studio
+ * row sets, or the studio's default; port 0 asks the system for a free one and is not checked.
+ * @param request - the start.
+ * @param dependencies - the port check.
+ * @param logger - the home log, which the background start reads for the cause.
+ * @throws {CliError} naming the port and what to do.
+ */
+async function refuseTakenStudioPort(request: StartRequest, dependencies: StartDependencies, logger: DelorunLogger): Promise<void> {
+  const port = profileStudioPort(profileDirectory(request.home, request.profile), 'delorun start') ?? STUDIO_DEFAULT_PORT
+  if (port === 0 || !await dependencies.studioPortTaken(port)) return
+  logger.error(`${STUDIO_PORT_TAKEN} ${String(port)}`)
+  throw new CliError(EXIT.failed, `delorun: the CLI profile ${request.profile} did not start: the studio's port ${String(port)} is in use by another process, so the studio cannot listen on it. Stop that process, choose another port with delorun setup profile${profileFlag(request.profile)}, or set the port to 0 in the profile so Delorun picks a free one.`)
 }
 
 /**
