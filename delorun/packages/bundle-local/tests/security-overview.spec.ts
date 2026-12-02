@@ -163,6 +163,14 @@ describe('overviewRows', () => {
     expect(rowOf(facts({ bill: start, checks: unavailable }), 'copy')).toMatchObject({ status: 'look', cause: 'copy.not-full', action: { kind: 'check-now' } })
   })
 
+  it('never says the signature was verified when it was not checked', () => {
+    const notRun = bill({ release: { ...bill().release, signature: 'unknown', files: 'unknown', detail: 'delorun verify did not run: the launcher exited with status 2' } })
+    expect(rowOf(facts({ bill: notRun }), 'copy')).toMatchObject({ status: 'look', cause: 'copy.unchecked', action: { kind: 'check-now' } })
+    expect(rowOf(facts({ bill: bill({ release: { ...bill().release, signature: 'unknown' } }) }), 'copy').cause).toBe('copy.unchecked')
+    // A signature that passed with files not all checked still reads as not every file checked.
+    expect(rowOf(facts({ bill: bill({ release: { ...bill().release, files: 'unknown' } }) }), 'copy').cause).toBe('copy.not-full')
+  })
+
   it('asks for a look when only the signature was checked because the release log was not reached', () => {
     expect(rowOf(facts({ bill: bill({ releaseLog: { state: 'unchecked', lastAttempt: null, uncheckedSince: '2026-11-22T00:00:00Z' } }) }), 'copy'))
       .toMatchObject({ status: 'look', cause: 'copy.log' })

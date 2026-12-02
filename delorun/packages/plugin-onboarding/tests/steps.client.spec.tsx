@@ -800,6 +800,14 @@ describe('the ready step', () => {
     expect(screen.getAllByRole('listitem').map(each => each.textContent)).toEqual(['code.1', 'code.2', 'code.3'].map(key => `${en[`starter.${key}.label` as 'starter.code.1.label']}${en[`starter.${key}.prompt` as 'starter.code.1.prompt']}${en.copy}`))
   })
 
+  it('says the keys are being tested while they are, not that none works', async () => {
+    const guide = guideOf({ ...hostFake().host, keyTest: () => new Promise(() => {}) })
+    guide.testKeys()
+    ready(guide)
+    await settle()
+    expect(rows()[0]).toEqual(['Model', en['keyStatus.testing'], undefined])
+  })
+
   it('says what is missing: no working key, no workspace, and leaves phone access out where the home has no reach', async () => {
     const theme = liveForm<ThemeSettings>({ ...THEME, palette: 'grove' })
     ready(guideOf(hostFake({ keys: { providers: [{ provider: 'deepseek-official', name: 'DeepSeek', result: 'rejected' }] } }).host), {

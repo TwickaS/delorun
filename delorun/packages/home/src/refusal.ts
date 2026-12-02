@@ -19,19 +19,28 @@ export interface Refusal {
   readonly remedies: readonly string[]
 }
 
-/** What a describer may name in a remedy. */
+/** What a describer may name in a refusal. */
 export interface RefusalContext {
   /** The CLI profile the program ran for, when the person or the program named one; a remedy's command repeats it. */
   readonly profile?: string
+  /** The Delorun home the program resolved, when it did; a refusal about a write that names no path names its disk. */
+  readonly home?: string
 }
 
 /** A typed error class, as a describer names it. */
 export type ErrorClass<E extends Error> = abstract new (...args: never[]) => E
 
-/** How one typed error class reads as a {@link Refusal}. */
+/** How one typed error class, or the instances of a class it accepts, read as a {@link Refusal}. */
 export interface RefusalDescriber<E extends Error = Error> {
   /** The class it describes; an instance of a subclass matches too. */
   readonly type: ErrorClass<E>
+  /**
+   * Whether it describes this instance of its class; absent, it describes every instance. A describer of a broad class,
+   * such as Node's `Error` by its `errno` code, accepts only what it names, and a program lists it after the others.
+   * @param error - the error.
+   * @returns true when it describes the error.
+   */
+  accepts?(error: E): boolean
   /**
    * The refusal for one error.
    * @param error - the error.
@@ -45,10 +54,11 @@ export interface RefusalDescriber<E extends Error = Error> {
  * A describer, with the error type inferred from the class.
  * @param type - the class it describes.
  * @param describe - the refusal for one error of the class.
+ * @param accepts - which instances of the class it describes, when not all of them.
  * @returns the describer.
  */
-export function refusalDescriber<E extends Error>(type: ErrorClass<E>, describe: (error: E, context: RefusalContext) => Refusal): RefusalDescriber<E> {
-  return { type, describe }
+export function refusalDescriber<E extends Error>(type: ErrorClass<E>, describe: (error: E, context: RefusalContext) => Refusal, accepts?: (error: E) => boolean): RefusalDescriber<E> {
+  return accepts === undefined ? { type, describe } : { type, describe, accepts }
 }
 
 /**
@@ -75,9 +85,10 @@ export interface TextRedactor {
 }
 
 /**
- * The refusal for any value a program caught. The first describer whose class the value is an instance of describes
- * it, so a subclass's describer comes before its base class's. Any other value reads as `Delorun stopped: <message>`,
- * with no stack and no remedy. The refusal holds the error's text as it is; {@link renderRefusal} redacts it.
+ * The refusal for any value a program caught. The first describer whose class the value is an instance of, and that
+ * accepts it, describes it, so a subclass's describer comes before its base class's. Any other value reads as
+ * `Delorun stopped: <message>`, with no stack and no remedy. The refusal holds the error's text as it is;
+ * {@link renderRefusal} redacts it.
  * @param error - the value thrown.
  * @param describers - the describers the program composes.
  * @param context - what a remedy may name.
@@ -85,7 +96,7 @@ export interface TextRedactor {
  */
 export function describeFailure(error: unknown, describers: readonly RefusalDescriber[], context: RefusalContext = {}): Refusal {
   for (const describer of describers) {
-    if (error instanceof describer.type) return describer.describe(error, context)
+    if (error instanceof describer.type && (describer.accepts === undefined || describer.accepts(error))) return describer.describe(error, context)
   }
   return { lead: `Delorun stopped: ${error instanceof Error ? error.message : String(error)}`, remedies: [] }
 }

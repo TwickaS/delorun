@@ -1,1 +1,1 @@
-![DSH badge skill feature preview](preview.svg)
+![Powered-by-DSH badge skill feature preview](preview.svg)

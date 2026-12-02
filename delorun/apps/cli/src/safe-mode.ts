@@ -51,7 +51,9 @@ export function safeModeStart(options: {
   return {
     marker,
     // Every recomposition while this Host runs composes from the same bundles, so an edit or a reload never loads one left out.
-    resolvedProfile: { ...options.resolvedProfile, profile: { ...options.resolvedProfile.profile, layers }, onlyBundles: plan.bundles },
+    // A frozen copy, so nothing changes the list in place by accident. It is not a boundary against a plugin in this
+    // process, which can already rewrite the profile's manifest.
+    resolvedProfile: { ...options.resolvedProfile, profile: { ...options.resolvedProfile.profile, layers }, onlyBundles: Object.freeze([...plan.bundles]) },
     patchFiles,
     skipped: plan.skipped,
     skippedRows: plan.skippedRows,

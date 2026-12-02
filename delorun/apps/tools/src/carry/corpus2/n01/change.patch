@@ -1,0 +1,29 @@
+diff --git a/delorun/packages/plugin-chat-states/src/config.ts b/delorun/packages/plugin-chat-states/src/config.ts
+index 04edee2a45..74c1c8b540 100644
+--- a/delorun/packages/plugin-chat-states/src/config.ts
++++ b/delorun/packages/plugin-chat-states/src/config.ts
+@@ -41,8 +41,8 @@ export interface ChatStatesSettings {
+   refreshSeconds: number
+ }
+ 
+-/** The settings a studio applies before its stored ones arrive: T3 Code's presets, no auto-settle, a read every 30 seconds. */
+-export const DEFAULT_CHAT_STATES_SETTINGS: ChatStatesSettings = { snoozePresets: [...DEFAULT_SNOOZE_PRESETS], autoSettleDays: 0, refreshSeconds: 30 }
++/** The settings a studio applies before its stored ones arrive: T3 Code's presets, no auto-settle, a read every 10 seconds. */
++export const DEFAULT_CHAT_STATES_SETTINGS: ChatStatesSettings = { snoozePresets: [...DEFAULT_SNOOZE_PRESETS], autoSettleDays: 0, refreshSeconds: 10 }
+ 
+ /** The host half's live configuration: one field per setting. */
+ export interface Config {
+diff --git a/delorun/packages/plugin-chat-states/tests/carry-n01.spec.ts b/delorun/packages/plugin-chat-states/tests/carry-n01.spec.ts
+new file mode 100644
+index 0000000000..5f6aee5872
+--- /dev/null
++++ b/delorun/packages/plugin-chat-states/tests/carry-n01.spec.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from 'vitest'
++import { DEFAULT_CHAT_STATES_SETTINGS } from '@delorun/plugin-chat-states'
++
++describe('chat states default refresh', () => {
++  it('reads the states again every 10 seconds by default', () => {
++    expect(DEFAULT_CHAT_STATES_SETTINGS.refreshSeconds).toBe(10)
++  })
++})

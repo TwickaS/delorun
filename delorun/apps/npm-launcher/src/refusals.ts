@@ -7,7 +7,7 @@
  * @module @delorun/npm-launcher/refusals
  */
 import { describeFailure, homeLayoutDescriber, installLastResort, renderRefusal, type FatalProcess, type Refusal, type RefusalDescriber } from '@delorun/home'
-import { installDescriber } from '@delorun/install'
+import { fileSystemDescriber, installDescriber } from '@delorun/install'
 import { Redactor } from '@delorun/logs'
 import { RELEASE_VERIFY_DESCRIBERS } from '@delorun/release-verify/refusal'
 import { runtimeStoreDescriber } from '@delorun/runtime-store'
@@ -35,7 +35,7 @@ export interface LauncherRefusal {
   readonly remedies: readonly string[]
 }
 
-/** What naming a remedy needs. */
+/** What naming a remedy, or the disk of a write that names no path, needs. */
 export interface RemedyContext {
   /** The resolved Delorun home. */
   readonly home: string
@@ -43,8 +43,12 @@ export interface RemedyContext {
   readonly profile: string
 }
 
-/** The describers of every typed error the launcher's packages raise on its path: the home's, the install's, the runtime store's and the release-log check's. */
-export const LAUNCHER_DESCRIBERS: readonly RefusalDescriber[] = [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS]
+/**
+ * The describers of every typed error the launcher's packages raise on its path: the home's, the install's, the runtime
+ * store's and the release-log check's; then, last, a write the file system refused because its disk is full or
+ * read-only, which no typed error carries.
+ */
+export const LAUNCHER_DESCRIBERS: readonly RefusalDescriber[] = [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber]
 
 /** The launcher's redactor: `@delorun/logs`'s listed secret forms, since the launcher registers no secret value. */
 const REDACTOR = new Redactor()
@@ -61,12 +65,26 @@ export function renderLauncherRefusal(refusal: Refusal): string {
 /**
  * The refusal for anything the launcher caught, which is what it prints before it stops.
  * @param error - the value thrown.
- * @param context - the home and profile a remedy's command names.
+ * @param context - the profile a remedy's command names, and the home whose disk a full-disk refusal names.
  * @returns the refusal, its text redacted; an unrecognised failure reads `Delorun stopped: <message>` and offers no remedy.
  */
 export function refusalFor(error: unknown, context: RemedyContext): LauncherRefusal {
-  const refusal = describeFailure(error, LAUNCHER_DESCRIBERS, { profile: context.profile })
+  const refusal = describeFailure(error, LAUNCHER_DESCRIBERS, { profile: context.profile, home: context.home })
   return { text: renderLauncherRefusal(refusal), exit: LAUNCHER_EXIT.failed, remedies: refusal.remedies }
+}
+
+/**
+ * What the launcher's last-resort refusals may name: the home, once the launcher has resolved it
+ * ({@link noteLauncherHome}), so a write that names no path names that home's disk.
+ */
+const lastResortContext: { home?: string } = {}
+
+/**
+ * Give the launcher's last-resort handler the home the launcher resolved.
+ * @param home - the resolved Delorun home.
+ */
+export function noteLauncherHome(home: string): void {
+  lastResortContext.home = home
 }
 
 /** The last remedy of the launcher's fatal report: the launcher keeps no log. */
@@ -84,8 +102,8 @@ export interface LauncherFatalIo {
 
 /**
  * Install `@delorun/home`'s last-resort handler for the launcher's process, once, before its main module loads: a failure
- * the launcher did not catch prints as a redacted refusal with the launcher's describers and exits 1. The runtime the
- * launcher starts is a child process with a handler of its own.
+ * the launcher did not catch prints as a redacted refusal with the launcher's describers and exits 1, naming the home
+ * once the launcher has resolved it. The runtime the launcher starts is a child process with a handler of its own.
  * @param io - the process, standard error and the exit.
  * @returns the uninstaller.
  * @throws {Error} when a handler is already installed on the process.
@@ -95,5 +113,5 @@ export function installLauncherLastResort(io: LauncherFatalIo = {
   stderr: text => void process.stderr.write(text),
   exit: code => process.exit(code),
 }): () => void {
-  return installLastResort({ ...io, describers: LAUNCHER_DESCRIBERS, context: {}, redactor: REDACTOR, record: () => ({ pointer: LAUNCHER_NO_LOG_POINTER }) })
+  return installLastResort({ ...io, describers: LAUNCHER_DESCRIBERS, context: lastResortContext, redactor: REDACTOR, record: () => ({ pointer: LAUNCHER_NO_LOG_POINTER }) })
 }

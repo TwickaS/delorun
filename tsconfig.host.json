@@ -261,6 +261,7 @@
     "apps/web/tests/delorun-security-overview.e2e.ts",
     "apps/web/tests/delorun-create-plugin.e2e.ts",
     "apps/web/tests/delorun-setup-versions.e2e.ts",
+    "apps/web/tests/delorun-restart-continued.e2e.ts",
     "delorun/packages/plugin-permission-defaults/src/store.ts",
     "delorun/packages/bundle-local/src/profile.ts",
     "delorun/packages/bundle-local/src/rows.ts",

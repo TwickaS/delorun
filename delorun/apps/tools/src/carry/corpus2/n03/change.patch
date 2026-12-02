@@ -1,0 +1,28 @@
+diff --git a/delorun/packages/changes/src/work.ts b/delorun/packages/changes/src/work.ts
+index f6dc6b0710..ce5b56e854 100644
+--- a/delorun/packages/changes/src/work.ts
++++ b/delorun/packages/changes/src/work.ts
+@@ -59,7 +59,7 @@ import { removeWorkFailure, writeWorkFailure } from './work-record.ts'
+ export const WORK_SESSION_MAX_MINUTES = 480
+ 
+ /** How many minutes a work session lasts when the person names no length: `delorun changes work` without `--for`, or the studio's route without `minutes`. */
+-export const WORK_SESSION_DEFAULT_MINUTES = 120
++export const WORK_SESSION_DEFAULT_MINUTES = 60
+ 
+ /** How many hexadecimal digits of a content version the person reads. */
+ const SHORT_VERSION_LENGTH = 7
+diff --git a/delorun/packages/changes/tests/carry-n03.spec.ts b/delorun/packages/changes/tests/carry-n03.spec.ts
+new file mode 100644
+index 0000000000..9c234a2d71
+--- /dev/null
++++ b/delorun/packages/changes/tests/carry-n03.spec.ts
+@@ -0,0 +1,9 @@
++import { describe, expect, it } from 'vitest'
++import { WORK_SESSION_DEFAULT_MINUTES, WORK_SESSION_MAX_MINUTES } from '@delorun/changes'
++
++describe('the default work session length', () => {
++  it('is one hour, within the longest a session may last', () => {
++    expect(WORK_SESSION_DEFAULT_MINUTES).toBe(60)
++    expect(WORK_SESSION_DEFAULT_MINUTES).toBeLessThanOrEqual(WORK_SESSION_MAX_MINUTES)
++  })
++})

@@ -12,11 +12,11 @@
   en: 07d8c01bebd561d4
   zh: 22371418688fd26e
 /delorun-bundle-local/contents:
-  en: 8d7ac0218ac61539
-  zh: df1ab2590986f02d
+  en: 286a106c69e49a1e
+  zh: 588cf835bf41f6ba
 /delorun-bundle-local/use-this-bundle:
-  en: 142656c992055a9a
-  zh: 3143de2906f5c64d
+  en: cccaacb96c48947d
+  zh: dd5edd29556c70af
 /delorun-bundle-local/rows:
   en: 612a73fc304ae8a5
   zh: 1da60d32b029fffc
@@ -31,13 +31,16 @@
   zh: ed00eed777592001
 /delorun-bundle-local/the-consent-surfaces:
   en: b8d1d7fe04025588
-  zh: 61df4e9d8eaa4bfb
+  zh: 76b06ae60eab56e5
+/delorun-bundle-local/a-turn-continued-after-a-restart:
+  en: aac421fce1b78bf4
+  zh: e25ff8e74508e313
 /delorun-bundle-local/the-browser-page-routes:
   en: 2b100d2e219b241e
   zh: f34a27fa21aa3f99
 /delorun-bundle-local/tests:
-  en: 2ecc816f99a27361
-  zh: b9888dd826869e49
+  en: b448c4453cf6d413
+  zh: 1d4dd0461b2a03c5
 /delorun-bundle-local/limits:
   en: 9bf3b950ecabab27
   zh: 6f815c74f3d05d46

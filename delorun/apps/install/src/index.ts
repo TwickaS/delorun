@@ -11,6 +11,7 @@ export { Downloader, RELEASE_HOSTS, RELEASE_TIMINGS, type Downloaded, type Downl
 export { InstallError, isInstallError, messageOf, type InstallErrorCode, type InstallLayoutCode } from './errors.ts'
 export { manualSource, newestManifestVersion, type ManualSource } from './manual-source.ts'
 export { installDescriber, installRemedies } from './refusal.ts'
+export { diskOf, fileSystemDescriber, fileSystemRefusal, isFileSystemFailure, READ_ONLY_REMEDY, type Disk, type DiskReader } from './file-system-refusal.ts'
 export { formatDuration, formatSize, formatSpeed, isInstallerProgress, type InstallerProgress, type InstallProgress } from './progress.ts'
 export { createRenderer, InstallRenderer, type Every, type RenderStream, type RendererOptions } from './render.ts'
 export { extractArchive, extractionPath, type ExtractRequest } from './extract.ts'
@@ -47,4 +48,4 @@ export {
   type TimestampRequest,
   type VerifiedChannelRelease,
 } from './verify.ts'
-export { writeFailure, type FailedWrite } from './write-failure.ts'
+export { outOfRoom, OUT_OF_ROOM_BYTES, roomOf, writeFailure, type FailedWrite, type Room } from './write-failure.ts'

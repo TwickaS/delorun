@@ -1,0 +1,33 @@
+diff --git a/packages/experimental/client-ui-forge/src/index.ts b/packages/experimental/client-ui-forge/src/index.ts
+index 3e42c6cfc6..f9e3cb47dc 100644
+--- a/packages/experimental/client-ui-forge/src/index.ts
++++ b/packages/experimental/client-ui-forge/src/index.ts
+@@ -84,7 +84,7 @@ export class ForgePanelController extends TypertRemoteService {
+     maxDiffBytes: z.number().default(8_388_608),
+     maxUntrackedFiles: z.number().default(100),
+     maxCachedDiffBytes: z.number().default(16_777_216),
+-    maxCommits: z.number().default(250),
++    maxCommits: z.number().default(500),
+     testPaths: z.array(z.string()).default([]),
+     interfacePaths: z.array(z.string()).default([]),
+     maxCachedReviewBytes: z.number().default(16_777_216),
+diff --git a/packages/experimental/client-ui-forge/tests/carry-h04.spec.ts b/packages/experimental/client-ui-forge/tests/carry-h04.spec.ts
+new file mode 100644
+index 0000000000..a684c80fb1
+--- /dev/null
++++ b/packages/experimental/client-ui-forge/tests/carry-h04.spec.ts
+@@ -0,0 +1,14 @@
++/** The forge panel loads up to 500 commits of a branch by default. */
++
++import { describe, expect, it } from 'vitest'
++import ForgePanelController from '@deepseek-ai/dsh-experimental-client-ui-forge'
++
++describe('forge panel config', () => {
++  it('defaults maxCommits to 500', () => {
++    expect(ForgePanelController.Config({}).maxCommits).toBe(500)
++  })
++
++  it('keeps an explicit maxCommits', () => {
++    expect(ForgePanelController.Config({ maxCommits: 40 }).maxCommits).toBe(40)
++  })
++})

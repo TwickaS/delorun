@@ -67,6 +67,7 @@ import { NeedsSetup, type NeedsSetupInjected } from './NeedsSetup.tsx'
 import { startBrowsePair } from './browse-pair-api.ts'
 import { documentLanguage, RequirementsStore } from './requirements-store.ts'
 import { en as versionsEn, zh as versionsZh, type VersionsLocaleKey } from './versions-locales.ts'
+import { en as restartContinuedEn, zh as restartContinuedZh, type RestartContinuedLocaleKey } from './restart-continued-locales.ts'
 import { saveBrowserFile } from './save-file.ts'
 import { VersionsSection, type VersionsSectionInjected } from './VersionsSection.tsx'
 import { en as networkEn, zh as networkZh, type NetworkLocaleKey } from './network-locales.ts'
@@ -135,6 +136,8 @@ import { approvalPolicyDefinition, delegatedSessionDefinition, FULL_ACCESS_START
 import { FullAccessStartNotice } from './FullAccessStartNotice.tsx'
 import { AgentLevelsNotice, type AgentLevelsNoticeInjected } from './AgentLevelsNotice.tsx'
 import { agentLevelNoticeDefinition, AGENT_LEVEL_NOTICE_KIND } from './agent-level-notice.ts'
+import { restartContinuedDefinition, RESTART_CONTINUED_KIND } from './restart-continued.ts'
+import { RestartContinuedNotice } from './RestartContinuedNotice.tsx'
 import { PermissionsSection, type PermissionsSectionInjected } from './PermissionsSection.tsx'
 import { DELEGATION_CONSENT_ROW, type DelegationConsentSettings } from '@delorun/plugin-delegation-consent/wire'
 
@@ -166,6 +169,10 @@ export type { NetworkLocaleKey } from './network-locales.ts'
 export type { SetupCommandsLocaleKey } from './setup-commands-locales.ts'
 export { SETUP_COMMANDS, type SetupCommandsSectionInjected, type SetupCommandsSectionProps } from './SetupCommandsSection.tsx'
 export type { VersionsLocaleKey } from './versions-locales.ts'
+export type { RestartContinuedLocaleKey } from './restart-continued-locales.ts'
+export { restartContinuedDefinition, RESTART_CONTINUED_KIND, type RestartContinuedData } from './restart-continued.ts'
+export { RestartContinuedNotice } from './RestartContinuedNotice.tsx'
+export { en as restartContinuedEn, zh as restartContinuedZh } from './restart-continued-locales.ts'
 export type { VersionsSectionInjected, VersionsSectionProps } from './VersionsSection.tsx'
 export { PROFILE_VERSION_ROUTES, type VersionChanges, type VersionEntry, type VersionsAnswer } from './versions-api.ts'
 export type { DelorunVersionRowInjected, DelorunVersionRowProps } from './DelorunVersionRow.tsx'
@@ -228,6 +235,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
     'delorunVersions': VersionsLocaleKey
     /** The "Needs setup" state's copy in Plugins. */
     'delorunRequirements': RequirementsLocaleKey
+    /** The line in a turn that Delorun's restart paused and the new Host continued. */
+    'delorunRestartContinued': RestartContinuedLocaleKey
   }
 }
 
@@ -365,6 +374,9 @@ export const TRUST_BADGE = { id: 'delorun-trust', order: 10 } as const
 
 /** Dictionary namespace of the consent surfaces. */
 export const CONSENTS_NS = 'delorunConsents'
+
+/** Dictionary namespace of the line in a turn that Delorun's restart paused and the new Host continued. */
+export const RESTART_CONTINUED_NS = 'delorunRestartContinued'
 
 /** The `settings.section` id of the Permissions section. */
 export const PERMISSIONS_SECTION_ID = 'delorun-permissions'
@@ -642,6 +654,7 @@ export function apply(ctx: Context): void {
   ctx.slots.inject('settings.section.icon', () => ctx.slots.register({ name: 'settings.section.icon', id: PIN_MODE_SECTION_ID }, PinModeIcon))
   applyNeedsSetup(ctx, browserFetch)
   applyRemoteNotice(ctx)
+  applyRestartContinued(ctx)
   applyTrustBadge(ctx, trustApi(browserFetch), new OverviewStore(browserFetch), studioFetch)
   applyConsents(ctx, studioFetch)
 }
@@ -982,6 +995,22 @@ export function applyPin(ctx: Context, fetch: HostFetch, onComputer = false): Pi
   ctx.on('connection/reset', () => { void pin.refresh() })
   void pin.refresh()
   return pin
+}
+
+/**
+ * Mark a turn Delorun's restart paused and the new Host continued, with one line in the chat between the steps before
+ * and after the restart ({@link restartContinuedDefinition}).
+ * @param ctx - the browser plugin context.
+ */
+export function applyRestartContinued(ctx: Context): void {
+  ctx.effect(() => ctx.locale.register(RESTART_CONTINUED_NS, { en: restartContinuedEn, zh: restartContinuedZh }), 'delorun-restart: continued-turn dictionaries')
+  // A studio without the conversation shows no line.
+  ctx.inject(['uiConversation'], (conversation) => {
+    conversation.effect(() => conversation.uiConversation.events.register(restartContinuedDefinition), 'delorun-restart: continued-turn mark')
+    conversation.effect(() => conversation.slots.inject('conversation.chat.node', () => conversation.slots.register({
+      name: 'conversation.chat.node', key: RESTART_CONTINUED_KIND, locale: RESTART_CONTINUED_NS,
+    }, RestartContinuedNotice)), 'delorun-restart: continued-turn row')
+  })
 }
 
 /**

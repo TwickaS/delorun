@@ -93,10 +93,14 @@ export function readBundlePatches(binName: string, context: ProfileContext, init
  * @param binName Diagnostic prefix for malformed or missing configuration.
  * @param context Data supplied by the profile launcher.
  * @param initialProfile Already loaded startup profile; omitted reads the current files.
+ * @param homePatchPath The home layer's file; omitted, the home's own `cordis.patch.yml`. A caller that checks what a
+ * change would run passes the home patch that change would leave, such as a profile version's copy.
  * @returns Detached ordered patches; this function does not update the Loader.
  */
-export function readProfilePatches(binName: string, context: ProfileContext, initialProfile?: Profile): PatchOptions[] {
-  return composePatches(binName, context, initialProfile, loadOptionalPatches(binName, join(context.home, PROFILE_PATCH_FILENAME)))
+export function readProfilePatches(
+  binName: string, context: ProfileContext, initialProfile?: Profile, homePatchPath = join(context.home, PROFILE_PATCH_FILENAME),
+): PatchOptions[] {
+  return composePatches(binName, context, initialProfile, loadOptionalPatches(binName, homePatchPath))
 }
 
 /** Read the boot's patches, as {@link readProfilePatches} does from a loaded startup profile, and what it read.

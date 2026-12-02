@@ -119,6 +119,8 @@ delorun plugin check ./my-plugin
 
 studio 的“插件”页面安装的是同样的来源；那里的文件夹需要完整路径，因为 studio 无法判断相对路径指的是哪个文件夹。`delorun plugin remove <name>` 卸载插件，“插件”页面则可以关闭和开启插件。请把 git 安装固定在某个 commit，这样以后的推送就无法改变你所运行的代码。
 
+来自私有注册表的插件（用 `--registry=<url>` 指定，或设为 profile 的注册表）与其他插件一样可以安装，但安装检查会警告无法核对它的发布时间：安装检查从它自己的注册表读取发布时间，默认是 npm 的注册表，而那里没有私有注册表中的包。
+
 <a id="builds-pnpm-refuses"></a>
 
 ## pnpm 拒绝的构建

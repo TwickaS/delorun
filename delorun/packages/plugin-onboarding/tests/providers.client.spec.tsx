@@ -351,7 +351,7 @@ describe('local model servers', () => {
       </StepFrame>,
     )
     await flush()
-    return providers
+    return { ...providers, keyTest: host.keyTest }
   }
 
   it('shows the found server with its model count and writes nothing until the person confirms', async () => {
@@ -362,6 +362,26 @@ describe('local model servers', () => {
     await click(screen.getByRole('button', { name: en['local.confirmYes'] }))
     expect(declareLocal).toHaveBeenCalledWith(OLLAMA)
     expect(screen.getByText(en['bundle.added'])).toBeTruthy()
+  })
+
+  it('keeps the added mark while the step shows, and tests the keys again once the step is left, so the Ready step counts the server', async () => {
+    const added = await mountLocal([OLLAMA])
+    const before = added.keyTest.mock.calls.length
+    await click(screen.getByRole('button', { name: 'Add Ollama' }))
+    await click(screen.getByRole('button', { name: en['local.confirmYes'] }))
+    await flush()
+    expect(added.keyTest).toHaveBeenCalledTimes(before)
+    expect(screen.getByText(en['bundle.added'])).toBeTruthy()
+    // Continue, Back, or the dialog closing all leave the step by unmounting it.
+    cleanup()
+    expect(added.keyTest).toHaveBeenCalledTimes(before + 1)
+  })
+
+  it('does not test the keys again on leaving when no server was added', async () => {
+    const plain = await mountLocal([OLLAMA])
+    const before = plain.keyTest.mock.calls.length
+    cleanup()
+    expect(plain.keyTest).toHaveBeenCalledTimes(before)
   })
 
   it('writes nothing when the person declines, and reports a write that failed', async () => {

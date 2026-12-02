@@ -1,0 +1,100 @@
+diff --git a/packages/boot/plugin-manager/src/install-failure.ts b/packages/boot/plugin-manager/src/install-failure.ts
+index 5d2b23ca7c..9a3bf89d42 100644
+--- a/packages/boot/plugin-manager/src/install-failure.ts
++++ b/packages/boot/plugin-manager/src/install-failure.ts
+@@ -20,6 +20,7 @@ export interface InstallFailureFacts {
+ /** Patterns in the order they decide: a specific code before the generic network family. */
+ const LOG_KINDS: readonly [PluginInstallFailureKind, RegExp][] = [
+   ['build-blocked', /ERR_PNPM_IGNORED_BUILDS|Ignored build scripts|ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED/],
++  ['lockfile-conflict', /ERR_PNPM_BROKEN_LOCKFILE|ERR_PNPM_LOCKFILE_MERGE_CONFLICT|^<{7} /m],
+   ['not-found', /ERR_PNPM_FETCH_404|\bE404\b|404 Not Found|Not Found - GET/],
+   ['no-matching-version', /ERR_PNPM_NO_MATCHING_VERSION|\bETARGET\b|No matching version/],
+   ['disk-full', /\bENOSPC\b|no space left on device/i],
+diff --git a/packages/boot/plugin-manager/src/tools.ts b/packages/boot/plugin-manager/src/tools.ts
+index 927f334d43..7bf09827e1 100644
+--- a/packages/boot/plugin-manager/src/tools.ts
++++ b/packages/boot/plugin-manager/src/tools.ts
+@@ -64,6 +64,7 @@ const FAILURE_STEPS: Partial<Record<PluginInstallFailureKind, string>> = {
+   'disk-full': 'Tell the user to free disk space, then retry.',
+   'permission': 'Tell the user DSH cannot write the profile directory; retry after they fix its permissions.',
+   'build-blocked': 'Ask the user whether to allow the install scripts of the packages in pendingBuilds; if they approve, retry with approvedBuilds.',
++  'lockfile-conflict': 'The profile lockfile has a merge conflict; tell the user to merge pnpm-lock.yaml by hand, then retry.',
+ }
+ 
+ /** Why a change waits for a restart, as the model tells the user. */
+diff --git a/packages/boot/plugin-manager/src/types.ts b/packages/boot/plugin-manager/src/types.ts
+index ca826983ec..dced09044e 100644
+--- a/packages/boot/plugin-manager/src/types.ts
++++ b/packages/boot/plugin-manager/src/types.ts
+@@ -214,6 +214,7 @@ export type PluginInstallFailureKind =
+   | 'permission'
+   | 'build-blocked'
+   | 'integrity'
++  | 'lockfile-conflict'
+   | 'unknown'
+ 
+ /** Package operation completion, including Git checks and a retrieval path for unabridged diagnostics. */
+diff --git a/packages/boot/plugin-manager/tests/carry-h15.spec.ts b/packages/boot/plugin-manager/tests/carry-h15.spec.ts
+new file mode 100644
+index 0000000000..08c4aaf46a
+--- /dev/null
++++ b/packages/boot/plugin-manager/tests/carry-h15.spec.ts
+@@ -0,0 +1,46 @@
++/** A plugin install that fails on a lockfile conflict is classified as one and the agent is told to merge it by hand. */
++import { Context } from '@deepseek-ai/cordis'
++import { classifyInstallFailure } from '@deepseek-ai/dsh-plugin-manager'
++import * as tool from '@deepseek-ai/dsh-plugin-manager/tools'
++import { ToolCallId } from '@deepseek-ai/dsh-llm'
++import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
++import SandboxPolicy from '@deepseek-ai/dsh-sandbox-policy'
++import SessionProjections from '@deepseek-ai/dsh-session-projection'
++import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
++import { executeToolFixture } from '@deepseek-ai/dsh-tool-testkit'
++import ToolRuntime from '@deepseek-ai/dsh-tools'
++import { expect, it, onTestFinished, vi } from 'vitest'
++
++it('classifies a conflicted or broken lockfile as its own failure kind', () => {
++  expect(classifyInstallFailure({ log: ' ERR_PNPM_BROKEN_LOCKFILE  The lockfile at "/p/pnpm-lock.yaml" is broken: merge conflict' }))
++    .toBe('lockfile-conflict')
++  expect(classifyInstallFailure({ log: 'lockfileVersion: 9\n<<<<<<< HEAD\n  foo: 1.0.0\n=======\n  foo: 2.0.0\n>>>>>>> main' }))
++    .toBe('lockfile-conflict')
++  expect(classifyInstallFailure({ log: 'ERR_PNPM_FETCH_404  GET https://registry/x: Not Found' })).toBe('not-found')
++  expect(classifyInstallFailure({ log: 'something else went wrong' })).toBe('unknown')
++})
++
++it('tells the agent to have the user merge the lockfile by hand', async () => {
++  const ctx = new Context()
++  onTestFinished(() => ctx.fiber.dispose())
++  const setBundleEnabled = vi.fn(async () => ({
++    changed: false, application: 'failed', error: { code: 'operation-error' }, packageResult: { kind: 'lockfile-conflict' },
++  }))
++  ctx.provide('pluginManager', { setBundleEnabled } as never)
++  await ctx.plugin(SystemPrompt)
++  await ctx.plugin(ToolRuntime)
++  await ctx.plugin(NativeToolExecutor)
++  await ctx.plugin(SessionProjections)
++  await ctx.plugin(SandboxPolicy, { mode: 'danger-full-access' })
++  await ctx.plugin(tool, {})
++  const result = await executeToolFixture(ctx, {
++    name: 'plugin_manager',
++    arguments: { action: 'set_bundle', target: 'bundle', enabled: true },
++    callId: ToolCallId('carry-h15'),
++    signal: new AbortController().signal,
++  })
++  if (typeof result.value !== 'string') throw new Error('Expected a serialized manager result')
++  const { nextStep } = JSON.parse(result.value) as { nextStep?: string }
++  expect(nextStep).toMatch(/lockfile/i)
++  expect(nextStep).toMatch(/merge .*by hand/)
++})
+diff --git a/packages/client/ui-plugin-manager/src/client/PluginManagerPage.tsx b/packages/client/ui-plugin-manager/src/client/PluginManagerPage.tsx
+index a1cc42db90..6b24f91bf5 100644
+--- a/packages/client/ui-plugin-manager/src/client/PluginManagerPage.tsx
++++ b/packages/client/ui-plugin-manager/src/client/PluginManagerPage.tsx
+@@ -985,6 +985,7 @@ const FAILURE_KIND_KEYS = {
+   'permission': 'installFailurePermission',
+   'build-blocked': 'installFailureBuildBlocked',
+   'integrity': 'installFailureIntegrity',
++  'lockfile-conflict': 'installFailureGeneric',
+   'unknown': 'installFailureGeneric',
+ } satisfies Record<PluginInstallFailureKind, PluginManagerLocaleKey>
+ 

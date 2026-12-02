@@ -1,0 +1,78 @@
+diff --git a/packages/subagent/subagent-acp/src/run.ts b/packages/subagent/subagent-acp/src/run.ts
+index 98ae1d4980..8abba920fd 100644
+--- a/packages/subagent/subagent-acp/src/run.ts
++++ b/packages/subagent/subagent-acp/src/run.ts
+@@ -82,7 +82,7 @@ export interface AcpRunSpec {
+ export const DEFAULT_DISPOSE_EOF_GRACE_MS = 6_000
+ 
+ /** Default POSIX grace between SIGTERM and SIGKILL on dispose (the `disposeGraceMs` config). */
+-export const DEFAULT_DISPOSE_GRACE_MS = 3_000
++export const DEFAULT_DISPOSE_GRACE_MS = 10_000
+ 
+ type AcpFailureStage = 'initialize' | 'new-session' | 'prompt' | 'process' | 'teardown'
+ 
+diff --git a/packages/subagent/subagent-claude-code/src/run.ts b/packages/subagent/subagent-claude-code/src/run.ts
+index 41c2ee6509..199994b7d0 100644
+--- a/packages/subagent/subagent-claude-code/src/run.ts
++++ b/packages/subagent/subagent-claude-code/src/run.ts
+@@ -38,7 +38,7 @@ import {
+ } from './process.ts'
+ 
+ /** Default POSIX grace between subprocess termination tiers. */
+-export const DEFAULT_DISPOSE_GRACE_MS = 3_000
++export const DEFAULT_DISPOSE_GRACE_MS = 10_000
+ 
+ /** Claude Code permission modes that cannot wait for a human response. */
+ export const CLAUDE_CODE_PERMISSION_MODES = [
+diff --git a/packages/subagent/subagent-codex/src/run.ts b/packages/subagent/subagent-codex/src/run.ts
+index 47c5189be3..a972938f7d 100644
+--- a/packages/subagent/subagent-codex/src/run.ts
++++ b/packages/subagent/subagent-codex/src/run.ts
+@@ -33,7 +33,7 @@ import {
+ } from './wire.ts'
+ 
+ /** Default POSIX grace between subprocess termination tiers. */
+-export const DEFAULT_DISPOSE_GRACE_MS = 3_000
++export const DEFAULT_DISPOSE_GRACE_MS = 10_000
+ 
+ interface CodexPackageManifest {
+   readonly bin: {
+diff --git a/packages/subagent/subagent-codex/tests/carry-n19.spec.ts b/packages/subagent/subagent-codex/tests/carry-n19.spec.ts
+new file mode 100644
+index 0000000000..7fc9522c57
+--- /dev/null
++++ b/packages/subagent/subagent-codex/tests/carry-n19.spec.ts
+@@ -0,0 +1,20 @@
++import { describe, expect, it } from 'vitest'
++import * as ClaudeCode from '@deepseek-ai/dsh-subagent-claude-code'
++import * as Codex from '@deepseek-ai/dsh-subagent-codex'
++import * as Acp from '@deepseek-ai/dsh-subagent-acp'
++import * as DshSdk from '@deepseek-ai/dsh-subagent-dsh-sdk'
++
++describe('subagent dispose grace', () => {
++  it('gives each provider ten seconds by default', () => {
++    expect([
++      ClaudeCode.Config({}).disposeGraceMs,
++      Codex.Config({}).disposeGraceMs,
++      Acp.Config({ command: 'agent' }).disposeGraceMs,
++      DshSdk.Config({ dshHome: '/home/test' }).disposeGraceMs,
++    ]).toEqual([10_000, 10_000, 10_000, 10_000])
++  })
++
++  it('keeps an explicit grace', () => {
++    expect(Codex.Config({ disposeGraceMs: 1_500 }).disposeGraceMs).toBe(1_500)
++  })
++})
+diff --git a/packages/subagent/subagent-dsh-sdk/src/run.ts b/packages/subagent/subagent-dsh-sdk/src/run.ts
+index b2a6d35a84..933aea85be 100644
+--- a/packages/subagent/subagent-dsh-sdk/src/run.ts
++++ b/packages/subagent/subagent-dsh-sdk/src/run.ts
+@@ -73,7 +73,7 @@ export interface SdkRunSpec {
+ export const DEFAULT_DISPOSE_EOF_GRACE_MS = 6_000
+ 
+ /** Default POSIX grace between SIGTERM and SIGKILL on dispose (the `disposeGraceMs` config). */
+-export const DEFAULT_DISPOSE_GRACE_MS = 3_000
++export const DEFAULT_DISPOSE_GRACE_MS = 10_000
+ 
+ /** Default bound on the protocol `shutdown` exchange during dispose. */
+ export const DEFAULT_SHUTDOWN_TIMEOUT_MS = 1_000

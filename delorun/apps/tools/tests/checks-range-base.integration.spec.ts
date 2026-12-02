@@ -4,7 +4,7 @@
  * `origin/main` names when it starts.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -79,6 +79,52 @@ describe('DELORUN_RANGE_BASE', () => {
       const run = runner(['--plan'], undefined, own.env)
       expect(run.status).toBe(0)
       expect(run.stdout).toContain(`dco.ts --base ${own.originMain}`)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('measures a branch push from the origin/main it read at the start, though a fetch moves origin/main before the plan', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'delorun-range-trunk-'))
+    try {
+      const own = ownGitDir(dir)
+      // Variables a git hook exports would point the runner at another repository, so the spec passes none of them on.
+      const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_') && name !== 'DELORUN_RANGE_BASE' && name !== 'DELORUN_FULL_GATE'))
+      const gitEnv = { ...clean, ...own.env }
+      const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, env: gitEnv, encoding: 'utf8', timeout: 60_000 }).trim()
+      const parent = execFileSync('git', ['rev-parse', 'HEAD^'], { cwd: REPO, env: gitEnv, encoding: 'utf8', timeout: 60_000 }).trim()
+      // A stand-in git that answers as git does and, right after the run first resolves origin/main, moves it to HEAD's
+      // parent, as another worktree's fetch would. Measured from the moved ref, the push would start at HEAD's parent,
+      // so the spec needs a HEAD with a parent (the workflows fetch full history). It also names this checkout as the
+      // clone's main worktree, so the shared checkout guard reads this checkout and not whichever one owns the clone.
+      const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8', timeout: 10_000 }).trim()
+      const bin = join(dir, 'bin')
+      mkdirSync(bin)
+      writeFileSync(join(bin, 'git'), [
+        '#!/bin/sh',
+        'if [ "$*" = "worktree list --porcelain" ]; then',
+        `  printf 'worktree %s\\n' "${REPO}"`,
+        '  exit 0',
+        'fi',
+        `"${realGit}" "$@"`,
+        'status=$?',
+        `if [ "$*" = "rev-parse --verify -q origin/main^{commit}" ] && [ ! -e "${join(dir, 'moved')}" ]; then`,
+        `  : > "${join(dir, 'moved')}"`,
+        `  "${realGit}" update-ref refs/remotes/origin/main ${parent}`,
+        'fi',
+        'exit $status',
+        '',
+      ].join('\n'), { mode: 0o755 })
+      const run = spawnSync('node_modules/.bin/tsx', ['delorun/apps/tools/src/run-checks.ts', '--pre-push', '--plan', '--only', 'gates:dco,gates:commits'], {
+        cwd: REPO,
+        encoding: 'utf8',
+        timeout: 120_000,
+        input: `refs/heads/feature ${head} refs/heads/feature ${'0'.repeat(40)}\n`,
+        env: { ...clean, ...own.env, PATH: `${bin}:${process.env['PATH'] ?? ''}` },
+      })
+      expect(run.status, run.stderr).toBe(0)
+      expect(existsSync(join(dir, 'moved')), 'the stand-in moved origin/main').toBe(true)
+      expect(run.stdout).toContain(`what changed since ${head.slice(0, 10)} for this push`)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

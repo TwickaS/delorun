@@ -364,6 +364,8 @@ export interface CutOutcome {
 export interface VerifiedChannel {
   /** The release the stable timestamp names. */
   readonly release: string
+  /** The commit its verified manifest signs as `source.commit`. */
+  readonly commit: string
   /** The timestamp's version. */
   readonly timestampVersion: number
   /** The notes file's bytes when the manifest names notes. */
@@ -411,7 +413,7 @@ export function verifyChannel(channel: string, version: string, now: number, cha
   }
   const others = readdirSync(directory).filter(name => name.startsWith('v') && name !== `v${version}`).map(name => name.slice(1)).sort()
   for (const other of others) verifySignedManifest(root.metadata, readFileSync(join(directory, `v${other}`, `delorun-${other}.manifest.json`)))
-  return { release: pointer.release, timestampVersion: timestamp.version, notes, others, packs: verifyChannelPacks(root.metadata, join(directory, `v${version}`), version, manifestBytes) }
+  return { release: pointer.release, commit: manifest.source.commit, timestampVersion: timestamp.version, notes, others, packs: verifyChannelPacks(root.metadata, join(directory, `v${version}`), version, manifestBytes) }
 }
 
 /**

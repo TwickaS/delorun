@@ -1,0 +1,56 @@
+diff --git a/packages/boot/app-boot/src/index.ts b/packages/boot/app-boot/src/index.ts
+index a50286d75b..1d63c294a9 100644
+--- a/packages/boot/app-boot/src/index.ts
++++ b/packages/boot/app-boot/src/index.ts
+@@ -12,6 +12,7 @@ import type { Stats } from 'node:fs'
+ import { inspect, parseEnv } from 'node:util'
+ import { captureStartupComposition, type StartupCompositionDiagnostic } from './startup-diagnostics.ts'
+ export type { StartupCompositionDiagnostic, StartupPluginState, StartupServiceState } from './startup-diagnostics.ts'
++import { homedir } from 'node:os'
+ import { basename, dirname, isAbsolute, resolve } from 'node:path'
+ import * as yaml from 'js-yaml'
+ import { Context, type Fiber, type FiberState } from '@deepseek-ai/cordis'
+@@ -97,7 +98,7 @@ export { ResolutionRestartRequired } from './profile-resolution/resolver.ts'
+ /**
+  * Resolve the config to boot. Replay swaps a `cordis.yml` basename for
+  * `cordis.snapshot.yml` in the same directory; every other mode keeps the path.
+- * @param configPath - the requested config path (absolute, or relative to `cwd`).
++ * @param configPath - the requested config path (absolute, relative to `cwd`, or `~/...` under the home directory).
+  * @param snapshotMode - the bin's `$DSH_SNAPSHOT` value; only `'replay'` swaps the
+  *   basename.
+  * @param cwd - the base a relative `configPath` resolves against.
+@@ -106,7 +107,8 @@ export { ResolutionRestartRequired } from './profile-resolution/resolver.ts'
+ export function resolveConfigPath(
+   configPath: string, snapshotMode: string | undefined, cwd: string = process.cwd(),
+ ): string {
+-  const absolute = resolve(cwd, configPath)
++  const expanded = configPath === '~' || configPath.startsWith('~/') ? homedir() + configPath.slice(1) : configPath
++  const absolute = resolve(cwd, expanded)
+   if (snapshotMode !== 'replay') return absolute
+   const dir = dirname(absolute)
+   const replayName = basename(absolute).replace(/cordis\.ya?ml$/, 'cordis.snapshot.yml')
+diff --git a/packages/boot/app-boot/tests/carry-h08.spec.ts b/packages/boot/app-boot/tests/carry-h08.spec.ts
+new file mode 100644
+index 0000000000..33a375c0bb
+--- /dev/null
++++ b/packages/boot/app-boot/tests/carry-h08.spec.ts
+@@ -0,0 +1,19 @@
++/** The cordis.yml path may be given as `~/...`, meaning the home directory. */
++import { homedir } from 'node:os'
++import { join } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { resolveConfigPath } from '@deepseek-ai/dsh-app-boot'
++
++describe('resolveConfigPath', () => {
++  it('expands a leading ~/ to the home directory', () => {
++    expect(resolveConfigPath('~/dsh/cordis.yml', undefined, '/work')).toBe(join(homedir(), 'dsh/cordis.yml'))
++  })
++
++  it('expands ~/ before the replay swap', () => {
++    expect(resolveConfigPath('~/dsh/cordis.yml', 'replay', '/work')).toBe(join(homedir(), 'dsh/cordis.snapshot.yml'))
++  })
++
++  it('still resolves a relative path against cwd', () => {
++    expect(resolveConfigPath('conf/cordis.yml', undefined, '/work')).toBe('/work/conf/cordis.yml')
++  })
++})

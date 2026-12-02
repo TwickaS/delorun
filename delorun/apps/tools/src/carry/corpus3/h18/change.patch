@@ -1,0 +1,71 @@
+diff --git a/packages/sandbox/sandbox-local/src/index.ts b/packages/sandbox/sandbox-local/src/index.ts
+index 2e30e6ffde..3a280f6f5c 100644
+--- a/packages/sandbox/sandbox-local/src/index.ts
++++ b/packages/sandbox/sandbox-local/src/index.ts
+@@ -78,14 +78,15 @@ export function pathAliasCoverage(path: string): AliasCoverage {
+  * @param step - the preparation step, as the message names it.
+  * @param error - the step's own failure, typically a `Win32Error` or Node errno error.
+  * @param cleanupFailures - rollback failures that followed it.
+- * @returns the coded preparation failure.
++ * @returns the coded preparation failure: `SANDBOX_PREPARATION_CLEANUP_FAILED` when the cleanup failed too, so the
++ *   person knows host state may be left behind.
+  */
+-function aclPreparationFailure(step: string, error: unknown, cleanupFailures: readonly unknown[] = []): SandboxPreparationError {
++export function aclPreparationFailure(step: string, error: unknown, cleanupFailures: readonly unknown[] = []): SandboxPreparationError {
+   const failed = cleanupFailures.length === 0 ? `${step} failed` : `${step} failed and its cleanup also failed`
+   return new SandboxPreparationError(
+     `sandbox-local: windows-acl ${failed}: ${String(error)}. The command did not run; `
+     + 'check that the current user can change permissions on the workspace and temp directories, or run with danger-full-access.',
+-    'SANDBOX_PREPARATION_FAILED',
++    cleanupFailures.length === 0 ? 'SANDBOX_PREPARATION_FAILED' : 'SANDBOX_PREPARATION_CLEANUP_FAILED',
+     { cause: cleanupFailures.length === 0 ? error : new AggregateError([error, ...cleanupFailures], `sandbox-local windows-acl ${failed}`) },
+   )
+ }
+diff --git a/packages/sandbox/sandbox-local/tests/carry-h18.spec.ts b/packages/sandbox/sandbox-local/tests/carry-h18.spec.ts
+new file mode 100644
+index 0000000000..9b7c387b35
+--- /dev/null
++++ b/packages/sandbox/sandbox-local/tests/carry-h18.spec.ts
+@@ -0,0 +1,21 @@
++/** A Windows ACL preparation failure whose cleanup also failed has its own error code. */
++import { describe, expect, it } from 'vitest'
++import { SANDBOX_PREPARATION_ERROR_CODES, SandboxPreparationError } from '@deepseek-ai/dsh-sandbox'
++import { aclPreparationFailure } from '@deepseek-ai/dsh-sandbox-local/src/index.ts'
++
++describe('windows-acl preparation failures', () => {
++  it('lists the cleanup code', () => {
++    expect(SANDBOX_PREPARATION_ERROR_CODES).toContain('SANDBOX_PREPARATION_CLEANUP_FAILED')
++  })
++
++  it('codes a failure whose cleanup failed as SANDBOX_PREPARATION_CLEANUP_FAILED', () => {
++    const failure = aclPreparationFailure('workspace grant', new Error('denied'), [new Error('rollback denied')])
++    expect(failure).toBeInstanceOf(SandboxPreparationError)
++    expect(failure.code).toBe('SANDBOX_PREPARATION_CLEANUP_FAILED')
++    expect(failure.cause).toBeInstanceOf(AggregateError)
++  })
++
++  it('keeps SANDBOX_PREPARATION_FAILED when the cleanup succeeded', () => {
++    expect(aclPreparationFailure('workspace grant', new Error('denied')).code).toBe('SANDBOX_PREPARATION_FAILED')
++  })
++})
+diff --git a/packages/sandbox/sandbox/src/index.ts b/packages/sandbox/sandbox/src/index.ts
+index 8a8ba0ab50..532cfd6815 100644
+--- a/packages/sandbox/sandbox/src/index.ts
++++ b/packages/sandbox/sandbox/src/index.ts
+@@ -223,10 +223,15 @@ export class SandboxUnsupportedPolicyError extends HarnessError {
+  * Every {@link SandboxPreparationError} code:
+  * - `SANDBOX_PREPARATION_FAILED` — the provider could not set up host state the confined process needs, such as a
+  *   Windows ACL grant or a private temp directory; `cause` holds the platform failure.
++ * - `SANDBOX_PREPARATION_CLEANUP_FAILED` — a preparation step failed and rolling it back failed too, so host state
++ *   such as a Windows ACL grant may be left behind; `cause` is an `AggregateError` of the step's and the cleanup's
++ *   failures.
+  * - `SANDBOX_INVALID_TEMP_ROOT` — the host temp root lies inside the workspace, so a private temp directory would
+  *   inherit the workspace grant; move the temp root or the workspace.
+  */
+-export const SANDBOX_PREPARATION_ERROR_CODES = ['SANDBOX_PREPARATION_FAILED', 'SANDBOX_INVALID_TEMP_ROOT'] as const
++export const SANDBOX_PREPARATION_ERROR_CODES = [
++  'SANDBOX_PREPARATION_FAILED', 'SANDBOX_PREPARATION_CLEANUP_FAILED', 'SANDBOX_INVALID_TEMP_ROOT',
++] as const
+ 
+ /** One code from {@link SANDBOX_PREPARATION_ERROR_CODES}. */
+ export type SandboxPreparationErrorCode = typeof SANDBOX_PREPARATION_ERROR_CODES[number]

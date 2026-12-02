@@ -14,7 +14,7 @@ import { contentId } from '../src/checks/cache.ts'
 import { selectedChecks, type Planned } from '../src/checks/plan.ts'
 import { runPlan } from '../src/checks/run.ts'
 import { runRangeBase } from '../src/checks/gates/index.ts'
-import { commitOf, prePushBase, treeMissReporter } from '../src/run-checks.ts'
+import { changedRange, commitOf, prePushBase, treeMissReporter } from '../src/run-checks.ts'
 import { findTreePass, readTreePass, recordTreePass, treeOfRef, treePassEnabled, treePassPath, treeRecordsDir, treeState, type RunFacts, type TreePassWrite } from '../src/checks/tree-pass.ts'
 
 const temporary: string[] = []
@@ -411,6 +411,46 @@ describe('the tree pass record', () => {
   })
 })
 
+describe('the base a run measures from, read once', () => {
+  it('measures a branch push from the trunk commit the run read when it started, not from a fetch that moved origin/main', () => {
+    const root = makeRepo()
+    const base = headOf(root)
+    git(root, ['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(root, 'src', 'a.txt'), 'first\n')
+    git(root, ['commit', '-q', '-am', 'first'])
+    const first = headOf(root)
+    writeFileSync(join(root, 'src', 'a.txt'), 'second\n')
+    git(root, ['commit', '-q', '-am', 'second'])
+    const head = headOf(root)
+    const trunkAtStart = commitOf(root, 'origin/main')!
+    // Another worktree's fetch, while this run waits for slots: the branch's first commit has landed.
+    git(root, ['update-ref', 'refs/remotes/origin/main', first])
+    const input = `refs/heads/feature ${head} refs/heads/feature ${'0'.repeat(40)}\n`
+    expect(prePushBase(root, input, 'main', false, trunkAtStart)).toBe(base)
+    expect(prePushBase(root, input, 'main', false, 'origin/main')).toBe(first)
+  })
+
+  it('names the merge base it measured the changed paths from, whose tree the record keeps, not the tip of the base', () => {
+    const root = makeRepo()
+    const base = headOf(root)
+    git(root, ['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(root, 'src', 'a.txt'), 'feature\n')
+    git(root, ['commit', '-q', '-am', 'feature'])
+    git(root, ['checkout', '-q', 'main'])
+    writeFileSync(join(root, 'src', 'b.txt'), 'main\n')
+    git(root, ['add', '-A'])
+    git(root, ['commit', '-q', '-m', 'main moved on'])
+    git(root, ['checkout', '-q', 'feature'])
+    writeFileSync(join(root, 'src', 'new.txt'), 'untracked\n')
+    const range = changedRange(root, 'main')
+    expect(range).toEqual({ base: 'main', from: base, tree: treeOfRef(root, base), paths: ['src/a.txt', 'src/new.txt'] })
+    // Another worktree moves main while the run waits; the record still names the tree the paths were measured from.
+    git(root, ['update-ref', 'refs/heads/main', headOf(root)])
+    expect(range.tree).toBe(treeOfRef(root, base))
+    expect(range.tree).not.toBe(treeOfRef(root, 'main'))
+  })
+})
+
 describe('the main fast-forward after a branch push', () => {
   it('is covered by the record a branch push left for the same tree, measured from the merge base with origin/main', async () => {
     const root = makeRepo()
@@ -423,14 +463,14 @@ describe('the main fast-forward after a branch push', () => {
     git(root, ['commit', '-q', '-am', 'second'])
     const head = headOf(root)
     // The branch was pushed once at `previousTip`; the gate measures from the main merge base, not that tip.
-    expect(prePushBase(root, `refs/heads/feature ${head} refs/heads/feature ${previousTip}\n`, 'main', false)).toBe(base)
+    expect(prePushBase(root, `refs/heads/feature ${head} refs/heads/feature ${previousTip}\n`, 'main', false, 'origin/main')).toBe(base)
     const plan = [check('a', PASS), check('boundary', PASS, { history: true })]
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
 
     git(root, ['checkout', '-q', 'main'])
     git(root, ['merge', '-q', '--ff-only', 'feature'])
-    expect(prePushBase(root, `refs/heads/main ${head} refs/heads/main ${base}\n`, 'main', false)).toBe(base)
+    expect(prePushBase(root, `refs/heads/main ${head} refs/heads/main ${base}\n`, 'main', false, 'origin/main')).toBe(base)
     expect(lookup(root, plan, facts)).toMatchObject({ hit: true })
     expect(lookup(root, [...plan, check('extra', PASS)], facts)).toEqual({ hit: false, reason: 'the record has no extra' })
   })

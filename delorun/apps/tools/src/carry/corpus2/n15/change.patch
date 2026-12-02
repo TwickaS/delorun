@@ -1,0 +1,69 @@
+diff --git a/packages/lsp/tool-lsp/src/render.ts b/packages/lsp/tool-lsp/src/render.ts
+index 59fd8b273b..66606bb780 100644
+--- a/packages/lsp/tool-lsp/src/render.ts
++++ b/packages/lsp/tool-lsp/src/render.ts
+@@ -1,6 +1,6 @@
+ /**
+  * Pure formatting and coordinate conversion for the `lsp` tool: one-based↔zero-based UTF-16 cursor
+- * conversion, workspace-grouped location rendering with `file:`-URI resolution, complete-result
++ * conversion, location rendering with `file:`-URI resolution, complete-result
+  * capping, and UI presentation. No I/O — a UI may call the presenter on live streaming and on
+  * replay, so it depends only on the tool arguments.
+  * @module @deepseek-ai/dsh-tool-lsp/render
+@@ -74,8 +74,8 @@ function oneBased(value: number, name: string): number {
+ }
+ 
+ /**
+- * Render a locations result grouped by file, converting each zero-based location back to a one-based
+- * `path:line:character` entry. A `file:` URI inside the workspace becomes a workspace-relative path;
++ * Render a locations result in the order the server returned it, converting each zero-based location back to a
++ * one-based `path:line:character` entry. A `file:` URI inside the workspace becomes a workspace-relative path;
+  * outside it, a URI-derived absolute path; a non-`file:` URI is kept verbatim. Applies `maxLocations` and
+  * appends an omission marker when it truncates by count, then applies the complete result cap.
+  * @param locations - the seam's locations (possibly empty).
+@@ -93,17 +93,12 @@ export function formatLocations(
+   if (locations.length === 0) return boundResult('No results.', maxResultChars, 'locations')
+   const shown = locations.slice(0, maxLocations)
+   const omitted = locations.length - shown.length
+-  const grouped = new Map<string, string[]>()
+-  for (const location of shown) {
++  const lines = shown.map((location) => {
+     const path = renderUri(location.uri, workspaceUri)
+     const line = location.range.start.line + 1
+     const character = location.range.start.character + 1
+-    const entries = grouped.get(path) ?? []
+-    entries.push(`${path}:${line}:${character}`)
+-    grouped.set(path, entries)
+-  }
+-  const lines: string[] = []
+-  for (const entries of grouped.values()) lines.push(...entries)
++    return `${path}:${line}:${character}`
++  })
+   if (omitted > 0) {
+     lines.push(`… ${omitted} more location${omitted === 1 ? '' : 's'} omitted (limit ${maxLocations}).`)
+   }
+diff --git a/packages/lsp/tool-lsp/tests/carry-n15.spec.ts b/packages/lsp/tool-lsp/tests/carry-n15.spec.ts
+new file mode 100644
+index 0000000000..90fc9106bc
+--- /dev/null
++++ b/packages/lsp/tool-lsp/tests/carry-n15.spec.ts
+@@ -0,0 +1,19 @@
++import { describe, expect, it } from 'vitest'
++import { pathToFileURL } from 'node:url'
++import { resolve } from 'node:path'
++import { DEFAULT_MAX_RESULT_CHARS, formatLocations } from '@deepseek-ai/dsh-tool-lsp'
++import type { LspLocation } from '@deepseek-ai/dsh-lsp'
++
++const WS = resolve('/home/u/proj')
++const WS_URI = pathToFileURL(WS).href
++
++function loc(file: string, line: number): LspLocation {
++  return { uri: pathToFileURL(resolve(WS, file)).href, range: { start: { line, character: 0 }, end: { line, character: 1 } } }
++}
++
++describe('formatLocations order', () => {
++  it('lists locations in the order the server returned them, even when files interleave', () => {
++    const text = formatLocations([loc('a.ts', 0), loc('b.ts', 4), loc('a.ts', 9)], WS_URI, 100, DEFAULT_MAX_RESULT_CHARS)
++    expect(text.split('\n')).toEqual(['a.ts:1:1', 'b.ts:5:1', 'a.ts:10:1'])
++  })
++})

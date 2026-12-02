@@ -5,14 +5,23 @@
  * launcher did not catch reported the same way.
  */
 import { EventEmitter } from 'node:events'
-import { describe, expect, it, vi } from 'vitest'
+import { statfsSync, type StatsFs } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HomeLayoutError, homeLayoutDescriber } from '@delorun/home'
-import { InstallError, installDescriber, installRemedies, type InstallErrorCode } from '@delorun/install'
+import { fileSystemDescriber, InstallError, installDescriber, installRemedies, type InstallErrorCode } from '@delorun/install'
 import { ReleaseLogRefusalError } from '@delorun/release-verify/errors'
 import { LogUnreachableError } from '@delorun/release-verify/online'
 import { RELEASE_VERIFY_DESCRIBERS } from '@delorun/release-verify/refusal'
 import { RuntimeStoreError, runtimeStoreDescriber, type RuntimeRemedy } from '@delorun/runtime-store'
-import { installLauncherLastResort, LAUNCHER_DESCRIBERS, LAUNCHER_EXIT, LAUNCHER_NO_LOG_POINTER, refusalFor } from '../src/refusals.ts'
+import { installLauncherLastResort, LAUNCHER_DESCRIBERS, LAUNCHER_EXIT, LAUNCHER_NO_LOG_POINTER, noteLauncherHome, refusalFor } from '../src/refusals.ts'
+
+// The full-disk refusal reads the room left on a disk; its specs answer for the disk instead of reading this machine's.
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>()
+  return { ...actual, statfsSync: vi.fn(actual.statfsSync) }
+})
 
 const CONTEXT = { home: '/home/.delorun', profile: 'work' }
 
@@ -94,9 +103,50 @@ describe('a refused home or release-log check', () => {
   })
 })
 
+describe('a full disk', () => {
+  // The launcher's first write on a full disk is its release-log record, a write to an open file: Node names no path.
+  const home = join(tmpdir(), 'delorun-launcher-full-disk', '.delorun')
+  const write = Object.assign(new Error('ENOSPC: no space left on device, write'), { errno: -28, code: 'ENOSPC', syscall: 'write' })
+  const full: StatsFs = { type: 0, bsize: 4096, blocks: 1_000_000, bfree: 0, bavail: 0, files: 100_000, ffree: 1000 }
+
+  afterEach(() => {
+    vi.mocked(statfsSync).mockRestore()
+  })
+
+  it('names the home\'s disk, the room left on it and what to do, for a write that names no path (#270)', () => {
+    vi.mocked(statfsSync).mockReturnValue(full)
+    const refusal = refusalFor(write, { home, profile: 'work' })
+    expect(refusal.text).toBe([
+      `Delorun stopped because there is no room left to write to ${home}.`,
+      `Why: NO_SPACE: the disk that holds ${home} is full: less than 1 kB was free when a file there could not be written (ENOSPC: no space left on device, write)`,
+      'What you can do:',
+      ...installRemedies('NO_SPACE').map(remedy => `  ${remedy}`),
+      '',
+    ].join('\n'))
+    expect(refusal).toMatchObject({ exit: LAUNCHER_EXIT.failed, remedies: installRemedies('NO_SPACE') })
+  })
+
+  it('names the home the launcher resolved in a failure it did not catch', () => {
+    vi.mocked(statfsSync).mockReturnValue(full)
+    const emitter = new EventEmitter()
+    const output: string[] = []
+    const uninstall = installLauncherLastResort({ process: emitter, stderr: text => { output.push(text) }, exit: () => {} })
+    try {
+      noteLauncherHome(home)
+      emitter.emit('uncaughtException', write)
+    } finally {
+      uninstall()
+    }
+    expect(output.join('').split('\n').slice(0, 2)).toEqual([
+      `Delorun stopped because there is no room left to write to ${home}.`,
+      `Why: NO_SPACE: the disk that holds ${home} is full: less than 1 kB was free when a file there could not be written (ENOSPC: no space left on device, write)`,
+    ])
+  })
+})
+
 describe('the launcher\'s describers', () => {
   it('are the packages\' own, the ones delorun composes too', () => {
-    expect(LAUNCHER_DESCRIBERS).toEqual([homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS])
+    expect(LAUNCHER_DESCRIBERS).toEqual([homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber])
   })
 })
 

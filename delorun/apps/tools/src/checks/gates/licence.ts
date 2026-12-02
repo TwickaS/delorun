@@ -4,8 +4,9 @@
  * - Delorun's own: every package manifest under `delorun/` declares `"license": "MIT"`, and the repository's root
  *   `LICENSE` is the MIT licence text.
  * - The dependencies of every pnpm root: the root workspace and the separate installs of the documentation site, the
- *   product website and the release channel's deploy tooling ({@link LOCKFILE_ROOTS}). Every package in each root's
- *   `pnpm-lock.yaml` declares a licence on the allowed list in `licence.allowlist.json`, or is listed there by name and
+ *   product website and the release channel's deploy tooling ({@link LOCKFILE_ROOTS}, kept in `lockfile-roots.ts`,
+ *   which the worktree setup also reads to install them). Every package in each root's `pnpm-lock.yaml` declares a
+ *   licence on the allowed list in `licence.allowlist.json`, or is listed there by name and
  *   version, with the licence it declares and a reason. Exceptions and records are keyed by name and version, so one
  *   entry covers a package in every root, and an entry is stale only when no root needs it.
  *   The licence is read from the installed manifest. A platform-only package (a build that declares an operating
@@ -36,6 +37,7 @@ import { pathToFileURL } from 'node:url'
 import yaml from 'js-yaml'
 import { z } from 'zod'
 import { git, repositoryRoot } from '../../git.ts'
+import { LOCKFILE_ROOTS } from './lockfile-roots.ts'
 
 /** The licence every Delorun package and the root `LICENSE` must carry. */
 const LICENCE = 'MIT'
@@ -53,11 +55,7 @@ export const ALLOWLIST_PATH = 'delorun/apps/tools/src/checks/gates/licence.allow
 /** The lockfile's name in each pnpm root. */
 const LOCKFILE = 'pnpm-lock.yaml'
 
-/**
- * The repository's pnpm roots, each with its own lockfile, relative to the repository root: the root workspace, and
- * the installs `pnpm-workspace.yaml` keeps out of it.
- */
-export const LOCKFILE_ROOTS = ['.', 'delorun/apps/docs', 'delorun/apps/website', 'delorun/apps/release-channel/deploy'] as const
+export { LOCKFILE_ROOTS }
 
 /** What a package declares when its manifest names no licence at all. */
 export const NO_LICENCE = 'none'
@@ -305,13 +303,23 @@ export function platformOnlyPackages(lock: z.infer<typeof lockfile>): Set<string
 interface StoreContents {
   /** The declared licence of each installed package, keyed by `name@version`. */
   readonly licences: Map<string, string>
-  /** One line per `name@version` installed twice with different licences, or manifest without a name and version. */
+  /** One line per `name@version` installed twice with different licences, and per store entry, link or package directory the store leaves unread. */
   readonly problems: string[]
 }
 
+/** The folder pnpm keeps inside its virtual store for hoisted links; it is not a store entry. */
+const HOISTED_LINKS = 'node_modules'
+
+/** The folder of executable links pnpm writes beside packages; it holds no package. */
+const BIN_LINKS = '.bin'
+
 /**
- * Read every package manifest in pnpm's virtual store. Each store entry holds its own package as a directory and its
- * dependencies as links, so only directories count.
+ * Read every package manifest in pnpm's virtual store. Each store entry is a directory holding its own package as a
+ * directory and its dependencies as links to other entries, so links are not read; the hoisting folder holds links
+ * only, and any directory in it is read as a package too. Anything that would leave an installed package unread is a
+ * problem instead: a store entry or scope folder that is a link, an entry with no package directory of its own, and a
+ * package directory without a manifest. A link in place of an entry's own package beside another real package
+ * directory looks like a dependency link, so only an entry with no real package directory at all shows it.
  * @param store - the virtual store directory.
  * @returns the licences and the problems.
  */
@@ -320,7 +328,10 @@ function readStore(store: string): StoreContents {
   const problems: string[] = []
   const read = (dir: string): void => {
     const path = join(dir, 'package.json')
-    if (!existsSync(path)) return
+    if (!existsSync(path)) {
+      problems.push(`${dir}: a package directory in pnpm's store without a package.json, so its licence cannot be judged`)
+      return
+    }
     const manifest = installedManifest.safeParse(JSON.parse(readFileSync(path, 'utf8')))
     if (!manifest.success) {
       problems.push(`${path}: an installed manifest without a name and version, so its licence cannot be judged`)
@@ -334,13 +345,32 @@ function readStore(store: string): StoreContents {
   }
   const realDirectories = (dir: string): string[] =>
     readdirSync(dir).map(name => join(dir, name)).filter(path => lstatSync(path).isDirectory())
-  for (const entry of existsSync(store) ? realDirectories(store) : []) {
-    const modules = join(entry, 'node_modules')
-    if (!existsSync(modules)) continue
-    for (const dir of realDirectories(modules)) {
-      if (dir.slice(modules.length + 1).startsWith('@')) realDirectories(dir).forEach(read)
-      else read(dir)
+  // The package directories in a node_modules folder; pnpm always writes a scope folder as a directory.
+  const packageDirectories = (modules: string): string[] => {
+    if (!existsSync(modules)) return []
+    return readdirSync(modules).filter(name => name !== BIN_LINKS).flatMap((name) => {
+      const path = join(modules, name)
+      const kind = lstatSync(path)
+      if (!name.startsWith('@')) return kind.isDirectory() ? [path] : []
+      if (kind.isSymbolicLink()) problems.push(`${path}: a link where pnpm's store holds a scope folder, so the packages behind it are not judged`)
+      return kind.isDirectory() ? realDirectories(path) : []
+    })
+  }
+  for (const name of existsSync(store) ? readdirSync(store) : []) {
+    const entry = join(store, name)
+    if (name === HOISTED_LINKS) {
+      packageDirectories(entry).forEach(read)
+      continue
     }
+    const kind = lstatSync(entry)
+    if (kind.isSymbolicLink()) {
+      problems.push(`${entry}: a link where pnpm's store holds a directory, so the packages behind it are not judged`)
+      continue
+    }
+    if (!kind.isDirectory()) continue
+    const own = packageDirectories(join(entry, 'node_modules'))
+    if (own.length === 0) problems.push(`${entry}: a store entry with no package directory of its own, only links, so its package is not judged`)
+    own.forEach(read)
   }
   return { licences, problems }
 }
@@ -380,8 +410,8 @@ interface RootState {
   readonly leftBehind: number
   /** The store's record of the install (`lock.yaml` in the virtual store), relative to the repository root, when it is missing or unreadable. */
   readonly missingRecord?: string
-  /** What makes the root's virtual store ambiguous: a package installed twice with different licences, or a manifest without a name and version. */
-  readonly storeProblems: readonly string[]
+  /** What leaves the root's licences ambiguous: two lockfile entries naming one id, a package installed twice with different licences, or anything in the store the gate cannot read. */
+  readonly problems: readonly string[]
 }
 
 /** What the dependency check reads from a repository: the policy and each pnpm root. */
@@ -413,9 +443,20 @@ function readRootState(root: string, dir: string): RootState | string {
   const lock = lockfile.parse(yaml.load(readFileSync(join(root, lockPath), 'utf8')))
   const platformOnly = platformOnlyPackages(lock)
   const locked = new Map<string, { platformOnly: boolean }>()
+  const lockedBy = new Map<string, string>()
+  const problems: string[] = []
   for (const [key, entry] of Object.entries(lock.packages ?? {})) {
     const { name, version } = lockfilePackage(key, entry?.version)
-    locked.set(`${name}@${version}`, { platformOnly: platformOnly.has(key.replace(/\(.*$/, '')) })
+    const id = `${name}@${version}`
+    const bare = key.replace(/\(.*$/, '')
+    const earlier = lockedBy.get(id)
+    // A tarball entry's recorded version could name a registry package's id, and the two would share one judgement.
+    if (earlier !== undefined && earlier !== bare) {
+      const [tarball, other] = earlier === id ? [bare, earlier] : [earlier, bare]
+      problems.push(`${lockPath}: ${tarball} records version ${version}, so it and ${other} both name ${id}, and their licences cannot be told apart`)
+    }
+    lockedBy.set(id, earlier ?? bare)
+    locked.set(id, { platformOnly: (locked.get(id)?.platformOnly ?? false) || platformOnly.has(bare) })
   }
   const modules = modulesState.parse(yaml.load(readFileSync(modulesFile, 'utf8')))
   const skipped = new Set((modules.skipped ?? []).map(id => id.replace(/\(.*$/, '')))
@@ -425,13 +466,13 @@ function readRootState(root: string, dir: string): RootState | string {
   // `pnpm prune` removes it; its record of the install lists only what the install reaches, so the rest is skipped.
   const recordPath = join(storeDir, CURRENT_LOCKFILE)
   const record = existsSync(join(root, recordPath)) ? lockfile.safeParse(yaml.load(readFileSync(join(root, recordPath), 'utf8'))) : undefined
-  if (record?.success !== true) return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, leftBehind: 0, missingRecord: recordPath, storeProblems: store.problems }
+  if (record?.success !== true) return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, leftBehind: 0, missingRecord: recordPath, problems: [...problems, ...store.problems] }
   const reached = new Set(Object.entries(record.data.packages ?? {}).map(([key, entry]) => {
     const { name, version } = lockfilePackage(key, entry?.version)
     return `${name}@${version}`
   }))
   const installed = new Map([...store.licences].filter(([id]) => reached.has(id) || locked.has(id)))
-  return { dir, lockfile: lockPath, locked, skipped, installed, leftBehind: store.licences.size - installed.size, storeProblems: store.problems }
+  return { dir, lockfile: lockPath, locked, skipped, installed, leftBehind: store.licences.size - installed.size, problems: [...problems, ...store.problems] }
 }
 
 /**
@@ -504,7 +545,7 @@ export function dependencyLicenceErrors(root: string, dirs: readonly string[] = 
   const installedAnywhere = (id: string): string | undefined => state.roots.map(each => each.installed.get(id)).find(licence => licence !== undefined)
   const lockedAnywhere = new Set<string>()
   for (const each of state.roots) {
-    for (const problem of each.storeProblems) errors.add(problem)
+    for (const problem of each.problems) errors.add(problem)
     const modules = `${each.dir === '.' ? '' : `${each.dir}/`}node_modules`
     if (each.leftBehind > 0) note(`${modules}: skipped ${String(each.leftBehind)} package(s) pnpm left in its store that the install no longer reaches`)
     const unmapped = [...each.installed.keys()].filter(id => !each.locked.has(id))
