@@ -4,12 +4,13 @@
  * that never reaches `delorun`'s entry point.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { UpdatePendingError } from '@delorun/bundle-local/update-gate'
 import { describeFailure, homeLayoutDescriber, type Refusal } from '@delorun/home'
-import { installDescriber } from '@delorun/install'
+import { fileSystemDescriber, installDescriber, installRemedies } from '@delorun/install'
 import { ProfileSafetyError, type ProfileSafetyRemedy } from '@delorun/profile-safety'
 import { ReachError } from '@delorun/reach'
 import { LogVerificationError } from '@delorun/release-formats/log/bundle'
@@ -19,15 +20,21 @@ import { RELEASE_VERIFY_DESCRIBERS } from '@delorun/release-verify/refusal'
 import { runtimeStoreDescriber } from '@delorun/runtime-store'
 import { TrashError } from '@delorun/trash'
 import { DataSafetyError, UpdateReportError, type DataSafetyErrorCode } from '@delorun/update'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CliError, EXIT } from '../src/exit.ts'
 import { DataInUseError } from '../src/home-exclusion.ts'
-import { CLI_DESCRIBERS, cliRefusal, namedProfile } from '../src/refusals.ts'
+import { CLI_DESCRIBERS, cliRefusal, namedProfile, refusalContext } from '../src/refusals.ts'
 import { SetupCancelled } from '../src/setup/prompts.ts'
 import { BundleReadError } from '../src/update/bundle-layers.ts'
 import { DelorunVersionError } from '../src/version.ts'
 
 /** The fork's root: `delorun/`. */
+// `homedir` passes through, except where a test makes it throw as it does for a user with no home folder.
+vi.mock('node:os', async (original) => {
+  const os = await original<typeof import('node:os')>()
+  return { ...os, homedir: vi.fn(os.homedir) }
+})
+
 const FORK = fileURLToPath(new URL('../../../', import.meta.url))
 
 const PLUGIN = 'raised inside a plugin of the home process and reported to the studio or the model, never to delorun'
@@ -288,7 +295,8 @@ describe('the gate\'s enumeration of exported error classes', () => {
 
 describe('the error classes the fork exports', () => {
   const classes = forkErrorClasses()
-  const described = new Set(CLI_DESCRIBERS.map(describer => describer.type.name))
+  // The file system's describer reads Node's own `Error` by its code; it is no class of the fork's.
+  const described = new Set(CLI_DESCRIBERS.filter(describer => describer !== fileSystemDescriber).map(describer => describer.type.name))
 
   it('finds the fork\'s error classes, each under one name', () => {
     expect(classes.length).toBeGreaterThan(40)
@@ -309,7 +317,11 @@ describe('the error classes the fork exports', () => {
   })
 
   it('include every describer the npm launcher composes, so both programs print the same refusal', () => {
-    for (const describer of [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS]) expect(CLI_DESCRIBERS).toContain(describer)
+    for (const describer of [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber]) expect(CLI_DESCRIBERS).toContain(describer)
+  })
+
+  it('end with the file system\'s describer, so a typed error is never read by its code', () => {
+    expect(CLI_DESCRIBERS.at(-1)).toBe(fileSystemDescriber)
   })
 })
 
@@ -324,6 +336,44 @@ function refusalOf(error: unknown, profile?: string): Refusal {
 }
 
 describe('a delorun refusal', () => {
+  it('names the full disk a write met and the remedy the launcher gives, not the raw error (#270)', () => {
+    const full = Object.assign(new Error('ENOSPC: no space left on device, open \'/h/.delorun/logs/x\''), { code: 'ENOSPC', syscall: 'open', path: '/h/.delorun/logs/x' })
+    expect(refusalOf(full)).toMatchObject({ lead: 'Delorun stopped because there is no room left to write to /h/.delorun/logs.', remedies: installRemedies('NO_SPACE') })
+  })
+
+  describe('for a write that names no path', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs()
+    })
+
+    it('names the home the command resolved, as the launcher does (#270)', () => {
+      // On the same disk as the temporary folder, so the home is the folder named whatever room the disk has.
+      const home = join(tmpdir(), 'delorun-cli-full-disk', '.delorun')
+      expect(refusalContext(['start', '--profile', 'work'], { DELORUN_HOME: home })).toEqual({ profile: 'work', home })
+      expect(refusalContext([], { DELORUN_HOME: '~/elsewhere' })).toEqual({ home: join(homedir(), 'elsewhere') })
+      expect(refusalContext([], {})).toEqual({ home: join(homedir(), '.delorun') })
+      expect(refusalContext([], { DELORUN_HOME: 'relative' })).toEqual({})
+      vi.stubEnv('DELORUN_HOME', home)
+      const write = Object.assign(new Error('ENOSPC: no space left on device, write'), { errno: -28, code: 'ENOSPC', syscall: 'write' })
+      const [lead, why] = cliRefusal(write, []).text.split('\n')
+      expect(lead).toBe(`Delorun stopped because there is no room left to write to ${home}.`)
+      expect(why).toMatch(/^Why: NO_SPACE: the disk that holds .+(is full|refused a file there as full|has no free file entries left)/u)
+    })
+
+    it('names no home, and does not throw, when HOME is unset and this user has no home folder', () => {
+      const real = vi.mocked(homedir).getMockImplementation()!
+      vi.mocked(homedir).mockImplementation(() => { throw Object.assign(new Error('ENOENT: no such file or directory, uv_os_homedir'), { code: 'ENOENT', syscall: 'uv_os_homedir' }) })
+      try {
+        expect(refusalContext(['start'], {})).toEqual({})
+        vi.stubEnv('DELORUN_HOME', '')
+        const write = Object.assign(new Error('ENOSPC: no space left on device, write'), { errno: -28, code: 'ENOSPC', syscall: 'write' })
+        expect(cliRefusal(write, []).text.split('\n')[0]).toBe('Delorun stopped because there is no room left on a disk it writes to.')
+      } finally {
+        vi.mocked(homedir).mockImplementation(real)
+      }
+    })
+  })
+
   it('prints a CliError as it is and exits with its code', () => {
     expect(cliRefusal(new CliError(EXIT.usage, 'delorun: unknown command "x"'), [])).toEqual({ text: 'delorun: unknown command "x"\n', exit: EXIT.usage })
     expect(cliRefusal(new SetupCancelled(), [])).toEqual({ text: 'Setup cancelled. Nothing was saved. Run delorun to start again.\n', exit: EXIT.interrupted })

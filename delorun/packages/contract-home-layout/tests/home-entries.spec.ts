@@ -50,6 +50,7 @@ const REVIEWED: Readonly<Record<string, string>> = {
   'packages/update/src/data-copy.ts: entry': 'entries of data-copies/ and data-set-aside/, which listKeptData reads',
   'packages/update/src/data-copy.ts: directory': 'sessions/ and storages/ (SESSION_DATA_DIRECTORIES), and data-copies/ and data-set-aside/ where kept data is listed',
   'packages/update/src/data-copy.ts: path': 'data-copies/<version> or data-set-aside/<name>, a kept-data path that listKeptData gave',
+  'apps/npm-launcher/src/doctor.ts: folder.name': 'the kept folders the launcher doctor measures and only reads (KEPT_FOLDERS): runtimes/, staging/, packs/, data-copies/, data-set-aside/, trash/ and archive/ (DELORUN_HOME_ENTRIES), and logs/, the home log directory of C20',
   'packages/update/src/data-copy.ts: step.directory': 'sessions/ and storages/, the directories a restore step names',
 }
 

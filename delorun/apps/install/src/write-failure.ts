@@ -7,15 +7,16 @@
  *
  * @module @delorun/install/write-failure
  */
+import type { StatsFs } from 'node:fs'
 import { statfs } from 'node:fs/promises'
 import { InstallError, messageOf } from './errors.ts'
 import { formatSize } from './transfer.ts'
 
 /** The `errno` code of a file system with no room left. */
-const NO_ROOM = 'ENOSPC'
+export const NO_ROOM = 'ENOSPC'
 
 /** The `errno` code of a user whose disk quota is used up. */
-const QUOTA_USED = 'EDQUOT'
+export const QUOTA_USED = 'EDQUOT'
 
 /** The `errno` codes of a folder this user may not write, or a file system mounted read-only. */
 const NOT_WRITABLE_ERRORS: ReadonlySet<string> = new Set(['EACCES', 'EPERM', 'EROFS'])
@@ -35,11 +36,23 @@ export interface FailedWrite {
 }
 
 /** What the file system says about the room left on a folder's disk. */
-interface Room {
+export interface Room {
   /** The bytes free to this user. */
   readonly bytes: number
-  /** The file entries (inodes) free. */
-  readonly files: number
+  /**
+   * The file entries (inodes) free, or undefined when the file system keeps no count of them: btrfs, vfat and exFAT,
+   * tmpfs mounted with `nr_inodes=0` and several network mounts report a total of 0 and none free.
+   */
+  readonly files: number | undefined
+}
+
+/**
+ * The room `statfs` reports.
+ * @param stats - what `statfs` returned.
+ * @returns the room; the file entries free only when the file system reports a total of them.
+ */
+export function roomOf(stats: Pick<StatsFs, 'bavail' | 'bsize' | 'files' | 'ffree'>): Room {
+  return { bytes: stats.bavail * stats.bsize, files: stats.files > 0 ? stats.ffree : undefined }
 }
 
 /**
@@ -49,8 +62,7 @@ interface Room {
  */
 async function roomOn(folder: string): Promise<Room | undefined> {
   try {
-    const stats = await statfs(folder)
-    return { bytes: stats.bavail * stats.bsize, files: stats.ffree }
+    return roomOf(await statfs(folder))
   } catch {
     return undefined
   }
@@ -66,20 +78,38 @@ function sizeText(bytes: number): string {
 }
 
 /**
+ * Below this many free bytes a disk counts as out of room for a write whose size is unknown. Most writes no step
+ * measures are records and logs of a few kilobytes, but a copy that failed may have given its room back before the
+ * room is read, so a disk with this much free that refused a write is not said to be full, nor said not to be.
+ */
+export const OUT_OF_ROOM_BYTES = 100_000_000
+
+/**
+ * @param room - the room left on a disk.
+ * @returns whether it is out of room for a write whose size is unknown: no free file entries where the file system
+ *   counts them, or fewer free bytes than {@link OUT_OF_ROOM_BYTES}.
+ */
+export function outOfRoom(room: Room): boolean {
+  return room.files === 0 || room.bytes < OUT_OF_ROOM_BYTES
+}
+
+/**
  * Why a write found no room, from the `errno` code and the room left.
  * @param write - the write.
  * @param code - `ENOSPC` or `EDQUOT`.
  * @param room - the room left, when the file system says.
  * @returns the sentence that opens the detail.
  */
-function noRoomReason(write: FailedWrite, code: string, room: Room | undefined): string {
+export function noRoomReason(write: FailedWrite, code: string, room: Room | undefined): string {
   const needs = write.needs === undefined ? '' : `${write.step} needs ${sizeText(write.needs)} there, and `
   if (code === QUOTA_USED) return `this user's disk quota for ${write.folder} is used up: ${needs}the quota refused ${write.path}`
   if (room === undefined) return `the disk that holds ${write.folder} is full: ${needs}the file system did not say how much was free when ${write.path} could not be written`
   if (room.files === 0) return `the disk that holds ${write.folder} has no free file entries left, though ${sizeText(room.bytes)} is free: ${write.path} could not be created`
-  // A disk that reports more free bytes than the step needs refused for another limit, such as a quota the file
-  // system enforces as ENOSPC, so the figure is not offered as the cause.
+  // A disk that reports more free bytes than the step needs refused for another limit, such as a quota the file system
+  // enforces as ENOSPC, so the figure is not offered as the cause. With the size unknown, room left now does not prove
+  // that: a copy that failed may have given its room back, so both causes are named.
   if (write.needs !== undefined && room.bytes >= write.needs) return `the disk that holds ${write.folder} refused ${write.path} as full, though ${sizeText(room.bytes)} is free and ${write.step} needs ${sizeText(write.needs)}: a quota or another limit of the file system is used up`
+  if (write.needs === undefined && !outOfRoom(room)) return `the disk that holds ${write.folder} refused ${write.path} as full, though ${sizeText(room.bytes)} is free now: the file may need more room than that, or a quota or another limit applies`
   return `the disk that holds ${write.folder} is full: ${needs}${sizeText(room.bytes)} was free when ${write.path} could not be written`
 }
 

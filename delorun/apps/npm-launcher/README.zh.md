@@ -42,6 +42,13 @@ description: "npm 作为 delorun 提供的 Delorun 启动器：它通过 @deloru
 
 ## 启动流程
 
+<a id="before-the-doctor"></a>在运行 `delorun doctor` 之前，启动器先离线运行它自己的 doctor（[`src/doctor.ts`](src/doctor.ts)），并赶在它第一次写入之前，这样磁盘已满时 doctor 不会卡在启动器自己的记录上。它目前只有一条规则：剩余空间。它读取存放 Delorun home 的磁盘和存放临时文件夹的磁盘上的剩余空间，并先按 doctor 的格式打印一行。
+- `ok free-space:` 表示空间充足。
+- `warn free-space:` 表示 home 所在磁盘可用空间不足 100 MB、临时文件夹所在磁盘空间不足，或者文件系统没有说明还剩多少。运行时的 doctor 照常运行。
+- `fail free-space:` 表示 home 所在磁盘可用空间不足 16 MB，或者在会统计文件条目的文件系统上没有空闲文件条目。doctor 就此以退出码 1 停止，不创建任何内容，也不启动运行时。它会写明可用空间、Delorun 在那块磁盘上保存的最大的几个文件夹（运行时、staging、插件包、数据副本、被搁置的数据、回收站、归档导入和日志，1 MB 起列出），以及该怎么做。
+
+临时文件夹只会被报告，从不让 doctor 停止，因为启动器不会在那里写入任何内容。每一次读取都是 `stat`、`statfs`、`readdir` 或 `lstat`。测量文件夹在 2 秒或 200,000 个条目后停止，提前停止的大小写作“至少”。其他命令都不运行这条规则。
+
 `runLauncher` 先尝试启动，仅在存储回答 `NO_ACTIVE_RUNTIME` 时才安装。启动会读取 `trust/root.json`（本 home 最近校验通过的根）并交给存储，由存储以其完整哈希的间隔（`delorun verify` 为 0，所以在该命令运行之前每个文件都被计算哈希）对 `current` 运行约定 C2 的启动检查，并构建约定 C1 的启动协议 1 命令。该根只经由启动器随包携带的根获信（见[它随包携带的根](#the-roots-it-ships)）；没有已存储的根时按没有运行时的存储处理，因为本 home 还没有校验过任何内容。在运行时启动之前，启动器通过 `@delorun/release-verify` 运行约定 C18 的启动检查：先离线校验已存储的发布日志 bundle，再依据根所指的日志进行在线检查，并把状态与校验通过的检查点记录在 `trust/` 下。未能完成的检查会打印警告并照常启动；可校验的失败会打印拒绝信息，指明 `delorun verify` 与重新安装，并以 1 退出而不启动；`delorun verify` 本身例外，它会启动，以便本人看到每项检查。缺失已存储的 bundle（每次经由存储的安装都会保留它）会以同样方式被拒绝，拒绝信息指明 bundle 的路径，并提供 `delorun recover rollback` 或恢复该文件；随后 `delorun recover rollback` 会在 `previous` 通过其自身的启动检查与发布日志检查之后启动它，与 `current` 未通过启动检查时一样。运行时启动时，`DELORUN_LAUNCHER_ROOTS` 被设为启动器的 `roots/` 目录，`DELORUN_LAUNCHER_VERSION` 被设为启动器自身 `package.json` 的 `version`，读不出时则不设置，`DELORUN_START_CHECK` 被设为启动检查的记录：它何时开始、是否对每个文件计算了哈希、计算了多少个文件的哈希、上一次完整检查何时运行，以及启动器的版本和目录，`delorun verify` 和 studio 据此报告而无需再次计算哈希；继承来的 `DELORUN_LAUNCHER_*` 变量从不传到运行时；`delorun setup` 安装 `delorun` 命令时固定到该版本，`delorun verify` 则把它与发布已签名的 `npm` 条目比对。
 
 当 `current` 未通过启动检查时，启动器会查找上一次更新所替换的版本，只读取 home 而不写入任何内容：已存储的根必须锚定在随包携带的根上，存储必须指明一个 `previous`，且 `previous` 必须通过同样的启动检查。存在这样的 `previous` 时，结果取决于命令。不带参数的 `delorun`、`delorun start` 与 `delorun recover rollback`，在其周围只有 `--profile <name>` 或 `--profile=<name>` 选项且 `--` 之后没有内容时，会打印一行，对 `previous` 运行发布日志启动检查，并以 `delorun recover rollback` 代替本人的参数启动它，profile 按启动协议 1 的方式经由 `DELORUN_PROFILE` 传递：
@@ -129,7 +136,7 @@ Next: a few setup questions
 
 ## 拒绝
 
-`refusalFor` 以 `delorun` 共用的拒绝格式（`@delorun/home` 的 `renderRefusal`）把任何失败打印到标准错误：一行说明 Delorun 做了什么，一行 `Why:` 给出错误代码及其涉及的发布、主机、文件或细节，以及 `What you can do:` 之下的补救方法。每个包描述自己的错误（`@delorun/home` 的被拒绝 home、`@delorun/install` 的安装失败、`@delorun/runtime-store` 的存储拒绝，以及 `@delorun/release-verify` 的发布日志失败）；`LAUNCHER_DESCRIBERS` 列出启动器组合的那些描述器。其他任何失败打印 `Delorun stopped: <message>`，不带堆栈，也不带补救方法。每条拒绝信息在打印前都经过 `@delorun/logs` 的脱敏器（`renderLauncherRefusal`），因此消息中的密钥、令牌或凭据路径会打印为 `[redacted:<kind>]`。发布的 `bin` 在载入主模块之前安装 `@delorun/home` 的兜底处理器（`installLauncherLastResort`）：启动器未捕获的失败会打印同样经过脱敏的拒绝信息，最后一条补救方法说明启动器不保留日志，并以 1 退出，从不输出 Node 堆栈。安装类拒绝会给出该代码所带的补救方法：
+`refusalFor` 以 `delorun` 共用的拒绝格式（`@delorun/home` 的 `renderRefusal`）把任何失败打印到标准错误：一行说明 Delorun 做了什么，一行 `Why:` 给出错误代码及其涉及的发布、主机、文件或细节，以及 `What you can do:` 之下的补救方法。每个包描述自己的错误（`@delorun/home` 的被拒绝 home、`@delorun/install` 的安装失败、`@delorun/runtime-store` 的存储拒绝，以及 `@delorun/release-verify` 的发布日志失败）；`LAUNCHER_DESCRIBERS` 列出启动器组合的那些描述器，最后一个是 `@delorun/install` 的 `fileSystemDescriber`。写入时没有剩余空间，或该用户的配额已用完（`ENOSPC`、`EDQUOT`），打印为 `NO_SPACE`，并给出安装拒绝的原因和补救方法。它写明错误所指路径所在的文件夹；错误未指明路径时，写明 Delorun home。只读文件系统（`EROFS`）打印为 `NOT_WRITABLE`。其他任何失败打印 `Delorun stopped: <message>`，不带堆栈，也不带补救方法。每条拒绝信息在打印前都经过 `@delorun/logs` 的脱敏器（`renderLauncherRefusal`），因此消息中的密钥、令牌或凭据路径会打印为 `[redacted:<kind>]`。发布的 `bin` 在载入主模块之前安装 `@delorun/home` 的兜底处理器（`installLauncherLastResort`）：启动器未捕获的失败会打印同样经过脱敏的拒绝信息，最后一条补救方法说明启动器不保留日志，并以 1 退出，从不输出 Node 堆栈。安装类拒绝会给出该代码所带的补救方法：
 
 - 发布主机不可达时，提示本人检查连接并再次运行同一命令。日志不可达不算拒绝：安装会发出警告并继续。
 - 没有可信根的启动器会指向 `npx delorun@latest`，它随包携带当前的根。

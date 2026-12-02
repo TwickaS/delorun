@@ -81,6 +81,8 @@ Every refusal is an `InstallError`, which `isInstallError` tests for:
 | `TRUST_STATE_INVALID` | A file under `trust/` does not read or cannot be written |
 | `NO_TRUSTED_ROOT` | The launcher supplied no root, so nothing can be verified |
 
+`fileSystemDescriber` reads `NO_SPACE` and `NOT_WRITABLE` for a failure that no `InstallError` carries, and the launcher and `delorun` list it after every other describer. A write that any command makes and that finds no room or a used-up quota prints `NO_SPACE`, with `writeFailure`'s reason and remedy. It names the folder of the file the error names (the destination of a copy, a link or a rename), or else the Delorun home. It names the temporary folder instead only when that disk is out of room and the home's is not, or when both are and the temporary folder's has less left, and never for a used-up quota. A disk with room left that refused the write is not said to be full: the refusal says the file may need more room than is free now, or a quota or another limit applies. A file system that keeps no count of file entries (btrfs, vfat, tmpfs mounted with `nr_inodes=0`) is never said to have none left. A write on a read-only file system prints `NOT_WRITABLE`, with a remedy of its own: remount the file system read-write or check the disk. Only a system call that writes or creates a socket file counts. `fs.watch`'s `ENOSPC` when too many folders are watched stays with the plain report, as do `EACCES` and `EPERM`, which a read, a signal or a port raises too.
+
 <a id="development"></a>
 
 ## Development
