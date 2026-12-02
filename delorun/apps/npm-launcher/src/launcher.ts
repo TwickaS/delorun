@@ -403,7 +403,7 @@ async function previousRollback(options: LauncherOptions): Promise<{ readonly pr
  * @param previous - the version `previous` names.
  * @returns the refusal in `@delorun/home`'s format, every line ending with a newline.
  */
-function rollbackRefusalText(options: Pick<LauncherOptions, 'args' | 'profile'>, error: RuntimeStoreError, current: RuntimeVersion, previous: RuntimeVersion): string {
+export function rollbackRefusalText(options: Pick<LauncherOptions, 'args' | 'profile'>, error: RuntimeStoreError, current: RuntimeVersion, previous: RuntimeVersion): string {
   const command = ['delorun', ...options.args].join(' ')
   return renderLauncherRefusal({
     lead: `Delorun did not run ${command}: release ${String(current)} failed its start check, so Delorun ran no release.`,

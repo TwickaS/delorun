@@ -396,15 +396,17 @@ export class TrustService extends Service {
       attached.latest = Promise.resolve(bill)
       const now = new Date().toISOString()
       attached.sectionsAt = now
-      if (bill.checkedBy?.via !== 'host') {
+      // Only a launcher run hashed every runtime file; a bill with no `checkedBy` is a check that did not run.
+      if (bill.checkedBy?.via === 'launcher') {
         attached.fullAt = now
         attached.full = { state: 'done' }
       }
-      // A check that finished before any start bill read starts the schedule itself, with no full check to wait for.
+      // A check that finished before any start bill read starts the schedule itself, with a full check to wait for only
+      // when that check did not run.
       if (!attached.started && this.attached === attached) {
         attached.started = true
         if (bill.checkedBy?.via === 'host') attached.full = { state: 'unavailable', reason: bill.checkedBy.reason }
-        attached.schedule.start(false)
+        attached.schedule.start(bill.checkedBy === undefined)
       }
     }, settle)
     return running
@@ -413,8 +415,10 @@ export class TrustService extends Service {
   /**
    * The background full check: through the launcher at low priority, stopped when a turn starts. A stopped run waits
    * for the next idle stretch, and is no longer the run Check now joins, so Check now starts its own; a failed one leaves
-   * the last bill, logs why and serves only the reason, since an approved device reads the freshness too. A check that
-   * already passed, such as a Check now before the first idle wait, is not run again.
+   * the last bill, logs why and serves only the reason, since an approved device reads the freshness too. A run that
+   * answered a bill with no `checkedBy` checked nothing: its bill, which says why, is the last bill, and the full check
+   * is unavailable as one that failed. A check that already passed, such as a Check now before the first idle wait, is
+   * not run again.
    * @param attached - the attachment.
    * @param signal - stops the run.
    * @returns once the run ended.
@@ -430,8 +434,15 @@ export class TrustService extends Service {
     signal.addEventListener('abort', () => { if (attached.running === run) attached.running = undefined }, { once: true })
     try {
       const bill = await run
+      if (this.attached !== attached) return
       // The source refuses a background check it would run inside the Host; a bill made there anyway is never full.
-      if (this.attached === attached && bill.checkedBy?.via === 'host') attached.full = { state: 'unavailable', reason: bill.checkedBy.reason }
+      if (bill.checkedBy?.via === 'host') attached.full = { state: 'unavailable', reason: bill.checkedBy.reason }
+      // A run that did not check, such as a launcher that refused for another reason than changed files, failed as
+      // a run that threw does, and the next key moment for the release asks again.
+      if (bill.checkedBy === undefined) {
+        attached.full = { state: 'unavailable', reason: 'failed' }
+        this.ctx.logger.warn(`${name}: the background full check did not run: ${bill.release.detail ?? 'the check did not say why'}`)
+      }
     } catch (error) {
       if (this.attached !== attached) return
       attached.full = signal.aborted ? { state: 'waiting' } : { state: 'unavailable', reason: 'failed' }
