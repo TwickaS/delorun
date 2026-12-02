@@ -1,0 +1,59 @@
+diff --git a/packages/api/session-controller/src/agent.ts b/packages/api/session-controller/src/agent.ts
+index 343ad9ba5f..49bd83424e 100644
+--- a/packages/api/session-controller/src/agent.ts
++++ b/packages/api/session-controller/src/agent.ts
+@@ -96,7 +96,7 @@ export type ApiSessionAgentResult =
+  * @returns whether subagent routing owns the Session identity.
+  */
+ export function hasApiSessionSubagentOwner(session: Pick<Session, 'header'>): boolean {
+-  return session.header.origin === 'subagent'
++  return session.header.parentSession !== undefined
+ }
+ 
+ /**
+diff --git a/packages/api/session-controller/tests/carry-h11.spec.ts b/packages/api/session-controller/tests/carry-h11.spec.ts
+new file mode 100644
+index 0000000000..51d5f19e5d
+--- /dev/null
++++ b/packages/api/session-controller/tests/carry-h11.spec.ts
+@@ -0,0 +1,40 @@
++/** A Session with a parent Session belongs to subagent routing, whatever its recorded origin. */
++import { Context } from '@deepseek-ai/cordis'
++import AgentRegistry, { type Agent } from '@deepseek-ai/dsh-agent'
++import SessionStore, { type SessionId } from '@deepseek-ai/dsh-session'
++import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
++import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
++import { expect, it } from 'vitest'
++import { createSessionTestRemote } from './test-remote.ts'
++
++const sid = (id: string): SessionId => id as SessionId
++
++async function mountLookup(): Promise<{ ctx: Context, resolveSession: (id: SessionId) => Promise<unknown> }> {
++  const ctx = new Context()
++  await ctx.plugin(TypertRegistry)
++  await ctx.plugin(SessionStore)
++  await ctx.plugin(SessionProjectionRegistry)
++  await ctx.plugin(AgentRegistry)
++  const before = ctx.typert.lookups.get('session')
++  await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
++  const lookup = ctx.typert.lookups.get('session')
++  if (lookup === undefined || lookup === before) throw new Error('session lookup was not mounted')
++  return { ctx, resolveSession: async id => await lookup.resolve(id) }
++}
++
++it('refuses generic routing for a live Session that has a parent Session without a subagent origin', async () => {
++  const { ctx, resolveSession } = await mountLookup()
++  const child = ctx.sessions.create(sid('carry-h11-child'), { meta: { cwd: '/proj', parentSession: sid('carry-h11-parent') } })
++  await ctx.agents.register({ id: child.id, session: child, status: 'idle', ctx } as Agent)
++  await expect(resolveSession(child.id)).rejects.toMatchObject({
++    code: 'session/agent-busy',
++    details: { reason: 'use subagent delivery for this child session' },
++  })
++})
++
++it('still routes a live Session with no parent Session', async () => {
++  const { ctx, resolveSession } = await mountLookup()
++  const root = ctx.sessions.create(sid('carry-h11-root'), { meta: { cwd: '/proj' } })
++  await ctx.agents.register({ id: root.id, session: root, status: 'idle', ctx } as Agent)
++  await expect(resolveSession(root.id)).resolves.toBe(root)
++})

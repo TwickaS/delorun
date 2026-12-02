@@ -1,0 +1,115 @@
+diff --git a/packages/api/gateway/src/index.ts b/packages/api/gateway/src/index.ts
+index 8cd6c8787a..767f5831c6 100644
+--- a/packages/api/gateway/src/index.ts
++++ b/packages/api/gateway/src/index.ts
+@@ -153,6 +153,7 @@ type ConnectionRpcError = Extract<ConnectionRpcResult, { readonly ok: false }>['
+ const NEVER_ABORTED_SIGNAL = new AbortController().signal
+ const DEFAULT_WEBSOCKET_HEARTBEAT_INTERVAL_MS = 2_000
+ const DEFAULT_STREAM_INBOX_BYTES = 262_144
++const DEFAULT_WEBSOCKET_MAX_MISSED_HEARTBEATS = 4
+ const EMPTY_ASYNC_ITERABLE: AsyncIterable<never> = {
+   [Symbol.asyncIterator]: () => ({ next: () => Promise.resolve({ value: undefined, done: true }) }),
+ }
+@@ -165,6 +166,8 @@ const WATERFALL_RESOURCES: readonly RemoteAccessResource[] = Object.freeze([Obje
+ export interface Config {
+   /** WebSocket Ping interval from 1 through 2,147,483,647 milliseconds. @default 2000 */
+   readonly websocketHeartbeatIntervalMs?: number
++  /** Missed WebSocket Pings tolerated before a stream's socket is dropped, at least 1. @default 4 */
++  readonly websocketMaxMissedHeartbeats?: number
+   /** Buffered uplink frame bytes one logical stream may hold before it fails with `gateway/uplink-overflow`. @default 262144 */
+   readonly streamInboxBytes?: number
+   /** Per-message compression for the Remote stream WebSocket; `'none'` disables the extension. @default 'deflate' */
+@@ -173,6 +176,7 @@ export interface Config {
+ 
+ interface ResolvedConfig extends Config {
+   readonly websocketHeartbeatIntervalMs: number
++  readonly websocketMaxMissedHeartbeats: number
+   readonly streamInboxBytes: number
+   readonly websocketCompression: 'none' | 'deflate'
+ }
+@@ -223,6 +227,7 @@ export class TypertGatewayService extends Service implements TypertGateway {
+   static Config: z<Config> = z.object({
+     websocketHeartbeatIntervalMs: z.number().step(1).min(1).max(MAX_TIMER_DELAY_MS)
+       .default(DEFAULT_WEBSOCKET_HEARTBEAT_INTERVAL_MS),
++    websocketMaxMissedHeartbeats: z.number().step(1).min(1).default(DEFAULT_WEBSOCKET_MAX_MISSED_HEARTBEATS),
+     streamInboxBytes: z.number().step(1).min(1).default(DEFAULT_STREAM_INBOX_BYTES),
+     websocketCompression: z.union([z.const('none'), z.const('deflate')]).default('deflate'),
+   })
+@@ -267,6 +272,7 @@ export class TypertGatewayService extends Service implements TypertGateway {
+           this.wireStream.failure,
+           {
+             heartbeatIntervalMs: resolved.websocketHeartbeatIntervalMs,
++            maxMissedHeartbeats: resolved.websocketMaxMissedHeartbeats,
+             streamInboxBytes: resolved.streamInboxBytes,
+             compression: resolved.websocketCompression === 'deflate',
+           },
+diff --git a/packages/api/gateway/src/stream-server.ts b/packages/api/gateway/src/stream-server.ts
+index 6f7d205e3e..41941c1f21 100644
+--- a/packages/api/gateway/src/stream-server.ts
++++ b/packages/api/gateway/src/stream-server.ts
+@@ -39,12 +39,15 @@ type BoundStreamOpener = (
+ /** Convert an invocation or carrier failure to a stable wire value. */
+ export type RemoteStreamFailureMapper = (error: unknown) => RemoteStreamFailure
+ 
+-const MAX_MISSED_HEARTBEATS = 2
++/** Missed heartbeats tolerated before a socket is terminated, unless the options name another count. */
++export const DEFAULT_MAX_MISSED_HEARTBEATS = 2
+ 
+ /** Carrier options for {@link RemoteStreamMuxServer}. */
+ export interface RemoteStreamMuxServerOptions {
+   /** Interval between WebSocket Ping control frames. */
+   readonly heartbeatIntervalMs: number
++  /** Missed Pings tolerated before the socket is terminated; {@link DEFAULT_MAX_MISSED_HEARTBEATS} when absent. */
++  readonly maxMissedHeartbeats?: number
+   /** Buffered uplink frame bytes one logical stream may hold before it fails. */
+   readonly streamInboxBytes: number
+   /** Whether accepted connections negotiate the `permessage-deflate` extension. */
+@@ -55,6 +58,7 @@ export interface RemoteStreamMuxServerOptions {
+ export class RemoteStreamMuxServer {
+   private readonly server: WebSocketServer
+   private readonly heartbeatIntervalMs: number
++  private readonly maxMissedHeartbeats: number
+   private readonly streamInboxBytes: number
+   private readonly compression: boolean
+   private readonly connections = new Set<Promise<void>>()
+@@ -72,6 +76,7 @@ export class RemoteStreamMuxServer {
+     options: RemoteStreamMuxServerOptions,
+   ) {
+     this.heartbeatIntervalMs = options.heartbeatIntervalMs
++    this.maxMissedHeartbeats = options.maxMissedHeartbeats ?? DEFAULT_MAX_MISSED_HEARTBEATS
+     this.streamInboxBytes = options.streamInboxBytes
+     this.compression = options.compression
+     this.server = new WebSocketServer({
+@@ -134,9 +139,9 @@ export class RemoteStreamMuxServer {
+       for (const socket of this.server.clients) {
+         if (socket.readyState !== WebSocket.OPEN) continue
+         const missed = this.missedHeartbeats.get(socket) as number
+-        if (missed >= MAX_MISSED_HEARTBEATS) {
++        if (missed >= this.maxMissedHeartbeats) {
+           setImmediate(() => {
+-            if ((this.missedHeartbeats.get(socket) as number) >= MAX_MISSED_HEARTBEATS) {
++            if ((this.missedHeartbeats.get(socket) as number) >= this.maxMissedHeartbeats) {
+               socket.terminate()
+             }
+           })
+diff --git a/packages/api/gateway/tests/carry-n17.spec.ts b/packages/api/gateway/tests/carry-n17.spec.ts
+new file mode 100644
+index 0000000000..de93784ca0
+--- /dev/null
++++ b/packages/api/gateway/tests/carry-n17.spec.ts
+@@ -0,0 +1,15 @@
++import { describe, expect, it } from 'vitest'
++import TypertGatewayService from '@deepseek-ai/dsh-api-gateway'
++
++describe('WebSocket heartbeat tolerance', () => {
++  it('defaults to four missed heartbeats', () => {
++    expect(TypertGatewayService.Config({}).websocketMaxMissedHeartbeats).toBe(4)
++  })
++
++  it('accepts an explicit count and refuses one below one', () => {
++    expect(TypertGatewayService.Config({ websocketMaxMissedHeartbeats: 9 }).websocketMaxMissedHeartbeats).toBe(9)
++    for (const websocketMaxMissedHeartbeats of [0, 1.5]) {
++      expect(() => TypertGatewayService.Config({ websocketMaxMissedHeartbeats })).toThrow()
++    }
++  })
++})

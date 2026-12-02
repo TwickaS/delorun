@@ -1,0 +1,60 @@
+diff --git a/delorun/packages/plugin-cost-meter/src/pricing.ts b/delorun/packages/plugin-cost-meter/src/pricing.ts
+index 5a98f7c9a6..7c5a1e5178 100644
+--- a/delorun/packages/plugin-cost-meter/src/pricing.ts
++++ b/delorun/packages/plugin-cost-meter/src/pricing.ts
+@@ -155,7 +155,8 @@ export function priceFor(entries: readonly PriceEntry[], route: PriceRoute): Pri
+ }
+ 
+ /**
+- * Price one request. Long-prompt rates take precedence over peak rates, as no bundled provider combines them.
++ * Price one request. Peak rates take precedence over long-prompt rates, so a long request that settles at peak hours pays
++ * the peak rates.
+  * @param entry - the route's entry, or `undefined` when the model has no price.
+  * @param sample - the request's token buckets.
+  * @param time - when the request settled, epoch milliseconds; peak hours are read in UTC.
+@@ -165,8 +166,8 @@ export function costOf(entry: PriceEntry | undefined, sample: TokenBuckets, time
+   if (entry === undefined) return null
+   const prompt = sample.input + sample.cacheRead + sample.cacheWrite
+   let rates: Rates = entry
+-  if (entry.longContext !== undefined && prompt > entry.longContext.aboveTokens) rates = entry.longContext
+-  else if (entry.peak !== undefined && inPeak(entry.peak, time)) rates = entry.peak
++  if (entry.peak !== undefined && inPeak(entry.peak, time)) rates = entry.peak
++  else if (entry.longContext !== undefined && prompt > entry.longContext.aboveTokens) rates = entry.longContext
+   return (sample.input * rates.input + sample.output * rates.output
+     + sample.cacheRead * rates.cacheRead + sample.cacheWrite * rates.cacheWrite) / 1_000_000
+ }
+diff --git a/delorun/packages/plugin-cost-meter/tests/carry-n07.spec.ts b/delorun/packages/plugin-cost-meter/tests/carry-n07.spec.ts
+new file mode 100644
+index 0000000000..ab6e3a5476
+--- /dev/null
++++ b/delorun/packages/plugin-cost-meter/tests/carry-n07.spec.ts
+@@ -0,0 +1,29 @@
++import { describe, expect, it } from 'vitest'
++import { costOf, type PriceEntry } from '@delorun/plugin-cost-meter'
++
++const M = 1_000_000
++const rates = (input: number) => ({ input, output: 0, cacheRead: 0, cacheWrite: 0 })
++
++/** Off-peak $1, long-prompt $2, peak $3 per million input tokens; peak is Monday 02:00 to 03:00 UTC. */
++const entry: PriceEntry = {
++  model: 'm',
++  ...rates(1),
++  longContext: { aboveTokens: 100_000, ...rates(2) },
++  peak: { utcWeekdays: [1], utcHours: [[2, 3]], ...rates(3) },
++}
++const PEAK = Date.UTC(2026, 10, 9, 2)
++const OFF_PEAK = Date.UTC(2026, 10, 9, 12)
++
++describe('pricing a long request at peak hours', () => {
++  it('charges a long request at the peak rates at peak hours and at the long-prompt rates otherwise', () => {
++    const long = { input: M, output: 0, cacheRead: 0, cacheWrite: 0 }
++    expect(costOf(entry, long, PEAK)).toBe(3)
++    expect(costOf(entry, long, OFF_PEAK)).toBe(2)
++  })
++
++  it('charges a short request at the peak rates at peak hours and the base rates otherwise', () => {
++    const short = { input: 1000, output: 0, cacheRead: 0, cacheWrite: 0 }
++    expect(costOf(entry, short, PEAK)).toBeCloseTo(0.003)
++    expect(costOf(entry, short, OFF_PEAK)).toBeCloseTo(0.001)
++  })
++})

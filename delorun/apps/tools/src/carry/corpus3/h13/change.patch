@@ -1,0 +1,73 @@
+diff --git a/packages/api/session-controller/src/commands.ts b/packages/api/session-controller/src/commands.ts
+index 921d71cd23..38f7430add 100644
+--- a/packages/api/session-controller/src/commands.ts
++++ b/packages/api/session-controller/src/commands.ts
+@@ -59,13 +59,17 @@ type PromptContentCandidate =
+   | SessionPromptRequest['content'][number]
+   | Extract<SessionUpdateQueueRequest['action'], { readonly kind: 'edit' }>['content'][number]
+ 
++/** Control and format characters (zero-width space and joiners, byte order mark) that show nothing. */
++const INVISIBLE_CHARACTERS = /[\p{Cc}\p{Cf}]/gu
++
+ /**
+- * Whether prompt content carries non-whitespace text or an attachment.
++ * Whether prompt content carries visible text or an attachment; text made only of
++ * whitespace, control characters or zero-width characters counts as empty.
+  * @param content - submitted or edited prompt parts.
+  * @returns whether any part supplies ordinary prompt content.
+  */
+ export function hasPromptContent(content: readonly PromptContentCandidate[]): boolean {
+-  return content.some(part => part.type !== 'text' || part.text.trim().length > 0)
++  return content.some(part => part.type !== 'text' || part.text.replace(INVISIBLE_CHARACTERS, '').trim().length > 0)
+ }
+ 
+ /**
+diff --git a/packages/api/session-controller/tests/carry-h13.spec.ts b/packages/api/session-controller/tests/carry-h13.spec.ts
+new file mode 100644
+index 0000000000..c8b06c04c5
+--- /dev/null
++++ b/packages/api/session-controller/tests/carry-h13.spec.ts
+@@ -0,0 +1,43 @@
++/** A prompt made only of zero-width or control characters is refused as having no content. */
++import { Context } from '@deepseek-ai/cordis'
++import type { SessionId } from '@deepseek-ai/dsh-session'
++import SessionStore from '@deepseek-ai/dsh-session'
++import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
++import AgentRegistry from '@deepseek-ai/dsh-agent'
++import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
++import type { SessionPromptRequest, SessionRequestId } from '@deepseek-ai/dsh-api-session-controller/types'
++import { expect, it } from 'vitest'
++import { createSessionTestRemote } from './test-remote.ts'
++
++async function mountRemote() {
++  const ctx = new Context()
++  await ctx.plugin(TypertRegistry)
++  await ctx.plugin(SessionStore)
++  await ctx.plugin(SessionProjectionRegistry)
++  await ctx.plugin(AgentRegistry)
++  return await createSessionTestRemote(ctx, { defaultModelSelection: () => ({ provider: 'p', model: 'm' }), cwd: '/tmp' })
++}
++
++function promptOf(text: string, id: string): SessionPromptRequest {
++  return {
++    sessionId: 'carry-h13-absent' as SessionId,
++    requestId: id as SessionRequestId,
++    content: [{ type: 'text', text }],
++    mode: 'queue',
++  }
++}
++
++it('refuses prompt text made only of zero-width or control characters', async () => {
++  const remote = await mountRemote()
++  const invisible = ['​', '​‌‍⁠', '﻿', '\u0000\u0007', ' ​\n\u0001 ']
++  for (const [at, text] of invisible.entries()) {
++    const result = await remote.prompt(promptOf(text, `invisible-${String(at)}`))
++    expect(result).toMatchObject({ ok: false, error: { code: 'gateway/bad-request' } })
++  }
++})
++
++it('lets prompt text with a visible character past content admission', async () => {
++  const remote = await mountRemote()
++  const result = await remote.prompt(promptOf('​hi​', 'visible-0'))
++  expect(result).toMatchObject({ ok: false, error: { code: 'session/not-found' } })
++})

@@ -1,0 +1,47 @@
+diff --git a/delorun/packages/plugin-cost-meter/src/pricing.ts b/delorun/packages/plugin-cost-meter/src/pricing.ts
+index 5a98f7c9a6..58bbcacccc 100644
+--- a/delorun/packages/plugin-cost-meter/src/pricing.ts
++++ b/delorun/packages/plugin-cost-meter/src/pricing.ts
+@@ -138,16 +138,18 @@ function entryKey(entry: PriceEntry): string {
+ }
+ 
+ /**
+- * Select the entry for a route: the longest matching model prefix, and of two equal prefixes the provider-specific one.
++ * Select the entry for a route: the longest matching model prefix, compared without regard to case, and of two equal
++ * prefixes the provider-specific one.
+  * @param entries - the effective entries.
+  * @param route - the request's provider route and model id.
+  * @returns the matching entry, or `undefined` when the model has no price.
+  */
+ export function priceFor(entries: readonly PriceEntry[], route: PriceRoute): PriceEntry | undefined {
+   let best: PriceEntry | undefined
++  const model = route.model.toLowerCase()
+   for (const entry of entries) {
+     if (entry.provider !== undefined && entry.provider !== route.provider) continue
+-    if (!route.model.startsWith(entry.model)) continue
++    if (!model.startsWith(entry.model.toLowerCase())) continue
+     if (best === undefined || entry.model.length > best.model.length
+       || (entry.model.length === best.model.length && entry.provider !== undefined)) best = entry
+   }
+diff --git a/delorun/packages/plugin-cost-meter/tests/carry-n06.spec.ts b/delorun/packages/plugin-cost-meter/tests/carry-n06.spec.ts
+new file mode 100644
+index 0000000000..9e4061b645
+--- /dev/null
++++ b/delorun/packages/plugin-cost-meter/tests/carry-n06.spec.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest'
++import { priceFor, type PriceEntry } from '@delorun/plugin-cost-meter'
++
++const entry = (model: string, input: number): PriceEntry => ({ model, input, output: 2 * input, cacheRead: input / 10, cacheWrite: input })
++
++describe('matching price-table model names', () => {
++  it('matches a model id whatever its case, in the entry or in the request', () => {
++    const table = [entry('Claude-Opus', 5), entry('claude-opus-5-fast', 7)]
++    expect(priceFor(table, { provider: 'anthropic', model: 'claude-opus-5-20261001' })).toBe(table[0])
++    expect(priceFor(table, { provider: 'anthropic', model: 'CLAUDE-OPUS-5-FAST-20261001' })).toBe(table[1])
++  })
++
++  it('still finds no price for a model the table does not name', () => {
++    expect(priceFor([entry('claude-opus', 5)], { provider: 'local', model: 'llama-9' })).toBeUndefined()
++  })
++})

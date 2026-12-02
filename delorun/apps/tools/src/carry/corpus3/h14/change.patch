@@ -1,0 +1,51 @@
+diff --git a/packages/util/official-bundles/src/bundles.ts b/packages/util/official-bundles/src/bundles.ts
+index 24769c3ecf..8d23d55fe5 100644
+--- a/packages/util/official-bundles/src/bundles.ts
++++ b/packages/util/official-bundles/src/bundles.ts
+@@ -71,7 +71,6 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
+   '@deepseek-ai/dsh-experimental-liveshare',
+   '@deepseek-ai/dsh-experimental-plugin-market-bundle',
+   '@deepseek-ai/dsh-experimental-tool-worktree',
+-  '@deepseek-ai/dsh-experimental-forge-bundle',
+   '@deepseek-ai/dsh-deepseek-chat-import',
+ ]
+ 
+@@ -79,4 +78,5 @@ export const OPTIONAL_BUNDLES: readonly string[] = [
+ export const ON_DEMAND_BUNDLES: readonly string[] = [
+   '@deepseek-ai/dsh-subagent-claude-code',
+   '@deepseek-ai/dsh-subagent-codex',
++  '@deepseek-ai/dsh-experimental-forge-bundle',
+ ]
+diff --git a/packages/util/official-bundles/src/plugin-manager.ts b/packages/util/official-bundles/src/plugin-manager.ts
+index 519c774d13..06b7e421c6 100644
+--- a/packages/util/official-bundles/src/plugin-manager.ts
++++ b/packages/util/official-bundles/src/plugin-manager.ts
+@@ -67,7 +67,6 @@ export const EXPERIMENTAL_BUNDLES: ReadonlySet<string> = new Set([
+   '@deepseek-ai/dsh-experimental-voice-input-bundle',
+   '@deepseek-ai/dsh-experimental-auto-review',
+   '@deepseek-ai/dsh-experimental-inspector-profile',
+-  '@deepseek-ai/dsh-experimental-forge-bundle',
+   '@deepseek-ai/dsh-experimental-tool-worktree',
+   '@deepseek-ai/dsh-experimental-cot-translation-bundle',
+   '@deepseek-ai/dsh-experimental-session-search',
+diff --git a/packages/util/official-bundles/tests/carry-h14.spec.ts b/packages/util/official-bundles/tests/carry-h14.spec.ts
+new file mode 100644
+index 0000000000..3d54eb93d0
+--- /dev/null
++++ b/packages/util/official-bundles/tests/carry-h14.spec.ts
+@@ -0,0 +1,15 @@
++/** The forge bundle is an on-demand install and carries no Experimental badge. */
++import { EXPERIMENTAL_BUNDLES, ON_DEMAND_BUNDLES, OPTIONAL_BUNDLES } from '@deepseek-ai/dsh-official-bundles'
++import { expect, it } from 'vitest'
++
++const FORGE = '@deepseek-ai/dsh-experimental-forge-bundle'
++
++it('offers the forge bundle for on-demand install and no longer ships it as an optional bundle', () => {
++  expect(ON_DEMAND_BUNDLES).toContain(FORGE)
++  expect(OPTIONAL_BUNDLES).not.toContain(FORGE)
++})
++
++it('does not mark the forge bundle Experimental, while other bundles stay marked', () => {
++  expect(EXPERIMENTAL_BUNDLES.has(FORGE)).toBe(false)
++  expect(EXPERIMENTAL_BUNDLES.has('@deepseek-ai/dsh-experimental-ralph-bundle')).toBe(true)
++})

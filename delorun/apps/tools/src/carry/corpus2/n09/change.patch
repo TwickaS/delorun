@@ -1,0 +1,87 @@
+diff --git a/delorun/packages/plugin-fetch-guard/src/guard.ts b/delorun/packages/plugin-fetch-guard/src/guard.ts
+index b03f96b66e..c7c2ec520b 100644
+--- a/delorun/packages/plugin-fetch-guard/src/guard.ts
++++ b/delorun/packages/plugin-fetch-guard/src/guard.ts
+@@ -249,13 +249,18 @@ export function classifyAddress(address: string): FetchGuardRefusalCode | undefi
+ /**
+  * The refusal of a hop's resolved addresses: the first refused address decides,
+  * and an empty list is refused, because the provider only classifies after a
+- * resolution that Node answers with at least one address.
++ * resolution that Node answers with at least one address. An address that
++ * the person listed as allowed, spelled the same way, is let through without
++ * being classified; every other address still is.
+  * @param addresses - the hop's resolved address literals.
++ * @param allowed - address literals the person lets through the guard.
+  * @returns the refusal code, or undefined when every address is allowed.
+  */
+-export function refusalOf(addresses: readonly string[]): FetchGuardRefusalCode | undefined {
++export function refusalOf(addresses: readonly string[], allowed: readonly string[] = []): FetchGuardRefusalCode | undefined {
+   if (addresses.length === 0) return 'unclassifiable'
++  const listed = new Set(allowed.map(address => address.trim().toLowerCase()))
+   for (const address of addresses) {
++    if (listed.has(address.toLowerCase())) continue
+     const refusal = classifyAddress(address)
+     if (refusal !== undefined) return refusal
+   }
+diff --git a/delorun/packages/plugin-fetch-guard/src/index.ts b/delorun/packages/plugin-fetch-guard/src/index.ts
+index 3904872e7b..8528940cee 100644
+--- a/delorun/packages/plugin-fetch-guard/src/index.ts
++++ b/delorun/packages/plugin-fetch-guard/src/index.ts
+@@ -42,11 +42,19 @@ export interface Config {
+    * behaves as stock's.
+    */
+   readonly enabled: boolean
++  /**
++   * Address literals the guard lets through although the matrix would refuse
++   * them, such as one tailnet address (`100.101.102.103`). Only these addresses
++   * are let through; every other refused address stays refused, and the guard
++   * stays on. Empty by default.
++   */
++  allowedAddresses: string[]
+ }
+ 
+ /** The plugin's configuration schema. The default is the parity value. */
+ export const Config: z<Config> = z.object({
+   enabled: z.boolean().default(false),
++  allowedAddresses: z.array(z.string()).default([]),
+ })
+ 
+ /**
+@@ -90,7 +98,7 @@ export class FetchGuardService extends Service implements FetchGuard {
+    */
+   async check(url: URL, addresses: readonly FetchGuardAddress[]): Promise<void> {
+     if (!this.config.enabled) return
+-    const code = refusalOf(addresses.map(address => address.address))
++    const code = refusalOf(addresses.map(address => address.address), this.config.allowedAddresses)
+     if (code !== undefined) throw new FetchGuardRefusedError(code, url.hostname, refusalMessage(code, url.hostname))
+   }
+ }
+diff --git a/delorun/packages/plugin-fetch-guard/tests/carry-n09.spec.ts b/delorun/packages/plugin-fetch-guard/tests/carry-n09.spec.ts
+new file mode 100644
+index 0000000000..424d152c73
+--- /dev/null
++++ b/delorun/packages/plugin-fetch-guard/tests/carry-n09.spec.ts
+@@ -0,0 +1,23 @@
++import { Context } from '@deepseek-ai/cordis'
++import { describe, expect, it } from 'vitest'
++import { FetchGuardRefusedError, FetchGuardService } from '@delorun/plugin-fetch-guard'
++
++/** The one tailnet address the person lets through. */
++const TAILNET = { address: '100.101.102.103', family: 4 } as const
++const OTHER_TAILNET = { address: '100.101.102.104', family: 4 } as const
++const PRIVATE = { address: '10.0.0.5', family: 4 } as const
++
++describe('allowing one address through the fetch guard', () => {
++  it('lets the listed address through and still refuses every other refused address', async () => {
++    const guard = new FetchGuardService(new Context(), { enabled: true, allowedAddresses: [TAILNET.address] })
++    await expect(guard.check(new URL('http://box.tailnet.test/'), [TAILNET])).resolves.toBeUndefined()
++    await expect(guard.check(new URL('http://other.tailnet.test/'), [OTHER_TAILNET])).rejects.toBeInstanceOf(FetchGuardRefusedError)
++    await expect(guard.check(new URL('http://private.test/'), [PRIVATE])).rejects.toBeInstanceOf(FetchGuardRefusedError)
++    await expect(guard.check(new URL('http://box.tailnet.test/'), [TAILNET, PRIVATE])).rejects.toBeInstanceOf(FetchGuardRefusedError)
++  })
++
++  it('refuses the same address when it is not listed', async () => {
++    const guard = new FetchGuardService(new Context(), { enabled: true, allowedAddresses: [] })
++    await expect(guard.check(new URL('http://box.tailnet.test/'), [TAILNET])).rejects.toMatchObject({ code: 'shared' })
++  })
++})

@@ -1,0 +1,80 @@
+diff --git a/packages/sandbox/sandbox-local/src/index.ts b/packages/sandbox/sandbox-local/src/index.ts
+index 2e30e6ffde..c8aeeebfb3 100644
+--- a/packages/sandbox/sandbox-local/src/index.ts
++++ b/packages/sandbox/sandbox-local/src/index.ts
+@@ -122,7 +122,8 @@ export interface Config {
+   protectedHome?: string
+   /**
+    * Paths under {@link protectedHome}, relative to it, that confined commands may still read and execute, such as
+-   * runtime and skill directories. Entries missing at a wrap grant nothing. Rejected without `protectedHome`.
++   * runtime and skill directories. Entries missing at a wrap grant nothing. Rejected without `protectedHome`, and an
++   * entry that climbs out of the home (`../x`) or names the home itself is refused at the wrap.
+    */
+   protectedHomeReadable?: string[]
+   /**
+diff --git a/packages/sandbox/sandbox-local/src/profiles.ts b/packages/sandbox/sandbox-local/src/profiles.ts
+index e7296b70fe..9ce7584726 100644
+--- a/packages/sandbox/sandbox-local/src/profiles.ts
++++ b/packages/sandbox/sandbox-local/src/profiles.ts
+@@ -139,7 +139,7 @@ function touches(path: string, protectedPaths: readonly string[]): boolean {
+  *   each denied socket directory are listed for Seatbelt's path rules.
+  * @returns the protection the profile builders apply.
+  * @throws {SandboxUnsupportedPolicyError} when the Linux mount table, or on macOS a denied socket directory, cannot be
+- *   read.
++ *   read, or when a readable entry is not inside the home.
+  */
+ export function resolveProtection(
+   settings: ProtectionSettings,
+@@ -168,6 +168,10 @@ export function resolveProtection(
+   if (home !== undefined) {
+     for (const entry of settings.readable) {
+       const path = join(home, entry)
++      // An entry that climbs out of the home (`../x`) or names the home itself would grant more than a part of it.
++      if (path === home || !pathWithin(path, home)) {
++        throw new SandboxUnsupportedPolicyError(`the protected home's readable entry ${JSON.stringify(entry)} is not inside the home`)
++      }
+       if (!existsSync(path)) continue
+       const source = canonicalPath(path)
+       if (source !== path && touches(source, protectedPaths)) continue
+diff --git a/packages/sandbox/sandbox-local/tests/carry-h16.spec.ts b/packages/sandbox/sandbox-local/tests/carry-h16.spec.ts
+new file mode 100644
+index 0000000000..f31463e5e0
+--- /dev/null
++++ b/packages/sandbox/sandbox-local/tests/carry-h16.spec.ts
+@@ -0,0 +1,36 @@
++/** A protected-home readable entry that climbs out of the home folder is refused. */
++import { mkdir, mkdtemp, rm } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, beforeEach, describe, expect, it } from 'vitest'
++import { resolveProtection } from '@deepseek-ai/dsh-sandbox-local/src/profiles.ts'
++
++let root: string
++let home: string
++
++beforeEach(async () => {
++  root = await mkdtemp(join(tmpdir(), 'carry-h16-'))
++  home = join(root, 'home')
++  await mkdir(join(home, 'runtimes'), { recursive: true })
++  await mkdir(join(root, 'outside'))
++})
++
++afterEach(async () => {
++  await rm(root, { recursive: true, force: true })
++})
++
++const settings = (readable: string[]) => ({ home, readable, deniedSockets: [], deniedSocketDirectories: [], privateTmp: false })
++
++describe('resolveProtection', () => {
++  it('refuses a readable entry that climbs out of the home', () => {
++    expect(() => resolveProtection(settings(['../outside']), [])).toThrow(/not inside the home/)
++  })
++
++  it('refuses a readable entry that names the home itself', () => {
++    expect(() => resolveProtection(settings(['.']), [])).toThrow(/not inside the home/)
++  })
++
++  it('keeps an entry inside the home', () => {
++    expect(resolveProtection(settings(['runtimes']), []).readable.map(entry => entry.path)).toEqual([join(home, 'runtimes')])
++  })
++})

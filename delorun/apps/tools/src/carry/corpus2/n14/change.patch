@@ -1,0 +1,49 @@
+diff --git a/packages/context/file-reference-local/src/search.ts b/packages/context/file-reference-local/src/search.ts
+index ad4571cc97..e93433c58a 100644
+--- a/packages/context/file-reference-local/src/search.ts
++++ b/packages/context/file-reference-local/src/search.ts
+@@ -333,7 +333,7 @@ function scoreCandidate(candidate: FileReferenceCandidate, query: string): numbe
+   const name = path.slice(path.lastIndexOf('/') + 1)
+   const needle = query.toLowerCase()
+   const directoryBonus = candidate.kind === 'directory' ? 25 : 0
+-  if (name === needle) return 1_000 + directoryBonus
++  if (name === needle) return 1_000 + (candidate.kind === 'directory' ? 0 : 25)
+   if (name.startsWith(needle)) return 900 + directoryBonus
+   if (name.includes(needle)) return 700 + directoryBonus
+   if (path.includes(needle)) return 500 + directoryBonus
+diff --git a/packages/context/file-reference-local/tests/carry-n14.spec.ts b/packages/context/file-reference-local/tests/carry-n14.spec.ts
+new file mode 100644
+index 0000000000..ee2dc33e8b
+--- /dev/null
++++ b/packages/context/file-reference-local/tests/carry-n14.spec.ts
+@@ -0,0 +1,30 @@
++import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { afterEach, describe, expect, it } from 'vitest'
++import { DEFAULT_FILE_SEARCH_EXCLUDED_DIRECTORIES, WorkspaceFileSearch } from '@deepseek-ai/dsh-file-reference-local'
++
++const roots: string[] = []
++const searches: WorkspaceFileSearch[] = []
++
++afterEach(async () => {
++  for (const search of searches.splice(0)) search.dispose()
++  await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })))
++})
++
++describe('exact file name', () => {
++  it('lists the file ahead of a folder with the same name', async () => {
++    const root = await mkdtemp(join(tmpdir(), 'dsh-carry-n14-'))
++    roots.push(root)
++    await mkdir(join(root, 'docs', 'notes'), { recursive: true })
++    await mkdir(join(root, 'files'), { recursive: true })
++    await writeFile(join(root, 'files', 'notes'), 'text')
++    const search = new WorkspaceFileSearch(root, { maxResults: 10, maxEntries: 100, excludedDirectories: [...DEFAULT_FILE_SEARCH_EXCLUDED_DIRECTORIES] })
++    searches.push(search)
++    const found = await search.list('notes', new AbortController().signal)
++    expect(found.map(candidate => [candidate.path, candidate.kind])).toEqual([
++      ['files/notes', 'file'],
++      ['docs/notes', 'directory'],
++    ])
++  })
++})

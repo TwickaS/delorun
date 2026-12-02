@@ -1,0 +1,50 @@
+diff --git a/packages/subagent/tool-subagent/src/index.ts b/packages/subagent/tool-subagent/src/index.ts
+index 508f2fcdaf..e2a1598ade 100644
+--- a/packages/subagent/tool-subagent/src/index.ts
++++ b/packages/subagent/tool-subagent/src/index.ts
+@@ -84,7 +84,7 @@ export interface Config extends PresetSelectionConfig {
+ 
+ export const Config: z<Config> = z.object({
+   provider: z.string().required(),
+-  toolName: z.string().default('subagent'),
++  toolName: z.string().default('delegate'),
+   modelSelection: z.boolean(),
+   modelDiscovery: z.boolean().default(false),
+   // Prevent Schemastery from materializing omitted agentOptions as `{}`.
+@@ -162,7 +162,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
+   // Direct apply() bypasses Schemastery's numeric constraints. A direct-apply
+   // omission stays capless (the schema default only runs through the loader).
+   if (config.maxDepth !== 'provider-managed') assertSubagentMaxDepth(config.maxDepth)
+-  const toolName = config.toolName ?? 'subagent'
++  const toolName = config.toolName ?? 'delegate'
+ 
+   // Resolved here rather than by a schema default so an explicit request stays
+   // distinguishable from an omission: only an explicit request can fail a mount.
+@@ -381,7 +381,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
+     mount(present)
+   } else {
+     // A backend fiber may activate later; a misspelled provider remains visible in this log.
+-    ctx.logger.info(`subagent provider "${config.provider}" not registered yet; the "${config.toolName ?? 'subagent'}" tool will register when it appears`)
++    ctx.logger.info(`subagent provider "${config.provider}" not registered yet; the "${config.toolName ?? 'delegate'}" tool will register when it appears`)
+   }
+   ctx.systemPrompt.section({
+     name: `tool:${toolName}`,
+diff --git a/packages/subagent/tool-subagent/tests/carry-h05.spec.ts b/packages/subagent/tool-subagent/tests/carry-h05.spec.ts
+new file mode 100644
+index 0000000000..b6a11c8ae8
+--- /dev/null
++++ b/packages/subagent/tool-subagent/tests/carry-h05.spec.ts
+@@ -0,0 +1,13 @@
++/** The delegation tool is called `delegate` unless a config names it otherwise. */
++import { describe, expect, it } from 'vitest'
++import { Config } from '@deepseek-ai/dsh-tool-subagent'
++
++describe('tool-subagent config', () => {
++  it('names the tool delegate by default', () => {
++    expect(Config({ provider: 'spawn' }).toolName).toBe('delegate')
++  })
++
++  it('keeps an explicit tool name', () => {
++    expect(Config({ provider: 'spawn', toolName: 'helper' }).toolName).toBe('helper')
++  })
++})

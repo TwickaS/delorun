@@ -1,0 +1,54 @@
+diff --git a/packages/boot/plugin-manager/src/operations.ts b/packages/boot/plugin-manager/src/operations.ts
+index ee39f6e84d..476b99a74c 100644
+--- a/packages/boot/plugin-manager/src/operations.ts
++++ b/packages/boot/plugin-manager/src/operations.ts
+@@ -2,6 +2,7 @@
+ import { once } from 'node:events'
+ import { existsSync, readFileSync } from 'node:fs'
+ import { mkdir, mkdtemp, open, rm } from 'node:fs/promises'
++import { homedir } from 'node:os'
+ import { join, resolve } from 'node:path'
+ import { execa } from 'execa'
+ import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
+@@ -89,12 +90,14 @@ function baselineManifest(text: string | undefined): ProfileManifest {
+   return parsed
+ }
+ 
+-/** Resolve relative package specs against the caller's directory.
++/** Resolve relative package specs against the caller's directory, and `~/` specs against the home directory.
+  * @param argument One pnpm argument.
+  * @param cwd Invocation directory, never the profile directory.
+  * @returns Anchored argument.
+  */
+ export function anchorPathSpec(argument: string, cwd: string): string {
++  const home = /^(?<prefix>(?:file|link):)?~(?<path>[/\\].*)?$/.exec(argument)
++  if (home?.groups !== undefined) return `${home.groups.prefix ?? ''}${join(homedir(), home.groups.path ?? '')}`
+   const match = /^(?<prefix>(?:file|link):)?(?<path>\.{1,2}(?:[/\\].*)?)$/.exec(argument)
+   if (match?.groups?.path === undefined) return argument
+   return `${match.groups.prefix ?? ''}${resolve(cwd, match.groups.path)}`
+diff --git a/packages/boot/plugin-manager/tests/carry-h06.spec.ts b/packages/boot/plugin-manager/tests/carry-h06.spec.ts
+new file mode 100644
+index 0000000000..a3f7bfcd28
+--- /dev/null
++++ b/packages/boot/plugin-manager/tests/carry-h06.spec.ts
+@@ -0,0 +1,20 @@
++/** Plugin install arguments may start with `~/`, meaning the home directory. */
++import { homedir } from 'node:os'
++import { join } from 'node:path'
++import { describe, expect, it } from 'vitest'
++import { anchorPathSpec } from '@deepseek-ai/dsh-plugin-manager/operations'
++
++describe('anchorPathSpec', () => {
++  it('resolves a ~/ path against the home directory', () => {
++    expect(anchorPathSpec('~/plugins/mine', '/work')).toBe(join(homedir(), 'plugins/mine'))
++  })
++
++  it('keeps a file: or link: prefix on a ~/ path', () => {
++    expect(anchorPathSpec('link:~/plugins/mine', '/work')).toBe(`link:${join(homedir(), 'plugins/mine')}`)
++  })
++
++  it('still resolves ./ paths against the working directory and leaves names alone', () => {
++    expect(anchorPathSpec('./mine', '/work')).toBe('/work/mine')
++    expect(anchorPathSpec('some-plugin', '/work')).toBe('some-plugin')
++  })
++})
