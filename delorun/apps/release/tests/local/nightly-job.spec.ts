@@ -293,11 +293,17 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the b
       'nightly build: the notes:',
       `  Delorun 1.0.0-nightly.1, built at ${A}.`,
       '  The first nightly: there is no earlier nightly to list changes since.',
-      `nightly build: a run would check out ${A}, build and stamp the closure, run the installed smoke on it with throwaway keys and a stand-in log, and write the hand-off to ${request.handoff}; a dry run builds, signs and logs nothing`,
+      `nightly build: a run would check out ${A}, build and stamp the closure, run the installed smoke on it with throwaway keys and a stand-in log, run shake's nightly set on its linux-x64 build, and write the hand-off to ${request.handoff}; a dry run builds, signs and logs nothing`,
     ])
     expect(git.map(args => args[0])).toEqual(['fetch', 'rev-list'])
     expect(existsSync(request.work)).toBe(false)
     expect(existsSync(request.handoff)).toBe(false)
+  })
+
+  it('shake-nightly-dry-run: names the shake step a run would take, and its skip when the closure carries no linux-x64 build', async (test) => {
+    const { deps, request, lines } = fakes(test, { runs: () => [{ id: 1, name: 'gates', status: 'completed', conclusion: 'success' }] })
+    expect(await buildPhase({ ...request, platforms: ['darwin-arm64'] }, deps)).toBe(0)
+    expect(lines.at(-1)).toContain('the installed smoke on it with throwaway keys and a stand-in log, skip shake, which needs a linux-x64 build, and write the hand-off')
   })
 })
 
