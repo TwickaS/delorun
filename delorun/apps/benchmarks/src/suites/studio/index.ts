@@ -26,7 +26,7 @@ import { installedChannel, templateHome } from '../../fixtures/releases.ts'
 import { Samples, type ScenarioResult, type Skipped, type SuiteResult } from '../../harness/result.ts'
 import { childEnvironment, type BenchRoot } from '@delorun/shake/harness/roots'
 import type { SharedFixtures, Suite, SuiteContext } from '../../harness/suite.ts'
-import { startForLink } from '../start/index.ts'
+import { startForLink } from '@delorun/shake/fixtures/home'
 
 /** How long one item may take before the repetition fails. */
 const ITEM_TIMEOUT_MS = 60_000
