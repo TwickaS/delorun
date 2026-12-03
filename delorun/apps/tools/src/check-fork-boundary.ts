@@ -1,15 +1,13 @@
 /**
- * Command-line gate for the divergence ledger. Run from anywhere inside the repository:
- * `node_modules/.bin/tsx delorun/apps/tools/src/check-fork-boundary.ts [--count]`. It prints how many differing paths each
- * path rule covers, with a warning line for a rule that covers none, then one line per violation, and exits 1 on any
- * violation; `--count` also prints the divergence from the pinned upstream commit.
+ * Library half of the retired `boundary` check: reading the divergence ledger and the paths that differ from upstream.
+ * {@link checkRepository} still checks a repository against its ledger for the specs of the upstream update path, and
+ * the ledger tools, the release changelog and the range gates read the ledger and the changed paths through it. The
+ * check no longer runs and has no command line.
  *
  * @module @delorun/tools/check-fork-boundary
  */
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { parseArgs } from 'node:util'
 import {
   divergence,
   forkBoundaryErrors,
@@ -25,7 +23,7 @@ import {
   type Divergence,
   type PatchManifest,
 } from './fork-boundary.ts'
-import { git, repositoryRoot, runGit } from './git.ts'
+import { git, runGit } from './git.ts'
 import { commitDigests, digestErrors, securityPaths } from './ledger-digests.ts'
 
 /** The outcome of checking one repository against its ledger. */
@@ -227,67 +225,4 @@ export function checkRepository(root: string): CheckResult {
     divergence: measureDivergence(root, manifest, changed),
     coverage: ruleCoverage(manifest, changed),
   }
-}
-
-/**
- * Format a divergence as the lines `--count` prints.
- * @param ref - the pinned upstream ref, named on the first line.
- * @param count - the divergence to format.
- * @returns the listed totals, the rule-covered totals, then one line for the credited retired entries and one per entry.
- */
-export function formatDivergence(ref: string, count: Divergence): string[] {
-  const lines = [
-    `fork divergence against ${ref}: ${counted(count.entries, 'entry', 'entries')}, ${counted(count.hunks, 'hunk')}`,
-    `covered by path rules: ${counted(count.ruled.paths, 'path')}, ${counted(count.ruled.hunks, 'hunk')}`,
-  ]
-  if (count.retired.length === 0) return lines
-  const credited = count.retired.reduce((total, entry) => total + entry.hunks, 0)
-  lines.push(`retired as absorbed upstream (credited): ${counted(count.retired.length, 'entry', 'entries')}, ${counted(credited, 'hunk')}`)
-  for (const entry of count.retired) lines.push(`  ${entry.path}: absorbed at ${entry.upstreamCommit}, ${counted(entry.hunks, 'hunk')}`)
-  return lines
-}
-
-/**
- * Format the rule coverage as the lines the gate prints.
- * @param manifest - the parsed ledger, whose rules name the kinds.
- * @param coverage - the number of differing paths each rule covers, by pattern.
- * @returns one line per rule, and one warning line per rule that covers no differing path.
- */
-export function formatCoverage(manifest: PatchManifest, coverage: ReadonlyMap<string, number>): string[] {
-  return manifest.rules.flatMap(rule => {
-    const covered = coverage.get(rule.pattern) ?? 0
-    const line = `rule ${rule.pattern} (${rule.kind}): covers ${counted(covered, 'differing path')}`
-    return covered > 0 ? [line] : [line, `warning: rule ${rule.pattern} covers no differing path; remove it`]
-  })
-}
-
-function counted(count: number, singular: string, plural = `${singular}s`): string {
-  return `${String(count)} ${count === 1 ? singular : plural}`
-}
-
-function main(argv: readonly string[]): number {
-  const { values } = parseArgs({
-    args: [...argv],
-    options: { count: { type: 'boolean', default: false } },
-    strict: true,
-    allowPositionals: false,
-  })
-  const root = repositoryRoot(process.cwd())
-  const result = checkRepository(root)
-  if (result.manifest !== undefined && result.coverage !== undefined) {
-    for (const line of formatCoverage(result.manifest, result.coverage)) console.log(`fork boundary: ${line}`)
-  }
-  if (values.count && result.manifest !== undefined && result.divergence !== undefined) {
-    for (const line of formatDivergence(result.manifest.upstream.ref, result.divergence)) console.log(line)
-  }
-  for (const error of result.errors) console.error(`fork boundary: ${error}`)
-  if (result.errors.length === 0 && result.manifest !== undefined) {
-    const { patches, rules, upstream } = result.manifest
-    console.log(`fork boundary: holds against ${upstream.ref} with ${String(patches.length)} listed patch(es) and ${String(rules.length)} path rule(s)`)
-  }
-  return result.errors.length === 0 ? 0 : 1
-}
-
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = main(process.argv.slice(2))
 }

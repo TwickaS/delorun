@@ -18,8 +18,6 @@ The root of the tree is DeepSeek Harness (DSH), called upstream here. Delorun's 
 
 <a id="commands"></a>The [repository map](delorun/docs/architecture/repository-map.md) lists every folder, package group and command. Read [docs/architecture.md](docs/architecture.md) before changing `packages/` and [delorun/docs/architecture/README.md](delorun/docs/architecture/README.md) before changing `delorun/`. A folder's own `AGENTS.md` adds rules for that folder.
 
-<a id="the-fork-boundary"></a>Until the `boundary` check is retired, a change to any file outside `delorun/` still needs its ledger entry, written by `delorun/apps/tools/src/ledger-record.ts`.
-
 ## Rules no check can enforce
 
 A rule a machine can check is a check, not a sentence in this file: [commit messages](delorun/apps/tools/src/check-commits.ts), secrets, personal data, hook skips in committed scripts and [the other checks](delorun/apps/tools/README.md#the-gates). `pnpm check` runs the ones a change reaches. The rules below have no check, so they rest on you.

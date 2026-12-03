@@ -52,7 +52,7 @@ export const SECURITY_CHANGED_STATUS = 3
 
 /**
  * Plan the changes that bring a ledger in step with a tree. A retired path that differs again gains no stub, because
- * the boundary check names it under its own rule.
+ * `checkRepository` reports it under its own rule.
  * @param manifest - the parsed ledger.
  * @param changed - the paths that differ from the pinned upstream commit.
  * @param digests - the digest of each security entry's file in the tree, by path; a path without a file is absent.

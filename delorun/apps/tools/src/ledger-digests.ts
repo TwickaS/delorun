@@ -1,8 +1,8 @@
 /**
  * The checksum record of the divergence ledger: the SHA-256 digest of every `security`-class file, recorded on its entry
  * in `delorun/upstream-patches.json`. The digest binds the lead's verdict to the content it reviewed: the upstream update
- * path carries a security entry forward only when its file is the one the ledger recorded, and the boundary gate refuses
- * a recorded digest that no longer matches. Entries of the other classes record no digest.
+ * path carries a security entry forward only when its file is the one the ledger recorded, and `gates:security-digests`
+ * refuses a recorded digest that no longer matches. Entries of the other classes record no digest.
  *
  * @module @delorun/tools/ledger-digests
  */

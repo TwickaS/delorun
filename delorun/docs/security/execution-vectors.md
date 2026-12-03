@@ -77,7 +77,7 @@ Delorun is stock DSH with a Delorun layer. On confinement the two are the same m
 | --- | --- | --- | --- |
 | Home protection | nothing hides the home from a confined command | in the CLI profile the home is a protected read for the in-process tools, and for confined commands on Linux and macOS | [C1](../contracts/c01-home-layout.md) |
 | Reach | none | Tailscale private only, off until the person turns it on; no Funnel, relay or passkey | [reach design](../design/reach.md) |
-| Permission consent | none | in the CLI profile: the full-access consent per workspace, the instruction-layer consent for file-tool writes, the consent for new stdio MCP servers, the schedule consent and the fetch guard; off in the parity composition | [C16](../contracts/c16-parity-composition.md) |
+| Permission consent | none | in the CLI profile: the full-access consent per workspace, the instruction-layer consent for file-tool writes, the consent for new stdio MCP servers, the schedule consent and the fetch guard; setup's "Ask less" and "Never ask" answers turn the consents off, and no answer turns the fetch guard off | [C16](../contracts/c16-parity-composition.md) |
 | Releases | no verification | signature, freshness, release-log check and file list before running | [C2](../contracts/c02-release-manifest.md), [C18](../contracts/c18-release-log.md) |
 | Updates | silent disable and rewrite | report, snapshot, restore and rollback for the CLI home | [C3](../contracts/c03-update-report.md) |
 | Archives | `!!js` evaluated during load | a closed data schema, no evaluation | [C8](../contracts/c08-archive-and-trash.md) |

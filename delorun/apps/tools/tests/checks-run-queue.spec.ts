@@ -38,8 +38,8 @@ describe('isLightPlan', () => {
   const check = (memoryGiB: number, flags: { exclusive?: boolean, mergeOnly?: true, cpus?: number } = {}) => ({ memoryBytes: memoryGiB * GIB, cpus: 1, ...flags })
   it.each([
     ['gates:docs alone', [check(0.5)], true],
-    ['boundary and a gate', [check(0.3), check(0.5)], true],
-    ['the range gates, the JSDoc rules and the boundary check', [check(0.5), check(0.5), check(0.5), check(0.5), check(0.5), check(1.5)], true],
+    ['a light check and a gate', [check(0.3), check(0.5)], true],
+    ['the range gates and the JSDoc rules', [check(0.5), check(0.5), check(0.5), check(0.5), check(0.5), check(1.5)], true],
     ['exactly 4 GiB', [check(4)], true],
     ['over 4 GiB in sum', [check(2), check(2), check(0.1)], false],
     ['tests:fork (workers times memory)', [check(8, { cpus: 20 })], false],
