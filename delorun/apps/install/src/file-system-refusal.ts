@@ -2,10 +2,11 @@
  * How a failure the file system raised reads when no typed Delorun error carries it: a write that found no room
  * (`ENOSPC`) or this user's quota used up (`EDQUOT`) is `NO_SPACE`, and one that met a read-only file system (`EROFS`)
  * is `NOT_WRITABLE`, with the install refusal's codes, reasons and remedies ([write-failure](./write-failure.ts)), so a
- * full disk reads the same whichever command meets it. The launcher and `delorun` list this describer after every other.
+ * full disk reads the same whichever command meets it. The launcher and `delorun` list this describer after every other
+ * but [the watch limit's](./watch-limit-refusal.ts).
  *
  * Only a write raises them here: an error whose system call is one that writes, or that names none. `fs.watch` raises
- * `ENOSPC` when the limit of watched folders is reached, which is not a full disk, so it keeps the plain report. The
+ * `ENOSPC` when the limit of watched folders is reached, which is not a full disk, so it is left to the watch limit's. The
  * refusal names the folder of the path the error names, the destination's for a copy, a link or a rename. A write to a
  * file already open names no path; then it names the Delorun home, or the temporary folder when that disk is out of room
  * and the home's is not, never for a used-up quota, which says nothing about a disk's room; and no folder when the

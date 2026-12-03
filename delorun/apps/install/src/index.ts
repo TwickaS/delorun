@@ -11,6 +11,7 @@ export { Downloader, RELEASE_HOSTS, RELEASE_TIMINGS, type Downloaded, type Downl
 export { InstallError, isInstallError, messageOf, type InstallErrorCode, type InstallLayoutCode } from './errors.ts'
 export { manualSource, newestManifestVersion, type ManualSource } from './manual-source.ts'
 export { installDescriber, installRemedies } from './refusal.ts'
+export { currentWatchLimit, isWatchLimitFailure, RAISED_WATCH_LIMIT, WATCH_LIMIT, WATCH_LIMIT_SETTING, watchLimitDescriber, watchLimitFacts, watchLimitReason, watchLimitRefusal, watchLimitRemedies, watchLimitWarning, type WatchLimitFacts } from './watch-limit-refusal.ts'
 export { diskOf, fileSystemDescriber, fileSystemRefusal, isFileSystemFailure, READ_ONLY_REMEDY, type Disk, type DiskReader } from './file-system-refusal.ts'
 export { formatDuration, formatSize, formatSpeed, isInstallerProgress, type InstallerProgress, type InstallProgress } from './progress.ts'
 export { createRenderer, InstallRenderer, type Every, type RenderStream, type RendererOptions } from './render.ts'

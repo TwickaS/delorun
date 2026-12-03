@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HomeLayoutError, homeLayoutDescriber } from '@delorun/home'
-import { fileSystemDescriber, InstallError, installDescriber, installRemedies, type InstallErrorCode } from '@delorun/install'
+import { fileSystemDescriber, InstallError, installDescriber, installRemedies, watchLimitDescriber, type InstallErrorCode } from '@delorun/install'
 import { ReleaseLogRefusalError } from '@delorun/release-verify/errors'
 import { LogUnreachableError } from '@delorun/release-verify/online'
 import { RELEASE_VERIFY_DESCRIBERS } from '@delorun/release-verify/refusal'
@@ -146,7 +146,7 @@ describe('a full disk', () => {
 
 describe('the launcher\'s describers', () => {
   it('are the packages\' own, the ones delorun composes too', () => {
-    expect(LAUNCHER_DESCRIBERS).toEqual([homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber])
+    expect(LAUNCHER_DESCRIBERS).toEqual([homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber, watchLimitDescriber])
   })
 })
 
