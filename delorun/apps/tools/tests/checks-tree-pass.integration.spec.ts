@@ -211,7 +211,7 @@ describe('the tree pass record', () => {
     git(root, ['checkout', '-q', '-b', 'batch0/feature'])
     writeFileSync(join(root, 'src', 'a.txt'), 'feature\n')
     git(root, ['commit', '-q', '-am', 'feature'])
-    const plan = [check('a', PASS), check('boundary', PASS, { history: true })]
+    const plan = [check('a', PASS), check('gates:commits', PASS, { history: true })]
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
     git(root, ['checkout', '-q', 'main'])
@@ -221,43 +221,43 @@ describe('the tree pass record', () => {
 
   it('reruns the checks that read commits for a commit with the same tree and other history, and covers the rest', async () => {
     const root = makeRepo()
-    const plan = [check('a', PASS), check('boundary', PASS, { history: true })]
+    const plan = [check('a', PASS), check('gates:commits', PASS, { history: true })]
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
     git(root, ['commit', '-q', '--allow-empty', '-m', 'the same tree with other history'])
-    expect(lookup(root, plan, facts)).toEqual({ hit: false, reason: 'boundary reads commits, and HEAD or the range base (origin/main) differs from the record' })
+    expect(lookup(root, plan, facts)).toEqual({ hit: false, reason: 'gates:commits reads commits, and HEAD or the range base (origin/main) differs from the record' })
     expect(lookup(root, [check('a', PASS)], facts)).toMatchObject({ hit: true })
   })
 
   it('reruns the commit-reading checks when the range base moves, and covers the rest', async () => {
     const root = makeRepo()
-    const plan = [check('a', PASS), check('boundary', PASS, { history: true })]
+    const plan = [check('a', PASS), check('gates:commits', PASS, { history: true })]
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
     git(root, ['commit', '-q', '--allow-empty', '-m', 'the range base moves'])
     git(root, ['update-ref', 'refs/remotes/origin/main', 'HEAD'])
     git(root, ['reset', '-q', '--hard', 'HEAD~1'])
-    expect(lookup(root, plan, facts)).toMatchObject({ hit: false, reason: expect.stringContaining('boundary reads commits') })
+    expect(lookup(root, plan, facts)).toMatchObject({ hit: false, reason: expect.stringContaining('gates:commits reads commits') })
     expect(lookup(root, [check('a', PASS)], facts)).toMatchObject({ hit: true })
   })
 
   it('keys the commit-reading checks on a range base other than origin/main, and names it when they rerun', async () => {
     const root = makeRepo()
     git(root, ['tag', 'v-base'])
-    const plan = [check('boundary', PASS, { history: true })]
+    const plan = [check('gates:commits', PASS, { history: true })]
     const facts = factsFor(root)
     expect(treeState(root, 'v-base')).toMatchObject({ rangeRef: 'v-base', rangeBase: headOf(root) })
     expect(treeState(root, 'does-not-exist')).toMatchObject({ rangeBase: null })
     expect((await runAndRecord(root, plan, facts, 'v-base')).recorded).toBe(true)
     git(root, ['commit', '-q', '--allow-empty', '-m', 'other history'])
-    expect(findTreePass(treesOf(root), treeState(root, 'v-base'), plan, facts)).toEqual({ hit: false, reason: 'boundary reads commits, and HEAD or the range base (v-base) differs from the record' })
+    expect(findTreePass(treesOf(root), treeState(root, 'v-base'), plan, facts)).toEqual({ hit: false, reason: 'gates:commits reads commits, and HEAD or the range base (v-base) differs from the record' })
   })
 
   it('records a run whose origin/main moved while it ran, at the commit the run pinned when it started, and refuses it read live', () => {
     const root = makeRepo()
     const start = headOf(root)
-    const plan = [check('boundary', PASS, { history: true })]
-    const results = [{ id: 'boundary', outcome: 'passed' as const, seconds: 0 }]
+    const plan = [check('gates:commits', PASS, { history: true })]
+    const results = [{ id: 'gates:commits', outcome: 'passed' as const, seconds: 0 }]
     const facts = factsFor(root)
     const pinned = runRangeBase({}, ref => commitOf(root, ref))
     expect(pinned).toBe(start)
@@ -272,7 +272,7 @@ describe('the tree pass record', () => {
     expect(written).toMatchObject({ recorded: true, record: { rangeBase: start } })
     // The record covers a later run only at the same base: a push that names the pinned base, not one that reads origin/main.
     expect(findTreePass(treesOf(root), treeState(root, start), plan, facts)).toMatchObject({ hit: true })
-    expect(lookup(root, plan, facts)).toMatchObject({ hit: false, reason: expect.stringContaining('boundary reads commits') })
+    expect(lookup(root, plan, facts)).toMatchObject({ hit: false, reason: expect.stringContaining('gates:commits reads commits') })
   })
 
   it('leaves a different tree to the checks, since no record names it', async () => {
@@ -367,7 +367,7 @@ describe('the tree pass record', () => {
     const root = makeRepo()
     const other = join(tempDir('delorun-tree-worktrees-'), 'other')
     git(root, ['worktree', 'add', '-q', '--detach', other, 'HEAD'])
-    const plan = [check('a', PASS), check('boundary', PASS, { history: true })]
+    const plan = [check('a', PASS), check('gates:commits', PASS, { history: true })]
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
     expect(treeRecordsDir(other)).toBe(treeRecordsDir(root))
@@ -464,7 +464,7 @@ describe('the main fast-forward after a branch push', () => {
     const head = headOf(root)
     // The branch was pushed once at `previousTip`; the gate measures from the main merge base, not that tip.
     expect(prePushBase(root, `refs/heads/feature ${head} refs/heads/feature ${previousTip}\n`, 'main', false, 'origin/main')).toBe(base)
-    const plan = [check('a', PASS), check('boundary', PASS, { history: true })]
+    const plan = [check('a', PASS), check('gates:commits', PASS, { history: true })]
     const facts = factsFor(root)
     expect((await runAndRecord(root, plan, facts)).recorded).toBe(true)
 

@@ -63,7 +63,10 @@ interface ParitySwitchBase {
    * prompt context or runtime context. A switch that does not is a feature switch and has no switch-on scenario.
    */
   readonly modelVisible: boolean
-  /** The switch-on scenario, `<profile>/delorun-<id with hyphens>` under `snapshots/`, for a model-visible switch. */
+  /**
+   * The recorded switch-on scenario, `<profile>/delorun-<id with hyphens>` under `snapshots/`, when one was recorded for a
+   * model-visible switch. Nothing reads it at run time; an entry with no recording leaves it out.
+   */
   readonly scenario?: string
 }
 
@@ -119,7 +122,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'web/delorun-main-chat',
     field: {
       module: '@delorun/plugin-main-chat',
       source: 'delorun/packages/plugin-main-chat/src/index.ts',
@@ -139,7 +141,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-permission-defaults',
     field: {
       module: '@delorun/plugin-permission-defaults',
       source: 'delorun/packages/plugin-permission-defaults/src/index.ts',
@@ -161,7 +162,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-fetch-guard',
     field: {
       module: '@delorun/plugin-fetch-guard',
       source: 'delorun/packages/plugin-fetch-guard/src/index.ts',
@@ -273,7 +273,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-scheduled-task-consent',
     field: {
       module: '@delorun/plugin-schedule-consent',
       source: 'delorun/packages/plugin-schedule-consent/src/index.ts',
@@ -294,7 +293,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-instruction-layer-consent',
     field: {
       module: '@delorun/plugin-instruction-consent',
       source: 'delorun/packages/plugin-instruction-consent/src/index.ts',
@@ -318,7 +316,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-approved-plugin-write-consent',
     field: {
       module: '@delorun/plugin-instruction-consent',
       source: 'delorun/packages/plugin-instruction-consent/src/index.ts',
@@ -340,7 +337,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-mcp-add-consent',
     field: {
       module: '@delorun/plugin-mcp-consent',
       source: 'delorun/packages/plugin-mcp-consent/src/index.ts',
@@ -364,7 +360,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-browser-additions',
     field: {
       module: '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp',
       source: 'packages/experimental/browser-use-playwright-mcp/src/index.ts',
@@ -415,7 +410,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-external-agent-consent',
     field: {
       module: '@delorun/plugin-delegation-consent',
       source: 'delorun/packages/plugin-delegation-consent/src/index.ts',
@@ -439,7 +433,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-external-agent-limit-refusal',
     field: {
       module: '@delorun/external-agents',
       source: 'delorun/packages/external-agents/src/index.ts',
@@ -526,7 +519,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-sandbox-protected-reads',
     // The sandbox row's protected home decides the refusal: Delorun's composition sets it, and upstream's profiles leave
     // the row as upstream ships it, which sets none.
     field: {
@@ -551,7 +543,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-update-turn-refusal',
     field: {
       module: '@delorun/bundle-local/update-gate',
       source: 'delorun/packages/bundle-local/src/update-gate.ts',
@@ -583,7 +574,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'web/delorun-default-workspace-directory',
     // The workspace controller row's folder decides where the first-use workspace lies: Delorun's composition sets it, and
     // upstream's profiles leave the row as upstream ships it, which sets none and runs its own documents lookup.
     field: {
@@ -619,7 +609,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-plugin-changes-pending',
     field: {
       module: '@delorun/plugin-changes',
       source: 'delorun/packages/plugin-changes/src/index.ts',
@@ -637,7 +626,6 @@ export const PARITY_SWITCHES = [
     defaultValue: true,
     parityValue: false,
     modelVisible: true,
-    scenario: 'session/delorun-rename-workspace-tool',
     field: {
       module: '@delorun/bundle-local/workspace-rename',
       source: 'delorun/packages/bundle-local/src/workspace-rename.ts',

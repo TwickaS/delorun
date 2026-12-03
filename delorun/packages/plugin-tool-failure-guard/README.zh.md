@@ -10,7 +10,7 @@ description: "当工具调用接连失败时停止轮次的守卫，供维护者
 
 ## 摘要
 
-`@delorun/plugin-tool-failure-guard` 会停止一个接连遇到失败工具调用的轮次，这样当模型无法使用某个工具时——例如浏览器缺少 Chromium 构建——它不会把本人的 token 花在一个又一个变通办法上。连续 3 次调用失败后，模型会读到一条提醒：停下来，告诉本人什么失败了。连续 6 次调用失败，或最近 12 次调用中有 8 次失败时，轮次会在下一次模型请求之前停止，chat 中显示一条通知，说明原因以及如何继续。本人发送一条消息即可继续；每个轮次，以及本人的每条消息，都会重新开始计数。`@delorun/bundle-local` 和 `@delorun/bundle-headless` 将本插件挂载为开启，并保护它的行不被 `plugin_manager` 工具改动；Config 默认值仍是对等值——关闭，而对等组合让该行保持禁用。这就是 Delorun 的 C16 开关 `tool_failure_guard`。
+`@delorun/plugin-tool-failure-guard` 会停止一个接连遇到失败工具调用的轮次，这样当模型无法使用某个工具时——例如浏览器缺少 Chromium 构建——它不会把本人的 token 花在一个又一个变通办法上。连续 3 次调用失败后，模型会读到一条提醒：停下来，告诉本人什么失败了。连续 6 次调用失败，或最近 12 次调用中有 8 次失败时，轮次会在下一次模型请求之前停止，chat 中显示一条通知，说明原因以及如何继续。本人发送一条消息即可继续；每个轮次，以及本人的每条消息，都会重新开始计数。`@delorun/bundle-local` 和 `@delorun/bundle-headless` 将本插件挂载为开启，并保护它的行不被 `plugin_manager` 工具改动；Config 默认值仍是对等值——关闭，而上游的 profile 不挂载本插件。这就是 Delorun 的 C16 开关 `tool_failure_guard`。
 
 ## 目录
 

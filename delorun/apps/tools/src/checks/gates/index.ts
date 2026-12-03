@@ -222,6 +222,21 @@ export function gatesFor(base: string): readonly GateCheck[] {
       staged: true,
     },
     {
+      id: 'gates:security-digests',
+      title: 'Every security-class ledger file at HEAD has the digest the lead reviewed',
+      command: [TSX, `${GATE_DIR}/security-digests.ts`, '--base', base],
+      // The ledger names the files, so any tracked file can be one of them; the range's start holds the entries it removes.
+      inputs: ['**/*'],
+      history: true,
+    },
+    {
+      id: 'gates:compiled-twins',
+      title: 'No compiled output beside its TypeScript source in a tree Delorun owns',
+      command: [TSX, `${GATE_DIR}/compiled-twins.ts`],
+      // The ledger's `forkOwned` paths name the trees, so any tracked file can be in one.
+      inputs: ['**/*'],
+    },
+    {
       id: 'gates:brand-drift',
       title: 'No brand colour, named typeface or copy of the hex mark outside @delorun/brand',
       command: [TSX, `${GATE_DIR}/brand-drift.ts`],

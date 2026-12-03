@@ -47,7 +47,7 @@ A start and `delorun verify` write the result of their change check to `<profile
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `enabled` | `false` | Provide `pluginAudit` and `delorunPluginTrust`. Off, the parity value, nothing is audited; Delorun's bundles mount it on. |
+| `enabled` | `false` | Provide `pluginAudit` and `delorunPluginTrust`. Off, the default, nothing is audited, as in upstream; `@delorun/bundle-local` and `@delorun/bundle-headless` mount it on. |
 | `advisoryFeed` | npm's bulk advisory endpoint | An https URL. |
 | `registry` | `https://registry.npmjs.org/` | The https primary registry, whose package documents give publish times and confirm the integrity of a package a mirror resolved. |
 | `minimumAgeHours` | `24` | A version younger than this is a warning. |

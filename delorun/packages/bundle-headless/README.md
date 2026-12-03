@@ -16,7 +16,7 @@ English | [中文](README.zh.md)
 - [Use this bundle](#use-this-bundle)
 - [Rows](#rows)
 - [Refusals](#refusals)
-- [Parity composition](#parity-composition)
+- [Upstream profiles](#upstream-profiles)
 - [Tests](#tests)
 
 ## Use this bundle
@@ -49,9 +49,9 @@ English | [中文](README.zh.md)
 - **Full access before boot.** `--permission-mode danger-full-access` and `DSH_PERMISSION_MODE=danger-full-access` are refused for a working directory without a full-access grant, which the person records at the home's computer with `delorun workspace full-access <folder> on` or in the studio, and when the record of grants cannot be read; no task starts.
 - **The turn gate.** The task's first step waits for the post-boot check. A Host the check refuses is stopped with the task.
 
-## Parity composition
+## Upstream profiles
 
-No profile the recorded-session replay runs mounts this bundle: the [parity composition](../../docs/contracts/c16-parity-composition.md) keeps upstream's `headless` profile as it is. `instruction_layer_consent`, `permission_defaults`, `fetch_guard`, `tool_failure_guard` and `update_turn_refusal` are registered by the plugins and by `@delorun/bundle-local`, and the parity checks read only `@delorun/bundle-local`'s and `@delorun/bundle-studio`'s patches, so this bundle adds no switch and no entry to the registry.
+Upstream's own `headless` template does not list this bundle, so upstream's profiles and its recorded-session replay (`tests:snapshots`) run upstream's `headless` rows as they are. `instruction_layer_consent`, `permission_defaults`, `fetch_guard`, `tool_failure_guard` and `update_turn_refusal` are registered by the plugins and by `@delorun/bundle-local` in [contract C16's switch registry](../../docs/contracts/c16-parity-composition.md#switch-registry), so this bundle adds no switch and no entry to the registry.
 
 ## Tests
 

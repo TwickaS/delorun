@@ -187,7 +187,7 @@ Purge ([C8](c08-archive-and-trash.md)) removes a chat from every store Delorun c
 | `log-desktop-host-file` | The desktop Host's output reaches `logs/desktop-host/desktop-host.log` |
 | `log-rotation` | Writing past 10 MiB rotates the file, at most 5 files exist, files whose oldest record is older than 14 days are deleted at the next age check, at the next start of a Delorun process and by `delorun logs --prune`, and session logs are untouched |
 | `log-modes` | Log directories are created at 0700 and files at 0600 |
-| `log-session-keys` | The records of a turn carry its `sessionId` and `turn`, and the parity replay shows no session-log event with a new field |
+| `log-session-keys` | The records of a turn carry its `sessionId` and `turn`, records outside a turn carry neither, and the session log of a turn with the logs attached has exactly the events and fields of the same turn without them |
 | `log-purge-clear` | After a purge with the clear offer chosen, no canary residue of the purged chat remains in any log file |
 | `log-confined-write-denied` | On every dialect, a confined command cannot write a log file ([C1](c01-home-layout.md)'s `home-write`) |
 

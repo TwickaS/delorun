@@ -209,8 +209,8 @@ describe('what a run asks for', () => {
       unitKey: (each, unit) => `${each.id}@${unit.dir}`,
       lookupUnit: (_each, _unit, key) => cached.has(key) ? 'shared' : undefined,
     }
-    const plan = [check('jsdoc', { inputs: ['x'] }), check('gates:docs', { inputs: ['x'] }), check('boundary'), check('tests:docker', { declined: 'no engine' }), { ...check('tests:fork'), units }, { ...check('tests:other'), units }, { ...check('tests:none'), units: [] }]
-    expect(checksToRun(plan, cache).map(each => each.id)).toEqual(['gates:docs', 'boundary', 'tests:other', 'tests:none'])
+    const plan = [check('jsdoc', { inputs: ['x'] }), check('gates:docs', { inputs: ['x'] }), check('gates:commits'), check('tests:docker', { declined: 'no engine' }), { ...check('tests:fork'), units }, { ...check('tests:other'), units }, { ...check('tests:none'), units: [] }]
+    expect(checksToRun(plan, cache).map(each => each.id)).toEqual(['gates:docs', 'gates:commits', 'tests:other', 'tests:none'])
     expect(checksToRun(plan, undefined)).toHaveLength(6)
   })
 

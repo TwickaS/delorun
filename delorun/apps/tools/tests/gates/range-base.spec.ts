@@ -17,7 +17,7 @@ describe('the range base of the range gates', () => {
       return [gate.id, at < 0 ? undefined : gate.command[at + 1]]
     })
     const overridden = baseOf(gatesFor('v0.1.0-rc.7'))
-    expect(overridden.map(([id]) => id)).toEqual(['gates:personal-data', 'gates:dco', 'gates:commits', 'gates:changelog', 'gates:doc-times', 'gates:whitespace', 'gates:doc-pairs'])
+    expect(overridden.map(([id]) => id)).toEqual(['gates:personal-data', 'gates:security-digests', 'gates:dco', 'gates:commits', 'gates:changelog', 'gates:doc-times', 'gates:whitespace', 'gates:doc-pairs'])
     expect(overridden.every(([, base]) => base === 'v0.1.0-rc.7')).toBe(true)
     expect(baseOf(GATES).every(([, base]) => base === 'origin/main')).toBe(true)
   })

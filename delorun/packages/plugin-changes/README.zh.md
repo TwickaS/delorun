@@ -58,7 +58,7 @@ kind: "package-bundle"
 
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
-| `enabled` | false | Delorun 的 C16 开关 `plugin_changes_pending`：保护开启时，agent 的插件变更等待本人处理。`@delorun/bundle-local` 在其 `delorun-plugin-changes` 行中以 `enabled: true` 挂载该插件；一致性叠加层把该行重述为禁用。 |
+| `enabled` | false | Delorun 的 C16 开关 `plugin_changes_pending`：保护开启时，agent 的插件变更等待本人处理。`@delorun/bundle-local` 在其 `delorun-plugin-changes` 行中以 `enabled: true` 挂载该插件，任何 setup 回答都不会关闭它；上游的 profile 不挂载它。 |
 | `restartWaitSeconds` | 600 | studio 的 Restart 在让 Delorun 保持现状之前，等待运行中的对话的时长，单位为秒，取值 10 至 86,400。等待期间新回合被拒绝。 |
 | `installationBundles` | `[]` | studio 安全模式持续加载的 bundle。`@delorun/bundle-local` 的行重述 Delorun 的 profile bundle 列表（本插件无法导入它），其 `plugin-changes-row.spec.ts` 约束二者相等。为空时，安全模式路由应答 `503 SAFE_MODE_UNAVAILABLE` 并指出 `delorun recover safe-mode`。 |
 

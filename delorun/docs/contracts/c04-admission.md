@@ -165,7 +165,7 @@ No route mints a page unlock: [PIN mode](c14-oidc-passkeys.md#pin-mode) refuses 
 <a id="launch-tokens"></a>
 ### Launch tokens
 
-A launch token is what a browser presents once to obtain a loopback cookie. Upstream's connection holds one random launch token for the life of the Host and accepts it any number of times. The CLI profile turns on upstream's `oneTimeLaunchTokens` (C16 switch `one_time_launch_tokens`, on in Delorun's default composition and off in the parity composition), and with it:
+A launch token is what a browser presents once to obtain a loopback cookie. Upstream's connection holds one random launch token for the life of the Host and accepts it any number of times. The CLI profile turns on upstream's `oneTimeLaunchTokens` (C16 switch `one_time_launch_tokens`, on in Delorun's default composition and off, its parity value, in upstream's profiles), and with it:
 
 - **No reusable token.** The Host has no process launch token. Each call of upstream's `authenticatedUrl` mints a token for one opening: 32 bytes from the cryptographic random source, base64url-encoded, bound to the protocol and host of the URL it is added to.
 - **Who mints.** `delorun` asks the home process for a link with the C19 operation `studio.open-token`, which it accepts only with the start token from the token file ([C19](c19-home-process.md#requests-and-responses)); `delorun open`, `delorun start`, a bare `delorun` and setup's ending all ask that way. No HTTP route mints a token, and a channel request carrying the Host's own channel token is refused for that operation. Code running in the Host is not confined: a Host plugin can call `authenticatedUrl` itself.
@@ -253,7 +253,7 @@ Trusted Types are enforced on reach listeners by the `require-trusted-types-for 
 <a id="compatibility"></a>
 ## Compatibility
 
-Without an `authenticator` provider upstream's admission runs unchanged; with `@delorun/home-auth`, which keeps upstream's admission on the loopback listener, the CLI profile still admits loopback requests as stock DSH does, except that `@delorun/bundle-local` turns on upstream's one-time launch tokens there; upstream's profiles, the desktop app and the parity composition keep the reusable launch token. Reach is off in the parity composition ([C16](c16-parity-composition.md)), so no reach listener runs there. Admission adds no model-visible input and no session event.
+Without an `authenticator` provider upstream's admission runs unchanged; with `@delorun/home-auth`, which keeps upstream's admission on the loopback listener, the CLI profile still admits loopback requests as stock DSH does, except that `@delorun/bundle-local` turns on upstream's one-time launch tokens there; upstream's profiles and the desktop app keep the reusable launch token. Reach is off in upstream's profiles, its parity value in [C16](c16-parity-composition.md)'s registry, so no reach listener runs there. Admission adds no model-visible input and no session event.
 
 The cookie name `__Host-delorun-session`, the listener ids, the refusal codes and the session store's format, version 1, are fixed. Changing a lifetime, a header value or the pre-login allowlist is a change to this contract. A newer session store format is a new file with a new version; a provider that reads a store of an unknown version starts with no reach sessions and keeps the file.
 

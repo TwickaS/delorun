@@ -18,7 +18,7 @@ kind: "package-bundle"
 - [使用此 bundle](#use-this-bundle)
 - [行](#rows)
 - [拒绝情形](#refusals)
-- [一致性组合](#parity-composition)
+- [上游的 profile](#upstream-profiles)
 - [测试](#tests)
 
 <a id="use-this-bundle"></a>
@@ -57,11 +57,11 @@ kind: "package-bundle"
 - **启动前的完全访问。** 对没有完全访问授权的工作目录，`--permission-mode danger-full-access` 和 `DSH_PERMISSION_MODE=danger-full-access` 会被拒绝（授权由本人在 home 所在的电脑上以 `delorun workspace full-access <folder> on` 或在 studio 中记录）；授权记录无法读取时同样拒绝；任务不会启动。
 - **轮次门。** 任务的第一步等待启动后的检查。检查拒绝的 Host 会随任务一起停止。
 
-<a id="parity-composition"></a>
+<a id="upstream-profiles"></a>
 
-## 一致性组合
+## 上游的 profile
 
-录制会话回放所运行的 profile 都不挂载此 bundle：[一致性组合](../../docs/contracts/c16-parity-composition.zh.md)保持上游的 `headless` profile 不变。`instruction_layer_consent`、`permission_defaults`、`fetch_guard`、`tool_failure_guard` 和 `update_turn_refusal` 由这些插件和 `@delorun/bundle-local` 注册，而一致性检查只读取 `@delorun/bundle-local` 和 `@delorun/bundle-studio` 的补丁，因此此 bundle 不增加开关，也不向注册表增加条目。
+上游自己的 `headless` 模板不列出此 bundle，因此上游的 profile 及其录制会话回放（`tests:snapshots`）按原样运行上游的 `headless` 行。`instruction_layer_consent`、`permission_defaults`、`fetch_guard`、`tool_failure_guard` 和 `update_turn_refusal` 由这些插件和 `@delorun/bundle-local` 在[约定 C16 的开关注册表](../../docs/contracts/c16-parity-composition.zh.md#switch-registry)中注册，因此此 bundle 不增加开关，也不向注册表增加条目。
 
 <a id="tests"></a>
 

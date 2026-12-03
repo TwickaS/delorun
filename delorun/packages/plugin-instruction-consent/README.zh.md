@@ -41,8 +41,8 @@
 
 | 选项 | 默认 | 作用 |
 | --- | --- | --- |
-| `enabled` | `false` | Delorun 的 C16 开关 `instruction_layer_consent`，在对等组合中关闭；开启时，同意门控指令层写入。 |
-| `approvedPluginWrites` | `false` | Delorun 的 C16 开关 `approved_plugin_write_consent`，在对等组合中关闭；开启且保护开启时，agent 在 chat 中首次写入已批准插件的文件夹会询问，并且在两种保护设置下，向活动目录的写入都会被拒绝。 |
+| `enabled` | `false` | Delorun 的 C16 开关 `instruction_layer_consent`，默认关闭，即其对等值；`@delorun/bundle-local` 和 `@delorun/bundle-headless` 开启它，setup 的“Ask less”与“Never ask”回答关闭它。开启时，同意门控指令层写入。 |
+| `approvedPluginWrites` | `false` | Delorun 的 C16 开关 `approved_plugin_write_consent`，默认关闭，即其对等值；`@delorun/bundle-local` 和 `@delorun/bundle-headless` 开启它，setup 的“Ask less”与“Never ask”回答关闭它。开启且保护开启时，agent 在 chat 中首次写入已批准插件的文件夹会询问，并且在两种保护设置下，向活动目录的写入都会被拒绝。 |
 
 ## 测试
 

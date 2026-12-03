@@ -41,7 +41,7 @@ description: "Delorun 运行日志包，供写入 C20 日志的入口的维护�
 
 每条记录是一行 JSON，包含 C20 的字段，最多 16,384 字节。超长记录在脱敏后截断，截断顺序依次为 `err.stack` 的末尾、`msg`、`err.message`；`truncated` 统计删除的字节数，其中包括捕获时已丢弃的字节。来自 Cordis 导出器和 `log.logger(name)` 的记录带有 `source: "delorun"`；捕获的行带有 `source: "captured"`，并以 `stdout` 或 `stderr` 作为其日志器名称。
 
-记录通过 `keys` 指定其键，或从日志的键来源（`log.useKeys(source)`）中获取键。`attachCordisLogs` 添加一个键来源，它读取上游的 agent 注册表：当某个 agent 驱动一个 chat 时，`ctx.agents.currentInitiator()` 给出该 agent，记录则带有该会话的 id；轮次未结束时，还带有该会话最近一次 `turn/start` 的编号。这涵盖 Cordis 消息，以及该进程在轮次期间写入其自身流的输出。会话日志事件不作任何改动，因此上游的会话格式与对等回放保持不变。
+记录通过 `keys` 指定其键，或从日志的键来源（`log.useKeys(source)`）中获取键。`attachCordisLogs` 添加一个键来源，它读取上游的 agent 注册表：当某个 agent 驱动一个 chat 时，`ctx.agents.currentInitiator()` 给出该 agent，记录则带有该会话的 id；轮次未结束时，还带有该会话最近一次 `turn/start` 的编号。这涵盖 Cordis 消息，以及该进程在轮次期间写入其自身流的输出。CLI 的 home 进程把它附加到 Host 的根上下文，因此其记录带有这些键。会话日志事件不作任何改动，因此上游的会话格式保持不变；C20 的 `log-session-keys` 测试（`tests/denial/session-keys.spec.ts`）比较一次运行在附加与不附加日志时的会话日志。
 
 <a id="redaction"></a>
 ## 脱敏

@@ -44,7 +44,7 @@ The main chat runs in the directory that holds every workspace, and untrusted te
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `enabled` | `false` | C16 switch `main_chat`: off, the parity value, the plugin registers nothing. |
+| `enabled` | `false` | C16 switch `main_chat`: off by default, its parity value, and no shipped row mounts this experimental plugin; off, the plugin registers nothing. |
 | `root` | required | The absolute directory that holds every workspace, the main chat's working directory. |
 | `preset` | required | The agent preset the main chat runs, and the only one it may select. |
 | `listLimit` | 30 | The most chats `chat_list` answers. |

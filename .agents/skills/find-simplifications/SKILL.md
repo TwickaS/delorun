@@ -5,7 +5,7 @@ description: Use when finding evidence-backed simplifications in Delorun code, A
 
 # Find simplifications
 
-Find changes that remove maintained obligations: APIs, representations, lifecycle states, configuration paths, dependencies, tests, or documentation. Prefer a few well-supported candidates over a count of deletions. This is guidance, not a checklist; keep the task's scope and distinguish a survey from permission to implement its proposals. Delorun code under `delorun/` is in scope with upstream's; a deletion outside `delorun/` also needs its ledger entry, as the [root AGENTS.md](../../../AGENTS.md#the-fork-boundary) says.
+Find changes that remove maintained obligations: APIs, representations, lifecycle states, configuration paths, dependencies, tests, or documentation. Prefer a few well-supported candidates over a count of deletions. This is guidance, not a checklist; keep the task's scope and distinguish a survey from permission to implement its proposals. Delorun code under `delorun/` is in scope with upstream's; a deletion outside `delorun/` that touches a file with a `security` ledger entry also needs the lead's review and a re-recorded digest ([`gates:security-digests`](../../../delorun/apps/tools/README.md#the-gates)).
 
 ## Establish scope and constraints
 

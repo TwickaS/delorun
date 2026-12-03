@@ -50,7 +50,7 @@ The browser half, [`src/client/index.ts`](src/client/index.ts) (`@delorun/plugin
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `enabled` | false | Delorun's C16 switch `plugin_changes_pending`: with protection on, the agent's plugin changes wait for the person. `@delorun/bundle-local` mounts the plugin with `enabled: true` in its `delorun-plugin-changes` row; the parity overlay restates that row disabled. |
+| `enabled` | false | Delorun's C16 switch `plugin_changes_pending`: with protection on, the agent's plugin changes wait for the person. `@delorun/bundle-local` mounts the plugin with `enabled: true` in its `delorun-plugin-changes` row, and no setup answer turns it off; upstream's profiles do not mount it. |
 | `restartWaitSeconds` | 600 | How long the studio's Restart waits for running chats before it keeps Delorun running as it is, in seconds, from 10 to 86,400. New turns are refused while it waits. |
 | `installationBundles` | `[]` | The bundles safe mode from the studio keeps loading. `@delorun/bundle-local`'s row restates Delorun's profile bundle list, which this plugin cannot import, and its `plugin-changes-row.spec.ts` holds the two equal. Empty, the safe-mode route answers `503 SAFE_MODE_UNAVAILABLE` and names `delorun recover safe-mode`. |
 
