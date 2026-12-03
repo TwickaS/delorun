@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { devNull, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
-import { checkRepository, formatCoverage, formatDivergence } from '../src/check-fork-boundary.ts'
+import { checkRepository } from '../src/check-fork-boundary.ts'
 import {
   forkBoundaryErrors,
   isForkOwned,
@@ -238,12 +238,6 @@ describe('divergence ledger checks', () => {
     const after = checkRepository(repo.root)
     expect(after.errors).toEqual([])
     expect(after.divergence).toEqual({ entries: 0, hunks: 0, ruled: { paths: 0, hunks: 0 }, retired: [retired] })
-    expect(formatDivergence('v1', after.divergence ?? { entries: 0, hunks: 0, ruled: { paths: 0, hunks: 0 }, retired: [] })).toEqual([
-      'fork divergence against v1: 0 entries, 0 hunks',
-      'covered by path rules: 0 paths, 0 hunks',
-      'retired as absorbed upstream (credited): 1 entry, 2 hunks',
-      `  upstream.ts: absorbed at ${absorbed}, 2 hunks`,
-    ])
   })
 
   it('fails a retired entry whose path still differs from upstream', (test) => {
@@ -471,7 +465,7 @@ describe('path rules', () => {
     ])
   })
 
-  it('counts the differing paths each rule covers and warns about a rule that covers none', () => {
+  it('counts the differing paths each rule covers', () => {
     const docs: PathRule = { pattern: 'docs/**/*.md', kind: 'documentation', reason: 'r' }
     const ledger = manifest([{ path: 'packages/a/b/tests/listed.spec.ts', class: 'security', reason: 'r', sha256: patchDigest('a') }], [TESTS_RULE, docs])
     const coverage = ruleCoverage(ledger, [
@@ -480,11 +474,6 @@ describe('path rules', () => {
       { path: 'delorun/tests/own.spec.ts', status: 'added' },
     ])
     expect(coverage).toEqual(new Map([['**/tests/**', 1], ['docs/**/*.md', 0]]))
-    expect(formatCoverage(ledger, coverage)).toEqual([
-      'rule **/tests/** (tests): covers 1 differing path',
-      'rule docs/**/*.md (documentation): covers 0 differing paths',
-      'warning: rule docs/**/*.md covers no differing path; remove it',
-    ])
   })
 })
 

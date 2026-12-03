@@ -16,7 +16,7 @@ describe('a link in a published page', () => {
     for (const file of ['SECURITY.md', 'GOVERNANCE.md', 'SUPPORT.md']) {
       expect(resolveLink(page('guide/help/questions.md'), `../../../../${file}`, root)).toEqual({ kind: 'href', href: `${DELORUN_BLOB_URL}${file}` })
     }
-    expect(resolveLink(page('guide/customising/customise.md'), '../../../../AGENTS.md#the-fork-boundary', root)).toEqual({ kind: 'href', href: `${DELORUN_BLOB_URL}AGENTS.md#the-fork-boundary` })
+    expect(resolveLink(page('guide/customising/customise.md'), '../../../../AGENTS.md#commands', root)).toEqual({ kind: 'href', href: `${DELORUN_BLOB_URL}AGENTS.md#commands` })
   })
 
   it("opens a Delorun file the site does not publish, such as a contract, in Delorun's repository", () => {

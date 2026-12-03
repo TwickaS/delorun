@@ -7,15 +7,13 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { TestContext } from 'vitest'
+import { checkRepository, type CheckResult } from '../../src/check-fork-boundary.ts'
 import type { Patch, PatchManifest, PathRule } from '../../src/fork-boundary.ts'
 import { patchDigest } from '../../src/ledger-digests.ts'
 import { REPO, runTsx, scratchRepo, type Scratch } from '../gates/support.ts'
 
 /** The command under test. */
 export const UPDATE = join(REPO, 'delorun/apps/tools/src/upstream-update.ts')
-
-/** The ledger gate, run over a fixture to show that the carried ledger holds. */
-export const BOUNDARY = join(REPO, 'delorun/apps/tools/src/check-fork-boundary.ts')
 
 /** Each run starts tsx and builds a worktree, so a spec that runs the command needs more than the default timeout. */
 export const PROCESS_TIMEOUT_MS = 60_000
@@ -118,12 +116,12 @@ export function runUpdate(fixture: UpdateFixture, args: readonly string[]): { st
 }
 
 /**
- * Run the ledger gate in the fork, as a reviewer would after the update path wrote the ledger.
+ * Check the fork against the ledger the update path wrote, as the retired `boundary` check did.
  * @param fixture - the fixture.
- * @returns the exit status and the combined output.
+ * @returns the ledger, its violations and the rule coverage.
  */
-export function checkBoundary(fixture: UpdateFixture): { status: number; output: string } {
-  return runTsx(fixture.fork.root, BOUNDARY, [])
+export function checkBoundary(fixture: UpdateFixture): CheckResult {
+  return checkRepository(fixture.fork.root)
 }
 
 /**
