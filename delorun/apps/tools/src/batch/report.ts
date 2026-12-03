@@ -153,7 +153,9 @@ export function outcomeLine(summary: BatchSummary): string {
     case 'passed': return `passed the merge tier at ${short(outcome.commit)}; nothing was pushed (--no-land), and ${summary.remote}/${summary.trunk} stays at ${short(summary.start)}`
     case 'trunk-moved': return `stopped: ${summary.remote}/${summary.trunk} moved while the batch ran and the push was refused (${outcome.detail}); nothing was rewritten, start a new batch`
     case 'gate-error': return `stopped: the gate failed without a failing check (${outcome.detail}); ${rerun}`
-    case 'not-attributable': return `stopped: ${outcome.checks.join(', ')} fail with every suspect lane removed, so the trunk, the environment or a flake is at fault; nothing landed`
+    case 'not-attributable': return outcome.reason === 'not-reproduced'
+      ? `stopped: ${outcome.checks.join(', ')} failed twice on the candidate but did not fail again when the trials ran it whole, so a flake or the environment is at fault; nothing landed, ${rerun}`
+      : `stopped: ${outcome.checks.join(', ')} fail on the trunk itself or cannot be run there, and no lane explains them, so the trunk, the environment or a flake is at fault; nothing landed`
     case 'flaky': return `stopped: ${outcome.checks.join(', ')} failed again after passing on a rerun; nothing landed, ${rerun}`
     case 'nothing-to-land': return 'stopped: every lane was set aside or faulted; nothing landed'
     case 'land-stopped': return `stopped landing the pull requests (${outcome.detail}); merged before the stop: ${outcome.merged.join(', ') || 'none'}; ${rerun}`

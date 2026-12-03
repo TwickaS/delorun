@@ -40,6 +40,12 @@ export type ReportEntry = z.infer<typeof ReportSchema>['checks'][number]
 
 const SPEC_PATH = /\bFAIL\s+(?:\|[^|\s]+\|\s+)?(\S+?\.(?:spec|test)\.[cm]?[jt]sx?)\b/
 const COMMIT_ID = /\b[0-9a-f]{7,64}\b/g
+/** A file path with at least one directory and an extension, relative or absolute, as a failure message names one. */
+const NAMED_PATH = /\/?(?:[\w.@-]+\/)+[\w.@-]+\.[A-Za-z]\w*/g
+/** The most paths a failure keeps from its log, which the batch's state stores. */
+export const MAX_NAMED_PATHS = 200
+/** A passing line of a test run, whose paths say nothing about the failure. */
+const PASSING_LINE = /^\s*✓/
 
 /**
  * Read the runner's report.
@@ -90,6 +96,37 @@ export function namedCommits(check: string, log: string): string[] {
 }
 
 /**
+ * The file paths a failing check's log names outside its passing lines and `node_modules`, such as the file a tree scan
+ * flagged.
+ * @param log - the log.
+ * @returns the paths, each once, in order, at most {@link MAX_NAMED_PATHS}.
+ */
+export function namedPaths(log: string): string[] {
+  const paths = plainLines(log).filter(line => !PASSING_LINE.test(line)).flatMap(line => line.match(NAMED_PATH) ?? []).filter(path => !path.includes('node_modules/'))
+  return [...new Set(paths)].slice(0, MAX_NAMED_PATHS)
+}
+
+/** How a trial's run left one failing check. */
+export type TrialOutcome = 'passed' | 'failed' | 'inconclusive'
+
+/**
+ * How a trial's run left each of its checks: a check the report shows passed or failed did so; one it shows declined or
+ * skipped, or leaves out, is inconclusive, since it did not run there; a run that left no report is read by its exit
+ * status, as a rerun is.
+ * @param checks - the checks the run asked for.
+ * @param report - the run's report, or undefined when it left none.
+ * @param status - the run's exit status.
+ * @returns each check's outcome, in order.
+ */
+export function trialOutcomes(checks: readonly string[], report: readonly ReportEntry[] | undefined, status: number): { readonly check: string, readonly outcome: TrialOutcome }[] {
+  return checks.map(check => {
+    if (report === undefined) return { check, outcome: status === 0 ? 'passed' : 'failed' }
+    const entry = report.find(found => found.check === check)
+    return { check, outcome: entry?.status === 'passed' || entry?.status === 'failed' ? entry.status : 'inconclusive' }
+  })
+}
+
+/**
  * The failing checks of a report, each with its log's excerpt, failing specs and named commits.
  * @param files - the file port.
  * @param root - the repository root, which the report's log paths are relative to.
@@ -106,6 +143,7 @@ export function failuresOf(files: Files, root: string, entries: readonly ReportE
       excerpt: excerpt(log),
       specs: failingSpecs(entry.check, log),
       commits: namedCommits(entry.check, log),
+      paths: namedPaths(log),
     }
   })
 }

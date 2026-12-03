@@ -3,7 +3,7 @@
  * the spec files a test lane names and the commits a range gate names.
  */
 import { describe, expect, it } from 'vitest'
-import { excerpt, failingSpecs, failuresOf, namedCommits, readReport, REPORT_PATH } from '../../src/batch/logs.ts'
+import { excerpt, failingSpecs, failuresOf, MAX_NAMED_PATHS, namedCommits, namedPaths, readReport, REPORT_PATH, trialOutcomes } from '../../src/batch/logs.ts'
 import type { Files } from '../../src/batch/state.ts'
 
 /**
@@ -59,6 +59,42 @@ describe('namedCommits', () => {
   })
 })
 
+describe('namedPaths', () => {
+  it('names the file paths of a log outside its passing lines, each once', () => {
+    const log = [
+      ' ✓ |fork| apps/b/tests/b.spec.ts (3 tests) 12ms',
+      ' FAIL  |fork| packages/contract-home-layout/tests/home-entries.spec.ts > lists every entry',
+      'AssertionError: unexpected entry apps/tools/src/compat-bench/privacy/canaries.ts',
+      ' ❯ packages/contract-home-layout/tests/home-entries.spec.ts:40:7',
+      'see README.md, not.a/path, and v1.2/x',
+    ].join('\n')
+    expect(namedPaths(log)).toEqual(['packages/contract-home-layout/tests/home-entries.spec.ts', 'apps/tools/src/compat-bench/privacy/canaries.ts'])
+  })
+
+  it('keeps an absolute path whole, so a root file matches only there', () => {
+    expect(namedPaths('Error: ENOENT /home/u/wt/package.json, from src/x.ts')).toEqual(['/home/u/wt/package.json', 'src/x.ts'])
+  })
+
+  it('leaves out installed packages and keeps at most the cap', () => {
+    expect(namedPaths(' ❯ node_modules/.pnpm/vitest/dist/index.js:1:1\nError at src/x.ts')).toEqual(['src/x.ts'])
+    expect(namedPaths(Array.from({ length: MAX_NAMED_PATHS + 5 }, (_, index) => `Error in d/f${String(index)}.ts`).join('\n'))).toHaveLength(MAX_NAMED_PATHS)
+  })
+})
+
+describe('trialOutcomes', () => {
+  it('counts a declined, skipped or missing check as inconclusive, and a missing report by the exit status', () => {
+    const report = [
+      { check: 'p', status: 'passed', reason: null, logPath: null },
+      { check: 'f', status: 'failed', reason: null, logPath: null },
+      { check: 'd', status: 'declined', reason: 'no Docker', logPath: null },
+      { check: 's', status: 'skipped', reason: null, logPath: null },
+    ] as const
+    expect(trialOutcomes(['p', 'f', 'd', 's', 'absent'], report, 1).map(entry => entry.outcome)).toEqual(['passed', 'failed', 'inconclusive', 'inconclusive', 'inconclusive'])
+    expect(trialOutcomes(['x'], undefined, 0)).toEqual([{ check: 'x', outcome: 'passed' }])
+    expect(trialOutcomes(['x'], undefined, 1)).toEqual([{ check: 'x', outcome: 'failed' }])
+  })
+})
+
 describe('failuresOf', () => {
   it('reads each failed check\'s log, and an absent or unnamed log as empty', () => {
     const files = memory({ '/r/logs/dco.log': 'abc1234 has no Signed-off-by' })
@@ -68,9 +104,9 @@ describe('failuresOf', () => {
       { check: 'jsdoc', status: 'failed', reason: null, logPath: null },
       { check: 'boundary', status: 'passed', reason: null, logPath: null },
     ])).toEqual([
-      { check: 'gates:dco', reason: 'exit 1', logPath: 'logs/dco.log', excerpt: ['abc1234 has no Signed-off-by'], specs: [], commits: ['abc1234'] },
-      { check: 'tests:fork', reason: null, logPath: 'logs/missing.log', excerpt: [], specs: [], commits: [] },
-      { check: 'jsdoc', reason: null, logPath: null, excerpt: [], specs: [], commits: [] },
+      { check: 'gates:dco', reason: 'exit 1', logPath: 'logs/dco.log', excerpt: ['abc1234 has no Signed-off-by'], specs: [], commits: ['abc1234'], paths: [] },
+      { check: 'tests:fork', reason: null, logPath: 'logs/missing.log', excerpt: [], specs: [], commits: [], paths: [] },
+      { check: 'jsdoc', reason: null, logPath: null, excerpt: [], specs: [], commits: [], paths: [] },
     ])
   })
 })
