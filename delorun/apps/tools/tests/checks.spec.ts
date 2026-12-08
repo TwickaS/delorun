@@ -325,18 +325,33 @@ describe('the gate tiers', () => {
     }
   })
 
-  it('keeps the mechanical rules, the changed packages\' typecheck and their own specs in the lane tier, and names the rest', () => {
+  it('keeps the mechanical rules, the typecheck of the changed packages and their dependents, and their own specs in the lane tier, and names the rest', () => {
     const checks = catalog(dockerTree, { ...HOST, gates: [gate('gates:commits', { history: true }), gate('gates:docs', { tier: 'agent' })] })
     const changed = { base: 'main', paths: ['delorun/packages/providers/src/index.ts', 'packages/core/session/src/index.ts'] }
     const lane = select(checks, dockerTree, { ...NONE, changed, tier: 'lane' })
-    expect(ids(lane)).toEqual(['gates:commits', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:providers', 'generate:native', 'tests:fork', 'tests:fork:integration'])
+    expect(ids(lane)).toEqual(['gates:commits', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'generate:native', 'tests:fork', 'tests:fork:integration'])
     for (const id of ['tests:fork', 'tests:fork:integration']) expect(lane.find(check => check.id === id)?.scope).toEqual(['delorun/packages/providers/'])
-    expect(lane.find(check => check.id === 'typecheck:upstream')?.reason).toBe('needed by typecheck:delorun:providers')
-    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'tests:docker', 'tests:upstream-changed', 'tests:closure', 'tests:snapshots'])
+    expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'tests:docker', 'tests:upstream-changed', 'tests:closure', 'tests:snapshots'])
     // Without a changed package the lane tier runs no typecheck of Delorun's programs and no specs.
     expect(ids(select(checks, dockerTree, { ...NONE, changed: { base: 'main', paths: ['README.md'] }, tier: 'lane' }))).toEqual(['gates:commits'])
     const program = CHECKS.find(check => check.id === 'typecheck:delorun:control')
     expect(program === undefined ? undefined : laneKeeps({ ...program, command: ['tsc'] }, new Set(['delorun/apps/control']))).toBe(false)
+  })
+
+  it('keeps the typecheck of a package that depends on a changed one in the lane tier, as the agent tier does', () => {
+    // A type the change alters breaks its dependents at compile time, as #442's change to @delorun/shake broke the benchmarks.
+    const changed = { base: 'main', paths: ['delorun/packages/providers/src/index.ts'] }
+    const lane = select(CHECKS, TREE, { ...NONE, changed, tier: 'lane' })
+    const typechecks = (plan: readonly Planned[]): string[] => ids(plan).filter(id => id.startsWith('typecheck:delorun:'))
+    expect(typechecks(lane)).toEqual(['typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests'])
+    expect(typechecks(lane)).toEqual(typechecks(select(CHECKS, TREE, { ...NONE, changed, tier: 'agent' })))
+    expect(lane.find(check => check.id === 'typecheck:delorun:client-status')?.reason).toBe('delorun/packages/client-status depends on a changed package')
+    // A package that does not depend on the change is still left out, and so are the dependents' specs.
+    expect(typechecks(lane)).not.toContain('typecheck:delorun:cell')
+    expect(lane.find(check => check.id === 'tests:fork')?.scope).toEqual(['delorun/packages/providers/'])
+    const program = CHECKS.find(check => check.id === 'typecheck:delorun:client-status')!
+    expect(laneKeeps(program, new Set(['delorun/packages/providers']), [], new Set(['delorun/packages/providers', 'delorun/packages/client-status']))).toBe(true)
+    expect(laneKeeps(program, new Set(['delorun/packages/providers']))).toBe(false)
   })
 
   it('selects no fork spec for documentation outside the packages, and still selects a package\'s specs for any file in it', () => {

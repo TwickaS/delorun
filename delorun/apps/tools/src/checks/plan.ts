@@ -27,7 +27,8 @@ export type Tier = 'pre-commit' | 'changed' | 'full'
 
 /**
  * How much of a change's checks a run pays for. The `lane` tier is what a push of a non-trunk branch runs by default: the
- * mechanical rules ({@link laneKeeps}), the typecheck of the changed packages and their own specs. The `agent` tier is what
+ * mechanical rules ({@link laneKeeps}), the typecheck of the changed packages and their dependents, and the changed packages'
+ * own specs. The `agent` tier is what
  * a lane's agent runs while it works, and a push with `DELORUN_TIER=agent`: every selected check except the merge-only ones.
  * The `merge` tier adds the merge-only checks, and only its pass lets a commit reach the trunk.
  */
@@ -35,20 +36,23 @@ export type GateTier = 'lane' | 'agent' | 'merge'
 
 /**
  * Whether the lane tier keeps a check: the JSDoc rules, every repository gate but the ones marked
- * {@link Check.laneLeftOut} or {@link Check.mergeOnly}, the typecheck of
- * a Delorun program in a changed package, and the fork suite when a package changed. Every other check is left to the agent
- * and merge tiers; a kept check's needs are still planned.
+ * {@link Check.laneLeftOut} or {@link Check.mergeOnly}, the typecheck of a Delorun program in a package the change reaches
+ * (a changed package or one that depends on it, as the other tiers select them), and the fork suite when a package
+ * changed. A type a change alters breaks its dependents at compile time, and the merge tier runs only at a release, so
+ * their typecheck cannot wait for it. Every other check is left to the agent and merge tiers; a kept check's needs are
+ * still planned.
  * @param check - the check.
  * @param touchedDirs - the fork package directories a path of the change lies in.
  * @param registry - the whole-repository registry specs ({@link REGISTRY_SPECS}), which keep a fork suite that has one.
+ * @param reachedDirs - the fork package directories the change reaches, dependents included; the changed ones by default.
  * @returns true when the lane tier runs it.
  */
-export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>, registry: readonly string[] = []): boolean {
+export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>, registry: readonly string[] = [], reachedDirs: ReadonlySet<string> = touchedDirs): boolean {
   if (check.id === 'jsdoc') return true
   if (check.group === 'gates') return check.laneLeftOut !== true && check.mergeOnly !== true
   if (check.group === 'typecheck') {
     const dir = packageDirOf(String(check.command[check.command.indexOf('-p') + 1]))
-    return dir !== undefined && touchedDirs.has(dir)
+    return dir !== undefined && reachedDirs.has(dir)
   }
   return (check.id === 'tests:fork' || check.id.startsWith('tests:fork:')) && (touchedDirs.size > 0 || registrySpecsFor(registry, check.id).length > 0)
 }
@@ -243,7 +247,7 @@ export interface Selection {
   readonly targets: readonly string[]
   /** Paths changed since `base`; set, it selects by change and the fork suite runs the packages a change reaches. */
   readonly changed?: { readonly base: string; readonly paths: readonly string[] }
-  /** The tier of a change run. Absent or `merge` selects every merge-only check a change reaches; `agent` leaves them out unless `only` names them; `lane` keeps only what {@link laneKeeps} keeps, over the changed packages without their dependents. The full gate ignores it. */
+  /** The tier of a change run. Absent or `merge` selects every merge-only check a change reaches; `agent` leaves them out unless `only` names them; `lane` keeps only what {@link laneKeeps} keeps: the typecheck of the packages a change reaches, dependents included, and the fork suite over the changed packages without their dependents. The full gate ignores it. */
   readonly tier?: GateTier
   /** Check ids or groups to keep; empty keeps all. */
   readonly only: readonly string[]
@@ -987,7 +991,7 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     }
     if (!check.tiers.includes('changed')) continue
     if (check.mergeOnly === true && (selection.tier === 'agent' || selection.tier === 'lane')) continue
-    if (selection.tier === 'lane' && !laneKeeps(check, touchedDirs, registry)) continue
+    if (selection.tier === 'lane' && !laneKeeps(check, touchedDirs, registry, reachedDirs)) continue
     if (check.group === 'gates') pick(check, 'always: a repository gate reads the change in seconds')
     else if (check.id === 'jsdoc' && (touchedDirs.size > 0 || forkWide.length > 0)) pick(check, 'a fork package\'s sources may have changed')
     else if (check.id === 'typecheck:upstream') {

@@ -10,7 +10,8 @@
  * A change run has a gate tier. The agent tier, the default of `--changed`, leaves out the merge-only checks
  * (`Check.mergeOnly`: the recorded-session replays, the web lane, the Docker lane and the merge-tier gates); the merge tier
  * runs them too, and only its pass lets a commit reach the trunk; the lane tier, a branch push's default, runs the
- * mechanical rules, the changed packages' typecheck and their own specs (`laneKeeps` in `checks/plan.ts`).
+ * mechanical rules, the typecheck of the changed packages and their dependents, and the changed packages' own specs
+ * (`laneKeeps` in `checks/plan.ts`).
  * `--tier lane|agent|merge` chooses it. A push
  * takes the merge tier when a pushed ref is `refs/heads/main` whatever else is set, or when `DELORUN_TIER=merge` is set, and
  * the agent tier with `DELORUN_TIER=agent`. `--preflight` is the lane tier without the test lanes.
