@@ -34,7 +34,7 @@ afterEach(async () => {
 
 /** The probe row's settings: model providers as a map, and one secret field. */
 const ProbeConfig = z.object({
-  providers: z.dict(z.object({ baseURL: z.string().required(), apiKeyEnv: z.string() })),
+  providers: z.dict(z.object({ baseURL: z.string().required(), apiKeyEnv: z.string(), apiKey: z.string().role('secret') })),
   token: z.string().role('secret'),
 })
 
@@ -54,7 +54,7 @@ interface Harness {
  * @param answer - the person's answer to each ask, or `none` for a Host with no approval service.
  * @param extra - other services the tool reads, by name.
  */
-async function harness(answer: ApprovalOutcome | 'none', extra: Record<string, unknown> = {}): Promise<Harness> {
+async function harness(answer: ApprovalOutcome | 'none', extra: Record<string, unknown> = {}, openrouter: Record<string, unknown> = OPENROUTER): Promise<Harness> {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'delorun-settings-tool-')))
   roots.push(home)
   const dir = join(home, 'profiles', 'default')
@@ -64,7 +64,7 @@ async function harness(answer: ApprovalOutcome | 'none', extra: Record<string, u
   mkdirSync(dir, { recursive: true })
   writeFileSync(join(dir, 'cordis.patch.yml'), `${JSON.stringify([{ insert: [
     { id: 'config-editor', name: 'cordis:editor' },
-    { id: 'llm-probe', name: 'cordis:probe', config: { providers: { openrouter: OPENROUTER }, token: 'private' } },
+    { id: 'llm-probe', name: 'cordis:probe', config: { providers: { openrouter }, token: 'private' } },
   ] }])}\n`)
   const profile: ProfileContext = {
     name: 'default', startedBundles: [], dir, patchPath: join(dir, 'cordis.patch.yml'),
@@ -162,6 +162,30 @@ describe.skipIf(!hasGit)(`the ${SETTINGS_TOOL} tool`, () => {
     for (const set of [{ token: 'from-the-model' }, { token: '' }]) {
       await expect(run.call({ action: 'change', row: 'llm-probe', set })).rejects.toMatchObject({ code: 'SETTINGS_REFUSED' })
     }
+    expect(run.asks).toEqual([])
+    expect(run.patch()).toBe(before)
+  })
+
+  it('refuses to change a field that already holds a stored secret, and says where it is and how to move it', async () => {
+    const run = await harness('allowed-once', {}, { ...OPENROUTER, apiKey: 'inline-key' })
+    const before = run.patch()
+    const refused = await run.call({ action: 'change', row: 'llm-probe', set: { providers: { openrouter: OPENROUTER, example: EXAMPLE } } })
+      .then(() => undefined, (error: Error & { code?: string }) => error)
+    expect(refused?.code).toBe('SETTINGS_REFUSED')
+    expect(refused?.message).toContain('llm-probe\'s providers already holds a secret value stored in the profile (at providers › openrouter › apiKey)')
+    expect(refused?.message).toContain('move that secret to an environment variable first')
+    expect(refused?.message).not.toContain('inline-key')
+    expect(run.asks).toEqual([])
+    expect(run.patch()).toBe(before)
+  })
+
+  it('refuses a change that would write a secret inside a field', async () => {
+    const run = await harness('allowed-once')
+    const before = run.patch()
+    const refused = await run.call({ action: 'change', row: 'llm-probe', set: { providers: { openrouter: OPENROUTER, example: { ...EXAMPLE, apiKey: 'from-the-model' } } } })
+      .then(() => undefined, (error: Error & { code?: string }) => error)
+    expect(refused?.code).toBe('SETTINGS_REFUSED')
+    expect(refused?.message).toContain('would write a secret value into llm-probe\'s providers')
     expect(run.asks).toEqual([])
     expect(run.patch()).toBe(before)
   })
