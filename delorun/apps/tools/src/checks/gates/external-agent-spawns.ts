@@ -1,6 +1,8 @@
 /**
  * External-agent spawns gate: no Delorun source starts Claude Code or Codex except through the start gate of
  * `@delorun/external-agents` (T1), upstream's reviewed one-shot path, and the named exception `delorun agents login`.
+ * The shake test's Codex fixture names Codex's package only to put a stand-in in its place inside a pack it builds; it
+ * starts nothing, and the seat it tests starts the stand-in through the gate.
  * It reads the sources under `delorun/packages/*\/src` and `delorun/apps/*\/src` and refuses, outside the files
  * {@link ALLOWED} names for each rule:
  *
@@ -46,7 +48,10 @@ export type SpawnRule = 'sdk' | 'codex' | 'locate' | 'child-process' | 'subproce
 /** The files each rule allows, as repository-relative paths; a path ending in `/` allows the folder. */
 export const ALLOWED: Readonly<Record<SpawnRule, readonly string[]>> = {
   sdk: ['delorun/packages/external-agents/src/locate.ts', 'delorun/packages/agent-claude-code/src/sdk.ts', 'delorun/apps/cli/src/agents/'],
-  codex: ['delorun/packages/external-agents/src/locate.ts', 'delorun/packages/agent-codex/src/driver.ts', 'delorun/apps/cli/src/agents/'],
+  codex: [
+    'delorun/packages/external-agents/src/locate.ts', 'delorun/packages/agent-codex/src/driver.ts', 'delorun/apps/cli/src/agents/',
+    'delorun/apps/shake/src/fixtures/codex-pack.ts',
+  ],
   locate: [
     'delorun/packages/external-agents/src/locate.ts', 'delorun/packages/agent-claude-code/src/sdk.ts',
     'delorun/packages/agent-codex/src/driver.ts', 'delorun/apps/cli/src/agents/',

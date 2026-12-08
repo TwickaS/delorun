@@ -27,10 +27,13 @@ describe('gates:external-agent-spawns', () => {
     expect(violations('delorun/packages/agent-claude-code/src/driver.ts', ['const sdk = await import(\'@anthropic-ai/claude-agent-sdk\')'])).toEqual(['1:26 sdk @anthropic-ai/claude-agent-sdk'])
   })
 
-  it('refuses naming the Codex package outside the Codex driver and the login command', () => {
+  it('refuses naming the Codex package outside the Codex driver, the login command and the shake test\'s stand-in pack', () => {
     expect(violations('delorun/packages/plugin-onboarding/src/a.ts', ['const bin = require.resolve(\'@openai/codex/bin/codex.js\')'])).toEqual(['1:29 codex @openai/codex/bin/codex.js'])
     expect(violations('delorun/packages/agent-codex/src/driver.ts', ['const bin = \'@openai/codex\''])).toEqual([])
     expect(violations('delorun/apps/cli/src/agents/resolve.ts', ['const bin = \'@openai/codex/package.json\''])).toEqual([])
+    expect(violations('delorun/apps/shake/src/fixtures/codex-pack.ts', ['const CODEX_PACKAGE = \'@openai/codex\''])).toEqual([])
+    expect(violations('delorun/apps/shake/src/run.ts', ['const CODEX_PACKAGE = \'@openai/codex\''])).toEqual(['1:23 codex @openai/codex'])
+    expect(violations('delorun/apps/shake/src/fixtures/closure.ts', ['const CODEX_PACKAGE = \'@openai/codex\''])).toEqual(['1:23 codex @openai/codex'])
   })
 
   it('refuses the locators outside the files that may start or sign in a program', () => {

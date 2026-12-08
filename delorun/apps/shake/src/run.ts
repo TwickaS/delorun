@@ -189,6 +189,8 @@ export interface Prepared {
   readonly template: BenchRoot
   readonly launcher: string
   readonly trust: PreparedTrust
+  /** The folder holding the base release's pack archives and packs file, beside its closure. */
+  readonly packs: string
 }
 
 /**
@@ -237,6 +239,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     const live = (): void => { person.signal.throwIfAborted() }
     const context: ScenarioContext = {
       home,
+      packs: prepared.packs,
       delorun: async (args, timeoutMs, extra) => {
         live()
         return driver.delorun(home, args, timeoutMs, extra)
@@ -489,7 +492,7 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
       unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
       migrated: () => derivedClosure(closure.base, closures, MIGRATED_VERSION, 'migrated'),
     })
-    return { template, launcher: channel.launcher, trust }
+    return { template, launcher: channel.launcher, trust, packs: closure.base.directory }
   }, run)
   stopListening()
   for (const text of summaryLines(report)) process.stdout.write(`${text}\n`)

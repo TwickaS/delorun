@@ -104,6 +104,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
 const prepared = (events: Events): Prepared => ({
   template: root('template', events),
   launcher: '/fake/launcher.js',
+  packs: '/fake/packs',
   trust: {
     logMode: (mode) => { events.push(`log ${mode}`) },
     serveTampered: async () => {
