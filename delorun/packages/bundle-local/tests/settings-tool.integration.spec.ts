@@ -34,7 +34,7 @@ afterEach(async () => {
 
 /** The probe row's settings: model providers as a map, and one secret field. */
 const ProbeConfig = z.object({
-  providers: z.dict(z.object({ baseURL: z.string().required(), apiKeyEnv: z.string(), apiKey: z.string().role('secret') })),
+  providers: z.dict(z.object({ baseURL: z.string().required(), apiKeyEnv: z.string(), apiKey: z.string().role('secret'), contextWindow: z.number().default(131072) })).default({}).volatile(),
   token: z.string().role('secret'),
 })
 
@@ -87,8 +87,18 @@ async function harness(answer: ApprovalOutcome | 'none', extra: Record<string, u
   return {
     ctx, asks,
     patch: () => readFileSync(profile.patchPath, 'utf8'),
-    call: async args => JSON.parse(await tool!.execute(args, { agent: {}, callId: 'call-1' }) as string) as Record<string, unknown>,
+    // Frozen, as the tool registry hands a call's arguments over.
+    call: async args => JSON.parse(await tool!.execute(deepFreeze(args), { agent: {}, callId: 'call-1' }) as string) as Record<string, unknown>,
   }
+}
+
+/** Freeze a value and everything in it. */
+function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null) {
+    for (const inner of Object.values(value)) deepFreeze(inner)
+    Object.freeze(value)
+  }
+  return value
 }
 
 /** The probe row's config as the running Host holds it. */
@@ -137,6 +147,8 @@ describe.skipIf(!hasGit)(`the ${SETTINGS_TOOL} tool`, () => {
     expect(changed).toMatchObject({ row: 'llm-probe', changed: [{ field: 'providers' }] })
     expect(run.asks).toHaveLength(1)
     expect(run.patch()).toContain('api.example.com')
+    // Validation resolves a copy: the schema's defaults stay out of the person's file.
+    expect(run.patch()).not.toContain('contextWindow')
   })
 
   it('changes nothing, and saves no version, when the person declines', async () => {
