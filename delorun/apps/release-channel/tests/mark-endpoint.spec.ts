@@ -2,7 +2,13 @@
  * The publish-time mark endpoint: a request signed with the shared secret moves the high-water mark to the timestamp
  * just uploaded, never lowers it, and leaves the next cron run to refuse a restored older timestamp.
  */
+import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
+import { signEnvelope } from '@delorun/release-formats/sign/envelope'
+import { toJsonValue } from '@delorun/release-formats/sign/json'
+import { RELEASE_ROOT, type PinnedRoot } from '@delorun/release-formats/sign/pinned-roots'
+import { trustRootChain } from '@delorun/release-formats/sign/verify'
+import { rootFile, throwawayKeys } from '@delorun/release/tests/sign/fixture'
 import { handleMarkRequest, MARK_BODY_LIMIT, MARK_SIGNATURE_HEADER, markSignature } from '../src/mark-endpoint.ts'
 import { raiseMark, type HighWaterMark } from '../src/mark.ts'
 import { postMark } from '../src/publish-release.ts'
@@ -139,5 +145,30 @@ describe('the mark endpoint', () => {
   it('fails the publish when the Worker refuses the request', async () => {
     const send = postMark({ url: URL, secret: SECRET, fetch: async () => new Response('Unauthorized\n', { status: 401 }) })
     await expect(send(Buffer.from('x'))).rejects.toThrow(/refused to move the high-water mark \(401\)/u)
+  })
+})
+
+describe('the mark endpoint once the bucket holds the pinned release root', () => {
+  it('mark-anchors-at-pinned-root: marks a root-3 timestamp above the preview mark, and refuses one still under preview root 2', async () => {
+    const preview = signedChannel({ version: 40 })
+    const release = throwawayKeys()
+    const three = rootFile(release, { version: 3 })
+    const store = storeWith(preview)
+    store.force('root/2.root.json', rootFile(preview.keys, { version: 2 }).bytes)
+    store.force('root/3.root.json', three.bytes)
+    const pinned: PinnedRoot = { version: 3, sha256: createHash('sha256').update(three.bytes).digest('hex'), keyids: RELEASE_ROOT.keyids }
+    const mark = new MemoryMark()
+    await raiseMark(mark, { version: 40, channels: { stable: '0.1.0', beta: '0.1.0' } })
+    const underThree = trustRootChain([three.bytes], FIRST).at(-1)!
+    const metadata = { ...signedChannel({ keys: release }).timestamp.metadata, version: 41, root: { version: 3, sha256: underThree.sha256 } }
+    store.force('timestamp.json', Buffer.from(`${JSON.stringify(signEnvelope({ signed: toJsonValue(metadata), signatures: [] }, [release.timestamp]), undefined, 2)}\n`))
+    const accepted = await handleMarkRequest(request(store.objects.get('timestamp.json')!.bytes), { secret: SECRET, bucket: store, mark, now, pinned })
+    expect(accepted.status).toBe(200)
+    expect(await mark.read()).toMatchObject({ version: 41 })
+    const old = Buffer.from(`${JSON.stringify(signEnvelope({ signed: toJsonValue({ ...preview.timestamp.metadata, version: 42 }), signatures: [] }, [preview.keys.timestamp]), undefined, 2)}\n`)
+    store.force('timestamp.json', old)
+    const refused = await handleMarkRequest(request(old), { secret: SECRET, bucket: store, mark, now, pinned })
+    expect(refused.status).toBe(409)
+    expect(await mark.read()).toMatchObject({ version: 41 })
   })
 })

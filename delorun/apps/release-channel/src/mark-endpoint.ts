@@ -12,6 +12,7 @@
  * @module @delorun/release-channel/mark-endpoint
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import type { PinnedRoot } from '@delorun/release-formats/sign/pinned-roots'
 import { readEnvelope } from '@delorun/release-formats/sign/schemas'
 import { verifyTimestamp } from '@delorun/release-formats/sign/verify'
 import { checkAgainstMark, raiseMark, type HighWaterMark, type MarkStore } from './mark.ts'
@@ -104,12 +105,13 @@ async function boundedBody(request: Request): Promise<Uint8Array | undefined> {
 /**
  * Answer a publisher's request to move the mark.
  * @param request - the request: a `POST` to {@link MARK_PATH} with the timestamp as the body.
- * @param deps - the HMAC secret, the bucket, the mark store and the clock in Unix seconds.
+ * @param deps - the HMAC secret, the bucket, the mark store, the clock in Unix seconds, and the pinned root the bucket's
+ *   chain starts at once it holds it ({@link newestRoot}; `RELEASE_ROOT` unless a spec supplies its own).
  * @returns 200 with the mark, 401 for a missing or wrong signature, 404 for another path, 405 for another method, 409
  * when the timestamp lies below the mark, is not the bucket's, or does not verify under the bucket's newest root, 400
  * for a body that is not a timestamp, 413 for a body over {@link MARK_BODY_LIMIT}.
  */
-export async function handleMarkRequest(request: Request, deps: { readonly secret: string, readonly bucket: MarkBucket, readonly mark: MarkStore, readonly now: () => number }): Promise<Response> {
+export async function handleMarkRequest(request: Request, deps: { readonly secret: string, readonly bucket: MarkBucket, readonly mark: MarkStore, readonly now: () => number, readonly pinned?: PinnedRoot }): Promise<Response> {
   if (new URL(request.url).pathname !== MARK_PATH) return new Response('Not found\n', { status: 404 })
   if (request.method !== 'POST') return new Response('Method not allowed\n', { status: 405, headers: { allow: 'POST' } })
   const body = await boundedBody(request)
@@ -125,7 +127,7 @@ export async function handleMarkRequest(request: Request, deps: { readonly secre
   if (stored === undefined || !Buffer.from(stored.bytes).equals(body)) return new Response('The bucket does not hold this timestamp.json\n', { status: 409 })
   try {
     // An expired timestamp still moves the mark: its signature and lifetime hold, as for the cron run's previous file.
-    verifyTimestamp(await newestRoot(deps.bucket), body, deps.now(), undefined, { allowExpired: true })
+    verifyTimestamp(await newestRoot(deps.bucket, deps.pinned), body, deps.now(), undefined, { allowExpired: true })
   } catch (error) {
     return new Response(`The timestamp does not verify under the bucket's roots: ${error instanceof Error ? error.message : String(error)}\n`, { status: 409 })
   }

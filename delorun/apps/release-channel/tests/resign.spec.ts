@@ -2,14 +2,16 @@
  * The timestamp re-signing: the next version continues the current one with the same channel entries, `issued` an
  * hour back and the contract's lifetime, and refuses, writing nothing, what does not verify.
  */
-import { generateKeyPairSync } from 'node:crypto'
+import { createHash, generateKeyPairSync } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { TIMESTAMP_LIFETIME_SECONDS } from '@delorun/contract-release-manifest'
 import { readEnvelope } from '@delorun/release-formats/sign/schemas'
-import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
-import { rootFile } from '@delorun/release/tests/sign/fixture'
+import { publicKeyEntry, signEnvelope } from '@delorun/release-formats/sign/envelope'
+import { toJsonValue } from '@delorun/release-formats/sign/json'
+import { RELEASE_ROOT, ROOT_DIGEST_PLACEHOLDER, type PinnedRoot } from '@delorun/release-formats/sign/pinned-roots'
+import { rootFile, throwawayKeys, type Keys } from '@delorun/release/tests/sign/fixture'
 import { trustRootChain, verifyTimestamp } from '@delorun/release-formats/sign/verify'
-import { resignTimestamp, timestampKey } from '../src/resign-core.ts'
+import { newestRoot, resignTimestamp, timestampKey } from '../src/resign-core.ts'
 import { FIRST, MemoryMark, signedChannel, storeWith } from './support.ts'
 
 const DAY = 86_400
@@ -156,5 +158,74 @@ describe('timestamp re-signing', () => {
     expect(timestampKey(pem).asymmetricKeyType).toBe('ed25519')
     expect(() => timestampKey(undefined)).toThrow(/not set/u)
     expect(() => timestampKey(generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ format: 'pem', type: 'pkcs8' }).toString())).toThrow(/Ed25519/u)
+  })
+})
+
+describe('the root chain the Worker walks', () => {
+  /** Preview roots 1 and 2 over one set of keys, and a release root 3 that its own new root key alone signs. */
+  function rotatedBucket() {
+    const preview = signedChannel()
+    const two = rootFile(preview.keys, { version: 2 })
+    const release = throwawayKeys()
+    const three = rootFile(release, { version: 3 })
+    const store = storeWith(preview)
+    store.force('root/2.root.json', two.bytes)
+    store.force('root/3.root.json', three.bytes)
+    const pinned: PinnedRoot = { version: 3, sha256: createHash('sha256').update(three.bytes).digest('hex'), keyids: RELEASE_ROOT.keyids }
+    return { preview, release, three, store, pinned }
+  }
+
+  /** A timestamp under root 3, signed by its timestamp key. */
+  function underThree(release: Keys, threeBytes: Buffer, version: number): Buffer {
+    const root = trustRootChain([threeBytes], FIRST).at(-1)!
+    const metadata = { ...signedChannel({ keys: release }).timestamp.metadata, version, root: { version: 3, sha256: root.sha256 } }
+    return Buffer.from(`${JSON.stringify(signEnvelope({ signed: toJsonValue(metadata), signatures: [] }, [release.timestamp]), undefined, 2)}\n`)
+  }
+
+  it('worker-anchors-at-pinned-root: walks from the pinned root 3, which no preview root signed, and re-signs under it', async () => {
+    const { release, three, store, pinned } = rotatedBucket()
+    expect((await newestRoot(store, pinned)).metadata.version).toBe(3)
+    store.force('timestamp.json', underThree(release, three.bytes, 41))
+    const result = await resignTimestamp({ store, mark: new MemoryMark(), key: release.timestamp, now: FIRST + DAY, pinned })
+    expect(result).toMatchObject({ outcome: 'resigned', version: 42 })
+  })
+
+  it('walks from the first root, as before, while the bucket does not hold the pinned root or the pin is the placeholder', async () => {
+    const { store, pinned } = rotatedBucket()
+    store.objects.delete('root/3.root.json')
+    expect((await newestRoot(store, pinned)).metadata.version).toBe(2)
+    const placeholder: PinnedRoot = { ...pinned, sha256: ROOT_DIGEST_PLACEHOLDER }
+    expect((await newestRoot(store, placeholder)).metadata.version).toBe(2)
+  })
+
+  it('worker-refuses-unchained-root-3: refuses a root 3 that does not chain from root 2 when it is not pinned, and writes nothing', async () => {
+    const { preview, store, pinned } = rotatedBucket()
+    const placeholder: PinnedRoot = { ...pinned, sha256: ROOT_DIGEST_PLACEHOLDER }
+    await expect(newestRoot(store, placeholder)).rejects.toThrow()
+    await expect(resignTimestamp({ store, mark: new MemoryMark(), key: preview.keys.timestamp, now: FIRST + DAY, pinned: placeholder })).rejects.toThrow()
+    expect(store.writes).toEqual([])
+  })
+
+  it('worker-refuses-other-root-3: refuses a root 3 in the bucket that is not the pinned file', async () => {
+    const { store, pinned } = rotatedBucket()
+    store.force('root/3.root.json', rootFile(throwawayKeys(), { version: 3 }).bytes)
+    await expect(newestRoot(store, pinned)).rejects.toThrow('not the pinned release root')
+  })
+
+  it('worker-refuses-unchained-root-4: refuses a root 4 that root 3\'s root key did not sign', async () => {
+    const { store, pinned } = rotatedBucket()
+    store.force('root/4.root.json', rootFile(throwawayKeys(), { version: 4 }).bytes)
+    await expect(newestRoot(store, pinned)).rejects.toThrow()
+  })
+
+  it('worker-refuses-preview-timestamp: refuses to re-sign a timestamp still under preview root 2 once root 3 is pinned and served', async () => {
+    const { preview, release, store, pinned } = rotatedBucket()
+    const two = trustRootChain([preview.rootBytes, store.objects.get('root/2.root.json')!.bytes], FIRST).at(-1)!
+    const metadata = { ...preview.timestamp.metadata, root: { version: 2, sha256: two.sha256 } }
+    store.force('timestamp.json', Buffer.from(`${JSON.stringify(signEnvelope({ signed: toJsonValue(metadata), signatures: [] }, [preview.keys.timestamp]), undefined, 2)}\n`))
+    for (const key of [preview.keys.timestamp, release.timestamp]) {
+      await expect(resignTimestamp({ store, mark: new MemoryMark(), key, now: FIRST + DAY, pinned })).rejects.toThrow()
+    }
+    expect(store.writes).toEqual([])
   })
 })
