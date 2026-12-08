@@ -307,6 +307,7 @@ function OpenConsent({ consent, confirm, cancel, t }: OpenConsentProps): ReactNo
     {short
       ? <div className={css.consent}>
         <p className={css.text}>{t('switch.risk')}</p>
+        <p className={css.text}>{t('consent.unchecked')}</p>
         {acknowledge}
         {consent.failure === undefined ? null : <ConsentFailureLine t={t} failure={consent.failure} />}
       </div>
@@ -315,6 +316,7 @@ function OpenConsent({ consent, confirm, cancel, t }: OpenConsentProps): ReactNo
       : <div className={css.consent}>
         <p className={css.text}>{t('consent.allows', { workspace: workspaceName(access) })}</p>
         <p className={css.text}>{t('consent.risk')}</p>
+        <p className={css.text}>{t('consent.unchecked')}</p>
         {acknowledge}
         <details className={css.disclosure}>
           <summary>{t('consent.details')}</summary>

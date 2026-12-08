@@ -41,7 +41,7 @@ description: "Delorun 的按工作区权限默认值，供维护者修改新工�
 
 ## 同意界面
 
-studio 与 CLI 自行询问同意，并通过该服务记录答复，且只在 home 自己的电脑上进行。同意的措辞来自 [`fullAccessNote`](src/review.ts)：此后该工作区中的命令可以在沙箱外运行并写入任何位置，读取本人的账户能读取的一切（包括 Delorun 的 home 及其密钥与令牌），并连接 Docker 监管器与 Delorun 的更新通道；答复只覆盖该工作区。
+studio 与 CLI 自行询问同意，并通过该服务记录答复，且只在 home 自己的电脑上进行。同意的措辞来自 [`fullAccessNote`](src/review.ts)：此后该工作区中的命令可以在沙箱外运行并写入任何位置，读取本人的账户能读取的一切（包括 Delorun 的 home 及其密钥与令牌），并连接 Docker 监管器与 Delorun 的更新通道；这些命令不受指令同意的检查，因此可以不经询问就修改本人的设置、技能和 `AGENTS.md` 文件；答复只覆盖该工作区。
 
 - **服务调用。** `workspaces()` 列出界面显示的每个工作区（已注册的工作区、存储中持有的工作区以及打开的 chat 所在的文件夹），每个都带有其完全访问状态与一个审查 id（[`src/review.ts`](src/review.ts)）；`reviewChat(sessionId)` 是一个打开的 chat 的工作区。`setFullAccess({ workspace, reviewId, on, confirmed, chat })` 记录本人的答复（Host 无法验证是谁设置了 `confirmed`；它强制要求路由所检查的回环到达）；为 Delorun 从不添加为工作区的文件夹（文件系统根目录、home 文件夹、Delorun home、stock home，或包含其中之一的文件夹）开启完全访问，会像 CLI 那样以 `UNKNOWN_WORKSPACE` 拒绝：开启时记录授权与完全访问预设，并在带有 `chat`（询问同意时所在的打开的 chat）时把该 chat 切换为完全访问，使其不再询问；关闭时撤回授权，并把该工作区中每个以完全访问运行的打开的 chat 设回更安全的预设，这会追加该 chat 的 `sandbox/mode` 和 `permission/preset` 事件；home 的其他 Host 通过其监视读取这一变更。对于 `UNCONFIRMED`（没有 `confirmed: true`）、`UNKNOWN_WORKSPACE`、`UNKNOWN_CHAT`（`chat` 不是该工作区中打开的 chat）、`STALE_REVIEW`（同意展示之后该工作区的完全访问发生了变化）和 `STORE_REFUSED`，它以 `FullAccessChangeError` 拒绝且不记录任何内容。每次更改都先从磁盘读取存储，所以 CLI 写入的更改绝不会被撤销，并记录一行不含文件夹路径的日志。
 - **重新读取存储。** `reload()` 在 `delorun workspace full-access` 或另一个 profile 的 Host 写入存储后读取它，把自上次设置以来没有读回任何决定的、失去授权的工作区中打开的 chat 设回更安全的预设，并返回条目的摘要，以及有多少工作区获得（`added`）和失去（`lost`）了授权。存储的监视调用它，home 进程为更新通道的 `permission.reload` 也调用它（[C19](../../docs/contracts/c19-home-process.zh.md)），而没有 Delorun 进程发送该消息。
