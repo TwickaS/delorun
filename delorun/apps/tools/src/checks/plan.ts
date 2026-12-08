@@ -40,16 +40,17 @@ export type GateTier = 'lane' | 'agent' | 'merge'
  * and merge tiers; a kept check's needs are still planned.
  * @param check - the check.
  * @param touchedDirs - the fork package directories a path of the change lies in.
+ * @param registry - the whole-repository registry specs ({@link REGISTRY_SPECS}), which keep a fork suite that has one.
  * @returns true when the lane tier runs it.
  */
-export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>): boolean {
+export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>, registry: readonly string[] = []): boolean {
   if (check.id === 'jsdoc') return true
   if (check.group === 'gates') return check.laneLeftOut !== true && check.mergeOnly !== true
   if (check.group === 'typecheck') {
     const dir = packageDirOf(String(check.command[check.command.indexOf('-p') + 1]))
     return dir !== undefined && touchedDirs.has(dir)
   }
-  return (check.id === 'tests:fork' || check.id.startsWith('tests:fork:')) && touchedDirs.size > 0
+  return (check.id === 'tests:fork' || check.id.startsWith('tests:fork:')) && (touchedDirs.size > 0 || registrySpecsFor(registry, check.id).length > 0)
 }
 
 /**
@@ -190,6 +191,8 @@ export interface ForkTree {
   readonly journey?: boolean | undefined
   /** Whether the tree holds the shake command, {@link SHAKE_COMMAND}; absent counts as not, and the check is not offered. */
   readonly shake?: boolean | undefined
+  /** The whole-repository registry specs of {@link REGISTRY_SPECS} that the tree holds, which every change runs; absent counts as none. */
+  readonly registrySpecs?: readonly string[] | undefined
 }
 
 /** The test runners' worker counts. */
@@ -290,6 +293,46 @@ export const FORK_UNIT_ID = 'tests:fork'
 export const FORK_INTEGRATION_ID = 'tests:fork:integration'
 /** Both phases of the fork suite, which the selection narrows alike. */
 const FORK_SUITE_IDS: ReadonlySet<string> = new Set([FORK_UNIT_ID, FORK_INTEGRATION_ID])
+
+/**
+ * The fork's whole-repository registry specs: each compares a list it keeps with what it finds across the whole tree (the
+ * home entries code builds, the ways to ask the person, the routes a device reaches, the error classes, the network
+ * requests…), so a change to any package can break one without touching the package it lies in. A change selects only
+ * the specs of the packages it reaches, so every change runs these too, whatever it touched, in every tier. A spec is
+ * listed by its file; `.integration.spec.ts` files run in {@link FORK_INTEGRATION_ID}, the rest in {@link FORK_UNIT_ID}.
+ */
+export const REGISTRY_SPECS: readonly string[] = [
+  'delorun/apps/cli/tests/denial/reach/reach-paths.integration.spec.ts',
+  'delorun/apps/cli/tests/logs/startup-reports.spec.ts',
+  'delorun/apps/cli/tests/refusals.spec.ts',
+  'delorun/apps/cli/tests/update-records.spec.ts',
+  'delorun/apps/release/tests/sign/plugin-interface.spec.ts',
+  'delorun/apps/shake/tests/person.spec.ts',
+  'delorun/apps/shake/tests/registry-packages.spec.ts',
+  'delorun/apps/tools/tests/gates/network-requests.integration.spec.ts',
+  'delorun/apps/tools/tests/gates/preview-flags.spec.ts',
+  'delorun/apps/tools/tests/security-core.spec.ts',
+  'delorun/packages/changes/tests/reach.spec.ts',
+  'delorun/packages/contract-home-layout/tests/home-entries.spec.ts',
+  'delorun/packages/contract-host-qualified-keys/tests/persisted-keys.spec.ts',
+  'delorun/packages/home-auth/tests/computer-only-rows.spec.ts',
+  'delorun/packages/logs/tests/denial/denial.integration.spec.ts',
+]
+
+/** Why a change that reaches no package still runs a fork suite: its whole-repository registry specs. */
+const REGISTRY_REASON = 'the whole-repository registry specs, which a change to any package can break'
+
+/**
+ * The registry specs one fork suite runs.
+ * @param registry - the tree's registry specs ({@link ForkTree.registrySpecs}).
+ * @param id - the suite's check id.
+ * @returns the integration specs for {@link FORK_INTEGRATION_ID}, the rest for {@link FORK_UNIT_ID}, none for another check.
+ */
+export function registrySpecsFor(registry: readonly string[], id: string): string[] {
+  if (id === FORK_INTEGRATION_ID) return registry.filter(spec => spec.endsWith('.integration.spec.ts'))
+  if (id === FORK_UNIT_ID) return registry.filter(spec => !spec.endsWith('.integration.spec.ts'))
+  return []
+}
 /**
  * The integration phase's most workers. Each worker's specs start git, Node and `tsx` children or write real file
  * trees, so a worker uses more than one CPU and much of the disk. At this bound, three runs of the phase on a 22-CPU
@@ -933,6 +976,8 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
   const touchedPackages = new Set([...tree.packages.filter(pkg => touchedDirs.has(pkg.dir)).map(pkg => pkg.name), ...viaUpstream])
   const reached = withDependents(tree.packages, touchedPackages)
   const reachedDirs = new Set(tree.packages.filter(pkg => reached.has(pkg.name)).map(pkg => pkg.dir))
+  // A change of any kind can break a whole-repository registry spec, so a change always runs them.
+  const registry = selection.changed === undefined ? [] : tree.registrySpecs ?? []
 
   for (const check of checks) {
     if (everything) {
@@ -942,7 +987,7 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     }
     if (!check.tiers.includes('changed')) continue
     if (check.mergeOnly === true && (selection.tier === 'agent' || selection.tier === 'lane')) continue
-    if (selection.tier === 'lane' && !laneKeeps(check, touchedDirs)) continue
+    if (selection.tier === 'lane' && !laneKeeps(check, touchedDirs, registry)) continue
     if (check.group === 'gates') pick(check, 'always: a repository gate reads the change in seconds')
     else if (check.id === 'jsdoc' && (touchedDirs.size > 0 || forkWide.length > 0)) pick(check, 'a fork package\'s sources may have changed')
     else if (check.id === 'typecheck:upstream') {
@@ -956,6 +1001,8 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
       }
     } else if (FORK_SUITE_IDS.has(check.id) && (touchedDirs.size > 0 || forkWide.length > 0 || viaUpstream.length > 0)) {
       pick(check, selection.changed === undefined ? 'specs under the targets' : 'specs of the packages a change reaches, dependents included')
+    } else if (FORK_SUITE_IDS.has(check.id) && registrySpecsFor(registry, check.id).length > 0) {
+      pick(check, REGISTRY_REASON)
     } else if (check.id === DOCKER_CHECK_ID) {
       const docker = tree.packages.find(pkg => pkg.dockerSpecs === true && (forkWide.length > 0 || reachedDirs.has(pkg.dir)))
       if (docker !== undefined) pick(check, `Docker specs of a package a change reaches (${docker.dir})`)
@@ -1001,7 +1048,7 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     // A need the selection also picked keeps its own reason, so `needed by` marks only checks planned for another's sake.
     for (const need of required) add(need, kept(need) ? picked.get(need.id) ?? '' : `${NEEDED_BY}${check.id}`)
     const suiteDirs = selection.tier === 'lane' ? [...touchedDirs] : forkWide.length > 0 ? undefined : [...reachedDirs]
-    plan.set(check.id, { ...narrowed(check, selection, paths, suiteDirs?.map(dir => `${dir}/`), tree.upstream, web), needs: required.map(need => need.id), reason })
+    plan.set(check.id, { ...narrowed(check, selection, paths, suiteDirs?.map(dir => `${dir}/`), tree.upstream, web, registrySpecsFor(registry, check.id), reason === REGISTRY_REASON), needs: required.map(need => need.id), reason })
   }
   for (const check of checks) {
     if (kept(check)) add(check, picked.get(check.id) ?? '')
@@ -1162,9 +1209,11 @@ export function selectPreCommit(checks: readonly Check[], staged: readonly strin
  * @param reachedDirs - the fork package directories the change reaches, with a trailing slash; undefined after a fork-wide change, which runs every spec.
  * @param upstream - upstream's packages.
  * @param web - the web lane's selection: the specs it runs, or why it runs none.
+ * @param registry - the whole-repository registry specs this check runs on every change ({@link registrySpecsFor}).
+ * @param registryOnly - whether the change picked the suite for its registry specs alone, reaching no package.
  * @returns the check, with its command and scope narrowed where the selection narrows it.
  */
-function narrowed(check: Check, selection: Selection, paths: readonly string[], reachedDirs: readonly string[] | undefined, upstream: readonly UpstreamPackage[], web: WebSelection): Check {
+function narrowed(check: Check, selection: Selection, paths: readonly string[], reachedDirs: readonly string[] | undefined, upstream: readonly UpstreamPackage[], web: WebSelection, registry: readonly string[] = [], registryOnly = false): Check {
   if (check.id === WEB_CHECK_ID) return web.declined !== undefined ? { ...check, declined: web.declined } : { ...check, command: [...check.command, ...web.specs], scope: web.specs, ...web.bounded === undefined ? {} : { bounded: web.bounded } }
   if (check.id === 'tests:upstream-changed') {
     const { dirs } = upstreamSpecDirs(upstream, paths.filter(path => !path.startsWith('delorun/')), selection.tier)
@@ -1174,7 +1223,11 @@ function narrowed(check: Check, selection: Selection, paths: readonly string[], 
   if (check.id === DOCKER_CHECK_ID) return reachedDirs === undefined || reachedDirs.length === 0 ? check : { ...check, command: [...check.command, ...reachedDirs], scope: reachedDirs }
   if (!FORK_SUITE_IDS.has(check.id)) return check
   if (selection.changed !== undefined) {
-    return reachedDirs === undefined || reachedDirs.length === 0 ? check : { ...check, command: [...check.command, ...reachedDirs], scope: reachedDirs }
+    // Undefined runs every spec, the registry's among them, and so does a suite a change picked although it reaches no
+    // package folder, such as one that removes a package; otherwise the registry specs join the reached packages'.
+    if (reachedDirs === undefined || (reachedDirs.length === 0 && !registryOnly)) return check
+    const scope = [...new Set([...reachedDirs, ...registry.filter(spec => !reachedDirs.some(dir => spec.startsWith(dir)))])]
+    return scope.length === 0 ? check : { ...check, command: [...check.command, ...scope], scope }
   }
   if (paths.length === 0) return check
   const filters = [...new Set(paths.flatMap(path => {
