@@ -48,6 +48,14 @@ export const BundleView = z.looseObject({
 /** One bundle of `pluginManager/listBundles`. */
 export type BundleView = z.infer<typeof BundleView>
 
+/** The answer of `session/list`: the chats the studio lists, each by its id. */
+export const ChatList = z.looseObject({
+  items: z.array(z.looseObject({ sessionId: z.string() })),
+})
+
+/** The answer of `session/list`. */
+export type ChatList = z.infer<typeof ChatList>
+
 /** One loader entry of `pluginManager/listPlugins`. */
 export const PluginView = z.looseObject({
   entryId: z.string(),

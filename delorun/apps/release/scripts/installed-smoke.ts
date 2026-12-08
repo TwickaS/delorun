@@ -14,7 +14,7 @@
  * runs with the same environment.
  *
  * Steps, each named on failure: 1 install and start, 2 add the offered packs, 3 wait for the installs and check each
- * pack's plugins are loaded, 4 stop and start twice with a clean home log, 5 create a chat, 6 upgrade the previous release, installed with the Claude Code and Codex packs, to this one with `delorun update --yes --data-copy` and check both packs still load and their changes were closed by the update, none waiting (needs `--keys`, whose `timestamp.pem` signs a snapshot of the channel that names the previous release; skipped, with its reason, without it, for a channel origin, or for a channel with no older release), 7 clean up. Step 6 starts from the newest release older than `--version` in the channel directory, or from `--previous <version>`, which must be in the channel and older (step 1 fails otherwise); each pack's change must be applied by the update exactly when the two releases' signed files for it differ. The scratch
+ * pack's plugins are loaded, 4 stop and start twice with a clean home log, 5 create a chat, 6 upgrade the previous release, installed with the Claude Code and Codex packs and holding one chat, to this one with `delorun update --yes --data-copy` and check both packs still load, their changes were closed by the update, none waiting, and the chat is still listed (needs `--keys`, whose `timestamp.pem` signs a snapshot of the channel that names the previous release; skipped, with its reason, without it, for a channel origin, or for a channel with no older release), 7 clean up. Step 6 starts from the newest release older than `--version` in the channel directory, or from `--previous <version>`, which must be in the channel and older (step 1 fails otherwise); each pack's change must be applied by the update exactly when the two releases' signed files for it differ. The scratch
  * directory `/var/tmp/itest-*` (outside `/tmp`, which a sandboxed command may write, as a real home is) is removed and every process the run started is stopped, whether it passes or not. The run
  * stops at the first failure; `--keep-going` records a failed check (a refused home-log line, a pack that is not loaded)
  * and goes on, so one run names every failing step. A failed run prints the last {@link HOME_LOG_TAIL_LINES} lines of
@@ -46,7 +46,7 @@ import { PREVIOUS_RELEASE_ANSWERS_SCHEMA_VERSION, SMOKE_ANSWERS_SCHEMA_VERSION, 
 import { writeSnapshot } from '../src/installed-smoke/snapshot.ts'
 import { signIn, type StudioClient } from '../src/installed-smoke/studio.ts'
 import type { QueueItem} from '../src/installed-smoke/wire.ts';
-import { BundleView, PacksResult, PacksSnapshot, PluginView, readAnswer } from '../src/installed-smoke/wire.ts'
+import { BundleView, ChatList, PacksResult, PacksSnapshot, PluginView, readAnswer } from '../src/installed-smoke/wire.ts'
 
 /** The ports the smoke uses by default: the team's scratch range, away from every Host a person runs. */
 const DEFAULT_PORTS = { channel: 18981, studio: 18982 } as const
@@ -514,13 +514,21 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
         await packsView(old, 'enqueue', { names: agentPacks })
         old = await awaitInstalls(old, agentPacks)
         await loaded(old, agentPacks)
-        say(`      ${previous} runs with ${agentPacks.join(' and ')} loaded`)
+        // A chat made before the update must still be listed after it: the update keeps the person's chats.
+        const kept = await old.rpc('session/create', { request: { cwd: upgradePaths.project } }).catch((error: unknown) => {
+          throw new StepFailure(`session/create on ${previous} failed: ${error instanceof Error ? error.message : String(error)}`)
+        }) as { sessionId?: unknown }
+        if (typeof kept.sessionId !== 'string' || kept.sessionId === '') throw new StepFailure(`session/create on ${previous} answered no session id: ${JSON.stringify(kept)}`)
+        say(`      ${previous} runs with ${agentPacks.join(' and ')} loaded, and chat ${kept.sessionId}`)
         await serve(request.channel)
         const updateOffset = logOffset()
         await required(['update', '--yes', '--data-copy'], 900_000)
         expected = request.version
         await status()
-        await loaded(await studio(), agentPacks)
+        const updated = await studio()
+        await loaded(updated, agentPacks)
+        const listed = readAnswer(ChatList, await updated.rpc('session/list', { _request: {} }), 'session/list')
+        if (!listed.items.some(item => item.sessionId === kept.sessionId)) checkFailed(`the chat ${kept.sessionId} made on ${previous} is not listed after the update`)
         checkLog(updateOffset, `the update from ${previous}`)
         // The successor's first boot must have closed each pack's change against the signed files, not just booted.
         const changeLog = join(upgradePaths.delorun, 'changes', 'profiles', PROFILE, 'log.json')
@@ -528,7 +536,7 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
         say(`      signed files differ between ${previous} and ${request.version} for: ${changed.size === 0 ? 'no pack' : [...changed].join(', ')}`)
         const waiting = existsSync(changeLog) ? updateChangeProblems(readFileSync(changeLog, 'utf8'), agentPacks, changed) : [`no change log at ${changeLog}`]
         if (waiting.length > 0) checkFailed(`the update did not close the packs' changes:\n${waiting.join('\n')}`)
-        done(` (${previous} updated to ${request.version}, both agent packs loaded)`)
+        done(` (${previous} updated to ${request.version}, both agent packs loaded, its chat kept)`)
       }
     }
   } catch (error) {
