@@ -290,7 +290,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         prompt: async (sessionId, message) => { live(); return studio.studio.prompt(sessionId, message) },
         post: async (path, body) => { live(); return studio.studio.post(path, body) },
         chats: async () => { live(); return studio.studio.chats() },
-        history: async sessionId => { live(); return studio.studio.history(sessionId) },
+        history: async (sessionId, parent) => { live(); return studio.studio.history(sessionId, parent) },
         rows: async () => { live(); return studio.studio.rows() },
         remote: async (method, args) => { live(); return studio.studio.remote(method, args) },
       },

@@ -57,9 +57,10 @@ export interface ShakeStudio {
   /**
    * A chat's stored history as text, for a scenario to look for what it said and was answered.
    * @param sessionId - the chat.
+   * @param parent - the chat that started it, for a subagent's chat, which is read only through its parent.
    * @returns the history's records, as JSON text.
    */
-  history(sessionId: string): Promise<string>
+  history(sessionId: string, parent?: string): Promise<string>
   /**
    * Every Loader row of the running Host, as the studio's plugin inventory lists them (`pluginInventory/list`).
    * @returns the rows.
@@ -177,8 +178,11 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
     async chats() {
       return listedChats(await client.call('session/list', {}, '_request'))
     },
-    async history(sessionId) {
-      return JSON.stringify(await client.call('session/events', { address: { kind: 'session', sessionId } }))
+    async history(sessionId, parent) {
+      const address = parent === undefined
+        ? { kind: 'session', sessionId }
+        : { kind: 'subagent', parentSessionId: parent, childSessionId: sessionId, mode: 'unknown' }
+      return JSON.stringify(await client.call('session/events', { address }))
     },
     async rows() {
       return inventoryRows(await client.call('pluginInventory/list', undefined))

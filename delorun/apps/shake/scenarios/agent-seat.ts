@@ -60,10 +60,11 @@ async function waitFor<T>(what: string, check: () => Promise<T | undefined>): Pr
  * The stand-in's report in a chat's history, once it is there.
  * @param studio - the studio.
  * @param chat - the seat's chat.
+ * @param lead - the chat that handed the task to the seat, through which its chat is read.
  * @returns the decision it received and its environment's names, or `undefined` before the report.
  */
-async function standInReport(studio: ScenarioContext['studio'], chat: string): Promise<{ decision: string, environment: string[] } | undefined> {
-  const history = await studio.history(chat)
+async function standInReport(studio: ScenarioContext['studio'], chat: string, lead: string): Promise<{ decision: string, environment: string[] } | undefined> {
+  const history = await studio.history(chat, lead)
   if (!history.includes(REPORT_MARK)) return undefined
   const found = new RegExp(`${REPORT_MARK} decision=(\\S+) environment=([A-Za-z0-9_,]*)`, 'u').exec(history)
   if (found === null) throw new Error(`the stand-in's report does not parse: ${history.slice(history.indexOf(REPORT_MARK), history.indexOf(REPORT_MARK) + 400)}`)
@@ -98,13 +99,13 @@ export default scenario({
     step('the model hands a task to Codex; the person agrees to start it, and allows the command it asks to run')
     // Starting the seat asks first: Codex runs as its own program, outside Delorun's sandbox.
     person.expect('approval', /^codex: Start Codex in .*\? Codex runs as its own program, outside Delorun's sandbox/u).allow()
-    person.expect('approval', /^shell: /u).allow()
+    person.expect('approval', /^codex\.shell: Codex says: touch made-by-the-stand-in\.txt$/u).allow()
     const before = new Set(await studio.chats())
     const lead = await studio.chat('Ask Codex to make a file in this folder.')
     const seat = await waitFor('the seat\'s chat', async () => (await studio.chats()).find(chat => chat !== lead && !before.has(chat)))
 
     step('the program receives the decision and ends its turn, with no key of the person\'s in its environment')
-    const report = await waitFor('the stand-in\'s report in the seat\'s chat', () => standInReport(studio, seat))
+    const report = await waitFor('the stand-in\'s report in the seat\'s chat', () => standInReport(studio, seat, lead))
     assert.equal(report.decision, 'accept', 'the program did not receive the person\'s decision to allow the command')
     const keyed = report.environment.filter(name => SECRET_NAME.test(name) || name.startsWith('DELORUN_') || name === 'NODE_OPTIONS')
     assert.deepEqual(keyed, [], `the program's environment names what it must not get: ${keyed.join(', ')}`)
