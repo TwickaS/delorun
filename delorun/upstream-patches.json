@@ -2088,8 +2088,8 @@
     {
       "path": "packages/boot/plugin-manager/src/operations.ts",
       "class": "security",
-      "reason": "The `operations` entry also exports `blockedBuildNames`, `recordPendingBuilds` and `approveBuilds`, the build-script approval steps the manager service runs after a failed pnpm run. The optional `baseline` of `PackageOperationOptions` holds the profile's `package.json` and lockfile from before an earlier resolution-only run of the same operation; a rejection then restores those files, and the dependencies the earlier manifest lacks count as new for compatibility checks and activation. Upstream callers pass none and are unchanged. Lead verdict (2026-11-13): approved; the existing refusals are kept.",
-      "sha256": "71f23013af6b2d7bf140605327ba8401483c5a713a63ca8a28440c3ea64ffe05"
+      "reason": "The `operations` entry also exports `blockedBuildNames`, `recordPendingBuilds` and `approveBuilds`, the build-script approval steps the manager service runs after a failed pnpm run. The optional `baseline` of `PackageOperationOptions` holds the profile's `package.json` and lockfile from before an earlier resolution-only run of the same operation; a rejection then restores those files, and the dependencies the earlier manifest lacks count as new for compatibility checks and activation. Upstream callers pass none and are unchanged. Lead verdict (2026-11-13): approved; the existing refusals are kept. Listed bundle that does not resolve (2026-12-01, #386): `reconcile` keeps a listed bundle whose manifest cannot be read, such as a link to a directory that holds nothing yet, as profile startup skips it, instead of throwing and failing an operation on another package.",
+      "sha256": "baf0c9ee55835308dd76ec01bae088c53515b40bacf04682c344cf79e40c6985"
     },
     {
       "path": "packages/ptc-runtime/ptc-runtime-node/src/execution.ts",

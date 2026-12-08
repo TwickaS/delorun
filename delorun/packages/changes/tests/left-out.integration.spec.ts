@@ -26,7 +26,7 @@ import {
   SECOND_FAILURE_LINE,
 } from '../src/left-out.ts'
 import { activeDirectory, profileChangesDirectory } from '../src/paths.ts'
-import { readActiveRecord, readApproved, readChangeLog, writeActiveRecord, writeChangeLog } from '../src/records.ts'
+import { readActiveRecord, readApproved, readChangeLog, writeActiveRecord, writeApproved, writeChangeLog } from '../src/records.ts'
 import { leftOutFacts } from '../src/status.ts'
 import { holdsVersion } from '../src/store.ts'
 import { ACTIVE_RECORD_SCHEMA, CHANGE_LOG_SCHEMA, type ActiveRecord, type ChangeEntry, type ChangeId, type ContentVersion } from '../src/types.ts'
@@ -188,6 +188,19 @@ describe('leaving a change out after a failed start', () => {
     await start(fx)
     expect(activeText(fx)).toBe('export default "one"\n')
     expect(source).toBeDefined()
+  })
+
+  it('applies a left-out turn-on again for a plugin whose approval was taken away since, and leaves it listed', async () => {
+    const { fx } = await migrated()
+    const path = join(fx.profileDir, 'package.json')
+    writeFileSync(path, `${JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')) as object, dsh: { profile: { bundles: [] } } }, undefined, 2)}\n`)
+    const on = await turnOn(contextOf(fx), 'plug', terminal(), { reload: answering(undefined).reload })
+    await leaveOutNewestChange(contextOf(fx, FAILED_AT), 'boom')
+    await start(fx)
+    await writeApproved(fx.profileDir, { ...await readApproved(fx.profileDir), plugins: {} })
+    const applied = await applyChange(contextOf(fx), on.entry.id, terminal(), { reload: answering(undefined).reload })
+    expect(applied.entry).toMatchObject({ state: 'applied' })
+    expect((JSON.parse(readFileSync(path, 'utf8')) as { dsh: { profile: { bundles: string[] } } }).dsh.profile.bundles).toEqual(['plug'])
   })
 
   it('applies a left-out turn-on again, and refuses a left-out change whose content is no longer the approved one', async () => {

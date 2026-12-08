@@ -129,7 +129,10 @@ async function reconcile(before: ProfileManifest, dir: string, anchor: string, o
   const unsupported: string[] = []
   const bundles = previous.filter((name) => {
     if (!beforeDeps.has(name) && !dependencies.includes(name)) return true
-    return dependencies.includes(name) && bundleManifest(name, dir, anchor) !== undefined
+    if (!dependencies.includes(name)) return false
+    // A listed bundle that does not resolve now, such as a link to a folder that holds nothing yet, stays listed, as
+    // profile startup skips it; reading it would throw and fail an operation on another package.
+    try { return bundleManifest(name, dir, anchor) !== undefined } catch { return true }
   })
   for (const name of dependencies) {
     if (beforeDeps.has(name)) continue

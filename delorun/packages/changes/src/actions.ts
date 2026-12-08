@@ -19,16 +19,14 @@
  */
 import { readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { ProfileHistory } from '@deepseek-ai/dsh-plugin-manager/history'
-import { PROTECTED_FILE_MODE } from '@delorun/contract-home-layout'
 import { DELORUN_BUNDLE } from '@delorun/profile-safety'
 import { locked, recordVersion, timeOf } from './action-support.ts'
 import { holdContent, namesDirectory, PROFILE_LOCK_WAIT_MS } from './enforce.ts'
 import { ChangesError } from './errors.ts'
 import { changeId } from './ids.ts'
-import { isJsonObject, LINK_SECTIONS, readLinks, readProfileManifest, type JsonObject } from './link.ts'
+import { bundlesOf, isJsonObject, LINK_SECTIONS, listBundle, readLinks, readProfileManifest, unlistBundle, writeBundles } from './link.ts'
 import { activeDirectory, CHANGES_ENTRIES, profileChangesDirectory, versionsDirectory } from './paths.ts'
 import { pluginChange } from './pending.ts'
 import {
@@ -398,6 +396,23 @@ async function carryOut(ctx: ChangesContext, log: ChangeLog, reload: ReloadHost,
 }
 
 /**
+ * Whether the person's latest decision on turning a plugin on or off left it off: an applied turn-off, or an undone
+ * turn-on.
+ * @param log - the change log.
+ * @param plugin - the package name.
+ * @returns true when the plugin was turned off.
+ */
+function turnedOff(log: ChangeLog, plugin: string): boolean {
+  let latest: ChangeEntry | undefined
+  for (const entry of log.entries) {
+    if ((entry.kind !== 'plugin-on' && entry.kind !== 'plugin-off') || entry.subject.plugin !== plugin) continue
+    if ((entry.state !== 'applied' && entry.state !== 'undone') || entry.decidedAt === undefined) continue
+    if (latest?.decidedAt === undefined || entry.decidedAt >= latest.decidedAt) latest = entry
+  }
+  return latest !== undefined && (latest.kind === 'plugin-off') === (latest.state === 'applied')
+}
+
+/**
  * Make a plugin's active directory, the approved record and the active record hold a content version, and go back.
  * @param ctx - the profile.
  * @param state - the records.
@@ -409,16 +424,27 @@ async function contentSteps(ctx: ChangesContext, state: State, plugin: string, a
   const activeBefore = await readActiveRecord(ctx.home, ctx.profile)
   const directory = activeDirectory(ctx.home, ctx.profile, plugin)
   const before = Object.hasOwn(activeBefore.plugins, plugin) ? activeBefore.plugins[plugin] : undefined
+  const manifest = await readProfileManifest(ctx.profileDir)
+  const bundlesBefore = bundlesOf(manifest, join(ctx.profileDir, 'package.json'))
+  const dependency = LINK_SECTIONS.some(section => isJsonObject(manifest[section]) && Object.hasOwn(manifest[section], plugin))
+  const hadApproval = approvedOf(state.approved, plugin) !== undefined
+  const listing = approval !== undefined && !hadApproval && dependency && !turnedOff(state.log, plugin)
   return {
     write: async () => {
       await holdContent(ctx.home, directory, approval?.version, await referenceRelease(ctx.home, ctx.runningRelease))
       await writeApproved(ctx.profileDir, withApproval(state.approved, plugin, approval))
       await writeActiveRecord(ctx.home, ctx.profile, withActive(activeBefore, plugin, approval === undefined ? undefined : { version: approval.version, kind: 'approved' }))
+      // A plugin linked before its content was approved, such as an agent's request from a folder, is not listed while
+      // its active directory holds nothing; its first approval lists it, unless the person turned it off, and a
+      // decision that takes its approval away, leaving the directory holding nothing, takes it out of the list again.
+      if (listing) await listBundle(ctx.profileDir, plugin)
+      if (approval === undefined && hadApproval) await unlistBundle(ctx.profileDir, plugin)
     },
     revert: async () => {
       await holdContent(ctx.home, directory, before?.version, await referenceRelease(ctx.home, ctx.runningRelease))
       await writeApproved(ctx.profileDir, state.approved)
       await writeActiveRecord(ctx.home, ctx.profile, activeBefore)
+      await writeBundles(ctx.profileDir, bundlesBefore)
     },
   }
 }
@@ -712,32 +738,6 @@ export async function turnOff(ctx: ChangesContext, plugin: string, presence: AtC
 export async function turnOn(ctx: ChangesContext, plugin: string, presence: AtComputer, options: ReloadOptions): Promise<ActionResult> {
   requirePresence(presence, plugin)
   return locked(ctx, async () => switchBundle(ctx, await readState(ctx), plugin, true, presence, options.reload))
-}
-
-/**
- * @param manifest - the profile's manifest.
- * @param path - its path, for the refusal.
- * @returns `dsh.profile.bundles`; empty when absent.
- * @throws {ChangesError} `RECORD_UNREADABLE` when it is not a list of package names.
- */
-function bundlesOf(manifest: JsonObject, path: string): readonly string[] {
-  const profile = isJsonObject(manifest.dsh) ? manifest.dsh.profile : undefined
-  const bundles = isJsonObject(profile) ? profile.bundles : undefined
-  if (bundles === undefined) return []
-  if (!Array.isArray(bundles) || !bundles.every(name => typeof name === 'string')) throw new ChangesError('RECORD_UNREADABLE', path, `The profile's dsh.profile.bundles in ${path} is not a list of package names.`)
-  return bundles
-}
-
-/**
- * Write the profile manifest's bundle list, keeping every other field.
- * @param profileDir - the profile's directory.
- * @param bundles - the list.
- */
-async function writeBundles(profileDir: string, bundles: readonly string[]): Promise<void> {
-  const manifest = await readProfileManifest(profileDir)
-  const dsh = isJsonObject(manifest.dsh) ? manifest.dsh : {}
-  const profile = isJsonObject(dsh.profile) ? dsh.profile : {}
-  await writeFileAtomic(join(profileDir, 'package.json'), `${JSON.stringify({ ...manifest, dsh: { ...dsh, profile: { ...profile, bundles } } }, undefined, 2)}\n`, { mode: PROTECTED_FILE_MODE })
 }
 
 /**

@@ -13,6 +13,7 @@ import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { isMap, parseDocument } from 'yaml'
 import { writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
+import { PROTECTED_FILE_MODE } from '@delorun/contract-home-layout'
 import { ChangesError } from './errors.ts'
 
 /** The manifest sections a profile's plugin dependency can be in, in the order they are read. */
@@ -192,4 +193,53 @@ async function modeOf(path: string): Promise<number> {
  */
 export function isJsonObject(value: unknown): value is JsonObject {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * @param manifest - the profile's manifest.
+ * @param path - its path, for the refusal.
+ * @returns `dsh.profile.bundles`; empty when absent.
+ * @throws {ChangesError} `RECORD_UNREADABLE` when it is not a list of package names.
+ */
+export function bundlesOf(manifest: JsonObject, path: string): readonly string[] {
+  const profile = isJsonObject(manifest.dsh) ? manifest.dsh.profile : undefined
+  const bundles = isJsonObject(profile) ? profile.bundles : undefined
+  if (bundles === undefined) return []
+  if (!Array.isArray(bundles) || !bundles.every(name => typeof name === 'string')) throw new ChangesError('RECORD_UNREADABLE', path, `The profile's dsh.profile.bundles in ${path} is not a list of package names.`)
+  return bundles
+}
+
+/**
+ * Write the profile manifest's bundle list, keeping every other field.
+ * @param profileDir - the profile's directory.
+ * @param bundles - the list.
+ */
+export async function writeBundles(profileDir: string, bundles: readonly string[]): Promise<void> {
+  const manifest = await readProfileManifest(profileDir)
+  const dsh = isJsonObject(manifest.dsh) ? manifest.dsh : {}
+  const profile = isJsonObject(dsh.profile) ? dsh.profile : {}
+  await writeFileAtomic(join(profileDir, 'package.json'), `${JSON.stringify({ ...manifest, dsh: { ...dsh, profile: { ...profile, bundles } } }, undefined, 2)}\n`, { mode: PROTECTED_FILE_MODE })
+}
+
+/**
+ * List a plugin's bundle in the profile manifest's `dsh.profile.bundles`, appended as upstream's plugin manager appends
+ * a bundle its install activates; a bundle listed already keeps its place.
+ * @param profileDir - the profile's directory.
+ * @param plugin - the package name.
+ * @throws {ChangesError} `RECORD_UNREADABLE` for a manifest Delorun cannot read.
+ */
+export async function listBundle(profileDir: string, plugin: string): Promise<void> {
+  const bundles = bundlesOf(await readProfileManifest(profileDir), join(profileDir, MANIFEST))
+  if (!bundles.includes(plugin)) await writeBundles(profileDir, [...bundles, plugin])
+}
+
+/**
+ * Take a plugin's bundle out of the profile manifest's `dsh.profile.bundles`, keeping the others' order.
+ * @param profileDir - the profile's directory.
+ * @param plugin - the package name.
+ * @throws {ChangesError} `RECORD_UNREADABLE` for a manifest Delorun cannot read.
+ */
+export async function unlistBundle(profileDir: string, plugin: string): Promise<void> {
+  const bundles = bundlesOf(await readProfileManifest(profileDir), join(profileDir, MANIFEST))
+  if (bundles.includes(plugin)) await writeBundles(profileDir, bundles.filter(name => name !== plugin))
 }
