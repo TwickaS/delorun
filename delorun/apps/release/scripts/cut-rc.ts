@@ -3,7 +3,7 @@
  * signs and logs the release into the local channel with `local-release.ts`, and verifies the channel as a client does.
  * See "Cutting a preview or release candidate" in `delorun/apps/release/README.md`.
  *
- * `tsx delorun/apps/release/scripts/cut-rc.ts --version <0.1.0-preview.N[.M]|0.1.0-rc.N[.M]> --channel <dir> --state <signer state file> --keys <dir>
+ * `tsx delorun/apps/release/scripts/cut-rc.ts --version <0.1.0-preview.N[.M]|0.1.0-rc.N[.M]|x.y.z> --channel <dir> --state <signer state file> --keys <dir>
  * --root <root file>... --commit <sha> [--highlights <file>] [--summary <text>] [--work <dir>] [--closures-from <dir>]
  * [--artifacts build|existing] [--platform <platform>]... [--log-submit <url> --log-checkpoint <url> --log-tiles <url>]
  * [--log-poll-seconds <n>] [--smoke-minutes <n>] [--smoke-previous <version>] [--no-smoke] [--allow-builder-paths] [--dry-run]`
@@ -34,6 +34,10 @@
  * `--smoke-minutes` (default 30). Its upgrade step starts from the newest older release in the channel; `--smoke-previous <version>` names another (one the channel holds that is older than the candidate), such as the release a person is on when a later candidate failed. It runs after the candidate is published into the channel directory, so a failure
  * means: do not tag, and do not give the candidate to anyone. `--no-smoke` leaves it out, for a channel of closures that
  * are not real runtimes.
+ *
+ * A release version `<x.y.z>` is step 2 of a release: the release cut into a local channel of its own, signed with keys
+ * made for that run and never with a release key, so its smoke runs before the release is signed for production. It
+ * needs no predecessor; its smoke's upgrade step starts from an older release only when the channel holds one.
  *
  * A private test build `<x.y.z>-preview.<n>.<m>` (M from 1) sits between `preview.<n>` and `preview.<n+1>`. It updates from
  * `preview.<n>` for M = 1, and from `preview.<n>.<m-1>` otherwise; the next candidate `preview.<n+1>` updates from the
@@ -74,13 +78,16 @@ export const PUBLIC_LOG = {
  */
 const CANDIDATE = /^(\d+\.\d+\.\d+)-(preview|rc)\.([1-9]\d*)(?:\.([1-9]\d*))?$/u
 
+/** A release version, which step 2 of a release cuts into a local channel of its own to smoke it before signing. */
+const RELEASE = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/u
+
 /** What the command needs. */
 export interface CutRequest {
-  /** The candidate's version, `<x.y.z>-preview.<n>[.<m>]` or `<x.y.z>-rc.<n>[.<m>]`. */
+  /** The candidate's version, `<x.y.z>-preview.<n>[.<m>]` or `<x.y.z>-rc.<n>[.<m>]`, or a release's `<x.y.z>`. */
   readonly version: string
-  /** Which series the version belongs to. */
-  readonly kind: 'preview' | 'rc'
-  /** The candidate's number within its series. */
+  /** Which series the version belongs to; `release` for a release version. */
+  readonly kind: 'preview' | 'rc' | 'release'
+  /** The candidate's number within its series; 0 for a release version. */
   readonly number: number
   /** The private test build's iteration `m` in `<n>.<m>`; undefined for a candidate without one. */
   readonly iteration: number | undefined
@@ -163,16 +170,17 @@ export function parseCutArgs(argv: readonly string[]): CutRequest {
   if (roots.length === 0 || roots.some(root => root === '')) throw new Error('pass --root')
   const version = required('version')
   const match = CANDIDATE.exec(version)
-  if (match === null) throw new Error(`--version ${version} is not a preview or release candidate such as 0.1.0-preview.2 or 0.1.0-rc.2`)
+  const release = RELEASE.test(version)
+  if (match === null && !release) throw new Error(`--version ${version} is not a preview or release candidate such as 0.1.0-preview.2 or 0.1.0-rc.2, nor a release such as 0.5.0`)
   if (values.artifacts !== 'build' && values.artifacts !== 'existing') throw new Error(`--artifacts is build or existing, not ${values.artifacts}`)
   const platforms = [...new Set(values.platform ?? ['linux-x64'])].map((platform) => {
     if (!(RUNTIME_PLATFORMS as readonly string[]).includes(platform)) throw new Error(`--platform ${platform} is not one of ${RUNTIME_PLATFORMS.join(', ')}`)
     return platform as RuntimePlatform
   })
   const channel = resolve(required('channel'))
-  const kind = match[2] as 'preview' | 'rc'
-  const number = Number(match[3])
-  const iteration = match[4] === undefined ? undefined : Number(match[4])
+  const kind = match === null ? 'release' : match[2] as 'preview' | 'rc'
+  const number = match === null ? 0 : Number(match[3])
+  const iteration = match?.[4] === undefined ? undefined : Number(match[4])
   const work = resolve(values.work ?? dirname(channel))
   const smokeMinutes = Number(values['smoke-minutes'])
   if (!Number.isInteger(smokeMinutes) || smokeMinutes < 1 || smokeMinutes > 240) throw new Error(`--smoke-minutes is a whole number from 1 to 240, not ${values['smoke-minutes']!}`)
@@ -187,7 +195,7 @@ export function parseCutArgs(argv: readonly string[]): CutRequest {
     roots: roots.map(root => resolve(root)),
     commit: required('commit'),
     highlights: resolve(values.highlights ?? join(work, `notes-${version}.txt`)),
-    summary: values.summary ?? `${kind === 'preview' ? 'Preview' : 'Release candidate'} ${match[3]}${iteration === undefined ? '' : `.${String(iteration)}`}.`,
+    summary: values.summary ?? (match === null ? `Release ${version}.` : `${kind === 'preview' ? 'Preview' : 'Release candidate'} ${match[3]}${iteration === undefined ? '' : `.${String(iteration)}`}.`),
     work,
     closuresFrom: values['closures-from'] === undefined ? undefined : resolve(values['closures-from']),
     artifacts: values.artifacts,
@@ -213,12 +221,14 @@ export interface PlannedStep {
 
 /**
  * The candidate a request updates from. An iteration `N.M` updates from `N.M-1`, or from `N` when M is 1. A plain
- * candidate `N` updates from the newest candidate of its core and series below it in the channel; `N = 1` has none.
+ * candidate `N` updates from the newest candidate of its core and series below it in the channel; `N = 1` has none,
+ * and neither has a release version, whose smoke starts from the newest older release in the channel, if any.
  * @param request - the request.
  * @param released - the versions the channel holds, without the leading `v`.
  * @returns the previous candidate; undefined for `N = 1`, and for a plain `N > 1` when the channel holds no lower candidate.
  */
 export function previousCandidate(request: CutRequest, released: readonly string[]): string | undefined {
+  if (request.kind === 'release') return undefined
   const core = CANDIDATE.exec(request.version)![1]!
   const prefix = `${core}-${request.kind}.${String(request.number)}`
   if (request.iteration !== undefined) return request.iteration > 1 ? `${prefix}.${String(request.iteration - 1)}` : prefix
