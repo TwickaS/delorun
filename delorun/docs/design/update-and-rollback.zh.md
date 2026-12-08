@@ -44,7 +44,8 @@ description: "Delorun 更新与回退的设计：更新报告的数据项、默�
 - **报告。**`prepare` 返回 C3 的报告，Host 把它保存在内存中，放在一个不透明的句柄之下；页面从不持有 home 进程的报告 id 或渠道令牌。报告在 600 秒后过期，`apply` 以 `REPORT_EXPIRED` 拒绝未知或已过期的句柄。
 - **勾选。**`--yes` 所使用的规则决定哪些需要此人确认：每个关闭或移除某物的条目、合并的 harness 文件、未经验证的条目、未完成的发布日志检查，以及拒绝数据副本，每一项都需要明确勾选；有冲突的 harness 文件或失败的日志检查则完全不提供 Update。
 - **结果。**页面无法读取 home 进程的最后一行，因为 Host 在切换处停止。home 进程在每次结束时写入 `run/<profile>/update-result.json`（`committed`、带有失败的健康判据的 `rolled-back`、`aborted`、`failed`）；之后运行的 Host 会显示它，直到此人关闭它，并且当 Host 的发布版本与页面所加载的不同时，页面会自行重新加载一次。
-- **回退。**已提交的更新记录提供 Go back，使用同样的等待或停止选择和 C3 表的措辞；没有 chat 数据副本时，只有设置会回退。
+- **运行中的 chat。**Update now 让每个运行中的 chat 在下一步暂停，并在更新后运行的发布版本中继续，自动回退之后也是如此（[C19](../contracts/c19-home-process.zh.md) 的 `pause`）；此人也可以选择停止这些 chat。
+- **回退。**已提交的更新记录提供 Go back，使用同样的等待或停止选择（等待即让 chat 完成各自的轮次）和 C3 表的措辞；没有 chat 数据副本时，只有设置会回退。
 - **停止。**Stop Delorun 请求 home 进程停止；studio 中没有任何东西会再次启动 Delorun，屏幕会提示从应用图标或启动器启动它。
 - **不提供。**`delorun update --from` 放宽新鲜度要求，并留在终端中。
 

@@ -149,6 +149,10 @@ describe('prepare and apply', () => {
     expect(json(reply)).toEqual({ kind: 'update-begun', target: '0.1.1', runningChats: 2 })
     expect(update.channel.requests.at(-1)).toEqual({ op: 'update.apply', args: { reportId: REPORT_ID, wait: 'cancel', drainTimeoutS: 600, dataCopy: false } })
     expect(json(await post(update.server.port, UPDATE_PATHS.apply, { handle, chats: 'wait', dataCopy: true, acknowledged: [] }))).toMatchObject({ code: 'REPORT_EXPIRED' })
+    const again = await prepared(update)
+    expect((await post(update.server.port, UPDATE_PATHS.apply, { handle: again, chats: 'wait', dataCopy: true, acknowledged: [] })).status).toBe(200)
+    // Waiting for chats pauses them at their next step and continues them after the update (C19's `pause`).
+    expect(update.channel.requests.at(-1)).toEqual({ op: 'update.apply', args: { reportId: REPORT_ID, wait: 'pause', drainTimeoutS: 600, dataCopy: true } })
     expect(update.log.some(line => line.includes('update to 0.1.1 begun from the computer'))).toBe(true)
   })
 

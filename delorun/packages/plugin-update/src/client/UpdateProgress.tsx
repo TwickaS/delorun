@@ -61,7 +61,7 @@ export function ongoingOf(state: UpdateStateView, switching: boolean, reconnecti
   if (progress.kind === 'applying' || progress.kind === 'rolling-back') {
     const waiting = progress.phase === 'waiting'
     const text = waiting
-      ? progress.runningChats === 0 ? t('progress.waiting.zero') : t(pluralKey('progress.waiting', progress.runningChats), { count: progress.runningChats })
+      ? progress.runningChats === 0 ? t('progress.waiting.zero') : t(pluralKey(progress.kind === 'applying' ? 'progress.waiting' : 'progress.rollback.waiting', progress.runningChats), { count: progress.runningChats })
       : t(progress.kind === 'applying' ? 'progress.switching' : 'progress.rollback.switching', { version: progress.target })
     return { key: progress.phase, text, version: progress.target, waiting }
   }

@@ -141,10 +141,15 @@ describe('the progress and outcome cards', () => {
 
   it('shows the wait for chats as a compact alert with Cancel update', () => {
     const cancel = progress(WAITING(1), 'alert')
-    expect(document.querySelector('[data-update-variant="alert"]')?.textContent).toContain('Waiting for 1 chat to finish. New chats wait until the update is done.')
+    expect(document.querySelector('[data-update-variant="alert"]')?.textContent).toContain('Pausing 1 chat at its next step. It goes on after the update. New chats wait until the update is done.')
     expect(document.querySelector('[data-toast-area]')).toBeNull()
     fireEvent.click(screen.getByText(en['progress.cancel']))
     expect(cancel).toHaveBeenCalled()
+  })
+
+  it('a rollback says it waits for the chats to finish, since it does not pause them', () => {
+    progress(stateOf({ progress: { kind: 'rolling-back', phase: 'waiting', target: '0.1.2', runningChats: 1 } }), 'alert')
+    expect(document.querySelector('[data-update-variant="alert"]')?.textContent).toContain('Waiting for 1 chat to finish. New chats wait until Delorun has gone back.')
   })
 
   it('says the studio is unavailable for a moment while Delorun switches, and offers no Cancel', () => {
@@ -162,7 +167,7 @@ describe('the progress and outcome cards', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
     try {
       overlay(WAITING(2))
-      expect(document.querySelector('[data-toast-area] [data-update-variant="toast"]')?.textContent).toContain('Waiting for 2 chats')
+      expect(document.querySelector('[data-toast-area] [data-update-variant="toast"]')?.textContent).toContain('Pausing 2 chats')
       fireEvent.click(screen.getByLabelText(en['progress.close']))
       expect(document.querySelector('[data-update-variant="toast"]')).toBeNull()
     } finally {
