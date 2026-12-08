@@ -50,7 +50,7 @@ Roots and release files send `Cache-Control: public, max-age=31536000, immutable
 
 ## Timestamp re-signing
 
-`resignTimestamp` reads `timestamp.json` and every `root/<n>.root.json`, walks the root chain, and verifies the timestamp under the newest root. It then writes the next timestamp: the current file's signed JSON with only `version` (+ 1), `issued` (one hour before now, so a client clock a little behind still accepts it) and `expires` (exactly 3 days after `issued`) replaced, and a new signature. It never rebuilds the file from parsed fields, so a key this code does not know, such as a later channel, stays in the signed file. It refuses, writing nothing, when:
+`resignTimestamp` reads `timestamp.json` and every `root/<n>.root.json`, walks the root chain, and verifies the timestamp under the newest root. Once the bucket holds the release root the launchers pin (`RELEASE_ROOT`, root 3, A760), the walk starts there and skips the preview roots below it, because root 3 begins a new chain that no preview key signed; a root 3 in the bucket that is not the pinned file is refused, and so is a later root that root 3's root key did not sign. Until then, or while the pin is the placeholder, the walk starts at root 1. The `/mark` endpoint walks the same way. It then writes the next timestamp: the current file's signed JSON with only `version` (+ 1), `issued` (one hour before now, so a client clock a little behind still accepts it) and `expires` (exactly 3 days after `issued`) replaced, and a new signature. It never rebuilds the file from parsed fields, so a key this code does not know, such as a later channel, stays in the signed file. It refuses, writing nothing, when:
 
 - no timestamp or root is stored;
 - the roots do not chain;
