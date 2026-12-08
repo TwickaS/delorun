@@ -28,6 +28,7 @@
  * setting ([`./plugin-folders.ts`](./plugin-folders.ts)).
  * @module @delorun/plugin-instruction-consent
  */
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import { Service } from '@deepseek-ai/cordis'
@@ -35,7 +36,7 @@ import { loadProfileDirectory, PROFILE_PATCH_FILENAME, type ProfileContext } fro
 import { resolveAgentsHome, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import type { WriteConsentRequest, WriteConsentReview, WriteConsentService } from '@deepseek-ai/dsh-tool-fs'
 import z from '@deepseek-ai/schemastery'
-import { type CaseProbe, classifyTarget, type CompositionFile, createCaseProbe, effectText, type Homes, reviewNote } from './classify.ts'
+import { type CaseProbe, classifyTarget, type CompositionFile, createCaseProbe, editedText, editPlaces, effectText, type Homes, reviewNote } from './classify.ts'
 import { askBeforePluginWrites } from './plugin-folders.ts'
 
 export {
@@ -95,6 +96,23 @@ export function compositionFiles(context: ProfileContext): CompositionFile[] {
 }
 
 /**
+ * Where an edit to a composition file lands, read from the file as it is now and the tool's diff, so the ask names the
+ * rows and settings it changes. A file that cannot be read counts as empty; an edit that cannot be placed names nothing.
+ * @param request - the review's request.
+ * @returns the places, as {@link editPlaces} names them.
+ */
+function compositionEditPlaces(request: WriteConsentRequest): string[] {
+  let before = ''
+  try {
+    before = readFileSync(request.path, 'utf8')
+  } catch (_unreadable) {
+    // A new or unreadable file: the edit's own text still names its rows.
+  }
+  const after = editedText(before, request.diff)
+  return after === undefined ? [] : editPlaces(before, after)
+}
+
+/**
  * The `writeConsent` provider: the review that asks before a model-authored
  * write to an instruction-layer file commits. A target that is no
  * instruction-layer file needs no consent, and the tools run it exactly as
@@ -148,7 +166,8 @@ export class InstructionConsent extends Service implements WriteConsentService {
       caseInsensitive: this.caseProbe,
     })
     if (target === undefined) return undefined
-    return { required: true, note: reviewNote(target, request.diff), effect: effectText(target), grants: 'workspace-management' }
+    const places = target.kind === 'preset' ? compositionEditPlaces(request) : []
+    return { required: true, note: reviewNote(target, request.diff, places), effect: effectText(target, places), grants: 'workspace-management' }
   }
 }
 

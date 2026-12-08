@@ -25,7 +25,7 @@
 根来自读取它们的代码，每次审查都重新读取。目标按它遇到的第一条规则分类：
 
 1. skill：位于 harness home 或共享 agent 根目录的 `skills` 之下的路径（`@deepseek-ai/dsh-skill-filesystem` 的 `HOME_SKILL_DIR`），位于任何 `.dsh/skills` 或 `.agents/skills` 目录之下的路径（`PROJECT_SKILL_DIRS`），或位于已挂载的 skill 提供方通过 `ctx.skills.configuredRoots()` 报告的根之下的路径，该方法保存自定义根和随附根。
-2. 预设：profile 启动器为 `ctx.profileContext` 读取的组合文件，顺序为 `readProfilePatches` 所应用的顺序：每个被选中的组合包所声明的补丁文件（来自 `loadProfileDirectory`）、profile 的 `cordis.patch.yml`，以及 home 的 `cordis.patch.yml`。没有 `ctx.profileContext` 时，没有任何文件被归类为预设。
+2. 预设：profile 启动器为 `ctx.profileContext` 读取的组合文件，顺序为 `readProfilePatches` 所应用的顺序：每个被选中的组合包所声明的补丁文件（来自 `loadProfileDirectory`）、profile 的 `cordis.patch.yml`，以及 home 的 `cordis.patch.yml`。没有 `ctx.profileContext` 时，没有任何文件被归类为预设。这些文件声明加载哪些插件以及它们的设置（包括模型提供方），因此对它们的询问会说明这次编辑改变了什么：它触及的每一行，常见行所承载的内容（`llm-pi-ai` 承载模型提供方），以及直到被改值的键路径，例如 "the row llm-pi-ai (the model providers), at config › providers › example"。审查读取文件的当前内容，并把工具的 diff 放入其中；无法定位的编辑（例如旧文本出现两次）会以该文件承载的内容来询问。拒绝时重复同样的说法。
 3. home 指令：直接位于 harness home 或共享 agent 根目录中、名称在 `@deepseek-ai/dsh-agent-instructions` 的 `DEFAULT_INSTRUCTION_FILE_NAMES` 中的文件，或这样的路径所解析到的文件。
 4. 文件夹的指令：具有这些名称之一的任何其他文件。
 
