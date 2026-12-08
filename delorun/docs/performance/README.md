@@ -32,7 +32,7 @@ English | [中文](README.zh.md)
 | `plugins` | Installing a plugin from a local package, turning it off, on and reloading it, and the start cost of 0, 5 and 20 installed plugins | [Commands and start](commands-and-start.md) |
 | `turn` | A chat turn and its tool calls around a loopback model stub, in Delorun's composition and with Delorun's switch rows off | [Commands and start](commands-and-start.md) |
 | `studio` | The studio in headless Chromium: boot, the sidebar, chats, Settings and onboarding, in the studio look and the stock look | [Commands and start](commands-and-start.md) |
-| `resume` | A restart that pauses running chats and continues them on the next Host (`resumeChats`, opt-in): a chat mid-tool, one waiting for approval, both at once, a tool that asks while it runs, a successor that fails its health check, and a log that moved after the pause. A repetition fails when a tool runs twice, an approval does not wait for the answer, or a chat continues where it should not | [C19: the restart](../contracts/c19-home-process.md#the-restart) |
+| `resume` | A restart that pauses running chats and continues them on the next Host (`resumeChats`, opt-in): a chat mid-tool, one waiting for approval, both at once, a tool that asks while it runs, a successor that fails its health check, a profile the restart refuses before it pauses anything, and a log that moved after the pause. It times the restart's check of the profile too. A repetition fails when a tool runs twice, an approval does not wait for the answer, or a chat continues where it should not | [C19: the restart](../contracts/c19-home-process.md#the-restart) |
 
 `pnpm run benchmark:delorun -- --list` prints every suite, its scenarios and its measured items.
 

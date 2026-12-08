@@ -7,7 +7,7 @@
  * @module @delorun/cli/safe-mode
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { DELORUN_PROFILE_BUNDLES } from '@delorun/bundle-local/profile'
 import type { ResolvedProfileRuntime } from '@deepseek-ai/dsh/profile-boot'
 import { readInventory, readSafeMode, startInSafeMode, type SafeModeMarker } from '@delorun/profile-safety'
@@ -39,6 +39,8 @@ export function safeModeStart(options: {
   readonly home: string
   readonly profile: string
   readonly resolvedProfile: ResolvedProfileRuntime
+  /** A dry run's folder: the overlay is written there, and the profile's own overlay is neither written nor removed. */
+  readonly overlayDirectory?: string
 }): SafeModeStart | undefined {
   const marker = readSafeMode(options.home, options.profile)
   if (marker === undefined) return undefined
@@ -46,8 +48,8 @@ export function safeModeStart(options: {
   const plan = startInSafeMode({ inventory, installationBundles: DELORUN_PROFILE_BUNDLES })
   const layers = options.resolvedProfile.profile.layers.filter(layer => plan.bundles.includes(layer.packageName))
   // A start with no row to disable leaves no overlay behind from an earlier one.
-  if (plan.skippedRows.length === 0) rmSync(overlayPath(options.home, options.profile), { force: true })
-  const patchFiles = plan.skippedRows.length === 0 ? [] : [writeOverlay(options.home, options.profile, plan.skippedRows)]
+  if (plan.skippedRows.length === 0 && options.overlayDirectory === undefined) rmSync(overlayPath(options.home, options.profile), { force: true })
+  const patchFiles = plan.skippedRows.length === 0 ? [] : [writeOverlay(options.home, options.profile, plan.skippedRows, options.overlayDirectory)]
   return {
     marker,
     // Every recomposition while this Host runs composes from the same bundles, so an edit or a reload never loads one left out.
@@ -84,11 +86,12 @@ export function removeSafeModeOverlay(home: string, profile: string): void {
  * @param home - the Delorun home.
  * @param profile - the profile's name.
  * @param skippedRows - the row ids to disable.
- * @returns the overlay's absolute path, under the profile's run directory.
+ * @param directory - a dry run's folder, instead of the profile's run directory.
+ * @returns the overlay's absolute path, under the profile's run directory or in `directory`.
  */
-function writeOverlay(home: string, profile: string, skippedRows: readonly string[]): string {
-  const path = overlayPath(home, profile)
-  mkdirSync(join(home, 'run', profile), { recursive: true, mode: 0o700 })
+function writeOverlay(home: string, profile: string, skippedRows: readonly string[], directory?: string): string {
+  const path = directory === undefined ? overlayPath(home, profile) : join(directory, basename(overlayPath(home, profile)))
+  mkdirSync(directory ?? join(home, 'run', profile), { recursive: true, mode: 0o700 })
   // A patch list is YAML; a JSON flow sequence is one, so the ids need no quoting rules of their own.
   writeFileSync(path, JSON.stringify(skippedRows.map(id => ({ id, disabled: true })), undefined, 2) + '\n', { mode: 0o600 })
   return path

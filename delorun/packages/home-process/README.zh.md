@@ -77,7 +77,7 @@ description: "@delorun/home-process 包，供 delorun 与运行时仓库的维�
 <a id="the-restart"></a>
 ## 重启
 
-`Restart`（[`src/restart.ts`](src/restart.ts)）就是 C19 的重启（[C19](../../docs/contracts/c19-home-process.zh.md#the-restart)）：本进程所启动的 Host 以 `HomeControls.restart` 接收它，CLI 再把它作为 `changesRestart` 交给 studio。它会以 `RESTART_IN_PROGRESS`、`UPDATE_IN_PROGRESS`（更新或回滚正在运行、进程不处于 `running`，或存在不是 `committed` 的更新记录）或 `NO_RUNTIME_STORE`（没有 `RestartSupport`）拒绝；重启运行期间，每个更新与回滚都以 `RESTART_IN_PROGRESS` 被拒绝；`stop` 或 `update.cancel` 会结束仍在等待对话的重启，而一旦它开始启动新的 Host，`stop` 就被拒绝。它持有对话闸门并等待运行中的对话，或用 `stopChats` 取消它们，最多等待请求的 `drainTimeoutS`；然后停止 Host，并在同一版本上启动后继进程，交接行的 `type` 为 `restart`，其健康检查预期不会有超出运行中 Host 所停用的插件。接管的后继进程不结算任何更新记录。失败的后继进程被停止，`RestartSupport.leaveOut` 把最新的 harness 更改排除在外，本进程重新启动其 Host；此后 `view()` 给出 `failed` 及其原因和被排除的更改，直到 `clearFailure`。
+`Restart`（[`src/restart.ts`](src/restart.ts)）就是 C19 的重启（[C19](../../docs/contracts/c19-home-process.zh.md#the-restart)）：本进程所启动的 Host 以 `HomeControls.restart` 接收它，CLI 再把它作为 `changesRestart` 交给 studio。它会以 `RESTART_IN_PROGRESS`、`UPDATE_IN_PROGRESS`（更新或回滚正在运行、进程不处于 `running`，或存在不是 `committed` 的更新记录）或 `NO_RUNTIME_STORE`（没有 `RestartSupport`）拒绝；当 Host 的 `restartPreflight` 发现后继进程无法启动的 profile，或会削弱其沙箱的 profile 时，它在暂停或停止任何内容之前以 `RESTART_PROFILE_REFUSED` 拒绝（#368）；等待结束后它会再检查一次，此时以原因 `profile` 记为失败，并在这里继续被暂停的对话；重启运行期间，每个更新与回滚都以 `RESTART_IN_PROGRESS` 被拒绝；`stop` 或 `update.cancel` 会结束仍在等待对话的重启，而一旦它开始启动新的 Host，`stop` 就被拒绝。它持有对话闸门并等待运行中的对话，或用 `stopChats` 取消它们，最多等待请求的 `drainTimeoutS`；然后停止 Host，并在同一版本上启动后继进程，交接行的 `type` 为 `restart`，其健康检查预期不会有超出运行中 Host 所停用的插件，预检写明的自启动以来被关闭的行除外。接管的后继进程不结算任何更新记录。失败的后继进程被停止，`RestartSupport.leaveOut` 把最新的 harness 更改排除在外，本进程重新启动其 Host；此后 `view()` 给出 `failed` 及其原因和被排除的更改，直到 `clearFailure`。
 
 <a id="interrupted-updates"></a>
 ## 中断的更新

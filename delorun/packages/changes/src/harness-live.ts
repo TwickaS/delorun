@@ -123,7 +123,7 @@ export type HarnessRestartView =
     readonly kind: 'failed'
     readonly at: string
     readonly failure: string
-    readonly reason: 'health' | 'chats' | 'host'
+    readonly reason: 'health' | 'chats' | 'host' | 'profile'
     readonly leftOut?: { readonly id: string, readonly file: string }
   }
 

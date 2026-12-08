@@ -193,6 +193,7 @@ export class HomeProcess implements HandshakeSubject {
       failedRows: () => this.failedRows(),
       rows: () => this.rows(),
       protection: () => this.protection(),
+      preflight: async () => this.host?.restartPreflight?.(),
       suspend: limitS => this.suspend(limitS),
       resume: () => this.resume(),
       startSuccessor: handover => this.startSuccessor(handover),

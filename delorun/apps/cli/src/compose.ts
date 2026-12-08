@@ -105,6 +105,11 @@ export interface ComposeRequest {
    * under the approved plugin content and the sandbox overlay, so the composition's invariants hold over them.
    */
   readonly patchFiles?: readonly string[]
+  /**
+   * A dry run's folder (a restart's preflight, C19): the sandbox and safe-mode overlays are written there instead of
+   * the profile's run directory, and no overlay of the running Host is replaced or removed. The caller removes it.
+   */
+  readonly overlayDirectory?: string
 }
 
 /** The composition so far, which the approved plugin content step reads. */
@@ -269,7 +274,7 @@ export async function composeDelorunProfile(request: ComposeRequest, dependencie
   if (request.kind === 'headless') refuseHeadlessWithoutBundle(request.home, resolvedProfile)
   const delorunRows = delorunRowIds(resolvedProfile.profile, packBundles)
   // Safe mode boots the same profile with its third-party layers and rows left out, and edits none of its files.
-  const safe = safeModeStart({ home: request.home, profile: request.profile, resolvedProfile })
+  const safe = safeModeStart({ home: request.home, profile: request.profile, resolvedProfile, ...request.overlayDirectory === undefined ? {} : { overlayDirectory: request.overlayDirectory } })
   const overlays = request.patchFiles ?? []
   if (safe !== undefined) {
     if (overlays.length > 0) throw new CliError(EXIT.failed, `delorun: the profile ${request.profile} is in safe mode, which leaves out everything but Delorun's and upstream's own plugins, so it does not apply --patch ${overlays.join(', ')}; start without --patch, or leave safe mode with delorun recover exit-safe-mode`)
@@ -280,7 +285,7 @@ export async function composeDelorunProfile(request: ComposeRequest, dependencie
   const approved = await dependencies.approvedPluginContent({ request, resolvedProfile, patchFiles: before, safe })
   const protection = await sandboxProtection(request.home, request.profile, request.env, request.osHome ?? homedir(), request.uid ?? process.getuid?.())
   const others = [...before, ...approved]
-  const overlay = await writeSandboxOverlay(request.home, request.profile, resolvedProfile.profile, others, protection)
+  const overlay = await writeSandboxOverlay(request.home, request.profile, resolvedProfile.profile, others, protection, request.overlayDirectory)
   const startOnly = startOnlySockets(request.home, resolvedProfile.profile, others, protection)
   const dangerousOverlay = request.kind === 'headless' ? await writeHeadlessDangerousOverlay(request.home, request.profile) : []
   const patchFiles = [...others, overlay, ...dangerousOverlay]

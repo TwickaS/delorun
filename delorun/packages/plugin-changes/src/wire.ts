@@ -204,6 +204,12 @@ export const RESTART_IN_PROGRESS = 'RESTART_IN_PROGRESS'
 /** The refusal code of a restart while an update or a rollback of Delorun runs. */
 export const UPDATE_IN_PROGRESS = 'UPDATE_IN_PROGRESS'
 
+/**
+ * The refusal code of a restart whose profile the successor could not boot, or would boot with weaker protection: the
+ * running Host keeps running and no chat was paused (C19, #368). The answer's sentence is the refusal itself.
+ */
+export const RESTART_PROFILE_REFUSED = 'RESTART_PROFILE_REFUSED'
+
 /** The refusal code of a restart on a Host that no home process of an installed release runs. */
 export const RESTART_UNAVAILABLE = 'RESTART_UNAVAILABLE'
 
@@ -235,8 +241,11 @@ export type RestartStateView =
     readonly at: string
     /** Why, in the person's words. */
     readonly failure: string
-    /** `health`: the new start failed and this one kept running; `chats`: chats still ran when the wait ended; `host`: Delorun could not stop to restart. */
-    readonly reason: 'health' | 'chats' | 'host'
+    /**
+     * `health`: the new start failed and this one kept running; `chats`: chats still ran when the wait ended; `host`:
+     * Delorun could not stop to restart; `profile`: the profile changed during the wait into one it could not restart with.
+     */
+    readonly reason: 'health' | 'chats' | 'host' | 'profile'
     /** The change to Delorun itself it left out, when it left one out. */
     readonly leftOut?: { readonly id: string, readonly file: string }
   }

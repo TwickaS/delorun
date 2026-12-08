@@ -20,6 +20,8 @@ class FakeRestart implements ChangesRestartHost {
   cleared = 0
   current: HarnessRestartView = { kind: 'idle' }
   refusal: string | undefined
+  /** The refusal's detail, as `HomeProcessError` carries it. */
+  detail: string | undefined
   readonly running: RunningComposition
 
   /** @param running - what the Host booted with. */
@@ -36,7 +38,7 @@ class FakeRestart implements ChangesRestartHost {
   }
 
   async begin(request: { readonly stopChats: boolean, readonly drainTimeoutS: number, readonly resumeChats?: boolean }): Promise<{ readonly runningChats: number }> {
-    if (this.refusal !== undefined) throw Object.assign(new Error('refused'), { code: this.refusal })
+    if (this.refusal !== undefined) throw Object.assign(new Error('refused'), { code: this.refusal, detail: this.detail })
     this.begun.push(request)
     return Promise.resolve({ runningChats: 2 })
   }
@@ -150,6 +152,14 @@ describe('the studio\'s Restart', () => {
       expect(reply.status, code).toBe(409)
       expect(json(reply)).toMatchObject({ code: answered })
     }
+    // The preflight's refusal (#368) reaches the person in its own words: it names the row, its file and the remedy.
+    restart!.refusal = 'RESTART_PROFILE_REFUSED'
+    restart!.detail = 'delorun: the profile default would boot without protections Delorun requires:\n  delorun-multiview is disabled (set in cordis.patch.yml)'
+    const profile = await post(server.port, RESTART_PATHS.restart, { resumeChats: true })
+    expect(profile.status).toBe(409)
+    expect(json(profile)).toMatchObject({ code: 'RESTART_PROFILE_REFUSED', message: restart!.detail })
+    restart!.detail = undefined
+    expect(json(await post(server.port, RESTART_PATHS.restart, {}))).toMatchObject({ code: 'RESTART_PROFILE_REFUSED', message: 'Delorun did not restart: the profile it would start refuses a protection.' })
     const none = await restartServer(undefined, false)
     for (const path of Object.values(RESTART_PATHS)) {
       const reply = await post(none.server.port, path, {})

@@ -281,7 +281,7 @@ npx delorun@latest repair
 
 ## 保护与插件
 
-- **`the profile default would boot without protections Delorun requires`。**你的 profile 中的某项设置关闭了一项保护，例如沙箱或 Delorun 的某个防护措施。拒绝信息列出每一项及设置它的文件。请删除这些设置，或用 `delorun recover safe-mode` 在不带你的插件的情况下启动。
+- **`the profile default would boot without protections Delorun requires`。**你的 profile 中的某项设置关闭了一项保护，例如沙箱或 Delorun 的某个防护措施。拒绝信息列出每一项及设置它的文件。请删除这些设置，或用 `delorun recover safe-mode` 在不带你的插件的情况下启动。studio 的“重启”会在停止任何内容之前做同样的检查：它显示这条信息，Delorun 保持原样继续运行。
 - **`the profile default could not load Delorun's bundle`** 或 **`plugins of Delorun's bundles did not start`。**Delorun 宁可停止也不在没有防护措施和隐私设置的情况下启动，因为否则 profile 会以 DeepSeek Harness 自己的默认值运行。拒绝信息指出每个包、原因和修复办法。
 - **`the landlock sandbox cannot deny the sockets in "<directory>"`。**你的 Linux 系统没有可用的 bubblewrap，所以命令会在 Landlock 下运行，而 Landlock 无法隐藏你的登录会话的套接字，只要存在这样的目录，Delorun 就会拒绝每一条沙箱中的命令。如果拒绝信息说要安装 bubblewrap，请安装 `bubblewrap` 包并重新启动。如果它说 bubblewrap 的检查没有及时完成，说明 Delorun 启动时你的电脑很忙：请再次启动。如果它说 bubblewrap 已安装但无法创建沙箱，`delorun doctor` 会在它的 `sandbox` 行显示原因，或运行 `bwrap --ro-bind / / true` 查看原因；在 Ubuntu 上，通常的原因是它对用户命名空间的 AppArmor 限制（`kernel.apparmor_restrict_unprivileged_userns`），而[为 `bwrap` 编写的 profile](#letting-bubblewrap-run-under-ubuntus-apparmor-restriction) 可以仅对 `bwrap` 解除它。对整个系统关闭该限制也行得通，但会降低它对每个程序的保护。
 - **`the sandbox row sets the runner itself`** 或 **`is configured with expressions`。**Delorun 在启动时把它的 home 保护添加到沙箱的设置中，所以这些设置必须把沙箱的选择留给 Delorun，并使用普通的 YAML 值。请删除拒绝信息所指出的内容。

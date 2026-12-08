@@ -12,7 +12,7 @@
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { harnessDrift, type ChangesRestartHost, type HarnessContext } from '@delorun/changes'
 import { decidingRoute, flag, onlyFields, RouteRefusal, type ChangesRoute, type RouteDependencies } from './routes.ts'
-import { RESTART_IN_PROGRESS, RESTART_PATHS, RESTART_UNAVAILABLE, UPDATE_IN_PROGRESS, type RestartBegunView, type RestartCancelView, type RestartStateView } from './wire.ts'
+import { RESTART_IN_PROGRESS, RESTART_PATHS, RESTART_PROFILE_REFUSED, RESTART_UNAVAILABLE, UPDATE_IN_PROGRESS, type RestartBegunView, type RestartCancelView, type RestartStateView } from './wire.ts'
 
 /** What the restart routes reach besides the shared route dependencies. */
 export interface RestartRouteDependencies {
@@ -48,7 +48,8 @@ function restartOf(restart: ChangesRestartHost | undefined): ChangesRestartHost 
  * @param restart - the home process's restart.
  * @param waitSeconds - the longest wait for running chats.
  * @returns the answer.
- * @throws {RouteRefusal} `409 RESTART_IN_PROGRESS`, `409 UPDATE_IN_PROGRESS` or `409 RESTART_UNAVAILABLE`, before anything changed.
+ * @throws {RouteRefusal} `409 RESTART_IN_PROGRESS`, `409 UPDATE_IN_PROGRESS`, `409 RESTART_UNAVAILABLE` or
+ *   `409 RESTART_PROFILE_REFUSED` with the refusal's own words, before anything changed.
  */
 async function beginRestart(body: Readonly<Record<string, unknown>>, restart: ChangesRestartHost | undefined, waitSeconds: number): Promise<RestartBegunView> {
   onlyFields(body, ['stopChats', 'resumeChats'])
@@ -63,6 +64,11 @@ async function beginRestart(body: Readonly<Record<string, unknown>>, restart: Ch
     const code = error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined
     const refusal = code === undefined ? undefined : REFUSALS[code]
     if (refusal !== undefined) throw new RouteRefusal(409, refusal.code, refusal.sentence)
+    // The preflight's refusal names each row, the file that sets it and the remedy: the person needs those words.
+    if (code === RESTART_PROFILE_REFUSED) {
+      const detail = error instanceof Error && 'detail' in error && typeof error.detail === 'string' ? error.detail : 'Delorun did not restart: the profile it would start refuses a protection.'
+      throw new RouteRefusal(409, RESTART_PROFILE_REFUSED, detail)
+    }
     throw error
   }
 }
