@@ -454,6 +454,11 @@ export class ToolExecutionPipeline {
         approvalCancelled: false,
       }
     }
+    // Read in the same synchronous step as the service's own `never` check, so a
+    // rejection says whether a person declined or the policy refused unasked. A
+    // stand-in service without the policy read keeps the person's wording.
+    const automatic = typeof approval.effectivePolicy === 'function'
+      && approval.effectivePolicy(exec.agent.session) === 'never' && ask.lasting !== true
     const outcome = await approval.request({
       agent: exec.agent,
       toolName: exec.name,
@@ -467,7 +472,9 @@ export class ToolExecutionPipeline {
     switch (outcome) {
       case 'allowed-once': return { decision: { kind: 'allow' }, approvalCancelled: false }
       case 'rejected': return {
-        decision: approvalDenial(`the user rejected tool "${exec.name}"`, APPROVAL_REJECTED),
+        decision: approvalDenial(automatic
+          ? `tool "${exec.name}" requires approval, and approval prompts are disabled in this session, so it was rejected automatically without asking anyone`
+          : `the user rejected tool "${exec.name}"`, APPROVAL_REJECTED),
         approvalCancelled: false,
       }
       case 'cancelled': return {
