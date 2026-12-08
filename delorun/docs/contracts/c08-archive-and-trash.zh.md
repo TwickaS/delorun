@@ -156,7 +156,7 @@ setup 带什么，在导出时决定，在导入时由同一策略（`@delorun/c
 <a id="the-stock-home-import"></a>
 ### stock home 导入
 
-`delorun import-home [--from <dir>] [--dry-run] [--merge] [--max-size <bytes>]` 把 stock DeepSeek Harness home（`~/.dsh` 或 `--from` 所指的目录）复制到 Delorun home 中。Delorun home 是加上了 Delorun 条目的上游 home，所以 `--from` 也接受它的一份副本，例如另一台电脑的 home：导入按同样的规则读取它，Delorun 自己的条目与在任何 stock home 中一样留在原处。它的消息把来源称为用户从中复制的 home。setup 把同一导入的数据部分作为其 `import` 一节提供（[C11](c11-setup-answers.zh.md#modes-and-sections)）。stock home 是敌对输入，因为模型、插件或克隆的仓库都可能向其中写入内容，导入只读取它：不以写入方式打开任何 stock 文件，导入之后 stock home 的文件字节完全相同。不含 chat、不含带 `package.json` 的 profile、也不含工作区列表的目录不是 stock home，会被拒绝。
+`delorun import-home [--from <dir>] [--folder <old>=<new>]... [--dry-run] [--merge] [--max-size <bytes>]` 把 stock DeepSeek Harness home（`~/.dsh` 或 `--from` 所指的目录）复制到 Delorun home 中。Delorun home 是加上了 Delorun 条目的上游 home，所以 `--from` 也接受它的一份副本，例如另一台电脑的 home：导入按同样的规则读取它，Delorun 自己的条目与在任何 stock home 中一样留在原处。它的消息把来源称为用户从中复制的 home。setup 把同一导入的数据部分作为其 `import` 一节提供（[C11](c11-setup-answers.zh.md#modes-and-sections)）。stock home 是敌对输入，因为模型、插件或克隆的仓库都可能向其中写入内容，导入只读取它：不以写入方式打开任何 stock 文件，导入之后 stock home 的文件字节完全相同。不含 chat、不含带 `package.json` 的 profile、也不含工作区列表的目录不是 stock home，会被拒绝。
 
 导入在一次确认之后复制数据：chat、附件和工作区列表。凡是可能改变 Delorun 运行内容或智能体所得指示的内容，都是本人在看过之后单独被问及的类别，除非本人确认，否则每一类都关闭：profile、设置层、指示、技能和 DeepSeek 密钥。setup 只复制数据。`--dry-run` 显示预览，完全不写入任何内容。预览写明各 chat；每个工作区的标题与其文件夹（标题从不单独显示）以及它是否被扣留；每个 profile 及其每个组合包和插件是被沿用、待安装、已添加还是未沿用及其原因；每个设置层及其将落地的行和被扣留的每一行及原因；指示的长度；每个技能及其描述、文件和大小；按名称给出的已存密钥；以及每个被留下的条目及其原因。在每个类别提问之前，终端分页显示将落地的全部文本：每个 profile 的 manifest 和 patch 层、每个设置层以及完整的 `AGENTS.md`；对于技能，它列出每个文件，并在本人要求时完整显示每个技能的 `SKILL.md`。提前停止阅读的人会被告知其余部分未显示，而该问题仍默认为否。终端打印来自 stock home 的每个名称和文本时，会转义其控制字符、双向控制字符、行分隔符和零宽字符。
 
@@ -179,6 +179,9 @@ setup 带什么，在导出时决定，在导入时由同一策略（`@delorun/c
 遍历通过 `lstat` 对每个条目分类。符号链接、管道、套接字或设备、位于与 stock home 根目录不同设备上的条目，以及上游不会写出的名称（含分隔符、控制字符或 `..`）都被列出，并且从不读取。遍历没有在 stock home 内遇到的硬链接所指向的文件，从不被复制；导入要解析的文档，只要有第二个链接，就在读取之前被拒绝。每个目录以不跟随最终链接的方式打开，并从其描述符列出，其标识必须是遍历所记录的标识，其路径必须是所遍历的路径，因此途中被换成链接或另一个目录的目录会使导入被拒绝。每个文件以不跟随最终链接、且不等待管道的方式打开，并在读取之前与之后，对照遍历所记录的标识（设备、inode、链接数、大小、修改时间和状态变更时间）及所遍历的路径，在打开的描述符上检查，因此预览之后被换掉或写入的文件会使导入被拒绝，包括把修改时间调回的重写。导入复制的每个文件（chat、附件、技能和指示）在规划时计算哈希，并在复制期间必须具有相同的摘要；计划从中得出文本的每个文档（包括工作区列表、各层和 manifest），在该文本落地之前再次计算哈希。导入拒绝超过 100,000 个已列出的名称、大于 1 GiB 的文件，以及总量超过 4 GiB；`--max-size <bytes>` 提高总量上限，且没有文件可以超过它。预览按每种原因列出 100 个被留下的条目，并统计每一个。
 
 已经含有 chat 的 Delorun home 会被拒绝，除非给出 `--merge`。Delorun home 以其他内容持有、或在另一个项目目录中持有其标识符的 chat，以其他字节持有其地址的附件，以及为另一个文件夹持有的工作区标识符，都属于冲突，导入因此被拒绝；Delorun home 逐字节持有的 chat 或文件已经存在，不会再次复制。setup 严格执行其预览所显示的计划，如果 Delorun home 此后新增了 chat，则拒绝。
+
+<a id="folder-moves"></a>
+`--folder <old>=<new>` 可以重复，用于移动文件夹：从另一台电脑复制来的 home 以项目文件夹在那里的路径命名它们。文件夹是旧文件夹或位于其下的工作区以新路径落地，头部指名这类文件夹的聊天也一样。上游把聊天保存在其头部文件夹所命名的项目目录下，所以移动后的聊天落在新文件夹的项目目录下，每个世代的头部 `cwd` 被改写，其他每条记录按原样携带，每行各占一个 Zstandard 帧。移动从不削弱检查：敏感文件夹规则，以及归入工作区的聊天必须在其文件夹内工作的规则，都按落地后的路径判断。两个路径都必须是绝对路径，都不能是文件系统的根，且旧文件夹不能相同或互相包含；格式错误的移动或相互重叠的两个移动会在读取任何内容之前以 `DSH_IMPORT_FOLDER_MOVE` 拒绝导入。只有当复制的字节具有计划读取时的摘要、且其头部在解压上限内指名该聊天与旧文件夹时，世代才会被改写。预览列出每个移动及其移动的工作区与聊天，或说明它没有移动任何内容。Delorun home 已经持有的已移动聊天是冲突，因为它的字节落地时已被改写。
 
 每个文件都暂存在 `archive/stock-import/staging-<id>/` 下并同步，其旁边有一份日志，在放置它的重命名之前同步，并在第一次放置之前写明导入创建的每个目录和放置的每个文件，及其所放置字节的摘要。新文件通过一次在已有路径上会失败的硬链接放置；导入要添加内容的文档（合并时的工作区列表、凭据文档、记录）先在暂存根目录中链接到一旁，再通过一次重命名替换。收到链接的目录在日志移除之前同步，日志的移除即完成导入，因此 Delorun home 要么拥有一次导入的全部内容，要么一无所有。失败会撤回其 inode 仍是暂存 inode、且字节仍具有所记录摘要的每个文件，放回被替换的每个文档，并在所创建的目录为空时移除它们；当撤回也失败时，拒绝信息写明两个失败，日志被保留。崩溃会留下日志，下一次 `delorun import-home` 首先撤回它。撤回会原样保留并报告放置之后字节发生变化的文件，例如某个 profile 写入过的 chat。日志的暂存目录已不存在，或其路径不是由安全段组成的 home 相对路径，其目录不在它所指明文件的路径上，它两次指明同一文件，或缺少摘要时，该日志会被保留，并使撤回被拒绝。已完成的导入把它所沿用的内容、所复制 chat 的 Session 标识符以及本人选取的类别追加到 `archive/stock-import/imports.json`。导入持有每个 profile 的 home 锁，并像 `delorun import` 那样注册为唯一的独占数据使用者，因此当另一个进程使用该 home 的数据，或任何 profile 有未完成的更新、回滚或恢复时，它会拒绝。
 
@@ -225,6 +228,7 @@ stock home 导入以下表中的一个代码拒绝，并且不会在 Delorun hom
 | `DSH_IMPORT_TARGET_REFUSED` | 导入要写入的 Delorun home 目录是链接、不是目录或不可读，计划的路径已出现，工作区列表已更改，或 home 无法持有来自暂存根目录的硬链接。 |
 | `DSH_IMPORT_REGISTRY_REFUSED` | Delorun home 的工作区列表无法读取，或任一列表在变更中途被中断。 |
 | `DSH_IMPORT_CREDENTIALS_REFUSED` | 复制凭据时，凭据文档无法读取。 |
+| `DSH_IMPORT_FOLDER_MOVE` | 某个 `--folder` 移动不是两个绝对路径、移动文件系统的根或两次指名同一文件夹，或两个移动相互重叠。 |
 | `DSH_IMPORT_STAGING_FAILED` | 暂存根目录、日志或某个文件无法写入，失败之后的撤回也失败，被中断导入的日志无法读取或无法信任，或其暂存目录已不存在；一旦启动路径撤回被中断的导入，这也会使 profile 无法启动。 |
 
 <a id="untrusted-imported-chats"></a>
@@ -353,6 +357,9 @@ stock home 导入以下表中的一个代码拒绝，并且不会在 Delorun hom
 | `refuses a stock file that a link replaced after the plan, and writes nothing` | 预览之后被换成链接的文件以 `DSH_IMPORT_SOURCE_CHANGED` 拒绝。 |
 | `is withdrawn by the next recovery when a crash stopped it after any publication, and the replaced documents come back` | 在任一放置处崩溃之后，恢复使 Delorun home 回到导入之前的样子。 |
 | `copies the credentials only when the person said yes, at mode 0600, beside the ones the Delorun home holds` | 没有确认则不落地任何凭据；确认之后，每个所提供的凭据以模式 0600 落地，且任何值都不会进入报告或记录。 |
+| `holds back a workspace and its chats moved into a sensitive folder, judged by the folder it lands in` | 移动到用户 home 中隐藏文件夹的 `--folder` 会把该工作区及其聊天留在原处；移动到 home 文件夹本身的零散聊天也一样。 |
+| `leaves behind a chat whose move takes it out of its workspace's folder` | 把聊天文件夹移出其工作区文件夹的移动会把该聊天留在原处。 |
+| `refuses at copy time a generation whose header does not name the chat and the folder the plan read` | 其他聊天、其他文件夹、不是 JSON 的头部以及超出解压上限的世代，都以 `DSH_IMPORT_SOURCE_CHANGED` 拒绝。 |
 | `prints every name from the stock home with its controls escaped` | 预览不含原始转义字符、响铃或双向控制字符。 |
 
 <a id="decided-values"></a>

@@ -68,6 +68,16 @@ export interface PreviewOptions {
 }
 
 /**
+ * The folder moves of a plan: each old folder, the new one, and what lands there.
+ * @param plan - the plan.
+ * @returns one line per move, or none.
+ */
+export function folderMoveLines(plan: DshHomeImportPlan): readonly string[] {
+  if (plan.folders.length === 0) return []
+  return ['  Folder moves (each chat\'s and workspace\'s folder as it lands):', ...plan.folders.map(move => `    ${quoted(move.from)} -> ${quoted(move.to)}: ${move.workspaces === 0 && move.chats === 0 ? 'no workspace or chat is in this folder' : `${counted(move.workspaces, 'workspace')} and ${counted(move.chats, 'chat')}`}`)]
+}
+
+/**
  * The preview of one plan.
  * @param plan - the plan.
  * @param options - the credentials sentence and whether the categories are listed.
@@ -83,6 +93,7 @@ export function previewText(plan: DshHomeImportPlan, options: PreviewOptions): s
     `  Attachments: ${counted(plan.attachments.length, 'file')} to copy${presentNote(plan.attachmentsPresent)}`,
     `  Workspaces: ${workspaceLine(plan)}`,
     ...workspaceLines(plan),
+    ...folderMoveLines(plan),
     ...plan.chats.length === 0 ? [] : ['  A chat that ran with full access opens on the safer preset until you allow full access for its workspace in Delorun.'],
     ...unfinishedLines(plan, '  '),
     '',

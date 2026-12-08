@@ -1,5 +1,5 @@
 /**
- * `delorun import-home [--from <dir>] [--dry-run] [--merge] [--max-size <bytes>]`
+ * `delorun import-home [--from <dir>] [--folder <old>=<new>]... [--dry-run] [--merge] [--max-size <bytes>]`
  * (contract C8, "The stock-home import"): copy a stock DeepSeek Harness home
  * into the Delorun home. The stock home is hostile input and is only ever read.
  *
@@ -26,7 +26,7 @@ import { existsSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { join } from 'node:path'
 import { expandHomePath } from '@deepseek-ai/dsh-home-paths'
-import { applyDshHomeImport, DSH_IMPORT_CATEGORIES, isDshImportError, planDshHomeImport, recoverDshImport, resolveDshImportLimits, type DshHomeImportPlan, type DshImportCategory } from '@delorun/archive/dsh-import'
+import { applyDshHomeImport, checkFolderMoves, DSH_IMPORT_CATEGORIES, isDshImportError, parseFolderMove, planDshHomeImport, recoverDshImport, resolveDshImportLimits, type DshHomeImportPlan, type DshImportCategory, type FolderMove } from '@delorun/archive/dsh-import'
 import { UPSTREAM_HOME_DIR_NAME } from '@delorun/contract-home-layout'
 import { CliError, EXIT, type ExitCode } from '../exit.ts'
 import { parseFailure } from '../command.ts'
@@ -35,7 +35,7 @@ import { isYes } from '../trash/terminal.ts'
 import { categoryOffered, categoryQuestion, categoryText, counted, previewText, reportText, skillInstructionLines } from './preview.ts'
 
 /** The usage line. */
-export const IMPORT_HOME_USAGE = 'Usage: delorun import-home [--from <dir>] [--dry-run] [--merge] [--max-size <bytes>] [--profile <name>]'
+export const IMPORT_HOME_USAGE = 'Usage: delorun import-home [--from <dir>] [--folder <old>=<new>]... [--dry-run] [--merge] [--max-size <bytes>] [--profile <name>]'
 
 /** What `delorun import-home` runs with. */
 export interface ImportHomeIo {
@@ -125,7 +125,7 @@ const PREVIEW = { credentials: CREDENTIALS_SENTENCE, categories: true } as const
 export async function runImportHome(args: readonly string[], io: ImportHomeIo): Promise<ExitCode> {
   let values
   try {
-    values = parseArgs({ args: [...args], options: { from: { type: 'string' }, 'dry-run': { type: 'boolean', default: false }, merge: { type: 'boolean', default: false }, 'max-size': { type: 'string' } }, strict: true, allowPositionals: false }).values
+    values = parseArgs({ args: [...args], options: { from: { type: 'string' }, folder: { type: 'string', multiple: true }, 'dry-run': { type: 'boolean', default: false }, merge: { type: 'boolean', default: false }, 'max-size': { type: 'string' } }, strict: true, allowPositionals: false }).values
   } catch (error: unknown) {
     throw parseFailure('import-home', error)
   }
@@ -134,6 +134,13 @@ export async function runImportHome(args: readonly string[], io: ImportHomeIo): 
   const maxSize = values['max-size']
   if (maxSize !== undefined && !(/^[1-9]\d{0,15}$/u.test(maxSize) && Number.isSafeInteger(Number(maxSize)))) {
     throw new CliError(EXIT.usage, `delorun import-home: --max-size takes a whole number of bytes, such as 8589934592 for 8 GiB\n${IMPORT_HOME_USAGE}`)
+  }
+  let folders: readonly FolderMove[]
+  try {
+    folders = checkFolderMoves((values.folder ?? []).map(parseFolderMove))
+  } catch (error: unknown) {
+    if (!isDshImportError(error)) throw error
+    throw new CliError(EXIT.usage, `delorun import-home: ${error.message}\n${IMPORT_HOME_USAGE}`)
   }
   if (!existsSync(source)) {
     throw new CliError(EXIT.failed, values.from === undefined
@@ -147,6 +154,7 @@ export async function runImportHome(args: readonly string[], io: ImportHomeIo): 
     limits: resolveDshImportLimits(maxSize === undefined ? undefined : Number(maxSize)),
     delorunBundles: io.delorunBundles,
     reservedProfiles: [io.profile],
+    folders,
     ...personHomeOption(io.env),
   })
   return refusing(async () => {

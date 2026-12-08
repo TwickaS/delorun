@@ -58,6 +58,7 @@ function layer(overrides: Partial<DshImportLayer> = {}): DshImportLayer {
 /** A plan that carries nothing and leaves nothing behind. */
 const EMPTY: DshHomeImportPlan = {
   id: 'plan',
+  folders: [],
   source: '/stock',
   sourceDevice: 1,
   target: '/delorun',
@@ -115,7 +116,7 @@ describe('the preview', () => {
   it('names what is already in the Delorun home, how the workspaces land, that a chat with full access opens on the safer preset, each skill and the keys by name', () => {
     const plan: DshHomeImportPlan = {
       ...EMPTY,
-      chats: [{ path: 'sessions/_no-cwd/a', id: 'a', cwd: undefined, files: [file('a')], state: 'new' }, { path: 'sessions/_no-cwd/b', id: 'b', cwd: undefined, files: [file('b')], state: 'present' }],
+      chats: [{ path: 'sessions/_no-cwd/a', target: 'sessions/_no-cwd/a', id: 'a', cwd: undefined, files: [file('a')], state: 'new' }, { path: 'sessions/_no-cwd/b', target: 'sessions/_no-cwd/b', id: 'b', cwd: undefined, files: [file('b')], state: 'present' }],
       attachments: [file('x')],
       attachmentsPresent: 2,
       registry: registry({ workspaces: 3, mode: 'merge' }),
