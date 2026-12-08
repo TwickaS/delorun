@@ -225,7 +225,7 @@ The option ids, state names, row names and error codes are fixed. A new option i
 
 The spike result on the Tailscale serve target is not recorded on this page, so the fallback is the contract on every platform. A passing spike result adopts the socket variant only for the platforms and Tailscale client versions its report names, by a change to this section that records the report's evidence. A Tailscale client older than the recorded version keeps the fallback, and the peer-credential condition is checked at every start.
 
-Every reach option is off in the parity composition ([C16](c16-parity-composition.md)), and turning reach on adds no model-visible input.
+Every reach option is off until the person turns it on (`delorun reach on tailscale` or setup), upstream's profiles do not mount reach at all (off is the C16 switch `reach`'s parity value, [C16](c16-parity-composition.md)), and turning reach on adds no model-visible input.
 
 <a id="security"></a>
 ## Security

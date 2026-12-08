@@ -4,7 +4,6 @@
     "pre-commit": { "seconds": 5 }
   },
   "checks": {
-    "boundary": { "memoryGiB": 0.3 },
     "gates": { "memoryGiB": 0.5 },
     "whitespace": { "memoryGiB": 0.1 },
     "jsdoc": { "memoryGiB": 1.5 },

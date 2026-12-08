@@ -39,8 +39,8 @@ With `approvedPluginWrites` on and Changes' protection on, the plugin also asks 
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `enabled` | `false` | Delorun's C16 switch `instruction_layer_consent`, off in the parity composition; on, the consent gates instruction-layer writes. |
-| `approvedPluginWrites` | `false` | Delorun's C16 switch `approved_plugin_write_consent`, off in the parity composition; on, with protection on, the agent's first write in a chat to an approved plugin's folder asks, and in either protection setting a write into the active directories is refused. |
+| `enabled` | `false` | Delorun's C16 switch `instruction_layer_consent`, off by default, its parity value; `@delorun/bundle-local` and `@delorun/bundle-headless` turn it on, and setup's "Ask less" and "Never ask" answers turn it off. On, the consent gates instruction-layer writes. |
+| `approvedPluginWrites` | `false` | Delorun's C16 switch `approved_plugin_write_consent`, off by default, its parity value; `@delorun/bundle-local` and `@delorun/bundle-headless` turn it on, and setup's "Ask less" and "Never ask" answers turn it off. On, with protection on, the agent's first write in a chat to an approved plugin's folder asks, and in either protection setting a write into the active directories is refused. |
 
 ## Tests
 

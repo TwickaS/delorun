@@ -14,7 +14,7 @@ The guard that refuses an unconseted full-access switch runs before the session 
 
 The plugin also gives each workspace a [network for its sandboxed commands](#the-network-of-sandboxed-commands), `open`, `allowlist` or `off`, which `web_fetch` follows too.
 
-Everything, the routes included, sits behind the switch `permission_defaults`, off by default; `@delorun/bundle-local` turns it on in the CLI profile that `delorun` starts and `@delorun/bundle-headless` in the profile `delorun headless` runs, so a headless task in a folder without a grant cannot switch to full access; the desktop app runs upstream's profiles without it. Off, the plugin mounts nothing: the deployment default reaches every new chat exactly as upstream seeds it, and every mode switch is recorded, which is what the parity composition asserts.
+Everything, the routes included, sits behind the switch `permission_defaults`, off by default; `@delorun/bundle-local` turns it on in the CLI profile that `delorun` starts and `@delorun/bundle-headless` in the profile `delorun headless` runs, so a headless task in a folder without a grant cannot switch to full access; the desktop app runs upstream's profiles without it. Off, the plugin mounts nothing: the deployment default reaches every new chat exactly as upstream seeds it, and every mode switch is recorded, as upstream records it.
 
 ## Which preset applies
 
@@ -60,7 +60,7 @@ Two routes serve it. `GET /api/delorunPermission.everywhere` reads the state and
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `enabled` | `false` | Delorun's C16 switch `permission_defaults`, off in the parity composition; on, the plugin seeds each new chat from its workspace, mounts the guard that refuses full access for a workspace nobody consented to, and gives each workspace's sandboxed commands its network. |
+| `enabled` | `false` | Delorun's C16 switch `permission_defaults`, off by default, its parity value; `@delorun/bundle-local` and `@delorun/bundle-headless` turn it on, and setup's "Ask less" answer turns it off. On, the plugin seeds each new chat from its workspace, mounts the guard that refuses full access for a workspace nobody consented to, and gives each workspace's sandboxed commands its network. |
 | `network` | `open` | The network of a workspace without its own setting: `open`, `allowlist` or `off`. |
 | `acceptAbstractSockets` | `false` | While `network` is `open`, whether a workspace without its own setting accepts that host abstract Unix sockets stay reachable to its commands. `false` refuses a command while such a socket listens. |
 | `allowedHosts` | `[]` | The list of a workspace without its own setting, used under `allowlist`; an invalid entry fails the load. |

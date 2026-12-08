@@ -148,7 +148,7 @@ DSH 0.2.2
 
 ## Compatibility
 
-Upstream's axis, its peer rule, `compatibility.json` and `dsh plugin allow-version` are unchanged, so a stock DSH plugin installs and loads on Delorun exactly as on stock DSH. Nothing a plugin declares today is read differently unless it declares `engines.delorun`. Stock DSH ignores `engines.delorun`, so a plugin that declares it still installs on stock DSH, where only its upstream requirement is checked. In the parity composition ([C16](c16-parity-composition.md)) the Delorun axis stays on, because it changes no model-visible input.
+Upstream's axis, its peer rule, `compatibility.json` and `dsh plugin allow-version` are unchanged, so a stock DSH plugin installs and loads on Delorun exactly as on stock DSH. Nothing a plugin declares today is read differently unless it declares `engines.delorun`. Stock DSH ignores `engines.delorun`, so a plugin that declares it still installs on stock DSH, where only its upstream requirement is checked. The Delorun axis has no [C16](c16-parity-composition.md) switch, because it changes no model-visible input.
 
 ## Security
 

@@ -213,7 +213,7 @@ CLI home 进程的日志已构建并已使用，约定对它的全部要求都�
 | `log-desktop-host-file` | 桌面 Host 的输出到达 `logs/desktop-host/desktop-host.log` |
 | `log-rotation` | 写入超过 10 MiB 时文件轮转，最多存在 5 个文件，最早记录早于 14 天的文件在下一次期限检查、下一个 Delorun 进程启动时以及由 `delorun logs --prune` 删除，会话日志不受影响 |
 | `log-modes` | 日志目录以 0700 创建，文件以 0600 创建 |
-| `log-session-keys` | 一个轮次的记录携带其 `sessionId` 与 `turn`，对等回放显示没有会话日志事件带有新字段 |
+| `log-session-keys` | 一个轮次的记录携带其 `sessionId` 与 `turn`，轮次之外的记录两者都不携带，并且附加日志的一个轮次的会话日志，与不附加日志的同一轮次恰好具有相同的事件和字段 |
 | `log-purge-clear` | 选择清空选项后完成清除，被清除 chat 的金丝雀残留不会留在任何日志文件中 |
 | `log-confined-write-denied` | 在每种方言上，受限命令都无法写入日志文件（[C1](c01-home-layout.zh.md) 的 `home-write`） |
 

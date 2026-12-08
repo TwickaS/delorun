@@ -34,7 +34,7 @@ export type Tier = 'pre-commit' | 'changed' | 'full'
 export type GateTier = 'lane' | 'agent' | 'merge'
 
 /**
- * Whether the lane tier keeps a check: the boundary check, the JSDoc rules, every repository gate but the ones marked
+ * Whether the lane tier keeps a check: the JSDoc rules, every repository gate but the ones marked
  * {@link Check.laneLeftOut} or {@link Check.mergeOnly}, the typecheck of
  * a Delorun program in a changed package, and the fork suite when a package changed. Every other check is left to the agent
  * and merge tiers; a kept check's needs are still planned.
@@ -43,7 +43,7 @@ export type GateTier = 'lane' | 'agent' | 'merge'
  * @returns true when the lane tier runs it.
  */
 export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>): boolean {
-  if (check.id === 'boundary' || check.id === 'jsdoc') return true
+  if (check.id === 'jsdoc') return true
   if (check.group === 'gates') return check.laneLeftOut !== true && check.mergeOnly !== true
   if (check.group === 'typecheck') {
     const dir = packageDirOf(String(check.command[check.command.indexOf('-p') + 1]))
@@ -484,9 +484,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
   // `setup-worktree.ts` has none, and every scenario fails with `Cannot find module …/system.node`; declaring the build as the
   // lane's need pulls it into the plan whatever the tier selects, and rebuilds it on any later run whose tree lost it.
   const upstreamSuiteNeeds = [NATIVE_CHECK_ID, ...built, ...delorunBuilt]
-  const checks: Draft[] = [
-    { id: 'boundary', group: 'boundary', title: 'Every difference from upstream is fork-owned, a ledger entry or a path rule', cwd: '', command: ['node_modules/.bin/tsx', 'delorun/apps/tools/src/check-fork-boundary.ts'], needs: [], inputs: ['**'], history: true, tiers: ['changed', 'full'], cpus: 1 },
-  ]
+  const checks: Draft[] = []
   for (const gate of host.gates) {
     checks.push({
       id: gate.id,
@@ -921,8 +919,7 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     if (!check.tiers.includes('changed')) continue
     if (check.mergeOnly === true && (selection.tier === 'agent' || selection.tier === 'lane')) continue
     if (selection.tier === 'lane' && !laneKeeps(check, touchedDirs)) continue
-    if (check.id === 'boundary') pick(check, 'always: it reads everything that differs from upstream in seconds')
-    else if (check.group === 'gates') pick(check, 'always: a repository gate reads the change in seconds')
+    if (check.group === 'gates') pick(check, 'always: a repository gate reads the change in seconds')
     else if (check.id === 'jsdoc' && (touchedDirs.size > 0 || forkWide.length > 0)) pick(check, 'a fork package\'s sources may have changed')
     else if (check.id === 'typecheck:upstream') {
       if (forkWide.length > 0) pick(check, `a fork-wide change (${forkWide[0] ?? ''})`)

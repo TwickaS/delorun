@@ -107,7 +107,7 @@ describe('the catalog', () => {
     expect(CHECKS.find(check => check.id === 'typecheck:delorun:control')?.budget).toEqual({ memoryGiB: 1 })
     const grouped = catalog(TREE, { ...HOST, gates: [gate('secrets')] })
     expect(grouped.find(check => check.id === 'secrets')?.budget).toEqual({ memoryGiB: 0.5 })
-    expect(() => catalog(TREE, { ...HOST, budgets: { tiers: {}, checks: {} } })).toThrow('budgets.json gives boundary no memory')
+    expect(() => catalog(TREE, { ...HOST, budgets: { tiers: {}, checks: {} } })).toThrow('budgets.json gives whitespace:staged no memory')
   })
 
   it('refuses two checks under one id, which the scheduler would conflate, and names the directory to rename', () => {
@@ -127,9 +127,9 @@ describe('the catalog', () => {
     expect(gates.find(check => check.id === 'gates:docs')?.inputs).toBeUndefined()
   })
 
-  it('marks the checks whose verdict reads commits beyond the tree: the boundary check and the range gates, and no other check', () => {
+  it('marks the checks whose verdict reads commits beyond the tree: the range gates, and no other check', () => {
     const history = catalog(TREE, { ...HOST, gates: GATES }).filter(check => check.history === true).map(check => check.id)
-    expect(history).toEqual(['boundary', 'gates:personal-data', 'gates:dco', 'gates:commits', 'gates:changelog', 'gates:doc-times', 'gates:whitespace', 'gates:doc-pairs'])
+    expect(history).toEqual(['gates:personal-data', 'gates:security-digests', 'gates:dco', 'gates:commits', 'gates:changelog', 'gates:doc-times', 'gates:whitespace', 'gates:doc-pairs'])
     expect(CHECKS.find(check => check.id === 'tests:fork')?.scope).toBeUndefined()
   })
 
@@ -145,7 +145,7 @@ describe('the catalog', () => {
 
 describe('selection', () => {
   it('runs every default check with no target, and neither the changed-upstream lane nor the native build by a tier of its own', () => {
-    expect(ids(select(CHECKS, TREE, NONE))).toEqual(['boundary', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'docs-site', 'website-site', 'generated:notices', 'generate:native', 'tests:fork', 'tests:fork:integration', 'tests:closure', 'tests:snapshots'])
+    expect(ids(select(CHECKS, TREE, NONE))).toEqual(['jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'typecheck:delorun:providers', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'docs-site', 'website-site', 'generated:notices', 'generate:native', 'tests:fork', 'tests:fork:integration', 'tests:closure', 'tests:snapshots'])
     expect(CHECKS.find(check => check.id === 'generate:native')?.tiers).toEqual([])
     expect(ids(select(CHECKS, TREE, { ...NONE, only: ['generate:native'] }))).toEqual(['generate:native'])
   })
@@ -162,9 +162,9 @@ describe('selection', () => {
     expect(snapshots(['delorun/packages/control-protocol/src/messages.ts'])).toBeUndefined()
   })
 
-  it('narrows a target to its package\'s programs and specs, its dependents\' programs, the boundary and the JSDoc check', () => {
+  it('narrows a target to its package\'s programs and specs, its dependents\' programs and the JSDoc check', () => {
     const plan = select(CHECKS, TREE, { ...NONE, targets: ['delorun/packages/control-protocol/src/messages.ts'] })
-    expect(ids(plan)).toEqual(['boundary', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'generate:native', 'tests:fork', 'tests:fork:integration'])
+    expect(ids(plan)).toEqual(['jsdoc', 'typecheck:upstream', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:cell', 'typecheck:delorun:control-protocol', 'generate:native', 'tests:fork', 'tests:fork:integration'])
     expect(plan.find(check => check.id === 'typecheck:delorun:cell')?.reason).toBe('delorun/apps/cell depends on a changed package')
     for (const id of ['tests:fork', 'tests:fork:integration']) expect(plan.find(check => check.id === id)?.command.slice(-1)).toEqual(['delorun/packages/control-protocol/'])
   })
@@ -293,12 +293,12 @@ describe('the gate tiers', () => {
     const checks = catalog(dockerTree, { ...HOST, gates: [gate('gates:commits', { history: true }), gate('gates:docs', { tier: 'agent' })] })
     const changed = { base: 'main', paths: ['delorun/packages/providers/src/index.ts', 'packages/core/session/src/index.ts'] }
     const lane = select(checks, dockerTree, { ...NONE, changed, tier: 'lane' })
-    expect(ids(lane)).toEqual(['boundary', 'gates:commits', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:providers', 'generate:native', 'tests:fork', 'tests:fork:integration'])
+    expect(ids(lane)).toEqual(['gates:commits', 'jsdoc', 'typecheck:upstream', 'typecheck:delorun:providers', 'generate:native', 'tests:fork', 'tests:fork:integration'])
     for (const id of ['tests:fork', 'tests:fork:integration']) expect(lane.find(check => check.id === id)?.scope).toEqual(['delorun/packages/providers/'])
     expect(lane.find(check => check.id === 'typecheck:upstream')?.reason).toBe('needed by typecheck:delorun:providers')
     expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'lane' })).toEqual(['gates:docs', 'typecheck:delorun:control', 'typecheck:delorun:control-tests', 'typecheck:delorun:client-status', 'typecheck:delorun:client-status-tests', 'tests:docker', 'tests:upstream-changed', 'tests:closure', 'tests:snapshots'])
     // Without a changed package the lane tier runs no typecheck of Delorun's programs and no specs.
-    expect(ids(select(checks, dockerTree, { ...NONE, changed: { base: 'main', paths: ['README.md'] }, tier: 'lane' }))).toEqual(['boundary', 'gates:commits'])
+    expect(ids(select(checks, dockerTree, { ...NONE, changed: { base: 'main', paths: ['README.md'] }, tier: 'lane' }))).toEqual(['gates:commits'])
     const program = CHECKS.find(check => check.id === 'typecheck:delorun:control')
     expect(program === undefined ? undefined : laneKeeps({ ...program, command: ['tsc'] }, new Set(['delorun/apps/control']))).toBe(false)
   })
@@ -878,7 +878,7 @@ describe('ordering', () => {
     expect(chain.get('typecheck:upstream')).toBe(38)
     expect(chain.get('tests:fork')).toBe(130)
     expect(chain.get('tests:fork:integration')).toBe(90)
-    expect(chain.get('boundary')).toBe(1)
+    expect(chain.get('jsdoc')).toBe(1)
   })
 })
 

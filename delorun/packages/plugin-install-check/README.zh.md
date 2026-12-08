@@ -55,7 +55,7 @@ description: "Delorun 的插件安装检查与安装记录，供维护者修改�
 
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
-| `enabled` | `false` | 提供 `pluginAudit` 与 `delorunPluginTrust`。关闭（对等值）时不审计任何内容；Delorun 的组合包把它挂载为开启。 |
+| `enabled` | `false` | 提供 `pluginAudit` 与 `delorunPluginTrust`。关闭（默认值）时不审计任何内容，与上游一致；`@delorun/bundle-local` 与 `@delorun/bundle-headless` 把它挂载为开启。 |
 | `advisoryFeed` | npm 的批量公告端点 | https URL。 |
 | `registry` | `https://registry.npmjs.org/` | https 主注册表，其包文档提供发布时间，并核对由镜像解析的包的完整性。 |
 | `minimumAgeHours` | `24` | 比这更新的版本会产生警告。 |

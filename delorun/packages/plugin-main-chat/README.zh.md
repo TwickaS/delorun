@@ -49,7 +49,7 @@ kind: "package-bundle"
 
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
-| `studioAdditions` | `false` | C16 开关 `studio_additions`：关闭即对等取值，插件不注册任何内容。 |
+| `enabled` | `false` | C16 开关 `main_chat`：默认关闭，即其对等取值，且没有任何交付的行挂载这个实验性插件；关闭时，插件不注册任何内容。 |
 | `root` | 必填 | 容纳所有工作区的绝对路径目录，即主对话的工作目录。 |
 | `preset` | 必填 | 主对话运行的 agent preset，它也是主对话唯一可以选择的 preset。 |
 | `listLimit` | 30 | `chat_list` 最多返回的 chat 数量。 |

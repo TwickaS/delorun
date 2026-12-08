@@ -79,7 +79,7 @@ Delorun 是加了 Delorun 层的 stock DSH。在限制方面两者是同一机�
 | --- | --- | --- | --- |
 | home 保护 | 没有任何机制向受限命令隐藏 home | 在 CLI profile 中，home 对进程内工具是受保护读取，在 Linux 与 macOS 上对受限命令也是 | [C1](../contracts/c01-home-layout.zh.md) |
 | Reach | 无 | 仅 Tailscale 私有，在本人开启之前关闭；没有 Funnel、中继或通行密钥 | [reach 设计](../design/reach.zh.md) |
-| 权限同意 | 无 | 在 CLI profile 中：按工作区的完全访问同意、文件工具写入的指令层同意、新的 stdio MCP 服务器同意、定时任务同意以及 fetch 守卫；在 parity 组合中关闭 | [C16](../contracts/c16-parity-composition.zh.md) |
+| 权限同意 | 无 | 在 CLI profile 中：按工作区的完全访问同意、文件工具写入的指令层同意、新的 stdio MCP 服务器同意、定时任务同意以及 fetch 守卫；setup 的“Ask less”与“Never ask”回答关闭这些同意，没有任何回答会关闭 fetch 守卫 | [C16](../contracts/c16-parity-composition.zh.md) |
 | 发布 | 无校验 | 运行前校验签名、新鲜度、发布日志与文件列表 | [C2](../contracts/c02-release-manifest.zh.md)、[C18](../contracts/c18-release-log.zh.md) |
 | 更新 | 静默禁用与重写 | 对 CLI home 报告、快照、恢复与回滚 | [C3](../contracts/c03-update-report.zh.md) |
 | 归档 | 加载时求值 `!!js` | 封闭数据格式，不求值 | [C8](../contracts/c08-archive-and-trash.zh.md) |

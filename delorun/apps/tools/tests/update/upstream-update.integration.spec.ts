@@ -115,9 +115,8 @@ describe('carrying the patch set onto a later tag', () => {
     ])
     expect(ledger.retired).toEqual([])
     const gate = checkBoundary(fixture)
-    expect(gate.status, gate.output).toBe(0)
-    expect(gate.output).toContain('fork boundary: rule docs/notes/** (documentation): covers 1 differing path')
-    expect(gate.output).toContain('fork boundary: holds against v2 with 2 listed patch(es) and 1 path rule(s)')
+    expect(gate.errors).toEqual([])
+    expect(gate.coverage?.get('docs/notes/**')).toBe(1)
   }, PROCESS_TIMEOUT_MS)
 
   it('retires an entry the target absorbed and records the absorbing commit', (test) => {

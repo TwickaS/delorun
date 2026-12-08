@@ -46,20 +46,20 @@ Delorun 有意更改了以下上游默认值。
 - 容器内的拒绝永远不会附带提权指引，`bwrap` 的策略拒绝永远不会被标为 `environment`。
 - 模型发起的、对指令层文件的写入、将定时任务投递到完全访问工作区，以及添加 MCP 服务器，都须先等待其同意，才会产生任何效果。
 
-拒绝测试：
+拒绝测试（每个名称都是一个测试的标题；给出文件的行从仓库根目录写出其路径）：
 
 | 测试名 | 证明的行为 |
 | --- | --- |
-| `fetch guard refuses loopback, link-local and private targets` | 在默认组合中，`web_fetch` 访问 `127.0.0.1`、`169.254.169.254` 与 `fe80::1` 会被拒绝，并返回模型可读的带类型原因。 |
-| `scheduled task delivery into a full-access workspace is refused without consent` | 投递被拒绝并返回带类型的原因，该任务显示为已暂停，且不运行任何轮次。 |
-| `instruction-layer write without approval changes nothing` | 模型发起的、对 skill、预设或 `AGENTS.md` 的写入，在写明效果与差异的审批被授予之前，不改变该文件。 |
-| `MCP server add without consent starts no command` | 在同意被授予之前，同意书中写明的命令不会启动。 |
+| `refuses a loopback fetch, an instruction-file write, full access without a grant and an agent's plugin install, and runs its turns only after the gate is released`（`delorun/apps/cli/tests/headless-guards.integration.spec.ts`）；`resolves the hostname and refuses a private target before any connection` 与 `classifies an IPv6-literal destination without a lookup: a public one reaches the transport, loopback and link-local do not`（`delorun/packages/plugin-fetch-guard/tests/provider-guard.spec.ts`）；`refuses %s as %s`（`delorun/packages/plugin-fetch-guard/tests/guard.spec.ts`） | 在组合好的 headless profile 中，`web_fetch` 访问 `127.0.0.1` 会被拒绝，并返回 fetch guard 的带类型错误。在 fetch provider 中，解析到私有地址的主机名、`[::1]` 与 `[fe80::1]` 都在任何连接之前被拒绝，且该守卫把 `169.254.169.254` 与 `fe80::1` 归类为链路本地地址。 |
+| `refuses a chat that moved to a wider preset, with the reason`（`delorun/packages/plugin-schedule-consent/tests/consent.spec.ts`）；`pauses a due delivery the consent refuses, wakes nobody, and reports the reason`（`packages/schedule/schedule/tests/consent.spec.ts`） | 对于从获批预设改为完全访问的聊天，同意会拒绝向它投递，并写明这一改动。同意拒绝的到期投递会使该任务暂停、在日志中记下原因，且不唤醒任何聊天。 |
+| `requires consent for an instruction-layer write, with the effect and the diff in the note`（`delorun/packages/plugin-instruction-consent/tests/consent.spec.ts`）；`refuses a loopback fetch, an instruction-file write, full access without a grant and an agent's plugin install, and runs its turns only after the gate is released`；`allowed is refused, reported on the device, and leaves the file unchanged`（`delorun/apps/cli/tests/denial/reach/computer-only.spec.ts`） | 模型发起的、对 skill 或 `AGENTS.md` 的写入会请求一份写明效果与差异的同意；没有这一审批时，对 `AGENTS.md` 的写入被拒绝，文件保持不变。 |
+| `asks for every server under "Always ask", the profile's too`（`delorun/packages/plugin-mcp-consent/tests/origin.spec.ts`） | 在“Always ask”下，MCP 服务器（包括 profile 自己的）会等待其同意：同意待定期间，它不会被连接，其工具也不会提供。 |
 | `plugin_manager write actions keep the escalation under the read exemption` | `set_plugin`、`set_bundle`、`install_bundle`、`remove_bundle`、`set_version_exemption`、`undo` 与 `restore` 各自都需要 `danger-full-access` 提权。 |
 | `plugin_manager history records no version` | 在豁免路径上，`history` 列出版本但不记录任何版本。 |
 | `plugin_manager read_config withholds values of a non-native Config` | 对于不是原生 schema 的 Config，`read_config` 不返回任何取值。 |
 | `container denial carries no escalation guidance` | 在默认组合的每种权限模式下，容器内的拒绝都返回环境标记，且不附带提权指引。 |
 | `bwrap policy denial is never labelled environment` | 来自 `bwrap` 的 `Read-only file system` 拒绝不会被标为 `environment`。 |
-| `update gate refuses a new turn while held` | 在附着于 `delorunTurnGate` 服务的来源被持有时，默认组合中的新轮次会在任何模型请求之前以 `UPDATE_PENDING` 结束，已在运行的轮次则继续其下一步。 |
-| `confined command cannot read the home's secrets` | 在默认组合交付的 sandbox 行之下，工作区命令无法读取 `<home>/secrets` 下的金丝雀文件；同一命令不受限时能读到它，且读取豁免下的文件仍然可读。 |
+| `refuses a new turn with UPDATE_PENDING before any model request while a source is held, and lets the next one run once released`；`lets a turn that was already running take its next step after the gate is held`（`delorun/packages/bundle-local/tests/update-gate.spec.ts`） | 更新门挂载在智能体循环上，且附着于 `delorunTurnGate` 服务的来源被持有时，新轮次会在任何模型请求之前以 `UPDATE_PENDING` 结束，已在运行的轮次则继续其下一步。 |
+| `cannot read a canary under the home's secrets, and reads a file under an exemption`（`delorun/packages/bundle-local/tests/confinement.integration.spec.ts`） | 在默认组合交付的 sandbox 行之下、由 `bwrap` 限制时，工作区命令无法读取 `<home>/secrets` 下的金丝雀文件；同一命令不受限时能读到它，且读取豁免下的文件仍然可读。在 `bwrap` 无法运行的地方，该测试会被跳过。 |
 
 对等检查的拒绝测试随这些检查一同退役：`parity-switches refuses an unregistered model-visible contribution`、`parity replay refuses a model-visible switch left on`、`parity replay refuses record and refresh modes` 与 `parity overlay is not selected by a person's configuration`。

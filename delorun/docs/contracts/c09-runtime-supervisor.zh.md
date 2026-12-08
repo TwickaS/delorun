@@ -250,7 +250,7 @@ description: "约定 C9：运行时提供方 Service Definition 及其能力报�
 - **标记。** 环境拒绝的结果恰好携带一行 `[sandbox: file access denied by the environment the sandbox runs in; no sandbox mode allows it]`（来自 `environmentDenialMarker()`），不带提权提示；`denialMarkers` 只返回这一行。
 - **执行器。** bash 与 PowerShell 沙箱执行器应用这一分类与标记。
 - **PTC。** PTC 执行器同样应用它：Node PTC 运行时的 worker 用两组特征对失败的程序分类，`run_code` 的结果携带 `sandbox.deniedBy: 'environment'`，其渲染附加环境标记，取代策略语句及其提权指引。
-- **原生与对等。** 原生运行时不声明环境特征，因此原生工作区与对等组合（[C16](c16-parity-composition.zh.md)）的输出不变。
+- **原生，以及开关关闭。** 原生运行时不声明环境特征，因此原生工作区的输出不变。上游的 `containerDenialMarker` 关闭时（这是它的 Config 默认值，也是 C16 开关 `container_denial_marker` 的对等值，[C16](c16-parity-composition.zh.md)），使用方忽略环境特征，并像上游一样对每次运行分类。
 
 <a id="limits"></a>
 
