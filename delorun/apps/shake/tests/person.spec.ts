@@ -8,7 +8,7 @@ import { CARD_ROUTES, type CardTransport, deviceCards, elevationCards, mcpCards,
 import { APPROVAL_ALLOWED, APPROVAL_REJECTED, askOfWaterfall, type EventsResult, outcomeOf, parseEventsFrame, pumpEvents } from '../src/person/events.ts'
 import { createPerson, type Person, PromptCountError } from '../src/person/person.ts'
 import { findSeams, SEAM_RULES, SEAMS, unreadSeams } from '../src/person/seams.ts'
-import { logBaseline, loggedApprovals, uncountedApprovals } from '../src/person/sessions.ts'
+import { logBaseline, loggedApprovals, newestLog, sessionLogs, uncountedApprovals } from '../src/person/sessions.ts'
 import { keysOf, pendingQuestion, runOnTerminal } from '../src/person/terminal.ts'
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -222,6 +222,19 @@ describe('the session-log cross-check', () => {
     writeFileSync(plain, `${readFileSync(plain, 'utf8')}{"type":"appr`)
     expect(loggedApprovals(plain)).toEqual([{ log: plain, time: 0, toolName: 'bash', reason: 'make' }])
     expect(loggedApprovals(join(home, 'sessions', '_no-cwd', 's2', 'session.jsonl.zstd')).map(record => record.toolName)).toEqual(['pwsh', 'bash'])
+  })
+
+  it('reads the newest format version of each session, as an installed Delorun writes it', () => {
+    expect(newestLog(['session.jsonl', 'session.v4.jsonl.zstd', 'session.v3.jsonl.zstd', 'notes.txt'])).toBe('session.v4.jsonl.zstd')
+    expect(newestLog(['session.v10.jsonl', 'session.v9.jsonl'])).toBe('session.v10.jsonl')
+    expect(newestLog(['session.jsonl'])).toBe('session.jsonl')
+    expect(newestLog(['session.v0.jsonl', 'session.jsonl.tmp', 'notes.txt'])).toBeUndefined()
+    const home = folder()
+    // A migrated session keeps its older log; its approval is counted once, from the newest.
+    log(home, '--p--', 's1', 'session.v3.jsonl.zstd', [asked(1, 'bash', 'make')], true)
+    log(home, '--p--', 's1', 'session.v4.jsonl.zstd', [asked(1, 'bash', 'make')], true)
+    expect(sessionLogs(home)).toEqual([join(home, 'sessions', '--p--', 's1', 'session.v4.jsonl.zstd')])
+    expect(uncountedApprovals(home, [{ kind: 'approval', tool: 'bash', text: 'bash: make' }])).toEqual([])
   })
 
   it('names each approval in the logs the person did not count, pairing them by tool', () => {

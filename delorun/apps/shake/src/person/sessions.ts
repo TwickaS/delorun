@@ -4,7 +4,8 @@
  * and an approval in the log that the person never saw was answered by something else: a listener ahead of the
  * studio, or no one. Either way the count would be short, so the scenario fails with the record's tool and reason.
  *
- * Logs live at `<home>/sessions/<project>/<session>/session.jsonl`, or `.jsonl.zstd` as concatenated Zstandard frames.
+ * Logs live at `<home>/sessions/<project>/<session>/session.jsonl`, or `session.v<n>.jsonl` for the session format's
+ * version n (4 today), each also as `.jsonl.zstd` of concatenated Zstandard frames.
  *
  * @module @delorun/shake/person/sessions
  */
@@ -25,8 +26,27 @@ export interface LoggedApproval {
   readonly reason: string
 }
 
+/** A session log's name, with its format version when it is past the first. */
+const LOG_NAME = /^session(?:\.v([1-9][0-9]*))?\.jsonl(?:\.zstd)?$/u
+
 /**
- * Every session log of a home.
+ * The log of one session folder: the one of the newest format version, which the session backend reads too. A session
+ * migrated to a newer format keeps its older log beside the new one, and reading both would count an approval twice. A
+ * root writes one encoding (the backend refuses a mix), so a plain and a compressed log of one version do not meet.
+ * @param names - the names in the folder.
+ * @returns the log's name, or `undefined` when the folder has none.
+ */
+export function newestLog(names: readonly string[]): string | undefined {
+  const rank = (name: string): number => {
+    const match = LOG_NAME.exec(name)
+    return match === null ? -1 : Number(match[1] ?? 0)
+  }
+  const best = [...names].sort((a, b) => rank(b) - rank(a))[0]
+  return best !== undefined && rank(best) >= 0 ? best : undefined
+}
+
+/**
+ * Every session log of a home, one for each session.
  * @param home - the home folder.
  * @returns the logs' paths, sorted.
  */
@@ -48,7 +68,10 @@ export function sessionLogs(home: string): string[] {
         continue
       }
       if (depth < 2 && folder) walk(path, depth + 1)
-      else if (depth === 2 && (name === 'session.jsonl' || name === 'session.jsonl.zstd')) found.push(path)
+    }
+    if (depth === 2) {
+      const log = newestLog(names)
+      if (log !== undefined) found.push(join(directory, log))
     }
   }
   walk(join(home, 'sessions'), 0)
