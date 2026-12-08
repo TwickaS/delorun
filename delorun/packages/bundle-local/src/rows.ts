@@ -203,6 +203,11 @@ export const LOCAL_ROWS: readonly LocalRow[] = [
     reason: 'Setup versions in Settings: the profile history\'s versions are listed and compared for any signed-in studio, and saving the setup or switching to a version is answered only on the loopback listener, at the home\'s computer; upstream has no such page.',
   },
   {
+    id: 'delorun-settings',
+    kind: 'added',
+    reason: 'Settings by asking: the `delorun_settings` tool and the `delorun-settings` skill let a chat change a row\'s settings, such as adding a model provider, with one question to the person, after saving the setup as a version; upstream\'s configuration editor validates, writes and loads the change, and the tool sends nothing anywhere.',
+  },
+  {
     id: 'delorun-requirements',
     kind: 'added',
     reason: 'Needs setup in Plugins: one read-only route tells the studio which rows of an optional bundle need a program, a setting or a platform they lack, from the bundle\'s own declaration; it changes nothing and upstream has no such state.',

@@ -317,6 +317,12 @@
     - id: delorun-profile-versions
       name: '@delorun/bundle-local/profile-versions'
 
+    # Settings by asking: the `delorun_settings` tool and the `delorun-settings` skill. A chat changes a row's settings,
+    # such as adding a model provider, with one question to the person (full access too), after saving the setup as a
+    # version; upstream's configuration editor validates, writes and loads the change, and puts it back if it fails.
+    - id: delorun-settings
+      name: '@delorun/bundle-local/settings-tool'
+
     # Needs setup: which rows of an optional bundle lack a program, a setting or a platform they need, read from each
     # bundle's `delorun.requires`. Read-only; Plugins shows the answer beside the row.
     - id: delorun-requirements

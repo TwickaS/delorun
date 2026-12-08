@@ -187,6 +187,7 @@ describe('a Delorun CLI profile', () => {
       `${LOCAL_BUNDLE}/update-check`,
       `${LOCAL_BUNDLE}/trust`,
       `${LOCAL_BUNDLE}/profile-versions`,
+      `${LOCAL_BUNDLE}/settings-tool`,
       `${LOCAL_BUNDLE}/requirements`,
       `${LOCAL_BUNDLE}/report`,
       `${LOCAL_BUNDLE}/run-settings`,
