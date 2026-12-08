@@ -4,13 +4,17 @@
  * when it has no terminal.
  *
  * With `clack` as its argument it draws a prompt as clack does instead: `◆` while active, a redraw with the typed value,
- * `▲` when it refuses a value that is not 8 digits, and `◇` once it takes one.
+ * `▲` when it refuses a value that is not 8 digits, and `◇` once it takes one. With `size` it prints its terminal's size.
  */
 import { createInterface } from 'node:readline/promises'
 
 if (process.stdin.isTTY !== true || process.stdout.isTTY !== true) {
   process.stdout.write('no terminal\n')
   process.exit(2)
+}
+if (process.argv[2] === 'size') {
+  process.stdout.write(`size ${String(process.stdout.columns)}x${String(process.stdout.rows)}\n`)
+  process.exit(0)
 }
 const terminal = createInterface({ input: process.stdin, output: process.stdout })
 if (process.argv[2] === 'clack') {

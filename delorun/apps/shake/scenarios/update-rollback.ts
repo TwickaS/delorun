@@ -171,7 +171,8 @@ export default scenario({
     assert.equal(uncopied.code, 0, uncopied.output)
     assert.ok(uncopied.output.includes('Continuing without the copy.'), uncopied.output)
     assert.equal(await running(delorun), MIGRATED_VERSION)
-    const noCopy = await delorun(['recover', 'rollback'], UPDATE_TIMEOUT_MS)
+    // The rollback starts switching before it finds no copy, so the Host restarts on the same release.
+    const noCopy = await whileHostRestarts(() => delorun(['recover', 'rollback'], UPDATE_TIMEOUT_MS))
     assert.equal(noCopy.code, 1, output(noCopy))
     assert.match(output(noCopy), /ROLLBACK_NEEDS_DATA_COPY/u)
     const profileOnly = await whileHostRestarts(() => delorun(['recover', 'rollback', '--profile-only'], UPDATE_TIMEOUT_MS))

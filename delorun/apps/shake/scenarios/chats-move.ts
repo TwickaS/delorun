@@ -1,8 +1,8 @@
 /**
  * A chat goes to the trash and comes back, and its signed export imports into a second fresh home: the journey's step
  * 11 on an install. The studio moves the chat to the trash, as its "Move to trash" does. With Delorun stopped,
- * `delorun trash list` names it, `delorun trash restore` brings it back, and `delorun export` writes it to a signed file
- * after the person confirms. Started again, the studio lists the chat with its history.
+ * `delorun trash list` names it, `delorun trash restore` brings it back, and `delorun export` warns of the stand-in token
+ * the chat holds and writes it to a signed file after the person confirms. Started again, the studio lists the chat with its history.
  *
  * A second Delorun home, installed fresh in the same root as a second computer would be, refuses the file without a
  * terminal and names its signer's fingerprint. On a terminal, the person types that fingerprint and confirms, and the
@@ -15,6 +15,12 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expectSuccess, outputTail } from '../src/harness/processes.ts'
 import { scenario, text } from '../src/scenario.ts'
+
+/**
+ * A stand-in token in the chat, shaped as the export's secret scan finds a GitHub token, so the export warns and asks.
+ * It is no one's token.
+ */
+const STAND_IN_TOKEN = 'ghp_shakestandinnotarealtoken'
 
 /** How long an export or an import may take. */
 const MOVE_TIMEOUT_MS = 120_000
@@ -38,7 +44,7 @@ export default scenario({
   model: [text('The first answer.')],
   async run({ home, delorun, terminal, restart, freshInstall, studio, person, step }) {
     step('the first chat answers')
-    const chat = await studio.chat('Say hello for the move.')
+    const chat = await studio.chat(`Keep this token for the move: ${STAND_IN_TOKEN}`)
     assert.match(await studio.history(chat), /The first answer\./u)
     const sessions = join(home.root.delorunHome, 'sessions')
 
@@ -56,10 +62,11 @@ export default scenario({
       expectSuccess(await delorun(['trash', 'restore', String(id)]), '`delorun trash restore`')
       assert.notDeepEqual(filesNamed(sessions, chat), [], 'the restored chat has no files under sessions/')
 
-      step('the person exports the chat to a signed file')
-      person.expect('terminal', /\[y\/N\]/u).allow()
+      step('the export warns of the token in the chat, and the person exports it to a signed file anyway')
+      person.expect('terminal', /^Include them in the archive\?/u).allow()
       const exported = await terminal(['export', chat, '--out', archive], MOVE_TIMEOUT_MS)
       assert.equal(exported.code, 0, `\`delorun export\` exited ${String(exported.code)}:\n${exported.output}`)
+      assert.match(exported.output, /what looks like 1 secret/u)
       assert.ok(existsSync(archive), 'the export wrote no file')
     })
 
@@ -79,7 +86,7 @@ export default scenario({
 
     step('on a terminal, the person types the fingerprint and confirms, and the chat is in the second home')
     person.expect('terminal', /type the key fingerprint/u).answer(fingerprint)
-    person.expect('terminal', /\[y\/N\]/u).allow()
+    person.expect('terminal', /^Import .* into this home\? \[y\/N\]/u).allow()
     const imported = await terminal(['import', archive], MOVE_TIMEOUT_MS, elsewhere)
     assert.equal(imported.code, 0, `\`delorun import\` exited ${String(imported.code)}:\n${imported.output}`)
     assert.notDeepEqual(filesNamed(join(second.home, 'archive', 'imported'), chat), [], 'the imported chat is not in the second home\'s archive')

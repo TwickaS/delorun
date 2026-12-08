@@ -9,7 +9,7 @@ import { APPROVAL_ALLOWED, APPROVAL_REJECTED, askOfWaterfall, type EventsResult,
 import { createPerson, type Person, PromptCountError } from '../src/person/person.ts'
 import { findSeams, SEAM_RULES, SEAMS, unreadSeams } from '../src/person/seams.ts'
 import { logBaseline, loggedApprovals, newestLog, sessionLogs, uncountedApprovals } from '../src/person/sessions.ts'
-import { keysOf, pendingQuestion, runOnTerminal } from '../src/person/terminal.ts'
+import { keysOf, pendingQuestion, runOnTerminal, TERMINAL_SIZE } from '../src/person/terminal.ts'
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 const FIXTURE = fileURLToPath(new URL('fixtures/ask-on-terminal.ts', import.meta.url))
@@ -309,6 +309,12 @@ describe('the terminal channel', () => {
     expect(run.output).toContain('took 12345678')
     expect(run.code).toBe(0)
     person.finish(2)
+  })
+
+  it('gives the terminal a person\'s size, so a clack prompt keeps its text on its mark\'s line', async () => {
+    const run = await runOnTerminal(createPerson(), [process.execPath, FIXTURE, 'size'], { timeoutMs: 20_000 })
+    expect(run.output).toContain(`size ${String(TERMINAL_SIZE.columns)}x${String(TERMINAL_SIZE.rows)}`)
+    expect(run.code).toBe(0)
   })
 
   it('fails on a question the scenario did not expect, and answers it no', async () => {
