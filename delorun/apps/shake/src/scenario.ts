@@ -61,6 +61,14 @@ export interface ScenarioContext {
    */
   restart(whileStopped?: () => Promise<void> | void): Promise<void>
   /**
+   * Run an action that starts another Host, such as `delorun update` with its switch and its rollback: the person stops
+   * watching the studio first, since the studio's stream ends with the Host, and the studio client and the person sign
+   * in again with fresh links afterwards, to the Host that runs then, whether the action passed or failed.
+   * @param action - the action.
+   * @returns what the action returned.
+   */
+  whileHostRestarts<T>(action: () => Promise<T>): Promise<T>
+  /**
    * Install the channel's current release into a new Delorun home in the scenario's root, as the launcher's first run on
    * a computer that has none: `delorun --version` with `DELORUN_HOME` set to `<home>/<name>`.
    * @param name - the new home's folder name.

@@ -4,20 +4,24 @@
  * with the release tooling's own steps: the closure is unpacked, `stampDelorunVersion` stamps the version, and
  * `archiveClosure` writes the deterministic archive and its unsigned file list. A derived closure can carry a
  * `data-formats.json` that differs from the base's in one record of Delorun's, so an update between two derived
- * versions reports a data change and offers the session-data copy, as a release that changes a record would.
+ * versions reports a data change and offers the session-data copy, as a release that changes a record would. A derived
+ * closure can instead lack the studio's index, the journey's `studio-without-index` change, so the Host it starts never
+ * passes an update's health check.
  *
  * Building the base closure is a release build, not a measurement: `benchmark:delorun -- --prepare` runs it outside the
  * isolated network, and the measured run refuses to start without it.
  *
  * @module @delorun/shake/fixtures/closure
  */
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { promisify } from 'node:util'
 import { DATA_FORMATS_FILE } from '@delorun/contract-update-report'
 import { archiveClosure } from '@delorun/release/closure/archive-closure'
 import { stampDelorunVersion } from '@delorun/release/closure/delorun'
 import { closureFileNames } from '@delorun/release/closure/tree'
+import { CHANGES } from '@delorun/release/tests/journey/derive'
 import { dataFormatsText, parseDataFormats } from '@delorun/update/data-formats'
 import { expectSuccess, run } from '../harness/processes.ts'
 import { removeTree } from '../harness/roots.ts'
@@ -42,8 +46,11 @@ export interface ClosureDirectory {
   readonly version: string
 }
 
-/** Which `data-formats.json` a derived closure carries. */
-export type DataFormatVariant = 'base' | 'changed'
+/**
+ * What a derived closure changes from the base: `base` nothing, `changed` one record of its `data-formats.json`, and
+ * `unhealthy` the studio's index, removed so the Host never answers the health check an update runs.
+ */
+export type DataFormatVariant = 'base' | 'changed' | 'unhealthy'
 
 /**
  * The cache directory of one commit's closures.
@@ -116,7 +123,7 @@ export function closureFrom(directory: string): ClosureDirectory {
  * @param base - the base closure.
  * @param cache - the commit's closure cache.
  * @param version - the derived version.
- * @param variant - which `data-formats.json` it carries.
+ * @param variant - what it changes from the base.
  * @returns the derived closure's directory.
  * @throws {Error} when unpacking, stamping or archiving fails.
  */
@@ -130,13 +137,15 @@ export async function derivedClosure(base: ClosureDirectory, cache: string, vers
   const out = join(work, 'out')
   mkdirSync(stage, { recursive: true })
   mkdirSync(out)
-  execFileSync('tar', ['-x', '-z', '-f', join(base.directory, closureFileNames(base.version, BENCH_PLATFORM).archive), '-C', stage])
+  // Unpacked without blocking: a scenario derives a release while its person keeps the studio's stream open.
+  await promisify(execFile)('tar', ['-x', '-z', '-f', join(base.directory, closureFileNames(base.version, BENCH_PLATFORM).archive), '-C', stage])
   await stampDelorunVersion(join(stage, 'app', 'node_modules'), version)
   if (variant === 'changed') {
     const path = join(stage, DATA_FORMATS_FILE)
     const formats = parseDataFormats(readFileSync(path, 'utf8'))
     writeFileSync(path, dataFormatsText({ ...formats, delorunRecords: { ...formats.delorunRecords, [CHANGED_FORMAT_RECORD]: 1 } }))
   }
+  if (variant === 'unhealthy') await CHANGES['studio-without-index']!(stage)
   await archiveClosure({ stage, outDir: out, version, platform: BENCH_PLATFORM, epoch: DERIVED_EPOCH, pins: undefined, requireLaunchFiles: true })
   removeTree(target)
   renameSync(out, target)

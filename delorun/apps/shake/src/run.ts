@@ -38,7 +38,7 @@ import { failed, watchStudio, type PersonWatch } from './person/watch.ts'
 import type { Scenario, ScenarioContext } from './scenario.ts'
 import { startModelStub, type ModelStub } from './standins/model.ts'
 import { connectStudio, type ShakeStudioHandle } from './studio.ts'
-import { createTrust, INSTALLED_VERSION, tamperedRelease, type PreparedTrust } from './trust.ts'
+import { createTrust, INSTALLED_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust } from './trust.ts'
 
 export { INSTALLED_VERSION } from './trust.ts'
 
@@ -253,6 +253,17 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         await studio.reconnect(await driver.start(home, env))
         watch = await driver.watch(person, await driver.link(home))
       },
+      async whileHostRestarts(action) {
+        live()
+        await watch?.close()
+        watch = undefined
+        try {
+          return await action()
+        } finally {
+          await studio.reconnect(await driver.link(home))
+          watch = await driver.watch(person, await driver.link(home))
+        }
+      },
       async freshInstall(name) {
         live()
         if (!FRESH_HOME_NAME.test(name)) throw new Error(`a fresh install's folder is one plain name, not ${JSON.stringify(name)}`)
@@ -263,6 +274,8 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       trust: {
         logMode: mode => { live(); prepared.trust.logMode(mode) },
         serveTampered: async () => { live(); return prepared.trust.serveTampered() },
+        serveUpdated: async () => { live(); return prepared.trust.serveUpdated() },
+        serveUnhealthy: async () => { live(); return prepared.trust.serveUnhealthy() },
       },
       studio: {
         chat: async message => { live(); return studio.studio.chat(message) },
@@ -455,7 +468,12 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
     log(`installing the template home from release ${INSTALLED_VERSION}`)
     await installHome(template, channel.launcher, INSTALLED_VERSION)
     // The tampered release is made only when a scenario asks for it, and once per run.
-    const trust = createTrust(channel, installed, () => tamperedRelease(closure.base, closureCache(cache, closure.key), work.path))
+    const closures = closureCache(cache, closure.key)
+    const trust = createTrust(channel, installed, {
+      tampered: () => tamperedRelease(closure.base, closures, work.path),
+      updated: () => derivedClosure(closure.base, closures, UPDATED_VERSION, 'base'),
+      unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
+    })
     return { template, launcher: channel.launcher, trust }
   }, run)
   stopListening()

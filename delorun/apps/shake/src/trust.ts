@@ -1,8 +1,9 @@
 /**
  * What a scenario may change about the run's release channel and release log, to prove what an install or an update
- * does when the log stays silent or contradicts the release, or when the channel names a release whose archive was
- * changed after signing. The harness puts both back after every scenario, so the next one starts from the run's own
- * channel and an agreeing log.
+ * does when the log stays silent or contradicts the release, when the channel names a release whose archive was
+ * changed after signing, and when it names a newer release, or one after that whose Host fails the update's health
+ * check. The harness puts both back after every scenario, so the next one starts from the run's own channel and an
+ * agreeing log.
  *
  * @module @delorun/shake/trust
  */
@@ -15,10 +16,16 @@ import { derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
 export type { LogMode } from '@delorun/release/tests/journey/servers'
 
 /** The version the run's release carries, which the template home installs. */
-export const INSTALLED_VERSION = '0.1.0'
+export const INSTALLED_VERSION = '0.5.0'
 
 /** The version of the release whose archive was changed after signing. */
-export const TAMPERED_VERSION = '0.4.0'
+export const TAMPERED_VERSION = '0.6.0'
+
+/** The version of the release an update goes to from {@link INSTALLED_VERSION}, the same closure. */
+export const UPDATED_VERSION = '0.5.1'
+
+/** The version of the release after {@link UPDATED_VERSION} whose Host never answers the update's health check. */
+export const UNHEALTHY_VERSION = '0.5.2'
 
 /** The file inside the tampered release's archive that has one byte changed. */
 export const TAMPERED_FILE = 'data-formats.json'
@@ -36,6 +43,27 @@ export interface ShakeTrust {
    * @returns the version the channel names now.
    */
   serveTampered(): Promise<string>
+  /**
+   * Sign release {@link UPDATED_VERSION} after the installed release and serve the channel naming it.
+   * @returns the version the channel names now.
+   */
+  serveUpdated(): Promise<string>
+  /**
+   * Sign release {@link UNHEALTHY_VERSION} after {@link UPDATED_VERSION} and serve the channel naming it. The studio's
+   * index is removed from it, so the Host it starts never answers the update's health check.
+   * @returns the version the channel names now.
+   */
+  serveUnhealthy(): Promise<string>
+}
+
+/** Each release a scenario may ask for, made once, when it first asks. */
+export interface ReleaseMakers {
+  /** Release {@link TAMPERED_VERSION}. */
+  readonly tampered: () => Promise<ClosureDirectory>
+  /** Release {@link UPDATED_VERSION}. */
+  readonly updated: () => Promise<ClosureDirectory>
+  /** Release {@link UNHEALTHY_VERSION}. */
+  readonly unhealthy: () => Promise<ClosureDirectory>
 }
 
 /** The run's trust handle, which the harness also resets after each scenario. */
@@ -48,17 +76,30 @@ export interface PreparedTrust extends ShakeTrust {
  * The run's trust handle over its channel.
  * @param channel - the run's channel.
  * @param installed - the channel directory naming the installed release, which {@link PreparedTrust.reset} serves.
- * @param tampered - makes the tampered release's closure, once.
+ * @param makers - make each release's closure, once.
  * @returns the handle.
  */
-export function createTrust(channel: LocalChannel, installed: string, tampered: () => Promise<ClosureDirectory>): PreparedTrust {
-  let closure: Promise<ClosureDirectory> | undefined
+export function createTrust(channel: LocalChannel, installed: string, makers: ReleaseMakers): PreparedTrust {
+  const closures = new Map<keyof ReleaseMakers, Promise<ClosureDirectory>>()
+  const closure = (name: keyof ReleaseMakers): Promise<ClosureDirectory> => {
+    const made = closures.get(name) ?? makers[name]()
+    closures.set(name, made)
+    return made
+  }
+  const updated = async (): Promise<string> => channel.publish('updated', [await closure('updated')], installed)
   return {
     logMode: mode => channel.logMode(mode),
     async serveTampered() {
-      closure ??= tampered()
-      channel.serve(await channel.publish('tampered', [await closure], installed))
+      channel.serve(await channel.publish('tampered', [await closure('tampered')], installed))
       return TAMPERED_VERSION
+    },
+    async serveUpdated() {
+      channel.serve(await updated())
+      return UPDATED_VERSION
+    },
+    async serveUnhealthy() {
+      channel.serve(await channel.publish('unhealthy', [await closure('unhealthy')], await updated()))
+      return UNHEALTHY_VERSION
     },
     reset() {
       channel.logMode('agree')

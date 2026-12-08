@@ -1761,6 +1761,10 @@ importers:
       playwright:
         specifier: ^1.49.0
         version: 1.61.1
+    devDependencies:
+      '@delorun/release-formats':
+        specifier: workspace:*
+        version: link:../../packages/release-formats
 
   delorun/apps/tools:
     dependencies:
