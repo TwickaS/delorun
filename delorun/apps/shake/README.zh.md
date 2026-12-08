@@ -29,6 +29,7 @@ person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expe
 - `install-trust`（nightly）：发布日志静默时，全新安装会发出警告并把该发布记录为未检查；日志与发布矛盾时，安装被拒绝，什么都不安装。签名后归档被改动过的发布在全新安装和更新时都被拒绝，运行时保持不变。`delorun verify` 先通过，然后指出一个被原地改动的运行时文件。
 - `update-rolls-back`（nightly、release）：带一个 chat 的发布 0.5.0，`delorun update --yes` 更新到 0.5.1，该 chat 带着历史被列出并可以继续。到缺少 studio 索引的 0.5.2 的更新未通过健康检查（`H2-host-ready`），0.5.1 自动再次运行，该 chat 还能再继续一次。更新应用期间正在运行的回合由更新暂停自己的场景负责。
 - `update-pauses-chats`（nightly、release）：`delorun update --yes` 从 0.5.0 更新到 0.5.1 时，一个 chat 的轮次正在执行 `bash` 调用；更新让该轮次暂停，新的 Host 接着继续，每一步的命令只运行一次，轮次只结束一次，且为 completed。到未通过健康检查的 0.5.2 的更新再次让同一个 chat 暂停，回退后 0.5.1 的 Host 接着继续。home 日志记录每一次暂停和每一次继续。
+- `settings-by-asking`（pr、nightly）：对话被要求添加一个模型提供方时，通过 `delorun_settings` 工具以一次提问把它加入 `llm-pi-ai` 行，profile 的 `cordis.patch.yml` 中就有了它；被要求撤回时，对话再提问一次，切换到这次修改之前保存的版本，文件逐字节恢复原样。该提供方指向一个不会收到任何请求的回环地址。它声明两次提问。
 - `plugins-survive`（nightly）：从文件添加的两个插件（其中一个随后又被关闭）、被关闭的一个自带预设、主题和用户自己的预设，在一次重启及下一次重启之后都能加载，一个技能文件保持不变；再次移除的插件在重启后消失，其余保持不变。`delorun plugin` 运行时 `PATH` 最前面是一个拒绝运行的 `pnpm`，因此只有使用其发布自带的 pnpm 才能通过。
 
 `plugins-survive` 从文件添加的 fixture 包位于 `scenarios/fixtures`：`engines-plugin`，其 engines 范围只允许在本发布上运行；以及 `extra-bundle`，即用户关闭的那个 bundle。
