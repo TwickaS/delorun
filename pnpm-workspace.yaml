@@ -37,6 +37,9 @@ overrides:
   # undici are far ahead of the qualified oar 0.67.0 and pi-ai 1.3.0 patches.
   '@botiverse/oar>undici': '8.12.4'
   '@earendil-works/pi-coding-agent>undici': '8.12.4'
+  # happy-dom, which @lexical/headless pins, asks for ws ^8.21.0 and its lockfile copy was 8.21.0, under ws's advisory
+  # fixed in 8.23.0; its newest release asks for the same range, so only an override moves it.
+  'happy-dom>ws': '8.23.1'
 
 peerDependencyRules:
   allowedVersions:

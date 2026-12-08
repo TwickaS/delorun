@@ -15,7 +15,7 @@
     "@delorun/contract-relay-protocol": "workspace:*",
     "@delorun/logs": "workspace:*",
     "@delorun/release-formats": "workspace:*",
-    "ws": "^8.21.3",
+    "ws": "^8.23.1",
     "yaml": "^2.9.0",
     "zod": "^4.4.3"
   },
