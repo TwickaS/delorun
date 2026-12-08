@@ -84,6 +84,13 @@ export interface ScenarioContext {
    * @returns the page.
    */
   page(): Promise<Page>
+  /**
+   * A headless Chromium page at a link of the scenario's choosing, such as another home's sign-in link; each call opens a
+   * new browser, which the harness closes after the scenario.
+   * @param link - the link.
+   * @returns the page.
+   */
+  pageAt(link: string): Promise<Page>
   /** The stand-in model: its script and what it saw. */
   readonly model: ModelStub
   /**

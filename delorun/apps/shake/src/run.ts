@@ -221,6 +221,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
   const person = createPerson()
   let watch: PersonWatch | undefined
   let browser: Awaited<ReturnType<ShakeDriver['openPage']>> | undefined
+  const otherPages: Awaited<ReturnType<ShakeDriver['openPage']>>[] = []
   const startedAt = Date.now()
   let failure: ScenarioOutcome['failure']
   let interrupted: Interrupted | undefined
@@ -293,6 +294,12 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         browser ??= await driver.openPage(root, await driver.link(home))
         return browser.page
       },
+      async pageAt(link) {
+        live()
+        const opened = await driver.openPage(root, link)
+        otherPages.push(opened)
+        return opened.page
+      },
       model: stub,
       step(name) { step = name },
       pending(mark: PendingMark) { pending.push(PENDING_MARKS[mark]) },
@@ -335,6 +342,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     await cleanly(run, 'putting the release channel and log back', () => { prepared.trust.reset() })
     await cleanly(run, 'closing the person\'s watch', () => watch?.close())
     await cleanly(run, 'closing the browser', () => browser?.close())
+    for (const other of otherPages) await cleanly(run, 'closing a browser at another home', () => other.close())
     await cleanly(run, 'closing the studio client', () => handle?.close())
     await cleanly(run, 'stopping Delorun', () => driver.stop(home))
     await cleanly(run, 'stopping the stand-in model', () => stub.close())
