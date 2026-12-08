@@ -92,6 +92,8 @@ Run `delorun setup key` to choose again; it asks every question of the provider 
 
 The multi-provider adapter knows more providers than setup lists, among them Amazon Bedrock, Azure OpenAI, Cerebras, Cloudflare, Fireworks, GitHub Copilot, Google Vertex AI, Hugging Face, MiniMax, NVIDIA, Z.AI and Xiaomi. Add any of them in the studio's Settings → Agent → Models, which also signs in to providers that use an account instead of a key, and edits any provider's address, models and request settings.
 
+You can also ask a chat, in plain words: "Add the provider at https://api.example.com/v1, its key is in EXAMPLE_API_KEY". The chat reads the current settings, shows what it will add and asks you once, under full access too. Before it changes anything it saves your setup as a version named "Before the agent changed llm-pi-ai", so Settings → Setup versions takes you back, or ask the chat to undo it, which asks once more. The chat writes the name of the variable that holds the key, never the key: put the key itself in Settings → Agent → Models or with `delorun setup key`.
+
 Claude Code and Codex are not model providers for Delorun's chats: they are agents that a chat can hand work to, and they run as their own programs with their own sign-in. The full guide, from Settings → General → Getting started, offers to add them.
 
 <details>

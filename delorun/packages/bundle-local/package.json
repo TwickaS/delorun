@@ -29,6 +29,7 @@
     "./agent-limits-locales": "./src/client/agent-limits-locales.ts",
     "./full-access": "./src/client/full-access.ts",
     "./profile-versions": "./src/profile-versions.ts",
+    "./settings-tool": "./src/settings-tool.ts",
     "./run-settings": "./src/run-settings.ts",
     "./requirements": "./src/requirements.ts",
     "./requirements-api": "./src/client/requirements-api.ts",
@@ -56,6 +57,7 @@
     "src/trust.ts",
     "src/trust-schedule.ts",
     "src/profile-versions.ts",
+    "src/settings-tool.ts",
     "src/run-settings.ts",
     "src/studio-page.ts",
     "src/client/run-settings-api.ts",
@@ -84,7 +86,8 @@
     "src/client/DevicesSection.module.css",
     "src/client/locales.ts",
     "src/client/trust-bill.ts",
-    "src/client/trust-schema.ts"
+    "src/client/trust-schema.ts",
+    "assets/**/*.md"
   ],
   "dsh": {
     "bundle": {
@@ -145,7 +148,8 @@
     "@delorun/brand": "workspace:*",
     "@delorun/settings-controls": "workspace:*",
     "@delorun/setup-apply": "workspace:*",
-    "zod": "4.6.6"
+    "zod": "4.6.6",
+    "@deepseek-ai/dsh-settings": "workspace:*"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "workspace:~",
@@ -156,7 +160,8 @@
     "@deepseek-ai/dsh-tools": "workspace:*",
     "@deepseek-ai/dsh-user-approval": "workspace:*",
     "@deepseek-ai/dsh-workspace": "workspace:*",
-    "@deepseek-ai/schemastery": "workspace:~"
+    "@deepseek-ai/schemastery": "workspace:~",
+    "@deepseek-ai/dsh-skill": "workspace:*"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "workspace:~",
@@ -208,7 +213,9 @@
     "@types/react": "~18.3.1",
     "js-yaml": "^4.3.2",
     "react": "^18.2.0",
-    "tsdown": "^0.22.2"
+    "tsdown": "^0.22.2",
+    "@deepseek-ai/dsh-skill": "workspace:*",
+    "@deepseek-ai/dsh-config-editor": "workspace:*"
   },
   "delorun": {
     "state": "shipped"

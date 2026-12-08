@@ -15,6 +15,7 @@
     "src/workspace-rename.ts",
     "src/prompt-wording.ts",
     "src/profile-versions.ts",
+    "src/settings-tool.ts",
     "tests"
   ],
   "exclude": [

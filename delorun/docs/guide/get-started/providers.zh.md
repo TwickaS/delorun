@@ -110,6 +110,8 @@ delorun setup --yes --provider openai-compatible --base-url http://127.0.0.1:114
 
 多提供方适配器认识的提供方比 setup 列出的更多，其中有 Amazon Bedrock、Azure OpenAI、Cerebras、Cloudflare、Fireworks、GitHub Copilot、Google Vertex AI、Hugging Face、MiniMax、NVIDIA、Z.AI 和 Xiaomi。可以在 studio 的“设置”→“Agent”→“模型”中添加其中任何一家，那里也可以登录使用账户而不是密钥的提供方，并编辑任何提供方的地址、模型和请求设置。
 
+你也可以用平常的话让对话来做："添加地址为 https://api.example.com/v1 的提供方，它的密钥在 EXAMPLE_API_KEY 里"。对话会读取当前设置，说明它要添加什么，并向你提问一次，完全访问下也一样。在改动任何东西之前，它会把你的设置保存为名为 "Before the agent changed llm-pi-ai" 的版本，因此可以在 Settings → Setup versions 中回到之前，或者让对话撤销，撤销时会再问一次。对话写入的是保存密钥的变量名，从不写入密钥本身：密钥请在 Settings → Agent → Models 中填写，或用 `delorun setup key`。
+
 Claude Code 和 Codex 不是 Delorun 的 chat 所用的模型提供方：它们是 chat 可以把工作交给的 agent，作为各自独立的程序、使用各自的登录运行。studio 的新手引导会提议添加它们。
 
 <details>

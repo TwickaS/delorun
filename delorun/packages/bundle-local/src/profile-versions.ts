@@ -317,7 +317,7 @@ const admitsReachReader: NonNullable<ConnectionFetchRoute['admitPeer']> = (_requ
  * @param ctx - the scope that holds the profile.
  * @returns the profile's location with the history's admission, or `undefined` in a Host started without a profile.
  */
-function versionsWhere(ctx: Context): VersionsWhere | undefined {
+export function versionsWhere(ctx: Context): VersionsWhere | undefined {
   const profile = ctx.get('profileContext')
   if (profile === undefined) return undefined
   return {
