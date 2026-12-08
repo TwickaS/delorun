@@ -452,7 +452,7 @@ describe('runUpdate', () => {
 
     expect(await update([], { confirm: async () => Promise.resolve(true) })).toBe(EXIT.ok)
 
-    expect(sent('update.apply')[0]?.args).toEqual({ reportId: REPORT_ID, wait: 'drain', dataCopy: false })
+    expect(sent('update.apply')[0]?.args).toEqual({ reportId: REPORT_ID, wait: 'pause', dataCopy: false })
     expect(output.stdout).toContain('… draining\n')
     expect(output.stdout.endsWith('Delorun 1.1.0 runs now.\n')).toBe(true)
   })
@@ -464,7 +464,7 @@ describe('runUpdate', () => {
     expect(await update([], { confirm: async () => Promise.resolve(true), copy })).toBe(EXIT.ok)
 
     expect(copy).toHaveBeenCalledWith('Without the copy, Delorun cannot go back to 1.0.0 after 1.1.0 first starts.')
-    expect(sent('update.apply')[0]?.args).toEqual({ reportId: REPORT_ID, wait: 'drain', dataCopy: true })
+    expect(sent('update.apply')[0]?.args).toEqual({ reportId: REPORT_ID, wait: 'pause', dataCopy: true })
     expect(output.stdout.endsWith('Delorun 1.1.0 runs now. The chat data from before is copied in data-copies/1.1.0.\n')).toBe(true)
   })
 
@@ -473,7 +473,7 @@ describe('runUpdate', () => {
 
     expect(await update([], { confirm: async () => Promise.resolve(true), copy: async () => Promise.resolve(false) })).toBe(EXIT.ok)
 
-    expect(sent('update.apply')[0]?.args).toEqual({ reportId: REPORT_ID, wait: 'drain', dataCopy: false })
+    expect(sent('update.apply')[0]?.args).toEqual({ reportId: REPORT_ID, wait: 'pause', dataCopy: false })
     expect(output.stdout).toContain('Continuing without the copy. Without the copy, Delorun cannot go back to 1.0.0 after 1.1.0 first starts.\n')
     expect(output.stdout.endsWith('Delorun 1.1.0 runs now.\n')).toBe(true)
   })

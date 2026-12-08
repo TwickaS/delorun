@@ -137,7 +137,7 @@ describe('restart with resumeChats (L385)', TIMEOUT, () => {
     expect(recordAtSuspension).toBe(false)
     const record = parseSuspendedChatsRecord(readFileSync(suspendedChatsPath(home, PROFILE), 'utf8'))
     // The successor took the lock under the start id the record names, and the record names this process as its writer.
-    expect(record).toMatchObject({ v: 1, writer, successor: readHomeLock(runDirectory(home, PROFILE))?.startId, version: V1, chats: [CHAT] })
+    expect(record).toMatchObject({ v: 1, writer, writerVersion: V1, successor: readHomeLock(runDirectory(home, PROFILE))?.startId, version: V1, chats: [CHAT] })
     expect(record.successor).not.toBe(writer)
     expect(Date.parse(record.writtenAt)).toBeGreaterThanOrEqual(before - 1000)
     expect(resumed).toEqual([])

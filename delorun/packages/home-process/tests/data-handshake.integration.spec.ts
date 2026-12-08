@@ -7,6 +7,7 @@
  * another process on the chat data refuses an update both before its record is written and right before the Host stops.
  */
 import { existsSync, readFileSync } from 'node:fs'
+import { newStartId } from '@delorun/home'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { HandoverMessage, UpdateJournal } from '@delorun/contract-home-process'
 import { CountingChatGate, HomeProcessError, journalPath, readJournal, stashPath, startSuccessor, UpdateHandshake, writeJournal, type HandoverLine, type HandshakeSubject, type Successor } from '../src/index.ts'
@@ -56,7 +57,7 @@ async function setUp(options: SetUpOptions = {}) {
   let hostRuns = true
   const logger = new MemoryLogger()
   const subject: HandshakeSubject = {
-    running, home, profile: PROFILE, journal, logger,
+    running, startId: newStartId(), home, profile: PROFILE, journal, logger,
     chats: () => gate,
     setState: (state) => { events.push(`state:${state}`) },
     suspend: async (limitS) => {

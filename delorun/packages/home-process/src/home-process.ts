@@ -212,6 +212,11 @@ export class HomeProcess implements HandshakeSubject {
   }
 
   /** @inheritdoc */
+  get startId(): StartId {
+    return this.options.startId
+  }
+
+  /** @inheritdoc */
   get home(): string {
     return this.options.home
   }

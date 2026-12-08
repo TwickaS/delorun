@@ -129,9 +129,11 @@ export interface SuspendedChatsRecord {
   readonly v: 1
   /** The start id of the home process that wrote it, whose Host boots again when the successor fails. */
   readonly writer: string
-  /** The start id the restart gave its successor. */
+  /** The runtime version the writer runs: a restart's successor runs it too, an update's runs {@link version}. */
+  readonly writerVersion: string
+  /** The start id the restart or update gave its successor. */
   readonly successor: string
-  /** The runtime version both processes run. */
+  /** The runtime version the successor runs. */
   readonly version: string
   /** RFC 3339 UTC time it was written. */
   readonly writtenAt: string
@@ -158,7 +160,7 @@ export function parseSuspendedChatsRecord(text: string): SuspendedChatsRecord {
   const record = value as Partial<SuspendedChatsRecord> | null
   if (typeof record !== 'object' || record === null || Array.isArray(record)) throw new Error('the record is not an object')
   if (record.v !== 1) throw new Error('the record is not version 1')
-  for (const key of ['writer', 'successor', 'version', 'writtenAt'] as const) {
+  for (const key of ['writer', 'writerVersion', 'successor', 'version', 'writtenAt'] as const) {
     if (typeof record[key] !== 'string' || record[key] === '') throw new Error(`the record has no ${key}`)
   }
   if (Number.isNaN(Date.parse(record.writtenAt as string))) throw new Error('the record\'s time is not a time')
@@ -171,6 +173,34 @@ export function parseSuspendedChatsRecord(text: string): SuspendedChatsRecord {
     }
   }
   return record as SuspendedChatsRecord
+}
+
+/**
+ * Write the profile's record of suspended chats, stamped with the time now, before the Host that ran them stops.
+ * @param home - the Delorun home.
+ * @param profile - the profile.
+ * @param record - the processes and runtimes it binds, and the chats.
+ */
+export async function writeSuspendedChats(home: string, profile: string, record: Omit<SuspendedChatsRecord, 'v' | 'writtenAt'>): Promise<void> {
+  const full: SuspendedChatsRecord = { v: 1, ...record, writtenAt: new Date().toISOString() }
+  await writeProtectedFile(suspendedChatsPath(home, profile), JSON.stringify(full))
+}
+
+/**
+ * Continue in the running Host the chats a restart or an update suspended, after removing their record. A record that
+ * cannot be removed is logged and the chats continue anyway: each record entry is bound to where its log ended, which
+ * a continued turn moves past, so a later Host that reads the record continues none of them a second time.
+ * @param where - the home, profile and logger of the home process.
+ * @param gate - the running Host's chats.
+ * @param ids - the suspended chats.
+ * @param what - `restart` or `update`, for the log.
+ */
+export async function continueSuspendedHere(where: { readonly home: string, readonly profile: string, readonly logger: DelorunLogger }, gate: ChatGate | undefined, ids: readonly string[], what: string): Promise<void> {
+  const { logger } = where
+  await rm(suspendedChatsPath(where.home, where.profile), { force: true }).catch((error: unknown) => {
+    logger.error(`${what}: the suspended chats' record could not be removed; their logs move past it as they continue`, { err: error })
+  })
+  await gate?.resumeSuspended?.(ids).catch((error: unknown) => { logger.error(`${what}: the suspended chats did not continue`, { err: error }) })
 }
 
 /** How a restart ended. */
@@ -391,8 +421,7 @@ export class Restart implements RestartControl {
         if (ended !== undefined || cancellation.aborted) await this.continueHere(gate, suspended.map(chat => chat.id))
         else {
           recorded = suspended.map(chat => chat.id)
-          const record: SuspendedChatsRecord = { v: 1, writer: this.subject.startId, successor: startId, version: runtime, writtenAt: new Date().toISOString(), chats: suspended }
-          await writeProtectedFile(suspendedChatsPath(this.subject.home, this.subject.profile), JSON.stringify(record))
+          await writeSuspendedChats(this.subject.home, this.subject.profile, { writer: this.subject.startId, writerVersion: runtime, successor: startId, version: runtime, chats: suspended })
           logger.info('restart: suspended running chats at safe points', { data: { chats: suspended.length } })
         }
       }
@@ -480,18 +509,12 @@ export class Restart implements RestartControl {
   }
 
   /**
-   * Continue in the running Host the chats this restart suspended, after removing their record. A record that cannot
-   * be removed is logged and the chats continue anyway: each record entry is bound to where its log ended, which a
-   * continued turn moves past, so a later Host that reads the record continues none of them a second time.
+   * Continue in the running Host the chats this restart suspended ({@link continueSuspendedHere}).
    * @param gate - the running Host's chats.
    * @param ids - the suspended chats.
    */
   private async continueHere(gate: ChatGate | undefined, ids: readonly string[]): Promise<void> {
-    const { logger } = this.subject
-    await rm(suspendedChatsPath(this.subject.home, this.subject.profile), { force: true }).catch((error: unknown) => {
-      logger.error('restart: the suspended chats\' record could not be removed; their logs move past it as they continue', { err: error })
-    })
-    await gate?.resumeSuspended?.(ids).catch((error: unknown) => { logger.error('restart: the suspended chats did not continue', { err: error }) })
+    await continueSuspendedHere(this.subject, gate, ids, 'restart')
   }
 
   /**

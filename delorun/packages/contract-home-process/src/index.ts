@@ -85,8 +85,12 @@ export type UpdatePhase = 'checking' | 'installing' | 'reporting' | 'snapshot' |
 /** The final outcome of an update or rollback. */
 export type UpdateOutcome = 'committed' | 'rolled-back' | 'aborted' | 'failed'
 
-/** How the waiting phase treats running chats. */
-export type DrainPolicy = 'drain' | 'abort-if-busy' | 'cancel'
+/**
+ * How the waiting phase treats running chats: `drain` waits for them to end, `abort-if-busy` ends the update when any
+ * runs, `cancel` cancels them, and `pause` pauses each running top-level turn at its next safe point to continue on the
+ * Host that runs next (C19, the update's `waiting` phase), waiting for helpers and background jobs as `drain` does.
+ */
+export type DrainPolicy = 'drain' | 'abort-if-busy' | 'cancel' | 'pause'
 
 /** How `stop` treats running chats. */
 export type StopMode = 'drain' | 'cancel'

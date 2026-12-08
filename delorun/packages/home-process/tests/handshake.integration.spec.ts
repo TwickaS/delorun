@@ -4,6 +4,7 @@
  * a chat runs. And the harness carry: a change waiting for review refuses the prepare, and a carry that fails before
  * the switch ends the update with nothing switched and the Host running again.
  */
+import { newStartId } from '@delorun/home'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CountingChatGate, HomeProcessError, UpdateHandshake, type HandshakeSubject, type Successor } from '../src/index.ts'
 import { FixtureCopies, FixtureHarness, FixtureSnapshots, FixtureStore, installFixture, MemoryLogger, PROFILE, readPointer, tempHome, V1, V2, type TempHome } from './support.ts'
@@ -18,7 +19,7 @@ afterEach(() => {
 /** A subject whose switch is recorded and whose successor is never started. */
 function subject(home: string, gate: CountingChatGate, events: string[]): HandshakeSubject {
   return {
-    running: V1, home, profile: PROFILE, journal: `${home}/run/${PROFILE}/update.json`, logger: new MemoryLogger(),
+    running: V1, startId: newStartId(), home, profile: PROFILE, journal: `${home}/run/${PROFILE}/update.json`, logger: new MemoryLogger(),
     chats: () => gate,
     setState: (state) => { events.push(`state:${state}`) },
     suspend: async () => { events.push('suspend') },
