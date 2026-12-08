@@ -204,6 +204,32 @@ describe.skipIf(!hasGit)('c03-restore-revoked-stays-disabled', () => {
     }
   })
 
+  it('disables a revoked row by appending to the patch, so every other row keeps its text, comments and !!js expressions', async () => {
+    const profile = fixture({ dependencies: { '@me/revoked-plugin': '1.0.0' } })
+    const patch = [
+      '# The person\'s notes.',
+      '- id: web # the studio',
+      '  config:',
+      '    host: !!js ctx.webStartup.host ?? \'127.0.0.1\'',
+      '- insert:',
+      '    - id: revoked-row',
+      '      name: "@me/revoked-plugin"',
+      '',
+    ].join('\n')
+    writeFileSync(join(profile.profileDir, 'cordis.patch.yml'), patch)
+    try {
+      const history = openHistory({ profileDir: profile.profileDir })
+      const version = await recordSnapshot({ profileDir: profile.profileDir, homeDir: profile.homeDir, summary: 'Before update', changedBy: { kind: 'person' }, history })
+      writeFileSync(join(profile.profileDir, 'cordis.patch.yml'), '[]\n')
+      const revoked = [{ name: '@me/revoked-plugin', version: '1.0.0', reason: 'revoked-package' as const, message: 'it shipped a credential' }]
+      const plan = await planRestore({ profileDir: profile.profileDir, homeDir: profile.homeDir, version, history, revoked })
+      await applyRestore(plan, { profileDir: profile.profileDir, homeDir: profile.homeDir, version, history, revoked })
+      expect(readTree(profile.profileDir)['cordis.patch.yml']).toBe(`${patch}- id: revoked-row\n  disabled: true\n`)
+    } finally {
+      profile.remove()
+    }
+  })
+
   it('refuses a version whose revoked row has no id, because a restore cannot disable exactly that row', async () => {
     const profile = fixture({
       dependencies: { '@me/revoked-plugin': '1.0.0' },

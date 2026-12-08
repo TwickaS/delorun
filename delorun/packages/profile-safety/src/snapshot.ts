@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { parse, stringify } from 'yaml'
+import { isSeq, parse, parseDocument, type Document } from 'yaml'
 import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import {
@@ -420,7 +420,7 @@ function adjustForRevoked(
     const parsed: unknown = tryParseYaml(patchText)
     if (Array.isArray(parsed)) {
       const disables = disablingEntries(parsed, names, profileDir)
-      if (disables.length > 0) adjusted.set(PROFILE_PATCH_FILENAME, dumpPatch([...parsed, ...disables]))
+      if (disables.length > 0) adjusted.set(PROFILE_PATCH_FILENAME, appendRows(patchText, disables))
     }
   }
   return { files: adjusted, disabled }
@@ -449,9 +449,21 @@ function disablingEntries(parsed: readonly unknown[], names: ReadonlySet<string>
   return entries
 }
 
-function dumpPatch(entries: readonly unknown[]): string {
-  // A patch file Delorun rewrites keeps its meaning: it is a YAML list of mappings, which upstream's loader reads.
-  return stringify(entries, { lineWidth: 0 })
+/**
+ * Append rows to a patch list, editing it as a YAML document: every row already there keeps its text, its comments
+ * and upstream's `!!js` tags, which a parse and a fresh dump would turn into plain strings that upstream takes
+ * literally.
+ * @param text - the patch list, which parses as a list.
+ * @param rows - the rows to append.
+ * @returns the patch with the rows at its end.
+ */
+function appendRows(text: string, rows: readonly Record<string, unknown>[]): string {
+  const document: Document = parseDocument(text, { logLevel: 'silent' })
+  if (document.contents === null) document.contents = document.createNode([])
+  if (!isSeq(document.contents)) throw new Error('appendRows: the patch is not a list')
+  document.contents.flow = false
+  for (const row of rows) document.contents.add(document.createNode(row))
+  return document.toString({ lineWidth: 0 })
 }
 
 /** The plugins, build decisions and exemptions that differ, in contract C3's shape. */

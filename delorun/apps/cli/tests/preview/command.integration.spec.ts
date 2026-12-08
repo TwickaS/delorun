@@ -114,6 +114,14 @@ describe('delorun preview', () => {
     expect(parse(readFileSync(patchPath, 'utf8'))).toEqual([{ id: 'studio', config: { port: 4100 } }, { id: PREVIEW_FLAGS_ROW, config: { flags: { 'onboarding.previewSteps': true } } }])
   })
 
+  it('keeps the studio\'s computed address an expression, and the person\'s comment, so Delorun still starts', async () => {
+    // A rewrite that turned `!!js` into a plain string left the web server a literal it refuses, and Delorun did not start.
+    const computed = '# Kept by hand.\n- id: webserver\n  config:\n    host: !!js ctx.webStartup.host ?? \'127.0.0.1\'\n'
+    writeFileSync(patchPath, computed)
+    await setPreviewFlag(request().request, 'onboarding.previewSteps', true)
+    expect(readFileSync(patchPath, 'utf8')).toBe(`${computed}- id: ${PREVIEW_FLAGS_ROW}\n  config:\n    flags:\n      onboarding.previewSteps: true\n`)
+  })
+
   it('refuses to turn on a flag the profile does not know, naming the known flags, and writes nothing', async () => {
     // Pins the unknown-flag check: without it a mistyped flag is written and the row refuses to load at the next start.
     const failure = await setPreviewFlag(request().request, 'onboarding.previwSteps', true).catch((error: unknown) => error)

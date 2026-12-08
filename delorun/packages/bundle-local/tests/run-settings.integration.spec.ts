@@ -73,6 +73,20 @@ describe.skipIf(process.platform === 'win32')('the How Delorun runs service on a
     expect(w.record()['profile']).toEqual({ name: null, port })
   })
 
+  it('keeps another row\'s computed value an expression, and the person\'s comment, through every change it writes', async () => {
+    // Pins the patch writer: a rewrite that turned `!!js` into a plain string left a profile Delorun could not start.
+    const w = setup()
+    const computed = '# Kept by hand.\n- id: computed\n  config:\n    host: !!js ctx.webStartup.host ?? \'127.0.0.1\'\n'
+    writeFileSync(join(w.profileDir, 'cordis.patch.yml'), computed)
+    const port = await hold()
+    servers.pop()?.close()
+    await expect.poll(() => isPortFree(port)).toBe(true)
+    await w.service.prompts('stock')
+    await w.service.background(false)
+    await w.service.port(port)
+    expect(readFileSync(join(w.profileDir, 'cordis.patch.yml'), 'utf8').startsWith(computed)).toBe(true)
+  })
+
   it('writes the record and the grant file at mode 0600, and takes the grant away again with a safer answer', async () => {
     const w = setup()
     const begun = w.service.dangerousBegin()
