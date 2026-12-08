@@ -70,7 +70,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
     link: async () => 'http://127.0.0.1:2/?token=u',
     connect: async () => ({
       studio: { chat: async () => 's1', send: async () => {}, chats: async () => ['s1'], history: async () => '', rows: async () => [] },
-      reconnect: async () => {},
+      reconnect: async () => { events.push('studio reconnects') },
       close: () => { events.push('close studio') },
     }),
     delorun: async (_home, args) => {
@@ -106,7 +106,15 @@ const prepared = (events: Events): Prepared => ({
     logMode: (mode) => { events.push(`log ${mode}`) },
     serveTampered: async () => {
       events.push('serve tampered')
-      return '0.4.0'
+      return '0.6.0'
+    },
+    serveUpdated: async () => {
+      events.push('serve updated')
+      return '0.5.1'
+    },
+    serveUnhealthy: async () => {
+      events.push('serve unhealthy')
+      return '0.5.2'
     },
     reset: () => { events.push('reset trust') },
   },
@@ -132,7 +140,7 @@ describe('one scenario', () => {
     const homes: string[] = []
     const outcome = await runScenario(declared(async ({ trust, freshInstall }) => {
       trust.logMode('silent')
-      expect(await trust.serveTampered()).toBe('0.4.0')
+      expect(await trust.serveTampered()).toBe('0.6.0')
       homes.push((await freshInstall('silent-home')).home)
       throw new Error('the install did not warn')
     }), prepared(events), false, run)
@@ -156,7 +164,7 @@ describe('one scenario', () => {
       await restart(() => { events.push('edit the profile') })
     }), prepared(events), false, run)
     expect(outcome.outcome).toBe('passed')
-    expect(events.slice(0, 8)).toEqual(['copy home', 'start', 'person watches', 'person stops', 'delorun stop', 'edit the profile', 'start', 'person watches'])
+    expect(events.slice(0, 9)).toEqual(['copy home', 'start', 'person watches', 'person stops', 'delorun stop', 'edit the profile', 'start', 'studio reconnects', 'person watches'])
   })
 
   it('fails when the model has replies left that no turn took', async () => {
@@ -215,6 +223,16 @@ describe('the prompt count', () => {
     const { events, run } = fake({ logged: ['approval "bash: make" in session.jsonl, which the person never saw'] })
     const outcome = await runScenario(counted(0, async () => {}), prepared(events), false, run)
     expect(outcome.failure).toEqual({ step: 'the prompt count', message: 'approval "bash: make" in session.jsonl, which the person never saw' })
+  })
+
+  it('signs the studio client and the person in again after an update, without stopping or starting Delorun', async () => {
+    const { events, run } = fake()
+    const outcome = await runScenario(counted(0, async ({ delorun, whileHostRestarts }) => {
+      expect(await whileHostRestarts(async () => (await delorun(['update', '--yes'])).code)).toBe(0)
+      await expect(whileHostRestarts(async () => { throw new Error('the update failed') })).rejects.toThrow('the update failed')
+    }), prepared(events), false, run)
+    expect(outcome.outcome).toBe('passed')
+    expect(events.slice(0, 10)).toEqual(['copy home', 'start', 'person watches', 'person stops', 'delorun update --yes', 'studio reconnects', 'person watches', 'person stops', 'studio reconnects', 'person watches'])
   })
 
   it('watches the studio again after a restart', async () => {

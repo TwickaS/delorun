@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { LocalChannel } from '../src/fixtures/channel.ts'
 import type { ClosureDirectory } from '../src/fixtures/closure.ts'
 import { inventoryRows } from '../src/studio.ts'
-import { createTrust, TAMPERED_VERSION } from '../src/trust.ts'
+import { createTrust, TAMPERED_VERSION, UNHEALTHY_VERSION, UPDATED_VERSION, type ReleaseMakers } from '../src/trust.ts'
 
 /**
  * A channel that records what it was asked.
@@ -28,17 +28,27 @@ function fakeChannel(events: string[]): LocalChannel {
   }
 }
 
+/**
+ * Release makers that record each release they make.
+ * @param made - the releases made, in order.
+ * @returns the makers.
+ */
+function makers(made: string[]): ReleaseMakers {
+  const maker = (name: string, version: string) => async (): Promise<ClosureDirectory> => {
+    made.push(name)
+    return { directory: `/closures/${name}`, version }
+  }
+  return { tampered: maker('tampered', TAMPERED_VERSION), updated: maker('updated', UPDATED_VERSION), unhealthy: maker('unhealthy', UNHEALTHY_VERSION) }
+}
+
 describe('the trust handle', () => {
   it('signs the tampered release after the installed one, makes it once, and serves the channel naming it', async () => {
     const events: string[] = []
-    let made = 0
-    const trust = createTrust(fakeChannel(events), '/channels/installed', async (): Promise<ClosureDirectory> => {
-      made += 1
-      return { directory: '/closures/tampered', version: TAMPERED_VERSION }
-    })
+    const made: string[] = []
+    const trust = createTrust(fakeChannel(events), '/channels/installed', makers(made))
     expect(await trust.serveTampered()).toBe(TAMPERED_VERSION)
     await trust.serveTampered()
-    expect(made).toBe(1)
+    expect(made).toEqual(['tampered'])
     expect(events).toEqual([
       `publish tampered /closures/tampered@${TAMPERED_VERSION} after /channels/installed`,
       'serve /channels/tampered',
@@ -47,9 +57,25 @@ describe('the trust handle', () => {
     ])
   })
 
+  it('signs the update after the installed release and the unhealthy release after the update, each made once', async () => {
+    const events: string[] = []
+    const made: string[] = []
+    const trust = createTrust(fakeChannel(events), '/channels/installed', makers(made))
+    expect(await trust.serveUpdated()).toBe(UPDATED_VERSION)
+    expect(await trust.serveUnhealthy()).toBe(UNHEALTHY_VERSION)
+    expect(made).toEqual(['updated', 'unhealthy'])
+    expect(events).toEqual([
+      `publish updated /closures/updated@${UPDATED_VERSION} after /channels/installed`,
+      'serve /channels/updated',
+      `publish updated /closures/updated@${UPDATED_VERSION} after /channels/installed`,
+      `publish unhealthy /closures/unhealthy@${UNHEALTHY_VERSION} after /channels/updated`,
+      'serve /channels/unhealthy',
+    ])
+  })
+
   it('switches the log, and resets to an agreeing log and the installed release\'s channel', () => {
     const events: string[] = []
-    const trust = createTrust(fakeChannel(events), '/channels/installed', async () => ({ directory: '/unused', version: TAMPERED_VERSION }))
+    const trust = createTrust(fakeChannel(events), '/channels/installed', makers([]))
     trust.logMode('contradict')
     trust.reset()
     expect(events).toEqual(['log contradict', 'log agree', 'serve /channels/installed'])

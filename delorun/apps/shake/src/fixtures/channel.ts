@@ -1,5 +1,7 @@
 /**
- * The local release channel of one benchmark run: throwaway keys and a root over them, the release tooling's stand-in
+ * The local release channel of one benchmark run: throwaway keys and a root over them, shaped as release root 3 is
+ * (version 3, signed by its own root key alone, so it starts a chain of its own; the ECDSA P-256 log-entry key listed
+ * first and the targets key second, as `key-ceremony.ts draft` lists them), the release tooling's stand-in
  * release log served on loopback (the journey's, which a shake scenario switches to silent or contradicting), one
  * loopback origin that serves whichever channel directory a suite selects, the
  * launcher built for that origin and that log (`build.ts`), and the signing of releases into channel directories with
@@ -7,10 +9,12 @@
  *
  * @module @delorun/shake/fixtures/channel
  */
+import { generateKeyPairSync, type KeyObject } from 'node:crypto'
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { serveJourneyLog, type LogMode } from '@delorun/release/tests/journey/servers'
-import { keyFile, serveChannel, trust, type CleanupScope } from '@delorun/release/tests/local/support'
+import { keyFile, serveChannel, trust, type CleanupScope, type Trust } from '@delorun/release/tests/local/support'
+import { listedEntryKey, rootFile } from '@delorun/release/tests/sign/fixture'
 import { expectSuccess, run } from '../harness/processes.ts'
 import type { ClosureDirectory } from './closure.ts'
 
@@ -45,6 +49,29 @@ export interface LocalChannel {
   logMode(mode: LogMode): void
 }
 
+/** The version of the run's root, the first and only root its launcher ships. */
+export const RUN_ROOT_VERSION = 3
+
+/** The entry key type of the run's ECDSA P-256 log-entry key, as `--log-entry-key` names it. */
+const ECDSA_ENTRY = 'PKIX_ECDSA_P256_SHA_256'
+
+/**
+ * The run's root over throwaway keys, in the shape of release root 3: version {@link RUN_ROOT_VERSION}, signed by its
+ * own root key alone, the ECDSA P-256 log-entry key listed first and the targets key, as the Ed25519ph log-entry key,
+ * second, with the stand-in log and witness.
+ * @param trusted - the keys, the stand-in log and its witness.
+ * @param logEntry - the ECDSA P-256 log-entry key.
+ * @returns the root file's bytes.
+ */
+export function runRoot(trusted: Trust, logEntry: KeyObject): Buffer {
+  return rootFile(trusted.keys, {
+    version: RUN_ROOT_VERSION,
+    log: { origin: trusted.log.origin, vkey: trusted.log.vkey },
+    witnesses: { keys: [{ name: trusted.witness.name, vkey: trusted.witness.vkey }], threshold: 1 },
+    logEntryKeys: [listedEntryKey(ECDSA_ENTRY, logEntry), listedEntryKey('PKIX_ED25519_PH', trusted.keys.targets)],
+  }).bytes
+}
+
 /** Where the harness's own tools are. */
 export interface ChannelTools {
   /** The repository root. */
@@ -76,14 +103,16 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
   const { repository, directory, scope } = tools
   mkdirSync(directory, { recursive: true })
   const trusted = trust()
+  const logEntry = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey
   const log = await serveJourneyLog(trusted)
   scope.onTestFinished(() => log.close())
   let served = join(directory, 'nothing-served')
   const origin = await serveChannel(scope, () => served)
-  const rootPath = join(directory, 'root.json')
-  writeFileSync(rootPath, trusted.root)
+  const rootPath = join(directory, `${String(RUN_ROOT_VERSION)}.root.json`)
+  writeFileSync(rootPath, runRoot(trusted, logEntry))
   const targetsKey = keyFile(directory, 'targets.pem', trusted.keys.targets)
   const timestampKey = keyFile(directory, 'timestamp.pem', trusted.keys.timestamp)
+  const logEntryKey = keyFile(directory, 'log-entry-ecdsa.pem', logEntry)
   const published = new Map<string, Promise<string>>()
   const launcherOut = join(directory, 'launcher')
   await tool(repository, 'delorun/apps/npm-launcher/src/build.ts', ['--root', rootPath, '--out', launcherOut, '--channel-origin', origin, '--log-origin', log.origin, '--package-version', '0.0.1-bench'], 'the launcher build')
@@ -124,7 +153,7 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
     for (const release of releases) {
       await tool(repository, 'delorun/apps/release/src/local-release.ts', [
         '--version', release.version, '--summary', `Benchmark release ${release.version}`, '--out', channel, '--root', rootPath,
-        '--targets-key', targetsKey, '--timestamp-key', timestampKey, '--state', state,
+        '--targets-key', targetsKey, '--timestamp-key', timestampKey, '--log-entry-key', `${ECDSA_ENTRY}=${logEntryKey}`, '--state', state,
         '--log-submit', log.endpoints.submit, '--log-checkpoint', log.endpoints.checkpoint, '--log-tiles', log.endpoints.tiles,
         '--log-poll-seconds', '0', '--closures-from', release.directory, '--allow-builder-paths',
       ], `signing release ${release.version}`)

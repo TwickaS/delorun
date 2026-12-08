@@ -18,6 +18,9 @@
     "@delorun/update": "workspace:*",
     "playwright": "^1.49.0"
   },
+  "devDependencies": {
+    "@delorun/release-formats": "workspace:*"
+  },
   "delorun": {
     "state": "shipped"
   }
