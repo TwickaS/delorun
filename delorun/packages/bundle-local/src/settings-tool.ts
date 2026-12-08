@@ -142,11 +142,13 @@ function readable(schema: unknown, value: unknown): Record<string, unknown> | un
   return JSON.parse(JSON.stringify(redactSecrets(schema as never, value).value ?? {})) as Record<string, unknown>
 }
 
-/** The top-level fields of a value that hold a secret value, which {@link readable} leaves out or changes. */
+/**
+ * The top-level fields of a value that hold a secret value, as the redaction records each secret it removes. Comparing
+ * the redacted copy with the value would not do: the redaction rebuilds objects in the schema's key order, so a field
+ * written in another order would read as holding a secret.
+ */
 function secretFields(schema: unknown, value: Record<string, unknown>): Set<string> {
-  const shown = readable(schema, value) ?? {}
-  const plain = JSON.parse(JSON.stringify(value)) as Record<string, unknown>
-  return new Set(Object.keys(plain).filter(field => JSON.stringify(shown[field]) !== JSON.stringify(plain[field])))
+  return new Set(storedSecrets(schema, value).map(path => path[0] ?? ''))
 }
 
 /** The paths of the secret values a value holds, each from its top-level field down. */

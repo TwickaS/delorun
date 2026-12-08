@@ -130,6 +130,15 @@ describe.skipIf(!hasGit)(`the ${SETTINGS_TOOL} tool`, () => {
     expect(run.patch()).toBe(before)
   })
 
+  it('takes a provider written in another key order than the schema for no secret', async () => {
+    // A real profile writes a provider's keys in any order; the redaction rebuilds them in the schema's.
+    const run = await harness('allowed-once', {}, { apiKeyEnv: 'OPENROUTER_API_KEY', baseURL: 'https://openrouter.ai/api/v1' })
+    const changed = await run.call({ action: 'change', row: 'llm-probe', set: { providers: { openrouter: { apiKeyEnv: 'OPENROUTER_API_KEY', baseURL: 'https://openrouter.ai/api/v1' }, example: { apiKeyEnv: EXAMPLE.apiKeyEnv, baseURL: EXAMPLE.baseURL } } } })
+    expect(changed).toMatchObject({ row: 'llm-probe', changed: [{ field: 'providers' }] })
+    expect(run.asks).toHaveLength(1)
+    expect(run.patch()).toContain('api.example.com')
+  })
+
   it('changes nothing, and saves no version, when the person declines', async () => {
     const run = await harness('rejected')
     const before = run.patch()
