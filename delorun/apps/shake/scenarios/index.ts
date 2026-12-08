@@ -10,6 +10,7 @@ import dshPlugin from './dsh-plugin.ts'
 import installTrust from './install-trust.ts'
 import pluginsSurvive from './plugins-survive.ts'
 import restartKeepsChats from './restart-keeps-chats.ts'
+import settingsByAsking from './settings-by-asking.ts'
 import updatePausesChats from './update-pauses-chats.ts'
 import updateRollsBack from './update-rolls-back.ts'
 
@@ -22,4 +23,5 @@ export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   pluginsSurvive,
   updateRollsBack,
   updatePausesChats,
+  settingsByAsking,
 ])
