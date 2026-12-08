@@ -1,6 +1,6 @@
 /**
  * Folder moves of an import: a home copied from another computer names its project folders by the paths they had
- * there, such as `/home/ubuntu/work`, while they now lie elsewhere, such as `/home/ana/work`. `delorun import-home
+ * there, such as `/home/lee/work`, while they now lie elsewhere, such as `/home/ana/work`. `delorun import-home
  * --folder <old>=<new>` names each move; the import then files the workspaces and chats under the new paths. A chat's
  * folder is part of its log, in the header that upstream's JSONL backend writes first, and the backend keeps each chat
  * under a project directory named after that folder ({@link projectKey}), so a moved chat lands with its header
