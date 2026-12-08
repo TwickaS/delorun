@@ -461,6 +461,7 @@ export class ToolExecutionPipeline {
       ...ask.reason !== undefined ? { reason: ask.reason } : {},
       ...ask.displayReason !== undefined ? { displayReason: ask.displayReason } : {},
       ...ask.grants !== undefined ? { grants: ask.grants } : {},
+      ...ask.lasting === true ? { lasting: true } : {},
       signal: exec.signal,
     })
     switch (outcome) {

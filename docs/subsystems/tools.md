@@ -547,14 +547,16 @@ Each interception waterfall returns a typed **Decision** (the idiom shared with 
  * the canonical cancellation result without presenting a policy denial; `ask`
  * runs only after an approval service returns `allowed-once` and otherwise
  * denies; its `reason` is the audited approval reason, its optional
- * `displayReason` is the localized prompt text, and its optional `grants` is the approval request's marker of what
- * allowing the call grants. Input rewriting is excluded because arguments are already logged and presented.
+ * `displayReason` is the localized prompt text, its optional `grants` is the approval request's marker of what
+ * allowing the call grants, and `lasting` marks a call that makes a lasting change only the person may make, which the
+ * `never` approval policy does not answer for them. Input rewriting is excluded because arguments are already logged
+ * and presented.
  */
 type PreToolDecision =
   | { kind: 'allow' }
   | { kind: 'deny'; reason: string; info?: ToolErrorInfo }
   | { kind: 'cancel' }
-  | { kind: 'ask'; reason?: string; displayReason?: { readonly en: string; readonly [locale: string]: string }; grants?: ApprovalGrant }
+  | { kind: 'ask'; reason?: string; displayReason?: { readonly en: string; readonly [locale: string]: string }; grants?: ApprovalGrant; lasting?: boolean }
 ```
 
 ```ts type-equiv

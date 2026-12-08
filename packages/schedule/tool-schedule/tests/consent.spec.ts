@@ -306,6 +306,19 @@ describe('Schedule consent as the gate', () => {
     expect(await call(test, 'schedule_view', { id: created.id })).toMatchObject({ id: created.id, title: TASK.title })
   })
 
+  it('schedule-ask-lasting: marks the consent\'s ask lasting, so full access asks the person instead of refusing', async () => {
+    const test = await setup({ consent: { nameEffect: () => NAMED, reviewDelivery: () => ({ kind: 'allow' }) } })
+    const request = approving(test)
+    await call(test, 'schedule_create', TASK)
+    expect(request.mock.calls.at(0)?.at(0)).toMatchObject({ toolName: 'schedule_create', lasting: true })
+    // Beside another policy's ask the consent takes part too, and the ask is lasting.
+    const other = await setup({ consent: { nameEffect: () => NAMED, reviewDelivery: () => ({ kind: 'allow' }) } })
+    const asked = approving(other)
+    askPolicy(other)
+    await call(other, 'schedule_create', TASK)
+    expect(asked.mock.calls.at(0)?.at(0)).toMatchObject({ reason: `${ASK_REASON} ${NAMED}`, lasting: true })
+  })
+
   it('asks with its own sentence while the consent names no effect, and still creates the task', async () => {
     const test = await setup({ consent: { nameEffect: () => undefined, reviewDelivery: () => ({ kind: 'allow' }) } })
     const request = approving(test)
@@ -313,6 +326,14 @@ describe('Schedule consent as the gate', () => {
     expect(request.mock.calls.at(0)?.at(0)).toMatchObject({ toolName: 'schedule_create' })
     expect(request.mock.calls.at(0)?.at(0)?.reason).toBeTruthy()
     expect(await call(test, 'schedule_view', { id: created.id })).toMatchObject({ id: created.id })
+  })
+
+  it('leaves a policy ask the consent takes no part in unmarked', async () => {
+    const test = await setup()
+    const request = approving(test)
+    askPolicy(test)
+    await call(test, 'schedule_create', TASK)
+    expect(request.mock.calls.at(0)?.at(0)).not.toHaveProperty('lasting')
   })
 
   it('leaves schedule_create unasked without a consent service, as upstream runs it', async () => {

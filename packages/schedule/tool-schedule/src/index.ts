@@ -571,7 +571,9 @@ function registerScheduleTools(ctx: Context): void {
   // resolved becomes the consent's ask, because a mount with no producer of asks would leave
   // every management call unasked; an ask that already exists gains the consent's naming, so the
   // person sees the recurrence, the chat and the preset the call would start delivering to. The
-  // record of that ask is what lets the tool tell the service the person approved *this* edit.
+  // record of that ask is what lets the tool tell the service the person approved *this* edit. A
+  // task that keeps delivering is a lasting change, so the consent's ask is marked `lasting`: the
+  // `never` policy (full access) asks the person instead of refusing it for them.
   ctx.on('tools/pre-execute', async (exec, next) => {
     const gate = await next()
     if ((gate.kind !== 'allow' && gate.kind !== 'ask')
@@ -591,12 +593,12 @@ function registerScheduleTools(ctx: Context): void {
       // Another composed policy asked without the consent's text, so the consent took no part in it.
       if (stated.length === 0) return gate
       consentAsks.set(exec, effect)
-      return { ...gate, reason: gate.reason === undefined ? stated.join(' ') : `${gate.reason} ${stated.join(' ')}` }
+      return { ...gate, reason: gate.reason === undefined ? stated.join(' ') : `${gate.reason} ${stated.join(' ')}`, lasting: true }
     }
     // An edit of a task the consent refused is approved again only by an answer to this ask, so the
     // service learns about it the same way it learns about every other consent ask.
     consentAsks.set(exec, effect)
-    return { kind: 'ask', reason: stated.length === 0 ? UNNAMED_CONSENT_ASK : stated.join(' ') }
+    return { kind: 'ask', reason: stated.length === 0 ? UNNAMED_CONSENT_ASK : stated.join(' '), lasting: true }
   })
 
   // Plugin configuration is fixed for the life of the Host service, so the description is read once.
