@@ -1957,13 +1957,13 @@
       "path": "packages/core/tools/src/pipeline.ts",
       "class": "security",
       "reason": "Passes an `ask` decision's `grants` marker onto the approval request it raises; without a marker, behaviour is upstream's. Lead verdict (2026-11-11): kept; copies `grants` onto the approval request without changing any outcome, with tests for set and unset.",
-      "sha256": "2ce56cc41da55d2c730644b6a3889729fe3e93e3a2395d924fde0a4c3363fe28"
+      "sha256": "6208d1e590f69699a875e7cff2e8caa742dbe5c2176caa072299492d102ddf0f"
     },
     {
       "path": "packages/interaction/user-approval/src/index.ts",
       "class": "security",
       "reason": "Exports the `ApprovalGrant` marker type, so Delorun plugins can mark prompts that only the home's own computer may grant. Lead verdict (2026-11-11): kept; the approval audit events list their fields explicitly, so the `grants` marker is never stored, and no outcome changes. Exports the `ApprovalEscalation` type of `escalatesTo`. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event. Adds `ApprovalRequest.lasting`: a change only the person may make. The `never` policy does not answer such an ask; it is dispatched to the answerers as under `ask` and fails closed as `unavailable` with none. Unmarked asks under `never` are still rejected before any answerer runs (0.5 problem 3; PLAN.md 3.6). The model-facing `never` sentence names that exception.",
-      "sha256": "1ead9378a8a9f241c9449ffc9f9b796ac36ec4319a54598a6925525c897ba7cd"
+      "sha256": "300abcc32c0f32d03ad8258aff7cadecd5e823f9d2f8ce0c0c2b0feaa56bfe16"
     },
     {
       "path": "packages/fs/fs-local/src/fsio.ts",

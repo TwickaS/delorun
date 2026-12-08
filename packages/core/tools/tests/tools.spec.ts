@@ -883,7 +883,7 @@ describe('ToolRuntime', () => {
       return { session } as unknown as Agent
     }
 
-    async function approvalSetup() {
+    async function approvalSetup(policy?: 'ask' | 'never') {
       const ctx = new Context()
       await ctx.plugin(LlmRuntime)
       await ctx.plugin(SessionStore)
@@ -893,7 +893,7 @@ describe('ToolRuntime', () => {
       await ctx.plugin(NativeToolExecutor)
       await ctx.plugin(AgentRegistry)
       await ctx.plugin(AgentLoop, { agents: [] })
-      await ctx.plugin(ApprovalService)
+      await ctx.plugin(ApprovalService, policy === undefined ? {} : { policy })
       ctx.tools.register(echoTool)
       return ctx
     }
@@ -920,6 +920,31 @@ describe('ToolRuntime', () => {
         agent, toolName: 'echo', callId: 'c1', reason: 'hook wants a human', displayReason: { en: 'Allow it?', zh: '允许吗？' }, grants: 'workspace-management',
       })
       expect(seen[0]?.signal).toBe(controller.signal)
+    })
+
+    it('never-rejection-text: says nobody was asked when the never policy rejects unasked', async () => {
+      const ctx = await approvalSetup('never')
+      const seen: ApprovalRequest[] = []
+      ctx.on('approval/request', (req) => {
+        seen.push(req)
+        return Promise.resolve<ApprovalOutcome>('allowed-once')
+      })
+      ctx.on('tools/pre-execute', async (_exec, _next): Promise<PreToolDecision> => ({ kind: 'ask' }))
+
+      const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: ToolCallId('c1'), name: 'echo', arguments: {}, agent: fakeAgent() })
+      expect(seen).toEqual([])
+      expect(result.isError).toBe(true)
+      expect(result.content[0]).toMatchObject({ text: 'Error: tool "echo" requires approval, and approval prompts are disabled in this session, so it was rejected automatically without asking anyone' })
+      expect(result.error?.info).toEqual({ name: 'ApprovalError', code: 'APPROVAL_REJECTED' })
+    })
+
+    it('says the user rejected a lasting ask the person declined under never', async () => {
+      const ctx = await approvalSetup('never')
+      ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('rejected'))
+      ctx.on('tools/pre-execute', async (_exec, _next): Promise<PreToolDecision> => ({ kind: 'ask', lasting: true }))
+
+      const result = await executeToolFixture(ctx, { signal: testToolSignal, callId: ToolCallId('c1'), name: 'echo', arguments: {}, agent: fakeAgent() })
+      expect(result.content[0]).toMatchObject({ text: 'Error: the user rejected tool "echo"' })
     })
 
     it('denies with the user-rejection reason on rejected', async () => {
