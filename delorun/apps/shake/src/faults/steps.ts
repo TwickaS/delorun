@@ -6,7 +6,8 @@
  * - install: `pnpm install --frozen-lockfile --prefer-offline`, when a patch changed a manifest or the lockfile;
  * - checks: `run-checks --changed --base <base> --tier <lane|merge>` inside the runner's share of the queue (eight slots
  *   and the disk unless `--check-slots` names another count), leaving out the gates that judge the fault's commit rather
- *   than its code (sign-off, commit standard, changelog, the security digests) and shake, which the sets run;
+ *   than its code (sign-off, commit standard, changelog, the security digests) and shake, which the sets run; or with
+ *   `--only` the checks that failed, to confirm their catch;
  * - build: `run-checks --tier merge --only build:artifacts,build:delorun` in the same share, the builds the shake check
  *   needs, when the catalogue offers them;
  * - shake: `pnpm run shake -- --set <selection> --report <file>` (four slots, the disk, 6 GiB), as the scenarios'
@@ -108,11 +109,11 @@ export function commandSteps(config: CommandStepsConfig): FaultSteps {
     async install(worktree) {
       return outcome(await exec(worktree, tsx, queued(2, ['--disk'], ['pnpm', 'install', '--frozen-lockfile', '--prefer-offline']), 30 * MINUTE), 'pnpm install')
     },
-    async checks(worktree, base) {
+    async checks(worktree, base, only) {
       const report = join(worktree, CHECKS_REPORT)
       rmSync(report, { force: true })
       const finished = await exec(worktree, tsx, queued(config.checkSlots, CHECK_SHARE, [
-        join(worktree, 'node_modules', '.bin', 'tsx'), 'delorun/apps/tools/src/run-checks.ts', '--changed', '--base', base, '--tier', config.checksTier, '--skip', SKIPPED_CHECKS.join(','),
+        join(worktree, 'node_modules', '.bin', 'tsx'), 'delorun/apps/tools/src/run-checks.ts', '--changed', '--base', base, '--tier', config.checksTier, ...only === undefined ? ['--skip', SKIPPED_CHECKS.join(',')] : ['--only', only.join(',')],
       ]), (config.checksTier === 'merge' ? 240 : 90) * MINUTE, /^delorun checks: |^\s+✗ /u)
       if (!existsSync(report)) throw new Error(`run-checks wrote no report (${String(finished.code)}):\n${outputTail(finished, 20)}`)
       return checksFromReport(JSON.parse(readFileSync(report, 'utf8')), config.checksTier, finished.code)

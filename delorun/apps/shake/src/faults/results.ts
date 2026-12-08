@@ -20,7 +20,15 @@ export interface CheckFailure {
   readonly check: string
   /** The runner's reason, such as the first failure. */
   readonly reason: string | null
+  /**
+   * The end of the runner's excerpt of the check's first failure, at most {@link FAILURE_EXCERPT_CHARS} characters, so
+   * a catch can be told from a failure the base already has once the worktree has moved on.
+   */
+  readonly excerpt: string | null
 }
+
+/** The most of a failed check's excerpt a result line keeps. */
+export const FAILURE_EXCERPT_CHARS = 1500
 
 /** What the check runner said about a fault's commit. */
 export interface ChecksResult {
@@ -31,6 +39,11 @@ export interface ChecksResult {
   readonly failed: readonly CheckFailure[]
   /** Checks the host declined to run, such as a typecheck that needs more memory than the run was given. */
   readonly declined: readonly string[]
+  /**
+   * Under the first catch, whether the failed checks failed again when they ran once more on their own; absent when
+   * they did not run again.
+   */
+  readonly confirmed?: boolean
 }
 
 /** A scenario that failed in a set. */
@@ -73,6 +86,11 @@ export interface FaultLine {
   readonly rejected?: { readonly at: RejectedAt, readonly detail: string }
   readonly checks?: ChecksResult
   readonly sets: readonly SetRun[]
+  /**
+   * The round stopped at the first confirmed catch: the checks caught the fault, so neither the build nor any set ran.
+   * Absent when the later layers ran.
+   */
+  readonly stoppedAtChecks?: true
 }
 
 /** One run of the unplanted base. */
@@ -158,7 +176,10 @@ export function checksFromReport(json: unknown, tier: ChecksResult['tier'], code
     const check = 'check' in entry && typeof entry.check === 'string' ? entry.check : undefined
     const status = 'status' in entry ? entry.status : undefined
     if (check === undefined) continue
-    if (status === 'failed') failed.push({ check, reason: 'reason' in entry && typeof entry.reason === 'string' ? entry.reason : null })
+    if (status === 'failed') {
+      const excerpt = 'firstFailure' in entry && typeof entry.firstFailure === 'string' ? entry.firstFailure.slice(-FAILURE_EXCERPT_CHARS) : null
+      failed.push({ check, reason: 'reason' in entry && typeof entry.reason === 'string' ? entry.reason : null, excerpt })
+    }
     if (status === 'declined') declined.push(check)
   }
   return { tier, code, failed, declined }
@@ -196,8 +217,10 @@ export interface FaultSummary {
   readonly rejected: number
   /** Faults that a confirmed `pr` failure caught. */
   readonly caughtByPr: number
-  /** Faults `pr` missed and a check caught. */
+  /** Faults `pr` ran on and missed, and a check caught. */
   readonly caughtByChecks: number
+  /** Faults a confirmed check caught first, so `pr` did not run on them (the first catch). */
+  readonly caughtByChecksFirst: number
   /** Faults neither caught. */
   readonly landed: number
   /** Landed faults a confirmed `nightly` failure caught. */
@@ -231,6 +254,7 @@ export function summarise(lines: readonly ResultLine[]): FaultSummary {
   let rejected = 0
   let caughtByPr = 0
   let caughtByChecks = 0
+  let caughtByChecksFirst = 0
   let landedCaughtByNightly = 0
   let undecided = 0
   const landedIds: string[] = []
@@ -239,14 +263,17 @@ export function summarise(lines: readonly ResultLine[]): FaultSummary {
     if (line.checks !== undefined) tiers.add(line.checks.tier)
     if (line.rejected !== undefined) rejected++
     else if (caughtBySet(line, 'pr')) caughtByPr++
-    else if ((line.checks?.failed.length ?? 0) > 0) caughtByChecks++
+    else if (line.stoppedAtChecks === true) {
+      if (line.checks?.confirmed === false) undecided++
+      else caughtByChecksFirst++
+    } else if ((line.checks?.failed.length ?? 0) > 0) caughtByChecks++
     else if (line.sets.some(run => run.status === 'error' || run.status === 'interrupted' || (run.status === 'caught' && run.confirmed === false))) undecided++
     else {
       landedIds.push(line.id)
       if (caughtBySet(line, 'nightly')) landedCaughtByNightly++
     }
   }
-  return { faults: latest.size, rejected, caughtByPr, caughtByChecks, landed: landedIds.length, landedCaughtByNightly, undecided, checkTiers: [...tiers].sort(), landedIds }
+  return { faults: latest.size, rejected, caughtByPr, caughtByChecks, caughtByChecksFirst, landed: landedIds.length, landedCaughtByNightly, undecided, checkTiers: [...tiers].sort(), landedIds }
 }
 
 /**
@@ -260,6 +287,7 @@ export function summaryText(summary: FaultSummary): string[] {
     `faults: ${String(summary.faults)} (${String(summary.rejected)} rejected, ${String(summary.undecided)} undecided)`,
     `caught by pr: ${String(summary.caughtByPr)}`,
     `caught by the ${tiers} tier's checks, not by pr: ${String(summary.caughtByChecks)}`,
+    `caught first by the ${tiers} tier's checks, pr not run: ${String(summary.caughtByChecksFirst)}`,
     `landed: ${String(summary.landed)}${summary.landed === 0 ? '' : ` (${summary.landedIds.join(', ')}); nightly caught ${String(summary.landedCaughtByNightly)} of them`}`,
   ]
 }

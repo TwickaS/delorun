@@ -20,14 +20,15 @@ Installing from a signed channel folder (`--channel`, `--launcher`) comes with #
 
 `pnpm run shake -- faults <dir> --base <commit>` tests the shake test itself with faults planted in the product's source, one at a time ([PLAN.md](../../../PLAN.md) §7). It adds one throwaway worktree of the base and prepares it with `setup-worktree.ts`. For each patch in the folder, in name order, it resets the worktree to the base and applies the patch. It commits the patch with the hooks; the commit names the faults' author from `--model`.
 
-The run-checks lane tier then runs over the commit, without the gates that judge the commit rather than its code; `--checks merge` runs the merge tier instead. The runner builds what the shake check needs and runs the `pr` set, then `nightly`'s other scenarios only when `pr` missed the fault. A set that caught it runs its failed scenarios once more to confirm the catch.
+The run-checks lane tier then runs over the commit, without the gates that judge the commit rather than its code; `--checks merge` runs the merge tier instead. The runner builds what the shake check needs and runs the `pr` set, then `nightly`'s other scenarios only when `pr` missed the fault. A set that caught it runs its failed scenarios once more to confirm the catch. The layers run cheapest first and the round stops at the first confirmed catch: when the checks catch a fault and catch it again running on their own, neither the build nor a set runs for it.
 
 A patch that does not apply, or that a commit hook changes, is recorded as `rejected`, and so is one that a typecheck, lint or the build catches, since that proves nothing about the shake test. One JSON line per fault goes to `--out`, which defaults to `.cache/delorun-shake/faults/<base>.jsonl`.
 
 - `--baseline <n>` runs the unplanted base `n` times instead.
+- `--every-layer` runs the build and the sets after the checks caught a fault as well.
 - `--check-slots <n>` is the queue share the checks and the build hold, eight slots when left out, so a round leaves room for other runs.
 - `--resume` leaves out the faults the file already holds, so an interrupted round goes on where it stopped.
-- `--summary <file>` prints the round's three numbers: caught by `pr`, caught by the checks and not by `pr`, and landed, with the `nightly` catches of landed faults beside.
+- `--summary <file>` prints the round's three numbers: caught by `pr`, caught by the checks and not by `pr` (with those `pr` did not run on under the first catch beside), and landed, with the `nightly` catches of landed faults beside.
 
 The heavy steps go through the machine's queue, and SIGINT or SIGTERM stops the step in flight and removes the worktree.
 

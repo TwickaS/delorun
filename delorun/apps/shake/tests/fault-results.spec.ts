@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checksFromReport, FAULT_SCHEMA, offeredChecks, parseScenarioList, rejectionOf, remainingScenarios, setRunFromReport, summarise, summaryText, type ChecksResult, type FaultLine, type SetRun } from '../src/faults/results.ts'
+import { checksFromReport, FAILURE_EXCERPT_CHARS, FAULT_SCHEMA, offeredChecks, parseScenarioList, rejectionOf, remainingScenarios, setRunFromReport, summarise, summaryText, type ChecksResult, type FaultLine, type SetRun } from '../src/faults/results.ts'
 import { REPORT_SCHEMA, type ScenarioOutcome, type ShakeReport } from '../src/report.ts'
 
 function scenario(id: string, failure?: { step: string, message: string }): ScenarioOutcome {
@@ -16,7 +16,7 @@ function fault(id: string, extra: Partial<FaultLine>): FaultLine {
 
 const caught = (set: string, confirmed = true): SetRun => ({ set, selection: [set], status: 'caught', failures: [{ scenario: 'a', step: 's', message: 'm' }], milliseconds: 1, confirmed })
 const missed = (set: string): SetRun => ({ set, selection: [set], status: 'missed', failures: [], milliseconds: 1 })
-const lane = (failed: string[] = []): ChecksResult => ({ tier: 'lane', code: failed.length === 0 ? 0 : 1, failed: failed.map(check => ({ check, reason: null })), declined: [] })
+const lane = (failed: string[] = []): ChecksResult => ({ tier: 'lane', code: failed.length === 0 ? 0 : 1, failed: failed.map(check => ({ check, reason: null, excerpt: null })), declined: [] })
 
 describe('the planted-fault results', () => {
   it('reads the scenarios and their sets from shake --list', () => {
@@ -37,13 +37,13 @@ describe('the planted-fault results', () => {
   it('reads the failed and declined checks from the check runner\'s report, and refuses a fault a typecheck, lint or build caught', () => {
     const checks = checksFromReport({ checks: [
       { check: 'gates:licence', status: 'passed', reason: null },
-      { check: 'tests:fork', status: 'failed', reason: '1 failed' },
+      { check: 'tests:fork', status: 'failed', reason: '1 failed', firstFailure: `${'x'.repeat(FAILURE_EXCERPT_CHARS)}FAIL restart-route.spec.ts` },
       { check: 'typecheck:upstream', status: 'declined', reason: 'memory' },
     ] }, 'lane', 1)
-    expect(checks).toEqual({ tier: 'lane', code: 1, failed: [{ check: 'tests:fork', reason: '1 failed' }], declined: ['typecheck:upstream'] })
+    expect(checks).toEqual({ tier: 'lane', code: 1, failed: [{ check: 'tests:fork', reason: '1 failed', excerpt: `${'x'.repeat(FAILURE_EXCERPT_CHARS - 26)}FAIL restart-route.spec.ts` }], declined: ['typecheck:upstream'] })
     expect(rejectionOf(checks)).toBeUndefined()
-    expect(rejectionOf({ ...checks, failed: [...checks.failed, { check: 'typecheck:delorun:shake', reason: null }, { check: 'lint', reason: null }] })).toEqual({ at: 'typecheck', detail: 'typecheck:delorun:shake' })
-    expect(rejectionOf({ ...checks, failed: [{ check: 'build:artifacts', reason: null }] })).toEqual({ at: 'build', detail: 'build:artifacts' })
+    expect(rejectionOf({ ...checks, failed: [...checks.failed, { check: 'typecheck:delorun:shake', reason: null, excerpt: null }, { check: 'lint', reason: null, excerpt: null }] })).toEqual({ at: 'typecheck', detail: 'typecheck:delorun:shake' })
+    expect(rejectionOf({ ...checks, failed: [{ check: 'build:artifacts', reason: null, excerpt: null }] })).toEqual({ at: 'build', detail: 'build:artifacts' })
     expect(() => checksFromReport({}, 'lane', 0)).toThrow(/no checks/u)
   })
 
@@ -73,11 +73,12 @@ describe('the planted-fault results', () => {
       // A fault run again (--resume after a fix to the runner) counts once, by its last line.
       fault('f4', { checks: lane(), sets: [caught('pr')] }),
     ])
-    expect(summary).toEqual({ faults: 7, rejected: 1, caughtByPr: 2, caughtByChecks: 1, landed: 1, landedCaughtByNightly: 1, undecided: 2, checkTiers: ['lane'], landedIds: ['f3'] })
+    expect(summary).toEqual({ faults: 7, rejected: 1, caughtByPr: 2, caughtByChecks: 1, caughtByChecksFirst: 0, landed: 1, landedCaughtByNightly: 1, undecided: 2, checkTiers: ['lane'], landedIds: ['f3'] })
     expect(summaryText(summary)).toEqual([
       'faults: 7 (1 rejected, 2 undecided)',
       'caught by pr: 2',
       'caught by the lane tier\'s checks, not by pr: 1',
+      'caught first by the lane tier\'s checks, pr not run: 0',
       'landed: 1 (f3); nightly caught 1 of them',
     ])
   })
