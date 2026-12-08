@@ -280,6 +280,8 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
       studio: {
         chat: async message => { live(); return studio.studio.chat(message) },
         send: async (sessionId, message) => { live(); return studio.studio.send(sessionId, message) },
+        begin: async message => { live(); return studio.studio.begin(message) },
+        prompt: async (sessionId, message) => { live(); return studio.studio.prompt(sessionId, message) },
         chats: async () => { live(); return studio.studio.chats() },
         history: async sessionId => { live(); return studio.studio.history(sessionId) },
         rows: async () => { live(); return studio.studio.rows() },

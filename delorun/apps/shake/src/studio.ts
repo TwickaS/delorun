@@ -29,6 +29,19 @@ export interface ShakeStudio {
    */
   send(sessionId: string, message: string): Promise<void>
   /**
+   * Create a chat and send its first message without waiting for the turn's end, for a scenario that acts while the
+   * turn runs.
+   * @param message - the message.
+   * @returns the chat's id.
+   */
+  begin(message: string): Promise<string>
+  /**
+   * Send a message to a chat without waiting for the turn's end.
+   * @param sessionId - the chat.
+   * @param message - the message.
+   */
+  prompt(sessionId: string, message: string): Promise<void>
+  /**
    * The chats the studio lists.
    * @returns their ids.
    */
@@ -130,6 +143,16 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
       return sessionId
     },
     send: turn,
+    async begin(message) {
+      const sessionId = sessionIdOf(await client.call('session/create', { cwd }))
+      await client.follow(sessionId)
+      await client.prompt(sessionId, message)
+      return sessionId
+    },
+    async prompt(sessionId, message) {
+      await client.follow(sessionId)
+      await client.prompt(sessionId, message)
+    },
     async chats() {
       return listedChats(await client.call('session/list', {}, '_request'))
     },

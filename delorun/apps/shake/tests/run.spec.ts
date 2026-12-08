@@ -69,7 +69,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
     },
     link: async () => 'http://127.0.0.1:2/?token=u',
     connect: async () => ({
-      studio: { chat: async () => 's1', send: async () => {}, chats: async () => ['s1'], history: async () => '', rows: async () => [] },
+      studio: { chat: async () => 's1', send: async () => {}, begin: async () => 's1', prompt: async () => {}, chats: async () => ['s1'], history: async () => '', rows: async () => [] },
       reconnect: async () => { events.push('studio reconnects') },
       close: () => { events.push('close studio') },
     }),
