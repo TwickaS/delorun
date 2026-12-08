@@ -498,7 +498,7 @@ describe('a launcher built for the nightly root and origin', () => {
     const plan = channelPlan({ channelOrigin: origin, logOrigin: made.logOrigin })
     const rootBytes = readFileSync(made.root)
 
-    // A production launcher's rule, given every advantage: the nightly root stands in for the pinned preview root.
+    // A production launcher's rule, given every advantage: the nightly root stands in for the pinned release root.
     const productionHome = join(made.directory, 'production-home')
     mkdirSync(productionHome)
     const production = new LauncherChannel({
@@ -507,14 +507,14 @@ describe('a launcher built for the nightly root and origin', () => {
       roots: [rootBytes],
       channel: 'stable',
       productionRoot: true,
-      previewRoots: [createHash('sha256').update(rootBytes).digest('hex')],
+      pinnedRoots: [createHash('sha256').update(rootBytes).digest('hex')],
       log: () => tilesTransport({ fetch: globalThis.fetch.bind(globalThis), checkpoint: `${made.logOrigin}/checkpoint`, tiles: made.logOrigin }),
       source: plan.source,
       downloader: new Downloader({ hosts: plan.rule }),
     })
     const refusal: unknown = await production.resolve().then(() => undefined, (error: unknown) => error)
     expect(isInstallError(refusal, 'INSTALL_VERIFY_FAILED'), String(refusal)).toBe(true)
-    expect(String(refusal)).toContain('the production channel installs such a release only while it is a 0.x release')
+    expect(String(refusal)).toContain('the production channel installs such a release only while it is a 0.x or 1.x release, not a nightly')
     expect(existsSync(join(productionHome, 'runtimes'))).toBe(false)
 
     // A launcher that trusts another root, built for the same origin, verifies nothing the nightly key signed.

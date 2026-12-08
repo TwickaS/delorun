@@ -10,7 +10,7 @@ English | [中文](trust.zh.md)
 
 This page helps you decide what you are comfortable with. It says, party by party, what each one can see and do when you use Delorun, and how to check it yourself. You need nothing first, but it reads best after [Install and first run](../get-started/install.md).
 
-Delorun is a preview. Its releases are signed with preview keys, and no outside security review has happened; the sections on [signing](#how-releases-are-signed-in-the-preview) and [review](#outside-security-review) say what that means. Delorun runs on your computer, as you. Nobody else runs it for you, and the Delorun project, which publishes it, has no way into your [studio](../../reference/glossary.md#studio). Delorun has no telemetry: it sends nothing about you. Two small checks that keep your installation honest talk to the internet by default. Everything else leaves your computer only when you turn it on.
+Delorun is a preview. Its releases are built and signed on one server with no independent rebuild, and no outside security review has happened; the sections on [signing](#how-releases-are-signed-in-the-preview) and [review](#outside-security-review) say what that means. Delorun runs on your computer, as you. Nobody else runs it for you, and the Delorun project, which publishes it, has no way into your [studio](../../reference/glossary.md#studio). Delorun has no telemetry: it sends nothing about you. Two small checks that keep your installation honest talk to the internet by default. Everything else leaves your computer only when you turn it on.
 
 ## Contents
 
@@ -55,17 +55,19 @@ What you still trust:
 
 ## How releases are signed in the preview
 
-Every release is signed, and `delorun update` and `delorun verify` check the signature before anything runs. The signing keys are preview keys: they were made on the computer where the maintainer works with agents, not on a machine kept offline for the purpose, and nobody else has witnessed or backed them up. That computer is also where agents run. So anyone, or any agent, who gains access to it could sign a release that your installation accepts. The public release log still records every release, so a release signed that way would be visible to everyone who checks it, but nothing stops it from being signed.
+Every release is signed, and `delorun update` and `delorun verify` check the signature before anything runs. From `0.5.0`, releases are signed under release root 3. Its root key was made by the maintainer on a computer kept offline and stays there; it signs only root files, so only it can add, replace or revoke a signing key. The keys that sign each release (the targets, timestamp, catalogue and log-entry keys) were made on the maintainer's build server by an account of their own, and the maintainer signs each release there. Agents work on that server too, under another account, which cannot read that account's files. Anyone who gains control of the server itself, or of the signing account, could still sign a release that your installation accepts. The public release log records every release, so a release signed that way would be visible to everyone who checks it, but nothing stops it from being signed.
 
-Until `1.0.0`, the maintainer also builds each release on that same computer. No second builder rebuilds it to check that the published files match the source, so the release is built and signed on one machine and no independent rebuild backs it. Your installation accepts such a release while it is a 0.x release signed under the preview root in the table below. Your installation refuses a release built this way when it is a `1.0.0` release or is signed under a later root.
+The maintainer also builds each release on that server. No second builder rebuilds it to check that the published files match the source, so the release is built and signed on one machine and no independent rebuild backs it. Your installation accepts such a release while it is a 0.x or 1.x release signed under release root 3 or a later root that root 3's root key signed. It refuses such a release when it is a 2.x release or is signed under a root that does not descend from root 3.
 
-This is the main limit of the preview, and it is why the README calls Delorun a preview. A signature tells you a release came from whoever holds the preview keys, and the release log tells you that everyone got the same release. Neither is the protection that offline keys give. The maintainer publishes every release by hand with a second factor, so that no long-lived publishing credential sits where agents can use it.
+This is the main limit of the preview, and it is why the README calls Delorun a preview. A signature tells you a release came from whoever holds the signing keys, and the release log tells you that everyone got the same release. The maintainer publishes every release by hand with a second factor, so that no long-lived publishing credential sits where agents can use it.
 
-The release root that these releases are signed under:
+The release root that these releases are signed under has its values published here once the maintainer has made it.
+
+The 0.1.0 previews were signed under preview root 2, with keys made on the computer where the maintainer worked with agents. That root is retired: an installation from `0.5.0` on trusts nothing it signed, and a preview installation does not update to `0.5.0`. Install `0.5.0` fresh instead. Preview root 2's values, to check a preview release you still have:
 
 | | Value |
 | --- | --- |
-| Release root 2, SHA-256 of `2.root.json` | `9a8bc63834317c6c99901ec501325de9b2bf524b116b919b4b8443766d79ed03` |
+| Preview root 2, SHA-256 of `2.root.json` | `9a8bc63834317c6c99901ec501325de9b2bf524b116b919b4b8443766d79ed03` |
 | Log-entry key (ECDSA P-256), SHA-256 of its DER public key | `27932e520626819cb536992fa705d9f7a53749a5b6cbae437f6fcbae77ad6eba` |
 | Root key id | `d8cb882168a05fe18b7139ad904de8634bcac2e8b3bebad3776b7efb008be734` |
 | Targets key id | `cd269895db6714d341b1fe23e6d290e42e141da44789d754f3729543fdc9d769` |

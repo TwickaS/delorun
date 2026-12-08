@@ -269,7 +269,7 @@ CLI 运行时的每次启动时，npm 启动器用它携带的最新根（或者
 - 草稿的 `install.sh` 或 `install.ps1` 不是零长度的占位文件，因为重建比较尚未覆盖安装脚本；
 - 某个 `npm` 条目的打包 tarball（发布目录中的 `<name>-<version>.tgz`）缺失，或其 `sha512-` integrity，或其 `package/package.json` 中的名称与版本，与该条目不同。
 
-`local-release.ts` 为它自己的通道目录构建并签署一个发布，不做重建，也不做安全公告检查。它的 manifest 把构建者命名为 `local release (no independent rebuild)`；它拒绝 SHA-256 或某个根、targets 或时间戳密钥 id 被 `delorun/release/production-keys.json` 列出的根文件；而从生产发布获取的启动器会拒绝把该构建者命名为构建者的 manifest，除非以下各项全部成立（L196）：该发布是 0.x 发布；启动器从其随附根走出的根链持有预览根，即启动器按其确切字节的 SHA-256 固定的根文件（`delorun/apps/install/src/local-builder.ts` 中的 `PREVIEW_ROOT_SHA256`，[信任页面](../guide/safety-and-updates/trust.zh.md#how-releases-are-signed-in-the-preview)公布了它；随着添加日志条目密钥的根轮换，它从 `1.root.json` 移到 `2.root.json`）；并且验证该发布的根（链中最新的那个）恰好持有预览根的活动 targets 密钥。预览根之后的每个根都在其前任的根阈值与自身阈值之下通过验证，因此像撤销某个日志条目密钥这样的较晚根无需更新启动器即可保持该允许。在 `1.0.0` 之前签名仪式被推迟，因此维护者在维护者的电脑上构建并签署 0.x 发布，没有独立重建；`1.0.0` 发布（包括它的预发布）、没有预览根文件的链，以及持有另一个活动 targets 密钥的根都会被拒绝，因此该允许随仪式的根结束。本约定的其他每项检查都原样适用于这样的发布。
+`local-release.ts` 为它自己的通道目录构建并签署一个发布，不做重建，也不做安全公告检查。它的 manifest 把构建者命名为 `local release (no independent rebuild)`；它拒绝 SHA-256 或某个根、targets 或时间戳密钥 id 被 `delorun/release/production-keys.json` 列出的根文件；而从生产发布获取的启动器会拒绝把该构建者命名为构建者的 manifest，除非以下各项全部成立（A760）：该发布是 0.x 或 1.x 发布且不是每夜版；并且启动器从其随附根走出的根链持有发布根，即根 3，也就是启动器按其确切字节的 SHA-256 固定的根文件（`@delorun/release-formats/sign/pinned-roots` 中的 `RELEASE_ROOT`，[信任页面](../guide/safety-and-updates/trust.zh.md#how-releases-are-signed-in-the-preview)公布了它）。根 3 开始一条新链：它由自己的根密钥签署，没有任何预览根的密钥签署它，因此 0.1.0 预览版以预览根 2 结尾的链永远不会持有它。根 3 之后的每个根都在其前任的根阈值与自身阈值之下通过验证，因此较晚的根无需更新启动器即可保持该允许，替换 targets 密钥的根也是如此。从 `0.5.0` 起，维护者在构建服务器上构建并签署每个发布，在线密钥由那里的 `signer` 账户持有，没有独立重建；`2.0.0` 发布（包括它的预发布）、每夜版以及没有根 3 文件的链都会被拒绝。本约定的其他每项检查都原样适用于这样的发布。
 
 签名命令只接受一份重建记录；维护者持有密钥后 N 个中两个构建者的要求见[发布工作流设计](../design/release-workflow.zh.md)，尚未构建。
 
@@ -401,7 +401,7 @@ acceptances:
 | `local-release-refuses-production-keys` | release-chain | 本地发布拒绝 `production-keys.json` 所列的根文件或根、targets、时间戳密钥 id，且不写入任何内容。 |
 | `local-release-refuses-production-log-entry-key` | release-chain | 本地发布拒绝 production-keys 注册表所列的 `--log-entry-key`，以及在其 `logEntryKeys` 中列出此类密钥的根，并在构建或写入任何内容之前拒绝。 |
 | `c02-start-anchors-on-newest-shipped-root` | release-chain | 由携带的最新根所撤销的 targets 密钥签名的运行时无法通过启动检查，即使已存储的根是列出该密钥的较旧根，且不会启动任何进程。 |
-| `c02-production-refuses-local-release` | release-chain | 从生产发布获取的通道在安装和更新检查时拒绝构建者为 `local release (no independent rebuild)` 的 manifest，除非该发布是在固定的预览根之下通过验证的 0.x 发布；`1.0.0`、`1.0.0-rc.1` 以及其他每个根文件都会被拒绝，而错误的签名或摘要无论构建者是谁都会被拒绝。它自己的通道可以安装它。 |
+| `c02-production-refuses-local-release` | release-chain | 从生产发布获取的通道在安装和更新检查时拒绝构建者为 `local release (no independent rebuild)` 的 manifest，除非该发布是在持有固定发布根 3 的链之下通过验证的 0.x 或 1.x 发布且不是每夜版；`2.0.0`、`2.0.0-rc.1`、每夜版、预览根 2 以及其他每个根文件都会被拒绝，而错误的签名或摘要无论构建者是谁都会被拒绝。它自己的通道可以安装它。 |
 | `c02-setup-installs-pinned-launcher` | release-chain | Setup 按启动器在 `DELORUN_LAUNCHER_VERSION` 中指定的版本安装 `delorun@<version>`，启动器未指定版本时不提供安装。 |
 | `c02-rebuild-difference-blocks-signing` | `release` | `compare-rebuild.ts` 在出现 `rebuild-exceptions.json` 之外的差异时以 1 退出，签名步骤停止。 |
 | `c02-signing-refuses-without-rebuild` | `release` | 没有重建记录的签名会被拒绝，并给出指明所需来源的消息。 |

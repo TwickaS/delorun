@@ -1,0 +1,92 @@
+{
+  "signed": {
+    "schema": "delorun.release-root/1",
+    "version": 2,
+    "issued": "2026-11-23T11:11:28Z",
+    "expires": "2027-11-23T11:11:28Z",
+    "keys": {
+      "d8cb882168a05fe18b7139ad904de8634bcac2e8b3bebad3776b7efb008be734": {
+        "algorithm": "ed25519",
+        "public": "VwgMuUaaLTKhPfOv008xKxYaWsOlE7w2i227Hw2Rg+A="
+      },
+      "cd269895db6714d341b1fe23e6d290e42e141da44789d754f3729543fdc9d769": {
+        "algorithm": "ed25519",
+        "public": "oNFyrNRf5Sc1Q+d7s0C/8YmWmNmD2rLqaOAT7u+XYSE="
+      },
+      "df07a99c3eab87eb0428a3f17ac561cafc7f3bf13444a10a66885d342662a971": {
+        "algorithm": "ed25519",
+        "public": "NYRLJ0NQYOLuWVfvXsiXf7knr0cko5FGb42MUFBjK7Y="
+      },
+      "cee603433150c5d96ac52e886af0e3d502a9910de3d4efb994d078ab2de5d446": {
+        "algorithm": "ed25519",
+        "public": "6q/3JOU3i3sGtz/gw+/rQ5GVaz0OFeuoSFrrU+tUFgQ="
+      }
+    },
+    "roles": {
+      "root": {
+        "keyids": [
+          "d8cb882168a05fe18b7139ad904de8634bcac2e8b3bebad3776b7efb008be734"
+        ],
+        "threshold": 1
+      },
+      "targets": {
+        "keys": [
+          {
+            "keyid": "cd269895db6714d341b1fe23e6d290e42e141da44789d754f3729543fdc9d769",
+            "status": "active"
+          }
+        ],
+        "threshold": 1
+      },
+      "timestamp": {
+        "keyids": [
+          "df07a99c3eab87eb0428a3f17ac561cafc7f3bf13444a10a66885d342662a971"
+        ],
+        "threshold": 1
+      },
+      "catalogue": {
+        "keyids": [
+          "cee603433150c5d96ac52e886af0e3d502a9910de3d4efb994d078ab2de5d446"
+        ],
+        "threshold": 1
+      }
+    },
+    "log": {
+      "origin": "log2025-1.rekor.sigstore.dev",
+      "vkey": "log2025-1.rekor.sigstore.dev+cf119915+AbfK5adZJxsI323FwGD2AJJ9F4i89cfDuLdGJBIYntuO"
+    },
+    "logs": [
+      {
+        "origin": "log2025-1.rekor.sigstore.dev",
+        "vkey": "log2025-1.rekor.sigstore.dev+cf119915+AbfK5adZJxsI323FwGD2AJJ9F4i89cfDuLdGJBIYntuO"
+      }
+    ],
+    "logEntryKeys": [
+      {
+        "keyDetails": "PKIX_ECDSA_P256_SHA_256",
+        "public": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErOp3+D9BqlRHi6WKSfZLVtBYZcrNQBvKlS1CUzdKjs+Bm9y4NLzNTjeRLjhuQnoEi+YNq0LdwDk10/LUhRDNZA==",
+        "status": "active"
+      },
+      {
+        "keyDetails": "PKIX_ED25519_PH",
+        "public": "MCowBQYDK2VwAyEAoNFyrNRf5Sc1Q+d7s0C/8YmWmNmD2rLqaOAT7u+XYSE=",
+        "status": "active"
+      }
+    ],
+    "witnesses": {
+      "keys": [
+        {
+          "name": "witness.stagemole.eu",
+          "vkey": "witness.stagemole.eu+67f7aea0+BEqSG3yu9YrmcM3BHvQYTxwFj3uSWakQepafafpUqklv"
+        }
+      ],
+      "threshold": 1
+    }
+  },
+  "signatures": [
+    {
+      "keyid": "d8cb882168a05fe18b7139ad904de8634bcac2e8b3bebad3776b7efb008be734",
+      "sig": "FyjWSfNpux6b88SP1W9cpdO9EhrvugIB/Id8vfY11dxeIlJDGkI2omPjJQL0d1B8VgRav3JRwX5OviFfXKqDCw=="
+    }
+  ]
+}

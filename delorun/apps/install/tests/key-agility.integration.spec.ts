@@ -209,7 +209,7 @@ describe('a locally built 0.x release from the production channel', () => {
       channel: 'stable',
       log: logService(fixture.checkpoint),
       source,
-      previewRoots: [sha256(pinned)],
+      pinnedRoots: [sha256(pinned)],
       downloader: new Downloader({ fetch: served, hosts: { scheme: 'https:', hosts: [new URL(RELEASE_METADATA_ORIGIN).hostname], maxRedirects: 0 } }),
       now: () => NOW * 1000,
     })

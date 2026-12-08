@@ -2,7 +2,7 @@
  * The `cut-nightly.ts` command line, version rule, plan and refusals: a nightly is `1.0.0-nightly.<n>` and nothing
  * else, the next one is one above the highest in the channel folder and the signer state, a repeat, a gap and a channel
  * that holds anything but nightlies are refused, and the plan has no changelog, notes-assembly or tagging step. Before
- * anything runs, a signer state of a preview or candidate, an unreadable state, the pinned preview root, a root that
+ * anything runs, a signer state of a preview or candidate, an unreadable state, the release root and preview root 2, a root that
  * lists any of its keys and a signing key that is one, a production root, `--artifacts existing` and
  * `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check unless it names the closure this
  * command built and stamped at the checked commit. Git, the log probe, the closure build and the signing are stood in.
@@ -12,7 +12,10 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { basename, dirname, join } from 'node:path'
 import { describe, expect, it, vi, type TestContext } from 'vitest'
 import { RELEASE_SCHEMAS } from '@delorun/contract-release-manifest'
-import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
+import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOTS, RELEASE_ROOT, type PinnedRoot } from '@delorun/release-formats/sign/pinned-roots'
+
+/** The SHA-256 of preview root 2's file, which 0.1.0 preview launchers pin. */
+const PREVIEW_ROOT_SHA256 = PREVIEW_ROOTS.find(root => root.version === 2)!.sha256
 import { entryKeyId } from '@delorun/release-formats/log/entry-keys'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { PRODUCTION_KEYS_PATH, PRODUCTION_KEYS_SCHEMA } from '../../src/local/production-keys.ts'
@@ -32,12 +35,12 @@ const ROOT_2_PUBLIC = JSON.parse(readFileSync(new URL('../../../install/tests/pr
 
 /** Each key root 2 lists, with how the refusal names it and, for a log-entry key, its type. */
 const PREVIEW_KEYS: ReadonlyArray<{ readonly id: keyof typeof PREVIEW_ROOT_KEY_IDS, readonly what: string, readonly logEntry?: string }> = [
-  { id: 'root', what: 'the pinned preview root\'s root key' },
-  { id: 'targets', what: 'the pinned preview root\'s active targets key' },
-  { id: 'timestamp', what: 'the pinned preview root\'s timestamp key' },
-  { id: 'catalogue', what: 'the pinned preview root\'s catalogue key' },
-  { id: 'logEntryEd25519', what: 'the pinned preview root\'s targets key as an Ed25519 log-entry key', logEntry: 'PKIX_ED25519_PH' },
-  { id: 'logEntryEcdsa', what: 'the pinned preview root\'s ECDSA P-256 log-entry key', logEntry: 'PKIX_ECDSA_P256_SHA_256' },
+  { id: 'root', what: 'preview root 2\'s root key' },
+  { id: 'targets', what: 'preview root 2\'s active targets key' },
+  { id: 'timestamp', what: 'preview root 2\'s timestamp key' },
+  { id: 'catalogue', what: 'preview root 2\'s catalogue key' },
+  { id: 'logEntryEd25519', what: 'preview root 2\'s targets key as an Ed25519 log-entry key', logEntry: 'PKIX_ED25519_PH' },
+  { id: 'logEntryEcdsa', what: 'preview root 2\'s ECDSA P-256 log-entry key', logEntry: 'PKIX_ECDSA_P256_SHA_256' },
 ]
 
 /** The commit the stand-in git resolves `--commit` to by default. */
@@ -61,7 +64,7 @@ interface Harness {
    * Cut `1.0.0-nightly.1` (or `version`), with the stand-in git resolving `--commit main` to `commit`; the stand-in
    * signing always fails, so no cut reaches the verification. `--first` is passed while the signer state does not
    * exist, unless `first` says otherwise; the refused roots are the scratch repository's and the refused keys the
-   * pinned preview root's, unless `refusedRoots` or `refusedKeys` names others.
+   * release root's and preview root 2's, unless `refusedRoots` or `refusedKeys` names others.
    */
   cut(extra?: readonly string[], options?: CutOptions): Promise<number>
 }
@@ -422,21 +425,21 @@ describe('the nightly\'s own root', () => {
     expect(refusedRootProblem(roots, [])).toBeUndefined()
   })
 
-  it('refuses the pinned preview root production launchers trust, and every production root delorun/release/production-keys.json lists', (test) => {
+  it('refuses preview root 2, which 0.1.0 preview launchers trust, and every production root delorun/release/production-keys.json lists', (test) => {
     const { repository } = harness(test)
     writeFileSync(join(repository, PRODUCTION_KEYS_PATH), registry(['e'.repeat(64), 'f'.repeat(64)]))
     expect(nightlyRefusedRoots(repository)).toEqual([
-      { sha256: PREVIEW_ROOT_SHA256, what: 'the pinned preview root, which production launchers trust' },
+      { sha256: PREVIEW_ROOT_SHA256, what: 'preview root 2, which 0.1.0 preview launchers trust' },
       { sha256: 'e'.repeat(64), what: 'a production root that delorun/release/production-keys.json lists' },
       { sha256: 'f'.repeat(64), what: 'a production root that delorun/release/production-keys.json lists' },
     ])
-    expect(nightlyRefusedRoots(REPO)[0]).toEqual({ sha256: PREVIEW_ROOT_SHA256, what: 'the pinned preview root, which production launchers trust' })
+    expect(nightlyRefusedRoots(REPO)).toContainEqual({ sha256: PREVIEW_ROOT_SHA256, what: 'preview root 2, which 0.1.0 preview launchers trust' })
   })
 
-  it('refuses a --root chain that holds the pinned preview root, wherever it stands in the chain', (test) => {
+  it('refuses a --root chain that holds preview root 2, wherever it stands in the chain', (test) => {
     const { repository } = harness(test)
     const chain = [{ path: '/k/1.root.json', sha256: 'c'.repeat(64) }, { path: '/k/2.root.json', sha256: PREVIEW_ROOT_SHA256 }, { path: '/k/3.root.json', sha256: 'd'.repeat(64) }]
-    const refusal = `/k/2.root.json is the pinned preview root, which production launchers trust (SHA-256 ${PREVIEW_ROOT_SHA256}); a nightly is signed under the nightly's own root only`
+    const refusal = `/k/2.root.json is preview root 2, which 0.1.0 preview launchers trust (SHA-256 ${PREVIEW_ROOT_SHA256}); a nightly is signed under the nightly's own root only`
     expect(refusedRootProblem(chain, nightlyRefusedRoots(repository))).toBe(refusal)
     expect(refusedRootProblem(chain.slice(1, 2), nightlyRefusedRoots(REPO))).toBe(refusal)
     expect(refusedRootProblem([chain[0]!, chain[2]!], nightlyRefusedRoots(repository))).toBeUndefined()
@@ -471,15 +474,32 @@ describe('the nightly\'s own root', () => {
 })
 
 describe('the nightly\'s own keys', () => {
-  it('refuses every key the pinned preview root lists', () => {
-    expect(nightlyRefusedKeys()).toEqual(PREVIEW_KEYS.map(({ id, what }) => ({ keyid: PREVIEW_ROOT_KEY_IDS[id], what })))
+  it('refuses every key preview root 2 lists, and no placeholder while the release root is not pinned', () => {
+    expect(RELEASE_ROOT.sha256 === '0'.repeat(64) ? nightlyRefusedKeys() : nightlyRefusedKeys().slice(6)).toEqual(PREVIEW_KEYS.map(({ id, what }) => ({ keyid: PREVIEW_ROOT_KEY_IDS[id], what })))
+    expect(nightlyRefusedKeys().map(key => key.keyid)).not.toContain('0'.repeat(64))
+    expect(nightlyRefusedRoots(REPO).map(root => root.sha256)).not.toContain('0'.repeat(64))
+  })
+
+  it('refuses the release root and every key it lists once the key ceremony pins it, first', () => {
+    const release: PinnedRoot = { version: 3, sha256: '3'.repeat(64), keyids: { root: '4'.repeat(64), targets: '5'.repeat(64), timestamp: '6'.repeat(64), catalogue: '7'.repeat(64), logEntryEd25519: '8'.repeat(64), logEntryEcdsa: '9'.repeat(64) } }
+    expect(nightlyRefusedRoots(REPO, release)[0]).toEqual({ sha256: '3'.repeat(64), what: 'the release root, which production launchers trust' })
+    const keys = nightlyRefusedKeys(release)
+    expect(keys.slice(0, 6)).toEqual([
+      { keyid: '4'.repeat(64), what: 'the release root\'s root key' },
+      { keyid: '5'.repeat(64), what: 'the release root\'s active targets key' },
+      { keyid: '6'.repeat(64), what: 'the release root\'s timestamp key' },
+      { keyid: '7'.repeat(64), what: 'the release root\'s catalogue key' },
+      { keyid: '8'.repeat(64), what: 'the release root\'s targets key as an Ed25519 log-entry key' },
+      { keyid: '9'.repeat(64), what: 'the release root\'s ECDSA P-256 log-entry key' },
+    ])
+    expect(keys.slice(6)).toEqual(PREVIEW_KEYS.map(({ id, what }) => ({ keyid: PREVIEW_ROOT_KEY_IDS[id], what })))
   })
 
   it('refuses a --root that lists a refused key in a role, before anything runs', async (test) => {
     const { trusted, root, work, lines, ran, cut } = harness(test)
     const keyid = publicKeyEntry(trusted.targets).keyid
-    expect(await cut([], { refusedKeys: [{ keyid, what: 'the pinned preview root\'s active targets key' }] })).toBe(1)
-    expect(lines.join('\n')).toContain(`stopped before the first step: ${root} lists the pinned preview root's active targets key (key id ${keyid}) in roles.targets; a nightly is signed under the nightly's own root and keys only`)
+    expect(await cut([], { refusedKeys: [{ keyid, what: 'preview root 2\'s active targets key' }] })).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${root} lists preview root 2's active targets key (key id ${keyid}) in roles.targets; a nightly is signed under the nightly's own root and keys only`)
     expect(ran).toEqual([])
     expect(existsSync(work)).toBe(false)
   })
@@ -507,8 +527,8 @@ describe('the nightly\'s own keys', () => {
     const other = throwawayKeys().timestamp
     keyFile(keys, 'timestamp.pem', other)
     const keyid = publicKeyEntry(other).keyid
-    expect(await cut([], { refusedKeys: [{ keyid, what: 'the pinned preview root\'s timestamp key' }] })).toBe(1)
-    expect(lines.join('\n')).toContain(`stopped before the first step: ${join(keys, 'timestamp.pem')} is the pinned preview root's timestamp key (key id ${keyid}); a nightly is signed with the nightly's own keys only`)
+    expect(await cut([], { refusedKeys: [{ keyid, what: 'preview root 2\'s timestamp key' }] })).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${join(keys, 'timestamp.pem')} is preview root 2's timestamp key (key id ${keyid}); a nightly is signed with the nightly's own keys only`)
     expect(ran).toEqual([])
     expect(existsSync(work)).toBe(false)
   })
@@ -531,8 +551,8 @@ describe('the nightly\'s own keys', () => {
     const ecdsa = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey
     keyFile(keys, 'log-entry-ecdsa.pem', ecdsa)
     const keyid = entryKeyId(ecdsa)
-    expect(await cut([], { refusedKeys: [{ keyid, what: 'the pinned preview root\'s ECDSA P-256 log-entry key' }] })).toBe(1)
-    expect(lines.join('\n')).toContain(`stopped before the first step: ${join(keys, 'log-entry-ecdsa.pem')} is the pinned preview root's ECDSA P-256 log-entry key (key id ${keyid}); a nightly is signed with the nightly's own keys only`)
+    expect(await cut([], { refusedKeys: [{ keyid, what: 'preview root 2\'s ECDSA P-256 log-entry key' }] })).toBe(1)
+    expect(lines.join('\n')).toContain(`stopped before the first step: ${join(keys, 'log-entry-ecdsa.pem')} is preview root 2's ECDSA P-256 log-entry key (key id ${keyid}); a nightly is signed with the nightly's own keys only`)
     expect(ran).toEqual([])
     expect(existsSync(work)).toBe(false)
     expect(await cut()).toBe(1)
