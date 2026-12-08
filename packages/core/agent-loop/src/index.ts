@@ -25,7 +25,7 @@ import type {
 } from '@deepseek-ai/dsh-agent'
 import { modelSelectionProjectionDefinition } from '@deepseek-ai/dsh-agent'
 import { errorChain, ReasoningEffortId } from '@deepseek-ai/dsh-llm'
-import { interruptedTurnClosers, SessionLogOffset, SessionPreparation } from '@deepseek-ai/dsh-session'
+import { interruptedTurnClosers, suspendedTurnTail, SessionLogOffset, SessionPreparation } from '@deepseek-ai/dsh-session'
 import type { Session, SessionHeader, SessionId } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-tools'
@@ -170,6 +170,8 @@ interface AgentInitializationOptions {
   readonly stored?: StoredSession | undefined
   readonly setup?: AgentSetup | undefined
   readonly signal?: AbortSignal | undefined
+  /** The open turn and its last closed step, continued once the Agent is published (a resume of a suspended turn). */
+  readonly continuation?: { readonly turn: number; readonly step: number }
 }
 
 declare module '@deepseek-ai/cordis' {
@@ -184,6 +186,11 @@ declare module '@deepseek-ai/cordis' {
      * config. An entry with no matching key keeps its configured identity.
      */
     configuredAgentIdentities?: ConfiguredAgentIdentities
+    /**
+     * Launcher-owned marks of the sessions whose next resume continues a turn suspended by a restart, set with
+     * `ctx.provide()` before any Loader entry mounts (see {@link SUSPENDED_TURN_CONTINUATIONS_KEY}).
+     */
+    suspendedTurnContinuations?: SuspendedTurnContinuations
   }
   interface Events {
     /**
@@ -224,6 +231,37 @@ export interface ConfiguredAgentIdentities extends Readonly<Record<string, Launc
  * repointing the row's model route cannot drop them.
  */
 export const CONFIGURED_AGENT_IDENTITIES_KEY = 'configuredAgentIdentities'
+
+/**
+ * Where a restart suspended a session's turn: the open turn, its last closed step, and the seq of the log's last event
+ * then. A resume continues the turn only while the stored log still ends exactly there.
+ */
+export interface SuspendedTurnMark {
+  readonly turn: number
+  readonly step: number
+  readonly lastSeq: number
+}
+
+/**
+ * The sessions whose next resume continues a turn a restart suspended (a `suspended` cancel leaves the turn open at a
+ * closed step). Each mark is taken once: the first resume of a marked session, from any caller, continues the turn
+ * when the log's tail is still the mark's, and any other resume closes an open turn as interrupted, as after a crash.
+ */
+export interface SuspendedTurnContinuations {
+  /**
+   * Take a session's mark.
+   * @param id - the session being resumed.
+   * @returns its mark, or undefined when it was not marked; the mark is gone afterwards.
+   */
+  take(id: SessionId): SuspendedTurnMark | undefined
+}
+
+/**
+ * Context key a launcher sets before any Loader entry mounts
+ * (`ctx.provide(SUSPENDED_TURN_CONTINUATIONS_KEY, marks)`), so a resume that
+ * any plugin or route starts once the Host serves already sees the marks.
+ */
+export const SUSPENDED_TURN_CONTINUATIONS_KEY = 'suspendedTurnContinuations'
 
 /**
  * Apply launcher-owned identities over the configured agents, replacing both
@@ -465,7 +503,7 @@ export class AgentLoop extends Service implements AgentFactory {
     ownerCtx: Context,
     options: AgentInitializationOptions,
   ): Promise<AgentHandle> {
-    const { session, agentOptions, source, stored, setup, signal: callerSignal } = options
+    const { session, agentOptions, source, stored, setup, signal: callerSignal, continuation } = options
     const id = session.id
     const loopCtx = this.runtime.ctx
 
@@ -517,7 +555,10 @@ export class AgentLoop extends Service implements AgentFactory {
         /* v8 ignore next -- setup failure untracks this disposer before resolving without a machine. */
         if (machine !== undefined) {
           try {
-            machine.cancel({ kind: 'disposed' }, { keepInbox: !ready || (unloading && session.header.origin !== 'subagent') })
+            // A suspended agent's turn is still open and its queued input waits for the turn's continuation; an unload
+            // keeps a top-level session's queue for the next resume.
+            const keepInbox = !ready || machine.suspendedAt !== undefined || (unloading && session.header.origin !== 'subagent')
+            machine.cancel({ kind: 'disposed' }, { keepInbox })
           } catch (error: unknown) {
             failures.push(error)
           }
@@ -584,6 +625,9 @@ export class AgentLoop extends Service implements AgentFactory {
           projections,
           lastTurn, abort.signal,
         )
+        // A continued turn is open from the start: a send latched during publication waits in the queue instead of
+        // opening a turn inside it, until the continuation below runs the turn first.
+        if (continuation !== undefined) created.suspendedAt = continuation
         machineReady.resolve()
         // Adopt the scope on its original fiber so it cannot unload before teardown.
         // A loop already unloading during minting owns the provisional scope itself.
@@ -631,7 +675,7 @@ export class AgentLoop extends Service implements AgentFactory {
       const agent = machine
       assertLive()
 
-      return await agent.runMaintenance(async () => {
+      const published = await agent.runMaintenance(async () => {
         publication = Promise.withResolvers<void>()
         try {
           assertLive()
@@ -661,6 +705,8 @@ export class AgentLoop extends Service implements AgentFactory {
           publication = undefined
         }
       })
+      if (continuation !== undefined) agent.continueTurn(continuation)
+      return published
     } catch (error: unknown) {
       await dispose().catch((_disposeError: unknown) => {
         // Initialization failure remains primary after cleanup reaches quiescence.
@@ -759,6 +805,18 @@ export class AgentLoop extends Service implements AgentFactory {
   }
 
   /**
+   * Continue a live agent's turn that a `suspended` cancel left open, in this Host (a restart that suspended its turns
+   * and then ended without a new Host).
+   * @param agent - the agent.
+   * @returns whether it had a suspended turn and now continues it.
+   */
+  continueSuspendedTurn(agent: Agent): boolean {
+    if (!(agent instanceof ReactLoopAgent) || agent.suspendedAt === undefined || agent.status !== 'idle') return false
+    agent.continueTurn(agent.suspendedAt)
+    return true
+  }
+
+  /**
    * Resume an owned agent from the configured persistence service.
    * @param ownerCtx - caller context that owns load, setup, and the live lifecycle.
    * @param options - persisted identity, optional live parent, loop options, setup, and cancellation.
@@ -795,6 +853,7 @@ export class AgentLoop extends Service implements AgentFactory {
       let handle: SessionHandle | undefined
       let stored: StoredSession | undefined
       let preparation: SessionPreparation | undefined
+      let continuation: { turn: number; step: number } | undefined
       try {
         try {
           // Taking write ownership FIRST excludes a concurrent resume of the
@@ -812,7 +871,18 @@ export class AgentLoop extends Service implements AgentFactory {
           const coldRead = await handle.read(0, undefined, { signal: fused })
           fused.throwIfAborted()
           const persisted = coldRead.events
-          const closers = interruptedTurnClosers(persisted)
+          // A marked session whose log still ends where the mark says, inside a turn at a closed, balanced step,
+          // continues that turn; any other open turn is closed as interrupted. The mark is taken either way, so it
+          // continues a turn at most once.
+          const mark = this.runtime.ctx.get(SUSPENDED_TURN_CONTINUATIONS_KEY)?.take(id)
+          const tail = mark === undefined ? undefined : suspendedTurnTail(persisted)
+          continuation = tail !== undefined && tail.turn === mark?.turn && tail.step === mark.step && tail.lastSeq === mark.lastSeq
+            ? { turn: tail.turn, step: tail.step }
+            : undefined
+          if (mark !== undefined && continuation === undefined) {
+            this.runtime.ctx.logger.warn(`agent "${id}": the log no longer ends where its turn was suspended, so the turn is closed as interrupted`)
+          }
+          const closers = continuation === undefined ? interruptedTurnClosers(persisted) : []
           if (closers.length > 0) await handle.append(closers)
           preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(id, {
             seed: [...persisted, ...closers],
@@ -836,6 +906,7 @@ export class AgentLoop extends Service implements AgentFactory {
           setup: options.setup,
           signal: options.signal,
           source: 'resume',
+          ...continuation === undefined ? {} : { continuation },
         })
       } finally {
         preparation?.[Symbol.dispose]()

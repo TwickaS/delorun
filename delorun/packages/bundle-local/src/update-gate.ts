@@ -9,9 +9,10 @@
  * running is let through. Nothing in this package holds the gate: the CLI attaches its chat gate's held state with
  * {@link UpdateTurnGate.attach}.
  *
- * With {@link Config.holdUntilChecked} on, step 1 of every turn also waits until the CLI calls
- * {@link UpdateTurnGate.release}, which it does once its check of the booted Host's rows and services passes (contract
- * C19, "Host invariants"), so no turn starts before that check. A turn still waiting when the Host stops is refused with
+ * With {@link Config.holdUntilChecked} on, every step also waits until the CLI calls {@link UpdateTurnGate.release},
+ * which it does once its check of the booted Host's rows and services passes (contract C19, "Host invariants"), so no
+ * turn starts before that check, and no turn a restart suspended continues before it either: such a turn resumes at a
+ * later step (L385), and a route can resume it as soon as the Host serves. A turn still waiting when the Host stops is refused with
  * {@link UpdatePendingError}. The wait is bounded by {@link Config.checkWaitSeconds}: a turn still waiting after that
  * long ends as `error` with {@link StartCheckPendingError}, whose message says that the start's check did not finish
  * and to start Delorun with `delorun start`, so a Host booted without the CLI's release, or a start whose check never
@@ -133,7 +134,7 @@ export class UpdateTurnGateService extends Service implements UpdateTurnGate {
   private warned = false
 
   /**
-   * Provide the service and refuse step 1 of every turn while it is held; with the start hold on, step 1 first waits
+   * Provide the service and refuse step 1 of every turn while it is held; with the start hold on, every step first waits
    * for {@link release} for at most {@link Config.checkWaitSeconds}. The listener runs before every other `agent/pre-step` listener, so a refused turn spends no
    * later listener's work.
    * @param ctx - the plugin context.
@@ -144,7 +145,7 @@ export class UpdateTurnGateService extends Service implements UpdateTurnGate {
     this.open = !config.holdUntilChecked
     this.checkWaitSeconds = config.checkWaitSeconds
     ctx.on('agent/pre-step', async ({ step, signal }, next) => {
-      if (step === 1 && !this.open) await this.waitForCheck(signal)
+      if (!this.open) await this.waitForCheck(signal)
       if (step === 1 && this.held) throw new UpdatePendingError()
       return next()
     }, { prepend: true })

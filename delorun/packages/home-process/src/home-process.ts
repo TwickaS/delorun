@@ -181,6 +181,7 @@ export class HomeProcess implements HandshakeSubject {
     this.handshake = options.updates === undefined ? undefined : new UpdateHandshake(this, options.updates)
     this.restarter = new Restart({
       running: options.running,
+      startId: options.startId,
       home: options.home,
       profile: options.profile,
       journal: journalPath(options.home, options.profile),
@@ -361,6 +362,7 @@ export class HomeProcess implements HandshakeSubject {
       await home.listen()
       home.startSupervisor()
       home.enterRunning()
+      home.host?.tookOver?.()
       // A restart's successor runs the same runtime and leaves the update record and the runtimes as they are.
       if (handover.type === 'handover') {
         await home.settleRecord(handover.to)

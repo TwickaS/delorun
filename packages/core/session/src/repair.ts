@@ -198,6 +198,36 @@ export class ToolCallRecovery {
 }
 
 /**
+ * The position to continue a turn that was suspended at a step boundary. The log must end
+ * inside an open turn whose last step is closed and has no unanswered tool call, so nothing was in flight.
+ * @param events - the persisted log.
+ * @returns the open turn, its last closed step and the log's last event seq, or undefined when the tail is not a
+ *   suspended step boundary.
+ */
+export function suspendedTurnTail(
+  events: readonly SessionEvent[],
+): { readonly turn: number; readonly step: number; readonly lastSeq: number } | undefined {
+  let openTurn: number | null = null
+  let openStep: number | null = null
+  let lastClosedStep: number | null = null
+  const recovery = new ToolCallRecovery()
+  for (const event of events) {
+    recovery.observe(event)
+    switch (event.type) {
+      case 'turn/start': openTurn = event.data.turn; openStep = null; lastClosedStep = null; break
+      case 'turn/end': openTurn = null; openStep = null; lastClosedStep = null; break
+      case 'step/start': openStep = event.data.step; break
+      case 'step/end': openStep = null; lastClosedStep = event.data.step; break
+      default: break
+    }
+  }
+  if (openTurn === null || openStep !== null || lastClosedStep === null) return undefined
+  if (recovery.results().length > 0) return undefined
+  // oxlint-disable-next-line typescript/no-non-null-assertion -- an open turn means the log has a `turn/start`
+  return { turn: openTurn, step: lastClosedStep, lastSeq: events.at(-1)!.seq }
+}
+
+/**
  * Crash-recovery entry point: synthetic closers that balance a persisted log
  * whose tail turn was interrupted. Used by crash-recovery callers; fork
  * seeds receive their `forked`-cause closers through `buildForkSeed` in

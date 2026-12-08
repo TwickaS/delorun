@@ -127,6 +127,8 @@ loop 在发布工厂前等待必需的注册完成。它对模型选择和 inbox
 
 `turn/end` 声明的类型是 `TurnEndCancelCause`；取消时，循环在其中记录一份新的 `AgentCancelCause`，保留调用方的 `kind` 和 hook 的 `reason` 文本。实时 `AbortSignal.reason` 仍是调用方的那个对象，传输层可能向其添加属性——Node 的 fetch 会给它赋一个 `stack`——因此这份拷贝既让该调用栈不进入日志，也让结束事件保持可追加。
 
+`suspended` 原因是例外：它像任何取消一样让驱动器停在当前位置，但让轮次保持打开，不写 `turn/end`。循环不检查轮次停在哪里，因此调用方只在安全点用它取消：步骤边界，或其所有工具调用都仍在管线的询问处、在派发之前等待的步骤。Host 的重启挂起器就是这个调用方。agent 变为空闲，其队列等待：轮次挂起期间，发送不会唤醒新轮次，teardown 也保留队列。`AgentLoop.continueSuspendedTurn(agent)` 在同一 Host 中继续该轮次。当启动器在 `SUSPENDED_TURN_CONTINUATIONS_KEY` 中以日志结束的位置（轮次、步骤与最后一个事件的 seq）标记了该会话时，新 Host 会在 resume 时继续它。启动器在任何 Loader 条目挂载之前用 `ctx.provide()` 设置该键，因此无论由谁发起，每次 resume 都能看到这些标记。一次 resume 只取走标记一次。当 `suspendedTurnTail` 发现日志仍恰好结束于标记所写的位置，即打开轮次中一个已关闭且平衡的步骤时，驱动器运行该轮次的下一步，而不是打开新轮次，队列随后运行；resume 发布期间发出的发送也会等待它。其他任何 resume 都会像崩溃之后一样，把打开的轮次关闭为 interrupted。
+
 最终适配器选择、分发与迭代失败以终止结束的形式到达并进入 `agent/request-error`；处理该失败的监听器返回 `{ kind: 'retry' }` 且不调用 `next()`，未被处理的失败则是终态。Middleware、结果处理、工具及其他扩展失败仍会抛出并直接关闭轮次——插件失败结束的是轮次，不是循环。取消后未分发的模型工具调用会收到合成的 `tool/call` 加 `ABORTED_BEFORE_DISPATCH` 结果对。
 
 关闭失败步骤之前，驱动器为每个尚无结果的 assistant 工具调用记录错误结果。已有 `tool/call` 记录但尚无已提交结果的调用获得 `TOOL_OUTCOME_UNKNOWN`；没有调用记录的请求获得 `TOOL_NOT_STARTED`。已提交的结果保持完整，已启动的派发先结算再恢复，轮次保留原始失败。这些结果让后续请求使用配对完整的工具历史，而不自动重试结果不明的操作。

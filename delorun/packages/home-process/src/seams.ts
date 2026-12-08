@@ -19,7 +19,7 @@ import type { LocalDeviceApproval } from './devices-approve.ts'
 import type { LocalConsents } from './consents.ts'
 import type { LocalReach } from './reach.ts'
 import type { LocalAgentAccounts } from './agents.ts'
-import type { RestartControl } from './restart.ts'
+import type { RestartControl, SuspendedChat } from './restart.ts'
 
 /**
  * One step of an install, as the update carries it to `delorun update`: `@delorun/install`'s `InstallerProgress`, which
@@ -346,6 +346,19 @@ export interface ChatGate {
    * @returns when the cancellation has been requested; {@link idle} reports when they have ended.
    */
   cancelAll(): Promise<void>
+  /**
+   * Pause every running top-level turn at its next safe point (a step boundary, or a step whose open tool calls all
+   * wait at the tool pipeline's own ask, before they run) and stop it there with the turn left open (L385). Helpers
+   * are not suspended.
+   * @param signal - stops the wait.
+   * @returns the suspended chats, each with where its log ended; undefined when the Host attached no suspender.
+   */
+  suspendAll?(signal: AbortSignal): Promise<readonly SuspendedChat[] | undefined>
+  /**
+   * Continue suspended chats in this Host, after a restart that ended without a new Host.
+   * @param ids - the chats.
+   */
+  resumeSuspended?(ids: readonly string[]): Promise<void>
 }
 
 /**
@@ -468,4 +481,10 @@ export interface RunningHost {
    * @throws when the teardown fails.
    */
   suspend(): Promise<void>
+  /**
+   * The successor took over from its predecessor: its health check passed and the lock is its own. A Host booted as a
+   * successor continues the chats a restart suspended only from here (L385, the #345 review), so a successor that fails
+   * its check continues none, and its predecessor's Host, which boots again, continues them instead.
+   */
+  tookOver?(): void
 }

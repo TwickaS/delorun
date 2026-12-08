@@ -99,6 +99,7 @@ function abortedCancelCause(signal: AbortSignal): AgentCancelCause | undefined {
     case 'user':
     case 'parent':
     case 'disposed':
+    case 'suspended':
       return { kind: cause.kind }
     case 'hook':
       return { kind: 'hook', reason: cause.reason }
@@ -133,6 +134,10 @@ export class ReactLoopAgent implements Agent {
   private readonly systemPrompt: SystemPromptProjection
   /** Identities fully frozen by this loop; weak references do not retain replaced history. */
   private readonly frozenMessages = new WeakSet<Message>()
+  /** The open turn and closed step the next driver continues instead of opening a turn. */
+  private continuation: { turn: number; step: number } | undefined
+  /** Where the last turn stopped for a `suspended` cancel, which leaves the turn open; cleared when a turn runs. */
+  suspendedAt: { readonly turn: number; readonly step: number } | undefined
 
   constructor(
     private loopCtx: Context,
@@ -201,6 +206,19 @@ export class ReactLoopAgent implements Agent {
     }
   }
 
+  /**
+   * Continue a turn the log leaves open at a closed step: the driver runs the turn's next step instead of opening a
+   * turn. A resume of a suspended turn calls it, as does a restart that suspended a turn and then ended without a new
+   * Host.
+   * @param at - the open turn and its last closed step.
+   * @throws when the agent has active work.
+   */
+  continueTurn(at: { readonly turn: number; readonly step: number }): void {
+    if (this.phase.kind !== 'idle') throw new Error(`agent "${this.id}" already has active work`)
+    this.continuation = { turn: at.turn, step: at.step }
+    this.wakeDriver()
+  }
+
   runMaintenance<T>(job: (signal: AbortSignal) => Promise<T>): Promise<T> {
     if (this.phase.kind !== 'idle') throw new Error(`agent "${this.id}" already has active work`)
     const done = Promise.withResolvers<void>()
@@ -234,6 +252,8 @@ export class ReactLoopAgent implements Agent {
    */
   private wakeDriver(wakeAfterAbort = false): void {
     if (this.lifetimeSignal.aborted) return
+    // A suspended turn is still open: new input waits in the queue until the turn's continuation, which runs first.
+    if (this.suspendedAt !== undefined && this.continuation === undefined) return
     if (this.phase.kind !== 'idle') {
       // Maintenance and aborted drivers cannot deliver the wake: latch it for
       // replay at convergence. Live drivers claim queued work themselves;
@@ -281,7 +301,8 @@ export class ReactLoopAgent implements Agent {
       if (this.phase.kind === 'running') {
         const { turn, wakeRequested } = this.phase
         this.setPhase({ kind: 'idle', lastTurn: turn })
-        if (wakeRequested && this.inbox.hasPending) this.wakeDriver()
+        // A suspended turn's queue waits for its continuation, which runs first.
+        if (wakeRequested && this.inbox.hasPending && this.suspendedAt === undefined) this.wakeDriver()
       }
     }
   }
@@ -337,15 +358,24 @@ export class ReactLoopAgent implements Agent {
     const phase = this.phase
     const { signal } = phase.abort
     signal.throwIfAborted()
-    const turn = phase.turn + 1
-    try {
-      this.session.append('turn/start', { turn })
-    } catch (error: unknown) {
-      this.throwError(error)
+    const resuming = this.continuation
+    this.continuation = undefined
+    const turn = resuming?.turn ?? phase.turn + 1
+    if (resuming === undefined) {
+      try {
+        this.session.append('turn/start', { turn })
+      } catch (error: unknown) {
+        this.throwError(error)
+      }
+    } else {
+      phase.step = resuming.step
     }
     phase.turn = turn
+    this.suspendedAt = undefined
     let turnEnds: TurnEndReason | null = null
-    let target: InboxTarget = 'next-turn'
+    // A suspended turn has no ending: it stays open for a continuation.
+    let suspended = false
+    let target: InboxTarget = resuming === undefined ? 'next-turn' : 'next-step'
     try {
       while (true) {
         signal.throwIfAborted()
@@ -409,7 +439,8 @@ export class ReactLoopAgent implements Agent {
       // A cause is present exactly while the signal is aborted.
       const cause = abortedCancelCause(signal)
       if (cause !== undefined) {
-        turnEnds = { kind: 'aborted', reason: cause }
+        if (cause.kind === 'suspended') suspended = true
+        else turnEnds = { kind: 'aborted', reason: cause }
         throw error
       }
       // Every failure is structured: an `LlmError` keeps its facts, a tool
@@ -424,13 +455,19 @@ export class ReactLoopAgent implements Agent {
       this.throwError(error)
     } finally {
       try {
-        // oxlint-disable-next-line typescript/no-non-null-assertion -- every exit assigns a turn ending
-        this.session.append('turn/end', { turn, reason: turnEnds! })
+        // A suspended turn stays open for a continuation: no `turn/end` is written.
+        if (suspended) {
+          this.suspendedAt = { turn, step: phase.step }
+        } else {
+          // oxlint-disable-next-line typescript/no-non-null-assertion -- every exit assigns a turn ending
+          this.session.append('turn/end', { turn, reason: turnEnds! })
+        }
       } catch (error: unknown) {
         this.throwError(error)
       }
     }
-    if (!this.inbox.hasPending) return false
+    // A suspended turn's queue waits for the turn's continuation, which runs first.
+    if (!this.inbox.hasPending || this.suspendedAt !== undefined) return false
     phase.abort = new AbortController()
     // A fresh controller makes a latch set on the old one stale: the live driver claims the queue itself.
     phase.wakeRequested = false

@@ -27,5 +27,5 @@ export { captureHomeOutput, HOME_LOGGER, openedHomeLog, openHomeLog, type HomeLo
 export { checkUpdateRequest, REPORT_ID_PATTERN } from './schema.ts'
 export { listenProcessSignals, SIGNAL_EXIT_CODES, type HomeSignal } from './signals.ts'
 export type { BootRow, ChatGate, HarnessCarry, HealthExpectations, HealthVerdict, HostProtection, InstallEvent, HomeCommand, HomeControls, HomeCommandMode, HostRunner, PreparedRuntime, ProfileSnapshots, RollbackSteps, RunningHost, RuntimePointers, RuntimeStore, SessionDataCopies, StudioLinkResult, UpdateChannelAccess } from './seams.ts'
-export { Restart, type LeftOutChange, type RestartControl, type RestartFailureReason, type RestartOutcome, type RestartRequest, type RestartSubject, type RestartSupport, type RestartView } from './restart.ts'
+export { parseSuspendedChatsRecord, Restart, SUSPENDED_CHATS_LIMIT, SUSPENDED_CHATS_MAX_AGE_MS, suspendedChatsPath, type SuspendedChat, type SuspendedChatsRecord, type LeftOutChange, type RestartControl, type RestartFailureReason, type RestartOutcome, type RestartRequest, type RestartSubject, type RestartSupport, type RestartView } from './restart.ts'
 export { launchSupervisor, type LaunchedSupervisor, type SupervisorSetup, type SupervisorStart } from './supervisor-launch.ts'

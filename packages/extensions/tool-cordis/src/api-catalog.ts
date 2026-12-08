@@ -155,6 +155,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'the published handle.',
       },
       {
+        signature: 'continueSuspendedTurn(agent: Agent): boolean',
+        description: 'Continue a live agent\'s turn that a `suspended` cancel left open, in this Host (a restart that suspended its turns and then ended without a new Host).',
+        parameters: [{ name: 'agent', description: 'the agent.' }],
+        returns: 'whether it had a suspended turn and now continues it.',
+      },
+      {
         signature: 'async resume(ownerCtx: Context, options: ResumeAgentOptions): Promise<AgentHandle>',
         description: 'Resume an owned agent from the configured persistence service.',
         parameters: [{ name: 'ownerCtx', description: 'caller context that owns load, setup, and the live lifecycle.' }, { name: 'options', description: 'persisted identity, optional live parent, loop options, setup, and cancellation.' }],
@@ -6184,7 +6190,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'AgentCancelCause',
-    declaration: 'export type AgentCancelCause = {\n    readonly kind: \'user\';\n} | {\n    readonly kind: \'parent\';\n} | {\n    readonly kind: \'hook\';\n    readonly reason: string;\n} | {\n    readonly kind: \'disposed\';\n};',
+    declaration: 'export type AgentCancelCause = {\n    readonly kind: \'user\';\n} | {\n    readonly kind: \'parent\';\n} | {\n    readonly kind: \'hook\';\n    readonly reason: string;\n} | {\n    readonly kind: \'disposed\';\n} | {\n    readonly kind: \'suspended\';\n};',
   },
   {
     name: 'AgentFactory',
@@ -10764,7 +10770,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'TurnEndCancelCause',
-    declaration: 'export type TurnEndCancelCause = AgentCancelCause | {\n    readonly kind: \'legacy\';\n};',
+    declaration: 'export type TurnEndCancelCause = Exclude<AgentCancelCause, {\n    readonly kind: \'suspended\';\n}> | {\n    readonly kind: \'legacy\';\n};',
   },
   {
     name: 'TurnEndReason',

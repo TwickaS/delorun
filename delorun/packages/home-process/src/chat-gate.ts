@@ -6,6 +6,7 @@
  * @module @delorun/home-process/chat-gate
  */
 import { HomeProcessError } from './errors.ts'
+import type { SuspendedChat } from './restart.ts'
 import type { ChatGate } from './seams.ts'
 
 /** A {@link ChatGate} that counts registered chats. */
@@ -78,6 +79,29 @@ export class CountingChatGate implements ChatGate {
       this.waiters.add(done)
       signal.addEventListener('abort', aborted, { once: true })
     })
+  }
+
+  private suspender: { suspend: (signal: AbortSignal) => Promise<readonly SuspendedChat[]>, resume: (ids: readonly string[]) => Promise<void> } | undefined
+
+  /**
+   * Attach the Host's turn suspender, which {@link suspendAll} and {@link resumeSuspended} use; without one, a
+   * suspension suspends nothing and the restart waits for running chats as it does without `resumeChats`.
+   * @param suspender - pauses turns at safe points, and continues them.
+   * @returns the detach function.
+   */
+  attachSuspender(suspender: { suspend: (signal: AbortSignal) => Promise<readonly SuspendedChat[]>, resume: (ids: readonly string[]) => Promise<void> }): () => void {
+    this.suspender = suspender
+    return () => { if (this.suspender === suspender) this.suspender = undefined }
+  }
+
+  /** @inheritdoc */
+  async suspendAll(signal: AbortSignal): Promise<readonly SuspendedChat[] | undefined> {
+    return this.suspender?.suspend(signal)
+  }
+
+  /** @inheritdoc */
+  async resumeSuspended(ids: readonly string[]): Promise<void> {
+    await this.suspender?.resume(ids)
   }
 
   /** @inheritdoc */

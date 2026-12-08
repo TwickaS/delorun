@@ -3725,9 +3725,9 @@
     },
     {
       "path": "packages/core/agent-loop/src/index.ts",
-      "class": "generic-fix",
-      "feature": "stop-keeps-queued",
-      "reason": "An agent's teardown cancelled its pending inbox whenever the agent had been published, so a Host stop or restart discarded the prompts a person had queued during a running turn, while a crash kept them. A teardown that comes from an unload (the owning context's, the loop's or the factory's) now keeps a top-level session's queue in the log, parked as a keepInbox cancel leaves it, so the next resume restores it pending and the next send runs it first. A child session's queue and a queue whose handle is disposed while the loop lives are still cancelled. Offer upstream."
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "Two changes. Resume continues a suspended turn for a session the launcher marked through SUSPENDED_TURN_CONTINUATIONS_KEY, provided before any row mounts, so every resume sees the mark (#271); continueSuspendedTurn continues one in the same Host; a suspended agent's teardown keeps its queue for the turn's continuation. Pause-and-resume on restart (L385). And stop-keeps-queued (#274), a generic fix: an agent's teardown cancelled its pending inbox whenever the agent had been published, so a Host stop or restart discarded the prompts a person had queued during a running turn, while a crash kept them. A teardown that comes from an unload (the owning context's, the loop's or the factory's) now keeps a top-level session's queue in the log, parked as a keepInbox cancel leaves it, so the next resume restores it pending and the next send runs it first. A child session's queue and a queue whose handle is disposed while the loop lives are still cancelled. Offer that part upstream."
     },
     {
       "path": "patches/@modelcontextprotocol__client@2.4.0.patch",
@@ -4028,6 +4028,36 @@
       "class": "delorun-feature",
       "feature": "plugin-titles",
       "reason": "The title names the badge as the powered-by-DSH credit it adds, as the English does."
+    },
+    {
+      "path": "packages/core/agent-loop/src/agent.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "A `suspended` cancel leaves the turn open with no turn end and parks the queue; continueTurn runs the open turn's next step. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/core/session/src/index.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "Exports suspendedTurnTail. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/core/session/src/repair.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "suspendedTurnTail: where a turn left open at a closed, balanced step continues. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/core/session/src/types.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "Adds the `suspended` agent cancel cause, which leaves the turn open. Pause-and-resume on restart (L385)."
+    },
+    {
+      "path": "packages/sdk/client/src/api.ts",
+      "class": "delorun-feature",
+      "feature": "restart-resume",
+      "reason": "Accepts the `suspended` cancel cause in a validated turn ending. Pause-and-resume on restart (L385)."
     }
   ],
   "retired": []
