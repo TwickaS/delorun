@@ -4,15 +4,15 @@
  * directories the artifact build wrote.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, utimesSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
 import { devNull } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildClosures } from '../../src/build-closure.ts'
 import { readRecipe } from '../../src/closure/config.ts'
-import { artifactDirectories, artifactProblems, isArtifactSource } from '../../src/closure/artifacts.ts'
+import { artifactDirectories, artifactProblems, copyExistingArtifacts, isArtifactSource } from '../../src/closure/artifacts.ts'
 import { BUILD_STAMP_PATH, captureBuildStart, writeBuildStamp } from '../../../../../scripts/build-stamp.ts'
-import { scratch, writeTree } from '../support.ts'
+import { REPO, scratch, writeTree } from '../support.ts'
 
 const NO_STAMP = 'no build stamp: the artifacts were not written by a clean `pnpm run build:artifacts`; run it, or cut with `--artifacts build`'
 
@@ -161,6 +161,37 @@ describe('artifactDirectories', () => {
     execFileSync('git', ['add', 'delorun/apps/kept.txt'], { cwd: directory, env: ENV, timeout: 30_000 })
     writeFileSync(join(directory, '.git', 'info', 'exclude'), 'node_modules/\ndelorun/apps/docs/lib/\ncoverage/\n')
     expect(artifactDirectories(directory)).toEqual(['apps/web/dist', 'packages/group/built/lib'])
+  })
+})
+
+describe('Delorun packages in a closure from existing artifacts', () => {
+  it('stale-delorun-lib: a Delorun package changed after the worktree built it reaches the exported tree', (test) => {
+    const directory = scratch(test)
+    // The commits are older than the build, as a commit is older than the worktree's build of it.
+    const env = { ...ENV, GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z' }
+    const git = (...args: string[]): string => execFileSync('git', args, { cwd: directory, env, encoding: 'utf8', timeout: 30_000 }).trim()
+    const tsc = (project: string): void => { execFileSync(process.execPath, [join(REPO, 'node_modules/typescript/bin/tsc'), '-b', project], { encoding: 'utf8', timeout: 120_000 }) }
+    const demo = 'delorun/packages/demo'
+    git('init', '-q', '-b', 'main')
+    writeTree(directory, {
+      '.gitignore': 'lib/\n',
+      [`${demo}/package.json`]: '{"name":"@delorun/demo","main":"lib/types/index.js"}\n',
+      [`${demo}/tsconfig.json`]: `${JSON.stringify({ compilerOptions: { composite: true, rootDir: 'src', outDir: 'lib/types', tsBuildInfoFile: 'lib/tsconfig.tsbuildinfo', module: 'esnext', target: 'es2022', types: [], lib: ['es2022'] }, include: ['src'] })}\n`,
+      [`${demo}/src/index.ts`]: "export const value = 'built before the change'\n",
+    })
+    git('add', '-A')
+    git('commit', '-q', '-m', 'first')
+    tsc(join(directory, demo))
+    // The change is committed after the worktree's build, and the worktree is not built again.
+    writeFileSync(join(directory, demo, 'src', 'index.ts'), "export const value = 'the commit being built'\n")
+    git('commit', '-q', '-am', 'change')
+    const source = scratch(test, 'delorun-release-source-')
+    execFileSync('sh', ['-c', `git archive --format=tar HEAD | tar -x -f - -C '${source}'`], { cwd: directory, env, timeout: 30_000 })
+
+    return copyExistingArtifacts(directory, source).then(() => {
+      tsc(join(source, demo))
+      expect(readFileSync(join(source, demo, 'lib', 'types', 'index.js'), 'utf8')).toContain('the commit being built')
+    })
   })
 })
 

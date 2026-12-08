@@ -62,7 +62,7 @@
 
 `--write-pins` 把所构建平台的原生文件记录到 `prebuilt-pins.json`，而不是检查它们；所记录的变更与对配方的其他变更一样要经过评审。
 
-`--artifacts existing` 用工作树中已经构建好的产物为本地发布构建发行包，而不是在导出的目录树中运行 `pnpm run build:artifacts`。仅当工作树位于 `--commit`、其受跟踪文件干净，并且每个 `main` 指向 `lib/` 下文件的包都有该文件、其 `lib/` 比 `src/` 更新时，它才会运行（通过检查运行器 `run-checks.ts --only build:artifacts` 构建产物即可使它们保持最新）。随后，被忽略的 `lib/` 目录与客户端 bundle 会被复制到导出的目录树中，原生步骤像发布构建那样在其中编译原生插件，替换随之复制的所有二进制文件，因此发行包的原生文件同样要对照 `prebuilt-pins.json` 检查。这样的发行包嵌入了工作树的路径，所以只用于本地发布，绝不用于签名。由于它的路径本来就是本地的，它在自己专属的新目录 `/var/tmp/delorun-release-build-<suffix>` 中构建，构建结束时删除该目录，并且不持有锁，因此多个工作树的本地构建可以并行运行。
+`--artifacts existing` 用工作树中已经构建好的产物为本地发布构建发行包，而不是在导出的目录树中运行 `pnpm run build:artifacts`。仅当工作树位于 `--commit`、其受跟踪文件干净，并且每个 `main` 指向 `lib/` 下文件的包都有该文件、其 `lib/` 比 `src/` 更新时，它才会运行（通过检查运行器 `run-checks.ts --only build:artifacts` 构建产物即可使它们保持最新）。随后，上游包被忽略的 `lib/` 目录与客户端 bundle 随后会被复制到导出的目录树中。`delorun/packages` 下的内容一律不复制：每个 Delorun 包的 `build` 都在那里根据该提交的源码运行，因为复制过去的 `lib/` 会带着它的 `.tsbuildinfo` 以及晚于这些源码的修改时间，`tsc -b` 会因此保留工作树中较旧的输出。原生步骤像发布构建那样在其中编译原生插件，替换随之复制的所有二进制文件，因此发行包的原生文件同样要对照 `prebuilt-pins.json` 检查。这样的发行包嵌入了工作树的路径，所以只用于本地发布，绝不用于签名。由于它的路径本来就是本地的，它在自己专属的新目录 `/var/tmp/delorun-release-build-<suffix>` 中构建，构建结束时删除该目录，并且不持有锁，因此多个工作树的本地构建可以并行运行。
 
 <a id="closure-in-a-container"></a>`node_modules/.bin/tsx delorun/apps/release/src/build-closure-container.ts --version <version> --work <new dir> --out <dir> [--commit <rev>] [--platform <platform>] [--forbid <dir>]...` 在固定的构建镜像中构建发行包，因此任何包的安装脚本或构建脚本都不会在能读取签名密钥的地方运行（A764）。它从位于该提交、用 `pnpm install --frozen-lockfile --ignore-scripts` 安装的工作树运行。
 

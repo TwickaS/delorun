@@ -4,10 +4,15 @@
  * copied into the exported tree; the closure is not reproducible from the commit alone, because bundlers embed the
  * worktree's paths, so a release built this way is a local release and never a signed one.
  *
+ * Delorun's own packages are never copied: the build runs each one's `build` in the exported tree, from the commit's
+ * sources. A copied `lib/` would carry its `.tsbuildinfo` and a modification time later than the commit's sources,
+ * so `tsc -b` would take it as up to date and the bundler would pack the worktree's older output.
+ *
  * @module @delorun/release/closure/artifacts
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { cp } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { readBuildStamp } from '../../../../../scripts/build-stamp.ts'
 
@@ -19,18 +24,30 @@ export function isArtifactSource(value: string): value is ArtifactSource {
   return value === 'build' || value === 'existing'
 }
 
-/** Directories that hold build outputs the closure never needs, though git ignores them. */
-const NOT_ARTIFACTS = /(^|\/)(node_modules|\.cache|coverage)(\/|$)|^delorun\/apps\/docs(\/|$)/u
+/**
+ * Directories git ignores that are not copied: dependencies, caches, the documentation site, and every output of
+ * Delorun's packages, which the build makes again from the commit's sources.
+ */
+const NOT_ARTIFACTS = /(^|\/)(node_modules|\.cache|coverage)(\/|$)|^delorun\/apps\/docs(\/|$)|^delorun\/packages(\/|$)/u
 
 /**
- * The directories the worktree's build wrote and git ignores: each package's `lib/`, the client bundles and the native
- * addon. A directory under `node_modules` or the documentation site is not one.
+ * The directories the worktree's build wrote and git ignores: each upstream package's `lib/`, the client bundles and the
+ * native addon. A directory under `node_modules`, the documentation site or `delorun/packages` is not one.
  * @param repository - the worktree's root.
  * @returns repository-relative directory paths, without a trailing slash.
  */
 export function artifactDirectories(repository: string): string[] {
   const listed = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '--no-empty-directory', '-z'], { cwd: repository, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
   return listed.split('\0').filter(path => path.endsWith('/') && !NOT_ARTIFACTS.test(path.slice(0, -1))).map(path => path.slice(0, -1)).sort()
+}
+
+/**
+ * Copy the worktree's artifacts into the exported tree of its commit, before Delorun's packages are built there.
+ * @param repository - the worktree's root.
+ * @param source - the exported tree.
+ */
+export async function copyExistingArtifacts(repository: string, source: string): Promise<void> {
+  for (const directory of artifactDirectories(repository)) await cp(join(repository, directory), join(source, directory), { recursive: true, force: true, verbatimSymlinks: true })
 }
 
 /**

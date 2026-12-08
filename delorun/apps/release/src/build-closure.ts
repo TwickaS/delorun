@@ -42,7 +42,7 @@
  * @module @delorun/release/build-closure
  */
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -57,7 +57,7 @@ import { archiveClosure, type ClosureFiles } from './closure/archive-closure.ts'
 import { buildReleasePacks } from './closure/packs.ts'
 import { DEPLOY_METADATA } from './closure/pack-specifiers.ts'
 import { type BuilderIdentity, currentBuilder, gateBuildOutput } from '@delorun/release-formats/gate/home-paths'
-import { artifactDirectories, artifactProblems, isArtifactSource, type ArtifactSource } from './closure/artifacts.ts'
+import { artifactProblems, copyExistingArtifacts, isArtifactSource, type ArtifactSource } from './closure/artifacts.ts'
 import { claimBuildRoot } from './closure/build-root.ts'
 import { writeDataFormats } from './closure/data-formats.ts'
 import { RECIPE_DIR, readRecipe, type Recipe } from './closure/config.ts'
@@ -205,7 +205,7 @@ async function buildIn(buildRoot: string, repository: string, recipe: Recipe, re
   const env = buildEnvironment(process.env, buildRoot, epoch, request.commit, recipe.closure.clientTitle)
   run('pnpm', ['install', '--frozen-lockfile'], source, env)
   if (existing) {
-    for (const directory of artifactDirectories(repository)) await cp(join(repository, directory), join(source, directory), { recursive: true, force: true, verbatimSymlinks: true })
+    await copyExistingArtifacts(repository, source)
   } else {
     run('pnpm', ['run', 'build:artifacts'], source, env)
   }
