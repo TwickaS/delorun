@@ -3,13 +3,13 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Context } from '@deepseek-ai/cordis'
+import { Context, FiberState } from '@deepseek-ai/cordis'
 import Loader, { ModuleLoader } from '@deepseek-ai/cordis-plugin-loader'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import Timer from '@deepseek-ai/cordis-plugin-timer'
 import { FSWatcher } from 'chokidar'
 import { expect, it, onTestFinished, vi } from 'vitest'
-import Hmr from '../src/index.ts'
+import Hmr, { type RestartNeeded } from '../src/index.ts'
 
 const watchers = vi.hoisted(() => [] as FSWatcher[])
 const watchState = vi.hoisted(() => ({ error: undefined as Error | undefined }))
@@ -187,18 +187,23 @@ it('queues cached module replacements behind configuration mutations and recover
   expect(replacement).toHaveBeenCalledOnce()
 })
 
-it('requests the host full-reload hook for framework files', async () => {
-  const { ctx, dir, hmr } = await fixture()
+it('requests the host full-reload hook for framework files, reports the restart they need and keeps running', async () => {
+  const { ctx, dir, hmr, provider } = await fixture()
   const file = join(dir, 'framework.mjs')
   writeFileSync(file, 'export {}')
   ;(hmr as unknown as { externals: Set<string> }).externals.add(pathToFileURL(join(realpathSync(dir), 'framework.mjs')).href)
-  const called = Promise.withResolvers<undefined>()
-  const exit = vi.spyOn(ctx.loader, 'exit').mockImplementation(() => { called.resolve(undefined) })
+  const reported = Promise.withResolvers<RestartNeeded>()
+  ctx.on('hmr/restart-needed', (restart) => { reported.resolve(restart) })
+  // The Loader's own hook runs: it is empty, so nothing restarts the process.
+  const exit = vi.spyOn(ctx.loader, 'exit')
   onTestFinished(() => { exit.mockRestore() })
   watchers.at(-1)!.emit('change', file)
-  await called.promise
+  await expect(reported.promise).resolves.toEqual({
+    reason: 'host-module', modules: [pathToFileURL(join(realpathSync(dir), 'framework.mjs')).href],
+  })
   await hmr.runExclusive(async () => {})
   expect(exit).toHaveBeenCalledOnce()
+  expect(provider.state).toBe(FiberState.ACTIVE)
 })
 
 it('warns that a changed framework file runs its previous code until a restart, and still applies the rest of its batch', async () => {
