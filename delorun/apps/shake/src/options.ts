@@ -9,6 +9,7 @@ import { SHAKE_SETS, type Scenario } from './scenario.ts'
 /** The usage text. */
 export const USAGE = [
   'usage: pnpm run shake -- [--set <pr|nightly|release|scenario ids>]... [--closure <dir>] [--keep] [--report <file>] [--list]',
+  '       pnpm run shake -- faults ...   (the planted-fault runner; pnpm run shake -- faults --help)',
   '',
   '  --set       a set, or scenario ids, comma-separated or repeated; pr when left out',
   '  --closure   install from this built runtime closure instead of the tree\'s cached one',

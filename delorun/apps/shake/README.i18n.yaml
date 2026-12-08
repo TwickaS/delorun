@@ -8,12 +8,15 @@
 /delorun-shake-test/running-it:
   en: 8a2357f85736f61b
   zh: ebb871b369a8661e
+/delorun-shake-test/planted-faults:
+  en: 2652eb26434b31e5
+  zh: c83cba011dfbbd4c
 /delorun-shake-test/scenarios:
   en: 2986fbd98b69ec0c
   zh: cea9b8ffbb0bfb56
 /delorun-shake-test/modules:
-  en: b1cd12f2c21c3131
-  zh: fed7c67fec2b3527
+  en: 152db0f151c83718
+  zh: aba2ceca5d9df18d
 /delorun-shake-test/vendored-packages:
   en: 9dbac9c68a937990
   zh: 2a775336759f6f87

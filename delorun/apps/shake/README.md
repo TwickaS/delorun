@@ -16,6 +16,21 @@ English | [中文](README.zh.md)
 
 Installing from a signed channel folder (`--channel`, `--launcher`) comes with #319.
 
+## Planted faults
+
+`pnpm run shake -- faults <dir> --base <commit>` tests the shake test itself with faults planted in the product's source, one at a time ([PLAN.md](../../../PLAN.md) §7). It adds one throwaway worktree of the base and prepares it with `setup-worktree.ts`. For each patch in the folder, in name order, it resets the worktree to the base and applies the patch. It commits the patch with the hooks; the commit names the faults' author from `--model`.
+
+The run-checks lane tier then runs over the commit, without the gates that judge the commit rather than its code; `--checks merge` runs the merge tier instead. The runner builds what the shake check needs and runs the `pr` set, then `nightly`'s other scenarios only when `pr` missed the fault. A set that caught it runs its failed scenarios once more to confirm the catch.
+
+A patch that does not apply, or that a commit hook changes, is recorded as `rejected`, and so is one that a typecheck, lint or the build catches, since that proves nothing about the shake test. One JSON line per fault goes to `--out`, which defaults to `.cache/delorun-shake/faults/<base>.jsonl`.
+
+- `--baseline <n>` runs the unplanted base `n` times instead.
+- `--check-slots <n>` is the queue share the checks and the build hold, eight slots when left out, so a round leaves room for other runs.
+- `--resume` leaves out the faults the file already holds, so an interrupted round goes on where it stopped.
+- `--summary <file>` prints the round's three numbers: caught by `pr`, caught by the checks and not by `pr`, and landed, with the `nightly` catches of landed faults beside.
+
+The heavy steps go through the machine's queue, and SIGINT or SIGTERM stops the step in flight and removes the worktree.
+
 ## Scenarios
 
 A scenario is a module in `scenarios/` and a line in `scenarios/index.ts`. It declares its id, its title, its sets, the exact number of times it waits on the person's decision, and the model's replies, and its `run` gets the installed home, `delorun`, `restart()` (`delorun stop`, `delorun start` and a new sign-in, with the changes a person makes while Delorun is stopped run between them), `whileHostRestarts(action)` (an action such as `delorun update` that starts another Host, with the person's watch closed during it and a new sign-in for the studio client and the person after it), `freshInstall(name)` (the launcher's first run into a new Delorun home inside the scenario's root), `trust` (the run's release log switched to silent or contradicting, and the channel switched to a release whose archive was changed after signing, to release 0.5.1, or to release 0.5.2 after it, whose Host never answers an update's health check; the harness puts both back after every scenario), the signed-in studio (whose `begin` and `prompt` send a message without waiting for the turn's end, and whose `post` sends to one of its routes as the page does), `page()` (a headless Chromium page signed in to the studio), the model, `step()` to name the step a failure reports, `pending()` to record a step a later stage builds, `person`, and `terminal()` to run `delorun` on a terminal as a person types it. Every pending mark is listed in `src/pending.ts`, and the issue that builds a step deletes its mark there. Scenarios assert with `node:assert/strict`.
@@ -40,13 +55,14 @@ The fixture packages `plugins-survive` adds from files are in `scenarios/fixture
 - `src/standins/` holds the stand-ins: `model.ts`, a loopback model that answers from a script. It speaks the DeepSeek Messages wire and the OpenAI Chat Completions wire, streamed with tool-call deltas or answered whole, and it serves the models listing an `openai-compatible` provider and onboarding's search for a local server ask. It takes no key unless it is given one, binds the port it is given (such as 11434 inside the namespace), and records each request's wire, path, model, tools, tool results and whether a key header came, never its value. `request-details.ts` reads the tools each request offered and the text of its tool results on either wire; and `registry.ts`, a loopback npm registry that serves the vendored packages, records every request and answers anything else with a 404.
 - `src/studio-client.ts` drives the studio's Web API: signing in with the start link, opening a chat and recording a turn. `src/studio.ts` is the studio as a scenario uses it: chats created, sent to, listed and read back, and the Host's plugin rows listed with their phase.
 - `src/run.ts` is the command; `src/options.ts` its command line, `src/scenario.ts` the scenario format, `src/report.ts` the report, `src/pending.ts` the pending marks, `src/trust.ts` what a scenario may change about the release log and channel, `src/held-turns.ts` the `bash` calls a scenario holds open across a restart or an update and what it reads back, and `src/interrupt.ts` how SIGINT and SIGTERM stop a run.
+- `src/faults/` holds the planted-fault runner: its command line (`command.ts`), the round (`runner.ts`), the steps it runs in the fault's worktree (`steps.ts`) and the result lines and their count (`results.ts`).
 - `src/person/` holds the person (`person.ts`) and the channels its asks arrive through:
   - `events.ts`: the studio's `$events` stream, which carries the approval service's requests and the model's questions;
   - `cards.ts`: the cards the studio polls: a device's pairing request or request to unlock, and an MCP server's start waiting for consent. The person reads them once more when the scenario ends, but a card created after that last read is not seen, and cards have no log to check the count against;
   - `person.confirm`: confirmations a scenario sends to studio routes. Nothing stops a scenario sending a confirmation without it, so a reviewer checks that each one goes through it;
   - `terminal.ts`: CLI questions on a pseudo-terminal.
   `watch.ts` signs the person in to a running studio. `sessions.ts` cross-checks the count against the session logs, leaving out records the home held before the scenario. `seams.ts` finds by rule every place in the tree that asks the person, and its spec fails on one its table does not list.
-- `tests/` holds the specs of the harness, the stand-in model and registry, the vendored packages, the studio client, the trust handle, the command and the person.
+- `tests/` holds the specs of the harness, the stand-in model and registry, the vendored packages, the studio client, the trust handle, the command, the person and the planted-fault runner, which runs over a small repository with stand-in steps.
 
 Each module is imported by its path, such as `@delorun/shake/harness/roots`. The package depends on `@delorun/release` for the closure and signing tools, so `@delorun/cli`, which the release's runtime closure contains, never depends on it.
 
