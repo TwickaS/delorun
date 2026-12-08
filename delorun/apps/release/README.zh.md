@@ -97,7 +97,7 @@
 2. 它为每个 `--platform`（`closure.json` 列出的发布平台，未指定时仅 `linux-x64`）从 `--commit`（默认 `HEAD`）构建发行包，使用 `build-closure.ts` 的配方和相同的工具链检查；或者在使用 `--closures-from` 时，取用 `build-closure.ts` 运行后留在那里的每个平台的 `delorun-<version>-<platform>` 归档与 `.files.json`。`--version` 为发布命名，与提交中记载的版本无关，因此同一个提交可以构建为两个版本，从而有更新可取。
 3. 它像 `sign/release.ts` 那样为每个文件列表签名，并写出由 targets 密钥签名的 manifest。manifest 的来源是公开仓库、标签 `v<version>` 与该提交；其构建者是“local release (no independent rebuild)”：从 0.5.0 起，维护者以持有在线密钥的 `signer` 账户在构建服务器上用此命令构建并签署每个发布版本，为生产频道构建的启动器会在它按摘要固定的发布根（根 3）或由根 3 的根密钥签署的更晚的根下安装这种 0.x 或 1.x 版本（每夜版除外）；2.x 版本、每夜版或任何其他根会拒绝它。其 `runtime` 恰好列出命令所给的平台。其 `summary` 是 `--summary`，必须是不超过 200 个字符的一行普通文本，其 `security` 在带 `--security` 时为 true，否则为 false。manifest schema 要求本地发布并不构建的文件（桌面安装程序、镜像、SBOM、安装脚本、重建记录、安全公告报告），这些文件是长度为零的占位文件，渠道不提供它们。`source.tag` 不必存在。
 4. 它像 `log-release.ts` 那样，把 manifest 的 Rekor v2 条目提交到 `--log-submit`、`--log-checkpoint` 与 `--log-tiles` 指定的日志，并在 bundle 能通过根的日志密钥与见证者密钥验证时写出它。命令最多请求 60 次带见证的检查点，每次间隔 30 秒。除非这次发布本就要进入公共日志，否则只指定你自己运行的日志。
-5. 它用 `--timestamp-key` 根据 `--state` 中签名者的状态为下一个时间戳签名（渠道首次签名时创建，像 `sign-timestamp.ts --init-state --first` 那样，此后每次签名后替换），并为两个渠道都指定该发布。低于渠道当前所提供版本的版本会被拒绝。
+5. 它用 `--timestamp-key` 根据 `--state` 中签名者的状态为下一个时间戳签名（渠道首次签名时创建，像 `sign-timestamp.ts --init-state --first` 那样，此后每次签名后替换；在已提供时间戳的渠道上，若根开始一条新链（例如根 3），应先用 `sign-timestamp.ts --init-state --after` 创建它，因为此命令创建的状态从版本 1 开始），并为两个渠道都指定该发布。低于渠道当前所提供版本的版本会被拒绝。
 
 此后渠道目录中包含 `timestamp.json`、每个 `--root` 对应的 `root/<n>.root.json`，以及每个版本的 `releases/download/v<version>/`，其中有 manifest、它的日志 bundle 和条目请求，以及每个平台的归档与签名文件列表。发布文件先写入，时间戳最后写入，因此构建失败时渠道仍提供原来所提供的内容，已在渠道中的版本绝不会被替换。用任意静态服务器提供该目录，并把 `--channel-origin` 设置为它的来源来构建启动器，如[启动器的 README](../npm-launcher/README.zh.md#building-the-package) 所述。
 
@@ -325,6 +325,8 @@ openssl rand -out ~/.config/delorun/rebuild-attestation.key 32
 - 在发布时间戳之前把新状态写回 `DELORUN_TIMESTAMP_STATE`，使已发布的时间戳始终是状态所持有的那个。
 
 `node_modules/.bin/tsx delorun/apps/release/src/sign-timestamp.ts --import-from <timestamp.json | https origin> --root <root file>... --state <state.json>` 在发布渠道 Worker 每日重新签名使渠道前进之后，让状态与渠道对齐（1.0 之前，本地签名者和 Worker 都会写渠道的时间戳）。它读取渠道提供的文件，来自已下载的副本或 `<origin>/timestamp.json`（HTTPS；仅在回环地址上可用 HTTP；至多为时间戳大小限制；不跟随重定向），像客户端那样验证它（时间戳角色的签名在其所指根的某个密钥之下，约定的有效期，未过期，未在未来签发；根链从状态的根开始，文件指名其最新的根），并把该文件作为最后一个时间戳写入状态。它不需要密钥。它拒绝：未通过验证的文件、由另一个密钥签名的文件、版本低于状态最后一个的文件、同一版本的不同文件、使某个渠道回到更低发布的文件，以及已过期的文件；拒绝时状态保持原样。与状态的最后一个相同的文件则是无操作。下一次签名随后签发版本加一。两个写入者通过发布保持有序：`publish-release.ts` 只会用更高的版本替换 `timestamp.json`，并以其读取的实体标签为条件，同时把它发送到 Worker 的高水位标记，因此来自过期状态的签名，或在导入之后被 Worker 超过的签名，会在发布时被拒绝，且不替换任何内容；从渠道此时提供的内容再次导入，再次签名并发布。当渠道此前已经发布过时，在每次本地发布之前立即运行导入。
+
+`node_modules/.bin/tsx delorun/apps/release/src/sign-timestamp.ts --init-state --root <root file> --state <state.json> --after <timestamp.json | https origin>` 在一个已提供时间戳的渠道上，为开始一条新链的根（如发布根 3，A760）创建状态。它像 `--import-from` 那样，从下载的副本或 `<origin>/timestamp.json` 读取渠道当前所提供时间戳的版本，并记为 `after`，使状态的第一个时间戳为该版本加一。这样渠道的时间戳版本持续上升，这是 Worker 的高水位标记和每个客户端已存储的时间戳所要求的。只读取版本：所提供的时间戳由被替换的根签署，新状态不信任该根。没有 `--init-state` 时 `--after` 会被拒绝；在状态尚未签署任何内容时，导入会拒绝版本不高于 `after` 的所提供时间戳。应在新根下首次签名之前立即运行，因为在那之前 Worker 每天都会继续重新签署旧根的时间戳。
 
 ## 验证
 

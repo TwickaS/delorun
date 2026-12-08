@@ -137,3 +137,44 @@ describe('sign-timestamp --import-from', () => {
     expect(missing.status).toBe(1)
   }, 60_000)
 })
+
+describe('a state begun under a root that starts a new chain', () => {
+  it('signs its first timestamp one above the version it follows, so the channel\'s versions keep rising', () => {
+    const s = setup()
+    const state = initialState(s.root, 41)
+    expect(readTimestampState(Buffer.from(JSON.stringify(state))).after).toBe(41)
+    const first = nextTimestamp({ state, roots: [s.root], first: true, manifests: { stable: s.first, beta: s.first }, replaced: [], now: NOW })
+    expect(first.version).toBe(42)
+    expect(nextTimestamp({ state: initialState(s.root), roots: [s.root], first: true, manifests: { stable: s.first, beta: s.first }, replaced: [], now: NOW }).version).toBe(1)
+  })
+
+  it('timestamp-floor-refuses-lower-import: refuses to import a served timestamp at or below the version its first timestamp follows', () => {
+    const s = setup()
+    expect(() => importTimestamp({ state: initialState(s.root, 3), roots: [s.root], bytes: s.three.bytes, now: s.now })).toThrow('not above version 3')
+    expect(() => importTimestamp({ state: initialState(s.root, 5), roots: [s.root], bytes: s.three.bytes, now: s.now })).toThrow('not above version 5')
+    expect(importTimestamp({ state: initialState(s.root, 2), roots: [s.root], bytes: s.three.bytes, now: s.now })?.timestamp?.version).toBe(3)
+  })
+
+  it('refuses a state whose floor is not a positive integer', () => {
+    const s = setup()
+    for (const after of [0, -1, 1.5, '7']) {
+      expect(() => readTimestampState(Buffer.from(JSON.stringify({ ...initialState(s.root), after })))).toThrow('timestamp state')
+    }
+  })
+
+  it('sign-timestamp --init-state --after reads the served timestamp\'s version as the floor, and --after alone is refused', (test) => {
+    const directory = scratch(test)
+    const s = setup(Math.floor(Date.now() / 1000) - 2 * DAY)
+    const paths = { root: join(directory, '3.root.json'), state: join(directory, 'state.json'), served: join(directory, 'timestamp.json') }
+    writeFileSync(paths.root, s.rootBytes)
+    // A timestamp under another root, as the channel serves under the root being replaced: only its version is read.
+    writeFileSync(paths.served, signedFile({ ...s.three.metadata, version: 17 }))
+    const made = runEntry('sign-timestamp.ts', ['--init-state', '--root', paths.root, '--state', paths.state, '--after', paths.served])
+    expect(made.stderr).toBe('')
+    expect(made.stdout).toContain('its first timestamp is version 18')
+    expect(readTimestampState(readFileSync(paths.state))).toMatchObject({ timestamp: null, after: 17 })
+    const alone = runEntry('sign-timestamp.ts', ['--import-from', paths.served, '--root', paths.root, '--state', paths.state, '--after', paths.served])
+    expect(alone.status).toBe(1)
+    expect(alone.stderr).toContain('--after is read only with --init-state')
+  }, 60_000)
+})
