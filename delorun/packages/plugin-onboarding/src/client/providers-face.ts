@@ -7,6 +7,7 @@ import type { Context } from '@deepseek-ai/cordis'
 // Type-only: the ctx.remote merge, and the settings write op.
 import type { SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
 import { CUSTOM_PROVIDER, DECLARED_NAMESPACE, deriveKeyRef, listingOf, routeIdOf, type DirectoryEntry, type KeyProbe } from './providers.ts'
+import { KEYLESS_AUTHORIZATION } from '@deepseek-ai/dsh-client-ui-settings-models/protocol-rules'
 import { isLoopbackBaseURL, type LocalServer } from '../wire.ts'
 import type { ProvidersFace } from './types.ts'
 
@@ -14,11 +15,13 @@ import type { ProvidersFace } from './types.ts'
 const LOCAL_ROUTES = { 'ollama': 'Ollama', 'lm-studio': 'LM Studio' } as const
 
 /**
- * The Authorization header a found local server's route carries while the person has given it no key. pi-ai's
- * OpenAI-compatible protocol refuses a route with neither a key nor an Authorization header before any request, and a
- * local server such as Ollama or LM Studio ignores the header. Only loopback routes carry it, so it never leaves the computer.
+ * The Authorization header a found local server's route carries while the person has given it no key: the placeholder
+ * the Models settings' custom provider card writes for a keyless OpenAI-compatible route, from the one source both use.
+ * pi-ai's OpenAI-compatible protocol refuses a route with neither a key nor an Authorization header before any request,
+ * and a local server such as Ollama or LM Studio ignores the header. Onboarding declares only loopback servers, so here
+ * it never leaves the computer.
  */
-const LOCAL_AUTHORIZATION = 'Bearer local'
+const LOCAL_AUTHORIZATION = KEYLESS_AUTHORIZATION
 
 /** The wire protocol an endpoint a person declares speaks. */
 const CUSTOM_PROTOCOL = 'openai-completions'

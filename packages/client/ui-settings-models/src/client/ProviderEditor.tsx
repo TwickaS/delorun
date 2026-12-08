@@ -38,7 +38,7 @@ import { validateReasoningEfforts } from './ModelReasoningEfforts.tsx'
 import type { ReasoningEffortsFailure } from './ModelReasoningEfforts.tsx'
 import { deriveKeyRef, protocolChoices, reasoningLevelChoices } from './store.ts'
 import { protocolLabel } from './protocol-label.ts'
-import { protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
+import { KEYLESS_AUTHORIZATION, protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
 import type { ModelsOperations } from './operations.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { en } from './locales.ts'
@@ -325,10 +325,16 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     const profileDraft = clearsDerivedRef ? schema.deletePath(draft, ['apiKeyEnv']) : draft
     // A pi-ai profile names the conventional reference only when this page is
     // about to store a key. Otherwise the provider keeps its native auth path.
-    const next = layout === 'pi-ai' && stringAt(profileDraft, 'apiKeyEnv') === undefined
+    const referenced = layout === 'pi-ai' && stringAt(profileDraft, 'apiKeyEnv') === undefined
       && stringAt(schema.getPath(namespace.base, settingsPath), 'apiKeyEnv') === undefined && keyValue.length > 0
       ? schema.setPath(profileDraft, ['apiKeyEnv'], keyRef)
       : profileDraft
+    // A key stored now replaces the placeholder a route declared without one
+    // carries: pi-ai sends a route's own headers after its key's, so the
+    // placeholder would otherwise win over the key.
+    const dropsPlaceholder = layout === 'pi-ai' && keyValue.length > 0
+      && stringAt(schema.getPath(committedOriginal, ['headers']), 'Authorization') === KEYLESS_AUTHORIZATION // us-spelling: quoted output (the HTTP header's name)
+    const next = dropsPlaceholder ? schema.deletePath(referenced, ['headers', 'Authorization']) : referenced // us-spelling: quoted output (the HTTP header's name)
     if (props.credentialOnly !== true) {
       // The same checker gates the submit button, so a card cannot reach this
       // with a bad row; it stays because the schema check below would refuse
@@ -354,6 +360,13 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       : materializesNativeProfile
         ? [{ op: 'set', path: [...settingsPath], value: {} }]
         : pathOps(settingsPath, committedOriginal, next)
+    const keylessHeaderPath = [...settingsPath, 'headers', 'Authorization'] // us-spelling: quoted output (the HTTP header's name)
+    // A key-only card writes no profile, so the placeholder's removal is its one settings write.
+    const unsetsPlaceholder = ops.some(op => op.path.length === keylessHeaderPath.length
+      && op.path.every((part, index) => part === keylessHeaderPath[index]))
+    if (dropsPlaceholder && !unsetsPlaceholder) {
+      ops.push({ op: 'unset', path: keylessHeaderPath })
+    }
     if (keyRemoval !== undefined && keyRemoval.removed !== true) {
       const removed = await operations.removeCredential(keyRemoval.ref)
       if (removed !== undefined) return removed

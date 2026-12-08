@@ -2599,7 +2599,7 @@
       "path": "packages/client/ui-settings-models/src/client/ProviderEditor.tsx",
       "class": "delorun-feature",
       "feature": "key-status",
-      "reason": "A Test key button beside Apply, shown for a route that holds a key when the shell supplies `modelKeyStatus`; runs the same free model-list test."
+      "reason": "A Test key button beside Apply, shown for a route that holds a key when the shell supplies `modelKeyStatus`; runs the same free model-list test. Keyless routes (2026-12-08): storing a key for a route that carries the keyless placeholder header removes it, because pi-ai sends a route's own headers after its key's."
     },
     {
       "path": "packages/client/ui-settings-models/src/client/EditorFooter.tsx",
@@ -2701,7 +2701,7 @@
       "path": "packages/client/tsdown.client.ts",
       "class": "delorun-feature",
       "feature": "client-style-collisions",
-      "reason": "Keys injected style tags by repository-relative path and fails the build when two stylesheets in one bundle share an id, so same-named stylesheets both apply."
+      "reason": "Keys injected style tags by repository-relative path and fails the build when two stylesheets in one bundle share an id, so same-named stylesheets both apply. Keyless routes (2026-12-08): admits the Models settings' pure `protocol-rules` subpath as inline-safe, so onboarding's browser half inlines the one keyless placeholder the settings card writes."
     },
     {
       "path": "scripts/client-style-tags.ts",
@@ -4076,6 +4076,18 @@
       "class": "delorun-feature",
       "feature": "model-prompt",
       "reason": "The delegated subagent's scope sentence says a lasting change to the harness's own settings or instructions still asks the person, which the never policy does not answer for them since #412 (PLAN.md 3.6)."
+    },
+    {
+      "path": "packages/client/ui-settings-models/src/client/protocol-rules.ts",
+      "class": "generic-fix",
+      "feature": "keyless-openai-routes",
+      "reason": "Exports the keyless placeholder `Authorization: Bearer local` and `keylessHeaders`: pi-ai refuses an OpenAI-compatible route with neither a key nor an Authorization header before any request, so a keyless local or LAN server declared in Settings never answered. Exported as the inline-safe `./protocol-rules` subpath; onboarding's found local servers inline the same constant. Offer upstream."
+    },
+    {
+      "path": "packages/client/ui-settings-models/src/client/CustomProviderCard.tsx",
+      "class": "generic-fix",
+      "feature": "keyless-openai-routes",
+      "reason": "A route declared with the key left blank on an OpenAI-compatible protocol carries the keyless placeholder header from protocol-rules.ts, so pi-ai sends its requests; a service that needs a key answers with its own 401. Offer upstream."
     }
   ],
   "retired": []

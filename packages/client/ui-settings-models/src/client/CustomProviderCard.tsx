@@ -36,13 +36,23 @@ import type { ModelDraft } from './ModelListEditor.tsx'
 import { validateReasoningEfforts } from './ModelReasoningEfforts.tsx'
 import { deriveKeyRef } from './store.ts'
 import { protocolLabel } from './protocol-label.ts'
-import { protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
+import { keylessHeaders, protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
 import type { ModelsOperations } from './operations.ts'
 import type { en, ModelsKey } from './locales.ts'
 import styles from './ModelsSection.module.css'
 
 /** The settings namespace a hand-declared provider is written into. */
 const NS = 'llm-pi-ai'
+
+/**
+ * The `headers` field of a route declared with no key.
+ * @param protocol - the route's protocol.
+ * @returns the field with the placeholder, or nothing for a protocol that needs none.
+ */
+function keylessProfileHeaders(protocol: string): { headers?: { Authorization: string } } {
+  const headers = keylessHeaders(protocol)
+  return headers === undefined ? {} : { headers: { ...headers } }
+}
 
 /**
  * A route id usable as a settings key AND as the stem of a credential name.
@@ -182,6 +192,10 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
         // key left blank keeps its provider-native auth path (a credential
         // chain, ADC) instead of resolving a reference nothing ever sets.
         ...storesKey ? { apiKeyEnv: keyRef } : {},
+        // With no key, an OpenAI-compatible route carries the placeholder
+        // header pi-ai needs before it sends anything; a key stored later on
+        // the provider's card replaces it.
+        ...storesKey ? {} : keylessProfileHeaders(protocol),
         api: protocol,
         baseURL: normalizedBaseURL,
         models: models.map(model => ({ ...model })),
