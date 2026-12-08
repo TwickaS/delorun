@@ -110,6 +110,7 @@ import { fatalFailure, registerFatalRelease } from './last-resort.ts'
 import { runtimePlatformOf } from './update/channel.ts'
 import { startNoticeLine, watchUpdates, type UpdateWatchOptions } from './update/notice-host.ts'
 import { hostTrustOptions, PROCESS_FETCH, TRUST_STAGES, watchTrust, type TrustWatchOptions } from './verify/trust-host.ts'
+import { pathWithRunningDelorun } from './running-delorun.ts'
 import { studioAddress } from './status.ts'
 import { commandRows, startSpinner, styleOf } from './style.ts'
 
@@ -883,7 +884,8 @@ export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' 
  * @param probeStudio - whether to check the studio's port before the Host loads: a fresh start's first boot.
  * @returns the running Host, whose running chats feed the home process's gate and whose health check is C3's.
  * Before the boot it sets {@link DEFAULT_WORKSPACE_ENV} to the studio's first-use workspace folder
- * ([default workspace](./default-workspace.ts)), and {@link NPM_MIRROR_ENV} to the profile's npm mirror setting.
+ * ([default workspace](./default-workspace.ts)), {@link NPM_MIRROR_ENV} to the profile's npm mirror setting, and puts
+ * this Delorun's own `delorun` first on `PATH` ({@link pathWithRunningDelorun}).
  * @throws {CliError} when the profile skipped a Delorun bundle, no folder can hold the default workspace, the profile fails
  *   to boot, a row of a Delorun bundle did not activate, or the composed or booted profile breaks an invariant; a refused
  *   Host is first torn down within the home process's bound, without ending the process. Before the Host serves, the
@@ -911,6 +913,9 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
   })
   // The Host boots in this process, so `@delorun/bundle-local`'s `plugin-manager` row reads the mirror setting from here.
   process.env[NPM_MIRROR_ENV] = composed.npmMirror ? 'on' : 'off'
+  // A chat's commands inherit this process's PATH: their `delorun` is this Delorun's own, whatever else is installed.
+  const path = pathWithRunningDelorun(process.env.PATH)
+  if (path !== undefined) process.env.PATH = path
   // The Host boots in this process, so `@delorun/bundle-local`'s `workspace-controller` row reads the folder from here.
   try {
     const workspace = await resolveDefaultWorkspace(defaultWorkspaceRequest(request.home, composed.resolvedProfile.profile.patchPath))

@@ -1,0 +1,18 @@
+#!/bin/sh
+# The delorun command of the Delorun this file belongs to. Delorun's start puts this folder first on the PATH of the
+# commands its chats run, so `delorun` in a chat is the Delorun that runs the chat, whatever other delorun is installed.
+# It uses the home and profile the chat inherits (DELORUN_HOME, DELORUN_PROFILE) and the Node that runs Delorun
+# (DSH_NODE_EXECUTABLE).
+#
+# An installed release runs its transpiled entry, src/bin.js, with the runtime's own Node; a source checkout runs
+# src/bin.ts through the checkout's tsx, as `pnpm --filter @delorun/cli run delorun` does.
+# Only shell built-ins find the CLI's folder, so the command runs whatever PATH it is given.
+case $0 in
+  */*) bin=${0%/*} ;;
+  *) bin=. ;;
+esac
+cli=$(CDPATH='' cd -- "$bin/.." && pwd) || exit 1
+if [ -f "$cli/src/bin.js" ]; then
+  exec "${DSH_NODE_EXECUTABLE:-${cli%/app/node_modules/@delorun/cli}/node/bin/node}" "$cli/src/bin.js" "$@"
+fi
+exec "${DSH_NODE_EXECUTABLE:-node}" --import "$cli/../../../node_modules/tsx/dist/esm/index.mjs" "$cli/src/bin.ts" "$@"
