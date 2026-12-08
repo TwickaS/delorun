@@ -15,7 +15,7 @@ import { LOCAL_RELEASE_BUILDER } from '@delorun/release-formats/sign/schemas'
 import { Downloader } from '../src/download.ts'
 import { isInstallError, type InstallError } from '../src/errors.ts'
 import { LauncherChannel, type ReleaseSource } from '../src/channel.ts'
-import { writeStoredRootChain, writeTrustedRoot } from '../src/state.ts'
+import { writeStoredRootChain, writeStoredTimestamp, writeTrustedRoot } from '../src/state.ts'
 import { envelope, fixtureKeys, fixtureRelease, logService, nextRoot, NOW, releasePaths, sha256, type Fixture, type FixtureOptions } from './support.ts'
 
 let homes: string[] = []
@@ -211,5 +211,35 @@ describe('a production channel and a release signed under the pinned release roo
     const error = await refused(channel.fill(release, directory))
     expect(error.source).toContain('.tar.gz')
     await expect(readdir(directory)).resolves.toEqual([])
+  })
+})
+
+describe('a home a 0.1.0 preview installed, repaired by a launcher that ships root 3', () => {
+  /**
+   * A home as a preview left it: its own root and the last timestamp it verified, at `version`.
+   * @param version - the stored timestamp's version.
+   * @returns the home.
+   */
+  async function previewHome(version: number): Promise<string> {
+    const preview = await fixtureRelease({ version: '0.1.0', timestampVersion: version })
+    const home = await mkdtemp(join(tmpdir(), 'delorun-install-preview-home-'))
+    homes.push(home)
+    await writeTrustedRoot(home, preview.roots[0]!)
+    await writeStoredTimestamp(home, preview.timestampBytes)
+    return home
+  }
+
+  it('installs 0.5.0 under root 3 when its first timestamp follows the preview\'s, as the floor makes it', async () => {
+    const fixture = await local({ timestampVersion: 41 })
+    const channel = await production(fixture, { pinnedRoots: pinOf(fixture), home: await previewHome(40) })
+    expect(String((await channel.resolve()).version)).toBe('0.5.0')
+  })
+
+  it('repair-needs-timestamp-floor: refuses 0.5.0 when its first timestamp is below the preview\'s stored one, as without the floor', async () => {
+    const fixture = await local({ timestampVersion: 1 })
+    const channel = await production(fixture, { pinnedRoots: pinOf(fixture), home: await previewHome(40) })
+    const error: unknown = await channel.resolve().then(() => undefined, (failure: unknown) => failure)
+    expect(isInstallError(error), error instanceof Error ? error.message : String(error)).toBe(true)
+    expect((error as Error).message).toMatch(/40/u)
   })
 })

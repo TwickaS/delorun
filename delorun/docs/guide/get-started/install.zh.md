@@ -128,6 +128,7 @@ Delorun 在 Windows 中通过 WSL2 运行，WSL2 是 Windows 的一项功能，�
 
 - 如果日志与发布版本相矛盾，那么安装会停止。不要绕过它；请见[安装与发布检查](../help/troubleshooting.zh.md#installs-and-release-checks)。
 - 如果 0.1.0-preview.2.7 或更早的副本无法更新，那么运行一次 `npx delorun@latest repair`：你的 home 会保留其 chat、设置和插件，而这次修复会替换运行时。
+- 0.1.0 预览版不会更新到 `0.5.0`：从 `0.5.0` 起的发布在一个任何预览版都不信任的新发布根下签名，所以在预览版上运行 `delorun update` 会以 `root 3 does not follow root 2` 停止，而较新的启动器在预览版的 home 上会说明该 home 由预览版安装，并且不启动任何内容。运行一次 `npx delorun@latest repair`：它把当前发布安装进同一个 home，你的 chat、设置和密钥都会保留（[修复](../help/troubleshooting.zh.md#repair)）。
 - 如果你想在每次启动时进行更严格的完整文件检查，请把 `DELORUN_RUNTIME_FULL_CHECK_DAYS` 设为 `0`。默认至少每 7 天对每个文件计算一次哈希；最大值是 30。
 
 </details>

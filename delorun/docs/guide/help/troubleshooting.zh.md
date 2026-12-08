@@ -185,6 +185,7 @@ npm 启动器和 `delorun update` 在安装每个[发布版本](../../reference/
 | `NO_ACTIVE_RUNTIME` | 没有已安装的运行时被标记为活动的，或活动的那个已丢失。 | 运行 `npx delorun@latest repair`（见[修复](#repair)），或者在 `delorun` 仍能启动时运行 `delorun recover rollback`。 |
 | `RUNTIME_INCOMPATIBLE` | 已安装的运行时需要更新的启动器，或启动器需要更新的运行时。 | 按补救办法操作：更新运行时，或更新启动器。 |
 | `STORE_BUSY` | 另一条 `delorun` 命令正在更改已安装的运行时。 | 等它完成。 |
+| `ROOT_NOT_ANCHORED` | 该 home 由 0.1.0 预览版安装，其发布在已退役的预览根下签名，因此此启动器不会启动它，预览版也不会更新到 `0.5.0`（预览版自己的 `delorun update` 会提示 `root 3 does not follow root 2`）。 | 运行 `npx delorun@latest repair`（[修复](#repair)）：它把当前发布安装进同一个 home，并保留你的 chat、设置和密钥。 |
 
 有两种拒绝来自公开发布日志本身。“Delorun could not reach the release log” 表示网络故障：请检查连接并重试。“The release log answered with something Delorun does not accept” 表示日志的应答前后不一致：如果重复出现，请报告。没有任何设置可以关闭发布日志检查（见[发布检查](../safety-and-updates/safety.zh.md#release-checks)）。
 

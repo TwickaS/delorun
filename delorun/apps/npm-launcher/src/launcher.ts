@@ -15,7 +15,7 @@ import { DELORUN_HOME_ENTRIES, DELORUN_PROFILE_ENV, DELORUN_START_CHECK_ENV, PRO
 import type { RootMetadata, RuntimePlatform } from '@delorun/contract-release-manifest'
 import type { VerificationMode } from '@delorun/contract-verification-checks'
 import { codedReason, profileOption } from '@delorun/home'
-import { messageOf, readStoredRootBytes, readStoredRootChain, trustFile, verifyStoredRoot } from '@delorun/install'
+import { messageOf, readStoredRootBytes, readStoredRootChain, retiredStoredRoot, trustFile, verifyStoredRoot, type RetiredRoot } from '@delorun/install'
 import type { DelorunLogger } from '@delorun/logs'
 import type { StartCheckResult } from '@delorun/release-verify/start'
 import { RuntimeStoreError, START_CHECK_SCHEMA, startCheckHandoffText, SUPPORTED, type ChannelRelease, type InstallRequest, type LaunchCommand, type LaunchPlan, type LaunchRequest, type RetentionResult, type RuntimeChannel, type RuntimePointers, type StartCheckSummary, type VerifiedRuntime } from '@delorun/runtime-store'
@@ -136,6 +136,8 @@ export interface LauncherOptions {
   readonly channel: RuntimeChannel & { readonly recordInstalled?: (release: ChannelRelease) => Promise<void> }
   /** The root files this launcher ships, oldest first: the only roots a start trusts. */
   readonly roots: readonly Uint8Array[]
+  /** The roots Delorun retired, which a home may still store; the preview roots unless a spec supplies its own. */
+  readonly retiredRoots?: readonly RetiredRoot[]
   /** Where a removal the store could not finish is reported. */
   readonly logger: DelorunLogger
   /** Starts the runtime. */
@@ -479,7 +481,7 @@ export function fullCheckDaysFor(options: Pick<LauncherOptions, 'args' | 'fullCh
  * @throws {RuntimeStoreError} `NO_ACTIVE_RUNTIME`, `RUNTIME_CHANGED`, `RUNTIME_INCOMPATIBLE`, `STORE_BUSY`.
  */
 async function prepare(options: LauncherOptions): Promise<CheckedPlan> {
-  const root = await storedRoot(options.home, options.roots)
+  const root = await storedRoot(options.home, options.roots, options.retiredRoots)
   const checkedAt = options.identity.now()
   return { ...await options.store.prepareLaunch({ launcher: SUPPORTED, root, mode: options.mode, fullCheckDays: fullCheckDaysFor(options), profile: options.profile, args: options.args }), root, checkedAt }
 }
@@ -507,14 +509,18 @@ function installedRefusal(options: LauncherOptions, installed: RuntimeVersion): 
  * shipped root is trusted only with the chain the install walked to it, `trust/roots/<n>.root.json`, so a root a
  * restore or a sync placed under `trust/` is not an anchor. A home with no stored root is a store without a runtime,
  * because nothing on it was verified yet. A stored root older than the newest root this launcher ships is not the
- * anchor: the newest shipped root is, so a targets key it revoked does not verify at this start.
+ * anchor: the newest shipped root is, so a targets key it revoked does not verify at this start. A retired root, such
+ * as the preview root a 0.1.0 preview stored, is refused by name before any of that, with the repair that installs the
+ * current release into the same home (A760): the runtime it installed is signed under a root no shipped root follows.
  * @param home - the resolved Delorun home.
  * @param shipped - the root files this launcher ships, oldest first.
+ * @param retired - the retired roots; the preview roots by default.
  * @returns the metadata of the root the start check anchors on.
- * @throws {RuntimeStoreError} `NO_ACTIVE_RUNTIME` when no trusted root is stored or it does not read; `RUNTIME_CHANGED`
- *   when the stored root is not one this launcher trusts, or the chain that should prove it cannot be read.
+ * @throws {RuntimeStoreError} `NO_ACTIVE_RUNTIME` when no trusted root is stored or it does not read; `ROOT_NOT_ANCHORED`
+ *   when the stored root is a retired root; `RUNTIME_CHANGED` when the stored root is not one this launcher trusts, or
+ *   the chain that should prove it cannot be read.
  */
-async function storedRoot(home: string, shipped: readonly Uint8Array[]): Promise<RootMetadata> {
+async function storedRoot(home: string, shipped: readonly Uint8Array[], retired?: readonly RetiredRoot[]): Promise<RootMetadata> {
   const path = trustFile(home, TRUST_FILES.root)
   let stored: Uint8Array | undefined
   try {
@@ -525,6 +531,8 @@ async function storedRoot(home: string, shipped: readonly Uint8Array[]): Promise
   if (stored === undefined) {
     throw new RuntimeStoreError('NO_ACTIVE_RUNTIME', path, `no trusted release root is stored beside this home (${path} holds none), so no installed runtime can be checked`, ['reinstall'])
   }
+  const retiredRoot = retiredStoredRoot(stored, shipped, retired)
+  if (retiredRoot !== undefined) throw retiredRootRefusal(path, retiredRoot)
   let walked: readonly Uint8Array[]
   try {
     walked = await readStoredRootChain(home)
@@ -536,6 +544,22 @@ async function storedRoot(home: string, shipped: readonly Uint8Array[]): Promise
   } catch (error) {
     throw new RuntimeStoreError('RUNTIME_CHANGED', path, `the root stored at ${path} is not one this launcher trusts, so the runtime installed beside it cannot be checked: ${messageOf(error)}`, ['reinstall'], { cause: error })
   }
+}
+
+/**
+ * The refusal for a home that stores a retired root: what it is, why this launcher neither starts nor updates it, and
+ * that a repair installs the current release into the same home, keeping its data.
+ * @param path - the stored root's path.
+ * @param root - the retired root it is.
+ * @returns the refusal.
+ */
+function retiredRootRefusal(path: string, root: RetiredRoot): RuntimeStoreError {
+  return new RuntimeStoreError(
+    'ROOT_NOT_ANCHORED',
+    path,
+    `this home was installed by a Delorun 0.1.0 preview, whose releases are signed under preview root ${String(root.version)}. From 0.5.0, releases are signed under a new release root, and the preview root is retired, so this launcher does not start the preview, and the preview does not update to 0.5.0 (its update stops with "root 3 does not follow root 2"). Nothing was changed. A repair installs the current release into this home and keeps your chats, settings and keys`,
+    ['reinstall'],
+  )
 }
 
 /**

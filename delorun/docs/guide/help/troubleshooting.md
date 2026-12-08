@@ -171,6 +171,7 @@ The npm launcher and `delorun update` verify every [release](../../reference/glo
 | `NO_ACTIVE_RUNTIME` | No installed runtime is marked active, or the active one is missing. | Run `npx delorun@latest repair` ([Repair](#repair)), or `delorun recover rollback` when `delorun` still starts. |
 | `RUNTIME_INCOMPATIBLE` | The installed runtime needs a newer launcher, or the launcher a newer runtime. | Follow the remedy: update the runtime, or update the launcher. |
 | `STORE_BUSY` | Another `delorun` command is changing the installed runtimes. | Wait for it to finish. |
+| `ROOT_NOT_ANCHORED` | The home was installed by a 0.1.0 preview, whose releases are signed under the retired preview root, so this launcher does not start it and the preview does not update to `0.5.0` (the preview's own `delorun update` says `root 3 does not follow root 2`). | Run `npx delorun@latest repair` ([Repair](#repair)): it installs the current release into the same home and keeps your chats, settings and keys. |
 
 Two refusals come from the public release log itself. "Delorun could not reach the release log" means a network failure: check the connection and try again. "The release log answered with something Delorun does not accept" means the log's answer did not hold together: report it if it repeats. No setting turns the release-log check off ([Release checks](../safety-and-updates/safety.md#release-checks)).
 

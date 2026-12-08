@@ -6,6 +6,7 @@
  * The release fixture is the install path's own (`../../install/tests/support.ts`), because a launcher's flow is the
  * install path plus the store, and a release is what both are about.
  */
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { chmod, lstat, mkdir, mkdtemp, open, readFile, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -228,6 +229,7 @@ function launch(options: {
   readonly startCheck?: LauncherOptions['startCheck']
   readonly stdout?: (text: string) => void
   readonly signals?: LauncherOptions['signals']
+  readonly retiredRoots?: LauncherOptions['retiredRoots']
 }): LauncherOptions {
   return {
     home: options.home,
@@ -248,6 +250,7 @@ function launch(options: {
     ...options.signals === undefined ? {} : { signals: options.signals },
     ...options.target === undefined ? {} : { target: options.target },
     ...options.startCheck === undefined ? {} : { startCheck: options.startCheck },
+    ...options.retiredRoots === undefined ? {} : { retiredRoots: options.retiredRoots },
   }
 }
 
@@ -603,6 +606,88 @@ describe('the root a start trusts', () => {
     expect(asked).toBe(0)
     expect(recorded.launches).toHaveLength(0)
     expect(recorded.installs).toHaveLength(0)
+  })
+})
+
+describe('a home a 0.1.0 preview installed', () => {
+  /** The published preview root 2, which every 0.1.0 preview from preview.3 stores. */
+  const PUBLISHED_PREVIEW_ROOT = readFileSync(new URL('../../install/tests/preview-root-2.root.json', import.meta.url))
+
+  /**
+   * Run a launcher that ships a root 3 of its own over a home whose stored root is `stored`.
+   * @param stored - the home's `trust/root.json`.
+   * @param retiredRoots - the retired roots the launcher knows; the preview roots when absent.
+   * @returns what was printed, whether anything started, the exit status and the channel calls.
+   */
+  async function run(stored: Uint8Array, retiredRoots?: LauncherOptions['retiredRoots']): Promise<{ printed: string, started: boolean, status: number, asked: number, recorded: Recorded }> {
+    const shipped = await fixtureRelease({ rootVersion: 3 })
+    const directory = await home({ root: stored })
+    const recorded: Recorded = { launches: [], installs: [], retentions: 0 }
+    let printed = ''
+    let started = false
+    let asked = 0
+    const channel: RuntimeChannel = {
+      resolve: () => { asked++; return Promise.reject(new Error('the channel must not be asked')) },
+      fill: () => { asked++; return Promise.reject(new Error('the channel must not be asked')) },
+    }
+    const status = await runLauncher(launch({
+      home: directory,
+      store: recordingStore(recorded, { installed: true }),
+      channel,
+      roots: shipped.roots,
+      spawn: () => {
+        started = true
+        return Promise.resolve(0)
+      },
+      stderr: (text) => { printed += text },
+      ...retiredRoots === undefined ? {} : { retiredRoots },
+    }))
+    return { printed, started, status, asked, recorded }
+  }
+
+  it('preview-home-refused-by-name: names the retired preview root and the repair that keeps the person\'s data, and starts nothing', async () => {
+    const result = await run(PUBLISHED_PREVIEW_ROOT)
+    expect(result.status).toBe(LAUNCHER_EXIT.failed)
+    expect(result.printed).toContain('Delorun did not start the installed runtime.')
+    expect(result.printed).toContain('ROOT_NOT_ANCHORED')
+    expect(result.printed).toContain('this home was installed by a Delorun 0.1.0 preview, whose releases are signed under preview root 2')
+    expect(result.printed).toContain('the preview does not update to 0.5.0')
+    expect(result.printed).toContain('keeps your chats, settings and keys')
+    expect(result.printed).toContain('npx delorun@latest repair')
+    expect(result.printed).not.toContain('RUNTIME_CHANGED')
+    expect(result.started).toBe(false)
+    expect(result.asked).toBe(0)
+    expect(result.recorded.launches).toHaveLength(0)
+    expect(result.recorded.installs).toHaveLength(0)
+  })
+
+  it('preview-home-refused-by-digest: refuses a retired root by the digest of its file, whatever its version, and not a root of the same version with another digest', async () => {
+    const preview = await fixtureRelease()
+    const retired = [{ version: 1, sha256: createHash('sha256').update(preview.roots[0]!).digest('hex') }]
+    const refused = await run(preview.roots[0]!, retired)
+    expect(refused.printed).toContain('signed under preview root 1')
+    expect(refused.started).toBe(false)
+    const other = await fixtureRelease()
+    const unrelated = await run(other.roots[0]!, retired)
+    expect(unrelated.printed).not.toContain('0.1.0 preview')
+  })
+
+  it('does not refuse a retired root the launcher itself ships', async () => {
+    const preview = await fixtureRelease()
+    const directory = await home({ root: preview.roots[0]! })
+    const recorded: Recorded = { launches: [], installs: [], retentions: 0 }
+    let printed = ''
+    const status = await runLauncher(launch({
+      home: directory,
+      store: recordingStore(recorded, { installed: true }),
+      channel: refusingChannel(new InstallError('INSTALL_VERIFY_FAILED', 'the channel', 'the channel must not be asked')),
+      roots: preview.roots,
+      stderr: (text) => { printed += text },
+      retiredRoots: [{ version: 1, sha256: createHash('sha256').update(preview.roots[0]!).digest('hex') }],
+      spawn: () => Promise.resolve(7),
+    }))
+    expect(printed).toBe('')
+    expect(status).toBe(7)
   })
 })
 
