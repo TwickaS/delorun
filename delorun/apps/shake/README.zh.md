@@ -24,7 +24,7 @@
 
 person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expect(kind, match)` 声明它遇到的每次询问及其回答（`allow()`、`deny()` 或 `answer(value)`）。第一次意外询问会使场景停下，并给出其种类和文本。结束时，除非计数等于声明的次数、每个预期都已满足、且计数与 home 会话日志中的 `approval/asked` 记录一致，否则运行失败。报告给出这两个数字。person 自己的消息和引导表单不计数。
 
-- `restart-keeps-chats`（pr、nightly）：两个已有回答的 chat 在 `delorun stop` 和 `delorun start` 之后依然保留，带着历史被列出，其中一个可以继续。
+- `restart-keeps-chats`（pr、nightly）：两个已有回答的 chat 在 `delorun stop` 和 `delorun start` 之后依然保留，带着历史被列出，其中一个可以继续。停在第一个 chat 上的 studio 页面不刷新就自己重新连上，列出两个 chat，并显示继续的 chat 的新回答；场景在重启前后让 studio 留在同一个端口上，和用户自己的安装一样。
 - `dsh-plugin`（pr、nightly）：在 Delorun 运行时，`delorun plugin add deep-view --registry=<替身>` 安装一个未经修改的 DeepSeek Harness 0.2.2 插件，除了 pnpm 检查自身是否有新版本之外，替身注册表只被请求引入的包。该插件的行变为活动状态，Host 提供该插件的 `show_view` 工具，模型调用它时得到该工具自己的文本。studio 页面加载并启动该插件的客户端部分，没有页面错误，web 启动的审计也没有报告任何未激活的条目。重启之后，该行再次变为活动状态，该工具仍然可以运行，这一点通过 studio 的 Web API 检查。它声明安装过程不询问用户任何问题（prompts 0）。
 - `install-trust`（nightly）：发布日志静默时，全新安装会发出警告并把该发布记录为未检查；日志与发布矛盾时，安装被拒绝，什么都不安装。签名后归档被改动过的发布在全新安装和更新时都被拒绝，运行时保持不变。`delorun verify` 先通过，然后指出一个被原地改动的运行时文件。
 - `update-rolls-back`（nightly、release）：带一个 chat 的发布 0.5.0，`delorun update --yes` 更新到 0.5.1，该 chat 带着历史被列出并可以继续。到缺少 studio 索引的 0.5.2 的更新未通过健康检查（`H2-host-ready`），0.5.1 自动再次运行，该 chat 还能再继续一次。更新应用期间正在运行的回合由更新暂停自己的场景负责。

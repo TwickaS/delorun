@@ -8,7 +8,7 @@
  * @module @delorun/shake/fixtures/home
  */
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, chmodSync, copyFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync } from 'node:fs'
+import { appendFileSync, chmodSync, copyFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { childEnvironment, type BenchRoot } from '../harness/roots.ts'
 import { expectSuccess, run, start, type Finished, type ProcessRequest, type Running } from '../harness/processes.ts'
@@ -89,6 +89,22 @@ export function patchStudioPort(root: BenchRoot, version: string): void {
   }
   if (row < 0 || config < 0 || block.filter(line => line.startsWith('port:')).length !== 1) throw new Error('the web app bundle has no webserver row with one port setting')
   appendFileSync(join(root.delorunHome, 'profiles', PROFILE, 'cordis.patch.yml'), ['- id: webserver', '  config:', ...block.map(line => line.startsWith('port:') ? '    port: 0' : `    ${line}`), ''].join('\n'))
+}
+
+/**
+ * Keep the profile's studio on the port it bound, as a person's install keeps its own: the `webserver` patch row
+ * {@link patchStudioPort} added names that port instead of `port: 0`, so the next start listens where an open page
+ * reconnects. Run it while Delorun is stopped.
+ * @param root - the root.
+ * @param port - the port the studio listens on now.
+ * @throws {Error} when the profile has no such row.
+ */
+export function pinStudioPort(root: BenchRoot, port: number): void {
+  const file = join(root.delorunHome, 'profiles', PROFILE, 'cordis.patch.yml')
+  const patch = readFileSync(file, 'utf8')
+  const pinned = patch.replace(/^ {4}port: 0$/mu, `    port: ${String(port)}`)
+  if (pinned === patch) throw new Error('the profile has no webserver row on a system-assigned port')
+  writeFileSync(file, pinned)
 }
 
 /**

@@ -8,7 +8,6 @@
 
 /** The marks, each with the issue that builds the step and what it does. */
 export const PENDING_MARKS = {
-  'restart-open-page': '#316 builds it: a studio page left open across the restart reconnects and shows both chats',
 } as const satisfies Readonly<Record<string, string>>
 
 /** A key of {@link PENDING_MARKS}. */
