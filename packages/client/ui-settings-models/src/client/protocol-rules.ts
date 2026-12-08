@@ -21,6 +21,31 @@ export function protocolNeedsKey(protocol: string | undefined): boolean {
   return protocol === GEMINI
 }
 
+/** pi-ai's OpenAI-compatible protocol identifiers: Chat Completions and Responses. */
+const OPENAI_COMPATIBLE: readonly string[] = ['openai-completions', 'openai-responses']
+
+/**
+ * The `Authorization` header a route speaking an OpenAI-compatible protocol
+ * carries while it has no key. pi-ai refuses such a route before any request
+ * when it has neither a key nor an `Authorization` header, although a local or
+ * LAN server (Ollama, LM Studio, a self-hosted relay) answers without one and
+ * ignores the header; a service that does need a key answers with its own 401.
+ * It is a fixed placeholder, not a secret. Onboarding's found local servers
+ * carry the same one, and a key stored later replaces it.
+ */
+export const KEYLESS_AUTHORIZATION = 'Bearer local'
+
+/**
+ * The headers a route declared with no key needs so pi-ai sends its requests.
+ * @param protocol - the route's protocol identifier, when chosen.
+ * @returns the placeholder `Authorization` header for an OpenAI-compatible
+ *   protocol, or undefined for one that needs no header or a key.
+ */
+export function keylessHeaders(protocol: string | undefined): { readonly Authorization: string } | undefined {
+  if (protocol === undefined || !OPENAI_COMPATIBLE.includes(protocol)) return undefined
+  return { Authorization: KEYLESS_AUTHORIZATION } // us-spelling: quoted output (the HTTP header's name)
+}
+
 /** The reasoning levels a protocol's models may declare. */
 export interface ProtocolReasoningLevels {
   /** Levels offered, in the schema's escalation order. */

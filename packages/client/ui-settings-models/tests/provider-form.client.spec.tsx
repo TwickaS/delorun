@@ -10,6 +10,7 @@ import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { ModelsSection, providerCopy } from '../src/client/ModelsSection.tsx'
 import type { ModelsSectionInjected, ModelsSectionProps } from '../src/client/ModelsSection.tsx'
 import { CustomProviderCard } from '../src/client/CustomProviderCard.tsx'
+import { KEYLESS_AUTHORIZATION } from '../src/client/protocol-rules.ts'
 import { formatCapacity, parseCapacity } from '../src/client/DeepSeekModelsEditor.tsx'
 import { SettingsDescribeMirror } from '@deepseek-ai/dsh-client-ui-settings/src/client/settings-mirror.ts'
 import { ModelsSettingsStore, deriveKeyRef, protocolChoices, reasoningLevelChoices } from '../src/client/store.ts'
@@ -44,6 +45,7 @@ const PiAiConfig = Schema.object({
       ]),
     })),
     reasoning: Schema.union(['off', 'high']),
+    headers: Schema.dict(Schema.string()),
   })),
 })
 
@@ -1768,6 +1770,81 @@ describe('hand-declared providers', () => {
 
     await waitFor(() => { expect(onClose).toHaveBeenCalledWith(true) })
     expect(set).not.toHaveBeenCalled()
+  })
+
+  /**
+   * Fill the card for one OpenAI-compatible route with one model.
+   * @param route - the provider id.
+   * @param baseURL - the base URL.
+   */
+  function fillRoute(route: string, baseURL: string): void {
+    fireEvent.change(screen.getByLabelText(en.customRoute), { target: { value: route } })
+    fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: baseURL } })
+    fireEvent.click(screen.getByRole('button', { name: en.addModel }))
+    fireEvent.change(screen.getByLabelText(`${en.modelId} 1`), { target: { value: 'qwen3:8b' } })
+  }
+
+  // pi-ai refuses an OpenAI-compatible route with neither a key nor an Authorization header before any request, so a
+  // route declared without a key would never answer. A server on this computer or on the local network ignores the header.
+  it.each([
+    ['on this computer', 'http://127.0.0.1:11434/v1'],
+    ['on another computer of the network', 'http://192.0.2.20:11434/v1'],
+  ])('declares a keyless OpenAI-compatible server %s with the placeholder header pi-ai needs', async (_where, baseURL) => {
+    const { mutate, set, onClose } = mountCard()
+    fillRoute('local', baseURL)
+    fireEvent.click(screen.getByText(en.create))
+
+    await waitFor(() => { expect(onClose).toHaveBeenCalledWith(true) })
+    const profile = firstMutate(mutate).ops[0]?.value
+    expect(profile).toMatchObject({ api: 'openai-completions', headers: { Authorization: KEYLESS_AUTHORIZATION } })
+    expect(profile).not.toHaveProperty('apiKeyEnv')
+    expect(set).not.toHaveBeenCalled()
+  })
+
+  it('writes no placeholder beside a typed key, nor on a protocol that is not OpenAI-compatible', async () => {
+    const keyed = mountCard()
+    fillRoute('keyed', 'http://192.0.2.20:11434/v1')
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'lan-key' } })
+    fireEvent.click(screen.getByText(en.create))
+    await waitFor(() => { expect(keyed.onClose).toHaveBeenCalledWith(true) })
+    expect(firstMutate(keyed.mutate).ops[0]?.value).toMatchObject({ apiKeyEnv: 'KEYED_API_KEY' })
+    expect(firstMutate(keyed.mutate).ops[0]?.value).not.toHaveProperty('headers')
+    cleanup()
+
+    const anthropic = mountCard()
+    fillRoute('relay', 'https://relay.example/v1')
+    fireEvent.change(screen.getByLabelText(en.customApi), { target: { value: 'anthropic-messages' } })
+    fireEvent.click(screen.getByText(en.create))
+    await waitFor(() => { expect(anthropic.onClose).toHaveBeenCalledWith(true) })
+    expect(firstMutate(anthropic.mutate).ops[0]?.value).not.toHaveProperty('headers')
+  })
+})
+
+describe('the keyless placeholder', () => {
+  it('is removed when a key is stored for the route, so the key is what pi-ai sends', async () => {
+    const { mutate, set } = await mountSection({
+      providers: { local: { api: 'openai-completions', baseURL: 'http://192.0.2.20:11434/v1', headers: { Authorization: KEYLESS_AUTHORIZATION } } },
+      declaredRoutes: ['local'],
+    })
+    openEditor('local')
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'lan-key' } })
+    fireEvent.click(screen.getByText(en.apply))
+
+    await waitFor(() => { expect(set).toHaveBeenCalledWith('LOCAL_API_KEY', 'lan-key') })
+    expect(firstMutate(mutate).ops).toContainEqual({ op: 'unset', path: ['providers', 'local', 'headers', 'Authorization'] })
+  })
+
+  it('stays while the route has no key, and a header the person set is never removed', async () => {
+    const { mutate } = await mountSection({
+      providers: { relay: { api: 'openai-completions', baseURL: 'https://relay.example/v1', headers: { Authorization: 'Bearer relay-token' } } },
+      declaredRoutes: ['relay'],
+    })
+    openEditor('relay')
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'relay-key' } })
+    fireEvent.click(screen.getByText(en.apply))
+
+    await waitFor(() => { expect(mutate).toHaveBeenCalled() })
+    expect(firstMutate(mutate).ops.some(op => op.path.includes('headers'))).toBe(false)
   })
 })
 

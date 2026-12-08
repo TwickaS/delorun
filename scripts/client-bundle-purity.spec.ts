@@ -304,6 +304,12 @@ describe('client bundle purity gate', () => {
     expect(() => resolveId('@deepseek-ai/dsh-spill-policy/notice/internal')).toThrow(/purity/)
   })
 
+  it('admits only the pure protocol rules of the Models settings, not the settings plugin', () => {
+    expect(resolveId('@deepseek-ai/dsh-client-ui-settings-models/protocol-rules')).toBeNull()
+    expect(() => resolveId('@deepseek-ai/dsh-client-ui-settings-models')).toThrow(/purity/)
+    expect(() => resolveId('@deepseek-ai/dsh-client-ui-settings-models/src/client/protocol-rules.ts')).toThrow(/purity/)
+  })
+
   it.each(['file-drag'])('inlines the stateless %s entry without admitting its subpaths or UI plugin', (name) => {
     expect(resolveId(`@deepseek-ai/dsh-util-${name}`)).toBeNull()
     expect(() => resolveId(`@deepseek-ai/dsh-util-${name}/internal`)).toThrow(/purity/)
