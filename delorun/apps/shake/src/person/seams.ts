@@ -67,6 +67,7 @@ export const SEAMS: Readonly<Record<string, Channel | NotCounted>> = {
   'packages/core/tool-executor-ptc/src/ptc.ts': 'events',
   'packages/boot/plugin-manager/src/tools.ts': 'events',
   'delorun/packages/browser-use-browse/src/tool.ts': 'events',
+  'delorun/packages/bundle-local/src/settings-tool.ts': 'events',
   'delorun/packages/bundle-local/src/workspace-rename.ts': 'events',
   'delorun/packages/plugin-agent-seats/src/relay/relay.ts': 'events',
   'delorun/packages/plugin-delegation-consent/src/service.ts': 'events',
