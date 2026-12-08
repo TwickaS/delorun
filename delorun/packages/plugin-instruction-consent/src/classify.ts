@@ -228,7 +228,7 @@ export function reviewNote(target: InstructionLayerTarget, diff?: WriteConsentDi
  * @param target - the classification of the target.
  * @returns the sentence, ending with a full stop.
  */
-function effectText(target: InstructionLayerTarget): string {
+export function effectText(target: InstructionLayerTarget): string {
   switch (target.kind) {
     case 'skill':
       // A custom root is a directory a deployment configured for its skill provider, so its files load like any other

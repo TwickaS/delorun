@@ -113,7 +113,7 @@ function chat(name: string): Agent {
  * @param protection - the protection setting the home records; `none`, the home has no record and is at the default.
  * @returns the layout, the asks the person saw, and a write.
  */
-async function harness(switchOn: boolean, answer: ApprovalOutcome = 'allowed-once', protection: ProtectionLevel | 'none' = 'on') {
+async function harness(switchOn: boolean, answer: ApprovalOutcome = 'allowed-once', protection: ProtectionLevel | 'none' = 'on', policy: 'ask' | 'never' = 'ask') {
   const fixture = await layout(protection)
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
@@ -126,7 +126,7 @@ async function harness(switchOn: boolean, answer: ApprovalOutcome = 'allowed-onc
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(LocalFileSystem, { cwd: fixture.workspace })
   await ctx.plugin(FsPolicy)
-  await ctx.plugin(ApprovalService, { policy: 'ask' })
+  await ctx.plugin(ApprovalService, { policy })
   await ctx.plugin(ToolFs)
   await ctx.plugin({ name: 'instruction-consent', apply }, { enabled: false, approvedPluginWrites: switchOn })
   const asks: ApprovalRequestEvent[] = []
@@ -216,16 +216,30 @@ describe('the approved-plugin write consent', () => {
     const agent = chat('refusing')
     const result = await write(agent, join(source, 'refused.js'))
     expect(result.isError).toBe(true)
-    expect(text(result)).toContain(`the user refused the write to "${join(source, 'refused.js')}", which changes the plugin plug; it stays unchanged`)
+    expect(text(result)).toContain(`the person was asked and declined the write to "${join(source, 'refused.js')}", which would have changed the plugin plug; nothing was written, so stop and explain instead of working around it`)
+    expect(text(result)).not.toContain('the user refused')
     expect(result.error?.info).toEqual({ name: 'WriteConsentRefusedError', code: 'FS_CONSENT_DENIED' })
     expect(existsSync(join(source, 'refused.js'))).toBe(false)
     await write(agent, join(source, 'refused.js'))
     expect(asks).toHaveLength(2)
   })
 
+  it('under full access\'s never policy the write still asks the person, and their answer decides', async () => {
+    const allowing = await harness(true, 'allowed-once', 'on', 'never')
+    const allowed = await allowing.write(chat('full-access-allow'), join(allowing.source, 'allowed.js'))
+    expect(allowed.isError, text(allowed)).toBe(false)
+    expect(allowing.asks).toHaveLength(1)
+    expect(allowing.asks[0]).toMatchObject({ lasting: true })
+    const refusing = await harness(true, 'rejected', 'on', 'never')
+    const refused = await refusing.write(chat('full-access-refuse'), join(refusing.source, 'refused.js'))
+    expect(refusing.asks).toHaveLength(1)
+    expect(text(refused)).toContain('the person was asked and declined the write')
+    expect(existsSync(join(refusing.source, 'refused.js'))).toBe(false)
+  })
+
   it.each([
-    ['cancelled', 'was cancelled'],
-    ['unavailable', 'requires approval, but no approval channel is available'],
+    ['cancelled', 'was withdrawn before the person answered, because the call was stopped; nothing was written'],
+    ['unavailable', 'needs the person\'s approval, but no one could be asked: no approval channel is available; nothing was written'],
   ] as const)('a %s ask leaves the file unwritten', async (answer, words) => {
     const { source, write } = await harness(true, answer)
     const result = await write(chat(answer), join(source, `${answer}.js`))
@@ -265,7 +279,7 @@ describe('the approved-plugin write consent', () => {
     expect(asks).toEqual([])
     await protect(home, 'on')
     const held = await write(chat('second'), join(source, 'second.js'))
-    expect(text(held)).toContain(`the user refused the write to "${join(source, 'second.js')}"`)
+    expect(text(held)).toContain(`the person was asked and declined the write to "${join(source, 'second.js')}"`)
     expect(existsSync(join(source, 'second.js'))).toBe(false)
     expect(asks).toHaveLength(1)
     await protect(home, 'off')

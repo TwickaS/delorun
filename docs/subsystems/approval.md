@@ -30,7 +30,7 @@ type ApprovalOutcome = 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable'
 
 ## Per-session policy
 
-`ApprovalPolicy` determines what happens before interactive answerers run. `ask` delegates to the composed answerer chain, whose no-answer default is `unavailable`; `never` deterministically returns `rejected` without dispatching any answerer. The effective value is the last `approval/policy` event in the session log, falling back to the service config. Consumers read it with `ctx.approval.effectivePolicy(session)`; `setApprovalPolicy(session, policy)` is the single write path, so replay reconstructs the override.
+`ApprovalPolicy` determines what happens before interactive answerers run. `ask` delegates to the composed answerer chain, whose no-answer default is `unavailable`; `never` deterministically returns `rejected` without dispatching any answerer, except for a request marked `lasting`, which it dispatches as `ask` does. The effective value is the last `approval/policy` event in the session log, falling back to the service config. Consumers read it with `ctx.approval.effectivePolicy(session)`; `setApprovalPolicy(session, policy)` is the single write path, so replay reconstructs the override.
 
 ```ts type-equiv
 /**
@@ -41,7 +41,9 @@ type ApprovalOutcome = 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable'
  *   composed the chain falls through to the fail-closed `'unavailable'`.
  * - `'never'` — never prompt anyone: every ask resolves `'rejected'`
  *   deterministically. The strict headless stance (CI, unattended runs) and
- *   the policy whose outcome is knowable without asking.
+ *   the policy whose outcome is knowable without asking. The one exception is
+ *   a {@link ApprovalRequest.lasting} ask, which this policy does not answer:
+ *   it goes to the answerers as under `'ask'`, and with none it fails closed.
  */
 type ApprovalPolicy = 'ask' | 'never'
 ```
@@ -73,6 +75,13 @@ interface ApprovalRequest extends ApprovalRequestEvent {
   readonly callId?: ToolCallId
   /** The asker's human-readable explanation of WHY it is asking. */
   readonly reason?: string
+  /**
+   * The question decides a lasting change that only the person may make: a write to the harness's own settings or to
+   * the instructions every later chat loads. The `'never'` policy does not answer it for them, so it reaches the
+   * composed answerers as under `'ask'`; with no answerer it still fails closed as `'unavailable'`. Full access sets
+   * `'never'`, and without this it refused such a change on the person's behalf without asking them.
+   */
+  readonly lasting?: boolean
   /**
    * Aborting withdraws the question: the request settles `'cancelled'`
    * immediately and a late answer from a still-pending answerer is discarded.
