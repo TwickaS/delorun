@@ -166,7 +166,7 @@ it.skipIf(webSnapshotMode() === 'record')('updates from the sidebar notice throu
   await expect.poll(() => update.isEnabled()).toBe(true)
   const before = loads
   await update.click()
-  await page.getByText('Waiting for 1 chat to finish.').waitFor({ timeout: 15_000 })
+  await page.getByText('Pausing 1 chat at its next step.').waitFor({ timeout: 15_000 })
   await shoot(page, 'progress')
   // The Host now answers as 0.1.3: the page reloads itself once and shows the outcome card.
   script.release = '0.1.3'

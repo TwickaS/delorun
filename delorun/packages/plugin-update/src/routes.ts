@@ -139,7 +139,9 @@ export function updateRoutes(dependencies: UpdateRouteDependencies): readonly Up
     return found
   }
   const statusOf = async (): Promise<HomeStatus> => (await finish(access(), { op: 'status' })).status as HomeStatus
-  const drainOf = (chats: ChatChoice): { readonly wait: 'drain' | 'cancel', readonly drainTimeoutS: number } => ({ wait: chats === 'wait' ? 'drain' : 'cancel', drainTimeoutS: waitSeconds })
+  // An update pauses running chats at their next step and continues them on the release that runs after it (C19's
+  // `pause`); a rollback waits for their turns to end, as `delorun recover rollback` does.
+  const drainOf = (chats: ChatChoice, wait: 'pause' | 'drain'): { readonly wait: 'pause' | 'drain' | 'cancel', readonly drainTimeoutS: number } => ({ wait: chats === 'wait' ? wait : 'cancel', drainTimeoutS: waitSeconds })
   const actorOf = (presence: { readonly device?: { readonly id: string } }): string => presence.device === undefined ? 'the computer' : `device ${presence.device.id}`
   const watch = (what: string, done: Promise<ResponseLine[]>): void => {
     done.then((lines) => {
@@ -303,7 +305,7 @@ export function updateRoutes(dependencies: UpdateRouteDependencies): readonly Up
     try {
       status = await statusOf().then(answer => answer, () => undefined)
       logger.info(`update to ${update.report.to.delorun} begun from ${actorOf(presence)}`)
-      started = await begin(home, { op: 'update.apply', args: { reportId: update.reportId, ...drainOf(chats), dataCopy } })
+      started = await begin(home, { op: 'update.apply', args: { reportId: update.reportId, ...drainOf(chats, 'pause'), dataCopy } })
     } finally {
       applying = false
     }
@@ -331,7 +333,7 @@ export function updateRoutes(dependencies: UpdateRouteDependencies): readonly Up
     const journal = await readJournal(journalPath(ctx.home, ctx.profile)).catch(() => undefined)
     const status = await statusOf().then(answer => answer, () => undefined)
     logger.info(`rollback begun from ${actorOf(presence)}`)
-    const started = await begin(home, { op: 'rollback', args: { ...drainOf(chats), profileOnly } })
+    const started = await begin(home, { op: 'rollback', args: { ...drainOf(chats, 'drain'), profileOnly } })
     begun = 'rollback'
     watch('rollback', started.done)
     return { kind: 'rollback-begun', target: journal?.from ?? '', runningChats: status?.chats ?? 0 }
