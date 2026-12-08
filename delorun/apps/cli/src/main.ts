@@ -211,7 +211,7 @@ export async function main(argv: readonly string[], context: CommandContext = {
     if (first === 'help') return helpFor(rest, context)
     if (first === '--version' || first === '-v') return versionCommand(rest, context)
     // Inside a chat sandbox the home is hidden: a command that needs it stops here, before it reads or creates anything.
-    const hidden = sandboxCommandRefusal(argv, context.env)
+    const hidden = await sandboxCommandRefusal(argv, context.env)
     if (hidden !== undefined) throw hidden
     applyDelorunVersionEnvironment()
     await pruneLogsAtStart(context, Date.now())
