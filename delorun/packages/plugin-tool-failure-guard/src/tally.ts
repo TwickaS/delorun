@@ -14,14 +14,17 @@
 export const TOOL_FAILURE_GUARD_STOP_REASON = 'delorun/tool-failure-guard'
 
 /**
- * Error codes of failed results that the guard does not count: the person refused or cancelled an approval, or the call
- * was cancelled. The tools registry records these strings and does not export them, so they are restated here.
+ * Error codes of failed results that the guard does not count: the person refused or cancelled an approval, a consent
+ * refused a write (`FS_CONSENT_DENIED`, whoever or whatever refused it), or the call was cancelled. A refusal is not a
+ * failed call: the tool was not broken, and counting it would stop a turn that is doing what it was told. The tools
+ * registry and `@deepseek-ai/dsh-tool-fs` record these strings, so they are restated here and a spec checks them.
  */
-const NEUTRAL_ERROR_CODES: ReadonlySet<string> = new Set([
+export const NEUTRAL_ERROR_CODES: ReadonlySet<string> = new Set([
   'APPROVAL_REJECTED',
   'APPROVAL_CANCELLED',
   'ABORTED',
   'ABORTED_BEFORE_DISPATCH',
+  'FS_CONSENT_DENIED',
 ])
 
 /** How one tool call counts: a failure, a success that ends a failure run, or neutral (it changes nothing). */
@@ -31,7 +34,7 @@ export type CallOutcome = 'failure' | 'success' | 'neutral'
  * Classify one finished tool call.
  * @param failed - whether the call's final result is an error, including a result a policy listener blocked.
  * @param code - the structured error code the failed result carries, if any.
- * @returns `neutral` for a refusal by the person or a cancellation, otherwise `failure` or `success`.
+ * @returns `neutral` for a refusal or a cancellation, otherwise `failure` or `success`.
  */
 export function outcomeOf(failed: boolean, code: string | undefined): CallOutcome {
   if (!failed) return 'success'

@@ -108,6 +108,11 @@ export function apply(ctx: Context, config: Config): void {
   if (!config.enabled) return
   const excluded = config.exclude.map(patternOf)
   const tallies = new WeakMap<Agent, FailureTally>()
+  /**
+   * The model's calls (by call id) in which a nested call was refused, per agent. A program (`run_code`) whose nested
+   * write a consent refused fails as a whole; that failure is the refusal's, so it does not count either.
+   */
+  const refusedRoots = new WeakMap<Agent, Set<string>>()
   /** The turn each agent's tally belongs to; a new turn discards it. */
   const turns = new WeakMap<Agent, number>()
 
@@ -125,8 +130,18 @@ export function apply(ctx: Context, config: Config): void {
   ctx.on('tools/result', (exec: Readonly<ToolExecution>, result: Readonly<ToolExecutionResult>) => {
     const agent = exec.agent
     if (agent === undefined || excluded.some(pattern => pattern.test(exec.name))) return
+    let outcome = outcomeOf(result.isError, result.isError ? result.error.info?.code : undefined)
+    if (exec.parent !== undefined) {
+      if (outcome === 'neutral' && result.isError) {
+        const roots = refusedRoots.get(agent) ?? new Set<string>()
+        roots.add(String(exec.rootCallId))
+        refusedRoots.set(agent, roots)
+      }
+    } else if (refusedRoots.get(agent)?.delete(String(exec.callId)) === true && outcome === 'failure') {
+      outcome = 'neutral'
+    }
     const tally = tallyOf(agent)
-    const verdict = tally.record(outcomeOf(result.isError, result.isError ? result.error.info?.code : undefined))
+    const verdict = tally.record(outcome)
     if (verdict !== 'remind') return
     agent.inject(createUserMessage({
       content: [{ type: 'text', text: reminderText(tally.consecutive, limits) }],
@@ -141,6 +156,7 @@ export function apply(ctx: Context, config: Config): void {
     if (turns.get(agent) !== turn) {
       turns.set(agent, turn)
       tallies.delete(agent)
+      refusedRoots.delete(agent)
     }
     if (messages.some(message => message.source.kind === 'user')) {
       tallies.delete(agent)

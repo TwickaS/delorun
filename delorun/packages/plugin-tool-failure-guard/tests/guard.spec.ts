@@ -12,6 +12,7 @@ import { SessionId, type SessionEvent } from '@deepseek-ai/dsh-session'
 import { defineContentToolFixture } from '@deepseek-ai/dsh-tool-testkit'
 import { TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
 import { APPROVAL_CANCELLED, APPROVAL_REJECTED } from '@deepseek-ai/dsh-tools/src/error-codes.ts'
+import { FS_CONSENT_DENIED } from '../../../../packages/fs/tool-fs/src/consent.ts'
 import * as Guard from '../src/index.ts'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../../packages/core/agent-loop/tests/mock-adapter.ts'
 
@@ -24,8 +25,8 @@ declare module '@deepseek-ai/dsh-llm' {
 
 type Script = ConstructorParameters<typeof MockAdapter>[0]
 
-/** The person's refusals and cancellations, as the tools registry codes them. */
-const NEUTRAL_CODES = [APPROVAL_REJECTED, APPROVAL_CANCELLED, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH]
+/** The refusals and cancellations, as the tools registry and the file tools' consent code them. */
+const NEUTRAL_CODES = [APPROVAL_REJECTED, APPROVAL_CANCELLED, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, FS_CONSENT_DENIED]
 
 /** The row's Config with the shipped limits, switched on unless a test says otherwise. */
 function configOf(overrides: Partial<Guard.Config> = {}): Guard.Config {
@@ -234,6 +235,35 @@ describe('what does not count', () => {
     await runTurn(ctx, agent)
     expect(turnEnds(agent)).toEqual([{ kind: 'completed' }])
     expect(reminders(agent)).toEqual([])
+  })
+
+  // A program (`run_code`) whose nested write a consent refused fails as a whole. That failure is the refusal's, so
+  // neither the nested call nor the program counts: eight such programs finish the turn instead of stopping it.
+  it('ignores a program that failed because a nested call was refused', async () => {
+    const ctx = await harness()
+    ctx.tools.register(defineContentToolFixture({
+      name: 'program', description: 'p', parameters: {},
+      async execute(_args, exec) {
+        const nested = { ...exec, callId: ToolCallId(`${String(exec.callId)}:ptc:1`), rootCallId: exec.callId, parent: exec.token, name: 'edit' }
+        ctx.emit('tools/result', nested as never, { isError: true, content: [], error: { message: 'refused', info: { name: 'WriteConsentRefusedError', code: FS_CONSENT_DENIED } } } as never)
+        throw new Error('code run failed (exception): ToolCallError: the person was asked and declined the edit')
+      },
+    }))
+    const { agent } = await agentWith(ctx, [...calls('program', 8), textResponse('done')])
+    await runTurn(ctx, agent)
+    expect(turnEnds(agent)).toEqual([{ kind: 'completed' }])
+    expect(reminders(agent)).toEqual([])
+  })
+
+  it('still counts a program that failed on its own', async () => {
+    const ctx = await harness()
+    ctx.tools.register(defineContentToolFixture({
+      name: 'program', description: 'p', parameters: {},
+      async execute() { throw new Error('code run failed (exception): TypeError') },
+    }))
+    const { agent } = await agentWith(ctx, [...calls('program', 8), textResponse('never')])
+    await runTurn(ctx, agent)
+    expect(turnEnds(agent)).toEqual([STOPPED])
   })
 
   it('counts a call a policy refused', async () => {
