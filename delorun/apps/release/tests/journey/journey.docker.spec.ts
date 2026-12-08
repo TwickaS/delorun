@@ -337,7 +337,8 @@ describe.runIf(SELECTED)('the journey of an installed release', () => {
     const launcherFile = join(shared, 'delorun-launcher.tgz')
     await writeFile(launcherFile, await readFile(built.tarball))
     // The fixture packages live with the shake scenarios that replace these steps (#317); the journey reads them there until it is deleted.
-    const fixtureFile = await packFixture(fileURLToPath(new URL(`${SHAKE_FIXTURES}/engines-plugin`, import.meta.url)), shared)
+    // The fixture states the range of the release shake installs; here it runs on release 1 only, so release 2 disables it.
+    const fixtureFile = await packFixture(fileURLToPath(new URL(`${SHAKE_FIXTURES}/engines-plugin`, import.meta.url)), shared, `>=${R1} <${R2}`)
     const extraFile = await packFixture(fileURLToPath(new URL(`${SHAKE_FIXTURES}/extra-bundle`, import.meta.url)), shared)
     await writeFile(join(shared, 'answers.json'), `${JSON.stringify({
       schemaVersion: 2,

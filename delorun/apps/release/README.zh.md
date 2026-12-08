@@ -72,6 +72,8 @@
 
 在运行任何内容之前，该命令拒绝本身是或包含 home 目录的挂载，以及本身是、包含或位于某个 `--forbid` 目录之内的挂载，并跟随链接判断。`tests/closure/container-build.integration.spec.ts` 覆盖这些拒绝与目录树形式。Docker 通道上的 `tests/closure/container-build.docker.spec.ts` 证明两件事。第一，带有该命令的挂载与选项的容器既看不到 home，也看不到被拒绝的目录，不能写入工作树，也不挂载其他任何内容。第二，就地编译得到 `prebuilt-pins.json` 固定的摘要。
 
+<a id="native-code"></a>
+
 ### 原生代码
 
 上游 `native/system` 中的原生系统插件，即静态 Landlock 启动器 `landlock-run`，以及适用于 glibc 与 musl 的 flock Node-API 插件 `system.node`，由配方为 `toolchain.json` 的 `native.platforms` 中路径为 `source` 的每个平台编译：`linux-x64` 与 `linux-arm64`。它是只针对 C 库、内核头文件与 Node 头文件编译的 C 代码，因此没有需要锁定的第三方源码。

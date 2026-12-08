@@ -13,7 +13,8 @@ import { provideYourDelorun, sourceRootOf, yourDelorunOf, yourDelorunText, type 
 
 const HOME = '/h/.delorun'
 const VERSION = brandString<RuntimeVersion>('0.5.0')
-const COMMIT = '0acdaf438b66a0bd2329ad7ea59888b9a2146eec'
+// Made up, so it names no commit of this repository.
+const COMMIT = 'c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00'
 const MANIFEST = join(HOME, 'runtimes', 'delorun-0.5.0.manifest.json')
 const COPY = join(HOME, 'changes', 'harness', '0.5.0', 'copy')
 const CHECKOUT = '/src/delorun'
@@ -84,7 +85,7 @@ describe('the text a chat reads', () => {
 
   it('tells a release how it runs, where its home and profile are, and how it changes, updates and restarts', () => {
     const text = yourDelorunText(release)
-    expect(text).toContain('an installed release, version 0.5.0, commit 0acdaf438b66')
+    expect(text).toContain(`an installed release, version 0.5.0, commit ${COMMIT.slice(0, 12)}`)
     expect(text).toContain(`"${HOME}"`)
     expect(text).toContain(`"${join(HOME, 'profiles', 'default')}"`)
     expect(text).toContain('delorun-harness-copy')
@@ -108,7 +109,7 @@ describe('the text a chat reads', () => {
 
   it('tells a checkout that it is what runs, how to rebuild and restart it, and that the release tools do not apply', () => {
     const text = yourDelorunText(checkout)
-    expect(text).toContain(`a source checkout the person built, "${CHECKOUT}" on branch main at commit 0acdaf438b66`)
+    expect(text).toContain(`a source checkout the person built, "${CHECKOUT}" on branch main at commit ${COMMIT.slice(0, 12)}`)
     expect(text).toContain('this source tree is the Delorun that runs')
     expect(text).toContain('`pnpm run build:artifacts`')
     expect(text).toContain('`pnpm --filter @delorun/cli run delorun start`')

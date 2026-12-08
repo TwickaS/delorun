@@ -207,11 +207,18 @@ export function launcher(trust: RunTrust, scratch: string, channelOrigin: string
  * Pack a fixture package directory with `npm pack`.
  * @param source - the package directory, under this spec's `fixtures/`.
  * @param destination - the directory the tarball is written to.
+ * @param delorunRange - the Delorun range the packed copy's `engines.delorun` states instead of the fixture's own, so
+ *   its range follows the releases this run installs rather than the version the fixture was written for.
  * @returns the tarball's file name.
  */
-export async function packFixture(source: string, destination: string): Promise<string> {
+export async function packFixture(source: string, destination: string, delorunRange?: string): Promise<string> {
   const copy = join(destination, `.pack-${String(Date.now())}`)
   await cp(source, copy, { recursive: true })
+  if (delorunRange !== undefined) {
+    const manifest = JSON.parse(await readFile(join(copy, 'package.json'), 'utf8')) as { engines?: Record<string, string> }
+    manifest.engines = { ...manifest.engines, delorun: delorunRange }
+    await writeFile(join(copy, 'package.json'), `${JSON.stringify(manifest, undefined, 2)}\n`)
+  }
   const name = execFileSync('npm', ['pack', '--silent', '--pack-destination', destination], { cwd: copy, encoding: 'utf8', timeout: 120_000 }).trim().split('\n').at(-1)!
   await rm(copy, { recursive: true, force: true })
   return name
