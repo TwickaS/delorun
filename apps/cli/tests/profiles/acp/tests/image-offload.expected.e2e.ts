@@ -143,7 +143,7 @@ it('pins Messages Files offload and inline fallback in assembled requests', asyn
     const runtimeContext = (cwd: string): string => '<system-reminder>\nThe following information describes your current session:\n\n'
       + `Current working directory: ${JSON.stringify(cwd)}.\n\n`
       + 'File policy: danger-full-access. The file sandbox does not restrict file modifications by available operations.\n\n'
-      + 'Approval prompts are disabled in this session: actions that require approval are rejected automatically — do not request sandbox escalation (do not set `sandbox_permissions`).\n\n'
+      + 'Approval prompts are disabled in this session: actions that require approval are rejected automatically, except a lasting change (to the harness\'s own settings, to the instructions later chats load, or a scheduled task), which still asks the person — do not request sandbox escalation (do not set `sandbox_permissions`).\n\n'
       + 'You are the root agent. Your name is "lead".\n\n'
       + 'To message other agents, use send_message({ agent: "<agent-name>", message: "..." }).\n'
       + 'Use list_agents({}) to find your collaborator agents and their names.\n</system-reminder>'
