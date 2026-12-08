@@ -2,8 +2,9 @@
  * An external agent's seat runs a stand-in for upstream's Codex program, relays its one approval to the person, and ends
  * its turn. The person adds upstream's Codex pack from a file, with the stand-in as Codex's program
  * (`src/fixtures/codex-pack.ts`), and turns on live agents (`delorun preview on externalAgents.liveAgents`) while Delorun is
- * stopped. In a chat the model hands a task to Codex. The seat starts the program and opens a thread, and the program
- * asks to run a command. The question reaches the person as an approval, the person allows it, and the program receives
+ * stopped. In a chat the model hands a task to Codex, and the person agrees to start Codex, which runs as its own
+ * program outside Delorun's sandbox. The seat starts the program and opens a thread, and the program asks to run a
+ * command. The question reaches the person as an approval, the person allows it, and the program receives
  * the decision. Its closing message reports the decision and the names in its environment, which hold no key of the
  * person's, and the lead chat hears the seat's result.
  *
@@ -73,7 +74,7 @@ export default scenario({
   id: 'agent-seat',
   title: 'A seat runs a stand-in for Codex\'s program, relays its approval to the person and ends its turn',
   sets: ['pr', 'nightly'],
-  prompts: 1,
+  prompts: 2,
   model: [
     toolCall('hand-off', 'codex', { description: 'make a file', prompt: 'Make a file named made-by-the-stand-in.txt in this folder.' }),
     text('Codex is on it.'),
@@ -94,7 +95,9 @@ export default scenario({
       assert.equal(row?.fiberPhase, 'active', `${module} is not active: ${JSON.stringify(row)}`)
     }
 
-    step('the model hands a task to Codex, and the program\'s question reaches the person, who allows it')
+    step('the model hands a task to Codex; the person agrees to start it, and allows the command it asks to run')
+    // Starting the seat asks first: Codex runs as its own program, outside Delorun's sandbox.
+    person.expect('approval', /^codex: Start Codex in .*\? Codex runs as its own program, outside Delorun's sandbox/u).allow()
     person.expect('approval', /^shell: /u).allow()
     const before = new Set(await studio.chats())
     const lead = await studio.chat('Ask Codex to make a file in this folder.')
