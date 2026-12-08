@@ -4,10 +4,11 @@
  *
  * - prepare: `setup-worktree.ts` (two slots, the disk), once per round;
  * - install: `pnpm install --frozen-lockfile --prefer-offline`, when a patch changed a manifest or the lockfile;
- * - checks: `run-checks --changed --base <base> --tier <lane|merge>`, which queues itself, leaving out the gates that
- *   judge the fault's commit rather than its code (sign-off, commit standard, changelog, the security digests) and
- *   shake, which the sets run;
- * - build: `run-checks --tier merge --only build:artifacts,build:delorun`, the builds the shake check needs;
+ * - checks: `run-checks --changed --base <base> --tier <lane|merge>` inside the runner's share of the queue (eight slots
+ *   and the disk unless `--check-slots` names another count), leaving out the gates that judge the fault's commit rather
+ *   than its code (sign-off, commit standard, changelog, the security digests) and shake, which the sets run;
+ * - build: `run-checks --tier merge --only build:artifacts,build:delorun` in the same share, the builds the shake check
+ *   needs, when the catalogue offers them;
  * - shake: `pnpm run shake -- --set <selection> --report <file>` (four slots, the disk, 6 GiB), as the scenarios'
  *   acceptance runs it.
  *
@@ -44,6 +45,11 @@ export interface CommandStepsConfig {
   readonly runner: string
   /** The tier the checks run at: `lane`, a push's, or `merge`, which the lead runs or allows. */
   readonly checksTier: ChecksResult['tier']
+  /**
+   * The queue slots the checks and the build hold: each runs inside `with-slots.ts`, whose grant `run-checks` inherits
+   * instead of asking the queue for as many slots as the machine has.
+   */
+  readonly checkSlots: number
   readonly env: NodeJS.ProcessEnv
   readonly interrupt: Interrupt
   /** Writes a line of progress. */
@@ -99,9 +105,9 @@ export function commandSteps(config: CommandStepsConfig): FaultSteps {
     async checks(worktree, base) {
       const report = join(worktree, CHECKS_REPORT)
       rmSync(report, { force: true })
-      const finished = await exec(worktree, join(worktree, 'node_modules', '.bin', 'tsx'), [
-        'delorun/apps/tools/src/run-checks.ts', '--changed', '--base', base, '--tier', config.checksTier, '--skip', SKIPPED_CHECKS.join(','),
-      ], (config.checksTier === 'merge' ? 240 : 90) * MINUTE, /^delorun checks: |^\s+✗ /u)
+      const finished = await exec(worktree, tsx, queued(config.checkSlots, ['--disk'], [
+        join(worktree, 'node_modules', '.bin', 'tsx'), 'delorun/apps/tools/src/run-checks.ts', '--changed', '--base', base, '--tier', config.checksTier, '--skip', SKIPPED_CHECKS.join(','),
+      ]), (config.checksTier === 'merge' ? 240 : 90) * MINUTE, /^delorun checks: |^\s+✗ /u)
       if (!existsSync(report)) throw new Error(`run-checks wrote no report (${String(finished.code)}):\n${outputTail(finished, 20)}`)
       return checksFromReport(JSON.parse(readFileSync(report, 'utf8')) as unknown, config.checksTier, finished.code)
     },
@@ -112,9 +118,9 @@ export function commandSteps(config: CommandStepsConfig): FaultSteps {
       if (listed.code !== 0) return outcome(listed, 'run-checks --list')
       const offered = offeredChecks(listed.lines.map(line => line.text), SHAKE_BUILDS)
       if (offered.length === 0) return { ok: true }
-      return outcome(await exec(worktree, runChecks[0], [
-        runChecks[1], '--changed', '--base', base, '--tier', 'merge', '--only', offered.join(','),
-      ], 60 * MINUTE, /^delorun checks: /u), 'the build')
+      return outcome(await exec(worktree, tsx, queued(config.checkSlots, ['--disk'], [
+        ...runChecks, '--changed', '--base', base, '--tier', 'merge', '--only', offered.join(','),
+      ]), 60 * MINUTE, /^delorun checks: /u), 'the build')
     },
     async list(worktree) {
       const finished = await exec(worktree, join(worktree, 'node_modules', '.bin', 'tsx'), ['delorun/apps/shake/src/run.ts', '--list'], 5 * MINUTE)

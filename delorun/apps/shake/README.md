@@ -25,6 +25,7 @@ The run-checks lane tier then runs over the commit, without the gates that judge
 A patch that does not apply, or that a commit hook changes, is recorded as `rejected`, and so is one that a typecheck, lint or the build catches, since that proves nothing about the shake test. One JSON line per fault goes to `--out`, which defaults to `.cache/delorun-shake/faults/<base>.jsonl`.
 
 - `--baseline <n>` runs the unplanted base `n` times instead.
+- `--check-slots <n>` is the queue share the checks and the build hold, eight slots when left out, so a round leaves room for other runs.
 - `--resume` leaves out the faults the file already holds, so an interrupted round goes on where it stopped.
 - `--summary <file>` prints the round's three numbers: caught by `pr`, caught by the checks and not by `pr`, and landed, with the `nightly` catches of landed faults beside.
 

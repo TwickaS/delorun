@@ -29,6 +29,8 @@ export const FAULTS_USAGE = [
   '               the earlier ones did not, and only when they missed the fault',
   '  --all-sets   run every set even when an earlier one caught the fault',
   '  --checks     the check tier run over each fault: lane (a push\'s, the default) or merge (the lead\'s)',
+  '  --check-slots  the queue slots the checks and the build hold, so the round leaves room for other runs; 8 when',
+  '               left out',
   '  --model      who wrote the faults, "<model> via <tool>", for the throwaway commit; none when left out',
   '  --resume     leave out the faults the result file already has a line for',
   '  --scratch    the folder the worktree and reports go in; a new one under the system\'s temporary folder',
@@ -36,6 +38,9 @@ export const FAULTS_USAGE = [
   '  --baseline   run the unplanted base this many times instead of planting faults',
   '  --summary    print the counts of a result file and stop',
 ].join('\n')
+
+/** The queue slots the checks and the build hold when the command line names no other count. */
+export const DEFAULT_CHECK_SLOTS = 8
 
 /** A command-line mistake. */
 export class FaultsUsageError extends Error {
@@ -50,6 +55,8 @@ export interface FaultsCommandLine {
   readonly sets: readonly string[]
   readonly allSets: boolean
   readonly checks: ChecksResult['tier']
+  /** The queue slots the checks and the build hold. */
+  readonly checkSlots: number
   readonly model: string
   readonly resume: boolean
   readonly scratch?: string
@@ -78,13 +85,15 @@ export function parseFaultsArgs(argv: readonly string[]): FaultsCommandLine {
   if (checks !== 'lane' && checks !== 'merge') throw new FaultsUsageError(`--checks is lane or merge, not ${checks}`)
   const sets = (values.sets ?? 'pr,nightly').split(',').map(set => set.trim()).filter(set => set !== '')
   if (sets.length === 0) throw new FaultsUsageError('--sets names no set')
+  const checkSlots = Number(values['check-slots'] ?? DEFAULT_CHECK_SLOTS)
+  if (!Number.isInteger(checkSlots) || checkSlots < 1) throw new FaultsUsageError(`--check-slots is a count of slots, not ${values['check-slots'] ?? ''}`)
   let baseline: number | undefined
   if (values.baseline !== undefined) {
     baseline = Number(values.baseline)
     if (!Number.isInteger(baseline) || baseline < 1) throw new FaultsUsageError(`--baseline is a count of runs, not ${values.baseline}`)
   }
   const line: FaultsCommandLine = {
-    sets, checks, allSets: values['all-sets'] ?? false, model: values.model ?? 'none', resume: values.resume ?? false, keep: values.keep ?? false,
+    sets, checks, checkSlots, allSets: values['all-sets'] ?? false, model: values.model ?? 'none', resume: values.resume ?? false, keep: values.keep ?? false,
     ...positionals[0] === undefined ? {} : { patches: positionals[0] },
     ...values.base === undefined ? {} : { base: values.base },
     ...values.out === undefined ? {} : { out: values.out },
@@ -105,6 +114,7 @@ const OPTIONS = {
   sets: { type: 'string' },
   'all-sets': { type: 'boolean' },
   checks: { type: 'string' },
+  'check-slots': { type: 'string' },
   model: { type: 'string' },
   resume: { type: 'boolean' },
   scratch: { type: 'string' },
@@ -173,7 +183,7 @@ export async function faultsMain(argv: readonly string[], log: (text: string) =>
     const result = await runFaults({
       repository, base, patches, scratch, out, sets: line.sets, allSets: line.allSets, model: line.model, resume: line.resume, keep: line.keep, env,
       ...line.baseline === undefined ? {} : { baseline: line.baseline },
-    }, commandSteps({ runner: repository, checksTier: line.checks, env, interrupt, log }), { log, interrupt })
+    }, commandSteps({ runner: repository, checksTier: line.checks, checkSlots: line.checkSlots, env, interrupt, log }), { log, interrupt })
     if (line.baseline === undefined) for (const text of summaryText(summarise(readResults(out)))) log(text)
     return result.interrupted ? 130 : 0
   } catch (error) {
