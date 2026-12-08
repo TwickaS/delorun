@@ -1951,13 +1951,13 @@
       "path": "packages/core/tools/src/contracts.ts",
       "class": "security",
       "reason": "A tool's `ask` decision may carry an approval `grants` marker, which the pipeline puts on the approval request, so a Delorun guard can mark a prompt that only the home's own computer may grant; without a marker, behaviour is upstream's. Lead verdict (2026-11-11): kept; declares the optional `grants` marker a pre-execute decision may carry, which no model argument can set.",
-      "sha256": "feabc1966c213572943f2b04fbda04e6bef6b791b3b8b9a2c49968dcf5ca5998"
+      "sha256": "193d7ec208ad259892dd19449c3dd3642acf33602dd50966e36b80c70405c5d6"
     },
     {
       "path": "packages/core/tools/src/pipeline.ts",
       "class": "security",
       "reason": "Passes an `ask` decision's `grants` marker onto the approval request it raises; without a marker, behaviour is upstream's. Lead verdict (2026-11-11): kept; copies `grants` onto the approval request without changing any outcome, with tests for set and unset.",
-      "sha256": "7e175efcb59ed718da8b76959d55ae15c819b8106cf5826de961b6d217ea6270"
+      "sha256": "2ce56cc41da55d2c730644b6a3889729fe3e93e3a2395d924fde0a4c3363fe28"
     },
     {
       "path": "packages/interaction/user-approval/src/index.ts",
