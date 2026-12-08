@@ -384,7 +384,7 @@ class Stager {
  * @returns the refusal.
  */
 function changedSince(path: string): DshImportError {
-  return new DshImportError('DSH_IMPORT_SOURCE_CHANGED', `the stock home's file ${JSON.stringify(path)} no longer holds the bytes the preview showed. Stop DeepSeek Harness and run the import again.`, path)
+  return new DshImportError('DSH_IMPORT_SOURCE_CHANGED', `the file ${JSON.stringify(path)} of the home you copy from no longer holds the bytes the preview showed. Stop the program that uses that home, DeepSeek Harness or Delorun, and run the import again.`, path)
 }
 
 /** The staged files synced at once: a journaling file system commits concurrent syncs together. */
@@ -526,7 +526,7 @@ async function stageCredentials(plan: DshHomeImportPlan, stager: Stager): Promis
   let names: string[]
   let text: string
   try {
-    const stock = readCredentials(await stager.read(plan.credentials.file), `the stock home's ${CREDENTIALS_PATH}`)
+    const stock = readCredentials(await stager.read(plan.credentials.file), `the ${CREDENTIALS_PATH} of the home you copy from`)
     const delorunText = held ? await readFile(path, 'utf8') : undefined
     const delorun = delorunText === undefined ? undefined : readCredentials(delorunText, `the Delorun home's ${CREDENTIALS_PATH}`)
     names = compareCredentials(stock, delorun).filter(entry => entry.state === 'offered').map(entry => entry.name)

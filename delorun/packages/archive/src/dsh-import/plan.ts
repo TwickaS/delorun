@@ -340,9 +340,9 @@ async function realSource(path: string): Promise<{ readonly path: string, readon
     real = await realpath(resolve(path))
     stats = await lstat(real)
   } catch (error: unknown) {
-    throw new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', `the DeepSeek Harness home could not be read (${systemCode(error)})`)
+    throw new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', `the home you copy from could not be read (${systemCode(error)})`)
   }
-  if (!stats.isDirectory()) throw new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', 'the DeepSeek Harness home is not a directory')
+  if (!stats.isDirectory()) throw new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', 'the home you copy from is not a directory')
   return { path: real, dev: stats.dev }
 }
 
@@ -356,7 +356,7 @@ async function refuseOverlap(source: string, target: string): Promise<void> {
   // A Delorun home that does not exist yet, or that cannot be resolved, overlaps by its path alone.
   const real = await realpath(target).catch(() => target)
   if (!inside(source, real) && !inside(real, source)) return
-  throw new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', 'the DeepSeek Harness home and the Delorun home overlap, and an import never reads the home it writes into')
+  throw new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', 'the home you copy from and the Delorun home overlap, and an import never reads the home it writes into')
 }
 
 /**
@@ -1035,7 +1035,7 @@ class Planner {
     if (read === undefined) return
     let stock
     try {
-      stock = readCredentials(read.text, `the stock home's ${CREDENTIALS_PATH}`)
+      stock = readCredentials(read.text, `the ${CREDENTIALS_PATH} of the home you copy from`)
     } catch (error: unknown) {
       return this.skip(file.path, 'unreadable', (error as Error).message)
     }
@@ -1132,7 +1132,7 @@ function skillDescription(text: string): string | undefined {
  * @returns the refusal.
  */
 function notStockHome(): DshImportError {
-  return new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', 'the directory is not a DeepSeek Harness home: it holds no chat, no profile with a package.json and no workspace list')
+  return new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', 'the directory is not a home to copy from: it holds no chat, no profile with a package.json and no workspace list')
 }
 
 /**

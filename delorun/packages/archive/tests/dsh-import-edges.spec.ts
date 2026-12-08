@@ -167,7 +167,7 @@ describe('the stock home\'s reader', () => {
     homes.write('AGENTS.md', '# notes\n')
     const reader = readerOf(10)
     await expect(reader.inspect('missing')).rejects.toMatchObject({ code: 'DSH_IMPORT_SOURCE_UNUSABLE', subject: 'missing' })
-    await expect(new SourceReader(join(homes.root, 'gone'), 10, 0).list('')).rejects.toMatchObject({ code: 'DSH_IMPORT_SOURCE_UNUSABLE', subject: undefined, message: 'the stock home could not be read (ENOENT)' })
+    await expect(new SourceReader(join(homes.root, 'gone'), 10, 0).list('')).rejects.toMatchObject({ code: 'DSH_IMPORT_SOURCE_UNUSABLE', subject: undefined, message: 'the home you copy from could not be read (ENOENT)' })
     const entry = await reader.inspect('AGENTS.md')
     if (entry.kind !== 'file') throw new Error('the fixture is a plain file')
     await expect(reader.copy(entry.file, join(homes.root, 'missing', 'copy'))).rejects.toMatchObject({ code: 'DSH_IMPORT_STAGING_FAILED', subject: 'AGENTS.md' })
@@ -235,7 +235,7 @@ describe('the stock home\'s reader', () => {
   it('refuses a home root that is no longer on the device the plan recorded', async () => {
     mark(homes)
     const reader = new SourceReader(homes.source, 10, lstatSync(homes.source).dev + 1)
-    await expect(reader.list('')).rejects.toMatchObject({ code: 'DSH_IMPORT_SOURCE_CHANGED', subject: undefined, message: expect.stringContaining('the stock home changed after the import read it') as string })
+    await expect(reader.list('')).rejects.toMatchObject({ code: 'DSH_IMPORT_SOURCE_CHANGED', subject: undefined, message: expect.stringContaining('the home you copy from changed after the import read it') as string })
   })
 
   it('counts every listed name against the entry limit, names it leaves behind included', async () => {

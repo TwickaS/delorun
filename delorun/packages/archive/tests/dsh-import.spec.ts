@@ -73,6 +73,17 @@ describe('the plan of a stock-home import', () => {
     expect(readdirSync(homes.target)).toEqual([])
   })
 
+  it('takes a copy of a Delorun home from another computer, leaving its secrets and Delorun\'s own records behind', async () => {
+    populate(homes)
+    for (const [path, text] of [['secrets/home-auth/home-key.pem', FIXTURE_SECRET], ['changes/protection.json', '{}'], ['trust/root.json', '{}'], ['run/default/start-token', FIXTURE_SECRET], ['trash/retention.json', '{}'], ['archive/imported/w/manifest.json', '{}'], ['data-format.json', '{}']] as const) homes.write(path, text)
+    const planned = await plan(homes)
+    expect(planned.chats.map(chat => chat.path)).toEqual([`sessions/${PROJECT}/s1`, 'sessions/_no-cwd/s2'])
+    const reasons = Object.fromEntries(planned.skipped.map(entry => [entry.path, entry.reason]))
+    for (const entry of ['secrets', 'changes', 'trust', 'run', 'trash', 'archive']) expect(reasons[entry], entry).toBe('delorun-entry')
+    expect(reasons['data-format.json']).toBe('unknown')
+    expect(JSON.stringify(planned)).not.toContain(FIXTURE_SECRET)
+  })
+
   it('lists each bundle and plugin of a profile as carried, to install, added or not carried', async () => {
     homes.write('profiles/web/package.json', manifest(
       ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-experimental-schedule-bundle', '@deepseek-ai/dsh-subagent-codex', 'local-bundle', 'registry-bundle', 'tagged-bundle', 'unknown-bundle', '@delorun/other', 'Bad Name'],
@@ -184,9 +195,9 @@ describe('the plan of a stock-home import', () => {
     expect(patch?.heldText).toContain('compact: !!js "true"')
     expect(patch?.heldText).toContain('# held back: it holds a !!js expression')
     expect(planned.profiles[0]?.carry).toEqual([
-      'The stock home patch\'s row stock-row will not apply: the Delorun home keeps its own home patch.',
+      'The row stock-row in the home patch you copy from will not apply: the Delorun home keeps its own home patch.',
       'The settings for ui-chat do not land in this profile: they are held back.',
-      'The stock home patch\'s settings for stock-config will not apply: the Delorun home keeps its own home patch.',
+      'The settings for stock-config in the home patch you copy from will not apply: the Delorun home keeps its own home patch.',
       'The Delorun home patch\'s row delorun-row will apply to this profile too.',
     ])
     expect(planned.layers).toMatchObject([{ target: 'cordis.patch.yml', state: 'taken', carried: undefined, held: [{ label: 'the whole file', reason: 'taken' }], expressions: 1 }])
@@ -274,7 +285,7 @@ describe('the plan of a stock-home import', () => {
     homes.write('AGENTS.md', '# notes\n')
     homes.write('profiles/web/cordis.patch.yml', '[]\n')
     homes.write('sessions/_no-cwd/s1/notes.txt', 'x')
-    await expect(plan(homes)).rejects.toThrow(/is not a DeepSeek Harness home: it holds no chat, no profile with a package\.json and no workspace list/u)
+    await expect(plan(homes)).rejects.toThrow(/is not a home to copy from: it holds no chat, no profile with a package\.json and no workspace list/u)
     homes.write('sessions/--flat--/s3.jsonl.zstd', 'x')
     expect((await plan(homes)).skipped).toContainEqual({ path: 'sessions/--flat--', reason: 'legacy-layout', detail: 'it holds chats in the flat-file layout' })
   })
