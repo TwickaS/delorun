@@ -23,7 +23,7 @@ description: "当工具调用接连失败时停止轮次的守卫，供维护者
 
 ## 约定
 
-- **计入什么。** agent 发起的每次工具调用都按其最终结果（`tools/result`）计入该 agent，因此被策略监听器拦截的调用会作为模型读到的失败计入，在运行之前就失败的调用也一样，例如参数无法解析的调用。本人在审批时拒绝或取消的调用（`APPROVAL_REJECTED`、`APPROVAL_CANCELLED`）以及被取消的调用（`ABORTED`、`ABORTED_BEFORE_DISPATCH`）不计入，也不会中断一串失败。没有 agent 的调用，以及 `exclude` 所列工具的调用，会被忽略。subagent 各自计数。
+- **计入什么。** agent 发起的每次工具调用都按其最终结果（`tools/result`）计入该 agent，因此被策略监听器拦截的调用会作为模型读到的失败计入，在运行之前就失败的调用也一样，例如参数无法解析的调用。拒绝不是失败的调用：本人在审批时拒绝或取消的调用（`APPROVAL_REJECTED`、`APPROVAL_CANCELLED`）、被同意检查拒绝的写入（无论由谁拒绝，`FS_CONSENT_DENIED`）以及被取消的调用（`ABORTED`、`ABORTED_BEFORE_DISPATCH`）不计入，也不会中断一串失败。某个嵌套调用被拒绝后失败的程序（`run_code`）同样不计入。没有 agent 的调用，以及 `exclude` 所列工具的调用，会被忽略。subagent 各自计数。
 - **提醒。** 在一次计数中，一串失败首次达到 `reminderAfter` 时，守卫为下一次请求排入一条消息：一条来源为 `tool-failure-guard` 的 `notice`，会话将其记录为插件消息。其文本点明失败次数以及随后的停止；见 [`reminderText`](src/index.ts)。
 - **停止。** 一串失败达到 `consecutiveFailures`，或最近 `windowSize` 次计入的调用中有 `windowFailures` 次失败时，守卫会等待该步其余的工具结果，然后在下一次 `agent/pre-step`、下一次模型请求之前取消该轮次。它的监听器最先运行且不委托，因此后面的监听器（例如压缩）不会为被取消的步工作。该轮次的 `turn/end` 记录 `{ kind: 'aborted', reason: { kind: 'hook', reason: 'delorun/tool-failure-guard' } }`（[`TOOL_FAILURE_GUARD_STOP_REASON`](src/tally.ts)）；不会新增其他事件，关于停止的任何内容都不会到达模型。取消会保留收件箱，因此本人排队的消息会作为下一轮运行。为被取消的步送达的消息，例如任务的完成通知，会回到收件箱最前面，随下一轮发送；守卫自己的提醒则被丢弃。
 - **继续。** 每个轮次都以新的计数开始，无论是什么唤醒了它；接纳了本人消息的一步会丢弃该 agent 的计数，因此在轮次运行时发送的消息也会重新开始计数。
@@ -59,6 +59,6 @@ description: "当工具调用接连失败时停止轮次的守卫，供维护者
 
 ## 测试
 
-- [`tests/guard.spec.ts`](tests/guard.spec.ts) 用脚本化的模型驱动真实的 agent 循环：两条停止规则、提醒、并行调用、运行之前就失败的调用、监听器顺序、headless 输出行、每个拒绝与取消代码、策略拦截、被排除的工具、开关、继续、相互独立的 agent、从被停止的步保留下来的消息，以及 Config 检查。
+- [`tests/guard.spec.ts`](tests/guard.spec.ts) 用脚本化的模型驱动真实的 agent 循环：两条停止规则、提醒、并行调用、运行之前就失败的调用、监听器顺序、headless 输出行、每个拒绝与取消代码、因嵌套拒绝而失败的程序、策略拦截、被排除的工具、开关、继续、相互独立的 agent、从被停止的步保留下来的消息，以及 Config 检查。
 - [`tests/stop-notice.client.spec.tsx`](tests/stop-notice.client.spec.tsx) 覆盖哪些轮次结束会得到通知、该行的文案以及各项注册。
 - [`snapshots/session/delorun-tool-failure-guard`](../../../snapshots/session/delorun-tool-failure-guard) 是开关开启的场景：脚本化的模型反复读取一个不存在的文件，直到轮次停止；它对 `pnpm run mock:llm` 无密钥录制，并通过 `dsh --profile headless` 重放。
