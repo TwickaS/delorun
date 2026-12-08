@@ -26,16 +26,17 @@
  * runs, the command refuses a `--state` that does not read or whose last timestamp names a release that is not a
  * nightly; a `--state` that has signed nothing (it does not exist yet, or records no timestamp) unless `--first` says
  * this is the first nightly, and `--first` when the state has signed a release or the channel folder holds one; a
- * `--root` file whose bytes have the SHA-256 of the pinned preview root file, root 2 (`PREVIEW_ROOT_SHA256` of
- * `@delorun/install/local-builder`, the root production launchers pin), or of a production root in
- * `delorun/release/production-keys.json` (the registry `local-release.ts` reads); a `--root` file that lists, in a
- * role, in its `keys` or in its `logEntryKeys`, any of root 2's six key ids (`PREVIEW_ROOT_KEY_IDS`: its root, active
- * targets, timestamp and catalogue keys, the targets key as an Ed25519 log-entry key, and its ECDSA P-256 log-entry
+ * `--root` file whose bytes have the SHA-256 of the release root file that production launchers pin (`RELEASE_ROOT` of
+ * `@delorun/release-formats/sign/pinned-roots`, once the key ceremony sets it), of preview root 2, which 0.1.0 preview
+ * launchers pin (`PREVIEW_ROOTS`), or of a production root in `delorun/release/production-keys.json` (the registry
+ * `local-release.ts` reads); a `--root` file that lists, in a role, in its `keys` or in its `logEntryKeys`, any of the
+ * six key ids of the release root or of root 2 (`RELEASE_ROOT.keyids`, `PREVIEW_ROOT_KEY_IDS`: the root, active
+ * targets, timestamp and catalogue keys, the targets key as an Ed25519 log-entry key, and the ECDSA P-256 log-entry
  * key); and a `--keys` `targets.pem`, `timestamp.pem` or `log-entry-ecdsa.pem` whose key id is one of them. An Ed25519
  * log-entry key is matched by its DER id and by its raw key's id, so a role key listed as a log-entry key is found, and
- * a `log-entry-ecdsa.pem` that holds no EC key is refused. A copy of root 2 written with other whitespace, and a later
- * root that keeps any of root 2's keys, are refused by the key ids; a later preview root that replaces every one of
- * them is not recognised.
+ * a `log-entry-ecdsa.pem` that holds no EC key is refused. A copy of either root written with other whitespace, and a
+ * later root that keeps any of its keys, are refused by the key ids; a later root that replaces every one of them is
+ * not recognised.
  *
  * `--commit` must be `HEAD`, with clean tracked files, and an ancestor of `origin/main`: a nightly starts from a commit
  * on `main`, with no release pull request, no changelog entry and no tag. `--notes` is a plain-text notes file that the
@@ -74,7 +75,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { RUNTIME_PLATFORMS, type FileRef, type RootMetadata, type RuntimePlatform } from '@delorun/contract-release-manifest'
-import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOT_SHA256 } from '@delorun/install/local-builder'
+import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOTS, RELEASE_ROOT, ROOT_DIGEST_PLACEHOLDER, type PinnedRoot, type PinnedRootKeyIds } from '@delorun/release-formats/sign/pinned-roots'
 import { entryKeyId } from '@delorun/release-formats/log/entry-keys'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { parseStrictJson } from '@delorun/release-formats/sign/json'
@@ -629,17 +630,22 @@ export interface RefusedRoot {
   readonly what: string
 }
 
+/** Preview root 2, the last preview root, which 0.1.0 preview launchers pin. */
+const PREVIEW_ROOT_2 = PREVIEW_ROOTS.find(root => root.version === 2)!
+
 /**
- * The root files a nightly refuses: the pinned preview root, whose digest production launchers carry
- * (`PREVIEW_ROOT_SHA256`), and each production root `delorun/release/production-keys.json` lists, the registry
- * `local-release.ts` reads.
+ * The root files a nightly refuses: the release root production launchers pin (`RELEASE_ROOT`), once the key ceremony
+ * sets it; preview root 2, which 0.1.0 preview launchers pin; and each production root
+ * `delorun/release/production-keys.json` lists, the registry `local-release.ts` reads.
  * @param repository - the repository root.
- * @returns the refused digests, the pinned preview root's first.
+ * @param release - the pinned release root; `RELEASE_ROOT` unless a spec supplies its own.
+ * @returns the refused digests: the release root's first when it is set, then preview root 2's.
  * @throws {Error} when the registry cannot be read, as `readProductionKeysFile` throws.
  */
-export function nightlyRefusedRoots(repository: string): RefusedRoot[] {
+export function nightlyRefusedRoots(repository: string, release: PinnedRoot = RELEASE_ROOT): RefusedRoot[] {
   const production = [...readProductionKeysFile(join(repository, PRODUCTION_KEYS_PATH)).rootDigests].map(sha256 => ({ sha256, what: `a production root that ${PRODUCTION_KEYS_PATH} lists` }))
-  return [{ sha256: PREVIEW_ROOT_SHA256, what: 'the pinned preview root, which production launchers trust' }, ...production]
+  const pinned = release.sha256 === ROOT_DIGEST_PLACEHOLDER ? [] : [{ sha256: release.sha256, what: 'the release root, which production launchers trust' }]
+  return [...pinned, { sha256: PREVIEW_ROOT_2.sha256, what: 'preview root 2, which 0.1.0 preview launchers trust' }, ...production]
 }
 
 /**
@@ -665,19 +671,32 @@ export interface RefusedKey {
 }
 
 /**
- * The keys a nightly refuses: every key the pinned preview root lists (`PREVIEW_ROOT_KEY_IDS`), which sign and log
- * previews and 0.x production releases.
+ * The six keys of one pinned root, named for a refusal.
+ * @param keyids - the root's key ids.
+ * @param root - what the root is, such as "preview root 2".
  * @returns the refused key ids: the role keys' by their raw public keys, the log-entry keys' by their DER public keys.
  */
-export function nightlyRefusedKeys(): RefusedKey[] {
+function rootKeys(keyids: PinnedRootKeyIds, root: string): RefusedKey[] {
   return [
-    { keyid: PREVIEW_ROOT_KEY_IDS.root, what: 'the pinned preview root\'s root key' },
-    { keyid: PREVIEW_ROOT_KEY_IDS.targets, what: 'the pinned preview root\'s active targets key' },
-    { keyid: PREVIEW_ROOT_KEY_IDS.timestamp, what: 'the pinned preview root\'s timestamp key' },
-    { keyid: PREVIEW_ROOT_KEY_IDS.catalogue, what: 'the pinned preview root\'s catalogue key' },
-    { keyid: PREVIEW_ROOT_KEY_IDS.logEntryEd25519, what: 'the pinned preview root\'s targets key as an Ed25519 log-entry key' },
-    { keyid: PREVIEW_ROOT_KEY_IDS.logEntryEcdsa, what: 'the pinned preview root\'s ECDSA P-256 log-entry key' },
+    { keyid: keyids.root, what: `${root}'s root key` },
+    { keyid: keyids.targets, what: `${root}'s active targets key` },
+    { keyid: keyids.timestamp, what: `${root}'s timestamp key` },
+    { keyid: keyids.catalogue, what: `${root}'s catalogue key` },
+    { keyid: keyids.logEntryEd25519, what: `${root}'s targets key as an Ed25519 log-entry key` },
+    { keyid: keyids.logEntryEcdsa, what: `${root}'s ECDSA P-256 log-entry key` },
   ]
+}
+
+/**
+ * The keys a nightly refuses: every key the release root lists (`RELEASE_ROOT.keyids`), once the key ceremony sets
+ * it, which sign and log releases from 0.5.0, and every key preview root 2 lists (`PREVIEW_ROOT_KEY_IDS`), which signed
+ * and logged the 0.1.0 previews.
+ * @param release - the pinned release root; `RELEASE_ROOT` unless a spec supplies its own.
+ * @returns the refused key ids, the release root's first when it is set.
+ */
+export function nightlyRefusedKeys(release: PinnedRoot = RELEASE_ROOT): RefusedKey[] {
+  const pinned = release.sha256 === ROOT_DIGEST_PLACEHOLDER ? [] : rootKeys(release.keyids, 'the release root')
+  return [...pinned, ...rootKeys(PREVIEW_ROOT_KEY_IDS, 'preview root 2')]
 }
 
 /** The signing key files in `--keys` whose ids are checked, each with how its id is computed. */

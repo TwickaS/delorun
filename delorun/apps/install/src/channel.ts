@@ -127,10 +127,10 @@ export interface LauncherChannelOptions {
    */
   readonly productionRoot?: boolean
   /**
-   * The file digests {@link localBuilderAllowed} accepts as the preview root, for a spec whose throwaway root is not
-   * the published one. The launcher never sets it: {@link PREVIEW_ROOT_SHA256} is the default.
+   * The file digests {@link localBuilderAllowed} accepts as the pinned release root, for a spec whose throwaway root is
+   * not the published one. The launcher never sets it: `RELEASE_ROOT.sha256` is the default.
    */
-  readonly previewRoots?: readonly string[]
+  readonly pinnedRoots?: readonly string[]
   /** Where the files are published; {@link RELEASE_SOURCE} by default. */
   readonly source?: ReleaseSource
   /** The downloader; contract C1's rule over this process's `fetch` by default. */
@@ -524,8 +524,8 @@ export class LauncherChannel implements RuntimeChannel {
   /**
    * Refuse a release the local release build signed when the verifying root is a production root: the channel fetches
    * from the production publication, or the options say the launcher's roots are production roots, as they do for a
-   * `--from` folder. {@link localBuilderAllowed} is the one exception: a 0.x release under a chain that holds the
-   * pinned preview root and whose verifying root keeps its active targets key (A369, A506, L196).
+   * `--from` folder. {@link localBuilderAllowed} is the one exception: a 0.x or 1.x release, not a nightly, under a
+   * chain that holds the pinned release root (A760).
    * @param manifest - the verified manifest.
    * @param version - the release, for the message.
    * @param chain - the root chain this install walked from the launcher's shipped roots, whose last root verified the
@@ -536,8 +536,8 @@ export class LauncherChannel implements RuntimeChannel {
   private refuseLocalRelease(manifest: ReleaseManifest, version: string, chain: readonly TrustedRoot[]): void {
     const production = this.options.productionRoot === true || this.source.metadata === RELEASE_METADATA_ORIGIN
     if (!production || !manifest.rebuild.builders.some(builder => builder.name === LOCAL_RELEASE_BUILDER)) return
-    if (localBuilderAllowed(manifest.version, chain, this.options.previewRoots)) return
-    throw new InstallError('INSTALL_VERIFY_FAILED', `${this.options.channel} manifest`, `release ${version} names the builder "${LOCAL_RELEASE_BUILDER}": it was built by local-release.ts, which no second builder rebuilt and no allowed signer tagged, and the production channel installs such a release only while it is a 0.x release under a root chain that holds the pinned preview root and keeps its targets key`)
+    if (localBuilderAllowed(manifest.version, chain, this.options.pinnedRoots)) return
+    throw new InstallError('INSTALL_VERIFY_FAILED', `${this.options.channel} manifest`, `release ${version} names the builder "${LOCAL_RELEASE_BUILDER}": it was built by local-release.ts, which no second builder rebuilt and no allowed signer tagged, and the production channel installs such a release only while it is a 0.x or 1.x release, not a nightly, under a root chain that holds the release root this launcher pins`)
   }
 
   /**

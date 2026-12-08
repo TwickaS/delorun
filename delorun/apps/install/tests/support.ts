@@ -159,6 +159,8 @@ export interface FixtureOptions {
   readonly rootExtra?: (keys: FixtureKeys) => Pick<RootMetadata, 'logEntryKeys' | 'logs'>
   /** Leave `logEntryKeys` and `logs` out of the root, as `1.root.json` does, so no release verifies under it. */
   readonly bareRoot?: boolean
+  /** The root's version, for a root that begins a chain above 1, as the key ceremony's root 3 does; 1 by default. */
+  readonly rootVersion?: number
 }
 
 /**
@@ -290,7 +292,7 @@ export function rootMetadataFor(keys: FixtureKeys, options: FixtureOptions = {})
   const trust = options.bareRoot === true ? {} : { logs: [log], logEntryKeys: [{ keyDetails: 'PKIX_ED25519_PH', public: createPublicKey(keys.targets).export({ format: 'der', type: 'spki' }).toString('base64'), status: 'active' as const }] }
   return {
     schema: RELEASE_SCHEMAS.root,
-    version: 1,
+    version: options.rootVersion ?? 1,
     issued: utc(ROOT_ISSUED),
     expires: utc(ROOT_EXPIRES),
     keys: Object.fromEntries(entries.map(entry => [entry.keyid, entry.entry])),
@@ -433,7 +435,7 @@ export function releasePaths(fixture: Fixture): Map<string, Buffer> {
   const files = new Map<string, Buffer>()
   const name = String(fixture.manifest.version)
   files.set('/timestamp.json', fixture.timestampBytes)
-  files.set('/root/1.root.json', Buffer.from(fixture.roots[0]!))
+  files.set(`/root/${String(fixture.rootMetadata.version)}.root.json`, Buffer.from(fixture.roots[0]!))
   files.set(`/releases/${name}/delorun-${name}.manifest.json`, fixture.manifestBytes)
   files.set(`/releases/${name}/delorun-${name}.manifest.log.json`, fixture.bundleBytes)
   files.set(`/releases/${name}/delorun-${name}-${fixture.platform}.tar.gz`, fixture.archive)
