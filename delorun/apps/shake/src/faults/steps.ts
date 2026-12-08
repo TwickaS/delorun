@@ -39,6 +39,12 @@ const MINUTE = 60_000
 /** How long a step that is still running gets to stop after SIGTERM, before SIGKILL. */
 const STOP_GRACE_MS = 2 * MINUTE
 
+/**
+ * The queue options of the checks and the build beside their slots: the disk, and the memory the lane tier's largest
+ * check, the upstream typecheck, needs; a grant with less makes run-checks decline it.
+ */
+const CHECK_SHARE: readonly string[] = ['--disk', '--memory-gib', '10']
+
 /** What the steps need. */
 export interface CommandStepsConfig {
   /** The checkout the runner runs from: its queue and its `tsx` run the heavy steps. */
@@ -105,11 +111,11 @@ export function commandSteps(config: CommandStepsConfig): FaultSteps {
     async checks(worktree, base) {
       const report = join(worktree, CHECKS_REPORT)
       rmSync(report, { force: true })
-      const finished = await exec(worktree, tsx, queued(config.checkSlots, ['--disk'], [
+      const finished = await exec(worktree, tsx, queued(config.checkSlots, CHECK_SHARE, [
         join(worktree, 'node_modules', '.bin', 'tsx'), 'delorun/apps/tools/src/run-checks.ts', '--changed', '--base', base, '--tier', config.checksTier, '--skip', SKIPPED_CHECKS.join(','),
       ]), (config.checksTier === 'merge' ? 240 : 90) * MINUTE, /^delorun checks: |^\s+✗ /u)
       if (!existsSync(report)) throw new Error(`run-checks wrote no report (${String(finished.code)}):\n${outputTail(finished, 20)}`)
-      return checksFromReport(JSON.parse(readFileSync(report, 'utf8')) as unknown, config.checksTier, finished.code)
+      return checksFromReport(JSON.parse(readFileSync(report, 'utf8')), config.checksTier, finished.code)
     },
     async build(worktree, base) {
       // The catalogue offers a build only when it has a reason to run, such as a stale stamp; none offered is nothing to do.
@@ -118,7 +124,7 @@ export function commandSteps(config: CommandStepsConfig): FaultSteps {
       if (listed.code !== 0) return outcome(listed, 'run-checks --list')
       const offered = offeredChecks(listed.lines.map(line => line.text), SHAKE_BUILDS)
       if (offered.length === 0) return { ok: true }
-      return outcome(await exec(worktree, tsx, queued(config.checkSlots, ['--disk'], [
+      return outcome(await exec(worktree, tsx, queued(config.checkSlots, CHECK_SHARE, [
         ...runChecks, '--changed', '--base', base, '--tier', 'merge', '--only', offered.join(','),
       ]), 60 * MINUTE, /^delorun checks: /u), 'the build')
     },
