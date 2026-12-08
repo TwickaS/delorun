@@ -39,7 +39,7 @@ import { failed, watchStudio, type PersonWatch } from './person/watch.ts'
 import type { Scenario, ScenarioContext } from './scenario.ts'
 import { startModelStub, type ModelStub } from './standins/model.ts'
 import { connectStudio, type ShakeStudioHandle } from './studio.ts'
-import { createTrust, INSTALLED_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust } from './trust.ts'
+import { createTrust, INSTALLED_VERSION, MIGRATED_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust } from './trust.ts'
 
 export { INSTALLED_VERSION } from './trust.ts'
 
@@ -278,6 +278,7 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         serveTampered: async () => { live(); return prepared.trust.serveTampered() },
         serveUpdated: async () => { live(); return prepared.trust.serveUpdated() },
         serveUnhealthy: async () => { live(); return prepared.trust.serveUnhealthy() },
+        serveMigrated: async () => { live(); return prepared.trust.serveMigrated() },
       },
       studio: {
         chat: async (message, folder) => { live(); return studio.studio.chat(message, folder) },
@@ -486,6 +487,7 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
       tampered: () => tamperedRelease(closure.base, closures, work.path),
       updated: () => derivedClosure(closure.base, closures, UPDATED_VERSION, 'base'),
       unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
+      migrated: () => derivedClosure(closure.base, closures, MIGRATED_VERSION, 'migrated'),
     })
     return { template, launcher: channel.launcher, trust }
   }, run)

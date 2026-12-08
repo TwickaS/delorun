@@ -27,6 +27,13 @@ export const UPDATED_VERSION = '0.5.1'
 /** The version of the release after {@link UPDATED_VERSION} whose Host never answers the update's health check. */
 export const UNHEALTHY_VERSION = '0.5.2'
 
+/**
+ * The version of the release after {@link INSTALLED_VERSION} that migrates the chat data: its chat-states storage unit
+ * is at version 2, which {@link INSTALLED_VERSION} refuses to read, and it is outside the engines range of the plugin
+ * fixture that runs on 0.5 only, so its update report names both.
+ */
+export const MIGRATED_VERSION = '0.6.1'
+
 /** The file inside the tampered release's archive that has one byte changed. */
 export const TAMPERED_FILE = 'data-formats.json'
 
@@ -54,6 +61,11 @@ export interface ShakeTrust {
    * @returns the version the channel names now.
    */
   serveUnhealthy(): Promise<string>
+  /**
+   * Sign release {@link MIGRATED_VERSION} after the installed release and serve the channel naming it.
+   * @returns the version the channel names now.
+   */
+  serveMigrated(): Promise<string>
 }
 
 /** Each release a scenario may ask for, made once, when it first asks. */
@@ -64,6 +76,8 @@ export interface ReleaseMakers {
   readonly updated: () => Promise<ClosureDirectory>
   /** Release {@link UNHEALTHY_VERSION}. */
   readonly unhealthy: () => Promise<ClosureDirectory>
+  /** Release {@link MIGRATED_VERSION}. */
+  readonly migrated: () => Promise<ClosureDirectory>
 }
 
 /** The run's trust handle, which the harness also resets after each scenario. */
@@ -100,6 +114,10 @@ export function createTrust(channel: LocalChannel, installed: string, makers: Re
     async serveUnhealthy() {
       channel.serve(await channel.publish('unhealthy', [await closure('unhealthy')], await updated()))
       return UNHEALTHY_VERSION
+    },
+    async serveMigrated() {
+      channel.serve(await channel.publish('migrated', [await closure('migrated')], installed))
+      return MIGRATED_VERSION
     },
     reset() {
       channel.logMode('agree')

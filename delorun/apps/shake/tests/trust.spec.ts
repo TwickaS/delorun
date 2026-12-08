@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { LocalChannel } from '../src/fixtures/channel.ts'
 import type { ClosureDirectory } from '../src/fixtures/closure.ts'
 import { inventoryRows } from '../src/studio.ts'
-import { createTrust, TAMPERED_VERSION, UNHEALTHY_VERSION, UPDATED_VERSION, type ReleaseMakers } from '../src/trust.ts'
+import { createTrust, MIGRATED_VERSION, TAMPERED_VERSION, UNHEALTHY_VERSION, UPDATED_VERSION, type ReleaseMakers } from '../src/trust.ts'
 
 /**
  * A channel that records what it was asked.
@@ -38,7 +38,7 @@ function makers(made: string[]): ReleaseMakers {
     made.push(name)
     return { directory: `/closures/${name}`, version }
   }
-  return { tampered: maker('tampered', TAMPERED_VERSION), updated: maker('updated', UPDATED_VERSION), unhealthy: maker('unhealthy', UNHEALTHY_VERSION) }
+  return { tampered: maker('tampered', TAMPERED_VERSION), updated: maker('updated', UPDATED_VERSION), unhealthy: maker('unhealthy', UNHEALTHY_VERSION), migrated: maker('migrated', MIGRATED_VERSION) }
 }
 
 describe('the trust handle', () => {
@@ -70,6 +70,21 @@ describe('the trust handle', () => {
       `publish updated /closures/updated@${UPDATED_VERSION} after /channels/installed`,
       `publish unhealthy /closures/unhealthy@${UNHEALTHY_VERSION} after /channels/updated`,
       'serve /channels/unhealthy',
+    ])
+  })
+
+  it('signs the migrated release after the installed one and makes it once', async () => {
+    const events: string[] = []
+    const made: string[] = []
+    const trust = createTrust(fakeChannel(events), '/channels/installed', makers(made))
+    expect(await trust.serveMigrated()).toBe(MIGRATED_VERSION)
+    await trust.serveMigrated()
+    expect(made).toEqual(['migrated'])
+    expect(events).toEqual([
+      `publish migrated /closures/migrated@${MIGRATED_VERSION} after /channels/installed`,
+      'serve /channels/migrated',
+      `publish migrated /closures/migrated@${MIGRATED_VERSION} after /channels/installed`,
+      'serve /channels/migrated',
     ])
   })
 
