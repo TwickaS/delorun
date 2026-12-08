@@ -217,18 +217,20 @@ function classifyInstructions(
  * person sees exactly what would be written before they allow it.
  * @param target - the classification of the target.
  * @param diff - the tool's diff representation, omitted when the tool carries none.
+ * @param places - for a composition file, where the edit lands ({@link editPlaces}).
  * @returns the note the approval ask shows.
  */
-export function reviewNote(target: InstructionLayerTarget, diff?: WriteConsentDiff): string {
-  return `${effectText(target)} Nothing is written until you allow it. The diff, verbatim:\n${diffText(diff)}`
+export function reviewNote(target: InstructionLayerTarget, diff?: WriteConsentDiff, places: readonly string[] = []): string {
+  return `${effectText(target, places)} Nothing is written until you allow it. The diff, verbatim:\n${diffText(diff)}`
 }
 
 /**
  * The effect sentence of one target: what loads, and in which future chats.
  * @param target - the classification of the target.
+ * @param places - for a composition file, where the edit lands ({@link editPlaces}); ignored for other targets.
  * @returns the sentence, ending with a full stop.
  */
-export function effectText(target: InstructionLayerTarget): string {
+export function effectText(target: InstructionLayerTarget, places: readonly string[] = []): string {
   switch (target.kind) {
     case 'skill':
       // A custom root is a directory a deployment configured for its skill provider, so its files load like any other
@@ -237,7 +239,7 @@ export function effectText(target: InstructionLayerTarget): string {
         ? 'A model-authored write to a skill of this project: its instructions load in every future chat in this project.'
         : 'A model-authored write to a skill: its instructions load in every future chat.'
     case 'preset':
-      return presetEffectText(target.layer)
+      return presetEffectText(target.layer, places)
     case 'instructions':
       return target.scope === 'global'
         ? 'A model-authored write to the home AGENTS.md: these instructions load in every future chat.'
@@ -246,20 +248,209 @@ export function effectText(target: InstructionLayerTarget): string {
 }
 
 /**
- * The effect sentence of a composition file, by the layer it supplies.
+ * The effect sentence of a composition file, by the layer it supplies. A composition file declares which plugins load
+ * and with what settings (a model provider, a permission preset, a plugin's options), so the sentence names the rows and
+ * settings an edit changes when they can be read from the edit, and otherwise what the file holds.
  * @param layer - the composition layer.
+ * @param places - where the edit lands ({@link editPlaces}); empty when that cannot be read.
  * @returns the sentence, ending with a full stop.
  */
-function presetEffectText(layer: CompositionLayer): string {
-  switch (layer) {
-    case 'bundle':
-      return 'A model-authored write to a bundle\'s preset declarations: the presets and instructions it declares load in every future chat of every profile that selects the bundle.'
-    case 'profile':
-      return 'A model-authored write to this profile\'s own patch layer: the presets and instructions it declares load in every future chat of this profile.'
-    case 'home':
-      return 'A model-authored write to the home patch layer: the presets and instructions it declares load in every future chat of every profile.'
-  }
+function presetEffectText(layer: CompositionLayer, places: readonly string[]): string {
+  const [file, chats] = COMPOSITION_FILE_WORDS[layer]
+  if (places.length === 0) return `A model-authored write to ${file}, which declares the plugins that load and their settings: the change loads in every future chat ${chats}.`
+  return `A model-authored write to ${file} that changes ${places.join('; ')}: the change loads in every future chat ${chats}.`
 }
+
+/** Each composition layer's file, and the chats its rows load in. */
+const COMPOSITION_FILE_WORDS: Readonly<Record<CompositionLayer, readonly [string, string]>> = {
+  bundle: ['a bundle\'s composition file', 'of every profile that selects the bundle'],
+  profile: ['this profile\'s settings (its cordis.patch.yml)', 'of this profile'],
+  home: ['the home\'s settings (the home\'s cordis.patch.yml)', 'of every profile'],
+}
+
+/**
+ * The text a composition file would hold after an edit, from the file's text before it and the tool's diff: a whole
+ * new text as it is; an `edit`'s old and new texts where the old text occurs once; an `apply_patch`'s update hunks
+ * where each one's old lines occur once.
+ * @param before - the file's text before the edit; empty for a new file.
+ * @param diff - the tool's diff representation.
+ * @returns the text after the edit, or undefined when the diff cannot be placed in the file.
+ */
+export function editedText(before: string, diff: WriteConsentDiff | undefined): string | undefined {
+  if (diff === undefined) return undefined
+  if (typeof diff !== 'string') return diff.old === null ? diff.new : replaceOnce(before, diff.old, diff.new)
+  let text: string | undefined = before
+  for (const [old, next] of patchHunks(diff)) {
+    text = replaceOnce(text, old, next)
+    if (text === undefined) return undefined
+  }
+  return text === before ? undefined : text
+}
+
+function replaceOnce(text: string, old: string, next: string): string | undefined {
+  if (old === '') return undefined
+  const at = text.indexOf(old)
+  if (at < 0 || text.indexOf(old, at + 1) >= 0) return undefined
+  return `${text.slice(0, at)}${next}${text.slice(at + old.length)}`
+}
+
+/** The update hunks of an `apply_patch` input, each as its old and new text; added and deleted files have none. */
+function patchHunks(patch: string): Array<readonly [string, string]> {
+  const hunks: Array<readonly [string, string]> = []
+  let old: string[] = []
+  let next: string[] = []
+  let updating = false
+  const flush = (): void => {
+    if (old.length > 0 || next.length > 0) hunks.push([old.join('\n'), next.join('\n')])
+    old = []
+    next = []
+  }
+  for (const line of patch.split('\n')) {
+    if (line.startsWith('*** ')) {
+      flush()
+      if (line.startsWith('*** Update File: ')) updating = true
+      else if (!line.startsWith('*** Move to: ') && !line.startsWith('*** End of File')) updating = false
+      continue
+    }
+    if (!updating) continue
+    if (line === '@@' || line.startsWith('@@ ')) { flush(); continue }
+    if (line.startsWith('-') || line.startsWith(' ')) old.push(line.slice(1))
+    if (line.startsWith('+') || line.startsWith(' ')) next.push(line.slice(1))
+  }
+  flush()
+  return hunks
+}
+
+/** What well-known rows of a profile patch hold, in plain words, for the effect sentence. */
+const ROW_WORDS: Readonly<Record<string, string>> = {
+  'llm-pi-ai': 'the model providers',
+  'llm-deepseek': 'the DeepSeek provider',
+  'agent-default-model': 'the model new chats start on',
+  permission: 'the permission presets',
+  approval: 'the approval policy',
+}
+
+/**
+ * Where in a composition file an edit lands, read from the file's text: for each line the edit adds, changes or
+ * removes, the keys that enclose it, up to the row (`- id: <row>`) it belongs to. Text that is not an indented YAML patch list names
+ * nothing, and the sentence then names the file's effect alone.
+ * @param before - the file's text before the edit.
+ * @param after - the file's text after it.
+ * @returns one phrase per place, such as `the row llm-pi-ai (the model providers), at config › providers › example`,
+ *   at most three; empty when nothing can be named.
+ */
+export function editPlaces(before: string, after: string): string[] {
+  const old = before.split('\n')
+  const next = after.split('\n')
+  const places: string[] = []
+  // Added and changed lines are placed in the new text; a line only removed is placed in the old one.
+  const { removed, added } = changedLines(old, next)
+  const candidates = [...added.map(index => placeOf(next, index)), ...removed.map(index => placeOf(old, index))]
+  for (const place of candidates) {
+    if (place === undefined) continue
+    // A place inside one already named adds nothing.
+    if (places.some(known => place === known || place.startsWith(`${known}, at `) || place.startsWith(`${known} › `))) continue
+    places.push(place)
+    if (places.length === MAX_PLACES) break
+  }
+  return places
+}
+
+/** The most places a sentence names; an edit that changes more is named by its first ones. */
+const MAX_PLACES = 3
+
+/** The longest text whose lines are compared one by one; a longer one is compared as one changed range. */
+const MAX_DIFF_LINES = 4000
+
+/**
+ * The lines one text has and the other does not, by a longest common subsequence of lines.
+ * @param old - the lines before.
+ * @param next - the lines after.
+ * @returns the indexes of lines removed from `old` and added in `next`, in order.
+ */
+function changedLines(old: readonly string[], next: readonly string[]): { removed: number[]; added: number[] } {
+  let start = 0
+  while (start < old.length && start < next.length && old[start] === next[start]) start += 1
+  let oldEnd = old.length
+  let nextEnd = next.length
+  while (oldEnd > start && nextEnd > start && old[oldEnd - 1] === next[nextEnd - 1]) { oldEnd -= 1; nextEnd -= 1 }
+  const a = old.slice(start, oldEnd)
+  const b = next.slice(start, nextEnd)
+  const range = (from: number, to: number): number[] => Array.from({ length: to - from }, (_, at) => from + at)
+  if (a.length + b.length > MAX_DIFF_LINES) return { removed: range(start, oldEnd), added: range(start, nextEnd) }
+  // lengths[i][j]: the common subsequence of a[i..] and b[j..].
+  const lengths = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      lengths[i]![j] = a[i] === b[j] ? lengths[i + 1]![j + 1]! + 1 : Math.max(lengths[i + 1]![j]!, lengths[i]![j + 1]!)
+    }
+  }
+  const removed: number[] = []
+  const added: number[] = []
+  let i = 0
+  let j = 0
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { i += 1; j += 1 }
+    else if (j < b.length && (i === a.length || lengths[i]![j + 1]! >= lengths[i + 1]![j]!)) { added.push(start + j); j += 1 }
+    else { removed.push(start + i); i += 1 }
+  }
+  return { removed, added }
+}
+
+/** The enclosing keys of one line, as a phrase, or undefined when the line sits in no row. */
+function placeOf(lines: readonly string[], index: number): string | undefined {
+  const line = lines[index] ?? ''
+  if (line.trim() === '' || line.trim().startsWith('#')) return undefined
+  const keys: string[] = []
+  let indent = indentOf(line)
+  const own = keyOf(line)
+  if (own !== undefined) keys.unshift(own)
+  for (let at = index - 1; at >= 0 && indent > 0; at--) {
+    const above = lines[at] ?? ''
+    if (above.trim() === '' || above.trim().startsWith('#')) continue
+    const level = indentOf(above)
+    if (level >= indent) continue
+    indent = level
+    const row = /^-\s+id:\s*['"]?([^'"\s#]+)/u.exec(above.trimStart())
+    if (level === 0 && row?.[1] !== undefined) return rowPhrase(row[1], keys)
+    const key = keyOf(above)
+    if (key !== undefined) keys.unshift(key)
+  }
+  const row = /^-\s+id:\s*['"]?([^'"\s#]+)/u.exec(line)
+  return row?.[1] === undefined ? undefined : rowPhrase(row[1], [])
+}
+
+function rowPhrase(row: string, keys: readonly string[]): string {
+  const words = ROW_WORDS[row]
+  const named = `the row ${shortName(row)}${words === undefined ? '' : ` (${words})`}`
+  // Row-level keys of the patch list itself are named by the row alone.
+  const inside = keys.filter((key, position) => !(position === 0 && (key === 'id' || key === 'name')))
+  return inside.length === 0 ? named : `${named}, at ${inside.slice(0, MAX_KEY_DEPTH).map(shortName).join(' › ')}`
+}
+
+/** The longest name a place quotes whole: the names come from the model's edit, and the diff below shows them in full. */
+const MAX_NAME_LENGTH = 48
+
+/** The deepest key path a place names. */
+const MAX_KEY_DEPTH = 6
+
+function shortName(name: string): string {
+  return name.length <= MAX_NAME_LENGTH ? name : `${name.slice(0, MAX_NAME_LENGTH)}…`
+}
+
+function indentOf(line: string): number {
+  return line.length - line.trimStart().length
+}
+
+/** A line's key; a list item that names an `id` is keyed by that id, so a model or a row reads by its name. */
+function keyOf(line: string): string | undefined {
+  const text = line.trimStart()
+  const item = /^-\s+id:\s*['"]?([^'"\s#]+)/u.exec(text)
+  if (item?.[1] !== undefined) return item[1]
+  const match = /^(?:-\s+)?(['"]?)([^'":#\s][^'":#]*?)\1\s*:(?:\s|$)/u.exec(text)
+  return match?.[2]
+}
+
 
 /**
  * Render the tool's diff representation verbatim: an `apply_patch` patch as

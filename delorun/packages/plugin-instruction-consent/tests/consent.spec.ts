@@ -96,13 +96,13 @@ describe('the review note', () => {
     expect(reviewNote({ kind: 'skill', root: 'home' })).toContain('A model-authored write to a skill: its instructions load in every future chat.')
     expect(reviewNote({ kind: 'skill', root: 'project' })).toContain('its instructions load in every future chat in this project.')
     expect(reviewNote({ kind: 'preset', layer: 'bundle' })).toContain(
-      'A model-authored write to a bundle\'s preset declarations: the presets and instructions it declares load in every future chat of every profile that selects the bundle.',
+      'A model-authored write to a bundle\'s composition file, which declares the plugins that load and their settings: the change loads in every future chat of every profile that selects the bundle.',
     )
     expect(reviewNote({ kind: 'preset', layer: 'profile' })).toContain(
-      'A model-authored write to this profile\'s own patch layer: the presets and instructions it declares load in every future chat of this profile.',
+      'A model-authored write to this profile\'s settings (its cordis.patch.yml), which declares the plugins that load and their settings: the change loads in every future chat of this profile.',
     )
     expect(reviewNote({ kind: 'preset', layer: 'home' })).toContain(
-      'A model-authored write to the home patch layer: the presets and instructions it declares load in every future chat of every profile.',
+      'A model-authored write to the home\'s settings (the home\'s cordis.patch.yml), which declares the plugins that load and their settings: the change loads in every future chat of every profile.',
     )
     expect(reviewNote({ kind: 'instructions', scope: 'folder' })).toContain('A model-authored write to AGENTS.md: these instructions load in every future chat that works in this folder.')
     expect(reviewNote({ kind: 'instructions', scope: 'global' })).toContain('A model-authored write to the home AGENTS.md: these instructions load in every future chat.')
