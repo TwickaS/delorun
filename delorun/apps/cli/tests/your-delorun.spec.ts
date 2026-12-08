@@ -23,23 +23,26 @@ const CLI_FILE = join(CHECKOUT, 'delorun', 'apps', 'cli', 'src', 'start.ts')
  * Probes over a fixed set of files and git answers.
  * @param files - existing paths and their text.
  * @param git - each git command's answer, by its arguments joined with spaces.
+ * @param command - the running Delorun's own `delorun`, when the start puts one on `PATH`.
  * @returns the probes.
  */
-function probes(files: Readonly<Record<string, string>>, git: Readonly<Record<string, string>> = {}): YourDelorunProbes {
+function probes(files: Readonly<Record<string, string>>, git: Readonly<Record<string, string>> = {}, command?: string): YourDelorunProbes {
   return {
     exists: path => Object.hasOwn(files, path),
     readText: path => files[path],
     git: (_directory, args) => git[args.join(' ')],
+    ownCommand: () => command,
   }
 }
 
 describe('the facts of a run', () => {
   it('names an installed release, its tagged commit and the person\'s copy when there is one', () => {
     const manifest = JSON.stringify({ signed: { source: { commit: COMMIT } } })
-    const facts = yourDelorunOf(HOME, 'default', { version: VERSION, store: true }, CLI_FILE, probes({ [MANIFEST]: manifest, [COPY]: '' }))
+    const command = join(HOME, 'runtimes', '0.5.0', 'app', 'node_modules', '@delorun', 'cli', 'bin', 'delorun')
+    const facts = yourDelorunOf(HOME, 'default', { version: VERSION, store: true }, CLI_FILE, probes({ [MANIFEST]: manifest, [COPY]: '' }, {}, command))
     expect(facts).toEqual({
       kind: 'release', home: HOME, profile: 'default', profileDirectory: join(HOME, 'profiles', 'default'),
-      version: '0.5.0', commit: COMMIT, runsFrom: join(HOME, 'runtimes', '0.5.0'), copy: COPY,
+      version: '0.5.0', commit: COMMIT, runsFrom: join(HOME, 'runtimes', '0.5.0'), copy: COPY, command,
     })
   })
 
@@ -88,6 +91,15 @@ describe('the text a chat reads', () => {
     expect(text).toContain('The person has no copy of Delorun yet.')
     expect(text).toContain('`delorun update`')
     expect(text).toContain('Restart now in Settings, Changes')
+  })
+
+  it('says the chat\'s delorun is this Delorun\'s own only when the start put it first on PATH', () => {
+    const command = join(CHECKOUT, 'delorun', 'apps', 'cli', 'bin', 'delorun')
+    for (const facts of [{ ...release, command }, { ...checkout, command }]) {
+      expect(yourDelorunText(facts)).toContain(`The \`delorun\` command this chat's commands run is this Delorun's own, "${command}", with this home and profile`)
+    }
+    expect(yourDelorunText(release)).not.toContain('this chat\'s commands run')
+    expect(yourDelorunText(checkout)).not.toContain('this chat\'s commands run')
   })
 
   it('names the person\'s copy when it exists', () => {

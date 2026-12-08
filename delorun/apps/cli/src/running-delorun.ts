@@ -15,6 +15,18 @@ import { fileURLToPath } from 'node:url'
 export const RUNNING_DELORUN_DIRECTORY = fileURLToPath(new URL('../bin', import.meta.url))
 
 /**
+ * This Delorun's own `delorun` command, when the start puts it first on `PATH` ({@link pathWithRunningDelorun}).
+ * @param directory - the folder of the command; {@link RUNNING_DELORUN_DIRECTORY} by default.
+ * @param platform - the operating system; this process's by default.
+ * @param executable - whether the folder's `delorun` can run; checked on disk by default.
+ * @returns its path, or undefined on Windows or when the command is missing or not executable.
+ */
+export function runningDelorunCommand(directory: string = RUNNING_DELORUN_DIRECTORY, platform: NodeJS.Platform = process.platform, executable: (file: string) => boolean = canExecute): string | undefined {
+  const command = `${directory}/delorun`
+  return platform === 'win32' || !executable(command) ? undefined : command
+}
+
+/**
  * A `PATH` whose first folder holds this Delorun's `delorun`, with any other occurrence of that folder removed.
  * @param path - the `PATH` the process has.
  * @param directory - the folder of the command; {@link RUNNING_DELORUN_DIRECTORY} by default.
@@ -23,7 +35,7 @@ export const RUNNING_DELORUN_DIRECTORY = fileURLToPath(new URL('../bin', import.
  * @returns the new `PATH`, or the one given on Windows or when the command is missing or not executable.
  */
 export function pathWithRunningDelorun(path: string | undefined, directory: string = RUNNING_DELORUN_DIRECTORY, platform: NodeJS.Platform = process.platform, executable: (file: string) => boolean = canExecute): string | undefined {
-  if (platform === 'win32' || !executable(`${directory}/delorun`)) return path
+  if (runningDelorunCommand(directory, platform, executable) === undefined) return path
   const rest = (path ?? '').split(delimiter).filter(entry => entry !== '' && entry !== directory)
   return [directory, ...rest].join(delimiter)
 }
