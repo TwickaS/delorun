@@ -24,7 +24,19 @@ describe('a Messages request\'s details', () => {
   })
 
   it('reads nothing from a body that is not a request', () => {
-    expect(requestDetails(undefined)).toEqual({ tools: [], results: [] })
-    expect(requestDetails({ messages: [{ content: 'plain' }] })).toEqual({ tools: [], results: [] })
+    expect(requestDetails(undefined)).toEqual({ tools: [], results: [], text: '' })
+    expect(requestDetails({ messages: [{ content: 'plain' }] })).toEqual({ tools: [], results: [], text: 'plain' })
+  })
+
+  it('reads the text it shows the model: the system prompt, then each message\'s text blocks', () => {
+    const body = {
+      system: [{ type: 'text', text: 'You are Delorun.' }],
+      messages: [
+        { role: 'user', content: [{ type: 'text', text: 'Your Delorun, the one that runs this studio and this chat.' }, { type: 'image' }] },
+        { role: 'assistant', content: [{ type: 'tool_use', id: 'a' }] },
+        { role: 'user', content: 'Which Delorun runs this chat?' },
+      ],
+    }
+    expect(requestDetails(body).text).toBe('You are Delorun.\nYour Delorun, the one that runs this studio and this chat.\nWhich Delorun runs this chat?')
   })
 })

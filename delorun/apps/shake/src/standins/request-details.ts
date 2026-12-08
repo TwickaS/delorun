@@ -1,6 +1,6 @@
 /**
  * What a scenario reads from a Messages request beyond what the stand-in model needs to answer it: the tools the Host
- * offered the model, and the text of each tool result the request carries back. A scenario checks a plugin's tool
+ * offered the model, the text of each tool result the request carries back, and all the text it showed the model. A scenario checks a plugin's tool
  * through them: the Host offers it once the plugin's row is active, and a call it ran returns the tool's own text.
  *
  * @module @delorun/shake/standins/request-details
@@ -15,6 +15,8 @@ export interface RequestDetails {
   readonly tools: readonly string[]
   /** The tool results its last message carries, each with its text. */
   readonly results: readonly ToolResultText[]
+  /** Every text the request showed the model: its system prompt, then each message's text blocks, joined by newlines. */
+  readonly text: string
 }
 
 /** One tool result's text. */
@@ -46,17 +48,30 @@ function contentText(content: unknown): string {
 }
 
 /**
+ * The text a request shows the model.
+ * @param body - the parsed body.
+ * @returns the system prompt and the text of every message, in order, joined by newlines.
+ */
+function shownText(body: JsonRecord): string {
+  const parts = [contentText(body.system)]
+  if (Array.isArray(body.messages)) {
+    for (const message of body.messages) if (isRecord(message)) parts.push(contentText(message.content))
+  }
+  return parts.filter(part => part !== '').join('\n')
+}
+
+/**
  * The details of a parsed Messages request body.
  * @param body - the body.
- * @returns the tools it offered and the text of the tool results it carries.
+ * @returns the tools it offered, the text of the tool results it carries and all the text it shows.
  */
 export function requestDetails(body: unknown): RequestDetails {
-  if (!isRecord(body)) return { tools: [], results: [] }
+  if (!isRecord(body)) return { tools: [], results: [], text: '' }
   const tools = Array.isArray(body.tools) ? body.tools.filter(isRecord).map(tool => tool.name).filter((name): name is string => typeof name === 'string') : []
   const last: unknown = Array.isArray(body.messages) ? body.messages.at(-1) : undefined
   const results = isRecord(last) && Array.isArray(last.content)
     ? last.content.filter(isRecord).filter(block => block.type === 'tool_result' && typeof block.tool_use_id === 'string')
       .map(block => ({ id: block.tool_use_id as string, text: contentText(block.content) }))
     : []
-  return { tools, results }
+  return { tools, results, text: shownText(body) }
 }
