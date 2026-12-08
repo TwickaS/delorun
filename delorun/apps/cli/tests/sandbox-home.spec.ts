@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { HomeLayoutError } from '@delorun/home'
 import { EXIT } from '../src/exit.ts'
 import { main } from '../src/main.ts'
-import { isSandboxHomeMode, runsWithoutHome, SANDBOX_HOME_MESSAGE, sandboxCommandRefusal, sandboxHomeFailure } from '../src/sandbox-home.ts'
+import { homeHidden, isSandboxHomeMode, runsWithoutHome, SANDBOX_HOME_MESSAGE, sandboxCommandRefusal, sandboxHomeFailure } from '../src/sandbox-home.ts'
 
 let root: string
 let home: string
@@ -96,27 +96,41 @@ describe('plugin new and plugin check inside the chat sandbox with no usable hom
 describe('a command inside Delorun\'s bubblewrap sandbox', () => {
   const marked = { DELORUN_SANDBOX_VIEW: '1' }
   const bwrap = (): string => 'bwrap\n'
+  const hiddenHome = (): Promise<boolean> => Promise.resolve(true)
 
-  it('refuses every command that needs the home, naming it, before it reads anything', () => {
+  it('refuses every command that needs the home, naming it, before it reads anything', async () => {
     for (const argv of [['status'], ['changes', 'list'], ['changes', 'edit-harness'], ['doctor'], ['plugin', 'list'], ['plugin', 'dev', '.'], ['logs']]) {
-      const refusal = sandboxCommandRefusal(argv, marked, bwrap)
+      const refusal = await sandboxCommandRefusal(argv, marked, bwrap, hiddenHome)
       expect(refusal?.exit, argv.join(' ')).toBe(EXIT.failed)
       expect(refusal?.message, argv.join(' ')).toBe(`delorun ${argv[0]!}: ${SANDBOX_HOME_MESSAGE}`)
     }
-    expect(sandboxCommandRefusal([], marked, bwrap)?.message).toBe(`delorun: ${SANDBOX_HOME_MESSAGE}`)
-    expect(sandboxCommandRefusal(['--foreground'], marked, bwrap)?.message).toBe(`delorun: ${SANDBOX_HOME_MESSAGE}`)
+    expect((await sandboxCommandRefusal([], marked, bwrap, hiddenHome))?.message).toBe(`delorun: ${SANDBOX_HOME_MESSAGE}`)
+    expect((await sandboxCommandRefusal(['--foreground'], marked, bwrap, hiddenHome))?.message).toBe(`delorun: ${SANDBOX_HOME_MESSAGE}`)
   })
 
-  it('lets plugin new and plugin check run, which never touch the home', () => {
+  it('lets plugin new and plugin check run, which never touch the home', async () => {
     expect(runsWithoutHome(['plugin', 'new', '@you/x'])).toBe(true)
     expect(runsWithoutHome(['plugin', 'check', '.'])).toBe(true)
-    expect(sandboxCommandRefusal(['plugin', 'new', '@you/x'], marked, bwrap)).toBeUndefined()
-    expect(sandboxCommandRefusal(['plugin', 'check', '.'], marked, bwrap)).toBeUndefined()
+    expect(await sandboxCommandRefusal(['plugin', 'new', '@you/x'], marked, bwrap, hiddenHome)).toBeUndefined()
+    expect(await sandboxCommandRefusal(['plugin', 'check', '.'], marked, bwrap, hiddenHome)).toBeUndefined()
   })
 
-  it('refuses nothing outside bubblewrap or without the launcher\'s marker', () => {
-    expect(sandboxCommandRefusal(['status'], {}, bwrap)).toBeUndefined()
-    expect(sandboxCommandRefusal(['status'], marked, () => 'systemd\n')).toBeUndefined()
-    expect(sandboxCommandRefusal(['status'], marked, () => { throw new Error('no /proc') })).toBeUndefined()
+  it('refuses nothing in a sandbox that protects no home, where the real home shows', async () => {
+    expect(await sandboxCommandRefusal(['changes', 'protection'], marked, bwrap, () => Promise.resolve(false))).toBeUndefined()
+  })
+
+  it('takes the home for hidden only when it shows another mode than 0700', async () => {
+    const env = { DELORUN_HOME: '/h' }
+    expect(await homeHidden(env, () => 0o755)).toBe(true)
+    expect(await homeHidden(env, () => 0o700)).toBe(false)
+    // A home that does not exist is not the sandbox's view, and a home that cannot be resolved is the command's to refuse.
+    expect(await homeHidden(env, () => undefined)).toBe(false)
+    expect(await homeHidden({ DELORUN_HOME: 'relative/home' }, () => 0o755)).toBe(false)
+  })
+
+  it('refuses nothing outside bubblewrap or without the launcher\'s marker', async () => {
+    expect(await sandboxCommandRefusal(['status'], {}, bwrap, hiddenHome)).toBeUndefined()
+    expect(await sandboxCommandRefusal(['status'], marked, () => 'systemd\n', hiddenHome)).toBeUndefined()
+    expect(await sandboxCommandRefusal(['status'], marked, () => { throw new Error('no /proc') }, hiddenHome)).toBeUndefined()
   })
 })
