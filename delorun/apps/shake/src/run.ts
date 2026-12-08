@@ -79,8 +79,8 @@ export interface ShakeDriver {
   openPage(root: BenchRoot, link: string): Promise<{ readonly page: Page, close(): Promise<void> }>
   /** Sign the person in with a link of its own and answer the studio's asks until closed. */
   watch(person: Person, link: string): Promise<PersonWatch>
-  /** Run `delorun <args>` on a terminal, the person answering its questions. */
-  terminal(person: Person, home: InstalledHome, args: readonly string[], timeoutMs: number): Promise<TerminalRun>
+  /** Run `delorun <args>` on a terminal, the person answering its questions, with variables set over the home's environment. */
+  terminal(person: Person, home: InstalledHome, args: readonly string[], timeoutMs: number, env?: Readonly<Record<string, string>>): Promise<TerminalRun>
   /** The start of the scenario's cross-check: records written before it are the home's, not the scenario's. */
   logBaseline(): LogBaseline
   /** The approvals the home's session logs, past the baseline, and the person's count do not share. */
@@ -106,9 +106,9 @@ export const REAL_DRIVER: ShakeDriver = {
     return { page, close: () => browser.close() }
   },
   watch: watchStudio,
-  terminal(person, home, args, timeoutMs) {
+  terminal(person, home, args, timeoutMs, env = {}) {
     const request = delorunRequest(home, args, timeoutMs)
-    return runOnTerminal(person, [request.command, ...request.args], { cwd: request.cwd, env: request.env, timeoutMs })
+    return runOnTerminal(person, [request.command, ...request.args], { cwd: request.cwd, env: { ...request.env, ...env }, timeoutMs })
   },
   logBaseline: () => logBaseline(),
   uncounted: (home, asks, baseline) => uncountedApprovals(home.root.delorunHome, asks, baseline),
@@ -241,9 +241,9 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         live()
         return driver.delorun(home, args, timeoutMs, extra)
       },
-      terminal: async (args, timeoutMs = COMMAND_TIMEOUT_MS) => {
+      terminal: async (args, timeoutMs = COMMAND_TIMEOUT_MS, env) => {
         live()
-        return driver.terminal(person, home, args, timeoutMs)
+        return driver.terminal(person, home, args, timeoutMs, env)
       },
       person,
       async restart(whileStopped) {

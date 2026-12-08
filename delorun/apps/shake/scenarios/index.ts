@@ -6,6 +6,7 @@
 import { checkScenarioList } from '../src/options.ts'
 import type { Scenario } from '../src/scenario.ts'
 import chatKnowsItsDelorun from './chat-knows-its-delorun.ts'
+import chatsMove from './chats-move.ts'
 import dshPlugin from './dsh-plugin.ts'
 import firstChat from './first-chat.ts'
 import installTrust from './install-trust.ts'
@@ -27,6 +28,7 @@ export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   installTrust,
   pluginsSurvive,
   moveToAnotherComputer,
+  chatsMove,
   updateRollsBack,
   updatePausesChats,
   settingsByAsking,
