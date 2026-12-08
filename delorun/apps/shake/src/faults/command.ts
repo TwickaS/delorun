@@ -28,6 +28,8 @@ export const FAULTS_USAGE = [
   '  --sets       the sets in order, comma-separated; pr,nightly when left out. A later set runs the scenarios',
   '               the earlier ones did not, and only when they missed the fault',
   '  --all-sets   run every set even when an earlier one caught the fault',
+  '  --every-layer  run the build and the sets after the checks caught the fault; by default a catch the checks',
+  '               confirm by running the failed checks again ends the fault there (the first catch)',
   '  --checks     the check tier run over each fault: lane (a push\'s, the default) or merge (the lead\'s)',
   '  --check-slots  the queue slots the checks and the build hold, so the round leaves room for other runs; 8 when',
   '               left out',
@@ -54,6 +56,8 @@ export interface FaultsCommandLine {
   readonly out?: string
   readonly sets: readonly string[]
   readonly allSets: boolean
+  /** Stop at the first confirmed catch, unless `--every-layer`. */
+  readonly firstCatch: boolean
   readonly checks: ChecksResult['tier']
   /** The queue slots the checks and the build hold. */
   readonly checkSlots: number
@@ -93,7 +97,7 @@ export function parseFaultsArgs(argv: readonly string[]): FaultsCommandLine {
     if (!Number.isInteger(baseline) || baseline < 1) throw new FaultsUsageError(`--baseline is a count of runs, not ${values.baseline}`)
   }
   const line: FaultsCommandLine = {
-    sets, checks, checkSlots, allSets: values['all-sets'] ?? false, model: values.model ?? 'none', resume: values.resume ?? false, keep: values.keep ?? false,
+    sets, checks, checkSlots, allSets: values['all-sets'] ?? false, firstCatch: values['every-layer'] !== true, model: values.model ?? 'none', resume: values.resume ?? false, keep: values.keep ?? false,
     ...positionals[0] === undefined ? {} : { patches: positionals[0] },
     ...values.base === undefined ? {} : { base: values.base },
     ...values.out === undefined ? {} : { out: values.out },
@@ -113,6 +117,7 @@ const OPTIONS = {
   out: { type: 'string' },
   sets: { type: 'string' },
   'all-sets': { type: 'boolean' },
+  'every-layer': { type: 'boolean' },
   checks: { type: 'string' },
   'check-slots': { type: 'string' },
   model: { type: 'string' },
@@ -181,7 +186,7 @@ export async function faultsMain(argv: readonly string[], log: (text: string) =>
     const out = resolve(line.out ?? join(repository, '.cache', 'delorun-shake', 'faults', `${base.slice(0, 12)}${line.baseline === undefined ? '' : '-baseline'}.jsonl`))
     log(`faults: ${line.baseline === undefined ? `${String(patches.length)} fault(s)` : `${String(line.baseline)} baseline round(s)`} on ${base.slice(0, 10)}, results in ${out}, scratch ${scratch}`)
     const result = await runFaults({
-      repository, base, patches, scratch, out, sets: line.sets, allSets: line.allSets, model: line.model, resume: line.resume, keep: line.keep, env,
+      repository, base, patches, scratch, out, sets: line.sets, allSets: line.allSets, firstCatch: line.firstCatch, model: line.model, resume: line.resume, keep: line.keep, env,
       ...line.baseline === undefined ? {} : { baseline: line.baseline },
     }, commandSteps({ runner: repository, checksTier: line.checks, checkSlots: line.checkSlots, env, interrupt, log }), { log, interrupt })
     if (line.baseline === undefined) for (const text of summaryText(summarise(readResults(out)))) log(text)

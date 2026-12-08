@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createInterrupt, type Interrupt } from '../src/interrupt.ts'
 import { REPORT_SCHEMA, type ScenarioOutcome, type ShakeReport } from '../src/report.ts'
 import { faultPatches, readResults } from '../src/faults/command.ts'
-import { summarise, type BaselineLine, type FaultLine } from '../src/faults/results.ts'
+import { summarise, summaryText, type BaselineLine, type FaultLine } from '../src/faults/results.ts'
 import { runFaults, type FaultRunConfig, type FaultSteps } from '../src/faults/runner.ts'
 
 /** The toy scenarios: `p` runs in pr and nightly and fails on a bug in app.txt; `n` runs in nightly only and fails on a break in other.txt. */
@@ -39,10 +39,17 @@ function toySteps(calls: string[], onShake?: () => void): FaultSteps {
   return {
     async prepare(worktree) { calls.push(`prepare ${String(existsSync(join(worktree, 'app.txt')))}`) },
     async install() { calls.push('install'); return { ok: true } },
-    async checks(worktree) {
-      calls.push('checks')
+    async checks(worktree, _base, only) {
+      calls.push(only === undefined ? 'checks' : `checks only ${only.join(',')}`)
       const typed = read(worktree, 'types.txt').includes('wrong')
-      return { tier: 'lane', code: typed ? 1 : 0, failed: typed ? [{ check: 'typecheck:toy', reason: 'a type error', excerpt: null }] : [], declined: [] }
+      const tests = read(worktree, 'tests.txt')
+      // A flaky failure fails the first run only.
+      const tested = tests.includes('caught') || (tests.includes('flaky') && only === undefined)
+      const failed = [
+        ...typed ? [{ check: 'typecheck:toy', reason: 'a type error', excerpt: null }] : [],
+        ...tested ? [{ check: 'tests:toy', reason: '1 failed', excerpt: 'FAIL toy.spec.ts' }] : [],
+      ]
+      return { tier: 'lane', code: failed.length === 0 ? 0 : 1, failed, declined: [] }
     },
     async build() { calls.push('build'); return { ok: true } },
     async list() { calls.push('list'); return LISTING },
@@ -64,7 +71,7 @@ function toySteps(calls: string[], onShake?: () => void): FaultSteps {
 function config(extra: Partial<FaultRunConfig> = {}): FaultRunConfig {
   return {
     repository, base, patches: faultPatches(join(root, 'faults')), scratch: join(root, 'scratch'), out: join(root, 'results', 'faults.jsonl'),
-    sets: ['pr', 'nightly'], allSets: false, model: 'Toy Model via a spec', resume: false, keep: false, env, ...extra,
+    sets: ['pr', 'nightly'], allSets: false, firstCatch: true, model: 'Toy Model via a spec', resume: false, keep: false, env, ...extra,
   }
 }
 
@@ -82,6 +89,7 @@ beforeEach(() => {
   writeFileSync(join(repository, 'app.txt'), 'ok\n')
   writeFileSync(join(repository, 'other.txt'), 'fine\n')
   writeFileSync(join(repository, 'types.txt'), 'right\n')
+  writeFileSync(join(repository, 'tests.txt'), 'fine\n')
   git(repository, ['add', '.'])
   git(repository, ['commit', '--quiet', '-m', 'base'])
   base = git(repository, ['rev-parse', 'HEAD'])
@@ -95,6 +103,21 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
+
+/**
+ * Write a patch into a folder of its own, for a round of that one fault.
+ * @param name - the patch's file name.
+ * @param files - the files and their new text.
+ * @returns the patch's path.
+ */
+function lonePatch(name: string, files: Record<string, string>): string {
+  const folder = join(root, `lone-${name}`)
+  mkdirSync(folder)
+  for (const [file, text] of Object.entries(files)) writeFileSync(join(repository, file), text)
+  writeFileSync(join(folder, name), `${git(repository, ['diff'])}\n`)
+  git(repository, ['checkout', '--', '.'])
+  return join(folder, name)
+}
 
 describe('the planted-fault runner', () => {
   it('plants each fault in a throwaway worktree of the base and records what caught it, one line per fault', async () => {
@@ -162,5 +185,32 @@ describe('the planted-fault runner', () => {
     expect(result).toEqual({ lines: [], interrupted: true })
     expect(existsSync(join(root, 'results', 'faults.jsonl'))).toBe(false)
     expect(existsSync(join(root, 'scratch', 'worktree'))).toBe(false)
+  })
+
+  it('stops at the first catch: a fault the checks catch, and catch again on their own, runs no build and no set', async () => {
+    const calls: string[] = []
+    const result = await runFaults(config({ patches: [lonePatch('05-checked.patch', { 'tests.txt': 'caught\n' })] }), toySteps(calls), quiet())
+    const [checked] = result.lines as FaultLine[]
+    expect(checked?.stoppedAtChecks).toBe(true)
+    expect(checked?.checks?.confirmed).toBe(true)
+    expect(checked?.checks?.failed).toEqual([{ check: 'tests:toy', reason: '1 failed', excerpt: 'FAIL toy.spec.ts' }])
+    expect(checked?.sets).toEqual([])
+    expect(calls).toEqual(['prepare true', 'checks', 'checks only tests:toy'])
+    const summary = summarise(result.lines)
+    expect(summary).toMatchObject({ faults: 1, caughtByChecksFirst: 1, caughtByChecks: 0, caughtByPr: 0, landed: 0, undecided: 0 })
+    expect(summaryText(summary)).toContain('caught first by the lane tier\'s checks, pr not run: 1')
+  })
+
+  it('runs every layer with --every-layer, and counts a checks catch the rerun does not repeat as undecided', async () => {
+    const every: string[] = []
+    const all = await runFaults(config({ firstCatch: false, patches: [lonePatch('05-checked.patch', { 'tests.txt': 'caught\n' })] }), toySteps(every), quiet())
+    expect(every).toEqual(['prepare true', 'checks', 'build', 'shake pr', 'list', 'shake n'])
+    expect((all.lines[0] as FaultLine).stoppedAtChecks).toBeUndefined()
+    expect(summarise(all.lines)).toMatchObject({ caughtByChecks: 1, caughtByChecksFirst: 0 })
+
+    const flaky: string[] = []
+    const once = await runFaults(config({ out: join(root, 'results', 'flaky.jsonl'), patches: [lonePatch('06-flaky.patch', { 'tests.txt': 'flaky\n' })] }), toySteps(flaky), quiet())
+    expect((once.lines[0] as FaultLine).checks?.confirmed).toBe(false)
+    expect(summarise(once.lines)).toMatchObject({ undecided: 1, caughtByChecksFirst: 0 })
   })
 })

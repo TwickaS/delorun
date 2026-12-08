@@ -33,8 +33,8 @@ export interface FaultSteps {
   prepare(worktree: string): Promise<void>
   /** Install again after a patch changed a manifest or the lockfile. */
   install(worktree: string): Promise<StepResult>
-  /** Run the check runner's tier over what changed since the base. */
-  checks(worktree: string, base: string): Promise<ChecksResult>
+  /** Run the check runner's tier over what changed since the base, or only the named checks. */
+  checks(worktree: string, base: string, only?: readonly string[]): Promise<ChecksResult>
   /** Build what the shake test installs. */
   build(worktree: string, base: string): Promise<StepResult>
   /** The scenarios and their sets. */
@@ -59,6 +59,11 @@ export interface FaultRunConfig {
   readonly sets: readonly string[]
   /** Run every set even when an earlier one caught the fault. */
   readonly allSets: boolean
+  /**
+   * Stop at the first confirmed catch: a fault the checks caught, and caught again when the failed checks ran once
+   * more, is recorded without the build or any set. The layers run cheapest first: the checks, then each set in order.
+   */
+  readonly firstCatch: boolean
   /** Who wrote the faults, for the commit's `Model:` trailer: `<model> via <tool>`, or `none`. */
   readonly model: string
   /** Leave out the faults the result file already has a line for. */
@@ -232,6 +237,13 @@ export async function runFaults(config: FaultRunConfig, steps: FaultSteps, io: F
     const checks = await guard(steps.checks(worktree, config.base))
     const rejected = rejectionOf(checks)
     if (rejected !== undefined) return refuse(rejected.at, rejected.detail, { commit, checks })
+    if (config.firstCatch && checks.failed.length > 0) {
+      const failed = checks.failed.map(failure => failure.check)
+      io.log(`faults: ${id}: the checks caught it in ${failed.join(', ')}; running those again to confirm`)
+      const again = await guard(steps.checks(worktree, config.base, failed))
+      const confirmed = again.failed.some(failure => failed.includes(failure.check))
+      return { ...head, commit, milliseconds: now() - from, checks: { ...checks, confirmed }, sets: [], stoppedAtChecks: true }
+    }
     const built = await guard(steps.build(worktree, config.base))
     if (!built.ok) return refuse('build', built.detail, { commit, checks })
     const sets = await runSets(id)

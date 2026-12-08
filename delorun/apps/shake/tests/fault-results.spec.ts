@@ -73,11 +73,12 @@ describe('the planted-fault results', () => {
       // A fault run again (--resume after a fix to the runner) counts once, by its last line.
       fault('f4', { checks: lane(), sets: [caught('pr')] }),
     ])
-    expect(summary).toEqual({ faults: 7, rejected: 1, caughtByPr: 2, caughtByChecks: 1, landed: 1, landedCaughtByNightly: 1, undecided: 2, checkTiers: ['lane'], landedIds: ['f3'] })
+    expect(summary).toEqual({ faults: 7, rejected: 1, caughtByPr: 2, caughtByChecks: 1, caughtByChecksFirst: 0, landed: 1, landedCaughtByNightly: 1, undecided: 2, checkTiers: ['lane'], landedIds: ['f3'] })
     expect(summaryText(summary)).toEqual([
       'faults: 7 (1 rejected, 2 undecided)',
       'caught by pr: 2',
       'caught by the lane tier\'s checks, not by pr: 1',
+      'caught first by the lane tier\'s checks, pr not run: 0',
       'landed: 1 (f3); nightly caught 1 of them',
     ])
   })
