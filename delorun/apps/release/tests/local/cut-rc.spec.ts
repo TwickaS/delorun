@@ -52,8 +52,10 @@ describe('cut-rc arguments', () => {
     expect(() => parseCutArgs([...BASE, '--root', ''])).toThrow('pass --root')
   })
 
-  it('refuses a version that is not a preview or release candidate, an unknown platform and an unknown flag', () => {
-    expect(() => parseCutArgs(['--version', '0.1.0', ...BASE.slice(2)])).toThrow('not a preview or release candidate')
+  it('refuses a version that is not a preview or release candidate nor a release, an unknown platform and an unknown flag', () => {
+    expect(() => parseCutArgs(['--version', '0.5', ...BASE.slice(2)])).toThrow('not a preview or release candidate')
+    expect(() => parseCutArgs(['--version', '0.05.0', ...BASE.slice(2)])).toThrow('not a preview or release candidate')
+    expect(() => parseCutArgs(['--version', '0.5.0-1', ...BASE.slice(2)])).toThrow('not a preview or release candidate')
     expect(() => parseCutArgs(['--version', '0.1.0-preview.0', ...BASE.slice(2)])).toThrow('not a preview or release candidate')
     expect(() => parseCutArgs(['--version', '0.1.0-preview.1.0', ...BASE.slice(2)])).toThrow('not a preview or release candidate')
     expect(() => parseCutArgs(['--version', '0.1.0-preview.01', ...BASE.slice(2)])).toThrow('not a preview or release candidate')
@@ -82,6 +84,13 @@ describe('cut-rc plan', () => {
     const preview = parseCutArgs(['--version', '0.1.0-preview.3', ...BASE.slice(2)])
     expect(preview).toMatchObject({ kind: 'preview', number: 3, summary: 'Preview 3.', highlights: '/c/notes-0.1.0-preview.3.txt' })
     expect(parseCutArgs(BASE)).toMatchObject({ kind: 'rc', number: 2 })
+  })
+
+  it('reads a release version, step 2 of a release, with no predecessor and a release summary', () => {
+    const release = parseCutArgs(['--version', '0.5.0', ...BASE.slice(2)])
+    expect(release).toMatchObject({ kind: 'release', number: 0, iteration: undefined, summary: 'Release 0.5.0.', highlights: '/c/notes-0.5.0.txt' })
+    expect(previousCandidate(release, ['0.1.0-preview.4', '0.4.0'])).toBeUndefined()
+    expect(localReleaseArgs(release)).toContain('--notes')
   })
 
   it('signs notes for every candidate, the first preview included', () => {
