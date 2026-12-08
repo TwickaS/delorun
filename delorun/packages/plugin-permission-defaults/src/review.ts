@@ -14,7 +14,7 @@ import { defaultPresetOf, serializePermissionStore, type WorkspacePermission } f
 import type { PermissionRefusalCode, WorkspaceAccess } from './wire.ts'
 
 /** The version of what a review shows, part of every review id: a change to the consent's words raises it. */
-export const FULL_ACCESS_REVIEW_VERSION = 1 as const
+export const FULL_ACCESS_REVIEW_VERSION = 2 as const
 
 /** The length of a review id: hexadecimal digits of a SHA-256. */
 export const REVIEW_ID_LENGTH = 32
@@ -31,7 +31,7 @@ export const REVIEW_ID_PATTERN = /^[0-9a-f]{32}$/
  * @returns the ask's text.
  */
 export function fullAccessNote(workspace: string): string {
-  return `Turn on full access for the workspace ${JSON.stringify(workspace)}? Chats in this workspace could then run commands outside the sandbox and write anywhere on this computer, without asking again. Those commands can read everything your user can, including Delorun's home with its keys and tokens, and reach the Docker supervisor and Delorun's update channel. The answer covers this workspace only, and you can turn full access off again at any time.`
+  return `Turn on full access for the workspace ${JSON.stringify(workspace)}? Chats in this workspace could then run commands outside the sandbox and write anywhere on this computer, without asking again. Those commands can read everything your user can, including Delorun's home with its keys and tokens, and reach the Docker supervisor and Delorun's update channel. Those commands are not checked by the question Delorun asks before an agent changes your settings, skills or AGENTS.md files, so a command can change those without asking. The answer covers this workspace only, and you can turn full access off again at any time.`
 }
 
 /**

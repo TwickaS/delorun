@@ -88,6 +88,8 @@ With setup's [**Ask me first**](../../reference/glossary.md#ask-me-first), the d
 
 The dialog's **Details** list what full access can reach: your files outside the workspace, Delorun's home with its keys and tokens, and Delorun's update channel.
 
+The question Delorun asks before an agent changes your settings, skills or `AGENTS.md` files covers the agent's file edits, never its commands. In the sandbox a command can change only the workspace, its own `AGENTS.md` and skills included. Under full access a command can change your settings, skills and `AGENTS.md` files anywhere without asking, and the dialog says so.
+
 To take full access away, choose **Revoke** in Settings, Safety, Permissions, pick Workspace Write in a chat of that workspace, or run `delorun workspace full-access <folder> off`. The workspace's open chats go back to Workspace Write within a second.
 
 <details>

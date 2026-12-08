@@ -96,6 +96,8 @@ Delorun 不会启动其设置关闭了某项保护的 [profile](../../reference/
 
 对话框的 **Details** 列出完全访问可以触及的内容：你工作区之外的文件、带有密钥和令牌的 Delorun home，以及 Delorun 的更新渠道。
 
+Delorun 在智能体修改你的设置、技能或 `AGENTS.md` 文件之前所提的问题只涵盖智能体的文件编辑，从不涵盖它的命令。在沙箱中，命令只能修改工作区，包括工作区自己的 `AGENTS.md` 和技能。在完全访问下，命令可以不经询问就修改任何位置的设置、技能和 `AGENTS.md` 文件，对话框也会这样说明。
+
 要收回完全访问，请在“设置”→“安全”→“权限”中选择 **Revoke**，在该工作区的 chat 中选择 Workspace Write，或运行 `delorun workspace full-access <folder> off`。该工作区已打开的 chat 会在一秒之内回到 Workspace Write。
 
 <details>

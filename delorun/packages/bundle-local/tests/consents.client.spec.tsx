@@ -142,6 +142,8 @@ describe('the full-access consent', () => {
     const dialog = screen.getByRole('dialog', { name: en['consent.title'] })
     expect(within(dialog).getByText(en['consent.allows'].replace('{workspace}', 'site'))).toBeTruthy()
     expect(within(dialog).getByText(en['consent.risk'])).toBeTruthy()
+    // Charter promise 6: the consent says plainly that the shell is outside the edit consent.
+    expect(within(dialog).getByText(en['consent.unchecked'])).toBeTruthy()
     const details = within(dialog).getByText(en['consent.details']).closest('details')
     if (details === null) throw new Error('no details')
     expect(details.open).toBe(false)
@@ -212,6 +214,7 @@ describe('the full-access consent', () => {
     renderConsent(source)
     expect(screen.getByRole('dialog', { name: en['switch.title'] })).toBeTruthy()
     expect(screen.getByText(en['switch.risk'])).toBeTruthy()
+    expect(screen.getByText(en['consent.unchecked'])).toBeTruthy()
     const confirm = screen.getByRole<HTMLButtonElement>('button', { name: en['switch.confirm'] })
     expect(confirm.disabled).toBe(true)
     fireEvent.click(screen.getByRole('checkbox'))

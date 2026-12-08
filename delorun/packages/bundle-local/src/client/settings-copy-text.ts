@@ -45,7 +45,7 @@ export const SETTINGS_COPY: readonly SettingsCopyLayer[] = [
       'description': 'Choose the permission new chats start with',
       'preset.readOnly': 'Read only',
       'preset.workspaceWrite': 'Workspace write',
-      'confirm.description': 'Full access lets new chats reduce confirmation steps and perform more actions directly, including sensitive operations, file changes, or external commands. Only use it when you trust subsequent tasks.',
+      'confirm.description': 'Full access lets new chats reduce confirmation steps and perform more actions directly, including sensitive operations, file changes, or external commands. Its commands are not checked by the question Delorun asks before an agent changes your settings, skills or AGENTS.md files. Only use it when you trust subsequent tasks.',
     },
   },
   {
