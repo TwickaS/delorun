@@ -23,6 +23,7 @@ import {
 } from '@delorun/contract-release-manifest'
 import { LogVerificationError, readBundle, verifyBundle, type VerifiedBundle } from '@delorun/release-formats/log/bundle'
 import { canonicalJson, toJsonValue } from '@delorun/release-formats/sign/json'
+import { PREVIEW_ROOTS } from '@delorun/release-formats/sign/pinned-roots'
 import { channelAccepts, readRoot, trustRootChain, verifyChannelManifest, verifyFileList, verifySignedManifest, verifyTimestamp, walkRootChain, type TrustedRoot } from '@delorun/release-formats/sign/verify'
 import { InstallError, messageOf } from './errors.ts'
 import type { StoredTimestamp } from './state.ts'
@@ -312,6 +313,32 @@ export interface StoredRootRequest {
   readonly walked: readonly Uint8Array[]
   /** The stored root's path, which a refusal names. */
   readonly source: string
+}
+
+/** A root Delorun retired, by its version and the SHA-256 of its file. */
+export interface RetiredRoot {
+  /** The root's version. */
+  readonly version: number
+  /** The SHA-256 of the root file's exact bytes. */
+  readonly sha256: string
+}
+
+/**
+ * The retired root a home stores, when this launcher does not ship that file: a home a 0.1.0 preview installed stores
+ * a preview root, which no release from 0.5.0 chains from (A760), so its runtime can never be checked or updated under
+ * the roots this launcher trusts. Matched by the digest of the exact stored bytes, so another file of the same version
+ * is not taken for it and goes to {@link verifyStoredRoot}'s refusals.
+ * @param stored - the bytes of `trust/root.json`.
+ * @param shipped - the root files this launcher ships.
+ * @param retired - the retired roots; `PREVIEW_ROOTS` of `@delorun/release-formats/sign/pinned-roots` unless a spec
+ *   supplies its own.
+ * @returns the retired root, or `undefined` when the stored root is none of them or is a root this launcher ships.
+ */
+export function retiredStoredRoot(stored: Uint8Array, shipped: readonly Uint8Array[], retired: readonly RetiredRoot[] = PREVIEW_ROOTS): RetiredRoot | undefined {
+  const digest = createHash('sha256').update(stored).digest('hex')
+  const found = retired.find(root => root.sha256 === digest)
+  if (found === undefined) return undefined
+  return shipped.some(bytes => createHash('sha256').update(bytes).digest('hex') === digest) ? undefined : found
 }
 
 /**

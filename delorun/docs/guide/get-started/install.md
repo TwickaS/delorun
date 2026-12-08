@@ -120,6 +120,7 @@ You can run these checks again at any time with `delorun verify` ([Daily use](..
 
 - If the log contradicts the release, then the install stops. Do not work around it; see [Installs and release checks](../help/troubleshooting.md#installs-and-release-checks).
 - If a copy on 0.1.0-preview.2.7 or earlier cannot update, then run `npx delorun@latest repair` once: your home, chats and settings stay. Releases from 0.1.0-preview.3 are verified under release root 2, which such a copy cannot read.
+- A 0.1.0 preview does not update to `0.5.0`: releases from `0.5.0` are signed under a new release root that no preview trusts, so `delorun update` on a preview stops with `root 3 does not follow root 2`, and a newer launcher on a preview's home says the home was installed by a preview and starts nothing. Run `npx delorun@latest repair` once: it installs the current release into the same home, and your chats, settings and keys stay ([Repair](../help/troubleshooting.md#repair)).
 - If you want a stricter full file check at every start, then set `DELORUN_RUNTIME_FULL_CHECK_DAYS` to `0`. The default hashes every file at least every 7 days; the largest value is 30.
 
 </details>
