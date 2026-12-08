@@ -28,15 +28,17 @@ export function failing(outcome: Outcome): boolean {
 }
 
 /**
- * Whether a result fails a run of a tier: a failed check, and in the merge tier a check that was selected but never ran
- * (`Result.unrun`), because only the merge tier's pass lets a commit reach the trunk and it passes nothing it did not run.
- * A check the run should leave out is named in `--skip`, which keeps it out of the plan.
+ * Whether a result fails a run of a tier: a failed check; in every tier a check declined because the run's grant was
+ * smaller than the machine could have given (`Result.grantShort`), since the checks after it are skipped and the run
+ * would pass without them; and in the merge tier any other check that was selected but never ran (`Result.unrun`),
+ * because only the merge tier's pass lets a commit reach the trunk and it passes nothing it did not run. A check the run
+ * should leave out is named in `--skip`, which keeps it out of the plan.
  * @param result - one check's result.
  * @param tier - the run's gate tier; absent (the full gate) counts as the merge tier.
  * @returns true when the run fails.
  */
 export function gateFailure(result: Result, tier: GateTier | undefined): boolean {
-  return failing(result.outcome) || (result.unrun === true && (tier === undefined || tier === 'merge'))
+  return failing(result.outcome) || result.grantShort === true || (result.unrun === true && (tier === undefined || tier === 'merge'))
 }
 
 /** The command that asks Docker whether an engine answers, and how long it may take. */
@@ -80,6 +82,11 @@ export interface Result {
    * run's memory ceiling; {@link gateFailure} fails the merge tier for it.
    */
   readonly unrun?: true
+  /**
+   * True when a check was declined for memory that the machine has but the run was not granted: a busy queue, not a small
+   * host. {@link gateFailure} fails every tier for it, and its detail says to run again when the queue is short.
+   */
+  readonly grantShort?: true
   /** For a unitised suite: how many packages it covered, how many ran, and how many stored passes served. */
   readonly units?: UnitCounts
 }
@@ -110,6 +117,11 @@ export interface RunOptions {
   readonly cpus: number
   /** The memory the checks may hold at once; a check needing more than all of it is declined. */
   readonly memoryBytes: number
+  /**
+   * The most memory the machine's queue grants any run. A check declined for needing more than the run's ceiling but no more
+   * than this fails the run ({@link Result.grantShort}); absent, every such check counts as too large for the host.
+   */
+  readonly machineMemoryBytes?: number
   /** The cgroup's count of out-of-memory kills so far, read before and after each check; undefined where there is none. */
   readonly oomKills?: () => number | undefined
   /** Stop starting checks after the first failure. */
@@ -302,11 +314,9 @@ export async function runPlan(plan: readonly WithUnits<Planned>[], options: RunO
           finish(check, { id: check.id, outcome: 'declined', seconds: 0, detail: check.declined, ...check.mergeOnly === true && check.declinedByHost === true ? { unrun: true } : {} })
           continue
         }
-        if (check.memoryBytes > options.memoryBytes) {
-          finish(check, { id: check.id, outcome: 'declined', seconds: 0, detail: `it needs ${gib(check.memoryBytes)} and the run's ceiling is ${gib(options.memoryBytes)}; run it on a bigger host`, unrun: true })
-          continue
-        }
         if (unmet.length > 0) continue
+        // A stored pass is looked up before the memory: the run asked the queue only for the checks no pass serves
+        // (`checksToRun`), so a served check may need more than the grant and still pass, as it runs nothing.
         const key = keys.get(check.id)
         const source = key === undefined ? undefined : options.cache?.lookup(check, key)
         if (key !== undefined && source !== undefined) {
@@ -319,6 +329,13 @@ export async function runPlan(plan: readonly WithUnits<Planned>[], options: RunO
         const counts = { total: served.length, ran: pending.length, local: served.filter(each => each.source === 'local').length, shared: served.filter(each => each.source === 'shared').length }
         if (keyed.length > 0 && pending.length === 0) {
           finish(check, { id: check.id, outcome: 'passed', seconds: 0, cached: true, cacheSource: counts.shared > 0 ? 'shared' : 'local', units: counts, detail: `cached pass of all ${String(counts.total)} packages (${String(counts.local)} in this worktree, ${String(counts.shared)} shared)` })
+          continue
+        }
+        if (check.memoryBytes > options.memoryBytes) {
+          const machine = options.machineMemoryBytes
+          finish(check, machine !== undefined && check.memoryBytes <= machine
+            ? { id: check.id, outcome: 'declined', seconds: 0, detail: `it needs ${gib(check.memoryBytes)} and this run was granted ${gib(options.memoryBytes)} while the queue was busy; run again when the queue is short`, unrun: true, grantShort: true }
+            : { id: check.id, outcome: 'declined', seconds: 0, detail: `it needs ${gib(check.memoryBytes)} and the run's ceiling is ${gib(options.memoryBytes)}; run it on a bigger host`, unrun: true })
           continue
         }
         if (alone || (check.exclusive === true && running.size > 0)) continue

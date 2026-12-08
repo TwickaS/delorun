@@ -622,7 +622,7 @@ function summarize(results: readonly Result[], milliseconds: number, root: strin
   const failures = results.filter(result => gateFailure(result, tier))
   const declined = results.filter(result => result.outcome === 'declined' && !failures.includes(result))
   for (const failure of failures) {
-    console.log(`\n── ${failure.id}: ${failure.outcome === 'declined' ? 'declined, which fails the merge tier: ' : ''}${failure.detail ?? failure.outcome}${failure.log === undefined ? '' : ` (full log: ${relative(root, failure.log)})`}`)
+    console.log(`\n── ${failure.id}: ${failure.outcome !== 'declined' ? '' : failure.grantShort === true ? 'declined, which fails every tier: ' : 'declined, which fails the merge tier: '}${failure.detail ?? failure.outcome}${failure.log === undefined ? '' : ` (full log: ${relative(root, failure.log)})`}`)
     if (failure.log !== undefined) console.log(logTail(failure.log, 60))
   }
   // The first failure of each failed check again, last, where a reader of the summary sees it without the log.
@@ -954,6 +954,8 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     logDir,
     cpus: runCpus,
     memoryBytes: runMemory,
+    // A granted run could have been granted up to the machine's budget; a run without a grant already has the machine's.
+    machineMemoryBytes: grant === undefined ? runMemory : slotBudget.memoryBytes,
     oomKills: () => memoryReport()?.oomKills,
     bail: values.bail,
     ...gateTier === undefined ? {} : { tier: gateTier },
