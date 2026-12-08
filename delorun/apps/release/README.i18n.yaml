@@ -24,8 +24,8 @@
   en: 5b0d3c1b582731ee
   zh: 0face8c9c5b04730
 /delorun-release-tooling/local-release:
-  en: cfa766f5d5341389
-  zh: b44b25f6622af562
+  en: cb04da0ca06a26ae
+  zh: 8651825bae47c910
 /delorun-release-tooling/the-journey:
   en: 15f762a0c2bd082b
   zh: 2029cd91ca602a8e
@@ -40,7 +40,7 @@
   zh: 04bba94847f20cae
 /delorun-release-tooling/cutting-a-nightly:
   en: 01e0b71dae8e5423
-  zh: 3af415bd32bdc1d6
+  zh: 5ac18278cbb64346
 /delorun-release-tooling/the-nightly-job:
   en: 73a1097de3adc2b4
   zh: c64f5ac481765b86
@@ -63,8 +63,8 @@
   en: 01eaf2ac7cd9ee6c
   zh: 070f18bed80275d3
 /delorun-release-tooling/signing/production-keys:
-  en: bdced840c2f2756b
-  zh: 54a5e4b7b1a0ebed
+  en: c7072c9467f7ddbc
+  zh: 5b62416938078013
 /delorun-release-tooling/signing/the-targets-key:
   en: f2b4bc21efa76c50
   zh: e67163715c409af7

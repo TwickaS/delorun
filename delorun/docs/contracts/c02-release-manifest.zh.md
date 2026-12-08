@@ -401,7 +401,7 @@ acceptances:
 | `local-release-refuses-production-keys` | release-chain | 本地发布拒绝 `production-keys.json` 所列的根文件或根、targets、时间戳密钥 id，且不写入任何内容。 |
 | `local-release-refuses-production-log-entry-key` | release-chain | 本地发布拒绝 production-keys 注册表所列的 `--log-entry-key`，以及在其 `logEntryKeys` 中列出此类密钥的根，并在构建或写入任何内容之前拒绝。 |
 | `c02-start-anchors-on-newest-shipped-root` | release-chain | 由携带的最新根所撤销的 targets 密钥签名的运行时无法通过启动检查，即使已存储的根是列出该密钥的较旧根，且不会启动任何进程。 |
-| `c02-production-refuses-local-release` | release-chain | 从生产发布获取的通道在安装和更新检查时拒绝构建者为 `local release (no independent rebuild)` 的 manifest，除非该发布是在固定的预览根之下通过验证的 0.x 发布；`1.0.0`、`1.0.0-rc.1` 以及其他每个根文件都会被拒绝，而错误的签名或摘要无论构建者是谁都会被拒绝。它自己的通道可以安装它。 |
+| `c02-production-refuses-local-release` | release-chain | 从生产发布获取的通道在安装和更新检查时拒绝构建者为 `local release (no independent rebuild)` 的 manifest，除非该发布是在持有固定发布根 3 的链之下通过验证的 0.x 或 1.x 发布且不是每夜版；`2.0.0`、`2.0.0-rc.1`、每夜版、预览根 2 以及其他每个根文件都会被拒绝，而错误的签名或摘要无论构建者是谁都会被拒绝。它自己的通道可以安装它。 |
 | `c02-setup-installs-pinned-launcher` | release-chain | Setup 按启动器在 `DELORUN_LAUNCHER_VERSION` 中指定的版本安装 `delorun@<version>`，启动器未指定版本时不提供安装。 |
 | `c02-rebuild-difference-blocks-signing` | `release` | `compare-rebuild.ts` 在出现 `rebuild-exceptions.json` 之外的差异时以 1 退出，签名步骤停止。 |
 | `c02-signing-refuses-without-rebuild` | `release` | 没有重建记录的签名会被拒绝，并给出指明所需来源的消息。 |
