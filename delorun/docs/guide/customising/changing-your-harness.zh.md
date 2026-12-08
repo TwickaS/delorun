@@ -133,7 +133,7 @@ description: "更改 Delorun 运行的内容：为什么从文件夹链接的插
 
 这些命令只在终端中运行，并且只在已安装的 Delorun 中运行，不在源码检出中运行。studio 的 Changes 部分在你的电脑上应用、撤销和丢弃同样的更改，其中的 Make my copy 制作你的副本。手机对丢弃、应用或撤销一项更改，以及制作你的副本，都要分别用 [Face ID](../everyday-use/reach.zh.md#confirm-with-face-id) 或你的 PIN 确认，除非 Face ID 通行期（pass）已开启。当 Delorun 在你对它应用一项更改之后立即无法启动时，包括更改的文件在 Delorun 启动之前就使其停止时，它会在没有你对它的最新更改的情况下再启动一次，对插件也是如此。当没有那项更改它也不能启动时，它会为你最新应用的更改指出 `delorun changes undo <id>`，并指出 `delorun changes edit-harness --discard`，后者撤回对 Delorun 本身的每一项更改。安全模式 `delorun recover safe-mode` 运行已安装的发布版本，不带你对它的任何更改，直到你离开安全模式。`delorun verify` 和 `delorun doctor` 列出你更改过的文件。你的更改属于已安装的版本：更新之后，更新报告会说明每一项如何延续。
 
-你的 agent 可以替你编辑你的副本。在拥有完全访问的 chat 中，`delorun-harness-copy` 技能把它指向你的 Delorun 副本，它只在那里起作用。它从不应用、撤销或丢弃更改，也从不更改保护：这些决定始终由你作出。
+你的 agent 可以替你编辑你的副本。在拥有完全访问的 chat 中，`delorun-harness-copy` 技能把它指向你的 Delorun 副本，它只在那里起作用。只有当 Delorun 运行的是已安装的发行版时，chat 才会获得该技能：从源码检出构建的 Delorun 运行的是它自己的文件，因此没有副本。它从不应用、撤销或丢弃更改，也从不更改保护：这些决定始终由你作出。
 
 <a id="turning-one-plugin-off"></a>
 

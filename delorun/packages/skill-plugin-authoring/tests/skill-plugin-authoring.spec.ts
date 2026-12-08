@@ -9,10 +9,13 @@ import * as plugin from '../src/index.ts'
 
 /**
  * Register the plugin against a stand-in skill registry.
+ * @param harness - how the stand-in Delorun runs: an installed release, a source checkout, or a Host no home process started.
  * @returns the provider it registered.
  */
-async function registered(): Promise<SkillProvider> {
+async function registered(harness: 'release' | 'checkout' | 'none' = 'release'): Promise<SkillProvider> {
   const ctx = new Context()
+  // The home process provides the harness before the Loader mounts a row: an installed release's, or none for a checkout.
+  if (harness !== 'none') ctx.provide('changesHarness', { context: () => harness === 'release' ? {} as never : undefined })
   let provider: SkillProvider | undefined
   ctx.provide('skills', { registerProvider: (make: () => SkillProvider) => { provider = make(); return () => {} } } as never)
   await ctx.plugin(plugin).await()
@@ -67,4 +70,13 @@ it('teaches the scaffold in the workspace and leaves turning on to the person wh
 it('refuses a skill file with no frontmatter or no description', () => {
   expect(() => plugin.parseSkill('# no frontmatter', 'x')).toThrow('no frontmatter')
   expect(() => plugin.parseSkill('---\nname: a\n---\nbody', 'x')).toThrow('no description')
+})
+
+it('offers the copy skill only where Delorun runs an installed release', async () => {
+  const names = async (harness: 'release' | 'checkout' | 'none'): Promise<string[]> =>
+    (await (await registered(harness)).list({} as never) as readonly SkillCandidate[]).map(candidate => candidate.name)
+  expect(await names('release')).toEqual(['delorun-plugin-authoring', 'delorun-harness-copy'])
+  // A checkout's own files are what runs: it has no copy and no `delorun changes edit-harness`.
+  expect(await names('checkout')).toEqual(['delorun-plugin-authoring'])
+  expect(await names('none')).toEqual(['delorun-plugin-authoring'])
 })

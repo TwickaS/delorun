@@ -6,6 +6,10 @@
  * person; it says that it works only in a chat with full access, since a confined chat cannot write the Delorun home.
  * The skills are text; they grant nothing, and the agent's file writes and commands follow the chat's normal approvals.
  *
+ * A chat is offered only the skills that fit how its Delorun runs. `delorun-harness-copy` is listed only while the home
+ * process gives the Host an installed release's harness (the `changesHarness` service, whose harness is undefined for a
+ * source checkout): a checkout has no copy and no `delorun changes edit-harness`, because its own files are what runs.
+ *
  * @module @delorun/skill-plugin-authoring
  */
 import { readFileSync } from 'node:fs'
@@ -13,6 +17,18 @@ import { isAbsolute, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Context } from '@deepseek-ai/cordis'
 import { BUNDLED_SKILL_RANK, type SkillCandidate, type SkillProvider } from '@deepseek-ai/dsh-skill'
+
+/**
+ * What this plugin reads of the `changesHarness` service that `delorun start`'s home process provides (`@delorun/changes`'s
+ * `ChangesHarnessHost`): whether the running runtime has a harness.
+ */
+interface RunningHarness {
+  /**
+   * The running runtime's harness.
+   * @returns it, or undefined when Delorun does not run an installed release from the runtime store.
+   */
+  context(): unknown
+}
 
 /** The plugin's name in the loader's diagnostics. */
 export const name = 'skill-plugin-authoring'
@@ -67,6 +83,17 @@ function candidateOf(skill: string): SkillCandidate {
 }
 
 /**
+ * Whether the person can change Delorun's own files through a copy: Delorun runs an installed release, whose harness the
+ * home process provides. A source checkout, and a Host no home process started, has none.
+ * @param ctx - the plugin's context.
+ * @returns true while an installed release's harness is provided.
+ */
+export function offersHarnessCopy(ctx: Context): boolean {
+  const harness: RunningHarness | undefined = ctx.get('changesHarness')
+  return harness?.context() !== undefined
+}
+
+/**
  * Register the skills.
  * @param ctx - the context carrying the skill registry.
  */
@@ -74,7 +101,8 @@ export function apply(ctx: Context): void {
   const candidates = SKILL_NAMES.map(candidateOf)
   const provider: SkillProvider = {
     name: PROVIDER,
-    list: () => Promise.resolve(candidates),
+    // Read at each listing: the home process provides the harness before the Loader mounts this plugin, and never after.
+    list: () => Promise.resolve(offersHarnessCopy(ctx) ? candidates : candidates.filter(candidate => candidate.name !== HARNESS_SKILL_NAME)),
     get(chosen) {
       const { rank: _rank, locator, ...summary } = chosen
       return Promise.resolve({ ...summary, content: parseSkill(readFileSync(locator as string, 'utf8'), locator as string).content })
