@@ -19,9 +19,10 @@ export interface ShakeStudio {
   /**
    * Create a chat, send its first message and wait for the turn's end.
    * @param message - the message.
+   * @param folder - the folder the chat works in, under the root's home; `project/` by default. It is created when missing.
    * @returns the chat's id.
    */
-  chat(message: string): Promise<string>
+  chat(message: string, folder?: string): Promise<string>
   /**
    * Send a message to a chat and wait for the turn's end.
    * @param sessionId - the chat.
@@ -64,6 +65,14 @@ export interface ShakeStudio {
    * @returns the rows.
    */
   rows(): Promise<readonly PluginRow[]>
+  /**
+   * Call one of the studio's Web API methods as the studio's own pages do, for a step no other method covers, such as
+   * registering a workspace (`workspace/create`) or changing a setting (`settings/update`).
+   * @param method - the endpoint.
+   * @param args - the arguments by the method's parameter names.
+   * @returns the result's value.
+   */
+  remote(method: string, args: Readonly<Record<string, unknown>>): Promise<unknown>
 }
 
 /** One Loader row of the running Host. */
@@ -144,8 +153,10 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
     if (times.endReason !== 'completed') throw new Error(`the turn for "${message}" ended ${String(times.endReason)}`)
   }
   const studio: ShakeStudio = {
-    async chat(message) {
-      const sessionId = sessionIdOf(await client.call('session/create', { cwd }))
+    async chat(message, folder) {
+      const directory = folder === undefined ? cwd : join(home, folder)
+      mkdirSync(directory, { recursive: true })
+      const sessionId = sessionIdOf(await client.call('session/create', { cwd: directory }))
       await turn(sessionId, message)
       return sessionId
     },
@@ -172,6 +183,7 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
     async rows() {
       return inventoryRows(await client.call('pluginInventory/list', undefined))
     },
+    remote: (method, args) => client.callArgs(method, args),
   }
   return {
     studio,

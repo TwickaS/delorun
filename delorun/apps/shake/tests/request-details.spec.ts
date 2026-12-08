@@ -24,8 +24,9 @@ describe('a Messages request\'s details', () => {
   })
 
   it('reads nothing from a body that is not a request', () => {
-    expect(requestDetails(undefined)).toEqual({ tools: [], results: [], text: '' })
-    expect(requestDetails({ messages: [{ content: 'plain' }] })).toEqual({ tools: [], results: [], text: 'plain' })
+    expect(requestDetails(undefined)).toEqual({ tools: [], results: [], text: '', model: '' })
+    expect(requestDetails({ messages: [{ content: 'plain' }] })).toEqual({ tools: [], results: [], text: 'plain', model: '' })
+    expect(requestDetails({ model: 'deepseek-v4-pro', messages: [] }).model).toBe('deepseek-v4-pro')
   })
 
   it('reads the text it shows the model: the system prompt, then each message\'s text blocks', () => {

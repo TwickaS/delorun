@@ -51,6 +51,7 @@ description: "Delorun 用户指南，按你想做的事组织成一张地图：�
 - **升级到新的发布版本，或回退：**[更新](safety-and-updates/updates.zh.md)和[回退](safety-and-updates/updates.zh.md#going-back)。
 - **我运行了很多第三方插件时如何更新：**[在有大量插件时更新 Delorun](plugin-guides/updating-with-plugins.zh.md)。它涵盖先保存了什么、如何阅读报告中的 `disabled` 行、如何用版本豁免强行尝试某个插件，以及如何回退。
 - **把我的插件、模型选择与设置迁移到另一台电脑：**[迁移你的 setup](customising/move-your-setup.zh.md)说明文件包含与绝不包含什么、导入会替换什么，以及如何撤销。
+- **把整个 Delorun（包括聊天与工作区）迁移到另一台电脑：**[把 Delorun 迁移到另一台电脑](customising/move-to-another-computer.zh.md)说明要复制什么、要重新设置什么，以及位于其他路径的项目文件夹。
 - **找到我的数据在哪里、移动它，或使用两个 profile：**[你的 Delorun home](customising/home.zh.md)。
 - **找出某件事为何失败：**[Delorun 的日志存放在哪里](help/logs.zh.md)。
 - **带上我在 DeepSeek 网站上的 chat：**[导入你的 DeepSeek 网站 chat](get-started/import-deepseek-chats.zh.md)。

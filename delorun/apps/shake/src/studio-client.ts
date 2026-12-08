@@ -20,7 +20,7 @@ export interface StudioDeadlines {
 export const DEFAULT_DEADLINES: StudioDeadlines = { callMs: 60_000, followMs: 60_000 }
 
 /** A JSON object. */
-type JsonRecord = Readonly<Record<string, unknown>>
+export type JsonRecord = Readonly<Record<string, unknown>>
 
 /**
  * Whether a value is a JSON object.
@@ -54,6 +54,18 @@ export function authCookie(setCookies: readonly string[]): string {
  */
 export function rpcBody(method: string, request: JsonRecord | undefined, rpcId: string, argument = 'request'): JsonRecord {
   return { type: 'client-request', rpcId, method, payload: { args: request === undefined ? {} : { [argument]: request } } }
+}
+
+/**
+ * The body of one unary RPC that takes several parameters: the `client-request` envelope with each argument keyed by
+ * its parameter's name in the method's declaration.
+ * @param method - the endpoint, such as `settings/update`.
+ * @param args - the arguments by parameter name.
+ * @param rpcId - the call's id.
+ * @returns the body.
+ */
+export function rpcArgsBody(method: string, args: JsonRecord, rpcId: string): JsonRecord {
+  return { type: 'client-request', rpcId, method, payload: { args } }
 }
 
 /**
@@ -220,6 +232,13 @@ export interface StudioClient {
    */
   call(method: string, request: JsonRecord | undefined, argument?: string): Promise<unknown>
   /**
+   * Call a unary RPC that takes several parameters.
+   * @param method - the endpoint.
+   * @param args - the arguments by parameter name.
+   * @returns the result's value.
+   */
+  callArgs(method: string, args: JsonRecord): Promise<unknown>
+  /**
    * Follow a chat; each frame goes to the current recorder.
    * @param sessionId - the chat.
    * @returns when the opening snapshot arrived.
@@ -312,10 +331,11 @@ export async function openStudio(link: string, deadlines: StudioDeadlines = DEFA
     }
   })
   socket.addEventListener('close', () => { fail('the studio closed the mux WebSocket') })
-  const call = async (method: string, request: JsonRecord | undefined, argument?: string): Promise<unknown> => {
-    const rpcId = randomUUID()
+  const call = async (method: string, request: JsonRecord | undefined, argument?: string): Promise<unknown> => post(method, rpcBody(method, request, randomUUID(), argument))
+  const post = async (method: string, body: JsonRecord): Promise<unknown> => {
+    const rpcId = String(body.rpcId)
     try {
-      const response = await fetch(`${origin}/api/${method}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(rpcBody(method, request, rpcId, argument)), signal: AbortSignal.timeout(deadlines.callMs) })
+      const response = await fetch(`${origin}/api/${method}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body), signal: AbortSignal.timeout(deadlines.callMs) })
       if (!response.ok) throw new Error(`${method} answered HTTP ${String(response.status)}: ${await response.text()}`)
       return rpcValue(method, rpcId, await response.json())
     } catch (error) {
@@ -325,6 +345,7 @@ export async function openStudio(link: string, deadlines: StudioDeadlines = DEFA
   }
   return {
     call,
+    callArgs: (method, args) => post(method, rpcArgsBody(method, args, randomUUID())),
     async follow(sessionId) {
       const streamId = randomUUID()
       const opened = new Promise<void>((resolve, reject) => { ready.set(streamId, { resolve, reject }) })

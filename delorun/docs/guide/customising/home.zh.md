@@ -91,7 +91,7 @@ What you can do:
 
 - 把工作用的设置与个人用的设置分开：`delorun --profile work`。各 profile 共享 chat、工作区和密钥，但各自保有自己的插件、设置和端口。
 - 把整个 home 放到别处，例如更大的磁盘：`DELORUN_HOME=~/work/delorun delorun`。
-- 在 Delorun 停止（`delorun stop`）时复制 home 文件夹，即可备份 Delorun。
+- 在 Delorun 停止（`delorun stop`）时复制 home 文件夹，即可备份 Delorun。要迁移到另一台电脑，请改为按照[把 Delorun 迁移到另一台电脑](move-to-another-computer.zh.md)操作。
 - 用 `delorun export` 和 `delorun import` 在不同 home 之间移动单个 chat 或工作区（见[日常使用](../everyday-use/daily-use.zh.md#trash-export-and-import)）。
 
 </details>
