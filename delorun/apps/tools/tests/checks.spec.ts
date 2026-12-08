@@ -11,12 +11,15 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATES, gatesFor } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
+import { orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, JOURNEY_SPEC, REGISTRY_SPECS, registrySpecsFor, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
 import { ARTIFACT_READERS, artifactsRefusal, staleStamp } from '../src/checks/artifacts.ts'
 import { checksToRun, givingBack, withoutIdleNeeds } from '../src/checks/demand.ts'
 import { gateFailure, probeDocker, runPlan, type DockerRun, type Result } from '../src/checks/run.ts'
 import type { GateCheck } from '../src/checks/types.ts'
+
+/** The repository's root, where the registry specs lie. */
+const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
 
 const GIB = 1024 ** 3
 const TSC = 'node_modules/.bin/tsc'
@@ -281,6 +284,39 @@ describe('the gate tiers', () => {
     expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'agent' })).toEqual(['tests:docker', 'tests:closure', 'tests:snapshots'])
     expect(leftForMerge(checks, dockerTree, { ...NONE, changed, tier: 'merge' })).toEqual([])
     expect(ids(select(checks, dockerTree, { ...NONE, changed }))).toEqual(merge)
+  })
+
+  it('runs the whole-repository registry specs on every change, in every tier, whatever it touched', () => {
+    const registry = ['delorun/packages/providers/tests/inventory.spec.ts', 'delorun/apps/cli/tests/routes.integration.spec.ts']
+    const tree = { ...dockerTree, registrySpecs: registry }
+    const checks = catalog(tree, { ...HOST, gates: [gate('gates:commits', { history: true })] })
+    // A change that reaches no package runs the registry specs alone, each in its suite.
+    for (const tier of ['lane', 'agent', 'merge'] as const) {
+      const plan = select(checks, tree, { ...NONE, changed: { base: 'main', paths: ['README.md'] }, tier })
+      expect(plan.find(check => check.id === 'tests:fork')?.scope, tier).toEqual(['delorun/packages/providers/tests/inventory.spec.ts'])
+      expect(plan.find(check => check.id === 'tests:fork:integration')?.scope, tier).toEqual(['delorun/apps/cli/tests/routes.integration.spec.ts'])
+      expect(plan.find(check => check.id === 'tests:fork')?.reason, tier).toBe('the whole-repository registry specs, which a change to any package can break')
+    }
+    // A change to a package runs its specs and the registry's; a registry spec inside it is not listed twice.
+    const lane = select(checks, tree, { ...NONE, changed: { base: 'main', paths: ['delorun/packages/providers/src/index.ts'] }, tier: 'lane' })
+    expect(lane.find(check => check.id === 'tests:fork')?.scope).toEqual(['delorun/packages/providers/'])
+    expect(lane.find(check => check.id === 'tests:fork:integration')?.scope).toEqual(['delorun/packages/providers/', 'delorun/apps/cli/tests/routes.integration.spec.ts'])
+    // A change that removes a package reaches no package folder, and still runs the whole suite, as it did before.
+    const removed = select(checks, tree, { ...NONE, changed: { base: 'main', paths: ['delorun/packages/gone/src/index.ts'] }, tier: 'merge' })
+    expect(removed.find(check => check.id === 'tests:fork')?.scope).toBeUndefined()
+    expect(removed.find(check => check.id === 'tests:fork:integration')?.scope).toBeUndefined()
+    // A fork-wide change already runs every spec; targets and a full run select as before.
+    expect(select(checks, tree, { ...NONE, changed: { base: 'main', paths: ['pnpm-lock.yaml'] }, tier: 'merge' }).find(check => check.id === 'tests:fork')?.scope).toBeUndefined()
+    expect(laneKeeps(checks.find(check => check.id === 'tests:fork')!, new Set(), registry)).toBe(true)
+    expect(laneKeeps(checks.find(check => check.id === 'tests:fork')!, new Set())).toBe(false)
+    expect(registrySpecsFor(registry, 'jsdoc')).toEqual([])
+  })
+
+  it('lists registry specs that exist, in the fork suites\' spec folders', () => {
+    for (const spec of REGISTRY_SPECS) {
+      expect(existsSync(join(REPO_ROOT, spec)), spec).toBe(true)
+      expect(spec, spec).toMatch(/^delorun\/(?:apps|packages)\/[^/]+\/tests\/.+\.spec\.tsx?$/u)
+    }
   })
 
   it('still runs a merge-only check that --only names, in either tier', () => {
