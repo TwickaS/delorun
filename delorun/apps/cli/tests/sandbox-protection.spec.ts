@@ -55,6 +55,11 @@ describe('a sandbox row\'s protection as H3 compares it', () => {
   it('names every way a later protection is weaker, and none for a stricter one', () => {
     const before = { protectedHome: '/h', protectedHomeReadable: ['runtimes'], deniedSockets: ['/a.sock'], escapeSocketDirectories: ['/run/WSL'], privateTmp: true }
     expect(protectionWeakenings(before, { ...before, protectedHomeReadable: [], deniedSockets: ['/a.sock', '/b.sock'], escapeSocketDirectories: ['/run/WSL', '/x'] })).toEqual([])
+    // A profile's settings files are not a weakening; any other file of the profile, or a name that leaves profiles/, is.
+    expect(protectionWeakenings(before, { ...before, protectedHomeReadable: ['runtimes', 'profiles/default/cordis.patch.yml', 'profiles/work/cordis.yml', 'profiles/default/package.json'] })).toEqual([])
+    for (const entry of ['profiles/default/setup-answers.json', 'profiles/default', 'profiles/../secrets/cordis.yml', 'profiles/default/node_modules/package.json', 'secrets', 'profiles/default/.plugin-manager']) {
+      expect(protectionWeakenings(before, { ...before, protectedHomeReadable: ['runtimes', entry] }), entry).toEqual([`lets confined commands read ${entry}`])
+    }
     expect(protectionWeakenings({ ...before, privateTmp: false }, before)).toEqual([])
     expect(protectionWeakenings(before, { protectedHome: '/g', protectedHomeReadable: ['runtimes', 'secrets'], deniedSockets: [], escapeSocketDirectories: [], privateTmp: false })).toEqual([
       'protects /g instead of /h', 'lets confined commands read secrets', 'no longer denies /a.sock', 'no longer hides /run/WSL', 'shows confined commands the host\'s /tmp',

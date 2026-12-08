@@ -203,6 +203,36 @@ export const DELORUN_HOME_FILES = {
  */
 export const READ_EXEMPTIONS = ['runtimes', 'skills', 'dsh-runtimes'] as const
 
+/**
+ * The files of a CLI profile's directory that confined commands may read, never write: the profile's settings
+ * (`cordis.patch.yml`, which C1 keeps free of secrets: a secret-role value moves into the credentials store), the
+ * composition it extends (`cordis.yml`) and the plugins it installs (`package.json`). The rest of the profile, its
+ * history, plugin records and setup answers among them, stays hidden, and so does every other profile's.
+ */
+export const PROFILE_READABLE_FILES = ['cordis.patch.yml', 'cordis.yml', 'package.json'] as const
+
+/**
+ * The read exemptions of one CLI profile's settings ({@link PROFILE_READABLE_FILES}), relative to the home.
+ * @param profile - the profile's name, which {@link PROFILE_NAME_SYNTAX} admits.
+ * @returns `profiles/<profile>/<file>` for each file.
+ * @throws {Error} for a name that could leave `profiles/`.
+ */
+export function profileReadableEntries(profile: string): string[] {
+  if (!PROFILE_NAME_SYNTAX.test(profile)) throw new Error(`${JSON.stringify(profile)} is not a profile name`)
+  return PROFILE_READABLE_FILES.map(file => `profiles/${profile}/${file}`)
+}
+
+/**
+ * Whether a read exemption is one profile's settings file ({@link profileReadableEntries}), for any valid profile name.
+ * @param entry - the entry, relative to the home.
+ * @returns true for `profiles/<profile>/<file>` with a name {@link PROFILE_NAME_SYNTAX} admits and a file of
+ *   {@link PROFILE_READABLE_FILES}; false for every other entry.
+ */
+export function isProfileReadableEntry(entry: string): boolean {
+  const parts = entry.split('/')
+  return parts.length === 3 && parts[0] === 'profiles' && PROFILE_NAME_SYNTAX.test(parts[1] ?? '') && (PROFILE_READABLE_FILES as readonly string[]).includes(parts[2] ?? '')
+}
+
 /** Entries of `run/<profile>/`. */
 export const RUN_ENTRIES = {
   /** The home lock, held by one home process per profile. */
