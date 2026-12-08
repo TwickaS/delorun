@@ -30,6 +30,11 @@ export interface GateCheck {
    * that takes minutes rather than seconds; `merge` runs it only in the merge tier, the full gate, or when `--only` names it.
    */
   readonly tier?: 'agent' | 'merge'
+  /**
+   * Globs of the files a generated-file gate reads. The lane tier runs the gate only for a change to one of them, as a change
+   * elsewhere cannot make its output stale; the other tiers run it for every change. Absent, every tier runs it always.
+   */
+  readonly laneFeeds?: readonly string[]
   /** True when it reads upstream's built output, so it waits for `build:artifacts` whenever that build is missing or stale. */
   readonly builtArtifacts?: true
   /** Variables the runner sets for the command over the inherited environment. */
