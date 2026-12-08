@@ -264,7 +264,7 @@ it('refuses the patch at the first target the person does not approve, and names
   const result = await call(t, patch(add('first'), add('second')))
   expect(result.isError).toBe(true)
   const first = resolve(t.workspace, 'first')
-  expect(result.content.map(block => block.type === 'text' ? block.text : '').join('')).toContain(`the user refused the apply_patch to "${first}"`)
+  expect(result.content.map(block => block.type === 'text' ? block.text : '').join('')).toContain(`the person was asked and declined the apply_patch to "${first}"`)
   await expect(t.bytes('first')).rejects.toMatchObject({ code: 'ENOENT' })
   await expect(t.bytes('second')).rejects.toMatchObject({ code: 'ENOENT' })
 })

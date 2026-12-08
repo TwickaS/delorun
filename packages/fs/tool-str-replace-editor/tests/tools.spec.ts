@@ -851,7 +851,7 @@ describe('the write consent seam', () => {
     // The tool itself calls no consent code: the intent it emits is what asked, with this tool's diff.
     expect(reviewed).toEqual([skill])
     expect(asked).toEqual(['a skill file loads as instructions'])
-    expect(text(result)).toContain('the user refused the str_replace_editor to')
+    expect(text(result)).toContain('the person was asked and declined the str_replace_editor to')
     await expect(readFile(skill, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' })
   })
 

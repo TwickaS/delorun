@@ -1152,8 +1152,8 @@
     {
       "path": "packages/fs/tool-fs/src/consent.ts",
       "class": "security",
-      "reason": "Instruction-layer consent seam (WP2.15): the write-commit consent lets a plugin require an approval for a model-authored file write before it commits; with no service the behaviour is byte-identical to upstream. A consent verdict may also carry an approval `grants` marker, which goes onto the approval request, so the instruction-layer consent marks its prompt as one only the home's own computer may grant.",
-      "sha256": "ef56bd231a6c48e8c955645f737f1f29cbd8cd5dbdac84f8c022be610681f4da"
+      "reason": "Instruction-layer consent seam (WP2.15): the write-commit consent lets a plugin require an approval for a model-authored file write before it commits; with no service the behaviour is byte-identical to upstream. A consent verdict may also carry an approval `grants` marker, which goes onto the approval request, so the instruction-layer consent marks its prompt as one only the home's own computer may grant. The consent ask is marked `lasting`, so a session's `never` policy (full access) asks the person instead of refusing for them; a refusal says who refused (the person when asked, a withdrawn ask, or no way to ask) and repeats the review's `effect` sentence when it gives one (0.5 problems 3 and 4).",
+      "sha256": "4e4e41e69d50688736d519de5cc9db4a909f80226e9b99f37751c1b7d2694573"
     },
     {
       "path": "packages/fs/tool-fs/src/index.ts",
@@ -1962,8 +1962,8 @@
     {
       "path": "packages/interaction/user-approval/src/index.ts",
       "class": "security",
-      "reason": "Exports the `ApprovalGrant` marker type, so Delorun plugins can mark prompts that only the home's own computer may grant. Lead verdict (2026-11-11): kept; the approval audit events list their fields explicitly, so the `grants` marker is never stored, and no outcome changes. Exports the `ApprovalEscalation` type of `escalatesTo`. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event.",
-      "sha256": "1ba03817e841fa25eef744878a8293b11838c61235bcc5bf8521bbfec7dd0e76"
+      "reason": "Exports the `ApprovalGrant` marker type, so Delorun plugins can mark prompts that only the home's own computer may grant. Lead verdict (2026-11-11): kept; the approval audit events list their fields explicitly, so the `grants` marker is never stored, and no outcome changes. Exports the `ApprovalEscalation` type of `escalatesTo`. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event. Adds `ApprovalRequest.lasting`: a change only the person may make. The `never` policy does not answer such an ask; it is dispatched to the answerers as under `ask` and fails closed as `unavailable` with none. Unmarked asks under `never` are still rejected before any answerer runs (0.5 problem 3; PLAN.md 3.6).",
+      "sha256": "150e80aa4c8d6ba4a92cde87ed56beb0b130fa3d84f93f66bd6298c0ec04d583"
     },
     {
       "path": "packages/fs/fs-local/src/fsio.ts",

@@ -57,11 +57,12 @@ export interface WriteConsentRequest {
 
 /**
  * One review verdict. A verdict that requires consent may name what allowing the write grants, which the approval
- * request carries as its `grants` marker.
+ * request carries as its `grants` marker, and may say in one sentence what the write would change, which a refusal
+ * repeats so the model can tell the person what did not happen.
  */
 export type WriteConsentReview =
   | { required: false }
-  | { required: true; note: string; grants?: ApprovalGrant }
+  | { required: true; note: string; effect?: string; grants?: ApprovalGrant }
 
 /** The optional consent service the mutating tools consult before a mutation. */
 export interface WriteConsentService {
@@ -150,6 +151,12 @@ const approvedTargets = new WeakMap<ToolExecution, Set<string>>()
  * executes: consult the optional `writeConsent` service, ask for consent when
  * the review requires it, and throw the typed refusal otherwise. Without the
  * service, or on a verdict that does not require consent, nothing happens.
+ *
+ * The ask is `lasting`: the write changes what later chats load, which is the
+ * person's own decision, so a session whose approval policy is `never` (full
+ * access) still asks them rather than refusing for them. Each refusal says who
+ * or what refused (the person when asked, a withdrawn ask, or no way to ask)
+ * and, when the review says it, what the write would have changed.
  * @param ctx - the plugin context whose optional `writeConsent` and
  *   `approval` services are consulted.
  * @param target - the resolved target the mutation would write.
@@ -192,6 +199,7 @@ export async function reviewWriteConsent(
     toolName: tool,
     ...exec.callId !== undefined ? { callId: exec.callId } : {},
     reason: verdict.note,
+    lasting: true,
     ...verdict.grants !== undefined ? { grants: verdict.grants } : {},
     ...exec.signal ? { signal: exec.signal } : {},
   })
@@ -202,10 +210,20 @@ export async function reviewWriteConsent(
       approvedTargets.set(exec, granted)
       return
     }
-    case 'rejected': throw new WriteConsentRefusedError(`the user refused the ${tool} to "${path}"; it stays unchanged, so stop and explain instead of working around it`)
-    case 'cancelled': throw new WriteConsentRefusedError(`approval for the ${tool} to "${path}" was cancelled`)
-    case 'unavailable': throw new WriteConsentRefusedError(`the ${tool} to "${path}" requires approval, but no approval channel is available`)
+    case 'rejected': throw new WriteConsentRefusedError(`the person was asked and declined the ${tool} to "${path}"${would(verdict.effect)}; nothing was written, so stop and explain instead of working around it`)
+    case 'cancelled': throw new WriteConsentRefusedError(`the ask for the ${tool} to "${path}" was withdrawn before the person answered, because the call was stopped${would(verdict.effect)}; nothing was written`)
+    case 'unavailable': throw new WriteConsentRefusedError(`the ${tool} to "${path}" needs the person's approval, but no one could be asked: no approval channel is available${would(verdict.effect)}; nothing was written`)
   }
+}
+
+/**
+ * The clause a refusal adds for what the write would have changed.
+ * @param effect - the review's sentence for the write's effect, when it gave one.
+ * @returns ` (it would have …)`-style text, or nothing without an effect.
+ */
+function would(effect: string | undefined): string {
+  if (effect === undefined || effect.trim() === '') return ''
+  return ` (what it would have changed: ${effect.trim().replace(/[.\s]+$/u, '')})`
 }
 
 /**

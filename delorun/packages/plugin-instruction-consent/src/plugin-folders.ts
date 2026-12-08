@@ -269,15 +269,17 @@ export function askBeforePluginWrites(ctx: Context): void {
       ...exec.callId !== undefined ? { callId: exec.callId } : {},
       reason: ask.en,
       displayReason: ask,
+      // The person's own decision about their plugin, so full access's `never` policy asks them rather than refusing.
+      lasting: true,
       signal: exec.signal,
     })
     switch (outcome) {
       case 'allowed-once':
         allowed.set(session, (allowed.get(session) ?? new Set()).add(plugin))
         return
-      case 'rejected': throw new WriteConsentRefusedError(`the user refused the ${exec.name} to "${path}", which changes the plugin ${plugin}; it stays unchanged, so stop and explain instead of working around it`)
-      case 'cancelled': throw new WriteConsentRefusedError(`approval for the ${exec.name} to "${path}", which changes the plugin ${plugin}, was cancelled`)
-      case 'unavailable': throw new WriteConsentRefusedError(`the ${exec.name} to "${path}" changes the plugin ${plugin} and requires approval, but no approval channel is available`)
+      case 'rejected': throw new WriteConsentRefusedError(`the person was asked and declined the ${exec.name} to "${path}", which would have changed the plugin ${plugin}; nothing was written, so stop and explain instead of working around it`)
+      case 'cancelled': throw new WriteConsentRefusedError(`the ask for the ${exec.name} to "${path}", which would have changed the plugin ${plugin}, was withdrawn before the person answered, because the call was stopped; nothing was written`)
+      case 'unavailable': throw new WriteConsentRefusedError(`the ${exec.name} to "${path}" would change the plugin ${plugin} and needs the person's approval, but no one could be asked: no approval channel is available; nothing was written`)
     }
   }
 

@@ -1215,14 +1215,44 @@ describe('write consent seam (write/edit/apply_patch)', () => {
   })
 
   it('a refused consent ask carries the review\'s grant marker and leaves the file unchanged with the typed refusal', async () => {
-    const { ctx, fs } = await setupConsent({ review: () => ({ required: true, note: 'needs consent', grants: 'workspace-management' }) })
+    const { ctx, fs } = await setupConsent({ review: () => ({ required: true, note: 'needs consent', effect: 'It adds a model provider to this profile.', grants: 'workspace-management' }) })
     try {
       const approval = vi.fn((_request: object) => Promise.resolve('rejected' as const))
       ctx.on('approval/request', approval)
       const result = await call(ctx, 'write', { file_path: 'a.txt', content: 'x' }, escalationAgent())
-      expect(approval.mock.calls.at(0)?.at(0)).toMatchObject({ grants: 'workspace-management' })
+      expect(approval.mock.calls.at(0)?.at(0)).toMatchObject({ grants: 'workspace-management', lasting: true })
       expect(result.isError).toBe(true)
-      expect(text(result)).toContain('the user refused the write to "/abs/a.txt"')
+      expect(text(result)).toContain('the person was asked and declined the write to "/abs/a.txt" (what it would have changed: It adds a model provider to this profile); nothing was written')
+      expect(result.error?.info).toEqual({ name: 'WriteConsentRefusedError', code: 'FS_CONSENT_DENIED' })
+      expect(fs.files.size).toBe(0)
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
+  // Full access sets the session's approval policy to `never`. The write consent is the person's own decision, so it
+  // asks them under that policy too, instead of the policy refusing it for them and the refusal blaming them.
+  it('under the never policy a required consent still asks the person, and their grant lets the write run', async () => {
+    const { ctx, fs } = await setupConsent({ review: () => ({ required: true, note: 'needs consent' }) })
+    try {
+      const approval = vi.fn((_request: object) => Promise.resolve('allowed-once' as const))
+      ctx.on('approval/request', approval)
+      const result = await call(ctx, 'write', { file_path: 'a.txt', content: 'x' }, escalationAgent([{ type: 'approval/policy', data: { policy: 'never' } }]))
+      expect(result.isError, text(result)).toBe(false)
+      expect(approval).toHaveBeenCalledTimes(1)
+      expect(fs.files.get('key:a.txt')).toBe('x')
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
+  it('under the never policy with no one to answer, the write is refused as unanswerable and nothing is written', async () => {
+    const { ctx, fs } = await setupConsent({ review: () => ({ required: true, note: 'needs consent' }) })
+    try {
+      const result = await call(ctx, 'write', { file_path: 'a.txt', content: 'x' }, escalationAgent([{ type: 'approval/policy', data: { policy: 'never' } }]))
+      expect(result.isError).toBe(true)
+      expect(text(result)).toContain('the write to "/abs/a.txt" needs the person\'s approval, but no one could be asked: no approval channel is available; nothing was written')
+      expect(text(result)).not.toContain('declined')
       expect(result.error?.info).toEqual({ name: 'WriteConsentRefusedError', code: 'FS_CONSENT_DENIED' })
       expect(fs.files.size).toBe(0)
     } finally {

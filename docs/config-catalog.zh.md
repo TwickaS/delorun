@@ -5011,7 +5011,7 @@ export interface Config {
 ## `@deepseek-ai/dsh-user-approval`
 
 - `inject`: `sessionProjections`
-- `source`: [`packages/interaction/user-approval/src/index.ts:152`](../packages/interaction/user-approval/src/index.ts)
+- `source`: [`packages/interaction/user-approval/src/index.ts:161`](../packages/interaction/user-approval/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config. All optional — `static Config` supplies the defaults. */
@@ -5033,7 +5033,9 @@ export interface Config {
  *   composed the chain falls through to the fail-closed `'unavailable'`.
  * - `'never'` — never prompt anyone: every ask resolves `'rejected'`
  *   deterministically. The strict headless stance (CI, unattended runs) and
- *   the policy whose outcome is knowable without asking.
+ *   the policy whose outcome is knowable without asking. The one exception is
+ *   a {@link ApprovalRequest.lasting} ask, which this policy does not answer:
+ *   it goes to the answerers as under `'ask'`, and with none it fails closed.
  */
 export type ApprovalPolicy = 'ask' | 'never'
 ```

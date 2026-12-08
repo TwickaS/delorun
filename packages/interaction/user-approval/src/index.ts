@@ -63,7 +63,9 @@ const OUTCOMES: readonly ApprovalOutcome[] = ['allowed-once', 'rejected', 'cance
  *   composed the chain falls through to the fail-closed `'unavailable'`.
  * - `'never'` — never prompt anyone: every ask resolves `'rejected'`
  *   deterministically. The strict headless stance (CI, unattended runs) and
- *   the policy whose outcome is knowable without asking.
+ *   the policy whose outcome is knowable without asking. The one exception is
+ *   a {@link ApprovalRequest.lasting} ask, which this policy does not answer:
+ *   it goes to the answerers as under `'ask'`, and with none it fails closed.
  */
 export type ApprovalPolicy = 'ask' | 'never'
 
@@ -141,6 +143,13 @@ export interface ApprovalRequest extends ApprovalRequestEvent {
   readonly callId?: ToolCallId
   /** The asker's human-readable explanation of WHY it is asking. */
   readonly reason?: string
+  /**
+   * The question decides a lasting change that only the person may make: a write to the harness's own settings or to
+   * the instructions every later chat loads. The `'never'` policy does not answer it for them, so it reaches the
+   * composed answerers as under `'ask'`; with no answerer it still fails closed as `'unavailable'`. Full access sets
+   * `'never'`, and without this it refused such a change on the person's behalf without asking them.
+   */
+  readonly lasting?: boolean
   /**
    * Aborting withdraws the question: the request settles `'cancelled'`
    * immediately and a late answer from a still-pending answerer is discarded.
@@ -297,8 +306,10 @@ export class ApprovalService extends Service {
     // registered with `prepend: true` after this service mounts would sit
     // ahead of any gate LISTENER, so a listener-shaped gate cannot keep the
     // documented promise that 'never' rejects deterministically regardless
-    // of registration order — only the service's own request path can.
-    if (this.effectivePolicy(session) === 'never') return 'rejected'
+    // of registration order — only the service's own request path can. A
+    // lasting ask is the person's own decision, which the policy does not
+    // make for them: it is dispatched as under 'ask' and fails closed the same way.
+    if (this.effectivePolicy(session) === 'never' && req.lasting !== true) return 'rejected'
     // Enter the promise chain BEFORE dispatching: a listener that throws
     // SYNCHRONOUSLY (before its first await) must land in the same rejection
     // path as an async one — `Promise.resolve(call())` would let it escape

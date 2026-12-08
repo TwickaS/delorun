@@ -460,6 +460,27 @@ describe('approval policy (the approval/policy fold)', () => {
     expect(appended.map(e => e.type)).toEqual(['approval/asked', 'approval/decided'])
   })
 
+  it('a lasting ask is not answered by never: it reaches the answerers, and the person\'s answer decides', async () => {
+    const ctx = await context()
+    await ctx.plugin(ApprovalService, { policy: 'never' })
+    const consulted = vi.fn((_req: ApprovalRequest) => Promise.resolve<ApprovalOutcome>('allowed-once'))
+    ctx.on('approval/request', consulted)
+    const { agent, appended } = fakeAgent(ctx)
+    await expect(ctx.approval.request(requestOf(agent, { lasting: true }))).resolves.toBe('allowed-once')
+    expect(consulted).toHaveBeenCalledTimes(1)
+    expect(appended.map(e => e.type)).toEqual(['approval/asked', 'approval/decided'])
+    // The same ask without the mark is still rejected before any answerer sees it.
+    await expect(ctx.approval.request(requestOf(agent))).resolves.toBe('rejected')
+    expect(consulted).toHaveBeenCalledTimes(1)
+  })
+
+  it('a lasting ask under never with no answerer fails closed as unavailable', async () => {
+    const ctx = await context()
+    await ctx.plugin(ApprovalService, { policy: 'never' })
+    const { agent } = fakeAgent(ctx)
+    await expect(ctx.approval.request(requestOf(agent, { lasting: true }))).resolves.toBe('unavailable')
+  })
+
   it('a session override outranks the configured default, in both directions', async () => {
     const ctx = await context()
     await ctx.plugin(ApprovalService, { policy: 'never' })

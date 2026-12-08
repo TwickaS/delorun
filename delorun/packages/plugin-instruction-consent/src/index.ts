@@ -35,7 +35,7 @@ import { loadProfileDirectory, PROFILE_PATCH_FILENAME, type ProfileContext } fro
 import { resolveAgentsHome, resolveDshHome } from '@deepseek-ai/dsh-home-paths'
 import type { WriteConsentRequest, WriteConsentReview, WriteConsentService } from '@deepseek-ai/dsh-tool-fs'
 import z from '@deepseek-ai/schemastery'
-import { type CaseProbe, classifyTarget, type CompositionFile, createCaseProbe, type Homes, reviewNote } from './classify.ts'
+import { type CaseProbe, classifyTarget, type CompositionFile, createCaseProbe, effectText, type Homes, reviewNote } from './classify.ts'
 import { askBeforePluginWrites } from './plugin-folders.ts'
 
 export {
@@ -131,9 +131,9 @@ export class InstructionConsent extends Service implements WriteConsentService {
   /**
    * Classify one pending mutation.
    * @param request - the tool, the resolved target path and the tool's diff.
-   * @returns `{ required: true, note, grants }` when the target is an
+   * @returns `{ required: true, note, effect, grants }` when the target is an
    *   instruction-layer file — the note names the effect of that scope and
-   *   carries the diff verbatim, and `grants` is `workspace-management`, so a
+   *   carries the diff verbatim, `effect` is that sentence alone for a refusal to repeat, and `grants` is `workspace-management`, so a
    *   Host may keep the granting answer for the home's own computer — or
    *   undefined when the write proceeds without asking.
    * @throws the filesystem or launcher error when the target or a root cannot be resolved; the seam then refuses the
@@ -148,7 +148,7 @@ export class InstructionConsent extends Service implements WriteConsentService {
       caseInsensitive: this.caseProbe,
     })
     if (target === undefined) return undefined
-    return { required: true, note: reviewNote(target, request.diff), grants: 'workspace-management' }
+    return { required: true, note: reviewNote(target, request.diff), effect: effectText(target), grants: 'workspace-management' }
   }
 }
 
