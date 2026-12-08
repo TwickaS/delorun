@@ -20,7 +20,8 @@ export const SIDE_TEXT = 'Benchmark chat'
 
 /** One scripted reply of a turn request. */
 export type ScriptedReply =
-  | { readonly kind: 'tool', readonly id: string, readonly name: string, readonly input: string }
+  /** A tool call, after the text chunks of `text` when there are any. */
+  | { readonly kind: 'tool', readonly id: string, readonly name: string, readonly input: string, readonly text?: readonly string[] }
   | { readonly kind: 'text', readonly chunks: readonly string[] }
 
 /** One Messages stream event. */
@@ -89,25 +90,27 @@ export function turnScript(toolCalls: number, tool: ScriptedTool, answer: readon
  */
 export function replyEvents(reply: ScriptedReply): readonly MessageStreamEvent[] {
   const start: MessageStreamEvent = { type: 'message_start', message: { id: 'msg_benchmark', type: 'message', role: 'assistant', model: 'benchmark-stub', content: [], usage: { input_tokens: 1, output_tokens: 0 } } }
-  const end = (reason: string, tokens: number): readonly MessageStreamEvent[] => [
-    { type: 'content_block_stop', index: 0 },
+  const end = (index: number, reason: string, tokens: number): readonly MessageStreamEvent[] => [
+    { type: 'content_block_stop', index },
     { type: 'message_delta', delta: { stop_reason: reason, stop_sequence: null }, usage: { output_tokens: tokens } },
     { type: 'message_stop' },
   ]
+  const text = (index: number, chunks: readonly string[]): readonly MessageStreamEvent[] => [
+    { type: 'content_block_start', index, content_block: { type: 'text', text: '' } },
+    ...chunks.map((chunk): MessageStreamEvent => ({ type: 'content_block_delta', index, delta: { type: 'text_delta', text: chunk } })),
+  ]
   if (reply.kind === 'tool') {
+    const lead = reply.text ?? []
+    const index = lead.length === 0 ? 0 : 1
     return [
       start,
-      { type: 'content_block_start', index: 0, content_block: { type: 'tool_use', id: reply.id, name: reply.name, input: {} } },
-      { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: reply.input } },
-      ...end('tool_use', 1),
+      ...lead.length === 0 ? [] : [...text(0, lead), { type: 'content_block_stop', index: 0 }],
+      { type: 'content_block_start', index, content_block: { type: 'tool_use', id: reply.id, name: reply.name, input: {} } },
+      { type: 'content_block_delta', index, delta: { type: 'input_json_delta', partial_json: reply.input } },
+      ...end(index, 'tool_use', 1 + lead.length),
     ]
   }
-  return [
-    start,
-    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
-    ...reply.chunks.map((text): MessageStreamEvent => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })),
-    ...end('end_turn', reply.chunks.length),
-  ]
+  return [start, ...text(0, reply.chunks), ...end(0, 'end_turn', reply.chunks.length)]
 }
 
 /**

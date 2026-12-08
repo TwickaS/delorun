@@ -190,12 +190,16 @@ export const HARNESS_UNAVAILABLE = 'HARNESS_UNAVAILABLE'
 
 /**
  * The routes that restart Delorun on the release it runs, so the changes to Delorun itself that wait for a restart
- * run, each a `POST`: `restart` takes `{ stopChats? }` and answers {@link RestartBegunView}; `cancel` takes `{}` and
- * ends a restart that still waits for running chats, answering {@link RestartCancelView}.
+ * run, each a `POST`: `restart` takes `{ stopChats?, resumeChats? }` and answers {@link RestartBegunView}; `cancel`
+ * takes `{}` and ends a restart that still waits for running chats, answering {@link RestartCancelView}. While a
+ * restart that pauses chats waits, `keepWaiting` and `stopUnpaused` take `{}` and answer {@link RestartPauseView}: the
+ * first waits another resume bound, the second stops what has not paused.
  */
 export const RESTART_PATHS = {
   restart: `${CHANGES_ROUTE_PREFIX}/restart`,
   cancel: `${CHANGES_ROUTE_PREFIX}/restart-cancel`,
+  keepWaiting: `${CHANGES_ROUTE_PREFIX}/restart-keep-waiting`,
+  stopUnpaused: `${CHANGES_ROUTE_PREFIX}/restart-stop-unpaused`,
 } as const
 
 /** The refusal code of a restart while another runs. */
@@ -234,6 +238,14 @@ export type RestartStateView =
     /** `waiting`: this Host answers and refuses new turns; `starting`: no Host answers until the new one or this one runs. */
     readonly phase: 'waiting' | 'starting'
     readonly runningChats: number
+    /** While waiting, the top-level chats it waits for, at most twenty. */
+    readonly chats?: readonly RestartChatView[]
+    /** The top-level chats beyond those in `chats`. */
+    readonly moreChats?: number
+    /** While waiting, the helpers and background jobs it waits for. */
+    readonly others?: number
+    /** True once a restart that pauses chats has waited past its resume bound: offer to keep waiting or to stop what has not paused. */
+    readonly overdue?: boolean
   }
   | {
     readonly kind: 'failed'
@@ -259,6 +271,24 @@ export interface RestartBegunView {
 /** `restart-cancel`'s answer: whether a restart was waiting for chats and ended. */
 export interface RestartCancelView {
   readonly cancelled: boolean
+}
+
+/** A top-level chat a restart waits for. */
+export interface RestartChatView {
+  /** The chat's session id. */
+  readonly id: string
+  /** Its title, when it has one. */
+  readonly title?: string
+  /**
+   * `paused`: at a safe point, continued after the restart; `finishing-step`: its step has not reached one yet;
+   * `running`: waited for until it ends, by a restart that pauses no chat.
+   */
+  readonly state: 'paused' | 'finishing-step' | 'running'
+}
+
+/** `restart-keep-waiting`'s and `restart-stop-unpaused`'s answer: whether a restart that pauses chats was waiting. */
+export interface RestartPauseView {
+  readonly waiting: boolean
 }
 
 /** Where a request came from. A device in its approval grace counts as locked for every Changes write. */

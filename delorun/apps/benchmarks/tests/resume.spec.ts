@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { zstdCompressSync, zstdDecompressSync } from 'node:zlib'
-import { appendToStoredLog, RESUME_ITEMS, resumeSuite } from '../src/suites/resume/index.ts'
+import { appendToStoredLog, continuedTurn, RESUME_ITEMS, resumeSuite } from '../src/suites/resume/index.ts'
 
 const dirs: string[] = []
 afterEach(() => {
@@ -39,8 +39,29 @@ const lines = (text: string): Record<string, unknown>[] => text.split('\n').filt
 
 describe('the resume suite', () => {
   it('declares its scenarios and items once each', () => {
-    expect(resumeSuite.scenarios.map(scenario => scenario.id)).toEqual(['tool', 'approval', 'both', 'failed-successor', 'protected-row', 'log-moved', 'in-body'])
+    expect(resumeSuite.scenarios.map(scenario => scenario.id)).toEqual(['tool', 'approval', 'both', 'failed-successor', 'protected-row', 'log-moved', 'in-body', 'continued-text'])
     expect(Object.keys(resumeSuite.items)).toEqual(Object.keys(RESUME_ITEMS))
+  })
+
+  it('reads a continued turn as the chat shows it: its turns, the step of each resume header, and each text\'s messages', () => {
+    const said = (text: string) => ({ type: 'assistant/message', data: { message: { content: [{ type: 'text', text }, { type: 'tool_use', id: 'toolu_1' }] } } })
+    const events = [
+      { type: 'turn/start', data: { turn: 1 } },
+      { type: 'step/start', data: { turn: 1, step: 1 } },
+      { type: 'request/header', data: { reason: 'initial' } },
+      said('Recording step one.'),
+      { type: 'step/end', data: { turn: 1, step: 1 } },
+      { type: 'step/start', data: { turn: 1, step: 2 } },
+      { type: 'request/header', data: { reason: 'resume' } },
+      said(''),
+      { type: 'step/start', data: { turn: 1, step: 3 } },
+      said('Both steps are done.'),
+      { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } },
+    ]
+    expect(continuedTurn(events, ['Recording step one.', 'Both steps are done.'])).toEqual({ turnStarts: 1, resumeSteps: [2], textCounts: [1, 1] })
+    // A turn that started over: a second turn, its header at its first step, and the line written again.
+    const restarted = [...events, { type: 'turn/start', data: { turn: 2 } }, { type: 'step/start', data: { turn: 2, step: 1 } }, { type: 'request/header', data: { reason: 'resume' } }, said('Recording step one.')]
+    expect(continuedTurn(restarted, ['Recording step one.'])).toEqual({ turnStarts: 2, resumeSteps: [2, 1], textCounts: [2] })
   })
 
   it('appends a copy of the latest title with the next seq to a plain log', () => {

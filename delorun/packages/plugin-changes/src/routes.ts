@@ -444,6 +444,17 @@ export function isCrossSiteDevice(request: IncomingMessage): boolean {
 }
 
 /**
+ * A restart's view without the titles of the chats it waits for, for a requester that is neither the computer nor a
+ * paired device: it still sees how many chats there are and what each waits for.
+ * @param restart - the view.
+ * @returns the view, its chats untitled.
+ */
+function untitled(restart: RestartStateView): RestartStateView {
+  if (restart.kind !== 'restarting' || restart.chats === undefined) return restart
+  return { ...restart, chats: restart.chats.map(({ id, state }) => ({ id, state })) }
+}
+
+/**
  * Where an admitted request came from: the person at the computer, a paired device, or neither.
  * @param admission - the arrival and the admitted session.
  * @param devices - the paired devices.
@@ -960,7 +971,7 @@ async function stateOf(ctx: ChangesContext, requester: Requester, home: HomeWord
     unreviewedSinceOff: countUnreviewedSinceOff(entries, harnessLog?.entries ?? []),
     notices: (notices ?? []).map(notice => ({ id: notice.id, level: notice.level, at: notice.at, device: notice.device })),
     ...workSession === undefined ? {} : { workSession },
-    ...restart === undefined ? {} : { restart },
+    ...restart === undefined ? {} : { restart: requester.kind === 'other' ? untitled(restart) : restart },
     problems,
   }
 }

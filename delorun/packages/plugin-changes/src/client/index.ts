@@ -118,8 +118,10 @@ export function apply(ctx: Context): void {
     protectionOn: () => changes.protectionOn(),
     protectionOff: confirmed => changes.protectionOff(confirmed),
     noticeSeen: id => changes.noticeSeen(id),
-    restart: stopChats => changes.restart(stopChats),
+    restart: choice => changes.restart(choice),
     cancelRestart: () => changes.cancelRestart(),
+    keepWaitingRestart: () => changes.keepWaitingRestart(),
+    stopUnpausedRestart: () => changes.stopUnpausedRestart(),
     reloadPage: () => { location.reload() },
   }
   ctx.slots.inject('settings.section', () => ctx.slots.register({

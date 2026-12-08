@@ -19,7 +19,7 @@ import type { LocalDeviceApproval } from './devices-approve.ts'
 import type { LocalConsents } from './consents.ts'
 import type { LocalReach } from './reach.ts'
 import type { LocalAgentAccounts } from './agents.ts'
-import type { RestartControl, SuspendedChat } from './restart.ts'
+import type { ChatWaits, RestartControl, SuspendedChat } from './restart.ts'
 
 /**
  * One step of an install, as the update carries it to `delorun update`: `@delorun/install`'s `InstallerProgress`, which
@@ -359,6 +359,18 @@ export interface ChatGate {
    * @param ids - the chats.
    */
   resumeSuspended?(ids: readonly string[]): Promise<void>
+  /**
+   * What a restart waits for now: each running or paused top-level chat with its state, and the helpers and background
+   * jobs. Undefined when the Host attached no suspender.
+   * @returns the waits.
+   */
+  waits?(): ChatWaits | undefined
+  /**
+   * Cancel what a restart that pauses chats still waits for: each top-level turn not at a safe point, each helper and
+   * each background job. Paused turns are left as they are.
+   * @returns when the cancellation has been requested; {@link idle} reports when they have ended.
+   */
+  stopUnpaused?(): Promise<void>
 }
 
 /**

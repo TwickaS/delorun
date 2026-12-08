@@ -225,10 +225,29 @@ function harness(initial: FakeState = emptyState()) {
       state = { ...state, protection: 'off' }
       return Response.json({ protection: 'off', unreviewedSinceOff: 0 })
     },
-    [RESTART_PATHS.restart]: () => {
+    [RESTART_PATHS.restart]: ({ body }) => {
       const runningChats = state.restart?.kind === 'needed' ? state.restart.runningChats : 0
-      state = { ...state, restart: { kind: 'restarting', since: new Date().toISOString(), phase: runningChats === 0 ? 'starting' : 'waiting', runningChats } }
+      // A restart that pauses chats names them; one that stops them or waits for them does not here.
+      const chats = body.resumeChats === true && runningChats > 0 ? { chats: [{ id: 's1', title: 'Plan the trip', state: 'finishing-step' as const }], others: 0 } : {}
+      state = { ...state, restart: { kind: 'restarting', since: new Date().toISOString(), phase: runningChats === 0 ? 'starting' : 'waiting', runningChats, ...chats } }
       return Response.json({ kind: 'restarting', runningChats })
+    },
+    [RESTART_PATHS.keepWaiting]: () => {
+      const waiting = state.restart?.kind === 'restarting' && state.restart.phase === 'waiting' ? state.restart : undefined
+      if (waiting !== undefined) {
+        const { overdue: _overdue, ...rest } = waiting
+        state = { ...state, restart: rest }
+      }
+      return Response.json({ waiting: waiting !== undefined })
+    },
+    [RESTART_PATHS.stopUnpaused]: () => {
+      const waiting = state.restart?.kind === 'restarting' && state.restart.phase === 'waiting' ? state.restart : undefined
+      if (waiting !== undefined) {
+        // The turns not paused end; one background job is still ending, so the restart still waits.
+        const paused = (waiting.chats ?? []).filter(chat => chat.state === 'paused')
+        state = { ...state, restart: { kind: 'restarting', since: waiting.since, phase: 'waiting', runningChats: 1, chats: paused, others: 1 } }
+      }
+      return Response.json({ waiting: waiting !== undefined })
     },
     [RESTART_PATHS.cancel]: () => {
       const waiting = state.restart?.kind === 'restarting' && state.restart.phase === 'waiting' ? state.restart : undefined
@@ -1171,7 +1190,7 @@ describe('the restart', () => {
   const NEEDED: RestartStateView = { kind: 'needed', changes: 2, runningChats: 1, available: true }
   const card = () => document.querySelector('[data-restart]')
 
-  it('says what a restart interrupts, waits for the running chat, and shows Restarting until Delorun answers again without one', async () => {
+  it('says what a restart interrupts, pauses the running chat, and shows Restarting until Delorun answers again without one', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true })
     const { fake } = await openSection(emptyState({ restart: NEEDED }))
     expect(card()?.textContent).toContain(en['restart.needed.other'].replace('{n}', '2'))
@@ -1181,10 +1200,12 @@ describe('the restart', () => {
     fireEvent.click(screen.getByRole('button', { name: en['restart.now'] }))
     const dialog = await screen.findByRole('dialog', { name: en['restart.title'] })
     expect(dialog.textContent).toContain(en['restart.chats.one'].replace('{n}', '1'))
-    fireEvent.click(within(dialog).getByRole('button', { name: en['restart.wait'] }))
+    // The primary answer pauses the running chats and continues them after the restart.
+    fireEvent.click(within(dialog).getByRole('button', { name: en['restart.pause'] }))
     await waitFor(() => { expect(card()?.getAttribute('data-restart')).toBe('restarting') })
-    expect(fake.callsTo(RESTART_PATHS.restart)).toEqual([{}])
-    expect(card()?.textContent).toContain(en['restart.waiting.one'].replace('{n}', '1'))
+    expect(fake.callsTo(RESTART_PATHS.restart)).toEqual([{ resumeChats: true }])
+    expect(card()?.textContent).toContain(en['restart.pausing.one'].replace('{n}', '1'))
+    expect(card()?.querySelector('[data-restart-chat="finishing-step"]')?.textContent).toBe(`Plan the trip${en['restart.chat.finishing-step']}`)
     expect(card()?.getAttribute('role')).toBe('status')
     expect(card()?.getAttribute('data-kind')).toBe('progress')
     // While the Host is down, a failed read keeps the card; the next read without a restart ends it.
@@ -1209,6 +1230,40 @@ describe('the restart', () => {
     await waitFor(() => { expect(toasts()).toContain(en['toast.restartCancelled']) })
     expect(fake.callsTo(RESTART_PATHS.cancel)).toEqual([{}])
     await waitFor(() => { expect(card()?.getAttribute('data-restart')).toBe('needed') })
+  })
+
+  it('names each chat a restart waits for, and once it is overdue keeps waiting or stops what has not paused', async () => {
+    const since = new Date().toISOString()
+    const overdue: RestartStateView = {
+      kind: 'restarting', since, phase: 'waiting', runningChats: 4, others: 1, moreChats: 1, overdue: true,
+      chats: [{ id: 's1', title: 'Plan the trip', state: 'paused' }, { id: 's2', state: 'finishing-step' }],
+    }
+    const { fake } = await openSection(emptyState({ restart: overdue }))
+    expect(card()?.getAttribute('data-restart')).toBe('overdue')
+    expect(card()?.getAttribute('role')).toBe('alert')
+    expect(card()?.textContent).toContain(en['restart.overdue'])
+    expect(card()?.textContent).toContain(en['restart.overdueLine'])
+    expect(card()?.querySelector('[data-restart-chat="paused"]')?.textContent).toBe(`Plan the trip${en['restart.chat.paused']}`)
+    // A chat with no title yet, and what the state does not name.
+    expect(card()?.querySelector('[data-restart-chat="finishing-step"]')?.textContent).toBe(`${en['restart.chat.untitled']}${en['restart.chat.finishing-step']}`)
+    expect(card()?.querySelector('[data-restart-more]')?.textContent).toBe(en['restart.moreChats.one'].replace('{n}', '1'))
+    expect(card()?.querySelector('[data-restart-others]')?.textContent).toBe(en['restart.others.one'].replace('{n}', '1'))
+    expect(within(card() as HTMLElement).getByRole('button', { name: en['restart.cancel'] })).toBeTruthy()
+
+    fireEvent.click(within(card() as HTMLElement).getByRole('button', { name: en['restart.keepWaiting'] }))
+    await waitFor(() => { expect(card()?.getAttribute('data-restart')).toBe('restarting') })
+    expect(fake.callsTo(RESTART_PATHS.keepWaiting)).toEqual([{}])
+
+    fake.set(emptyState({ restart: overdue }))
+    await waitFor(() => { expect(card()?.getAttribute('data-restart')).toBe('overdue') }, { timeout: 5000 })
+    fireEvent.click(within(card() as HTMLElement).getByRole('button', { name: en['restart.stopUnpaused'] }))
+    await waitFor(() => { expect(toasts()).toContain(en['toast.restartStoppedUnpaused']) })
+    expect(fake.callsTo(RESTART_PATHS.stopUnpaused)).toEqual([{}])
+    // Only the paused chat is left, to continue after the restart, while a background job ends.
+    await waitFor(() => { expect(card()?.querySelectorAll('[data-restart-chat]')).toHaveLength(1) })
+    expect(card()?.getAttribute('data-restart')).toBe('restarting')
+    expect(card()?.querySelector('[data-restart-chat="paused"]')).not.toBeNull()
+    expect(card()?.querySelector('[data-restart-others]')).not.toBeNull()
   })
 
   it('says the changes run at the next start where Delorun cannot restart itself, with no Restart', async () => {
@@ -1237,8 +1292,8 @@ describe('the restart', () => {
     fireEvent.click(screen.getByRole('button', { name: en['restart.again'] }))
     const dialog = await screen.findByRole('dialog', { name: en['restart.title'] })
     expect(dialog.textContent).toContain(en['restart.chats.unknown'])
-    fireEvent.click(within(dialog).getByRole('button', { name: en['restart.wait'] }))
-    await waitFor(() => { expect(fake.callsTo(RESTART_PATHS.restart)).toEqual([{}]) })
+    fireEvent.click(within(dialog).getByRole('button', { name: en['restart.pause'] }))
+    await waitFor(() => { expect(fake.callsTo(RESTART_PATHS.restart)).toEqual([{ resumeChats: true }]) })
   })
 
   it('keeps Restart at the computer with no grant store, and leaves it enabled for a phone with a grant store', async () => {

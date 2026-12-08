@@ -6,8 +6,37 @@
  * @module @delorun/home-process/chat-gate
  */
 import { HomeProcessError } from './errors.ts'
-import type { SuspendedChat } from './restart.ts'
+import type { ChatWaits, RestartChat, SuspendedChat } from './restart.ts'
 import type { ChatGate } from './seams.ts'
+
+/** A top-level chat as the Host's turn suspender reports it. */
+export interface SuspenderChat extends RestartChat {
+  /** Whether its turn still runs, and so is among the chats the gate counts; a suspended turn does not. */
+  readonly live: boolean
+}
+
+/** The Host's turn suspender, as the gate reaches it. */
+export interface TurnSuspension {
+  /**
+   * Pause every running top-level turn at its next safe point ({@link ChatGate.suspendAll}).
+   * @param signal - stops the wait.
+   * @returns the suspended chats.
+   */
+  suspend(signal: AbortSignal): Promise<readonly SuspendedChat[]>
+  /**
+   * Continue suspended chats in this Host ({@link ChatGate.resumeSuspended}).
+   * @param ids - the chats.
+   * @returns when each has continued.
+   */
+  resume(ids: readonly string[]): Promise<void>
+  /**
+   * Every running top-level chat, and each one the last suspension stopped until it continues.
+   * @returns the chats, with what a restart waits for.
+   */
+  chats?(): readonly SuspenderChat[]
+  /** Cancel each top-level turn not at a safe point, each helper and each background job ({@link ChatGate.stopUnpaused}). */
+  stopUnpaused?(): void
+}
 
 /** A {@link ChatGate} that counts registered chats. */
 export class CountingChatGate implements ChatGate {
@@ -81,7 +110,7 @@ export class CountingChatGate implements ChatGate {
     })
   }
 
-  private suspender: { suspend: (signal: AbortSignal) => Promise<readonly SuspendedChat[]>, resume: (ids: readonly string[]) => Promise<void> } | undefined
+  private suspender: TurnSuspension | undefined
 
   /**
    * Attach the Host's turn suspender, which {@link suspendAll} and {@link resumeSuspended} use; without one, a
@@ -89,7 +118,7 @@ export class CountingChatGate implements ChatGate {
    * @param suspender - pauses turns at safe points, and continues them.
    * @returns the detach function.
    */
-  attachSuspender(suspender: { suspend: (signal: AbortSignal) => Promise<readonly SuspendedChat[]>, resume: (ids: readonly string[]) => Promise<void> }): () => void {
+  attachSuspender(suspender: TurnSuspension): () => void {
     this.suspender = suspender
     return () => { if (this.suspender === suspender) this.suspender = undefined }
   }
@@ -102,6 +131,24 @@ export class CountingChatGate implements ChatGate {
   /** @inheritdoc */
   async resumeSuspended(ids: readonly string[]): Promise<void> {
     await this.suspender?.resume(ids)
+  }
+
+  /** @inheritdoc */
+  waits(): ChatWaits | undefined {
+    const chats = this.suspender?.chats?.()
+    if (chats === undefined) return undefined
+    // Every other entry the gate counts is a helper's turn or a background job.
+    const live = chats.filter(chat => chat.live).length
+    return {
+      chats: chats.map(chat => ({ id: chat.id, ...chat.title === undefined ? {} : { title: chat.title }, state: chat.state })),
+      others: Math.max(0, this.chats.size - live),
+    }
+  }
+
+  /** @inheritdoc */
+  stopUnpaused(): Promise<void> {
+    this.suspender?.stopUnpaused?.()
+    return Promise.resolve()
   }
 
   /** @inheritdoc */

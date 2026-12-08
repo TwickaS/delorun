@@ -23,7 +23,7 @@ vi.mock('@delorun/home', async (original) => {
     },
   }
 })
-import { journalPath, parseSuspendedChatsRecord, queryHomeStatus, sendHomeRequest, stashPath, suspendedChatsPath, writeJournal, type RestartSupport } from '../src/index.ts'
+import { journalPath, parseSuspendedChatsRecord, queryHomeStatus, RESTART_CHATS_SHOWN, sendHomeRequest, stashPath, suspendedChatsPath, writeJournal, type RestartSupport } from '../src/index.ts'
 import { FixtureStore, installFixture, killLockHolder, PROFILE, readPointer, startHome, tempHome, TOOK_OVER_MARKER, until, V0, V1, V2, type InProcessHome, type TempHome } from './support.ts'
 
 let temp: TempHome | undefined
@@ -211,6 +211,71 @@ describe('restart with resumeChats (L385)', TIMEOUT, () => {
     expect(running.hosts.booted).toHaveLength(1)
     expect(await status(home)).toMatchObject({ state: 'running' })
     helper()
+  })
+
+  it('names the chats it waits for, says once the resume bound passed, and keeps waiting or stops what has not paused', async () => {
+    const home = await setUp()
+    const running = await start(home)
+    const { chats } = running.hosts.latest
+    const { restart } = running.process
+    const paused = chats.begin(() => {})
+    const working = chats.begin(() => {})
+    // A helper's turn or a background job: not a chat the person continues.
+    const helper = chats.begin(() => {})
+    let stops = 0
+    let suspension: (() => void) | undefined
+    chats.attachSuspender({
+      suspend: () => new Promise((resolve) => { suspension = () => { paused(); resolve([CHAT]) } }),
+      resume: () => Promise.resolve(),
+      chats: () => [{ id: 'chat-1', title: 'Plan the trip', state: 'paused', live: true }, { id: 'chat-2', state: 'finishing-step', live: stops === 0 }],
+      stopUnpaused: () => { stops += 1; working(); helper() },
+    })
+    // Neither answers without a restart that pauses chats.
+    expect(restart.keepWaiting()).toBe(false)
+    await expect(restart.stopUnpaused()).resolves.toBe(false)
+
+    const begun = await restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 60, resumeBoundS: 0.2 })
+    await until(() => suspension !== undefined, 5000, 'the suspension')
+    const waiting = restart.view()
+    expect(waiting).toMatchObject({ kind: 'restarting', phase: 'waiting', runningChats: 3, others: 1, chats: [{ id: 'chat-1', title: 'Plan the trip', state: 'paused' }, { id: 'chat-2', state: 'finishing-step' }] })
+    expect(waiting).not.toHaveProperty('overdue')
+    await until(() => restart.view().kind === 'restarting' && (restart.view() as { overdue?: boolean }).overdue === true, 5000, 'the resume bound')
+    // Keep waiting: not overdue until another bound passes.
+    expect(restart.keepWaiting()).toBe(true)
+    expect(restart.view()).not.toHaveProperty('overdue')
+    await until(() => (restart.view() as { overdue?: boolean }).overdue === true, 5000, 'the next resume bound')
+    // Stop what has not paused: the turn finishing its step and the helper; the paused chat stays.
+    await expect(restart.stopUnpaused()).resolves.toBe(true)
+    expect(stops).toBe(1)
+    const stopped = restart.view()
+    expect(stopped).toMatchObject({ runningChats: 1, others: 0 })
+    expect(stopped).not.toHaveProperty('overdue')
+
+    suspension!()
+    expect(await begun.done).toEqual({ outcome: 'restarted' })
+    expect(parseSuspendedChatsRecord(readFileSync(suspendedChatsPath(home, PROFILE), 'utf8')).chats).toEqual([CHAT])
+    expect(restart.keepWaiting()).toBe(false)
+  })
+
+  it('names at most twenty chats and counts the rest', async () => {
+    const home = await setUp()
+    const running = await start(home)
+    const { chats } = running.hosts.latest
+    const ends = Array.from({ length: 25 }, () => chats.begin(() => {}))
+    let suspension: (() => void) | undefined
+    chats.attachSuspender({
+      suspend: () => new Promise((resolve) => { suspension = () => { for (const end of ends) end(); resolve([]) } }),
+      resume: () => Promise.resolve(),
+      chats: () => ends.map((_end, index) => ({ id: `chat-${String(index)}`, state: 'finishing-step', live: true })),
+    })
+    const begun = await running.process.restart.begin({ stopChats: false, resumeChats: true, drainTimeoutS: 60 })
+    await until(() => suspension !== undefined, 5000, 'the suspension')
+    const view = running.process.restart.view() as { chats?: readonly unknown[], moreChats?: number, others?: number }
+    expect(view.chats).toHaveLength(RESTART_CHATS_SHOWN)
+    expect(view.moreChats).toBe(5)
+    expect(view.others).toBe(0)
+    suspension!()
+    await begun.done
   })
 
   it('waits for running chats as before when the Host attached no suspender', async () => {

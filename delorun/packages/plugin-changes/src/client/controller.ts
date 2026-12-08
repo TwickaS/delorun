@@ -35,6 +35,7 @@ import {
   type RefusalView,
   type RestartBegunView,
   type RestartCancelView,
+  type RestartPauseView,
   type RequestedView,
   type RevealedView,
   type SafeModeView,
@@ -81,6 +82,9 @@ export type CopyOutcome = { readonly kind: 'done', readonly copy: HarnessCopyVie
  * answered; the log does not keep it, so a reload of the page forgets it.
  */
 export type HarnessEffects = Readonly<Record<string, HarnessEffectView>>
+
+/** How a restart treats running chats: `pause` them at safe points and continue them after it, or `stop` them. */
+export type RestartChoice = 'pause' | 'stop'
 
 /** How often the state is read while Delorun restarts, in milliseconds. */
 export const RESTART_REFRESH_MS = 2000
@@ -520,15 +524,31 @@ export class ChangesController {
   /**
    * Restart Delorun so the changes to Delorun itself that wait for a restart run; the state is read every
    * {@link RESTART_REFRESH_MS} until the restart ends.
-   * @param stopChats - stop the running chats instead of waiting for them.
+   * @param choice - `pause`: pause running chats at safe points and continue them after the restart; `stop`: stop them.
    * @returns the outcome.
    */
-  async restart(stopChats: boolean): Promise<ActionOutcome> {
+  async restart(choice: RestartChoice): Promise<ActionOutcome> {
     return await this.act('restart', async (send) => {
-      const begun = await send<RestartBegunView>(RESTART_PATHS.restart, stopChats ? { stopChats } : {})
+      const begun = await send<RestartBegunView>(RESTART_PATHS.restart, choice === 'stop' ? { stopChats: true } : { resumeChats: true })
       this.restarting.set(true)
       return begun
     }, () => undefined)
+  }
+
+  /**
+   * Keep waiting for chats to pause, once a restart that pauses them is overdue.
+   * @returns the outcome.
+   */
+  async keepWaitingRestart(): Promise<ActionOutcome> {
+    return await this.act('restart', send => send<RestartPauseView>(RESTART_PATHS.keepWaiting, {}), () => undefined)
+  }
+
+  /**
+   * Stop what an overdue restart that pauses chats still waits for; the paused chats continue after the restart.
+   * @returns the outcome.
+   */
+  async stopUnpausedRestart(): Promise<ActionOutcome> {
+    return await this.act('restart', send => send<RestartPauseView>(RESTART_PATHS.stopUnpaused, {}), result => result.waiting ? { ok: true, key: 'toast.restartStoppedUnpaused' } : undefined)
   }
 
   /**

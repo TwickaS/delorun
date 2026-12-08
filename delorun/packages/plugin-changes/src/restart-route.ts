@@ -4,15 +4,17 @@
  * `restart` part of `state`. Both routes are built with {@link decidingRoute} for the control `restart`, so they have
  * Apply's fence and level: a request from another site is refused before anything else, a paired device needs a grant
  * for the call (a PIN grant where it holds no passkey), and only then is the body read. The restart itself is the home
- * process's (the `changesRestart` service): it waits for running chats, or cancels them with `stopChats`, starts a new
- * Host and keeps this one when the new one fails. The answer comes before this Host stops.
+ * process's (the `changesRestart` service): it waits for running chats, cancels them with `stopChats`, or pauses them at
+ * safe points with `resumeChats` and continues them on the new Host; it then starts a new Host and keeps this one when
+ * the new one fails. The answer comes before this Host stops. While a restart that pauses chats waits, two more routes
+ * of the same control keep waiting another resume bound or stop what has not paused.
  *
  * @module @delorun/plugin-changes/restart-route
  */
 import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { harnessDrift, type ChangesRestartHost, type HarnessContext } from '@delorun/changes'
 import { decidingRoute, flag, onlyFields, RouteRefusal, type ChangesRoute, type RouteDependencies } from './routes.ts'
-import { RESTART_IN_PROGRESS, RESTART_PATHS, RESTART_PROFILE_REFUSED, RESTART_UNAVAILABLE, UPDATE_IN_PROGRESS, type RestartBegunView, type RestartCancelView, type RestartStateView } from './wire.ts'
+import { RESTART_IN_PROGRESS, RESTART_PATHS, RESTART_PROFILE_REFUSED, RESTART_UNAVAILABLE, UPDATE_IN_PROGRESS, type RestartBegunView, type RestartCancelView, type RestartPauseView, type RestartStateView } from './wire.ts'
 
 /** What the restart routes reach besides the shared route dependencies. */
 export interface RestartRouteDependencies {
@@ -77,7 +79,7 @@ async function beginRestart(body: Readonly<Record<string, unknown>>, restart: Ch
  * The Restart routes.
  * @param dependencies - what the routes reach.
  * @param restart - the home process's restart and the wait for running chats.
- * @returns `restart` and `restart-cancel`.
+ * @returns `restart`, `restart-cancel`, `restart-keep-waiting` and `restart-stop-unpaused`.
  */
 export function restartRoutes(dependencies: RouteDependencies, restart: RestartRouteDependencies): readonly ChangesRoute[] {
   return [
@@ -88,6 +90,22 @@ export function restartRoutes(dependencies: RouteDependencies, restart: RestartR
       handler: decidingRoute('restart', dependencies, async (body): Promise<RestartCancelView> => {
         onlyFields(body, [])
         return { cancelled: await restartOf(restart.restart()).cancel() }
+      }),
+    },
+    {
+      kind: 'exact',
+      path: RESTART_PATHS.keepWaiting,
+      handler: decidingRoute('restart', dependencies, (body): Promise<RestartPauseView> => {
+        onlyFields(body, [])
+        return Promise.resolve({ waiting: restartOf(restart.restart()).keepWaiting() })
+      }),
+    },
+    {
+      kind: 'exact',
+      path: RESTART_PATHS.stopUnpaused,
+      handler: decidingRoute('restart', dependencies, async (body): Promise<RestartPauseView> => {
+        onlyFields(body, [])
+        return { waiting: await restartOf(restart.restart()).stopUnpaused() }
       }),
     },
   ]
@@ -106,7 +124,13 @@ export async function restartStateOf(restart: ChangesRestartHost | undefined, ha
   const view = restart.view()
   switch (view.kind) {
     case 'restarting':
-      return { kind: 'restarting', since: view.since, phase: view.phase, runningChats: view.runningChats }
+      return {
+        kind: 'restarting', since: view.since, phase: view.phase, runningChats: view.runningChats,
+        ...view.chats === undefined ? {} : { chats: view.chats.map(chat => ({ id: chat.id, ...chat.title === undefined ? {} : { title: chat.title }, state: chat.state })) },
+        ...view.moreChats === undefined ? {} : { moreChats: view.moreChats },
+        ...view.others === undefined ? {} : { others: view.others },
+        ...view.overdue === true ? { overdue: true } : {},
+      }
     case 'failed':
       return { kind: 'failed', at: view.at, failure: view.failure, reason: view.reason, ...view.leftOut === undefined ? {} : { leftOut: { id: view.leftOut.id, file: view.leftOut.file } } }
     case 'idle': {

@@ -129,6 +129,11 @@ interface ChatPlan {
    * answers on the old Host 3 s after the restart was asked.
    */
   readonly arm: 'tool' | 'approval' | 'in-body'
+  /**
+   * The whole texts its replies stream, when the scenario checks the continued turn as the chat shows it: one turn, one
+   * `resume` request header at step 2 or later, and each text written once ({@link continuedTurn}).
+   */
+  readonly texts?: readonly string[]
 }
 
 interface Scenario {
@@ -151,21 +156,36 @@ const UNLOADABLE_ROW = { id: 'proof-not-installed', name: '@delorun-proof/not-in
 /** The row the `protected-row` fault disables: one the start requires, so a start would refuse the profile (#368). */
 const PROTECTED_ROW = 'delorun-multiview'
 
-/** One `bash` call that appends its step to the chat's effects file, then sleeps; `escalate` asks the person first. */
-function bash(key: string, step: number, sleepS: number, escalate = false): ScriptedReply {
+/**
+ * One `bash` call that appends its step to the chat's effects file, then sleeps; `escalate` asks the person first, and
+ * `lead` is text the reply streams before the call.
+ */
+function bash(key: string, step: number, sleepS: number, escalate = false, lead?: readonly string[]): ScriptedReply {
   const command = `echo step-${String(step)} >> effects-${key}.log${sleepS > 0 ? `; sleep ${String(sleepS)}` : ''}`
   const input = {
     command,
     description: `record step ${String(step)}`,
     ...escalate ? { sandbox_permissions: 'danger-full-access', justification: 'the restart proof needs a call that waits for the person' } : {},
   }
-  return { kind: 'tool', id: `toolu_${key}_${String(step)}`, name: 'bash', input: JSON.stringify(input) }
+  return { kind: 'tool', id: `toolu_${key}_${String(step)}`, name: 'bash', input: JSON.stringify(input), ...lead === undefined ? {} : { text: lead } }
 }
 
 const ANSWER: ScriptedReply = { kind: 'text', chunks: ['Both ', 'steps ', 'are ', 'done.'] }
 
 /** Mid-tool: step 1's call writes its line, then runs 3 s; the restart is asked 0.5 s after the call was sent. */
 const TOOL_CHAT: ChatPlan = { key: 'tool', replies: [bash('tool', 1, 3), bash('tool', 2, 0), ANSWER], arm: 'tool' }
+
+/**
+ * Mid-tool after text (#282): step 1 streams a line, then its call runs 3 s, and the restart is asked 0.5 s after the
+ * call was sent. The continued turn is checked as the chat shows it: one turn, its `resume` header in step 2, and the
+ * line and the answer each written once.
+ */
+const TEXT_CHAT: ChatPlan = {
+  key: 'text',
+  replies: [bash('text', 1, 3, false, ['Recording ', 'step one.']), bash('text', 2, 0), ANSWER],
+  arm: 'tool',
+  texts: ['Recording step one.', 'Both steps are done.'],
+}
 
 /** One `schedule_create` call, which the schedule consent asks the person about in the pipeline, before dispatch. */
 function schedule(key: string, step: number): ScriptedReply {
@@ -194,7 +214,51 @@ export const RESUME_SCENARIOS: readonly Scenario[] = [
   { id: 'protected-row', description: 'one chat mid-tool; the profile disables a protected row, so the restart is refused before anything pauses and the chat finishes on the same Host', chats: [TOOL_CHAT], fault: 'protected-row' },
   { id: 'log-moved', description: 'one chat mid-tool; an event lands in its stored log after the suspension, so the new Host closes the turn as interrupted', chats: [TOOL_CHAT], fault: 'log-moved' },
   { id: 'in-body', description: 'one chat whose running `bash` body asks the person: the restart waits until the person answers', chats: [IN_BODY_CHAT] },
+  { id: 'continued-text', description: 'one chat mid-tool after streaming a line: the new Host continues one turn, its resume header in step 2, with no text written twice', chats: [TEXT_CHAT] },
 ]
+
+/** A stored event as {@link continuedTurn} reads it. */
+interface StoredEvent {
+  readonly type: string
+  readonly data: Readonly<Record<string, unknown>>
+}
+
+/**
+ * What a continued chat's stored log says about its turn as the chat shows it: the turns started, the step of each
+ * `resume` request header (the step whose `step/start` came last before it; #282's line marks a turn continued only at
+ * a step after the first), and how many assistant messages hold each text.
+ * @param events - the chat's stored events, in order.
+ * @param texts - the texts to count.
+ * @returns the facts.
+ */
+export function continuedTurn(events: readonly StoredEvent[], texts: readonly string[]): { readonly turnStarts: number, readonly resumeSteps: readonly number[], readonly textCounts: readonly number[] } {
+  let step = 0
+  const resumeSteps: number[] = []
+  const written: string[] = []
+  for (const event of events) {
+    if (event.type === 'step/start' && typeof event.data.step === 'number') step = event.data.step
+    if (event.type === 'request/header' && event.data.reason === 'resume') resumeSteps.push(step)
+    if (event.type === 'assistant/message') written.push(assistantText(event.data))
+  }
+  return {
+    turnStarts: events.filter(event => event.type === 'turn/start').length,
+    resumeSteps,
+    textCounts: texts.map(text => written.filter(message => message.includes(text)).length),
+  }
+}
+
+/**
+ * @param data - an `assistant/message` event's data.
+ * @returns the text parts of its message, joined.
+ */
+function assistantText(data: Readonly<Record<string, unknown>>): string {
+  const content = (data.message as { content?: unknown } | undefined)?.content
+  if (!Array.isArray(content)) return ''
+  return content.map((part: unknown) => {
+    const { type, text } = (typeof part === 'object' && part !== null ? part : {}) as { type?: unknown, text?: unknown }
+    return type === 'text' && typeof text === 'string' ? text : ''
+  }).join('')
+}
 
 /** How long the new Host's approval is left unanswered, to show the continued call waits for the person. */
 const HOLD_MS = 3000
@@ -409,6 +473,7 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
       scheduledTasks: countInFiles(home.root.path, `Proof ${chat.key}`, 'schedule'),
       lastRequestAt: requestsOf(chat.key).at(-1)?.arrivedAt,
       thirdRequestAt: requestsOf(chat.key)[2]?.arrivedAt,
+      continued: chat.texts === undefined ? undefined : continuedTurn(events, chat.texts),
     }
   })
   const lastEnd = Math.max(...scenario.chats.map(chat => requestsOf(chat.key).at(-1)?.endedAt ?? Number.NaN))
@@ -479,6 +544,13 @@ async function repetition(context: SuiteContext, home: InstalledHome, stub: Mode
     if (chat.turnStarts !== 1 || chat.turnEnds.length !== 1 || chat.turnEnds[0] !== 'completed') problems.push(`chat ${chat.chat}: not one completed turn`)
     if (chat.turnRequests !== plan.replies.length) problems.push(`chat ${chat.chat}: ${String(chat.turnRequests)} model requests`)
     if (plan.arm === 'tool' && chat.effects.join(',') !== 'step-1,step-2') problems.push(`chat ${chat.chat}: effects ${chat.effects.join(',')}`)
+    if (chat.continued !== undefined) {
+      // As the chat shows it: one turn, marked continued at a later step, and nothing the model wrote shown twice.
+      const [resumed, ...more] = chat.continued.resumeSteps
+      if (chat.continued.turnStarts !== 1) problems.push(`chat ${chat.chat}: ${String(chat.continued.turnStarts)} turn starts`)
+      if (resumed === undefined || resumed < 2 || more.length > 0) problems.push(`chat ${chat.chat}: resume header(s) at step(s) ${JSON.stringify(chat.continued.resumeSteps)}`)
+      if (chat.continued.textCounts.some(count => count !== 1)) problems.push(`chat ${chat.chat}: assistant texts written ${JSON.stringify(chat.continued.textCounts)} time(s)`)
+    }
     if (plan.arm === 'approval') {
       // Step 1's call was never answered, so it never ran; step 2's ran once, after the person allowed it.
       if (!chat.abortedBeforeDispatch) problems.push(`chat ${chat.chat}: step 1's call was not settled before dispatch: ${JSON.stringify(chat.toolErrors)}`)

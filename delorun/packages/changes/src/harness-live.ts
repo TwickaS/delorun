@@ -118,7 +118,20 @@ export async function liveFileBytes(home: string, signed: SignedRuntime, file: s
 /** A restart as the studio reads it. */
 export type HarnessRestartView =
   | { readonly kind: 'idle' }
-  | { readonly kind: 'restarting', readonly since: string, readonly phase: 'waiting' | 'starting', readonly runningChats: number }
+  | {
+    readonly kind: 'restarting'
+    readonly since: string
+    readonly phase: 'waiting' | 'starting'
+    readonly runningChats: number
+    /** While waiting, the top-level chats it waits for, each with its title when it has one and what it waits for. */
+    readonly chats?: readonly { readonly id: string, readonly title?: string, readonly state: 'paused' | 'finishing-step' | 'running' }[]
+    /** The top-level chats beyond those named. */
+    readonly moreChats?: number
+    /** While waiting, the helpers and background jobs it waits for. */
+    readonly others?: number
+    /** True once a restart that pauses chats has waited past its resume bound. */
+    readonly overdue?: boolean
+  }
   | {
     readonly kind: 'failed'
     readonly at: string
@@ -154,6 +167,16 @@ export interface ChangesRestartHost {
    * @returns whether one was waiting.
    */
   cancel(): Promise<boolean>
+  /**
+   * Keep waiting for chats to pause, until another resume bound passes.
+   * @returns whether a restart that pauses chats was waiting.
+   */
+  keepWaiting(): boolean
+  /**
+   * Stop what a restart that pauses chats still waits for; paused chats stay paused.
+   * @returns whether a restart that pauses chats was waiting.
+   */
+  stopUnpaused(): Promise<boolean>
   /** Forget the last restart's failure. */
   clearFailure(): void
 }
