@@ -65,7 +65,13 @@ const HARNESS_SOURCE_GUIDANCE_BASE = 'The checkout location and current working 
 /** Upstream's paragraph, which the prompt keeps while Delorun's wording is off. */
 const HARNESS_SOURCE_PROMPT_UPSTREAM = `The runtime context names the DeepSeek Harness implementation checkout. ${HARNESS_SOURCE_GUIDANCE_BASE}Use this checkout only to inspect or extend DSH itself.`
 
-const HARNESS_SOURCE_PROMPT = `The runtime context names the Delorun implementation checkout. ${HARNESS_SOURCE_GUIDANCE_BASE}Use this checkout only to inspect or extend Delorun itself.`
+/**
+ * Delorun's paragraph. The checkout is the one this plugin's own files lie in, so it is the Delorun that runs: a chat
+ * told only to "inspect or extend" it took it for a second copy and looked for another install to change.
+ */
+const HARNESS_SOURCE_PROMPT = 'The runtime context names the Delorun checkout this studio runs from. '
+  + 'It is the Delorun that runs this chat, not a separate copy: a change to its files changes this Delorun once it is rebuilt and restarted. '
+  + `${HARNESS_SOURCE_GUIDANCE_BASE}Use this checkout to inspect or change Delorun itself.`
 
 /** What an installation's model learns instead of the checkout text. */
 const INSTALLED_PROMPT = 'Make or change plugins with the delorun-plugin-authoring skill and review them in Changes (Apply or Undo). Never edit the installed program.'
