@@ -208,11 +208,24 @@ export class TurnSuspender {
 }
 
 /**
+ * Whether a resume closed the chat's open turn as interrupted instead of continuing it, because the log no longer ended
+ * where the turn was suspended: the log's last turn or step event is then that turn's `interrupted` end, though other
+ * events, such as the resume's own, may follow it.
+ * @param agent - the resumed agent.
+ * @returns whether the turn was closed.
+ */
+function closedOnResume(agent: Agent): boolean {
+  const session = agent.session as { snapshotEvents?: () => readonly { readonly type: string, readonly data?: unknown }[] }
+  const last = session.snapshotEvents?.().findLast(event => /^(turn|step)\/(start|end)$/u.test(event.type))
+  return last?.type === 'turn/end' && (last.data as { reason?: { kind?: string } } | undefined)?.reason?.kind === 'interrupted'
+}
+
+/**
  * Continue suspended chats: a live agent in this Host (a restart that ended without a new Host) through the agent
  * loop, else through the session controller's resume, which continues the turn of a chat the boot marked.
  * @param ctx - the booted profile's root context.
  * @param ids - the chats.
- * @throws when a chat cannot be continued or resumed, after trying every chat.
+ * @throws when a chat cannot be continued or resumed, or its resume closed the turn, after trying every chat.
  */
 export async function continueSuspendedChats(ctx: Context, ids: readonly string[]): Promise<void> {
   const services: ContinuationServices = { agentLoop: ctx.get('agentLoop' as never), sessionController: ctx.get('sessionController' as never) }
@@ -225,7 +238,7 @@ export async function continueSuspendedChats(ctx: Context, ids: readonly string[
       continue
     }
     const result = await services.sessionController?.resolveAgent(id as SessionId)
-    if (result === undefined || 'error' in result) failed.push(id)
+    if (result === undefined || 'error' in result || closedOnResume(result.agent)) failed.push(id)
     else ctx.logger.info(`turn suspender: continued chat ${id}`)
   }
   if (failed.length > 0) throw new Error(`turn suspender: ${String(failed.length)} suspended chat(s) did not continue: ${failed.join(', ')}`)
