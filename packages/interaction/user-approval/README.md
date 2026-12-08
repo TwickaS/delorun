@@ -33,7 +33,7 @@ Answerers are `approval/request` waterfall listeners: return an outcome to answe
 
 ### Setting the policy
 
-The effective policy is the one set for the session, falling back to the configured default. `ask` (the default) delegates to the composed answerers; `never` rejects every request deterministically before interactive dispatch — the strict headless stance for CI and unattended runs. A request marked `lasting` (a write to the harness's own settings or to instructions every later chat loads) is the person's own decision, which `never` does not make for them: it is dispatched as under `ask`, and fails closed as `unavailable` without an answerer.
+The effective policy is the one set for the session, falling back to the configured default. `ask` (the default) delegates to the composed answerers; `never` rejects every request deterministically before interactive dispatch — the strict headless stance for CI and unattended runs. A request marked `lasting` (a write to the harness's own settings or to instructions every later chat loads) is the person's own decision, which `never` does not make for them: it is dispatched as under `ask`, and fails closed as `unavailable` without an answerer. Only an answerer that asks the person may answer it: the ACP bridge and the SDK server pass it on, so a client that answers by a fixed setting cannot grant it.
 
 ```yaml
 - name: '@deepseek-ai/dsh-session-projection'

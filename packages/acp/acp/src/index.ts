@@ -154,8 +154,11 @@ export function apply(ctx: Context, config: AcpConfig): void {
 
   // Permission requests are a machine policy channel for ACP clients such as
   // dsh-subagent-acp. The bridge offers one-shot choices only and never infers a
-  // durable grant from an unknown client response.
+  // durable grant from an unknown client response. A lasting ask is the person's
+  // own decision, which a client answering by a fixed setting must not make: the
+  // bridge never sends one, so with no person to ask it fails closed.
   ctx.on('approval/request', (request, next) => {
+    if (request.lasting === true) return next()
     const record = ownedRecord(request.agent)
     if (record === undefined || request.callId === undefined) return next()
     const callId = request.callId

@@ -765,7 +765,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Validate, persist, and reconcile a plugin\'s next config; ordinary fields keep normal lifecycle rules. A `config-editor/before-save` listener may refuse the edit before anything is written. A saved edit is announced as `config-editor/edited`.',
         parameters: [{ name: 'entry', description: 'Current Loader entry, also used to detect replacement during the write.' }, { name: 'change', description: 'Derive a raw config from the current entry and its inherited layer.' }],
         returns: 'Fulfillment after Loader reconciliation completes.',
-        throws: ['{ConfigEditRefusedError} when a `config-editor/before-save` listener refuses the edit.'],
+        throws: ['{ConfigEditRefusedError} when a `config-editor/before-save` listener refuses the edit.', '{Error} when the app stops before the reload confirms a saved edit; the profile patch keeps the edit.'],
       },
     ],
   },
@@ -6302,7 +6302,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ApprovalRequestEvent',
-    declaration: 'export interface ApprovalRequestEvent {\n    readonly agent: Agent;\n    readonly toolName: string;\n    readonly callId?: ToolCallId;\n    readonly reason?: string;\n    readonly displayReason?: {\n        readonly en: string;\n        readonly [locale: string]: string;\n    };\n    readonly notice?: {\n        readonly en: string;\n        readonly [locale: string]: string;\n    };\n    readonly grants?: ApprovalGrant;\n    readonly escalatesTo?: ApprovalEscalation;\n    readonly signal?: AbortSignal;\n}',
+    declaration: 'export interface ApprovalRequestEvent {\n    readonly agent: Agent;\n    readonly toolName: string;\n    readonly callId?: ToolCallId;\n    readonly reason?: string;\n    readonly displayReason?: {\n        readonly en: string;\n        readonly [locale: string]: string;\n    };\n    readonly notice?: {\n        readonly en: string;\n        readonly [locale: string]: string;\n    };\n    readonly grants?: ApprovalGrant;\n    readonly escalatesTo?: ApprovalEscalation;\n    readonly lasting?: boolean;\n    readonly signal?: AbortSignal;\n}',
   },
   {
     name: 'ArchiveSessionOptions',
@@ -11366,7 +11366,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'WriteConsentReview',
-    declaration: 'export type WriteConsentReview = {\n    required: false;\n} | {\n    required: true;\n    note: string;\n    grants?: ApprovalGrant;\n};',
+    declaration: 'export type WriteConsentReview = {\n    required: false;\n} | {\n    required: true;\n    note: string;\n    effect?: string;\n    grants?: ApprovalGrant;\n};',
   },
   {
     name: 'WriteConsentTool',

@@ -101,6 +101,17 @@ export interface ApprovalRequestEvent {
    * by it.
    */
   readonly escalatesTo?: ApprovalEscalation
+  /**
+   * The question decides a lasting change that only the person may make: a write to the harness's own settings or to
+   * the instructions every later chat loads. The `'never'` policy does not answer it for them, so it reaches the
+   * composed answerers as under `'ask'`; with no answerer it still fails closed as `'unavailable'`. Full access sets
+   * `'never'`, and without this it refused such a change on the person's behalf without asking them.
+   *
+   * Only an answerer that puts the question to the person may answer it. An answerer that decides for a program, by a
+   * fixed setting or through a machine channel (the ACP bridge, the SDK server, an automatic decision), passes it on
+   * with `next()` and never answers it, so with no person to ask it fails closed as `'unavailable'`.
+   */
+  readonly lasting?: boolean
   /** Cancellation lifetime of the pending request. */
   readonly signal?: AbortSignal
 }

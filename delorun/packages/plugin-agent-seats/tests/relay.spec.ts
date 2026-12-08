@@ -13,7 +13,8 @@ import ApprovalService, { setApprovalPolicy } from '@deepseek-ai/dsh-user-approv
 import type { ProgramApprovalRequest, ProgramRunRule } from '@delorun/external-agents/contract'
 import { appendDelegatedPolicyOverrides, captureDelegatedPolicyOverrides, foldSubagentDescriptor, SUBAGENT_DESCRIPTOR_VERSION } from '@deepseek-ai/dsh-subagent'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { assertMarked, EXTERNAL_AGENT_GRANT, RUN_ANSWER, SeatRelay } from '../src/relay/index.ts'
+import type { ApprovalOutcome, ApprovalRequestEvent } from '@deepseek-ai/dsh-user-approval/types'
+import { assertMarked, EXTERNAL_AGENT_GRANT, RUN_ANSWER, RunScope, SeatRelay } from '../src/relay/index.ts'
 import { captureWarnings } from './mount-support.ts'
 import { agentOf, question, RULE, settle, UnmountedRunScope, world, type World } from './relay-world.ts'
 
@@ -767,5 +768,33 @@ describe('an answer that is no answer', () => {
     w.answer('computer', value)
     await expect(result).resolves.toBe('reject')
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'unavailable' }])
+  })
+})
+
+describe('the run scope\'s automatic decision', () => {
+  /** The answerer chain of a real context holding only the RunScope's listener, ending in `next`. */
+  function listener(scope: RunScope): (request: ApprovalRequestEvent, next: () => Promise<ApprovalOutcome>) => Promise<ApprovalOutcome> {
+    const ctx = new Context()
+    onTestFinished(() => ctx.fiber.dispose())
+    scope.mount(ctx)
+    return (request, next) => ctx.waterfall('approval/request', request, next)
+  }
+
+  it('lasting-ask-person-only: never allows a lasting ask, which goes on to the person', async () => {
+    const scope = new RunScope()
+    const answer = listener(scope)
+    const request = { agent: {} as Agent, toolName: 'write', lasting: true } as ApprovalRequestEvent
+    scope.adopt(request, 'allowed-once')
+    const next = vi.fn(() => Promise.resolve<ApprovalOutcome>('unavailable'))
+    await expect(answer(request, next)).resolves.toBe('unavailable')
+    expect(next).toHaveBeenCalledTimes(1)
+    // An automatic refusal of a lasting ask still applies, and an ordinary ask keeps its automatic decision.
+    const refused = { agent: {} as Agent, toolName: 'write', lasting: true } as ApprovalRequestEvent
+    scope.adopt(refused, 'rejected')
+    await expect(answer(refused, next)).resolves.toBe('rejected')
+    const ordinary = { agent: {} as Agent, toolName: 'bash' } as ApprovalRequestEvent
+    scope.adopt(ordinary, 'allowed-once')
+    await expect(answer(ordinary, next)).resolves.toBe('allowed-once')
+    expect(next).toHaveBeenCalledTimes(1)
   })
 })

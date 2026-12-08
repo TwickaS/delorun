@@ -43,6 +43,9 @@
 /delorun/packages/plugin-fetch-guard/ @VadimAlexeev0
 /delorun/packages/plugin-install-check/ @VadimAlexeev0
 /delorun/apps/cli/src/plugin-install-check.ts @VadimAlexeev0
+/packages/acp/acp/src/index.ts @VadimAlexeev0
+/packages/sdk/server/src/server.ts @VadimAlexeev0
+/delorun/packages/plugin-agent-seats/src/relay/run-scope.ts @VadimAlexeev0
 /packages/core/tools/src/pipeline.ts @VadimAlexeev0
 /packages/client/ui-approval/ @VadimAlexeev0
 /packages/core/tools/src/batch.ts @VadimAlexeev0

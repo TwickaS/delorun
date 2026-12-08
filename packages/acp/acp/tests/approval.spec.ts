@@ -14,9 +14,9 @@ describe('ACP machine permission policy', () => {
     harness = undefined
   })
 
-  async function ownedRequest(overrides: Partial<ApprovalRequest> = {}): Promise<ApprovalRequest> {
+  async function ownedRequest(overrides: Partial<ApprovalRequest> = {}, policy?: 'ask' | 'never'): Promise<ApprovalRequest> {
     if (harness === undefined) throw new Error('missing harness')
-    await harness.ctx.plugin(ApprovalService)
+    await harness.ctx.plugin(ApprovalService, policy === undefined ? undefined : { policy })
     await harness.client.initialize({ protocolVersion: PROTOCOL_VERSION, clientCapabilities: {} })
     const { sessionId } = await harness.client.newSession({ cwd: process.cwd(), mcpServers: [] })
     const agent = harness.ctx.agents.get(SessionId(sessionId))!
@@ -48,6 +48,21 @@ describe('ACP machine permission policy', () => {
 
     harness.onPermission = () => ({ outcome: { outcome: 'selected', optionId: 'reject-once' } })
     await expect(harness.ctx.approval.request(request)).resolves.toBe('rejected')
+  })
+
+  it.each(['ask', 'never'] as const)('lasting-ask-person-only: never sends a lasting ask to the client under %s, so an allowing client cannot grant it', async (policy) => {
+    harness = await makeBridgeHarness()
+    harness.onPermission = () => ({ outcome: { outcome: 'selected', optionId: 'allow-once' } })
+    const request = await ownedRequest({ lasting: true }, policy)
+    // A lasting ask is a change to Delorun's own settings or instructions: only the person approves it, and an ACP
+    // client is a machine channel (dsh-subagent-acp answers by a fixed setting). With no person to ask it fails closed.
+    await expect(harness.ctx.approval.request(request)).resolves.toBe('unavailable')
+    expect(harness.permissionRequests).toEqual([])
+    // The same ask unmarked still reaches the client under ask.
+    if (policy === 'ask') {
+      const { lasting: _lasting, ...plain } = request
+      await expect(harness.ctx.approval.request(plain)).resolves.toBe('allowed-once')
+    }
   })
 
   it('maps cancellation and unknown choices without granting access', async () => {

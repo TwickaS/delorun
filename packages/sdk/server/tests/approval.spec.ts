@@ -66,6 +66,17 @@ describe('SDK approval bridge', () => {
     ])
   })
 
+  it('lasting-ask-person-only: never sends a lasting ask to the SDK client, so an allowing client cannot grant it', async () => {
+    const h = await setup(true)
+    const asked = vi.fn(() => Promise.resolve({ outcome: 'allowed-once' }))
+    h.client.onRequest(asked)
+    // A lasting ask is a change to Delorun's own settings or instructions: only the person approves it, and the SDK
+    // client is a program. With no person to ask it fails closed.
+    await expect(h.ctx.approval.request({ agent: h.agent, toolName: 'write', callId: ToolCallId('call-2'), lasting: true }))
+      .resolves.toBe('unavailable')
+    expect(asked).not.toHaveBeenCalled()
+  })
+
   it.each([undefined, false])('delegates when approvalRequests is %s', async (enabled) => {
     const h = await setup(enabled)
     h.ctx.on('approval/request', () => Promise.resolve('rejected'))
