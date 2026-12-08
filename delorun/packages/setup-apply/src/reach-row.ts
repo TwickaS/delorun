@@ -14,7 +14,7 @@ import { ELEVATION_LIMITS } from '@delorun/contract-oidc-passkeys'
 import { DEFAULT_SERVE_CHECK_INTERVAL_MS, DEFAULT_SERVE_PORT, LISTENER_PORT_RANGE, type ReachConfigRows } from '@delorun/contract-reach-providers'
 import { REACH_PATHS } from '@delorun/home-auth'
 import { chooseListenerPort, isPortFree } from '@delorun/reach'
-import { setPatchRow } from './patch-file.ts'
+import { JS_TAG, setPatchRow } from './patch-file.ts'
 
 /** The row's id in `@delorun/bundle-local`'s patch. */
 export const REACH_ROW_ID = 'delorun-reach'
@@ -41,7 +41,7 @@ export const REACH_OFF: TailscalePrivateRow = { enabled: false, address: '', ser
  */
 export function readReachRowAt(path: string): TailscalePrivateRow {
   if (!existsSync(path)) return REACH_OFF
-  const rows: unknown = parse(readFileSync(path, 'utf8'))
+  const rows: unknown = parse(readFileSync(path, 'utf8'), { customTags: [JS_TAG] })
   if (!Array.isArray(rows)) return REACH_OFF
   const list: readonly unknown[] = rows
   const row = list.find((entry): entry is object => typeof entry === 'object' && entry !== null && Reflect.get(entry, 'id') === REACH_ROW_ID)

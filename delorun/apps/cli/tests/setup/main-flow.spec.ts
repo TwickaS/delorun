@@ -141,6 +141,16 @@ describe('the phone question', { timeout: TIMEOUT_MS }, () => {
     expect(questions().join('\n')).not.toContain('any device on your tailnet')
   })
 
+  it('Yes writes its rows into the profile\'s patch, keeping the studio\'s computed address an expression and the person\'s comment', async () => {
+    const computed = '# Kept by hand.\n- id: webserver\n  config:\n    host: !!js ctx.webStartup.host ?? \'127.0.0.1\'\n'
+    mkdirSync(profileDirectory(home, PROFILE), { recursive: true })
+    writeFileSync(join(profileDirectory(home, PROFILE), 'cordis.patch.yml'), computed)
+    expect(await interactive(['yes', 'no'])).toBe(EXIT.ok)
+    const written = readFileSync(join(profileDirectory(home, PROFILE), 'cordis.patch.yml'), 'utf8')
+    expect(written.startsWith(computed)).toBe(true)
+    expect(readReachRow(home, PROFILE)).toMatchObject({ enabled: true })
+  })
+
   it('Yes with Tailscale not ready leaves it off, says what to fix, and asks nothing more, with the use case still remote', async () => {
     const tailscale = fakeTailscale(HOST, { version: { code: null, stdout: '', stderr: '' } })
     expect(await interactive(['yes'], { registry: registryWithTailscale(tailscale.run) })).toBe(EXIT.ok)

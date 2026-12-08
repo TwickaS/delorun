@@ -37,9 +37,66 @@ describe('the profile patch', () => {
     writeFileSync(path, '')
     setPatchRow(path, { id: 'a', config: { enabled: true } })
     expect(parse(readFileSync(path, 'utf8'))).toEqual([{ id: 'a', config: { enabled: true } }])
+    // An empty flow list becomes block rows, which a row appended to the file by hand continues.
+    writeFileSync(path, '[]\n')
+    setPatchRow(path, { id: 'a', config: { enabled: true } })
+    expect(readFileSync(path, 'utf8')).toBe('- id: a\n  config:\n    enabled: true\n')
     rmSync(path)
     setPatchRow(path, { id: 'b', config: { enabled: false } })
     expect(parse(readFileSync(path, 'utf8'))).toEqual([{ id: 'b', config: { enabled: false } }])
+  })
+
+  it('writes every upstream !!js expression back as an expression, never as the plain string upstream would take literally', () => {
+    const path = join(directory, 'cordis.patch.yml')
+    writeFileSync(path, [
+      '- id: web',
+      '  config:',
+      '    host: !!js ctx.webStartup.host ?? \'127.0.0.1\'',
+      '    port: !!js "ctx.webStartup.port ?? 0"',
+      '    hosts:',
+      '      - !!js |-',
+      '        ctx.a',
+      '          ?? ctx.b',
+      '',
+    ].join('\n'))
+    setPatchRow(path, { id: 'delorun-preview-flags', config: { flags: { a: true } } })
+    setPatchRows(path, [{ id: 'web', config: { enabled: true } }])
+    setRowFields(path, { id: 'web', name: '@bundle/web', config: {} }, { open: false })
+    const written = readFileSync(path, 'utf8')
+    expect(written).toContain('    host: !!js ctx.webStartup.host ?? \'127.0.0.1\'\n    port: !!js "ctx.webStartup.port ?? 0"\n    hosts:\n      - !!js |-\n        ctx.a\n          ?? ctx.b\n')
+    const read: unknown = parse(written, { customTags: [{ tag: 'tag:yaml.org,2002:js', resolve: (source: string) => ({ js: source }) }] })
+    expect(read).toEqual([
+      { id: 'web', config: { host: { js: 'ctx.webStartup.host ?? \'127.0.0.1\'' }, port: { js: 'ctx.webStartup.port ?? 0' }, hosts: [{ js: 'ctx.a\n  ?? ctx.b' }], enabled: true, open: false } },
+      { id: 'delorun-preview-flags', config: { flags: { a: true } } },
+    ])
+    expect(readPatchRow(path, 'web', 'delorun preview')?.['host']).toBe('ctx.webStartup.host ?? \'127.0.0.1\'')
+  })
+
+  it('keeps the comments and the text of every row and value a write leaves alone', () => {
+    const path = join(directory, 'cordis.patch.yml')
+    const untouched = [
+      '# The person\'s own notes on this profile.',
+      '- id: web # the studio',
+      '  config:',
+      '    # Where the studio listens.',
+      '    host: !!js ctx.webStartup.host ?? \'127.0.0.1\'',
+      '    port: 4000 # chosen by hand',
+      '- id: other',
+      '  config: { keep: "as written" }',
+    ].join('\n')
+    writeFileSync(path, `${untouched}\n`)
+    setPatchRows(path, [{ id: 'delorun-preview-flags', config: { flags: { a: true } } }, { id: 'web', config: { enabled: true } }])
+    expect(readFileSync(path, 'utf8')).toBe(`${untouched.replace('# chosen by hand', '# chosen by hand\n    enabled: true')}\n- id: delorun-preview-flags\n  config:\n    flags:\n      a: true\n`)
+  })
+
+  it('keeps a value\'s tag when a form writes the same expression back, and writes a changed one as the form gives it', () => {
+    const path = join(directory, 'cordis.patch.yml')
+    writeFileSync(path, '- id: web\n  name: "@bundle/web"\n  config:\n    host: !!js ctx.webStartup.host ?? \'127.0.0.1\' # computed\n    open: true\n')
+    const inherited: InheritedRow = { id: 'web', name: '@bundle/web', config: { open: true } }
+    setRowFields(path, inherited, { open: false })
+    expect(readFileSync(path, 'utf8')).toBe('- id: web\n  name: "@bundle/web"\n  config:\n    host: !!js ctx.webStartup.host ?? \'127.0.0.1\' # computed\n    open: false\n')
+    setRowFields(path, inherited, { host: '127.0.0.1' })
+    expect(readFileSync(path, 'utf8')).toBe('- id: web\n  name: "@bundle/web"\n  config:\n    host: 127.0.0.1\n    open: false\n')
   })
 })
 

@@ -130,6 +130,14 @@ describe('the npm mirror setting', () => {
     expect(npmMirrorOf(patchLayers(home, loadProfileDirectory('delorun', profileDir, join(home, 'package.json')), []))).toBe(false)
   })
 
+  it('keeps the studio\'s computed address an expression, and the person\'s comment, in the patch it rewrites', () => {
+    writeRow('      config:\n        enabled: true\n')
+    const computed = '# Kept by hand.\n- id: webserver\n  config:\n    host: !!js ctx.webStartup.host ?? \'127.0.0.1\'\n'
+    appendFileSync(join(profileDir, 'cordis.patch.yml'), computed)
+    expect(runMirror(['on'], { home, profile: 'default', profileDir, installAnchor: join(home, 'package.json'), output: { stdout: () => undefined, stderr: () => undefined } })).toBe(0)
+    expect(readFileSync(join(profileDir, 'cordis.patch.yml'), 'utf8')).toContain(computed)
+  })
+
   it('refuses a wrong command line and a profile without the row', () => {
     const request = { home, profile: 'default', profileDir, installAnchor: join(home, 'package.json'), output: { stdout: () => undefined, stderr: () => undefined } }
     expect(() => runMirror(['maybe'], request)).toThrow(new CliError(EXIT.usage, 'usage: delorun plugin mirror [--profile <name>] on|off'))
