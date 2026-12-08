@@ -21,6 +21,13 @@ describe('runPlan settles', () => {
     expect(results.map(result => [result.id, result.outcome, result.cached])).toEqual([['generate:native', 'passed', true], ['tests:fork', 'passed', true]])
   })
 
+  it('a check a stored pass serves, however much memory it would need to run', async () => {
+    // The run asks the queue only for the checks no pass serves, so a served check can need more than the grant.
+    const plan = [check('typecheck:upstream', [], { memoryBytes: 10_000 }), check('typecheck:delorun:shake', ['typecheck:upstream'])]
+    const results = await runPlan(plan, { ...options, cache: served })
+    expect(results.map(result => [result.id, result.outcome, result.cached])).toEqual([['typecheck:upstream', 'passed', true], ['typecheck:delorun:shake', 'passed', true]])
+  })
+
   it('a dependent ordered before its declined need, which it skips', async () => {
     const plan = [check('a', [], { declined: 'no host' }), check('b', ['a'])]
     const results = await runPlan(plan, { ...options, priority: new Map([['b', 2]]) })

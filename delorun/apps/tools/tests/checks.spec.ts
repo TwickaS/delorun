@@ -623,6 +623,23 @@ describe('the Docker lane', () => {
     expect(results.map(result => gateFailure(result, undefined))).toEqual([true, true])
     expect(results.map(result => gateFailure(result, 'lane'))).toEqual([false, false])
   })
+
+  it('fails every tier for a check declined because the queue granted less memory than the machine has, and says to run again', async () => {
+    // A push granted 1.5 GiB while the queue was busy declined typecheck:upstream, skipped every typecheck after it, and passed.
+    const typecheck = (id: string, extra: Partial<Planned> = {}): Planned => ({ id, group: 'typecheck', title: id, cwd: '', command: [process.execPath, '-e', ''], needs: [], cpus: 1, memoryBytes: 5000, tiers: ['changed'], budget: { memoryGiB: 0.001 }, reason: 'test', ...extra })
+    const plan = [typecheck('typecheck:upstream'), typecheck('typecheck:delorun:shake', { memoryBytes: 100, needs: ['typecheck:upstream'] })]
+    const { results } = await runDeclined(plan, 8000)
+    expect(results.map(result => [result.id, result.outcome])).toEqual([['typecheck:upstream', 'declined'], ['typecheck:delorun:shake', 'skipped']])
+    expect(results[0]).toMatchObject({ grantShort: true, unrun: true })
+    expect(results[0]?.detail).toContain('run again when the queue is short')
+    for (const tier of ['lane', 'agent', 'merge', undefined] as const) expect(gateFailure(results[0]!, tier), String(tier)).toBe(true)
+    // A check larger than the whole machine is a limit of the host, as before: it fails the merge tier only.
+    const { results: host } = await runDeclined([typecheck('typecheck:upstream')], 4000)
+    expect(host[0]).toMatchObject({ outcome: 'declined', unrun: true })
+    expect(host[0]?.grantShort).toBeUndefined()
+    expect(host[0]?.detail).toContain('run it on a bigger host')
+    expect(gateFailure(host[0]!, 'lane')).toBe(false)
+  })
 })
 
 /**
@@ -630,10 +647,10 @@ describe('the Docker lane', () => {
  * @param plan - the declined checks.
  * @returns the results.
  */
-async function runDeclined(plan: Planned[]): Promise<{ results: Result[] }> {
+async function runDeclined(plan: Planned[], machineMemoryBytes?: number): Promise<{ results: Result[] }> {
   const logDir = mkdtempSync(join(tmpdir(), 'delorun-checks-spec-'))
   try {
-    return { results: await runPlan(plan, { root: process.cwd(), env: process.env, logDir, cpus: 1, memoryBytes: 1000, bail: false, tier: 'merge', report: () => {} }) }
+    return { results: await runPlan(plan, { root: process.cwd(), env: process.env, logDir, cpus: 1, memoryBytes: 1000, ...machineMemoryBytes === undefined ? {} : { machineMemoryBytes }, bail: false, tier: 'merge', report: () => {} }) }
   } finally {
     rmSync(logDir, { recursive: true, force: true })
   }
