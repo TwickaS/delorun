@@ -44,11 +44,15 @@ const digest = z.string().regex(/^[0-9a-f]{64}$/u).transform(value => sha256Hex(
 const counted = z.strictObject({ version: z.number().int().min(1), sha256: digest })
 const base64 = z.string().max(Math.ceil(RELEASE_FILE_SIZE_LIMITS.timestamp / 3) * 4).regex(/^[A-Za-z0-9+/]*={0,2}$/u)
 
-/** The timestamp signer's state: the root it trusts and the last timestamp it signed, absent before the first. */
+/**
+ * The timestamp signer's state: the root it trusts and the last timestamp it signed, absent before the first; and, for
+ * a state begun under a root that starts a new chain, the timestamp version its first timestamp follows.
+ */
 export const TimestampStateSchema = z.strictObject({
   schema: z.literal('delorun.release-timestamp-state/1'),
   root: counted,
   timestamp: counted.extend({ file: base64 }).nullable(),
+  after: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER - 1).optional(),
 })
 
 /** {@link TimestampStateSchema}'s parsed value. */
@@ -59,6 +63,12 @@ export interface TimestampState {
   readonly root: { readonly version: number, readonly sha256: Sha256Hex }
   /** The last timestamp signed: its version, file digest and file as base64; `null` before the first. */
   readonly timestamp: { readonly version: number, readonly sha256: Sha256Hex, readonly file: string } | null
+  /**
+   * The version the first timestamp follows, so it is `after + 1`; absent when it is 1. A state begun under a root that
+   * starts a new chain sets it to the version the channel served, so the channel's timestamp versions keep rising for
+   * the Worker's high-water mark and for every client's stored timestamp.
+   */
+  readonly after?: number
 }
 
 /**
@@ -70,7 +80,8 @@ export interface TimestampState {
 export function readTimestampState(bytes: Uint8Array): TimestampState {
   const parsed = TimestampStateSchema.safeParse(parseStrictJson(bytes, 4 * RELEASE_FILE_SIZE_LIMITS.timestamp))
   if (!parsed.success) throw new Error(`timestamp state: ${z.prettifyError(parsed.error).replaceAll('\n', '; ')}`)
-  return parsed.data
+  const { after, ...state } = parsed.data
+  return after === undefined ? state : { ...state, after }
 }
 
 function sha256Of(bytes: Uint8Array): Sha256Hex {
@@ -80,10 +91,12 @@ function sha256Of(bytes: Uint8Array): Sha256Hex {
 /**
  * The state before the first timestamp, anchored to the root the owner trusts.
  * @param root - that root.
+ * @param after - the timestamp version the first timestamp follows, such as the one the channel serves under the root
+ *   this one replaces; none by default, so the first timestamp is version 1.
  * @returns the state.
  */
-export function initialState(root: TrustedRoot): TimestampState {
-  return { schema: 'delorun.release-timestamp-state/1', root: { version: root.metadata.version, sha256: root.sha256 }, timestamp: null }
+export function initialState(root: TrustedRoot, after?: number): TimestampState {
+  return { schema: 'delorun.release-timestamp-state/1', root: { version: root.metadata.version, sha256: root.sha256 }, timestamp: null, ...after === undefined ? {} : { after } }
 }
 
 /**
@@ -221,7 +234,7 @@ export function nextTimestamp(request: TimestampRequest): TimestampMetadata {
   }
   return {
     schema: RELEASE_SCHEMAS.timestamp,
-    version: (before?.version ?? 0) + 1,
+    version: (before?.version ?? request.state.after ?? 0) + 1,
     issued: utc(issued),
     expires: utc(issued + TIMESTAMP_LIFETIME_SECONDS),
     root: { version: root.metadata.version, sha256: root.sha256 },
@@ -286,7 +299,11 @@ export function importTimestamp(request: TimestampImport): TimestampState | unde
   const imported = verifyTimestamp(root, request.bytes, request.now)
   if (root !== newest) throw new Error(`the timestamp names root ${String(named)}, not the newest root ${String(newest.metadata.version)} passed; the channel serves a timestamp for an older root`)
   const last = request.state.timestamp
-  if (last === null) return stateAfter(newest, request.bytes, imported.version)
+  if (last === null) {
+    const after = request.state.after
+    if (after !== undefined && imported.version <= after) throw new Error(`the channel serves timestamp ${String(imported.version)}, not above version ${String(after)}, which this state's first timestamp follows; nothing is imported`)
+    return stateAfter(newest, request.bytes, imported.version)
+  }
   const before = verifyPrevious({ state: request.state, roots: request.roots, first: false, now: request.now })!
   if (imported.version < last.version) throw new Error(`the channel serves timestamp ${String(imported.version)}, below the state's ${String(last.version)}; nothing is imported`)
   if (imported.version === last.version) {

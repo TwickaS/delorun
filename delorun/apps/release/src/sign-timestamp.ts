@@ -6,7 +6,8 @@
  * --stable <manifest file> --beta <manifest file> [--replaced <manifest file>]... --out <timestamp.json>
  * [--release-branch <revision>]`
  *
- * `node_modules/.bin/tsx delorun/apps/release/src/sign-timestamp.ts --init-state --root <root file> --state <state.json>`
+ * `node_modules/.bin/tsx delorun/apps/release/src/sign-timestamp.ts --init-state --root <root file> --state <state.json>
+ * [--after <timestamp.json | https origin>]`
  *
  * `node_modules/.bin/tsx delorun/apps/release/src/sign-timestamp.ts --import-from <timestamp.json | https origin> --root <root file>... --state <state.json>`
  *
@@ -18,7 +19,11 @@
  * `--state` is the signer's state (`delorun.release-timestamp-state/1`): the root it trusts and the last timestamp it
  * signed, with its version, SHA-256 and bytes, which the next signing continues from. It lives where the release
  * workflow's protected environment keeps it, never on the metadata host; the package README states where.
- * `--init-state` writes it once, in the owner's ceremony, from the first root, and refuses to overwrite a file.
+ * `--init-state` writes it once, in the owner's ceremony, from the first root, and refuses to overwrite a file. With
+ * `--after`, for a root that begins a new chain on a channel that already serves timestamps, the state's first
+ * timestamp follows the version of the timestamp read from that file or origin, so the channel's versions keep rising
+ * for the Worker's high-water mark and every client's stored timestamp. Only the version is read: that timestamp is
+ * signed under the root this one replaces, which the state does not trust, so its signature is not checked.
  * `--root` starts at the state's root and repeats for each later version, newest last. `--first` signs without a
  * previous timestamp, only while the state records none. `--replaced` passes the manifest a channel names when a
  * re-signed manifest of the same release replaces it after a targets-key rotation. The private key is read from the
@@ -39,6 +44,7 @@ import { RELEASE_FILE_SIZE_LIMITS } from '@delorun/contract-release-manifest'
 import { repositoryRoot } from '@delorun/tools/src/git.ts'
 import { publicKeyEntry, signEnvelope } from '@delorun/release-formats/sign/envelope'
 import { toJsonValue } from '@delorun/release-formats/sign/json'
+import { readEnvelope } from '@delorun/release-formats/sign/schemas'
 import { productionKeyProblem, DEFAULT_RELEASE_BRANCH } from './sign/source.ts'
 import { importTimestamp, initialState, nextTimestamp, readTimestampState, stateAfter, type ManifestFile } from './sign/timestamp.ts'
 import { trustRootChain, verifyTimestamp } from '@delorun/release-formats/sign/verify'
@@ -76,6 +82,7 @@ async function main(argv: readonly string[]): Promise<number> {
     options: {
       'state': { type: 'string' },
       'init-state': { type: 'boolean' },
+      'after': { type: 'string' },
       'import-from': { type: 'string' },
       'root': { type: 'string', multiple: true },
       'first': { type: 'boolean' },
@@ -91,11 +98,13 @@ async function main(argv: readonly string[]): Promise<number> {
     const now = Math.floor(Date.now() / 1000)
     const statePath = resolve(values.state)
     const roots = trustRootChain(values.root.map(path => readFileSync(resolve(path))), now)
+    if (values.after !== undefined && values['init-state'] !== true) throw new Error('--after is read only with --init-state')
     if (values['init-state'] === true) {
       if (roots.length !== 1) throw new Error('--init-state takes the one root the state starts from')
       if (existsSync(statePath)) throw new Error(`${statePath} exists; the state is written once`)
-      writeFileSync(statePath, `${JSON.stringify(initialState(roots[0]!), undefined, 2)}\n`, { flag: 'wx', mode: 0o644 })
-      console.log(`sign-timestamp: wrote the state for root ${String(roots[0]!.metadata.version)} to ${statePath}`)
+      const after = values.after === undefined ? undefined : readEnvelope('timestamp', await readServed(values.after)).signed.version
+      writeFileSync(statePath, `${JSON.stringify(initialState(roots[0]!, after), undefined, 2)}\n`, { flag: 'wx', mode: 0o644 })
+      console.log(`sign-timestamp: wrote the state for root ${String(roots[0]!.metadata.version)} to ${statePath}; its first timestamp is version ${String((after ?? 0) + 1)}`)
       return 0
     }
     if (values['import-from'] !== undefined) {
