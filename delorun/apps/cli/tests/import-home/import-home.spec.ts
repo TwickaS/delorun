@@ -256,6 +256,19 @@ describe('delorun import-home', () => {
     expect((await runCommand(['--from', source, '--max-size', '100000', '--dry-run'], { home: target })).code).toBe(EXIT.ok)
   })
 
+  it('takes --folder moves, shows each in the preview with what it moves, and refuses a malformed or overlapping one with the usage code', async () => {
+    const { source, target } = homes()
+    const run = await runCommand(['--from', source, '--folder', '/work=/home/ana/work', '--folder', '/nowhere=/still/nowhere', '--dry-run'], { home: target })
+    expect(run.code).toBe(EXIT.ok)
+    expect(run.out).toContain('  Folder moves (each chat\'s and workspace\'s folder as it lands):\n    "/work" -> "/home/ana/work": 1 workspace and 1 chat\n    "/nowhere" -> "/still/nowhere": no workspace or chat is in this folder\n')
+    expect(run.out).toContain('"/home/ana/work"')
+    for (const folder of [['--folder', 'work=/home/ana/work'], ['--folder', '/work'], ['--folder', '/a=/x', '--folder', '/a/b=/y']]) {
+      const refused = await runCommand(['--from', source, ...folder, '--dry-run'], { home: target })
+      expect((refused.error as CliError).exit, folder.join(' ')).toBe(EXIT.usage)
+      expect((refused.error as CliError).message).toContain('delorun import-home: ')
+    }
+  })
+
   it('takes --from with a leading ~, and refuses a missing stock home and a wrong command line with the usage code', async () => {
     const { target } = homes()
     const missing = await runCommand(['--from', join(target, 'nowhere'), '--dry-run'], { home: target })

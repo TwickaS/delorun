@@ -38,7 +38,9 @@ import { link, lstat, mkdir, open, readdir, readFile, rename, rm, rmdir, unlink,
 import { dirname, join } from 'node:path'
 import { initProfile } from '@deepseek-ai/dsh-app-boot'
 import { compareCredentials, CREDENTIALS_PATH, mergeCredentials, readCredentials } from './credentials.ts'
+import { ARCHIVE_LIMITS } from '@delorun/contract-archive-and-trash'
 import { DshImportError, isDshImportError, systemCode } from './errors.ts'
+import { moveGeneration } from './folders.ts'
 import { isSafeSegment, STOCK_IMPORT_DIRECTORY } from './layout.ts'
 import { digestOf, refusedTarget, type DshHomeImportPlan, type DshImportCategory, type DshImportText } from './plan.ts'
 import { SourceReader, type DshHashedFile, type DshImportFile } from './source.ts'
@@ -307,10 +309,11 @@ class Stager {
   /**
    * Stage one stock file as it is, with the bytes the plan read.
    * @param file - the file as the plan recorded it, with the digest the plan read.
+   * @param at - its home-relative path in the Delorun home; its path in the copied home by default.
    * @throws DshImportError `DSH_IMPORT_SOURCE_CHANGED` when the bytes copied do not have that digest.
    */
-  async copy(file: DshHashedFile): Promise<void> {
-    const destination = await this.destination(file.path)
+  async copy(file: DshHashedFile, at = file.path): Promise<void> {
+    const destination = await this.destination(at)
     const key = `${String(file.dev)}:${String(file.ino)}`
     const first = this.inodes.get(key)
     if (first === undefined) {
@@ -319,7 +322,25 @@ class Stager {
     } else {
       await link(first, destination)
     }
-    this.items.push({ path: file.path, replace: false, sha256: file.sha256 })
+    this.items.push({ path: at, replace: false, sha256: file.sha256 })
+  }
+
+  /**
+   * Stage one generation of a moved chat: the bytes the plan read, with the header's working folder rewritten.
+   * @param file - the generation as the plan recorded it, with the digest the plan read.
+   * @param at - its home-relative path in the Delorun home, under the new folder's project directory.
+   * @param move - the chat, the folder its header names and the folder it lands with.
+   * @param move.id - the chat's Session identifier.
+   * @param move.from - the folder its header names.
+   * @param move.to - the folder it lands with.
+   * @throws DshImportError `DSH_IMPORT_SOURCE_CHANGED` when the bytes read do not have that digest, or the generation cannot be moved.
+   */
+  async move(file: DshHashedFile, at: string, move: { readonly id: string, readonly from: string, readonly to: string }): Promise<void> {
+    const bytes = await this.reader.read(file)
+    if (createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw changedSince(file.path)
+    const moved = moveGeneration(bytes, { ...move, maxBytes: Math.max(file.size, 1) * ARCHIVE_LIMITS.maxCompressionRatio })
+    await writeFile(await this.destination(at), moved, { flag: 'wx', mode: DOCUMENT_MODE })
+    this.items.push({ path: at, replace: false, sha256: createHash('sha256').update(moved).digest('hex') })
   }
 
   /**
@@ -434,7 +455,13 @@ async function writeDurably(path: string, text: string): Promise<void> {
 async function stage(plan: DshHomeImportPlan, options: DshImportApplyOptions, stager: Stager): Promise<Staged> {
   const include = options.include
   const chats = plan.chats.filter(chat => chat.state === 'new')
-  for (const file of chats.flatMap(chat => chat.files)) await stager.copy(file)
+  for (const chat of chats) {
+    for (const file of chat.files) {
+      const at = `${chat.target}${file.path.slice(chat.path.length)}`
+      if (chat.movedFrom === undefined || chat.cwd === undefined) await stager.copy(file, at)
+      else await stager.move(file, at, { id: chat.id, from: chat.movedFrom, to: chat.cwd })
+    }
+  }
   for (const file of plan.attachments) await stager.copy(file)
   const registry = plan.registry
   if (registry !== undefined && registry.mode !== 'present') {

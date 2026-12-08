@@ -24,6 +24,7 @@ export {
   type DshImportSkipReason,
 } from './layout.ts'
 export type { DshHashedFile, DshImportFile } from './source.ts'
+export { checkFolderMoves, movedFolder, parseFolderMove, projectKey, type FolderMove } from './folders.ts'
 export { carryRefusalNotes, isPackageName, isRegistrySpec, landManifest, type DshImportPlugin, type DshImportPluginStatus, type LandedManifest } from './profiles.ts'
 export { CARRIED_SETTINGS, HOLD_SENTENCES, isCarriedSetting, splitPatchLayer, splitSettingsLayer, type HeldRow, type HoldReason, type SplitLayer } from './layers.ts'
 export { mergeRegistries, parseRegistry, REGISTRY_PATH, sensitiveFolder, type Registry, type SensitiveFolders } from './workspaces.ts'

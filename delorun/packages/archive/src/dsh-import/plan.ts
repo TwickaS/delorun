@@ -37,6 +37,7 @@ import { ARCHIVE_LIMITS } from '@delorun/contract-archive-and-trash'
 import { profileNameProblem } from '@delorun/contract-home-layout'
 import { parseDocument } from 'yaml'
 import { ChatLogScan } from './chats.ts'
+import { checkFolderMoves, movedFolder, projectKey, type FolderMove } from './folders.ts'
 import { compareCredentials, CREDENTIALS_PATH, readCredentials, type DshImportCredential } from './credentials.ts'
 import { DshImportError, systemCode } from './errors.ts'
 import { splitPatchLayer, splitSettingsLayer, wholeHeld, type HeldRow, type SplitLayer } from './layers.ts'
@@ -119,6 +120,8 @@ export interface DshImportOptions {
   readonly planId?: string
   /** The person's home directory, which no workspace or chat may stand in, nor in a hidden folder directly under it. */
   readonly personHome?: string
+  /** The folder moves: workspaces and chats in an old folder land in the new one ({@link FolderMove}); none by default. */
+  readonly folders?: readonly FolderMove[]
 }
 
 /** Whether a carried item is new to the Delorun home or already there with the same content. */
@@ -142,10 +145,14 @@ export interface DshImportText {
 export interface DshImportChat {
   /** `sessions/<project>/<session>`. */
   readonly path: string
+  /** Where it lands in the Delorun home: {@link path}, or for a moved chat its new folder's project directory. */
+  readonly target: string
   /** The Session identifier its header names. */
   readonly id: string
-  /** The working folder its header names, or `undefined` for a chat without one. */
+  /** The working folder it lands with, or `undefined` for a chat without one. */
   readonly cwd: string | undefined
+  /** The working folder its header names in the home it is copied from, when a folder move changes it. */
+  readonly movedFrom?: string
   /** Its generations, each with the digest the plan read. */
   readonly files: readonly DshHashedFile[]
   /** New, or already in the Delorun home byte for byte. */
@@ -266,6 +273,14 @@ export interface DshImportSkip {
   readonly detail?: string
 }
 
+/** One folder move of a plan. */
+export interface DshImportFolderMove extends FolderMove {
+  /** The workspaces it moves. */
+  readonly workspaces: number
+  /** The chats it moves. */
+  readonly chats: number
+}
+
 /** What an import will do, before it writes anything. */
 export interface DshHomeImportPlan {
   /** The plan's identifier, which names the directory its held-back files land in. */
@@ -282,6 +297,8 @@ export interface DshHomeImportPlan {
   readonly limits: DshImportLimits
   /** The bundles appended to every carried profile. */
   readonly delorunBundles: readonly string[]
+  /** The folder moves, each with how many workspaces and chats it moves. */
+  readonly folders: readonly DshImportFolderMove[]
   /** The chats, in path order. */
   readonly chats: readonly DshImportChat[]
   /** The attachment files the Delorun home does not hold yet, each with the digest its path names. */
@@ -316,10 +333,11 @@ export interface DshHomeImportPlan {
  * Read the stock home and the Delorun home and plan the import, writing nothing.
  * @param options - the two homes, whether to merge, the limits, Delorun's bundles and the reserved profile names.
  * @returns the plan.
- * @throws DshImportError `DSH_IMPORT_SOURCE_UNUSABLE` when the stock home is missing, is not a DeepSeek Harness home or overlaps the Delorun home, `DSH_IMPORT_SOURCE_CHANGED` when a directory changes during the walk, `DSH_IMPORT_TOO_MANY_ENTRIES`, `DSH_IMPORT_ENTRY_TOO_LARGE` or `DSH_IMPORT_TOTAL_TOO_LARGE` past a limit, and `DSH_IMPORT_TARGET_REFUSED` when a Delorun home directory the import writes into is not a directory.
+ * @throws DshImportError `DSH_IMPORT_FOLDER_MOVE` when two folder moves overlap, `DSH_IMPORT_SOURCE_UNUSABLE` when the stock home is missing, is not a DeepSeek Harness home or overlaps the Delorun home, `DSH_IMPORT_SOURCE_CHANGED` when a directory changes during the walk, `DSH_IMPORT_TOO_MANY_ENTRIES`, `DSH_IMPORT_ENTRY_TOO_LARGE` or `DSH_IMPORT_TOTAL_TOO_LARGE` past a limit, and `DSH_IMPORT_TARGET_REFUSED` when a Delorun home directory the import writes into is not a directory.
  */
 export async function planDshHomeImport(options: DshImportOptions): Promise<DshHomeImportPlan> {
   const limits = options.limits ?? DSH_IMPORT_LIMITS
+  checkFolderMoves(options.folders ?? [])
   const target = resolve(options.targetHome)
   const source = await realSource(options.sourceHome)
   await refuseOverlap(source.path, target)
@@ -387,6 +405,8 @@ class Planner {
   private readonly blockers: DshImportError[] = []
   /** Whether the walk met a chat generation, a profile manifest or a workspace list: what makes the directory a DeepSeek Harness home. */
   private marked = false
+  /** Each stock workspace's folder as the copied home names it, before a folder move. */
+  private copiedPaths: ReadonlyMap<string, string> = new Map()
   /** The stock home patch's text when the plan read it, and the home patch a profile runs under in the Delorun home. */
   private homePatches: { readonly stock: string | undefined, readonly landed: string | null | undefined, readonly own: boolean } = { stock: undefined, landed: undefined, own: false }
 
@@ -440,6 +460,7 @@ class Planner {
       merge,
       limits,
       delorunBundles: this.options.delorunBundles,
+      folders: this.folderMoves(),
       chats: this.chats,
       attachments: this.attachments,
       attachmentsPresent: this.attachmentsPresent,
@@ -455,6 +476,18 @@ class Planner {
       bytes,
       blockers: this.blockers,
     }
+  }
+
+  /**
+   * The folder moves with what each moves: the workspaces whose folder it covers, and the chats it moves.
+   * @returns the moves, in the order given.
+   */
+  private folderMoves(): readonly DshImportFolderMove[] {
+    return (this.options.folders ?? []).map(move => ({
+      ...move,
+      workspaces: [...this.copiedPaths.values()].filter(path => movedFolder(path, [move]) !== path).length,
+      chats: this.chats.filter(chat => chat.movedFrom !== undefined && movedFolder(chat.movedFrom, [move]) !== chat.movedFrom).length,
+    }))
   }
 
   /**
@@ -656,15 +689,19 @@ class Planner {
     if (typeof log === 'string') return this.skip(path, 'unreadable', `its log cannot be read: ${log}`)
     if (log.id !== decodeSessionName(name)) return this.skip(path, 'unreadable', 'its header names another chat than its folder')
     if (log.openTurn) return this.skip(path, 'unfinished-turn')
-    const refusal = this.cwdRefusal(log.id, log.cwd)
+    // A folder move decides where the chat lands, and every check below holds the chat to the folder it lands in.
+    const cwd = log.cwd === undefined ? undefined : movedFolder(log.cwd, this.options.folders ?? [])
+    const refusal = this.cwdRefusal(log.id, cwd)
     if (refusal !== undefined) return this.skip(path, refusal.reason, refusal.detail)
-    const chat = { path, id: log.id, cwd: log.cwd, files: hashed }
+    const target = cwd === log.cwd || cwd === undefined ? path : `sessions/${projectKey(cwd)}/${name}`
+    const chat = { path, target, id: log.id, cwd, ...target === path || log.cwd === undefined ? {} : { movedFrom: log.cwd }, files: hashed }
     const held = delorunSessions.get(name)
     if (held === undefined) {
       this.chats.push({ ...chat, state: 'new' })
       return
     }
-    if (`sessions/${held}/${name}` === path && await this.sameChat(path, hashed)) {
+    // A moved chat's generations land rewritten, so one the Delorun home holds is never the same bytes as the copy's.
+    if (`sessions/${held}/${name}` === path && target === path && await this.sameChat(path, hashed)) {
       this.chats.push({ ...chat, state: 'present' })
       return
     }
@@ -810,6 +847,10 @@ class Planner {
       this.blockers.push(new DshImportError('DSH_IMPORT_REGISTRY_REFUSED', 'the stock workspace list was interrupted while it changed; start DeepSeek Harness once so it finishes the change, stop it, and import again', REGISTRY_PATH))
       return
     }
+    // The workspaces land in their moved folders, and the sensitive-folder rule judges the folders they land in.
+    const moves = this.options.folders ?? []
+    this.copiedPaths = new Map([...registry.records].map(([id, record]) => [id, record.path]))
+    registry = { ...registry, records: new Map([...registry.records].map(([id, record]) => [id, { ...record, path: movedFolder(record.path, moves) }] as const)) }
     const filed = new Map<string, string>()
     const held = new Map<string, string>()
     for (const [id, record] of registry.records) {
