@@ -15,7 +15,8 @@ import { activeDirectory, attestTerminal, ChangesError, enforceApprovedContent, 
 import type { DelorunLogger } from '@delorun/logs'
 import { openHistory } from '@delorun/profile-safety'
 import { PLUGIN_DEV_COMMAND } from '../src/changes/plugin-dev-patch.ts'
-import { DEV_BUILD_WAIT_MS, watchUnreviewed, type UnreviewedWatch } from '../src/changes/unreviewed-watch.ts'
+import { DEV_BUILD_WAIT_MS, notFollowedText, watchUnreviewed, type UnreviewedWatch } from '../src/changes/unreviewed-watch.ts'
+import { WATCH_LIMIT_AGAIN } from '../src/changes/work-watch.ts'
 import { registerDataUser } from '../src/home-exclusion.ts'
 import { addDevRoot } from '../src/plugin-dev.ts'
 
@@ -23,7 +24,7 @@ import { addDevRoot } from '../src/plugin-dev.ts'
 const ENDED_PID = 4_194_305
 
 /** Every watch opened, and whether it was closed. */
-const watched = vi.hoisted(() => ({ calls: [] as { readonly path: string, readonly watcher: FSWatcher, readonly listener: WatchListener<string>, closed: boolean }[] }))
+const watched = vi.hoisted(() => ({ calls: [] as { readonly path: string, readonly watcher: FSWatcher, readonly listener: WatchListener<string>, closed: boolean }[], fail: undefined as ((path: string) => Error | undefined) | undefined }))
 
 /** What the wrapped `loadUnreviewed` and `unreviewedFolders` do besides calling the real ones. */
 const hooks = vi.hoisted(() => ({
@@ -41,6 +42,8 @@ vi.mock('node:fs', async (importOriginal) => {
   return {
     ...fs,
     watch: (path: string, options: { readonly recursive: boolean, readonly persistent: boolean }, listener: WatchListener<string>) => {
+      const failure = watched.fail?.(path)
+      if (failure !== undefined) throw failure
       const watcher = fs.watch(path, options, listener)
       const call = { path, watcher, listener, closed: false }
       const close = watcher.close.bind(watcher)
@@ -131,6 +134,7 @@ beforeEach(async () => {
   open = []
   sessions = []
   watched.calls = []
+  watched.fail = undefined
   hooks.loads = []
   hooks.settled = 0
   hooks.beforeLoad = undefined
@@ -613,6 +617,52 @@ describe('what one live load reports', () => {
       ])
     }, WAIT)
     expect(messages('info')).toEqual([])
+  })
+})
+
+describe('this computer\'s limit of watched folders (#293)', () => {
+  /**
+   * The error `fs.watch` throws when the limit is used up.
+   * @param path - the folder.
+   * @returns the error.
+   */
+  function limitError(path: string): Error {
+    return Object.assign(new Error(`ENOSPC: System limit for number of file watchers reached, watch '${path}'`), { code: 'ENOSPC', syscall: 'watch', path, errno: -28 })
+  }
+
+  it('starts without the setting and package.json watches, naming in one warning what it does not notice', () => {
+    watched.fail = path => limitError(path)
+    const watcher = watching(host().reload)
+    expect(watcher).toBeDefined()
+    const warnings = messages('warn').filter(message => message.includes('WATCH_LIMIT'))
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]).toContain('this computer\'s limit of watched folders is used up')
+    expect(warnings[0]).toContain(notFollowedText(true, true))
+    expect(warnings[0]).toContain('close other programs that watch many folders')
+  })
+
+  it('gives the remedies once, and a short line for each folder whose watch the limit then refuses', async () => {
+    watched.fail = path => limitError(path)
+    watching(host().reload)
+    await vi.waitFor(() => { expect(messages('warn')).toContain(`Delorun cannot watch ${source} to reload plug live: ${WATCH_LIMIT_AGAIN}`) }, WAIT)
+    expect(messages('warn').filter(message => message.includes('close other programs that watch many folders'))).toHaveLength(1)
+  })
+
+  it('names only what the missing watch leaves unnoticed when one of the two opens', () => {
+    watched.fail = path => path === profileDir ? limitError(path) : undefined
+    watching(host().reload)
+    expect(messages('warn').find(message => message.includes('WATCH_LIMIT'))).toContain(notFollowedText(false, true))
+  })
+
+  it('still stops the start for any other error a watch raises', () => {
+    watched.fail = path => Object.assign(new Error(`EACCES: permission denied, watch '${path}'`), { code: 'EACCES', syscall: 'watch', path })
+    expect(() => watchUnreviewed({ home, profile: PROFILE, profileDir, reload: host().reload, logger, debounceMs: DEBOUNCE_MS })).toThrow('EACCES')
+  })
+
+  it('says what each case leaves unnoticed, and that turning protection on still takes effect at once', () => {
+    expect(notFollowedText(true, true)).toBe('Delorun does not notice protection turned off, or a plugin linked or removed, while it runs until the next start; turning protection on still takes effect at once.')
+    expect(notFollowedText(true, false)).toContain('turning protection on still takes effect at once')
+    expect(notFollowedText(false, true)).not.toContain('protection turned off')
   })
 })
 

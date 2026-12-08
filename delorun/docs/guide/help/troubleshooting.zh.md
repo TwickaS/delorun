@@ -117,6 +117,7 @@ What you can do:
 - **`Delorun started no new turn: its start check did not finish`。**Delorun 在启动时对其发布版本的检查尚未完成。`delorun status` 和 `delorun logs` 会显示启动正在做什么；请用 `delorun start` 启动 Delorun，然后再次发送消息。
 - **`delorun start: Delorun did not start. Delorun stopped with exit code 1 before it was running.`**后台进程在启动时停止了。最常见的原因是 studio 端口被占用；见 [studio 端口被占用](#the-studio-port-is-busy)。
 - **`delorun start: Delorun did not start. Delorun was not running after … seconds.`**后台进程仍在启动或卡住了。运行 `delorun logs` 查看原因，然后运行 `delorun doctor`。
+- **`WATCH_LIMIT: this computer's limit of watched folders is used up`。**编辑器、打包工具等其他程序占用了一个用户可监视的大部分文件夹。在 Linux 上，该上限是设置 `fs.inotify.max_user_watches`，消息会给出它的值。`delorun start` 仍会启动，`delorun logs` 会显示它在下次启动之前不会注意到的内容：关闭保护、链接或移除插件、打开或关闭工作会话，或插件文件夹中的保存。开启保护仍会立即生效。对于带有 `build` 脚本的插件，`delorun plugin dev` 则会停止，因为它的重新构建需要该监视。要解决此问题，请关闭监视大量文件夹的程序，或提高该上限（这需要 root）：`sudo sysctl fs.inotify.max_user_watches=524288`，并运行 `echo fs.inotify.max_user_watches=524288 | sudo tee /etc/sysctl.d/90-delorun-watches.conf` 使其在重启后仍然有效。然后用 `delorun stop` 和 `delorun start` 重启 Delorun。
 
 <a id="the-studio-port-is-busy"></a>
 

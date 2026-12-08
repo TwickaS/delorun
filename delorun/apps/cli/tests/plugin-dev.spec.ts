@@ -5,7 +5,7 @@
  * unless the profile links it already; a package of the same name from elsewhere, one without a bundle and one in a
  * shipped scope are refused. A package with a build script is built at the start and after each change under `src/`.
  */
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,6 +15,8 @@ import { CliError, EXIT } from '../src/exit.ts'
 import { addDevRoot, HMR_ROW, isSourceChange, linkState, removeDevRoot, runPluginDev, type DevDependencies } from '../src/plugin-dev.ts'
 import { devBuildsSource, PLUGIN_DEV_COMMAND } from '../src/changes/plugin-dev-patch.ts'
 import { registerDataUser } from '../src/home-exclusion.ts'
+import { CLI_DESCRIBERS } from '../src/refusals.ts'
+import { describeFailure } from '@delorun/home'
 
 /** A process id no process has: above the largest Linux allows (`PID_MAX_LIMIT`), as a plugin dev that has ended. */
 const ENDED_PID = 4_194_305
@@ -256,6 +258,30 @@ describe('delorun plugin dev', () => {
     await vi.waitFor(() => { expect(profilePatch()).toEqual([{ id: HMR_ROW, config: { root: [folder] } }]) }, WAIT)
     run.stop()
     expect(await result).toBe(EXIT.ok)
+  })
+
+  it('refuses with the watch limit\'s words when the build watch cannot open, and takes the HMR patch out again (#293)', async () => {
+    const run = fakes()
+    const limit = Object.assign(new Error(`ENOSPC: System limit for number of file watchers reached, watch '${folder}'`), { code: 'ENOSPC', syscall: 'watch', path: folder })
+    const dependencies: DevDependencies = { ...run.dependencies, watch: () => { throw limit } }
+    await expect(runPluginDev([folder], context, dependencies)).rejects.toBe(limit)
+    expect(profilePatch()).toEqual([])
+    expect(out.join('')).not.toContain('loads from')
+    const refusal = describeFailure(limit, CLI_DESCRIBERS, {})
+    expect(refusal.reason).toMatch(/^WATCH_LIMIT: this computer's limit of watched folders is used up/u)
+    expect(refusal.remedies.join(' ')).toContain('close other programs that watch many folders')
+  })
+
+  it('keeps the watch limit as the refusal when taking the HMR patch out fails too', async () => {
+    const run = fakes()
+    const limit = Object.assign(new Error('ENOSPC: System limit for number of file watchers reached'), { code: 'ENOSPC', syscall: 'watch', path: folder })
+    // The profile folder turns read-only once the patch is in, so taking it out fails.
+    const dependencies: DevDependencies = { ...run.dependencies, watch: () => { chmodSync(profileDir, 0o500); throw limit } }
+    try {
+      await expect(runPluginDev([folder], context, dependencies)).rejects.toBe(limit)
+    } finally {
+      chmodSync(profileDir, 0o700)
+    }
   })
 
   it('fails without changing the profile patch when linking fails', async () => {

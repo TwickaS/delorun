@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { UpdatePendingError } from '@delorun/bundle-local/update-gate'
 import { describeFailure, homeLayoutDescriber, type Refusal } from '@delorun/home'
-import { fileSystemDescriber, installDescriber, installRemedies } from '@delorun/install'
+import { fileSystemDescriber, installDescriber, installRemedies, watchLimitDescriber } from '@delorun/install'
 import { ProfileSafetyError, type ProfileSafetyRemedy } from '@delorun/profile-safety'
 import { ReachError } from '@delorun/reach'
 import { LogVerificationError } from '@delorun/release-formats/log/bundle'
@@ -295,8 +295,8 @@ describe('the gate\'s enumeration of exported error classes', () => {
 
 describe('the error classes the fork exports', () => {
   const classes = forkErrorClasses()
-  // The file system's describer reads Node's own `Error` by its code; it is no class of the fork's.
-  const described = new Set(CLI_DESCRIBERS.filter(describer => describer !== fileSystemDescriber).map(describer => describer.type.name))
+  // The file system's and the watch limit's describers read Node's own `Error` by its code; it is no class of the fork's.
+  const described = new Set(CLI_DESCRIBERS.filter(describer => describer !== fileSystemDescriber && describer !== watchLimitDescriber).map(describer => describer.type.name))
 
   it('finds the fork\'s error classes, each under one name', () => {
     expect(classes.length).toBeGreaterThan(40)
@@ -317,11 +317,11 @@ describe('the error classes the fork exports', () => {
   })
 
   it('include every describer the npm launcher composes, so both programs print the same refusal', () => {
-    for (const describer of [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber]) expect(CLI_DESCRIBERS).toContain(describer)
+    for (const describer of [homeLayoutDescriber, installDescriber, runtimeStoreDescriber, ...RELEASE_VERIFY_DESCRIBERS, fileSystemDescriber, watchLimitDescriber]) expect(CLI_DESCRIBERS).toContain(describer)
   })
 
-  it('end with the file system\'s describer, so a typed error is never read by its code', () => {
-    expect(CLI_DESCRIBERS.at(-1)).toBe(fileSystemDescriber)
+  it('end with the file system\'s and the watch limit\'s describers, so a typed error is never read by its code', () => {
+    expect(CLI_DESCRIBERS.slice(-2)).toEqual([fileSystemDescriber, watchLimitDescriber])
   })
 })
 

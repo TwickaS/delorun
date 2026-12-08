@@ -16,7 +16,7 @@ import { StartCheckPendingError, UpdatePendingError } from '@delorun/bundle-loca
 import { DELORUN_HOME_DIR_NAME, DELORUN_HOME_ENV } from '@delorun/contract-home-layout'
 import { codedReason, describeFailure, homeLayoutDescriber, profileOption, refusalDescriber, renderRefusal, type Refusal, type RefusalContext, type RefusalDescriber, type TextRedactor } from '@delorun/home'
 import { HomeProcessError, homeProcessDescriber, HostNotStoppedError, hostStopFailure, openedHomeLog } from '@delorun/home-process'
-import { fileSystemDescriber, installDescriber } from '@delorun/install'
+import { fileSystemDescriber, installDescriber, watchLimitDescriber } from '@delorun/install'
 import { logsDescriber, Redactor } from '@delorun/logs'
 import { ProfileSafetyError, type ProfileSafetyRemedy } from '@delorun/profile-safety'
 import { ReachError } from '@delorun/reach'
@@ -161,6 +161,7 @@ export const CLI_DESCRIBERS: readonly RefusalDescriber[] = [
   refusalDescriber(LogVerificationError, error => ({ lead: 'Delorun refused the release: its release-log bundle did not verify.', reason: codedReason(error.failure, error.message), remedies: ['See every check: delorun verify'] })),
   refusalDescriber(TileError, error => ({ lead: 'The release log served a tile that does not hold together.', reason: error.message, remedies: ['Report this if it repeats.'] })),
   fileSystemDescriber,
+  watchLimitDescriber,
 ]
 
 /**

@@ -313,6 +313,20 @@ export async function runPluginDev(args: readonly string[], context: CommandCont
     } catch (error) {
       throw new CliError(EXIT.failed, `delorun plugin dev: ${printable(error instanceof Error ? error.message : String(error))}`)
     }
+    // A package with a build script opens Delorun's own watch here, before anything says it runs. When it cannot open, as
+    // when this computer's limit of watched folders is used up (#293), the dev root comes out of the profile again and
+    // the error is the command's refusal. A package without one opens no watch here, so nothing here refuses for it.
+    let stopWatching: () => Promise<void>
+    try {
+      stopWatching = builds ? rebuildOnChange(folder, name, context, dependencies) : () => Promise.resolve()
+    } catch (error) {
+      try {
+        await changeProfilePatch(profileDir, (text, path) => removeDevRoot(text, folder, path))
+      } catch (_cleanup) {
+        // The refusal stays the watch's: the next plugin dev reuses an entry left behind, and Ctrl+C there removes it.
+      }
+      throw error
+    }
     const pid = await dependencies.running(home.path, profile)
     context.stdout([
       `${name} loads from ${folder} in the profile ${profile}.`,
@@ -322,7 +336,6 @@ export async function runPluginDev(args: readonly string[], context: CommandCont
       `Press Ctrl+C to stop; ${name} stays installed, and delorun plugin remove ${name} uninstalls it.`,
       '',
     ].map(line => printable(line)).join('\n'))
-    const stopWatching = builds ? rebuildOnChange(folder, name, context, dependencies) : () => Promise.resolve()
     await dependencies.stopped()
     await stopWatching()
     await changeProfilePatch(profileDir, (text, path) => removeDevRoot(text, folder, path))

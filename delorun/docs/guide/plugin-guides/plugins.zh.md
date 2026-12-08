@@ -87,7 +87,7 @@ delorun plugin dev ./my-plugin
 `delorun plugin dev <folder>` 把该文件夹链接到你的 profile，或重用它之前建立的链接，然后让 Delorun 一直加载该文件夹的当前代码，直到你按 Ctrl+C：
 
 - 当该文件夹下的某个文件发生变化时，正在运行的 Delorun 会替换插件的代码而无需重启。当插件的 `lib/client.js` 变化时，studio 会替换插件的浏览器部分，并保留你的 chat 和工作区；插件自己的屏幕状态则重新开始。
-- 带有 `build` 脚本的包会在开始时构建一次，并在 `src/` 下每次变化之后再次构建。构建失败时会保留最后一次成功的构建，错误显示在你的终端上。
+- 带有 `build` 脚本的包会在开始时构建一次，并在 `src/` 下每次变化之后再次构建。构建失败时会保留最后一次成功的构建，错误显示在你的终端上。如果你的计算机可监视的文件夹数量上限已用完，`plugin dev` 会以 `WATCH_LIMIT` 停止，并说明如何提高该上限（见[故障排除](../help/troubleshooting.zh.md#starting-and-stopping)）。
 - 对插件的 `cordis.patch.yml` 或 `package.json` 的更改会在下次启动时加载：先 `delorun stop`，再 `delorun start`。
 - Delorun 不必先运行：随时启动它，它就会加载该插件。
 - 变更保护关闭时（默认），在它运行期间，该文件夹中的每次编辑都会实时加载，无论是你还是 agent 做的。在带有 `build` 脚本的包中，`src/` 下的编辑会在构建完成后，连同构建写出的内容一起加载；当构建失败或没有在 `src/` 之外写入任何内容时，则在 10 秒后加载。保护开启时，编辑和其他任何编辑一样在 Changes 中等待你的审阅，只有在你应用之后才会加载；请先运行 `delorun changes work my-plugin`，才能实时加载你自己的编辑（见[开发插件](../customising/changing-your-harness.zh.md#working-on-a-plugin)）。
