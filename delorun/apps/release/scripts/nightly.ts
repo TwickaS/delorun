@@ -18,7 +18,9 @@
  * tracked files must be unmodified), runs `pnpm install --frozen-lockfile` when the clone was not installed from the
  * commit's lockfile (this account holds no key, so the install's scripts may run), builds and stamps the closure as the cut does (`buildNightlyClosure`), and runs
  * `local-smoke.ts` on it: throwaway keys, a stand-in log on loopback and a scratch channel, with the latest nightly's
- * closure from the last hand-off when it holds that one. Only then does it replace the hand-off folder whole:
+ * closure from the last hand-off when it holds that one. Then it runs shake's nightly set on the closure's linux-x64 build
+ * (`delorun/apps/shake`), when the closure carries one, and a failing scenario stops the hand-off as a failing smoke does,
+ * named with its step. Only then does it replace the hand-off folder whole:
  * `handoff.json`, `notes.txt`, `closure-<version>/` and its stamp. It takes no log setting, contacts no release log and
  * writes nothing to the channel. `--dry-run` stops before the checkout and prints the version, the commit and the
  * notes, or that nothing is new; it writes nothing, not even the lock.
@@ -817,6 +819,11 @@ export function workRefusal(work: string, uid: number): string | undefined {
 export interface JobDeps {
   /** The job's clone of the repository: the tools run from it and `git` runs in it. */
   readonly repository: string
+  /**
+   * Where shake keeps the releases it derives from a closure given with `--closure`: `.cache/delorun-shake/closures`
+   * under the clone. Absent counts as that folder.
+   */
+  readonly shakeReleases?: string
   /** Runs `git` in the clone; nothing is logged. */
   readonly git: (args: readonly string[]) => Promise<RunResult>
   /** Runs a command in the clone, its output appended to the log file. */
@@ -1065,7 +1072,7 @@ async function buildLocked(request: BuildRequest, deps: JobDeps, refuse: Refuse)
   if (request.dryRun) {
     say('nightly build: the notes:')
     for (const line of notes.trimEnd().split('\n')) say(`  ${line}`)
-    say(`nightly build: a run would check out ${commit}, build and stamp the closure, run the installed smoke on it with throwaway keys and a stand-in log, and write the hand-off to ${request.handoff}; a dry run builds, signs and logs nothing`)
+    say(`nightly build: a run would check out ${commit}, build and stamp the closure, run the installed smoke on it with throwaway keys and a stand-in log, ${request.platforms.includes(SHAKE_PLATFORM) ? 'run shake\'s nightly set on its linux-x64 build' : `skip shake, which needs a ${SHAKE_PLATFORM} build`}, and write the hand-off to ${request.handoff}; a dry run builds, signs and logs nothing`)
     return 0
   }
   const partial = `${request.handoff}.partial`
@@ -1122,6 +1129,22 @@ async function buildLocked(request: BuildRequest, deps: JobDeps, refuse: Refuse)
     rmSync(partial, { recursive: true, force: true })
     return refuse(`the installed smoke of ${version} failed, so nothing is handed off`, `read ${smokeLog} and ${logFile}`)
   }
+  if (request.platforms.includes(SHAKE_PLATFORM)) {
+    const shakeReport = join(request.work, `shake-${version}.json`)
+    const shakeLog = join(request.work, `shake-${version}.log`)
+    rmSync(shakeReport, { force: true })
+    say(`nightly build: shake's nightly set on ${version}`)
+    removeDerivedShakeReleases(shakeReleasesOf(deps))
+    const shaken = await deps.run(tsx, [SHAKE_COMMAND, '--set', 'nightly', '--closure', builtClosureDirectory(into), '--report', shakeReport], shakeLog)
+    removeDerivedShakeReleases(shakeReleasesOf(deps))
+    if (shaken.status !== 0) {
+      rmSync(partial, { recursive: true, force: true })
+      for (const line of failedScenarios(shakeReport)) say(`nightly build: shake: ${line}`)
+      return refuse(`shake's nightly set failed on ${version}, so nothing is handed off`, `read ${shakeReport} and ${shakeLog}`)
+    }
+  } else {
+    say(`nightly build: shake skipped: it installs the ${SHAKE_PLATFORM} build, and this closure carries ${request.platforms.join(', ')}`)
+  }
   try {
     writeFileSync(join(partial, NOTES_FILE), notes, { mode: 0o644 })
     writeFileSync(join(partial, HANDOFF_FILE), handoffText({ kind: 'release', version, commit, previous: latest ?? null, platforms: request.platforms }), { mode: 0o644 })
@@ -1131,6 +1154,88 @@ async function buildLocked(request: BuildRequest, deps: JobDeps, refuse: Refuse)
   }
   say(`nightly build: handed off ${version} at ${commit} in ${request.handoff}; the publish phase signs it`)
   return 0
+}
+
+/** The shake command the build phase runs on the closure, from the clone's root. */
+const SHAKE_COMMAND = 'delorun/apps/shake/src/run.ts'
+
+/** The platform whose build shake installs. */
+const SHAKE_PLATFORM: RuntimePlatform = 'linux-x64'
+
+/**
+ * Where shake keeps the release it derives from a closure given with `--closure`, under the clone: one directory per
+ * closure, `from-<the file list's hash>`, which no later nightly reuses, since each builds a new closure.
+ */
+const SHAKE_DERIVED_RELEASES = ['.cache', 'delorun-shake', 'closures'] as const
+
+/**
+ * The folder of shake's derived releases a phase cleans.
+ * @param deps - the phase's facts.
+ * @returns the folder.
+ */
+function shakeReleasesOf(deps: Pick<JobDeps, 'repository' | 'shakeReleases'>): string {
+  return deps.shakeReleases ?? join(deps.repository, ...SHAKE_DERIVED_RELEASES)
+}
+
+/** The longest failure text the build prints for one scenario; shake's report holds the whole of it. */
+const SHAKE_MESSAGE_LIMIT = 300
+
+/**
+ * Remove the releases shake derived from earlier closures given with `--closure`, so the unattended clone does not
+ * grow by one release each night. The base closures shake builds for a commit of its own are left alone.
+ * @param directory - the folder of shake's derived releases.
+ */
+function removeDerivedShakeReleases(directory: string): void {
+  if (!existsSync(directory)) return
+  for (const name of readdirSync(directory)) if (name.startsWith('from-')) rmSync(join(directory, name), { recursive: true, force: true })
+}
+
+/**
+ * A report's text as one short printable line.
+ * @param text - text shake's report holds.
+ * @returns its first line, with control characters replaced and cut to {@link SHAKE_MESSAGE_LIMIT}.
+ */
+function shortText(text: string): string {
+  const line = plain(text.split('\n')[0] ?? '')
+  return line.length > SHAKE_MESSAGE_LIMIT ? `${line.slice(0, SHAKE_MESSAGE_LIMIT)}…` : line
+}
+
+/**
+ * The parts of shake's report the build phase names: how the run ended, the harness step that stopped it, and each
+ * scenario's id with, when it failed, its step and message.
+ */
+const ShakeReportSchema = z.object({
+  status: z.string().optional(),
+  error: z.object({ step: z.string(), message: z.string() }).optional(),
+  scenarios: z.array(z.object({
+    id: z.string(),
+    outcome: z.string(),
+    failure: z.object({ step: z.string(), message: z.string() }).optional(),
+  })),
+})
+
+/**
+ * What stopped a shake run, for the build's lines: the harness step when shake itself failed or was interrupted, and
+ * each failing scenario with the step it failed in.
+ * @param path - the report shake wrote.
+ * @returns one line per failure, or one line saying the report could not be read.
+ */
+export function failedScenarios(path: string): string[] {
+  let report: z.infer<typeof ShakeReportSchema>
+  try {
+    report = ShakeReportSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
+  } catch (error) {
+    return [`no report to read at ${path} (${shortText(message(error))})`]
+  }
+  const lines: string[] = []
+  if (report.error !== undefined) lines.push(`the harness stopped at step "${shortText(report.error.step)}": ${shortText(report.error.message)}`)
+  else if (report.status === 'interrupted') lines.push('the run was interrupted')
+  for (const scenario of report.scenarios.filter(each => each.outcome !== 'passed')) {
+    lines.push(scenario.failure === undefined
+      ? `${shortText(scenario.id)} failed`
+      : `${shortText(scenario.id)} failed at step "${shortText(scenario.failure.step)}": ${shortText(scenario.failure.message)}`)
+  }
+  return lines.length === 0 ? ['no scenario failed and the report names no harness error; read the log'] : lines
 }
 
 /**

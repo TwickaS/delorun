@@ -350,6 +350,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/demo-home.ts --home /tmp/delorun-fr
 | `tests:moved-clock` | 单元与客户端组件规范在进程内运行三次，`Date` 分别取真实时间、向前拨 2 天和 400 天（[`vitest.moved-clock.config.ts`](../../vitest.moved-clock.config.ts)、[`checks/moved-clock.ts`](src/checks/moved-clock.ts)）；对于今天通过而在拨动日期后失败的每个测试，它都会失败，这类测试固定了一个日期，却让代码读取时钟。它不拨动文件系统所记录的时间；对这种情形，它会先对每个含有今天及以后日期、且写文件时未设置其时间（`utimes`）的规范打印一条警告，而不是失败。它不含集成项目（其子进程读取系统时钟），也不含 `MOVED_CLOCK_EXCLUDED` 连同理由列出的规范（OpenSSL 对照系统时钟检查的 TLS 证书；规范所写文件的时间与 `Date.now()` 比较） | 每个 worker 0.8 GiB，最多 8 个 worker | 无：`--only tests:moved-clock`，在发布前以及添加了带日期 fixture 的变更之后 |
 | `tests:docker` | `delorun/apps/*/tests` 与 `delorun/packages/*/tests` 下的每个 `*.docker.spec.ts` 规范，一次一个文件，针对当前上下文的 Docker 引擎（[`vitest.docker.config.ts`](../../vitest.docker.config.ts)）；只在含有 Docker 规范的树中提供，在变更所触及的包上，带 `DELORUN_DOCKER_SPECS=1` 运行；在没有引擎应答 `docker info` 时被拒绝 | 1.25 GiB，2 个 CPU | `changed`（仅合并层级）、`full` |
 | `journey` | 由该树的产物构建的发布，通过打包的启动器在只能访问规范服务器的干净容器中安装，并从第一次 `npx` 起依次走过 setup、一次 chat、自定义、更新、回滚、`verify`、回收站、导出和导入（[`delorun/apps/release/tests/journey`](../release/README.zh.md#the-journey)）；只在含有其规范的树中提供，由对 Delorun 代码或上游运行时代码的变更选中，运行时会等待 `build:artifacts` 和 `build:delorun`，并带 `DELORUN_JOURNEY=1` 运行；在没有引擎应答 `docker info` 时被拒绝 | 8.25 GiB，4 个 CPU，独占，1800 秒 | `changed`（仅合并层级）、`full` |
+| `shake` | shake 的 `pr` 场景（[`delorun/apps/shake`](../shake/README.zh.md)）：由该树的产物构建的 `linux-x64` 发行包，签入本地渠道，用启动器安装到一次性 home 中，并在只有回环网络的网络命名空间里配合替身模型走完每个场景；按 journey 的规则选中，即对 Delorun 代码或上游运行时代码的变更，运行时会等待 `build:artifacts` 和 `build:delorun`，在 `linux-x64` 以外的主机上，或在该用户无法创建用户和网络命名空间（`unshare --user --map-root-user --net`）的地方被拒绝 | 2.5 GiB，4 个 CPU，独占，1200 秒（在冷构建发行包时实测为 2.0 GiB 和 6 分 54 秒；其余是留给场景的余量） | `changed`（仅合并层级）、`full` |
 | `tests:snapshots` | 上游的免密钥录制会话重放（`pnpm run test:snapshot`） | 每个 worker 1 GiB，5 个 CPU，独占 | `changed`（仅合并层级）、`full` |
 | `tests:upstream-changed` | 每个变更的上游包的规范，以及在 150 个规范文件之内，或在该包持有 `security` 台账条目时，它的直接依赖方的规范（[上游的 `vitest.config.ts`](../../../vitest.config.ts)） | 每个 worker 1.7 GiB，最多 8 个 worker | `changed` |
 | `tests:web-changed` | 所触及的、在 `apps/web/tests` 下的 Chromium e2e 规范，在官方客户端构建上运行，最多 12 个规范，超过此数则在合并层级中取有界的选择（[`checks/web.ts`](src/checks/web.ts)） | 5.5 GiB，8 个 CPU，独占，1200 秒 | `changed`（仅合并层级） |
@@ -372,6 +373,7 @@ node_modules/.bin/tsx delorun/apps/tools/src/demo-home.ts --home /tmp/delorun-fr
 | `tests:closure` | 构建并启动的运行时发行包 |
 | `tests:docker` | 针对 Docker 引擎的规范 |
 | `journey` | 一次发布构建及其在容器中的安装，约 15 分钟 |
+| `shake` | 一次发行包构建，以及针对已安装的一次性 home 的 `pr` 场景 |
 
 Docker lane 和 journey 在没有 Docker 时绝不会通过。在规划时，运行器询问引擎（`docker info`，30 秒）；没有引擎应答时，该 lane 会被拒绝，并给出原因以及如何启动引擎（Docker Desktop 或引擎），在合并层级中这一拒绝使运行失败，因为只有合并层级的通过才让提交到达主干，而该 lane 没有运行。一次探测同时决定两者。对于任何超出这次运行内存上限的检查同样如此；按 worker 计预算、在命令行上接收 worker 数的测试运行器会先把 worker 数减到上限容得下的数量。因为没有东西可运行而被拒绝（例如没有规范映射到变更时的 web lane）不使任何内容失败。该 lane 设置 `DELORUN_DOCKER_SPECS=1`：镜像构建规范只在设置它时运行，而监督器规范在本来会因缺少引擎或其 fixture 镜像的仓库摘要而跳过的地方失败，并指出人必须做什么（引擎需要 containerd 镜像存储）。不设置该变量而手动运行时，这些规范会跳过。在不提供 S2 传输的引擎上，工作区容器规范被跳过，而 lane 仍然通过，所以该 lane 在这样的引擎上不证明容器工作区。
 

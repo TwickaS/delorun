@@ -9,12 +9,14 @@
     "./harness/*": "./src/harness/*.ts",
     "./fixtures/*": "./src/fixtures/*.ts",
     "./standins/*": "./src/standins/*.ts",
+    "./person/*": "./src/person/*.ts",
     "./studio-client": "./src/studio-client.ts"
   },
   "dependencies": {
     "@delorun/contract-update-report": "workspace:*",
     "@delorun/release": "workspace:*",
-    "@delorun/update": "workspace:*"
+    "@delorun/update": "workspace:*",
+    "playwright": "^1.49.0"
   },
   "delorun": {
     "state": "shipped"

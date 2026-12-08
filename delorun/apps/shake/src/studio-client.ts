@@ -10,8 +10,14 @@
  */
 import { randomUUID } from 'node:crypto'
 
-/** How long the opening snapshot of a followed chat may take. */
-const FOLLOW_TIMEOUT_MS = 60_000
+/** How long the client waits on the studio: a unary call's answer, and a followed chat's opening snapshot. */
+export interface StudioDeadlines {
+  readonly callMs: number
+  readonly followMs: number
+}
+
+/** The deadlines a client has unless it is given others: a minute each. */
+export const DEFAULT_DEADLINES: StudioDeadlines = { callMs: 60_000, followMs: 60_000 }
 
 /** A JSON object. */
 type JsonRecord = Readonly<Record<string, unknown>>
@@ -38,14 +44,16 @@ export function authCookie(setCookies: readonly string[]): string {
 }
 
 /**
- * The body of one unary RPC: the `client-request` envelope with the method's one `request` argument.
+ * The body of one unary RPC: the `client-request` envelope with the method's one argument, keyed by the parameter's
+ * name in the method's declaration, which the gateway checks.
  * @param method - the endpoint, such as `session/create`.
- * @param request - the method's request.
+ * @param request - the method's request, or `undefined` for a method that takes no parameter.
  * @param rpcId - the call's id.
+ * @param argument - the parameter's name: `request` for most methods, `_request` for `session/list`.
  * @returns the body.
  */
-export function rpcBody(method: string, request: JsonRecord, rpcId: string): JsonRecord {
-  return { type: 'client-request', rpcId, method, payload: { args: { request } } }
+export function rpcBody(method: string, request: JsonRecord | undefined, rpcId: string, argument = 'request'): JsonRecord {
+  return { type: 'client-request', rpcId, method, payload: { args: request === undefined ? {} : { [argument]: request } } }
 }
 
 /**
@@ -206,10 +214,11 @@ export interface StudioClient {
   /**
    * Call one unary endpoint.
    * @param method - the endpoint.
-   * @param request - its request.
+   * @param request - its request, or `undefined` for a method that takes no parameter.
+   * @param argument - the request parameter's name in the method's declaration, `request` when left out.
    * @returns the result's value.
    */
-  call(method: string, request: JsonRecord): Promise<unknown>
+  call(method: string, request: JsonRecord | undefined, argument?: string): Promise<unknown>
   /**
    * Follow a chat; each frame goes to the current recorder.
    * @param sessionId - the chat.
@@ -231,9 +240,10 @@ export interface StudioClient {
 /**
  * Sign in to a studio with its start link and open the mux.
  * @param link - the start link the Host printed.
+ * @param deadlines - how long a call and a follow may wait; a missed deadline throws.
  * @returns the client.
  */
-export async function openStudio(link: string): Promise<StudioClient> {
+export async function openStudio(link: string, deadlines: StudioDeadlines = DEFAULT_DEADLINES): Promise<StudioClient> {
   const origin = new URL(link).origin
   const opened = await fetch(link, { redirect: 'manual' })
   await opened.body?.cancel()
@@ -262,11 +272,16 @@ export async function openStudio(link: string): Promise<StudioClient> {
     }
   })
   socket.addEventListener('close', () => { fail('the studio closed the mux WebSocket') })
-  const call = async (method: string, request: JsonRecord): Promise<unknown> => {
+  const call = async (method: string, request: JsonRecord | undefined, argument?: string): Promise<unknown> => {
     const rpcId = randomUUID()
-    const response = await fetch(`${origin}/api/${method}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(rpcBody(method, request, rpcId)) })
-    if (!response.ok) throw new Error(`${method} answered HTTP ${String(response.status)}: ${await response.text()}`)
-    return rpcValue(method, rpcId, await response.json())
+    try {
+      const response = await fetch(`${origin}/api/${method}`, { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(rpcBody(method, request, rpcId, argument)), signal: AbortSignal.timeout(deadlines.callMs) })
+      if (!response.ok) throw new Error(`${method} answered HTTP ${String(response.status)}: ${await response.text()}`)
+      return rpcValue(method, rpcId, await response.json())
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'TimeoutError') throw new Error(`${method} did not answer within ${String(deadlines.callMs / 1000)} seconds`, { cause: error })
+      throw error
+    }
   }
   return {
     call,
@@ -274,7 +289,7 @@ export async function openStudio(link: string): Promise<StudioClient> {
       const streamId = randomUUID()
       const opened = new Promise<void>((resolve, reject) => { ready.set(streamId, { resolve, reject }) })
       socket.send(openFrame(streamId, 'session/follow', { address: { kind: 'session', sessionId }, activate: true, assistantStream: true }))
-      await within(opened, FOLLOW_TIMEOUT_MS, 'the chat\'s opening snapshot')
+      await within(opened, deadlines.followMs, 'the chat\'s opening snapshot')
     },
     async turn(sessionId, text, timeoutMs) {
       recorder = new TurnRecorder()

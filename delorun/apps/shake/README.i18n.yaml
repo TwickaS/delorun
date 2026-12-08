@@ -3,8 +3,17 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/shake/README.md
 /delorun-shake-test:
-  en: f5345c2fa9b24a55
-  zh: ee75ef810eb110ba
+  en: 115e31d7ccd27e21
+  zh: f7f319f4e51ec0c3
+/delorun-shake-test/running-it:
+  en: 8a2357f85736f61b
+  zh: ebb871b369a8661e
+/delorun-shake-test/scenarios:
+  en: 1198bde855ab02c5
+  zh: 1c131ca4e06bf3a1
 /delorun-shake-test/modules:
-  en: 74b8fe7ec59ab364
-  zh: 7566ebf1ddd895f9
+  en: 9e8fa26fe075e531
+  zh: 6dded3467b8468e6
+/delorun-shake-test/vendored-packages:
+  en: 9dbac9c68a937990
+  zh: 2a775336759f6f87

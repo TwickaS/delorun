@@ -110,6 +110,11 @@ const OUTSIDE_DELORUN: Readonly<Record<string, string>> = {
   BenchmarkUsageError: BENCHMARKS,
   IsolationRefusal: SHAKE,
   RealHomeRefusal: SHAKE,
+  ShakeUsageError: SHAKE,
+  Interrupted: SHAKE,
+  HarnessStepError: SHAKE,
+  ScenarioInterrupted: SHAKE,
+  PromptCountError: SHAKE,
 }
 
 /**

@@ -9,7 +9,7 @@ import { checkTurn, PROJECT_DIRECTORY, READ_FILE, stockAnswers, stockPatch, stoc
  * @returns the exchange.
  */
 function exchange(fields: Partial<StubExchange>): StubExchange {
-  return { turn: true, arrivedAt: 0, firstTextAt: undefined, endedAt: undefined, reply: { kind: 'text', chunks: ['x'] }, toolResults: [], ...fields }
+  return { turn: true, arrivedAt: 0, firstTextAt: undefined, endedAt: undefined, reply: { kind: 'text', chunks: ['x'] }, toolResults: [], details: { tools: [], results: [] }, ...fields }
 }
 
 /** A turn with two read calls that ran as scripted. */

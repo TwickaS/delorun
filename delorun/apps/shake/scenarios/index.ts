@@ -1,0 +1,19 @@
+/**
+ * Every shake scenario, in the order a run takes them. Adding a scenario is a module in this folder and a line here.
+ *
+ * @module @delorun/shake/scenarios
+ */
+import { checkScenarioList } from '../src/options.ts'
+import type { Scenario } from '../src/scenario.ts'
+import dshPlugin from './dsh-plugin.ts'
+import installTrust from './install-trust.ts'
+import pluginsSurvive from './plugins-survive.ts'
+import restartKeepsChats from './restart-keeps-chats.ts'
+
+/** The scenarios. */
+export const SCENARIOS: readonly Scenario[] = checkScenarioList([
+  restartKeepsChats,
+  dshPlugin,
+  installTrust,
+  pluginsSurvive,
+])

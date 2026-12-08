@@ -18,6 +18,7 @@
     "tests:web-changed": { "memoryGiB": 5.5, "exclusive": true, "seconds": 1200 },
     "tests:closure": { "memoryGiB": 4.25, "exclusive": true, "seconds": 1800 },
     "journey": { "memoryGiB": 8.25, "exclusive": true, "seconds": 1800 },
+    "shake": { "memoryGiB": 2.5, "exclusive": true, "seconds": 1200 },
     "build:artifacts": { "memoryGiB": 4.25 },
     "build:delorun": { "memoryGiB": 1.5 },
     "generate:native": { "memoryGiB": 1 },
