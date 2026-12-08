@@ -60,6 +60,18 @@ describe('where an edit to a composition file lands', () => {
     expect(editPlaces(PATCH, after)).toEqual(['the row my-plugin'])
   })
 
+  it('counts the places it does not name, so a fourth change is never hidden', () => {
+    const rows = ['alpha', 'beta', 'gamma', 'delta'].map(id => `- id: ${id}\n  config:\n    level: 1\n`).join('')
+    const after = rows.replaceAll('level: 1', 'level: 2')
+    const places = editPlaces(rows, after)
+    expect(places).toEqual(['alpha', 'beta', 'gamma', 'delta'].map(id => `the row ${id}, at config › level`))
+    const sentence = effectText({ kind: 'preset', layer: 'profile' }, places)
+    expect(sentence).toContain('the row gamma, at config › level; and 1 other place: the change loads')
+    expect(sentence).not.toContain('delta')
+    expect(effectText({ kind: 'preset', layer: 'profile' }, [...places, 'the row epsilon'])).toContain('; and 2 other places:')
+    expect(effectText({ kind: 'preset', layer: 'profile' }, places.slice(0, 3))).not.toContain('other place')
+  })
+
   it('quotes a long name from the edit only in part', () => {
     const long = 'k'.repeat(80)
     const [place] = editPlaces(PATCH, PATCH.replace('      openrouter:\n', `      ${long}:\n`))

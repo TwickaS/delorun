@@ -258,7 +258,11 @@ export function effectText(target: InstructionLayerTarget, places: readonly stri
 function presetEffectText(layer: CompositionLayer, places: readonly string[]): string {
   const [file, chats] = COMPOSITION_FILE_WORDS[layer]
   if (places.length === 0) return `A model-authored write to ${file}, which declares the plugins that load and their settings: the change loads in every future chat ${chats}.`
-  return `A model-authored write to ${file} that changes ${places.join('; ')}: the change loads in every future chat ${chats}.`
+  const named = places.slice(0, MAX_PLACES)
+  const others = places.length - named.length
+  // A dropped place may be the one that matters, so the sentence says how many it did not name.
+  const rest = others === 0 ? '' : `; and ${String(others)} other ${others === 1 ? 'place' : 'places'}`
+  return `A model-authored write to ${file} that changes ${named.join('; ')}${rest}: the change loads in every future chat ${chats}.`
 }
 
 /** Each composition layer's file, and the chats its rows load in. */
@@ -337,7 +341,7 @@ const ROW_WORDS: Readonly<Record<string, string>> = {
  * @param before - the file's text before the edit.
  * @param after - the file's text after it.
  * @returns one phrase per place, such as `the row llm-pi-ai (the model providers), at config › providers › example`,
- *   at most three; empty when nothing can be named.
+ *   every distinct one (the sentence names three and counts the rest); empty when nothing can be named.
  */
 export function editPlaces(before: string, after: string): string[] {
   const old = before.split('\n')
@@ -351,12 +355,11 @@ export function editPlaces(before: string, after: string): string[] {
     // A place inside one already named adds nothing.
     if (places.some(known => place === known || place.startsWith(`${known}, at `) || place.startsWith(`${known} › `))) continue
     places.push(place)
-    if (places.length === MAX_PLACES) break
   }
   return places
 }
 
-/** The most places a sentence names; an edit that changes more is named by its first ones. */
+/** The most places a sentence names; an edit that changes more is named by its first ones and the count of the rest. */
 const MAX_PLACES = 3
 
 /** The longest text whose lines are compared one by one; a longer one is compared as one changed range. */
