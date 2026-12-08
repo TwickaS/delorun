@@ -5,6 +5,7 @@
  */
 import { checkScenarioList } from '../src/options.ts'
 import type { Scenario } from '../src/scenario.ts'
+import chatKnowsItsDelorun from './chat-knows-its-delorun.ts'
 import dshPlugin from './dsh-plugin.ts'
 import installTrust from './install-trust.ts'
 import pluginsSurvive from './plugins-survive.ts'
@@ -14,6 +15,7 @@ import updateRollsBack from './update-rolls-back.ts'
 /** The scenarios. */
 export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   restartKeepsChats,
+  chatKnowsItsDelorun,
   dshPlugin,
   installTrust,
   pluginsSurvive,
