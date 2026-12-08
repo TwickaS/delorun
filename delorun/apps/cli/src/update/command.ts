@@ -419,7 +419,8 @@ export async function runUpdate(args: readonly string[], context: CommandContext
     context.stdout('Nothing changed.\n')
     return EXIT.ok
   }
-  const final = await ask(home.path, profile, { op: 'update.apply', args: { reportId, wait: 'drain', dataCopy: decision.dataCopy } }, context, { what: 'to apply the update', field: 'outcome', unanswered: 'Whether the update applied is unknown; delorun status shows which version runs.' })
+  // A running chat pauses at its next safe point and continues on the version that runs next (C19's `pause`, L385).
+  const final = await ask(home.path, profile, { op: 'update.apply', args: { reportId, wait: 'pause', dataCopy: decision.dataCopy } }, context, { what: 'to apply the update', field: 'outcome', unanswered: 'Whether the update applied is unknown; delorun status shows which version runs.' })
   switch (final.outcome) {
     case 'committed':
       context.stdout(`Delorun ${report.to.delorun} runs now.${decision.dataCopy ? ` The chat data from before is copied in data-copies/${report.to.delorun}.` : ''}\n`)

@@ -83,7 +83,7 @@ Delorun 从不应用你没有确认过的更新，检查也不应用任何东西
 
 1. **检查与安装。**Delorun 下载发布版本，验证它的签名、它的已签名文件列表以及它在公开发布日志中的条目，并把它安装在正在运行的发布版本旁边。无法通过验证的发布版本会被拒绝，且不会有任何改变。
 2. **快照。**Delorun 保存一个名为 `Before update to Delorun <version>` 的 profile 历史版本，其中包含你的 profile 的补丁、bundle 列表和插件版本豁免。
-3. **等待。**正在运行的 chat 完成各自的轮次；新消息会收到 “Delorun started no new turn: an update is waiting for running chats”，待 Delorun 恢复后你再次发送即可。Delorun 最多等待 30 分钟，然后以 `DRAIN_TIMEOUT` 停止更新，且不做任何更改。
+3. **等待。**每个正在运行的 chat 在下一步暂停：已开始的模型回复或工具先完成，等待你回答的工具稍后会再次询问。新的发布版本运行后，chat 在同一轮次中继续下一步；如果更新回退，它就在你原来的发布版本中继续。助手和后台任务先完成。新消息会收到 “Delorun started no new turn: an update is waiting for running chats”，待 Delorun 恢复后你再次发送即可。Delorun 最多等待 30 分钟，然后以 `DRAIN_TIMEOUT` 停止更新，不做任何更改，暂停的 chat 继续运行。从 studio 的 Settings → Updates 开始的更新仍会等待运行中的 chat 完成各自的轮次。
 4. **切换。**studio 停止，如果需要则写入 chat 数据副本，新的发布版本启动。这一步期间 studio 不可用。
 5. **健康检查。**两分钟之内，新的发布版本必须验证自己的文件、应答自己的健康请求、启动之前已启动的每个插件、保持 profile 的 bundle 列表，并且不关闭报告中没有点名的任何东西。
 

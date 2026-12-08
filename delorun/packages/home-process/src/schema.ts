@@ -23,7 +23,7 @@ const approvalRequestId = z.string().regex(/^[A-Za-z0-9_-]{22}$/)
 const mcpReview = z.strictObject({ serverName: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/), reviewId: z.string().regex(/^[0-9a-f]{32}$/) })
 /** A withdrawal of one accepted MCP server start: the acceptance id `mcp.list` showed. */
 const mcpRevoke = z.strictObject({ acceptanceId: z.string().regex(/^[0-9a-f]{32}$/) })
-const drain = { wait: z.enum(['drain', 'abort-if-busy', 'cancel']), drainTimeoutS: z.number().int().min(DRAIN_TIMEOUT_MIN_S).max(DRAIN_TIMEOUT_MAX_S).optional() }
+const drain = { wait: z.enum(['drain', 'abort-if-busy', 'cancel', 'pause']), drainTimeoutS: z.number().int().min(DRAIN_TIMEOUT_MIN_S).max(DRAIN_TIMEOUT_MAX_S).optional() }
 
 const request = z.discriminatedUnion('op', [
   z.strictObject({ ...base, op: z.literal('status') }),

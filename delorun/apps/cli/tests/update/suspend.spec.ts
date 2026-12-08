@@ -270,7 +270,7 @@ describe('SuspendedChats', () => {
   const CHATS = [{ id: 'chat-1', turn: 2, step: 3, lastSeq: 17 }, { id: 'chat-2', turn: 1, step: 1, lastSeq: 4 }]
 
   function record(fields: Partial<Record<keyof SuspendedChatsRecord, unknown>> = {}): string {
-    return JSON.stringify({ v: 1, writer: WRITER, successor: SUCCESSOR, version: VERSION, writtenAt: new Date(NOW - 60_000).toISOString(), chats: CHATS, ...fields })
+    return JSON.stringify({ v: 1, writer: WRITER, writerVersion: VERSION, successor: SUCCESSOR, version: VERSION, writtenAt: new Date(NOW - 60_000).toISOString(), chats: CHATS, ...fields })
   }
 
   function home(text?: string): string {
@@ -305,6 +305,40 @@ describe('SuspendedChats', () => {
     },
   )
 
+  // An update's record: the writer runs the version it updates from, the successor the target.
+  const FROM = '1.2.2'
+  const update = record({ writerVersion: FROM })
+  const on = (startId: string, version: string): SuspendedChatsBinding => ({ startId, version, now: () => NOW })
+
+  it.each([['the update\'s successor, on the target', on(SUCCESSOR, VERSION)], ['the process that wrote it, booting its Host again on the version it updated from (an automatic rollback)', on(WRITER, FROM)]])(
+    'marks an update\'s chats for %s',
+    (_who, binding) => {
+      const dir = home(update)
+      const root = new Context()
+      const log = vi.fn()
+      const suspended = new SuspendedChats(dir, PROFILE, binding, log)
+      suspended.provide(root)
+      expect(suspended.ids).toEqual(['chat-1', 'chat-2'])
+      expect(marksOf(root)?.take('chat-2')).toEqual({ turn: 1, step: 1, lastSeq: 4 })
+      expect(log).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each([
+    ['the successor on the version the update left', on(SUCCESSOR, FROM)],
+    ['the writer on the target', on(WRITER, VERSION)],
+    ['another start on either version', on('c'.repeat(32), FROM)],
+  ])('marks nothing of an update\'s record for %s, and removes it', (_case, binding) => {
+    const dir = home(update)
+    const root = new Context()
+    const log = vi.fn()
+    const suspended = new SuspendedChats(dir, PROFILE, binding, log)
+    suspended.provide(root)
+    expect(marksOf(root)).toBeUndefined()
+    expect(log).toHaveBeenCalledOnce()
+    expect(existsSync(suspendedChatsPath(dir, PROFILE))).toBe(false)
+  })
+
   it('names the agent loop\'s slot', () => {
     expect(CONTINUATIONS_KEY).toBe('suspendedTurnContinuations')
   })
@@ -324,6 +358,7 @@ describe('SuspendedChats', () => {
   it.each([
     ['another start\'s record (a foreign or left-over one)', record(), as('c'.repeat(32))],
     ['a record written on another runtime', record({ version: '1.2.4' }), as(SUCCESSOR)],
+    ['a record that names no writer\'s runtime', record({ writerVersion: undefined }), as(WRITER)],
     ['a record over ten minutes old', record({ writtenAt: new Date(NOW - 10 * 60_000 - 1).toISOString() }), as(SUCCESSOR)],
     ['a record written in the future', record({ writtenAt: new Date(NOW + 60_000).toISOString() }), as(SUCCESSOR)],
     ['a record from a source checkout start', record(), { startId: SUCCESSOR, version: undefined, now: () => NOW }],

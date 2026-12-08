@@ -14,6 +14,14 @@
  * before its first step. Once a step may have run, this process never runs its Host again: it stops, and the record
  * stays for the next start, which completes the rollback.
  *
+ * With `pause`, the waiting phase pauses each running top-level turn at its next safe point instead of waiting for it
+ * to end (lead decision L385, as the restart's `resumeChats` does) and waits for helpers and background jobs as `drain`
+ * does. Before the Host stops, the paused chats are written to the profile's `suspended-chats.json`, which names this
+ * process and its runtime as the writer and the successor's start id and the target as the successor: the successor
+ * continues them once it has taken over, and a Host this process boots again (after a failed stop, a failed carry or
+ * copy, an automatic rollback, or a profile-only rollback) continues them as their writer. An update or rollback that
+ * ends before the Host stops removes the record and continues the paused chats in place.
+ *
  * @module @delorun/home-process/handshake
  */
 import { randomBytes } from 'node:crypto'
@@ -32,6 +40,7 @@ import {
 import type { DelorunLogger } from '@delorun/logs'
 import { HomeProcessError, isRollbackRefusal } from './errors.ts'
 import type { HandoverLine, Successor } from './handover.ts'
+import { continueSuspendedHere, writeSuspendedChats, type SuspendedChat } from './restart.ts'
 import { removeUpdateResult, updateResultPath, writeUpdateResult, type UpdateResultRecord } from './update-result.ts'
 import { endUpdateRecord, journalledUpdate, journalRecord, readJournal, removeJournal, stashCommitted, writeJournal, type JournalledUpdate } from './journal.ts'
 import type { BootRow, ChatGate, HarnessCarry, HealthExpectations, HostProtection, PreparedRuntime, ProfileSnapshots, RuntimePointers, RuntimeStore, SessionDataCopies } from './seams.ts'
@@ -40,6 +49,8 @@ import type { BootRow, ChatGate, HarnessCarry, HealthExpectations, HostProtectio
 export interface HandshakeSubject {
   /** The version this process runs. */
   readonly running: RuntimeVersion
+  /** This process's start id, which the record of the chats `pause` suspended names as its writer. */
+  readonly startId: StartId
   /** The resolved Delorun home. */
   readonly home: string
   /** The CLI profile. */
@@ -366,20 +377,24 @@ export class UpdateHandshake {
    * @param drainTimeoutS - the longest wait.
    * @returns `undefined` when no chat runs, or the reason the wait ended.
    */
-  private async drain(gate: ChatGate, wait: DrainPolicy, drainTimeoutS: number, cancellation: AbortSignal): Promise<HomeProcessErrorCode | 'CANCELLED' | undefined> {
-    if (cancellation.aborted) return 'CANCELLED'
-    if (wait === 'abort-if-busy' && gate.running() > 0) return 'CHATS_RUNNING'
+  private async drain(gate: ChatGate, wait: DrainPolicy, drainTimeoutS: number, cancellation: AbortSignal): Promise<{ readonly ended: HomeProcessErrorCode | 'CANCELLED' | undefined, readonly suspended: readonly SuspendedChat[] }> {
+    if (cancellation.aborted) return { ended: 'CANCELLED', suspended: [] }
+    if (wait === 'abort-if-busy' && gate.running() > 0) return { ended: 'CHATS_RUNNING', suspended: [] }
     const timeout = new AbortController()
     const timer = setTimeout(() => { timeout.abort(new WaitEnded('DRAIN_TIMEOUT')) }, drainTimeoutS * 1000)
     const signal = AbortSignal.any([cancellation, timeout.signal])
+    let suspended: readonly SuspendedChat[] = []
     try {
       if (wait === 'cancel') await gate.cancelAll()
+      else if (wait === 'pause') suspended = await gate.suspendAll?.(signal) ?? []
       while (gate.running() > 0) await gate.idle(signal)
       // The cancellation may have arrived as the last chat ended; it still ends the update.
       if (signal.aborted) throw signal.reason as Error
-      return undefined
+      return { ended: undefined, suspended }
     } catch (error) {
-      if (error instanceof WaitEnded) return error.reason === 'CANCELLED' ? 'CANCELLED' : 'DRAIN_TIMEOUT'
+      // A wait that ends without the switch continues the paused chats in this Host; no record was written yet.
+      if (suspended.length > 0) await this.continueHere(gate, suspended)
+      if (error instanceof WaitEnded) return { ended: error.reason === 'CANCELLED' ? 'CANCELLED' : 'DRAIN_TIMEOUT', suspended: [] }
       throw error
     } finally {
       clearTimeout(timer)
@@ -387,19 +402,46 @@ export class UpdateHandshake {
   }
 
   /**
+   * Continue in this Host the chats `pause` suspended, removing their record when one was written.
+   * @param gate - the Host's chats.
+   * @param chats - the suspended chats.
+   */
+  private async continueHere(gate: ChatGate | undefined, chats: readonly SuspendedChat[]): Promise<void> {
+    if (chats.length === 0) return
+    await continueSuspendedHere(this.subject, gate, chats.map(chat => chat.id), 'update')
+  }
+
+  /**
+   * Write the record of the chats `pause` suspended, bound to this process on its runtime and to the successor on the
+   * version it starts; called before the Host stops, and again just before the successor starts, so the record's
+   * ten minutes count from then.
+   * @param chats - the suspended chats.
+   * @param successor - the start id the successor will run under.
+   * @param to - the version the successor runs.
+   */
+  private async recordPaused(chats: readonly SuspendedChat[], successor: StartId, to: RuntimeVersion): Promise<void> {
+    if (chats.length === 0) return
+    await writeSuspendedChats(this.subject.home, this.subject.profile, { writer: this.subject.startId, writerVersion: this.subject.running, successor, version: to, chats })
+  }
+
+
+  /**
    * Hold new turns and wait for running chats, as the `waiting` phase does.
    * @returns the gate's release and the reason the wait ended, `undefined` when no chat runs.
    */
-  private async quiesce(wait: DrainPolicy, drainTimeoutS: number, cancellation: AbortSignal, enter: () => Promise<void>): Promise<{ readonly release: () => void, readonly ended: HomeProcessErrorCode | 'CANCELLED' | undefined }> {
+  private async quiesce(wait: DrainPolicy, drainTimeoutS: number, cancellation: AbortSignal, enter: () => Promise<void>): Promise<{ readonly release: () => void, readonly ended: HomeProcessErrorCode | 'CANCELLED' | undefined, readonly suspended: readonly SuspendedChat[] }> {
     // New turns are refused from the start of the phase, before it is announced.
     this.subject.setState('waiting')
     const gate = this.subject.chats()
     const release = gate.hold()
     await enter()
-    const ended = await this.drain(gate, wait, drainTimeoutS, cancellation)
+    const { ended, suspended } = await this.drain(gate, wait, drainTimeoutS, cancellation)
     // No chat runs and new turns are refused: the switch after this never runs under a chat.
-    if (ended === undefined && gate.running() !== 0) throw new Error('a chat began while new turns were refused')
-    return { release, ended }
+    if (ended === undefined && gate.running() !== 0) {
+      await this.continueHere(gate, suspended)
+      throw new Error('a chat began while new turns were refused')
+    }
+    return { release, ended, suspended }
   }
 
   /**
@@ -471,6 +513,9 @@ export class UpdateHandshake {
     // Set once a committed record is stashed and this update owns the record.
     let recorded = false
     let copyAttempted = false
+    // The chats `pause` suspended, and the start id the record of them gives the successor.
+    let paused: readonly SuspendedChat[] = []
+    const startId = brandString<StartId>(randomId())
     // `update.cancel` ends the update until the switch begins.
     const cancellation = new AbortController()
     this.waiting = cancellation
@@ -500,6 +545,8 @@ export class UpdateHandshake {
       const quiet = await this.quiesce(wait, drainTimeoutS, cancellation.signal, () => this.phase(update, 'waiting', progress))
       release = quiet.release
       if (quiet.ended !== undefined) return await end(quiet.ended === 'CANCELLED' ? { outcome: 'aborted' } : { outcome: 'aborted', reason: quiet.ended })
+      // The chats `pause` suspended continue here until their record is written, and from it once the Host stops.
+      paused = quiet.suspended
 
       switching = true
       this.waiting = undefined
@@ -511,6 +558,7 @@ export class UpdateHandshake {
         await store.checkLaunch(to)
       } catch (error) {
         this.subject.logger.error('the target failed its check before a start; the update stops with nothing changed', { err: error, data: { from, to } })
+        await this.continueHere(this.subject.chats(), paused)
         return await end({ outcome: 'aborted', reason: 'VERIFY_FAILED' })
       }
       // A process that registered on the chat data after the plan check and before the record was written refuses the
@@ -519,8 +567,16 @@ export class UpdateHandshake {
         await copies.confirmSoleUser()
       } catch (error) {
         this.subject.logger.error('another process uses the chat data; the update stops with nothing changed', { err: error, data: { from, to } })
+        await this.continueHere(this.subject.chats(), paused)
         await end({ outcome: 'aborted' })
         throw error
+      }
+      try {
+        await this.recordPaused(paused, startId, to)
+      } catch (error) {
+        this.subject.logger.error('the paused chats could not be recorded; the update stops with nothing changed', { err: error, data: { from, to } })
+        await this.continueHere(this.subject.chats(), paused)
+        return await end({ outcome: 'aborted' })
       }
       try {
         await this.subject.suspend(drainTimeoutS)
@@ -553,7 +609,8 @@ export class UpdateHandshake {
         // Written and synced before the spawn: from here a rollback treats the data as opened by `to`.
         update = { ...update, targetStarted: true }
         await this.phase(update, 'health-check', progress)
-        const startId = brandString<StartId>(randomId())
+        // The copy may have taken a while: the record's ten minutes count from the successor's start.
+        await this.recordPaused(paused, startId, to).catch((error: unknown) => { this.subject.logger.warn('the paused chats\' record could not be written again', { err: error }) })
         successor = this.subject.startSuccessor({
           type: 'handover', purpose: 'update', v: 1, home: this.subject.home, profile: this.subject.profile, from, to, startId, health, startedAt: update.startedAt,
         })
@@ -669,6 +726,8 @@ export class UpdateHandshake {
     let release: (() => void) | undefined
     const cancellation = new AbortController()
     this.waiting = cancellation
+    // The start id the record of the chats `pause` suspended gives the successor.
+    const startId = brandString<StartId>(randomId())
     await this.beginAttempt('rollback', running, record.from)
     const end = async (result: HandshakeResult): Promise<HandshakeResult> => {
       release?.()
@@ -681,6 +740,7 @@ export class UpdateHandshake {
       const quiet = await this.quiesce(wait, drainTimeoutS, cancellation.signal, async () => { this.rollbackPhase(record, 'waiting', progress) })
       release = quiet.release
       if (quiet.ended !== undefined) return end(quiet.ended === 'CANCELLED' ? { outcome: 'aborted' } : { outcome: 'aborted', reason: quiet.ended })
+      const paused = quiet.suspended
       this.waiting = undefined
       this.subject.setState('switching')
       this.rollbackPhase(record, 'switching', progress)
@@ -690,8 +750,17 @@ export class UpdateHandshake {
           await store.checkLaunch(record.from)
         } catch (error) {
           this.subject.logger.error('the version to roll back to failed its check before a start; the rollback stops with nothing changed', { err: error, data })
+          await this.continueHere(this.subject.chats(), paused)
           return end({ outcome: 'aborted', reason: 'VERIFY_FAILED' })
         }
+      }
+      try {
+        // A profile-only rollback boots this Host again, which continues the chats as their writer.
+        await this.recordPaused(paused, startId, health === undefined ? running : record.from)
+      } catch (error) {
+        this.subject.logger.error('the paused chats could not be recorded; the rollback stops with nothing changed', { err: error, data })
+        await this.continueHere(this.subject.chats(), paused)
+        return end({ outcome: 'aborted' })
       }
       try {
         await this.subject.suspend(drainTimeoutS)
@@ -724,7 +793,7 @@ export class UpdateHandshake {
         return end({ outcome: 'rolled-back', lines })
       }
       this.rollbackPhase(record, 'health-check', progress)
-      const startId = brandString<StartId>(randomId())
+      await this.recordPaused(paused, startId, record.from).catch((error: unknown) => { this.subject.logger.warn('the paused chats\' record could not be written again', { err: error }) })
       const successor = this.subject.startSuccessor({
         type: 'handover', purpose: 'rollback', v: 1, home: this.subject.home, profile: this.subject.profile, from: running, to: record.from, startId, health, startedAt: new Date().toISOString(),
       })

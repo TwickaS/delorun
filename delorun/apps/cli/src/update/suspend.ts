@@ -1,6 +1,7 @@
 /**
- * The Host's turn suspender, for a restart that pauses running chats and continues them on the new Host (contract
- * C19's restart with `resumeChats`, lead decision L385), and the next Host's side: the record it reads at boot.
+ * The Host's turn suspender, for a restart or an update that pauses running chats and continues them on the new Host
+ * (contract C19's restart with `resumeChats` and the update's `pause`, lead decision L385), and the next Host's side:
+ * the record it reads at boot.
  *
  * While a suspension is requested, a running top-level turn parks at its next safe point:
  *
@@ -16,9 +17,10 @@
  * memory, so the restart waits for them.
  *
  * The next Host reads the record before its first row mounts ({@link SuspendedChats.provide}). It marks the chats for
- * the agent loop's resume only when the record names this process (as the restart's successor, or as the process that
- * wrote it and boots its Host again), names the runtime this Host runs, and is under ten minutes old; anything else is
- * removed and continues nothing. A continued turn's steps are held until {@link SuspendedChats.accept}: a successor
+ * the agent loop's resume only when the record names this process (as the successor of the restart or update that
+ * wrote it, or as the process that wrote it and boots its Host again), names the runtime the record gives that process
+ * (an update's successor runs the target, its writer the version it updated from), and is under ten minutes old;
+ * anything else is removed and continues nothing. A continued turn's steps are held until {@link SuspendedChats.accept}: a successor
  * accepts once it has passed its health check and taken over, any other boot once its turns are released. Accepting
  * removes the record first; a record that cannot be removed continues nothing.
  *
@@ -293,8 +295,10 @@ export class SuspendedChats {
     try {
       const record = parseSuspendedChatsRecord(text)
       const { startId, version, now = Date.now } = this.binding
-      if (record.successor !== startId && record.writer !== startId) throw new Error('it was written for another start')
-      if (record.version !== version) throw new Error(`it was written on ${record.version}, and this Host runs ${version ?? 'a source checkout'}`)
+      // The successor runs the version the restart or update started; the writer, booting its Host again, its own.
+      const expected = record.successor === startId ? record.version : record.writer === startId ? record.writerVersion : undefined
+      if (expected === undefined) throw new Error('it was written for another start')
+      if (expected !== version) throw new Error(`it was written for ${expected}, and this Host runs ${version ?? 'a source checkout'}`)
       const age = now() - Date.parse(record.writtenAt)
       if (age < -5000 || age > SUSPENDED_CHATS_MAX_AGE_MS) throw new Error(`it was written at ${record.writtenAt}, more than ten minutes ago or in the future`)
       chats = record.chats
