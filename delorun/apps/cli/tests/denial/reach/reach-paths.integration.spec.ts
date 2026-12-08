@@ -177,6 +177,7 @@ const FETCH_ROUTES: Readonly<Record<string, FetchDecision>> = {
   '/api/delorunBrowsePair.start': { device: 'refused', reason: 'pairing runs browse on the computer and links the person\'s own Chrome, with their sign-ins; only the computer\'s own studio starts it' },
   '/api/delorunBrowser.test': { device: 'refused', reason: 'the Settings Browser page\'s test starts a browser on the computer, outside the agent sandbox; only the computer\'s own studio asks (route-access C)' },
   '/api/delorunRun.state': READ('reads the answers of How Delorun runs and what runs now: port numbers and whether phone access is on, with no key or path'),
+  '/api/delorunRun.restartNeeded': READ('reads what hot reload could not swap since the Host started: the reasons and each module by its package and the path inside it, with no home path'),
   '/api/delorunRun.prompts': UNLOCKED('turning questions off lets a chat do more without asking, so a device confirms `stock` with Face ID or its PIN every time; `safer` only tightens'),
   '/api/delorunRun.background': UNLOCKED('keeping Delorun running after the terminal closes decides whether the studio stays reachable'),
   '/api/delorunRun.dangerousBegin': { device: 'refused', reason: 'the first step of turning dangerous mode on, which only the person at the computer does (route-access C)', refusal: 'LOOPBACK_REQUIRED' },
