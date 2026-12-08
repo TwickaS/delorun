@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { HomeLayoutError } from '@delorun/home'
 import { EXIT } from '../src/exit.ts'
 import { main } from '../src/main.ts'
-import { isSandboxHomeMode, SANDBOX_HOME_MESSAGE, sandboxHomeFailure } from '../src/sandbox-home.ts'
+import { isSandboxHomeMode, runsWithoutHome, SANDBOX_HOME_MESSAGE, sandboxCommandRefusal, sandboxHomeFailure } from '../src/sandbox-home.ts'
 
 let root: string
 let home: string
@@ -90,5 +90,33 @@ describe('plugin new and plugin check inside the chat sandbox with no usable hom
     chmodSync(home, 0o755)
     const { err } = await run(['plugin', 'check', root], { DELORUN_SANDBOX_VIEW: '1' })
     expect(err).toBe('')
+  })
+})
+
+describe('a command inside Delorun\'s bubblewrap sandbox', () => {
+  const marked = { DELORUN_SANDBOX_VIEW: '1' }
+  const bwrap = (): string => 'bwrap\n'
+
+  it('refuses every command that needs the home, naming it, before it reads anything', () => {
+    for (const argv of [['status'], ['changes', 'list'], ['changes', 'edit-harness'], ['doctor'], ['plugin', 'list'], ['plugin', 'dev', '.'], ['logs']]) {
+      const refusal = sandboxCommandRefusal(argv, marked, bwrap)
+      expect(refusal?.exit, argv.join(' ')).toBe(EXIT.failed)
+      expect(refusal?.message, argv.join(' ')).toBe(`delorun ${argv[0]!}: ${SANDBOX_HOME_MESSAGE}`)
+    }
+    expect(sandboxCommandRefusal([], marked, bwrap)?.message).toBe(`delorun: ${SANDBOX_HOME_MESSAGE}`)
+    expect(sandboxCommandRefusal(['--foreground'], marked, bwrap)?.message).toBe(`delorun: ${SANDBOX_HOME_MESSAGE}`)
+  })
+
+  it('lets plugin new and plugin check run, which never touch the home', () => {
+    expect(runsWithoutHome(['plugin', 'new', '@you/x'])).toBe(true)
+    expect(runsWithoutHome(['plugin', 'check', '.'])).toBe(true)
+    expect(sandboxCommandRefusal(['plugin', 'new', '@you/x'], marked, bwrap)).toBeUndefined()
+    expect(sandboxCommandRefusal(['plugin', 'check', '.'], marked, bwrap)).toBeUndefined()
+  })
+
+  it('refuses nothing outside bubblewrap or without the launcher\'s marker', () => {
+    expect(sandboxCommandRefusal(['status'], {}, bwrap)).toBeUndefined()
+    expect(sandboxCommandRefusal(['status'], marked, () => 'systemd\n')).toBeUndefined()
+    expect(sandboxCommandRefusal(['status'], marked, () => { throw new Error('no /proc') })).toBeUndefined()
   })
 })
