@@ -9,9 +9,8 @@
  * `tailnet-membership` session; that session is refused every action of the home's own computer, changing reach
  * included; removal ends it.
  */
-import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
+import { generateKeyPairSync } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
-import { request as httpRequest, type IncomingHttpHeaders } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -21,80 +20,10 @@ import { bootStudio, type Studio } from '../admission/studio.ts'
 import { LISTENER_PORT_RANGE } from '@delorun/contract-reach-providers'
 import { chooseListenerPort, REACH_STATUS_PATH, ReachService, type Config, type TailscaleRunner } from '@delorun/reach'
 import { fakeTailscale } from '../../fixtures/fake-tailscale.ts'
-// @ts-expect-error -- the sign-in page's browser module is JavaScript without declarations.
-import { deviceIdOf, matchCodeOf, signInMessage } from '@delorun/home-auth/assets/sign-in.js'
+import { json, matchCodeOf, Phone, send, type Reply } from '../../../../shake/src/standins/phone.ts'
 
 const ADDRESS = 'https://home.example.ts.net'
 const HOST = 'home.example.ts.net'
-
-/** One reply. */
-interface Reply {
-  readonly status: number
-  readonly headers: IncomingHttpHeaders
-  readonly body: string
-}
-
-/**
- * Send one request to a port with exactly these headers.
- * @param port - the port on `127.0.0.1`.
- * @param method - the method.
- * @param path - the target.
- * @param headers - the headers, `host` included.
- * @param body - a JSON body.
- * @returns the reply.
- */
-function send(port: number, method: string, path: string, headers: Record<string, string>, body?: unknown): Promise<Reply> {
-  return new Promise((resolve, reject) => {
-    const text = body === undefined ? undefined : JSON.stringify(body)
-    const request = httpRequest({
-      host: '127.0.0.1', port, method, path, setHost: false, agent: false,
-      headers: { ...headers, ...(text === undefined ? {} : { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(text)) }) },
-    }, (response) => {
-      let received = ''
-      response.setEncoding('utf8')
-      response.on('data', (chunk: string) => { received += chunk })
-      response.on('end', () => { resolve({ status: response.statusCode ?? 0, headers: response.headers, body: received }) })
-    })
-    request.on('error', reject)
-    request.end(text)
-  })
-}
-
-function json(reply: Reply): Record<string, unknown> {
-  return JSON.parse(reply.body) as Record<string, unknown>
-}
-
-/** The phone: a device key and the requests it sends on the reach listener. */
-class Phone {
-  readonly keys = generateKeyPairSync('ec', { namedCurve: 'P-256' })
-  readonly jwk = this.keys.publicKey.export({ format: 'jwk' }) as { kty: string; crv: string; x: string; y: string }
-  cookie: string | undefined
-  private readonly port: () => number
-
-  constructor(port: () => number) {
-    this.port = port
-  }
-
-  async deviceId(): Promise<string> {
-    return deviceIdOf(this.jwk) as Promise<string>
-  }
-
-  send(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Reply> {
-    return send(this.port(), method, path, { host: HOST, ...(this.cookie === undefined ? {} : { cookie: this.cookie }), ...(method === 'POST' ? { origin: ADDRESS } : {}), ...headers }, body)
-  }
-
-  async signIn(key: KeyObject = this.keys.privateKey): Promise<Reply> {
-    const deviceId = await this.deviceId()
-    const challenge = await this.send('POST', '/auth/device/challenge', { deviceId })
-    if (challenge.status !== 200) return challenge
-    const value = json(challenge).challenge as string
-    const signature = sign('sha256', signInMessage(ADDRESS, value) as Uint8Array, { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')
-    const session = await this.send('POST', '/auth/session', { deviceId, challenge: value, signature })
-    const cookie = session.headers['set-cookie']?.[0]
-    if (cookie !== undefined) this.cookie = cookie.split(';')[0]
-    return session
-  }
-}
 
 let studio: Studio
 let secrets: string
@@ -159,7 +88,7 @@ describe('reach on the Tailscale private address', () => {
   })
 
   it('serves the sign-in page under the reach policy with a nonce, and nothing else before sign-in', async () => {
-    const phone = new Phone(() => reachPort)
+    const phone = new Phone(() => reachPort, ADDRESS)
     const page = await phone.send('GET', '/auth/sign-in')
     expect(page.status).toBe(200)
     expect(page.headers['content-security-policy']).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9_-]{22}'/)
@@ -176,7 +105,7 @@ describe('reach on the Tailscale private address', () => {
   })
 
   it('owner claim on the tailnet route is refused', async () => {
-    const phone = new Phone(() => reachPort)
+    const phone = new Phone(() => reachPort, ADDRESS)
     const reply = await phone.send('POST', '/auth/owner/claim', { v: 1, ownerCode: 'A'.repeat(26), devicePublicKey: phone.jwk, label: 'Phone' })
     expect(reply.status).toBe(403)
     expect(json(reply).error).toBe('OWNER_CLAIM_LOOPBACK_ONLY')
@@ -190,7 +119,7 @@ describe('reach on the Tailscale private address', () => {
   })
 
   it('an unapproved device on the tailnet route gets no session, forged Tailscale headers or not', async () => {
-    const phone = new Phone(() => reachPort)
+    const phone = new Phone(() => reachPort, ADDRESS)
     const reply = await phone.send('POST', '/auth/device/challenge', { deviceId: await phone.deviceId() }, { 'tailscale-user-login': 'owner@example.com', 'Tailscale-User-Name': 'Owner' })
     expect(reply.status).toBe(401)
     expect(json(reply).error).toBe('DEVICE_NOT_TRUSTED')
@@ -198,7 +127,7 @@ describe('reach on the Tailscale private address', () => {
   })
 
   describe('an approved phone', () => {
-    const phone = new Phone(() => reachPort)
+    const phone = new Phone(() => reachPort, ADDRESS)
 
     it('is approved at the home\'s computer with the match code it shows, and signs in with tailnet-membership', async () => {
       // A local program without the studio's cookie reaches the loopback port and nothing else: it cannot open the

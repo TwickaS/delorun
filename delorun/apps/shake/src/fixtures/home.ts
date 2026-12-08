@@ -28,12 +28,22 @@ export interface InstalledHome {
 }
 
 /**
+ * The folder of a root's stand-in executables, such as a `tailscale`: first on the `PATH` of every `delorun` command in
+ * the root, so the Delorun they start finds them too. Nothing creates it; a scenario that needs a stand-in does.
+ * @param root - the root.
+ * @returns `<root>/bin`.
+ */
+export function standinBin(root: BenchRoot): string {
+  return join(root.path, 'bin')
+}
+
+/**
  * The environment of a `delorun` command in a root.
  * @param root - the root.
- * @returns the environment, with the harness's Node first on `PATH` for the launcher.
+ * @returns the environment, with the root's stand-in folder and then the harness's Node first on `PATH`.
  */
 export function delorunEnvironment(root: BenchRoot): NodeJS.ProcessEnv {
-  return childEnvironment(root, [dirname(process.execPath)], { DEEPSEEK_API_KEY: PLACEHOLDER_KEY })
+  return childEnvironment(root, [standinBin(root), dirname(process.execPath)], { DEEPSEEK_API_KEY: PLACEHOLDER_KEY })
 }
 
 /**
@@ -72,10 +82,14 @@ export function runtimeDirectory(root: BenchRoot, version: string): string {
 
 /**
  * Move the profile's studio to a system-assigned port: a `webserver` patch row with the installed web app bundle's own
- * configuration and `port: 0`.
+ * configuration and `port: 0`. Like setup's own studio row (`studioRow` of `@delorun/setup-apply`), it holds plain
+ * values only: the bundle's `host` expression becomes `127.0.0.1`, which it evaluates to here, and its `tls`
+ * expression, unset here, is left out. A `!!js` expression in the profile would not survive a command that rewrites
+ * the patch, such as `delorun reach on`, which writes it back as plain text.
  * @param root - the root.
  * @param version - the installed version whose web app bundle declares the row.
- * @throws {Error} when the bundle has no `webserver` row with one port setting.
+ * @throws {Error} when the bundle has no `webserver` row with one port setting, or holds an expression this row
+ *   cannot state as a value.
  */
 export function patchStudioPort(root: BenchRoot, version: string): void {
   const bundle = readFileSync(join(runtimeDirectory(root, version), 'app/node_modules/@deepseek-ai/dsh-web-app/cordis.patch.yml'), 'utf8').split('\n')
@@ -88,7 +102,10 @@ export function patchStudioPort(root: BenchRoot, version: string): void {
     block.push(line.slice(indent(bundle[config]!) + 2))
   }
   if (row < 0 || config < 0 || block.filter(line => line.startsWith('port:')).length !== 1) throw new Error('the web app bundle has no webserver row with one port setting')
-  appendFileSync(join(root.delorunHome, 'profiles', PROFILE, 'cordis.patch.yml'), ['- id: webserver', '  config:', ...block.map(line => line.startsWith('port:') ? '    port: 0' : `    ${line}`), ''].join('\n'))
+  const values = block.filter(line => !line.startsWith('tls:')).map(line => line.startsWith('port:') ? 'port: 0' : line.startsWith('host:') ? "host: '127.0.0.1'" : line)
+  const expression = values.find(line => line.includes('!!js'))
+  if (expression !== undefined) throw new Error(`the web app bundle's webserver row holds an expression the profile row cannot state as a value: ${expression}`)
+  appendFileSync(join(root.delorunHome, 'profiles', PROFILE, 'cordis.patch.yml'), ['- id: webserver', '  config:', ...values.map(line => `    ${line}`), ''].join('\n'))
 }
 
 /**
