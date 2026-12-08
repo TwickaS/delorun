@@ -1,8 +1,14 @@
 /**
- * The turn suite's model: a loopback server that speaks the DeepSeek Messages wire the shipped DeepSeek adapter reads
- * (`POST <base>/v1/messages`, server-sent events ending in `message_stop`), and answers from a script instead of a
- * model. The installed Host reaches it through `DEEPSEEK_BASE_URL`, so the measured path keeps the shipped provider
- * adapter, its request assembly and its stream parsing, and changes no product file.
+ * The stand-in model: a loopback server that answers from a script instead of a model, on two wires. The DeepSeek
+ * Messages wire the shipped DeepSeek adapter reads (`POST <base>/v1/messages`, server-sent events ending in
+ * `message_stop`) is the turn suite's; the installed Host reaches it through `DEEPSEEK_BASE_URL`, so the measured path
+ * keeps the shipped provider adapter, its request assembly and its stream parsing, and changes no product file. The
+ * OpenAI Chat Completions wire (`POST <base>/v1/chat/completions`, streamed with tool-call deltas and ending in
+ * `data: [DONE]`, or one JSON answer) and its models listing (`GET <base>/v1/models`) are what an `openai-compatible`
+ * provider and onboarding's search for a local model server speak, so a scenario that binds `127.0.0.1:11434` inside
+ * the shake namespace is found the way a local model is.
+ *
+ * It takes no key unless it is given one; then a request without it is refused with a 401 in the wire's own shape.
  *
  * A request that carries tool definitions belongs to the turn and takes the script's next reply; any other request,
  * such as the title of a new chat, is a side request and gets {@link SIDE_TEXT}. The server records when each request
@@ -13,7 +19,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { requestDetails, type RequestDetails } from './request-details.ts'
+import { chatRequestDetails, chatToolResultIds, requestDetails, type RequestDetails } from './request-details.ts'
 
 /** The text of a side request's answer: a chat title. */
 export const SIDE_TEXT = 'Benchmark chat'
@@ -30,10 +36,23 @@ export interface MessageStreamEvent {
   readonly [field: string]: unknown
 }
 
+/** The wire a request came on: DeepSeek Messages, OpenAI Chat Completions, or the OpenAI models listing. */
+export type StubWire = 'messages' | 'chat-completions' | 'models'
+
 /** What the stub saw of one request and sent back. */
 export interface StubExchange {
-  /** Whether the request belonged to the turn. */
+  /** The wire it came on. */
+  readonly wire: StubWire
+  /** Its path. */
+  readonly path: string
+  /** Whether it carried an `authorization` or `x-api-key` header; never its value. */
+  readonly authorization: boolean
+  /** Whether it asked for a streamed answer; a Messages request always streams. */
+  readonly stream: boolean
+  /** Whether it belonged to the turn. */
   readonly turn: boolean
+  /** Whether it was a turn request past the script, answered with an HTTP 500. */
+  readonly overrun: boolean
   /** When the request's headers arrived, in epoch milliseconds. */
   readonly arrivedAt: number
   /** When the first text delta was written, for a text reply. */
@@ -122,6 +141,59 @@ export function sseFrame(event: MessageStreamEvent): string {
   return `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`
 }
 
+/** One Chat Completions answer or stream chunk. */
+type ChatObject = Readonly<Record<string, unknown>>
+
+/** The id every Chat Completions answer carries. */
+const CHAT_ID = 'chatcmpl-shake'
+
+/**
+ * The stream chunks of one reply on the Chat Completions wire: the role, the text deltas, the tool call's id and name
+ * and then its arguments as deltas, and a last chunk with the finish reason and the usage. The stream's `data: [DONE]`
+ * line follows them.
+ * @param reply - the reply.
+ * @param model - the model the request named.
+ * @returns the chunks.
+ */
+export function chatChunks(reply: ScriptedReply, model: string): readonly ChatObject[] {
+  const chunk = (delta: Readonly<Record<string, unknown>>, finish: string | null = null, usage?: Readonly<Record<string, number>>): ChatObject => ({
+    id: CHAT_ID, object: 'chat.completion.chunk', created: 0, model, choices: [{ index: 0, delta, finish_reason: finish }], ...usage === undefined ? {} : { usage },
+  })
+  const texts = reply.kind === 'text' ? reply.chunks : reply.text ?? []
+  const tokens = texts.length + (reply.kind === 'tool' ? 1 : 0)
+  return [
+    chunk({ role: 'assistant', content: '' }),
+    ...texts.map(text => chunk({ content: text })),
+    ...reply.kind === 'tool'
+      ? [
+          chunk({ tool_calls: [{ index: 0, id: reply.id, type: 'function', function: { name: reply.name, arguments: '' } }] }),
+          chunk({ tool_calls: [{ index: 0, function: { arguments: reply.input } }] }),
+        ]
+      : [],
+    chunk({}, reply.kind === 'tool' ? 'tool_calls' : 'stop', { prompt_tokens: 1, completion_tokens: tokens, total_tokens: 1 + tokens }),
+  ]
+}
+
+/**
+ * One reply as a whole Chat Completions answer, for a request that does not stream.
+ * @param reply - the reply.
+ * @param model - the model the request named.
+ * @returns the answer.
+ */
+export function chatCompletion(reply: ScriptedReply, model: string): ChatObject {
+  const texts = reply.kind === 'text' ? reply.chunks : reply.text ?? []
+  const content = texts.length === 0 ? null : texts.join('')
+  const message = reply.kind === 'tool'
+    ? { role: 'assistant', content, tool_calls: [{ id: reply.id, type: 'function', function: { name: reply.name, arguments: reply.input } }] }
+    : { role: 'assistant', content }
+  const tokens = texts.length + (reply.kind === 'tool' ? 1 : 0)
+  return {
+    id: CHAT_ID, object: 'chat.completion', created: 0, model,
+    choices: [{ index: 0, message, finish_reason: reply.kind === 'tool' ? 'tool_calls' : 'stop' }],
+    usage: { prompt_tokens: 1, completion_tokens: tokens, total_tokens: 1 + tokens },
+  }
+}
+
 /** A JSON object, as the request body's parts are read. */
 type JsonRecord = Readonly<Record<string, unknown>>
 
@@ -144,31 +216,51 @@ export function isTurnRequest(body: unknown): boolean {
 }
 
 /**
- * The tool results the last message of a Messages request carries.
+ * The tool results a request carries back: the `tool_result` blocks of a Messages request's last message, or the `tool`
+ * messages after a Chat Completions request's last assistant message, which carry no error flag.
  * @param body - the parsed request body.
- * @returns each `tool_result` block's call id and error flag.
+ * @returns each result's call id and error flag.
  */
 export function toolResultsOf(body: unknown): readonly ToolResult[] {
   if (!isRecord(body) || !Array.isArray(body.messages)) return []
+  const chat = chatToolResultIds(body)
+  if (chat.length > 0) return chat.map(id => ({ id, isError: false }))
   const last: unknown = body.messages.at(-1)
   if (!isRecord(last) || !Array.isArray(last.content)) return []
   return last.content.filter(isRecord).filter(block => block.type === 'tool_result' && typeof block.tool_use_id === 'string')
     .map(block => ({ id: block.tool_use_id as string, isError: block.is_error === true }))
 }
 
+/** How the stub listens and what it accepts. */
+export interface ModelStubOptions {
+  /** The loopback port to bind, such as 11434 inside the shake namespace; one the system assigns when left out. */
+  readonly port?: number
+  /** The only key it accepts, as a bearer token or Messages' `x-api-key`; it takes no key when left out. */
+  readonly key?: string
+  /** The model ids the models listing names. */
+  readonly models?: readonly string[]
+}
+
+/** The models listing's ids when none are given. */
+export const STUB_MODELS: readonly string[] = ['shake-model']
+
 /** A running stub. */
 export interface ModelStub {
   /** The value for `DEEPSEEK_BASE_URL`: the origin, to which the adapter adds `/v1/messages`. */
   readonly baseURL: string
+  /** The base URL of an `openai-compatible` provider: the origin and `/v1`. */
+  readonly openAIBaseURL: string
+  /** The port it listens on. */
+  readonly port: number
   /** Every request, in arrival order. */
   readonly exchanges: readonly StubExchange[]
   /**
-   * Queue the replies of the next turn; turn requests take them in order.
+   * Queue the replies of the next turn; turn requests take them in order, whichever wire they come on.
    * @param replies - the replies.
    */
   script(replies: readonly ScriptedReply[]): void
   /**
-   * Queue one chat's replies, taken by the turn requests whose first message contains `Chat <key>:`, so chats that
+   * Queue one chat's replies, taken by the turn requests whose first user message contains `Chat <key>:`, so chats that
    * run at once each get their own script; other turn requests take {@link ModelStub.script}'s queue.
    */
   scriptFor(key: string, replies: readonly ScriptedReply[]): void
@@ -198,56 +290,131 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
 }
 
 /**
- * Start the stub on a loopback port the system assigns.
+ * The wire a request comes on.
+ * @param method - its method.
+ * @param path - its path, without the query.
+ * @returns the wire, or undefined for a request the stub does not answer.
+ */
+function wireOf(method: string | undefined, path: string): StubWire | undefined {
+  if (method === 'POST' && path.endsWith('/v1/messages')) return 'messages'
+  if (method === 'POST' && path.endsWith('/chat/completions')) return 'chat-completions'
+  if (method === 'GET' && path.endsWith('/models')) return 'models'
+  return undefined
+}
+
+/**
+ * Whether a request carries the stub's key, as the wire sends it.
+ * @param request - the request.
+ * @param wire - its wire.
+ * @param key - the key.
+ * @returns whether it does.
+ */
+function carriesKey(request: IncomingMessage, wire: StubWire, key: string): boolean {
+  if (request.headers.authorization === `Bearer ${key}`) return true
+  return wire === 'messages' && request.headers['x-api-key'] === key
+}
+
+/**
+ * An error answer in the wire's own shape.
+ * @param response - the response.
+ * @param wire - the wire, or undefined for a path the stub does not answer.
+ * @param status - the HTTP status.
+ * @param type - the error's type.
+ * @param message - its message.
+ */
+function refuse(response: ServerResponse, wire: StubWire | undefined, status: number, type: string, message: string): void {
+  const body = wire === 'messages' ? { type: 'error', error: { type, message } } : { error: { message, type, code: null } }
+  response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body))
+}
+
+/**
+ * Start the stub on a loopback port.
+ * @param options - the port, the key and the models it lists.
  * @returns the running stub.
  */
-export async function startModelStub(): Promise<ModelStub> {
+export async function startModelStub(options: ModelStubOptions = {}): Promise<ModelStub> {
   const queue: ScriptedReply[] = []
   const keyed = new Map<string, ScriptedReply[]>()
   const keyOf = (body: unknown): string | undefined => {
-    const first = isRecord(body) && Array.isArray(body.messages) ? JSON.stringify(body.messages[0]) : ''
+    const messages: readonly unknown[] = isRecord(body) && Array.isArray(body.messages) ? body.messages : []
+    const first = JSON.stringify(messages.find(message => isRecord(message) && message.role === 'user') ?? messages[0] ?? '')
     return [...keyed.keys()].find(key => first.includes(`Chat ${key}:`))
   }
+  const models = options.models ?? STUB_MODELS
   const exchanges: StubExchange[] = []
   let unscripted = 0
   const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     const arrivedAt = Date.now()
-    const path = request.url ?? ''
-    if (request.method !== 'POST' || !path.endsWith('/v1/messages')) {
-      response.writeHead(404, { 'content-type': 'application/json' }).end('{"error":{"type":"not_found_error","message":"the benchmark stub answers POST /v1/messages only"}}')
+    const path = (request.url ?? '').split('?')[0] ?? ''
+    const wire = wireOf(request.method, path)
+    if (wire === undefined) {
+      refuse(response, undefined, 404, 'not_found_error', 'the stand-in model answers POST /v1/messages, POST /v1/chat/completions and GET /v1/models only')
       return
     }
-    const body = await readBody(request)
-    const turn = isTurnRequest(body)
+    const authorization = request.headers.authorization !== undefined || request.headers['x-api-key'] !== undefined
+    const body = wire === 'models' ? undefined : await readBody(request)
+    const chat = wire === 'chat-completions'
+    const stream = !chat || (isRecord(body) && body.stream === true)
+    const turn = wire !== 'models' && isTurnRequest(body)
     const key = turn ? keyOf(body) : undefined
-    const reply = turn ? (key === undefined ? queue : keyed.get(key)!).shift() : { kind: 'text', chunks: [SIDE_TEXT] } as const
-    const exchange: StubExchange = { turn, arrivedAt, firstTextAt: undefined, endedAt: undefined, reply: turn ? reply : undefined, toolResults: toolResultsOf(body), details: requestDetails(body), ...key === undefined ? {} : { key } }
+    const keyRefused = options.key !== undefined && !carriesKey(request, wire, options.key)
+    const reply = keyRefused || wire === 'models' ? undefined : turn ? (key === undefined ? queue : keyed.get(key)!).shift() : { kind: 'text', chunks: [SIDE_TEXT] } as const
+    const overrun = !keyRefused && turn && reply === undefined
+    const exchange: StubExchange = {
+      wire, path, authorization, stream, turn, overrun, arrivedAt, firstTextAt: undefined, endedAt: undefined, reply: turn ? reply : undefined,
+      toolResults: toolResultsOf(body), details: chat ? chatRequestDetails(body) : requestDetails(body), ...key === undefined ? {} : { key },
+    }
     exchanges.push(exchange)
+    const end = (): void => { exchange.endedAt = Date.now() }
+    if (keyRefused) {
+      refuse(response, wire, 401, wire === 'messages' ? 'authentication_error' : 'invalid_request_error', 'the stand-in model takes one key, and this request did not carry it')
+      end()
+      return
+    }
+    if (wire === 'models') {
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ object: 'list', data: models.map(id => ({ id, object: 'model', created: 0, owned_by: 'shake' })) }))
+      end()
+      return
+    }
     if (reply === undefined) {
       unscripted++
-      response.writeHead(500, { 'content-type': 'application/json' }).end('{"error":{"type":"api_error","message":"the benchmark stub has no reply left for this turn"}}')
-      exchange.endedAt = Date.now()
+      refuse(response, wire, 500, 'api_error', 'the stand-in model has no reply left for this turn')
+      end()
+      return
+    }
+    const model = exchange.details.model === '' ? models[0] ?? 'shake-model' : exchange.details.model
+    if (!stream) {
+      if (reply.kind === 'text') exchange.firstTextAt = Date.now()
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(chatCompletion(reply, model)))
+      end()
       return
     }
     response.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache' })
-    for (const event of replyEvents(reply)) {
+    // A Chat Completions stream's text deltas are its chunks after the role chunk, one per scripted text chunk.
+    const frames = chat
+      ? [...chatChunks(reply, model).map((chunk, index) => ({ text: `data: ${JSON.stringify(chunk)}\n\n`, delta: index >= 1 && reply.kind === 'text' && index <= reply.chunks.length })), { text: 'data: [DONE]\n\n', delta: false }]
+      : replyEvents(reply).map(event => ({ text: sseFrame(event), delta: event.type === 'content_block_delta' }))
+    for (const frame of frames) {
       if (response.destroyed) break
-      if (event.type === 'content_block_delta' && exchange.firstTextAt === undefined && reply.kind === 'text') exchange.firstTextAt = Date.now()
-      response.write(sseFrame(event))
+      if (frame.delta && exchange.firstTextAt === undefined && reply.kind === 'text') exchange.firstTextAt = Date.now()
+      response.write(frame.text)
     }
     response.end()
-    exchange.endedAt = Date.now()
+    end()
   }
   const server = createServer((request, response) => {
     answer(request, response).catch((error: unknown) => { response.destroy(error instanceof Error ? error : new Error(String(error))) })
   })
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => { resolve() })
+    server.listen(options.port ?? 0, '127.0.0.1', () => { resolve() })
   })
   const { port } = server.address() as AddressInfo
+  const origin = `http://127.0.0.1:${String(port)}`
   return {
-    baseURL: `http://127.0.0.1:${String(port)}`,
+    baseURL: origin,
+    openAIBaseURL: `${origin}/v1`,
+    port,
     exchanges,
     script(replies) { queue.push(...replies) },
     scriptFor(key, replies) { keyed.set(key, [...keyed.get(key) ?? [], ...replies]) },

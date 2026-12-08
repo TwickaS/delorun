@@ -29,6 +29,8 @@ function fakeModel(events: Events): ModelStub & { answer(): void } {
   const exchanges: StubExchange[] = []
   return {
     baseURL: 'http://127.0.0.1:1',
+    openAIBaseURL: 'http://127.0.0.1:1/v1',
+    port: 1,
     exchanges,
     unscripted: 0,
     script() {},

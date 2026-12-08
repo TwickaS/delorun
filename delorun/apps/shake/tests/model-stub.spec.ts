@@ -126,7 +126,7 @@ describe('the model stub server', () => {
   it('answers other paths with a 404 and treats an unreadable body as a side request', async () => {
     const stub = await startModelStub()
     stubs.push(stub)
-    expect((await fetch(`${stub.baseURL}/v1/models`)).status).toBe(404)
+    expect((await fetch(`${stub.baseURL}/v1/embeddings`, { method: 'POST', body: '{}' })).status).toBe(404)
     const response = await fetch(`${stub.baseURL}/v1/messages`, { method: 'POST', body: 'not json' })
     expect(await response.text()).toContain(SIDE_TEXT)
     expect(stub.exchanges).toHaveLength(1)

@@ -1,7 +1,7 @@
 /**
- * What a scenario reads from a Messages request beyond what the stand-in model needs to answer it: the tools the Host
- * offered the model, the text of each tool result the request carries back, all the text it showed the model, and the
- * model it named. A scenario checks a plugin's tool through them: the Host offers it once the plugin's row is active,
+ * What a scenario reads from a Messages or Chat Completions request beyond what the stand-in model needs to answer it:
+ * the tools the Host offered the model, the text of each tool result the request carries back, all the text it showed
+ * the model, and the model it named. A scenario checks a plugin's tool through them: the Host offers it once the plugin's row is active,
  * and a call it ran returns the tool's own text.
  *
  * @module @delorun/shake/standins/request-details
@@ -77,4 +77,47 @@ export function requestDetails(body: unknown): RequestDetails {
       .map(block => ({ id: block.tool_use_id as string, text: contentText(block.content) }))
     : []
   return { tools, results, text: shownText(body), model: typeof body.model === 'string' ? body.model : '' }
+}
+
+/**
+ * The messages after a Chat Completions request's last assistant message: the tool results it carries back.
+ * @param messages - the request's messages.
+ * @returns the `tool` messages after the last assistant message, in order.
+ */
+function trailingToolMessages(messages: readonly unknown[]): JsonRecord[] {
+  const trailing: JsonRecord[] = []
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index]
+    if (!isRecord(message) || message.role !== 'tool') break
+    trailing.unshift(message)
+  }
+  return trailing
+}
+
+/**
+ * The details of a parsed Chat Completions request body: the tools are `tools[].function.name`, the tool results are the
+ * `tool` messages after the last assistant message, and the system prompt is a `system` (or `developer`) message.
+ * @param body - the body.
+ * @returns the tools it offered, the text of the tool results it carries, all the text it shows and the model it names.
+ */
+export function chatRequestDetails(body: unknown): RequestDetails {
+  if (!isRecord(body)) return { tools: [], results: [], text: '', model: '' }
+  const tools = Array.isArray(body.tools)
+    ? body.tools.filter(isRecord).map(tool => isRecord(tool.function) ? tool.function.name : undefined).filter((name): name is string => typeof name === 'string')
+    : []
+  const messages: readonly unknown[] = Array.isArray(body.messages) ? body.messages : []
+  const results = trailingToolMessages(messages).filter(message => typeof message.tool_call_id === 'string')
+    .map(message => ({ id: message.tool_call_id as string, text: contentText(message.content) }))
+  const text = messages.filter(isRecord).map(message => contentText(message.content)).filter(part => part !== '').join('\n')
+  return { tools, results, text, model: typeof body.model === 'string' ? body.model : '' }
+}
+
+/**
+ * The tool call ids a Chat Completions request carries results for.
+ * @param body - the parsed body.
+ * @returns the ids of the `tool` messages after the last assistant message.
+ */
+export function chatToolResultIds(body: unknown): string[] {
+  if (!isRecord(body) || !Array.isArray(body.messages)) return []
+  return trailingToolMessages(body.messages).map(message => message.tool_call_id).filter((id): id is string => typeof id === 'string')
 }
