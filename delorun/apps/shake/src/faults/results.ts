@@ -20,7 +20,15 @@ export interface CheckFailure {
   readonly check: string
   /** The runner's reason, such as the first failure. */
   readonly reason: string | null
+  /**
+   * The end of the runner's excerpt of the check's first failure, at most {@link FAILURE_EXCERPT_CHARS} characters, so
+   * a catch can be told from a failure the base already has once the worktree has moved on.
+   */
+  readonly excerpt: string | null
 }
+
+/** The most of a failed check's excerpt a result line keeps. */
+export const FAILURE_EXCERPT_CHARS = 1500
 
 /** What the check runner said about a fault's commit. */
 export interface ChecksResult {
@@ -158,7 +166,10 @@ export function checksFromReport(json: unknown, tier: ChecksResult['tier'], code
     const check = 'check' in entry && typeof entry.check === 'string' ? entry.check : undefined
     const status = 'status' in entry ? entry.status : undefined
     if (check === undefined) continue
-    if (status === 'failed') failed.push({ check, reason: 'reason' in entry && typeof entry.reason === 'string' ? entry.reason : null })
+    if (status === 'failed') {
+      const excerpt = 'firstFailure' in entry && typeof entry.firstFailure === 'string' ? entry.firstFailure.slice(-FAILURE_EXCERPT_CHARS) : null
+      failed.push({ check, reason: 'reason' in entry && typeof entry.reason === 'string' ? entry.reason : null, excerpt })
+    }
     if (status === 'declined') declined.push(check)
   }
   return { tier, code, failed, declined }

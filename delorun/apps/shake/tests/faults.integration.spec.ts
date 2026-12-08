@@ -42,7 +42,7 @@ function toySteps(calls: string[], onShake?: () => void): FaultSteps {
     async checks(worktree) {
       calls.push('checks')
       const typed = read(worktree, 'types.txt').includes('wrong')
-      return { tier: 'lane', code: typed ? 1 : 0, failed: typed ? [{ check: 'typecheck:toy', reason: 'a type error' }] : [], declined: [] }
+      return { tier: 'lane', code: typed ? 1 : 0, failed: typed ? [{ check: 'typecheck:toy', reason: 'a type error', excerpt: null }] : [], declined: [] }
     },
     async build() { calls.push('build'); return { ok: true } },
     async list() { calls.push('list'); return LISTING },
