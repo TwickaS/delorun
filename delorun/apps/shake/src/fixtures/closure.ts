@@ -47,10 +47,11 @@ export interface ClosureDirectory {
 }
 
 /**
- * What a derived closure changes from the base: `base` nothing, `changed` one record of its `data-formats.json`, and
- * `unhealthy` the studio's index, removed so the Host never answers the health check an update runs.
+ * What a derived closure changes from the base: `base` nothing, `changed` one record of its `data-formats.json`,
+ * `unhealthy` the studio's index, removed so the Host never answers the health check an update runs, and `migrated` the
+ * chat-states storage unit, raised to version 2 as the journey's release 3 raises it, which the base refuses to read.
  */
-export type DataFormatVariant = 'base' | 'changed' | 'unhealthy'
+export type DataFormatVariant = 'base' | 'changed' | 'unhealthy' | 'migrated'
 
 /**
  * The cache directory of one commit's closures.
@@ -146,6 +147,7 @@ export async function derivedClosure(base: ClosureDirectory, cache: string, vers
     writeFileSync(path, dataFormatsText({ ...formats, delorunRecords: { ...formats.delorunRecords, [CHANGED_FORMAT_RECORD]: 1 } }))
   }
   if (variant === 'unhealthy') await CHANGES['studio-without-index']!(stage)
+  if (variant === 'migrated') await CHANGES['chat-states-v2']!(stage)
   await archiveClosure({ stage, outDir: out, version, platform: BENCH_PLATFORM, epoch: DERIVED_EPOCH, pins: undefined, requireLaunchFiles: true })
   removeTree(target)
   renameSync(out, target)

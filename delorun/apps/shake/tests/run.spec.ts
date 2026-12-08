@@ -118,6 +118,10 @@ const prepared = (events: Events): Prepared => ({
       events.push('serve unhealthy')
       return '0.5.2'
     },
+    serveMigrated: async () => {
+      events.push('serve migrated')
+      return '0.6.1'
+    },
     reset: () => { events.push('reset trust') },
   },
 })

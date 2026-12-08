@@ -96,6 +96,9 @@ export interface TerminalRun {
   readonly output: string
 }
 
+/** The size of the terminal a command runs on, as a person's window might be. */
+export const TERMINAL_SIZE = { columns: 120, rows: 40 } as const
+
 /**
  * Run a command on a pseudo-terminal, the person answering each question it asks.
  * @param person - the person.
@@ -104,7 +107,9 @@ export interface TerminalRun {
  * @returns how it ended.
  */
 export async function runOnTerminal(person: Person, command: readonly string[], options: { readonly cwd?: string; readonly env?: NodeJS.ProcessEnv; readonly timeoutMs: number }): Promise<TerminalRun> {
-  const child = spawn(scriptProgram(), ['--quiet', '--return', '--flush', '--command', command.map(quoted).join(' '), '/dev/null'], {
+  // `script` opens its terminal at 0 columns, where clack wraps each prompt's text onto the lines below its mark.
+  const sized = `stty cols ${String(TERMINAL_SIZE.columns)} rows ${String(TERMINAL_SIZE.rows)} 2>/dev/null; ${command.map(quoted).join(' ')}`
+  const child = spawn(scriptProgram(), ['--quiet', '--return', '--flush', '--command', sized, '/dev/null'], {
     cwd: options.cwd,
     env: options.env ?? process.env,
     stdio: ['pipe', 'pipe', 'pipe'],

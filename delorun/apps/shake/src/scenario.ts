@@ -46,9 +46,10 @@ export interface ScenarioContext {
    * run with {@link ScenarioContext.delorun} has no terminal, so it never asks.
    * @param args - the arguments.
    * @param timeoutMs - the deadline.
+   * @param env - variables set over the home's environment, such as `DELORUN_HOME` naming another home of the root.
    * @returns how it ended and what it printed.
    */
-  terminal(args: readonly string[], timeoutMs?: number): Promise<TerminalRun>
+  terminal(args: readonly string[], timeoutMs?: number, env?: Readonly<Record<string, string>>): Promise<TerminalRun>
   /**
    * The person, the only one who answers when Delorun waits on a decision. Declare each ask the scenario meets with
    * `person.expect(kind, match)` and its answer, and confirm a studio action with `person.confirm(text)`; every ask
