@@ -123,7 +123,7 @@ Approval prompts are enabled in this session: operations that require approval m
 ##### Never-policy contribution
 
 ```markdown
-Approval prompts are disabled in this session: actions that require approval are rejected automatically — do not request sandbox escalation (do not set `sandbox_permissions`).
+Approval prompts are disabled in this session: actions that require approval are rejected automatically, except a lasting change (to the harness's own settings, to the instructions later chats load, or a scheduled task), which still asks the person — do not request sandbox escalation (do not set `sandbox_permissions`).
 ```
 
 ##### Switch notice

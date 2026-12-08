@@ -1962,8 +1962,8 @@
     {
       "path": "packages/interaction/user-approval/src/index.ts",
       "class": "security",
-      "reason": "Exports the `ApprovalGrant` marker type, so Delorun plugins can mark prompts that only the home's own computer may grant. Lead verdict (2026-11-11): kept; the approval audit events list their fields explicitly, so the `grants` marker is never stored, and no outcome changes. Exports the `ApprovalEscalation` type of `escalatesTo`. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event. Adds `ApprovalRequest.lasting`: a change only the person may make. The `never` policy does not answer such an ask; it is dispatched to the answerers as under `ask` and fails closed as `unavailable` with none. Unmarked asks under `never` are still rejected before any answerer runs (0.5 problem 3; PLAN.md 3.6).",
-      "sha256": "80c68657e86e0eb84b428f116aa0688f5a0d0d6f5f222346104d53d46c421e83"
+      "reason": "Exports the `ApprovalGrant` marker type, so Delorun plugins can mark prompts that only the home's own computer may grant. Lead verdict (2026-11-11): kept; the approval audit events list their fields explicitly, so the `grants` marker is never stored, and no outcome changes. Exports the `ApprovalEscalation` type of `escalatesTo`. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event. Adds `ApprovalRequest.lasting`: a change only the person may make. The `never` policy does not answer such an ask; it is dispatched to the answerers as under `ask` and fails closed as `unavailable` with none. Unmarked asks under `never` are still rejected before any answerer runs (0.5 problem 3; PLAN.md 3.6). The model-facing `never` sentence names that exception.",
+      "sha256": "1ead9378a8a9f241c9449ffc9f9b796ac36ec4319a54598a6925525c897ba7cd"
     },
     {
       "path": "packages/fs/fs-local/src/fsio.ts",
@@ -4070,6 +4070,12 @@
       "class": "security",
       "reason": "The SDK server never sends a `lasting` approval request to its client: it passes it on with `next()`, so a program cannot grant a change only the person may make, and with no person to ask it fails closed as `unavailable` (#413; PLAN.md 3.6). Awaiting the lead's review.",
       "sha256": "6e75d43add938e37faeea27ca794c297a92cd5bd6e1c989166e722d5ac31972e"
+    },
+    {
+      "path": "packages/subagent/subagent/src/child-agent.ts",
+      "class": "delorun-feature",
+      "feature": "model-prompt",
+      "reason": "The delegated subagent's scope sentence says a lasting change to the harness's own settings or instructions still asks the person, which the never policy does not answer for them since #412 (PLAN.md 3.6)."
     }
   ],
   "retired": []
