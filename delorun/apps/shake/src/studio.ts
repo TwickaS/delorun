@@ -42,6 +42,13 @@ export interface ShakeStudio {
    */
   prompt(sessionId: string, message: string): Promise<void>
   /**
+   * POST a JSON body to one of the studio's own routes, as the studio page sends it from the computer.
+   * @param path - the route, such as `/delorun/changes/restart`.
+   * @param body - the body.
+   * @returns the HTTP status and the parsed answer.
+   */
+  post(path: string, body: Readonly<Record<string, unknown>>): Promise<{ readonly status: number, readonly body: unknown }>
+  /**
    * The chats the studio lists.
    * @returns their ids.
    */
@@ -152,6 +159,9 @@ export async function connectStudio(link: string, home: string): Promise<ShakeSt
     async prompt(sessionId, message) {
       await client.follow(sessionId)
       await client.prompt(sessionId, message)
+    },
+    async post(path, body) {
+      return client.post(path, body)
     },
     async chats() {
       return listedChats(await client.call('session/list', {}, '_request'))

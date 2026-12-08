@@ -20,11 +20,12 @@
 
 ## 场景
 
-一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录，用户在 Delorun 停止期间所做的改动在两者之间进行）、`whileHostRestarts(action)`（运行像 `delorun update` 这样会启动另一个 Host 的操作：期间关闭用户对 studio 的监听，之后 studio 客户端和用户重新登录）、`freshInstall(name)`（启动器首次运行，安装到场景根目录中的一个新 Delorun home）、`trust`（把本次运行的发布日志切换为静默或矛盾，把渠道切换到签名后归档被改动过的发布、发布 0.5.1，或其后的发布 0.5.2（它的 Host 从不应答更新的健康检查）；每个场景结束后 harness 都会把两者恢复原状）、已登录的 studio（其 `begin` 和 `prompt` 发送消息而不等待轮次结束）、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`、用于记录由后续阶段构建的步骤的 `pending()`、`person`，以及像用户输入那样在终端上运行 `delorun` 的 `terminal()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。
+一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录，用户在 Delorun 停止期间所做的改动在两者之间进行）、`whileHostRestarts(action)`（运行像 `delorun update` 这样会启动另一个 Host 的操作：期间关闭用户对 studio 的监听，之后 studio 客户端和用户重新登录）、`freshInstall(name)`（启动器首次运行，安装到场景根目录中的一个新 Delorun home）、`trust`（把本次运行的发布日志切换为静默或矛盾，把渠道切换到签名后归档被改动过的发布、发布 0.5.1，或其后的发布 0.5.2（它的 Host 从不应答更新的健康检查）；每个场景结束后 harness 都会把两者恢复原状）、已登录的 studio（其 `begin` 和 `prompt` 发送消息而不等待轮次结束，其 `post` 像页面一样向它的某个路由发送请求）、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`、用于记录由后续阶段构建的步骤的 `pending()`、`person`，以及像用户输入那样在终端上运行 `delorun` 的 `terminal()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。
 
 person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expect(kind, match)` 声明它遇到的每次询问及其回答（`allow()`、`deny()` 或 `answer(value)`）。第一次意外询问会使场景停下，并给出其种类和文本。结束时，除非计数等于声明的次数、每个预期都已满足、且计数与 home 会话日志中的 `approval/asked` 记录一致，否则运行失败。报告给出这两个数字。person 自己的消息和引导表单不计数。
 
 - `restart-keeps-chats`（pr、nightly）：两个已有回答的 chat 在 `delorun stop` 和 `delorun start` 之后依然保留，带着历史被列出，其中一个可以继续。停在第一个 chat 上的 studio 页面不刷新就自己重新连上，列出两个 chat，并显示继续的 chat 的新回答；场景在重启前后让 studio 留在同一个端口上，和用户自己的安装一样。
+- `studio-restart-continues-turn`（pr、nightly）：studio 的 Restart now 以 `resumeChats` 请求重启时，一个 chat 的轮次正在执行 `bash` 调用；重启让该轮次暂停，新的 Host 接管后接着继续，每一步的命令只运行一次，轮次只结束一次，且为 completed，home 日志记录这次暂停和继续。
 - `dsh-plugin`（pr、nightly）：在 Delorun 运行时，`delorun plugin add deep-view --registry=<替身>` 安装一个未经修改的 DeepSeek Harness 0.2.2 插件，除了 pnpm 检查自身是否有新版本之外，替身注册表只被请求引入的包。该插件的行变为活动状态，Host 提供该插件的 `show_view` 工具，模型调用它时得到该工具自己的文本。studio 页面加载并启动该插件的客户端部分，没有页面错误，web 启动的审计也没有报告任何未激活的条目。重启之后，该行再次变为活动状态，该工具仍然可以运行，这一点通过 studio 的 Web API 检查。它声明安装过程不询问用户任何问题（prompts 0）。
 - `install-trust`（nightly）：发布日志静默时，全新安装会发出警告并把该发布记录为未检查；日志与发布矛盾时，安装被拒绝，什么都不安装。签名后归档被改动过的发布在全新安装和更新时都被拒绝，运行时保持不变。`delorun verify` 先通过，然后指出一个被原地改动的运行时文件。
 - `update-rolls-back`（nightly、release）：带一个 chat 的发布 0.5.0，`delorun update --yes` 更新到 0.5.1，该 chat 带着历史被列出并可以继续。到缺少 studio 索引的 0.5.2 的更新未通过健康检查（`H2-host-ready`），0.5.1 自动再次运行，该 chat 还能再继续一次。更新应用期间正在运行的回合由更新暂停自己的场景负责。
@@ -40,7 +41,7 @@ person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expe
 - `src/fixtures/` 存放安装 fixture（测试前置数据）：由源码树构建的基础运行时闭包及由它派生的发布闭包，其中一个没有 studio 的索引（`closure.ts`）、一次运行的本地签名渠道、替代发布日志和启动器（`channel.ts`），其一次性根按发布根 3 的形状制作：版本 3，只由它自己的根密钥签名，ECDSA P-256 日志条目密钥列在第一位，已安装的 home 及在其中运行的命令（`home.ts`），引入的 npm 包及其记录（`registry-packages.ts`），以及为场景打包以供添加的 fixture 包（`packages.ts`）。
 - `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本以 DeepSeek Messages 协议作答的模型，`request-details.ts` 读取每个请求提供的工具及其工具结果的文本；以及 `registry.ts`，一个在回环地址上提供引入的包的 npm 注册表，它记录每个请求，对其他任何请求都回答 404。
 - `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回，以及列出 Host 的插件行及其所处阶段。
-- `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
+- `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/held-turns.ts` 是场景在重启或更新期间保持运行的 `bash` 调用及其读回的内容，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
 - `src/person/` 存放 person（`person.ts`）以及其询问到达的渠道：
   - `events.ts`：studio 的 `$events` 流，承载审批服务的请求和模型的提问；
   - `cards.ts`：studio 轮询的卡片：设备的配对请求或解锁请求，以及等待同意的 MCP 服务器启动。场景结束时 person 会再读一次，但在这最后一次读取之后创建的卡片不会被看到，而且卡片没有可用于核对计数的日志；
