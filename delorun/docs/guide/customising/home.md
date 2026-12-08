@@ -79,7 +79,7 @@ Run the printed `chmod` command, then run `delorun` again. Delorun never changes
 
 - Keep a work setup apart from a personal one: `delorun --profile work`. Profiles share chats, workspaces and keys but keep their own plugins, settings and port.
 - Keep the whole home somewhere else, such as a larger disk: `DELORUN_HOME=~/work/delorun delorun`.
-- Back up Delorun by copying the home folder while Delorun is stopped (`delorun stop`).
+- Back up Delorun by copying the home folder while Delorun is stopped (`delorun stop`). To move to another computer, follow [Move Delorun to another computer](move-to-another-computer.md) instead.
 - Move single chats or workspaces between homes with `delorun export` and `delorun import` ([Daily use](../everyday-use/daily-use.md#trash-export-and-import)).
 
 </details>

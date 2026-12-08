@@ -45,6 +45,7 @@ The rest of this page is for when you need it.
 - **Move to a new release, or back:** [Updates](safety-and-updates/updates.md) and [Going back](safety-and-updates/updates.md#going-back).
 - **Update when I run many third-party plugins:** [Update Delorun with many plugins](plugin-guides/updating-with-plugins.md). It covers what is saved first, reading the report's `disabled` lines, trying a plugin anyway with a version exemption, and going back.
 - **Move my plugins, model choices and settings to another computer:** [Move your setup to another computer](customising/move-your-setup.md). It covers what the file holds and never holds, what the import replaces and how to undo it.
+- **Move all of Delorun, chats and workspaces included, to another computer:** [Move Delorun to another computer](customising/move-to-another-computer.md). It covers what to copy, what you set again, and project folders at another path.
 - **Find where my data lives, move it, or use two profiles:** [Your Delorun home](customising/home.md).
 - **Find out why something failed:** [Where Delorun keeps its logs](help/logs.md).
 - **Bring my chats from the DeepSeek website:** [Import your DeepSeek website chats](get-started/import-deepseek-chats.md).

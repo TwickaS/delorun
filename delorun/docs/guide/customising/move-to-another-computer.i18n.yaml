@@ -1,0 +1,34 @@
+# Bilingual-pair consistency record for move-to-another-computer.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write delorun/docs/guide/customising/move-to-another-computer.md
+/:
+  en: c192975e94d651ae
+  zh: 51cbe5dadbf47ec2
+/move-delorun-to-another-computer:
+  en: 53ed5ed9cc6158de
+  zh: 8fa39fffd8b9fe9e
+/move-delorun-to-another-computer/summary:
+  en: bdf559dc8ba5fc6f
+  zh: 4a5efede16d9c6f8
+/move-delorun-to-another-computer/contents:
+  en: 9ec42bba11705219
+  zh: adb2dbe731bba9a3
+/move-delorun-to-another-computer/before-you-start:
+  en: 647e64f98fff0f7d
+  zh: 2bb46e98c8020c55
+/move-delorun-to-another-computer/on-the-old-computer:
+  en: 7f1c70ec248367cf
+  zh: 7670d22e667894f1
+/move-delorun-to-another-computer/on-the-new-computer:
+  en: 9c2c2c065eb0872d
+  zh: 3610fa5e0c931bd9
+/move-delorun-to-another-computer/project-folders-at-another-path:
+  en: 6c4a8ae78ef6fd30
+  zh: 53675979368dafb4
+/move-delorun-to-another-computer/what-comes-with-you:
+  en: a69e5619fc418f7a
+  zh: d30af953df00856e
+/move-delorun-to-another-computer/for-the-technically-curious:
+  en: 5ba0c12af336247e
+  zh: f5149d207fba507d
