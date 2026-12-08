@@ -101,6 +101,7 @@ import { bootProtectionOf, bootRowsOf, checkHealth, inactiveRows, personRowsOf, 
 import { signedSettingChanges } from './update/release-settings.ts'
 import { continueSuspendedChats, SuspendedChats } from './update/suspend.ts'
 import { inheritedHandover, runtimeOfFile, type RunningRuntime } from './update/runtime.ts'
+import { provideYourDelorun, yourDelorunOf, type YourDelorun } from './your-delorun.ts'
 import { checkStoredRuntime, fullCheckDaysOf, storeUpdateSupport, successorStartCheckRecord } from './update/store-support.ts'
 import { launcherAnchor } from './update/trusted-root.ts'
 import { loadDelorunEnvironment } from './launch-environment.ts'
@@ -832,7 +833,7 @@ export async function settleSecrets(booted: Pick<BootedProfile, 'settleSecretVal
 /**
  * Run the composed profile as the home process's Host, with the home log attached: the `.env` layers load, their
  * secret-named values are registered with the log's redactor, and the Host's root context receives `ctx.delorunSecrets`,
- * the credential registrations, the Cordis logger exporter, `ctx.changesHarness` and `ctx.changesRestart` before its first entry mounts.
+ * the credential registrations, the Cordis logger exporter, `ctx.changesHarness`, `ctx.changesRestart` and the "Your Delorun" runtime context before its first entry mounts.
  * @param dependencies - the environment loader and the profile runner.
  * @param homeLog - the home process's log.
  * @param options - the run options except the environment and the preparation hook, which this function supplies.
@@ -846,9 +847,11 @@ export async function settleSecrets(booted: Pick<BootedProfile, 'settleSecretVal
  *   Delorun's own.
  * @param suspended - the chats a restart suspended: their record is read, they are marked for the agent loop and the
  *   record is removed before the first entry mounts, so any resume continues their turns; undefined marks none.
+ * @param yourDelorun - the facts of this run, which every chat's "Your Delorun" runtime context states
+ *   ([your Delorun](./your-delorun.ts)); undefined states none.
  * @returns the booted profile.
  */
-export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' | 'runProfile'>, homeLog: HomeLog, options: Omit<RunProfileOptions, 'environment' | 'prepare'>, harness?: HarnessContext, restart?: { readonly control: RestartControl | undefined, readonly running: RunningComposition, readonly channel?: UpdateChannelAccess }, packLayers?: DelorunPackLayers, suspended?: SuspendedChats): Promise<BootedProfile> {
+export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' | 'runProfile'>, homeLog: HomeLog, options: Omit<RunProfileOptions, 'environment' | 'prepare'>, harness?: HarnessContext, restart?: { readonly control: RestartControl | undefined, readonly running: RunningComposition, readonly channel?: UpdateChannelAccess }, packLayers?: DelorunPackLayers, suspended?: SuspendedChats, yourDelorun?: YourDelorun): Promise<BootedProfile> {
   const environment = dependencies.loadEnvironment()
   // The `.env` layers apply their names to this process's environment, so the secret-named values they add are read from it.
   registerEnvironment(process.env, homeLog.redactor)
@@ -857,6 +860,7 @@ export function runHost(dependencies: Pick<StartDependencies, 'loadEnvironment' 
     suspended?.provide(root)
     provideChangesHarness(root, harness)
     if (packLayers !== undefined) providePackLayers(root, packLayers)
+    if (yourDelorun !== undefined) provideYourDelorun(root, yourDelorun)
     if (restart !== undefined) {
       provideChangesRestart(root, restart.control, restart.running)
       provideUpdateChannel(root, restart.control === undefined ? undefined : restart.channel)
@@ -935,7 +939,7 @@ async function bootProfile(request: StartRequest, dependencies: StartDependencie
       patchFiles: composed.patchFiles,
       // The studio opens through the home process's `studio.open-token`, never through upstream's browser handoff.
       args: ['--no-open'],
-    }, harnessContextOf(request.home, dependencies.runtime(request.home), request.env, logger), stored === undefined ? undefined : { control: restart.control, running: restart.running.current, channel: restart.channel }, packLayersOf(composed.request, composed.resolvedProfile.profile.dir, composed.releasePacks), suspended)
+    }, harnessContextOf(request.home, dependencies.runtime(request.home), request.env, logger), stored === undefined ? undefined : { control: restart.control, running: restart.running.current, channel: restart.channel }, packLayersOf(composed.request, composed.resolvedProfile.profile.dir, composed.releasePacks), suspended, yourDelorunOf(request.home, request.profile, dependencies.runtime(request.home), fileURLToPath(import.meta.url)))
   } catch (error) {
     await retry.afterBoot()
     await recordChangesBoot({ home: request.home, profile: request.profile, logger }, [], error)

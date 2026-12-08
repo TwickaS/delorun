@@ -1298,6 +1298,9 @@ importers:
       '@deepseek-ai/dsh-storage-json':
         specifier: workspace:*
         version: link:../../../packages/storage/storage-json
+      '@deepseek-ai/dsh-system-prompt':
+        specifier: workspace:*
+        version: link:../../../packages/core/system-prompt
       '@deepseek-ai/dsh-util-values':
         specifier: workspace:*
         version: link:../../../packages/util/values

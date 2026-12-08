@@ -2941,7 +2941,7 @@
       "path": "packages/context/harness-dev-context/src/index.ts",
       "class": "delorun-feature",
       "feature": "model-prompt",
-      "reason": "Checkout text, runtime path and studio URL reach the model only in a real git checkout with a pnpm workspace; an install gets one plugin-authoring line; Delorun naming. Registered switch: C16 `model_prompt`. Off, the checkout and Web GUI paragraphs and their runtime context name DeepSeek Harness and are sent whether or not the checkout is real, as upstream sends them."
+      "reason": "Checkout text, runtime path and studio URL reach the model only in a real git checkout with a pnpm workspace; an install gets one plugin-authoring line; Delorun naming, and Delorun's checkout paragraph says the checkout is the Delorun that runs the chat and that a change takes effect once rebuilt and restarted. Registered switch: C16 `model_prompt`. Off, the checkout and Web GUI paragraphs and their runtime context name DeepSeek Harness and are sent whether or not the checkout is real, as upstream sends them."
     },
     {
       "path": "packages/core/system-prompt/src/index.ts",
