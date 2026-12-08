@@ -75,7 +75,7 @@ export interface PreviewOptions {
  */
 export function previewText(plan: DshHomeImportPlan, options: PreviewOptions): string {
   const lines = [
-    `DeepSeek Harness home: ${quoted(plan.source)} (read only; nothing in it changes)`,
+    `Copying from: ${quoted(plan.source)} (read only; nothing in it changes)`,
     `Delorun home: ${quoted(plan.target)}`,
     '',
     'Your chats and workspaces:',
@@ -360,7 +360,7 @@ export function reportText(report: DshHomeImportReport, plan: DshHomeImportPlan)
   const install = plan.profiles.filter(profile => report.profiles.includes(profile.name) && profile.plugins.some(plugin => plugin.status === 'install'))
   const lines = [
     `Imported ${counted(report.chats, 'chat')}, ${counted(report.attachments, 'attachment file')}, ${counted(report.workspaces.mode === 'present' || report.workspaces.mode === 'none' ? 0 : report.workspaces.count, 'workspace registration')}, ${counted(report.profiles.length, 'profile')}, ${counted(report.documents.length, 'document')}, ${counted(report.skills, 'skill')} and ${counted(report.credentials.length, 'stored key')}.`,
-    `${counted(report.skipped, 'entry', 'entries')} stayed behind. The DeepSeek Harness home was only read, and still holds everything.`,
+    `${counted(report.skipped, 'entry', 'entries')} stayed behind. The home you copy from was only read, and still holds everything.`,
     ...unfinishedLines(plan, ''),
     ...report.held.length === 0 ? [] : [`Held-back rows are in ${report.held.map(quoted).join(', ')}; nothing there takes effect.`],
     ...install.map(profile => `To install the plugins of the profile ${quoted(profile.name)}: delorun plugin --profile ${printable(profile.name)} install`),

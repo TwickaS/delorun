@@ -142,7 +142,7 @@ describe('a chat\'s working folder', () => {
       ['home', 'your home folder itself', 0],
       ['ssh', 'a hidden folder of your home folder, where settings and keys live', 0],
       ['config', 'a hidden folder of your home folder, where settings and keys live', 0],
-      ['stock', 'inside the DeepSeek Harness home', 0],
+      ['stock', 'inside the home you copy from', 0],
       ['delorun', 'inside the Delorun home', 0],
       ['fine', undefined, 1],
       ['dotted', undefined, 1],
@@ -185,7 +185,7 @@ describe('a chat\'s working folder', () => {
   it('compares a folder with homes that do not exist by their written paths', async () => {
     const { sensitiveFolder } = await import('../src/dsh-import/workspaces.ts')
     const gone = join(homes.root, 'gone')
-    expect(sensitiveFolder(join(gone, 'stock', 'x'), { personHome: join(gone, 'person'), stockHome: join(gone, 'stock'), delorunHome: join(gone, 'delorun') })).toBe('inside the DeepSeek Harness home')
+    expect(sensitiveFolder(join(gone, 'stock', 'x'), { personHome: join(gone, 'person'), stockHome: join(gone, 'stock'), delorunHome: join(gone, 'delorun') })).toBe('inside the home you copy from')
     expect(sensitiveFolder(join(homes.root, 'elsewhere'), { personHome: join(gone, 'person'), stockHome: join(gone, 'stock'), delorunHome: join(gone, 'delorun') })).toBeUndefined()
   })
 
@@ -204,7 +204,7 @@ describe('what lands is what was planned', () => {
     const { atime, mtime } = statSync(path)
     writeFileSync(path, '# notes two\n')
     utimesSync(path, atime, mtime)
-    await expect(applyDshHomeImport(planned, ALL)).rejects.toMatchObject({ code: 'DSH_IMPORT_SOURCE_CHANGED', message: expect.stringContaining('it was written to after the import read the stock home') as string })
+    await expect(applyDshHomeImport(planned, ALL)).rejects.toMatchObject({ code: 'DSH_IMPORT_SOURCE_CHANGED', message: expect.stringContaining('it was written to after the import read it') as string })
     expect(existsSync(join(homes.target, 'AGENTS.md'))).toBe(false)
   })
 

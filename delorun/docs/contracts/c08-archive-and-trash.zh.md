@@ -156,7 +156,7 @@ setup 带什么，在导出时决定，在导入时由同一策略（`@delorun/c
 <a id="the-stock-home-import"></a>
 ### stock home 导入
 
-`delorun import-home [--from <dir>] [--dry-run] [--merge] [--max-size <bytes>]` 把 stock DeepSeek Harness home（`~/.dsh` 或 `--from` 所指的目录）复制到 Delorun home 中。setup 把同一导入的数据部分作为其 `import` 一节提供（[C11](c11-setup-answers.zh.md#modes-and-sections)）。stock home 是敌对输入，因为模型、插件或克隆的仓库都可能向其中写入内容，导入只读取它：不以写入方式打开任何 stock 文件，导入之后 stock home 的文件字节完全相同。不含 chat、不含带 `package.json` 的 profile、也不含工作区列表的目录不是 stock home，会被拒绝。
+`delorun import-home [--from <dir>] [--dry-run] [--merge] [--max-size <bytes>]` 把 stock DeepSeek Harness home（`~/.dsh` 或 `--from` 所指的目录）复制到 Delorun home 中。Delorun home 是加上了 Delorun 条目的上游 home，所以 `--from` 也接受它的一份副本，例如另一台电脑的 home：导入按同样的规则读取它，Delorun 自己的条目与在任何 stock home 中一样留在原处。它的消息把来源称为用户从中复制的 home。setup 把同一导入的数据部分作为其 `import` 一节提供（[C11](c11-setup-answers.zh.md#modes-and-sections)）。stock home 是敌对输入，因为模型、插件或克隆的仓库都可能向其中写入内容，导入只读取它：不以写入方式打开任何 stock 文件，导入之后 stock home 的文件字节完全相同。不含 chat、不含带 `package.json` 的 profile、也不含工作区列表的目录不是 stock home，会被拒绝。
 
 导入在一次确认之后复制数据：chat、附件和工作区列表。凡是可能改变 Delorun 运行内容或智能体所得指示的内容，都是本人在看过之后单独被问及的类别，除非本人确认，否则每一类都关闭：profile、设置层、指示、技能和 DeepSeek 密钥。setup 只复制数据。`--dry-run` 显示预览，完全不写入任何内容。预览写明各 chat；每个工作区的标题与其文件夹（标题从不单独显示）以及它是否被扣留；每个 profile 及其每个组合包和插件是被沿用、待安装、已添加还是未沿用及其原因；每个设置层及其将落地的行和被扣留的每一行及原因；指示的长度；每个技能及其描述、文件和大小；按名称给出的已存密钥；以及每个被留下的条目及其原因。在每个类别提问之前，终端分页显示将落地的全部文本：每个 profile 的 manifest 和 patch 层、每个设置层以及完整的 `AGENTS.md`；对于技能，它列出每个文件，并在本人要求时完整显示每个技能的 `SKILL.md`。提前停止阅读的人会被告知其余部分未显示，而该问题仍默认为否。终端打印来自 stock home 的每个名称和文本时，会转义其控制字符、双向控制字符、行分隔符和零宽字符。
 

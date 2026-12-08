@@ -168,7 +168,7 @@ export class SourceReader {
     try {
       stats = await this.probe.lstat(join(this.root, path))
     } catch (error: unknown) {
-      throw new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', `the stock home's entry ${JSON.stringify(path)} could not be read (${systemCode(error)})`, path)
+      throw new DshImportError('DSH_IMPORT_SOURCE_UNUSABLE', `the entry ${JSON.stringify(path)} of the home you copy from could not be read (${systemCode(error)})`, path)
     }
     if (stats.isSymbolicLink()) return { kind: 'refused', reason: 'symbolic-link' }
     if (stats.dev !== this.rootDevice) return { kind: 'refused', reason: 'mount-point' }
@@ -199,7 +199,7 @@ export class SourceReader {
    */
   async list(path: string): Promise<string[]> {
     const absolute = join(this.root, path)
-    const named = path === '' ? 'the stock home' : `the stock home's directory ${JSON.stringify(path)}`
+    const named = path === '' ? 'the home you copy from' : `the directory ${JSON.stringify(path)} of the home you copy from`
     await this.probe.beforeOpen(path)
     let handle: FileHandle
     try {
@@ -217,7 +217,7 @@ export class SourceReader {
       for await (const entry of await openDirectoryAt(handle.fd, absolute)) {
         this.listed += 1
         if (this.listed > this.maxEntries) {
-          throw new DshImportError('DSH_IMPORT_TOO_MANY_ENTRIES', `the stock home holds more than ${String(this.maxEntries)} entries, which is more than one import reads`)
+          throw new DshImportError('DSH_IMPORT_TOO_MANY_ENTRIES', `the home you copy from holds more than ${String(this.maxEntries)} entries, which is more than one import reads`)
         }
         names.push(entry.name)
       }
@@ -326,7 +326,7 @@ export class SourceReader {
  */
 function checkIdentity(file: DshImportFile, stats: Stats): void {
   if (!stats.isFile() || stats.nlink !== file.nlink || stats.dev !== file.dev || stats.ino !== file.ino) throw changed(file, 'another file stands at its path')
-  if (stats.size !== file.size || stats.mtimeMs !== file.mtimeMs || stats.ctimeMs !== file.ctimeMs) throw changed(file, 'it was written to after the import read the stock home')
+  if (stats.size !== file.size || stats.mtimeMs !== file.mtimeMs || stats.ctimeMs !== file.ctimeMs) throw changed(file, 'it was written to after the import read it')
 }
 
 /**
@@ -347,7 +347,7 @@ function linkKey(stats: { readonly dev: number, readonly ino: number }): string 
 function changed(file: DshImportFile, why: string): DshImportError {
   return new DshImportError(
     'DSH_IMPORT_SOURCE_CHANGED',
-    `the stock home's file ${JSON.stringify(file.path)} changed: ${why}. Stop DeepSeek Harness and run the import again.`,
+    `the file ${JSON.stringify(file.path)} of the home you copy from changed: ${why}. Stop the program that uses that home, DeepSeek Harness or Delorun, and run the import again.`,
     file.path,
   )
 }

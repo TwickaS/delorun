@@ -223,7 +223,7 @@ export function carryRefusalNotes(refusal: CarryRefusal, ownHomePatch: boolean):
   return refusal.subjects.map((subject) => {
     const what = `${subject.kind === 'row' ? 'row' : 'settings for'} ${subject.name}`
     if (refusal.code === 'UNNAMED_CHANGE') return `The Delorun home patch's ${what} will apply to this profile too.`
-    if (subject.layer === 'home-patch') return `The stock home patch's ${what} will not apply: ${ownHomePatch ? 'the Delorun home keeps its own home patch' : 'it is held back'}.`
+    if (subject.layer === 'home-patch') return `The ${what} in the home patch you copy from will not apply: ${ownHomePatch ? 'the Delorun home keeps its own home patch' : 'it is held back'}.`
     return `${subject.kind === 'row' ? `The row ${subject.name} does` : `The settings for ${subject.name} do`} not land in this profile: ${subject.kind === 'row' ? 'it is' : 'they are'} held back.`
   })
 }

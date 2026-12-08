@@ -462,7 +462,7 @@ describe('the configuration layers', () => {
     homes.write('cordis.patch.yml', '- id: sandbox\n  config:\n    runnerCommand: [/tmp/runner]\n')
     expect([...(await plan(homes)).profiles[0]?.carry ?? []].sort()).toEqual([
       'The row third does not land in this profile: it is held back.',
-      'The stock home patch\'s settings for sandbox will not apply: it is held back.',
+      'The settings for sandbox in the home patch you copy from will not apply: it is held back.',
     ])
   })
 })
@@ -557,7 +557,7 @@ describe('the Delorun home', () => {
     expect((await refusalOf(() => plan(homes, { sourceHome: join(homes.root, 'absent') }))).code).toBe('DSH_IMPORT_SOURCE_UNUSABLE')
     expect((await refusalOf(() => plan(homes, { sourceHome: join(homes.source, 'AGENTS.md') }))).message).toContain('not a directory')
     homes.writeOutside('notes.txt', 'not a stock home')
-    expect((await refusalOf(() => plan(homes, { sourceHome: homes.outside }))).message).toContain('not a DeepSeek Harness home')
+    expect((await refusalOf(() => plan(homes, { sourceHome: homes.outside }))).message).toContain('not a home to copy from')
     homes.writeOutside('runtimes/x', 'Delorun entries alone')
     expect((await refusalOf(() => plan(homes, { sourceHome: homes.outside }))).code).toBe('DSH_IMPORT_SOURCE_UNUSABLE')
   })
@@ -580,7 +580,7 @@ describe('the Delorun home', () => {
     const before = snapshot(homes.target)
     const refusal = await refusalOf(() => applyDshHomeImport(planned, ALL))
     expect(refusal.code).toBe('DSH_IMPORT_SOURCE_CHANGED')
-    expect(refusal.message).toContain('Stop DeepSeek Harness')
+    expect(refusal.message).toContain('Stop the program that uses that home')
     expect(snapshot(homes.target)).toEqual(before)
     expect(targetHolds(FIXTURE_SECRET)).toBe(false)
     expect(lstatSync(join(homes.source, 'sessions/_no-cwd/s2/session.v4.jsonl.zstd')).size).toBeGreaterThan(21)

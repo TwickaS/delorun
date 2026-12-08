@@ -59,9 +59,9 @@ export type DshImportSkipReason = (typeof DSH_IMPORT_SKIP_REASONS)[number]
 /** One sentence per reason, which the preview shows beside the entries it left behind. */
 export const DSH_IMPORT_SKIP_SENTENCES: Readonly<Record<DshImportSkipReason, string>> = {
   'symbolic-link': 'a symbolic link, which the import never follows',
-  'hard-link': 'a file with more than one hard link, which could be a file from outside the stock home',
+  'hard-link': 'a file with more than one hard link, which could be a file from outside the home you copy from',
   'special-file': 'a pipe, socket or device, which is not a file the import copies',
-  'mount-point': 'an entry on another file system than the stock home, such as a mount point, which the import never crosses into',
+  'mount-point': 'an entry on another file system than the home you copy from, such as a mount point, which the import never crosses into',
   'unsafe-name': 'a name DeepSeek Harness does not write: it holds a control character, a separator, `..` or is too long',
   unknown: 'an entry the import does not know, so it is not carried',
   logs: 'logs, which Delorun writes its own of',
@@ -78,7 +78,7 @@ export const DSH_IMPORT_SKIP_SENTENCES: Readonly<Record<DshImportSkipReason, str
   identity: 'this installation\'s anonymous identifier; the Delorun home keeps its own',
   'permission-grants': 'permissions a tool was granted, which Delorun asks for again',
   'scheduled-work': 'scheduled follow-ups, which would start chats without you; schedule them again in Delorun',
-  spill: 'tool output a chat set aside; the chats name it by its place in the stock home, which the import leaves in place',
+  spill: 'tool output a chat set aside; the chats name it by its place in the home you copy from, which the import leaves in place',
   shares: 'live-share links, which belong to the stock installation',
   'legacy-layout': 'a layout DeepSeek Harness no longer reads',
   'uncompressed-sessions': 'chats stored without compression, which Delorun\'s chat store does not read beside compressed ones',

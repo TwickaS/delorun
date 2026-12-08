@@ -71,7 +71,7 @@ describe('delorun import-home', () => {
     const run = await runCommand(['--dry-run'], { home: target, env: { HOME: person } })
     expect(run.code).toBe(EXIT.ok)
     expect(run.asked).toEqual([])
-    expect(run.out).toContain(`DeepSeek Harness home: ${JSON.stringify(source)} (read only; nothing in it changes)`)
+    expect(run.out).toContain(`Copying from: ${JSON.stringify(source)} (read only; nothing in it changes)`)
     expect(run.out).toContain('Your chats and workspaces:\n  Chats: 2 chats to copy\n  Attachments: 1 file to copy\n  Workspaces: 1 registration, copied as the Delorun home\'s workspace list\n    "work" at "/work": 1 chat\n')
     expect(run.out).toContain('Asked about one by one, and copied only if you say yes:')
     expect(run.out).toContain('      carried      "@deepseek-ai/dsh-base" (ships with DeepSeek Harness)')
@@ -259,14 +259,17 @@ describe('delorun import-home', () => {
   it('takes --from with a leading ~, and refuses a missing stock home and a wrong command line with the usage code', async () => {
     const { target } = homes()
     const missing = await runCommand(['--from', join(target, 'nowhere'), '--dry-run'], { home: target })
-    expect((missing.error as CliError).message).toContain('there is no DeepSeek Harness folder')
+    expect((missing.error as CliError).message).toContain(`there is no folder at ${join(target, 'nowhere')}`)
+    // Without --from the import looks for DeepSeek Harness's own folder, and says so.
+    const noStock = await runCommand(['--dry-run'], { home: target, env: { HOME: target } })
+    expect((noStock.error as CliError).message).toContain('there is no DeepSeek Harness folder')
     for (const args of [['--max-size', '0'], ['--max-size', '1e9'], ['--max-size', '99999999999999999'], ['--nope'], ['extra']]) {
       expect(((await runCommand(args, { home: target, env: { HOME: '/' } })).error as CliError).exit).toBe(EXIT.usage)
     }
     const noHome = await runCommand(['--dry-run'], { home: target, env: { HOME: ' ' } })
-    expect((noHome.error as CliError).message).toContain('give the DeepSeek Harness home with --from')
+    expect((noHome.error as CliError).message).toContain('name the home you copy from with --from')
     const tilde = await runCommand(['--from', '~/no-such-stock-home-for-this-spec', '--dry-run'], { home: target })
-    expect((tilde.error as CliError).message).toContain('there is no DeepSeek Harness folder')
+    expect((tilde.error as CliError).message).toContain('there is no folder at')
   })
 
   it('prints every name from the stock home with its controls escaped', async () => {

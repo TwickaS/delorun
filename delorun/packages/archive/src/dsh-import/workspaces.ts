@@ -149,7 +149,7 @@ function realFolder(folder: string): string {
 function lexicalSensitive(folder: string, folders: SensitiveFolders): string | undefined {
   const path = resolve(folder)
   if (path === resolve(sep)) return 'the root of the file system'
-  if (inside(folders.stockHome, path)) return 'inside the DeepSeek Harness home'
+  if (inside(folders.stockHome, path)) return 'inside the home you copy from'
   if (inside(folders.delorunHome, path)) return 'inside the Delorun home'
   if (folders.personHome === undefined) return undefined
   const home = resolve(folders.personHome)
@@ -220,7 +220,7 @@ export function mergeRegistries(delorun: Registry, stock: Registry): string | un
     const existing = records.get(id)
     if (existing !== undefined) {
       if (existing.path !== record.path) {
-        throw new DshImportError('DSH_IMPORT_ID_COLLISION', `the stock home and the Delorun home both hold the workspace ${JSON.stringify(id)} for different folders, and an import never overwrites a workspace`, REGISTRY_PATH)
+        throw new DshImportError('DSH_IMPORT_ID_COLLISION', `the home you copy from and the Delorun home both hold the workspace ${JSON.stringify(id)} for different folders, and an import never overwrites a workspace`, REGISTRY_PATH)
       }
       if (fresh.length > 0) {
         records.set(id, { ...existing, sessionIds: [...existing.sessionIds, ...fresh] })

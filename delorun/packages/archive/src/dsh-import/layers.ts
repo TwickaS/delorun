@@ -301,7 +301,7 @@ function heldDocument(held: readonly { row: HeldRow, node: unknown }[], add: (co
     target.commentBefore = ` held back: ${HOLD_SENTENCES[row.reason]}${row.detail === undefined ? '' : ` (${row.detail})`}`
     add(document.contents, node)
   }
-  document.commentBefore = ' Held back by the import of a DeepSeek Harness home. Nothing here takes effect.\n Review each row, and copy what you want into your own file.'
+  document.commentBefore = ' Held back by delorun import-home. Nothing here takes effect.\n Review each row, and copy what you want into your own file.'
   return document.toString()
 }
 

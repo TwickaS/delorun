@@ -85,7 +85,7 @@ const OPTIONS = { credentials: 'copied on a yes', categories: true }
 describe('the preview', () => {
   it('says when there is nothing of a kind to copy and nothing stays behind', () => {
     expect(previewText(EMPTY, OPTIONS)).toBe([
-      'DeepSeek Harness home: "/stock" (read only; nothing in it changes)',
+      'Copying from: "/stock" (read only; nothing in it changes)',
       'Delorun home: "/delorun"',
       '',
       'Your chats and workspaces:',
@@ -316,7 +316,7 @@ describe('the report', () => {
   const report: DshHomeImportReport = { chats: 1, chatsPresent: 0, attachments: 0, workspaces: { count: 2, mode: 'copy' }, profiles: [], documents: [], held: [], skills: 0, credentials: [], skipped: 1, bytes: 1 }
 
   it('counts the workspaces it carried, and none it found already there', () => {
-    expect(reportText(report, EMPTY)).toBe('Imported 1 chat, 0 attachment files, 2 workspace registrations, 0 profiles, 0 documents, 0 skills and 0 stored keys.\n1 entry stayed behind. The DeepSeek Harness home was only read, and still holds everything.\n')
+    expect(reportText(report, EMPTY)).toBe('Imported 1 chat, 0 attachment files, 2 workspace registrations, 0 profiles, 0 documents, 0 skills and 0 stored keys.\n1 entry stayed behind. The home you copy from was only read, and still holds everything.\n')
     expect(reportText({ ...report, workspaces: { count: 2, mode: 'present' } }, EMPTY)).toContain(', 0 workspace registrations,')
     expect(reportText({ ...report, workspaces: { count: 0, mode: 'none' }, skipped: 2 }, EMPTY)).toContain('2 entries stayed behind.')
     expect(counted(1, 'entry', 'entries')).toBe('1 entry')
