@@ -64,7 +64,13 @@
 
 `--artifacts existing` 用工作树中已经构建好的产物为本地发布构建发行包，而不是在导出的目录树中运行 `pnpm run build:artifacts`。仅当工作树位于 `--commit`、其受跟踪文件干净，并且每个 `main` 指向 `lib/` 下文件的包都有该文件、其 `lib/` 比 `src/` 更新时，它才会运行（通过检查运行器 `run-checks.ts --only build:artifacts` 构建产物即可使它们保持最新）。随后，被忽略的 `lib/` 目录与客户端 bundle 会被复制到导出的目录树中，原生步骤像发布构建那样在其中编译原生插件，替换随之复制的所有二进制文件，因此发行包的原生文件同样要对照 `prebuilt-pins.json` 检查。这样的发行包嵌入了工作树的路径，所以只用于本地发布，绝不用于签名。由于它的路径本来就是本地的，它在自己专属的新目录 `/var/tmp/delorun-release-build-<suffix>` 中构建，构建结束时删除该目录，并且不持有锁，因此多个工作树的本地构建可以并行运行。
 
-<a id="native-code"></a>
+<a id="closure-in-a-container"></a>`node_modules/.bin/tsx delorun/apps/release/src/build-closure-container.ts --version <version> --work <new dir> --out <dir> [--commit <rev>] [--platform <platform>] [--forbid <dir>]...` 在固定的构建镜像中构建发行包，因此任何包的安装脚本或构建脚本都不会在能读取签名密钥的地方运行（A764）。它从位于该提交、用 `pnpm install --frozen-lockfile --ignore-scripts` 安装的工作树运行。
+
+在主机上，它不运行任何第三方脚本。它把该提交的 `git archive` 写入 `--work`，获取固定的 Node 与 pnpm（各自对照 `toolchain.json` 检查），并构建构建镜像。随后，一次 `docker run` 以只读根文件系统且不带任何能力运行 `build-closure.ts`。它只挂载工作树、目录树、Node 与 pnpm（均为只读），一个缓存、一个 home 与 `/var/tmp`，以及 `--out`。在容器内，`build-closure.ts` 从 `--tree` 与 `--epoch` 而不是从 git 取得目录树及其提交时间。`--native in-place` 在检查容器的 Debian 软件包与 Node 是固定的版本之后，在同一个容器中、以原生步骤的容器运行所用的路径与环境编译原生插件。`--builder-home` 与 `--builder-name` 传入主机账户的 home 与用户名，因此 home 路径门禁会在输出中拒绝它们；容器自身的用户是 `root`，Node 二进制文件本身就含有这个名字。
+
+容器拥有普通的网络访问，供锁定安装与代理包使用。它能看到的东西都不是秘密，而恶意脚本无论有没有网络都可能改动输出；把一次切版与同一提交的主机构建相比较，就能发现这一点。
+
+在运行任何内容之前，该命令拒绝本身是或包含 home 目录的挂载，以及本身是、包含或位于某个 `--forbid` 目录之内的挂载，并跟随链接判断。`tests/closure/container-build.integration.spec.ts` 覆盖这些拒绝与目录树形式。Docker 通道上的 `tests/closure/container-build.docker.spec.ts` 证明两件事。第一，带有该命令的挂载与选项的容器既看不到 home，也看不到被拒绝的目录，不能写入工作树，也不挂载其他任何内容。第二，就地编译得到 `prebuilt-pins.json` 固定的摘要。
 
 ### 原生代码
 

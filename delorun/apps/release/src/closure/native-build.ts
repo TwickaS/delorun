@@ -12,12 +12,17 @@
  * package's `bin/`, which the closure's deploy then carries, and `prebuilt-pins.json` pins their digests, so a build that
  * differs anywhere stops before archiving (contract C2, rebuild before signing).
  *
+ * A build that already runs inside the builder image (`build-closure-container.ts`, A764) compiles in place instead:
+ * {@link compileNativeInPlace} checks the image's packages and the pinned Node at the path the container run mounts it,
+ * copies the workspace to the same path the container run mounts it at, runs the same command with the same
+ * environment, and copies the workspace back, so the binaries are the ones a container run makes.
+ *
  * @module @delorun/release/closure/native-build
  */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { cp, mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { RuntimePlatform } from '@delorun/contract-release-manifest'
 import { x as extractTar } from 'tar'
@@ -34,8 +39,14 @@ export const NATIVE_SOURCE = 'native/system'
 const OCI_PLATFORMS: Readonly<Partial<Record<RuntimePlatform, string>>> = { 'linux-x64': 'linux/amd64', 'linux-arm64': 'linux/arm64' }
 
 /** Where the native workspace and the Node distribution are mounted in the builder container. */
-const CONTAINER_SOURCE = '/build/system'
-const CONTAINER_NODE = '/opt/node'
+export const CONTAINER_SOURCE = '/build/system'
+export const CONTAINER_NODE = '/opt/node'
+
+/** The `PATH` the builder image sets (Debian's), which the compile sees in the builder container. */
+export const BUILDER_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+
+/** The OCI architecture of each Node `process.arch` an in-place compile can run on. */
+const HOST_PLATFORMS: Readonly<Record<string, RuntimePlatform>> = { x64: 'linux-x64', arm64: 'linux-arm64' }
 
 /** The image repository of the builder images; the tag names their inputs. */
 const IMAGE_REPOSITORY = 'delorun-release-native'
@@ -143,7 +154,7 @@ export interface NativeBuildRequest {
  * @returns the image's tag.
  * @throws Error when the image build fails or its installed packages are not the pinned ones.
  */
-async function builderImage(request: NativeBuildRequest, oci: string, docker: Docker): Promise<string> {
+export async function builderImage(request: Pick<NativeBuildRequest, 'toolchain' | 'base'>, oci: string, docker: Docker): Promise<string> {
   const { builder } = request.toolchain.native
   const dockerfile = join(RECIPE_DIR, builder.dockerfile)
   const tag = builderTag(await readFile(dockerfile), request.base, builder, oci)
@@ -174,6 +185,78 @@ async function nodeForBuild(toolchain: Toolchain, platform: RuntimePlatform, cac
   const directory = await mkdtemp(join(cache, '.native-node-'))
   await extractTar({ file: archive, cwd: directory, filter: path => path === `${top}/bin/node` || path.startsWith(`${top}/include/node/`) })
   return { directory, root: join(directory, top) }
+}
+
+/**
+ * The OCI platform of a closure platform the recipe compiles in a container.
+ * @param platform - the closure platform.
+ * @returns the OCI platform, or `undefined` when the recipe compiles none for it.
+ */
+export function ociPlatform(platform: RuntimePlatform): string | undefined {
+  return OCI_PLATFORMS[platform]
+}
+
+/** One in-place compile, inside the builder image. */
+export interface InPlaceRequest {
+  /** The pinned toolchain. */
+  readonly toolchain: Toolchain
+  /** The exported tree's root, whose `native/system` is compiled. */
+  readonly source: string
+  /** The closure platforms to build for; one whose route is `none` is skipped. */
+  readonly platforms: readonly RuntimePlatform[]
+  /** The commit's committer time. */
+  readonly epoch: number
+  /** Runs a command and returns its status and output; `spawnSync` by default. */
+  readonly exec?: (command: string, args: readonly string[], options: { readonly cwd: string, readonly env: NodeJS.ProcessEnv }) => DockerResult
+}
+
+const execLocally: NonNullable<InPlaceRequest['exec']> = (command, args, options) => {
+  const result = spawnSync(command, args, { cwd: options.cwd, env: options.env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 })
+  if (result.error !== undefined) throw result.error
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' }
+}
+
+/**
+ * Compile the native system addon in this process's own container, which must be the builder image: the pinned
+ * packages installed, the pinned Node at {@link CONTAINER_NODE} and an empty, writable {@link CONTAINER_SOURCE}. Only
+ * the platform of this computer's processor compiles here; another stops the build.
+ * @param request - the compile.
+ * @throws Error when a platform is not this computer's, the packages or Node are not the pinned ones, the workspace's
+ * mount point is not empty, or the compile fails.
+ */
+export async function compileNativeInPlace(request: InPlaceRequest): Promise<void> {
+  const exec = request.exec ?? execLocally
+  const unbuilt = unbuiltPlatformProblems(request.toolchain, request.platforms)
+  if (unbuilt.length > 0) throw new Error(unbuilt.join('\n'))
+  const workspace = join(request.source, NATIVE_SOURCE)
+  const { builder } = request.toolchain.native
+  const names = builder.packages.map(item => item.slice(0, item.indexOf('=')))
+  for (const platform of request.platforms) {
+    const packageDir = join(workspace, 'packages', platform)
+    if (request.toolchain.native.platforms[platform] === 'none') {
+      if (existsSync(packageDir)) throw new Error(`${NATIVE_SOURCE}/packages/${platform} exists, but toolchain.json says ${platform} has no native system addon`)
+      continue
+    }
+    if (HOST_PLATFORMS[process.arch] !== platform) throw new Error(`an in-place compile builds only this computer's platform, ${HOST_PLATFORMS[process.arch] ?? process.arch}, not ${platform}`)
+    if (!existsSync(packageDir)) throw new Error(`toolchain.json builds the native system addon for ${platform}, but ${NATIVE_SOURCE}/packages/${platform} does not exist`)
+    const installed = check(exec('dpkg-query', ['-W', '-f', '${Package}=${Version}\\n', ...names], { cwd: '/', env: { PATH: BUILDER_PATH } }), 'listing the installed packages')
+    const problems = installedPackageProblems(installed.stdout, builder.packages)
+    if (problems.length > 0) throw new Error(`this container is not the pinned builder image:\n${problems.join('\n')}`)
+    const node = check(exec(join(CONTAINER_NODE, 'bin', 'node'), ['--version'], { cwd: '/', env: { PATH: BUILDER_PATH } }), `running ${CONTAINER_NODE}/bin/node`).stdout.trim()
+    if (node !== `v${request.toolchain.node.version}`) throw new Error(`${CONTAINER_NODE} holds Node ${node}, but toolchain.json pins v${request.toolchain.node.version}`)
+    if ((await readdir(CONTAINER_SOURCE)).length > 0) throw new Error(`${CONTAINER_SOURCE} is not empty`)
+    await rm(join(packageDir, 'bin'), { recursive: true, force: true })
+    await cp(workspace, CONTAINER_SOURCE, { recursive: true, verbatimSymlinks: true })
+    console.log(`build-closure: compiling ${NATIVE_SOURCE} for ${platform} in place, in the builder image`)
+    const compiled = check(exec(join(CONTAINER_NODE, 'bin', 'node'), ['scripts/build.ts'], {
+      cwd: CONTAINER_SOURCE,
+      env: { PATH: BUILDER_PATH, HOME: '/tmp', TZ: 'UTC', LC_ALL: 'C', SOURCE_DATE_EPOCH: String(request.epoch) },
+    }), `compiling ${NATIVE_SOURCE} for ${platform}`)
+    if (compiled.stdout !== '') process.stdout.write(compiled.stdout)
+    await rm(workspace, { recursive: true, force: true })
+    await cp(CONTAINER_SOURCE, workspace, { recursive: true, verbatimSymlinks: true })
+    for (const name of await readdir(CONTAINER_SOURCE)) await rm(join(CONTAINER_SOURCE, name), { recursive: true, force: true })
+  }
 }
 
 /**

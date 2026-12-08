@@ -32,6 +32,13 @@
  * `--attestation` write an HMAC over the version, commit and every file in `--out`, keyed with the holder's secret,
  * which signing checks; the attestation file lies outside `--out`.
  *
+ * `--tree <tar> --epoch <seconds> --native in-place` is the form `build-closure-container.ts` runs inside the builder
+ * image (A764), where there is no git and no Docker: the tree is the commit's `git archive`, made on the host,
+ * `--commit` its full id and `--epoch` its committer time; and the native addon compiles in place
+ * ({@link compileNativeInPlace}). `--builder-home` and `--builder-name` name the host's account, whose home and name the
+ * output may not hold: inside the container the account is `root`, whose name the Node binary itself holds.
+ * Every other step is the same, at the same fixed build root, so the files are the ones a host build makes.
+ *
  * @module @delorun/release/build-closure
  */
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -49,13 +56,13 @@ import { pruneForeignPrebuilds } from './closure/prune.ts'
 import { archiveClosure, type ClosureFiles } from './closure/archive-closure.ts'
 import { buildReleasePacks } from './closure/packs.ts'
 import { DEPLOY_METADATA } from './closure/pack-specifiers.ts'
-import { gateBuildOutput } from '@delorun/release-formats/gate/home-paths'
+import { type BuilderIdentity, currentBuilder, gateBuildOutput } from '@delorun/release-formats/gate/home-paths'
 import { artifactDirectories, artifactProblems, isArtifactSource, type ArtifactSource } from './closure/artifacts.ts'
 import { claimBuildRoot } from './closure/build-root.ts'
 import { writeDataFormats } from './closure/data-formats.ts'
 import { RECIPE_DIR, readRecipe, type Recipe } from './closure/config.ts'
 import { declareAnchorBundles, stampDelorunVersion, transpileDelorunPackages } from './closure/delorun.ts'
-import { builderUser, buildNativeAddons, engineIsRootless, runDocker } from './closure/native-build.ts'
+import { builderUser, buildNativeAddons, compileNativeInPlace, engineIsRootless, runDocker } from './closure/native-build.ts'
 import { stageNode, stagePnpm } from './closure/sources.ts'
 import { attestationText, readAttestationKey } from './rebuild/attestation.ts'
 import { isWithin, outputRefs } from './rebuild/record.ts'
@@ -93,6 +100,12 @@ export interface BuildRequest {
   readonly writePins: boolean
   /** `build` runs the artifact build in the exported tree; `existing` reuses the worktree's built artifacts (a local, non-reproducible build). */
   readonly artifacts?: ArtifactSource
+  /** The commit's tree as a `git archive` tar and its committer time, in place of the repository's git. */
+  readonly tree?: { readonly archive: string, readonly epoch: number }
+  /** `container` compiles the native addon in a builder container (the default); `in-place` in this one. */
+  readonly native?: 'container' | 'in-place'
+  /** The builder whose home and name no shipped file may hold: this account by default, the host's in a container. */
+  readonly builder?: BuilderIdentity
 }
 
 /**
@@ -158,11 +171,12 @@ export function buildEnvironment(inherited: NodeJS.ProcessEnv, buildRoot: string
 export async function buildClosures(repository: string, recipe: Recipe, request: BuildRequest): Promise<Map<RuntimePlatform, ClosureFiles>> {
   const unlisted = request.platforms.filter(platform => !recipe.closure.platforms.includes(platform))
   if (unlisted.length > 0) throw new Error(`${unlisted.join(', ')} is not in this release; closure.json lists ${recipe.closure.platforms.join(', ')}`)
-  const epoch = Number(execFileSync('git', ['log', '-1', '--format=%ct', request.commit], { cwd: repository, encoding: 'utf8' }).trim())
+  const epoch = request.tree?.epoch ?? Number(execFileSync('git', ['log', '-1', '--format=%ct', request.commit], { cwd: repository, encoding: 'utf8' }).trim())
   if (process.env.SOURCE_DATE_EPOCH !== undefined && process.env.SOURCE_DATE_EPOCH !== String(epoch)) {
     throw new Error(`SOURCE_DATE_EPOCH is ${process.env.SOURCE_DATE_EPOCH}, but the commit's committer time is ${String(epoch)}`)
   }
   const existing = request.artifacts === 'existing'
+  if (existing && request.tree !== undefined) throw new Error('a build from a tree archive builds its artifacts; --artifacts existing needs the worktree')
   if (existing) {
     const problems = artifactProblems(repository, request.commit)
     if (problems.length > 0) throw new Error(`the worktree's artifacts cannot be used:\n${problems.join('\n')}`)
@@ -179,9 +193,14 @@ async function buildIn(buildRoot: string, repository: string, recipe: Recipe, re
   const existing = request.artifacts === 'existing'
   const source = join(buildRoot, 'source')
   await mkdir(source)
-  const archive = spawnSync('git', ['archive', '--format=tar', request.commit], { cwd: repository, maxBuffer: 4 * 1024 ** 3 })
-  if (archive.status !== 0) throw new Error(`git archive ${request.commit} failed: ${archive.stderr.toString('utf8')}`)
-  const unpack = spawnSync('tar', ['-x', '-f', '-', '-C', source], { input: archive.stdout })
+  let unpack
+  if (request.tree === undefined) {
+    const archive = spawnSync('git', ['archive', '--format=tar', request.commit], { cwd: repository, maxBuffer: 4 * 1024 ** 3 })
+    if (archive.status !== 0) throw new Error(`git archive ${request.commit} failed: ${archive.stderr.toString('utf8')}`)
+    unpack = spawnSync('tar', ['-x', '-f', '-', '-C', source], { input: archive.stdout })
+  } else {
+    unpack = spawnSync('tar', ['-x', '-f', request.tree.archive, '-C', source])
+  }
   if (unpack.status !== 0) throw new Error(`unpacking the commit's tree failed: ${unpack.stderr.toString('utf8')}`)
   const env = buildEnvironment(process.env, buildRoot, epoch, request.commit, recipe.closure.clientTitle)
   run('pnpm', ['install', '--frozen-lockfile'], source, env)
@@ -191,7 +210,8 @@ async function buildIn(buildRoot: string, repository: string, recipe: Recipe, re
     run('pnpm', ['run', 'build:artifacts'], source, env)
   }
   run('pnpm', ['--filter', './delorun/packages/*', 'run', 'build'], source, env)
-  await buildNativeAddons({ toolchain: recipe.toolchain, base: readImagesRecipe().base, source, platforms: request.platforms, cache: request.cache, epoch, user: builderUser(engineIsRootless(runDocker)) })
+  if (request.native === 'in-place') await compileNativeInPlace({ toolchain: recipe.toolchain, source, platforms: request.platforms, epoch })
+  else await buildNativeAddons({ toolchain: recipe.toolchain, base: readImagesRecipe().base, source, platforms: request.platforms, cache: request.cache, epoch, user: builderUser(engineIsRootless(runDocker)) })
   const results = new Map<RuntimePlatform, ClosureFiles>()
   for (const platform of request.platforms) {
     const stage = join(buildRoot, 'stage', platform)
@@ -224,7 +244,7 @@ async function buildIn(buildRoot: string, repository: string, recipe: Recipe, re
     stage: platform => join(buildRoot, 'stage', platform), targets: TARGETS, out: request.out, scratch: await mkdtemp(join(buildRoot, 'packs-')),
   })
   console.log(`build-closure: built ${String(packCount)} plugin packs`)
-  await gateBuildOutput(request.out, existing ? 'existing' : 'build', line => console.warn(`build-closure: warning: ${line}`))
+  await gateBuildOutput(request.out, existing ? 'existing' : 'build', line => console.warn(`build-closure: warning: ${line}`), request.builder ?? currentBuilder())
   if (recipe.closure.platforms.every(platform => results.has(platform))) console.log(`build-closure: wrote ${await writeReleaseSbom(request.out, request.version, recipe.closure.platforms, recipe.toolchain, readImagesRecipe().base)}`)
   return results
 }
@@ -251,6 +271,38 @@ async function writePins(results: ReadonlyMap<RuntimePlatform, ClosureFiles>): P
   console.log(`build-closure: wrote the native files of ${[...results.keys()].join(', ')} to ${path}; review the change before committing it`)
 }
 
+/**
+ * The tree-archive form's settings, checked: the archive with the commit's full id and its committer time, or none.
+ * @param archive - `--tree`.
+ * @param epoch - `--epoch`.
+ * @param commit - `--commit`.
+ * @returns the tree, or `undefined` without `--tree`.
+ * @throws Error when only one of `--tree` and `--epoch` is given, the epoch is not a whole number of seconds, or the
+ * commit is not a full 40-character id.
+ */
+export function treeRequest(archive: string | undefined, epoch: string | undefined, commit: string): BuildRequest['tree'] {
+  if (archive === undefined && epoch === undefined) return undefined
+  if (archive === undefined || epoch === undefined) throw new Error('pass --tree and --epoch together')
+  if (!/^[1-9]\d{0,10}$/u.test(epoch)) throw new Error(`--epoch is the commit's committer time in seconds, not ${epoch}`)
+  if (!/^[0-9a-f]{40}$/u.test(commit)) throw new Error(`with --tree, --commit is the commit's full id, not ${commit}`)
+  return { archive: resolve(archive), epoch: Number(epoch) }
+}
+
+/**
+ * The builder whose home and name the output may not hold: the one `--builder-home` and `--builder-name` give together,
+ * or this account.
+ * @param home - `--builder-home`.
+ * @param username - `--builder-name`.
+ * @returns the identity.
+ * @throws Error when only one is given, or either is not a plain value.
+ */
+export function builderIdentity(home: string | undefined, username: string | undefined): BuilderIdentity {
+  if (home === undefined && username === undefined) return currentBuilder()
+  if (home === undefined || username === undefined) throw new Error('pass --builder-home and --builder-name together')
+  if (!home.startsWith('/') || !/^[a-z_][a-z0-9_.-]*\$?$/iu.test(username)) throw new Error(`--builder-home is an absolute path and --builder-name a user name, not ${home} and ${username}`)
+  return { home, username }
+}
+
 async function main(argv: readonly string[]): Promise<number> {
   const { values } = parseArgs({
     args: [...argv],
@@ -265,6 +317,11 @@ async function main(argv: readonly string[]): Promise<number> {
       'artifacts': { type: 'string', default: 'build' },
       'attestation-key': { type: 'string' },
       'attestation': { type: 'string' },
+      'tree': { type: 'string' },
+      'epoch': { type: 'string' },
+      'native': { type: 'string', default: 'container' },
+      'builder-home': { type: 'string' },
+      'builder-name': { type: 'string' },
     },
   })
   try {
@@ -278,13 +335,18 @@ async function main(argv: readonly string[]): Promise<number> {
     if (!isArtifactSource(values.artifacts)) throw new Error(`--artifacts is build or existing, not ${values.artifacts}`)
     const problems = toolchainProblems(recipe, process.version, execFileSync('pnpm', ['--version'], { encoding: 'utf8' }).trim())
     if (problems.length > 0) throw new Error(problems.join('\n'))
-    const repository = repositoryRoot(process.cwd())
-    const commit = execFileSync('git', ['rev-parse', '--verify', `${values.commit}^{commit}`], { cwd: repository, encoding: 'utf8' }).trim()
+    if (values.native !== 'container' && values.native !== 'in-place') throw new Error(`--native is container or in-place, not ${values.native}`)
+    const tree = treeRequest(values.tree, values.epoch, values.commit)
+    const repository = tree === undefined ? repositoryRoot(process.cwd()) : RECIPE_DIR
+    const commit = tree === undefined ? execFileSync('git', ['rev-parse', '--verify', `${values.commit}^{commit}`], { cwd: repository, encoding: 'utf8' }).trim() : values.commit
     const out = resolve(values.out)
     if ((values['attestation-key'] === undefined) !== (values.attestation === undefined)) throw new Error('pass --attestation-key and --attestation together')
     const attestationKey = values['attestation-key'] === undefined ? undefined : readAttestationKey(resolve(values['attestation-key']))
     await mkdir(out, { recursive: true })
-    const results = await buildClosures(repository, recipe, { version: semanticVersion(values.version), commit, out, platforms, cache: resolve(values.cache), writePins: values['write-pins'], artifacts: values.artifacts })
+    const results = await buildClosures(repository, recipe, {
+      version: semanticVersion(values.version), commit, out, platforms, cache: resolve(values.cache), writePins: values['write-pins'], artifacts: values.artifacts,
+      native: values.native, ...tree === undefined ? {} : { tree }, builder: builderIdentity(values['builder-home'], values['builder-name']),
+    })
     if (values['write-pins']) await writePins(results)
     if (attestationKey !== undefined && values.attestation !== undefined) {
       const path = resolve(values.attestation)
