@@ -22,6 +22,7 @@ import { assertNever } from '@deepseek-ai/dsh-util-values'
 import { harnessCopyDirectory } from '@delorun/changes'
 import { DELORUN_HOME_ENTRIES } from '@delorun/contract-home-layout'
 import { profileDirectory } from './profile.ts'
+import { runningDelorunCommand } from './running-delorun.ts'
 import type { RunningRuntime } from './update/runtime.ts'
 
 /** The runtime-context section's name. */
@@ -57,6 +58,8 @@ export interface YourDelorun {
   readonly runsFrom: string
   /** The person's copy of Delorun, when an installed release has one. */
   readonly copy?: string
+  /** This Delorun's own `delorun` command, first on the `PATH` a chat's commands inherit, when the start put it there. */
+  readonly command?: string
 }
 
 /** What reading the facts needs from outside this module; tests replace it. */
@@ -67,6 +70,8 @@ export interface YourDelorunProbes {
   readonly readText: (path: string) => string | undefined
   /** A git command's trimmed output in a directory, or undefined when it fails. */
   readonly git: (directory: string, args: readonly string[]) => string | undefined
+  /** This Delorun's own `delorun` command, which the start puts first on `PATH`, or undefined when it puts none there. */
+  readonly ownCommand: () => string | undefined
 }
 
 /** How long one git command may take before the section goes without its answer. */
@@ -75,6 +80,7 @@ const GIT_TIMEOUT_MS = 5_000
 /** The probes of a real start. */
 export const PROCESS_PROBES: YourDelorunProbes = {
   exists: existsSync,
+  ownCommand: () => runningDelorunCommand(),
   readText: (path) => {
     try {
       return readFileSync(path, 'utf8')
@@ -136,7 +142,8 @@ export function sourceRootOf(file: string): string {
  * @returns the facts.
  */
 export function yourDelorunOf(home: string, profile: string, runtime: RunningRuntime, file: string, probes: YourDelorunProbes = PROCESS_PROBES): YourDelorun {
-  const common = { home, profile, profileDirectory: profileDirectory(home, profile), version: String(runtime.version) }
+  const command = probes.ownCommand()
+  const common = { home, profile, profileDirectory: profileDirectory(home, profile), version: String(runtime.version), ...command === undefined ? {} : { command } }
   if (runtime.store) {
     const copy = harnessCopyDirectory(home, runtime.version)
     const commit = releaseCommit(home, runtime.version, probes)
@@ -169,7 +176,10 @@ function versionText(facts: YourDelorun): string {
 
 /** The sentence that names the home and the profile. */
 function homeText(facts: YourDelorun): string {
-  return `Its home is ${JSON.stringify(facts.home)}, and its profile ${JSON.stringify(facts.profile)} is at ${JSON.stringify(facts.profileDirectory)}; the profile's cordis.patch.yml holds its settings.`
+  const home = `Its home is ${JSON.stringify(facts.home)}, and its profile ${JSON.stringify(facts.profile)} is at ${JSON.stringify(facts.profileDirectory)}; the profile's cordis.patch.yml holds its settings.`
+  return facts.command === undefined
+    ? home
+    : `${home} The \`delorun\` command this chat's commands run is this Delorun's own, ${JSON.stringify(facts.command)}, with this home and profile, whatever other delorun is installed on the computer.`
 }
 
 /** How a restart happens, which is always the person's step. */
