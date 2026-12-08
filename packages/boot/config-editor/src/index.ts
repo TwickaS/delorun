@@ -119,6 +119,30 @@ export class ConfigEditor extends Service {
     return structuredClone((row?.config ?? {}) as Record<string, unknown>)
   }
 
+  /** Whether the editor is stopping: its own fiber is unloading or disposed, or the root is unloading for a restart.
+   * @returns true while a stop is under way.
+   */
+  private stopping(): boolean {
+    return [this.ownerContext.fiber, this.ownerContext.root.fiber]
+      .some(fiber => fiber.state === FiberState.UNLOADING || fiber.state === FiberState.DISPOSED)
+  }
+
+  /** Whether a reload that failed may leave the written edit in place: the editor is stopping, the edited entry's plugin
+   * was started with the new config, and it reported no failure before the stop. A fiber keeps a startup error after it
+   * is disposed, but a failure raised after the stop began is not recorded on it, so that case cannot be told apart.
+   * @param entry The edited Loader entry.
+   * @param next The raw config the edit wrote.
+   * @param effective The entry's effective config before the write.
+   * @returns true when the edit should stay written.
+   */
+  private async keepsOnStop(entry: Entry, next: Record<string, unknown>, effective: unknown): Promise<boolean> {
+    if (!this.stopping()) return false
+    const fiber = entry.fiber
+    // The fiber holds the new raw config, and a start or an accepted update since the write replaced its effective config.
+    if (fiber === undefined || !isDeepStrictEqual(fiber.config, next) || fiber.effectiveConfig === effective) return false
+    return fiber.await().then(() => true, () => false)
+  }
+
   /** Validate, persist, and reconcile a plugin's next config; ordinary fields keep normal lifecycle rules. A
    * `config-editor/before-save` listener may refuse the edit before anything is written. A saved edit is announced as
    * `config-editor/edited`.
@@ -126,6 +150,7 @@ export class ConfigEditor extends Service {
    * @param change Derive a raw config from the current entry and its inherited layer.
    * @returns Fulfillment after Loader reconciliation completes.
    * @throws {ConfigEditRefusedError} when a `config-editor/before-save` listener refuses the edit.
+   * @throws {Error} when the app stops before the reload confirms a saved edit; the profile patch keeps the edit.
    */
   async edit(
     entry: Entry,
@@ -183,10 +208,17 @@ export class ConfigEditor extends Service {
         if (!isDeepStrictEqual(effective?.config ?? {}, next)) {
           throw new Error(`Configuration for "${entry.options.id}" is overridden by a home patch or command-line overlay`)
         }
+        const effectiveBefore = fiber.effectiveConfig
         await writeFileAtomic(path, String(document), { mode: 0o600 })
         try {
           await reconcileProfilePatches(this.ownerContext.root, patches, 'dsh', [entry.options.id])
         } catch (error) {
+          // When the app stops during the reload after the entry's plugin started with the new config, the failure says
+          // nothing about the edit: the written file stands for the next start, and the edit still rejects, as nothing
+          // confirmed it. Any other failure, a refused config included, is rolled back as on a running app.
+          if (await this.keepsOnStop(entry, next, effectiveBefore)) {
+            throw new Error(`Configuration for "${entry.options.id}" was saved, but the app stopped before the reload confirmed it`, { cause: error })
+          }
           await writeFileAtomic(path, before, { mode: 0o600 })
           await reconcileProfilePatches(this.ownerContext.root, beforePatches, 'dsh')
           throw error
