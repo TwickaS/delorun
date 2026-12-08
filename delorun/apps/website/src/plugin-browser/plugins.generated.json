@@ -7,7 +7,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 278,
+      "files": 281,
       "folder": "delorun/packages/bundle-local"
     },
     {
@@ -17,7 +17,7 @@
       "state": "shipped",
       "standing": "on",
       "requires": [],
-      "files": 15,
+      "files": 16,
       "folder": "delorun/packages/plugin-instruction-consent"
     },
     {

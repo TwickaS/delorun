@@ -1,7 +1,7 @@
 {
   "name": "delorun-journey-engines-fixture",
   "version": "1.0.0",
-  "description": "The journey's fixture plugin: it runs on Delorun 0.1 only, so an update to Delorun 0.2 disables it and the update report names it",
+  "description": "A fixture plugin that runs on one Delorun minor release only: shake adds it to the release it installs, and the release journey packs it with the range of its first release, so an update to the next disables it and the update report names it",
   "license": "MIT",
   "type": "module",
   "main": "./index.js",

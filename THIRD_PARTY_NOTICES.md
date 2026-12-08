@@ -144,6 +144,7 @@ External packages installed for runtime use or embedded in distributed Host or b
 | [`pdfjs-dist`](https://github.com/mozilla/pdf.js) | Apache-2.0 |
 | [`picomatch`](https://github.com/micromatch/picomatch) | MIT |
 | [`pkijs`](https://github.com/PeculiarVentures/PKI.js) | BSD-3-Clause |
+| [`playwright`](https://github.com/microsoft/playwright) | Apache-2.0 |
 | [`react`](https://github.com/facebook/react) | MIT |
 | [`react-dom`](https://github.com/facebook/react) | MIT |
 | [`react-resizable-panels`](https://github.com/bvaughn/react-resizable-panels) | MIT |
@@ -934,7 +935,7 @@ Every external npm package a Delorun release carries, including those only other
 | [`which-command`](https://www.npmjs.com/package/which-command/v/0.1.0) | 0.1.0 | MIT |
 | [`wrap-ansi`](https://www.npmjs.com/package/wrap-ansi/v/9.0.2) | 9.0.2 | MIT |
 | [`wrappy`](https://www.npmjs.com/package/wrappy/v/1.0.2) | 1.0.2 | ISC |
-| [`ws`](https://www.npmjs.com/package/ws/v/8.21.3) | 8.21.3 | MIT |
+| [`ws`](https://www.npmjs.com/package/ws/v/8.23.1) | 8.23.1 | MIT |
 | [`wsl-utils`](https://www.npmjs.com/package/wsl-utils/v/1.0.0) | 1.0.0 | MIT |
 | [`xlsx`](https://www.npmjs.com/package/xlsx/v/0.20.3) | 0.20.3 | Apache-2.0 |
 | [`xml-naming`](https://www.npmjs.com/package/xml-naming/v/0.1.0) | 0.1.0 | MIT |
@@ -1047,7 +1048,6 @@ External packages **directly declared** for development, tests, types, or toolin
 | [`micromark-util-types`](https://github.com/micromark/micromark/tree/main/packages/micromark-util-types) | MIT |
 | [`oxlint`](https://github.com/oxc-project/oxc) | MIT |
 | [`oxlint-tsgolint`](https://github.com/oxc-project/tsgolint) | MIT |
-| [`playwright`](https://github.com/microsoft/playwright) | Apache-2.0 |
 | [`pnpm`](https://github.com/pnpm/pnpm) | MIT |
 | [`publint`](https://github.com/publint/publint) | MIT |
 | [`selfsigned`](https://github.com/jfromaniello/selfsigned) | MIT |
