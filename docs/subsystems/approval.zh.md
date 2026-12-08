@@ -76,13 +76,6 @@ interface ApprovalRequest extends ApprovalRequestEvent {
   /** The asker's human-readable explanation of WHY it is asking. */
   readonly reason?: string
   /**
-   * The question decides a lasting change that only the person may make: a write to the harness's own settings or to
-   * the instructions every later chat loads. The `'never'` policy does not answer it for them, so it reaches the
-   * composed answerers as under `'ask'`; with no answerer it still fails closed as `'unavailable'`. Full access sets
-   * `'never'`, and without this it refused such a change on the person's behalf without asking them.
-   */
-  readonly lasting?: boolean
-  /**
    * Aborting withdraws the question: the request settles `'cancelled'`
    * immediately and a late answer from a still-pending answerer is discarded.
    */
@@ -92,7 +85,7 @@ interface ApprovalRequest extends ApprovalRequestEvent {
 
 ## 分发与审计
 
-`ctx.approval.request(req)` 要求发起请求的会话处于一个尚未结束的轮次内。它追加 `approval/asked`，获取一个结果，追加对应的 `approval/decided`，然后以该结果完成。`never` 策略在服务内部、waterfall 分发之前强制执行，因此即使后来以 `prepend` 注册的应答者也无法绕过它。应答者在负责处理该请求时返回结果，否则调用 `next()` 委托；第一个应答占据唯一的决策槽位。
+`ctx.approval.request(req)` 要求发起请求的会话处于一个尚未结束的轮次内。它追加 `approval/asked`，获取一个结果，追加对应的 `approval/decided`，然后以该结果完成。`never` 策略在服务内部、waterfall 分发之前强制执行，因此即使后来以 `prepend` 注册的应答者也无法绕过它。应答者在负责处理该请求时返回结果，否则调用 `next()` 委托；第一个应答占据唯一的决策槽位。只有把问题交给本人的应答者才能回答 `lasting` 请求：替程序作决定的应答者（按固定设置或通过机器通道作答，如 ACP 桥、SDK 服务器、自动决定）用 `next()` 把它传下去，因此一个全部允许的客户端无法批准它；没有可询问的本人时，结果为 `unavailable`。
 
 审计事件仅写入日志，不进入模型 transcript（文本记录）。模型可见的行为是调用方派生的工具结果与当前运行时上下文快照。服务 dispose（资源释放）时会移除其上下文贡献；应答者监听器独立地通过 effect 绑定到其所属插件。
 

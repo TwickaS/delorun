@@ -76,13 +76,6 @@ interface ApprovalRequest extends ApprovalRequestEvent {
   /** The asker's human-readable explanation of WHY it is asking. */
   readonly reason?: string
   /**
-   * The question decides a lasting change that only the person may make: a write to the harness's own settings or to
-   * the instructions every later chat loads. The `'never'` policy does not answer it for them, so it reaches the
-   * composed answerers as under `'ask'`; with no answerer it still fails closed as `'unavailable'`. Full access sets
-   * `'never'`, and without this it refused such a change on the person's behalf without asking them.
-   */
-  readonly lasting?: boolean
-  /**
    * Aborting withdraws the question: the request settles `'cancelled'`
    * immediately and a late answer from a still-pending answerer is discarded.
    */
@@ -92,7 +85,7 @@ interface ApprovalRequest extends ApprovalRequestEvent {
 
 ## Dispatch and audit
 
-`ctx.approval.request(req)` requires the requesting session to be inside an open turn. It appends `approval/asked`, obtains one outcome, appends the matching `approval/decided`, and resolves with that outcome. The `never` policy is enforced inside the service before waterfall dispatch, so even an answerer registered later with `prepend` cannot bypass it. Answerers return an outcome when they own the request or call `next()` to delegate; the first answer occupies the single decision slot.
+`ctx.approval.request(req)` requires the requesting session to be inside an open turn. It appends `approval/asked`, obtains one outcome, appends the matching `approval/decided`, and resolves with that outcome. The `never` policy is enforced inside the service before waterfall dispatch, so even an answerer registered later with `prepend` cannot bypass it. Answerers return an outcome when they own the request or call `next()` to delegate; the first answer occupies the single decision slot. Only an answerer that puts the question to the person may answer a `lasting` request: one that decides for a program, by a fixed setting or through a machine channel (the ACP bridge, the SDK server, an automatic decision), passes it on with `next()`, so a client that allows everything cannot grant it, and with no person to ask it is `unavailable`.
 
 The audit events are log-only and do not enter the model transcript. Model-visible behavior is the caller's derived tool result plus the current runtime-context snapshot. Service disposal removes its context contribution; answerer listeners are independently effect-bound to their owning plugins.
 

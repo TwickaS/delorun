@@ -65,6 +65,10 @@ security-core:
       - delorun/packages/plugin-install-check/
       # Where `delorun plugin` runs the install check, and refuses an install with a known critical advisory.
       - delorun/apps/cli/src/plugin-install-check.ts
+      # Answerers that decide for a program: each passes a lasting ask on, so only the person grants it.
+      - packages/acp/acp/src/index.ts
+      - packages/sdk/server/src/server.ts
+      - delorun/packages/plugin-agent-seats/src/relay/run-scope.ts
       # Where a tool call's ask becomes an approval, and where it is drawn.
       - packages/core/tools/src/pipeline.ts
       - packages/client/ui-approval/

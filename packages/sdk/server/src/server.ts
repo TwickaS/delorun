@@ -121,7 +121,9 @@ export class HarnessSdkJsonRpcServer {
       })
     })
     this.disposers.push(ctx.on('approval/request', async (request, next) => {
-      if (!this.approvalRequests || !this.ownsAgent(request.agent)) return next()
+      // A lasting ask is the person's own decision, and the SDK client is a program: it is never sent one, so with no
+      // person to ask it fails closed.
+      if (request.lasting === true || !this.approvalRequests || !this.ownsAgent(request.agent)) return next()
       const params: ApprovalRequestParams = {
         sessionId: request.agent.session.id,
         toolName: request.toolName,
