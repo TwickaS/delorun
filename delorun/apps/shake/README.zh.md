@@ -39,7 +39,7 @@ person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expe
 
 - `src/harness/` 存放 harness：拒绝使用真实 home 的一次性根目录（`roots.ts`）、运行在其中重新运行自身的仅限回环网络命名空间（`isolation.ts`）、带计时输出行的子进程（`processes.ts`）和机器信息（`machine.ts`）。
 - `src/fixtures/` 存放安装 fixture（测试前置数据）：由源码树构建的基础运行时闭包及由它派生的发布闭包，其中一个没有 studio 的索引（`closure.ts`）、一次运行的本地签名渠道、替代发布日志和启动器（`channel.ts`），其一次性根按发布根 3 的形状制作：版本 3，只由它自己的根密钥签名，ECDSA P-256 日志条目密钥列在第一位，已安装的 home 及在其中运行的命令（`home.ts`），引入的 npm 包及其记录（`registry-packages.ts`），以及为场景打包以供添加的 fixture 包（`packages.ts`）。
-- `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本以 DeepSeek Messages 协议作答的模型，`request-details.ts` 读取每个请求提供的工具及其工具结果的文本；以及 `registry.ts`，一个在回环地址上提供引入的包的 npm 注册表，它记录每个请求，对其他任何请求都回答 404。
+- `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本作答的模型。它使用 DeepSeek Messages 协议和 OpenAI Chat Completions 协议，后者以带工具调用增量的流或一次完整回答作答；它还提供 `openai-compatible` 提供方以及引导流程查找本地服务器时请求的模型列表。除非给定一个密钥，它不要求密钥；它绑定给定的端口（例如命名空间内的 11434），并记录每个请求的协议、路径、模型、工具、工具结果以及是否带有密钥头，但从不记录密钥的值。`request-details.ts` 在两种协议上读取每个请求提供的工具及其工具结果的文本；以及 `registry.ts`，一个在回环地址上提供引入的包的 npm 注册表，它记录每个请求，对其他任何请求都回答 404。
 - `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回，以及列出 Host 的插件行及其所处阶段。
 - `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/held-turns.ts` 是场景在重启或更新期间保持运行的 `bash` 调用及其读回的内容，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
 - `src/person/` 存放 person（`person.ts`）以及其询问到达的渠道：

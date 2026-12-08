@@ -19,7 +19,8 @@
     "playwright": "^1.49.0"
   },
   "devDependencies": {
-    "@delorun/release-formats": "workspace:*"
+    "@delorun/release-formats": "workspace:*",
+    "@earendil-works/pi-ai": "^1.3.0"
   },
   "delorun": {
     "state": "shipped"
