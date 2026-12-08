@@ -35,6 +35,8 @@
 /packages/credentials/ @VadimAlexeev0
 /delorun/packages/plugin-permission-defaults/ @VadimAlexeev0
 /delorun/packages/plugin-instruction-consent/ @VadimAlexeev0
+/delorun/packages/bundle-local/src/settings-tool.ts @VadimAlexeev0
+/delorun/packages/bundle-local/assets/delorun-settings/SKILL.md @VadimAlexeev0
 /delorun/packages/plugin-mcp-consent/ @VadimAlexeev0
 /delorun/packages/plugin-schedule-consent/ @VadimAlexeev0
 /delorun/packages/plugin-delegation-consent/ @VadimAlexeev0

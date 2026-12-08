@@ -149,6 +149,12 @@ function secretFields(schema: unknown, value: Record<string, unknown>): Set<stri
   return new Set(Object.keys(plain).filter(field => JSON.stringify(shown[field]) !== JSON.stringify(plain[field])))
 }
 
+/** The paths of the secret values a value holds, each from its top-level field down. */
+function storedSecrets(schema: unknown, value: unknown): string[][] {
+  if (!isNativeConfigSchema(schema)) return []
+  return redactSecrets(schema as never, value).secrets.filter(secret => secret.set).map(secret => secret.path)
+}
+
 async function read(ctx: Context, id: string): Promise<unknown> {
   const row = rowOf(ctx, id)
   const native: unknown = row.entry.fiber?.runtime?.Config
@@ -202,10 +208,15 @@ async function change(ctx: Context, versions: ProfileVersions, args: Args, exec:
   const fields = changedFields(current, next)
   if (fields.length === 0) return { row: id, changed: [] }
   // The model cannot see a secret value, so it can neither keep one it would replace nor be trusted to write one.
-  const secret = new Set([...secretFields(native, current), ...secretFields(native, next)])
-  const touched = fields.filter(field => secret.has(field))
-  if (touched.length > 0) {
-    throw new HarnessError(`the field ${touched.join(', ')} of ${id} holds a secret value, which an agent may neither read nor write; nothing was asked or written. Name the environment variable that holds the secret instead, or let the person change it in the studio's Settings`, SETTINGS_REFUSED)
+  const stored = fields.filter(field => secretFields(native, current).has(field))
+  if (stored.length > 0) {
+    // A value is replaced whole, so changing a field that holds a stored secret anywhere inside it would lose that secret.
+    const where = storedSecrets(native, current).filter(path => stored.includes(path[0] ?? '')).map(path => path.join(' › '))
+    throw new HarnessError(`${id}'s ${stored.join(', ')} already holds a secret value stored in the profile (at ${where.join('; ')}), which an agent cannot read, so changing ${stored.length === 1 ? 'that field' : 'those fields'} would lose it; nothing was asked or written. Tell the person to move that secret to an environment variable first, in the studio's Settings (for a model provider: Settings → Agent → Models, its key read from a variable such as apiKeyEnv), then ask again`, SETTINGS_REFUSED)
+  }
+  const written = fields.filter(field => secretFields(native, next).has(field))
+  if (written.length > 0) {
+    throw new HarnessError(`the change would write a secret value into ${id}'s ${written.join(', ')}, which an agent may not do; nothing was asked or written. Name the environment variable that holds the secret instead (such as apiKeyEnv), and let the person put the value there`, SETTINGS_REFUSED)
   }
   // The schema decides before the person is asked: a change that cannot be valid costs them no question.
   try {

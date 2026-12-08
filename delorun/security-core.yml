@@ -54,6 +54,10 @@ security-core:
       - packages/credentials/
       - delorun/packages/plugin-permission-defaults/
       - delorun/packages/plugin-instruction-consent/
+      # The settings tool decides what the person is asked before a chat changes the profile's settings, and writes them;
+      # its skill tells the model to take that route and not the file tools or the shell.
+      - delorun/packages/bundle-local/src/settings-tool.ts
+      - delorun/packages/bundle-local/assets/delorun-settings/SKILL.md
       - delorun/packages/plugin-mcp-consent/
       - delorun/packages/plugin-schedule-consent/
       - delorun/packages/plugin-delegation-consent/
