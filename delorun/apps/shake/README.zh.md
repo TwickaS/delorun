@@ -18,6 +18,20 @@
 
 从签名渠道文件夹安装（`--channel`、`--launcher`）随 #319 提供。
 
+## 植入的故障
+
+`pnpm run shake -- faults <dir> --base <commit>` 用植入产品源码的故障逐一检验 shake 测试本身（[PLAN.md](../../../PLAN.md) §7）。它为基准提交添加一个一次性 worktree，并用 `setup-worktree.ts` 准备好它。对文件夹中的每个补丁，它按名称顺序把 worktree 重置到基准提交，应用该补丁，并在启用钩子的情况下提交；提交以 `--model` 写明故障的作者。
+
+随后它在该提交上运行 run-checks 的 lane 层，不含那些评判提交本身而非其代码的检查；`--checks merge` 改为运行 merge 层。运行器构建 shake 检查所需的内容并运行 `pr` 集，只有 `pr` 漏掉故障时才运行 `nightly` 的其余场景。抓到故障的集会把失败的场景再运行一次，以确认这次捕获。
+
+无法应用的补丁、被提交钩子改动的补丁，以及被类型检查、lint 或构建抓到的补丁，都记为 `rejected`，因为这对 shake 测试证明不了什么。每个故障写一行 JSON 到 `--out`，默认为 `.cache/delorun-shake/faults/<base>.jsonl`。
+
+- `--baseline <n>` 改为运行未植入故障的基准提交 `n` 次。
+- `--resume` 跳过文件中已有的故障，使中断的一轮从停下处继续。
+- `--summary <file>` 打印这一轮的三个数字：被 `pr` 抓到、被检查抓到而未被 `pr` 抓到、以及已落地，并在旁边列出已落地故障中被 `nightly` 抓到的数量。
+
+繁重的步骤经由机器的队列运行，SIGINT 或 SIGTERM 会停止进行中的步骤并移除 worktree。
+
 ## 场景
 
 一个场景是 `scenarios/` 中的一个模块，加上 `scenarios/index.ts` 中的一行。它声明自己的 id、标题、所属集合、等待用户决定的确切次数以及模型的回复；它的 `run` 会拿到已安装的 home、`delorun`、`restart()`（`delorun stop`、`delorun start` 并重新登录，用户在 Delorun 停止期间所做的改动在两者之间进行）、`whileHostRestarts(action)`（运行像 `delorun update` 这样会启动另一个 Host 的操作：期间关闭用户对 studio 的监听，之后 studio 客户端和用户重新登录）、`freshInstall(name)`（启动器首次运行，安装到场景根目录中的一个新 Delorun home）、`trust`（把本次运行的发布日志切换为静默或矛盾，把渠道切换到签名后归档被改动过的发布、发布 0.5.1，或其后的发布 0.5.2（它的 Host 从不应答更新的健康检查）；每个场景结束后 harness 都会把两者恢复原状）、已登录的 studio（其 `begin` 和 `prompt` 发送消息而不等待轮次结束，其 `post` 像页面一样向它的某个路由发送请求）、`page()`（已登录 studio 的无头 Chromium 页面）、模型、用于命名失败时所报告步骤的 `step()`、用于记录由后续阶段构建的步骤的 `pending()`、`person`，以及像用户输入那样在终端上运行 `delorun` 的 `terminal()`。所有 pending 标记都列在 `src/pending.ts` 中，构建该步骤的 issue 会在那里删除它的标记。场景用 `node:assert/strict` 断言。
@@ -42,13 +56,14 @@ person 是 Delorun 等待决定时唯一作答的一方。场景用 `person.expe
 - `src/standins/` 存放替身：`model.ts`，一个在回环地址上按脚本作答的模型。它使用 DeepSeek Messages 协议和 OpenAI Chat Completions 协议，后者以带工具调用增量的流或一次完整回答作答；它还提供 `openai-compatible` 提供方以及引导流程查找本地服务器时请求的模型列表。除非给定一个密钥，它不要求密钥；它绑定给定的端口（例如命名空间内的 11434），并记录每个请求的协议、路径、模型、工具、工具结果以及是否带有密钥头，但从不记录密钥的值。`request-details.ts` 在两种协议上读取每个请求提供的工具及其工具结果的文本；以及 `registry.ts`，一个在回环地址上提供引入的包的 npm 注册表，它记录每个请求，对其他任何请求都回答 404。
 - `src/studio-client.ts` 驱动 studio 的 Web API：用启动链接登录、打开 chat 并记录一次回合。`src/studio.ts` 是场景所用的 studio：创建 chat、发送消息、列出并读回，以及列出 Host 的插件行及其所处阶段。
 - `src/run.ts` 是命令本身；`src/options.ts` 是它的命令行，`src/scenario.ts` 是场景格式，`src/report.ts` 是报告，`src/pending.ts` 是 pending 标记，`src/trust.ts` 规定场景可以对发布日志和渠道做哪些改动，`src/held-turns.ts` 是场景在重启或更新期间保持运行的 `bash` 调用及其读回的内容，`src/interrupt.ts` 规定 SIGINT 和 SIGTERM 如何停止一次运行。
+- `src/faults/` 存放植入故障的运行器：其命令行（`command.ts`）、一轮的流程（`runner.ts`）、它在故障 worktree 中运行的步骤（`steps.ts`），以及结果行及其计数（`results.ts`）。
 - `src/person/` 存放 person（`person.ts`）以及其询问到达的渠道：
   - `events.ts`：studio 的 `$events` 流，承载审批服务的请求和模型的提问；
   - `cards.ts`：studio 轮询的卡片：设备的配对请求或解锁请求，以及等待同意的 MCP 服务器启动。场景结束时 person 会再读一次，但在这最后一次读取之后创建的卡片不会被看到，而且卡片没有可用于核对计数的日志；
   - `person.confirm`：场景发往 studio 路由的确认。没有任何机制阻止场景绕过它直接发送确认，因此由评审者检查每个确认都经过它；
   - `terminal.ts`：伪终端上的 CLI 问题。
   `watch.ts` 让 person 登录到运行中的 studio。`sessions.ts` 用会话日志核对计数，不计场景开始前 home 已有的记录。`seams.ts` 按规则找出源码树中每个询问 person 的位置，若其表格漏列一处，其规格即失败。
-- `tests/` 存放 harness、替身模型和注册表、引入的包、studio 客户端、trust 句柄、命令和 person 的规格。
+- `tests/` 存放 harness、替身模型和注册表、引入的包、studio 客户端、trust 句柄、命令、person 以及植入故障运行器的规格；后者用替身步骤在一个小仓库上运行。
 
 每个模块按路径导入，例如 `@delorun/shake/harness/roots`。本包依赖 `@delorun/release` 提供的闭包和签名工具，因此发布版运行时闭包所包含的 `@delorun/cli` 永远不依赖本包。
 

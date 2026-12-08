@@ -21,6 +21,7 @@ import { chromium, type Page } from 'playwright'
 import { closureFileNames } from '@delorun/release/closure/tree'
 import type { CleanupScope } from '@delorun/release/tests/local/support'
 import { SCENARIOS } from '../scenarios/index.ts'
+import { faultsMain } from './faults/command.ts'
 import { createChannel } from './fixtures/channel.ts'
 import { BENCH_PLATFORM, buildBase, cachedBase, closureCache, closureFrom, derivedClosure, type ClosureDirectory } from './fixtures/closure.ts'
 import { copyHome, delorun, delorunEnvironment, delorunRequest, freshLink, installHome, killLeftovers, startForLink, stopHome, type InstalledHome } from './fixtures/home.ts'
@@ -495,6 +496,9 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
  * @returns the exit code.
  */
 export async function main(argv: readonly string[]): Promise<number> {
+  // `pnpm run shake -- faults …` passes the separator through, as it does for the options.
+  const command = argv[0] === '--' ? argv.slice(1) : argv
+  if (command[0] === 'faults') return await faultsMain(command.slice(1), log)
   let line: ShakeCommandLine
   try {
     line = parseShakeArgs(argv)
