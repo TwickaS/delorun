@@ -56,7 +56,7 @@ import { asksForHelp, commandHelp } from './help.ts'
 import { closestMatch } from './output.ts'
 import { pruneLogsAtStart } from './logs/startup.ts'
 import { mainHelp } from './main-help.ts'
-import { sandboxHomeFailure } from './sandbox-home.ts'
+import { sandboxCommandRefusal, sandboxHomeFailure } from './sandbox-home.ts'
 import { styleOf } from './style.ts'
 import { applyDelorunVersionEnvironment, delorunVersion, versionCommand } from './version.ts'
 
@@ -210,6 +210,9 @@ export async function main(argv: readonly string[], context: CommandContext = {
     }
     if (first === 'help') return helpFor(rest, context)
     if (first === '--version' || first === '-v') return versionCommand(rest, context)
+    // Inside a chat sandbox the home is hidden: a command that needs it stops here, before it reads or creates anything.
+    const hidden = sandboxCommandRefusal(argv, context.env)
+    if (hidden !== undefined) throw hidden
     applyDelorunVersionEnvironment()
     await pruneLogsAtStart(context, Date.now())
     if (first === undefined || first.startsWith('-')) return await bare(argv, context)
