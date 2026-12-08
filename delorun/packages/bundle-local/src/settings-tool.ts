@@ -142,11 +142,13 @@ function readable(schema: unknown, value: unknown): Record<string, unknown> | un
   return JSON.parse(JSON.stringify(redactSecrets(schema as never, value).value ?? {})) as Record<string, unknown>
 }
 
-/** The top-level fields of a value that hold a secret value, which {@link readable} leaves out or changes. */
+/**
+ * The top-level fields of a value that hold a secret value, as the redaction records each secret it removes. Comparing
+ * the redacted copy with the value would not do: the redaction rebuilds objects in the schema's key order, so a field
+ * written in another order would read as holding a secret.
+ */
 function secretFields(schema: unknown, value: Record<string, unknown>): Set<string> {
-  const shown = readable(schema, value) ?? {}
-  const plain = JSON.parse(JSON.stringify(value)) as Record<string, unknown>
-  return new Set(Object.keys(plain).filter(field => JSON.stringify(shown[field]) !== JSON.stringify(plain[field])))
+  return new Set(storedSecrets(schema, value).map(path => path[0] ?? ''))
 }
 
 /** The paths of the secret values a value holds, each from its top-level field down. */
@@ -193,7 +195,8 @@ async function assertChangeable(ctx: Context, row: ConfigRow): Promise<void> {
 
 async function change(ctx: Context, versions: ProfileVersions, args: Args, exec: ToolRunContext): Promise<unknown> {
   const id = required(args.row, 'row')
-  const set = args.set ?? {}
+  // A copy: the call's arguments are frozen, and resolving a config writes the schema's defaults into it.
+  const set = structuredClone(args.set ?? {})
   const reset = args.reset ?? []
   if (Object.keys(set).length === 0 && reset.length === 0) throw new HarnessError('change needs fields to set or fields to reset', SETTINGS_REFUSED)
   const row = rowOf(ctx, id)
@@ -219,8 +222,11 @@ async function change(ctx: Context, versions: ProfileVersions, args: Args, exec:
     throw new HarnessError(`the change would write a secret value into ${id}'s ${written.join(', ')}, which an agent may not do; nothing was asked or written. Name the environment variable that holds the secret instead (such as apiKeyEnv), and let the person put the value there`, SETTINGS_REFUSED)
   }
   // The schema decides before the person is asked: a change that cannot be valid costs them no question.
+  // Each check gets a copy, since resolving writes the schema's defaults into what it resolves. The row's own schema
+  // runs first: the fiber's resolution goes through its context's hooks, which need not reach it.
   try {
-    fiber.resolveConfig(next)
+    if (typeof native === 'function') Reflect.apply(native, undefined, [structuredClone(next)])
+    fiber.resolveConfig(structuredClone(next))
   } catch (error) {
     throw new HarnessError(`the change to ${id} is not valid, so nothing was asked or written: ${(error as Error).message}`, SETTINGS_REFUSED, { cause: error })
   }
@@ -240,7 +246,7 @@ async function change(ctx: Context, versions: ProfileVersions, args: Args, exec:
     throw new HarnessError(`the current setup could not be saved as a version to come back to, so ${id} was not changed: ${(error as Error).message}`, SETTINGS_REFUSED, { cause: error })
   }
   try {
-    await editorOf(ctx).edit(row.entry, (latest, inherited) => nextConfig(latest, inherited, set, reset))
+    await editorOf(ctx).edit(row.entry, (latest, inherited) => nextConfig(latest, inherited, structuredClone(set), reset))
   } catch (error) {
     throw new HarnessError(`the change to ${id} did not load, so its settings are as they were: ${(error as Error).message}`, SETTINGS_REFUSED, { cause: error })
   }
