@@ -9,7 +9,7 @@ import type { RunProfileOptions } from '@deepseek-ai/dsh/profile-boot'
 import { createLaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import { DELORUN_PROFILE_BUNDLES, LOCAL_BUNDLE, STUDIO_BUNDLE } from '@delorun/bundle-local/profile'
 import { activeCopiesEntry } from '@delorun/changes'
-import { READ_EXEMPTIONS, RESERVED_PROFILE_NAMES, type RuntimeVersion } from '@delorun/contract-home-layout'
+import { profileReadableEntries, READ_EXEMPTIONS, RESERVED_PROFILE_NAMES, type RuntimeVersion } from '@delorun/contract-home-layout'
 import { attestTerminal, readApproved, readChangeLog, readWorkSession, setProtection, startWork } from '@delorun/changes'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { HostNotStoppedError, sendHomeRequest, type LocalDeviceApproval } from '@delorun/home-process'
@@ -382,7 +382,7 @@ describe('starting the home process', { timeout: 60_000 }, () => {
     // C1's confinement on the profile's sandbox row: the home, its read exemptions and both channels' sockets.
     expect(parse(readFileSync(overlay, 'utf8'))).toEqual([{ id: 'sandbox', config: expect.objectContaining({
       protectedHome: delorunHome,
-      protectedHomeReadable: [...READ_EXEMPTIONS, activeCopiesEntry('default')],
+      protectedHomeReadable: [...READ_EXEMPTIONS, activeCopiesEntry('default'), ...profileReadableEntries('default')],
       deniedSockets: expect.arrayContaining([join(delorunHome, 'run', 'default', 'update.sock'), join(delorunHome, 'run', 'default', 'supervisor.sock')]),
     }) }])
     expect(lstatSync(overlay).mode & 0o777).toBe(0o600)

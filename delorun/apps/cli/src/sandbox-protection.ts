@@ -1,7 +1,7 @@
 /**
  * C1's confinement of the CLI profile's commands, which the home process sets when it starts the profile: upstream's
  * local sandbox provider (row `sandbox`, `@deepseek-ai/dsh-sandbox-local`) receives the canonical Delorun home as
- * `protectedHome`, C1's read exemptions and the profile's approved plugin copies (`changes/profiles/<profile>/active`, read and execute only) as `protectedHomeReadable`, `privateTmp` on, and as `deniedSockets` the update
+ * `protectedHome`, C1's read exemptions, the profile's approved plugin copies (`changes/profiles/<profile>/active`, read and execute only) and the profile's settings files (`profiles/<profile>/cordis.patch.yml`, `cordis.yml` and `package.json`, read only) as `protectedHomeReadable`, `privateTmp` on, and as `deniedSockets` the update
  * channel's and the supervisor's sockets under `run/<profile>/`, the daemon sockets of {@link DAEMON_SOCKETS}, the
  * active Docker context's socket with its real path, Docker Desktop's macOS sockets under
  * `~/Library/Containers/com.docker.docker/Data/` and `~/.docker/run/` when present, and the ssh-agent socket
@@ -26,7 +26,7 @@ import { realpath, unlink } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { activeCopiesEntry } from '@delorun/changes'
 import { composeEntries, type Profile } from '@deepseek-ai/dsh-app-boot'
-import { READ_EXEMPTIONS } from '@delorun/contract-home-layout'
+import { isProfileReadableEntry, profileReadableEntries, READ_EXEMPTIONS } from '@delorun/contract-home-layout'
 import { runDirectory, writeProtectedFile } from '@delorun/home'
 import { updateSocketPath, type HostProtection } from '@delorun/home-process'
 import { resolveDockerContext, supervisorSocketPath } from '@delorun/supervisor'
@@ -44,7 +44,10 @@ export const SANDBOX_OVERLAY = 'sandbox.patch.yml'
 export interface SandboxProtection {
   /** The canonical Delorun home. */
   readonly protectedHome: string
-  /** C1's read exemptions and the profile's approved plugin copies ({@link activeCopiesEntry}), relative to the home. */
+  /**
+   * C1's read exemptions, the profile's approved plugin copies ({@link activeCopiesEntry}) and its settings files
+   * ({@link profileReadableEntries}), relative to the home.
+   */
   readonly protectedHomeReadable: readonly string[]
   /** The sockets confined commands cannot connect to: the home's own, {@link DAEMON_SOCKETS} and those in {@link observedSockets}. */
   readonly deniedSockets: readonly string[]
@@ -188,7 +191,7 @@ export async function sandboxProtection(home: string, profile: string, env: Read
   const observed = [...new Set(found)].filter(socket => !fixed.includes(socket))
   return {
     protectedHome: canonical,
-    protectedHomeReadable: [...READ_EXEMPTIONS, activeCopiesEntry(profile)],
+    protectedHomeReadable: [...READ_EXEMPTIONS, activeCopiesEntry(profile), ...profileReadableEntries(profile)],
     deniedSockets: [...new Set([...fixed, ...observed])],
     observedSockets: observed,
     escapeSocketDirectories: escapeDirectories(uid, osHome),
@@ -246,7 +249,8 @@ export function hostProtectionOf(config: unknown, observed: readonly string[]): 
 /**
  * How a protection is weaker than an earlier one: another protected home, a read exemption the earlier one did not
  * have, a denied socket or hidden escape directory it no longer names, or the host's `/tmp` shown again. A protection
- * that only adds denied sockets or escape directories, drops read exemptions or turns `privateTmp` on is not weaker.
+ * that only adds denied sockets or escape directories, drops read exemptions or turns `privateTmp` on is not weaker, and
+ * neither is one that adds a profile's settings files ({@link isProfileReadableEntry}), which are read only by design.
  * @param before - the earlier protection.
  * @param after - the later one, with every socket its row denies.
  * @returns one clause per weakening, in that order; none when the later protection is at least as strict.
@@ -255,7 +259,9 @@ export function protectionWeakenings(before: HostProtection, after: HostProtecti
   const added = (list: readonly string[], earlier: readonly string[]): string[] => list.filter(entry => !earlier.includes(entry))
   const weakenings: string[] = []
   if (after.protectedHome !== before.protectedHome) weakenings.push(`protects ${after.protectedHome} instead of ${before.protectedHome}`)
-  const readable = added(after.protectedHomeReadable, before.protectedHomeReadable)
+  // A profile's settings files are read only by design since they became readable; a release that adds them to the
+  // running one's exemptions protects nothing less, so the first update to it is not refused. Every other entry counts.
+  const readable = added(after.protectedHomeReadable, before.protectedHomeReadable).filter(entry => !isProfileReadableEntry(entry))
   if (readable.length > 0) weakenings.push(`lets confined commands read ${readable.join(', ')}`)
   const sockets = added(before.deniedSockets, after.deniedSockets)
   if (sockets.length > 0) weakenings.push(`no longer denies ${sockets.join(', ')}`)
