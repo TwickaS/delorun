@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Finished } from '../src/harness/processes.ts'
 import { createInterrupt, Interrupted } from '../src/interrupt.ts'
-import { replayEntries, ReplaysStepError, runReplays, scenarioFolders, type ReplaysDriver } from '../src/replays.ts'
+import { REPLAYS_ID_PREFIX, replayEntries, replaysDriver, ReplaysStepError, runReplays, scenarioFolders, STALE_RUNTIME_ID, stampStaleness, type ReplaysDriver } from '../src/replays.ts'
 
 let repository: string
 
@@ -97,10 +97,50 @@ function finished(code: number, text = ''): Finished {
   return { code, signal: null, startedAt: 0, firstOutputAt: undefined, endedAt: 0, lines: text === '' ? [] : [{ at: 0, stream: 'stderr', text }], timedOut: false }
 }
 
+/** A runtime built at HEAD. */
+const fresh = (): undefined => undefined
+
 describe('running the replays', () => {
+  it('refuses a runtime built from another commit, or with no stamp, with one failed entry and runs nothing', async () => {
+    const calls: string[] = []
+    const stale: ReplaysDriver = {
+      staleRuntime: () => stampStaleness('b'.repeat(40), 'a'.repeat(40)),
+      run(command, args) {
+        calls.push([command, ...args].join(' '))
+        return Promise.resolve(finished(0))
+      },
+    }
+    const lines: string[] = []
+    const entries = await runReplays(repository, createInterrupt(), line => { lines.push(line) }, stale)
+    expect(calls).toEqual([])
+    expect(entries).toEqual({
+      outcomes: [expect.objectContaining({
+        id: STALE_RUNTIME_ID,
+        outcome: 'failed',
+        failure: { step: 'check the runtime build', message: `the runtime build is older than the tree (the build stamp names ${'a'.repeat(40)}, not HEAD ${'b'.repeat(40)}): run \`pnpm run build:artifacts\` first` },
+      })],
+      skipped: [],
+    })
+    expect(lines).toEqual([`replays: refused, ${entries.outcomes[0]?.failure?.message ?? ''}`])
+    // The entry is one of the group's, so `--set` given its id runs the group again.
+    expect(STALE_RUNTIME_ID.startsWith(REPLAYS_ID_PREFIX)).toBe(true)
+  })
+
+  it('calls a runtime stale when there is no stamp, when it names another commit, or when HEAD cannot be read', () => {
+    expect(stampStaleness('c'.repeat(40), 'c'.repeat(40))).toBeUndefined()
+    expect(stampStaleness('c'.repeat(40), undefined)).toMatch(/^no build stamp/u)
+    expect(stampStaleness('c'.repeat(40), 'd'.repeat(40))).toBe(`the build stamp names ${'d'.repeat(40)}, not HEAD ${'c'.repeat(40)}`)
+    expect(stampStaleness(undefined, 'c'.repeat(40))).toMatch(/^HEAD could not be read/u)
+  })
+
+  it('reads the real stamp: a repository with no stamp is stale', () => {
+    expect(replaysDriver(repository).staleRuntime()).toMatch(/^no build stamp/u)
+  })
+
   it('builds the native addon, then runs test:snapshot as it runs today with a JSON reporter beside the default one', async () => {
     const calls: string[] = []
     const driver: ReplaysDriver = {
+      staleRuntime: fresh,
       run(command, args) {
         calls.push([command, ...args].join(' '))
         const out = args.find(arg => arg.startsWith('--outputFile.json='))?.slice('--outputFile.json='.length)
@@ -120,16 +160,16 @@ describe('running the replays', () => {
   })
 
   it('stops at a native build that fails, and at replays that end without a report, naming the step', async () => {
-    const failingBuild: ReplaysDriver = { run: () => Promise.resolve(finished(1, 'cc: not found')) }
+    const failingBuild: ReplaysDriver = { staleRuntime: fresh, run: () => Promise.resolve(finished(1, 'cc: not found')) }
     await expect(runReplays(repository, createInterrupt(), () => {}, failingBuild)).rejects.toThrow(ReplaysStepError)
     await expect(runReplays(repository, createInterrupt(), () => {}, failingBuild)).rejects.toMatchObject({ step: 'build the native addon', message: expect.stringContaining('cc: not found') as string })
-    const noReport: ReplaysDriver = { run: (_command, args) => Promise.resolve(finished(args.includes('test:snapshot') ? 1 : 0, 'Error: config')) }
+    const noReport: ReplaysDriver = { staleRuntime: fresh, run: (_command, args) => Promise.resolve(finished(args.includes('test:snapshot') ? 1 : 0, 'Error: config')) }
     await expect(runReplays(repository, createInterrupt(), () => {}, noReport)).rejects.toMatchObject({ step: 'run the recorded-session replays', message: expect.stringContaining('exited 1 without a report') as string })
   })
 
   it('passes an interrupt on', async () => {
     const interrupt = createInterrupt()
-    const driver: ReplaysDriver = { run: (_command, _args, _timeout, given) => { given.trigger('SIGINT'); return given.guard(new Promise<Finished>(() => {})) } }
+    const driver: ReplaysDriver = { staleRuntime: fresh, run: (_command, _args, _timeout, given) => { given.trigger('SIGINT'); return given.guard(new Promise<Finished>(() => {})) } }
     await expect(runReplays(repository, interrupt, () => {}, driver)).rejects.toThrow(Interrupted)
   })
 })

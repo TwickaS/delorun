@@ -1,18 +1,22 @@
 /**
  * The recorded-session replays as a shake group: upstream's keyless replay of the committed sessions under `snapshots/`
  * (`pnpm run test:snapshot`), run as the `tests:snapshots` check runs it, after the host's native addon that check
- * builds first. Like the test, and like the closure the scenarios install, it reads upstream's runtime as built: the check
- * runner builds it first when its sources are newer, and a run by hand needs `pnpm run build:artifacts` after a change, or
- * replays that would pass fail. It needs no installed home and no isolated network, so the run starts it from the outer
+ * builds first. Like the test, and like the closure the scenarios install, it reads upstream's runtime as built, and a
+ * runtime built from an older commit fails replays that would pass. So the group first reads the build stamp
+ * `pnpm run build:artifacts` writes: when it names another commit than HEAD, or there is none, the group runs nothing
+ * and reports one failed entry, `replays:runtime-build`, that says to build the artifacts. The stamp names a commit, so
+ * edits not yet committed are not caught. It needs no installed home and no isolated network, so the run starts it from the outer
  * process. Each scenario folder its tests name becomes one entry of the shake report, with the id
  * `replays:<adapter>/<folder>`; a test that names no folder is reported under its file. Nothing about the replays, their
  * check, inputs or budget changes.
  *
  * @module @delorun/shake/replays
  */
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
+import { readBuildStamp } from '../../../../scripts/build-stamp.ts'
 import { Interrupted, type Interrupt } from './interrupt.ts'
 import { outputTail, start, type Finished } from './harness/processes.ts'
 import type { ScenarioOutcome } from './report.ts'
@@ -193,6 +197,26 @@ export interface ReplaysDriver {
    * @returns how it finished.
    */
   run(command: string, args: readonly string[], timeoutMs: number, interrupt: Interrupt): Promise<Finished>
+  /**
+   * Why the runtime the replays read is older than the tree, from the build stamp `pnpm run build:artifacts` writes.
+   * @returns the reason, or undefined when the stamp names HEAD.
+   */
+  staleRuntime(): string | undefined
+}
+
+/** The id of the one entry a group refused on a stale runtime build reports. */
+export const STALE_RUNTIME_ID = `${REPLAYS_ID_PREFIX}runtime-build`
+
+/**
+ * Why a build stamp does not stand for HEAD.
+ * @param head - HEAD's commit, or undefined when git could not read it.
+ * @param stamp - the commit the stamp names, or undefined when there is none.
+ * @returns the reason, or undefined when the stamp names HEAD.
+ */
+export function stampStaleness(head: string | undefined, stamp: string | undefined): string | undefined {
+  if (stamp === undefined) return 'no build stamp: no clean `pnpm run build:artifacts` wrote the runtime'
+  if (head === undefined) return 'HEAD could not be read, so the build stamp cannot be compared with it'
+  return stamp === head ? undefined : `the build stamp names ${stamp}, not HEAD ${head}`
 }
 
 /**
@@ -214,6 +238,15 @@ export function replaysDriver(repository: string): ReplaysDriver {
         throw error
       }
     },
+    staleRuntime() {
+      let head: string | undefined
+      try {
+        head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repository, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+      } catch {
+        head = undefined
+      }
+      return stampStaleness(head, readBuildStamp(repository)?.commit)
+    },
   }
 }
 
@@ -234,8 +267,9 @@ export class ReplaysStepError extends Error {
 }
 
 /**
- * Run the group: build the host's native addon, run the replays with vitest's JSON reporter beside its default one,
- * and read the entries.
+ * Run the group: refuse a runtime built from an older commit with one failed entry, so old code does not show as
+ * replay failures; otherwise build the host's native addon, run the replays with vitest's JSON reporter beside its
+ * default one, and read the entries.
  * @param repository - the repository root.
  * @param interrupt - the run's interrupt.
  * @param log - writes a progress line.
@@ -245,6 +279,24 @@ export class ReplaysStepError extends Error {
  * @throws {Interrupted} when the run is interrupted.
  */
 export async function runReplays(repository: string, interrupt: Interrupt, log: (text: string) => void, driver: ReplaysDriver = replaysDriver(repository)): Promise<ReplayEntries> {
+  const stale = driver.staleRuntime()
+  if (stale !== undefined) {
+    const message = `the runtime build is older than the tree (${stale}): run \`pnpm run build:artifacts\` first`
+    log(`replays: refused, ${message}`)
+    return {
+      outcomes: [{
+        id: STALE_RUNTIME_ID,
+        title: 'the runtime the recorded-session replays read is built from the tree',
+        outcome: 'failed',
+        failure: { step: 'check the runtime build', message },
+        pending: [],
+        prompts: { declared: 0, met: 0 },
+        model: { turnRequests: 0, unscripted: 0 },
+        milliseconds: 0,
+      }],
+      skipped: [],
+    }
+  }
   log('replays: building the host\'s native addon (pnpm run build:native-system)')
   const native = await driver.run('pnpm', ['run', '--silent', 'build:native-system'], NATIVE_TIMEOUT_MS, interrupt)
   if (native.code !== 0) throw new ReplaysStepError('build the native addon', `pnpm run build:native-system exited ${String(native.code ?? native.signal)}:\n${outputTail(native, 20)}`)
