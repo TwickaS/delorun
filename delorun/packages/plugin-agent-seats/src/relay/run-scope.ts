@@ -64,7 +64,9 @@ export class RunScope {
   mount(ctx: Context): () => boolean {
     return ctx.on('approval/request', async (request, next): Promise<ApprovalOutcome> => {
       const decided = this.owned.has(request) ? this.automatic.get(request) : undefined
-      // An automatic decision never allows a lasting ask: only the person does.
+      // An automatic decision never allows a lasting ask: only the person does. Its refusal is a rule's, so the program
+      // is never told that the person refused.
+      if (decided === 'rejected') return ctx.get('approval')?.refuseUnasked(request) ?? 'rejected'
       if (decided !== undefined && !(request.lasting === true && decided === 'allowed-once')) return decided
       if (request.runScope === undefined) return next()
       const raw: unknown = await next()

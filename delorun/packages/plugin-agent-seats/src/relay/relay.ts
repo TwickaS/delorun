@@ -11,7 +11,7 @@ import { ToolCallId } from '@deepseek-ai/dsh-llm/brand'
 import type { SessionEvent, SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
 // Type-only: the `external-agent/run-allowed` event merge.
 import type {} from '@deepseek-ai/dsh-subagent'
-import { setApprovalPolicy, type ApprovalOutcome, type ApprovalRequest } from '@deepseek-ai/dsh-user-approval'
+import { setApprovalPolicy, type ApprovalOutcome, type ApprovalRefuser, type ApprovalRequest } from '@deepseek-ai/dsh-user-approval'
 import type { ProgramApprovalAnswer, ProgramApprovalRequest, ProgramRunRule, SeatConsent, SeatRecord } from '@delorun/external-agents/contract'
 import { programSays } from './copy.ts'
 import { RunScope, RUN_SCOPE } from './run-scope.ts'
@@ -269,8 +269,6 @@ export class SeatRelay {
         return { answer: 'refuse' }
       }
       const full = this.rootIsFullAccess(seat.root, approval)
-      // Read with the request, as the service reads it: a `never` policy on the child refuses before any answerer.
-      const unasked = full === 'rejected' || approval.effectivePolicy(child.session) === 'never'
       const says = programSays(this.options.agentName(child), request.reason)
       const built: ApprovalRequest = {
         agent: child,
@@ -286,7 +284,7 @@ export class SeatRelay {
       assertMarked(built)
       this.scope.adopt(built, full)
       const outcome = await approval.request(built)
-      const answer = this.answerOf(outcome, built, request, unasked)
+      const answer = this.answerOf(outcome, built, request, approval.refusedBy(built))
       return answer === 'allow-run' ? { answer, askedSeq: this.calls.get(child.id)?.get(request.callId)?.askedSeq } : { answer }
     } catch (error) {
       if (signal.aborted) return { answer: 'cancel' }
@@ -304,15 +302,17 @@ export class SeatRelay {
    * @param outcome - the approval outcome.
    * @param built - the request the relay sent.
    * @param request - the program's question.
-   * @param unasked - whether a rejection was decided without asking the person.
+   * @param refuser - who refused a `rejected` request without asking the person, as the approval service reports it: its
+   *   `never` policy, or an answerer that refused by a fixed rule (the Full access decision among them).
+   *   An ACP client can mark a person's refusal as a rule's; that only changes what the program is told, never the outcome.
    * @returns the program's answer.
    */
-  private answerOf(outcome: ApprovalOutcome, built: ApprovalRequest, request: ProgramApprovalRequest, unasked: boolean): ProgramApprovalAnswer {
+  private answerOf(outcome: ApprovalOutcome, built: ApprovalRequest, request: ProgramApprovalRequest, refuser: ApprovalRefuser | undefined): ProgramApprovalAnswer {
     switch (outcome) {
       case 'allowed-once':
         return this.scope.take(built) && request.runRule !== undefined ? 'allow-run' : 'allow-once'
       case 'cancelled': return 'cancel'
-      case 'rejected': return unasked ? 'refuse' : 'reject'
+      case 'rejected': return refuser === undefined ? 'reject' : 'refuse'
       case 'unavailable': return 'refuse'
       default: return assertNever(outcome)
     }
