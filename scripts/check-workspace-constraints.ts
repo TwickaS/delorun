@@ -360,6 +360,10 @@ export function expectedDshPackageFiles(manifest: PackageManifest, detailFiles: 
     // them without type stripping) publish the emitted JS alongside the
     // declarations.
     ...usesEmittedTreeDefaults(manifest) ? ['lib/types/**/*.js'] : [],
+    // The emitted client tree imports stylesheets only the client preset
+    // compiles, so a subpath into it publishes its own module alone, and
+    // publint's closure check refuses one that imports a sibling.
+    ...emittedClientLeaves(manifest),
     'lib/types/**/*.d.ts',
     // A published declaration map plus `src` lets a consumer editor open the
     // implementation behind an exported declaration, and lets a plugin author
@@ -417,10 +421,27 @@ function exportCondition(manifest: PackageManifest, subpath: string, condition: 
   return typeof target === 'string' ? target : undefined
 }
 
-/** Whether any export's runtime default points into the tsc-emitted lib/types tree. */
+/** The tsc-emitted modules of `src/client`, whose stylesheet imports no published file satisfies. */
+const EMITTED_CLIENT_TREE = './lib/types/client/'
+
+/** Whether any export's runtime default points into the tsc-emitted lib/types tree, outside its client tree. */
 function usesEmittedTreeDefaults(manifest: PackageManifest): boolean {
-  return Object.keys(manifest.exports ?? {}).some(subpath =>
-    exportDefault(manifest, subpath)?.startsWith('./lib/types/') === true)
+  return Object.keys(manifest.exports ?? {}).some((subpath) => {
+    const target = exportDefault(manifest, subpath)
+    return target?.startsWith('./lib/types/') === true && !target.startsWith(EMITTED_CLIENT_TREE)
+  })
+}
+
+/**
+ * The modules of the emitted client tree that exports name as their runtime default, in export order.
+ * @param manifest - workspace package manifest.
+ * @returns their package-relative paths.
+ */
+function emittedClientLeaves(manifest: PackageManifest): string[] {
+  return [...new Set(Object.keys(manifest.exports ?? {})
+    .map(subpath => exportDefault(manifest, subpath))
+    .filter((target): target is string => target?.startsWith(EMITTED_CLIENT_TREE) === true)
+    .map(target => target.slice(2)))]
 }
 
 /** Experimental manifest requirements, including explicit private exceptions. */

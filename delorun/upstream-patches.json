@@ -1554,8 +1554,8 @@
     {
       "path": "scripts/check-workspace-constraints.ts",
       "class": "security",
-      "reason": "Reach listener Content Security Policy (C4): allows the client-web package to publish `lib/page-policy.js`. Lead verdict: keep, after the independent review round of WP5.1 PR 2 (2026-11-07); the policy text, the nonce plumbing and the lazy evaluator were reviewed line by line, and the recorded real-model GIF run exercised the reach listener end to end.",
-      "sha256": "af3e245abb7927379a0985b18f6dc41b09118942b5030d151c0a73baa4c261d7"
+      "reason": "Reach listener Content Security Policy (C4): allows the client-web package to publish `lib/page-policy.js`. Lead verdict: keep, after the independent review round of WP5.1 PR 2 (2026-11-07); the policy text, the nonce plumbing and the lazy evaluator were reviewed line by line, and the recorded real-model GIF run exercised the reach listener end to end. It also publishes an export into the tsc-emitted client tree (`lib/types/client/`) as that module alone, not the whole emitted tree, whose other modules import stylesheets the package does not publish (`ui-settings-models`' `./protocol-rules`, which publint refused).",
+      "sha256": "726062415f8a6a25bad92dc5ba909927acf118c37ac14573dece6fbe74ccfe70"
     },
     {
       "path": "scripts/cordis-loader-lazy-eval.spec.ts",
