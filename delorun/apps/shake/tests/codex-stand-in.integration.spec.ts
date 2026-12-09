@@ -1,4 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { afterEach, describe, expect, it } from 'vitest'
 import { CODEX_PACKAGE, CODEX_STAND_IN, STAND_IN_CODEX_VERSION, standInManifest } from '../src/fixtures/codex-pack.ts'
@@ -62,6 +65,25 @@ describe('the Codex stand-in', () => {
     expect(text).not.toContain('value')
     expect(await standIn.next(frame => frame.method === 'turn/completed')).toMatchObject({ params: { turn: { id: 'turn-1', status: 'completed' } } })
     expect(await request(6, 'thread/unknown', {})).toMatchObject({ error: { code: -32601 } })
+  })
+
+  it('fails to start in a folder that holds its marker: its words on standard error, a fixed exit code, no answer', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'codex-stand-in-'))
+    try {
+      writeFileSync(join(folder, '.codex-stand-in-fails-to-start'), '')
+      const standIn = startStandIn({ PATH: process.env.PATH ?? '' })
+      running = standIn.child
+      let stderr = ''
+      standIn.child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString() })
+      const exited = new Promise(done => standIn.child.once('exit', done))
+      standIn.send({ id: 1, method: 'initialize', params: {} })
+      await standIn.next(frame => frame.id === 1)
+      standIn.send({ id: 2, method: 'thread/start', params: { cwd: folder } })
+      expect(await exited).toBe(3)
+      expect(stderr).toBe('codex stand-in: refusing to start here\n')
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
   })
 
   it('runs only as the app-server', async () => {

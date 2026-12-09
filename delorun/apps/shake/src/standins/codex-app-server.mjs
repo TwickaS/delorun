@@ -7,11 +7,15 @@
  * It answers the requests a seat makes while it opens a thread, signed in and with one model. Each turn asks to run one
  * command and waits for the decision; then it ends with one agent message that reports, after {@link REPORT_MARK}, the
  * decision it received and the names in its environment, never their values (`decision=accept environment=HOME,PATH`),
- * and the turn completes. It runs nothing: the command is never executed. Plain JavaScript, because Node does not strip types from a
- * file under `node_modules`.
+ * and the turn completes. It runs nothing: the command is never executed. Opening a thread in a folder that holds
+ * {@link FAIL_TO_START} fails the program's start instead: it writes {@link FAILURE_WORDS} to standard error and exits
+ * with {@link FAILURE_CODE} before it answers. Plain JavaScript, because Node does not strip types from a file under
+ * `node_modules`.
  *
  * @module @delorun/shake/standins/codex-app-server
  */
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 
 /** The version the stand-in package carries: the one the seat's driver has tested. */
@@ -22,6 +26,15 @@ const MODEL = 'gpt-stand-in'
 
 /** The text before the report in the turn's agent message. */
 export const REPORT_MARK = 'codex stand-in report:'
+
+/** A file whose presence in the thread's folder makes opening the thread fail. */
+export const FAIL_TO_START = '.codex-stand-in-fails-to-start'
+
+/** The exit code of a failed start. */
+export const FAILURE_CODE = 3
+
+/** What a failed start writes to standard error: the program's own words, which the chat never shows. */
+export const FAILURE_WORDS = 'codex stand-in: refusing to start here'
 
 /** The command each turn asks to run. */
 const COMMAND = 'touch made-by-the-stand-in.txt'
@@ -127,6 +140,10 @@ function answer(method, params) {
     case 'thread/start':
     case 'thread/resume': {
       const cwd = typeof params.cwd === 'string' ? params.cwd : ''
+      if (cwd !== '' && existsSync(join(cwd, FAIL_TO_START))) {
+        process.stderr.write(`${FAILURE_WORDS}\n`)
+        process.exit(FAILURE_CODE)
+      }
       threadCwd = cwd
       const model = typeof params.model === 'string' ? params.model : MODEL
       return {
