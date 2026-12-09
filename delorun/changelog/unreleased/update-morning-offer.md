@@ -3,4 +3,5 @@ area: Studio
 section: Added
 ---
 
-- What's new in the update notice reads a nightly's notes as the list of changes merged since the last nightly, with the flagged ones first under a plain mark and each reason. The update check's profile row also takes an optional hour of the day, unset by default, after which it looks for a newer release at the first wake each morning. Nothing is downloaded until you press Update now… or run `delorun update`.
+- You can give the update check an hour of the day (`checkHour`, 0 to 23; unset by default). Each day once that hour has passed, Delorun looks for a newer release within the hour if it has not looked since, so the update notice is fresh when you start work. Without it, Delorun looks every 24 hours as before. It only tells you: nothing is downloaded until you press Update now… or run `delorun update`.
+- On the nightly channel, What's new in the update notice lists the changes merged since the last nightly, with the ones flagged for your attention first, each with its reason.
