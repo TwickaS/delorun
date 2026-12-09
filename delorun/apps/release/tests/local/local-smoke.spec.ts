@@ -21,4 +21,10 @@ describe('the local smoke command line', () => {
     expect(() => parseLocalSmokeArgs(['--version', '0.1.0'])).toThrow(/--closure/u)
     expect(() => parseLocalSmokeArgs([...base, '--studio-port', 'x'])).toThrow(/--studio-port/u)
   })
+
+  it('runs shake\'s release set first only when --shake names a report file', () => {
+    expect(parseLocalSmokeArgs(base).shake).toBeUndefined()
+    expect(parseLocalSmokeArgs([...base, '--shake', '/r/shake.json']).shake).toBe('/r/shake.json')
+    expect(() => parseLocalSmokeArgs([...base, '--shake', ''])).toThrow(/--shake names no report file/u)
+  })
 })

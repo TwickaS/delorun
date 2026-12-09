@@ -4,10 +4,12 @@
  * ({@link trust}), into a new channel directory, then runs the installed smoke of `installed-smoke.ts` on that channel,
  * so its step 6 updates the previous release to the candidate through the real updater. Without a previous release the
  * channel holds the candidate alone and step 6 is skipped, as for a first release. Nothing here signs with a production
- * key; the keys live in the run's directory and are removed with it unless `--keep` is given.
+ * key; the keys live in the run's directory and are removed with it unless `--keep` is given. `--shake <report file>`
+ * first runs shake's release set against that channel with those keys, as a release cut does (`cut-rc.ts`), and stops
+ * when it fails.
  *
  * `tsx delorun/apps/release/scripts/local-smoke.ts [--previous-closure <dir> --previous-version <v>] --closure <dir> --version <v>
- * [--work <dir>] [--channel-port <n>] [--studio-port <n>] [--budget-minutes <n>] [--log <file>] [--keep]`
+ * [--work <dir>] [--channel-port <n>] [--studio-port <n>] [--budget-minutes <n>] [--log <file>] [--keep] [--shake <report file>]`
  *
  * Each closure directory holds `delorun-<version>-linux-x64.tar.gz`, its `.files.json`, and the packs file and pack
  * archives, as a `build-closure.ts --version <v> --platform linux-x64` run leaves them.
@@ -45,6 +47,8 @@ export interface LocalSmokeRequest {
   readonly log: string | undefined
   /** Keep the run's directory, throwaway keys included. */
   readonly keep: boolean
+  /** Run shake's release set against the channel before the smoke, its report written here, as a release cut does. */
+  readonly shake?: string
 }
 
 /**
@@ -68,6 +72,7 @@ export function parseLocalSmokeArgs(argv: readonly string[]): LocalSmokeRequest 
       'budget-minutes': { type: 'string', default: '40' },
       'log': { type: 'string' },
       'keep': { type: 'boolean', default: false },
+      'shake': { type: 'string' },
     },
   })
   const required = (name: 'closure' | 'version'): string => {
@@ -77,6 +82,7 @@ export function parseLocalSmokeArgs(argv: readonly string[]): LocalSmokeRequest 
   }
   const [previousClosure, previousVersion] = [values['previous-closure'], values['previous-version']]
   if ((previousClosure === undefined) !== (previousVersion === undefined)) throw new Error('pass --previous-closure and --previous-version together, or neither')
+  if (values.shake === '') throw new Error('--shake names no report file')
   const number = (name: 'channel-port' | 'studio-port' | 'budget-minutes'): number => {
     const value = Number(values[name])
     if (!Number.isInteger(value) || value < 1) throw new Error(`--${name} is a whole number, not ${values[name]!}`)
@@ -91,6 +97,7 @@ export function parseLocalSmokeArgs(argv: readonly string[]): LocalSmokeRequest 
     budgetMinutes: number('budget-minutes'),
     log: values.log === undefined ? undefined : resolve(values.log),
     keep: values.keep,
+    ...values.shake === undefined ? {} : { shake: resolve(values.shake) },
     previousClosure: previousClosure === undefined ? undefined : resolve(previousClosure),
     previousVersion,
   }
@@ -104,12 +111,23 @@ export function parseLocalSmokeArgs(argv: readonly string[]): LocalSmokeRequest 
  * @throws Error when it exits with a status other than 0.
  */
 async function signed(executable: string, args: readonly string[], cwd: string): Promise<void> {
-  const status = await new Promise<number | null>((settle, fail) => {
+  const status = await finished(executable, args, cwd)
+  if (status !== 0) throw new Error(`${executable} ${args.slice(0, 2).join(' ')} exited ${String(status)}`)
+}
+
+/**
+ * Run a command to its end with its output on this process's.
+ * @param executable - the program.
+ * @param args - its arguments.
+ * @param cwd - its working directory.
+ * @returns its exit status; null when a signal ended it.
+ */
+function finished(executable: string, args: readonly string[], cwd: string): Promise<number | null> {
+  return new Promise<number | null>((settle, fail) => {
     const child = spawn(executable, [...args], { cwd, stdio: 'inherit' })
     child.on('error', fail)
     child.on('close', settle)
   })
-  if (status !== 0) throw new Error(`${executable} ${args.slice(0, 2).join(' ')} exited ${String(status)}`)
 }
 
 /**
@@ -146,6 +164,15 @@ export async function runLocalSmoke(request: LocalSmokeRequest, say: (line: stri
         '--log-poll-seconds', '1', '--closures-from', closure,
         ...starting ? ['--allow-builder-paths'] : [],
       ], repository)
+    }
+    if (request.shake !== undefined) {
+      // As a release cut runs it: the channel and this run's throwaway keys beside it, in a network with no way out.
+      say(`local smoke: shake's release set against ${channel}, report ${request.shake}`)
+      const status = await finished(join(repository, 'node_modules/.bin/tsx'), ['delorun/apps/shake/src/run.ts', '--set', 'release', '--channel', channel, '--keys', keys, '--report', request.shake], repository)
+      if (status !== 0) {
+        say(`local smoke: shake's release set failed (exit ${String(status)}); read ${request.shake}`)
+        return 1
+      }
     }
     return await runSmoke({
       channel,

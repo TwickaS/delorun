@@ -216,6 +216,7 @@
 /delorun-release-tooling/the-local-rc-channel:
   en:
     - 2bf659e872d252ce
+    - 30f96320ff340722
     - 5cb52e0fe1e6799b
     - 72ad3fa51f48bff8
     - 76df620992b922c6
@@ -223,7 +224,6 @@
     - ab611bcb774212b7
     - b190858ac2a27d45
     - bdc7d00caca86132
-    - c454350e3d4f212c
     - e5ea68ebd0769175
   zh:
     - 32190e29fbd600c8
@@ -232,8 +232,8 @@
     - 48c079b3511d6a55
     - 6e37e52a5dd8933a
     - 77e93c775015b517
-    - 7afb8d34ce733133
     - ab6d19b1babbb153
+    - babb56d51863492f
     - c601397d283ecf6d
     - e6665ecf45a017ba
     - ef8da972a86ed7aa
