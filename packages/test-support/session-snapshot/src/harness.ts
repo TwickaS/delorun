@@ -219,6 +219,26 @@ export interface RunOptions {
   configPath?: string
 }
 
+/** The boot's warning for optional entries that did not activate, such as `dsh: warning: 1 entry did not activate`. */
+const INACTIVE_ENTRIES_WARNING = /^(\S+): warning: \d+ (?:entry|entries) did not activate$/u
+
+/**
+ * Find the boot's warning that entries did not activate in an agent's stderr. The boot prints it and runs on without
+ * those entries, so a scenario whose patch inserts a plugin that fails to import would otherwise replay without that
+ * plugin and fail later, if at all, on what the plugin was meant to change.
+ * @param stderr - everything the agent wrote to stderr.
+ * @returns the warning with the lines it names, each entry's id, name and error, or `undefined` when there is none.
+ */
+export function inactiveEntriesWarning(stderr: string): string | undefined {
+  const lines = stderr.split('\n')
+  const start = lines.findIndex(line => INACTIVE_ENTRIES_WARNING.test(line))
+  if (start === -1) return undefined
+  const [header = '', ...after] = lines.slice(start)
+  const prefix = `${INACTIVE_ENTRIES_WARNING.exec(header)?.[1] ?? ''}: `
+  const end = after.findIndex(line => line === '' || line.startsWith(prefix))
+  return [header, ...end === -1 ? after : after.slice(0, end)].join('\n')
+}
+
 /**
  * Derive the stable, fixed-length logical spill prefix; never allocate files here.
  * Windows uses a two-character-shorter root because drive resolution adds its drive prefix.

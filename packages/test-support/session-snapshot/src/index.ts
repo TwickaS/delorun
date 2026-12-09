@@ -22,6 +22,7 @@ export {
 } from './identity.ts'
 export {
   REPLAY_CREDENTIAL_ENV,
+  inactiveEntriesWarning,
   runScenario,
   snapshotSpillRoot,
   type HarvestedLog,

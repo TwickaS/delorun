@@ -24,7 +24,7 @@ import { join } from 'node:path'
 import { isSurfaceEligibleType } from '@deepseek-ai/dsh-session/surface'
 import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { describe, expect, it } from 'vitest'
-import { type AgentUnderTest, type HarvestedLog, type InputScript, runScenario } from './harness.ts'
+import { type AgentUnderTest, type HarvestedLog, type InputScript, inactiveEntriesWarning, runScenario } from './harness.ts'
 import {
   parseSnapshotManifest,
   writesCurrentSessionFixtures,
@@ -1345,6 +1345,9 @@ export function defineAcpSnapshotSuite(options: SnapshotSuiteOptions): void {
           // the sibling `*cordis.snapshot.yml` for replay.
           ...scenario.configPath !== undefined ? { configPath: scenario.configPath } : {},
         })
+        // A plugin the scenario's patch names must activate: one that fails to import is a broken scenario, not a
+        // replay without it (#213).
+        expect(inactiveEntriesWarning(result.stderr), 'every entry of the scenario\'s profile activates').toBeUndefined()
 
         reconcileCatalogCreationTimes(result.sessionLogs.map(log => log.content), 'validate')
         for (const log of result.sessionLogs) {
