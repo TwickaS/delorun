@@ -1,58 +1,220 @@
 # Bilingual-pair consistency record for known-issues.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/help/known-issues.md
 /:
-  en: d6064541d957482c
-  zh: 8b38a8f5ab5358a5
+  en:
+    - d6064541d957482c
+  zh:
+    - 8b38a8f5ab5358a5
 /known-issues:
-  en: 17961ff494db8ac3
-  zh: 81c4bc8dbd75af14
+  en:
+    - 04888f69f1add4f6
+    - 8c2b620309aaae36
+  zh:
+    - 7836be8d827d45d0
+    - c2e11d6344b22928
+    - d4761a9159a13026
 /known-issues/summary:
-  en: f4c19a7cd29de757
-  zh: efe8bd86097ccc75
+  en:
+    - 30ac03ff33731529
+    - 70bf1a8c014d3043
+  zh:
+    - 6b381625c8947ab9
+    - f240e14408fd11cc
 /known-issues/contents:
-  en: 856edc18ea08ad0b
-  zh: 7208b7a61acc98f6
+  en:
+    - 03acf4d444514fab
+    - 16bc5a0a51a11ff9
+    - 2911aec992ccbbc3
+    - 4315f9b64e349ac2
+    - 624e5c6774ba967b
+    - 7e90cc019135e629
+    - 803ff212451f80a4
+    - 8eab223abd63036d
+    - 954943dad3c1ed90
+    - 9a61e6dd5b072c50
+    - b4957c5eb610a977
+    - c9aab22eb4230521
+    - d5c3ad53b05ea976
+    - dae1e76bda777755
+    - e261078a8e12afa1
+  zh:
+    - 267a2a734c9c5e50
+    - 268b7c4df0f7335d
+    - 2de6e28975c225bb
+    - 4cd89cd85f3dea84
+    - 58f3291cc6949abe
+    - 59e98a48ed49bbc5
+    - 7ec35a704f3b284f
+    - 8f7ecc82ca58a023
+    - 961dac5eee90baa4
+    - a89302aafc0ff760
+    - babae6bbfd49657f
+    - c09713b202273b38
+    - c0e52ff2ed23cfac
+    - d294e5dd6aaaec54
+    - e7ed18deb4d03ba4
+    - eb09184392e90160
 /known-issues/where-delorun-runs:
-  en: e985bc9a8d470a60
-  zh: c4031339df483796
+  en:
+    - c2eaf2d4dee40439
+    - c98b5cb00cd597ea
+    - fa1192b5341efa04
+  zh:
+    - 5bb33e6040ca4aba
+    - 65fa361c79e42633
+    - 880e77a22b2ad557
+    - bc9f4689118450ce
 /known-issues/what-undo-covers:
-  en: 2fee44b9b0f5b6a7
-  zh: c1514fdd37e66bfb
+  en:
+    - 2fefe75787c3496c
+    - 71a8238ddf4b7675
+    - f60c28c0930064f7
+  zh:
+    - 6270648ac0f16765
+    - 77d25ddadb153d85
+    - 87441d8543da7303
+    - eb2060b792e33224
 /known-issues/phone-access-from-inside-wsl2:
-  en: 5433652aa0965dcc
-  zh: c57194ff2898cc07
+  en:
+    - 34c500061886cf4c
+    - c6995810b4cf1af5
+    - fedf587e910fb883
+  zh:
+    - 0eaaefc83fe7bd7a
+    - b15d759ec998dc27
+    - e27b603acb101360
+    - fa5d941a23255f8b
 /known-issues/the-key-check:
-  en: 04b8da059d928c28
-  zh: 6ba1ada0c98f49ad
+  en:
+    - 1c48514d2d686d79
+    - 4f1b371236fcadf8
+    - 6477083388d21fea
+    - e2e42b5229205964
+    - e7661e12bae5ba89
+  zh:
+    - 4df9f0521858f73f
+    - 50a3b6f156c9c6c3
+    - 8954f6d065721cde
+    - 9ad36b19f329efbf
+    - cd0ea973b8edae72
+    - de1de1051d1aaa64
 /known-issues/phone-width-spacing:
-  en: 27f38d6a6243e288
-  zh: 151928ae7e25be02
+  en:
+    - 2ba560063b980001
+    - 5b72b3ca58b0cb68
+    - cf6018a895d421cb
+  zh:
+    - 06a59e39cad51c7c
+    - 359a2bf49c52750b
+    - 42f6cd25004cae20
+    - 97ec7128fe8346e8
 /known-issues/the-right-sidebar-button-on-a-touch-screen:
-  en: edb2b7836275e6e6
-  zh: afb0a3d8b414a13e
+  en:
+    - 41747fc6c9807b94
+    - 7d017e5025894f58
+    - b51499773f8f93cf
+  zh:
+    - 2a152c0a9f8abe77
+    - 7292ba72b054b889
+    - 7e7a040424008983
+    - b517e714cc24f19f
 /known-issues/commands-refused-with-an-open-network:
-  en: 470705e32825f84c
-  zh: 4f5ed868aedc5bea
+  en:
+    - 19886b5de75b203d
+    - 3e854ebcee504e6c
+    - 45bf0b75b139d424
+    - 7fed48265467bf3e
+    - b3d8a18594ac3b6b
+    - de59ff1e6d36e16d
+  zh:
+    - 023ba545b0b6f7a6
+    - 4dfa93291b952b75
+    - 5376c2ad65b81829
+    - 6c5f79961f9c1e08
+    - 92cd61acf01dedfc
+    - b25c651f504e8da4
+    - e7db231bb4d9149c
 /known-issues/commands-refused-without-bubblewrap:
-  en: 8ca43eba0e7b363f
-  zh: 2cda310660a7635d
+  en:
+    - 829449cbf5486d9e
+    - bad369fed7d92d86
+    - ee15fb331ff7e1cf
+  zh:
+    - 32d7f0cf3b4535e1
+    - 40c203cda1f461c2
+    - 4e4ae00ed956a1c3
+    - 77d40112fd6ae224
 /known-issues/the-docker-warning-in-doctor:
-  en: bfeb799854f52ae6
-  zh: fc432adf89aff195
+  en:
+    - 5c804152447b1d57
+    - 8115ad8094b0feff
+    - 97f8ca9a5bc56f89
+  zh:
+    - 048cc676545e0e05
+    - 42d0fd0c9cf975f8
+    - 60ea0e119b08312f
+    - d35f963eb5a4e894
 /known-issues/face-id-on-phones:
-  en: 550dd9990073a9ce
-  zh: f72845c391dec041
+  en:
+    - 2c28733d6d2b71dd
+    - 4609cd5ebff108f0
+    - 7bbcfa93d46800ec
+    - 7e3e8c80f33eb5f1
+    - 8c92331ce6b918f3
+    - bbe83165c92eebcb
+  zh:
+    - 2f9e1ac90656ae57
+    - 40a2efce1466b55c
+    - 5a496f718c280c9f
+    - 6f53a8396e387113
+    - 8dbaa85fa799e193
+    - ce470a0a27caaf5c
+    - f503c21e65c151a3
 /known-issues/several-agents-at-once:
-  en: 2d6f6f1b972e63a4
-  zh: 3faa7a24677d88f8
+  en:
+    - 03671106b33f4e0b
+    - 83cc66d93803a793
+    - 8be78608c3ebba86
+    - 944e412d89e12f5f
+    - a073352d2c8aec06
+    - b19e7b443d6443c3
+  zh:
+    - 0e3b6a3045db47e6
+    - 53ee7a318acc1dca
+    - 68f3c809be6d2295
+    - 6a3a047cb77ff2f0
+    - 72851a84cbd7d1c3
+    - acdb1fd92dc1f9c6
+    - c48f3608d31b0b8e
 /known-issues/installing-a-plugin:
-  en: 5ecfdbe1785e6343
-  zh: 97614530c864907c
+  en:
+    - 1f4e0689286230a7
+    - 2d4f7c645b813bb5
+    - f74d7fe793152cad
+  zh:
+    - 3e5f346dc3c2c20a
+    - 496918f5a8152c1b
+    - 56b2fc007a3cc1cb
+    - 6ed807be54bb1e19
 /known-issues/starting-with-yarn-s-plug-n-play:
-  en: 983e01a658ad6b84
-  zh: c899d83a5738f823
+  en:
+    - 0a47a94f80d7a6bf
+    - 5c455942fc65cc2f
+    - ac6eea7fc687c0f4
+  zh:
+    - 040682a386f12af4
+    - 10980d239f4f6bac
+    - 42c3fdb4ce817de6
+    - 8860aa3d3358984d
 /known-issues/documentation-languages:
-  en: d9d76e3cab2da7f3
-  zh: 2a652db0e466ddb1
+  en:
+    - d2fa53577fb97ea6
+    - de3109fce0bd4906
+    - e57eda4be5dfb7dd
+  zh:
+    - 0fb4e0561968c1b1
+    - 8b1054f11b19e469
+    - e15f6e26b1cef874

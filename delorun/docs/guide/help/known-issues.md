@@ -77,6 +77,8 @@ This page lists the rough edges you may meet in the preview. Each one says what 
 
 **What to do for Docker.** Stop the `docker` process, or allow commands to run anyway when the chat asks, or accept the risk for the workspace in Settings, Safety, Network. The check runs when a command starts, so a command that was already running is not stopped.
 
+**File searches.** Searching files with glob or grep is not refused. Where bubblewrap is installed, a search runs with no network at all, so these sockets cannot reach it. Without bubblewrap, a search is refused like a command, and the same ways out apply.
+
 ## Commands refused without bubblewrap
 
 **What happens.** On Linux without bubblewrap, a computer with a login session, or a program such as tmux that holds a socket in `/tmp`, makes Delorun refuse every sandboxed command, because the fallback sandbox cannot hide those sockets. The refusal says to install bubblewrap. On a computer with no such socket, commands run and `delorun doctor` shows `warn sandbox`.

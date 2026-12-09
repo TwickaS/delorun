@@ -1,37 +1,145 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-permission-defaults/README.md
 /:
-  en: 2a6bb731f94d2356
-  zh: 9bf9eb6436611373
+  en:
+    - 2a6bb731f94d2356
+  zh:
+    - 9bf9eb6436611373
 /delorun-plugin-permission-defaults:
-  en: ccc356d4fa00df36
-  zh: 8065a0f932a4af53
+  en:
+    - 099e006109b7df9b
+    - 395f29b9b23f1d98
+  zh:
+    - 00d99d7eb1659e1a
+    - 395f29b9b23f1d98
+    - 478f2ee4e81b4c28
 /delorun-plugin-permission-defaults/summary:
-  en: f18e247cb68545a5
-  zh: bcd1c61e6e3d61c2
+  en:
+    - 1475b83ff5ccb315
+    - 1b8ef5732282e421
+    - 30ac03ff33731529
+    - 760bbe6a8baba184
+    - 769230974fbbdf65
+  zh:
+    - 5c239989298bbc19
+    - 637c0714b27373d0
+    - 81f40ac1dcd16536
+    - a166cd4942b3a912
+    - b9a020c3b2d5e127
+    - d4964f9ebf56ff4d
 /delorun-plugin-permission-defaults/which-preset-applies:
-  en: 0f63b356940b064e
-  zh: 66a2d3d5b00b5875
+  en:
+    - 21e96d508815f632
+    - 8f21ac69d9deeda7
+    - be69d258348af366
+    - c23cdb243a774231
+    - f99bc628ff935651
+  zh:
+    - 021c635d44aff517
+    - 3ef90e16ba2b1ea6
+    - 5566d2d745c02642
+    - 77ba97aceaec0180
+    - a5b5b829e1be9d9c
+    - e3fc9738150d8af2
 /delorun-plugin-permission-defaults/what-it-provides:
-  en: ae175074f70ac0ad
-  zh: 9b4ef0ca2cc2f699
+  en:
+    - 07fbdd633248213a
+    - 660cabb8366c8f88
+    - 7661c82abfa50ff2
+    - cd495ae47037af24
+    - e7f25232d6f313d7
+  zh:
+    - 0f1049a3207e523c
+    - 2ddd9c33e8ec00fe
+    - 2e7dce1330b5646d
+    - 64cce70780a64cdd
+    - 82c41b70606902da
+    - fd01e02b6c512b2f
 /delorun-plugin-permission-defaults/the-consent-surfaces:
-  en: 47b246b2c1caa22f
-  zh: 89ac2d8576389cc7
+  en:
+    - 2251f1cd501aefd3
+    - 685fd1c3614d9bb1
+    - 8fdf1f76b0185871
+    - a7b192322306ed00
+    - e19ed1b4c00daa44
+  zh:
+    - 11aec9d308d3bf38
+    - 2b707e280b4fe858
+    - 44f2d543cabeb109
+    - 5d3fa27e5fd5763d
+    - 85eb01c80d5a725b
+    - ca9cfcf4e7786573
 /delorun-plugin-permission-defaults/the-network-of-sandboxed-commands:
-  en: 756ba3ae29594a44
-  zh: 14b9d7b981989b07
+  en:
+    - 2c66c2b4bfdea1b8
+    - 419c4ced09e480a2
+    - 798901b32d370801
+    - c6b8274d0930c9b5
+    - d6a98c14f3995658
+    - eb1460b62c3bbe36
+    - eb5e853aa325c69b
+    - ed3ecb90f424fa91
+  zh:
+    - 289589683a74619d
+    - 60a4e7acb50fa531
+    - 81a1aacd244ede53
+    - 821143c7585c2d43
+    - 835b77e7c323d4df
+    - 8994c0731461ef97
+    - d0b38f6f5d9eacf1
+    - d2fba1141a541ee8
+    - ed427e41adcce6a2
 /delorun-plugin-permission-defaults/dangerous-mode:
-  en: a777ff3fc2fc5e55
-  zh: 82c27f0f73c6cebf
+  en:
+    - 308cb194d3861657
+    - ae8e2348326ec9b2
+    - e4f1a07633aee568
+  zh:
+    - 36264318a0b8c391
+    - 54bcfe41483e29d4
+    - 57195d2ef6d36a39
+    - e2ab682d3805834e
 /delorun-plugin-permission-defaults/configuration:
-  en: 5cfa51806d2932a3
-  zh: a3fe00225920bf34
+  en:
+    - 0a6ed13d4f270b71
+    - 12fbd57a3a180485
+    - 3626018ec2518777
+    - 37f210b46aa90130
+    - 791cee980278e0a5
+    - 7c777d9588212332
+    - 8e7e6a31f61229f1
+    - b25e17a60a4e4edf
+    - b9f87cb42793334b
+    - cb46c144c177ad86
+  zh:
+    - 269936d5849b121b
+    - 2d7d5609a9ed3cc3
+    - 5c2fb7db0e94eea4
+    - 6db68ea721fb4d7b
+    - 8a301bc504bc8ac9
+    - 9aaa167387ee68e6
+    - 9b4f7d6cd8e6d58c
+    - 9c8efc1a6a42be6a
+    - a113cc305e0c662a
+    - a91714be1dc136db
+    - c484b61369fc32bc
 /delorun-plugin-permission-defaults/tests:
-  en: 9946622c9ca4369c
-  zh: 2a476b190cc7c072
+  en:
+    - 8b1a2bca483ccee0
+    - b4d363a8587103a3
+  zh:
+    - 5603646f7fee8fdd
+    - 59591a4f124f26bc
+    - 7b9fc215b23c8d37
 /delorun-plugin-permission-defaults/when-a-service-fails:
-  en: ddb0ab9cc9201b23
-  zh: 1bd653d4e3214f3a
+  en:
+    - c89106b358f3aa7a
+    - cc42ffda40c2aa2a
+    - f4732ff18e89851e
+  zh:
+    - 396660280982d172
+    - a97dbd5d4dea856a
+    - e19e2643ee2b2427

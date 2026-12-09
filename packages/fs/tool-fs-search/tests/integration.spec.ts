@@ -23,7 +23,7 @@ import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime, { TOOL_ABORTED_BEFORE_DISPATCH } from '@deepseek-ai/dsh-tools'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import * as ToolFsSearch from '@deepseek-ai/dsh-tool-fs-search'
-import { SandboxProvider } from '@deepseek-ai/dsh-sandbox'
+import { SandboxProvider, SandboxUnavailableError, SandboxUnsupportedPolicyError } from '@deepseek-ai/dsh-sandbox'
 import type { ConfinedArgv, ProtectedReads, RunnerFailureRule, SandboxPolicy } from '@deepseek-ai/dsh-sandbox'
 
 const testToolSignal = new AbortController().signal
@@ -312,11 +312,17 @@ class ProtectingProvider extends SandboxProvider {
   static wraps: { argv: readonly string[]; policy: SandboxPolicy }[] = []
   static runner: readonly string[] = []
   static rules: readonly RunnerFailureRule[] = []
+  /** What the stand-in refuses, as a runner refuses: a network it cannot express, or every wrap where none is usable. */
+  static refuses: 'off' | 'every' | undefined
   override get protectedReads(): ProtectedReads | undefined {
     return ProtectingProvider.reads
   }
   confine(argv: readonly string[], policy: SandboxPolicy): Promise<ConfinedArgv> {
     ProtectingProvider.wraps.push({ argv, policy })
+    if (ProtectingProvider.refuses === 'every') return Promise.reject(new SandboxUnavailableError(policy.mode))
+    if (ProtectingProvider.refuses === 'off' && policy.network?.mode === 'off') {
+      return Promise.reject(new SandboxUnsupportedPolicyError('the stand-in runner cannot confine the network'))
+    }
     return Promise.resolve({ argv: [...ProtectingProvider.runner, ...argv], enforcement: 'full', denialSignatures: [], runnerFailureRules: ProtectingProvider.rules })
   }
 }
@@ -342,6 +348,7 @@ describe('search tools and the sandbox provider\'s protected home', () => {
     ProtectingProvider.wraps = []
     ProtectingProvider.runner = []
     ProtectingProvider.rules = []
+    ProtectingProvider.refuses = undefined
     ctx = new Context()
     provideWorkingDirectoryFixture(ctx)
     await ctx.plugin(SystemPrompt)
@@ -391,8 +398,8 @@ describe('search tools and the sandbox provider\'s protected home', () => {
     const globbed = text(await call('glob', { pattern: '**/*.txt' }, agent()))
     expect(globbed).toContain(join('sub', 'work.txt'))
     expect(ProtectingProvider.wraps.map(wrap => wrap.policy)).toEqual([
-      { mode: 'read-only', workspaceRoot: dir },
-      { mode: 'read-only', workspaceRoot: dir },
+      { mode: 'read-only', workspaceRoot: dir, network: { mode: 'off' } },
+      { mode: 'read-only', workspaceRoot: dir, network: { mode: 'off' } },
     ])
     expect(ProtectingProvider.wraps[0]?.argv.at(-1)).toBe(join(canonical, 'real'))
     expect(ProtectingProvider.wraps[0]?.argv).not.toContain('work-link')
@@ -476,10 +483,50 @@ describe('search tools and the sandbox provider\'s protected home', () => {
     expect(text(result)).toContain('cannot search "."')
   })
 
-  it('runs ripgrep under the session\'s network', async () => {
-    ctx.provide('sandboxPolicy', { resolve: () => ({ mode: 'workspace-write', workspaceRoot: dir, network: { mode: 'off' } }) } as never)
-    await call('glob', { pattern: '**/*.txt', path: 'sub' }, agent())
+  it.each([
+    ['the host\'s, as Open leaves it', undefined],
+    ['the host\'s with the abstract-socket risk accepted', { mode: 'host', abstractSockets: 'accepted' }],
+    ['an allowlist\'s proxy', { mode: 'proxy', socket: '/run/egress.sock' }],
+    ['off', { mode: 'off' }],
+  ] as const)('runs ripgrep with no network when the session\'s network is %s (#222)', async (_name, network) => {
+    ctx.provide('sandboxPolicy', { resolve: () => ({ mode: 'workspace-write', workspaceRoot: dir, ...network === undefined ? {} : { network } }) } as never)
+    expect(text(await call('grep', { pattern: 'needle', path: 'sub' }, agent()))).toContain('needle work')
     expect(ProtectingProvider.wraps.map(wrap => wrap.policy)).toEqual([{ mode: 'read-only', workspaceRoot: dir, network: { mode: 'off' } }])
+  })
+
+  it('runs ripgrep under the session\'s own network where the runner cannot confine the network, as before', async () => {
+    ProtectingProvider.refuses = 'off'
+    const proxy = { mode: 'proxy', socket: '/run/egress.sock' } as const
+    let network: typeof proxy | undefined = proxy
+    ctx.provide('sandboxPolicy', { resolve: () => ({ mode: 'workspace-write', workspaceRoot: dir, ...network === undefined ? {} : { network } }) } as never)
+    expect(text(await call('grep', { pattern: 'needle', path: 'sub' }, agent()))).toContain('needle work')
+    expect(ProtectingProvider.wraps.map(wrap => wrap.policy)).toEqual([
+      { mode: 'read-only', workspaceRoot: dir, network: { mode: 'off' } },
+      { mode: 'read-only', workspaceRoot: dir, network: proxy },
+    ])
+    ProtectingProvider.wraps = []
+    network = undefined
+    expect(text(await call('glob', { pattern: '**/*.txt', path: 'sub' }, agent()))).toContain('work.txt')
+    expect(ProtectingProvider.wraps.map(wrap => wrap.policy)).toEqual([
+      { mode: 'read-only', workspaceRoot: dir, network: { mode: 'off' } },
+      { mode: 'read-only', workspaceRoot: dir },
+    ])
+  })
+
+  it('fails the search without a second wrap when the session\'s network is off too, or when no runner can confine at all', async () => {
+    ProtectingProvider.refuses = 'off'
+    let network: { readonly mode: 'off' } | undefined = { mode: 'off' }
+    ctx.provide('sandboxPolicy', { resolve: () => ({ mode: 'workspace-write', workspaceRoot: dir, ...network === undefined ? {} : { network } }) } as never)
+    const off = await call('grep', { pattern: 'needle', path: 'sub' }, agent())
+    expect(off).toMatchObject({ isError: true, error: { info: { code: 'SEARCH_FAILED' } } })
+    expect(text(off)).toContain('cannot confine the network')
+    expect(ProtectingProvider.wraps).toHaveLength(1)
+    ProtectingProvider.refuses = 'every'
+    ProtectingProvider.wraps = []
+    network = undefined
+    const unavailable = await call('grep', { pattern: 'needle', path: 'sub' }, agent())
+    expect(unavailable).toMatchObject({ isError: true, error: { info: { code: 'SEARCH_FAILED' } } })
+    expect(ProtectingProvider.wraps).toHaveLength(1)
   })
 
   it('searches under the home in a session under danger-full-access', async () => {
