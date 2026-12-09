@@ -22,6 +22,7 @@ import { join, posix, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ALLOWLIST_PATH, installedLicences, readLicenceAllowlist, type LicenceAllowlist } from '@delorun/tools/src/checks/gates/licence.ts'
 import { parse as parseYaml } from 'yaml'
+import { licenceTexts, SPDX_TEXTS_DIR, storePackageDirectories } from './licence-texts.ts'
 import { packCandidates, readWorkspacePackages, selectClosurePackages } from './plugin-set.ts'
 
 /** One external package version a release ships. */
@@ -257,16 +258,20 @@ export function assertShippedExceptionScopes(rows: readonly ShippedRow[], except
 }
 
 /**
- * The packages a release ships, each with its declared licence, after checking the licence gate's exception scopes.
+ * The packages a release ships, each with its declared licence, after checking the licence gate's exception scopes and
+ * that each installed one has a licence text the closure can carry (`./licence-texts.ts`).
  * @param root - the repository root, installed.
  * @param bundled - the names of the external packages the browser builds embed.
  * @returns the rows, sorted by name and version.
- * @throws Error when a licence cannot be read or an exception's scope is wrong.
+ * @throws Error when a licence cannot be read, an exception's scope is wrong, or a package has no licence text.
  */
 export function shippedNotices(root: string, bundled: ReadonlySet<string>): ShippedRow[] {
   const allowlist = readLicenceAllowlist(join(root, ALLOWLIST_PATH))
-  const rows = shippedRows(shippedPackages(root, bundled), allowlist.platforms, installedLicences(join(root, 'node_modules', '.pnpm')))
+  const store = join(root, 'node_modules', '.pnpm')
+  const rows = shippedRows(shippedPackages(root, bundled), allowlist.platforms, installedLicences(store))
   assertShippedExceptionScopes(rows, allowlist.exceptions)
+  const { problems } = licenceTexts(rows, storePackageDirectories(store), new Set(Object.keys(allowlist.platforms)), join(root, SPDX_TEXTS_DIR))
+  if (problems.length > 0) throw new Error(`a Delorun release cannot carry the licence text of every package it ships:\n${problems.join('\n')}`)
   return rows
 }
 
