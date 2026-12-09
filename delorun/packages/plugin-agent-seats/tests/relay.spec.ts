@@ -304,6 +304,12 @@ describe('Full access', () => {
     setApprovalPolicy(never.child.session, 'never')
     await expect(never.relay.onApproval(never.child, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(never.waiting).toHaveLength(0)
+    // A listener that refuses a seat's question by a fixed rule, through the approval service, is no person either.
+    const rule = await world('ask')
+    rule.relay.prepareChild(rule.child)
+    rule.ctx.on('approval/request', request => Promise.resolve(rule.ctx.approval.refuseUnasked(request)), { prepend: true })
+    await expect(rule.relay.onApproval(rule.child, new AbortController().signal)(question())).resolves.toBe('refuse')
+    expect(rule.waiting).toHaveLength(0)
     // The person's own rejection on the card stays `reject`.
     const asked = await world('ask')
     asked.relay.prepareChild(asked.child)
