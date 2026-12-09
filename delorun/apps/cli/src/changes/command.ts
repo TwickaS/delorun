@@ -46,6 +46,7 @@ import {
   PROTECTION_LEVELS,
   readNotices,
   readProtection,
+  requestedBy,
   riskKindPhrase,
   riskLines,
   showChange,
@@ -322,12 +323,12 @@ function pendingLines(change: ListedChange): string[] {
 }
 
 /**
- * @param entry - an agent's plugin request waiting for review.
- * @returns its lines in the list.
+ * @param entry - a plugin request waiting for review, the agent's or the person's own.
+ * @returns its lines in the list: the agent's marked as asked in a chat; the person's summary already says they asked.
  */
 function requestLines(entry: ChangeEntry): string[] {
   const failed = entry.lastFailure === undefined ? [] : [`    Applying it failed: ${entry.lastFailure.failure}`]
-  return [`  ${entry.id}  ${entry.summary} (asked in a chat)`, ...failed]
+  return [`  ${entry.id}  ${entry.summary}${requestedBy(entry) === 'agent' ? ' (asked in a chat)' : ''}`, ...failed]
 }
 
 /**
@@ -466,9 +467,10 @@ function entryLines(entry: ChangeEntry): string[] {
   const lines = [`Change ${entry.id}: ${entry.summary}`, `State: ${entry.state}${entry.decidedAt === undefined ? '' : ` since ${entry.decidedAt}`}`]
   if (isPluginRequest(entry)) {
     const spec = entry.subject.spec!
+    const asked = requestedBy(entry) === 'agent' ? 'Asked for in a chat. ' : ''
     lines.push(entry.kind === 'plugin-remove'
-      ? `Asked for in a chat. Applying it removes ${spec} from the profile, as delorun plugin remove does.`
-      : `Asked for in a chat. Applying it adds ${spec} to the profile, as delorun plugin add does; a folder is added with nothing loaded, and its content waits for your review.`)
+      ? `${asked}Applying it removes ${spec} from the profile, as delorun plugin remove does.`
+      : `${asked}Applying it adds ${spec} to the profile, as delorun plugin add does; a folder is added with nothing loaded, and its content waits for your review.`)
   }
   if (entry.leftOut !== undefined) lines.push(`A start left it out at ${entry.leftOut.at} because it failed: ${entry.leftOut.failure}`)
   if (entry.lastFailure !== undefined) lines.push(`It failed to load at ${entry.lastFailure.at}: ${entry.lastFailure.failure}`)

@@ -63,6 +63,7 @@ import {
   isChangesError,
   isPluginRequest,
   listChanges,
+  requestedBy,
   loggedHarnessChange,
   PACKAGE_NAME_PATTERN,
   parseChangeId,
@@ -742,9 +743,10 @@ function requireRequestConfirmation(entry: ChangeEntry, confirmed: boolean): voi
   if (confirmed) return
   const spec = entry.subject.spec!
   const removes = entry.kind === 'plugin-remove'
+  const asked = requestedBy(entry) === 'person' ? 'which you asked for' : 'which the agent asked for'
   throw new RouteRefusal(409, CONFIRM_RISK, removes
-    ? `This removes ${spec}, which the agent asked for. Confirm again to apply it.`
-    : `This installs ${spec}, which the agent asked for, as pnpm resolves it; Delorun does not show its content before it runs. A plugin's code can do anything Delorun can. Confirm again to apply it.`, {
+    ? `This removes ${spec}, ${asked}. Confirm again to apply it.`
+    : `This installs ${spec}, ${asked}, as pnpm resolves it; Delorun does not show its content before it runs. A plugin's code can do anything Delorun can. Confirm again to apply it.`, {
     kinds: removes ? ['dependency-or-build'] : ['dependency-or-build', 'not-shown'],
     notShown: removes ? [] : [spec],
   })
@@ -793,6 +795,7 @@ function entryView(entry: ChangeEntry): EntryView {
     summary: entry.summary,
     ...entry.subject.plugin === undefined ? {} : { plugin: entry.subject.plugin },
     ...entry.subject.spec === undefined ? {} : { spec: entry.subject.spec },
+    ...requestedByOf(entry),
     createdAt: entry.createdAt,
     ...entry.decidedAt === undefined ? {} : { decidedAt: entry.decidedAt },
     ...entry.decidedFrom === undefined ? {} : { decidedFrom: entry.decidedFrom },
@@ -801,6 +804,15 @@ function entryView(entry: ChangeEntry): EntryView {
     ...entry.leftOut === undefined ? {} : { leftOut: entry.leftOut },
     undoable: entry.state === 'applied' && (entry.kind === 'plugin-off' || entry.kind === 'plugin-on' || isUndoableAgentAction(entry) || ((entry.kind === 'plugin-edit' || entry.kind === 'plugin-install') && !isPluginRequest(entry))),
   }
+}
+
+/**
+ * @param entry - a log entry.
+ * @returns who asked for it when it is a plugin request; nothing for any other change.
+ */
+function requestedByOf(entry: ChangeEntry): Pick<EntryView, 'requestedBy'> {
+  const by = requestedBy(entry)
+  return by === undefined ? {} : { requestedBy: by }
 }
 
 /**

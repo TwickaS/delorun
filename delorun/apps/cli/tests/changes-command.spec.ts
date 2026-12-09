@@ -370,6 +370,17 @@ describe('delorun changes apply', () => {
 })
 
 describe('the agent\'s plugin requests', () => {
+  it('marks only the agent\'s request as asked in a chat, and a request the person made as theirs (#42)', async () => {
+    const own = await recordPluginRequest(ctx(), { action: 'install', spec: 'new-plugin@2.0.0', by: 'person' })
+    const agents = await recordPluginRequest(ctx(), { action: 'remove', spec: 'left-pad' })
+    expect(await runChanges(['list'], context, driven([]))).toBe(EXIT.ok)
+    expect(out()).toContain(`  ${own.id}  You asked to install new-plugin@2.0.0\n  ${agents.id}  The agent asks to remove left-pad (asked in a chat)\n`)
+    context.printed.length = 0
+    expect(await runChanges(['show', own.id], context, driven([]))).toBe(EXIT.ok)
+    expect(out()).toContain(`Change ${own.id}: You asked to install new-plugin@2.0.0\nState: pending\nApplying it adds new-plugin@2.0.0 to the profile`)
+    expect(out()).not.toContain('in a chat')
+  })
+
   it('lists and shows a request waiting for review, and applies it with upstream\'s plugin operation after asking', async () => {
     const request = await recordPluginRequest(ctx(), { action: 'install', spec: 'new-plugin@2.0.0' })
     expect(await runChanges(['list'], context, driven([]))).toBe(EXIT.ok)

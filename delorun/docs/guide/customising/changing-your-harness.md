@@ -150,7 +150,7 @@ When a phone changes the setting, your computer keeps a notice. The studio shows
 
 ## In the studio
 
-Settings has a Changes section that shows what `delorun changes list` shows: the plugin you are working on, the changes a failed start left out with its error, the changes waiting for your review with their folder, the number of files and what the checks found, your agent's plugin requests, your recent changes, your changes to Delorun itself with their diff, and the protection setting; with protection off it says that changes load without your review and that a linked plugin reloads live each time you save it.
+Settings has a Changes section that shows what `delorun changes list` shows: the plugin you are working on, the changes a failed start left out with its error, the changes waiting for your review with their folder, the number of files and what the checks found, the plugin requests, your agent's or your own, each saying who asked, your recent changes, your changes to Delorun itself with their diff, and the protection setting; with protection off it says that changes load without your review and that a linked plugin reloads live each time you save it.
 
 | Action | What happens |
 | --- | --- |

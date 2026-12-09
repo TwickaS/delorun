@@ -1,52 +1,266 @@
 # Bilingual-pair consistency record for changing-your-harness.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/customising/changing-your-harness.md
 /:
-  en: 6433c52151eadf52
-  zh: 8b568798a148ca3c
+  en:
+    - 6433c52151eadf52
+  zh:
+    - 8b568798a148ca3c
 /changing-your-harness:
-  en: d63002471add4c4e
-  zh: eeab025f50d736b8
+  en:
+    - 0abe4c9ee412b300
+    - adcfef073939e3f3
+  zh:
+    - 00d99d7eb1659e1a
+    - 75d668d28e21fa2a
+    - b96942e382a5fff6
 /changing-your-harness/summary:
-  en: d6fc85c7bdcc77ee
-  zh: f00d4cdd189d6ccd
+  en:
+    - 30ac03ff33731529
+    - 39f838800f0215b1
+    - 3cdbf7e346c400ef
+    - 4836ef7897f81518
+    - 6a7f60531b805707
+    - 85375532e41fe8e5
+    - cd1ab4d1057254db
+    - e7b96845ae07fd7b
+  zh:
+    - 24e2c6efe9b6787f
+    - 659ba8cb6a96cd59
+    - 969c46941c0808a9
+    - 9e9b3816d9dc5a79
+    - cdb1f395f3a6bdf1
+    - e1d8ebd97dfdca09
+    - f240e14408fd11cc
+    - f7e616e9933edd71
 /changing-your-harness/contents:
-  en: 77f819e80291a3be
-  zh: 1aca33036c7aa00c
+  en:
+    - 10302fdfd334cd5f
+    - 1b72d0ccd29ffe6e
+    - 2d0b3c4248dad637
+    - 2f1b9bd82076f7d7
+    - 33fcbb0f558dd063
+    - 4c9d86c0e492cba6
+    - 624e5c6774ba967b
+    - 6ade198f3686a2a6
+    - cafb29c08d6d138c
+    - cfd5e2eb0ffa3b3a
+    - df8eae2609d21224
+    - e807b1030932726e
+    - fde628c13d910a7d
+  zh:
+    - 0a4c50af56a72b65
+    - 0f07425fd8b54a52
+    - 1482f1442c5d8d11
+    - 15d2df0189eb4307
+    - 1fb97b4e0241d1fb
+    - 88eddd7ca74e8121
+    - 8ed56e2607ac3a49
+    - af2f517655715577
+    - b9091648eb03e859
+    - d1c4736459ea1b20
+    - e7ed18deb4d03ba4
+    - e89f38d484ee6d9f
+    - f5867a0aef64eac2
+    - f80a0f8e7d74496a
 /changing-your-harness/plugins-you-link-from-a-folder:
-  en: 8eb695f4ab01c88e
-  zh: 1bebf12e0169eb24
+  en:
+    - 05612917492fe3c2
+    - 1879a8c1044b1dd2
+    - 1ff5f0dded8f0b28
+    - 7e447472dcc4f676
+    - a76390b293a6c705
+    - e872eae6791050e5
+  zh:
+    - 37172062c1b58161
+    - 440308217d3589ae
+    - 7a68cb34f39f0d8c
+    - 7de292059484ccf6
+    - adf5b392491f7ef1
+    - cf3d76b494003328
+    - fb28ea7b7f5a4f31
 /changing-your-harness/seeing-what-waits-for-review:
-  en: 59965887eb3369b5
-  zh: 30bd5aa3e68ea6dd
+  en:
+    - 122eba15d55ce8f2
+    - 20e5f319113b58cf
+    - 494a65ef564666bd
+    - 57a15ccfb6f665ef
+    - 57b9265cc9d9a98e
+    - e66c174d2b00ef47
+    - e705c77ded38ba41
+    - f4889839d443a535
+  zh:
+    - 03da13b84f688d77
+    - 4e3c161c21d6e697
+    - 743ff8c6e0b5e86e
+    - a112eca68b51c993
+    - a918b7f3553b2076
+    - b12bdd4e9fa28550
+    - d81bbb0490e044ce
+    - f08b34fdb73e0e4b
+    - fceb5ed8ebe648cb
 /changing-your-harness/applying-discarding-and-undoing:
-  en: 09cb9882add2886b
-  zh: 756bf519388b8488
+  en:
+    - 082220bab7c43934
+    - 132d836c0626eb0e
+    - 216327de08e48afd
+    - 7bf88e4b735336aa
+    - b0d15351ae8e225e
+    - b7561625ea1aefe8
+    - dcb6d795350eefb4
+  zh:
+    - 080bff2a124e8978
+    - 24fcd5632ad197ef
+    - 4a54e5dc5ffc6a25
+    - 6be3e84c4671862e
+    - d9b6cb38cf852cb0
+    - dabc2e186d03bb18
+    - f6138eb840dd10ab
+    - fd167d39dddf1944
 /changing-your-harness/the-second-confirmation:
-  en: 9aad5ec8f7904d57
-  zh: 2119a752f46824c9
+  en:
+    - 08158676765b16b9
+    - 683f7b13dde3a14b
+    - 82ad62cda23b4837
+  zh:
+    - 278c177fb89e9527
+    - 7d2d891a3bbedcb5
+    - cf548ba1392bc830
+    - eb7dd7f236cc3ff7
 /changing-your-harness/plugin-code-from-an-imported-setup:
-  en: b3b5473a2d25caab
-  zh: c0e89c8726b19501
+  en:
+    - ace588faf990402e
+    - b63e12a1067f6ee4
+  zh:
+    - 15871d39388bc9b0
+    - 1bd0597e834dc593
+    - d59c972355a091f8
 /changing-your-harness/working-on-a-plugin:
-  en: cbc5074dc4139d7b
-  zh: 1742823a26d34ad7
+  en:
+    - 3e0ef3b296362ba3
+    - 6907c716b8d389e6
+    - 964df4dc6877884f
+    - aeb9de0518a66ebd
+    - b64add57c6a9533b
+    - e45b448fbf71833d
+    - f36d58f1d3479753
+  zh:
+    - 35355059fd53cea6
+    - 5a7f38bad0baba24
+    - 90894dbac1507634
+    - 98fad2bb783eae53
+    - b89f6e59c380c5ee
+    - d1264cfb864ac946
+    - e22ce4d9b96dea0f
+    - e601bea91513f840
 /changing-your-harness/when-your-agent-changes-a-plugin:
-  en: 0492060b2e713c63
-  zh: 11dfb16b62ffada3
+  en:
+    - 10d66c0aa41365e3
+    - 1947f4894e0c2674
+    - 4bfd4318f3b5c188
+    - ea2e75360997daf1
+  zh:
+    - 3be53213b905a100
+    - 961470029d9994ef
+    - cb7ad142d934e4f3
+    - e78584bfaf597dc9
+    - f820df0450c6c81b
 /changing-your-harness/changing-delorun-itself:
-  en: 68d0727e8298ea80
-  zh: c38f9901f339935f
+  en:
+    - 1287f3274a69472b
+    - 216327de08e48afd
+    - 30345a103b530c81
+    - 5aa36738e3b3f70f
+    - 806253af7dd52ea9
+    - 9d0a7ebf6d8ffe2e
+    - a1a1170dda2913f8
+    - a46874895b5c2b0e
+    - ac55b6634f46eb83
+    - d4409f1472718774
+  zh:
+    - 27efe6a7386e0139
+    - 3142454f5d01ce25
+    - 6aa415d9a67f3c5e
+    - 6d9301ffa073efc5
+    - 7004da1f47a9ba48
+    - 736d4c9a8df5a970
+    - 83bf320e2b0bbda7
+    - 8dcf6c7433a3c281
+    - d36ea64bc30b3197
+    - fd167d39dddf1944
+    - ffa11d753d61e67e
 /changing-your-harness/turning-one-plugin-off:
-  en: 66e24d95e30ce89a
-  zh: 34dee4908d64aae3
+  en:
+    - aa2929965ff0c9ea
+    - bb98a478976c0f01
+  zh:
+    - 1fd7732872cf0f52
+    - 4ed646dbc3ed7e40
+    - 63b05b303b772aed
 /changing-your-harness/when-a-change-stops-delorun-from-starting:
-  en: 6373eb00089a717f
-  zh: 2093612a115274f1
+  en:
+    - 6af64083e0635adc
+    - 7c1a2eb29bc82d69
+    - dcd32bc88593e72b
+  zh:
+    - 7ff5222974480c96
+    - 8d12598c640b11e9
+    - aa7f609cbac23f41
+    - bee3747814287802
 /changing-your-harness/the-protection-setting:
-  en: ab96a0bb882cf7fb
-  zh: 04dd9621716fdd55
+  en:
+    - 0e4a26c89728496b
+    - 1a430cecf3fabf3e
+    - 214914c11a3e6eb0
+    - 52a5da8e980e45ce
+    - 8e2c5106e531a03c
+    - a20c335e52ba1847
+    - abaaa88f43500b98
+    - c1c09ea81e53794e
+  zh:
+    - 0586ad56753063d9
+    - 5be326e95cfdde8c
+    - 79af0ed086dac668
+    - ab5a1ce7dd189ec1
+    - b6abf29f50c469a4
+    - c1bea3569e4cd786
+    - c2f9e1b865fcc7a9
+    - e34c86139ab7bb9c
+    - ec899b682d0f7543
 /changing-your-harness/in-the-studio:
-  en: a985f033dbfa31d9
-  zh: 72b755dbd2cd8d33
+  en:
+    - 09b4e35460d7d4fe
+    - 0fe546932a132918
+    - 161c33e6b934f299
+    - 16af280efa75750d
+    - 3ce255aaaa376c17
+    - 52b3cb75122fe007
+    - 5ac6663c76cd9897
+    - 5b2bc8a9e3df9d99
+    - 613f6e8f65561b31
+    - 8f0126e6c94ba4cb
+    - 917a31e87ef33b1a
+    - a24c77df11f17e04
+    - b97df51aef0b8abc
+    - de95c870be6626ba
+    - ec410bfc8d06e0dc
+    - f4ec32d7e423bf1b
+  zh:
+    - 05a97c44c6a9edf6
+    - 09a8e7c31191e214
+    - 13a91821b05286fb
+    - 25e93ffda11f7698
+    - 2849aed51d2c9671
+    - 2a7e18820b6cace3
+    - 38ffd9c246041de3
+    - 3d4ecb67382c9ff0
+    - 4b7f2f12b67771ab
+    - 4cfea9b17bc4f99b
+    - 893838549f2deb3b
+    - 8efa5f7355da1da5
+    - 9d3723fea9a75b43
+    - a3a84dc790ab2ef4
+    - dfd4b705932a0cd3
+    - f3b1ca13053a142e

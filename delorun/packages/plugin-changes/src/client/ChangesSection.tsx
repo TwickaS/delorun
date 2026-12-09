@@ -1,6 +1,6 @@
 /**
  * The Changes section in Settings: the notes on who may act and the protection notices, the work session, the changes a
- * start left out, the changes and the agent's requests waiting for review, the recent changes, the changes to Delorun
+ * start left out, the changes and the plugin requests, the agent's or the person's own, waiting for review, the recent changes, the changes to Delorun
  * itself, and the protection switch; with protection off, a note says that changes load without review and linked
  * plugins reload live on save. The state, which the page reads every 15 seconds, names the plugins under Changes and
  * whether the person has a copy of Delorun; the section reads the plugins' folders and the copy for the changes waiting
@@ -179,7 +179,7 @@ export type ChangesSectionProps = PropsRuntime<'settings.section'> & PropsLocale
 /** What a second confirmation would send once the person confirms. */
 type Flagged =
   | { readonly kind: 'apply', readonly id: string }
-  | { readonly kind: 'applyRequest', readonly id: string, readonly summary: string }
+  | { readonly kind: 'applyRequest', readonly id: string, readonly summary: string, readonly byPerson: boolean }
   | { readonly kind: 'done', readonly plugin: string, readonly version: string }
   | { readonly kind: 'harnessApply', readonly id: string, readonly to: string }
 
@@ -384,7 +384,7 @@ function Dialogs(props: ChangesSectionProps & {
           case 'undo': return run(() => props.undo(ask.entry.id))
           case 'applyAgain': return run(() => props.apply(ask.entry.id, false))
           case 'discardRequest': return run(() => props.discard(ask.entry.id))
-          case 'applyRequest': return run(() => props.applyRequest(ask.entry.id, false), { kind: 'applyRequest', id: ask.entry.id, summary: ask.entry.summary })
+          case 'applyRequest': return run(() => props.applyRequest(ask.entry.id, false), { kind: 'applyRequest', id: ask.entry.id, summary: ask.entry.summary, byPerson: ask.entry.requestedBy === 'person' })
           case 'work': return run(() => props.beginWork(ask.plugin))
           case 'selfUndo': return run(() => props.harnessUndo(ask.entry.id))
           case 'selfDiscard': return run(() => props.harnessDiscard(ask.change.id))
@@ -649,7 +649,7 @@ function SecondConfirmation({ dialog, t, busy, onClose, onConfirm }: {
       <Button variant="primary" disabled={busy} onClick={onConfirm}>{t(dialog.flagged.kind === 'done' ? 'second.approve' : 'second.apply')}</Button>
     </>}>
     {dialog.flagged.kind === 'applyRequest'
-      ? <p className={css.confirmText}>{t('second.request', { summary: dialog.flagged.summary })}</p>
+      ? <p className={css.confirmText}>{t(dialog.flagged.byPerson ? 'second.request.person' : 'second.request', { summary: dialog.flagged.summary })}</p>
       : <p className={css.confirmText}>{t('second.body')}</p>}
     <ul className={css.riskList}>{dialog.kinds.map(kind => <li key={kind} data-risk-kind={kind}><span className={css.riskKind}>{t(`risk.${kind}`)}</span></li>)}</ul>
     {dialog.notShown.length === 0 ? null : <>

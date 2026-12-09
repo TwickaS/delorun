@@ -61,6 +61,28 @@ export function isPluginRequest(entry: Pick<ChangeEntry, 'kind' | 'subject'>): b
   return REQUEST_KINDS.has(entry.kind) && entry.subject.spec !== undefined
 }
 
+/** Who asked for a plugin request: the person, from setup transfer or a new plugin, or the agent. */
+export type RequestedBy = NonNullable<PluginRequest['by']>
+
+/**
+ * The words a request's summary starts with, by who asked. {@link classify} writes them from the request's `by`, which
+ * only Delorun's own person paths set, and {@link requestedBy} reads them back; the agent's spec always follows them.
+ */
+const ASKED: Readonly<Record<RequestedBy, string>> = { person: 'You asked to', agent: 'The agent asks to' }
+
+/**
+ * Who asked for a plugin request, read from the start of the summary {@link classify} wrote, since the change log keeps
+ * no other field for it until its next format step (#42). The start is Delorun's own words: the agent's text, its spec,
+ * only ever follows them, so an agent's request reads as the agent's whatever its spec says. Anything that does not
+ * start with the person's words, an entry written before the person's words existed included, counts as the agent's.
+ * @param entry - a log entry.
+ * @returns who asked, or `undefined` when the entry is no plugin request.
+ */
+export function requestedBy(entry: Pick<ChangeEntry, 'kind' | 'subject' | 'summary'>): RequestedBy | undefined {
+  if (!isPluginRequest(entry)) return undefined
+  return entry.summary.startsWith(`${ASKED.person} `) ? 'person' : 'agent'
+}
+
 /** What one plugin operation did. */
 export interface PluginOperationResult {
   /** Zero when the operation changed the profile as asked. */
@@ -201,7 +223,7 @@ function invalidSpec(spec: string, error: unknown): ChangesError {
  */
 async function classify(profileDir: string, request: PluginRequest): Promise<Classified> {
   const spec = request.spec.trim()
-  const asks = request.by === 'person' ? 'You asked to' : 'The agent asks to'
+  const asks = ASKED[request.by ?? 'agent']
   const dependencies = dependencyNames(await readProfileManifest(profileDir))
   if (request.action === 'remove') {
     if (!dependencies.has(spec)) throw new ChangesError('INVALID_REQUEST', spec, `${spec} is not a plugin of this profile, so there is nothing to remove.`)

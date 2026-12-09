@@ -348,8 +348,10 @@ export interface EntryView {
   /** One line in the person's words. */
   readonly summary: string
   readonly plugin?: string
-  /** The package spec an agent's plugin request names. */
+  /** The package spec a plugin request names. */
   readonly spec?: string
+  /** Who asked for a plugin request: the person, from setup transfer or a new plugin, or the agent; absent for any other change. */
+  readonly requestedBy?: 'person' | 'agent'
   /** ISO 8601. */
   readonly createdAt: string
   /** ISO 8601. */
