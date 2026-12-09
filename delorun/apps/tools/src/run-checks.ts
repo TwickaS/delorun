@@ -331,6 +331,20 @@ export function refuseSharedCheckout(root: string, warn: (line: string) => void 
 }
 
 /**
+ * The refs a push deletes when it updates nothing else: a deletion changes no code, so the hook has nothing to check.
+ * Without this, a deletion's lines leave no commit to measure from, and the run took the full gate (#544).
+ * @param input - the lines git's pre-push hook reads, `<local ref> <local sha> <remote ref> <remote sha>` per line; a
+ *   deletion's local sha is all zeros.
+ * @returns the deleted remote refs when every line is a deletion; undefined when any line pushes a commit, a line is not
+ *   four fields, or there is no line.
+ */
+export function pushOnlyDeletes(input: string): readonly string[] | undefined {
+  const pushes = lines(input).map(line => line.split(' '))
+  if (pushes.length === 0 || pushes.some(fields => fields.length !== 4 || !ZERO.test(fields[1] ?? ''))) return undefined
+  return pushes.map(fields => fields[2] ?? '')
+}
+
+/**
  * Whether a push updates the trunk.
  * @param input - the lines git's pre-push hook reads.
  * @returns true when a pushed ref is the trunk and is not being deleted.
@@ -793,6 +807,11 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
 
   // A pre-push run reads the push lines once; a scoped child gets them on its standard input.
   const pushInput = values['pre-push'] ? readFileSync(0, 'utf8') : undefined
+  const deleted = pushInput === undefined ? undefined : pushOnlyDeletes(pushInput)
+  if (deleted !== undefined) {
+    console.log(`delorun checks: this push only deletes ${deleted.join(', ')}, which changes no code; nothing to check`)
+    return 0
+  }
   refuseTrunkNarrowing(pushInput, list(values.skip), list(values.only))
   if (values['pre-push']) refuseSharedCheckout(root)
   const fullGate = values['pre-push'] && env['DELORUN_FULL_GATE'] === '1'

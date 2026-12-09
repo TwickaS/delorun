@@ -15,7 +15,7 @@ import type { Planned } from '../src/checks/plan.ts'
 import { openSharedStore } from '../src/checks/shared-cache.ts'
 import { sharingPolicy } from '../src/checks/sharing.ts'
 import { runPlan, type Result } from '../src/checks/run.ts'
-import { cacheCounts, changeTier, invocationDir, main, refuseTrunkNarrowing, prePushBase, pushesTrunk, pushTier, TRUNK_REF, withoutSeparator } from '../src/run-checks.ts'
+import { cacheCounts, changeTier, invocationDir, main, refuseTrunkNarrowing, prePushBase, pushesTrunk, pushOnlyDeletes, pushTier, TRUNK_REF, withoutSeparator } from '../src/run-checks.ts'
 
 const ZERO = '0'.repeat(40)
 const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -293,6 +293,20 @@ describe('how a run uses the cache', () => {
     expect(cacheUse({ ...run, noCache: true }, {})).toMatchObject({ on: false, shared: false })
     expect(cacheUse(run, { CI: '1' })).toMatchObject({ on: false, shared: false })
     expect(cacheUse({ ...run, fullGate: true }, {})).toMatchObject({ on: false, shared: false })
+  })
+})
+
+describe('a push that only deletes', () => {
+  const zero = '0'.repeat(40)
+  const sha = 'a'.repeat(40)
+
+  it('names the deleted refs when every line is a deletion, and nothing when any line pushes a commit', () => {
+    expect(pushOnlyDeletes(`(delete) ${zero} refs/heads/old ${sha}\n`)).toEqual(['refs/heads/old'])
+    expect(pushOnlyDeletes(`(delete) ${zero} refs/heads/a ${sha}\n(delete) ${zero} refs/heads/b ${sha}\n`)).toEqual(['refs/heads/a', 'refs/heads/b'])
+    expect(pushOnlyDeletes(`(delete) ${zero} refs/heads/old ${sha}\nrefs/heads/lane ${sha} refs/heads/lane ${zero}\n`)).toBeUndefined()
+    expect(pushOnlyDeletes(`refs/heads/lane ${sha} refs/heads/lane ${zero}\n`)).toBeUndefined()
+    expect(pushOnlyDeletes('')).toBeUndefined()
+    expect(pushOnlyDeletes(`(delete) ${zero} refs/heads/old\n`)).toBeUndefined()
   })
 })
 

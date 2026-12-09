@@ -485,14 +485,15 @@ const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
  * reached the queue.
  * @param root - the repository.
  * @param env - variables to add.
+ * @param input - the push lines; by default one new branch `lane` at HEAD.
  * @returns the run's status and output.
  */
-function prePush(root: string, env: NodeJS.ProcessEnv = {}): { status: number | null; stdout: string; stderr: string } {
+function prePush(root: string, env: NodeJS.ProcessEnv = {}, input = `refs/heads/lane ${headOf(root)} refs/heads/lane ${'0'.repeat(40)}\n`): { status: number | null; stdout: string; stderr: string } {
   const inherited = Object.fromEntries(Object.entries(gitEnv()).filter(([name]) => !name.startsWith('DELORUN_') && name !== 'CI'))
   const run = spawnSync(join(repoRoot, 'node_modules', '.bin', 'tsx'), [join(repoRoot, 'delorun', 'apps', 'tools', 'src', 'run-checks.ts'), '--pre-push', '--only', 'gates:secrets', '--no-scope', 'origin', 'https://example.invalid/repository.git'], {
     cwd: root,
     env: { ...inherited, DELORUN_TIER: 'merge', DELORUN_CHECKS_GRANT: 'malformed', ...env },
-    input: `refs/heads/lane ${headOf(root)} refs/heads/lane ${'0'.repeat(40)}\n`,
+    input,
     encoding: 'utf8',
     timeout: 120_000,
   })
@@ -525,6 +526,19 @@ async function recordSecretsPass(root: string, tier: RunFacts['tier']): Promise<
 const REFUSED = 'DELORUN_CHECKS_GRANT must be <slots>:<memory bytes>:<milliseconds>[:<holder pid>], got malformed'
 
 describe('a pre-push run and the tree record', { timeout: 120_000 }, () => {
+  it('pre-push-delete-runs-nothing: a push whose every line deletes a branch runs no check and takes no slots, and says so', () => {
+    const root = laneRepo()
+    const deletion = (ref: string): string => `(delete) ${'0'.repeat(40)} ${ref} ${headOf(root)}\n`
+    const run = prePush(root, {}, `${deletion('refs/heads/old')}${deletion('refs/heads/older')}`)
+    expect(run.stdout).toContain('delorun checks: this push only deletes refs/heads/old, refs/heads/older, which changes no code; nothing to check')
+    expect(`${run.stdout}${run.stderr}`).not.toContain(REFUSED)
+    expect(run.status).toBe(0)
+    // A deletion beside a branch it pushes still checks that branch.
+    const mixed = prePush(root, {}, `${deletion('refs/heads/old')}refs/heads/lane ${headOf(root)} refs/heads/lane ${'0'.repeat(40)}\n`)
+    expect(`${mixed.stdout}${mixed.stderr}`).toContain(REFUSED)
+    expect(mixed.status).not.toBe(0)
+  })
+
   it('starts nothing and takes no slots for a tree whose record covers it, and says so', async () => {
     const root = laneRepo()
     await recordSecretsPass(root, 'merge')
