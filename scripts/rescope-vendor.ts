@@ -111,6 +111,8 @@ const GENERIC_SKIPS: readonly GenericSkip[] = [
   { file: 'apps/web/tests/developer-tools-settings.e2e.ts', upstream: ['cordis'] },
   { file: 'packages/bundle/web-app/tests/plugin-manager-presets.spec.ts', upstream: ['cordis'] },
   { file: 'apps/web/tests/creator-persona.e2e.ts', upstream: ['cordis'] },
+  // The shake test names Creator mode by its preset id, once, as `CREATOR_PRESET`.
+  { file: 'delorun/apps/shake/src/studio.ts', upstream: ['cordis'] },
   { file: 'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.md', upstream: ['cordis'] },
   { file: 'docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.zh.md', upstream: ['cordis'] },
   { file: 'docs/tool-catalog.md', upstream: ['cordis'] },

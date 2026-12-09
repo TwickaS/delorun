@@ -7,6 +7,7 @@ import { exitCode } from '../src/report.ts'
 import { checkScript, runScenario, shake, type Prepared, type RunContext, type ShakeDriver } from '../src/run.ts'
 import { scenario, text, type Scenario } from '../src/scenario.ts'
 import type { ModelStub, StubExchange } from '../src/standins/model.ts'
+import { CREATOR_PRESET } from '../src/studio.ts'
 
 /** What the fake machine did, in order. */
 type Events = string[]
@@ -159,7 +160,7 @@ describe('one scenario', () => {
   it('passes every argument of a studio call through to the studio, the optional ones included', async () => {
     const { events, run, calls } = fake()
     const outcome = await runScenario(declared(async ({ studio }) => {
-      await studio.chat('make a plugin', 'project', 'cordis')
+      await studio.chat('make a plugin', 'project', CREATOR_PRESET)
       await studio.send('s1', 'and another')
       await studio.begin('a long turn')
       await studio.prompt('s1', 'meanwhile')
@@ -171,7 +172,7 @@ describe('one scenario', () => {
     }), prepared(events), false, run)
     expect(outcome.outcome).toBe('passed')
     expect(calls).toEqual([
-      ['chat', 'make a plugin', 'project', 'cordis'],
+      ['chat', 'make a plugin', 'project', CREATOR_PRESET],
       ['send', 's1', 'and another'],
       ['begin', 'a long turn'],
       ['prompt', 's1', 'meanwhile'],

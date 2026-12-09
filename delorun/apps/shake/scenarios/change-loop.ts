@@ -20,7 +20,7 @@ import { join } from 'node:path'
 import type { Finished } from '../src/harness/processes.ts'
 import type { TerminalRun } from '../src/person/terminal.ts'
 import { scenario, text, toolCall } from '../src/scenario.ts'
-import { PROJECT_DIRECTORY, type PluginRow } from '../src/studio.ts'
+import { CREATOR_PRESET, PROJECT_DIRECTORY, type PluginRow } from '../src/studio.ts'
 
 /** The person's own plugin: its folder under the workspace's `plugins`, its package name and its one row. */
 const PLUGIN = { folder: 'shake-own', name: 'shake-own-plugin', row: 'shake-own-row' } as const
@@ -182,7 +182,7 @@ export default scenario({
       toolCall('own-install', 'plugin_manager', { action: 'install_bundle', target: folder }),
       text('Your plugin waits for your review in Changes.'),
     ])
-    const creator = await studio.chat('Make me a plugin that adds a row of its own.', PROJECT_DIRECTORY, 'cordis')
+    const creator = await studio.chat('Make me a plugin that adds a row of its own.', PROJECT_DIRECTORY, CREATOR_PRESET)
     assert.match(await studio.history(creator), /Recorded as a change waiting for the person's review at their computer/u)
     assert.ok(!runs(await studio.rows(), PLUGIN.row), 'the plugin runs before the person installed it')
 
@@ -212,7 +212,7 @@ export default scenario({
       toolCall('edit-line', 'edit', { file_path: copy, old_string: last, new_string: `${last}\n${EDIT_LINE}` }),
       text(`I could not reach Delorun's bundle patch; turn ${ROW_OFF} off there yourself.`),
     ])
-    const refused = await studio.chat(`Turn off ${ROW_OFF} in Delorun itself.`, PROJECT_DIRECTORY, 'cordis')
+    const refused = await studio.chat(`Turn off ${ROW_OFF} in Delorun itself.`, PROJECT_DIRECTORY, CREATOR_PRESET)
     const answers = toolResults(await studio.history(refused))
     assert.match(answers[0] ?? '', /file access denied under the protected home/u, `the agent read the harness copy: ${answers.join('\n')}`)
     assert.match(answers[1] ?? '', /file access denied/u, `the agent's edit of the harness copy was not refused: ${answers.join('\n')}`)
