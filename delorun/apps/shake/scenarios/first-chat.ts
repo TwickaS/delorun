@@ -48,6 +48,18 @@ function output(finished: Finished): string {
 }
 
 /**
+ * The onboarding key test's answer, asked from the studio page as the guide asks it, for a failure's message.
+ * @param page - the studio page.
+ * @returns the status and body, or why nothing could be read.
+ */
+async function keyTest(page: Page): Promise<string> {
+  return page.evaluate(async () => {
+    const response = await fetch('api/delorunOnboarding.keyTest', { method: 'POST', headers: { 'accept': 'application/json', 'content-type': 'application/json' }, body: '{}' })
+    return `${String(response.status)} ${await response.text()}`
+  }).catch((error: unknown) => `nothing readable (${String(error)})`)
+}
+
+/**
  * Wait for a locator to show, or fail with what the page shows instead.
  * @param page - the page.
  * @param locator - what should show.
@@ -186,17 +198,22 @@ export default scenario({
       await see(page, guide.getByText('Added'), 'the added mark')
       await (await see(page, guide.getByRole('button', { name: /^Continue( without a key)?$/u }), 'the models step\'s Continue')).click()
 
-      step('the guide ends with Start a chat; the person picks the local model and sends a message')
+      step('the guide ends with Start a chat, naming the local model as one that works; the person picks it and sends a message')
       await see(page, guide.getByText('Step 3 of 3'), 'the ready step')
+      const model = guide.locator('dt', { hasText: /^Model$/u }).locator('xpath=following-sibling::dd[1]')
+      await model.filter({ hasNotText: 'Testing' }).first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS })
+      const named = await model.first().innerText()
+      assert.equal(named.trim(), 'Ollama', `the ready step's model line reads "${named}"; the key test answered ${await keyTest(page)}`)
       await (await see(page, guide.getByRole('button', { name: 'Start a chat', exact: true }), 'the Start a chat button')).click()
       await guide.first().waitFor({ state: 'hidden', timeout: PAGE_TIMEOUT_MS })
       local.script([{ kind: 'text', chunks: ANSWER }])
       await pickLocalModel(page)
       await send(page)
 
-      step('the answer streams in')
+      step('the answer streams in, and no banner asks for a model key')
       const answer = ANSWER.join('')
       await see(page, page.getByText(answer), 'the streamed answer')
+      assert.equal(await page.getByText('Add a model key to start chatting').count(), 0, `the chat page asks for a model key while the local model answers; the key test answered ${await keyTest(page)}`)
 
       step('after a reload the chat is there')
       await page.reload()

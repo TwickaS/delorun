@@ -1,12 +1,13 @@
 /**
  * The calm inline banner above the message box while no model key works: upstream's "Add an API key" dialog is off in
  * Delorun's studio (`credentialOnboarding: false` in `@delorun/bundle-studio`), so this is the only nudge. It asks the key
- * test, which spends no tokens, once when the box mounts and again whenever the window regains focus while it shows, so it
- * leaves soon after a key is added elsewhere and never polls on a timer. A key test that cannot be read shows nothing.
+ * test, which spends no tokens, once when the box mounts and again whenever the window regains focus while it shows, and
+ * it follows every other run of the shared test, such as the guide's after it added a local model server, so it leaves as
+ * soon as a key or a server is added and never polls on a timer. A key test that cannot be read shows nothing.
  */
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import { Alert } from '@delorun/brand/alert'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import type { KeyTestAnswer } from '../wire.ts'
 import { DEEPSEEK_ROUTE } from '../wire.ts'
@@ -14,8 +15,16 @@ import css from './KeyBanner.module.css'
 
 /** What the banner reads and calls. */
 export interface KeyBannerInjected {
-  /** @returns each model provider's key test, or undefined when the harness cannot be asked. */
+  /** Run the shared key test again; its answer reaches {@link KeyBannerInjected.answer}. */
   readonly keyTest: () => Promise<KeyTestAnswer | undefined>
+  /** @returns the latest answer of the shared key test, whoever ran it, or undefined before the first. */
+  readonly answer: () => KeyTestAnswer | undefined
+  /**
+   * Hear each run of the shared key test.
+   * @param listener - called when a run starts or ends.
+   * @returns the unsubscribe.
+   */
+  readonly subscribe: (listener: () => void) => () => void
   /** Open Settings at Models. */
   readonly openModels: () => void
 }
@@ -54,19 +63,17 @@ export type KeyBannerProps = PropsLocale<'delorunOnboarding'> & InjectFace<KeyBa
  * @param props - this plugin's copy and the services.
  * @returns the banner, or nothing.
  */
-export function KeyBanner({ t, keyTest, openModels }: KeyBannerProps): ReactNode {
-  const [state, setState] = useState<BannerState>({ kind: 'none' })
+export function KeyBanner({ t, keyTest, answer, subscribe, openModels }: KeyBannerProps): ReactNode {
+  const latest = useSyncExternalStore(useCallback(listener => subscribe(listener), [subscribe]), answer)
+  const state = bannerState(latest)
   const missing = state.kind !== 'none'
+  useEffect(() => { void keyTest() }, [keyTest])
   useEffect(() => {
-    let current = true
-    const check = (): void => { void keyTest().then((answer) => { if (current) setState(bannerState(answer)) }) }
-    check()
-    // Only a showing banner can change, and a key is added in another place, so the person coming back asks again.
-    if (missing) window.addEventListener('focus', check)
-    return () => {
-      current = false
-      window.removeEventListener('focus', check)
-    }
+    if (!missing) return undefined
+    // A key is added in another place, so the person coming back asks again.
+    const check = (): void => { void keyTest() }
+    window.addEventListener('focus', check)
+    return () => { window.removeEventListener('focus', check) }
   }, [keyTest, missing])
   if (!missing) return null
   return (

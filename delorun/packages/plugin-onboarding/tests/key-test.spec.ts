@@ -252,6 +252,31 @@ describe('the key test in the harness', () => {
     })
   })
 
+  describe('the discovery a route is asked through', () => {
+    /** A context whose configurable route `custom` has the given settings profile, recording each discovery request. */
+    function discoveryContext(profile: unknown) {
+      const discoverModels = vi.fn(async () => [])
+      const ctx = new Context()
+      ctx.provide('llm', { listConfigurableProviders: () => [{ provider: 'custom', displayName: 'Custom', settingsNs: 'llm.custom', settingsPath: ['providers', 'custom'] }], discoverModels } as never)
+      ctx.provide('settings', { describe: () => [{ ns: 'llm.custom', value: profile }] } as never)
+      return { ctx, discoverModels }
+    }
+
+    it('asks a declared route, such as a local model server onboarding added, at the address and protocol its profile names (#391)', async () => {
+      const { ctx, discoverModels } = discoveryContext({ providers: { custom: { api: 'openai-completions', baseURL: 'http://127.0.0.1:11434/v1', headers: { Authorization: 'Bearer none' } } } })
+      const signal = AbortSignal.timeout(1000)
+      await keyTestDeps(ctx, 1000, []).discover('llm.custom', 'custom', signal)
+      expect(discoverModels).toHaveBeenCalledExactlyOnceWith('llm.custom', { provider: 'custom', baseURL: 'http://127.0.0.1:11434/v1', api: 'openai-completions' }, signal)
+    })
+
+    it('names only the route when its profile sets no address, so a catalog route answers from its catalog', async () => {
+      const { ctx, discoverModels } = discoveryContext({ providers: { custom: { apiKeyEnv: 'CUSTOM_API_KEY', api: 'openai-completions' } } })
+      const signal = AbortSignal.timeout(1000)
+      await keyTestDeps(ctx, 1000, []).discover('llm.custom', 'custom', signal)
+      expect(discoverModels).toHaveBeenCalledExactlyOnceWith('llm.custom', { provider: 'custom' }, signal)
+    })
+  })
+
   describe('the configured-credential check', () => {
     /** A context whose configurable route `custom` keeps its credential reference in its settings profile. */
     function routeContext(profile: unknown, describe = vi.fn(async () => ({ configured: true, writable: true }))) {
