@@ -331,6 +331,24 @@ describe('a local release', () => {
   })
 })
 
+describe('a local release under a chain the signer\'s state does not start', () => {
+  it('local-release-refuses-chain-off-state: refuses a chain whose first root is not the state\'s, before it builds, signs or logs anything', async (test) => {
+    const directory = scratch(test)
+    const trusted = trust()
+    const first = await request(test, directory, trusted, '0.1.0')
+    await buildLocalRelease(first)
+    const submitted = trusted.log.submitted.length
+    const second = rootFile(trusted.keys, { version: 2, log: { origin: trusted.log.origin, vkey: trusted.log.vkey }, witnesses: { keys: [{ name: trusted.witness.name, vkey: trusted.witness.vkey }], threshold: 1 } }).bytes
+    let built = false
+    const refused = buildLocalRelease({ ...first, version: '0.2.0', roots: [second], closures: async (work) => { built = true; await fixtureClosure(test, '0.2.0')(work) } })
+    await expect(refused).rejects.toThrow(/the first root passed is root 2 .*; the state trusts root 1 .*, so the chain must start there; nothing was built, signed or logged/u)
+    expect(built).toBe(false)
+    expect(trusted.log.submitted.length).toBe(submitted)
+    expect(existsSync(releaseDirectory(first.channel, '0.2.0'))).toBe(false)
+    expect(existsSync(keptLogFiles(first.state, '0.2.0').directory)).toBe(false)
+  })
+})
+
 describe('a local release whose log entry outlives a failed run', () => {
   /** One hour after the given time, as a rerun after a witness that was slow to cosign. */
   const later = (now: Date): Date => new Date(now.getTime() + 3_600_000)

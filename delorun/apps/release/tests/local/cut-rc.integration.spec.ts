@@ -6,7 +6,7 @@
  * stood in; the signing runs the real `local-release.ts`.
  */
 import { execFile } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -127,12 +127,33 @@ describe('cutting two candidates', () => {
     expect(sign.indexOf('1.root.json')).toBeLessThan(sign.indexOf('2.root.json'))
   }, 120_000)
 
-  it('refuses a chain whose root the channel does not serve', async (test) => {
+  it('cuts a first candidate into an empty channel with the whole chain, which the channel then serves', async (test) => {
     const { directory, cut: cutWith, keys, trusted } = await cutter(test)
     const second = join(keys, '2.root.json')
-    writeFileSync(second, rootFile(trusted.keys, { version: 2 }).bytes)
-    expect(await cutWith('0.1.0-preview.1', '', ['--allow-builder-paths'], [join(keys, '1.root.json'), second])).toBe(1)
-    expect(existsSync(join(directory, 'channel', 'releases', 'download', 'v0.1.0-preview.1'))).toBe(false)
+    writeFileSync(second, rootFile(trusted.keys, { version: 2, log: { origin: trusted.log.origin, vkey: trusted.log.vkey }, witnesses: { keys: [{ name: trusted.witness.name, vkey: trusted.witness.vkey }], threshold: 1 } }).bytes)
+    // A launcher that ships root 1 walks to root 2 through the channel's root/2.root.json, which the cut writes.
+    expect(await cutWith('0.1.0-preview.1', '', ['--allow-builder-paths'], [join(keys, '1.root.json'), second])).toBe(0)
+    expect(readdirSync(join(directory, 'channel', 'root')).sort()).toEqual(['1.root.json', '2.root.json'])
+    expect(verifyChannel(join(directory, 'channel'), '0.1.0-preview.1', Math.floor(Date.now() / 1000)).release).toBe('0.1.0-preview.1')
+    expect(JSON.parse(readFileSync(join(directory, 'channel', 'timestamp.json'), 'utf8')).signed.root.version).toBe(2)
+  }, 120_000)
+
+  it('cut-rc-refuses-chain-off-state: refuses a cut whose first --root is not the root the signer\'s state trusts, before it builds, signs or logs the release', async (test) => {
+    const { directory, cut: cutWith, keys, trusted } = await cutter(test)
+    const before = trusted.log.submitted.length
+    expect(await cutWith('0.1.0-preview.1', '', ['--allow-builder-paths'])).toBe(0)
+    // The first cut logged the probe's entries and the manifest's.
+    const probes = trusted.log.submitted.length - before - 1
+    const second = join(keys, '2.root.json')
+    // Root 2 keeps root 1's log and witness, so only the chain's start can refuse the cut.
+    writeFileSync(second, rootFile(trusted.keys, { version: 2, log: { origin: trusted.log.origin, vkey: trusted.log.vkey }, witnesses: { keys: [{ name: trusted.witness.name, vkey: trusted.witness.vkey }], threshold: 1 } }).bytes)
+    const logged = trusted.log.submitted.length
+    expect(await cutWith('0.1.0-preview.2', '\n// preview.2\n', ['--allow-builder-paths'], [second])).toBe(1)
+    expect(readFileSync(join(directory, 'work', 'cut-rc-0.1.0-preview.2.log'), 'utf8')).toMatch(/the first root passed is root 2 with SHA-256 [0-9a-f]{64}; the state trusts root 1 with SHA-256 [0-9a-f]{64}, so the chain must start there; nothing was built, signed or logged/u)
+    // The probe ran; the release was not logged.
+    expect(trusted.log.submitted.length - logged).toBe(probes)
+    expect(existsSync(join(directory, 'channel', 'releases', 'download', 'v0.1.0-preview.2'))).toBe(false)
+    expect(verifyChannel(join(directory, 'channel'), '0.1.0-preview.1', Math.floor(Date.now() / 1000)).release).toBe('0.1.0-preview.1')
   }, 120_000)
 
   it('refuses rc.2 without rc.1 in the channel and a dirty tree', async (test) => {
