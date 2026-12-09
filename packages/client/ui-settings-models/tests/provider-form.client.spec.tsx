@@ -1834,6 +1834,28 @@ describe('the keyless placeholder', () => {
     expect(firstMutate(mutate).ops).toContainEqual({ op: 'unset', path: ['providers', 'local', 'headers', 'Authorization'] })
   })
 
+  it('is removed from the route onboarding wrote for a found Ollama server when a key is typed for it (#395)', async () => {
+    // Onboarding's found-server route as `@delorun/plugin-onboarding`'s providers face writes it: a declared route,
+    // since pi-ai ships no `ollama` provider, on a loopback address, with the placeholder and no key.
+    const { mutate, set } = await mountSection({
+      providers: {
+        ollama: {
+          displayName: 'Ollama', api: 'openai-completions', baseURL: 'http://127.0.0.1:11434/v1',
+          headers: { Authorization: KEYLESS_AUTHORIZATION }, models: [{ id: 'llama3.2', name: 'llama3.2' }],
+        },
+      },
+      declaredRoutes: ['ollama'],
+    })
+    openEditor('ollama')
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'proxy-key' } })
+    fireEvent.click(screen.getByText(en.apply))
+
+    await waitFor(() => { expect(set).toHaveBeenCalledWith('OLLAMA_API_KEY', 'proxy-key') })
+    const { ops } = firstMutate(mutate)
+    expect(ops).toContainEqual({ op: 'unset', path: ['providers', 'ollama', 'headers', 'Authorization'] })
+    expect(ops.some(op => op.op === 'set' && JSON.stringify(op).includes(KEYLESS_AUTHORIZATION))).toBe(false)
+  })
+
   it('stays while the route has no key, and a header the person set is never removed', async () => {
     const { mutate } = await mountSection({
       providers: { relay: { api: 'openai-completions', baseURL: 'https://relay.example/v1', headers: { Authorization: 'Bearer relay-token' } } },
