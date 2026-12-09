@@ -64,6 +64,8 @@ function homeProcessRefusal(error: HomeProcessError, context: RefusalContext): O
       }
     case 'HARNESS_REPORT_STALE':
       return { lead: 'Delorun did not update: what it would now do with your changes to Delorun itself differs from the report you confirmed, and it kept the release it runs.', remedies: [`Read the new report and confirm it: delorun update${profile}`] }
+    case 'TARGET_RELEASE_FAULTY':
+      return { lead: 'Delorun did not update: the release you are updating to is faulty. Nothing changed, and you are still on the release you run.', remedies: [`Update again once a corrected release is out: delorun update${profile}`] }
     case 'NO_PREVIOUS':
       return { lead: 'Delorun did not roll back: no previous release is installed.', remedies: [] }
     case 'NO_UPDATE_RECORD':

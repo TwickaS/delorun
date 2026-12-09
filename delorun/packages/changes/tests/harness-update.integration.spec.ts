@@ -1,7 +1,8 @@
 /**
  * An update's carry of the person's approved harness files (`carryHarness`): the target runtime's record and log
  * entries, the person's content kept beside a conflicted file, the refusal while changes wait for review, the target
- * directory replaced and removed on failure, and the running runtime's records left as they were for a rollback.
+ * directory replaced and removed on failure, the refusal of a target whose writable copy its scan could not read, and
+ * the running runtime's records left as they were for a rollback.
  */
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,6 +14,7 @@ import { leaveOutNewestChange } from '../src/left-out.ts'
 import { harnessCopyDirectory, harnessRuntimeDirectory } from '../src/paths.ts'
 import { readHarnessLog, readHarnessRecord, withHarnessLock, writeHarnessRecord } from '../src/records.ts'
 import { readObject, readVersion, storeFileVersion } from '../src/store.ts'
+import { CONTENT_LIMITS } from '../src/tree.ts'
 import { HARNESS_RECORD_SCHEMA, type ChangeId } from '../src/types.ts'
 import { harnessFixture, listOf, RUNTIME, SIGNED_FILES, snapshotOf, START_FILE, terminal } from './harness-fixture.ts'
 import { rejection, writeFiles } from './support.ts'
@@ -318,5 +320,35 @@ describe('what an update leaves', () => {
   it('refuses to carry a runtime\'s changes to itself', async () => {
     const { ctx } = harnessFixture()
     await rejection(carryHarness({ from: ctx, to: RUNTIME, signed: ctx.signed, confirm: () => {} }, async () => Promise.resolve()), 'INVALID_REQUEST')
+  })
+
+  it('refuses before it writes anything for the target when the target\'s copy would pass the limits of its scan, and does not switch (#301)', async () => {
+    const { ctx, home } = harnessFixture()
+    await approve(ctx, START_FILE, 'export const start = 2\n')
+    // Limits the running runtime's copy passes, and a target whose copy would hold more bytes than they allow.
+    const limited: HarnessContext = { ...ctx, limits: { entries: CONTENT_LIMITS.entries, bytes: 2_000 } }
+    const signed = installTarget(home, { 'app/big.js': `${'x'.repeat(3_000)}\n` })
+    const log = await readHarnessLog(home)
+    const running = await readHarnessRecord(home, RUNTIME)
+    let switched = false
+
+    const error = await rejection(carryHarness({ from: limited, to: TARGET, signed: async () => Promise.resolve(signed), confirm: () => {} }, async () => { switched = true }), 'CONTENT_TOO_LARGE')
+
+    expect(error.subject).toBe(join(signed.directory, 'app'))
+    expect(switched).toBe(false)
+    expect(existsSync(harnessRuntimeDirectory(home, TARGET))).toBe(false)
+    expect(await readHarnessLog(home)).toEqual(log)
+    expect(await readHarnessRecord(home, RUNTIME)).toEqual(running)
+  })
+
+  it('carries to a target whose copy passes the same limits', async () => {
+    const { ctx, home } = harnessFixture()
+    await approve(ctx, START_FILE, 'export const start = 2\n')
+    const limited: HarnessContext = { ...ctx, limits: { entries: CONTENT_LIMITS.entries, bytes: 2_000 } }
+
+    const { carried, switches } = await carry(limited, installTarget(home))
+
+    expect(switches).toBe(1)
+    expect(carried.copy).toBe(true)
   })
 })

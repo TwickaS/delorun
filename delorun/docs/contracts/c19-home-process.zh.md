@@ -297,6 +297,7 @@ studio 的 Restart（[C21](c21-changes.zh.md#harness-edits)）让 CLI 的 Host �
 | `HARNESS_CHANGES_PENDING` | 对运行中的运行时的 harness 所作的更改在其可写副本中等待审阅（[C21](c21-changes.zh.md#harness-edits)），更新会把它们丢在后面；`update.prepare` 在获取任何内容之前拒绝，`update.apply` 在切换之前拒绝且不切换任何内容 |
 | `HARNESS_COPY_UNREADABLE` | 运行中的运行时的可写副本无法扫描（超出扫描限制、条目不可读、文件在读取期间发生变化），因此不知道是否有更改在等待审阅；在与 `HARNESS_CHANGES_PENDING` 相同的位置被拒绝，detail 写明失败之处、`delorun changes edit-harness --discard` 与 `delorun changes list` |
 | `HARNESS_REPORT_STALE` | 切换之前重新规划的、本人已批准的 harness 文件的合并结果，与本人确认的报告中的 `harness` 项不同（[C3](c03-update-report.zh.md#harness-files-across-an-update)）；`update.apply` 拒绝且不切换任何内容，本人需再次运行 `delorun update` |
+| `TARGET_RELEASE_FAULTY` | `update.apply` 安装的版本有缺陷：更新在切换之前会写入的其 harness 可写副本，会超出扫描的限制（[C3](c03-update-report.zh.md#harness-files-across-an-update)），而按发布配方构建的版本不会如此。不写入也不切换任何内容，更新以 `aborted` 结束，当前运行的版本继续运行；detail 写明目标、副本和限制 |
 | `NO_PREVIOUS` | 请求了回滚，但不存在 `previous` 指针 |
 | `NO_UPDATE_RECORD` | 请求了回滚，但没有记录到正在运行版本的已提交更新 |
 | `DATA_COPY_NO_SPACE` | 本人选择的会话数据副本在 home 的文件系统上放不下（[C3](c03-update-report.zh.md#data-formats)） |

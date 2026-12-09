@@ -1,79 +1,542 @@
 # Bilingual-pair consistency record for c03-update-report.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c03-update-report.md
 /:
-  en: dc9789a898cec67d
-  zh: 9d1d5307b039c5d8
+  en:
+    - dc9789a898cec67d
+  zh:
+    - 9d1d5307b039c5d8
 /c3-update-report:
-  en: 51ee017ee106f9e5
-  zh: 589d7dd719e65676
+  en:
+    - bcb3f118fe33790e
+    - f3f42d426c67c989
+  zh:
+    - 00d99d7eb1659e1a
+    - 5e1b9b1dba3d9186
+    - f0525a0efe36b2e1
 /c3-update-report/summary:
-  en: 5644a8840874c29f
-  zh: b27465304730e1a6
+  en:
+    - 30ac03ff33731529
+    - dee7fdd8cd5a0a48
+  zh:
+    - 4b2a7a09a76122e1
+    - 69f68707c1b5e97b
+    - f240e14408fd11cc
 /c3-update-report/status:
-  en: 39c150334e161b7c
-  zh: 0c3aff50f2898d27
+  en:
+    - 2653896d7cf4e7bc
+    - 2f1271aadc24d6bf
+    - 4fc60e8d06c23934
+    - 8b1501efecf5aaab
+    - c748abf85b2c5901
+    - d7e8ef7346715e8e
+  zh:
+    - 55c7534b660ae00f
+    - 6815e09ebc8f9110
+    - 68ee36943278430e
+    - 99efefe8c1208723
+    - b8522d4db6792643
+    - e0fc47d671a1b69e
 /c3-update-report/contents:
-  en: 4ba02e033642f907
-  zh: 2b28d73a58d6a020
+  en:
+    - 25f2954dbf4e5424
+    - 41549e664db8f9e6
+    - 4b29091a2cc04877
+    - 5015c9b321c7e8af
+    - 52a61c38c6c3512e
+    - 5f039462fc0c9c20
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - 7d4eabfb042a36e8
+    - 83b3a6a3bbab12d3
+    - 83fcc8289c15eb05
+    - 93f91c831b32ea51
+    - 966eb71434a50182
+    - a1caf38c35364fd5
+    - be782f09d5404b83
+    - d1fa396324c83a0a
+    - e3cdf139d0549f2c
+    - f0d8bf1f63eb7acb
+    - f20f1c265f3996ae
+    - fcf5b77f4fcb1873
+  zh:
+    - 1aef735f15fa6e40
+    - 1c435f9221be35da
+    - 344f34845d653383
+    - 42e7875abf4d1894
+    - 4aa57aed94c334e9
+    - 706dca4a1849c42d
+    - 961163cdc9a707c1
+    - 9aece936971419c1
+    - 9bbe565024ceb922
+    - b5b604337fb8b00b
+    - babe83050b0d8598
+    - bd9fb97e89dffe25
+    - c34768c2d660ddcc
+    - c4e0476f5cc65f9a
+    - cbd34ffdedb5e959
+    - db0e6096cffd6d63
+    - e6da5bbc8af3ae18
+    - e7ed18deb4d03ba4
+    - e9f03a309947e80c
+    - f1e200a1c26a3381
+    - f5c048cc3fb43dfe
 /c3-update-report/installations-and-update-states:
-  en: 952b0640f3be4696
-  zh: 6288bce6bb53a9b7
+  en:
+    - 04170d909730986a
+    - 0e820e8e41305ace
+    - 16908dd76ee8d122
+    - 43acefd428d3fd93
+    - 44178d3ebba5e6d4
+    - 4718a30f8e3f5aa2
+    - 4efa6762ce4faa5f
+    - 591a61c95cd79c3b
+    - 615026f15e4e4fa4
+    - 63b8a9da770687c6
+    - 6ddb397d46ea829d
+    - 9b148cafc7220133
+    - 9d5046f09562155d
+    - abdd431137c5dcee
+    - b0c6c10634784dea
+    - b4ad1d9d2eebc640
+    - de10ab9081ba2acb
+    - e163323c7be554a4
+    - f29eb26a4534f4fd
+    - ff571905412a151e
+  zh:
+    - 019ec4345ca65623
+    - 081d1c49277165e8
+    - 14cb541b53616ded
+    - 315ef638a118a241
+    - 346d4dd8f0d73fa5
+    - 47744f490f5745cb
+    - 519fa15f8711aa2f
+    - 5c5b6277269ca449
+    - 6f13df45ad50bed7
+    - 7aa63c97a6ee35dc
+    - 80895ded0c1c6d70
+    - 88419d4e9b67ed3c
+    - 971622e4e094afdc
+    - 97b92c3f004725d5
+    - 9a449a5eb8151de2
+    - c3c48258cb1b7517
+    - c9e9c487285c29df
+    - e0040098e575c914
+    - e0cc463319d0fe2b
+    - e3fe8210059ac43e
+    - e789b92ea615f9d3
 /c3-update-report/update-check:
-  en: e1d2a4175186e48c
-  zh: 83b6bcb79543d263
+  en:
+    - 4b8ca30c4f86c900
+    - 8a12f16b8df7280c
+    - 8c3399c148c75376
+    - b674ea730f006962
+    - ef13cfc901e72473
+  zh:
+    - 56107ae75cbceced
+    - 5dbd70f44fbc8bc8
+    - b057eb500409e80e
+    - b16302654727706c
+    - e76a640252e8f22c
+    - f0d96567ddd86e87
 /c3-update-report/when-a-report-is-made:
-  en: 7b3c7983646767fc
-  zh: 7e72cbcda88bc806
+  en:
+    - a10866ab005bd16f
+    - b2626d1dfef4a537
+  zh:
+    - 211511eecd8bf7c8
+    - c37a822c3dc39a5e
+    - d3892ca486893212
 /c3-update-report/report-fields:
-  en: d1f25f2d3f943a7c
-  zh: 3eb1fbe7589b4ff5
+  en:
+    - 202f2eb5e2a6d6e6
+    - 676ed81b73e88259
+    - 763a97d52f71341b
+    - 822474439efc149e
+    - 96e33d228ab02722
+    - a4004456e3341595
+    - b73ba6c9ee1ecbfb
+    - ba69b3bb562c7c79
+    - c75b12536136f755
+    - ce9269a0f672564e
+    - e99f430e2b8d74e5
+    - fb0b93b9bc1928de
+  zh:
+    - 3b3b3266a439c548
+    - 4a530faaa44cf524
+    - 57866b126ef84555
+    - 6465689d8b47155e
+    - 680e7c7e30b4028e
+    - 698ea3f3df174d3d
+    - 72a02afecc8ac072
+    - 72a21ab208f639f2
+    - c0bf4c80ecf67e28
+    - c304c803fe8675ad
+    - d330ef2ed4903345
+    - f6258d6321f056a5
+    - fd549c81d49a1492
 /c3-update-report/items:
-  en: 75a677e3ba13aec8
-  zh: c83f2ce5003b9584
+  en:
+    - 00a2cf20bd80aacf
+    - 202f2eb5e2a6d6e6
+    - 2fb8a5117b54012d
+    - 4d170779bc8b7c10
+    - 5d437591b0a27753
+    - 809c75a95ff86d23
+    - 9cf726077ffc80c9
+    - cfea6a6fba7618c9
+    - f7fff696ceaba295
+  zh:
+    - 0c2302d664e304a0
+    - 39babbe2db693822
+    - 72a02afecc8ac072
+    - 7d6f46aa27957576
+    - b7545ca4198cedfb
+    - bd21b6d5cbbbb3e0
+    - d5b152d3da61e85a
+    - dcdfd9005f890a02
+    - f78f338c02d71a32
+    - fec6a90ea9f261d9
 /c3-update-report/reasons:
-  en: f33c005cf8873f99
-  zh: 670050ce351d50d6
+  en:
+    - 105d8ba02afa1740
+    - 17a2d3491f85251b
+    - 18dec1a19ea1e1d0
+    - 2f68eeab5c918dbe
+    - 308514594aac17e7
+    - 3e0ed0beedefdf4c
+    - 4bd92a1c6b7cec64
+    - 5105e471e38b8c31
+    - 695eaa79b417a05e
+    - 69ac78556d44cff4
+    - 6f9d30d7180eac6f
+    - 72bb340dd45d3ce7
+    - 7a4dd3a6c69df001
+    - 8bef710ff38d0450
+    - 91144012dbbbbb6c
+    - 9888d2bd558a309f
+    - ae45dafdca43c027
+    - b333443f3990cd0a
+    - b3cbd06a9e5183ad
+    - b3eb145dc05654f8
+    - c3e2784fb76050c7
+    - c8cd4e0e40e62993
+    - c928cc9dde04f04b
+    - dd1ee52db86c1dd8
+    - f596de780bcff57e
+    - f5a110ee5f0524d9
+    - fe205fe32511c895
+  zh:
+    - 0bf172ef4a8ece9c
+    - 18dec1a19ea1e1d0
+    - 199ab3bda76c20f0
+    - 1df6c842a76fd527
+    - 1fbc471d65e6ad93
+    - 24b8312f1c5cc807
+    - 28e41d04d0b13701
+    - 3e0ed0beedefdf4c
+    - 695eaa79b417a05e
+    - 69ac78556d44cff4
+    - 6f9d30d7180eac6f
+    - 7a4dd3a6c69df001
+    - 7ba0fe7eb64f120c
+    - 86fc302d377f1b6b
+    - 8a171511ba964f31
+    - 8bef710ff38d0450
+    - b3eb145dc05654f8
+    - c3e2784fb76050c7
+    - c928cc9dde04f04b
+    - cad2112420a1f1a5
+    - dd1ee52db86c1dd8
+    - dfd8d0524d0ac448
+    - e8e63ab3eda25191
+    - ec0624d1a75b6b78
+    - f596de780bcff57e
+    - f8682413d94ac8da
 /c3-update-report/verified-and-unverified:
-  en: 7aebb3b554bd6589
-  zh: 63779e3c24b3710a
+  en:
+    - ad9a47a4d2d8f706
+    - e30c4553af9f2021
+  zh:
+    - 42a068a6c902a99d
+    - a1b6a152d4bd9396
+    - dea1016ecf6f8ddb
 /c3-update-report/data-formats:
-  en: ee16b12c8042ec7e
-  zh: 13fa24fd9e7c335b
+  en:
+    - 234fc0edb6830b84
+    - 5268465700578140
+    - a2a0dd6c0f96ea57
+    - dbf9a4c285f9c822
+    - e100f8c940aa4f20
+    - f70555604490da9a
+  zh:
+    - 32efbded4e874fbb
+    - 347ba85eb7228ddd
+    - 7210d36e6014f7a4
+    - 8371f20ad013ae80
+    - a82d76763dc27508
+    - e05da3ff7277b085
+    - ea77a1a48a527104
 /c3-update-report/applying-an-update:
-  en: 12f5bf4ab93ea4b9
-  zh: 9ded5e08d2d035cc
+  en:
+    - 086ab0567d43e000
+    - 9a0a04754a18e571
+    - afd5acdf68f4e2ba
+    - b9da4be940ad7c9f
+    - e6105e8f85de34dd
+  zh:
+    - 093c3e44c3bd4b43
+    - 13b2403b43d86c5b
+    - 5c0c7e7d95eb2700
+    - 97e3808fe979158b
+    - 9ec9da813231d7e6
+    - ec12af9f73c2b59a
 /c3-update-report/harness-files-across-an-update:
-  en: d32fe7a917eff1b0
-  zh: 79aba1ea436b9ca2
+  en:
+    - 7d904e73be772a33
+    - 8859ecb3ee1d9013
+    - 91b2810b752bc5da
+  zh:
+    - 4fe28b4b4d60f556
+    - cabf49e0ad7c21e0
+    - cbe155553f0f1cf2
+    - fd9147382cf6a124
 /c3-update-report/health-check:
-  en: 2829656da8e000d1
-  zh: 29cf67280ad048b9
+  en:
+    - 1548b1c9211a862a
+    - 16ea3f896895cea2
+    - 4a805599b4505506
+    - 7ec02318418bb1aa
+    - 9ad2206bab56fe5b
+    - b6282732cc59748d
+    - d344e57e5862e5eb
+  zh:
+    - 339f8f9731960397
+    - 4b949a0d64fe0b97
+    - 5fa97792ba955a59
+    - 755cf2703158c4b8
+    - 8035880cb99d2c9a
+    - a36ac2d4ab336c57
+    - b556e435f76f4975
+    - faa722f8631d5613
 /c3-update-report/rollback-triggers:
-  en: 5b05111c6ba4c723
-  zh: 4b99b53aae09da4a
+  en:
+    - 16d1bcc3edb149bf
+    - 33531054b930527f
+    - 4922fe41e48f7a43
+    - 932cd6e056ffd591
+    - b5788e6d47b5fe42
+    - dfc1f46ed6a0f67b
+    - e42ba6c7b2a9377c
+  zh:
+    - 4e747b8e2bcae319
+    - 5255c15eacad721c
+    - 56dd7827c0ffc4df
+    - 5d61de323c0f7dd8
+    - 6e2aaea3cfa38409
+    - 6ed409caac397de7
+    - 72dae3b4e60235ff
+    - fbb5e2a965e31f41
 /c3-update-report/rollback:
-  en: b69a67d07a2bd5b0
-  zh: 22fd887a234ba356
+  en:
+    - 0dfa21d890af7c21
+    - 351a763d5240989d
+    - 48a0dda1bd9ac5b0
+    - 53717921b0f8766d
+    - 5e6c1316edccfa67
+    - 7a6707831604ab24
+    - 8ec2e3bce8ee9f6c
+    - 9775ab889d33807a
+    - f582a469c9fc583b
+  zh:
+    - 1183df6764e45d6d
+    - 1a17f6d6e55177e2
+    - 1f68d271c09395a0
+    - 339f41a8d77f19c0
+    - 3f927c020b00be0d
+    - 42cb5a78e82d5e60
+    - 4390ce73cbd4535e
+    - 9636d53956459b01
+    - bad062a6860e7fe9
+    - e13ecdbbf99e3c94
 /c3-update-report/undo-and-restore:
-  en: c07978dc08ca7e13
-  zh: bed3ed22b4839388
+  en:
+    - 09bb1f78297aa900
+    - 6167dfc853a8049e
+    - 745441d8a5052c12
+    - 8085fa97dea9c744
+    - 8a424a506aaf7b3c
+    - ac00f2eb2cb08afa
+  zh:
+    - 0574fadf250203f6
+    - 882b9585c4431fc6
+    - 9908f4bf5f24c9e4
+    - afab79612df4b8eb
+    - bad48ba5d1b1a88b
+    - cb930dbcfffd435f
+    - d209060c2066de2d
 /c3-update-report/values-and-limits:
-  en: 5010cc2fbe04b39a
-  zh: 3c468a261ce85eff
+  en:
+    - 08cfa5f7cf277e9d
+    - 314c14dc8e769f67
+    - 4e9ed27c21d95223
+    - 4eacd71b9afcfed1
+    - 6b861eda001a5168
+    - 88a0ee72359e209e
+    - c2813fe6de4afe97
+  zh:
+    - 05fcfe615934d191
+    - 645c386f224bc7cc
+    - 781d92b233d4c7bb
+    - 8ac68ee4ceba6378
+    - bd9b63a7bcb69ebc
+    - f48d5e51985f3dc6
+    - faf1732db9108788
+    - fe1895758a65ba75
 /c3-update-report/consumers:
-  en: 0495b2e932a7ae6d
-  zh: df36bcc97cc9b52c
+  en:
+    - 15dd40b663ee6f99
+    - 5b57e02ed46a49d1
+    - 8ca0932bc307f292
+    - bbef96a20b3f3b02
+    - bc528acc60fb417d
+  zh:
+    - 00fdb78be188749b
+    - 21a4ca22fd7dd7c6
+    - 346c0e6ee066ddf3
+    - 3ad7ea0e3cb31a67
+    - 619bc5c0231dbc75
+    - b40e17078f8a415c
 /c3-update-report/compatibility:
-  en: 4838a4287585d19c
-  zh: edb1e6ecfc1140ae
+  en:
+    - 17d43daa8a6fbffd
+    - 4e8179e57482e4df
+  zh:
+    - 636cfadc338da035
+    - 6a6279c8f9228f33
+    - a620015e6a766e99
 /c3-update-report/security:
-  en: 52543dba9bf0d349
-  zh: bd232096a834cc62
+  en:
+    - 52543dba9bf0d349
+  zh:
+    - 59894ae3f1df53de
+    - e612a6c5b83e9afc
 /c3-update-report/security/requirements:
-  en: 20b11776b3a97212
-  zh: 32c016c156fe0997
+  en:
+    - 03e41d90ecf8fb80
+    - 04d41a261731aca5
+    - 2b0c19102a0fe244
+    - 2de7c69ddc3c3495
+    - 361b4ad64286c7a4
+    - 431645ff02e39cba
+    - 7610eedf8cc24c5c
+    - 850c949fde0bd0b5
+    - c78d6b085e3c1301
+    - f7c57911832a0d04
+  zh:
+    - 097fb0ac45fd1003
+    - 0efe82bbd7fabd49
+    - 4aff6fcd349b284b
+    - 4eda23a122460cf7
+    - 51f9872e5e54b057
+    - 54d9ee92b55c9013
+    - 77cf260f6a077653
+    - b60d0a992293e497
+    - b9602fe8bcb108e4
+    - c92ae60fdf9f4a3f
+    - d7df4606e7346d0b
 /c3-update-report/security/denial-tests:
-  en: 3430a691c643b1ed
-  zh: c1408e2713ec972b
+  en:
+    - 034998b520cb1b11
+    - 05464a7205a81efe
+    - 0718b7c0d90ee834
+    - 08c69b44587bd971
+    - 0ac71b17ebd1226b
+    - 0b825bbea3a0d3e6
+    - 0daeac299e08fa8f
+    - 1b8026dbbf0a8f7a
+    - 1f2941dea47be3aa
+    - 22f78348cf86de4d
+    - 2a8efae84b02923d
+    - 2d6e11fef494837e
+    - 309e960a884ec424
+    - 3ab87aae38cd388d
+    - 4bb7b1d878c5c75d
+    - 4c12bd2629592616
+    - 50456c7963f61b43
+    - 58ca8e72ac22aeea
+    - 5c2a127bcb7e1ab6
+    - 5e50ac448f7d5c0e
+    - 5eee36d108bb2c22
+    - 62ac18872b8bcef4
+    - 697a7bea079f91de
+    - 8db2cc067b2cc708
+    - 932460ee1162460c
+    - 937110ce590a61c4
+    - 9548acaf5995d5cc
+    - 96ac0457497c2141
+    - 9e5a85e9a96ce286
+    - a02a532aaddd1484
+    - a549e69db266ffd6
+    - ad3f3bcaaa3155ed
+    - ad4dd8ef919b4312
+    - adb7b76d67381bcb
+    - c53adf45a10d9cb4
+    - cb735385e69e9e13
+    - cbfd6ce8651f1584
+    - ce557481411f38b2
+    - d92c3428c89e7e5c
+    - dd5a48cce9b341a8
+    - df77b85a582fb060
+    - e0f6b286967f2042
+    - eb61fe0f16c98c9b
+    - fb5cf5b800b7b158
+    - fefd6a17c904553e
+  zh:
+    - 126597700c52b112
+    - 1b6fb027d2818416
+    - 1ff25d1e0b43d031
+    - 263d472fc8160b45
+    - 28e3e9834f6c6730
+    - 2b08481add1131a6
+    - 2db735c45c45af6a
+    - 3c0fce62dd5d4ab9
+    - 40452293f56bf367
+    - 407b9f17f4331039
+    - 44d500d564d71849
+    - 48f5c7a8ab682bfb
+    - 4b6673b98c81cb33
+    - 57f1279d188be507
+    - 64860df5c7b93cf5
+    - 68633cad519d939a
+    - 717802d8742dea0f
+    - 75485c3cc3be139c
+    - 76736d7f12d881fe
+    - 76764386de1b47ca
+    - 76df7f1f3ed67cb7
+    - 8679b335a46098fe
+    - 86d894363c494b26
+    - 8f46199ca17aa091
+    - 9733395e5a6a9c6f
+    - 9f15425b7f9b4baa
+    - a198737028ced86b
+    - a8c55b2ccf332b8e
+    - c1bc8f982be5629d
+    - c60045ffdbb2899e
+    - c7ea51f83ca10ed6
+    - ccbe15a9fddee98c
+    - d5f00e8fbf6de538
+    - d611c2dd501ea478
+    - e1bbfb63c8a3b559
+    - e616a1d1d57c31fb
+    - e7b9e14c5f872ba9
+    - eee5b084f95c67cb
+    - ef4d4079c5a539de
+    - f7f1a3edb175dfbd
+    - fa970819c3ec99b2
+    - fc72a00415c5345a
+    - fcd46423030ff2ae
+    - fd368be95ba8907c
+    - fe92cebbae63a476
