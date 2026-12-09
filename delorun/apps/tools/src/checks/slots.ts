@@ -125,6 +125,49 @@ export function grantFromEnv(text: string | undefined): SlotGrant | undefined {
   return { slots: Number(match[1]), memoryBytes: Number(match[2]), waitedMs: Number(match[3]), ...match[4] === undefined ? {} : { holder: Number(match[4]) } }
 }
 
+/** The variable through which `with-slots.ts` names itself beside the grant it hands down: `<pid>[:<start>]`. */
+export const GRANT_WRAPPER_ENV = 'DELORUN_CHECKS_GRANT_WRAPPER'
+
+/** The `with-slots.ts` process that holds a handed-down grant. */
+export interface GrantWrapper {
+  readonly pid: number
+  /** Its start time from `/proc/<pid>/stat` (`processStart`), absent where the system has no `/proc`. */
+  readonly start?: string
+}
+
+/**
+ * A wrapper as {@link GRANT_WRAPPER_ENV} carries it.
+ * @param wrapper - the wrapper.
+ * @returns `<pid>`, and `:<start>` when its start time is known.
+ */
+export function wrapperToEnv(wrapper: GrantWrapper): string {
+  return `${String(wrapper.pid)}${wrapper.start === undefined ? '' : `:${wrapper.start}`}`
+}
+
+/**
+ * The wrapper named beside a handed-down grant, if any.
+ * @param text - the variable's value.
+ * @returns the wrapper, or undefined when the variable is unset.
+ * @throws Error when the value is not a wrapper, since a run must not guess whether its grant is still held.
+ */
+export function wrapperFromEnv(text: string | undefined): GrantWrapper | undefined {
+  if (text === undefined) return undefined
+  const match = /^(\d+)(?::(\d+))?$/.exec(text)
+  if (match === null || Number(match[1]) < 1) throw new Error(`${GRANT_WRAPPER_ENV} must be <pid>[:<start>], got ${text}`)
+  return { pid: Number(match[1]), ...match[2] === undefined ? {} : { start: match[2] } }
+}
+
+/**
+ * Whether the wrapper that handed a grant down still runs, and so still holds the grant: its process is alive and, where
+ * its start time was recorded, started then, so a reused process id does not count.
+ * @param wrapper - the wrapper.
+ * @param processes - whether a process is alive, and when it started.
+ * @returns true while the wrapper holds the grant.
+ */
+export function wrapperHolds(wrapper: GrantWrapper, processes: { readonly alive: (pid: number) => boolean, readonly startOf: (pid: number) => string | undefined }): boolean {
+  return processes.alive(wrapper.pid) && (wrapper.start === undefined || processes.startOf(wrapper.pid) === wrapper.start)
+}
+
 /**
  * The process whose `held-<pid>.json` records a run's grant, which the run may shrink ({@link shrinkHeld}): the run itself
  * when it took the grant, or the parent that took it and re-executed the run in a memory scope. `systemd-run --scope`
