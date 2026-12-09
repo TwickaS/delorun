@@ -155,6 +155,11 @@ export class CodexSession implements ProgramSession {
     return this.closed
   }
 
+  /** How the process ended: its exit code, or the signal that ended it; undefined while it runs. */
+  get exited(): ProgramExit | undefined {
+    return this.exit
+  }
+
   /**
    * Bind the session to the thread `thread/start` or `thread/resume` opened.
    * @param threadId - the thread id.

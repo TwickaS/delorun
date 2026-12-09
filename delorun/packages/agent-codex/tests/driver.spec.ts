@@ -215,6 +215,28 @@ describe('open', () => {
     expect(s.codex.exited).toBe(true)
   })
 
+  it.for([
+    ['an exit code', { exitCode: 3, signal: null }, { code: 3 }],
+    ['a signal', { exitCode: null, signal: 'SIGKILL' }, { signal: 'SIGKILL' }],
+  ] as const)('reports how the program ended when it ends on its own during the open, by %s (#529)', async ([, outcome, exit]) => {
+    const s = setup()
+    s.codex.answers.delete('thread/start')
+    const opening = s.driver.open(s.request())
+    await s.codex.waitFor(frame => frame.method === 'thread/start')
+    s.codex.end(outcome)
+    expect((await failureOf(opening)).failure).toMatchObject({ category: 'program', exit })
+  })
+
+  it('reports no exit for an open the gate aborted, since Delorun ended that process', async () => {
+    const s = setup()
+    s.codex.answers.delete('thread/start')
+    const controller = new AbortController()
+    const opening = s.driver.open(s.request({ signal: controller.signal }))
+    await s.codex.waitFor(frame => frame.method === 'thread/start')
+    controller.abort(new Error('stopped'))
+    expect((await failureOf(opening)).failure).not.toHaveProperty('exit')
+  })
+
   it('ends the process when the gate aborts the open', async () => {
     const s = setup()
     s.codex.answers.delete('thread/start')

@@ -7,8 +7,8 @@
  * command. The question reaches the person as an approval, the person allows it, and the program receives
  * the decision. Its closing message reports the decision and the names in its environment, which hold no key of the
  * person's, and the lead chat hears the seat's result. A second hand-off, in a folder where the stand-in refuses to start,
- * shows in the studio page as a notice in that seat's chat: Codex failed while starting, never the program's own words
- * (#39).
+ * shows in the studio page as a notice in that seat's chat: Codex failed while starting and how its process ended,
+ * never the program's own words (#39, #529).
  *
  * @module @delorun/shake/scenarios/agent-seat
  */
@@ -25,15 +25,13 @@ import { scenario, text, toolCall, type ScenarioContext } from '../src/scenario.
 /** The text before the report in the stand-in's closing message (`src/standins/codex-app-server.mjs`). */
 const REPORT_MARK = 'codex stand-in report:'
 
-/** The file that makes the stand-in fail to open a thread in its folder, and its words then (`src/standins/codex-app-server.mjs`). */
+/** The file that makes the stand-in fail to open a thread in its folder, its words then and its exit code (`src/standins/codex-app-server.mjs`). */
 const FAIL_TO_START = '.codex-stand-in-fails-to-start'
 const FAILURE_WORDS = 'codex stand-in: refusing to start here'
+const FAILURE_CODE = 3
 
-/**
- * The notice a failed start leaves in the seat's chat. The Codex driver reports a failed open without the process's
- * exit, so the notice does not say how it ended.
- */
-const FAILED_START = 'Codex failed while starting.'
+/** The notice a failed start leaves in the seat's chat. */
+const FAILED_START = `Codex failed while starting; its process exited with code ${String(FAILURE_CODE)}.`
 
 /** The lead model's closing words once the second seat's failure arrives. */
 const LEAD_FAILED = 'Codex could not start.'
