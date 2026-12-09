@@ -4088,6 +4088,18 @@
       "class": "generic-fix",
       "feature": "keyless-openai-routes",
       "reason": "A route declared with the key left blank on an OpenAI-compatible protocol carries the keyless placeholder header from protocol-rules.ts, so pi-ai sends its requests; a service that needs a key answers with its own 401. Offer upstream."
+    },
+    {
+      "path": "apps/plugin-market-generator/src/fetchers.ts",
+      "class": "generic-fix",
+      "feature": "dependency-security-updates",
+      "reason": "Dependency security update (#169, #475): the generator moves to tar 8, past tar 7's high-severity advisories, and `unpack()`, which parses the tarballs it downloads from the registry, moves from tar 7's `Parser` to `entries()` with the same rules: strict parsing, regular files only, nothing under `node_modules`, and a bound on the unpacked size, which counts each body's size from its header before reading it, so a tarball over the bound stops before that body is read."
+    },
+    {
+      "path": "scripts/translation-pairing-record.ts",
+      "class": "delorun-feature",
+      "feature": "fork-gates",
+      "reason": "A consistency record can keep, per section and side, a sorted list of one hash per block (a heading, a paragraph, each list item, each table row) beside upstream's one hash per section (#499). `compute` takes the format, the parser reads both and refuses an unsorted list or a section mixing the two, the renderer writes the record's own format, and the diff compares a side's blocks as a multiset, so a reorder alone passes in the block format. Edits of different blocks of one section then change different record lines and merge as text, GitHub's merge included."
     }
   ],
   "retired": []
