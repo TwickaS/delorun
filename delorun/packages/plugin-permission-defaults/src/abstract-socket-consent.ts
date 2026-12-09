@@ -21,8 +21,12 @@ import type { ApprovalOutcome, ApprovalRequest } from '@deepseek-ai/dsh-user-app
 import type { CommandNetwork } from './command-network.ts'
 import { NO_WORKSPACE, workspaceKey } from './workspace.ts'
 
-/** The tools whose commands the local runners confine on the host's network. */
-export const CONFINED_COMMAND_TOOLS: readonly string[] = ['bash', 'pwsh']
+/**
+ * The tools whose commands the local runners confine on the host's network: the shells, and a workflow's or a PTC
+ * (`run_code`) run's guest process, which the PTC worker confines through the same sandbox provider and policy when the
+ * run starts it (#211). Each asks before the call, so before the wrap that would refuse it.
+ */
+export const CONFINED_COMMAND_TOOLS: readonly string[] = ['bash', 'pwsh', 'workflow', 'run_code']
 
 /** The most socket names the card lists. */
 const NAMES_SHOWN = 3
