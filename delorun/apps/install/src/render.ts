@@ -31,6 +31,39 @@ export interface RendererOptions {
   readonly every?: Every
 }
 
+/**
+ * What an event's text must not carry to the screen: C0 and C1 control characters, which a terminal acts on (an escape
+ * sequence can move the cursor, rewrite the title or hide what follows), and the bidirectional marks, embeddings,
+ * overrides and isolates (U+200E–U+200F, U+202A–U+202E, U+2066–U+2069), which show the text in another order than it was
+ * written. Some event text comes from the network, such as a failed check's detail or an origin's reason.
+ */
+const UNSAFE_TEXT = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu
+
+/** The most characters one text field of an event shows; longer text ends in an ellipsis. */
+export const EVENT_TEXT_MAX = 200
+
+/**
+ * One text field of an event as the renderer shows it: tabs and line breaks as a space, no character from
+ * {@link UNSAFE_TEXT}, and at most {@link EVENT_TEXT_MAX} characters, counted by code point so a cut never splits one.
+ * @param text - the field.
+ * @returns the text to show.
+ */
+export function eventText(text: string): string {
+  const characters = [...text.replace(/[\t\n\r]+/gu, ' ').replace(UNSAFE_TEXT, '')]
+  return characters.length <= EVENT_TEXT_MAX ? characters.join('') : `${characters.slice(0, EVENT_TEXT_MAX - 1).join('')}…`
+}
+
+/**
+ * An event with every text field but its step cleaned by {@link eventText}.
+ * @param event - the event.
+ * @returns the event to show.
+ */
+function shownEvent(event: InstallerProgress): InstallerProgress {
+  const cleaned: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(event)) cleaned[key] = key !== 'step' && typeof value === 'string' ? eventText(value) : value
+  return { ...event, ...cleaned }
+}
+
 /** How often the spinner turns and a stalled download's wait is redrawn. */
 const FRAME_MS = 100
 /** The column the durations of a terminal's checklist end at, at most. */
@@ -129,9 +162,10 @@ export class InstallRenderer {
 
   /**
    * Show one event.
-   * @param event - the install's event.
+   * @param given - the install's event; its text is shown cleaned by {@link eventText}.
    */
-  handle(event: InstallerProgress): void {
+  handle(given: InstallerProgress): void {
+    const event = shownEvent(given)
     switch (event.step) {
       case 'resolving':
         this.begin(`Finding the release on the ${event.channel} channel`)

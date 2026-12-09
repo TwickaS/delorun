@@ -306,8 +306,8 @@ export interface OfflineRun {
 
 const REDACTOR = new Redactor()
 
-/** C0 and C1 control characters other than newline and tab, and the bidirectional overrides and isolates. */
-const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu
+/** C0 and C1 control characters other than newline and tab, and the bidirectional marks, embeddings, overrides and isolates. */
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu
 
 /** A path that names a Unix socket, such as the update channel's `run/<profile>/update.sock`. */
 const SOCKET_PATH = /[^\s'"`<>|]*\.sock(?![\w.-])/gu

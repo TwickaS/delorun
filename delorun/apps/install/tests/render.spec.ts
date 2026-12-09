@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import type { RuntimeVersion } from '@delorun/contract-home-layout'
 import type { SemanticVersion } from '@delorun/contract-release-manifest'
 import type { InstallerProgress } from '../src/progress.ts'
-import { createRenderer, InstallRenderer, type Every } from '../src/render.ts'
+import { createRenderer, EVENT_TEXT_MAX, eventText, InstallRenderer, type Every } from '../src/render.ts'
 
 const VERSION = '0.1.0' as SemanticVersion
 const NAME = 'delorun-0.1.0-linux-x64.tar.gz'
@@ -526,5 +526,49 @@ describe('the renderer for a stream', () => {
     renderer.handle({ step: 'downloading', name: 'x'.repeat(200), bytes: 10 })
     expect(out.join('').split('\n')[0]!.replace(/^\u001B\[\d+F\u001B\[J/u, '').length).toBe(79)
     renderer.close()
+  })
+})
+
+describe('text an event carries from elsewhere', () => {
+  /** An escape sequence that sets the window title, a cursor move, and every bidirectional control the renderer drops. */
+  const HOSTILE = '\u001B]0;owned\u0007\u001B[2Afetch failed\u200E\u200F\u202A\u202B\u202C\u202D\u202E\u2066\u2067\u2068\u2069\u0085 at origin'
+  const BIDI = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/u
+
+  it('install-progress-strips-controls: shows a failed check\'s detail and an origin\'s reason with no control or bidirectional character', () => {
+    for (const terminal of [false, true]) {
+      const h = harness({ terminal })
+      h.renderer.handle({ step: 'resolving', channel: 'stable' })
+      h.renderer.handle({ step: 'resolved', channel: 'stable', version: VERSION })
+      h.renderer.handle({ step: 'signature-checked', version: VERSION, rootVersion: 3 })
+      h.renderer.handle({ step: 'log-checked', version: VERSION, state: 'unchecked', detail: HOSTILE })
+      h.renderer.handle({ step: 'origin-skipped', name: NAME, failed: 'https://a.example', reason: HOSTILE, served: 'https://b.example' })
+      h.renderer.finish()
+      const text = h.text()
+      expect(text).not.toContain('\u0007')
+      expect(text).not.toMatch(BIDI)
+      expect(text).not.toContain('\u0085')
+      // A log carries no escape at all; a terminal only the renderer's own.
+      if (!terminal) expect(text).not.toMatch(/\u001B/u)
+      else expect(text.replaceAll(/\u001B\[\d*F\u001B\[J|\u001B\[[0-9;]*m/gu, '')).not.toMatch(/\u001B/u)
+      // What is left is inert text: the sequences lost the escape that made them act.
+      expect(text).toContain('Release log not checked (]0;owned[2Afetch failed at origin)')
+    }
+  })
+
+  it('clips a long text to a fixed length, never splitting a character, and turns line breaks into spaces', () => {
+    expect(eventText('a\nb\r\n\tc')).toBe('a b c')
+    const long = '😀'.repeat(EVENT_TEXT_MAX + 50)
+    const shown = eventText(long)
+    expect([...shown]).toHaveLength(EVENT_TEXT_MAX)
+    expect(shown.endsWith('…')).toBe(true)
+    expect(shown).not.toMatch(/[\uD800-\uDFFF](?![\uDC00-\uDFFF])(?<![\uD800-\uDBFF][\uDC00-\uDFFF])/u)
+    expect(eventText('x'.repeat(EVENT_TEXT_MAX))).toBe('x'.repeat(EVENT_TEXT_MAX))
+    const h = harness({ terminal: false })
+    h.renderer.handle({ step: 'resolving', channel: 'stable' })
+    h.renderer.handle({ step: 'resolved', channel: 'stable', version: VERSION })
+    h.renderer.handle({ step: 'signature-checked', version: VERSION, rootVersion: 3 })
+    h.renderer.handle({ step: 'log-checked', version: VERSION, state: 'unchecked', detail: 'y'.repeat(5000) })
+    const line = h.text().split('\n').find(each => each.startsWith('! Release log not checked'))!
+    expect(line.length).toBeLessThan(EVENT_TEXT_MAX + 60)
   })
 })
