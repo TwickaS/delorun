@@ -299,10 +299,23 @@ export function platformOnlyPackages(lock: z.infer<typeof lockfile>): Set<string
   return new Set(Object.keys(packages).filter(key => !reached.has(key)))
 }
 
+/** A package that another package ships inside its own `node_modules`, which no lockfile entry names. */
+interface BundledPackage {
+  /** Its declared licence. */
+  readonly licence: string
+  /** The `name@version` of each installed package that ships it. */
+  readonly hosts: Set<string>
+}
+
 /** What pnpm's virtual store holds: each installed package's licence, and what the store makes ambiguous. */
 interface StoreContents {
   /** The declared licence of each installed package, keyed by `name@version`. */
   readonly licences: Map<string, string>
+  /**
+   * The packages installed packages bundle (`bundledDependencies`), keyed by `name@version`: pnpm unpacks them inside
+   * their host's own directory, under its `node_modules`, and the lockfile has no entry for them (#207).
+   */
+  readonly bundled: Map<string, BundledPackage>
   /** One line per `name@version` installed twice with different licences, and per store entry, link or package directory the store leaves unread. */
   readonly problems: string[]
 }
@@ -310,22 +323,43 @@ interface StoreContents {
 /** The folder pnpm keeps inside its virtual store for hoisted links; it is not a store entry. */
 const HOISTED_LINKS = 'node_modules'
 
-/** The folder of executable links pnpm writes beside packages; it holds no package. */
-const BIN_LINKS = '.bin'
-
 /**
  * Read every package manifest in pnpm's virtual store. Each store entry is a directory holding its own package as a
  * directory and its dependencies as links to other entries, so links are not read; the hoisting folder holds links
  * only, and any directory in it is read as a package too. Anything that would leave an installed package unread is a
  * problem instead: a store entry or scope folder that is a link, an entry with no package directory of its own, and a
  * package directory without a manifest. A link in place of an entry's own package beside another real package
- * directory looks like a dependency link, so only an entry with no real package directory at all shows it.
+ * directory looks like a dependency link, so only an entry with no real package directory at all shows it. Each
+ * package's own `node_modules` is read too, at any depth: a real package directory there is one the package bundles.
  * @param store - the virtual store directory.
- * @returns the licences and the problems.
+ * @returns the licences, the bundled packages and the problems.
  */
 function readStore(store: string): StoreContents {
   const licences = new Map<string, string>()
+  const bundled = new Map<string, BundledPackage>()
   const problems: string[] = []
+  const readBundled = (dir: string, host: string): void => {
+    for (const nested of packageDirectories(join(dir, 'node_modules'))) {
+      const path = join(nested, 'package.json')
+      if (!existsSync(path)) {
+        problems.push(`${nested}: a directory inside ${host}'s own node_modules without a package.json, so a package it may bundle cannot be judged`)
+        continue
+      }
+      const manifest = installedManifest.safeParse(JSON.parse(readFileSync(path, 'utf8')))
+      if (!manifest.success) {
+        problems.push(`${path}: a manifest ${host} bundles without a name and version, so its licence cannot be judged`)
+        continue
+      }
+      const id = `${manifest.data.name}@${manifest.data.version}`
+      const licence = declaredLicence(manifest.data)
+      const earlier = bundled.get(id)
+      if (earlier !== undefined && earlier.licence !== licence) problems.push(`${id}: bundled twice, declaring ${earlier.licence} and ${licence}`)
+      const entry = earlier ?? { licence, hosts: new Set<string>() }
+      entry.hosts.add(host)
+      bundled.set(id, entry)
+      readBundled(nested, host)
+    }
+  }
   const read = (dir: string): void => {
     const path = join(dir, 'package.json')
     if (!existsSync(path)) {
@@ -342,13 +376,15 @@ function readStore(store: string): StoreContents {
     const earlier = licences.get(id)
     if (earlier !== undefined && earlier !== licence) problems.push(`${id}: installed twice, declaring ${earlier} and ${licence}`)
     licences.set(id, earlier ?? licence)
+    readBundled(dir, id)
   }
   const realDirectories = (dir: string): string[] =>
     readdirSync(dir).map(name => join(dir, name)).filter(path => lstatSync(path).isDirectory())
-  // The package directories in a node_modules folder; pnpm always writes a scope folder as a directory.
-  const packageDirectories = (modules: string): string[] => {
+  // The package directories in a node_modules folder; pnpm always writes a scope folder as a directory. A dot folder,
+  // such as `.bin` or a tool's `.cache`, holds no package.
+  function packageDirectories(modules: string): string[] {
     if (!existsSync(modules)) return []
-    return readdirSync(modules).filter(name => name !== BIN_LINKS).flatMap((name) => {
+    return readdirSync(modules).filter(name => !name.startsWith('.')).flatMap((name) => {
       const path = join(modules, name)
       const kind = lstatSync(path)
       if (!name.startsWith('@')) return kind.isDirectory() ? [path] : []
@@ -372,7 +408,7 @@ function readStore(store: string): StoreContents {
     if (own.length === 0) problems.push(`${entry}: a store entry with no package directory of its own, only links, so its package is not judged`)
     own.forEach(read)
   }
-  return { licences, problems }
+  return { licences, bundled, problems }
 }
 
 /**
@@ -406,6 +442,8 @@ interface RootState {
   readonly skipped: ReadonlySet<string>
   /** The declared licence of each installed package, by `name@version`; a package pnpm left behind is not one. */
   readonly installed: ReadonlyMap<string, string>
+  /** The packages the installed packages bundle, with the hosts among them that ship each. */
+  readonly bundled: ReadonlyMap<string, BundledPackage>
   /** How many packages pnpm left in its store that its record of the install no longer lists. */
   readonly leftBehind: number
   /** The store's record of the install (`lock.yaml` in the virtual store), relative to the repository root, when it is missing or unreadable. */
@@ -466,13 +504,18 @@ function readRootState(root: string, dir: string): RootState | string {
   // `pnpm prune` removes it; its record of the install lists only what the install reaches, so the rest is skipped.
   const recordPath = join(storeDir, CURRENT_LOCKFILE)
   const record = existsSync(join(root, recordPath)) ? lockfile.safeParse(yaml.load(readFileSync(join(root, recordPath), 'utf8'))) : undefined
-  if (record?.success !== true) return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, leftBehind: 0, missingRecord: recordPath, problems: [...problems, ...store.problems] }
+  if (record?.success !== true) return { dir, lockfile: lockPath, locked, skipped, installed: store.licences, bundled: store.bundled, leftBehind: 0, missingRecord: recordPath, problems: [...problems, ...store.problems] }
   const reached = new Set(Object.entries(record.data.packages ?? {}).map(([key, entry]) => {
     const { name, version } = lockfilePackage(key, entry?.version)
     return `${name}@${version}`
   }))
   const installed = new Map([...store.licences].filter(([id]) => reached.has(id) || locked.has(id)))
-  return { dir, lockfile: lockPath, locked, skipped, installed, leftBehind: store.licences.size - installed.size, problems: [...problems, ...store.problems] }
+  // A package bundled only by packages the install left behind is left behind with them.
+  const bundled = new Map([...store.bundled].flatMap(([id, entry]) => {
+    const hosts = new Set([...entry.hosts].filter(host => installed.has(host)))
+    return hosts.size === 0 ? [] : [[id, { licence: entry.licence, hosts }] as const]
+  }))
+  return { dir, lockfile: lockPath, locked, skipped, installed, bundled, leftBehind: store.licences.size - installed.size, problems: [...problems, ...store.problems] }
 }
 
 /**
@@ -544,6 +587,24 @@ export function dependencyLicenceErrors(root: string, dirs: readonly string[] = 
   }
   const installedAnywhere = (id: string): string | undefined => state.roots.map(each => each.installed.get(id)).find(licence => licence !== undefined)
   const lockedAnywhere = new Set<string>()
+  const bundledAnywhere = new Set<string>()
+  /**
+   * Judge one package's licence against the allowed list and its exception. An exception names a package by name and
+   * version wherever it is installed, so one exception covers it both in a lockfile and bundled inside another package.
+   * @param id - the package's `name@version`.
+   * @param licence - its declared licence.
+   * @param where - how a bundled package is reached, or nothing for one a lockfile names.
+   */
+  const judge = (id: string, licence: string, where: string): void => {
+    const excepted = exceptions.get(id)
+    if (licenceAllowed(licence, allowed)) {
+      if (excepted !== undefined) errors.add(`${id}: declares ${licence}, which is allowed, so its exception in ${ALLOWLIST_PATH} is not needed`)
+    } else if (excepted === undefined) {
+      errors.add(`${id}${where}: declares ${licence}, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`)
+    } else if (excepted.licence !== licence) {
+      errors.add(`${id}${where}: declares ${licence}, but its exception in ${ALLOWLIST_PATH} records ${excepted.licence}; review the new terms`)
+    }
+  }
   for (const each of state.roots) {
     for (const problem of each.problems) errors.add(problem)
     const modules = `${each.dir === '.' ? '' : `${each.dir}/`}node_modules`
@@ -577,19 +638,17 @@ export function dependencyLicenceErrors(root: string, dirs: readonly string[] = 
         errors.add(`${id}: in ${each.lockfile} but not installed; run ${installCommand(each.dir)}`)
         continue
       }
-      const excepted = exceptions.get(id)
-      if (licenceAllowed(licence, allowed)) {
-        if (excepted !== undefined) errors.add(`${id}: declares ${licence}, which is allowed, so its exception in ${ALLOWLIST_PATH} is not needed`)
-      } else if (excepted === undefined) {
-        errors.add(`${id}: declares ${licence}, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`)
-      } else if (excepted.licence !== licence) {
-        errors.add(`${id}: declares ${licence}, but its exception in ${ALLOWLIST_PATH} records ${excepted.licence}; review the new terms`)
-      }
+      judge(id, licence, '')
+    }
+    for (const [id, { licence, hosts }] of each.bundled) {
+      bundledAnywhere.add(id)
+      judge(id, licence, ` (bundled inside ${[...hosts].sort().join(', ')}, which ${hosts.size === 1 ? 'ships' : 'ship'} it in ${hosts.size === 1 ? 'its' : 'their'} own node_modules)`)
     }
   }
   const lockfiles = state.roots.map(each => each.lockfile).join(', ')
   for (const id of exceptions.keys()) {
-    if (!lockedAnywhere.has(id)) errors.add(`${ALLOWLIST_PATH}: the exception for ${id} names no package in ${lockfiles}; remove it`)
+    // An exception a bundled package needs is not stale, though no lockfile names it.
+    if (!lockedAnywhere.has(id) && !bundledAnywhere.has(id)) errors.add(`${ALLOWLIST_PATH}: the exception for ${id} names no package in ${lockfiles}; remove it`)
   }
   for (const id of Object.keys(policy.platforms)) {
     if (!lockedAnywhere.has(id)) errors.add(`${ALLOWLIST_PATH}: the record for ${id} under platforms names no package in ${lockfiles}; run the gate with --record`)
