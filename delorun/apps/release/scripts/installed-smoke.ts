@@ -32,7 +32,6 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
-import { z } from 'zod'
 import type { Server } from 'node:http'
 import { RUNTIME_PLATFORMS, type RuntimePlatform } from '@delorun/contract-release-manifest'
 import { checkHolder, readHomeLock, SYSTEM_PROCESS_TABLE, type ProcessTable } from '@delorun/home'
@@ -45,8 +44,8 @@ import { chosenPreviousRelease, previousRelease } from '../src/installed-smoke/p
 import { PREVIOUS_RELEASE_ANSWERS_SCHEMA_VERSION, SMOKE_ANSWERS_SCHEMA_VERSION, smokeAnswers } from '../src/installed-smoke/answers.ts'
 import { writeSnapshot } from '../src/installed-smoke/snapshot.ts'
 import { signIn, type StudioClient } from '../src/installed-smoke/studio.ts'
-import type { QueueItem} from '../src/installed-smoke/wire.ts';
-import { BundleView, ChatList, PacksResult, PacksSnapshot, PluginView, readAnswer } from '../src/installed-smoke/wire.ts'
+import { installsState, loadProblems } from '../src/installed-smoke/packs.ts'
+import { BundleList, ChatList, PacksResult, PacksSnapshot, PluginList, readAnswer, type QueueItem } from '../src/installed-smoke/wire.ts'
 
 /** The ports the smoke uses by default: the team's scratch range, away from every Host a person runs. */
 const DEFAULT_PORTS = { channel: 18981, studio: 18982 } as const
@@ -171,51 +170,6 @@ interface Finished {
 
 /** How long the load check asks again while the Host's reload after the installs settles. */
 const LOAD_SETTLE_MS = 90_000
-
-/** Install list states of an item that is still working; the Host drops a finished item from the list at its reload. */
-const WORKING_STATES = new Set(['queued', 'downloading', 'verifying', 'installing', 'needs-reload'])
-
-/**
- * Whether the installs of the packs have ended, from the install list: none of them is still working.
- * @param packs - the pack names.
- * @param queue - the list's items.
- * @returns `working` with the items still working, or `ended` with the items that failed or were cancelled.
- */
-export function installsState(packs: readonly string[], queue: readonly QueueItem[]): { readonly kind: 'working' | 'ended', readonly items: readonly QueueItem[] } {
-  const ours = queue.filter(item => packs.includes(item.key))
-  const working = ours.filter(item => WORKING_STATES.has(item.state))
-  if (working.length > 0) return { kind: 'working', items: working }
-  return { kind: 'ended', items: ours.filter(item => item.state !== 'ready') }
-}
-
-/**
- * The problems of the packs' bundles and loader entries after the installs: each pack must be an installed, enabled
- * bundle without an error, every row its patch inserts must have a live loader entry, and every enabled entry among
- * them must be active with no diagnostic.
- * @param packs - the pack names.
- * @param bundles - `pluginManager/listBundles`'s answer.
- * @param plugins - `pluginManager/listPlugins`'s answer.
- * @returns one line per problem; empty when every pack is loaded.
- */
-export function loadProblems(packs: readonly string[], bundles: readonly BundleView[], plugins: readonly PluginView[]): string[] {
-  const problems: string[] = []
-  for (const name of packs) {
-    const bundle = bundles.find(candidate => candidate.name === name)
-    if (bundle === undefined) {
-      problems.push(`${name}: the plugin manager lists no such bundle`)
-      continue
-    }
-    if (!bundle.installed || !bundle.enabled) problems.push(`${name}: installed ${String(bundle.installed)}, enabled ${String(bundle.enabled)}`)
-    if (bundle.error !== undefined) problems.push(`${name}: ${JSON.stringify(bundle.error)}`)
-    if (bundle.rows.length === 0) problems.push(`${name}: its patch inserts no rows`)
-    for (const row of bundle.rows) {
-      const entry = row.entryId === undefined ? undefined : plugins.find(plugin => plugin.entryId === row.entryId)
-      if (entry === undefined) problems.push(`${name}: row ${row.rowId} (${row.moduleName}) has no live loader entry`)
-      else if (entry.enabled && (entry.fiberPhase !== 'active' || entry.diagnostic !== undefined)) problems.push(`${name}: row ${row.rowId} (${row.moduleName}) is ${String(entry.fiberPhase)}${entry.diagnostic === undefined ? '' : `: ${entry.diagnostic}`}`)
-    }
-  }
-  return problems
-}
 
 /**
  * Format a duration.
@@ -356,8 +310,8 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
     for (;;) {
       let problems: string[]
       try {
-        const bundles = readAnswer(z.array(BundleView), await client.rpc('pluginManager/listBundles', {}), 'pluginManager/listBundles')
-        problems = loadProblems(packs, bundles, readAnswer(z.array(PluginView), await client.rpc('pluginManager/listPlugins', {}), 'pluginManager/listPlugins'))
+        const bundles = readAnswer(BundleList, await client.rpc('pluginManager/listBundles', {}), 'pluginManager/listBundles')
+        problems = loadProblems(packs, bundles, readAnswer(PluginList, await client.rpc('pluginManager/listPlugins', {}), 'pluginManager/listPlugins'))
       } catch (error) {
         problems = [`the plugin manager did not answer: ${error instanceof Error ? error.message : String(error)}`]
       }

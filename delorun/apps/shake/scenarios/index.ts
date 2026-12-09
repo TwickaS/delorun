@@ -14,6 +14,7 @@ import firstChat from './first-chat.ts'
 import installTrust from './install-trust.ts'
 import localModel from './local-model.ts'
 import moveToAnotherComputer from './move-to-another-computer.ts'
+import packs from './packs.ts'
 import pluginsSurvive from './plugins-survive.ts'
 import restartKeepsChats from './restart-keeps-chats.ts'
 import studioRestartContinuesTurn from './studio-restart-continues-turn.ts'
@@ -33,6 +34,7 @@ export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   devicePairs,
   installTrust,
   pluginsSurvive,
+  packs,
   moveToAnotherComputer,
   chatsMove,
   updateRollsBack,

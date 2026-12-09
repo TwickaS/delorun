@@ -68,6 +68,12 @@ export const PluginView = z.looseObject({
 /** One loader entry of `pluginManager/listPlugins`. */
 export type PluginView = z.infer<typeof PluginView>
 
+/** The answer of `pluginManager/listBundles`. */
+export const BundleList = z.array(BundleView)
+
+/** The answer of `pluginManager/listPlugins`. */
+export const PluginList = z.array(PluginView)
+
 /**
  * Read an answer against a schema.
  * @param schema - the schema.
