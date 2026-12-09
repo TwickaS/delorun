@@ -35,6 +35,14 @@ describe('pathWithRunningDelorun', () => {
     expect(pathWithRunningDelorun(undefined, '/r/bin', 'darwin', always)).toBe('/r/bin')
   })
 
+  it('drops the command folder of the release an update left, which the successor inherits (#490)', () => {
+    const left = '/h/.delorun/runtimes/0.5.0/app/node_modules/@delorun/cli/bin'
+    const running = '/h/.delorun/runtimes/0.5.1/app/node_modules/@delorun/cli/bin'
+    expect(pathWithRunningDelorun([left, '/usr/bin', `${left}/`].join(delimiter), running, 'linux', always)).toBe([running, '/usr/bin'].join(delimiter))
+    // A folder of a person's own that only looks alike stays.
+    expect(pathWithRunningDelorun(['/home/me/cli/bin', '/usr/bin'].join(delimiter), running, 'linux', always)).toBe([running, '/home/me/cli/bin', '/usr/bin'].join(delimiter))
+  })
+
   it('leaves PATH alone on Windows and when the command cannot run', () => {
     expect(pathWithRunningDelorun('C:\\x', 'C:\\r\\bin', 'win32', always)).toBe('C:\\x')
     expect(pathWithRunningDelorun('/usr/bin', '/r/bin', 'linux', () => false)).toBe('/usr/bin')

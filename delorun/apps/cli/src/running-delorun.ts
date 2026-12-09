@@ -27,7 +27,19 @@ export function runningDelorunCommand(directory: string = RUNNING_DELORUN_DIRECT
 }
 
 /**
- * A `PATH` whose first folder holds this Delorun's `delorun`, with any other occurrence of that folder removed.
+ * Whether a `PATH` folder is an installed Delorun's own command folder, `…/node_modules/@delorun/cli/bin`, which only a
+ * Delorun start puts on `PATH`: another release's, which an update's successor inherits from the home process of the
+ * release it left (#490), is never the Delorun that runs the chat.
+ * @param entry - the folder.
+ * @returns true for such a folder, with `/` or `\\` between its names.
+ */
+function isReleaseCommandFolder(entry: string): boolean {
+  return /[/\\]node_modules[/\\]@delorun[/\\]cli[/\\]bin[/\\]?$/u.test(entry)
+}
+
+/**
+ * A `PATH` whose first folder holds this Delorun's `delorun`, with any other occurrence of that folder, and any other
+ * installed release's command folder ({@link isReleaseCommandFolder}), removed.
  * @param path - the `PATH` the process has.
  * @param directory - the folder of the command; {@link RUNNING_DELORUN_DIRECTORY} by default.
  * @param platform - the operating system; this process's by default.
@@ -36,7 +48,7 @@ export function runningDelorunCommand(directory: string = RUNNING_DELORUN_DIRECT
  */
 export function pathWithRunningDelorun(path: string | undefined, directory: string = RUNNING_DELORUN_DIRECTORY, platform: NodeJS.Platform = process.platform, executable: (file: string) => boolean = canExecute): string | undefined {
   if (runningDelorunCommand(directory, platform, executable) === undefined) return path
-  const rest = (path ?? '').split(delimiter).filter(entry => entry !== '' && entry !== directory)
+  const rest = (path ?? '').split(delimiter).filter(entry => entry !== '' && entry !== directory && !isReleaseCommandFolder(entry))
   return [directory, ...rest].join(delimiter)
 }
 

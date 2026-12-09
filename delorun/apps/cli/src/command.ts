@@ -22,7 +22,10 @@ export interface CommandOutput {
 
 /** What a command runs with. */
 export interface CommandContext extends CommandOutput {
-  /** The environment `delorun` inherited, before it set the launch variables. */
+  /**
+   * The environment `delorun` inherited, before it set the launch variables, except `DELORUN_VERSION`, which names this
+   * Delorun's own version whatever the process that started it had.
+   */
   readonly env: Readonly<Record<string, string | undefined>>
 }
 
