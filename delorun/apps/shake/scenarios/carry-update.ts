@@ -5,14 +5,15 @@
  * file as it was, carries all three: the palette, the plugin's row and the edit, which the new runtime's composed tree
  * runs. The release after it rewrites the comment on the line before the person's, so the edit conflicts: `delorun update --yes`
  * names the conflict, says the new release's file would run with the person's kept beside it, and does not go ahead,
- * since only the person confirms that at a terminal (#385 builds the confirmation).
+ * since only the person confirms that. At a terminal the person confirms it: the release runs its own file, the
+ * person's stays beside it as `<file>.mine` in the new runtime's writable copy, and the palette and plugin still run.
  *
  * @module @delorun/shake/scenarios/carry-update
  */
 import assert from 'node:assert/strict'
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CARRY_FILE, PERSON_LINE, rewriteComment } from '../src/fixtures/closure.ts'
+import { CARRY_FILE, NEIGHBOUR_LINE, PERSON_LINE, rewriteComment } from '../src/fixtures/closure.ts'
 import { PROFILE } from '../src/fixtures/home.ts'
 import { packFixture } from '../src/fixtures/packages.ts'
 import type { Finished } from '../src/harness/processes.ts'
@@ -74,11 +75,11 @@ function runs(rows: readonly PluginRow[], id: string): boolean {
 
 export default scenario({
   id: 'carry-update',
-  title: 'An update carries a setting, a plugin of the person\'s own and an edit of Delorun itself, and names an edit that conflicts',
+  title: 'An update carries a setting, a plugin of the person\'s own and an edit of Delorun itself, and keeps a conflicting edit beside the new file',
   sets: ['nightly'],
-  prompts: 0,
+  prompts: 1,
   model: [],
-  async run({ home, delorun, terminal, restart, whileHostRestarts, studio, trust, step, pending }) {
+  async run({ home, delorun, terminal, person, restart, whileHostRestarts, studio, trust, step }) {
     const harness = join(home.root.delorunHome, 'changes', 'harness')
     const runtimes = (): string[] => existsSync(harness) ? readdirSync(harness, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name) : []
     // What the composed trees of a runtime hold for the file: each tree is named by the digest of what it composes.
@@ -136,8 +137,22 @@ export default scenario({
     assert.notEqual(conflicting.code, 0, `the update with a conflicting edit went ahead without the person:\n${said}`)
     assert.match(said, new RegExp(`conflicts with Delorun ${literal(neighbour)}'s file`, 'u'))
     assert.match(said, new RegExp(`${CARRY_FILE.replaceAll('.', '\\.')}\\.mine`, 'u'))
-    pending('carry-conflict-confirmed')
     assert.equal(await running(delorun), updated)
     await kept(`after the refused update to ${neighbour}`)
+
+    step(`at a terminal the person confirms the update to ${neighbour}: its file runs, and the person's is kept beside it`)
+    person.expect('terminal', new RegExp(`^Apply the update to Delorun ${literal(neighbour)}\\?`, 'u')).allow()
+    const confirmed = await whileHostRestarts(() => terminal(['update'], UPDATE_TIMEOUT_MS))
+    assert.equal(confirmed.code, 0, confirmed.output)
+    assert.match(confirmed.output, new RegExp(`conflicts with Delorun ${literal(neighbour)}'s file`, 'u'))
+    assert.match(confirmed.output, new RegExp(`Delorun ${literal(neighbour)} runs now\\.`, 'u'))
+    assert.equal(await running(delorun), neighbour)
+    await kept(`after the confirmed update to ${neighbour}`)
+    const mine = join(harness, neighbour, 'copy', `${CARRY_FILE}.mine`)
+    assert.ok(existsSync(mine), `the person's file is not kept beside ${neighbour}'s as ${CARRY_FILE}.mine`)
+    assert.ok(holdsEdit(readFileSync(mine, 'utf8')), `${CARRY_FILE}.mine does not hold the person's edit`)
+    assert.ok(!composed(neighbour).some(holdsEdit), `a composed tree of ${neighbour} runs the person's conflicting edit`)
+    const theirs = `# Delorun ${neighbour} rewrote this comment.`
+    assert.ok(composed(neighbour).every(text => text.split('\n')[NEIGHBOUR_LINE] === theirs), `a composed tree of ${neighbour} does not run its release's file`)
   },
 })
