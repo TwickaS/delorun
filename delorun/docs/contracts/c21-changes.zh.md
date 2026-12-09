@@ -290,6 +290,7 @@ Delorun 的组合中有两种行为，决定智能体可以对 harness 所运行
 | 失败的运行放回 `package.json` 和 `pnpm-lock.yaml`；已下载的文件保留 | 任何失败或被拒绝的操作之后，同样的文件被放回 |
 | `runProfilePnpm` 在 pnpm 运行之前或之后拒绝与此 Delorun 或 DSH 不兼容的版本 | 同一个函数，并且失败写明该版本；对于文件夹规格（其链接尚未持有任何内容），文件夹的 `package.json` 在 pnpm 运行之前用上游的 `evaluatePluginCompatibility` 和 profile 的豁免检查 |
 | 更改多于一个依赖的安装（`ambiguous-install`），或没有 `dsh.bundle.patch` 的包（`not-bundle`），被拒绝 | 相同的拒绝，之后文件被放回；文件夹规格的包必须声明 `dsh.bundle.patch` |
+| 激活新的 bundle 时，拒绝其 `dsh.bundle.platforms` 不包括此 Host 的 bundle（`assertBundlePlatform`） | 同一个函数，对注册表规格按上游的方式运行；对于文件夹规格（上游不激活其 bundle），文件夹的 `package.json` 在 pnpm 运行之前用它检查，请求被拒绝并写明这些平台 |
 | 当 profile 挂载可选的 `pluginAudit` 服务时，它审计该 bundle | 不咨询：没有任何 Delorun 组合挂载它（[C13](c13-catalogue-revocation.zh.md)） |
 | 按方案顺序询问的注册表（`registryPlan`）、GitHub 连接检查和 Git 传输选择 | 只有 pnpm 自己配置的注册表和传输；这些步骤决定从哪里获取包，而不是它是否运行 |
 

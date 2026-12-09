@@ -69,6 +69,7 @@ function stubbed(ctx: ChangesContext, result: { readonly exitCode?: number, read
     runProfilePnpm,
     bundleManifest: checks.bundleManifest ?? (() => ({ dsh: { bundle: { patch: 'cordis.patch.yml' } } })),
     incompatibility: checks.incompatibility ?? (() => undefined),
+    platformRefusal: () => undefined,
   }
   return { load: async () => upstream, runProfilePnpm }
 }

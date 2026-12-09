@@ -54,7 +54,7 @@ function packageAt(dir: string, manifest: object): string {
  * @param checks - the checks' answers.
  * @returns the upstream loader and the stub.
  */
-function stubbed(ctx: ChangesContext, result: { readonly exitCode?: number, readonly dependencies?: Record<string, string>, readonly incompatible?: { name: string, version: string }[] } = {}, checks: Partial<Pick<UpstreamOperation, 'bundleManifest' | 'incompatibility'>> = {}) {
+function stubbed(ctx: ChangesContext, result: { readonly exitCode?: number, readonly dependencies?: Record<string, string>, readonly incompatible?: { name: string, version: string }[] } = {}, checks: Partial<Pick<UpstreamOperation, 'bundleManifest' | 'incompatibility' | 'platformRefusal'>> = {}) {
   const runProfilePnpm = vi.fn(async (_context: PackageOperationContext, _args: readonly string[], options: PackageOperationOptions) => {
     options.onOutput?.('added 1\n', 'stdout')
     options.onOutput?.('warning\n', 'stderr')
@@ -66,6 +66,7 @@ function stubbed(ctx: ChangesContext, result: { readonly exitCode?: number, read
     runProfilePnpm,
     bundleManifest: checks.bundleManifest ?? (() => ({ dsh: { bundle: { patch: 'cordis.patch.yml' } } })),
     incompatibility: checks.incompatibility ?? (() => undefined),
+    platformRefusal: checks.platformRefusal ?? (() => undefined),
   }
   return { load: async () => upstream, runProfilePnpm }
 }
@@ -77,6 +78,9 @@ function stubbed(ctx: ChangesContext, result: { readonly exitCode?: number, read
 function quiet(upstream: PluginOperationSettings['upstream']): PluginOperationSettings {
   return { cwd: '/work', output: () => {}, upstream }
 }
+
+/** A platform this Host is not, which a bundle may declare. */
+const OTHER_PLATFORM = process.platform === 'aix' ? 'sunos' : 'aix'
 
 describe('the shared plugin operation', () => {
   it('runs upstream\'s operation as the plugin manager runs it and sends its output where the caller asks', async () => {
@@ -144,6 +148,19 @@ describe('the shared plugin operation', () => {
     expect(await run(['add', 'plug@link:/active'], good)).toEqual({ exitCode: 0, logPath: '/l', output: 'out' })
   })
 
+  it('refuses a folder whose bundle declares other platforms than this Host\'s, before pnpm runs (#398)', async () => {
+    const { root, ctx } = profile()
+    const bundle = { name: 'plug', version: '1.0.0', dsh: { bundle: { patch: 'cordis.patch.yml', platforms: [OTHER_PLATFORM] } } }
+    const elsewhere = packageAt(join(root, 'elsewhere'), bundle)
+    const upstream = await loadUpstreamChecks()
+    const checked = stubbed(ctx, { dependencies: { plug: 'link:/active' } }, { bundleManifest: () => undefined, platformRefusal: upstream.platformRefusal })
+    const run = upstreamPluginOperation(ctx, quiet(checked.load))
+    expect(await run(['add', 'plug@link:/active'], elsewhere)).toEqual({ exitCode: 1, failure: `the package in ${elsewhere} cannot run here: Bundle supports Host platforms ${OTHER_PLATFORM}; the DSH Host is running ${process.platform}. Nothing was installed.` })
+    expect(checked.runProfilePnpm).not.toHaveBeenCalled()
+    const here = packageAt(join(root, 'here'), { ...bundle, dsh: { bundle: { patch: 'cordis.patch.yml', platforms: [process.platform] } } })
+    expect(await run(['add', 'plug@link:/active'], here)).toEqual({ exitCode: 0, logPath: '/l', output: 'out' })
+  })
+
   it('loads upstream\'s operation and checks, with the profile\'s exact-version exemptions', async () => {
     const { ctx } = profile()
     const upstream = await loadUpstreamChecks()
@@ -154,5 +171,9 @@ describe('the shared plugin operation', () => {
     expect(upstream.incompatibility(newer, ctx.profileDir)).toContain('p@1.0.0')
     writeFileSync(join(ctx.profileDir, PROFILE_COMPATIBILITY_FILENAME), JSON.stringify({ 'p@1.0.0': [getDshRuntimeVersion()] }))
     expect(upstream.incompatibility(newer, ctx.profileDir)).toBeUndefined()
+    expect(upstream.platformRefusal(undefined)).toBeUndefined()
+    expect(upstream.platformRefusal([process.platform])).toBeUndefined()
+    expect(upstream.platformRefusal([OTHER_PLATFORM])).toContain(OTHER_PLATFORM)
+    expect(upstream.platformRefusal('linux')).toBe('dsh.bundle.platforms must be a nonempty list of Node platform names or wsl')
   })
 })
