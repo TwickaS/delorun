@@ -72,16 +72,60 @@ export function nodeProblem(version: string, pinned: NodeRelease | undefined): s
   return `Node ${version} is running and the repository pins Node ${named} or a later ${String(pinned[0])}.x (.nvmrc): an earlier release differs in ways the checks rely on, such as zstdDecompressSync reading only the first frame of a session log (#506); ${fix}`
 }
 
+/** How a step's program ended, as `spawnSync` reports it. */
+export interface StepResult {
+  readonly status: number | null
+  readonly signal?: NodeJS.Signals | null
+  readonly error?: Error
+}
+
+/**
+ * The pnpm `package.json`'s `packageManager` pins.
+ * @param root - the worktree's root.
+ * @returns the pin, such as `pnpm@11.28.5`, or undefined when none is readable.
+ */
+export function pinnedPnpm(root: string): string | undefined {
+  try {
+    const pin: unknown = Reflect.get(Object(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))), 'packageManager')
+    return typeof pin === 'string' && pin.startsWith('pnpm@') ? pin.split('+')[0] : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Why a setup step failed, naming a program that could not start and, for pnpm, how to get it without root.
+ * @param command - the program.
+ * @param args - its arguments.
+ * @param result - how it ended.
+ * @param pnpm - the pnpm `packageManager` pins, for the advice.
+ * @returns the message, or undefined when the step succeeded.
+ */
+export function stepFailure(command: string, args: readonly string[], result: StepResult, pnpm?: string): string | undefined {
+  const line = `\`${[command, ...args].join(' ')}\``
+  const code: unknown = result.error === undefined ? undefined : Reflect.get(result.error, 'code')
+  if (code === 'ENOENT') {
+    const missing = `setup-worktree: ${command} is not installed or not on the PATH, so ${line} could not start.`
+    if (command !== 'pnpm') return missing
+    return `${missing} Get the pnpm package.json pins${pnpm === undefined ? '' : ` (${pnpm})`} without root: run \`corepack enable pnpm --install-directory ~/.local/bin\`, put ~/.local/bin first on the PATH, and run the setup again.`
+  }
+  if (result.error !== undefined) return `setup-worktree: ${line} could not start: ${result.error.message}`
+  if (result.signal !== undefined && result.signal !== null) return `setup-worktree: ${line} was stopped by ${result.signal}`
+  return result.status === 0 ? undefined : `setup-worktree: ${line} exited with ${String(result.status)}`
+}
+
 /**
  * Run one setup step and stop the setup when it fails.
  * @param root - the directory to run in.
  * @param command - the program.
  * @param args - its arguments.
+ * @param spawn - how the program runs, `spawnSync` outside the specs.
+ * @throws Error naming the step and why it failed.
  */
-function step(root: string, command: string, args: readonly string[]): void {
+export function step(root: string, command: string, args: readonly string[], spawn: (command: string, args: readonly string[]) => StepResult = (program, given) => spawnSync(program, given, { cwd: root, stdio: 'inherit' })): void {
   console.log(`setup-worktree: ${command} ${args.join(' ')}`)
-  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' })
-  if (result.status !== 0) throw new Error(`setup-worktree: \`${command} ${args.join(' ')}\` exited with ${String(result.status)}`)
+  const failure = stepFailure(command, args, spawn(command, args), pinnedPnpm(root))
+  if (failure !== undefined) throw new Error(failure)
 }
 
 /**
