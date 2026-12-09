@@ -28,8 +28,11 @@ import {
 } from './translation-pairing.ts'
 import {
   computeTranslationPairingRecord,
+  parseTranslationPairingRecord,
   renderTranslationPairingRecord,
+  translationPairingRecordFormat,
   translationPairPaths,
+  type TranslationPairingRecordFormat,
 } from './translation-pairing-record.ts'
 import {
   changedSpanIndices,
@@ -64,14 +67,20 @@ function git(args: string[], allowedExitCodes: number[] = [0]): string {
   return result.stdout
 }
 
-/** Render the record for one pair's contents, or `undefined` when its headings do not align. */
-function recordOf(anchor: string, en: string, zh: string): string | undefined {
+/** The format of a stored record's text; text that is not a record reads as the section format. */
+function recordFormatOf(text: string): TranslationPairingRecordFormat {
+  const parsed = parseTranslationPairingRecord(text)
+  return parsed === undefined ? 'sections' : translationPairingRecordFormat(parsed)
+}
+
+/** Render the record for one pair's contents in a format, or `undefined` when its headings do not align. */
+function recordOf(anchor: string, en: string, zh: string, format: TranslationPairingRecordFormat): string | undefined {
   const paths = translationPairPaths(anchor)
   try {
     return renderTranslationPairingRecord(paths, computeTranslationPairingRecord(paths, en, zh, {
       repoRoot: root,
       isTranslationPairSource,
-    }))
+    }, undefined, format))
   } catch {
     // A heading-count mismatch, the only computation error, means these contents were never confirmed.
     return undefined
@@ -80,10 +89,11 @@ function recordOf(anchor: string, en: string, zh: string): string | undefined {
 
 /** Both sides at the newest commit whose contents produce the confirmed record. */
 function lastConfirmed(anchor: string, zh: string, record: string): { en: string; zh: string } | undefined {
+  const format = recordFormatOf(record)
   for (const commit of git(['log', '--format=%H', '--', anchor, zh]).split('\n').filter(Boolean)) {
     const en = git(['show', `${commit}:${anchor}`], [0, 128])
     const zhText = git(['show', `${commit}:${zh}`], [0, 128])
-    if (en !== '' && zhText !== '' && recordOf(anchor, en, zhText) === record) return { en, zh: zhText }
+    if (en !== '' && zhText !== '' && recordOf(anchor, en, zhText, format) === record) return { en, zh: zhText }
   }
   return undefined
 }
@@ -128,7 +138,7 @@ function loadPair(anchor: string): PairState | string {
   const record = readFileSync(join(root, meta), 'utf8')
   const enCurrent = readFileSync(join(root, anchor), 'utf8')
   const zhCurrent = readFileSync(join(root, zh), 'utf8')
-  if (recordOf(anchor, enCurrent, zhCurrent) === record) {
+  if (recordOf(anchor, enCurrent, zhCurrent, recordFormatOf(record)) === record) {
     return { anchor, zh, meta, enDrifted: false, zhDrifted: false, enLast: enCurrent, zhLast: zhCurrent }
   }
   const confirmed = lastConfirmed(anchor, zh, record)

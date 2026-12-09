@@ -1,19 +1,89 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/i18n/README.md
 /bilingual-documentation:
-  en: d2ec993d29e5ee15
-  zh: 30c03ccadacf795d
+  en:
+    - 08c2ede95fe6064b
+    - e6c3dea4facb08d8
+    - f1a33060be696847
+  zh:
+    - 90124807d793521d
+    - a191f77ef21a9a48
+    - a314ee69e09b13af
+    - d7e39b3ae12d17f4
 /bilingual-documentation/the-pairing-contract:
-  en: f67fecc8791baa0b
-  zh: cfb74225cd88a468
+  en:
+    - 07b73fcdf7c5d839
+    - 3e44e3f033e53170
+    - af4a0fbd2e588aa2
+    - bf3dc43ac6f6b719
+    - c5ec3077e8a49b91
+    - e2806880e26e700e
+  zh:
+    - 3d639eba181362a7
+    - 4611c2bab54ce2ae
+    - a97587337c908db3
+    - ae01270739aa7c3c
+    - e3cd11e00fd203ce
+    - f0569d4e79a29029
 /bilingual-documentation/the-gate-verify-translation-pairing:
-  en: d02bf4a73afc597f
-  zh: fe19a4898993a358
+  en:
+    - 38abd3cf7c451fb3
+    - 41d93cd997e93b08
+    - 4e63b19f81ef010c
+    - 55d145dc20f4d50f
+    - 5f9a65bb9249ee88
+    - 9a5d81bbd88329a6
+    - a9167fe42d300ab5
+    - d992024930a94de6
+    - e474fe1b08376be8
+    - ea5539be941111b1
+  zh:
+    - 03fea61da46dde9a
+    - 159484c1da420728
+    - 19f534c86ef3e335
+    - 226779258f42329f
+    - 37b27df65d779447
+    - 678aa69261b52166
+    - 9959981466dd18d4
+    - ade47a2804bf5856
+    - b58f07df61a649f9
+    - b6d7a9d0739f8f40
 /bilingual-documentation/scope-and-exclusions:
-  en: 81bdefd0094c4dde
-  zh: 572490ab3b69d44b
+  en:
+    - 10b7ae7d0ba1fd1f
+    - 20c2754bea20ab4f
+    - 3b6731db9440224e
+    - 5a9558bcdf02e1f2
+    - 94114c6baa9deb45
+    - ad287ce81b3645a5
+    - b9ff823572783ecd
+    - d0a616cfb252548e
+    - db7909a7a4963852
+    - ddaec742a20ca306
+    - e1f14d229e7eb33e
+    - e31c0a356271d900
+    - ebff7a01f8071b68
+  zh:
+    - 00fb9bab80946494
+    - 0cee0e516102aaa7
+    - 218cc36cb5789e79
+    - 486fded0ecdc72d5
+    - 50f2707d81271617
+    - 60264781287510a9
+    - 85d9ae81e4aa3a77
+    - 8916a817ef672ee4
+    - 9b1ece18a611d547
+    - a7df1f5b825cfa79
+    - b3e6f4566afe2498
+    - f6d0b0c91be6c7ed
+    - f987715a72c132ab
 /bilingual-documentation/division-of-labor:
-  en: 147edd02c64006f6
-  zh: 231422af5ada47ea
+  en:
+    - 08f5ac065eb4e16c
+    - ffc0dab6d2e6291f
+  zh:
+    - 57602b40155bb6d9
+    - f5d07e978345932e
