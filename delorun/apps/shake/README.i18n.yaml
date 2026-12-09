@@ -80,9 +80,11 @@
     - b9c784bc4e5d90fd
     - c108207a8ae9be3f
     - c4f572725e0f4752
+    - d844594ffb484115
     - dd0265a462494670
+    - e2519d351da3f690
     - e4025f9a419a3d4a
-    - e9f446dd259a281c
+    - f4711b7b1ffd57df
     - fcd8dff884cc5574
   zh:
     - 027ba0ec5b4fd2fa
@@ -93,9 +95,10 @@
     - 1adc6f95e91623f8
     - 24cea735472b040c
     - 30d0014ed6158d9c
+    - 45f71e2ba5fdc745
     - 49ae3f2ae464c14b
+    - 5266a5410e0857e3
     - 532a3e4162be9d7f
-    - 56341476b1936a38
     - 7cfc9dd35cb778b8
     - 82d5cbf0932977cb
     - 952a9364b783e77b
@@ -103,11 +106,13 @@
     - ae7697ae194b12c3
     - d2072a422a142d96
     - d6733dd53195df3c
+    - d6e07c37d3bbb4d3
     - e84854de07e05a13
     - e96516c4e34984d1
 /delorun-shake-test/modules:
   en:
     - 2d47a337240148b3
+    - 35061c5110363e78
     - 3d1a900ece820889
     - 3dbd88619170feda
     - 55be3583635f529d
@@ -116,13 +121,12 @@
     - b3caa6acaf3e5a2c
     - c51d5eb81f1806b2
     - d794fa67e2044a4c
-    - e9e46302dc20fcee
   zh:
     - 0d3b5fd2d40b8acf
     - 2896ea3e6cf623c1
     - 311d1ce2d1172da5
     - 382bf3f81eef0b5e
-    - 94bc44fb8ddd65df
+    - 712858ccd04901b7
     - bbcd19023442ab66
     - eab982bc95a27bc3
     - ee3123a5c05165c5

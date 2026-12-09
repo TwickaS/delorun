@@ -8,6 +8,7 @@
 
 /** The marks, each with the issue that builds the step and what it does. */
 export const PENDING_MARKS = {
+  'carry-conflict-confirmed': '#385 builds it: the person confirms the conflicting edit at the update\'s prompt, the update goes ahead, the new release\'s file runs and the person\'s stays beside it as <file>.mine',
   'change-built-aside': 'stage 4 builds it (PLAN §3.1, §3.3): the agent builds a change aside in a separate clone of the install, not in the plugin\'s folder or the harness copy',
   'change-proved': 'stage 4 builds it (PLAN §3.1): the harness proves a change, building and starting it on trial, before the person is asked to install it',
   'core-swap-live': 'stage 4 builds it (PLAN §3.4): an applied change to Delorun\'s server code runs without a restart, swapped live',

@@ -128,6 +128,10 @@ const prepared = (events: Events): Prepared => ({
       events.push('serve migrated')
       return '0.6.1'
     },
+    serveNeighbour: async () => {
+      events.push('serve neighbour')
+      return '0.5.3'
+    },
     reset: () => { events.push('reset trust') },
   },
 })

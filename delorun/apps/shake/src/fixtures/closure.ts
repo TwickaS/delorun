@@ -50,9 +50,35 @@ export interface ClosureDirectory {
 /**
  * What a derived closure changes from the base: `base` nothing, `changed` one record of its `data-formats.json`,
  * `unhealthy` the studio's index, removed so the Host never answers the health check an update runs, and `migrated` the
- * chat-states storage unit, raised to version 2 as the journey's release 3 raises it, which the base refuses to read.
+ * chat-states storage unit, raised to version 2 as the journey's release 3 raises it, which the base refuses to read, and
+ * `neighbour` line {@link NEIGHBOUR_LINE} of {@link CARRY_FILE}, rewritten as a release that changes the line next to a
+ * person's edit of line {@link PERSON_LINE} would.
  */
-export type DataFormatVariant = 'base' | 'changed' | 'unhealthy' | 'migrated'
+export type DataFormatVariant = 'base' | 'changed' | 'unhealthy' | 'migrated' | 'neighbour'
+
+/** The harness file a person edits in a scenario that carries an edit across updates, relative to the runtime. */
+export const CARRY_FILE = 'app/node_modules/@delorun/bundle-local/cordis.patch.yml'
+
+/** The line of {@link CARRY_FILE}, counted from 0, that the `neighbour` release rewrites: a comment. */
+export const NEIGHBOUR_LINE = 0
+
+/** The line of {@link CARRY_FILE}, counted from 0, that the person rewrites: the comment after {@link NEIGHBOUR_LINE}. */
+export const PERSON_LINE = 1
+
+/**
+ * Rewrite one comment line of a file, as a release or a person who edits a comment does.
+ * @param text - the file's text.
+ * @param line - the line, counted from 0, which must be a comment.
+ * @param comment - the comment it becomes, without its `# `.
+ * @returns the text with that line rewritten.
+ * @throws {Error} when the line is not a comment, so the edit could change what the file does.
+ */
+export function rewriteComment(text: string, line: number, comment: string): string {
+  const lines = text.split('\n')
+  if (!lines[line]?.startsWith('#')) throw new Error(`line ${String(line + 1)} of ${CARRY_FILE} is not a comment: ${JSON.stringify(lines[line])}`)
+  lines[line] = `# ${comment}`
+  return lines.join('\n')
+}
 
 /**
  * The cache directory of one commit's closures.
@@ -150,6 +176,10 @@ export async function derivedClosure(base: ClosureDirectory, cache: string, vers
   }
   if (variant === 'unhealthy') await CHANGES['studio-without-index']!(stage)
   if (variant === 'migrated') await CHANGES['chat-states-v2']!(stage)
+  if (variant === 'neighbour') {
+    const path = join(stage, CARRY_FILE)
+    writeFileSync(path, rewriteComment(readFileSync(path, 'utf8'), NEIGHBOUR_LINE, `Delorun ${version} rewrote this comment.`))
+  }
   await archiveClosure({ stage, outDir: out, version, platform: BENCH_PLATFORM, epoch: DERIVED_EPOCH, pins: undefined, requireLaunchFiles: true })
   carryPacks(base, version, out)
   removeTree(target)
