@@ -34,9 +34,14 @@ describe('the Node versions the launcher runs on', () => {
 
   it('states the range the way the published package declares it, and the repository requires no older Node', async () => {
     expect(NODE_ENGINES_RANGE).toBe('>=24.9.0')
-    const root = JSON.parse(await readFile(join(import.meta.dirname, '..', '..', '..', '..', 'package.json'), 'utf8')) as { engines: { node: string } }
-    expect(root.engines.node).toBe(NODE_ENGINES_RANGE)
     expect(MINIMUM_NODE).toEqual([24, 9, 0])
+    // The repository pins a newer Node for development (#510); it may require more than the launcher, never less.
+    const root = JSON.parse(await readFile(join(import.meta.dirname, '..', '..', '..', '..', 'package.json'), 'utf8')) as { engines: { node: string } }
+    const required = /^>=(\d+)\.(\d+)\.(\d+)$/u.exec(root.engines.node)?.slice(1).map(Number)
+    expect(required, root.engines.node).toHaveLength(3)
+    const [major, minor, patch] = required!
+    const [floorMajor, floorMinor, floorPatch] = MINIMUM_NODE
+    expect(major! * 1e6 + minor! * 1e3 + patch!).toBeGreaterThanOrEqual(floorMajor! * 1e6 + floorMinor! * 1e3 + floorPatch!)
   })
 
   it('says in one line what Node it needs, what it found, and what to do', () => {
