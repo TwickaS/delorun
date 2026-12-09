@@ -31,7 +31,7 @@ export const seatRelay: SeatRelayHook = (wiring) => {
   const logger = ctx.logger('agent-seats')
   const refuse = (child: SessionId, request: ProgramApprovalRequest, why: QuestionRefusal): void => {
     try {
-      state.store.notice(child, 'question-refused', questionRefusedNotice(request.toolName, why))
+      state.store.notice(child, 'question-refused', questionRefusedNotice(request.toolName, why), { tool: request.toolName, why })
     } catch (error: unknown) {
       logger.warn('a refused question of %s could not be shown: %s', child, error instanceof Error ? error.message : String(error))
     }

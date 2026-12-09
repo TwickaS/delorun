@@ -27,6 +27,8 @@ export interface PartingNotice {
   readonly kind: SeatNoticeKind
   /** The sentence the chat shows. */
   readonly text: string
+  /** The values the studio words it with ({@link SeatNoticeRecordData.params}). */
+  readonly params: Readonly<Record<string, string>>
 }
 
 /**
@@ -39,6 +41,7 @@ export function unresumableNotice(name: string): PartingNotice {
   return {
     kind: 'unresumable',
     text: `${name}'s earlier conversation could not be resumed. Your next message starts a new one, with that message alone.`,
+    params: { agent: name },
   }
 }
 
@@ -53,7 +56,8 @@ export function unresumableNotice(name: string): PartingNotice {
 export function programFailedNotice(name: string, stage: 'start' | 'turn', exit: ProgramExit | undefined): PartingNotice {
   const where = stage === 'start' ? 'while starting' : 'during its turn'
   const ended = exit?.signal !== undefined ? `its process ended with signal ${exit.signal}` : exit?.code === undefined ? undefined : `its process exited with code ${String(exit.code)}`
-  return { kind: 'program-failed', text: `${name} failed ${where}${ended === undefined ? '' : `; ${ended}`}.` }
+  const exited = exit?.signal !== undefined ? { signal: exit.signal } : exit?.code === undefined ? {} : { code: String(exit.code) }
+  return { kind: 'program-failed', text: `${name} failed ${where}${ended === undefined ? '' : `; ${ended}`}.`, params: { agent: name, stage, ...exited } }
 }
 
 /**
@@ -71,5 +75,6 @@ export function partingNotice(stored: string | undefined, tail: ProgramTail, nam
   return {
     kind: 'unrecorded-work',
     text: `${name} did work after this chat's last recorded step that Delorun did not record here. It carries on from where ${name} is now.`,
+    params: { agent: name },
   }
 }

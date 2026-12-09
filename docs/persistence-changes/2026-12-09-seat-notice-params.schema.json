@@ -1,0 +1,22 @@
+{
+  "formatVersion": 2,
+  "roots": [
+    {"key":"event:external-agent/notice","kind":"event","event":"external-agent/notice","surface":false,"digest":"82d877371bb46c5dffbac6067046251efde827b9a755a1fcfd42bce905bf36ea"}
+  ],
+  "types": [],
+  "nodes": {
+    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
+    "0fee35526083a3a2": {"kind":"literal","value":"external-agent/notice"},
+    "1899ef7772be5688": {"kind":"object","properties":[{"name":"kind","type":"b9ec93f2ce1efb56","optional":false},{"name":"params","type":"6a7ab1c5ad8ec672","optional":true},{"name":"text","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "2375f90f28d3dfe5": {"kind":"literal","value":"unrecorded-work"},
+    "435a59aee78c8071": {"kind":"literal","value":"unresumable"},
+    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
+    "6a7ab1c5ad8ec672": {"kind":"object","properties":[],"indices":[{"key":"4cd48f3e5108bd6e","value":"4cd48f3e5108bd6e"}]},
+    "72548b07c1e1b47b": {"kind":"literal","value":"question-refused"},
+    "7c00cf9826fe6200": {"kind":"literal","value":"program-failed"},
+    "82d877371bb46c5d": {"kind":"object","properties":[{"name":"data","type":"1899ef7772be5688","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"0fee35526083a3a2","optional":false}],"indices":[]},
+    "b9ec93f2ce1efb56": {"kind":"union","types":["2375f90f28d3dfe5","435a59aee78c8071","72548b07c1e1b47b","7c00cf9826fe6200","e8f64196c909c8cb"]},
+    "dacf3d5f3e4ff619": {"kind":"literal","value":true},
+    "e8f64196c909c8cb": {"kind":"literal","value":"model-chosen"}
+  }
+}

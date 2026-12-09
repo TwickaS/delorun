@@ -252,7 +252,7 @@ describe('the model pick', () => {
     expect(w.mount.choices.get('workspace-1')).toBe('gpt-b')
     expect(view(w)?.state).toBe('idle')
     expect(view(w)?.modelPicker).toBeUndefined()
-    expect(records(w, SEAT_NOTICE_EVENT)).toEqual([{ kind: 'model-chosen', text: expect.stringContaining('GPT B') }])
+    expect(records(w, SEAT_NOTICE_EVENT)).toEqual([{ kind: 'model-chosen', text: expect.stringContaining('GPT B'), params: { model: expect.stringContaining('GPT B') } }])
 
     w.gate.failure = undefined
     const next = collect(w.adapter.stream(w.request([w.say('task again')])))
@@ -322,7 +322,7 @@ describe('a program that cannot be resumed', () => {
     expect(finishOf(chunks)).toMatchObject({ kind: 'error', failure: { code: 'EXTERNAL_AGENT_RESUME_FAILED' } })
     expect(w.gate.starts[1]).toMatchObject({ resume: 'program-1' })
     expect(w.mount.store.read(w.child)).toEqual({ cursor: second.id })
-    expect(records(w, SEAT_NOTICE_EVENT)).toEqual([{ kind: 'unresumable', text: expect.stringContaining('could not be resumed') }])
+    expect(records(w, SEAT_NOTICE_EVENT)).toEqual([{ kind: 'unresumable', text: expect.stringContaining('could not be resumed'), params: { agent: 'Claude Code' } }])
     expect(w.gate.programs[0]?.sent).toEqual([{ text: 'task', mode: 'start' }])
 
     w.gate.failure = undefined
@@ -361,7 +361,7 @@ describe('parting on resume', () => {
   it('says the agent did work Delorun did not record', async () => {
     const w = await stateWorld({ tail: () => Promise.resolve({ lastMessageId: 'program-message-9' }) })
     await resumed(w, 'program-message-5')
-    expect(records(w, SEAT_NOTICE_EVENT)).toEqual([{ kind: 'unrecorded-work', text: expect.stringContaining('did work') }])
+    expect(records(w, SEAT_NOTICE_EVENT)).toEqual([{ kind: 'unrecorded-work', text: expect.stringContaining('did work'), params: { agent: 'Claude Code' } }])
   })
 
   it('says nothing when the program holds what the log recorded', async () => {
@@ -544,13 +544,13 @@ describe('what the adapter reports about a program that cannot start', () => {
   })
 
   it.each([
-    ['a failed start with no exit', 'start', { category: 'program', detail: 'secret path /home/x' }, 'Claude Code failed while starting.'],
-    ['a failed turn with an exit code', 'turn', { category: 'program', detail: 'secret', exit: { code: 1 } }, 'Claude Code failed during its turn; its process exited with code 1.'],
-    ['a failed turn ended by a signal', 'turn', { category: 'program', detail: 'secret', exit: { signal: 'SIGKILL' } }, 'Claude Code failed during its turn; its process ended with signal SIGKILL.'],
-  ] as const)('logs and reports only the fixed facts of %s, never the program\'s words', async (_label, stage, failure, sentence) => {
+    ['a failed start with no exit', 'start', { category: 'program', detail: 'secret path /home/x' }, 'Claude Code failed while starting.', { agent: 'Claude Code', stage: 'start' }],
+    ['a failed turn with an exit code', 'turn', { category: 'program', detail: 'secret', exit: { code: 1 } }, 'Claude Code failed during its turn; its process exited with code 1.', { agent: 'Claude Code', stage: 'turn', code: '1' }],
+    ['a failed turn ended by a signal', 'turn', { category: 'program', detail: 'secret', exit: { signal: 'SIGKILL' } }, 'Claude Code failed during its turn; its process ended with signal SIGKILL.', { agent: 'Claude Code', stage: 'turn', signal: 'SIGKILL' }],
+  ] as const)('logs and reports only the fixed facts of %s, never the program\'s words', async (_label, stage, failure, sentence, params) => {
     const w = await stateWorld()
     w.mount.events.onTurnFailure?.(w.child, failure, stage)
-    expect(records(w, SEAT_NOTICE_EVENT).at(-1)).toEqual({ kind: 'program-failed', text: sentence })
+    expect(records(w, SEAT_NOTICE_EVENT).at(-1)).toEqual({ kind: 'program-failed', text: sentence, params })
     expect(w.warnings.join('\n')).toContain(sentence)
     expect(JSON.stringify(records(w, SEAT_NOTICE_EVENT))).not.toContain('secret')
     expect(w.warnings.join('\n')).not.toContain('secret')

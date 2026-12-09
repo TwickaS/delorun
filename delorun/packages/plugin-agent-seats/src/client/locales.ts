@@ -59,6 +59,18 @@ export const en = {
   'approval.once': 'Allow once',
   'approval.locked': 'Allow this at your computer. A phone can reject it.',
   'approval.notConfirmed': 'Not confirmed. Nothing was sent.',
+  'notice.unresumable': '{agent}\'s earlier conversation could not be resumed. Your next message starts a new one, with that message alone.',
+  'notice.unrecorded-work': '{agent} did work after this chat\'s last recorded step that Delorun did not record here. It carries on from where {agent} is now.',
+  'notice.model-chosen': '{model} is picked for this workspace\'s agent. Your next message starts it.',
+  'notice.question-refused.no-relay': 'The live agent asked to use {tool}. Delorun refused it without asking you, because this chat has no way to ask you.',
+  'notice.question-refused.not-a-seat': 'The live agent asked to use {tool}. Delorun refused it without asking you, because this chat is not a live agent\'s chat.',
+  'notice.question-refused.no-approval': 'The live agent asked to use {tool}. Delorun refused it without asking you, because the approval service is not running.',
+  'notice.program-failed.start': '{agent} failed while starting.',
+  'notice.program-failed.turn': '{agent} failed during its turn.',
+  'notice.program-failed.start.signal': '{agent} failed while starting; its process ended with signal {signal}.',
+  'notice.program-failed.turn.signal': '{agent} failed during its turn; its process ended with signal {signal}.',
+  'notice.program-failed.start.code': '{agent} failed while starting; its process exited with code {code}.',
+  'notice.program-failed.turn.code': '{agent} failed during its turn; its process exited with code {code}.',
 }
 
 /** A key of the dictionary. */
@@ -120,6 +132,18 @@ export const zh: Record<AgentSeatsLocaleKey, string> = {
   'approval.once': '仅允许一次',
   'approval.locked': '请在你的电脑上允许此操作。手机可以拒绝。',
   'approval.notConfirmed': '未确认，没有发送任何内容。',
+  'notice.unresumable': '{agent} 之前的对话无法恢复。你的下一条消息会开始一段新的对话，只带这条消息。',
+  'notice.unrecorded-work': '{agent} 在本聊天最后记录的步骤之后做了 Delorun 没有在此记录的工作。它会从 {agent} 现在所处的位置继续。',
+  'notice.model-chosen': '已为此工作区的智能体选定 {model}。你的下一条消息会启动它。',
+  'notice.question-refused.no-relay': '实时智能体请求使用 {tool}。Delorun 没有询问你就拒绝了，因为此聊天无法向你询问。',
+  'notice.question-refused.not-a-seat': '实时智能体请求使用 {tool}。Delorun 没有询问你就拒绝了，因为此聊天不是实时智能体的聊天。',
+  'notice.question-refused.no-approval': '实时智能体请求使用 {tool}。Delorun 没有询问你就拒绝了，因为审批服务没有运行。',
+  'notice.program-failed.start': '{agent} 在启动时失败。',
+  'notice.program-failed.turn': '{agent} 在其轮次中失败。',
+  'notice.program-failed.start.signal': '{agent} 在启动时失败；其进程因信号 {signal} 结束。',
+  'notice.program-failed.turn.signal': '{agent} 在其轮次中失败；其进程因信号 {signal} 结束。',
+  'notice.program-failed.start.code': '{agent} 在启动时失败；其进程以代码 {code} 退出。',
+  'notice.program-failed.turn.code': '{agent} 在其轮次中失败；其进程以代码 {code} 退出。',
 }
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {

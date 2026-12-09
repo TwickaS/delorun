@@ -9,8 +9,8 @@
   en: 1387c4505dde2faf
   zh: 48570fa1c13d6910
 /session-persistence-event-catalog/persistence-type-fingerprints:
-  en: 2e80a0474874c79d
-  zh: c02dfb4f30362af4
+  en: d2059853acd5cd48
+  zh: 65fc47e1154b86d9
 /session-persistence-event-catalog/event-envelope:
   en: f253399aeac5337b
   zh: 6402bd19ce2125d0
@@ -99,17 +99,17 @@
   en: ffbdea00f06624ec
   zh: ffbdea00f06624ec
 /session-persistence-event-catalog/events/external-agent/external-agent-notice-log-only:
-  en: 2c8dbaedd048812a
-  zh: 448f8795a80808e0
+  en: 0c7f77d96d00a838
+  zh: 4ee3dc5cef708cb1
 /session-persistence-event-catalog/events/external-agent/external-agent-run-allowed-log-only:
   en: 9712ef54b3b64439
   zh: 4b2dd3be726ce32b
 /session-persistence-event-catalog/events/external-agent/external-agent-state-log-only:
-  en: 77bfd4dd1563282a
-  zh: 2261a1c854384f70
+  en: 5f0ce2d82395188b
+  zh: 55352123a4c30c3d
 /session-persistence-event-catalog/events/external-agent/external-agent-status-log-only:
-  en: 3f1929f849ee808b
-  zh: c01a8875bea09e5b
+  en: 14b11571f03251d5
+  zh: 647565b72d1d9c8e
 /session-persistence-event-catalog/events/feedback:
   en: f50dbac6867fa64d
   zh: f50dbac6867fa64d
@@ -1350,11 +1350,11 @@
   en: 01c738a5f1909eb7
   zh: 8127285fdcaea870
 /session-persistence-event-catalog/resolved-persistence-types/seatnoticekind:
-  en: 9fa8345a2587efa0
-  zh: e853a3a5a21aca03
+  en: b3c620f78aced4eb
+  zh: ecf0d430573329ac
 /session-persistence-event-catalog/resolved-persistence-types/seatnoticerecorddata:
-  en: e1bf50d0c1547ce5
-  zh: bc40f08d0152581a
+  en: 47b80611d21bd579
+  zh: ef89be1649130d64
 /session-persistence-event-catalog/resolved-persistence-types/seatstaterecorddata:
   en: a603fe8295fe8a92
   zh: bf7ac508d759bb7d
@@ -2241,11 +2241,11 @@
   en: 3be1226e95137232
   zh: 09ab810876c281f6
 /session-persistence-event-catalog/resolved-persistence-types/type-disabled:
-  en: 9e9db1c937fbdcf8
-  zh: 5a68b340c3672157
+  en: d300fb7f8308d539
+  zh: 16c29460004f4a3a
 /session-persistence-event-catalog/resolved-persistence-types/type-external-agent-notice:
-  en: 634f11c89679de33
-  zh: e9352bf86e0d964f
+  en: 296fe28174c9483f
+  zh: 42e12576f921acbb
 /session-persistence-event-catalog/resolved-persistence-types/type-external-agent-run-allowed:
   en: 36876f3a52f3e03d
   zh: eaa273a9289c6f9b
@@ -2442,5 +2442,8 @@
   en: 762ba6afa8d1774b
   zh: 11bd0f051f176ac9
 /session-persistence-event-catalog/resolved-persistence-types/section~2:
-  en: bec6dc13ad29f1a7
-  zh: 1d7ff0535364d8e9
+  en: 717a3ea43e305c2a
+  zh: dd3f4d65c3513538
+/session-persistence-event-catalog/resolved-persistence-types/section~3:
+  en: 8fd5436dd15c4452
+  zh: a158b25226dba94e

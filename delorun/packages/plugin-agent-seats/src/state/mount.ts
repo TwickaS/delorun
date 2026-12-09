@@ -135,7 +135,7 @@ export async function mountSeatState(ctx: Context, options: SeatStateOptions): P
   const check = async (child: SessionId, agent: SeatAgent, programSessionId: string, stored: string | undefined): Promise<void> => {
     if (options.tail === undefined) return
     const notice = partingNotice(stored, await options.tail(agent, programSessionId), NAMES[agent])
-    if (notice !== undefined) store.notice(child, notice.kind, notice.text)
+    if (notice !== undefined) store.notice(child, notice.kind, notice.text, notice.params)
   }
 
   // The figures arrive after the status record that starts or ends a turn, as one more record of the same state.
@@ -199,7 +199,7 @@ export async function mountSeatState(ctx: Context, options: SeatStateOptions): P
         case 'resume-failed': {
           store.clearProgram(child)
           const notice = unresumableNotice(nameOf(child))
-          store.notice(child, notice.kind, notice.text)
+          store.notice(child, notice.kind, notice.text, notice.params)
           break
         }
         case 'model-not-offered':
@@ -210,7 +210,7 @@ export async function mountSeatState(ctx: Context, options: SeatStateOptions): P
           break
         case 'program': {
           const notice = programFailedNotice(nameOf(child), stage, failure.exit)
-          store.notice(child, notice.kind, notice.text)
+          store.notice(child, notice.kind, notice.text, notice.params)
           options.warn(`${child}: ${notice.text}`)
           break
         }

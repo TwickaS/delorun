@@ -1,28 +1,113 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-agent-seats/README.md
 /:
-  en: fa99a1b762f54532
-  zh: 80b982dfe0df92a5
+  en:
+    - fa99a1b762f54532
+  zh:
+    - 80b982dfe0df92a5
 /delorun-plugin-agent-seats:
-  en: f1ce36c48b272174
-  zh: e66928a3bfc583f0
+  en:
+    - 95f05d19fb24a0b4
+    - 9e768be576f47cdc
+  zh:
+    - 09d940fa495f37e7
+    - 95f05d19fb24a0b4
 /delorun-plugin-agent-seats/summary:
-  en: 86febb8e243ab9bb
-  zh: 0f57178a7be469a0
+  en:
+    - 30ac03ff33731529
+    - f1b9857c1f678741
+  zh:
+    - 06400f411ac2a4f3
+    - a166cd4942b3a912
 /delorun-plugin-agent-seats/contents:
-  en: 659ab0877fba1087
-  zh: a52efa4a56659cb8
+  en:
+    - 08c0d7c6f81844b1
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - e212628cb6bd01f9
+    - e6a58f7f507a548b
+  zh:
+    - 75c4ab644a66cae4
+    - 7a682905d1f3a299
+    - 9af36a16f9a3812d
+    - d5949c2b9c022256
+    - e2ab682d3805834e
+    - e7ed18deb4d03ba4
 /delorun-plugin-agent-seats/configuration:
-  en: 49693a566ffa91f3
-  zh: 2ebe5d64a1e29c61
+  en:
+    - 0866bd08e4817310
+    - 37f210b46aa90130
+    - 5a381c802b134a4a
+    - 860f39d96cb1ffd8
+    - 9dc8c82ed2c73c46
+    - b862b79fb0b7e58d
+    - c98e9041352fa8e8
+    - d2e503fcc3d76409
+    - e9aaf6d2de37e747
+    - feff2936961fd5c9
+  zh:
+    - 2d7d5609a9ed3cc3
+    - 31fc4a31136f6e70
+    - 3dbf0c4a8a6667fa
+    - 8333531355e5f0c7
+    - 87c14290ebbed904
+    - ab6f339d31f9a8ba
+    - b862b79fb0b7e58d
+    - c77cc05533e8bc7e
+    - cd0af2a798ccec09
+    - ce3174820958cd08
+    - eef144c5833c2a42
 /delorun-plugin-agent-seats/contract:
-  en: 203d54c7ccfe995b
-  zh: eb613541ce6e39aa
+  en:
+    - 03db9e24bc625c6e
+    - 2d359eb544770aa5
+    - 3e055f330b8fadbd
+    - 6b13b9c1ace85f43
+    - 93b7a64c74e17c79
+    - a631b84a7ab35049
+    - a6a679b6345a7aff
+    - dc7982d27c8af01f
+    - e16b1fd9f2c0f57a
+    - ef69a30c26b9ac42
+    - faf97731f1fc6d07
+  zh:
+    - 1d3dd84ae893546e
+    - 2ea31f16a32d8f92
+    - 2feb50cfaff136b1
+    - 3663ff0c06bcf5b8
+    - 5b55a877a5d335b1
+    - 5ecfac672ab97298
+    - 65398efb95e0e372
+    - 700f0beeafd58d11
+    - b8265890c7bcc04a
+    - ce04da30ac28000e
+    - d226cd6ab637a863
+    - d817e90152752659
 /delorun-plugin-agent-seats/questions-from-the-program:
-  en: 58ababb346c2d8a2
-  zh: 800b7dc5468a4dcd
+  en:
+    - 2555f4993b876004
+    - 3a3ddb4eb3e33d47
+    - e0197f5fca2213a2
+  zh:
+    - 1ececc4cd98dce0b
+    - 6db68ea721fb4d7b
+    - 75fd5ee2eb80f534
+    - 9d9c2210ae449faf
 /delorun-plugin-agent-seats/tests:
-  en: 1fb193646e58192d
-  zh: f82dedc1d0eebd61
+  en:
+    - 0c225e52ffd34d29
+    - 18197f4d4e61a6d7
+    - 4d496a353da04ef0
+    - 5956f9626b518dc6
+    - 8b1a2bca483ccee0
+    - bc85ac97b5b1ddb2
+  zh:
+    - 7b9fc215b23c8d37
+    - bb210f778dc42a32
+    - c02da6cbbc5d9d6e
+    - cf31603324e97953
+    - dbbe8ae8e2bf195e
+    - f8b6796d6dd693f1

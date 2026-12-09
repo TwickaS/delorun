@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-12-09-seat-notice-params.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-12-09-seat-notice-params.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-12-09-seat-notice-params:
+  en: 25c23090ffd99deb
+  zh: 8cd2e59541f0e75f
+/2026-12-09-seat-notice-params/summary:
+  en: d6a11965b1d2d8db
+  zh: 952a624e3f7fd698
+/2026-12-09-seat-notice-params/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-12-09-seat-notice-params/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-12-09-seat-notice-params/compatibility:
+  en: f1f5050505f2a1b3
+  zh: ddc54d525aa2d91c
+/2026-12-09-seat-notice-params/verification:
+  en: 09fbda334e798d4f
+  zh: 80350614fe885dbd
+/2026-12-09-seat-notice-params/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

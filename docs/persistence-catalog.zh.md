@@ -41,7 +41,7 @@
 | `event:delorun-main-chat/handoff` | event | `f8766d88c0cb3dc9fecdb0caeb5b11266cbb441db82d8e8c82bf2ac2c68e4b65` | [`{ type: "delorun-main-chat/handoff" }`](#persistence-type-sha256-f8766d88c0cb3dc9fecdb0caeb5b11266cbb441db82d8e8c82bf2ac2c68e4b65) |
 | `event:delorun-main-chat/read` | event | `514f7df060ae7775889b32b5c7003d63d978144a7e0c8483b0540239599713f6` | [`{ type: "delorun-main-chat/read" }`](#persistence-type-sha256-514f7df060ae7775889b32b5c7003d63d978144a7e0c8483b0540239599713f6) |
 | `event:developer/message` | event | `70349a1c0566c4fd43925d3790e6afa57724b2c738b0b549b87acc105aef22c2` | [`{ type: "developer/message" }`](#persistence-type-sha256-70349a1c0566c4fd43925d3790e6afa57724b2c738b0b549b87acc105aef22c2) |
-| `event:external-agent/notice` | event | `5dc496302380a2a4970aef02fd26cb5944472910a93e2ffa9a7f647882ffd55e` | [`{ type: "external-agent/notice" }`](#persistence-type-sha256-5dc496302380a2a4970aef02fd26cb5944472910a93e2ffa9a7f647882ffd55e) |
+| `event:external-agent/notice` | event | `82d877371bb46c5dffbac6067046251efde827b9a755a1fcfd42bce905bf36ea` | [`{ type: "external-agent/notice" }`](#persistence-type-sha256-82d877371bb46c5dffbac6067046251efde827b9a755a1fcfd42bce905bf36ea) |
 | `event:external-agent/run-allowed` | event | `0c201d883a00e1f807504b13aaffc6aeee8b9d0b654e5a16f49b2975fa0b31fe` | [`{ type: "external-agent/run-allowed" }`](#persistence-type-sha256-0c201d883a00e1f807504b13aaffc6aeee8b9d0b654e5a16f49b2975fa0b31fe) |
 | `event:external-agent/state` | event | `27679a813401a6e057a09142a38a62c8ee965d9b09a39e64a47db54a16aebcf2` | [`{ type: "external-agent/state" }`](#persistence-type-sha256-27679a813401a6e057a09142a38a62c8ee965d9b09a39e64a47db54a16aebcf2) |
 | `event:external-agent/status` | event | `33320a947d938827bb679963ee4089ea844acebb68517165b8917eae8c418b77` | [`{ type: "external-agent/status" }`](#persistence-type-sha256-33320a947d938827bb679963ee4089ea844acebb68517165b8917eae8c418b77) |
@@ -562,7 +562,7 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 'external-agent/notice': SeatNoticeRecordData
 ```
 
-来源：[`delorun/packages/plugin-agent-seats/src/state/record.ts:104`](../delorun/packages/plugin-agent-seats/src/state/record.ts)
+来源：[`delorun/packages/plugin-agent-seats/src/state/record.ts:109`](../delorun/packages/plugin-agent-seats/src/state/record.ts)
 
 <a id="external-agentrun-allowed--log-only"></a>
 
@@ -594,7 +594,7 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 'external-agent/state': SeatStateRecordData
 ```
 
-来源：[`delorun/packages/plugin-agent-seats/src/state/record.ts:93`](../delorun/packages/plugin-agent-seats/src/state/record.ts)
+来源：[`delorun/packages/plugin-agent-seats/src/state/record.ts:98`](../delorun/packages/plugin-agent-seats/src/state/record.ts)
 
 <a id="external-agentstatus--log-only"></a>
 
@@ -609,7 +609,7 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 'external-agent/status': SeatStatusRecordData
 ```
 
-来源：[`delorun/packages/plugin-agent-seats/src/state/record.ts:99`](../delorun/packages/plugin-agent-seats/src/state/record.ts)
+来源：[`delorun/packages/plugin-agent-seats/src/state/record.ts:104`](../delorun/packages/plugin-agent-seats/src/state/record.ts)
 
 ### `feedback/*`
 
@@ -5156,7 +5156,7 @@ SHA-256: `b9ec93f2ce1efb565fadd0834c414b7604d12c0690f3e175cba3ef1eeae5d4e9`
 - `"unrecorded-work"`
 - `"unresumable"`
 
-<a id="persistence-type-sha256-afc12f9ca1f2950575494fd34a72718f1271f285381bb3949c7b6f8fbe8dd576"></a>
+<a id="persistence-type-sha256-1899ef7772be5688a0e4143f02ea36755713c6016c084e376f1cd8901f8cdece"></a>
 
 <a id="persistence-type-delorunpackagesplugin-agent-seatssrcstaterecordtsseatnoticerecorddata"></a>
 
@@ -5164,13 +5164,14 @@ SHA-256: `b9ec93f2ce1efb565fadd0834c414b7604d12c0690f3e175cba3ef1eeae5d4e9`
 
 ### `SeatNoticeRecordData`
 
-SHA-256: `afc12f9ca1f2950575494fd34a72718f1271f285381bb3949c7b6f8fbe8dd576`
+SHA-256: `1899ef7772be5688a0e4143f02ea36755713c6016c084e376f1cd8901f8cdece`
 
 来源：[`delorun/packages/plugin-agent-seats/src/state/record.ts:79`](../delorun/packages/plugin-agent-seats/src/state/record.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
 | `kind` | 必需 | [`SeatNoticeKind`](#persistence-type-sha256-b9ec93f2ce1efb565fadd0834c414b7604d12c0690f3e175cba3ef1eeae5d4e9) |
+| `params` | 可选 | [`{}`](#persistence-type-sha256-6a7ab1c5ad8ec672f7c972a469e23cca6c88771870786042677e03cdf25f55ac) |
 | `text` | 必需 | `string` |
 
 <a id="persistence-type-sha256-9ab1dc187f83d064a53dd5aa9fc1096dda19f79f37cf705a7deff36902283bda"></a>
@@ -9259,17 +9260,17 @@ SHA-256: `37ff65426bcf130f045d3a59ef2a4648eb170cd30280cbd024108a2e9b4401d1`
 |---|---|---|
 | `type` | 必需 | `"disabled"` |
 
-<a id="persistence-type-sha256-5dc496302380a2a4970aef02fd26cb5944472910a93e2ffa9a7f647882ffd55e"></a>
+<a id="persistence-type-sha256-82d877371bb46c5dffbac6067046251efde827b9a755a1fcfd42bce905bf36ea"></a>
 
 <a id="persistence-type-eventexternal-agentnotice"></a>
 
 ### `{ type: "external-agent/notice" }`
 
-SHA-256: `5dc496302380a2a4970aef02fd26cb5944472910a93e2ffa9a7f647882ffd55e`
+SHA-256: `82d877371bb46c5dffbac6067046251efde827b9a755a1fcfd42bce905bf36ea`
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
-| `data` | 必需 | [`SeatNoticeRecordData`](#persistence-type-sha256-afc12f9ca1f2950575494fd34a72718f1271f285381bb3949c7b6f8fbe8dd576) |
+| `data` | 必需 | [`SeatNoticeRecordData`](#persistence-type-sha256-1899ef7772be5688a0e4143f02ea36755713c6016c084e376f1cd8901f8cdece) |
 | `ignorable` | 可选 | `true` |
 | `seq` | 必需 | `number` |
 | `time` | 必需 | `number` |
@@ -10313,3 +10314,13 @@ SHA-256: `529e0ccd0e34079ab4ff21ed87f810cee0388246263bf22e8aba5986b56fae05`
 | 属性 | 存在性 | 类型 |
 |---|---|---|
 | [`string`] | 索引签名 | [`JsonValue`](#persistence-type-sha256-c592ce75aab73fcab19c1d7845684c72cf402b78d2e1f2833a58ecf9f3598ed6) |
+
+<a id="persistence-type-sha256-6a7ab1c5ad8ec672f7c972a469e23cca6c88771870786042677e03cdf25f55ac"></a>
+
+### `{}`
+
+SHA-256: `6a7ab1c5ad8ec672f7c972a469e23cca6c88771870786042677e03cdf25f55ac`
+
+| 属性 | 存在性 | 类型 |
+|---|---|---|
+| [`string`] | 索引签名 | `string` |

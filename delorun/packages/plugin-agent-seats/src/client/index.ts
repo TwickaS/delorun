@@ -7,7 +7,9 @@
 import type { Context } from '@deepseek-ai/cordis'
 // Type-only: the ctx.locale merge.
 import type {} from '@deepseek-ai/dsh-client-locale/client'
-// Type-only: the conversation slots.
+// Type-only: the Chat node map.
+import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
+// Type-only: the conversation slots and the uiConversation merge.
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 // Type-only: the ctx.slots merge.
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
@@ -23,6 +25,8 @@ import { SeatApproval, selectSeatApproval, type ApprovalInjected } from './Appro
 import { en, NS, zh } from './locales.ts'
 import type { SeatReachSource } from './actions.ts'
 import { createSeatClient } from './host-routes.ts'
+import { SeatNotice } from './SeatNotice.tsx'
+import { SEAT_NOTICE_KIND, seatNoticeDefinition } from './seat-notice.ts'
 import { SeatToolRow } from './ToolRow.tsx'
 import { RECORD_TOOL_NAMES } from './tool-model.ts'
 import './view.ts'
@@ -36,12 +40,14 @@ export { isRecordName, RECORD_PREFIXES, RECORD_TOOL_NAMES, toolCard, type ToolCa
 export { AGENT_NAMES, loginCommand, type AgentSeatView, type SeatAgent, type SeatModelPicker, type SeatState } from './view.ts'
 export type { SeatAnswerRequest, SeatClient, SeatReach, SeatReachService, SeatReachSource } from './actions.ts'
 export { createSeatClient, SEAT_ROUTES, type SeatFetch } from './host-routes.ts'
+export { noticeLine, SeatNotice, type SeatNoticeProps } from './SeatNotice.tsx'
+export { noticeOf, SEAT_NOTICE_KIND, SEAT_NOTICE_KINDS, seatNoticeDefinition, type SeatNoticeData, type SeatNoticeKind } from './seat-notice.ts'
 
 /** The Loader row name. */
 export const name = 'delorun-agent-seats'
 
 /** Services every registration needs. */
-export const inject = ['slots', 'locale', 'uiWorkspace']
+export const inject = ['slots', 'locale', 'uiWorkspace', 'uiConversation']
 
 /** The banner sits first; the composer line sits above the message box. */
 export const SLOT_ORDER = { banner: 0, composerNote: 0 } as const
@@ -69,6 +75,10 @@ export function apply(ctx: Context): void {
   ctx.effect(() => ctx.slots.inject('conversation.composer', () => ctx.slots.register({
     name: 'conversation.composer', priority: 0, select: selectSeatApproval, locale: NS, inject: approvalInjected,
   }, SeatApproval)), 'delorun-agent-seats: approval card')
+  ctx.effect(() => ctx.uiConversation.events.register(seatNoticeDefinition), 'delorun-agent-seats: notices')
+  ctx.effect(() => ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({
+    name: 'conversation.chat.node', key: SEAT_NOTICE_KIND, locale: NS,
+  }, SeatNotice)), 'delorun-agent-seats: notice row')
   for (const key of RECORD_TOOL_NAMES) {
     ctx.effect(() => ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
       name: 'tool.call.toolview', key, locale: NS,
