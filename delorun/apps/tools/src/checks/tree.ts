@@ -26,37 +26,56 @@ const ManifestSchema = z.object({
 
 const SPEC = /\.(?:spec|test)\.[cm]?[jt]sx?$/
 
-/** An import of a Delorun package in a spec file, a subpath import included: its package name is group 1. */
-const DELORUN_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"](@delorun\/[^/'"]+)(?:\/[^'"]*)?['"]/gu
+/** An import of a Delorun or an upstream package in a spec file, a subpath import included: its package name is group 1. */
+const PACKAGE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"]((?:@delorun|@deepseek-ai)\/[^/'"]+)(?:\/[^'"]*)?['"]/gu
 
 /**
- * The security-core list's expressions, one per path, and for each fork package that holds one of its paths the spec
- * files of other fork packages that import it ({@link ForkPackage.securityImporters}).
+ * Whether a package holds a path of the security-core list: the path lies in the package's folder, or it is a folder,
+ * written with its `/` and without a pattern, that holds the package's folder, as `packages/sandbox/` holds
+ * `packages/sandbox/sandbox`.
+ * @param dir - the package's repository-relative folder.
+ * @param path - a path of the list.
+ * @returns true when a change to the path can lie in the package.
+ */
+function holds(dir: string, path: string): boolean {
+  return path.startsWith(`${dir}/`) || (path.endsWith('/') && !path.includes('*') && `${dir}/`.startsWith(path))
+}
+
+/** The packages of both kinds whose importers the security-core rule reads. */
+interface WithImporters {
+  readonly securityCore: RegExp[]
+  readonly packages: ForkPackage[]
+  readonly upstream: UpstreamPackage[]
+}
+
+/**
+ * The security-core list's expressions, one per path, and for each package, Delorun's or upstream's, that holds one of
+ * its paths the spec files of other packages of either kind that import it ({@link ForkPackage.securityImporters},
+ * {@link UpstreamPackage.securityImporters}).
  * @param root - the repository root.
  * @param packages - the fork's packages.
+ * @param upstream - upstream's packages.
  * @returns the expressions and the packages with their importers; none of either without a readable list.
  */
-function withSecurityImporters(root: string, packages: readonly ForkPackage[]): { readonly securityCore: RegExp[], readonly packages: ForkPackage[] } {
+function withSecurityImporters(root: string, packages: readonly ForkPackage[], upstream: readonly UpstreamPackage[]): WithImporters {
   const file = join(root, SECURITY_CORE_LIST)
   const list = existsSync(file) ? parseList(readFileSync(file, 'utf8')).list : undefined
-  if (list === undefined) return { securityCore: [], packages: [...packages] }
+  if (list === undefined) return { securityCore: [], packages: [...packages], upstream: [...upstream] }
   const paths = entriesOf(list, 'security-core').flatMap(entry => entry.paths)
-  const held = new Set(packages.filter(pkg => paths.some(path => path.startsWith(`${pkg.dir}/`))).map(pkg => pkg.name))
+  const held = new Set([...packages, ...upstream].filter(pkg => paths.some(path => holds(pkg.dir, path))).map(pkg => pkg.name))
   const importers = new Map<string, string[]>()
-  for (const pkg of packages) {
+  for (const pkg of [...packages, ...upstream]) {
     for (const entry of testEntries(root, pkg.dir).filter(name => SPEC.test(name))) {
       const spec = `${pkg.dir}/tests/${entry}`
-      for (const match of readFileSync(join(root, spec), 'utf8').matchAll(DELORUN_IMPORT)) {
+      for (const match of readFileSync(join(root, spec), 'utf8').matchAll(PACKAGE_IMPORT)) {
         const name = match[1] ?? ''
         if (name === pkg.name || !held.has(name)) continue
         importers.set(name, [...new Set([...importers.get(name) ?? [], spec])])
       }
     }
   }
-  return {
-    securityCore: paths.map(pathMatcher),
-    packages: packages.map(pkg => held.has(pkg.name) ? { ...pkg, securityImporters: (importers.get(pkg.name) ?? []).sort() } : pkg),
-  }
+  const mark = <T extends ForkPackage | UpstreamPackage>(pkg: T): T => held.has(pkg.name) ? { ...pkg, securityImporters: (importers.get(pkg.name) ?? []).sort() } : pkg
+  return { securityCore: paths.map(pathMatcher), packages: packages.map(mark), upstream: upstream.map(mark) }
 }
 
 /**
@@ -130,7 +149,6 @@ export function readTree(root: string): ForkTree {
     })
   }
   const patches = existsSync(join(root, MANIFEST_PATH)) ? parseManifest(readFileSync(join(root, MANIFEST_PATH), 'utf8')).patches : []
-  const marked = withSecurityPackages(upstream, patches)
-  const security = withSecurityImporters(root, packages)
-  return { packages: security.packages, programs, upstream: marked, webSpecs: readWebSpecs(root, marked), shake: existsSync(join(root, SHAKE_COMMAND)), registrySpecs: REGISTRY_SPECS.filter(spec => existsSync(join(root, spec))), securityCore: security.securityCore }
+  const security = withSecurityImporters(root, packages, withSecurityPackages(upstream, patches))
+  return { packages: security.packages, programs, upstream: security.upstream, webSpecs: readWebSpecs(root, security.upstream), shake: existsSync(join(root, SHAKE_COMMAND)), registrySpecs: REGISTRY_SPECS.filter(spec => existsSync(join(root, spec))), securityCore: security.securityCore }
 }

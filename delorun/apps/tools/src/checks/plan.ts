@@ -39,7 +39,8 @@ export type GateTier = 'lane' | 'agent' | 'merge'
  * Whether the lane tier keeps a check: the JSDoc rules, the third-party notices' check, every repository gate but the
  * ones marked {@link Check.laneLeftOut} or {@link Check.mergeOnly} (a gate with {@link Check.laneFeeds} then runs only for
  * a change to a file it reads), the typecheck of a Delorun program in a package the change reaches (a changed package or
- * one that depends on it, as the other tiers select them), and the fork suite when a package changed. A type a change
+ * one that depends on it, as the other tiers select them), the fork suite when a package changed, and the changed-upstream
+ * lane over the changed upstream packages' own specs and the importers of a security-core one ({@link laneUpstreamScope}). A type a change
  * alters breaks its dependents at compile time, and the merge tier runs only at a release, so their typecheck cannot wait
  * for it; nor can a generated file the change made stale, which would otherwise stay stale on the trunk until a release.
  * Every other check is left to the agent and merge tiers; a kept check's needs are still planned.
@@ -47,10 +48,12 @@ export type GateTier = 'lane' | 'agent' | 'merge'
  * @param touchedDirs - the fork package directories a path of the change lies in.
  * @param registry - the whole-repository registry specs ({@link REGISTRY_SPECS}), which keep a fork suite that has one.
  * @param reachedDirs - the fork package directories the change reaches, dependents included; the changed ones by default.
+ * @param upstreamLane - what the changed-upstream lane runs for the change ({@link laneUpstreamScope}).
  * @returns true when the lane tier runs it.
  */
-export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>, registry: readonly string[] = [], reachedDirs: ReadonlySet<string> = touchedDirs): boolean {
+export function laneKeeps(check: Check, touchedDirs: ReadonlySet<string>, registry: readonly string[] = [], reachedDirs: ReadonlySet<string> = touchedDirs, upstreamLane: readonly string[] = []): boolean {
   if (check.id === 'jsdoc' || check.id === NOTICES_ID) return true
+  if (check.id === 'tests:upstream-changed') return upstreamLane.length > 0
   if (check.group === 'gates') return check.laneLeftOut !== true && check.mergeOnly !== true
   if (check.group === 'typecheck') {
     const dir = packageDirOf(String(check.command[check.command.indexOf('-p') + 1]))
@@ -191,6 +194,12 @@ export interface UpstreamPackage {
   readonly specs: number
   /** True when a `security` ledger entry lies in the package: a change to it always runs its direct dependents' specs in the merge tier. */
   readonly security?: boolean
+  /**
+   * When a path of the security-core list (`delorun/security-core.yml`) lies in it or holds it: the spec files of other
+   * packages, upstream's or Delorun's, that import it, a subpath import included, which the lane tier runs when the change
+   * touches a security-core path in it ({@link securityDependentSpecs}). Absent for a package that holds no such path.
+   */
+  readonly securityImporters?: readonly string[]
 }
 
 /** What the runner found in the tree. */
@@ -335,24 +344,52 @@ export const REGISTRY_SPECS: readonly string[] = [
 const REGISTRY_REASON = 'the whole-repository registry specs, which a change to any package can break'
 
 /**
- * The specs the lane tier adds for a change to Delorun's security core: for each fork package in which the change
- * touches a path of the security-core list, the spec files of other fork packages that import it. The lane tier otherwise
- * runs the changed packages' own specs only, and a security decision is often tested where it is used: a retired signing
- * key's limit in `@delorun/release-formats` is proved by `@delorun/release`'s verify specs. The agent and merge tiers
- * run every dependent's specs already.
- * @param tree - the fork's packages and the security-core list's expressions.
+ * The packages, Delorun's and upstream's, in which a change touches a path of the security-core list.
+ * @param tree - the packages and the security-core list's expressions.
+ * @param paths - the changed paths.
+ * @returns the packages, each once, in the order the paths name them.
+ */
+function securityTouched(tree: ForkTree, paths: readonly string[]): (ForkPackage | UpstreamPackage)[] {
+  const core = tree.securityCore ?? []
+  const touched = new Set<ForkPackage | UpstreamPackage>()
+  for (const path of paths) {
+    if (!core.some(matcher => matcher.test(path))) continue
+    const pkg = path.startsWith('delorun/') ? tree.packages.find(candidate => path.startsWith(`${candidate.dir}/`)) : tree.upstream.find(candidate => path.startsWith(`${candidate.dir}/`))
+    if (pkg !== undefined) touched.add(pkg)
+  }
+  return [...touched]
+}
+
+/**
+ * The specs the lane tier adds for a change to the security core: for each package, Delorun's or upstream's, in which
+ * the change touches a path of the security-core list, the spec files of other packages that import it. The lane tier
+ * otherwise runs the changed packages' own specs only, without their dependents, and a security decision is often tested
+ * where it is used: a retired signing key's limit in `@delorun/release-formats` is proved by `@delorun/release`'s verify
+ * specs, and the escalation text of `@deepseek-ai/dsh-sandbox` by the specs of `tool-bash` and `tool-pwsh` (#563). Spec
+ * files under `delorun/` run in the fork suites, the others in the changed-upstream lane.
+ * @param tree - the packages and the security-core list's expressions.
  * @param paths - the changed paths.
  * @returns the spec files, sorted, without duplicates; none when the change touches no security-core path.
  */
 export function securityDependentSpecs(tree: ForkTree, paths: readonly string[]): string[] {
-  const core = tree.securityCore ?? []
-  const specs = new Set<string>()
-  for (const path of paths) {
-    if (!core.some(matcher => matcher.test(path))) continue
-    const pkg = tree.packages.find(candidate => path.startsWith(`${candidate.dir}/`))
-    for (const spec of pkg?.securityImporters ?? []) specs.add(spec)
-  }
-  return [...specs].sort()
+  return [...new Set(securityTouched(tree, paths).flatMap(pkg => pkg.securityImporters ?? []))].sort()
+}
+
+/**
+ * What the changed-upstream lane runs in the lane tier: the own specs of each upstream package a change touches, without
+ * its dependents, and, for a package in which the change touches a path of the security-core list, the upstream specs
+ * that import it ({@link securityDependentSpecs}). A change to an upstream package's documentation alone runs none.
+ * @param tree - the packages and the security-core list's expressions.
+ * @param paths - the changed paths.
+ * @returns the package folders, with a trailing slash, then the importing spec files outside them; none when the change
+ *   touches no upstream package.
+ */
+export function laneUpstreamScope(tree: ForkTree, paths: readonly string[]): string[] {
+  const upstreamPaths = paths.filter(path => !path.startsWith('delorun/') && !/\.(?:md|i18n\.yaml)$/.test(path))
+  const owners = tree.upstream.filter(pkg => upstreamPaths.some(path => path.startsWith(`${pkg.dir}/`))).map(pkg => `${pkg.dir}/`)
+  if (owners.length === 0) return []
+  const importers = securityDependentSpecs(tree, upstreamPaths).filter(spec => !spec.startsWith('delorun/') && !owners.some(dir => spec.startsWith(dir)))
+  return [...owners, ...importers]
 }
 
 /**
@@ -1024,7 +1061,10 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
   const reachedDirs = new Set(tree.packages.filter(pkg => reached.has(pkg.name)).map(pkg => pkg.dir))
   // A change of any kind can break a whole-repository registry spec, so a change always runs them. The lane tier adds the
   // specs that use a security-core package the change touches, since it runs no dependent's specs otherwise.
-  const registry = selection.changed === undefined ? [] : [...tree.registrySpecs ?? [], ...selection.tier === 'lane' ? securityDependentSpecs(tree, paths) : []]
+  const laneSecurity = selection.changed !== undefined && selection.tier === 'lane'
+  const registry = selection.changed === undefined ? [] : [...tree.registrySpecs ?? [], ...laneSecurity ? securityDependentSpecs(tree, paths).filter(spec => spec.startsWith('delorun/')) : []]
+  // The lane tier runs the own specs of the changed upstream packages, and the upstream specs that import one whose security core the change touches.
+  const upstreamLane = laneSecurity ? laneUpstreamScope(tree, paths) : []
 
   for (const check of checks) {
     if (everything) {
@@ -1034,7 +1074,7 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     }
     if (!check.tiers.includes('changed')) continue
     if (check.mergeOnly === true && (selection.tier === 'agent' || selection.tier === 'lane')) continue
-    if (selection.tier === 'lane' && !laneKeeps(check, touchedDirs, registry, reachedDirs)) continue
+    if (selection.tier === 'lane' && !laneKeeps(check, touchedDirs, registry, reachedDirs, upstreamLane)) continue
     if (check.group === 'gates' && selection.tier === 'lane' && check.laneFeeds !== undefined && selection.changed !== undefined) {
       const feeds = check.laneFeeds
       const fed = paths.find(path => feeds.some(glob => matchesGlob(path, glob)))
@@ -1078,6 +1118,9 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
       if (closure !== undefined) pick(check, `a change reaches what the runtime closure carries (${closure})`)
     } else if (check.id === WEB_CHECK_ID) {
       if (web.reached) pick(check, web.reason)
+    } else if (check.id === 'tests:upstream-changed' && upstreamLane.length > 0) {
+      const importers = upstreamLane.filter(entry => !entry.endsWith('/')).length
+      pick(check, `the own specs of ${String(upstreamLane.length - importers)} changed upstream package(s), without their dependents${importers === 0 ? '' : `, and the ${String(importers)} upstream spec file(s) that import a security-core one`}`)
     } else if (check.id === 'tests:upstream-changed') {
       const { dirs, dependents, forced, left } = upstreamSpecDirs(tree.upstream, paths.filter(path => !path.startsWith('delorun/') && !/\.(?:md|i18n\.yaml)$/.test(path)), selection.tier)
       if (dirs.length > 0) pick(check, forced === true ? `${String(dirs.length)} upstream package(s): the changed ones and the direct dependents of a security-ledger package, whatever their spec count`
@@ -1098,7 +1141,7 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
     // A need the selection also picked keeps its own reason, so `needed by` marks only checks planned for another's sake.
     for (const need of required) add(need, kept(need) ? picked.get(need.id) ?? '' : `${NEEDED_BY}${check.id}`)
     const suiteDirs = selection.tier === 'lane' ? [...touchedDirs] : forkWide.length > 0 ? undefined : [...reachedDirs]
-    plan.set(check.id, { ...narrowed(check, selection, paths, suiteDirs?.map(dir => `${dir}/`), tree.upstream, web, registrySpecsFor(registry, check.id), reason === REGISTRY_REASON), needs: required.map(need => need.id), reason })
+    plan.set(check.id, { ...narrowed(check, selection, paths, suiteDirs?.map(dir => `${dir}/`), tree.upstream, web, registrySpecsFor(registry, check.id), reason === REGISTRY_REASON, upstreamLane), needs: required.map(need => need.id), reason })
   }
   for (const check of checks) {
     if (kept(check)) add(check, picked.get(check.id) ?? '')
@@ -1261,10 +1304,12 @@ export function selectPreCommit(checks: readonly Check[], staged: readonly strin
  * @param web - the web lane's selection: the specs it runs, or why it runs none.
  * @param registry - the whole-repository registry specs this check runs on every change ({@link registrySpecsFor}).
  * @param registryOnly - whether the change picked the suite for its registry specs alone, reaching no package.
+ * @param upstreamLane - in the lane tier, what the changed-upstream lane runs ({@link laneUpstreamScope}).
  * @returns the check, with its command and scope narrowed where the selection narrows it.
  */
-function narrowed(check: Check, selection: Selection, paths: readonly string[], reachedDirs: readonly string[] | undefined, upstream: readonly UpstreamPackage[], web: WebSelection, registry: readonly string[] = [], registryOnly = false): Check {
+function narrowed(check: Check, selection: Selection, paths: readonly string[], reachedDirs: readonly string[] | undefined, upstream: readonly UpstreamPackage[], web: WebSelection, registry: readonly string[] = [], registryOnly = false, upstreamLane: readonly string[] = []): Check {
   if (check.id === WEB_CHECK_ID) return web.declined !== undefined ? { ...check, declined: web.declined } : { ...check, command: [...check.command, ...web.specs], scope: web.specs, ...web.bounded === undefined ? {} : { bounded: web.bounded } }
+  if (check.id === 'tests:upstream-changed' && upstreamLane.length > 0) return { ...check, command: [...check.command, ...upstreamLane], scope: upstreamLane }
   if (check.id === 'tests:upstream-changed') {
     const { dirs } = upstreamSpecDirs(upstream, paths.filter(path => !path.startsWith('delorun/')), selection.tier)
     // With no directory it would run every upstream spec, which the full gate does not run in this lane.
