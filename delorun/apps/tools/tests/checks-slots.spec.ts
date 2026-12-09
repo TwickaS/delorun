@@ -12,7 +12,7 @@ import type { QueueFs, QueueHost } from '../src/checks/run-queue.ts'
 import { describeOverload, overloadOf, type Pressure } from '../src/checks/machine.ts'
 import { remainingNeed } from '../src/checks/demand.ts'
 import { catalog, type Budgets, type Check } from '../src/checks/plan.ts'
-import { BACKFILL_RULE, decide, describeSlots, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, SLOT_POLL_MILLISECONDS, stepsBack, takeSlots, unholdMachine, WAIT_REPORT_MILLISECONDS, type SlotBudget, type SlotDemand, type SlotGrant, type SlotHolder, type SlotPaths, type SlotRequest, type SlotState } from '../src/checks/slots.ts'
+import { BACKFILL_RULE, decide, HEAD_WAIT_MILLISECONDS, describeSlots, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, SLOT_POLL_MILLISECONDS, stepsBack, takeSlots, unholdMachine, WAIT_REPORT_MILLISECONDS, type SlotBudget, type SlotDemand, type SlotGrant, type SlotHolder, type SlotPaths, type SlotRequest, type SlotState } from '../src/checks/slots.ts'
 
 const GIB = 1024 ** 3
 const paths: SlotPaths = { dir: '/s', oldQueue: '/q', oldLock: '/old.lock' }
@@ -701,6 +701,69 @@ describe('a run that starts beside a blocked head', () => {
   })
 })
 
+describe('a head that has waited long', () => {
+  // The devbox's budget, as on the night of #487.
+  const devbox: SlotBudget = { slots: 18, memoryBytes: 21 * GIB, diskRuns: 3 }
+  const MINUTE = 60_000
+  const request = (pid: number, since: number, extra: { min?: number, memoryBytes?: number, disk?: boolean } = {}): SlotRequest => ({ file: String(pid), pid, want: extra.min ?? 2, min: extra.min ?? 2, memoryBytes: extra.memoryBytes ?? 0, disk: extra.disk ?? false, priority: 1, label: '', since })
+  const holder = (pid: number, slots: number, memoryBytes: number, since: number, disk = false): SlotHolder => ({ file: `h${String(pid)}`, pid, slots, memoryBytes, disk, priority: 1, label: '', since, requested: since })
+
+  /**
+   * The sequence of #487: a long run holds 6 slots and 8 GiB all along, and 2-slot runs of 2.5 GiB ask one a minute and
+   * run 3 minutes each once granted, two of them running when a 4-slot, disk-heavy push that needs 10 GiB asks at minute 1.
+   * 13 GiB is free beside the long run, so the push gets in only while at most one small run holds.
+   * @param minutes - how long to play it.
+   * @returns the minute the push was granted, or undefined when it never was.
+   */
+  function play(minutes: number): number | undefined {
+    const fault = holder(9, 6, 8 * GIB, 0)
+    const push = request(1, MINUTE, { min: 4, memoryBytes: 10 * GIB, disk: true })
+    let running: { readonly holder: SlotHolder, readonly ends: number }[] = [-1, 0].map(start => ({ holder: holder(200 + start, 2, 2.5 * GIB, start * MINUTE), ends: (start + 3) * MINUTE }))
+    let waiting: SlotRequest[] = []
+    for (let minute = 1; minute <= minutes; minute += 1) {
+      const now = minute * MINUTE
+      running = running.filter(run => run.ends > now)
+      waiting.push(request(100 + minute, now, { memoryBytes: 2.5 * GIB }))
+      const state = (): SlotState => ({ oldWaiting: [], holders: [fault, ...running.map(run => run.holder)], waiting: [push, ...waiting], now: () => now })
+      if ('slots' in decide(state(), push.pid, devbox)) return minute
+      for (const small of [...waiting]) {
+        const decision = decide(state(), small.pid, devbox)
+        if (!('slots' in decision)) continue
+        running.push({ holder: holder(small.pid, decision.slots, decision.memoryBytes, now), ends: now + 3 * MINUTE })
+        waiting = waiting.filter(each => each !== small)
+      }
+    }
+    return undefined
+  }
+
+  it('gets in once later runs stop starting beside it, where they used to keep it out for the whole hour', () => {
+    // Under the bounds alone a small run starts beside the push each minute, so two or three always hold 5 GiB or more.
+    const granted = play(60)
+    expect(granted).toBeDefined()
+    // It waits at most the threshold, then the 3 minutes the last run started beside it takes, and the poll's minute.
+    expect(granted).toBeLessThanOrEqual(1 + 5 + 3 + 1)
+  })
+
+  it('stops starting later runs beside a request that has waited past the threshold, and says why', () => {
+    const fault = holder(9, 6, 8 * GIB, 0)
+    const push = request(1, 1000, { min: 4, memoryBytes: 10 * GIB, disk: true })
+    const late = holder(8, 2, 4 * GIB, 2000)
+    const state = (now: number): SlotState => ({ oldWaiting: [], holders: [fault, late], waiting: [push, request(2, now)], now: () => now })
+    // Free: 10 slots and 9 GiB, short of the push's 10; a 2-slot run fits beside it within the bounds (4 + 2.3 of 11 GiB).
+    expect(decide(state(1000 + HEAD_WAIT_MILLISECONDS - 1), 2, devbox)).toEqual({ slots: 2, memoryBytes: 2 * (21 * GIB / 18) })
+    expect(decide(state(1000 + HEAD_WAIT_MILLISECONDS), 2, devbox)).toEqual({ waits: `the request of process 1 has waited ${String(HEAD_WAIT_MILLISECONDS / 1000)} s ahead in the queue, so nothing more starts beside it until it does` })
+    // A request ahead of the long-waiting one is not beside it, and starts as before.
+    expect(decide({ ...state(1000 + HEAD_WAIT_MILLISECONDS), waiting: [request(3, 500), push] }, 3, devbox)).toMatchObject({ slots: 2 })
+    // A state read without the time keeps the bounds alone.
+    expect(decide({ oldWaiting: [], holders: [fault, late], waiting: [push, request(2, 10 * HEAD_WAIT_MILLISECONDS)] }, 2, devbox)).toMatchObject({ slots: 2 })
+  })
+
+  it('reads the time with the state, so takeSlots applies the threshold', () => {
+    const machine = new Machine()
+    expect(readSlots(machine.host(1), paths).now?.()).toBe(machine.time)
+  })
+})
+
 describe('a claim that overfills the machine', () => {
   const holder = (pid: number, requested: number, extra: Partial<{ slots: number, memoryBytes: number, disk: boolean, priority: 0 | 1 }> = {}) => ({ pid, slots: 1, memoryBytes: GIB, disk: false, priority: 1 as const, label: '', since: 0, requested, file: `held-${String(pid)}.json`, ...extra })
 
@@ -752,7 +815,7 @@ describe('the files', () => {
     machine.files.set('/s/req-dead.json', JSON.stringify({ pid: 4, want: 1, min: 1, memoryBytes: 0, disk: false, priority: 1, label: '', since: 0 }))
     machine.files.set('/s/other', '')
     const state = readSlots(host, paths)
-    expect(state).toEqual({ waiting: [], holders: [], oldWaiting: [] })
+    expect(state).toEqual({ waiting: [], holders: [], oldWaiting: [], now: expect.any(Function) })
     expect([...machine.files.keys()].sort()).toEqual(['/s/held-x.json.tmp', '/s/other', '/s/req-x.json.tmp'])
   })
 

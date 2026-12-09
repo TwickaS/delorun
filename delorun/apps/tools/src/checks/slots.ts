@@ -13,7 +13,10 @@
  * that one and granted after it began to wait, with this grant, stay within the machine less its minimum, memory and
  * disk-heavy place (when it needs one): so each waiting request fits as soon as the runs queued ahead of it, and those
  * already running when it asked, have finished, whatever the runs that started beside it are doing. A disk-heavy request
- * starts beside the head only on a free place.
+ * starts beside the head only on a free place. Those bounds alone let a head wait as long as a run that held before it
+ * asked goes on, while later runs keep starting and finishing beside it, so once a request has waited ahead of a later one
+ * for {@link HEAD_WAIT_MILLISECONDS}, nothing more starts beside it: the runs started beside it finish and none takes
+ * their place.
  * The grant is elastic: the run gets what it asks for up to the free slots, and at most the machine less a reserve of a
  * quarter of the slots, so a small run can always start beside a large one. While another request waits (a later one, an
  * earlier one that does not start, or a run of an old worktree), the slots a grant takes above its minimum also leave a
@@ -70,6 +73,16 @@
 import { z } from 'zod'
 import { describeOverload, overloadOf, type Pressure } from './machine.ts'
 import type { QueueHost } from './run-queue.ts'
+
+/**
+ * How long a request may wait at the head of the queue, or anywhere ahead of a later one, before nothing more starts
+ * beside it. Until then a later request that fits starts beside it within the bounds `decide` keeps, which guarantee
+ * that it fits once the runs that held before it asked have finished; but while those run long, later runs could keep
+ * starting and finishing beside it, and the room it needs would never be free at once. Past this wait the later runs
+ * already started beside it finish and none takes their place, so it waits at most this long, then the longest of those
+ * runs, beyond the runs that held before it asked.
+ */
+export const HEAD_WAIT_MILLISECONDS = 5 * 60_000
 
 /** How long a waiting run sleeps between looks at the requests. */
 export const SLOT_POLL_MILLISECONDS = 1000
@@ -217,6 +230,12 @@ export interface SlotState {
   readonly hold?: SlotHold
   /** The machine's pressure, when the caller read it; the alarm holds new grants while a resource is over its threshold. */
   readonly pressure?: Pressure
+  /**
+   * The clock the requests' `since` is on, read only when a later request may start beside a waiting one. Without it no
+   * request counts as having waited past {@link HEAD_WAIT_MILLISECONDS}, so later requests start beside a blocked head
+   * by the bounds alone.
+   */
+  readonly now?: () => number
 }
 
 /** The hold file's name in the slots directory. */
@@ -388,7 +407,7 @@ export function readSlots(host: QueueHost, paths: SlotPaths, pressure?: () => Pr
   const hold = readHold(host, paths)
   const oldHolder = old[0] ?? (Number.isInteger(lock) && lock > 0 && lock !== host.pid && !granted.has(lock) && holds(lock, paths.oldLock) ? lock : undefined)
   const read = pressure?.()
-  return { waiting, holders, oldWaiting, ...oldHolder === undefined ? {} : { oldHolder }, ...hold === undefined ? {} : { hold }, ...read === undefined ? {} : { pressure: read } }
+  return { waiting, holders, oldWaiting, now: host.now, ...oldHolder === undefined ? {} : { oldHolder }, ...hold === undefined ? {} : { hold }, ...read === undefined ? {} : { pressure: read } }
 }
 
 /**
@@ -456,7 +475,7 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
   // however long it waited for its grant (its request's time, `requested`, gives its place; its grant time, `since`, does
   // not): it waits for that run in any case. Nor is a run that held before it asked, as a lane run is before a trunk push
   // that goes ahead of it: it gets that room back when the run finishes.
-  const waitingAhead: { readonly min: number, readonly need: number, readonly disk: number, lateSlots: number, lateMemory: number, lateDisk: number }[] = []
+  const waitingAhead: { readonly pid: number, readonly since: number, readonly min: number, readonly need: number, readonly disk: number, lateSlots: number, lateMemory: number, lateDisk: number }[] = []
   /**
    * Count an earlier request that does not start in this pass, with the runs late for it.
    * @param request - the request.
@@ -466,6 +485,8 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
     // A run granted in the very millisecond the request asked may have started beside it, so it counts: the safe side.
     const later = state.holders.filter(holder => requestedAfter(holder, request) && holder.since >= request.since)
     waitingAhead.push({
+      pid: request.pid,
+      since: request.since,
       min: request.min,
       need,
       disk: request.disk ? 1 : 0,
@@ -482,7 +503,17 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
   // every run queued ahead of it, and every run that held when it asked, has finished, whatever the later runs are doing.
   // Bounding by the head alone would let a run started beside it delay the next request to become the head. A disk-heavy
   // request also needs a free place, which also means that no earlier request waits for one.
+  // A request that has waited ahead longer than HEAD_WAIT_MILLISECONDS lets nothing more start beside it.
+  let now: number | undefined
+  const starvedAhead = (): { readonly pid: number, readonly waited: number } | undefined => {
+    if (state.now === undefined) return undefined
+    now ??= state.now()
+    const read = now
+    const starved = waitingAhead.find(earlier => read - earlier.since >= HEAD_WAIT_MILLISECONDS)
+    return starved === undefined ? undefined : { pid: starved.pid, waited: read - starved.since }
+  }
   const backfills = (request: SlotRequest, need: number): boolean => waitingAhead.length > 0
+    && starvedAhead() === undefined
     && request.min <= slots
     && need <= memory
     && (!request.disk || disk > 0)
@@ -498,7 +529,11 @@ export function decide(state: SlotState, pid: number, budget: SlotBudget): { rea
     if (request.pid === pid) {
       const older = state.oldWaiting.find(ticket => ticket.priority < request.priority || (ticket.priority === request.priority && ticket.since < request.since))
       if (older !== undefined) return { waits: `an old worktree's run in process ${String(older.pid)} arrived earlier and waits in the previous queue` }
-      if (ahead !== undefined) return backfills(request, need) ? { slots: request.min, memoryBytes: need } : { waits: ahead }
+      if (ahead !== undefined) {
+        if (backfills(request, need)) return { slots: request.min, memoryBytes: need }
+        const starved = starvedAhead()
+        return { waits: starved === undefined ? ahead : `the request of process ${String(starved.pid)} has waited ${String(Math.round(starved.waited / 1000))} s ahead in the queue, so nothing more starts beside it until it does` }
+      }
       if (request.disk && diskAhead !== undefined) return { waits: diskAhead }
       if (request.min > slots) return { waits: `${String(slots)} of ${String(budget.slots)} slots are free and it needs ${String(request.min)}` }
       if (!fits) return { waits: `${(memory / 1024 ** 3).toFixed(1)} GiB of memory is free and it needs ${(need / 1024 ** 3).toFixed(1)} GiB` }
