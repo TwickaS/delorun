@@ -484,7 +484,16 @@ describe('the spawn a driver gets', () => {
     expect(spec?.cwd).toBe(w.workspace)
     expect(spec?.graceMs).toBe(100)
     expect(spec?.signal).toBe(w.driver.opens[0]?.signal)
-    expect(spec?.env).toEqual({ PROGRAM_MODE: 'seat', NODE_OPTIONS: undefined, DELORUN_HOME: undefined, DELORUN_TOKEN_FILE: undefined })
+    // Strict: a name the gate removes is present as `undefined`, which removes the Host's own value from the child; a
+    // missing key would let the child inherit it. DELORUN_TOKEN_FILE is the Host's alone, not the driver's.
+    expect(spec?.env).toStrictEqual({ PROGRAM_MODE: 'seat', NODE_OPTIONS: undefined, DELORUN_HOME: undefined, DELORUN_TOKEN_FILE: undefined })
+  })
+
+  it('removes every DELORUN_* name of the Host\'s environment even when the driver\'s overlay names none', () => {
+    expect(spawnEnvironment({ CODEX_HOME: '/h/codex' }, { DELORUN_HOME: '/home/x', delorun_lower: 'v', PATH: '/bin' })).toStrictEqual({
+      CODEX_HOME: '/h/codex', NODE_OPTIONS: undefined, DELORUN_HOME: undefined, delorun_lower: undefined,
+    })
+    expect(spawnEnvironment(undefined, { DELORUN_TOKEN_FILE: '/t' })).toStrictEqual({ NODE_OPTIONS: undefined, DELORUN_TOKEN_FILE: undefined })
   })
 
   it('removes credential-named entries the driver sets, keeping its other entries', () => {
