@@ -39,7 +39,7 @@ import { ChangesError, isChangesError } from './errors.ts'
 import { changeId } from './ids.ts'
 import { checkLoadedContent } from './invariants.ts'
 import { leftOutContent, leftOutFact, leftOutWords, leftOutOf, type LeftOutFact } from './left-out.ts'
-import { pointLinkAt, readLinks } from './link.ts'
+import { pointLinkAt, readLinks, unlistBundle } from './link.ts'
 import { activeDirectory, CHANGES_ENTRIES, profileChangesDirectory } from './paths.ts'
 import { PROFILE_LOCK_WAIT_MS, withProfileWriteLock } from './profile-lock.ts'
 import { approvedOf, findEntry, migratesAtUpgrade, readActiveRecord, readApproved, readChangeLog, readProtection, readWorkSession, withEntry, writeActiveRecord, writeApproved, writeChangeLog } from './records.ts'
@@ -603,6 +603,12 @@ async function bringUnderChanges(request: EnforceRequest, at: string, pass: 'sta
   }
   if (JSON.stringify(activePlugins) !== JSON.stringify(activeBefore.plugins)) {
     await writeActiveRecord(home, profile, { schema: ACTIVE_RECORD_SCHEMA, plugins: activePlugins })
+  }
+  // A link moved to an active directory that holds nothing, as `delorun plugin add link:<folder>` leaves one with
+  // protection on, leaves the bundle list as an agent's folder request leaves it (#386, #397): upstream listed the bundle
+  // from the folder, but a listed bundle must resolve, so it is listed once the person applies the folder's content.
+  for (const { plugin } of moved) {
+    if (approvedOf(approved, plugin) === undefined && activePlugins[plugin] === undefined) await unlistBundle(profileDir, plugin)
   }
 
   let historyVersion: string | undefined

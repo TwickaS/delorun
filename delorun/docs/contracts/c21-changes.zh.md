@@ -187,7 +187,7 @@ description: "约定 C21：更改。本人的 harness 是已签名的发布加�
 
 profile 写锁决定它是否可以写入。当 Host 自己的进程持有该锁时，Plugin Manager 正在更改 profile 并在其锁内重新加载，因此该检查不取锁就写入。当没有进程持有它时，该检查取得它，最多等待两秒（`RELOAD_LOCK_WAIT_MS`）。当另一个进程持有它时（例如 `delorun changes` 在等待重新加载的答复期间，以及 `pnpm` 运行期间），该检查不写入任何内容而只验证，因此指向文件夹的链接会使重新组合被拒绝，直到持有者完成。
 
-`delorun plugin` 在上游的操作之后，无论其成功与否，都在它自己的进程中运行同样的检查，除非该 profile 在 Changes 下的首次启动尚未运行：保护开启时，`delorun plugin --profile default add link:<folder>` 让插件链接到其空的活动目录，并打印 `<plugin> is not loaded until you review it: delorun changes show <id>`；保护关闭时，活动目录保存文件夹的内容，该命令打印 `<plugin> loaded without review, because protection is off: delorun changes show <id>`。当上游的操作失败或该检查拒绝时，该命令以 1 退出。
+`delorun plugin` 在上游的操作之后，无论其成功与否，都在它自己的进程中运行同样的检查，除非该 profile 在 Changes 下的首次启动尚未运行：保护开启时，`delorun plugin --profile default add link:<folder>` 让插件链接到其空的活动目录，在应用文件夹的内容之前把它的 bundle 从上游操作所列入的 `dsh.profile.bundles` 中移出（与智能体的文件夹请求的处理相同），并打印 `<plugin> is not loaded until you review it: delorun changes show <id>`；保护关闭时，活动目录保存文件夹的内容，该命令打印 `<plugin> loaded without review, because protection is off: delorun changes show <id>`。当上游的操作失败或该检查拒绝时，该命令以 1 退出。
 
 保护开启且 `plugin_changes_pending` 开启时，模型对 `plugin_manager` 的那些会改变所运行内容（而不是安装和移除）的调用不会运行（[智能体与插件](#the-agent-and-plugins)）。
 
