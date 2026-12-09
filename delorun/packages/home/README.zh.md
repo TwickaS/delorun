@@ -54,7 +54,7 @@ import { ensureHomeTree, readProtectedFile, resolveDelorunHome, writeProtectedFi
 约定 C1 的受保护文件包括 `secrets/`、`trust/`、`status/` 与 `catalogue/` 之下的每个文件、启动令牌、监管器的根文件，以及运行日志文件。
 
 - `writeProtectedFile(path, data)` 先写入一个同目录临时文件（以 0600 模式独占创建），将其刷新，再重命名覆盖该路径，并在 Linux 与 macOS 上刷新该目录。写入失败时，它删除临时文件，并保持该路径不变。
-- `readProtectedFile(path)` 拒绝以下路径：符号链接、非常规文件、属于其他本人的文件，或设置了组或其他本人权限位的文件，错误代码为 `SECRET_FILE_MODE`；对于较宽松的模式，它给出修复命令 `chmod 600 <path>`。它在打开路径之前先检查该路径，因此 FIFO 或设备永远不会被打开；打开之后它再次检查已打开的文件，因此中途被替换的文件同样会被拒绝。
+- `readProtectedFile(path)` 拒绝以下路径：符号链接、非常规文件、属于其他本人的文件，或设置了组或其他本人权限位的文件，错误代码为 `SECRET_FILE_MODE`；对于较宽松的模式，它给出修复命令 `chmod 600 <path>`。它在打开路径之前先检查该路径，因此 FIFO 或设备永远不会被打开；打开之后它再次检查已打开的文件。如果写入方在两者之间把新文件重命名到该路径上，它会从检查起重新读取，最多三次；三次都被替换的路径以 `FILE_REPLACED` 被拒绝。
 - `checkProtectedFile(path)` 执行相同的检查，但不读取文件；`checkProtectedFileSync(path)` 以同步方式执行该检查，并返回它所检查的 `lstat` 结果，以便随后打开该文件的调用方确认打开的是同一个文件。
 
 <a id="the-home-lock"></a>

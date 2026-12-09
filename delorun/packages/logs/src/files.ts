@@ -165,7 +165,7 @@ const NO_FOLLOW = constants.O_NOFOLLOW ?? 0
  * checking it, never following a symbolic link.
  * @param path - the file.
  * @returns the file descriptor.
- * @throws {HomeLayoutError} `SECRET_FILE_MODE` when the existing file is refused.
+ * @throws {HomeLayoutError} `SECRET_FILE_MODE` when the existing file is refused; `FILE_REPLACED` when the path is replaced between check and open three times in a row.
  */
 export function openForAppend(path: string): number {
   for (let attempt = 0; ; attempt += 1) {
@@ -183,7 +183,8 @@ export function openForAppend(path: string): number {
     const opened = fstatSync(fd)
     if (opened.ino === stats.ino && opened.dev === stats.dev) return fd
     closeSync(fd)
-    // The path was replaced between the check and the open.
-    if (attempt > 0) throw new HomeLayoutError('SECRET_FILE_MODE', path, `${path} was replaced while it was being opened`)
+    // The path was replaced between the check and the open: check what replaced it, three attempts in all, as
+    // readProtectedFile does.
+    if (attempt >= 2) throw new HomeLayoutError('FILE_REPLACED', path, `${path} was replaced while it was being opened, three times in a row; another program keeps rewriting it`)
   }
 }

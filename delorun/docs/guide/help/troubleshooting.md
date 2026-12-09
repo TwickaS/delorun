@@ -74,7 +74,8 @@ A command that fails without a code of its own starts with `delorun <command>:` 
 | Code | What it means | What to do |
 | --- | --- | --- |
 | `HOME_MODE` | Your [Delorun home](../../reference/glossary.md#home), or one of its private folders, can be reached by other users, is a shortcut to somewhere else (a symbolic link), is not a folder, or belongs to another user. | Run the `chmod 700` command the refusal prints. For a shortcut or another owner, move it away and let `delorun` create the folder again. |
-| `SECRET_FILE_MODE` | A secret file other users can read, a secret file that is a shortcut or belongs to another user, or one replaced while Delorun read it. | Run the `chmod 600` command the refusal prints. Delorun never changes these permissions for you. |
+| `SECRET_FILE_MODE` | A secret file other users can read, or a secret file that is a shortcut or belongs to another user. | Run the `chmod 600` command the refusal prints. Delorun never changes these permissions for you. |
+| `FILE_REPLACED` | A secret file was rewritten each time Delorun tried to read it, three times in a row; its permissions are fine. | Find the program that keeps rewriting the file the refusal names, stop it, and run the command again. |
 | `HOME_INVALID` | `DELORUN_HOME` is not an absolute path and does not start with `~`, or it names the root of the disk or your user folder itself. | Set `DELORUN_HOME` to a folder of its own, such as `~/.delorun`. |
 | `HOME_IS_DSH_HOME` | `DELORUN_HOME` names DeepSeek Harness's home `~/.dsh` or a folder inside it. | Choose another folder; Delorun keeps `~/.dsh` untouched. |
 | `SOCKET_PATH_TOO_LONG` | The home's path is too long for the local channel through which `delorun` commands talk to the running Delorun. | Choose a shorter home with `DELORUN_HOME`. |

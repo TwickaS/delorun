@@ -44,7 +44,7 @@ Every failure the contract defines is a `HomeLayoutError` with C1's `code`, the 
 C1's protected files are every file under `secrets/`, `trust/`, `status/` and `catalogue/`, the start token, the supervisor's roots file and the operational log files.
 
 - `writeProtectedFile(path, data)` writes a sibling temporary file created exclusively at mode 0600, flushes it, renames it over the path and, on Linux and macOS, flushes the directory. A failed write removes the temporary file and leaves the path unchanged.
-- `readProtectedFile(path)` refuses, with `SECRET_FILE_MODE`, a path that is a symbolic link, not a regular file, another user's, or has a group or other bit set, with the fix `chmod 600 <path>` for a laxer mode. It examines the path before opening it, so a FIFO or device is never opened, and checks the opened file again, so a file swapped in between is refused.
+- `readProtectedFile(path)` refuses, with `SECRET_FILE_MODE`, a path that is a symbolic link, not a regular file, another user's, or has a group or other bit set, with the fix `chmod 600 <path>` for a laxer mode. It examines the path before opening it, so a FIFO or device is never opened, and checks the opened file again. A file a writer renamed over the path in between is read again from the check, up to three attempts, and a path replaced during all three is refused with `FILE_REPLACED`.
 - `checkProtectedFile(path)` runs the same check without reading the file, and `checkProtectedFileSync(path)` runs it synchronously and returns the `lstat` result it checked, so a caller that then opens the file can confirm it opened the same one.
 
 ## The home lock

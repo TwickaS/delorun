@@ -502,6 +502,7 @@ export type HomeLayoutErrorCode =
   | 'HOME_IS_DSH_HOME'
   | 'HOME_MODE'
   | 'SECRET_FILE_MODE'
+  | 'FILE_REPLACED'
   | 'SOCKET_PATH_TOO_LONG'
   | 'HOME_IN_WRITABLE_ROOT'
   | 'HOME_RUNNING'

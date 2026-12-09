@@ -80,7 +80,8 @@ What you can do:
 | 代码 | 含义 | 该怎么做 |
 | --- | --- | --- |
 | `HOME_MODE` | 你的 [Delorun home](../../reference/glossary.zh.md#home)或其中的某个私有文件夹可被其他用户访问、是指向别处的快捷方式（符号链接）、不是文件夹，或属于另一个用户。 | 运行拒绝信息打印出的 `chmod 700` 命令。对于快捷方式或另一个所有者，请把它移走，让 `delorun` 重新创建该文件夹。 |
-| `SECRET_FILE_MODE` | 其他用户可以读取的密钥文件、是快捷方式或属于另一个用户的密钥文件，或在 Delorun 读取它时被替换的文件。 | 运行拒绝信息打印出的 `chmod 600` 命令。Delorun 从不替你更改这些权限。 |
+| `SECRET_FILE_MODE` | 其他用户可以读取的密钥文件，或是快捷方式、属于另一个用户的密钥文件。 | 运行拒绝信息打印出的 `chmod 600` 命令。Delorun 从不替你更改这些权限。 |
+| `FILE_REPLACED` | 每次 Delorun 尝试读取某个密钥文件时它都被重写，连续三次；它的权限没有问题。 | 找到不断重写拒绝信息所指文件的程序，停止它，然后再次运行命令。 |
 | `HOME_INVALID` | `DELORUN_HOME` 不是绝对路径且不以 `~` 开头，或它指向磁盘根目录或你的用户文件夹本身。 | 把 `DELORUN_HOME` 设为一个专用文件夹，例如 `~/.delorun`。 |
 | `HOME_IS_DSH_HOME` | `DELORUN_HOME` 指向 DeepSeek Harness 的 home `~/.dsh` 或其中的某个文件夹。 | 选择另一个文件夹；Delorun 保持 `~/.dsh` 不动。 |
 | `SOCKET_PATH_TOO_LONG` | home 的路径对于 `delorun` 命令与正在运行的 Delorun 通信所用的本地通道来说太长。 | 用 `DELORUN_HOME` 选择更短的 home。 |
