@@ -140,6 +140,6 @@ Host 行 `delorun-multiview` 有十八个易变字段（[`src/config.ts`](src/co
 
 `tests/store/` 覆盖持久化：往返、每一种丢弃情形、大小限制、裁剪到 `keepChats`，以及被阻止或已满的存储。`tests/entry/browser/shots.mts` 在标准颜色令牌之上构建一个带有真实固定按钮、页脚和头部按钮的页面，并在无头 Chromium 中以 1440 和 390 px 拍摄浅色主题的图片：`node --import tsx/esm delorun/packages/plugin-multiview/tests/entry/browser/shots.mts <directory>`。该页面的头部和智能体行代替上游的目录组件。
 
-`tests/panes/` 覆盖状态和用量标签、窗格引用（保留一次、关闭时释放、卸载后不留任何引用）、头部（徽章状态、按钮、“Move to…”菜单）、主体变体、该层（每个固定项一个窗格、Stop 只作用于它自己的对话、Close、简洁与完整的输入框、等待时的环、手机分页器）以及手机上的圆点。
+`tests/panes/` 覆盖状态和用量标签、窗格引用（保留一次、关闭时释放、卸载后不留任何引用）、头部（徽章状态、按钮、“Move to…”菜单）、主体变体、该层（每个固定项一个窗格、Stop 只作用于它自己的对话、Close、简洁与完整的输入框、等待时的环、手机分页器）、窗格中的审批（每个窗格的卡片只回答它自己的对话，并由它自己的允许关卡把关）以及手机上的圆点。`tests/panes/approval-binding.client.spec.tsx` 在生产用的插槽渲染器上挂载真实的层和窗格主体，证明窗格的审批卡片及其授权步骤所回答的对话来自该窗格自己的对话引用，主对话和固定的窗格都是如此。
 
 `tests/studio/shots.mts` 在不使用模型密钥的情况下，对已构建的工作室中的入口拍摄图片：它用 `delorun/apps/tools/src/demo-home.ts` 构建一个临时 home，添加一个手写的、列出两个智能体的对话，在端口 18843 上启动工作室，通过固定按钮固定这两个智能体，并在无头 Chromium 中以 1440 px 保存浅色主题的图片：`node --import tsx/esm delorun/packages/plugin-multiview/tests/studio/shots.mts <directory> [--keep]`。请在 `pnpm run build:artifacts` 以及构建具有 `build` 脚本的 `delorun/packages` 之后运行。

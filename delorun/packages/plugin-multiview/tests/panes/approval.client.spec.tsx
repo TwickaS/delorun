@@ -176,7 +176,8 @@ describe('the allow gate in panes', () => {
 // The composition below mounts the real pane body inside the real layer; the factory stub stands for `conversation.content`, whose
 // composer chain elects the chat's approval card with the page's grant step as its grant action. The step is a stand-in for Face ID's
 // (`bundle-local`'s own spec covers the minting): it records the grant it would mint from the chat id its slot props carry, which the
-// pane body takes from the pane's chat reference, and it decides the confirmation.
+// pane body takes from the pane's chat reference, and it decides the confirmation. Here the test hands each pane its chat id;
+// `approval-binding.client.spec.tsx` proves, through the real slot kit, that the id comes from the pane's own reference.
 describe('the grant step through the real pane body', () => {
   /** What a step would mint, from the slot props it received. */
   interface Minted { readonly agent: string; readonly callId: string | undefined; readonly grants: string }

@@ -219,15 +219,15 @@
 /delorun-plugin-multiview/tests:
   en:
     - 26609f1a6747d268
+    - 814b3e53a2fa13d9
     - 83be92e8e6b0ac77
     - 8b1a2bca483ccee0
-    - a4855c7ba342c271
     - c4dae1d08d87ac33
     - e80011b713e9c93e
   zh:
-    - 228c6fcfcf571b39
     - 49a3ab25ebf86460
     - 7b9fc215b23c8d37
+    - 8d4a161afb8ed6a4
     - 8fd97c6236836e15
     - c1f9e7e2cbfeff8e
     - df3ce50108860e18
