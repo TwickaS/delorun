@@ -1609,7 +1609,7 @@
       "path": "scripts/translation-pairing.ts",
       "class": "delorun-feature",
       "feature": "fork-gates",
-      "reason": "Delorun's documentation under delorun/docs/ is held to upstream's pairing rules: every page has a Chinese pair and a consistency record."
+      "reason": "Delorun's documentation under delorun/docs/ is held to upstream's pairing rules: every page has a Chinese pair and a consistency record. The CLI parser accepts `--to-blocks` with pair paths or `--all` (#246)."
     },
     {
       "path": "scripts/types/client-assets/index.d.ts",
@@ -2305,7 +2305,7 @@
       "path": "scripts/verify-translation-pairing.ts",
       "class": "delorun-feature",
       "feature": "fork-gates",
-      "reason": "Names the missing Chinese twin in the wrong-locale link message, so the fix (link the English page) is clear."
+      "reason": "Names the missing Chinese twin in the wrong-locale link message, so the fix (link the English page) is clear. `--to-blocks <pair>` or `--to-blocks --all` (#246) moves each section-format entry whose hashes still match today's text to the block format, leaves every other entry byte for byte and lists it, and skips a generated reference page's record."
     },
     {
       "path": "packages/client/connection/src/client/rpc.ts",
@@ -4099,7 +4099,7 @@
       "path": "scripts/translation-pairing-record.ts",
       "class": "delorun-feature",
       "feature": "fork-gates",
-      "reason": "A consistency record can keep, per section and side, a sorted list of one hash per block (a heading, a paragraph, each list item, each table row) beside upstream's one hash per section (#499). `compute` takes the format, the parser reads both and refuses an unsorted list or a section mixing the two, the renderer writes the record's own format, and the diff compares a side's blocks as a multiset, so a reorder alone passes in the block format. Edits of different blocks of one section then change different record lines and merge as text, GitHub's merge included."
+      "reason": "A consistency record can keep, per section and side, a sorted list of one hash per block (a heading, a paragraph, each list item, each table row) beside upstream's one hash per section (#499). `compute` takes the format, the parser reads both and refuses an unsorted list or a section mixing the two, the renderer writes the record's own format, and the diff compares a side's blocks as a multiset, so a reorder alone passes in the block format. Edits of different blocks of one section then change different record lines and merge as text, GitHub's merge included. `convertVerifiedSectionsToBlocks` (#246) moves only the section entries that match today's text, so the move confirms nothing new."
     },
     {
       "path": "docs/persistence-changes/2026-12-09-seat-notice-params.schema.json",
@@ -4154,6 +4154,12 @@
       "class": "security",
       "reason": "Each refusal by the fixed `permission` setting carries `_meta: { \"deepseek-harness/unattended\": true }` beside the unchanged `cancelled` outcome, so a Delorun child (the ACP bridge) tells its model that nobody was asked rather than that the user rejected the call. An allow carries no mark, and the mark grants nothing (#469).",
       "sha256": "bdc65d8c66e775a37f8cf54d2cb56d223b0e8ddb2af46ff547b253ca8b124529"
+    },
+    {
+      "path": "scripts/persistence-artifacts.ts",
+      "class": "delorun-feature",
+      "feature": "fork-gates",
+      "reason": "A persistence document's record keeps the format it is stored in, so a record moved to the block format (#246) is not rewritten to sections when the persistence facts are refreshed; a new record is in the section format, as upstream writes it."
     }
   ],
   "retired": []

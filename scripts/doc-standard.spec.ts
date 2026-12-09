@@ -458,6 +458,7 @@ describe('reference-example README pair', () => {
 
   it('keeps the sidecar consistency record present', () => {
     const sidecar = readFileSync(resolve(root, dir, 'README.i18n.yaml'), 'utf8')
-    expect(sidecar).toMatch(/^\/[^\s:]*:\n {2}en: [0-9a-f]{16}\n {2}zh: [0-9a-f]{16}$/m)
+    // In the section format one hash per side, in the block format a sorted list of them.
+    expect(sidecar).toMatch(/^\/[^\s:]*:\n {2}en:(?: [0-9a-f]{16}\n|\n(?: {4}- [0-9a-f]{16}\n)+) {2}zh:/m)
   })
 })
