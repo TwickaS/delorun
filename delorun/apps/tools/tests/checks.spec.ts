@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATES, gatesFor } from '../src/checks/gates/index.ts'
 import { UPSTREAM_GATES } from '../src/checks/gates/upstream.ts'
 import { checkEnvironment, cgroupBudget, removeScratch, scratchDir, scratchPlace, statfsOf, headroomBytes, pnpmExecAnswer, runMemoryBytes, scopeCommand, workerCounts } from '../src/checks/machine.ts'
-import { orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, REGISTRY_SPECS, registrySpecsFor, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
+import { orderAfter, selectedChecks, affectsRuntime, declaredBuildOutputs, declineClosureOffHost, declineShakeWithoutNamespaces, declineUnansweredDocker, namespaceProblem, declineWebsiteWithoutPictures, websitePicturesProblem, WEBSITE_PICTURES_VARIABLE, REGISTRY_SPECS, registrySpecsFor, SHAKE_COMMAND, dependentsLeftForMerge, laneKeeps, leftForMerge, affectsUpstreamRuntime, catalog, criticalPath, packageDirOf, programLabel, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, type BuildProbe, type Budgets, type ForkPackage, type ForkTree, type Planned, type Selection, type UpstreamPackage, FORK_INTEGRATION_WORKERS, UPSTREAM_CHANGED_SPEC_BUDGET, WORKER_OPTIONS, skipCovers, unknownSelectors, upstreamSpecDirs, withDependents, withSecurityPackages } from '../src/checks/plan.ts'
 import { CLOSURE_SPEC, closureHostProblem, closureRunProblem } from '../src/checks/closure.ts'
 import { ARTIFACT_READERS, artifactsRefusal, staleStamp } from '../src/checks/artifacts.ts'
 import { checksToRun, givingBack, withoutIdleNeeds } from '../src/checks/demand.ts'
@@ -247,6 +247,16 @@ describe('selection', () => {
 
   it('names the --only and --skip selectors that match no check, so a typo cannot select nothing and pass', () => {
     expect(unknownSelectors(CHECKS, ['tests:fork', 'tests', 'typecheck:delorun', 'tests:forkk', 'nope'])).toEqual(['tests:forkk', 'nope'])
+  })
+
+  it('names every check a --skip name leaves out, so skipping tests:fork shows that tests:fork:integration went unrun too', () => {
+    const unskipped = select(CHECKS, TREE, NONE)
+    expect(skipCovers(unskipped, ['tests:fork'])).toEqual([{ name: 'tests:fork', ids: ['tests:fork', 'tests:fork:integration'] }])
+    // An exact id covers only its own check; a name the plan does not hold covers nothing and is not listed.
+    expect(skipCovers(unskipped, ['tests:fork:integration', 'tests:moved-clock'])).toEqual([{ name: 'tests:fork:integration', ids: ['tests:fork:integration'] }])
+    const covered = skipCovers(unskipped, ['tests']).flatMap(cover => cover.ids)
+    expect(covered).toEqual(ids(unskipped).filter(id => id.startsWith('tests:')))
+    expect(ids(select(CHECKS, TREE, { ...NONE, skip: ['tests:fork'] })).filter(id => covered.includes(id) && id.startsWith('tests:fork'))).toEqual([])
   })
 
   it('follows dependents transitively', () => {

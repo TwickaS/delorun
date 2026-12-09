@@ -800,6 +800,29 @@ export function unknownSelectors(checks: readonly Check[], names: readonly strin
   return names.filter(name => !checks.some(check => matches(check, [name])))
 }
 
+/** The checks one `--skip` name leaves out of a plan. */
+export interface SkipCover {
+  /** The name, as given. */
+  readonly name: string
+  /** The checks it leaves out, in plan order. */
+  readonly ids: readonly string[]
+}
+
+/**
+ * What each `--skip` name leaves out: the checks of the plan made without the names that the name matches by id, group
+ * or id family. A family name covers more than the check it spells (`tests:fork` also covers `tests:fork:integration`),
+ * so the run names every check a skip leaves out rather than leaving a reader to guess.
+ * @param unskipped - the plan the same selection makes without these names.
+ * @param names - the `--skip` names to account for.
+ * @returns one entry per name that leaves out a check, in the order given.
+ */
+export function skipCovers(unskipped: readonly Check[], names: readonly string[]): SkipCover[] {
+  return names.flatMap((name) => {
+    const ids = unskipped.filter(check => matches(check, [name])).map(check => check.id)
+    return ids.length === 0 ? [] : [{ name, ids }]
+  })
+}
+
 /**
  * The fork packages a set of packages reaches through their dependents.
  * @param packages - every fork package.
