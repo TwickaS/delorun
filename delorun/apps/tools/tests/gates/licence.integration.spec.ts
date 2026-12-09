@@ -488,6 +488,65 @@ describe('gates:licence', () => {
     ])
   })
 
+  /**
+   * A package's manifest as its host ships it inside its own `node_modules`, as pnpm unpacks a bundled dependency.
+   * @param host - the host's `name@version`.
+   * @param path - the bundled package's path below the host's own folder, such as `node_modules/inner`.
+   * @param name - the bundled package's name.
+   * @param version - its version.
+   * @param license - its declared licence.
+   * @returns the file to write.
+   */
+  const bundledFile = (host: string, path: string, name: string, version: string, license: string): Record<string, string> => {
+    const at = host.indexOf('@', 1)
+    const hostName = host.slice(0, at)
+    return { [`node_modules/.pnpm/${hostName.replace('/', '+')}@${host.slice(at + 1)}/node_modules/${hostName}/${path}/package.json`]: JSON.stringify({ name, version, license }) }
+  }
+
+  it('refuses a disallowed package an allowed one bundles, at any depth, naming the host (#207)', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('host', '1.0.0', 'MIT'), dep('@scope/other', '2.0.0', 'ISC')]),
+      ...bundledFile('host@1.0.0', 'node_modules/gpl', 'gpl', '3.0.0', 'GPL-3.0-only'),
+      ...bundledFile('host@1.0.0', 'node_modules/fine/node_modules/@deep/agpl', '@deep/agpl', '1.0.0', 'AGPL-3.0-only'),
+      ...bundledFile('host@1.0.0', 'node_modules/fine', 'fine', '1.0.0', 'MIT'),
+      ...bundledFile('@scope/other@2.0.0', 'node_modules/gpl', 'gpl', '3.0.0', 'GPL-3.0-only'),
+    })
+    expect(dependencyLicenceErrors(repo.root).sort()).toEqual([
+      `@deep/agpl@1.0.0 (bundled inside host@1.0.0, which ships it in its own node_modules): declares AGPL-3.0-only, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`,
+      `gpl@3.0.0 (bundled inside @scope/other@2.0.0, host@1.0.0, which ship it in their own node_modules): declares GPL-3.0-only, which is not an allowed licence; add an exception with its reason to ${ALLOWLIST_PATH}, or drop the package`,
+    ])
+  })
+
+  it('takes an exception for a bundled package by name and version, keeps it as needed, and refuses one whose terms changed (#207)', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('host', '1.0.0', 'MIT')], {
+        exceptions: [
+          { package: 'kept', version: '1.0.0', licence: 'MPL-2.0', reason: 'file-level copyleft, shipped unchanged' },
+          { package: 'changed', version: '1.0.0', licence: 'MPL-2.0', reason: 'was MPL' },
+        ],
+      }),
+      ...bundledFile('host@1.0.0', 'node_modules/kept', 'kept', '1.0.0', 'MPL-2.0'),
+      ...bundledFile('host@1.0.0', 'node_modules/changed', 'changed', '1.0.0', 'GPL-3.0-only'),
+    })
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `changed@1.0.0 (bundled inside host@1.0.0, which ships it in its own node_modules): declares GPL-3.0-only, but its exception in ${ALLOWLIST_PATH} records MPL-2.0; review the new terms`,
+    ])
+  })
+
+  it('refuses a folder inside a package\'s own node_modules that it cannot read as a package, and reads no dot folder (#207)', (test) => {
+    const repo = scratchRepo(test)
+    repo.write({
+      ...installedTree([dep('host', '1.0.0', 'MIT')]),
+      'node_modules/.pnpm/host@1.0.0/node_modules/host/node_modules/odd/readme.md': 'not a package',
+      'node_modules/.pnpm/host@1.0.0/node_modules/host/node_modules/.cache/x/package.json': JSON.stringify({ name: 'x', version: '1.0.0', license: 'GPL-3.0-only' }),
+    })
+    expect(dependencyLicenceErrors(repo.root)).toEqual([
+      `${join(repo.root, 'node_modules/.pnpm/host@1.0.0/node_modules/host/node_modules/odd')}: a directory inside host@1.0.0's own node_modules without a package.json, so a package it may bundle cannot be judged`,
+    ])
+  })
+
   it('refuses a tree with no allow-list, no lockfile or no install', (test) => {
     const full = installedTree([dep('plain', '1.0.0', 'MIT')])
     const without = (name: string): Record<string, string> => Object.fromEntries(Object.entries(full).filter(([path]) => path !== name))
