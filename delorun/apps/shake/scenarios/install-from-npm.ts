@@ -73,7 +73,7 @@ export default scenario({
     const downloading = checklist.findIndex(line => line.startsWith('Downloading '))
     if (!trust.logReachable) {
       assert.match(checklist[logLine] ?? '', /^! Release log not checked \(/u, output(first))
-      assert.match(checklist.slice(logLine + 1, downloading).join(' '), /^Warning: /u, output(first))
+      assert.match(checklist.slice(logLine + 1, downloading).join(' '), /^\s*Warning: /u, output(first))
     }
     assert.deepEqual(trust.logReachable ? checklist : [...checklist.slice(0, logLine + 1), ...checklist.slice(downloading)], [
       `✔ Found release ${release} on the stable channel`,
