@@ -92,3 +92,34 @@ export function StepFrame({ title, headingRef, count, place, total, steps, steps
 
 /** The class the dialog's modal takes, for its size. */
 export const DIALOG_CLASS: string = css.dialog as string
+
+/** The props of the frame the dialog shows while it reads what decides its steps. */
+export interface LoadingFrameProps {
+  /** The frame's heading, which takes focus as the dialog opens. */
+  readonly title: string
+  /** The line that says the guide is getting ready. */
+  readonly children: ReactNode
+  /** Closes the guide and keeps the progress, as in every step. */
+  readonly later: { readonly label: string; readonly onClick: () => void }
+}
+
+/**
+ * The frame before the steps are known: the heading and Complete setup later at their places, and a line in the body.
+ * @param props - the heading, the line and Complete setup later.
+ * @returns the frame.
+ */
+export function LoadingFrame({ title, children, later }: LoadingFrameProps): ReactNode {
+  return (
+    <div className={`${css.frame} ${scale.scale}`} aria-busy="true">
+      <header className={css.header}>
+        <div className={css.titleRow}>
+          <h2 tabIndex={-1} data-modal-autofocus className={css.heading}>{title}</h2>
+          <button type="button" className={css.later} onClick={later.onClick}>{later.label}</button>
+        </div>
+      </header>
+      <div className={css.scroll}>
+        <div className={css.body}>{children}</div>
+      </div>
+    </div>
+  )
+}
