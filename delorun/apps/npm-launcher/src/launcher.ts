@@ -15,7 +15,7 @@ import { DELORUN_HOME_ENTRIES, DELORUN_PROFILE_ENV, DELORUN_START_CHECK_ENV, PRO
 import type { RootMetadata, RuntimePlatform } from '@delorun/contract-release-manifest'
 import type { VerificationMode } from '@delorun/contract-verification-checks'
 import { codedReason, profileOption, type Refusal } from '@delorun/home'
-import { messageOf, readStoredRootBytes, readStoredRootChain, retiredStoredRoot, trustFile, verifyStoredRoot, type RetiredRoot } from '@delorun/install'
+import { fileSystemRefusal, isFileSystemFailure, messageOf, readStoredRootBytes, readStoredRootChain, retiredStoredRoot, trustFile, verifyStoredRoot, type RetiredRoot } from '@delorun/install'
 import type { DelorunLogger } from '@delorun/logs'
 import type { StartCheckResult } from '@delorun/release-verify/start'
 import { RuntimeStoreError, START_CHECK_SCHEMA, startCheckHandoffText, SUPPORTED, type ChannelRelease, type InstallRequest, type LaunchCommand, type LaunchPlan, type LaunchRequest, type RetentionResult, type RuntimeChannel, type RuntimePointers, type StartCheckSummary, type VerifiedRuntime } from '@delorun/runtime-store'
@@ -350,7 +350,8 @@ async function startOrInstall(options: LauncherOptions): Promise<number> {
  */
 async function start(options: LauncherOptions, plan: CheckedPlan, args: readonly string[], rolledBack = false): Promise<number> {
   if (options.startCheck !== undefined) {
-    const check = await options.startCheck(plan.version, plan.root)
+    const check = await options.startCheck(plan.version, plan.root).catch((error: unknown) => unwritableCheck(options, plan, args, rolledBack, error))
+    if (typeof check === 'number') return check
     for (const notice of check.notices ?? []) options.output.stderr(`Release log: ${notice}\n`)
     if (check.warning !== undefined) options.output.stderr(`${check.warning}${check.detail === undefined ? '' : ` (${check.detail})`}\n`)
     // Contract C18 R5: a verifiable release-log failure stops the start in every mode; a check that did not complete
@@ -436,6 +437,31 @@ export function rollbackRefusalText(options: Pick<LauncherOptions, 'args' | 'pro
  */
 function answerOffline(options: LauncherOptions, command: OfflineCommand, failure: StartCheckFailure, current: RuntimeVersion | undefined): Promise<number> {
   return runOfflineCommand({ command, home: options.home, profile: options.profile, failure, current, output: options.output, signals: options.signals ?? SYSTEM_HOME_PROCESS_SIGNALS })
+}
+
+/**
+ * A start check that could not write its record under `trust/`, because the disk that holds the home is full, the
+ * person's quota is used up, or the file system is read-only (#270). `stop`, `status`, `logs` and `doctor` need no
+ * release and write nothing, so the launcher answers them itself, naming the disk; they are what a person needs to see
+ * what runs and stop it before freeing space. Every other command, which would start the release and write more, is
+ * refused with the failure, as before. The check's verdict was not recorded, so nothing is started whatever it was.
+ * @param options - the launch's inputs.
+ * @param plan - the command, with the release.
+ * @param args - the arguments the release would be started with.
+ * @param rolledBack - whether this start is itself a rollback's.
+ * @param error - what the start check threw.
+ * @returns the answer's exit status.
+ * @throws the error itself when it is not a file-system failure or the command is not one the launcher answers.
+ */
+async function unwritableCheck(options: LauncherOptions, plan: CheckedPlan, args: readonly string[], rolledBack: boolean, error: unknown): Promise<number> {
+  const command = rolledBack ? undefined : offlineCommand(args, options.passedThrough)
+  if (command === undefined || !(error instanceof Error) || !isFileSystemFailure(error)) throw error
+  const refusal = fileSystemRefusal(error, { home: options.home, profile: options.profile })
+  return answerOffline(options, command, {
+    reason: refusal.reason ?? messageOf(error),
+    remedies: refusal.remedies,
+    stopped: 'was not started, because its start check could not write its record to the home',
+  }, plan.version)
 }
 
 /**

@@ -284,6 +284,8 @@ export interface StartCheckFailure {
   readonly reason: string
   /** What the person can do about it. */
   readonly remedies: readonly string[]
+  /** What kept the release from starting, after its name, when it is not that it failed its start check. */
+  readonly stopped?: string
 }
 
 /** What one launcher-answered command is given. */
@@ -373,13 +375,21 @@ function failedRelease(run: OfflineRun): string {
 }
 
 /**
+ * @param run - the command's inputs.
+ * @returns the release and what kept it from starting, such as "release 0.2.0 failed its start check".
+ */
+function whyNotStarted(run: OfflineRun): string {
+  return `${failedRelease(run)} ${run.failure.stopped ?? 'failed its start check'}`
+}
+
+/**
  * The block every answer ends with on standard error: the failed start check and what to do about it.
  * @param run - the command's inputs.
  * @returns the redacted text.
  */
 function installationText(run: OfflineRun): string {
   return renderLauncherRefusal({
-    lead: `The launcher answered delorun ${run.command.name} itself and ran no release: ${failedRelease(run)} failed its start check.`,
+    lead: `The launcher answered delorun ${run.command.name} itself and ran no release: ${whyNotStarted(run)}.`,
     reason: run.failure.reason,
     remedies: run.failure.remedies,
   })
@@ -499,7 +509,7 @@ function logsCommand(run: OfflineRun): number {
  */
 function doctorCommand(run: OfflineRun): number {
   run.output.stdout([
-    `Delorun doctor, from the launcher: ${failedRelease(run)} failed its start check, so these checks ran without it.`,
+    `Delorun doctor, from the launcher: ${whyNotStarted(run)}, so these checks ran without it.`,
     `✗ The installed program: ${run.failure.reason}`,
     `• The home process: ${holderLine(run)}`,
     '',
