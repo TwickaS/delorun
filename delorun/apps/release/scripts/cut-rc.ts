@@ -64,6 +64,7 @@ import { DATA_PATH } from '../src/changelog/paths.ts'
 import { BUILD_ROOT_MARKER, createRecord, processRuns, readRecord, recordedProcess, type RecordRead, runningHolderMessage } from '../src/closure/build-root.ts'
 import { readRecipe } from '../src/closure/config.ts'
 import { compareVersions } from '../src/changelog/version.ts'
+import { LOG_ENTRY_ECDSA_KEY } from '../src/sign/refused-keys.ts'
 
 /** The log endpoints the release runbook names, used when no `--log-*` flag is given; `cut-nightly.ts` uses them too. */
 export const PUBLIC_LOG = {
@@ -284,8 +285,8 @@ export function localReleaseArgs(request: SigningRequest): string[] {
   ]
 }
 
-/** The file in `--keys` that holds the ECDSA P-256 log-entry key, when the root lists one. */
-export const LOG_ENTRY_ECDSA_KEY = 'log-entry-ecdsa.pem'
+// The file in `--keys` that holds the ECDSA P-256 log-entry key, when the root lists one.
+export { LOG_ENTRY_ECDSA_KEY }
 
 /**
  * The arguments of the probe step for `tsx`.

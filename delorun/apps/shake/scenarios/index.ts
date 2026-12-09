@@ -22,6 +22,7 @@ import pluginsSurvive from './plugins-survive.ts'
 import restartKeepsChats from './restart-keeps-chats.ts'
 import studioRestartContinuesTurn from './studio-restart-continues-turn.ts'
 import settingsByAsking from './settings-by-asking.ts'
+import updateFromPrevious from './update-from-previous.ts'
 import updatePausesChats from './update-pauses-chats.ts'
 import updateRollback from './update-rollback.ts'
 import updateRollsBack from './update-rolls-back.ts'
@@ -42,6 +43,7 @@ export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   moveToAnotherComputer,
   chatsMove,
   updateRollsBack,
+  updateFromPrevious,
   updateRollback,
   updatePausesChats,
   settingsByAsking,

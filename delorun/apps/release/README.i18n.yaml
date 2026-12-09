@@ -1,91 +1,497 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/release/README.md
 /delorun-release-tooling:
-  en: 6541877cff7807e5
-  zh: b74c5e0956940a5a
+  en:
+    - 407b3a4a80d43001
+    - 68b64939f2088ea4
+    - 72856a133c98c0b9
+  zh:
+    - 00d99d7eb1659e1a
+    - 26705ebb48c86cbf
+    - 877b2a362c681a76
+    - e6b5c4461aa251ab
 /delorun-release-tooling/modules:
-  en: 9fc021fc7dc82c6c
-  zh: 205e5582f7983d40
+  en:
+    - 05a33ece47f5a0f9
+    - 0c9e474913be89ec
+    - 1369d2247fa66e3b
+    - 3dbd88619170feda
+    - 5cb7d3ec6ca45950
+    - 8f84c9749aedeaba
+    - 9e782571f3536143
+    - 9fbaefc29484e6d6
+    - ab5152c6e2f28124
+    - b1fa806b7bb50634
+    - b938381db5246d8f
+    - bef759bfbd7fbe25
+    - c26dbf1e6c15c9fe
+    - e5e8c24a4aa20764
+  zh:
+    - 18c4198a58aa4bbb
+    - 2c5fb85450a158ed
+    - 3e29c1d7b20140db
+    - 415281283a9b85a7
+    - 56809f04d0178607
+    - 9b21b73c26eed173
+    - b65d5afce408f1bd
+    - d153db73fa2dfac3
+    - d5004002cf1def72
+    - d9674bc4e8ae2061
+    - e262e42e3ca634c7
+    - e79b31547e4d3ae5
+    - ee3123a5c05165c5
+    - f3f6aa70fbf90fe2
 /delorun-release-tooling/the-gate:
-  en: 31588d8d146f4b6f
-  zh: 7b1396d7b7def07a
+  en:
+    - 2a9b8dd7b17f9b2b
+    - 85c6a4ba2ae675cd
+  zh:
+    - 4393e09759fb9695
+    - 7c2e5ff407f1bbae
+    - 94163592eb1e1f84
 /delorun-release-tooling/assembly:
-  en: 4bfa4c5a79c460ef
-  zh: 267b317a39d4d975
+  en:
+    - 2f64ebebde4e621d
+    - 3786e7f489339c62
+    - 507180999ffe0936
+    - f773614ab76126a8
+  zh:
+    - 04b3c7e18aed7ea1
+    - 2853f93c7b2ef4e8
+    - 91e4f0fed168ebbd
+    - ba3d9d3948e76bc6
+    - eacf43a0b40c4f8d
 /delorun-release-tooling/runtime-closures:
-  en: 5985b1eded9412c7
-  zh: d2132e5222f94c2b
+  en:
+    - 030636a5e0a5ba25
+    - 05b67fb890af45a9
+    - 44455141778487d9
+    - 44fab2e670cb5943
+    - 55ba3a64093e75cb
+    - 65566a75d199703c
+    - 6f5585da02a586cb
+    - 75cc52794207bd90
+    - 83d083e184141416
+    - 860363dc2a9348bd
+    - 912b67c7e419fc8a
+    - 99fbe9c80f941ded
+    - b43510bc0ddf55b6
+    - be26c103f5876160
+    - cc9fe433415a6689
+    - d83ac064b99c2116
+    - da454c40a440ed3d
+    - ecb48a1a735ce55c
+    - ffeb84b35ba9bc72
+  zh:
+    - 0be2f92927670517
+    - 0d1b804790c8c42c
+    - 181340a3a8038761
+    - 3edb00410d757dff
+    - 4b64cfa1da1396fe
+    - 5b6aa3bf67da334f
+    - 64e4ed8d3322b434
+    - 65c20809b3f3dc7b
+    - 6d0f83fe5f2afe98
+    - 711a5736e6f048dd
+    - 72309ad00e6b272a
+    - 8cae2483544ad3b3
+    - b4480c0462ace920
+    - d6003276e76c19e7
+    - d688aa192fcbae63
+    - d7222c6301849c66
+    - d7724aeaf406bb8c
+    - de558b01a263575d
+    - f1699cec0aee100e
+    - f30006c4e56a88d2
+    - f3980217665b1e54
 /delorun-release-tooling/runtime-closures/native-code:
-  en: aa86e3790331912c
-  zh: 62d66bf6d81380d4
+  en:
+    - 0d479ecb48822d74
+    - 1110d21f842606b3
+    - 119d91afeba86b9a
+    - 23355a5f5a35a7d7
+    - 3c07118557941c0d
+    - 57a2fb2431a795ef
+    - 6797ed6f4f247d11
+  zh:
+    - 182c6000235acec8
+    - 784f96fd4bebee5f
+    - 7c603b53deeea690
+    - a672328fd66ca6ad
+    - d2049723c74da50c
+    - daeed5b14fd8a66e
+    - e810b4fa9b4216a7
 /delorun-release-tooling/runtime-closures/archive-format:
-  en: 5b0d3c1b582731ee
-  zh: 0face8c9c5b04730
+  en:
+    - abe96a453ff37a18
+    - b241584fdd1b9668
+    - b9bb3409aedc0bc2
+    - bfe27b1717ffb491
+    - f351012c90cf4587
+  zh:
+    - 58d40339a70d5227
+    - 81fb77610f817a1f
+    - af9cee2ea2597698
+    - d5350106b00998b9
+    - eb2990c8e02e1e0b
+    - fc2733b139263bda
 /delorun-release-tooling/local-release:
-  en: 75927b3b689a9da0
-  zh: 2946aa77953722ac
+  en:
+    - 762b10f087d2e49b
+    - 809999d101395163
+    - 9ed5a1c7a238258d
+    - b4682abd15a2c239
+    - b5b604c7a9b44d0a
+    - b77fba7f938c9f20
+    - d13bacf52666bfba
+    - dcc0a3455a960506
+    - e48db007a34cdc52
+  zh:
+    - 0ea2769768d9e520
+    - 53806bb5ab08e084
+    - 71f4f158c63f58cc
+    - 75e189cecb14e2a3
+    - 7c3618bf90b39303
+    - 92a06a352a8f7fe6
+    - 9c3297980dd009c3
+    - bd45481023c90708
+    - c3ff0a0979f6f8af
+    - caff8117e1ef5c74
 /delorun-release-tooling/test-releases:
-  en: 6eb2156adf9f1bc1
-  zh: 912a03a7f9b8453f
+  en:
+    - 0876ccfa1bba7edd
+    - 15af848d643017fb
+    - 273e99cf8deeb0b1
+    - 8319231476e4eb1d
+    - e8a01b80d65e309d
+    - f24aa8595b46e9eb
+  zh:
+    - 79490fa2a39e42cc
+    - 8da3fcd6d23eaebb
+    - 95a14ffca79e549d
+    - 9ace153169a88217
+    - d50386d181f833db
+    - d8a99bbde2073fb3
 /delorun-release-tooling/the-rehearsal:
-  en: 68af993b5a910f46
-  zh: dc7a09071bb917ab
+  en:
+    - 158bb5b5048e251b
+    - 1e85aef01dfa899b
+    - 32f424c1b580f703
+    - 3fc3df3039e151aa
+    - 5a3aebd81b5bab58
+    - 631fa31630c7e1e0
+    - 65054f7236e6897f
+    - 732343879c144107
+    - 79a5e5de27850915
+    - 8d1e866e35f0f477
+    - 97e4159f00a52246
+    - 9f2f3b104ca0ef7c
+    - ada43fb793caec1e
+    - b9c58ba8e96922c7
+    - c59d9f7d6a7f73a6
+    - cdd5a6f403e33135
+    - f75705a204b22dbd
+  zh:
+    - 01da37fe10fda0f9
+    - 1400a0a2ae282dcc
+    - 2a30910e53ee019d
+    - 362dd93b6b6e92d3
+    - 3cbb604be18aed43
+    - 4d1d2bab05b78336
+    - 64d90eaab44cb5d8
+    - 6e5bd5d28f46c5dc
+    - 80e89c4a3db1f84d
+    - 88521502b7c207d7
+    - 924cb6e8052e539f
+    - a1a230ac8363fe8a
+    - bc972aadf7e99f44
+    - d9471428240662d9
+    - eb6e584dbea17824
+    - ebd8df4b3f47503d
+    - ee86b4be9998dba9
+    - f9c434d59a334b0b
 /delorun-release-tooling/the-local-rc-channel:
-  en: 06ea65ea3d076704
-  zh: 75c9078f75570205
+  en:
+    - 2bf659e872d252ce
+    - 5cb52e0fe1e6799b
+    - 72ad3fa51f48bff8
+    - 76df620992b922c6
+    - 9c113fe4cb7a7216
+    - ab611bcb774212b7
+    - b190858ac2a27d45
+    - bdc7d00caca86132
+    - c454350e3d4f212c
+    - e5ea68ebd0769175
+  zh:
+    - 32190e29fbd600c8
+    - 3e2a5146fc563fb7
+    - 3f66eb8127f91115
+    - 48c079b3511d6a55
+    - 6e37e52a5dd8933a
+    - 77e93c775015b517
+    - 7afb8d34ce733133
+    - ab6d19b1babbb153
+    - c601397d283ecf6d
+    - e6665ecf45a017ba
+    - ef8da972a86ed7aa
 /delorun-release-tooling/cutting-a-preview-or-release-candidate:
-  en: b1d186a3591bad9c
-  zh: e3f1f6ee7ff43527
+  en:
+    - 1992642474b356f2
+    - 261b689c398fec53
+    - 2948645f0ba44b96
+    - 52aeafe3c739dd08
+    - 8a14ec53afe59f8d
+    - a4b031ebfdc1fdc9
+    - a5f7f23cada2e2da
+    - ad848eaefa51d4d3
+    - b5f7774f1e0568ba
+    - c0e50f570eeef6df
+    - f4af28ef896f2eea
+    - ffe1ccad80e4fcab
+  zh:
+    - 004f9a746c102de2
+    - 0174e57e69f9c43b
+    - 29634fbd248d299c
+    - 59d410a7347129ae
+    - 796160092ef1f1cc
+    - 864f2c2b612edeb4
+    - d4372b6b67df8314
+    - da671fe93f03e280
+    - e56abdc2d83d665e
+    - e6aa998d1ae16939
+    - e6ace076f70a7cd7
+    - fcd13b1b95dcd461
 /delorun-release-tooling/cutting-a-nightly:
-  en: 01e0b71dae8e5423
-  zh: 5ac18278cbb64346
+  en:
+    - 27db0e32372b0c13
+    - 5ed6dbde84f05bb0
+    - 60e2f6626cbbb3b2
+    - 8556f842a64b3b03
+    - 8723de39f7d605e9
+    - 923b2b98fe700289
+    - 9d14deaea0f6cdc0
+    - bff681c8ead51b6e
+    - d9a21c1c6af8b057
+    - db0cba6b36150638
+    - ea08dc7af60b7b56
+  zh:
+    - 1aabccec6c9aed0c
+    - 1cb6dbc19c326204
+    - 1dc9a9731b75cd31
+    - 3db743df7940a86a
+    - 90730c7c9f20046f
+    - b5e29034a392ba6f
+    - c5cdddec6d3eadf3
+    - d5015a3ae8726f25
+    - db161b554244d6ba
+    - e0679b6fd627d5f9
+    - e3412caee68e7538
 /delorun-release-tooling/the-nightly-job:
-  en: c8bc3d4d2abc6e0b
-  zh: da8867cccca8cdc4
+  en:
+    - 0988b72b6b291cb4
+    - 4efe72eb19daf506
+    - 63b1047912e22533
+    - 90bfc74b8065afe2
+    - cbca1b571c01c0d5
+    - dfc0b2bcca86670b
+    - e0a67b597ba98097
+    - eb31a12cfb5a05a6
+  zh:
+    - 0a3ec6b3f0342525
+    - 0c9f36e754781221
+    - 5161a6348d97cb2f
+    - 5e0c93c3c89829f6
+    - 6a9639ff2327c690
+    - a2db78f0723f6007
+    - d0e1243acccadfaa
+    - de8921bbb1cd34ad
 /delorun-release-tooling/rebuild-comparison:
-  en: bab5fceea4a6cc24
-  zh: 007fad2daa923cad
+  en:
+    - 0ecbd66918820e53
+    - 4c75626a3cecd6d9
+    - 70527fab1e8fd2f8
+    - 777a3dbf4bf38115
+    - e45db1992d7f1452
+    - fde164ca45b9911d
+  zh:
+    - 2388350f75acb4a0
+    - 28c03b81ec278fd3
+    - 3a328c284f14634a
+    - 7f6d9be7a471b2cd
+    - d0976afbb1576cbe
+    - e00d1a06e08622d7
 /delorun-release-tooling/sbom:
-  en: bb94e130c73601dc
-  zh: 9a4bcc195d8c4e53
+  en:
+    - 3e50e6e45b46dca7
+    - ed5855dbfef1d95b
+  zh:
+    - a4e4622348977661
+    - ed5855dbfef1d95b
 /delorun-release-tooling/dependency-advisory-check:
-  en: 7578b674e5061da7
-  zh: 6e86ef8a20694617
+  en:
+    - 01e42d5586564011
+    - 7ac0037073a3ccd3
+    - 7b528676e03fd4ff
+  zh:
+    - 1031e13b58758540
+    - 933885014ba80999
+    - fc95cb5bc883f987
 /delorun-release-tooling/signing:
-  en: 1843fc579a631ca6
-  zh: c85e68647dd5a6c3
+  en:
+    - 23a0f55032d0c65d
+    - 282374437547bf42
+    - 3e0f47b3ff96e2bc
+    - 43a08248f3b2ab74
+    - 59edf035b9ee3ae0
+    - 5b5e547636fedf0e
+    - 9230aa0ea3499505
+    - bf508b9957c1aeeb
+    - c35f168e564ed2c4
+    - cb4264045e350597
+    - e87a7c0ada541639
+  zh:
+    - 1651c52f73f08e36
+    - 57adceeb8ad09882
+    - 699db546e2dd2c03
+    - 7d323788a7f32196
+    - 81769f1c2824bf81
+    - 82e39ec17935b0d9
+    - 94ac0784aef72909
+    - d82f5fa388329d6c
+    - ececd750d078182d
+    - f23d309940ca446a
+    - f35bcee687aca9a5
 /delorun-release-tooling/signing/the-key-ceremony-of-release-root-3:
-  en: 4c49221fbb1aaf9c
-  zh: 67a5619de74b3522
+  en:
+    - 12c2b94f07c79053
+    - 1a775bc602b54e9c
+    - 2089b179e39582b3
+    - 21a4bc8a65c70f14
+    - 2292b3a5a4950133
+    - c4fd37908adccedb
+  zh:
+    - 085462c90d6c4e0b
+    - 240d3b4b57d320d7
+    - 53c44e382b75f413
+    - 5af26fd9afe60a46
+    - 908f1403b9b6c475
+    - e76de2464e43dae6
+    - f617af5a8a490f72
 /delorun-release-tooling/signing/the-runner-s-account:
-  en: 260c3bf91930918e
-  zh: 975516fcab5ac528
+  en:
+    - 48344eaa41d4c5b5
+    - 7bb72b3fea5bed4c
+    - 898f3aaff7fe16dc
+    - b4699981f90b6c08
+    - ffb8ef37357c7676
+  zh:
+    - 28e4c28122fd6b67
+    - 3b283188cdc59998
+    - 48f8c92dc4093f6f
+    - 64b92e6122a46177
+    - e545022ee7daec30
+    - ed208254a0b4a81c
 /delorun-release-tooling/signing/release-tag-signers:
-  en: 01eaf2ac7cd9ee6c
-  zh: 070f18bed80275d3
+  en:
+    - 333aa569694acfb1
+    - b419e8fca14f3a6c
+  zh:
+    - 79db5edfdf2989bc
+    - f0b3402d2976eb6a
+    - fea56a86ae31b243
 /delorun-release-tooling/signing/production-keys:
-  en: c7072c9467f7ddbc
-  zh: 5b62416938078013
+  en:
+    - 981f6a106712de99
+    - ad097d2f442676bb
+  zh:
+    - 49aed2288bc1aa58
+    - 7d737c55abfd2465
 /delorun-release-tooling/signing/the-targets-key:
-  en: f2b4bc21efa76c50
-  zh: e67163715c409af7
+  en:
+    - 4ba0ec56d3c5b3a4
+    - 6e06a104921d3368
+    - a17a1e2deada0aaa
+  zh:
+    - 090d65c122646ef3
+    - 47cbc8cd143fbbb3
+    - 4fb37b57c1a6fedd
 /delorun-release-tooling/signing/the-rebuild-attestation-key:
-  en: f695af662d03d7a0
-  zh: 971b68b399558ef7
+  en:
+    - 7532a8761ee75681
+    - c988409ab8cbabec
+    - d63f04e781f0f634
+  zh:
+    - 109c95af95e67b35
+    - 6ab7b47fc31246f4
+    - 8d2ca0ad43510af4
+    - e93a7412097457ea
 /delorun-release-tooling/signing/root-and-timestamp-metadata:
-  en: 4a155002e68e11b2
-  zh: 47b35c00793e5827
+  en:
+    - 191bcbbcc14a1904
+    - 3dae77c2e7d64cbe
+    - 70f25fab734bc62a
+    - 93355778c0931e03
+    - b1fa5952db26e4e5
+    - d595c669592924b5
+    - d6805e5f464442f1
+    - dbd7c717a6926995
+    - e670ece2d6a9e670
+  zh:
+    - 040fab0fd4747e91
+    - 120d3da60a0f7bb6
+    - 17725bc26f112cbc
+    - 1b6e3217d3ad0477
+    - 28314ee616cd947a
+    - 488aa0640d7f6fa4
+    - ab3c97f3b94db13d
+    - d19cff1c1a885292
+    - ee5693a6ac16d1d0
 /delorun-release-tooling/verification:
-  en: 2b5ebc4341cee1ac
-  zh: ede43a725fba8a65
+  en:
+    - 80937328f4f7b240
+    - d3a873cbfa13fde6
+  zh:
+    - 22ae90b39ea3516c
+    - f88454c968d631e0
 /delorun-release-tooling/images:
-  en: d68ea1c262d3d4b0
-  zh: 171355848f7a50c8
+  en:
+    - 4135da05b7076d06
+    - 6e8a633da5689ede
+    - a543e293c615aa54
+    - a9d47f1d0006438b
+    - cc47c494c16e9271
+    - da6baa77e9e52349
+  zh:
+    - 26bc1be1b865773b
+    - 3fd15b06f4105053
+    - 5089002164527289
+    - 64c911c08ba70db4
+    - b57722e15ddad0af
+    - ecf5c681afb1d70a
 /delorun-release-tooling/release-log:
-  en: 59960d8188e719d6
-  zh: ad081969a16eb01a
+  en:
+    - 30039df4215fde2c
+    - b38bbb6cda8cd522
+    - fe97190549df628e
+  zh:
+    - 3429ebeab9204349
+    - c5f075c283575897
+    - ee6ecb42eae4b06d
 /delorun-release-tooling/open-items:
-  en: 5570f559a75780b7
-  zh: 6f5fdc055c9e2fce
+  en:
+    - 2fe36b23a9c9882c
+    - 4371f7741ea7cbe7
+    - a3a92f03d7141869
+    - a877a1330d8bbad0
+    - ae265808aeea140d
+    - dd05e52a4d012fef
+  zh:
+    - 08b75f3f0f1aa78c
+    - 2945b98349ea9130
+    - dd8c1cd48cbd95e9
+    - e8b89e5d67014c97
+    - f3aeef6081728eca
+    - f95d4c2a3f8360fe

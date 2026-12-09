@@ -9,11 +9,14 @@ import { SHAKE_SETS, type Scenario } from './scenario.ts'
 
 /** The usage text. */
 export const USAGE = [
-  'usage: pnpm run shake -- [--set <pr|nightly|release|scenario ids>]... [--closure <dir>] [--keep] [--report <file>] [--list]',
+  'usage: pnpm run shake -- [--set <pr|nightly|release|scenario ids>]... [--closure <dir> | --channel <dir> --keys <dir> [--previous <version>]] [--keep] [--report <file>] [--list]',
   '       pnpm run shake -- faults ...   (the planted-fault runner; pnpm run shake -- faults --help)',
   '',
   '  --set       a set, scenario ids or the replays group, comma-separated or repeated; pr when left out',
   '  --closure   install from this built runtime closure instead of the tree\'s cached one',
+  '  --channel   install from this signed release channel folder, such as a release cut\'s, instead of signing releases',
+  '  --keys      with --channel: the folder holding the channel\'s timestamp.pem, which signs the snapshot the previous release installs from',
+  '  --previous  with --channel: the release the update starts from; the newest older one in the channel by default',
   '  --keep      keep the throwaway roots of failed scenarios',
   '  --report    write the JSON report here',
   '  --list      list the scenarios and their sets',
@@ -29,19 +32,20 @@ export class ShakeUsageError extends Error {
 export interface ShakeCommandLine {
   readonly sets: readonly string[]
   readonly closure?: string
+  /** A signed channel folder to install from instead of the tree's releases. */
+  readonly channel?: string
+  /** With {@link ShakeCommandLine.channel}: the folder holding its `timestamp.pem`. */
+  readonly keys?: string
+  /** With {@link ShakeCommandLine.channel}: the release an update starts from. */
+  readonly previous?: string
   readonly keep: boolean
   readonly report?: string
   readonly list: boolean
   readonly prepare: boolean
 }
 
-/** The options that come later in the plan; named here so the refusal says when. */
-const LATER: Readonly<Record<string, string>> = {
-  channel: '#319 (installing from a signed channel folder, for the release cut)',
-  launcher: '#319',
-  keys: '#319',
-  previous: '#319',
-}
+/** A release version, as `--previous` names one. */
+const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/u
 
 /**
  * Parse the command line.
@@ -52,9 +56,6 @@ const LATER: Readonly<Record<string, string>> = {
 export function parseShakeArgs(argv: readonly string[]): ShakeCommandLine {
   // `pnpm run shake -- <options>` passes the separator through.
   const args = argv[0] === '--' ? argv.slice(1) : argv
-  for (const [name, when] of Object.entries(LATER)) {
-    if (args.some(arg => arg === `--${name}` || arg.startsWith(`--${name}=`))) throw new ShakeUsageError(`--${name} is not built yet; it comes with ${when}`)
-  }
   let values
   try {
     ({ values } = parseArgs({
@@ -62,6 +63,9 @@ export function parseShakeArgs(argv: readonly string[]): ShakeCommandLine {
       options: {
         set: { type: 'string', multiple: true },
         closure: { type: 'string' },
+        channel: { type: 'string' },
+        keys: { type: 'string' },
+        previous: { type: 'string' },
         keep: { type: 'boolean', default: false },
         report: { type: 'string' },
         list: { type: 'boolean', default: false },
@@ -76,7 +80,13 @@ export function parseShakeArgs(argv: readonly string[]): ShakeCommandLine {
   const sets = (values.set ?? ['pr']).flatMap(value => value.split(',')).map(value => value.trim()).filter(value => value !== '')
   if (sets.length === 0) throw new ShakeUsageError('--set names nothing')
   if (values.report === '') throw new ShakeUsageError('--report names no file')
-  return { sets, ...values.closure === undefined ? {} : { closure: values.closure }, keep: values.keep, ...values.report === undefined ? {} : { report: values.report }, list: values.list, prepare: values.prepare }
+  if (values.channel === undefined && (values.keys !== undefined || values.previous !== undefined)) throw new ShakeUsageError('--keys and --previous go with --channel')
+  if (values.channel !== undefined && values.closure !== undefined) throw new ShakeUsageError('--channel installs the channel\'s releases, so it takes no --closure')
+  if (values.channel !== undefined && (values.keys ?? '') === '') throw new ShakeUsageError('--channel needs --keys <dir>, the folder holding the channel\'s timestamp.pem')
+  if (values.channel === '') throw new ShakeUsageError('--channel names no folder')
+  if (values.previous !== undefined && !VERSION.test(values.previous)) throw new ShakeUsageError(`--previous is a release version, not ${values.previous}`)
+  const channel = values.channel === undefined ? {} : { channel: values.channel, keys: values.keys!, ...values.previous === undefined ? {} : { previous: values.previous } }
+  return { sets, ...values.closure === undefined ? {} : { closure: values.closure }, ...channel, keep: values.keep, ...values.report === undefined ? {} : { report: values.report }, list: values.list, prepare: values.prepare }
 }
 
 /** What a run's `--set` values select: the scenarios, and whether the recorded-session replays run. */

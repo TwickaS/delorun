@@ -122,6 +122,10 @@ const prepared = (events: Events): Prepared => ({
   launcherPackage: '/fake/delorun-0.0.1-bench.tgz',
   packs: '/fake/packs',
   trust: {
+    current: '0.5.0',
+    logReachable: true,
+    origin: 'http://127.0.0.1:1',
+    root: 3,
     logMode: (mode) => { events.push(`log ${mode}`) },
     serveTampered: async () => {
       events.push('serve tampered')

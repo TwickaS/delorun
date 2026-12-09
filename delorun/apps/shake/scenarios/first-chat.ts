@@ -8,7 +8,9 @@
  * signs in once, for a cookie the studio's index answers, and the index refuses a request without the cookie and a second
  * use of the address. The install verified the release
  * against the release log, every row of the default profile is active, the page raised no error, and the model saw
- * exactly one turn, keyless, on Chat Completions.
+ * exactly one turn, keyless, on Chat Completions. At a release cut (`--channel`) the cut's release log is outside the
+ * run's network, so there the install must record the release `unchecked` instead, as a person's does when the log
+ * cannot be reached.
  *
  * The scenario's own home stays as the harness made it; the new home runs beside it on its own port.
  *
@@ -23,7 +25,6 @@ import { expectSuccess, type Finished } from '../src/harness/processes.ts'
 import { scenario } from '../src/scenario.ts'
 import { startModelStub } from '../src/standins/model.ts'
 import { connectStudio } from '../src/studio.ts'
-import { INSTALLED_VERSION } from '../src/trust.ts'
 
 /** Where Ollama listens, and so where the first-run guide looks for it. */
 const OLLAMA_PORT = 11434
@@ -125,10 +126,10 @@ async function waitForFile(file: string, what: string, timeoutMs = 30_000): Prom
 export default scenario({
   id: 'first-chat',
   title: 'A fresh install finds a local model in the first-run guide and answers the first chat',
-  sets: ['pr'],
+  sets: ['pr', 'release'],
   prompts: 0,
   model: [],
-  async run({ home, delorun, freshInstall, pageAt, step, log }) {
+  async run({ home, delorun, freshInstall, pageAt, trust, step, log }) {
     step('a local model server listens where Ollama does, keyless')
     const local = await startModelStub({ port: OLLAMA_PORT, models: [LOCAL_MODEL] })
     const newHome = { DELORUN_HOME: '' }
@@ -137,7 +138,8 @@ export default scenario({
       const installed = await freshInstall('new-computer')
       assert.equal(installed.finished.code, 0, output(installed.finished))
       const record = JSON.parse(readFileSync(join(installed.home, 'trust/release-log.json'), 'utf8')) as { releases?: Record<string, { state?: string }> }
-      assert.equal(record.releases?.[INSTALLED_VERSION]?.state, 'verified', 'the install did not verify the release against the release log')
+      if (trust.logReachable) assert.equal(record.releases?.[trust.current]?.state, 'verified', 'the install did not verify the release against the release log')
+      else assert.equal(record.releases?.[trust.current]?.state, 'unchecked', 'the install did not record the release unchecked, though its release log is outside the run\'s network')
       // No model key on the new computer: the first-run guide finds only the local server.
       newHome.DELORUN_HOME = installed.home
       const env = { DELORUN_HOME: installed.home, DEEPSEEK_API_KEY: '' }

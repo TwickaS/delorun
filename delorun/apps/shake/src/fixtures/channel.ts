@@ -7,12 +7,18 @@
  * launcher built for that origin and that log (`build.ts`), and the signing of releases into channel directories with
  * `local-release.ts`. The keys, the root and the log live only as long as the run; nothing is published.
  *
+ * A channel folder given with `--channel`, such as a release cut's, is served instead as it is, with a launcher built
+ * for the run's origin and the root's own release log, which is outside the run's network; an older release in it is
+ * installed from a snapshot whose timestamp names it, signed with the channel's timestamp key.
+ *
  * @module @delorun/shake/fixtures/channel
  */
 import { generateKeyPairSync, type KeyObject } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
+import { compareReleases } from '@delorun/release/installed-smoke/previous-release'
+import { writeSnapshot } from '@delorun/release/installed-smoke/snapshot'
 import { serveReleaseLog, type LogMode } from '@delorun/release/tests/closures/servers'
 import { keyFile, serveChannel, trust, type CleanupScope, type Trust } from '@delorun/release/tests/local/support'
 import { listedEntryKey, rootFile } from '@delorun/release/tests/sign/fixture'
@@ -168,5 +174,78 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
       ], `signing release ${release.version}`)
     }
     return channel
+  }
+}
+
+/** A channel folder given with `--channel`, served from the run's origin. */
+export interface CutChannel {
+  /** The channel's loopback origin. */
+  readonly origin: string
+  /** The launcher's entry file, built for that origin and the newest root's own release log. */
+  readonly launcher: string
+  /** The launcher's npm package, packed beside it. */
+  readonly launcherPackage: string
+  /** The channel folder. */
+  readonly live: string
+  /** The release it names: the newest in `releases/download`. */
+  readonly current: string
+  /** The newest release root in its `root/` folder. */
+  readonly root: number
+  /**
+   * Serve a channel directory from the channel's origin.
+   * @param directory - the folder, or a snapshot of it.
+   */
+  serve(directory: string): void
+  /**
+   * Write a snapshot of the folder whose timestamp names an older release, for installing that release.
+   * @param release - the older release.
+   * @returns the snapshot's directory.
+   */
+  snapshot(release: string): Promise<string>
+}
+
+/**
+ * The releases a channel folder holds, oldest first.
+ * @param channel - the folder, with `releases/download/v<version>/` for each release.
+ * @returns their versions.
+ */
+export function channelReleases(channel: string): string[] {
+  return readdirSync(join(channel, 'releases', 'download')).filter(name => name.startsWith('v')).map(name => name.slice(1)).sort(compareReleases)
+}
+
+/**
+ * Serve a channel folder given with `--channel`, and build the launcher for it.
+ * @param tools - the repository, the working directory and the cleanup scope.
+ * @param live - the channel folder.
+ * @param keys - the folder holding the channel's `timestamp.pem`.
+ * @returns the channel.
+ * @throws {Error} when the folder holds no release or no root.
+ */
+export async function serveCutChannel(tools: ChannelTools, live: string, keys: string): Promise<CutChannel> {
+  const { repository, directory, scope } = tools
+  mkdirSync(directory, { recursive: true })
+  const current = channelReleases(live).at(-1)
+  if (current === undefined) throw new Error(`${live} holds no release under releases/download`)
+  const roots = readdirSync(join(live, 'root')).map(name => /^(\d+)\.root\.json$/u.exec(name)).filter(match => match !== null).map(match => ({ file: join(live, 'root', match[0]), version: Number(match[1]) })).sort((a, b) => a.version - b.version)
+  if (roots.length === 0) throw new Error(`${live} holds no root under root/`)
+  let served = live
+  const origin = await serveChannel(scope, () => served)
+  const launcherOut = join(directory, 'launcher')
+  await tool(repository, 'delorun/apps/npm-launcher/src/build.ts', [...roots.flatMap(root => ['--root', root.file]), '--out', launcherOut, '--channel-origin', origin, '--package-version', current], 'the launcher build')
+  return {
+    origin,
+    launcher: join(launcherOut, 'package', 'dist', 'bin.js'),
+    launcherPackage: join(launcherOut, `delorun-${current}.tgz`),
+    live,
+    current,
+    root: Math.max(...roots.map(root => root.version)),
+    serve(channelDirectory) {
+      served = channelDirectory
+    },
+    async snapshot(release) {
+      const target = join(directory, `snapshot-${release}`)
+      await writeSnapshot({ channel: live, directory: target, release, timestampKey: join(keys, 'timestamp.pem'), now: Math.floor(Date.now() / 1000) })
+      return target
+    },
   }
 }

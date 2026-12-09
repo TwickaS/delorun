@@ -81,13 +81,15 @@ export function packsForPlatform(packs: readonly PackPlatforms[], platform: Runt
  * @throws Error when the channel has no root or no manifest for the release, or a signature or binding check fails.
  */
 async function verifiedPackEntries(source: ChannelSource, version: string, now: number): Promise<readonly PackEntry[]> {
+  // The chain starts at the oldest root the channel serves, which it trusts as given, as a launcher trusts the root it
+  // embeds: a channel whose first root is root 3, as a release under root 3 or shake's run channel serves, has no 1 or 2.
   const roots: Uint8Array[] = []
   for (let index = 1; index <= MAX_ROOTS; index++) {
     const bytes = await source.read(`root/${String(index)}.root.json`)
-    if (bytes === undefined) break
-    roots.push(bytes)
+    if (bytes === undefined && roots.length > 0) break
+    if (bytes !== undefined) roots.push(bytes)
   }
-  if (roots.length === 0) throw new Error(`${source.label} has no root/1.root.json`)
+  if (roots.length === 0) throw new Error(`${source.label} has no root under root/`)
   const root = trustRootChain(roots, now).at(-1)!
   const directory = `releases/download/v${version}`
   const manifest = await source.read(`${directory}/delorun-${version}.manifest.json`)
