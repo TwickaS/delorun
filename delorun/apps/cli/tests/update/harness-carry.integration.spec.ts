@@ -21,7 +21,7 @@ import { RuntimeStore } from '@delorun/runtime-store'
 import { outputLogger, quietOutput } from '../../src/changes/harness-start.ts'
 import { runtimePlatformOf } from '../../src/update/channel.ts'
 import { harnessItems, type HarnessFact } from '@delorun/update'
-import { confirmedPlan, scanFailure, storeHarnessCarry } from '../../src/update/harness-carry.ts'
+import { confirmedPlan, faultyTarget, scanFailure, storeHarnessCarry } from '../../src/update/harness-carry.ts'
 import { readHarnessFacts } from '../../src/update/harness-items.ts'
 import { signedRuntimeOf } from '../../src/update/signed-runtime.ts'
 import { fakeClosure, signedRelease, throwawayRoot, writeClosure } from './support.ts'
@@ -182,6 +182,8 @@ describe('scanFailure', () => {
 
   it('leaves every other error to its own report', () => {
     expect(scanFailure(new ChangesError('STORE_CORRUPT', copy, 'missing'), copy)).toBeUndefined()
+    // The target's copy, which the carry measures before it writes one (#301), is not the running runtime's copy.
+    expect(scanFailure(new ChangesError('CONTENT_TOO_LARGE', '/home/x/runtimes/1.1.0/app', 'the target holds too much'), copy)).toBeUndefined()
     expect(scanFailure(errno(`${copy}-other`), copy)).toBeUndefined()
     expect(scanFailure(errno('/home/x/runtimes/1.1.0'), copy)).toBeUndefined()
     expect(scanFailure(Object.assign(new Error('no path'), { code: 'EACCES' }), copy)).toBeUndefined()
@@ -189,6 +191,23 @@ describe('scanFailure', () => {
     expect(scanFailure(Object.assign(new Error('odd fields'), { path: 5, code: 'EACCES' }), copy)).toBeUndefined()
     expect(scanFailure(Object.assign(new Error('odd fields'), { path: copy, code: 5 }), copy)).toBeUndefined()
     expect(scanFailure('a string', copy)).toBeUndefined()
+  })
+})
+
+describe('faultyTarget', () => {
+  const home = '/home/x'
+
+  it('refuses a target whose copy would pass the limits of its scan as a faulty release that changed nothing (#301)', () => {
+    const refused = faultyTarget(new ChangesError('CONTENT_TOO_LARGE', '/home/x/runtimes/1.1.0/app', '/home/x/runtimes/1.1.0/app holds more than 2 KiB.'), home, v('1.0.0'), v('1.1.0'))
+    expect(refused).toBeInstanceOf(HomeProcessError)
+    expect(refused?.code).toBe('TARGET_RELEASE_FAULTY')
+    expect(refused?.detail).toBe('Delorun 1.1.0, the release you are updating to, is faulty: /home/x/runtimes/1.1.0/app holds more than 2 KiB. Nothing changed, and Delorun 1.0.0 runs on.')
+  })
+
+  it('leaves the running copy\'s own scan over its limits, and every other error, to their own reports', () => {
+    expect(faultyTarget(new ChangesError('CONTENT_TOO_LARGE', '/home/x/changes/harness/1.0.0/copy', 'too much'), home, v('1.0.0'), v('1.1.0'))).toBeUndefined()
+    expect(faultyTarget(new ChangesError('STORE_CORRUPT', '/home/x/runtimes/1.1.0/app', 'missing'), home, v('1.0.0'), v('1.1.0'))).toBeUndefined()
+    expect(faultyTarget(new Error('other'), home, v('1.0.0'), v('1.1.0'))).toBeUndefined()
   })
 })
 

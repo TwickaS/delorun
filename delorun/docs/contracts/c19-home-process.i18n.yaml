@@ -1,82 +1,648 @@
 # Bilingual-pair consistency record for c19-home-process.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c19-home-process.md
 /:
-  en: 627d35b67a600693
-  zh: c3cb469be3ad73a7
+  en:
+    - 627d35b67a600693
+  zh:
+    - c3cb469be3ad73a7
 /c19-home-process-and-update-handshake:
-  en: b0f63cd4368e214c
-  zh: c387f31533331e81
+  en:
+    - 048b768323a89dfa
+    - 313bd72493a7d2a9
+  zh:
+    - 00d99d7eb1659e1a
+    - 29ec0e381a51802f
+    - 446969fbdf4d8428
 /c19-home-process-and-update-handshake/summary:
-  en: 1659ce5da47a08b9
-  zh: 7278b37aa9a01b41
+  en:
+    - 02397afaf85b5f36
+    - 30ac03ff33731529
+  zh:
+    - 41274a8f5678d9c8
+    - 69f68707c1b5e97b
+    - f240e14408fd11cc
 /c19-home-process-and-update-handshake/status:
-  en: daedca3b6facd45d
-  zh: e0cc806892d1ee21
+  en:
+    - 452c1d3e08027542
+    - 4d37037d1b81ae5e
+    - 4fc60e8d06c23934
+    - 667d12b83bb14d29
+    - 7db3fbc56df24cdb
+    - 8b1501efecf5aaab
+  zh:
+    - 6815e09ebc8f9110
+    - a250871e136a3982
+    - c04d33211919f25f
+    - dc38cfa708ddacda
+    - f009cba1fdb2ef6e
+    - fe5ab3375276eed9
 /c19-home-process-and-update-handshake/contents:
-  en: 39c72aba93cef8a9
-  zh: 8a5dcb8b79b5831c
+  en:
+    - 11db7844ed1cef24
+    - 1ab62e956961aa1e
+    - 1f96a45f2519f2b2
+    - 25f2954dbf4e5424
+    - 29de5079017dc2e5
+    - 337be17c8c7c6812
+    - 34732597e6e396d2
+    - 5015c9b321c7e8af
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - 9cadb3089bbf4324
+    - a1caf38c35364fd5
+    - a3d32306d3c31415
+    - b1c4b308d3aa1d82
+    - ba8931adba536427
+    - cbfaad3b4f44cbd7
+    - d1fa396324c83a0a
+    - f526f6ba57ca99bd
+  zh:
+    - 048da0b91d8ab12b
+    - 0cef8e7e7a7332b0
+    - 29190430a761ed66
+    - 2be9ca1a4cf5e3f6
+    - 2e8c1467c24d6515
+    - 344f34845d653383
+    - 555d02eedc7cbc2d
+    - 5a18705d3062b34f
+    - 64169729e2bab6f5
+    - 73b1a71187d06868
+    - 803ad0d9ee9a26ef
+    - 8b440b0f5c280daa
+    - ac78208db7550988
+    - bd9fb97e89dffe25
+    - cbd34ffdedb5e959
+    - cc2ae02b50181ffc
+    - e7ed18deb4d03ba4
+    - f1e200a1c26a3381
+    - f5c048cc3fb43dfe
 /c19-home-process-and-update-handshake/the-home-process:
-  en: 857fb6d6cb8ff4f0
-  zh: fd5797fbe99cde5d
+  en:
+    - 314273bd68550d7e
+    - 3896c20b847061f1
+    - 48f49004181c3f08
+    - 62e26ab1c05286b5
+    - 7a092612e50d2303
+    - 9350289c0b5694f8
+    - a556adf869601090
+    - a9fd08ad8521a753
+    - b60fbcd55a946070
+    - f55302a8f568eb93
+    - fdc837923957fe60
+  zh:
+    - 03a305f7b23dcfd8
+    - 0b809f127053dc58
+    - 2222d4faca1fe096
+    - 298fbd8d4e6bfcf2
+    - 314273bd68550d7e
+    - 78f7fb225341ef50
+    - 9c02bf1e035540bf
+    - d8f4c556247587d1
+    - dc583c0dd60aebd7
+    - ea698b16ee649713
+    - f771ace95df4c939
 /c19-home-process-and-update-handshake/the-home-process/host-invariants:
-  en: 6dab3c0caef5611a
-  zh: c67f88efac8bb6df
+  en:
+    - 26a64f6cf3a1f30b
+    - bab87022971422ee
+    - bd29a3c9dc856ac8
+    - c8bac36c749e5746
+    - cf27774600ef522f
+    - e172abbca3d8ef5d
+    - e2011ee820e68b30
+    - e5b76d779cca882e
+    - f1b728cce4e800bb
+    - f379c3839ca4abc7
+  zh:
+    - 0041e6cd43ad5c36
+    - 0d1f9af5d8dee060
+    - 4207bd6f449bde2b
+    - 4a19a5429ed3dec1
+    - 6dda3d94fa11d471
+    - 7ee25d83dd8a6afb
+    - 8eb19c481966d090
+    - b00ccadc8e3de25b
+    - bc54694f256f31f6
+    - c07643ab105a10a0
+    - ce83f68e2338a47f
 /c19-home-process-and-update-handshake/commands:
-  en: 25bd1359f1e02cd3
-  zh: ccc3a4c3eb8db118
+  en:
+    - 36cd3f2bb454f575
+    - 4213b24a133090ce
+    - 6777d84117053c4e
+    - 6db1faa026b47655
+    - b41ec709e9622fa5
+    - bdeedb1a8920eb40
+  zh:
+    - 0552cb698bb22b50
+    - 0ec21f4eed2c83f5
+    - 4abb812dc598b058
+    - 58249a9f34849e8d
+    - a7897921911d1d21
+    - bc8ffc05969a54cc
+    - cec8eb0da04326a9
 /c19-home-process-and-update-handshake/start-at-login:
-  en: 7c58071ad07367ad
-  zh: e7a8d172d3df05cb
+  en:
+    - 03e8ac5ef98b91d1
+    - 08b1b94ec2863f41
+    - 5598384a40127053
+    - 63eb2a08861dbbc4
+    - 7c2cbc047882707f
+    - 8305af4661f79b14
+    - 83505440cc0f55e7
+    - a6ebb5074f9035bb
+    - daf74a45394969e8
+  zh:
+    - 20276e16c391c5ae
+    - 28f0cba95eef24e5
+    - 29288dc5f7e1da94
+    - 2d2c7ef47610a680
+    - 75927378dba3afb5
+    - a53b070b07107ee5
+    - ae9659fc29ea45e7
+    - ba4b2b3e3cf3e8a3
+    - bac29c5b37067f91
+    - f3590a58f32400e0
 /c19-home-process-and-update-handshake/the-update-channel:
-  en: 7810bc8e2b068c90
-  zh: 8180d2e17dc81fae
+  en:
+    - 04e5756bb46de2db
+    - 0d0d0b5f175ba268
+    - 38c9014644746294
+    - 394e231bec0aa1e0
+    - 48e39902d48e0e91
+    - 792cd7008379e48c
+    - a3d8915dc016509d
+    - dd7f8df7e2ee5faa
+    - e11f07bd73ac2524
+  zh:
+    - 0ff28ae2737d13c2
+    - 10bb26d0cc38b66d
+    - 4b104aa82ef275c7
+    - 5125f40b484191f2
+    - 5a495cab238a4a52
+    - 6e9843eb95c7bd62
+    - b6e2266cc26de045
+    - cce7ddb12a589f13
+    - d1079a0d441addc8
+    - e31bed0f1d1e5991
 /c19-home-process-and-update-handshake/requests-and-responses:
-  en: 2b00a21224b468be
-  zh: bc66d9cef883c167
+  en:
+    - 08e08ce1506b8437
+    - 1ace1f7f99571646
+    - 1e396ae24e63b16a
+    - 2201f42e4ba9b235
+    - 35bf24a27e8f767a
+    - 3de2a4747c87ef26
+    - 4cc0c2b67599ee6c
+    - 547814fb54f5eb2d
+    - 5516d5763c8fba69
+    - 5614b2468be82bd3
+    - 5951468e58279169
+    - 609c9a7b71129651
+    - 6f408f6701968d89
+    - 760460a86d0d129c
+    - 9a56ae95b248c211
+    - 9c2e212a27e0cf2d
+    - 9f3b3e8654693d76
+    - b06bc2394b0dc0bb
+    - bb9e8374a4ce7bbe
+    - bbeefcc09398e8c1
+    - c1c1ce7dad5dcf71
+    - c58ef443ca41fefc
+    - d0aafa9d8d85bd90
+    - d5e6106f6597878a
+    - d613dcdf420c276c
+    - db9afd3b066a4514
+    - dd466c51321ba9bd
+    - f73b15b3363fb1a9
+    - f9ecbedaa5162926
+  zh:
+    - 052a65c318b3f039
+    - 089c683900795c7a
+    - 26952a7b5d8d61c5
+    - 3044d7654bb4c44b
+    - 3bcdccd212dcc7ed
+    - 46e358082c2e6fcc
+    - 491778b0d5dc0ae4
+    - 5401f7513e03d3c2
+    - 5560ecfe2bc87963
+    - 55b4bfe92b6617c6
+    - 586867ec1a233369
+    - 587417eb6fcdf47d
+    - 60f3bc9191c5df64
+    - 7111d143b42f82ff
+    - 835d3a935c6e1ed8
+    - 8ceaa3389b932078
+    - 8e151c6180022ad9
+    - 91a97ab815c7dd61
+    - a66b2974f139fbea
+    - bd139eac49d4db95
+    - d2fa40cdebe5d28d
+    - dbc9dc56db05a09c
+    - de562f93ec1cebe0
+    - f1e9c18e3f0036d9
+    - f4d9a05adda12749
+    - f6a12090d059df16
+    - fc6f7bec6c39c1fb
+    - fce7c1d5d0785907
+    - fe482962c15d3f08
+    - ffae696a6e074e60
 /c19-home-process-and-update-handshake/the-update-handshake:
-  en: 3b3fdfe865f1107c
-  zh: 57105c9a5ee9005f
+  en:
+    - 0262af39dd0d9ac6
+    - 0837c1a55577a803
+    - 2e622080feb3d225
+    - 2f2d42165a43dbae
+    - 6c38c459f9455eb7
+    - 794124f076625e62
+    - 7f83905ae95acd7a
+    - 86594837849e01f9
+    - 9628db8436fe7c59
+    - ada297b612f30b99
+    - b4e094bb23db8c29
+    - beadca83b1f29eff
+    - cafa44a3ceb208dd
+    - d0be2ba380a214e3
+    - d74e4672a94321d5
+  zh:
+    - 05161aa3ef4a92f9
+    - 0665e3e6bf558517
+    - 17865a0a5706ec30
+    - 26a89709eae74da9
+    - 363886bc1f2967e6
+    - 46901f016c2ef01f
+    - 4c8cc2ca3b1b63d3
+    - 6753035b4a50d6e8
+    - 7cd7e4fe947031e2
+    - 828a2976bcfb24e5
+    - aa28cfcde0fb6df4
+    - c923bd981e923245
+    - dc49c109f596c8bb
+    - e55382620f39677a
+    - e875e083ba63c0f5
+    - f904bfdea067ea1a
 /c19-home-process-and-update-handshake/interrupted-updates:
-  en: 90c34fbe0ecfb835
-  zh: 5f0738793b57399d
+  en:
+    - 1e90c1b6e1fcae72
+    - 3c586ade3ea6bc15
+    - 3de41bab72413d51
+    - 58baf5421ed65e72
+    - 5bce24d4ec514d3e
+    - be86acb003d0d460
+    - ce25ac51fe68a68a
+  zh:
+    - 00f3b952b7cd996f
+    - 115b15c7e5f4a9c3
+    - 1caebc0b038c3275
+    - 40f538f79d8c5ab6
+    - 6ed409caac397de7
+    - 7ab5dee3cbd3685b
+    - db5c87d1344aab1f
+    - e9d07f844d7f0523
 /c19-home-process-and-update-handshake/rollback:
-  en: d56aa3d917f9006f
-  zh: e79037ea041958e4
+  en:
+    - 48a0dda1bd9ac5b0
+    - 5c27e007938e0a9d
+    - 6eaf039d7540a48b
+    - 91bfa5adf5886e7e
+    - d16a5f3a78d30061
+  zh:
+    - 12005ff4c597ea9e
+    - 3b18cd7ace578995
+    - 43085b4e7919864e
+    - 592bfa3786b2df62
+    - bad062a6860e7fe9
+    - d6056564c5774e0f
 /c19-home-process-and-update-handshake/the-outcome-record:
-  en: 9797f0d802d303ff
-  zh: d72f13045dd7d81f
+  en:
+    - 7ef617aba1fbc6b6
+    - e9e4a9ca18d0e957
+  zh:
+    - 2096297b46bc7a5c
+    - 96cd1834f943ca4b
+    - e806a94e144bab82
 /c19-home-process-and-update-handshake/the-restart:
-  en: 620cf892bdbf87c3
-  zh: 15865563b755c2c5
+  en:
+    - 0e2d6be00a86074c
+    - 3c668dd20c14ca50
+    - 4cb342fdfef84f7e
+    - a74efb405d3a1b71
+    - e222770ede6a3a6a
+    - f17e69f2ad3a2c4d
+    - f985a2610939f16c
+  zh:
+    - 44b65eca429cf3c9
+    - 5827a8d1a67ba6cb
+    - 9fba1e4f7a94a522
+    - a05fef5c12bc2817
+    - a6bcff46478fea0e
+    - ca7fa52d8c768d94
+    - ee47a3e22d3e3c07
+    - f6f006c961b92d58
 /c19-home-process-and-update-handshake/the-desktop-app:
-  en: 0b1366159dcd67f9
-  zh: db1a42e53779c811
+  en:
+    - 302ba13fe53a31c1
+    - 9690865afdaa7a2f
+    - 9fb4e3334eafe459
+    - c9ba98a0bbe12a68
+    - da8eb894defd8dd6
+  zh:
+    - 233de117cd38429c
+    - 27f62642fe7efbe4
+    - 6e00ac4511e4a710
+    - 7acd58a9e6aadabe
+    - c9084c42d8c6f597
+    - fdabe0acf445e5b2
 /c19-home-process-and-update-handshake/limits:
-  en: d4aeeb86fe76c79c
-  zh: 459bd3dc6e2097e6
+  en:
+    - 02337bad74ddefb6
+    - 1a11897f1711765d
+    - 1bc02de953b295fe
+    - 1eb5b5523c429a63
+    - 30d14d625fee0880
+    - 5437e00d4ad58889
+    - 5602dcc10acfb3b7
+    - 68c8d3995fdaf422
+    - 76647095a443ab88
+    - 76b30475ec37c20c
+    - 7c5082be37806497
+    - 88b6ab0b91ed8dfd
+    - 903e86a98e9e9c54
+    - 9909960119fc7fc1
+    - 9cb0d87e711b2999
+    - a42a84c51b252eb1
+    - c7f81943921985ed
+    - c96e3ef34ea90f02
+    - ef673e5e84e0b383
+    - f573d30e79b5124a
+  zh:
+    - 070e586d71080b73
+    - 10c1a0c3b8cbeac7
+    - 15482210ea784ff9
+    - 2182e16981914aa9
+    - 2641011eebaf88bf
+    - 372b1b884058935a
+    - 37aa179616e1bfc2
+    - 465e0b8042dd7121
+    - 52cb82d6adefece5
+    - 7225aeca73dd3f17
+    - 7801ac7ca46ab61a
+    - 8b2612124f9f1b57
+    - 96512e97349a59be
+    - a7ae6a3bc137010c
+    - ada1b5cc46dda646
+    - b75dd755f8627ff2
+    - b91aab1a7f12dfae
+    - d3f844e99989bf12
+    - d59a1f167ff20b98
+    - da593bca4bfe8706
+    - dc217c3be3b87faf
 /c19-home-process-and-update-handshake/errors:
-  en: 405a8dab3cb3b8c2
-  zh: 934d8f249401d165
+  en:
+    - 04a8a9f1f150335c
+    - 1084aa7dc21a6e6d
+    - 125c9dca4f4e91a6
+    - 1ba53a3e8eec8c7d
+    - 1eb44aa3f6a11f63
+    - 2274b9d715b975ef
+    - 29500db247f63f45
+    - 2d710c0e1f34c73c
+    - 30b4081dcbfbf10a
+    - 35e0aaa96ea08960
+    - 3bf89429e62b5c79
+    - 3ef3252ac2038a92
+    - 43eb94b61b1a53b3
+    - 4445f6cf6cdfdbe3
+    - 52ae835458aaf209
+    - 5dd6f78ff229d84c
+    - 5e814a8a4c387bf8
+    - 6b82d7a446523e11
+    - 6d5cee4ad8e02ff9
+    - 6f50291db4635115
+    - 72117d74c6003cd7
+    - 78bc810c389733b5
+    - 7b70e9c718a4a94e
+    - 89fee51726068f8a
+    - 8e3d38caed885355
+    - 8f4ab3eee7370dc6
+    - 9176f72f3e71422a
+    - 92e1cc9f76769276
+    - 9323fff21dc2c43e
+    - 960754ed2cc0d4d8
+    - ab44d0e53ac6dee2
+    - bf9e78ca975b3750
+    - cc5c06805b64a221
+    - d5b80acb44599021
+    - df844af7de59a364
+    - e9df4fd42dcc1b6e
+    - f1151d055f8ebbf3
+    - f2012a86d8603c96
+    - f6c6d8b0cf6e46bb
+    - f9939ed3fb2cd55e
+    - fe8c03f52e14cd2b
+  zh:
+    - 02dc5a010155951a
+    - 02ed048773aa10b7
+    - 0fed8d4de6d06401
+    - 19bc859551437c15
+    - 1b8f8ca7779667b2
+    - 232cd2e9e153c10a
+    - 24c3370963930f29
+    - 24de2773c20e7639
+    - 385e90b97667fa88
+    - 395b4333c2d3f050
+    - 3bc1c8fa49635f9c
+    - 3c6d783b28e45b49
+    - 455136332787d605
+    - 4600e3003f103ba8
+    - 4696411f3f2ab242
+    - 4b69b8f0ecfe5a8e
+    - 5335bf1996b5937a
+    - 53f6f3ee875f8990
+    - 5429961b749fbae8
+    - 57666261281461cc
+    - 62205d9e560fecf8
+    - 6370e4ac0dfbb428
+    - 638990835a9fd499
+    - 672c748d92aaa391
+    - 6b9be2db8c5229e6
+    - 6bd188516a2c4cd3
+    - 6fecc9fb535af470
+    - 8c023003d2a1b118
+    - 93ea8998bf80c978
+    - 9cce9456e0bb88c0
+    - 9d39b397561808b8
+    - bbfe4e4bbfebf033
+    - c29edee7e814ba6a
+    - c3239fb679fc58dc
+    - c66a575a2d7428d7
+    - d275a6a4764eddad
+    - d448271fc4c73073
+    - d704fd2dfd2b8a01
+    - e2a6642aa8da562c
+    - f2d37b1875853ddb
+    - f96753310404f06d
+    - faf1732db9108788
 /c19-home-process-and-update-handshake/consumers:
-  en: 449fced136b64733
-  zh: 4d91038a10c59149
+  en:
+    - 0e1b4fd9cddf03ce
+    - 179bdcd28435ebce
+    - 2b1604f318eb8dd5
+    - 4281d1ad24b83c1d
+    - 5833904d3eff3e25
+    - 8add7d321e2bbb61
+    - bc528acc60fb417d
+    - d86d0733bce47d25
+  zh:
+    - 1369b7fb6be74c04
+    - 21a4ca22fd7dd7c6
+    - 511c4aa9c51d05ce
+    - 619bc5c0231dbc75
+    - 7c167b80b79317ad
+    - 822e843ff4a15e71
+    - 8d4b0ea5a74e2aad
+    - 8eeb3d8ef9cd88c9
+    - e17234d96260f92a
 /c19-home-process-and-update-handshake/compatibility:
-  en: 634b4368f844390c
-  zh: c3f8c7bbab12b1d7
+  en:
+    - 388ad939a20493bc
+    - 41109fda04dca911
+    - 4e8179e57482e4df
+    - 700c64f3d4e6ac49
+    - ba326b6b036377ff
+    - f719ccbf990aea7e
+  zh:
+    - 624f5ef5a686a3ef
+    - 636cfadc338da035
+    - 8de5841ccb659d4b
+    - 9c87bcdc63c20a50
+    - a620015e6a766e99
+    - cc72967257cf4ed8
+    - ea45b22f23182d2f
 /c19-home-process-and-update-handshake/security:
-  en: 52543dba9bf0d349
-  zh: e612a6c5b83e9afc
+  en:
+    - 52543dba9bf0d349
+  zh:
+    - e612a6c5b83e9afc
 /c19-home-process-and-update-handshake/security/requirements:
-  en: 5a0db25e002e2561
-  zh: c75c75da66e51183
+  en:
+    - 2144fa6b6f19af13
+    - 2b0c19102a0fe244
+    - 62d1569b585421a7
+    - 76f69ddfdda6ee44
+    - ad72decb9ea65611
+    - b2f24dd9172127ac
+    - b68ddc6aa21f1877
+    - ca5e5187d3d9d770
+    - cfc74c1f19577e3d
+    - deedaa4a5377ea93
+    - e257efecab406fb0
+    - e27a72424d623c93
+    - e74ed153d1214bfd
+    - ff04e772a2d02133
+  zh:
+    - 0b0306f3c491744d
+    - 0d62ddb4018fb5f4
+    - 0efe82bbd7fabd49
+    - 224fdb7220708ee4
+    - 51c054fb42ba8ada
+    - 64e610ce854fc604
+    - 7891ad80a3f93ae4
+    - 8a2d8aa81fac2661
+    - 8f3a942fc3e1d2fe
+    - cba92d21ad43df79
+    - e08889ada19c33c5
+    - ebfdb19c4e6e774a
+    - f4764cb959a7e00f
+    - f61bf658b0d199a1
 /c19-home-process-and-update-handshake/security/denial-tests:
-  en: 1bf458662a1f782e
-  zh: 839c4e52e802dcac
+  en:
+    - 12b2ff8b73324d67
+    - 195f38755e61ac47
+    - 2488c94768233888
+    - 2a2eb08d79e50ebb
+    - 33b8399cbaeed284
+    - 349bac0b79e22112
+    - 35f2d25bdaa0a0b2
+    - 49d8a19c81fc4b09
+    - 4d0e6c5b4ef1be57
+    - 4db35073fdbd2515
+    - 58ca8e72ac22aeea
+    - 62466888c7a82d89
+    - 7898691c00a89084
+    - 88548a53fe98fb21
+    - 92d742934f5a9da2
+    - abe0f28802f8a14f
+    - adcc87034b265ca1
+    - be72f82eb803af65
+    - c19a3d7a2ea94482
+    - ce59d3c48ba936a4
+    - daaa3250172425be
+    - e5b5cadb0e256e8a
+    - ff630ae6bc868efb
+  zh:
+    - 083ecfae4b475273
+    - 0a3be349dc94c270
+    - 0c31d657ff4c838e
+    - 152d19b696ee694b
+    - 3d2c640e5357c44b
+    - 4da91589d1142ccc
+    - 50a63d4dbb5b60d7
+    - 53bedaadece478a6
+    - 57d35d71c1d4316e
+    - 5a8006a9a27194cb
+    - 6af89b61e97014dc
+    - 71efc22ee1d55fa3
+    - 7f4cd2ba17c9f788
+    - 8ce6dc1ace05aae6
+    - 90cda4652e933eee
+    - 930d6da029b6cf27
+    - 9ce37e1509c59463
+    - 9d9e26a130a38163
+    - ccdb6643e65c8589
+    - d0107d7ae1066319
+    - de5e210f0308681f
+    - fa970819c3ec99b2
+    - ff401ef4b1670d87
 /c19-home-process-and-update-handshake/security/what-this-does-not-prove:
-  en: 7c3f9583b983c00c
-  zh: 677b4e936dd872af
+  en:
+    - 0fd147c426b46a13
+    - 23131fedf6e49d44
+    - 833ab1ab4f95c9a1
+    - a131b036c3f3bed6
+    - e00dbbdbe9c3b38a
+    - e7d98d67553aca5e
+  zh:
+    - 0356f019d6965342
+    - 3a3dc129ef1f5fef
+    - 760c20105942c06f
+    - 80aa97209081c02e
+    - bf08f9c905226533
+    - dfceebb01b86a573
+    - e8bfa466e76fe867
 /c19-home-process-and-update-handshake/enforcement-per-platform-and-dialect:
-  en: 2eabc996e07c44d8
-  zh: 9c2d4e814095734a
+  en:
+    - 0e12079bb9bbeff6
+    - 343e66bb96d1ca6e
+    - 373732e27db1db0f
+    - 4009193a22fdbe0c
+    - 7c46a6c335784092
+    - 86ae1dca3b965368
+    - 939f15a9a0664ce6
+    - beb088daaaef1c1d
+    - ed40cc7a873760df
+    - f01a14f2a8159ca2
+  zh:
+    - 1ea78cccdc524ca7
+    - 2f7282cbedf4d9bc
+    - 45732dbd261ed24c
+    - 81c96b2265197b91
+    - 9721b69727861ba5
+    - a8d5f6d90e5dd2e9
+    - af9c23839477c2aa
+    - afc6b6a314874a07
+    - ce928411d734e13a
+    - e6d0c9f8238c8c29

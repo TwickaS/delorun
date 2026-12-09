@@ -318,7 +318,9 @@ export interface HarnessCarry {
    * @param report - C3's report the person confirmed, as `update.prepare` built it.
    * @param switchRuntime - the update's runtime switch.
    * @throws {HomeProcessError} `HARNESS_CHANGES_PENDING` when changes wait for review again; `HARNESS_REPORT_STALE` when
-   *   the merge now differs from the report; `HARNESS_COPY_UNREADABLE` when the running runtime's copy cannot be scanned.
+   *   the merge now differs from the report; `HARNESS_COPY_UNREADABLE` when the running runtime's copy cannot be scanned;
+   *   `TARGET_RELEASE_FAULTY` when the target's writable copy would pass the limits of its scan. Nothing is written or
+   *   switched then.
    */
   carry(from: RuntimeVersion, to: RuntimeVersion, report: unknown, switchRuntime: () => Promise<void>): Promise<void>
 }

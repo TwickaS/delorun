@@ -14,12 +14,12 @@
 import { applyPatch, createTwoFilesPatch, FILE_HEADERS_ONLY, structuredPatch } from 'diff'
 import { DIFF_FILE_LIMIT, DIFF_TOTAL_LIMIT, isBinary, type DiffBounds } from './diff.ts'
 import { ChangesError } from './errors.ts'
-import { composedFiles, harnessChangeSummary, harnessChanges, keepBeside, pathExists, readSignedFile, removeTree, writeHarnessCopy, type HarnessContext, type SignedRuntime } from './harness.ts'
+import { checkHarnessCopySize, composedFiles, harnessChangeSummary, harnessChanges, keepBeside, pathExists, readSignedFile, removeTree, writeHarnessCopy, type HarnessContext, type SignedRuntime } from './harness.ts'
 import { changeId } from './ids.ts'
 import { harnessCopyDirectory, harnessRuntimeDirectory } from './paths.ts'
 import { readHarnessLog, readHarnessRecord, withEntry, withHarnessLock, writeHarnessLog, writeHarnessRecord } from './records.ts'
 import { readObject, readVersion, storeEmptyVersion, storeFileVersion } from './store.ts'
-import { compareCodeUnits } from './tree.ts'
+import { compareCodeUnits, CONTENT_LIMITS } from './tree.ts'
 import { HARNESS_RECORD_SCHEMA, type ApprovedHarnessFile, type ChangeEntry, type ChangeLog, type ContentVersion, type HarnessRecord } from './types.ts'
 
 /** One side of a harness file: its bytes and whether the owner execute bit is set. */
@@ -377,15 +377,19 @@ async function carryWrites(home: string, to: string, plan: HarnessCarryPlan, at:
  * entry per carried file, `decidedFrom: "update"`. When the running runtime has a writable copy, or a file conflicts,
  * it writes the target's writable copy and keeps the person's content of each conflicted file beside it as
  * `<file>.mine`. The running runtime's record, copy and log entries are not written, so a rollback runs them again.
- * When anything fails before `switchRuntime` runs, the target's directory is removed and the error is thrown; an
- * error of `switchRuntime` reaches the caller with the target's files in place.
+ * When the target's writable copy would pass the limits of its scan, it refuses before anything is written for the
+ * target, as `edit-harness` refuses such a copy, so the running runtime runs on with its files. When anything fails
+ * before `switchRuntime` runs, the target's directory is removed and the error is thrown; an error of `switchRuntime`
+ * reaches the caller with the target's files in place.
  * @param request - the running runtime, the target and the target's signed installation.
  * @param switchRuntime - the update's runtime switch, run once everything is written.
  * @param now - the clock for the records' times.
  * @returns what was written for the target.
  * @throws {ChangesError} `HARNESS_CHANGES_PENDING` naming the files that wait for review; `INVALID_REQUEST` when the
  *   target is the running runtime; `RECORD_UNREADABLE`, `STORE_CORRUPT` or `RUNTIME_CHANGED` as reading the sides does;
- *   `CONTENT_TOO_LARGE`, `CHANGED_WHILE_READING` or the filesystem's error as scanning the running runtime's copy does.
+ *   `CONTENT_TOO_LARGE`, `CHANGED_WHILE_READING` or the filesystem's error as scanning the running runtime's copy does;
+ *   `CONTENT_TOO_LARGE`, subject the target's installed `app/` directory, when the target's copy would pass the limits
+ *   of its scan ({@link checkHarnessCopySize}).
  *   Whatever `confirm` throws reaches the caller.
  */
 export async function carryHarness(request: HarnessCarryRequest, switchRuntime: () => Promise<void>, now: () => Date = () => new Date()): Promise<HarnessCarried> {
@@ -432,8 +436,11 @@ async function writeCarry(request: HarnessCarryRequest, at: string): Promise<Har
   if (plan.entries.length === 0 && !hasCopy) return { carried: [], keptBeside: [], removedReturned: [], copy: false }
   const writes = await carryWrites(home, to, plan, at)
   const carried = Object.keys(writes.record.files)
-  if (carried.length > 0) await writeHarnessRecord(home, writes.record)
   const copy = hasCopy || writes.kept.length > 0
+  // Measured before anything is written for the target, as `edit-harness` measures a copy before it makes one: a copy
+  // its scan cannot read would refuse every later read of it (#301).
+  if (copy) await checkHarnessCopySize(home, to, await target(), writes.record, from.limits ?? CONTENT_LIMITS)
+  if (carried.length > 0) await writeHarnessRecord(home, writes.record)
   const keptBeside: string[] = []
   if (copy) {
     await writeHarnessCopy(home, to, await target(), writes.record)

@@ -85,6 +85,8 @@ export type UpdateRefusalCode =
   /** Changes to the running harness wait for review; the screen links to Settings → Changes. */
   | 'HARNESS_CHANGES_PENDING'
   | 'HARNESS_REPORT_STALE'
+  /** The release the update installs is faulty, so nothing changed and the running release runs on. */
+  | 'TARGET_RELEASE_FAULTY'
   | 'HARNESS_COPY_UNREADABLE'
   | 'DATA_COPY_NO_SPACE'
   | 'CHATS_RUNNING'

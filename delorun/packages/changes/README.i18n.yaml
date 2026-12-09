@@ -1,61 +1,193 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/changes/README.md
 /:
-  en: 3cb86483036f2339
-  zh: d8749200bd410d3d
+  en:
+    - 3cb86483036f2339
+  zh:
+    - d8749200bd410d3d
 /delorun-changes:
-  en: 2e62bc0a7e93fdf9
-  zh: 15e4a60f6ae731a4
+  en:
+    - d774dd864e6855f0
+    - f15709c010aab7b9
+  zh:
+    - 00d99d7eb1659e1a
+    - 0e2ecf6da966b4ca
+    - d774dd864e6855f0
 /delorun-changes/summary:
-  en: 3d0dac950bad856e
-  zh: 1bc79eaf34bfa40c
+  en:
+    - 30ac03ff33731529
+    - be7d39bd3abe91b3
+  zh:
+    - 7cc5c00bc3f825e4
+    - f240e14408fd11cc
 /delorun-changes/contents:
-  en: edd7ab4409fbe1f6
-  zh: d515bf8c86ba55d4
+  en:
+    - 137fc6106d2f64f8
+    - 2189ca85677aff91
+    - 247834201db70566
+    - 283f5c887debada2
+    - 28f6e04e05b79871
+    - 33229b18baa90095
+    - 3764836ce7f50eae
+    - 5363902d3759a54b
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - 796e1fdfe800222f
+    - a7714f50d6b6489d
+    - b3a7e74a3f227272
+    - baf5fc1fae0ba3da
+    - c1275cac11509151
+  zh:
+    - 05ff0b166e85ea84
+    - 0df2d0afcf7307e8
+    - 1255da2476ab2a4d
+    - 2f59589d05e03489
+    - 524d260bbe88e00b
+    - 5d9f4c15878a5b6d
+    - 6359d79bd3257bd7
+    - 82332c236ff19868
+    - 8bd7b3b286fa76e4
+    - 8e3f025c7980ebd7
+    - a6375c414e50f759
+    - a7714f50d6b6489d
+    - b4308c85ee14aeed
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
+    - fe333d54e8d1c4c4
 /delorun-changes/use-this-package:
-  en: 1bc136529a89d520
-  zh: 81250b941208f654
+  en:
+    - 45f83d0fb03693d9
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 8e7e6c9926b7be15
+    - c66ceee6b63fe7ee
 /delorun-changes/where-the-files-are:
-  en: 06582bea317f53fd
-  zh: ca2f478a9a9902ec
+  en:
+    - b38232ebffb5f9bc
+    - f9fa83f558e7e968
+  zh:
+    - 2d62aafaadb9ca57
+    - 4b36ae8ff52d9261
+    - a955bb0a6811454a
 /delorun-changes/how-the-profile-loads-approved-content:
-  en: 6a084860b48cd839
-  zh: ac1402a4358eee54
+  en:
+    - 2ad338fc231242b5
+    - 4cc7141e00a9fdb3
+    - f5d235bb2a565f5b
+  zh:
+    - 417f29d0b2c55e54
+    - 43152c45c1076b6f
+    - 93ae9a3e113e7aff
+    - edb22bcd2e087961
 /delorun-changes/pending-changes-and-the-risk-summary:
-  en: d8936e4f4b970575
-  zh: 2cd45c173669b46e
+  en:
+    - 3b1c1d64bb69f6d3
+    - 66249c8945b72f19
+  zh:
+    - 88efba5ff191a1f8
+    - 9dff349f465edfc2
+    - e7199214177a1715
 /delorun-changes/records-and-who-writes-them:
-  en: 1235f7db8d9d62c9
-  zh: 980576192921b929
+  en:
+    - 414b56cc3a808e1d
+    - b9bb764211ccc8bd
+    - dc236bba369778ee
+  zh:
+    - 25cda374e0a6d33c
+    - 7a7c35c933af319a
+    - 925de1e093f4c762
+    - d9e6085312fa5c8d
 /delorun-changes/what-a-person-does-with-a-change:
-  en: b58b4b25d9e6a448
-  zh: 9ee05b48d68843a8
+  en:
+    - 390ac96bf29b94a2
+    - 4e77082787b609ca
+    - c8a552a0595ae292
+    - e782599f22191912
+  zh:
+    - 1ae7a8168726f704
+    - 8e689803a9514726
+    - 9e81fe46cdfa8a2f
+    - cdc5264b98c93d8d
+    - ec24b76e22af2605
 /delorun-changes/loading-without-review:
-  en: ab2b017aa08c9a96
-  zh: 5b5889fdcb2908d9
+  en:
+    - 39c5e284a946967d
+    - 48ce64101c68b30f
+    - 9027441284f2ed8c
+  zh:
+    - 3f3d15534650def8
+    - 71ad300e64827271
+    - eca2e5a508e6803d
+    - faa287ebb91b843f
 /delorun-changes/work-sessions:
-  en: 38338ff7ad095a52
-  zh: 134c8bb50e49bc50
+  en:
+    - 2ec052c54211cb00
+    - 6223932b4fc24b58
+    - ed87ad46aad2e250
+  zh:
+    - 0dcd9fe3b1703a3e
+    - 4fe0f5adf6a66cde
+    - 50018f8587070e0e
+    - b295c5a65de88228
 /delorun-changes/when-a-start-fails:
-  en: 38be4357dabda0ae
-  zh: c89dd06a51932ad1
+  en:
+    - c7faf98ee373008b
+    - f53bb2ebaedd83bf
+  zh:
+    - 7a54d09e21603d4c
+    - 92f3f69ed11bf127
 /delorun-changes/changes-to-the-harness-itself:
-  en: 5b7c7e1f3379a053
-  zh: 1e5deaa4d2e12a7f
+  en:
+    - 0a25a14cdc5b31b6
+    - fccf3bbfe4027969
+  zh:
+    - 55d79a258397d798
+    - 85b556d6a9139110
+    - fe639873bdbe620b
 /delorun-changes/harness-changes-across-an-update:
-  en: 77a689bd597472a0
-  zh: cfd42ec0194a876a
+  en:
+    - 2ba19714cac8680b
+    - f1431770f824ccbc
+  zh:
+    - 48cf53f4e8083f20
+    - 829772347de406a6
+    - 9be25d21d6063a9a
 /delorun-changes/plugin-packs-across-an-update:
-  en: 06d37a0db25a0ca1
-  zh: 2349ff34f97ab4ad
+  en:
+    - f1eec7a78d32acb6
+    - f49ab34e487ffbab
+  zh:
+    - 15338e3b0b7b593b
+    - 78da09c6dbca100f
+    - f49ab34e487ffbab
 /delorun-changes/setup-export-and-import:
-  en: e421a7883ca426c1
-  zh: 4e944aafe85c2f88
+  en:
+    - 15ac1cbfc7faec81
+    - bab58a9bda2c2bba
+  zh:
+    - 7b3ad89390dc1a0d
+    - 872b233fb7191702
+    - d6e8169c5ef9747d
 /delorun-changes/not-covered:
-  en: c9c24418398f4344
-  zh: f04ee5dc096d1cfc
+  en:
+    - 0d27059d657b6d78
+    - 62fc5d7fa828f20d
+    - bbcdcfd9a0a4a167
+    - ff46a06dc87a76ef
+  zh:
+    - 1b274745eacf5b56
+    - 6ff86f9cfdca0449
+    - 70d365d49a952aa8
+    - d52d2f0312c679c5
+    - db7676fbe59df95a
 /delorun-changes/development:
-  en: 66f1fb403515fa81
-  zh: 0c4010f7a26adaf3
+  en:
+    - 08b48c3d0b1898f2
+    - 45de3ee461b96abe
+  zh:
+    - 6aa206f09591de9b
+    - d19005d486b9ba7b

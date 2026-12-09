@@ -5,7 +5,8 @@
  * update with C19's `HARNESS_CHANGES_PENDING`, at prepare and again right before the switch, and a copy whose scan
  * fails refuses it with `HARNESS_COPY_UNREADABLE` and the commands that clear it. Right before the switch the merge
  * runs again under the harness lock, and any difference from the harness items of the report the person confirmed
- * refuses the update with `HARNESS_REPORT_STALE`.
+ * refuses the update with `HARNESS_REPORT_STALE`. A target whose writable copy would pass the limits of its scan is a
+ * faulty release, refused with `TARGET_RELEASE_FAULTY` before anything is written or switched.
  *
  * @module @delorun/cli/update/harness-carry
  */
@@ -36,16 +37,35 @@ const COPY_REMEDIES = 'take back every change in it with delorun changes edit-ha
 
 /**
  * What failed in a scan of the running runtime's copy, when the error is one: `CONTENT_TOO_LARGE` over the scan's
- * limits, `CHANGED_WHILE_READING` for a file that changed while it was read, or a filesystem error at a path in the copy,
- * such as an entry that cannot be read.
+ * limits for the copy itself, `CHANGED_WHILE_READING` for a file that changed while it was read, or a filesystem error
+ * at a path in the copy, such as an entry that cannot be read. A `CONTENT_TOO_LARGE` for the target's copy, which the
+ * carry measures before it writes one (#301), is not the running copy's.
  * @param error - the error the scan, or the carry around it, threw.
  * @param copy - the running runtime's copy directory.
  * @returns the failure's own words, or `undefined` for an error that is not a failed scan of the copy.
  */
 export function scanFailure(error: unknown, copy: string): string | undefined {
-  if (isChangesError(error)) return error.code === 'CONTENT_TOO_LARGE' || error.code === 'CHANGED_WHILE_READING' ? error.detail : undefined
+  const inCopy = (path: string): boolean => path === copy || path.startsWith(copy + sep)
+  if (isChangesError(error)) {
+    if (error.code === 'CONTENT_TOO_LARGE') return inCopy(error.subject) ? error.detail : undefined
+    return error.code === 'CHANGED_WHILE_READING' ? error.detail : undefined
+  }
   if (!(error instanceof Error) || !('path' in error) || typeof error.path !== 'string' || !('code' in error) || typeof error.code !== 'string') return undefined
-  return error.path === copy || error.path.startsWith(copy + sep) ? `${error.code} at ${error.path}` : undefined
+  return inCopy(error.path) ? `${error.code} at ${error.path}` : undefined
+}
+
+/**
+ * The refusal of a target release whose writable copy the carry measured as larger than its scan reads (#301): a
+ * release built by the recipe cannot be one, as its closure check fails it, so the release is faulty.
+ * @param error - the error the carry threw.
+ * @param home - the Delorun home.
+ * @param from - the running version.
+ * @param to - the target version.
+ * @returns the refusal, or `undefined` for any other error, the running copy's own scan over its limits included.
+ */
+export function faultyTarget(error: unknown, home: string, from: RuntimeVersion, to: RuntimeVersion): HomeProcessError | undefined {
+  if (!isChangesError(error) || error.code !== 'CONTENT_TOO_LARGE' || scanFailure(error, harnessCopyDirectory(home, from)) !== undefined) return undefined
+  return new HomeProcessError('TARGET_RELEASE_FAULTY', `Delorun ${to}, the release you are updating to, is faulty: ${error.detail} Nothing changed, and Delorun ${from} runs on.`)
 }
 
 /**
@@ -142,7 +162,13 @@ export function storeHarnessCarry(options: HarnessCarryOptions): HarnessCarry {
     async carry(from, to, report, switchRuntime) {
       // The home process keeps the report this process's sources built at `update.prepare`; the client sends none.
       const confirm = confirmedPlan(report as UpdateReport)
-      await refusing(home, from, async () => carryHarness({ from: context(from), to, signed: async () => signed(to), confirm }, switchRuntime, options.now))
+      await refusing(home, from, async () => {
+        try {
+          await carryHarness({ from: context(from), to, signed: async () => signed(to), confirm }, switchRuntime, options.now)
+        } catch (error) {
+          throw faultyTarget(error, home, from, to) ?? error
+        }
+      })
     },
   }
 }

@@ -23,6 +23,7 @@ const SAID: Readonly<Record<string, Said>> = {
   REPORT_EXPIRED: { status: 409, code: 'REPORT_EXPIRED', sentence: 'The report is older than ten minutes. Check what the update changes again.' },
   HARNESS_CHANGES_PENDING: { status: 409, code: 'HARNESS_CHANGES_PENDING', sentence: 'Changes to Delorun itself wait for your review. Review them in Settings → Changes, then update.' },
   HARNESS_REPORT_STALE: { status: 409, code: 'HARNESS_REPORT_STALE', sentence: 'Changes to Delorun itself differ from the report you saw. Check what the update changes again.' },
+  TARGET_RELEASE_FAULTY: { status: 409, code: 'TARGET_RELEASE_FAULTY', sentence: 'The release you are updating to is faulty. Nothing changed, and you are still on the release you run.' },
   HARNESS_COPY_UNREADABLE: { status: 409, code: 'HARNESS_COPY_UNREADABLE', sentence: 'Delorun could not read the files you changed in itself, so it did not update. The Host log says why.' },
   DATA_COPY_NO_SPACE: { status: 409, code: 'DATA_COPY_NO_SPACE', sentence: 'There is not room for the copy of your chats. Free some space, or update without the copy.' },
   CHATS_RUNNING: { status: 409, code: 'CHATS_RUNNING', sentence: 'Chats are running, or another program uses your chat data. Nothing changed.' },
