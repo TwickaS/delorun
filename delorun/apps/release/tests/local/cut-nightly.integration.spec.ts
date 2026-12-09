@@ -7,6 +7,7 @@
  * `--allow-builder-paths` are refused; `--closures-from` is refused at the tree check unless it names the closure this
  * command built and stamped at the checked commit. Git, the log probe, the closure build and the signing are stood in.
  */
+import { spawnSync } from 'node:child_process'
 import { createHash, createPublicKey, generateKeyPairSync } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
@@ -18,8 +19,9 @@ import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOTS, RELEASE_ROOT, ROOT_DIGEST_PLACEHOL
 const PREVIEW_ROOT_SHA256 = PREVIEW_ROOTS.find(root => root.version === 2)!.sha256
 import { entryKeyId } from '@delorun/release-formats/log/entry-keys'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
+import { createRecord } from '../../src/closure/build-root.ts'
 import { PRODUCTION_KEYS_PATH, PRODUCTION_KEYS_SCHEMA } from '../../src/local/production-keys.ts'
-import { builtClosureDirectory, closureStampPath, cutNightly, main, nextNightly, nightlyNumber, nightlyRefusal, nightlyRefusedKeys, nightlyRefusedRoots, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan, readClosureStamp, refusedKeyProblem, refusedRootProblem, type NightlyDeps, type RefusedKey, type RefusedRoot } from '../../scripts/cut-nightly.ts'
+import { builtClosureDirectory, closureStampPath, cutNightly, main, reverifyNightly, stateLockPath, unverifiedPath, nextNightly, nightlyNumber, nightlyRefusal, nightlyRefusedKeys, nightlyRefusedRoots, nightlyReleaseArgs, nightlySteps, parseNightlyArgs, printNightlyPlan, readClosureStamp, refusedKeyProblem, refusedRootProblem, type NightlyDeps, type RefusedKey, type RefusedRoot } from '../../scripts/cut-nightly.ts'
 import { PUBLIC_LOG } from '../../scripts/cut-rc.ts'
 import { rootFile, throwawayKeys, type Keys } from '../sign/fixture.ts'
 import { REPO, scratch } from '../support.ts'
@@ -76,6 +78,8 @@ interface CutOptions {
   readonly first?: boolean
   readonly refusedRoots?: readonly RefusedRoot[]
   readonly refusedKeys?: readonly RefusedKey[]
+  /** Awaited before the cut's first command runs, to hold a cut at its first step. */
+  readonly beforeRun?: () => Promise<void>
 }
 
 /**
@@ -114,6 +118,7 @@ function harness(test: TestContext): Harness {
       now: () => 0,
       clearStages: () => [],
       run: async (command, commandArgs) => {
+        await options.beforeRun?.()
         if (command === 'git') {
           ran.push(`git ${commandArgs[0] ?? ''}`)
           return { status: 0, stdout: commandArgs[0] === 'status' || commandArgs[0] === 'merge-base' ? '' : `${commit}\n` }
@@ -684,5 +689,60 @@ describe('a closure the nightly signs', () => {
     expect(await cut(['--closures-from', copy])).toBe(1)
     expect(lines.join('\n')).toContain(`stopped at step 1: --closures-from ${copy} is not ${join(work, 'closure-1.0.0-nightly.1')}, the directory this command builds the closure into; a nightly signs only a closure this command built at the checked commit`)
     expect(ran.slice(before)).toEqual(TREE)
+  })
+})
+
+describe('one run on a signer state at a time', () => {
+  /** A process id that no process has any more: a child that already exited. */
+  const ended = (): number => spawnSync(process.execPath, ['-e', ''], { timeout: 10_000 }).pid
+
+  it('refuses a cut while another run holds <state>.lock, before anything runs, and leaves the lock as it was', async (test) => {
+    const { state, work, lines, ran, cut } = harness(test)
+    const lock = stateLockPath(state)
+    createRecord(lock)
+    expect(await cut()).toBe(1)
+    expect(lines.join('\n')).toContain(`cut-nightly: stopped before the first step: ${lock} names process ${String(process.pid)}, which runs: another cut, --reverify or nightly publish holds the signer state`)
+    expect(lines.join('\n')).toContain('cut-nightly: next: wait for the other cut, --reverify or nightly publish to end')
+    expect(ran).toEqual([])
+    expect(existsSync(work)).toBe(false)
+    expect(existsSync(unverifiedPath(state))).toBe(false)
+    expect(readFileSync(lock, 'utf8')).toBe(`${String(process.pid)}\n`)
+  })
+
+  it('two cuts at once: the second refuses while the first runs, and the first gives the lock up when it ends', async (test) => {
+    const { state, lines, ran, cut } = harness(test)
+    let reached!: () => void
+    let resume!: () => void
+    const atFirstStep = new Promise<void>((resolve) => { reached = resolve })
+    const held = new Promise<void>((resolve) => { resume = resolve })
+    const first = cut([], { beforeRun: async () => { reached(); await held } })
+    await atFirstStep
+    expect(existsSync(stateLockPath(state))).toBe(true)
+    const ranByFirst = ran.length
+    expect(await cut([], { first: true })).toBe(1)
+    expect(lines.join('\n')).toContain(`${stateLockPath(state)} names process ${String(process.pid)}, which runs: another cut, --reverify or nightly publish holds the signer state`)
+    expect(ran).toHaveLength(ranByFirst)
+    resume()
+    // The stand-in signing fails, so the first cut stops at its signing step; it still gives the lock up.
+    expect(await first).toBe(1)
+    expect(ran).toContain('tsx local-release.ts')
+    expect(existsSync(stateLockPath(state))).toBe(false)
+  })
+
+  it('takes a lock whose process has ended, and gives it up', async (test) => {
+    const { state, ran, cut } = harness(test)
+    writeFileSync(stateLockPath(state), `${String(ended())}\n`)
+    expect(await cut()).toBe(1)
+    expect(ran[0]).toBe('git rev-parse')
+    expect(existsSync(stateLockPath(state))).toBe(false)
+  })
+
+  it('refuses --reverify while a cut holds the lock, and leaves the record of a nightly not verified', (test) => {
+    const { state, root, lines } = harness(test)
+    writeFileSync(unverifiedPath(state), '{"kept":"as it was"}\n')
+    createRecord(stateLockPath(state))
+    expect(reverifyNightly({ version: '1.0.0-nightly.1', number: 1, channel: join(dirname(state), 'channel'), state, roots: [root] }, { say: line => lines.push(line), now: () => 0 })).toBe(1)
+    expect(lines.join('\n')).toContain(`cut-nightly: stopped: ${stateLockPath(state)} names process ${String(process.pid)}, which runs: another cut, --reverify or nightly publish holds the signer state`)
+    expect(readFileSync(unverifiedPath(state), 'utf8')).toBe('{"kept":"as it was"}\n')
   })
 })

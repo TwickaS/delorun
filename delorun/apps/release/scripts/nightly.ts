@@ -51,6 +51,11 @@
  * it re-signs the channel's timestamp (`resignChannel`, with `--keys`'s `timestamp.pem`) once the timestamp is
  * {@link RESIGN_DUE_SECONDS} old, in one place ({@link keepTimestamp}), so no refusal lets the channel expire.
  *
+ * Publish signs through `cut-nightly.ts`, which holds the signer state's lock (`<state>.lock`, beside `--state`) from
+ * before its first refusal to its end, and re-signs the timestamp holding that same lock, so a cut or `--reverify` run
+ * by hand beside the job refuses while the job signs, and the job refuses while one runs; every one of them names the
+ * same `--state`, whatever work directory it uses.
+ *
  * Each phase holds a lock file in its own work directory, and removes a lock whose process has ended. The two phases
  * run as two accounts with no directory both may write, so they hold two locks, and two are safe: the build replaces
  * the hand-off folder by renaming a finished one into place, and publish reads one folder through one descriptor, so a
@@ -75,9 +80,9 @@ import { repositoryRoot } from '@delorun/tools/src/git.ts'
 import { holdersOf, parseList, SECURITY_CORE_LIST } from '@delorun/tools/src/security-core.ts'
 import { z } from 'zod'
 import { readRecipe } from '../src/closure/config.ts'
-import { createRecord, processRuns, readRecord, recordedProcess } from '../src/closure/build-root.ts'
+import { holdRunLock, type RunLockWords } from '../src/local/run-lock.ts'
 import { releaseDirectory } from '../src/local/release.ts'
-import { buildNightlyClosure, builtClosureDirectory, closuresFromRefusal, closureStampPath, knownVersions, nextNightly, nightlyNumber, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, readUnverified, startRefusal, unreadableRecordRefusal, unverifiedRefusal, type RefusedKey, type RefusedRoot } from './cut-nightly.ts'
+import { buildNightlyClosure, builtClosureDirectory, closuresFromRefusal, closureStampPath, holdStateLock, knownVersions, nextNightly, nightlyNumber, nightlyRefusedKeys, nightlyRefusedRoots, parseNightlyArgs, readUnverified, startRefusal, STATE_LOCK_NEXT, unreadableRecordRefusal, unverifiedRefusal, type RefusedKey, type RefusedRoot } from './cut-nightly.ts'
 import { clearStaleStages, runLogged, type RunResult } from './cut-rc.ts'
 import { resignChannel, type ResignRequest } from './local-channel.ts'
 import { checkRunner, checkSigner, systemView, type AccountView, type Report } from './runner-isolation.ts'
@@ -881,29 +886,8 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-/**
- * Hold a phase's lock in its work directory: a file that records this process, created whole. A lock whose process has
- * ended is removed and taken again once.
- * @param path - the lock file.
- * @returns the function that gives the lock up.
- * @throws Error when another process that runs holds the lock, or the lock is not a regular file.
- */
-function holdLock(path: string): () => void {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      createRecord(path)
-      return () => { rmSync(path, { force: true }) }
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
-    }
-    const found = readRecord(path)
-    if (found.state === 'irregular') throw new Error(`${path} is not a regular file; remove it by hand`)
-    const holder = found.state === 'file' ? recordedProcess(found.text) : undefined
-    if (holder !== undefined && processRuns(holder)) throw new Error(`${path} names process ${String(holder)}, which runs: another run of this phase holds the work directory`)
-    rmSync(path, { force: true })
-  }
-  throw new Error(`${path} was taken again while a stale lock was removed; another run of this phase started`)
-}
+/** What a phase's lock refusal says about the other run. */
+const PHASE_LOCK: RunLockWords = { holds: 'another run of this phase holds the work directory', started: 'another run of this phase started' }
 
 /**
  * Take a phase's lock, run the phase and give the lock up.
@@ -917,7 +901,7 @@ async function locked<T extends JobExit>(work: string, name: string, refuse: Ref
   let release: () => void
   try {
     mkdirSync(work, { recursive: true, mode: 0o700 })
-    release = holdLock(join(work, name))
+    release = holdRunLock(join(work, name), PHASE_LOCK)
   } catch (error) {
     return refuse(message(error), 'wait for the other run, or remove a lock no run holds')
   }
@@ -1479,15 +1463,27 @@ async function keepTimestamp(request: PublishRequest, latest: { readonly version
     return code
   }
   if (latest === undefined) return owner()
-  const now = latestOrNone(request.channel)
-  if (now?.version !== latest.version || now.commit !== latest.commit) {
-    say(`nightly publish: the channel's latest nightly is no longer ${latest.version} at ${latest.commit}, so this run re-signs nothing`)
-    return owner()
+  // The signer state's lock, which every cut and --reverify holds, is held from the check of the channel to the
+  // signature, so a cut run by hand meanwhile is not re-signed over.
+  let release: () => void
+  try {
+    release = holdStateLock(request.state)
+  } catch (error) {
+    return refuse(`${message(error)}, so this run re-signs nothing`, STATE_LOCK_NEXT)
   }
-  const result = await resignIfDue(request, deps, refuse)
-  if (result === 1) return 1
-  say(outcome === 'nothing-new' ? `nightly publish: nothing new since ${latest.version}; ${resignedText(result)}` : `nightly publish: ${resignedText(result)}`)
-  return owner()
+  try {
+    const now = latestOrNone(request.channel)
+    if (now?.version !== latest.version || now.commit !== latest.commit) {
+      say(`nightly publish: the channel's latest nightly is no longer ${latest.version} at ${latest.commit}, so this run re-signs nothing`)
+      return owner()
+    }
+    const result = await resignIfDue(request, deps, refuse)
+    if (result === 1) return 1
+    say(outcome === 'nothing-new' ? `nightly publish: nothing new since ${latest.version}; ${resignedText(result)}` : `nightly publish: ${resignedText(result)}`)
+    return owner()
+  } finally {
+    release()
+  }
 }
 
 /**

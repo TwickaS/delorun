@@ -733,6 +733,29 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('the n
     expect(existsSync(run.channel)).toBe(false)
   })
 
+  it('refuses to re-sign while a cut run by hand holds the signer state\'s lock, and re-signs once it is free', async (test) => {
+    const run = await job(test)
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(await run.publish(), run.lines.join('\n')).toBe(0)
+    expect(await run.build(), run.lines.join('\n')).toBe(0)
+    expect(readHandoff(run.handoff)).toMatchObject({ kind: 'nothing-new' })
+    // A cut by hand holds the lock beside --state: its own work directory is not publish's, its signer state is.
+    const lock = `${join(run.keys, 'state.json')}.lock`
+    createRecord(lock)
+    const timestamp = timestampVersion(run.channel)
+    const before = run.lines.length
+    expect(await run.publish({ later: 13 * 3600 }), run.lines.join('\n')).toBe(1)
+    expect(run.lines.slice(before).join('\n')).toContain(`nightly publish: refused: ${lock} names process ${String(process.pid)}, which runs: another cut, --reverify or nightly publish holds the signer state, so this run re-signs nothing`)
+    expect(run.resigned).toBe(0)
+    expect(timestampVersion(run.channel)).toBe(timestamp)
+    expect(readFileSync(lock, 'utf8')).toBe(`${String(process.pid)}\n`)
+    rmSync(lock)
+    expect(await run.publish({ later: 13 * 3600 }), run.lines.join('\n')).toBe(0)
+    expect(run.resigned).toBe(1)
+    expect(timestampVersion(run.channel)).toBe(timestamp + 1)
+    expect(existsSync(lock)).toBe(false)
+  })
+
   it('refuses a build whose commit does not descend from the latest nightly', async (test) => {
     const run = await job(test)
     const [first] = run.history as [Commit]
