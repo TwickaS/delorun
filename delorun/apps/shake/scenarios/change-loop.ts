@@ -168,7 +168,7 @@ export default scenario({
     pending('change-proved')
     person.expect('terminal', new RegExp(`^Apply ${request.id}\\? \\[y/N\\]`, 'u')).allow()
     const added = succeeded(await terminal(['changes', 'apply', request.id]), `\`delorun changes apply ${request.id}\``)
-    const content = /its content waits for your review: delorun changes show (c[0-9a-f]{10})/iu.exec(added)?.[1]
+    const content = /content waits for your review: delorun changes show (c[0-9a-f]{10})/u.exec(added)?.[1]
     assert.ok(content !== undefined, `applying the request named no change for the folder's content:\n${added}`)
     person.expect('terminal', new RegExp(`^Apply ${content}\\? \\[y/N\\]`, 'u')).allow()
     assert.match(succeeded(await terminal(['changes', 'apply', content]), `\`delorun changes apply ${content}\``), /Delorun runs it now/u)
