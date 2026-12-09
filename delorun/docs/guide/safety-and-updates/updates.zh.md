@@ -87,7 +87,7 @@ Delorun 从不应用你没有确认过的更新，检查也不应用任何东西
 4. **切换。**studio 停止，如果需要则写入 chat 数据副本，新的发布版本启动。这一步期间 studio 不可用。
 5. **健康检查。**两分钟之内，新的发布版本必须验证自己的文件、应答自己的健康请求、启动之前已启动的每个插件、保持 profile 的 bundle 列表，并且不关闭报告中没有点名的任何东西。
 
-如果健康检查失败，或新的发布版本停止运行，Delorun 会自行回退到你原来的发布版本和 profile，并打印哪项检查失败：`Delorun <version> failed its health check (<check>); Delorun <previous> runs again with the profile from before. See delorun logs.` 成功时它会打印 `Delorun <version> runs now.`
+如果切换之后新的发布版本无法接管，Delorun 会再次启动它，而不是保持停止。如果健康检查失败，或新的发布版本停止运行，Delorun 会自行回退到你原来的发布版本和 profile，并打印哪项检查失败：`Delorun <version> failed its health check (<check>); Delorun <previous> runs again with the profile from before. See delorun logs.` 成功时它会打印 `Delorun <version> runs now.`
 
 <a id="chat-data-that-changes-format"></a>
 

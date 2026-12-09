@@ -30,7 +30,7 @@ Delorun 是预览版。它的发布版本在一台服务器上构建并签名，
 ## 什么在你的电脑上运行
 
 - **Delorun 本身。** studio 及其[插件](../../reference/glossary.zh.md#plugin)以你的用户身份运行，拥有该用户的访问权限。你以自己身份运行的任何其他程序都能读取你的 [home](../../reference/glossary.zh.md#home)（即文件夹 `~/.delorun`）中的全部内容，Delorun 无法阻止这一点。
-- **模型运行的命令。** 它们同样以你的访问权限运行，但处在[沙箱](../../reference/glossary.zh.md#sandbox)之内：沙箱是一组操作系统规则，限制命令能触及的范围。沙箱阻止命令写入 Delorun 的 home。在你的系统支持的情况下，它还阻止命令读取 Delorun 的密钥或访问 Docker。除已安装的版本、skill 和运行时之外，命令唯一能读取的 Delorun home 内容是你的 profile 中插件的已批准副本；它们无法修改这些副本。命令仍然可以使用其他本地服务和网络，除非你把工作区的[网络设置](../../reference/glossary.zh.md#network-setting)设为白名单或关闭（[提示词注入与数据外泄](prompt-injection.zh.md)）。[Delorun 保护什么](safety.zh.md#the-sandbox)列出了各系统上的规则；在 Linux 上，`delorun doctor` 会显示沙箱能否运行。
+- **模型运行的命令。** 它们同样以你的访问权限运行，但处在[沙箱](../../reference/glossary.zh.md#sandbox)之内：沙箱是一组操作系统规则，限制命令能触及的范围。沙箱阻止命令写入 Delorun 的 home。在你的系统支持的情况下，它还阻止命令读取 Delorun 的密钥或访问 Docker。除已安装的版本、skill 和运行时之外，命令能读取的 Delorun home 内容只有你的 profile 中插件的已批准副本，以及你的 profile 的三个设置文件（`cordis.patch.yml`、`cordis.yml` 和 `package.json`）；它们无法修改其中任何一个。命令仍然可以使用其他本地服务和网络，除非你把工作区的[网络设置](../../reference/glossary.zh.md#network-setting)设为白名单或关闭（[提示词注入与数据外泄](prompt-injection.zh.md)）。[Delorun 保护什么](safety.zh.md#the-sandbox)列出了各系统上的规则；在 Linux 上，`delorun doctor` 会显示沙箱能否运行。
 - **每个工作区**都直接在你的电脑上运行。Delorun 没有 Docker 工作区，也就是在容器中运行工作区命令的工作区（[路线图](../roadmap.zh.md)）。
 - **插件**拥有与 Delorun 相同的完全访问权限。安装插件时，以及每次 Delorun 启动时，它都会检查该插件是否声明与你的版本兼容。安装之后，它不会再次检查插件的文件：如果你从 npm、git 或压缩包安装的插件在磁盘上发生变化，变化后的版本会在下次启动时加载。
 

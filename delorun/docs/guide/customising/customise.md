@@ -59,7 +59,13 @@ Every other settings page works the same way: you change a control, the studio s
 
 ## Change a plugin's settings
 
-Most plugins have a settings page in the studio, which saves into your profile. For what a page does not offer, your profile's `cordis.patch.yml`, under `~/.delorun/profiles/<profile>/`, [patches](../../reference/glossary.md#patch) any plugin's row by its id. Settings → Plugins shows each plugin's id under its name, such as `tool-todo` for the to-do list tool. To let two to-do items be in progress at once, add this to the end of the file:
+Most plugins have a settings page in the studio, which saves into your profile.
+
+<a id="asking-a-chat"></a>
+
+You can also ask a chat in plain words to change a plugin's setting. It asks you once, under full access too, saves your setup first as a version named "Before the agent changed <plugin>" that Settings → Setup versions takes you back to, and puts the change back if the plugin does not load. It never reads or writes a secret, such as a key.
+
+For what a page does not offer, your profile's `cordis.patch.yml`, under `~/.delorun/profiles/<profile>/`, [patches](../../reference/glossary.md#patch) any plugin's row by its id. Settings → Plugins shows each plugin's id under its name, such as `tool-todo` for the to-do list tool. To let two to-do items be in progress at once, add this to the end of the file:
 
 ```yaml
 - id: tool-todo

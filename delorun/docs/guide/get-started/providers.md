@@ -58,7 +58,7 @@ Choose **OpenAI-compatible endpoint** for any server that speaks OpenAI's Chat C
 
 - **Base URL of the endpoint**: the address that comes before `/chat/completions`, such as `http://127.0.0.1:11434/v1`. It cannot hold a user name, password, query or fragment; put the key in the key question instead. Plain `http` to another computer works, but setup warns you, because the key and your prompts then cross the network unencrypted.
 - **Model id the endpoint serves**: the name the server knows the model by, such as `qwen3:8b`.
-- **The key**. A server that needs no key still needs some text here, because the adapter always sends one; enter any text.
+- **The key**. A server that needs no key still needs some text here, because the adapter always sends one; enter any text. In Settings → Agent → Models you can leave the key blank instead.
 
 Run `delorun setup key` again to add another model of the same endpoint; setup keeps the models it added before.
 
@@ -92,7 +92,7 @@ Run `delorun setup key` to choose again; it asks every question of the provider 
 
 The multi-provider adapter knows more providers than setup lists, among them Amazon Bedrock, Azure OpenAI, Cerebras, Cloudflare, Fireworks, GitHub Copilot, Google Vertex AI, Hugging Face, MiniMax, NVIDIA, Z.AI and Xiaomi. Add any of them in the studio's Settings → Agent → Models, which also signs in to providers that use an account instead of a key, and edits any provider's address, models and request settings.
 
-You can also ask a chat, in plain words: "Add the provider at https://api.example.com/v1, its key is in EXAMPLE_API_KEY". The chat reads the current settings, shows what it will add and asks you once, under full access too. Before it changes anything it saves your setup as a version named "Before the agent changed llm-pi-ai", so Settings → Setup versions takes you back, or ask the chat to undo it, which asks once more. The chat writes the name of the variable that holds the key, never the key: put the key itself in Settings → Agent → Models or with `delorun setup key`.
+You can also ask a chat, in plain words: "Add the provider at https://api.example.com/v1, its key is in EXAMPLE_API_KEY". The chat reads the current settings, shows what it will add and asks you once, under full access too. Before it changes anything it saves your setup as a version named "Before the agent changed llm-pi-ai", so Settings → Setup versions takes you back, or ask the chat to undo it, which asks once more. The chat writes the name of the variable that holds the key, never the key: put the key itself in Settings → Agent → Models or with `delorun setup key`. If a key is already written into the provider's settings, the chat cannot change them: it says where that key is, and moving it to an environment variable in Settings lets the change go ahead.
 
 Claude Code and Codex are not model providers for Delorun's chats: they are agents that a chat can hand work to, and they run as their own programs with their own sign-in. The full guide, from Settings → General → Getting started, offers to add them.
 

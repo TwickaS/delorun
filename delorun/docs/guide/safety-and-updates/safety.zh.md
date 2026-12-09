@@ -47,10 +47,10 @@ Delorun 不会启动其设置关闭了某项保护的 [profile](../../reference/
 沙箱限制模型运行的命令。chat 在三个权限级别之一下工作，你在 chat 的权限控件中选择：**Read Only**，命令只能查看、不能更改任何东西；**Workspace Write**，每个新工作区都从这里开始；以及 **Full access**，在沙箱之外运行命令（见[完全访问](#full-access)）。在处于 Workspace Write 的工作区中，命令只能写入工作区和获许的临时文件夹。Delorun 增加了一些规则，使它自己的 home 文件夹 `~/.delorun` 不被触及：
 
 - 命令不能在你的 Delorun home 的任何位置写入。
-- 命令不能读取你的密钥、Delorun 的秘密或控制正在运行的 Delorun 的令牌。它们只能读取它们所需的已安装发布版本、skill 和运行时，以及你的 profile 插件的已批准副本，这样插件才能给 agent 一个自己的工具。它们不能写入这些副本，也不能读取正等待你审阅的插件更改。插件写入其自身已批准文件夹的任何内容（例如缓存的令牌）都能被沙箱中的命令读取，所以插件应当把它的密钥放在凭据存储中。
+- 命令不能读取你的密钥、Delorun 的秘密或控制正在运行的 Delorun 的令牌。它们只能读取它们所需的已安装发布版本、skill 和运行时，你的 profile 插件的已批准副本（这样插件才能给 agent 一个自己的工具），以及你的 profile 的三个设置文件（`cordis.patch.yml`、`cordis.yml` 和 `package.json`，这样 chat 能看到你让它修改的设置）。它们不能写入其中任何一个，也不能读取正等待你审阅的插件更改。插件写入其自身已批准文件夹的任何内容（例如缓存的令牌）都能被沙箱中的命令读取，所以插件应当把它的密钥放在凭据存储中。
 - 命令不能连接控制正在运行的 Delorun 的套接字，也不能连接 Docker 的套接字。
 
-`read`、`grep` 和 `apply_patch` 等文件工具自己就会拒绝你的 Delorun home。
+`read`、`grep` 和 `apply_patch` 等文件工具自己就会拒绝你的 Delorun home；读取类工具在那里只能读取 profile 的三个设置文件，任何工具都不能修改它们。
 
 在 Linux 上，运行 `delorun doctor` 可以看到你的电脑运行的是哪种沙箱。它的 `sandbox` 行会指出正在使用的沙箱，或为何没有沙箱能运行。出现故障时，请见[故障排查](../help/troubleshooting.zh.md#protections-and-plugins)。
 
@@ -96,7 +96,7 @@ Delorun 不会启动其设置关闭了某项保护的 [profile](../../reference/
 
 对话框的 **Details** 列出完全访问可以触及的内容：你工作区之外的文件、带有密钥和令牌的 Delorun home，以及 Delorun 的更新渠道。
 
-Delorun 在智能体修改你的设置、技能或 `AGENTS.md` 文件之前所提的问题只涵盖智能体的文件编辑，从不涵盖它的命令。在沙箱中，命令只能修改工作区，包括工作区自己的 `AGENTS.md` 和技能。在完全访问下，命令可以不经询问就修改任何位置的设置、技能和 `AGENTS.md` 文件，对话框也会这样说明。
+Delorun 在智能体修改你的设置、技能或 `AGENTS.md` 文件之前所提的问题只涵盖智能体的文件编辑，从不涵盖它的命令。在沙箱中，命令只能修改工作区，包括工作区自己的 `AGENTS.md` 和技能。在完全访问下，命令可以不经询问就修改任何位置的设置、技能和 `AGENTS.md` 文件，对话框也会这样说明。完全访问不会让智能体的文件工具跳过这个问题：无论 chat 的批准设置如何，具有完全访问的 chat 在其文件工具修改你的 profile 设置、技能或 `AGENTS.md` 文件之前，或在创建或编辑定时任务之前，仍然会询问你，并且只有你能回答。只有 setup 的“Ask less”和“Never ask”答案会关闭这些问题，见[同意](#consents)。
 
 要收回完全访问，请在“设置”→“安全”→“权限”中选择 **Revoke**，在该工作区的 chat 中选择 Workspace Write，或运行 `delorun workspace full-access <folder> off`。该工作区已打开的 chat 会在一秒之内回到 Workspace Write。
 

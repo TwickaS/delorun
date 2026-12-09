@@ -194,6 +194,7 @@ Two refusals come from the public release log itself. "Delorun could not reach t
 | `ROLLBACK_TARGET_UNUSABLE`, `NO_PREVIOUS`, `NO_UPDATE_RECORD` | The release to go back to is missing or fails its check, or no update is recorded. | Run `delorun recover status`. |
 | `HOST_STOP_FAILED` | The studio did not stop in time, so the release was not switched, and it runs again. | Run the same command again. |
 | `REPORT_TARGET_UNVERIFIED` | The release did not verify, so no update report was made. | Run `delorun verify`. |
+| `TARGET_RELEASE_FAULTY` | The release you are updating to is faulty: its copy of your changes to Delorun would be too large to check. Nothing changed, and you are still on the release you run. | Update again once a corrected release is out. |
 
 `delorun update --yes` refuses a report that turns off or removes something, merges your change to one of Delorun's own files, or holds an item Delorun cannot predict, and it refuses when the release-log check did not pass: run `delorun update` without `--yes` and decide each item. When an update is waiting for running chats to end, a new message gets "Delorun started no new turn: an update is waiting for running chats"; send it again once Delorun is back.
 
@@ -274,6 +275,7 @@ Use this only if `npx delorun@latest repair` cannot run. It needs no Delorun cod
 - **`The network setting could not be read, so every workspace's commands have no network`.** The file that holds the network setting is damaged or other users can read it. Settings, Safety, Network names the problem. Repair or remove the file it names; the workspaces count as Off until you do.
 - **A command is refused because the workspace network is Allowlist or Off.** Your sandbox cannot enforce those settings (only bubblewrap on Linux can), so Delorun refuses the command rather than run it with your network. Set the workspace back to Open in Settings, Safety, Network ([The network setting](../safety-and-updates/safety.md#the-network-setting)).
 - **`Delorun could not use the Docker engine`.** Docker did not answer, or refused the request with the HTTP status the refusal names. Start Docker and run the command again.
+- **`Delorun's folder is hidden inside the chat sandbox, so this command cannot use it here`.** A chat ran a `delorun` command that needs Delorun's home, and the [sandbox](../../reference/glossary.md#sandbox) hides that folder from its commands. Run the command in the studio's terminal outside the sandbox, or from a chat with full access. The folder is fine; do not change its permissions.
 
 ### Letting bubblewrap run under Ubuntu's AppArmor restriction
 

@@ -69,7 +69,13 @@ description: "在哪里定制 Delorun：设置、profile 补丁、agent 预设�
 
 ## 更改插件的设置
 
-大多数插件在 studio 中都有一个设置页面，保存到你的 profile 中。对于页面没有提供的内容，你的 profile 的 `cordis.patch.yml`（位于 `~/.delorun/profiles/<profile>/` 下）可以按 id 给任何插件的行[打补丁](../../reference/glossary.zh.md#patch)。Settings → Plugins 会在每个插件名称之下显示它的 id，例如待办工具的 id 是 `tool-todo`。要让两个待办事项同时处于进行中，把下面这段添加到文件末尾：
+大多数插件在 studio 中都有一个设置页面，保存到你的 profile 中。
+
+<a id="asking-a-chat"></a>
+
+你也可以用平常的话让 chat 更改插件的设置。它会询问你一次，完全访问下也一样；它会先把你的设置保存为名为 "Before the agent changed <plugin>" 的版本，你可以在 Settings → Setup versions 中回到它；如果插件无法加载，它会把更改改回去。它从不读取或写入秘密，例如密钥。
+
+对于页面没有提供的内容，你的 profile 的 `cordis.patch.yml`（位于 `~/.delorun/profiles/<profile>/` 下）可以按 id 给任何插件的行[打补丁](../../reference/glossary.zh.md#patch)。Settings → Plugins 会在每个插件名称之下显示它的 id，例如待办工具的 id 是 `tool-todo`。要让两个待办事项同时处于进行中，把下面这段添加到文件末尾：
 
 ```yaml
 - id: tool-todo
