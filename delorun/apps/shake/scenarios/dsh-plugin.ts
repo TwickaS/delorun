@@ -4,6 +4,11 @@
  * the Host offers its `show_view` tool, which the model calls and which returns the tool's own text. The studio page
  * loads the plugin's client half with no page error, and after a restart the tool still runs.
  *
+ * At the end one installed file of the plugin is changed in place. `delorun verify` then reports the plugin's install
+ * record as a mismatch and names the file, the trust record it writes counts that one file and names it, and the
+ * studio's trust check, which its plugin installs section and overview show, reports the plugin as changed (fault 12 of
+ * the stage 2 fault round). Before the change both report a match, so neither assertion holds by default.
+ *
  * The scenario declares that the install asks the person nothing (`prompts: 0`); counting the prompts a run meets is
  * #309's. Today the package runs no install script, so no build is refused and asked about, and the install check's
  * findings are printed as warnings, not questions.
@@ -11,8 +16,11 @@
  * @module @delorun/shake/scenarios/dsh-plugin
  */
 import assert from 'node:assert/strict'
+import { chmodSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import type { ConsoleMessage, Page } from 'playwright'
-import { PROFILE } from '../src/fixtures/home.ts'
+import { PROFILE, type InstalledHome } from '../src/fixtures/home.ts'
+import type { Finished } from '../src/harness/processes.ts'
 import { REGISTRY_PACKAGES } from '../src/fixtures/registry-packages.ts'
 import { scenario, text, toolCall } from '../src/scenario.ts'
 import type { ModelStub } from '../src/standins/model.ts'
@@ -145,6 +153,111 @@ async function assertClientStarts(page: Page): Promise<void> {
   assert.deepEqual(problems, [], 'the studio page reported a problem while it started the plugin\'s client half')
 }
 
+/** The trust check the studio's plugin installs section and overview read. */
+const TRUST_CHECK_PATH = '/api/delorunTrust.check'
+
+/**
+ * A field of a JSON value.
+ * @param value - the value.
+ * @param key - the field.
+ * @returns the field, or undefined when the value is not an object.
+ */
+function field(value: unknown, key: string): unknown {
+  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined
+}
+
+/**
+ * A command's output as one text.
+ * @param finished - the finished command.
+ * @returns its lines.
+ */
+function outputOf(finished: Finished): string {
+  return finished.lines.map(({ text: line }) => line).join('\n')
+}
+
+/**
+ * The profile's directory in the scenario's home.
+ * @param home - the installed home.
+ * @returns the directory.
+ */
+const profileDir = (home: InstalledHome): string => join(home.root.delorunHome, 'profiles', PROFILE)
+
+/**
+ * One file of the plugin's own package, as its install record names it.
+ * @param home - the installed home.
+ * @returns the file's path under the profile, as the check reports it, and its path on disk.
+ */
+function recordedFile(home: InstalledHome): { readonly reported: string, readonly path: string } {
+  const recordFile = join(profileDir(home), 'delorun-plugin-installs', 'records', `${PLUGIN.name}.json`)
+  const packages: unknown = field(JSON.parse(readFileSync(recordFile, 'utf8')), 'packages')
+  assert.ok(Array.isArray(packages) && packages.length > 0, `the install record ${recordFile} names no package`)
+  // The record lists the plugin first, then its closure.
+  const own: unknown = packages[0]
+  const dir = field(own, 'dir')
+  const files = field(own, 'files')
+  assert.ok(typeof dir === 'string' && typeof files === 'object' && files !== null, `the install record ${recordFile} names no files of ${PLUGIN.name}`)
+  const file = Object.keys(files).filter(name => name !== 'package.json').sort()[0]
+  assert.ok(file !== undefined, `the install record names no file of ${PLUGIN.name} besides its manifest`)
+  return { reported: `${dir}/${file}`, path: join(profileDir(home), ...dir.split('/'), ...file.split('/')) }
+}
+
+/**
+ * Change one file in place. The installed files are hard links into the run's package store, so the file is
+ * replaced, not written through.
+ * @param path - the file.
+ */
+function changeInPlace(path: string): void {
+  const folder = dirname(path)
+  const modes = { folder: statSync(folder).mode & 0o7777, file: statSync(path).mode & 0o7777 }
+  chmodSync(folder, modes.folder | 0o200)
+  try {
+    writeFileSync(`${path}.shake`, `${readFileSync(path, 'utf8')}\n// changed by shake\n`, { mode: modes.file })
+    renameSync(`${path}.shake`, path)
+  } finally {
+    chmodSync(folder, modes.folder)
+  }
+}
+
+/**
+ * The plugin's install record state in \`delorun verify\`'s bill of materials.
+ * @param verified - the verify run.
+ * @returns \`match\`, \`mismatch\`, \`unrecorded\` or \`unknown\`.
+ */
+function verifiedMatch(verified: Finished): string {
+  const said = outputOf(verified)
+  const line = said.split('\n').find(each => each.startsWith(`    ${PLUGIN.name} `))
+  const match = line === undefined ? null : /, install record (\w+)/u.exec(line)
+  assert.ok(match !== null, `delorun verify printed no line for ${PLUGIN.name}:\n${said}`)
+  return match[1]!
+}
+
+/**
+ * The plugin's entry in the profile's trust record, which \`delorun verify\` writes.
+ * @param home - the installed home.
+ * @returns its state, how many files changed and which.
+ */
+function trustRecord(home: InstalledHome): { readonly state: unknown, readonly changedCount: unknown, readonly changedFiles: unknown } {
+  const file = join(profileDir(home), 'delorun-plugin-installs', 'trust.json')
+  const plugins: unknown = field(JSON.parse(readFileSync(file, 'utf8')), 'plugins')
+  const entry: unknown = Array.isArray(plugins) ? plugins.find(each => field(each, 'name') === PLUGIN.name) : undefined
+  assert.ok(entry !== undefined, `the trust record ${file} has no entry for ${PLUGIN.name}`)
+  return { state: field(entry, 'state'), changedCount: field(entry, 'changedCount'), changedFiles: field(entry, 'changedFiles') }
+}
+
+/**
+ * The plugin's install record state as the studio's trust check reports it.
+ * @param studio - the studio.
+ * @returns the bill entry's \`match\`.
+ */
+async function studioMatch(studio: ShakeStudio): Promise<unknown> {
+  const answer = await studio.post(TRUST_CHECK_PATH, {})
+  assert.equal(answer.status, 200, `${TRUST_CHECK_PATH} answered HTTP ${String(answer.status)}: ${JSON.stringify(answer.body).slice(0, 500)}`)
+  const entries: unknown = field(field(field(answer.body, 'bill'), 'plugins'), 'entries')
+  const entry: unknown = Array.isArray(entries) ? entries.find(each => field(each, 'name') === PLUGIN.name) : undefined
+  assert.ok(entry !== undefined, `${TRUST_CHECK_PATH}'s bill lists no ${PLUGIN.name}: ${JSON.stringify(answer.body).slice(0, 500)}`)
+  return field(entry, 'match')
+}
+
 export default scenario({
   id: 'dsh-plugin',
   title: 'A stock DeepSeek Harness plugin installs from a registry, runs in a chat and survives a restart',
@@ -154,7 +267,7 @@ export default scenario({
     toolCall('show-before-restart', TOOL, VIEW), text('The view is drawn.'),
     toolCall('show-after-restart', TOOL, VIEW), text('The view is drawn again.'),
   ],
-  async run({ delorun, studio, restart, page, model, step }) {
+  async run({ home, delorun, studio, restart, page, model, step }) {
     step('the stand-in registry starts')
     const registry = await startRegistry([PLUGIN])
     try {
@@ -180,6 +293,19 @@ export default scenario({
       await studio.chat('Show the shake view again.')
       assertToolRan(model, 'show-after-restart')
       assert.deepEqual(registry.requests.slice(before), [], 'the restart or the chat after it asked the stand-in for something')
+      step('delorun verify and the studio\'s trust check find the plugin as installed')
+      assert.equal(verifiedMatch(await delorun(['verify', '--offline'])), 'match')
+      assert.equal(trustRecord(home).state, 'unchanged')
+      assert.equal(await studioMatch(studio), 'match')
+      step('one installed file of the plugin changes: delorun verify names the plugin changed and the file')
+      const changed = recordedFile(home)
+      changeInPlace(changed.path)
+      const verified = await delorun(['verify', '--offline'])
+      assert.equal(verifiedMatch(verified), 'mismatch', `delorun verify did not report ${PLUGIN.name} changed:\n${outputOf(verified)}`)
+      assert.ok(outputOf(verified).includes(`1 file of the plugin ${PLUGIN.name} in the profile ${PROFILE} changed since it was installed, such as ${changed.reported}`), `delorun verify did not name ${changed.reported}:\n${outputOf(verified)}`)
+      assert.deepEqual(trustRecord(home), { state: 'changed', changedCount: 1, changedFiles: [changed.reported] })
+      step('the studio\'s trust check reports the plugin changed')
+      assert.equal(await studioMatch(studio), 'mismatch')
     } finally {
       await registry.close()
     }
