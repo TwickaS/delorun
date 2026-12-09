@@ -64,7 +64,7 @@ import { z } from 'zod'
 import { cacheUse, contentId, createPassCache, type PassCache, type SharedUse } from './checks/cache.ts'
 import { FUNDAMENTALS_INPUTS, gatesFor, rangeBaseOverridden, runRangeBase, unresolvedRangeBase } from './checks/gates/index.ts'
 import { canScope, cgroupBudget, checkEnvironment, ioPressure, memoryReport, readPressure, removeScratch, pnpmExecAnswer, runMemoryBytes, scopeCommand, scratchDir, scratchPlace, statfsOf, workerCounts } from './checks/machine.ts'
-import { catalog, criticalPath, orderAfter, selectedChecks, declineClosureOffHost, declineShakeWithoutNamespaces, namespaceProblem, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type UpstreamPackage, unknownSelectors } from './checks/plan.ts'
+import { catalog, criticalPath, orderAfter, selectedChecks, declineClosureOffHost, declineShakeWithoutNamespaces, namespaceProblem, declineUnansweredDocker, declineWebsiteWithoutPictures, dependentsLeftForMerge, leftForMerge, readsPnpmScriptEnvironment, select, selectPreCommit, staleDelorunBuilds, websitePicturesProblem, type Budgets, type Check, type GateTier, type Planned, type SkipCover, type UpstreamPackage, skipCovers, unknownSelectors } from './checks/plan.ts'
 import { checksToRun, givingBack, runDemand, runShare, withoutIdleNeeds, type RunShare } from './checks/demand.ts'
 import { isLightPlan, gatePriority } from './checks/run-queue.ts'
 import { budgetWarning, DISK_RUNS_ENV, diskRotational, machineBudget, MEMORY_ENV, nodeSlotHost, privateSlotPaths, SLOTS_ENV } from './checks/slot-host.ts'
@@ -617,9 +617,10 @@ export function cacheCounts(results: readonly Result[]): { readonly local: numbe
  * @param root - the repository root, for the paths printed.
  * @param tier - the run's gate tier, which decides whether a declined merge-only check fails it.
  * @param bounded - one line per check that ran a bounded selection, naming what it left out.
+ * @param covers - what each `--skip` name left out.
  * @returns 0 when no check failed, otherwise 1.
  */
-function summarize(results: readonly Result[], milliseconds: number, root: string, tier: GateTier | undefined, bounded: readonly string[]): number {
+function summarize(results: readonly Result[], milliseconds: number, root: string, tier: GateTier | undefined, bounded: readonly string[], covers: readonly SkipCover[]): number {
   const failures = results.filter(result => gateFailure(result, tier))
   const declined = results.filter(result => result.outcome === 'declined' && !failures.includes(result))
   for (const failure of failures) {
@@ -642,7 +643,9 @@ function summarize(results: readonly Result[], milliseconds: number, root: strin
   for (const each of declined) console.log(`\n── ${each.id} declined: ${each.detail ?? 'this host cannot run it'}`)
   for (const line of bounded) console.log(`\n── ${line}`)
   const named = failures.length === 0 ? '' : ` (${failures.map(failure => failure.id).join(', ')})`
-  console.log(`\ndelorun checks: ${String(passed)} passed, ${String(cached)} cached (${String(sources.local)} in this worktree, ${String(sources.shared)} shared), ${String(failures.length)} failed${named}, ${String(declined.length)} declined, ${String(skipped)} skipped in ${formatSeconds(milliseconds / 1000)}${peak}${oom}; report: ${REPORT}`)
+  const leftOut = [...new Set(covers.flatMap(cover => cover.ids))]
+  const skippedText = leftOut.length === 0 ? '' : `, ${String(leftOut.length)} left out by --skip (${leftOut.join(', ')})`
+  console.log(`\ndelorun checks: ${String(passed)} passed, ${String(cached)} cached (${String(sources.local)} in this worktree, ${String(sources.shared)} shared), ${String(failures.length)} failed${named}, ${String(declined.length)} declined, ${String(skipped)} skipped${skippedText} in ${formatSeconds(milliseconds / 1000)}${peak}${oom}; report: ${REPORT}`)
   return failures.length === 0 ? 0 : 1
 }
 
@@ -713,6 +716,8 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     for (const line of values.hold === undefined ? unholdMachine(host, paths) : holdMachine(host, paths, values.hold, (values.allow ?? []).map(root => existsSync(root) ? realpathSync(root) : resolve(root)))) console.log(line)
     return 0
   }
+  // The skips the person named; the pre-flight's own skip of the test lanes below is its tier, not one of these.
+  const askedSkip = list(values.skip)
   // The pre-flight is the lane tier of a change run without its test lanes, and it waits in no queue.
   const preflight = values.preflight
   if (preflight && (values['pre-commit'] || values['pre-push'] || values.changed || values.tier !== undefined)) throw new Error('--preflight is a change run of its own; give it without --pre-commit, --pre-push, --changed or --tier')
@@ -786,6 +791,8 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   // The gate tier of a change run; the pre-commit tier and the full gate have none.
   let gateTier: GateTier | undefined
   let left: string[] = []
+  // What each named skip leaves out, so a family name that covers several checks shows each of them.
+  let covers: SkipCover[] = []
   // The base a pre-push run measures from and the changed paths it selects by; the tree pass below reads both.
   let pushBase: string | undefined
   let changed: ReturnType<typeof changedRange> | undefined
@@ -809,6 +816,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
       return units === undefined ? check : { ...check, units }
     })
     left = [...leftForMerge(checks, tree, selection), ...dependentsLeftForMerge(tree, selection)]
+    covers = skipCovers(select(checks, tree, { ...selection, skip: selection.skip.filter(name => !askedSkip.includes(name)) }), askedSkip)
     mode = changed === undefined ? (targets.length === 0 ? 'full gate' : `targets ${targets.join(', ')}`) : `${String(changed.paths.length)} paths changed since ${changed.base}`
     if (gateTier !== undefined) mode += `, ${gateTier} tier`
     if (values['pre-push']) console.log(pushBase === undefined ? 'delorun checks: the full gate for this push' : `delorun checks: what changed since ${pushBase.slice(0, 10)} for this push (DELORUN_FULL_GATE=1 for the full gate)`)
@@ -841,6 +849,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
       console.log(`      ${commandText(check)}`)
     }
     if (left.length > 0) console.log(`  left for the merge tier: ${left.join(', ')}`)
+    for (const cover of covers) console.log(`  left out by --skip ${cover.name}: ${cover.ids.join(', ')}`)
     const planRefusal = artifactsRefusalOf(checksToRun(plan, cache))
     if (planRefusal !== undefined) console.log(`  a run of this plan stops before it starts: ${planRefusal}`)
     const tierSeconds = values['pre-commit'] ? budgets.tiers['pre-commit']?.seconds : undefined
@@ -923,6 +932,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   console.log(`delorun checks: ${String(plan.length)} checks, ${mode}, ${header}${granted}; temporary files in ${scratch}`)
   console.log(`delorun checks: range base: ${rangeRef} (${rangeBaseOverridden(env) ? 'DELORUN_RANGE_BASE' : commitOf(root, rangeRef) === undefined ? 'origin/main, which names no commit in this clone' : 'origin/main when the run started'})`)
   if (left.length > 0) console.log(`delorun checks: left for the merge tier: ${left.join(', ')}`)
+  for (const cover of covers) console.log(`delorun checks: left out by --skip ${cover.name}: ${cover.ids.join(', ')}`)
 
   // As checks end, the run gives back the part of its grant that its remaining checks can no longer use, temporary files on
   // a memory file system included, so waiting runs start beside its light tail (`shrinkHeld`).
@@ -979,7 +989,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   const tierSeconds = values['pre-commit'] ? budgets.tiers['pre-commit']?.seconds : undefined
   if (tierSeconds !== undefined && elapsed > tierSeconds) console.log(`  the pre-commit tier took ${formatSeconds(elapsed)}, over its ${String(tierSeconds)} s budget (budgets.json)`)
   if (grant !== undefined || ioAtStart !== undefined) console.log(`delorun checks: waited ${formatSeconds(machine.waitedSeconds)} for slots${ioAtStart === undefined ? '' : `; disk pressure (some, avg10) ${String(ioAtStart)}% at the start and ${String(ioAtEnd ?? '?')}% at the end`}`)
-  return summarize(results, performance.now() - started, root, gateTier, plan.flatMap(check => check.bounded === undefined ? [] : [`${check.id}: ${check.bounded}`]))
+  return summarize(results, performance.now() - started, root, gateTier, plan.flatMap(check => check.bounded === undefined ? [] : [`${check.id}: ${check.bounded}`]), covers)
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
