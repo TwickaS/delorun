@@ -71,7 +71,8 @@ export interface CommandStepsConfig {
 export function commandSteps(config: CommandStepsConfig): FaultSteps {
   const tsx = join(config.runner, 'node_modules', '.bin', 'tsx')
   const queued = (slots: number, extra: readonly string[], command: readonly string[]): string[] => [
-    join(config.runner, 'delorun', 'apps', 'tools', 'src', 'with-slots.ts'), '--slots', String(slots), ...extra, '--', ...command,
+    // `--yield`: a round's steps follow one another for hours, so each waits until no other run waits for slots.
+    join(config.runner, 'delorun', 'apps', 'tools', 'src', 'with-slots.ts'), '--slots', String(slots), '--yield', ...extra, '--', ...command,
   ]
 
   /**

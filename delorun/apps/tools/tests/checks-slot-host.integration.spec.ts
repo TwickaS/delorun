@@ -2,7 +2,7 @@
  * The slot budget on this machine, what a run asks of it, a plan fitted to its grant, what it gives back as its checks
  * end, the wrapper for ad-hoc commands, and the disk pressure the run reports.
  */
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -402,6 +402,25 @@ describe('the wrapper for ad-hoc commands', () => {
     expect(ran).toEqual([{ argv: ['tsc', '-p', 'x\n'], slots: '2', grant: `2:${String(GIB)}:3000` }])
     expect(said).toEqual(['with-slots: waited 3 s for 2 slots\n'])
     expect(readFileSync(join(host.paths.dir, `held-${String(process.pid)}.json`), 'utf8')).toContain('"label":"with-slots: tsc -p x "')
+  })
+
+  it('with --yield lets a run that waits for slots in first, and asks only once none waits', async () => {
+    const { host, ran, said } = wrapper()
+    mkdirSync(host.paths.dir, { recursive: true })
+    // Another live process waits: this test's parent stands in for it.
+    const waiting = join(host.paths.dir, `req-1-1-${String(process.ppid)}.json`)
+    writeFileSync(waiting, JSON.stringify({ pid: process.ppid, want: 4, min: 4, memoryBytes: 0, disk: true, priority: 1, label: 'another lane', since: 1 }))
+    const looks: boolean[] = []
+    // Each look at the queue sleeps once; the waiting run is admitted (its request goes) during the second sleep.
+    host.slots.sleep = async () => {
+      looks.push(ran.length > 0)
+      if (looks.length === 2) rmSync(waiting)
+    }
+    expect(await withSlots(['--yield', '--slots', '2', '--', 'x'], host)).toBe(3)
+    expect(looks).toEqual([false, false])
+    expect(ran).toHaveLength(1)
+    expect(said[0]).toBe('with-slots: 1 other run(s) wait for slots; this run lets them in first\n')
+    expect(said.some(line => /^with-slots: yielded \d+ s to waiting runs\n$/u.test(line))).toBe(true)
   })
 
   it('hands its grant down without a holder, and without --memory-gib the memory the queue holds for its slots, never 0', async () => {
