@@ -7,7 +7,7 @@
  * once the key ceremony sets it.
  */
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { RootMetadata, Sha256Hex, UtcTimestamp } from '@delorun/contract-release-manifest'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -91,6 +91,26 @@ describe('the pinned roots', () => {
     expect(TRUST_PAGE).toContain(`| Timestamp key id | \`${RELEASE_ROOT.keyids.timestamp}\` |`)
     expect(TRUST_PAGE).toContain(`| Catalogue key id | \`${RELEASE_ROOT.keyids.catalogue}\` |`)
     expect(TRUST_PAGE).toContain(`| Log-entry key (ECDSA P-256), SHA-256 of its DER public key | \`${RELEASE_ROOT.keyids.logEntryEcdsa}\` |`)
+  })
+
+  it('pin the committed release-root-3.root.json once the key ceremony sets the values: its digest, the keys it lists, and 0.5.0 allowed under it', () => {
+    const file = new URL('release-root-3.root.json', import.meta.url)
+    if (!releaseRootPinned()) {
+      expect(existsSync(file)).toBe(false)
+      return
+    }
+    const bytes = readFileSync(file)
+    expect(sha256(bytes)).toBe(RELEASE_ROOT.sha256)
+    const metadata = walkRootChain([bytes])[0]!.metadata
+    expect(metadata.version).toBe(RELEASE_ROOT.version)
+    expect(metadata.roles.root.keyids).toEqual([RELEASE_ROOT.keyids.root])
+    expect(metadata.roles.targets.keys.map(key => key.keyid)).toEqual([RELEASE_ROOT.keyids.targets])
+    expect(metadata.roles.timestamp.keyids).toEqual([RELEASE_ROOT.keyids.timestamp])
+    expect(metadata.roles.catalogue.keyids).toEqual([RELEASE_ROOT.keyids.catalogue])
+    expect((metadata.logEntryKeys ?? []).map(key => createHash('sha256').update(Buffer.from(key.public, 'base64')).digest('hex'))).toEqual([RELEASE_ROOT.keyids.logEntryEcdsa, RELEASE_ROOT.keyids.logEntryEd25519])
+    // With the launcher's own pin, not one the spec supplies.
+    expect(localBuilderAllowed('0.5.0', walkRootChain([bytes]))).toBe(true)
+    expect(localBuilderAllowed('2.0.0', walkRootChain([bytes]))).toBe(false)
   })
 })
 
