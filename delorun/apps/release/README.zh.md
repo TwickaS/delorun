@@ -13,7 +13,7 @@
 - `src/changelog/version.ts` 接受发布版本。
 - `src/changelog/check.ts` 是门禁 `gates:changelog`。它检查范围内的每个提交，以及工作树中的每个片段。
 - `src/changelog/assemble.ts` 汇总一次发布的说明、`CHANGELOG.md` 的块，以及移入的片段。
-- `src/build-closure.ts` 是运行时发行包配方的命令；`src/closure/` 存放其各步骤：配方文件（`config.ts`）、固定的下载（`sources.ts`）、原生插件的编译（`native-build.ts`）、发行包中的 Delorun 各包（`delorun.ts`）、启动器用来启动发行包的文件（`launch.ts`）、暂存目录树与运行时文件列表（`tree.ts`）、原生代码检查（`native.ts`）以及归档（`archive-closure.ts`）。
+- `src/build-closure.ts` 是运行时发行包配方的命令；`src/closure/` 存放其各步骤：配方文件（`config.ts`）、固定的下载（`sources.ts`）、原生插件的编译（`native-build.ts`）、发行包中的 Delorun 各包（`delorun.ts`）、启动器用来启动发行包的文件（`launch.ts`）、暂存目录树与运行时文件列表（`tree.ts`）、原生代码检查（`native.ts`）、许可证文本（`licence-texts.ts`）以及归档（`archive-closure.ts`）。
 - `src/local-release.ts` 把一次签名发布构建到按发布渠道布局的目录中；`src/local/release.ts` 存放其各步骤，`src/local/production-keys.ts` 读取生产密钥注册表（见[本地发布](#local-release)）；`src/sign/refused-keys.ts` 列出每夜版以及 shake 的 `--channel` 运行所拒绝的根和密钥；`src/sign/run-keys.ts` 为 shake 的 `--channel` 运行和已安装版本冒烟测试拒绝这些根和密钥，以及不在渠道旁边的密钥文件夹，因为二者都用渠道的 `timestamp.pem` 签署快照。
 - [`@delorun/release-formats`](../../packages/release-formats/README.zh.md) 存放本工具与已发布的验证器共用的格式：确定性的 tar、gzip 与 ZIP 写入器和读取器，以及对确定性形式的检查（`archive/`）；签名信封、规范 JSON、各签名文件的读取器与客户端验证（`sign/`）；发布日志条目、bundle、签名注记、Merkle 证明与分块（`log/`）；以及版本与摘要的品牌类型。它发布的内容不依赖本包，因此运行时发行包不含任何发布工具。
 - `src/compare-rebuild.ts` 是重建比较的命令；`src/rebuild/` 存放比较逻辑；其第一条例外所对应的 PE 规范化位于 `@delorun/release-formats/archive/pe`。
@@ -41,6 +41,8 @@
 ## 运行时发行包
 
 运行时发行包是某一平台上可安装的运行时：固定版本的 Node 可执行文件及其许可证位于 `node/` 下（`node/bin/node`，Windows 上为 `node/node.exe`），pnpm 位于 `pnpm/` 下，发行包根包的 `package.json`、`pnpm-lock.yaml` 与生产依赖位于 `app/` 下。根包是 `closure.json` 所指定的 [`@delorun/runtime-closure`](../runtime-closure/README.zh.md)：它取自上游的 `dsh-python-runtime-closure`（`python/sdk-runtime`），是只含依赖的 manifest，其依赖包括 `dsh` 命令及其已发布配置所加载的每个插件和它们的工作区 peer（上游的 `verify-runtime-closure` 检查负责保证其完整），以及 `@delorun/cli` 与 Delorun 的各包。`delorun` 命令的入口文件是 `app/node_modules/@delorun/cli/src/bin.js`，`dsh` 命令的入口文件是 `app/node_modules/@deepseek-ai/dsh/lib/bin.js`。
+
+发行包根目录还带有 `THIRD_PARTY_NOTICES.md`（仓库声明文件的副本）和 `THIRD_PARTY_LICENSES.md`：发布所带的每个外部 npm 包的许可证文本，范围即声明文件中“已发布的 npm 包”表所列的包，包括浏览器构建内嵌的包（`src/closure/licence-texts.ts`）。每个包给出它自己的许可证文件（`LICENSE`、`LICENCE`、`COPYING` 或 `NOTICE`，可带任意后缀）；不附带许可证文件的包，给出其清单所声明的每个许可证在 SPDX License List 3.29.0 中的文本（取自 `licences/`），并注明清单所写的作者。相同的文本只写一次。发行包不带的平台构建不列入；其他任何缺少文本的包都会使构建停止。声明检查（`generated:notices`）也拒绝同样的包，所以缺少文本的依赖在加入时就会被发现。
 
 `closure.json` 列出发布平台，即本次发布为之发布运行时的平台：`linux-x64` 与 `linux-arm64`；Windows 由运行 Linux 运行时的 WSL2 提供服务。构建、SBOM、重建记录的必需输出与签名恰好覆盖这些平台，当列表中出现 `toolchain.json` 把原生插件标为 `unbuilt` 的平台时，读取配方会失败。它还给出客户端标题 `Delorun`，客户端产物把它用作页面标题、主屏幕标题和 web manifest 的名称；以及安装锚点 `@deepseek-ai/dsh`，上游的运行时解析会读取其 `package.json`，以判断某个配置的插件行能导入什么，它必须声明的 Delorun bundle 是 `@delorun/bundle-local` 与 `@delorun/bundle-studio`，即每个新 CLI 配置所列出的所有 `@delorun/` bundle。没有这项声明，`delorun` 会拒绝每一次启动，因为某个 Delorun 插件行导入失败。`closure.json` 还列出 `foreignPrebuilds`：在主包中携带其他平台预构建文件的包（目前是 `@deepseek-ai/libreoffice-kit` 的 `frame-forwarding/prebuilds`，针对 macOS 与 Windows 平台），以及需要删除的平台目录。构建会从每个发行包中恰好删除这些目录，每个目录记录一行日志，并在原生代码检查之前完成；未列出的外来预构建文件仍会使检查失败，而以发行包自身平台命名的目录从不会被删除。每个列出的目录都必须存在于发行包中，否则构建会在删除任何内容之前失败；目录经由 `..` 段或符号链接解析到其包之外的规则，同样会被拒绝。配方在读取时就拒绝带有 `.` 或 `..` 段的 `directory`。
 

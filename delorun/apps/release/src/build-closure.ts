@@ -60,6 +60,8 @@ import { type BuilderIdentity, currentBuilder, gateBuildOutput } from '@delorun/
 import { artifactProblems, copyExistingArtifacts, isArtifactSource, type ArtifactSource } from './closure/artifacts.ts'
 import { claimBuildRoot } from './closure/build-root.ts'
 import { writeDataFormats } from './closure/data-formats.ts'
+import { writeLicenceTexts } from './closure/licence-texts.ts'
+import { ALLOWLIST_PATH, readLicenceAllowlist } from '@delorun/tools/src/checks/gates/licence.ts'
 import { RECIPE_DIR, readRecipe, type Recipe } from './closure/config.ts'
 import { declareAnchorBundles, stampDelorunVersion, transpileDelorunPackages } from './closure/delorun.ts'
 import { builderUser, buildNativeAddons, compileNativeInPlace, engineIsRootless, runDocker } from './closure/native-build.ts'
@@ -213,6 +215,8 @@ async function buildIn(buildRoot: string, repository: string, recipe: Recipe, re
   if (request.native === 'in-place') await compileNativeInPlace({ toolchain: recipe.toolchain, source, platforms: request.platforms, epoch })
   else await buildNativeAddons({ toolchain: recipe.toolchain, base: readImagesRecipe().base, source, platforms: request.platforms, cache: request.cache, epoch, user: builderUser(engineIsRootless(runDocker)) })
   const results = new Map<RuntimePlatform, ClosureFiles>()
+  // A platform build that a closure does not carry is another platform's, so its licence text is not looked for.
+  const platformBuilds = new Set(Object.keys(readLicenceAllowlist(join(source, ALLOWLIST_PATH)).platforms))
   for (const platform of request.platforms) {
     const stage = join(buildRoot, 'stage', platform)
     const app = join(stage, 'app')
@@ -234,6 +238,7 @@ async function buildIn(buildRoot: string, repository: string, recipe: Recipe, re
     await stageNode(recipe.toolchain, platform, stage, request.cache)
     await stagePnpm(recipe.toolchain, stage, request.cache)
     await writeDataFormats(stage, source)
+    await writeLicenceTexts(stage, join(app, 'node_modules'), source, platformBuilds)
     await pruneForeignPrebuilds(stage, platform, recipe.closure.foreignPrebuilds, console.log)
     const files = await archiveClosure({ stage, outDir: request.out, version: request.version, platform, epoch, pins: request.writePins ? undefined : recipe.pins.files[platform], requireLaunchFiles: true })
     console.log(`build-closure: ${platform}: ${files.archive.name} (${String(files.entries)} files, ${String(files.archive.length)} bytes, sha256 ${files.archive.sha256})`)
