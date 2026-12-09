@@ -1,6 +1,8 @@
 /**
- * The commands the launcher answers itself when the installed runtime fails its start check (#269, L392): `delorun
- * stop [--now]`, `delorun status`, `delorun logs` and `delorun doctor`. Each runs no release. Each reads the home
+ * The commands the launcher answers itself when the installed runtime fails its start check (#269, #289, L392):
+ * `delorun stop [--now]`, `delorun status`, `delorun logs` and `delorun doctor`. The check fails when the store refuses
+ * `current` (its files changed, its root is retired, or this launcher cannot start it) or when the release-log check
+ * stops the start. Each runs no release. Each reads the home
  * process's own record, the profile's home lock, instead of asking the changed runtime, so a running Delorun whose
  * files changed on disk can still be seen, stopped and diagnosed.
  *
@@ -25,9 +27,8 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import type { HomeLockRecord, RuntimeVersion } from '@delorun/contract-home-layout'
 import { checkHolder, checkHomeProcess, codedReason, isRuntimeVersionText, profileOption, readHomeLock, runDirectory, SYSTEM_PROCESS_TABLE, type HomeProcessExpectation, type ProcessTable, type UnconfirmedHolder } from '@delorun/home'
 import { readLines, Redactor, resolveSurface } from '@delorun/logs'
-import type { RuntimeStoreError } from '@delorun/runtime-store'
 import type { LauncherOutput } from './launcher.ts'
-import { LAUNCHER_EXIT, refusalFor, renderLauncherRefusal } from './refusals.ts'
+import { LAUNCHER_EXIT, renderLauncherRefusal } from './refusals.ts'
 
 /**
  * How long a stop waits for the home process to exit after `SIGTERM`, in milliseconds: contract C19's
@@ -277,6 +278,14 @@ export function unconfirmedClause(reason: UnconfirmedHolder): string {
   }
 }
 
+/** Why the installed release failed its start check, as the launcher's answers name it. */
+export interface StartCheckFailure {
+  /** The failure's code and detail, as one reason. */
+  readonly reason: string
+  /** What the person can do about it. */
+  readonly remedies: readonly string[]
+}
+
 /** What one launcher-answered command is given. */
 export interface OfflineRun {
   /** The command. */
@@ -285,12 +294,10 @@ export interface OfflineRun {
   readonly home: string
   /** The CLI profile. */
   readonly profile: string
-  /** The start check's refusal of `current`. */
-  readonly error: RuntimeStoreError
+  /** Why `current` failed its start check, and the remedies. */
+  readonly failure: StartCheckFailure
   /** The version `current` names, when the pointers read. */
   readonly current: RuntimeVersion | undefined
-  /** The version `previous` names, when it passed its own start check. */
-  readonly previous: RuntimeVersion | undefined
   /** Where the answer is printed. */
   readonly output: LauncherOutput
   /** The process table, lock reader, `kill` and clock. */
@@ -366,18 +373,6 @@ function failedRelease(run: OfflineRun): string {
 }
 
 /**
- * What the person can do about the failed start check: the store's own remedies, and the rollback when `previous`
- * passed its start check.
- * @param run - the command's inputs.
- * @returns the remedies.
- */
-function installationRemedies(run: OfflineRun): string[] {
-  const remedies = refusalFor(run.error, { home: run.home, profile: run.profile }).remedies.filter(remedy => !remedy.includes('delorun recover rollback'))
-  if (run.previous !== undefined) remedies.push(`Or start release ${String(run.previous)}, the version before the last update, to roll back to it: delorun recover rollback${profileOption({ profile: run.profile })}`)
-  return remedies
-}
-
-/**
  * The block every answer ends with on standard error: the failed start check and what to do about it.
  * @param run - the command's inputs.
  * @returns the redacted text.
@@ -385,8 +380,8 @@ function installationRemedies(run: OfflineRun): string[] {
 function installationText(run: OfflineRun): string {
   return renderLauncherRefusal({
     lead: `The launcher answered delorun ${run.command.name} itself and ran no release: ${failedRelease(run)} failed its start check.`,
-    reason: codedReason(run.error.code, run.error.detail),
-    remedies: installationRemedies(run),
+    reason: run.failure.reason,
+    remedies: run.failure.remedies,
   })
 }
 
@@ -505,7 +500,7 @@ function logsCommand(run: OfflineRun): number {
 function doctorCommand(run: OfflineRun): number {
   run.output.stdout([
     `Delorun doctor, from the launcher: ${failedRelease(run)} failed its start check, so these checks ran without it.`,
-    `✗ The installed program: ${codedReason(run.error.code, run.error.detail)}`,
+    `✗ The installed program: ${run.failure.reason}`,
     `• The home process: ${holderLine(run)}`,
     '',
   ].join('\n'))

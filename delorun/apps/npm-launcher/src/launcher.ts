@@ -14,13 +14,13 @@ import { join } from 'node:path'
 import { DELORUN_HOME_ENTRIES, DELORUN_PROFILE_ENV, DELORUN_START_CHECK_ENV, PROFILE_NAME_PATTERN, profileNameProblem, TRUST_FILES, type RuntimeVersion } from '@delorun/contract-home-layout'
 import type { RootMetadata, RuntimePlatform } from '@delorun/contract-release-manifest'
 import type { VerificationMode } from '@delorun/contract-verification-checks'
-import { codedReason, profileOption } from '@delorun/home'
+import { codedReason, profileOption, type Refusal } from '@delorun/home'
 import { messageOf, readStoredRootBytes, readStoredRootChain, retiredStoredRoot, trustFile, verifyStoredRoot, type RetiredRoot } from '@delorun/install'
 import type { DelorunLogger } from '@delorun/logs'
 import type { StartCheckResult } from '@delorun/release-verify/start'
 import { RuntimeStoreError, START_CHECK_SCHEMA, startCheckHandoffText, SUPPORTED, type ChannelRelease, type InstallRequest, type LaunchCommand, type LaunchPlan, type LaunchRequest, type RetentionResult, type RuntimeChannel, type RuntimePointers, type StartCheckSummary, type VerifiedRuntime } from '@delorun/runtime-store'
 import type { LauncherProgress } from './progress.ts'
-import { offlineCommand, runOfflineCommand, SYSTEM_HOME_PROCESS_SIGNALS, type HomeProcessSignals } from './offline-commands.ts'
+import { offlineCommand, runOfflineCommand, SYSTEM_HOME_PROCESS_SIGNALS, type HomeProcessSignals, type OfflineCommand, type StartCheckFailure } from './offline-commands.ts'
 import { checkRepairRecord, REPAIR_RECORD_FILE, staleRepairText } from './repair-record.ts'
 import { LAUNCHER_EXIT, refusalFor, renderLauncherRefusal, type RemedyContext } from './refusals.ts'
 
@@ -299,14 +299,20 @@ async function startOrInstall(options: LauncherOptions): Promise<number> {
   try {
     plan = await prepare(options)
   } catch (error) {
+    // `stop`, `status`, `logs` and `doctor` must not need the release that failed (#269, #289): the launcher answers them
+    // from the home process's own records and runs no release, whichever way the store refused `current`.
+    const offline = offlineCommand(options.args, options.passedThrough)
+    if (error instanceof RuntimeStoreError && offline !== undefined && (error.code === 'ROOT_NOT_ANCHORED' || error.code === 'RUNTIME_INCOMPATIBLE')) {
+      // No rollback is offered: a retired root anchors no `previous`, and a launcher that cannot start `current`'s
+      // store layout or protocol is updated, not rolled back from.
+      const current = (await options.store.pointers().catch(() => undefined))?.current
+      return await answerOffline(options, offline, storeFailure(options, error, undefined), current)
+    }
     if (error instanceof RuntimeStoreError && error.code === 'RUNTIME_CHANGED') {
       const rollback = await previousRollback(options)
-      // `stop`, `status`, `logs` and `doctor` must not need the release that failed (#269): the launcher answers them
-      // from the home process's own records and runs no release.
-      const offline = offlineCommand(options.args, options.passedThrough)
       if (offline !== undefined) {
         const current = rollback?.current ?? (await options.store.pointers().catch(() => undefined))?.current
-        return await runOfflineCommand({ command: offline, home: options.home, profile: options.profile, error, current, previous: rollback?.previous, output: options.output, signals: options.signals ?? SYSTEM_HOME_PROCESS_SIGNALS })
+        return await answerOffline(options, offline, storeFailure(options, error, rollback?.previous), current)
       }
       if (rollback === undefined) throw error
       // Any other command would run on `previous` as a rollback the person did not ask for, so it runs nothing.
@@ -359,6 +365,12 @@ async function start(options: LauncherOptions, plan: CheckedPlan, args: readonly
           options.output.stderr(`Delorun did not start release ${String(plan.version)}: its release-log bundle is missing. Starting release ${String(rollback.previous)}, the version before the last update, to roll back to it: delorun ${ROLLBACK_ARGS.join(' ')}\n`)
           return start(options, { ...options.store.launchCommand(rollback.previous, options.profile, ROLLBACK_ARGS), version: rollback.previous, root: rollback.root, check: rollback.check, checkedAt: rollback.checkedAt }, ROLLBACK_ARGS, true)
         }
+      }
+      // `stop`, `status`, `logs` and `doctor` must not need the release the check stopped either (#289).
+      const offline = rolledBack ? undefined : offlineCommand(args, options.passedThrough)
+      if (offline !== undefined) {
+        const refusal = startCheckRefusal(plan.version, check, options.profile, rolledBack)
+        return answerOffline(options, offline, { reason: refusal.reason ?? codedReason(String(check.refusal), check.detail), remedies: refusal.remedies }, plan.version)
       }
       options.output.stderr(failedStartText(plan.version, check, options.profile, rolledBack))
       if (runtimeCommand(args) !== 'verify') return LAUNCHER_EXIT.failed
@@ -415,6 +427,32 @@ export function rollbackRefusalText(options: Pick<LauncherOptions, 'args' | 'pro
 }
 
 /**
+ * Answer `stop`, `status`, `logs` or `doctor` from the home process's own records, running no release.
+ * @param options - the launch's inputs.
+ * @param command - the command.
+ * @param failure - why `current` failed its start check, and the remedies.
+ * @param current - the version `current` names, when known.
+ * @returns the command's exit code.
+ */
+function answerOffline(options: LauncherOptions, command: OfflineCommand, failure: StartCheckFailure, current: RuntimeVersion | undefined): Promise<number> {
+  return runOfflineCommand({ command, home: options.home, profile: options.profile, failure, current, output: options.output, signals: options.signals ?? SYSTEM_HOME_PROCESS_SIGNALS })
+}
+
+/**
+ * A store's refusal of `current` as the launcher's answers name it: the store's own remedies, with the rollback only
+ * when `previous` passed its start check.
+ * @param options - the launch's inputs.
+ * @param error - the store's refusal.
+ * @param previous - the version `previous` names, when it passed its own start check.
+ * @returns the reason and the remedies.
+ */
+function storeFailure(options: LauncherOptions, error: RuntimeStoreError, previous: RuntimeVersion | undefined): StartCheckFailure {
+  const remedies = refusalFor(error, { home: options.home, profile: options.profile }).remedies.filter(remedy => !remedy.includes('delorun recover rollback'))
+  if (previous !== undefined) remedies.push(`Or start release ${String(previous)}, the version before the last update, to roll back to it: delorun recover rollback${profileOption({ profile: options.profile })}`)
+  return { reason: codedReason(error.code, error.detail), remedies }
+}
+
+/**
  * What a start stopped by a release-log failure prints: the refusal and how to proceed, in the launcher's refusal format
  * and through its redactor, since the check's detail can quote what a server or a file held. A missing bundle names its
  * path and offers the rollback and the restored file; reinstalling does not apply, because the launcher installs only
@@ -427,9 +465,21 @@ export function rollbackRefusalText(options: Pick<LauncherOptions, 'args' | 'pro
  * @returns the redacted text, every line ending with a newline.
  */
 export function failedStartText(version: RuntimeVersion, check: LauncherStartCheck, profile: string, rolledBack = false): string {
+  return renderLauncherRefusal(startCheckRefusal(version, check, profile, rolledBack))
+}
+
+/**
+ * The parts of {@link failedStartText}: the lead, the reason and the remedies, unrendered.
+ * @param version - the release.
+ * @param check - the failed check.
+ * @param profile - the CLI profile, which the rollback remedy names.
+ * @param rolledBack - whether the release is the one a rollback started.
+ * @returns the refusal.
+ */
+function startCheckRefusal(version: RuntimeVersion, check: LauncherStartCheck, profile: string, rolledBack: boolean): Refusal {
   if (check.missingBundle !== undefined) {
     const putBack = `put the bundle back: restore ${check.missingBundle} from a backup of this home, or download delorun-${String(version)}.manifest.log.json from the release page of v${String(version)} to that path; the next start checks it.`
-    return renderLauncherRefusal({
+    return {
       lead: `Delorun did not start release ${String(version)}: the release-log bundle stored beside it is missing.`,
       reason: codedReason(String(check.refusal), `no release-log bundle is stored at ${check.missingBundle}, and every install through the runtime store keeps the bundle it verified`),
       remedies: rolledBack
@@ -438,16 +488,16 @@ export function failedStartText(version: RuntimeVersion, check: LauncherStartChe
             `If an update installed release ${String(version)}, go back to the version before it: delorun ${ROLLBACK_ARGS.join(' ')}${profileOption({ profile })}`,
             `Or ${putBack}`,
           ],
-    })
+    }
   }
-  return renderLauncherRefusal({
+  return {
     lead: `Delorun did not start release ${String(version)}: its release-log check failed.`,
     reason: codedReason(String(check.refusal), check.detail),
     remedies: [
       'Run delorun verify to see every check of this release, and run npx delorun@latest repair if the failure stays.',
       'Deleting files under the home\'s trust/ directory does not repair this: the next check finds the same failure, or starts without the record that caught it.',
     ],
-  })
+  }
 }
 
 /**

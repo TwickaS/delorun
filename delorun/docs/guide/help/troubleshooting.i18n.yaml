@@ -1,79 +1,639 @@
 # Bilingual-pair consistency record for troubleshooting.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/help/troubleshooting.md
 /:
-  en: 69b2365178b06978
-  zh: 585084b238b2cd16
+  en:
+    - 69b2365178b06978
+  zh:
+    - 585084b238b2cd16
 /troubleshooting:
-  en: a0371bb0bb0643de
-  zh: f1bdbfc91a20178d
+  en:
+    - 432e7ea484d8139c
+    - d64b982d3128dfaf
+  zh:
+    - 000c3655f3aaaab5
+    - 00d99d7eb1659e1a
+    - 99842dd158160004
 /troubleshooting/summary:
-  en: d1b0ef0a27d5f9d6
-  zh: 73fec8331f5a29cc
+  en:
+    - 30ac03ff33731529
+    - 66386b0e789438c7
+    - 6de1270568f0688c
+  zh:
+    - 184a50a2639a02e3
+    - 97974394b128b70e
+    - f240e14408fd11cc
 /troubleshooting/contents:
-  en: 7e76da7890551c3a
-  zh: 196b6e6e1f8635de
+  en:
+    - 007d77c9754963c4
+    - 04a5ddbb627fbbb3
+    - 0566585d0b8aaeba
+    - 097822e84593ec03
+    - 0fb9ee7884a2de26
+    - 154619143ad89e75
+    - 3f77e70b3815635c
+    - 4af7950d049b74e1
+    - 52004fd399ee405b
+    - 543694e7c7548ae4
+    - 586d0d13c34d7cbf
+    - 624e5c6774ba967b
+    - 67c0ed2c3b6cf900
+    - 7741c788665ba4a4
+    - 84f955b5a9ba8e6e
+    - 8efaa8797cbbbfe4
+    - 9d71f8f5715235a6
+    - bd8a0af6868ad2c4
+    - f79f7a1443407a20
+    - f907b2820538364e
+    - fbd6c28a34630513
+  zh:
+    - 030febd4eebcfca7
+    - 06d48bade1c1e557
+    - 0a6530683b32084f
+    - 0d36954fb794dbf6
+    - 12f4220fde608bd4
+    - 2073cf1112b2e832
+    - 3074a180a8a40d29
+    - 3b90c5c07e707978
+    - 4e69a33c07c602b0
+    - 691cf9f516db790b
+    - 692bfec4f0877302
+    - 82a84c40947057a4
+    - 8364852e2aa27902
+    - 97187b77f239093c
+    - a94201c88c3311cb
+    - b485455959027726
+    - ccf34ff94b920bd1
+    - d862604def834b5e
+    - e1b6dcb50b9f6f8e
+    - e7ed18deb4d03ba4
+    - ecc8d5ea218e6322
+    - f16cab66837077df
 /troubleshooting/reading-a-refusal:
-  en: 127017ba5eeb1ad7
-  zh: b3e8eeea5b414b21
+  en:
+    - 03fedf6eeba98e93
+    - 07ac37f581fe2775
+    - 125ac90843723898
+    - 2df9b02a71307d6f
+    - 2fd06050e971b2f0
+    - 40b79c01b9d7dd0c
+    - 48e9ef3f7b57f259
+    - 545d8531289c3625
+    - 6be1648c2b2855e3
+    - 7ddb0b2481bf5961
+    - 7ec54399a05f95e8
+    - 88ac44c1aa8fc3c2
+    - 8a717cf8d6aa23db
+    - 8f017522789970b9
+    - 96b99876cb108d67
+    - bcf42e490c4dcc69
+  zh:
+    - 232767d374ca40e4
+    - 2c6872228f836e25
+    - 37d5795c7c196c41
+    - 3e154d955761ca67
+    - 3f29532de8b29a36
+    - 54c2a1a567ca68bf
+    - 694942838eddd4ac
+    - 71e02766c07be7cd
+    - 7dc990c22a20bdb5
+    - 88ac44c1aa8fc3c2
+    - ad91cd15d147f27a
+    - b3f6ce4a4e3cff89
+    - bf6bfc7829dc25cc
+    - c2d43cc12065e217
+    - e64232ffea4a0126
+    - f9006578174069c9
+    - fa40a3feefbf3933
 /troubleshooting/the-home-and-its-files:
-  en: d041ede3d70f19ab
-  zh: d26c00ac1a235982
+  en:
+    - 03efa0900adad8e9
+    - 2213a361453e7f7f
+    - 2b5993ba326225a6
+    - 3baefb9dba46b492
+    - 8a6d4bc50dd1d489
+    - 8b14dea4133191f0
+    - 928035609d49d90a
+    - 9a3c71357415e4ae
+    - a7df5363b37fe3e1
+    - aa1c352e6bd4bf07
+  zh:
+    - 0f4e6eb1570f5408
+    - 3dae19c687fd2133
+    - 8ac2cb053d83d2f3
+    - 97c1773c7eb3aeca
+    - 9a3c71357415e4ae
+    - ab75e56efa8399cf
+    - acffa702b5bf3c9d
+    - b42bfc43c0d7b71e
+    - d3f232a04882f611
+    - f75a8d462a2a91b4
 /troubleshooting/the-first-day:
-  en: bac0183083736e9a
-  zh: 4834887c9165eb22
+  en:
+    - 1b90ef071c96ce8d
+    - 298b4ed6a37ab433
+    - 4a8ad51bfa897d70
+    - aa16d788ad099da5
+    - cc6e2cf6c2203b60
+    - d97f259ad51a6a77
+    - defad4fd2db70e9d
+  zh:
+    - 38222c200d1f6f9b
+    - 438dbb96c8713ab8
+    - 46344e38c2038b2a
+    - 473ddf5a2312959c
+    - 779789ec1f43d358
+    - 7c5eea92ae2d49a9
+    - 9a463efd566b233b
+    - 9c48003b70a55be9
 /troubleshooting/starting-and-stopping:
-  en: 7ba3fa801d11be55
-  zh: 69a74eaddf78bb22
+  en:
+    - 0e87647da2d0d005
+    - 0ef97d24b35fb404
+    - 0fa500807c66e13a
+    - 17340a859a2b0a1c
+    - 32f858c8452ba568
+    - 378bb0fc28dd8dc4
+    - 6a159726874f4525
+    - 98aee5e4557a5801
+    - 9bb3fbd3f4fb5f39
+    - a2d18574cc499ce7
+    - b4ca80d9cf6b32a4
+    - b5894347e69f74ad
+    - c3f8c09f0c27fa83
+    - d97f8e3fce5a5a61
+  zh:
+    - 179e5ad343b55cca
+    - 3de9ab5b44a03824
+    - 49890824fa58f551
+    - 5b4656eca926e209
+    - 6724514a5c6e9655
+    - 7b8b9a4416a0bc2c
+    - 8b1bdc223c00ea74
+    - 8f5d412a4510a26e
+    - 971764c207f53733
+    - addb7e6a17bc7454
+    - b0d71428bf9f4561
+    - c7a525666b64713f
+    - e1cf13218c748ae2
+    - f30279f70f21a999
+    - ff9a55a0fa3e1f71
 /troubleshooting/starting-and-stopping/the-studio-port-is-busy:
-  en: 76ae7b3bf1142fd8
-  zh: 651e9f6ef7d4a17b
+  en:
+    - 02f5bf7120dcd3a1
+    - 0f0c09ee1e022274
+    - 3a66ae18bbbdf48d
+    - 46eb3478b5f26d71
+    - 7c66b6c78257287a
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a10df1cc3d8a9253
+    - a2e7b8593b736669
+    - d20bb6d24435307d
+    - ed5c445e9f0a2263
+    - ff99e4d74d99604b
+  zh:
+    - 201341fc4f7ff179
+    - 4e0f2cf960f460c1
+    - 5294d94a6cfe480b
+    - 620ad1e940f6147d
+    - 6391da4a3e112fcf
+    - 796a6f3a877514e4
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 9dc196dcafbaa7db
+    - bb2ccb6351ab2c8c
+    - c2d43cc12065e217
+    - c613ee69283f47cb
+    - e21fe007c477534c
+    - fc317ebbde8c9dd1
 /troubleshooting/setup-and-the-model-key:
-  en: 8614ab844bdba618
-  zh: 18bbdbd9c94d90da
+  en:
+    - 0f83eca12efde5a6
+    - 238280ebbcb4317d
+    - 2a536c1b4d4d1667
+    - 50f5a7aaf7854cc3
+    - 63a723462f9667ab
+    - 71e74718a4fa7a3b
+    - 740b928742f19e4f
+    - d02382e48091fd47
+  zh:
+    - 36462fba986f66c5
+    - 4f8f7d5ad7c960b3
+    - 5020f0082079c377
+    - 810f2c182d376bf7
+    - aa1f43854b662577
+    - c557f572dbab5d1c
+    - e4f47683d1aa6891
+    - f01e4e5f6a01fc2b
+    - fa16253e8d9d33e3
 /troubleshooting/installs-and-release-checks:
-  en: d801c1db755a686a
-  zh: 26cdb3a845f9808e
+  en:
+    - 05ad4b24953e62c3
+    - 2b5993ba326225a6
+    - 3681661036cdc4f7
+    - 398d2aedb575fa39
+    - 3b3b234948bb0337
+    - 3c03865f1878b406
+    - 4cb4ce906b414ecd
+    - 6c46a030d2b272b1
+    - 88798052818bf0ba
+    - aa4cf03db66cc057
+    - ac99766e4bd0fed0
+    - ae0af0d173f157cd
+    - b4df5ff68d091a13
+    - c07e60188cd60013
+    - c3f93c6123596037
+    - f371baedbe002efa
+    - fc6f5c0f095678ec
+    - fcb163dd7432726e
+  zh:
+    - 009aefe71c8127a1
+    - 0b6fff664283970e
+    - 22dfba8565e42469
+    - 2f3935c702ac343c
+    - 398a7d7a7a73a243
+    - 3a6bc30fb2052f56
+    - 79f4404bbb0431f9
+    - 832e6bf1f7304176
+    - 95a6ee1dbb5688d3
+    - 9cba9b72c86a29ef
+    - a5fa07ffe60b9b5f
+    - acffa702b5bf3c9d
+    - bb51d1d65c53a581
+    - bc9b6543a7f60102
+    - c3e2560da2305e7f
+    - c891eeb4859c3a64
+    - d767bdbde8de7004
+    - da90745cbc73df64
+    - e137685ed91891e1
 /troubleshooting/updates-and-rollback:
-  en: baff801a438af577
-  zh: 1feeb308e92a16de
+  en:
+    - 0102c2e67717d6d0
+    - 0a49a8935c485dc0
+    - 0e9b54666a5d1413
+    - 138e0bf3459eefb5
+    - 2b2228976b58d4a6
+    - 2b5993ba326225a6
+    - 410e97ed675d3b1c
+    - 432c37764224ba67
+    - 525c664f882d5023
+    - 6c8c35e86197e13d
+    - 777c8bf8140f733e
+    - 81847fbafb7cbaf0
+    - 8f5cf6a83aacd964
+    - 97cbf9740fdb39ac
+    - a0a584fd1b7c8c58
+    - a2276b70702579ec
+    - a387b64681b8d5fb
+    - b0f8d56c4e71433b
+    - c56cec4342753709
+    - c76ab9eb13305f6f
+    - d52bc4cea1c4f6af
+    - df5adebbb411c3b0
+    - e16469d02e22ce0f
+    - e3512e39e2983c1d
+    - e8de4f3f86dd3a5b
+    - e9572b495491087c
+    - f559ff74303ebe06
+    - f7f33432e5b6372a
+    - fdde71e0da923b46
+  zh:
+    - 0197342a4ebd63f7
+    - 0a8adc187afffeee
+    - 1101fa643c2a1c9f
+    - 3a296f7e7edf6954
+    - 426b16f1e881137b
+    - 431a6800c97b4cc8
+    - 4b5200b36d8ba7de
+    - 5578adea11d8c55c
+    - 5a1da842f23254d8
+    - 607acd25357063dd
+    - 70d156d6961d0139
+    - 79c008bd4f9c05ca
+    - 7b2221637c6cd2a7
+    - 7daf311ac5b6503e
+    - 81e0343f3ab7e652
+    - 84ec5fae34a330fb
+    - 87b707f0683c15d1
+    - 8fa14a85a0d7c06c
+    - a0a584fd1b7c8c58
+    - acffa702b5bf3c9d
+    - b4d90cc9636b4ac8
+    - c92b2bf783c65aab
+    - cd082ed43b817981
+    - d1e735fb8f1c4d9a
+    - da5105e22a8e411b
+    - ebae6bf3f20910ab
+    - f1eec8f761cdaf3d
+    - f20ea28fd95482f3
+    - fe1bec7451fb9d7e
 /troubleshooting/repair-the-program-and-keep-your-data:
-  en: 0b2bc21553703de4
-  zh: de8ea3287019c77c
+  en:
+    - 06a1eaef109f2a4d
+    - 15362cdeaaa4429e
+    - 240253442d09d25c
+    - 289bbaca95463406
+    - 2b961e82ef5b5b55
+    - 31b69beac6640d2f
+    - 4d747290c56dd11d
+    - 4f2990b2a88ed24a
+    - 6d28b83016724d41
+    - 70ed62f3e27bea61
+    - 7225292d6770faf5
+    - 74d11c3b4b71887a
+    - 7fcc43630dac5d66
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - c19bae9eccdb4f3d
+    - d84386b79679d260
+    - fba706f1b757e3b4
+  zh:
+    - 02ec444c4c384638
+    - 0b518eed208bda9c
+    - 5812d4a1734d087e
+    - 60b9d6196bb268fd
+    - 7718358ffa9ae180
+    - 88ac44c1aa8fc3c2
+    - 897136e3e7719db2
+    - 92e333143a567359
+    - c19c62b06c279bba
+    - c2d43cc12065e217
+    - ca9e22db35b95be6
+    - d233f65e19b88b8b
+    - d970bef5fa3c3d69
+    - da9a07c79166620b
+    - dcf9be3dcaf4911a
+    - e665b921ba3d33cf
+    - ea8b75142d36d8a4
+    - fba706f1b757e3b4
 /troubleshooting/last-resort-by-hand:
-  en: 8e39a3b2325f3ddf
-  zh: 6ba8181f36589c65
+  en:
+    - 06ab056842d82919
+    - 1685d41ac43c82fe
+    - 2117ee60279ca821
+    - 3198338a0e6e51b1
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - b223ebe53b747a68
+    - d94a71c2b05b3e9c
+    - dd47695ee07b202b
+    - ec8e2364093fbad6
+  zh:
+    - 23ca0f91d3a2953f
+    - 42ffdaf0afd1eb35
+    - 4de0f94cf3c8bcbb
+    - 577963ed885a31d1
+    - 5a580396a80f52dd
+    - 73d86b59b700488e
+    - 85027e7ab87d774c
+    - 88ac44c1aa8fc3c2
+    - bdf4698ad18c9761
+    - c2d43cc12065e217
+    - f21da2b02473a161
 /troubleshooting/protections-and-plugins:
-  en: 8d4bc02f12a810e1
-  zh: d99d2643a233fc55
+  en:
+    - 02c9f754ec475704
+    - 0c0cbc2252832fe0
+    - 3c151e47838d6252
+    - 3dc6c6ded7b303ce
+    - 458c304ed8c47142
+    - 741575aa48e095e6
+    - a5cacb4369c569e3
+    - b571fa21aabdc086
+    - b60ab87cbded7fb3
+    - c0b8ffc6537504d3
+    - d6f54059ebf9da8d
+    - f1e08ed3c3054520
+  zh:
+    - 0a0814c9e5be5812
+    - 178bbd418634b673
+    - 2a3af7d1df8302c6
+    - 2b0271eef59a9be3
+    - 310896ca2697056e
+    - 49e203dcd1b1edc0
+    - 571374380168a3e4
+    - 704922e352f2bb43
+    - 8eae0d5d5523d046
+    - aa9ac9ead854fa00
+    - df7c7ccbe94ffa93
+    - ea286f9c1d0541e7
+    - fababebfd0ca2e0f
 /troubleshooting/protections-and-plugins/letting-bubblewrap-run-under-ubuntu-s-apparmor-restriction:
-  en: 9c3d720781ca9a4f
-  zh: c73eeab2bcfa6574
+  en:
+    - 2f3c3208867c7a9b
+    - 952a6e94537f07e5
+    - c030933686ff4584
+  zh:
+    - 1827ab3a90994485
+    - 47b73fbe71cf7c73
+    - 731e7292c0a9a6d7
+    - ae026e19b36159a0
 /troubleshooting/remote-access-and-devices:
-  en: b57b114d2fe25414
-  zh: eaecf7e07c5860c5
+  en:
+    - 008154deb3e35fa1
+    - 1445263acf9ff1a8
+    - 1add8ea41247ed70
+    - 1e6fca70946792b9
+    - 241fb7fcc3b4be39
+    - 25e31d20c963bea6
+    - 2b5993ba326225a6
+    - 30934f3dc684aa38
+    - 34600f3d16ffe180
+    - 3a6999d5149d6649
+    - 3ed3c2cae0f27da3
+    - 44f53c4e9f54e515
+    - 4afee8e79df6af81
+    - 79ddd6faf0ea1a1a
+    - 80856fdea6b839c0
+    - 838bf8eaa497f88b
+    - 8b556b27630b77cb
+    - 8be296a6d0e2c39f
+    - 8dfd274ab7a20b9a
+    - 9954858107ba84dd
+    - 9e10fd78b7705142
+    - ad1fd34ef0a3afa5
+    - b68dbf8f70fc5efb
+    - c405b5b4c55c3bc1
+    - c9b7a59ced28c06d
+    - ce2dd5dc1461f6d9
+    - e181e8295eb3d089
+  zh:
+    - 0644c4a2dd495b31
+    - 0b31ec7991a02b05
+    - 0c5bbfd304d4c62b
+    - 1aa7db67e2a2a788
+    - 26fd5b55d8fc77ea
+    - 347b47ad3e00f7e7
+    - 38b747070ff55609
+    - 436d74901c9b998d
+    - 44225035a4c63504
+    - 4ecad47e2ce029ec
+    - 5b42a827a844dadc
+    - 77f4299695ed57b8
+    - 7cf6bc94f86fb9f3
+    - 918ab9f43ed1b189
+    - a40198f4135d790e
+    - ace82e090ec0a03f
+    - acffa702b5bf3c9d
+    - ad25eb1f70c495ff
+    - c49ba2950cefeddb
+    - c869c9ca52dafc99
+    - ca7cd960e6619bf8
+    - d51a1e3910bffc65
+    - dab3f7e7dcf0ddb0
+    - dcfab001ddad306a
+    - dde885f247bbcf9b
+    - e7e060413427f1f3
+    - ea1e2f177eca2c73
+    - f9d28af2041ef57e
 /troubleshooting/remote-access-and-devices/what-a-phone-shows-when-it-cannot-sign-in:
-  en: efa24ca279904444
-  zh: a30d201a9a718bbc
+  en:
+    - 03ec59c3bd96e69b
+    - 042418438c011867
+    - 0b144246c27e3d06
+    - 1e79eb7e918645a1
+    - 25dc8a80d55e1374
+    - 2aecfddcbcf1b392
+    - 553fe92e3c88cd35
+    - 6d072d5f0414f3ec
+    - 6e4faf4b8e063d6c
+    - 88ac44c1aa8fc3c2
+    - 8d57285a009ceaeb
+    - 8f017522789970b9
+    - a3abe9d385fcb2de
+    - aa1215484e0df245
+    - b3e84ba7ed20b541
+    - e9027293a947bb76
+    - f0f851e72cc06f5a
+    - f42a89cd64fdc514
+    - fe02cb7d5bd304ad
+  zh:
+    - 08ae04cf7eb597e2
+    - 0a332a37230cc40a
+    - 19cf5acb2ff5d97f
+    - 3b348e5ebb097be7
+    - 515b2af1112aaf54
+    - 65feefcbd0d03269
+    - 81440aec1c293d9a
+    - 88ac44c1aa8fc3c2
+    - 8c1679dab38adf36
+    - 9c30d49e7bf2a7f8
+    - a4d0e2f21fe4a6d3
+    - a9760456882a9b30
+    - b8517e29173f64a3
+    - c2d43cc12065e217
+    - c992fbb86f04026f
+    - da5b0c5f58602573
+    - e059aaf0698e424a
+    - e09e6b99c6deea41
+    - e2f16f86235430e6
+    - f2fdb963185382c3
 /troubleshooting/archives-imports-and-the-trash:
-  en: 17a46b710fb88a5e
-  zh: df4279aff374162c
+  en:
+    - 2cf77a4f332ced38
+    - 3b0fe36697fa4c62
+    - 697a5b8398b89d8c
+    - cd3f56ba65412655
+  zh:
+    - 1d1831c547824cdc
+    - 8e41bd45ea7e2871
+    - 96621a8f31c1832a
+    - 9773c061d6f23d3c
+    - edbde8c8b5ddaf96
 /troubleshooting/the-workspace-list:
-  en: a77546dd899edac9
-  zh: 07f49e785e7160b6
+  en:
+    - 516dd4074f866569
+    - a161ac527dfc309e
+    - a1da724cbf6783b7
+    - badcb76fcdc055c1
+    - c6b90fdf05e8c960
+    - e1565f84694cd287
+  zh:
+    - 2a1cc2443ef70c8f
+    - 5bedae0b279e198b
+    - 65152d80520b83be
+    - b35563d24e8fa63d
+    - c8f218000e3a621c
+    - f4046ffb16370315
+    - fb53afa5d3fe810e
 /troubleshooting/when-nothing-here-fits:
-  en: 13a640a6e1884319
-  zh: 7c1188a42e968802
+  en:
+    - 5c2c6c11a47b600a
+    - cc940b8c3b4108e3
+    - ed88bf8ced9aa36e
+  zh:
+    - 557d96095c7c7ec5
+    - dd2e80eb3c8930e0
+    - deda209d3b9fbaa3
+    - e43068023fb0c721
 /troubleshooting/when-nothing-here-fits/report-a-problem-that-is-not-listed:
-  en: 0ae02ea8b177c20d
-  zh: 04e1eb58a1ff0408
+  en:
+    - 2850d790427f803a
+    - 35a587a44ab6b461
+    - 3850184956235d8e
+    - 603f83f737ada11c
+    - 7051c5d3cf2871ba
+    - 88ac44c1aa8fc3c2
+    - a10df1cc3d8a9253
+    - ab6b53020e610bd0
+    - ac1722fabe34dd0b
+    - b46333eab88369e5
+    - b629cc4010feb271
+    - dd5fe9e3f2a36ec1
+    - eee699c32dad721a
+  zh:
+    - 2478aae97ed11acc
+    - 267ca85cb767fc43
+    - 2ae3be6e7aa3f490
+    - 3c1789d7ed045013
+    - 4aeaacb5cfd17a46
+    - 5294d94a6cfe480b
+    - 5380d12e36b0da38
+    - 712a9463870dca11
+    - 88ac44c1aa8fc3c2
+    - 929635ecff0a9bd7
+    - 9d96290c206d2949
+    - bf563c761b4f169b
+    - d3e414fa133e2068
+    - f1f47f8449b843d4
 /troubleshooting/remove-delorun:
-  en: 866601be68b41951
-  zh: fab1528ce5b68b64
+  en:
+    - 2d3a802309d86a99
+    - 51155e2ad0a66f0c
+    - 60f61beed63d0300
+    - 690b3adf77790168
+    - 7bdcdfbe19c97fb8
+    - f722d51d515d0c42
+  zh:
+    - 324d178c0e2ce754
+    - 408c221d7def1987
+    - 69e9b37d84a6abba
+    - 81f47e22227446a5
+    - aca156d5439f8dce
+    - c63655206054363a
+    - dc369598505207e3
 /troubleshooting/next:
-  en: b11fc252e3291631
-  zh: 2d3079a5919c943c
+  en:
+    - 21dfd2dc3ddae40f
+    - 2dbef1feab01273f
+    - 4106e182cf4a4d16
+    - 88cae4fc43af79e9
+    - 966202f202416ab6
+  zh:
+    - 622c94d17e936a0d
+    - 6ecd93de0d0e4c44
+    - cabf7805d466a200
+    - cc0d1fa6de95e5f0
+    - d6646dadda93a131
+    - da7e0038525f6b78
 /troubleshooting/for-the-technically-curious:
-  en: e67b5aaa959045c8
-  zh: 29d25e1a78611371
+  en:
+    - 8c3b6e84bec1c848
+    - da2361b821c42224
+  zh:
+    - 019b73fe10836a20
+    - a730a954292508a0

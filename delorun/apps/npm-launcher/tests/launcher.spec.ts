@@ -1178,6 +1178,20 @@ describe('the release-log check at a start', () => {
     expect(run.printed).toContain('Deleting files under the home\'s trust/ directory does not repair this')
   })
 
+  it.each([
+    ['a failed release-log check', { state: 'failed', stop: true, refusal: 'consistency-proof-invalid', detail: 'the proof does not verify' }, 'consistency-proof-invalid: the proof does not verify', 'Run delorun verify'],
+    ['a missing bundle', { state: 'failed', stop: true, refusal: 'bundle-malformed', detail: 'no bundle', missingBundle: '/home/.delorun/runtimes/delorun-0.1.0.manifest.log.json' }, 'no release-log bundle is stored at /home/.delorun/runtimes/delorun-0.1.0.manifest.log.json', 'delorun recover rollback --profile default'],
+  ] as const)('answers stop, status, logs and doctor itself after %s, running no release (#289)', async (_name, result, reason, remedy) => {
+    for (const [args, status] of [[['stop'], 0], [['status'], 0], [['logs'], 0], [['doctor'], 1]] as const) {
+      const run = await startWith(result, args)
+      expect(run.status, args[0]).toBe(status)
+      expect(run.started).toBe(false)
+      expect(run.printed).toContain(`The launcher answered delorun ${args[0]} itself and ran no release: release 0.1.0 failed its start check.`)
+      expect(run.printed).toContain(reason)
+      expect(run.printed).toContain(remedy)
+    }
+  })
+
   it('names the missing bundle\'s path and offers the rollback and the restored file, not a reinstall', async () => {
     const path = '/home/.delorun/runtimes/delorun-0.1.0.manifest.log.json'
     const run = await startWith({ state: 'failed', stop: true, refusal: 'bundle-malformed', detail: 'no release-log bundle is stored beside this release', missingBundle: path })
@@ -1502,29 +1516,37 @@ describe('a current runtime that fails its start check', () => {
     expect(await homeTree(directory)).toEqual(before)
   })
 
-  it.each(['RUNTIME_INCOMPATIBLE', 'ROOT_NOT_ANCHORED'] as const)('refuses stop, status, logs and doctor as before, signalling nothing, when the start check fails with %s', async (code) => {
-    // Only RUNTIME_CHANGED lets the launcher answer them (#269); the other start-check failures are #289.
+  it.each(['RUNTIME_INCOMPATIBLE', 'ROOT_NOT_ANCHORED'] as const)('answers status, logs and doctor itself and stops the running home process when the start check fails with %s (#289)', async (code) => {
     const fixture = await fixtureRelease()
     const directory = await home({ root: fixture.roots[0]! })
     await mkdir(join(directory, 'run', 'default'), { recursive: true })
     const lock = await acquireHomeLock({ runDirectory: join(directory, 'run', 'default'), runtime: CURRENT, probe: () => Promise.resolve('answered'), startId: newStartId() })
     const sent: string[] = []
-    const signals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: { ...SYSTEM_PROCESS_TABLE, program: () => ({ uid: process.getuid?.() ?? 0, argv: [process.execPath, join(directory, 'runtimes', CURRENT, 'entry.js'), 'start', '--foreground'] }) }, kill: (pid: number, signal: string) => void sent.push(`${String(pid)} ${signal}`) }
+    // The home process ends when it is signalled, as a real one does on SIGTERM.
+    const signals = { ...SYSTEM_HOME_PROCESS_SIGNALS, processes: { ...SYSTEM_PROCESS_TABLE, program: () => ({ uid: process.getuid?.() ?? 0, argv: [process.execPath, join(directory, 'runtimes', CURRENT, 'entry.js'), 'start', '--foreground'] }) }, kill: (pid: number, signal: string) => { sent.push(`${String(pid)} ${signal}`); lock.release() } }
+    const asked: Asked = { checked: [], commands: [] }
     try {
-      for (const args of [['stop'], ['stop', '--now'], ['status'], ['logs'], ['doctor']]) {
+      for (const [args, status] of [[['status'], 0], [['logs'], 0], [['doctor'], 1], [['stop'], 0], [['stop'], 0]] as const) {
+        let out = ''
         let err = ''
         const started: LaunchCommand[] = []
         expect(await runLauncher(launch({
-          home: directory, store: brokenStore({ checked: [], commands: [] }, 'none', code), roots: fixture.roots, args, signals,
+          home: directory, store: brokenStore(asked, 'passes', code), roots: fixture.roots, args, signals,
           channel: refusingChannel(new InstallError('INSTALL_VERIFY_FAILED', 'the channel', 'the channel must not be asked')),
           spawn: (command) => { started.push(command); return Promise.resolve(7) },
-          stderr: (text) => { err += text },
-        })), args.join(' ')).toBe(LAUNCHER_EXIT.failed)
-        expect(err).toContain(code)
-        expect(err).not.toContain('The launcher answered')
+          stdout: (text) => { out += text }, stderr: (text) => { err += text },
+        })), args.join(' ')).toBe(status)
         expect(started).toEqual([])
+        expect(err).toContain(`The launcher answered delorun ${args[0]} itself and ran no release: release ${CURRENT} failed its start check.`)
+        expect(err).toContain(`Why: ${code}: runtime ${CURRENT} differs from its signed file list`)
+        // No rollback is offered for these two, although previous would pass its own check.
+        expect(err).not.toContain('delorun recover rollback')
+        if (args[0] === 'status') expect(out).toContain(`Delorun is running for the profile default: process ${String(process.pid)}, release ${CURRENT}`)
+        if (args[0] === 'doctor') expect(out).toContain(`✗ The installed program: ${code}: `)
       }
-      expect(sent).toEqual([])
+      expect(sent).toEqual([`${String(process.pid)} SIGTERM`])
+      // Nothing was asked of previous, and nothing built a command.
+      expect(asked).toEqual({ checked: [], commands: [] })
     } finally {
       lock.release()
     }
