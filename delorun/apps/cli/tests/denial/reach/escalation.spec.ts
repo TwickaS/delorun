@@ -288,6 +288,12 @@ beforeAll(async () => {
   if (admitted.kind !== 'admitted') throw new Error('the device was not admitted')
   peer = admitted.peer
   workspaceId = (await ctx.workspaceRegistry.create(workspace)).id
+  // The commands need no network, so they run with none, as in a workspace whose network is Off. On the host's network
+  // a local runner refuses every command while any abstract Unix socket listens in this computer's network namespace,
+  // as another spec's listener or a Docker client does on a loaded machine; the approved command then never ran and the
+  // marker wait timed out (#195). `@delorun/bundle-local`, which this composition leaves out, mounts this resolver in
+  // the product.
+  ctx.provide('sandboxNetwork', () => ({ mode: 'off' }))
   ctx.llm.registerAdapter([PROVIDER], escalatingModel({
     fullAccess: `echo granted > ${JSON.stringify(outsideMarker)}`,
     workspaceWrite: `echo applied > ${JSON.stringify(insideMarker)}`,
