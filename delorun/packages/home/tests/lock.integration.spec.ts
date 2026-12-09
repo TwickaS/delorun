@@ -321,6 +321,53 @@ describe('the home lock', () => {
     expect(readdirSync(runDirectory)).toEqual([])
   })
 
+  /**
+   * Adopt the lock in a child process of this one, as the composed tree's `delorun` does when the signed installation's
+   * `delorun` the predecessor started hands off to it (contract C21).
+   * @param startId - the start id the child adopts.
+   * @returns the record the child holds, or the error it threw.
+   */
+  function adoptInChild(startId: StartId): { readonly record?: Record<string, unknown>, readonly error?: string, readonly pid: number } {
+    const script = `const { adoptHomeLock } = await import(${JSON.stringify(new URL('../src/lock.ts', import.meta.url).href)}); try { process.stdout.write(JSON.stringify({ pid: process.pid, record: adoptHomeLock(${JSON.stringify(runDirectory)}, ${JSON.stringify(startId)}).record })) } catch (error) { process.stdout.write(JSON.stringify({ pid: process.pid, error: error.message })) }`
+    const child = spawnSync(process.execPath, ['--import', 'tsx/esm', '--input-type=module', '--eval', script], { cwd: join(import.meta.dirname, '../../../..'), encoding: 'utf8', timeout: 50_000 })
+    expect(child.status, child.stderr).toBe(0)
+    return JSON.parse(child.stdout) as { record?: Record<string, unknown>, error?: string, pid: number }
+  }
+
+  it('lets the child the named successor hands off to adopt the lock, and names the child in the record', async () => {
+    const held = await acquireHomeLock({ startId: newStartId(), runDirectory, runtime: RUNTIME, probe: answered })
+    const startId = newStartId()
+    // The predecessor names the successor it started: this process plays the signed installation's `delorun`.
+    held.handOver({ pid: process.pid, startId, runtime: brandString<RuntimeVersion>('1.2.4') })
+    const adopted = adoptInChild(startId)
+    expect(adopted.error).toBeUndefined()
+    expect(adopted.record).toMatchObject({ pid: adopted.pid, startId, runtime: '1.2.4', pidNamespace: readPidNamespace() })
+    expect(adopted.record?.['processStart']).not.toBe(readProcessStart(process.pid))
+    // The record now names the child, the process that runs the home, so a probe or a stop reaches it.
+    expect(readHomeLock(runDirectory)).toEqual(adopted.record)
+  })
+
+  it('refuses a child adoption with another start id, of a lock handed to another process, or to a reused parent id', async () => {
+    const held = await acquireHomeLock({ startId: newStartId(), runDirectory, runtime: RUNTIME, probe: answered })
+    const startId = newStartId()
+    const handed = held.handOver({ pid: process.pid, startId, runtime: RUNTIME })
+    expect(adoptInChild(newStartId()).error).toMatch(/was not handed to this process/)
+    expect(readHomeLock(runDirectory)).toEqual(handed)
+    // Handed to a live process that is not the child's parent.
+    const other = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 30000)'], { stdio: 'ignore' })
+    try {
+      const pid = other.pid!
+      writeFileSync(join(runDirectory, 'home.lock'), JSON.stringify({ ...handed, pid, processStart: readProcessStart(pid) }))
+      expect(adoptInChild(startId).error).toMatch(/was not handed to this process/)
+      // Handed to this process's id, but the record's start identity is another process's: the id was reused.
+      writeFileSync(join(runDirectory, 'home.lock'), JSON.stringify({ ...handed, processStart: readProcessStart(pid) }))
+      expect(adoptInChild(startId).error).toMatch(/was not handed to this process/)
+    } finally {
+      other.kill()
+    }
+    expect(readHomeLock(runDirectory)?.pid).toBe(process.pid)
+  })
+
   it('refuses a file that is not a lock record and leaves it', async () => {
     writeFileSync(join(runDirectory, 'home.lock'), 'not json')
     await expect(acquireHomeLock({ startId: newStartId(), runDirectory, runtime: RUNTIME, probe: answered })).rejects.toThrow('is not a home lock record')

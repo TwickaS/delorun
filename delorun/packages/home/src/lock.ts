@@ -212,18 +212,41 @@ export async function acquireHomeLock(options: AcquireOptions): Promise<HomeLock
 }
 
 /**
- * Take over the lock a predecessor handed to this process with
- * {@link HomeLock.handOver}.
+ * Take over the lock a predecessor handed to this process with {@link HomeLock.handOver}.
+ *
+ * The record must hold the start id the predecessor assigned, and name this process or its parent. The parent case is
+ * contract C21's hand-off: the successor the predecessor started is the signed installation's `delorun`, which runs the
+ * composed tree's `delorun` as its child when the runtime has approved harness files, and the child is the home
+ * process. It adopts the lock only while its parent is the process the record names, by the start identity recorded
+ * for it when the record has one, so a reused process id adopts nothing, and it writes its own process into the record,
+ * so that a probe or a stop reaches the process that holds the home.
  * @param runDirectory - the profile's run directory.
  * @param startId - the start id the predecessor assigned to this process.
  * @returns the held lock.
- * @throws {Error} when the lock does not hold that start id with this process's id.
+ * @throws {Error} when the lock does not hold that start id, or names neither this process nor its parent.
  */
 export function adoptHomeLock(runDirectory: string, startId: StartId): HomeLock {
   const file = homeLockFile(runDirectory)
   const record = file.read()
-  if (record?.startId !== startId || record.pid !== process.pid) throw new Error(`${file.path} was not handed to this process (start ${startId})`)
-  return heldLock(file, record)
+  const refused = new Error(`${file.path} was not handed to this process (start ${startId})`)
+  if (record?.startId !== startId) throw refused
+  if (record.pid === process.pid) return heldLock(file, record)
+  if (!namesParent(record)) throw refused
+  const own = lockRecord(currentHolder(), startId, record.runtime)
+  file.replace(own)
+  return heldLock(file, own)
+}
+
+/**
+ * Whether a lock record names this process's parent: its process id, and, when the record carries a start identity,
+ * the parent's own, read now.
+ * @param record - the lock record.
+ * @returns true when the record names the parent.
+ */
+function namesParent(record: HomeLockRecord): boolean {
+  if (record.pid !== process.ppid) return false
+  if (record.processStart === undefined) return true
+  return holderOf(process.ppid).processStart === record.processStart
 }
 
 /**
