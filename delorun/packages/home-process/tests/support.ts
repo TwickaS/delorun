@@ -92,6 +92,12 @@ export interface FixtureBehaviour {
   readonly launchRefused?: boolean
   /** Whether its Host fails its health check only in a successor's process, so the predecessor's own Host boots again. */
   readonly unhealthySuccessor?: boolean
+  /** Whether its Host throws when told it took over, only in a successor's process: a failure after the hand-over. */
+  readonly successorTakeoverFails?: boolean
+  /** Whether its Host fails its health check only in a process its store's `start` command starts, as a start again does. */
+  readonly unhealthyStartAgain?: boolean
+  /** Whether its Host throws when told it took over; {@link FixtureBehaviour.successorTakeoverFails} sets it in a successor. */
+  readonly tookOverFails?: boolean
   /** The plugins its Host disables at boot in a successor's process, in place of {@link FixtureBehaviour.disabled}. */
   readonly successorDisabled?: readonly string[]
   /** A file its runner's `abandon` creates, which a successor's failed health check runs; none by default. */
@@ -521,6 +527,7 @@ export class FixtureHost implements RunningHost {
   }
 
   tookOver(): void {
+    if (this.behaviour.tookOverFails === true) throw new Error('the fixture Host failed as it took over')
     if (this.behaviour.tookOverMarker !== undefined) writeFileSync(this.behaviour.tookOverMarker, 'took over')
   }
 }

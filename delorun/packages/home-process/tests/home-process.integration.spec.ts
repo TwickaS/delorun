@@ -379,6 +379,29 @@ describe('health-check-rollback', TIMEOUT, () => {
     }
   })
 
+  it('a successor that cannot take over after the hand-over starts Delorun again on the version handed over, which finishes the update', async () => {
+    const home = await setUp({ successorTakeoverFails: true })
+    await start(home)
+    const outcome = final(await sendHomeRequest(home, PROFILE, { op: 'update.apply', args: { reportId: await prepare(home), wait: 'drain', dataCopy: false } }))
+    expect(outcome).toEqual({ ok: true, outcome: 'committed' })
+    // The successor fails as it takes over; a home process started again on V2 checks V2's health and commits it.
+    await until(async () => (await status(home).catch(() => undefined))?.runtime.running === V2, 30_000, 'a home process started again on the version handed over')
+    await until(async () => (await readJournal(journalPath(home, PROFILE)))?.phase === 'committed', 30_000, 'the update record committed by the start again')
+    expect(readPointer(home, 'current')).toBe(V2)
+    const log = readFileSync(resolveSurface({ kind: 'home', home, profile: PROFILE }).file, 'utf8')
+    expect(log).toContain(`the update to ${V2} committed, and this process could not take over: Delorun starts again on ${V2}, and goes back to ${V1} if ${V2} fails its health check`)
+  })
+
+  it('a successor that cannot take over after the hand-over, on a version that then fails its health check, leaves Delorun running the previous version', async () => {
+    const home = await setUp({ successorTakeoverFails: true, unhealthyStartAgain: true })
+    await start(home)
+    const outcome = final(await sendHomeRequest(home, PROFILE, { op: 'update.apply', args: { reportId: await prepare(home), wait: 'drain', dataCopy: false } }))
+    expect(outcome).toEqual({ ok: true, outcome: 'committed' })
+    // The start again on V2 fails V2's health check, rolls the update back and starts again on V1.
+    await until(async () => (await status(home).catch(() => undefined))?.runtime.running === V1, 60_000, 'a home process running the previous version')
+    expect(readPointer(home, 'current')).toBe(V1)
+  })
+
   it('a successor whose boot changed nothing sets no deadline of its own: a boot that outlasts it still commits', async () => {
     const marker = join(tmpdir(), `delorun-nodeadline-${String(process.pid)}-${String(Date.now())}`)
     const gate = `${marker}.gate`
