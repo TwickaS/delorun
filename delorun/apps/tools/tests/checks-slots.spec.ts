@@ -12,7 +12,7 @@ import type { QueueFs, QueueHost } from '../src/checks/run-queue.ts'
 import { describeOverload, overloadOf, type Pressure } from '../src/checks/machine.ts'
 import { remainingNeed } from '../src/checks/demand.ts'
 import { catalog, type Budgets, type Check } from '../src/checks/plan.ts'
-import { BACKFILL_RULE, decide, HEAD_WAIT_MILLISECONDS, describeSlots, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, SLOT_POLL_MILLISECONDS, stepsBack, takeSlots, unholdMachine, WAIT_REPORT_MILLISECONDS, type SlotBudget, type SlotDemand, type SlotGrant, type SlotHolder, type SlotPaths, type SlotRequest, type SlotState } from '../src/checks/slots.ts'
+import { BACKFILL_RULE, decide, overBudget, HEAD_WAIT_MILLISECONDS, describeSlots, grantFromEnv, grantHolder, grantToEnv, holdMachine, readSlots, shrinkHeld, SLOT_POLL_MILLISECONDS, stepsBack, takeSlots, unholdMachine, WAIT_REPORT_MILLISECONDS, type SlotBudget, type SlotDemand, type SlotGrant, type SlotHolder, type SlotPaths, type SlotRequest, type SlotState } from '../src/checks/slots.ts'
 
 const GIB = 1024 ** 3
 const paths: SlotPaths = { dir: '/s', oldQueue: '/q', oldLock: '/old.lock' }
@@ -140,6 +140,28 @@ describe('a grant', () => {
     expect(decide({ holders: [], waiting: [fork(4)], oldWaiting: [] }, 1, budget)).toEqual({ slots: 4, memoryBytes: 2 * GIB })
     // The five per-worker checks of budgets.json keep their figures, so the scaling is theirs and not the queue's.
     expect(['tests:fork', 'tests:fork:integration', 'tests:moved-clock', 'tests:upstream-changed', 'tests:snapshots']).toHaveLength(5)
+  })
+
+  it('slots-refuse-over-budget: refuses at once, queueing nothing, a run that declares more memory than the whole budget', async () => {
+    // The 2026-12-09 rehearsal: a lane push asked 9.3 GiB of an 8 GiB budget and waited 70 minutes with nothing holding.
+    const machine = new Machine()
+    const small: SlotBudget = { slots: 4, memoryBytes: 8 * GIB, diskRuns: 1 }
+    const lane = demand({ want: 4, min: 4, memoryBytes: Math.round(9.3 * GIB), label: 'check: typecheck:upstream' })
+    await expect(takeSlots(machine.host(1), paths, small, lane)).rejects.toThrow('check: typecheck:upstream needs 9.3 GiB of memory at once, and this machine\'s whole budget is 8.0 GiB, so it would wait for ever; nothing was run. Give the machine more memory (in WSL, raise memory= in %UserProfile%\\.wslconfig on Windows and restart WSL; the budget is the memory the machine reports less an eighth), or, when the machine has the room, set DELORUN_CHECKS_MEMORY_GIB to at least 9.3')
+    expect(machine.files.size).toBe(0)
+    expect(machine.sleeps).toBe(0)
+    expect(overBudget(small, { memoryBytes: 8 * GIB, label: 'equal' })).toBeUndefined()
+  })
+
+  it('slots-over-budget-only-whole: a run whose need fits the whole budget but not what is free now waits for the holder, as before', async () => {
+    const machine = new Machine()
+    const small: SlotBudget = { slots: 4, memoryBytes: 8 * GIB, diskRuns: 1 }
+    machine.hold(7, { slots: 2, memoryBytes: 4 * GIB })
+    // The holder ends at the first sleep; the run then fits and is granted.
+    machine.onSleep = () => { machine.live.delete(7) }
+    const grant = await takeSlots(machine.host(1), paths, small, demand({ want: 2, min: 2, memoryBytes: 6 * GIB }))
+    expect(grant).toMatchObject({ slots: 2, memoryBytes: 6 * GIB })
+    expect(machine.sleeps).toBeGreaterThan(0)
   })
 
   it('keeps the elastic share for a request that declares no memory, as the wrapper without --memory-gib asks', async () => {
