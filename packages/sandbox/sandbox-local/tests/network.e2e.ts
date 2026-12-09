@@ -174,7 +174,9 @@ describe.skipIf(!bwrapUsable)('sandbox-local: real bwrap network rules', () => {
     const config: Config = { networkDeniedSockets: [sockets[0] as string], networkDeniedSocketDirectories: [resolver] }
     for (const socket of sockets) {
       const program = `require('node:net').connect(${JSON.stringify(socket)}).on('connect', function () { console.log('connected'); this.destroy() }).on('error', e => console.log('error ' + e.code))`
-      expect((await runConfined(program, undefined, '', config)).stdout).toBe('connected\n')
+      // The open command takes the host's network as HOST accepts it: the default policy refuses while any abstract
+      // socket on this computer listens, which abstract-sockets.e2e.ts proves against a listener it owns.
+      expect((await runConfined(program, HOST, '', config)).stdout).toBe('connected\n')
       for (const network of [{ mode: 'off' as const }, { mode: 'proxy' as const, socket: await echoProxy() }]) {
         expect((await runConfined(program, network, '', config)).stdout).toMatch(/^error E[A-Z]+\n$/u)
       }
