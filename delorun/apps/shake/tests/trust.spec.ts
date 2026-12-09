@@ -17,6 +17,7 @@ function fakeChannel(events: string[]): LocalChannel {
     origin: 'http://127.0.0.1:1',
     logOrigin: 'http://127.0.0.1:2',
     launcher: '/fake/bin.js',
+    launcherPackage: '/fake/delorun-0.0.1-bench.tgz',
     async publish(name, releases, after) {
       events.push(`publish ${name} ${releases.map(release => `${release.directory}@${release.version}`).join(' ')} after ${String(after)}`)
       return `/channels/${name}`

@@ -11,6 +11,7 @@ import chatsMove from './chats-move.ts'
 import devicePairs from './device-pairs.ts'
 import dshPlugin from './dsh-plugin.ts'
 import firstChat from './first-chat.ts'
+import installFromNpm from './install-from-npm.ts'
 import installTrust from './install-trust.ts'
 import localModel from './local-model.ts'
 import moveToAnotherComputer from './move-to-another-computer.ts'
@@ -33,6 +34,7 @@ export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   localModel,
   devicePairs,
   installTrust,
+  installFromNpm,
   pluginsSurvive,
   packs,
   moveToAnotherComputer,

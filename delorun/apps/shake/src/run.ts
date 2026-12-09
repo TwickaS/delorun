@@ -76,6 +76,8 @@ export interface ShakeDriver {
   delorun(home: InstalledHome, args: readonly string[], timeoutMs?: number, env?: Readonly<Record<string, string>>): Promise<Finished>
   /** Run the launcher's first run, `delorun --version`, into another Delorun home of the root. */
   freshInstall(home: InstalledHome, delorunHome: string): Promise<Finished>
+  /** Run a program in the home's folder with the home's environment, and variables set over it. */
+  command(home: InstalledHome, program: string, args: readonly string[], timeoutMs: number, env?: Readonly<Record<string, string>>): Promise<Finished>
   /** Stop Delorun and anything still running from the root. */
   stop(home: InstalledHome): Promise<void>
   /** Open a headless browser page at a link. */
@@ -100,6 +102,7 @@ export const REAL_DRIVER: ShakeDriver = {
   connect: connectStudio,
   delorun,
   freshInstall: (home, delorunHome) => runProcess({ ...delorunRequest(home, ['--version'], INSTALL_TIMEOUT_MS), env: { ...delorunEnvironment(home.root), DELORUN_HOME: delorunHome } }),
+  command: (home, program, args, timeoutMs, env = {}) => runProcess({ command: program, args, env: { ...delorunEnvironment(home.root), ...env }, cwd: home.root.home, timeoutMs }),
   stop: home => stopHome(home).catch(() => killLeftovers(home.root)),
   async openPage(root, link) {
     // The child environment is built from nothing, so the browser's own path is passed explicitly.
@@ -191,6 +194,8 @@ export const SETTLE_AFTER_FAILURE_MS = 10_000
 export interface Prepared {
   readonly template: BenchRoot
   readonly launcher: string
+  /** The launcher's npm package, which a scenario installs as a person does. */
+  readonly launcherPackage: string
   readonly trust: PreparedTrust
   /** The folder holding the base release's pack archives and packs file, beside its closure. */
   readonly packs: string
@@ -243,6 +248,11 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
     const context: ScenarioContext = {
       home,
       packs: prepared.packs,
+      launcherPackage: prepared.launcherPackage,
+      command: async (program, args, timeoutMs = COMMAND_TIMEOUT_MS, extra) => {
+        live()
+        return driver.command(home, program, args, timeoutMs, extra)
+      },
       delorun: async (args, timeoutMs, extra) => {
         live()
         return driver.delorun(home, args, timeoutMs, extra)
@@ -496,7 +506,7 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
       unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
       migrated: () => derivedClosure(closure.base, closures, MIGRATED_VERSION, 'migrated'),
     })
-    return { template, launcher: channel.launcher, trust, packs: closure.base.directory }
+    return { template, launcher: channel.launcher, launcherPackage: channel.launcherPackage, trust, packs: closure.base.directory }
   }, run)
   stopListening()
   return finish(line, cache, replays === undefined ? report : { ...report, startedAt: replays.startedAt, scenarios: [...replays.outcomes, ...report.scenarios] })
