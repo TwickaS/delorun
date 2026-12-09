@@ -82,7 +82,7 @@
     {
       "pattern": "{.gitattributes,.gitignore,.nvmrc}",
       "kind": "tooling",
-      "reason": "Repository settings: the ledger merge driver attribute, ignored local files and the pinned Node major."
+      "reason": "Repository settings: the ledger merge driver attribute, ignored local files and the pinned Node release."
     },
     {
       "pattern": "{package.json,tsconfig*.json}",

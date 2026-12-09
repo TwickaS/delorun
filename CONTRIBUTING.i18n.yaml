@@ -1,52 +1,188 @@
 # Bilingual-pair consistency record for CONTRIBUTING.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write CONTRIBUTING.md
 /contributing:
-  en: ef830ca74dc437d7
-  zh: 8eaa77e2b598cb7b
+  en:
+    - 3385a0ad872128bf
+    - 6221ec7d3bfa51dc
+    - b09a979a05761d6f
+    - d720a828da111073
+  zh:
+    - 1526c1053c4ccd61
+    - 6ca7bd632adb2f99
+    - bc1c210c6e42eb0a
+    - cde2659cf5e691fe
 /contributing/ways-to-contribute:
-  en: 1d26b79c51c30d27
-  zh: 87b0bd31fb2c05aa
+  en:
+    - 1b7c429b643889e2
+    - 32f5312c972494f7
+    - 4749d0481da0cb69
+    - c59f52f928f15935
+    - cc36ccce86fbc199
+  zh:
+    - 18f0ac4fd57c0388
+    - 263f9cdf44abff1f
+    - 27fc36b39dd27a08
+    - 79f0ed5f6bd8a04f
+    - e2615b072c7ee3b2
 /contributing/before-you-open-a-pull-request:
-  en: c4658e77a1a7b9a0
-  zh: 833946f7a76ac7ba
+  en:
+    - 3e01b36911dcadd6
+    - 4f9b1c0b6abc5f18
+    - 6465de3b0e5c320c
+    - 79bc04226996591f
+    - 9771b09f4a6284ee
+    - 9bb791e5c0212fba
+    - 9d8796aaf9cb8b01
+    - b8ad7e210c0bced2
+  zh:
+    - 216d0738e7bf1f3d
+    - 230b8a8baef1abcd
+    - 44a0b8f997284a98
+    - aa931023cd23dfc7
+    - be2b961a016768a3
+    - df179c501feec8d8
+    - e47fd86b74be03a1
+    - f338b691933497b0
 /contributing/the-vouch-list:
-  en: af639026390f7873
-  zh: ea22963c18552b13
+  en:
+    - 512793ef56b5efaf
+    - d7f8cfe352a334ef
+  zh:
+    - 10d40cfce18534d6
+    - 69f30cbfcbcb2f42
 /contributing/replies:
-  en: 6483fb85b994bfa9
-  zh: 7743a3646be1a81c
+  en:
+    - b7a002bf169e7c8c
+    - f2aa6312b97f5463
+  zh:
+    - dd5d4b86d9651a34
+    - eb7401cb7350f9d6
 /contributing/conduct-and-bans:
-  en: ed032b43afd7822d
-  zh: 7c68f802c0c0e755
+  en:
+    - 2347cee5f10804bd
+    - 8a0bf7b5810f48f7
+  zh:
+    - 63a2f77706dc2cf0
+    - 76c13d430418b87d
 /contributing/tasks-for-agents:
-  en: 5833f8599f30a0f3
-  zh: 47fb6637bed08641
+  en:
+    - 05bc94830eb82f9d
+    - e90cf855331425ff
+  zh:
+    - 1db40bca25f34884
+    - 36306072a5a6b34b
+    - 470135215630ee25
 /contributing/ai-written-code:
-  en: 4f424a991735c6f0
-  zh: 51a2ffae8eb1cab6
+  en:
+    - 467d4f31779a2bc6
+    - a3d255b74ed0433f
+    - e6108a355c599b0c
+  zh:
+    - 4f9a18de94c2d456
+    - c2a7e5b6f1bebee6
+    - cd0cd166b2cd545c
+    - fcc4e5c354aa4a8f
 /contributing/licence-and-sign-off:
-  en: f0a2c7cfe6a13623
-  zh: fc568ec29a175097
+  en:
+    - 82951afb3fa31fd7
+    - 93183637858a4c9a
+  zh:
+    - 83399d18f653982b
+    - af612f181594db48
 /contributing/commits-and-changelog:
-  en: aa798ab69bf729d9
-  zh: 15af7799636a0e37
+  en:
+    - 23f5db9bf287bbc0
+    - 25e7273ebda9327d
+    - 3b521a94d16c308c
+    - 42f56deb095dd3ec
+    - 46f464131cae03b9
+    - 627bb923ae7ab490
+    - abd1adba39fb4970
+    - f55dd3be901ecf75
+  zh:
+    - 10ede5f4203cc8ad
+    - 294faba3032e00eb
+    - 2958e12e2b1e5a11
+    - 6181be3eafb17edf
+    - 636107e4a4372a62
+    - 8bf60b8edaf3e309
+    - 9e25af221f14d509
+    - fd2e3290ca1dbbf9
 /contributing/plugins-and-upstream:
-  en: 1b5f8382831bfaca
-  zh: b70e39eb2556f5e5
+  en:
+    - 16eec57379537f36
+    - 464fa0a722fe73ae
+    - e30cd0c1ccef43ce
+  zh:
+    - 32e62e2447732dd0
+    - 808add029363d976
+    - 94c5c523db581255
 /contributing/run-the-checks:
-  en: a034da91709e92a9
-  zh: e8e88519cc10660d
+  en:
+    - 490e2e20f37ac2a6
+    - 55331156732d11ec
+    - 58b8d51c3fb3fdb1
+    - 654f64cd6b8ab937
+    - 84c8f14075f7bd0b
+    - acca9c275f7319e6
+    - aef505cdcc1afa01
+    - e39ca643dbb7326d
+    - ef78111949f2466f
+  zh:
+    - 2a327a8838856906
+    - 2facecabdbdb811a
+    - 4a91e3d44c2f6a23
+    - 6eef53effe851c8f
+    - 8511a8c31dbdc9ce
+    - 969c946d2455de67
+    - b069b0ed5a01b4f0
+    - b5e45cfa303af8a8
+    - bab4baaa81fb4361
+    - f52a5e967b8ff9df
 /contributing/quality-bar:
-  en: 6cb37c8fff6321d7
-  zh: 6bcb01a8a7618a24
+  en:
+    - 2de4ae104fea21fd
+    - 6512b9a5537eeee4
+    - a1169dcb688548c1
+    - c14505e8a8d3313b
+    - dc7b7bdc34148f1c
+    - e6b8c0b43e91fde6
+  zh:
+    - 45dcfe46e203298c
+    - 63ca13292e72b1e2
+    - 70a08957916073f3
+    - 93c40d47bb61f236
+    - 999ef2f48fcf71f0
+    - a4f601b06de17aaa
 /contributing/pull-requests:
-  en: 893e1b4c5fd748ee
-  zh: 9efc8ed7e0936282
+  en:
+    - 258a13bd03f151ea
+    - 60e8c5057c726e3a
+    - 6aeafb4a74600d5b
+    - 899b6f7c1968b074
+    - ac4ae1c13375acca
+    - be7285b2501b37fa
+  zh:
+    - 0a53c9242e146ffc
+    - 1481d7d9d0634ce0
+    - 3313d641b8ae2998
+    - 3662ceed6816081a
+    - 4766fa61eafc10cb
+    - ef6adbf4eb0265ed
 /contributing/trademarks:
-  en: eabe5783bdb4151e
-  zh: dced44a0aedda581
+  en:
+    - 274a313d113c109b
+    - 747435a1cab65e0d
+  zh:
+    - 5e172557067b6a1b
+    - c826e82e115709d1
 /contributing/questions:
-  en: 6d742393d2e4944b
-  zh: b70245947e4ffe23
+  en:
+    - 13825d7fae9185a4
+    - 60cc6f1a0163ec5d
+  zh:
+    - 5cd74eef1fba3441
+    - 9ec59a9ce6a52475

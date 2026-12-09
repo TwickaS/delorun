@@ -2,7 +2,8 @@
  * One-command setup for a Delorun checkout or worktree: the local hooks file, the install of every pnpm root the
  * licence gate reads (the root workspace, the documentation site, the product website and the release channel's
  * deploy tooling), the hooks, the merge drivers of the divergence ledger and the
- * translation pairing records, and the Node major check. Each step is safe to repeat. Run from the worktree's
+ * translation pairing records, and the Node check, which refuses a Node other than the release `.nvmrc` pins or a later one
+ * of its major. Each step is safe to repeat. Run from the worktree's
  * root after `git worktree add`: `node delorun/apps/tools/src/setup-worktree.ts`, or with tsx once
  * dependencies exist. It changes only git-ignored files and this clone's git configuration.
  *
@@ -26,29 +27,49 @@ export const LEDGER_DRIVER = 'node_modules/.bin/tsx delorun/apps/tools/src/ledge
 /** The merge driver git uses for the translation pairing records, `*.i18n.yaml` (`.gitattributes` names it `delorun-i18n-record`). */
 export const I18N_RECORD_DRIVER = 'node_modules/.bin/tsx delorun/apps/tools/src/i18n-record-merge.ts %O %A %B %P'
 
+/** A Node release as `.nvmrc` or `process.version` names it: a major alone, or a major, minor and patch. */
+export type NodeRelease = readonly [major: number, minor?: number, patch?: number]
+
 /**
- * The Node major the repository pins in `.nvmrc`.
- * @param root - the repository root.
- * @returns the pinned major, or undefined when `.nvmrc` is absent or not a number.
+ * Read a Node version such as `24`, `24.22.0` or `v24.22.0`.
+ * @param text - the version.
+ * @returns its numbers, or undefined when it is not one.
  */
-export function pinnedNodeMajor(root: string): number | undefined {
-  const path = join(root, '.nvmrc')
-  if (!existsSync(path)) return undefined
-  const major = Number.parseInt(readFileSync(path, 'utf8').trim().replace(/^v/, ''), 10)
-  return Number.isNaN(major) ? undefined : major
+export function parseNodeRelease(text: string): NodeRelease | undefined {
+  const match = /^v?(\d+)(?:\.(\d+)\.(\d+))?$/u.exec(text.trim())
+  if (match === null) return undefined
+  const [major, minor, patch] = [match[1], match[2], match[3]].map(part => part === undefined ? undefined : Number(part))
+  return minor === undefined || patch === undefined ? [major!] : [major!, minor, patch]
 }
 
 /**
- * A warning when the running Node major differs from the pinned one.
- * @param version - the running version, such as `process.version`.
- * @param pinned - the pinned major.
- * @returns the warning, or undefined when they match or nothing is pinned.
+ * The Node release the repository pins in `.nvmrc`.
+ * @param root - the repository root.
+ * @returns the pinned release, or undefined when `.nvmrc` is absent or names no version.
  */
-export function nodeWarning(version: string, pinned: number | undefined): string | undefined {
-  if (pinned === undefined) return undefined
-  const running = Number.parseInt(version.replace(/^v/, ''), 10)
-  if (running === pinned) return undefined
-  return `setup-worktree: Node ${version} is running and the repository pins Node ${String(pinned)} (.nvmrc); run \`nvm use\` before checks, or results differ from the reference host`
+export function pinnedNode(root: string): NodeRelease | undefined {
+  const path = join(root, '.nvmrc')
+  return existsSync(path) ? parseNodeRelease(readFileSync(path, 'utf8')) : undefined
+}
+
+/**
+ * Why the running Node cannot set up or check this repository: another major than the pinned one, or an earlier release
+ * of that major than the pinned release. Earlier releases of the same major differ in ways the checks rely on: before
+ * 24.22, `zstdDecompressSync` reads only the first frame of a session log written as concatenated frames (#506).
+ * @param version - the running version, such as `process.version`.
+ * @param pinned - the pinned release.
+ * @returns the reason, or undefined when the running Node is the pinned release or a later one of its major, or nothing is pinned.
+ */
+export function nodeProblem(version: string, pinned: NodeRelease | undefined): string | undefined {
+  const running = parseNodeRelease(version)
+  if (pinned === undefined || running === undefined) return undefined
+  const named = pinned.join('.')
+  const fix = `install it and put it first on the PATH (\`nvm install\` reads .nvmrc), then run again`
+  if (running[0] !== pinned[0]) return `Node ${version} is running and the repository pins Node ${named} (.nvmrc); ${fix}`
+  if (pinned.length === 1 || running.length === 1) return undefined
+  const earlier = running[1]! < pinned[1]! || (running[1] === pinned[1] && running[2]! < pinned[2]!)
+  if (!earlier) return undefined
+  return `Node ${version} is running and the repository pins Node ${named} or a later ${String(pinned[0])}.x (.nvmrc): an earlier release differs in ways the checks rely on, such as zstdDecompressSync reading only the first frame of a session log (#506); ${fix}`
 }
 
 /**
@@ -113,8 +134,8 @@ export function setupSteps(root: string): (readonly [string, string[]])[] {
  * @param root - the worktree's root.
  */
 export function setupWorktree(root: string): void {
-  const warning = nodeWarning(process.version, pinnedNodeMajor(root))
-  if (warning !== undefined) console.warn(warning)
+  const problem = nodeProblem(process.version, pinnedNode(root))
+  if (problem !== undefined) throw new Error(`setup-worktree: ${problem}`)
   writeHooksFile(root)
   for (const [command, args] of setupSteps(root)) step(root, command, args)
   console.log('setup-worktree: done: hooks file, the install of every pnpm root, hooks, and the ledger and translation-record merge drivers are in place; `pnpm check` runs the checks a change reaches')

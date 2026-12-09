@@ -15,7 +15,7 @@ You may build a closure, run shake and the rehearsal, and run any cut command wi
 
 1. Work in a clean worktree at the commit you mean to build: `--commit` must be `HEAD` and tracked files clean for every cut.
 2. Check the changelog: `node_modules/.bin/tsx delorun/apps/release/src/changelog/check.ts --base <rev>`, and `node_modules/.bin/tsx delorun/apps/release/src/changelog/assemble.ts --version <version> --dry-run`, which prints the notes and writes nothing.
-3. Use the toolchain the recipe pins. The runner checks use the Node major in `.nvmrc`, but the build toolchain pins an exact Node patch release and an exact pnpm in `delorun/apps/release/toolchain.json`, and the build refuses any other. Fetch what it asks for; do not edit the pin to match your machine.
+3. Use the toolchain the recipe pins. `.nvmrc` names the same Node release and the runner checks accept it or a later one of its major, but the build toolchain pins that exact Node patch release and an exact pnpm in `delorun/apps/release/toolchain.json`, and the build refuses any other. Fetch what it asks for; do not edit the pin to match your machine.
 4. The native step needs a Docker engine. Run builds [through the queue](../share-the-machine/SKILL.md) with `--disk`, one at a time: a release-grade build holds a machine-wide lock and a second build refuses and names the holder.
 
 ## Build a closure
