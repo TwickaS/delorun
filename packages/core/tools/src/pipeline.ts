@@ -459,7 +459,7 @@ export class ToolExecutionPipeline {
     // stand-in service without the policy read keeps the person's wording.
     const automatic = typeof approval.effectivePolicy === 'function'
       && approval.effectivePolicy(exec.agent.session) === 'never' && ask.lasting !== true
-    const outcome = await approval.request({
+    const request = {
       agent: exec.agent,
       toolName: exec.name,
       callId: exec.callId,
@@ -468,14 +468,23 @@ export class ToolExecutionPipeline {
       ...ask.grants !== undefined ? { grants: ask.grants } : {},
       ...ask.lasting === true ? { lasting: true } : {},
       signal: exec.signal,
-    })
+    }
+    const outcome = await approval.request(request)
     switch (outcome) {
       case 'allowed-once': return { decision: { kind: 'allow' }, approvalCancelled: false }
-      case 'rejected': return {
-        decision: approvalDenial(automatic
-          ? `tool "${exec.name}" requires approval, and approval prompts are disabled in this session, so it was rejected automatically without asking anyone`
-          : `the user rejected tool "${exec.name}"`, APPROVAL_REJECTED),
-        approvalCancelled: false,
+      case 'rejected': {
+        // The text names who refused only when that is known (#469): the policy or a rule answerer without asking anyone,
+        // or the person for a lasting ask, which only a person may answer. Otherwise any answerer may have refused it,
+        // a person or a program, so it says neither.
+        const refuser = typeof approval.refusedBy === 'function' ? approval.refusedBy(request) : undefined
+        return {
+          decision: approvalDenial(automatic || refuser === 'policy'
+            ? `tool "${exec.name}" requires approval, and approval prompts are disabled in this session, so it was rejected automatically without asking anyone`
+            : refuser === 'rule'
+              ? `tool "${exec.name}" requires approval, and an automatic answerer refused it by a fixed rule, without asking anyone`
+              : ask.lasting === true ? `the user rejected tool "${exec.name}"` : `approval for tool "${exec.name}" was refused`, APPROVAL_REJECTED),
+          approvalCancelled: false,
+        }
       }
       case 'cancelled': return {
         decision: approvalDenial(`approval for tool "${exec.name}" was cancelled`, APPROVAL_CANCELLED),

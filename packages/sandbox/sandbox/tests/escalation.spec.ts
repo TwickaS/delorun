@@ -213,11 +213,35 @@ describe('approveEscalation', () => {
 
   it('maps each non-grant outcome to its distinct verbatim text (subject in the rejection)', async () => {
     await expect(approveEscalation(req({ subject: 'operation' }), ingredients({ approver: approver('rejected') })))
-      .rejects.toThrow('the user rejected escalating this operation to "workspace-write"; it stays denied, so stop and explain instead of working around it')
+      .rejects.toThrow('escalating this operation to "workspace-write" was refused; it stays denied, so stop and explain instead of working around it')
     await expect(approveEscalation(req(), ingredients({ approver: approver('cancelled') })))
       .rejects.toThrow('approval for escalating to "workspace-write" was cancelled')
     await expect(approveEscalation(req(), ingredients({ approver: approver('unavailable') })))
       .rejects.toThrow('no approval channel is available')
+  })
+
+  // #469: a rejection the session's policy or an answerer's rule made, without asking anyone, never names the user.
+  it('rule-refusal-escalation: says who refused when no person did, and never claims the user', async () => {
+    const refusing = (refuser: 'policy' | 'rule'): EscalationApprover => {
+      const sent = new Set<object>()
+      return {
+        request: async (request) => { sent.add(request); return 'rejected' },
+        refusedBy: request => sent.has(request) ? refuser : undefined,
+      }
+    }
+    const policy = approveEscalation(req(), ingredients({ approver: refusing('policy') }))
+    await expect(policy).rejects.toThrow('escalating this command to "workspace-write" requires approval, and approval prompts are disabled in this session, so it was rejected automatically without asking anyone; it stays denied, so do not request escalation again')
+    await expect(policy).rejects.toEqual(escalationError('SANDBOX_ESCALATION_REJECTED'))
+    const rule = approveEscalation(req({ subject: 'operation' }), ingredients({ approver: refusing('rule') }))
+    await expect(rule).rejects.toThrow('escalating this operation to "workspace-write" requires approval, and an automatic answerer refused it by a fixed rule, without asking anyone')
+    // Denial: with no refuser known, the text names neither the user nor a rule.
+    const neutral = await approveEscalation(req(), ingredients({ approver: approver('rejected') })).catch((caught: unknown) => caught)
+    expect(String(neutral)).toContain('escalating this command to "workspace-write" was refused')
+    expect(String(neutral)).not.toMatch(/user|rule|without asking/u)
+    for (const refuser of ['policy', 'rule'] as const) {
+      const error = await approveEscalation(req(), ingredients({ approver: refusing(refuser) })).catch((caught: unknown) => caught)
+      expect(String(error), refuser).not.toMatch(/the user/u)
+    }
   })
 
   it('codes each non-grant outcome', async () => {

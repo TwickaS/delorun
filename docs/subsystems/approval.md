@@ -30,7 +30,7 @@ type ApprovalOutcome = 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable'
 
 ## Per-session policy
 
-`ApprovalPolicy` determines what happens before interactive answerers run. `ask` delegates to the composed answerer chain, whose no-answer default is `unavailable`; `never` deterministically returns `rejected` without dispatching any answerer, except for a request marked `lasting`, which it dispatches as `ask` does. The effective value is the last `approval/policy` event in the session log, falling back to the service config. Consumers read it with `ctx.approval.effectivePolicy(session)`; `setApprovalPolicy(session, policy)` is the single write path, so replay reconstructs the override. The tool pipeline reads it in the same synchronous step as its `request()`, so a `rejected` that `never` gave unasked reaches the model as a rejection made without asking anyone, and only a rejection an answerer gave says the user rejected the tool.
+`ApprovalPolicy` determines what happens before interactive answerers run. `ask` delegates to the composed answerer chain, whose no-answer default is `unavailable`; `never` deterministically returns `rejected` without dispatching any answerer, except for a request marked `lasting`, which it dispatches as `ask` does. The effective value is the last `approval/policy` event in the session log, falling back to the service config. Consumers read it with `ctx.approval.effectivePolicy(session)`; `setApprovalPolicy(session, policy)` is the single write path, so replay reconstructs the override. The tool pipeline reads it in the same synchronous step as its `request()`, so a `rejected` that `never` gave unasked reaches the model as a rejection made without asking anyone. An answerer that decides by a fixed rule, without asking anyone, answers with `ctx.approval.refuseUnasked(request)`, which can only give `rejected`; the asker then reads `ctx.approval.refusedBy(request)` with the same request object, `'policy'` or `'rule'`, and the tool pipeline and the sandbox escalation say who refused. The ACP bridge answers that way when its client marks a refusal with the `_meta` key `deepseek-harness/unattended`, as `dsh-subagent-acp` does for its fixed `permission` setting; the mark changes only a refusal's wording. A rejected `lasting` ask, which only a person answers, says the user rejected the tool; any other rejection may be a person's or a program's, so it says only that approval was refused.
 
 ```ts type-equiv
 /**
@@ -132,6 +132,25 @@ setPolicy(agent: Agent, policy: ApprovalPolicy): void
  *   append commit point.
  */
 async request(req: ApprovalRequest): Promise<ApprovalOutcome>
+
+/**
+ * Refuse a request by a fixed rule, without asking anyone. An answerer that decides for a program or by a setting,
+ * not by putting the question to a person, returns this in place of `'rejected'`, so the asker can say that nobody
+ * was asked ({@link refusedBy}). It can only refuse: there is no matching allow.
+ * @param req - the request the answerer was given.
+ * @returns `'rejected'`.
+ */
+refuseUnasked(req: ApprovalRequestEvent): 'rejected'
+
+/**
+ * Who refused a settled `'rejected'` request when no person did. The asker reads it with the same request object it
+ * passed to {@link request}, after that call settled, to word the refusal: a request a person may have refused, or
+ * one whose outcome was not `'rejected'`, reads `undefined`. An answerer that runs after another refused by rule,
+ * and passes that refusal on, keeps it.
+ * @param req - the request passed to {@link request}.
+ * @returns `'policy'` or `'rule'`, or undefined.
+ */
+refusedBy(req: ApprovalRequest): ApprovalRefuser | undefined
 
 /**
  * The session's effective policy: its projected override, else the

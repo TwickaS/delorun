@@ -1,85 +1,272 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/subagent/subagent-acp/README.md
 /:
-  en: 86941ae0e2ae97a3
-  zh: ca2acb7bff6d53ab
+  en:
+    - 86941ae0e2ae97a3
+  zh:
+    - ca2acb7bff6d53ab
 /deepseek-ai-dsh-subagent-acp:
-  en: 552b89c7ea49f58f
-  zh: 30ae54c119cb58b9
+  en:
+    - 64bf025f7cd4163b
+    - 95a58792bf674963
+  zh:
+    - 7edc1fcb77eac62f
+    - 95a58792bf674963
 /deepseek-ai-dsh-subagent-acp/summary:
-  en: 39559d1c5892fed9
-  zh: efd0fc17460a0b14
+  en:
+    - 30ac03ff33731529
+    - 6f21e72f09527c04
+  zh:
+    - a166cd4942b3a912
+    - fb2ec84b8624e879
 /deepseek-ai-dsh-subagent-acp/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-subagent-acp/use-this-package:
-  en: 78623be74507229d
-  zh: b0ed9c9d0c6eb040
+  en:
+    - 05d418e54d8390a1
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 79f735649328003f
 /deepseek-ai-dsh-subagent-acp/use-this-package/when-to-choose-it:
-  en: d18adbe82d4a362d
-  zh: 3b9c0cca1f67a587
+  en:
+    - 6c06ed1f9c0f1354
+    - 8b3c648957dc0c34
+  zh:
+    - 4a5b1d8ef14d8041
+    - fbc8d8d1d2cdd0d1
 /deepseek-ai-dsh-subagent-acp/use-this-package/configuration:
-  en: 8d725f040ad14301
-  zh: 379664b42a38b3e5
+  en:
+    - 31c6208deaadaae2
+    - 33a436a51578e5b2
+    - 37d482fb7c60f6e4
+    - 445d5d6bcb8a022d
+    - 5933946ccb75531a
+    - 65d1ebefd76ef03a
+    - 888cdf8941376f7d
+    - b3cd77234c0b7c7e
+    - c3f40235a41aabad
+    - c98cd8fb9fc683d4
+    - f7c02dfc289106eb
+  zh:
+    - 1c5609e750338758
+    - 207888c0a1ec18cd
+    - 249b3574ff5aabba
+    - 379dab39975a2008
+    - 460c723a602d5de9
+    - 565d07b0f7d283a9
+    - 96e908b45307111f
+    - a99f34354fdf1102
+    - c53712a776b97389
+    - c731795e38e0140d
+    - da8f706e3830ce3f
 /deepseek-ai-dsh-subagent-acp/use-this-package/what-you-get:
-  en: 0a809bd7b8cebddc
-  zh: e2c1edf8f485e8f8
+  en:
+    - 0ffb89f3bad4a969
+    - 594fa88c0bddbef5
+  zh:
+    - 82905fb9e17198d7
+    - e4c5f00d7a7db523
 /deepseek-ai-dsh-subagent-acp/use-this-package/failure-and-recovery:
-  en: 312094fb2d293247
-  zh: c9b48a6127532308
+  en:
+    - 28d5aedcd944f725
+    - f73fd103c1e15f82
+  zh:
+    - 083e135c90de390b
+    - 4eaafec43f0637e7
 /deepseek-ai-dsh-subagent-acp/use-this-package/safe-diagnostics:
-  en: 11a38ce5f9a97e1f
-  zh: 617ad40f3e37f742
+  en:
+    - 1f9bb87dae17dbf1
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - feaa60861cf96434
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - b979191affc66bea
+    - d2fa6491efe8f5da
 /deepseek-ai-dsh-subagent-acp/understand-the-implementation:
-  en: 663322a5de5a2112
-  zh: 37d0602bb7e58c0e
+  en:
+    - 0e27d62c5dc27fdb
+    - 977a88783c9c1e04
+    - ee4615a04fa6503d
+  zh:
+    - 284783722ddfd541
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-subagent-acp/understand-the-implementation/design-concept:
-  en: c98e6bcd784bbf8a
-  zh: b96218f6e639755c
+  en:
+    - 16b940a38c58b8f4
+    - 4c8a7ed4b3c89ad2
+    - 8ca8918ba24ef091
+    - 8ece0ec3dc3b3231
+  zh:
+    - 0e531b2269509add
+    - 26360afde03f293b
+    - 2d654bb3518ee76f
+    - f77fb2fc2378c540
 /deepseek-ai-dsh-subagent-acp/understand-the-implementation/start-and-ownership-flow:
-  en: 4a857c21457f917d
-  zh: ef980a48deb2fca0
+  en:
+    - 21178095c60019d9
+    - df8a33e2f25d8ecf
+  zh:
+    - 36d7bedf250e3614
+    - cfee3dd5374f48c3
 /deepseek-ai-dsh-subagent-acp/understand-the-implementation/stop-reason-mapping:
-  en: 88bb2b62c6e2f114
-  zh: f6b720ca8ce90343
+  en:
+    - 8000e6d4e564214e
+    - 999770a7a178e3a7
+  zh:
+    - 056b215cb020c3c1
+    - 1765f86efb52f725
 /deepseek-ai-dsh-subagent-acp/understand-the-implementation/process-boundary:
-  en: 7217618a1d396333
-  zh: c8f47e31c815bec8
+  en:
+    - 0d57efa41fd7c1ae
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a0c21d95384b7ed5
+    - d0ff63b3280e2767
+  zh:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d4e4b34f5b47e715
+    - e60e187666a6e1aa
 /deepseek-ai-dsh-subagent-acp/further-exploration:
-  en: 03bfe655b4b27ef7
-  zh: dc9bdb7a6a56c42c
+  en:
+    - 01a64a88d19ced11
+    - 070901d14d98df95
+    - 35d543c25bb1f244
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 83bda2eb31fc0c4b
+    - 8dcff3dfcd5232fb
+    - 9f8ea4bac329ab63
+    - b4659f31accbe48b
+  zh:
+    - 070901d14d98df95
+    - 0bd17404a9a6256f
+    - 73be087e93080f9e
+    - b574ebc98f18a5d6
+    - cc9a3a7fb59262ef
+    - d3486131dfc52401
+    - edbe79cc2a2f639a
+    - efe0236344b11ac8
+    - fd15dbc5f5945f02
 /deepseek-ai-dsh-subagent-acp/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-subagent-acp/model-experience/child-agent-request:
-  en: 05e6180f1498fdf9
-  zh: 2b05d2b97bfa67da
+  en:
+    - 05e6180f1498fdf9
+  zh:
+    - 2b05d2b97bfa67da
 /deepseek-ai-dsh-subagent-acp/model-experience/child-agent-request/what-the-model-sees:
-  en: 5d8a1acb2e0510ce
-  zh: 34b446c2770f35ff
+  en:
+    - 1312b98744781f91
+    - c9941b75fd3202a1
+  zh:
+    - 90c6e2b7e5611f59
+    - dce981b4ef456b44
 /deepseek-ai-dsh-subagent-acp/model-experience/child-agent-request/token-effect:
-  en: c0b78d334d5d0a9c
-  zh: d54bf504933e132d
+  en:
+    - 4e71aa7b033b7e13
+    - 655840bedef2c5bb
+  zh:
+    - b7554faa768651cb
+    - c2ccbf3c90837707
 /deepseek-ai-dsh-subagent-acp/model-experience/child-agent-request/kv-cache-effect:
-  en: e9423135f647a086
-  zh: 6b50cc215a8b4403
+  en:
+    - 6c8054a3b36982d4
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 642a8db71af75cf4
 /deepseek-ai-dsh-subagent-acp/model-experience/parent-tool-result-indirectly:
-  en: 75d061c2151624a7
-  zh: 71e58e020b60ff90
+  en:
+    - 75d061c2151624a7
+  zh:
+    - 71e58e020b60ff90
 /deepseek-ai-dsh-subagent-acp/model-experience/parent-tool-result-indirectly/what-the-model-sees:
-  en: bacf407400c5a362
-  zh: 7c9e3daea29508e9
+  en:
+    - 1312b98744781f91
+    - 4f78abcb3837b91c
+  zh:
+    - 8bd03d0a604b8d4f
+    - dce981b4ef456b44
 /deepseek-ai-dsh-subagent-acp/model-experience/parent-tool-result-indirectly/token-effect:
-  en: 4fae54e2ff0c4874
-  zh: 1574bfe874f66a1f
+  en:
+    - 4e71aa7b033b7e13
+    - e7c08649dddea48f
+  zh:
+    - b7554faa768651cb
+    - cf6c9b7bbea66e5e
 /deepseek-ai-dsh-subagent-acp/model-experience/parent-tool-result-indirectly/kv-cache-effect:
-  en: f5d5f97a153f7c70
-  zh: 3d6bc05b9eadfbc2
+  en:
+    - 9a80764cd1cd2746
+    - d3d420496198e5e6
+  zh:
+    - 0ccdc86b16fabb1f
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-subagent-acp/known-limitations-and-deferred-work:
-  en: eb44a9bebc00b3f7
-  zh: 6e65866e85086207
+  en:
+    - 255a42f7124eba76
+    - 4e775cb3ae9b159b
+    - 67ce200d49f5caaa
+    - 709b2fa5ece0a3a6
+    - 8364a1003b7a0510
+    - d762268d80e5a7af
+    - e57a5133972c9b68
+    - ec99f347da7b393a
+    - eccefd5a286eea51
+  zh:
+    - 0648ce26ac325cc0
+    - 2b53d66e739e5f43
+    - 651f714908a44231
+    - 67ce200d49f5caaa
+    - 6b89fdce891db7ea
+    - 8364a1003b7a0510
+    - bf871b566f084c5b
+    - e8deefa11e244560
+    - f927fec9c05a76d1
 /deepseek-ai-dsh-subagent-acp/known-limitations-and-deferred-work/dev-note:
-  en: d8323b3200db6ac9
-  zh: f8a5273b887b9552
+  en:
+    - 0e8824eed2a0c220
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 6dc696b1b6314046
+    - 88ac44c1aa8fc3c2
+    - 8fcbb57b012a9ec3
+    - b939d0397041961d
+  zh:
+    - 0284e2d9457d0d1d
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 5d3701a5f6cd46f9
+    - 88ac44c1aa8fc3c2
+    - dd5c40a17e83e1e2
+    - ee80d6e72eae0d2b

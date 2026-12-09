@@ -4,6 +4,7 @@ import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import ApprovalService, { type ApprovalRequest } from '@deepseek-ai/dsh-user-approval'
+import { UNATTENDED_META } from '../src/index.ts'
 import { makeBridgeHarness, type BridgeHarness } from './harness.ts'
 
 describe('ACP machine permission policy', () => {
@@ -63,6 +64,27 @@ describe('ACP machine permission policy', () => {
       const { lasting: _lasting, ...plain } = request
       await expect(harness.ctx.approval.request(plain)).resolves.toBe('allowed-once')
     }
+  })
+
+  // #469: dsh-subagent-acp answers by its fixed `permission` setting and marks each refusal; the model is then told
+  // nobody was asked. The mark can only refuse.
+  it('rule-refusal-acp: a refusal the client marks as unattended is a rule refusal, never the person\'s', async () => {
+    harness = await makeBridgeHarness()
+    const request = await ownedRequest()
+    const approval = harness.ctx.approval
+    // Denial: the mark only rewords a refusal, so no marked non-allow answer becomes an allow.
+    for (const outcome of [{ outcome: 'cancelled' }, { outcome: 'selected', optionId: 'reject-once' }, { outcome: 'selected', optionId: 'unknown-grant' }] as const) {
+      harness.onPermission = () => ({ outcome, _meta: { [UNATTENDED_META]: true } })
+      await expect(approval.request(request)).resolves.toBe('rejected')
+      expect(approval.refusedBy(request)).toBe('rule')
+    }
+    // An allow stays an allow; an unmarked rejection may be a person's.
+    harness.onPermission = () => ({ outcome: { outcome: 'selected', optionId: 'allow-once' }, _meta: { [UNATTENDED_META]: true } })
+    await expect(approval.request(request)).resolves.toBe('allowed-once')
+    expect(approval.refusedBy(request)).toBeUndefined()
+    harness.onPermission = () => ({ outcome: { outcome: 'selected', optionId: 'reject-once' } })
+    await expect(approval.request(request)).resolves.toBe('rejected')
+    expect(approval.refusedBy(request)).toBeUndefined()
   })
 
   it('maps cancellation and unknown choices without granting access', async () => {

@@ -23,6 +23,9 @@ import { AssistantOutputFold, settleRunResult, subprocessRunHandle } from '@deep
 import type { SubagentResult, SubagentRun, SubagentStartRequest, SubagentStopReason } from '@deepseek-ai/dsh-subagent'
 import type { SubprocessHandle, SubprocessOutcome, SubprocessSpawnSpec } from '@deepseek-ai/dsh-subprocess'
 
+/** The `_meta` key that marks a permission answer given by a fixed setting; the same key as dsh-acp's `UNATTENDED_META`. */
+export const UNATTENDED_META = 'deepseek-harness/unattended'
+
 /** Fixed response to child permission requests: reject by default, or select the first allow option. */
 export type PermissionPolicy = 'allow' | 'reject'
 
@@ -447,7 +450,9 @@ export async function startAcpRun(request: SubagentStartRequest, spec: AcpRunSpe
         request: permissionRequestKind(params.toolCall.kind),
         decision: 'denied',
       }
-      return Promise.resolve({ outcome: { outcome: 'cancelled' } })
+      // The refusal is this fixed setting's, not a person's: a Delorun child (dsh-acp's UNATTENDED_META) tells its
+      // model that nobody was asked (#469).
+      return Promise.resolve({ outcome: { outcome: 'cancelled' }, _meta: { [UNATTENDED_META]: true } })
     })
 
   const connection = clientApp.connect(ndJsonStream(

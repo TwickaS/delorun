@@ -615,6 +615,7 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   SessionSurfaceSnapshot: 'session-query.md',
   ApprovalOutcome: 'approval.md',
   ApprovalPolicy: 'approval.md',
+  ApprovalRefuser: 'approval.md',
   ApprovalRequest: 'approval.md',
   ApprovalRequestEvent: 'approval.md',
   ApprovalService: 'approval.md',

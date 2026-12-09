@@ -1314,8 +1314,8 @@
     {
       "path": "packages/sandbox/sandbox/src/escalation.ts",
       "class": "security",
-      "reason": "Container denial marker: adds `environmentDenialMarker()` and `denialMarkers(facts, escalationModes, subject)`, which return upstream's marker and escalation hint for a policy denial and only the environment's marker, with no hint, for an environment denial. Lead verdict: kept; stricter (fewer escalation invitations; the approval prompt is unchanged), permitted. The escalation request to `danger-full-access` also carries `grants: 'full-access'`, the marker the Host's remote answer guard reads to refuse that grant when a remote device answers it; without a guard the marker changes nothing. The escalation approval request of a shell command or operation names the mode it asks for in `escalatesTo` (never a `plugin_manager` request, whose cards keep upstream's buttons); the mode the escalation grants is still decided here, not by the card. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event.",
-      "sha256": "ca2d1441dbeb8eb53630e2e29e913215a29aff6144b24973d18f721a00d71a51"
+      "reason": "Container denial marker: adds `environmentDenialMarker()` and `denialMarkers(facts, escalationModes, subject)`, which return upstream's marker and escalation hint for a policy denial and only the environment's marker, with no hint, for an environment denial. Lead verdict: kept; stricter (fewer escalation invitations; the approval prompt is unchanged), permitted. The escalation request to `danger-full-access` also carries `grants: 'full-access'`, the marker the Host's remote answer guard reads to refuse that grant when a remote device answers it; without a guard the marker changes nothing. The escalation approval request of a shell command or operation names the mode it asks for in `escalatesTo` (never a `plugin_manager` request, whose cards keep upstream's buttons); the mode the escalation grants is still decided here, not by the card. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event. An escalation's rejection says who refused only when the approver's `refusedBy` knows it (the `never` policy or a rule answerer); otherwise it says neutrally that the escalation was refused, never that the user rejected it (#469).",
+      "sha256": "2e20cba9fc77594e623248e0566cb5aa41b0acb00b38571bad603ee601b2ad3c"
     },
     {
       "path": "packages/sandbox/sandbox/src/index.ts",
@@ -1956,14 +1956,14 @@
     {
       "path": "packages/core/tools/src/pipeline.ts",
       "class": "security",
-      "reason": "Passes an `ask` decision's `grants` marker onto the approval request it raises; without a marker, behaviour is upstream's. Lead verdict (2026-11-11): kept; copies `grants` onto the approval request without changing any outcome, with tests for set and unset.",
-      "sha256": "6208d1e590f69699a875e7cff2e8caa742dbe5c2176caa072299492d102ddf0f"
+      "reason": "Passes an `ask` decision's `grants` marker onto the approval request it raises; without a marker, behaviour is upstream's. Lead verdict (2026-11-11): kept; copies `grants` onto the approval request without changing any outcome, with tests for set and unset. A rejection says who refused only when that is known: the `never` policy or a rule answerer (`refusedBy`) without asking anyone, or the person for a `lasting` ask; any other rejection says neutrally that approval was refused, never that the user rejected it (#469).",
+      "sha256": "6300ddc4c750b379dbdd0a9ca9a158c86838fc7b4069ac04aba8320ad950a398"
     },
     {
       "path": "packages/interaction/user-approval/src/index.ts",
       "class": "security",
-      "reason": "Exports the `ApprovalGrant` marker type, so Delorun plugins can mark prompts that only the home's own computer may grant. Lead verdict (2026-11-11): kept; the approval audit events list their fields explicitly, so the `grants` marker is never stored, and no outcome changes. Exports the `ApprovalEscalation` type of `escalatesTo`. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event. Adds `ApprovalRequest.lasting`: a change only the person may make. The `never` policy does not answer such an ask; it is dispatched to the answerers as under `ask` and fails closed as `unavailable` with none. Unmarked asks under `never` are still rejected before any answerer runs (0.5 problem 3; PLAN.md 3.6). The model-facing `never` sentence names that exception.",
-      "sha256": "300abcc32c0f32d03ad8258aff7cadecd5e823f9d2f8ce0c0c2b0feaa56bfe16"
+      "reason": "Exports the `ApprovalGrant` marker type, so Delorun plugins can mark prompts that only the home's own computer may grant. Lead verdict (2026-11-11): kept; the approval audit events list their fields explicitly, so the `grants` marker is never stored, and no outcome changes. Exports the `ApprovalEscalation` type of `escalatesTo`. Lead verdict (2026-11-13): approved after an independent Opus review of the card answer path and the lead review; the choice answers the card through the same one-shot `answer()` as Allow once, only after the chat's permission projection shows the requested preset and while the card still accepts answers, and never lowers a chat raised meanwhile, and `escalatesTo` never reaches a logged event. Adds `ApprovalRequest.lasting`: a change only the person may make. The `never` policy does not answer such an ask; it is dispatched to the answerers as under `ask` and fails closed as `unavailable` with none. Unmarked asks under `never` are still rejected before any answerer runs (0.5 problem 3; PLAN.md 3.6). The model-facing `never` sentence names that exception. Adds `refuseUnasked(request)`, which an answerer that decides by a fixed rule returns in place of `rejected` (it can only give `rejected`), and `refusedBy(request)`, which tells the asker that a settled `rejected` came from the `never` policy or such a rule; the audit events and outcomes are unchanged (#469).",
+      "sha256": "d20b85c2eeb2ac023b0e700d7c5fdb19412eabc25afb35a9e37761ea87aa2210"
     },
     {
       "path": "packages/fs/fs-local/src/fsio.ts",
@@ -4062,8 +4062,8 @@
     {
       "path": "packages/acp/acp/src/index.ts",
       "class": "security",
-      "reason": "The ACP bridge never answers a `lasting` approval request: it passes it on with `next()`, so an ACP client that answers by a fixed setting (dsh-subagent-acp's `permission: allow`) cannot grant a change only the person may make, and with no person to ask it fails closed as `unavailable` (#413; PLAN.md 3.6). Awaiting the lead's review.",
-      "sha256": "416351515d08d4cdfa2d882a72f976a6cf5c6e0b7a36b2edf10663f2b663105e"
+      "reason": "The ACP bridge never answers a `lasting` approval request: it passes it on with `next()`, so an ACP client that answers by a fixed setting (dsh-subagent-acp's `permission: allow`) cannot grant a change only the person may make, and with no person to ask it fails closed as `unavailable` (#413; PLAN.md 3.6). Awaiting the lead's review. A permission response whose `_meta` carries `deepseek-harness/unattended: true` (dsh-subagent-acp's fixed `permission` setting) refuses through `refuseUnasked`, so the model is told nobody was asked; the mark applies only to an answer that is not an allow, and never grants (#469).",
+      "sha256": "9193bd59ee153697dd54b4b54e51b4f53afdc8811b9f6aa5369a6fc0aabedbc0"
     },
     {
       "path": "packages/sdk/server/src/server.ts",
@@ -4148,6 +4148,12 @@
       "class": "generic-fix",
       "feature": "plugin-import-errors",
       "reason": "An entry keeps what the last import of its module threw (`importError`), cleared when an import succeeds, instead of only logging it (#213). A reader can then name the error without importing the module again, which could run a plugin's top-level code a second time. Offer upstream."
+    },
+    {
+      "path": "packages/subagent/subagent-acp/src/run.ts",
+      "class": "security",
+      "reason": "Each refusal by the fixed `permission` setting carries `_meta: { \"deepseek-harness/unattended\": true }` beside the unchanged `cancelled` outcome, so a Delorun child (the ACP bridge) tells its model that nobody was asked rather than that the user rejected the call. An allow carries no mark, and the mark grants nothing (#469).",
+      "sha256": "bdc65d8c66e775a37f8cf54d2cb56d223b0e8ddb2af46ff547b253ca8b124529"
     }
   ],
   "retired": []
