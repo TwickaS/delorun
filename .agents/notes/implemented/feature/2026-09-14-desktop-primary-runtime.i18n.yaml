@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-09-14-desktop-primary-runtime.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-14-desktop-primary-runtime.md
 /agent-note-desktop-primary-runtime:
-  en: aac537d0aef9e6c3
-  zh: 30166e8f8627087f
+  en:
+    - 14c795c35640e073
+    - c5e98e3240f16d7c
+    - e85a7faa77605b38
+  zh:
+    - 0199b4d991c18784
+    - 1149cbc1a1f4d02c
+    - c5e98e3240f16d7c
 /agent-note-desktop-primary-runtime/problem:
-  en: 36bf235f0821ef6a
-  zh: a86bf07af03d54a3
+  en:
+    - 092120a933c530bc
+    - 70a969dce3283824
+  zh:
+    - 2bed8d7eb8e77446
+    - 70a969dce3283824
 /agent-note-desktop-primary-runtime/decision:
-  en: 594ed7501283de88
-  zh: d2abc271a96a82d7
+  en:
+    - 3d1998a1c96af0f8
+    - 5c30427e04dfe5e5
+    - 756df0c8c3478a41
+    - 7876d5d542b9f44f
+    - 7f97bab5026c284e
+    - a15c7c13f167e5ac
+    - c2e7e53c2f96c4e8
+    - f2f5720e481221b4
+  zh:
+    - 3122ac8e59d681ec
+    - 31f90fd35fd45cb1
+    - 59ad2d4ce5e5dd04
+    - 9b28b2f22a7d4009
+    - a15c7c13f167e5ac
+    - bfd966bc9691fa20
+    - c8aecaa342461e36
+    - e43b88d849634203
 /agent-note-desktop-primary-runtime/alternatives-considered:
-  en: 566fd91c30cb0a0a
-  zh: 70758ae2617f6ebb
+  en:
+    - 0c2af906bb8906a6
+    - 6119e2aff3b6be5a
+    - 93789f29a0c8c06a
+    - a51e1de8ad099718
+    - cc9a58801eb95968
+    - ec91395031a0457d
+    - f41bda8b76554f82
+  zh:
+    - 581902881fc74997
+    - 6119e2aff3b6be5a
+    - a01bbb1d5e725fa9
+    - cf2b5c590c3a96f6
+    - d81cbee710e3b968
+    - e60c764107d9f73e
+    - fd5e37b169064314
 /agent-note-desktop-primary-runtime/consequences:
-  en: d0583f2397b7f778
-  zh: cf42263bc62ee947
+  en:
+    - 2fe66824ff6e7155
+    - 89452c3c3f042e75
+  zh:
+    - 42d63867316cb885
+    - 89452c3c3f042e75

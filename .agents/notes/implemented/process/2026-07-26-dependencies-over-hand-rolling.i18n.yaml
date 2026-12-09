@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-07-26-dependencies-over-hand-rolling.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-07-26-dependencies-over-hand-rolling.md
 /agent-note-prefer-maintained-dependencies-over-hand-rolling:
-  en: 5cf63576459c1942
-  zh: c3f2dbc5e4656693
+  en:
+    - 0c559f772bb4ac2c
+    - 6987b4f7638398a4
+    - c5e98e3240f16d7c
+  zh:
+    - 817176e23034d8a0
+    - c5e98e3240f16d7c
+    - d64a9b14ca3add90
 /agent-note-prefer-maintained-dependencies-over-hand-rolling/problem:
-  en: 5c13c4dd8707db61
-  zh: b788b35b54bec861
+  en:
+    - 01797f1c2dc835fd
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - ac72216dca4ca2a4
 /agent-note-prefer-maintained-dependencies-over-hand-rolling/decision:
-  en: 2b8c6ea6c61732cd
-  zh: 946b2ef6142eaca3
+  en:
+    - 46e8879a24f67955
+    - 49833d2a7a55011e
+    - 6e169ed265d788c8
+    - 71792d493b4edf01
+    - 733c4d89f930a3bf
+    - 7b3cd3ccdf5dc80e
+    - 85a5e59acf77fafd
+    - a15c7c13f167e5ac
+    - aeefaa4aef9a1077
+  zh:
+    - 04f4931e4a996f16
+    - 25d36ab62386e30e
+    - 2f57bf2e32b1d420
+    - 41cbe386a485406c
+    - 544006cf6a27713f
+    - 63bcc2ef60c2f344
+    - 6b22c477ad467c35
+    - 95a807db56cafe85
+    - e62dfcbcbcc10f02
 /agent-note-prefer-maintained-dependencies-over-hand-rolling/alternatives-considered:
-  en: c3575c5c8b4a6e51
-  zh: f20aa07eefed8a3b
+  en:
+    - 0f2ed89a3d1d67ce
+    - 6119e2aff3b6be5a
+    - 7843f36b2c34ce59
+    - 90c37dedf6cf17d7
+  zh:
+    - 243856af681e8632
+    - 76136ef5249c23eb
+    - a0e337c602f34fea
+    - b4b8075d4fc7e433
 /agent-note-prefer-maintained-dependencies-over-hand-rolling/consequences:
-  en: 71afc6ea974b847b
-  zh: 0f2d98f1e2173946
+  en:
+    - 1a11c77491b9e02a
+    - 86d54126e59ebbe7
+    - 89452c3c3f042e75
+    - 8c8211a9ea7923fa
+  zh:
+    - 05f637ea377ce517
+    - 16779d0a50332541
+    - 9bcad00a60c65303
+    - f14983621602abf4

@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-14-current-profile-plugin-management.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-14-current-profile-plugin-management.md
 /agent-note-current-profile-plugin-management-shares-cli-transactions:
-  en: 86224d16fc754163
-  zh: 1c9948a6f80f2544
+  en:
+    - 35d82b406fe08772
+    - c5e98e3240f16d7c
+    - cb51f9130a8ed912
+  zh:
+    - 585952f35851d78b
+    - c5e98e3240f16d7c
+    - da5e2d999893313d
 /agent-note-current-profile-plugin-management-shares-cli-transactions/problem:
-  en: 6bb727a659ba1503
-  zh: d2ebf5c8164a807e
+  en:
+    - 70a969dce3283824
+    - 8be57c1eedc82fa7
+  zh:
+    - 18c61bf840a6518a
+    - 91275e0beb7c6ce9
 /agent-note-current-profile-plugin-management-shares-cli-transactions/decision:
-  en: d2e13562b5aef903
-  zh: 07face30189c07fc
+  en:
+    - 1071f5b8fe896105
+    - 12d0c9bc0e265f52
+    - 35971593ed935495
+    - 378a9c1c82c248d7
+    - 55a46ac614646512
+    - 848164f07fa437a5
+    - a15c7c13f167e5ac
+  zh:
+    - 2226b73d9d5e0176
+    - 63bcc2ef60c2f344
+    - 6642e8b77329287d
+    - 75a3fa2cc67b2882
+    - 88a926b7b5ce62ec
+    - bb7808a97fa0e9bc
+    - e5481c7d66eb622b
 /agent-note-current-profile-plugin-management-shares-cli-transactions/alternatives-considered:
-  en: 30c609de89084351
-  zh: 27f2747ad9d9b752
+  en:
+    - 3ccfccad4574b350
+    - 6119e2aff3b6be5a
+    - 8aa16dacce3596d9
+    - ca7120c2b3dd252f
+  zh:
+    - 4237c596c10e1ee9
+    - 6eacedf9759e6965
+    - 85df8f6e9fa599ea
+    - df1a9a7707af51d0
 /agent-note-current-profile-plugin-management-shares-cli-transactions/consequences:
-  en: a51baa71aa3fe3f4
-  zh: 291db9e4ba5723d2
+  en:
+    - 439ec138e57f627c
+    - 89452c3c3f042e75
+  zh:
+    - 5ae387cd46f6599f
+    - 7b3ff98a263a6dc2

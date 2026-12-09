@@ -1,28 +1,81 @@
 # Bilingual-pair consistency record for 2026-09-09-deprecate-synchronous-session-event-reads.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md
 /agent-note-deprecate-synchronous-reads-of-arbitrary-session-events:
-  en: c8011fa4e61dea2f
-  zh: afb60a2e5d39f6dc
+  en:
+    - 67378a0de889467b
+    - c5e98e3240f16d7c
+    - f2ce8272a3f6ed00
+  zh:
+    - c5e98e3240f16d7c
+    - ce91c61ecaaaf18d
+    - d33911910ff64818
 /agent-note-deprecate-synchronous-reads-of-arbitrary-session-events/problem:
-  en: 95224617f6a308be
-  zh: 1d4187bb1e50efb4
+  en:
+    - 02596254a60e1ce4
+    - 28f4340e962c4a69
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 5477e70ac1c817c8
+    - 801e9e221f286175
 /agent-note-deprecate-synchronous-reads-of-arbitrary-session-events/decision:
-  en: 29d7cb4415f01a29
-  zh: a414d90693e7150e
+  en:
+    - 4f91a0ee5c214f8b
+    - 6890f3317a13fb34
+    - 73a1115fca2ca9f9
+    - a15c7c13f167e5ac
+  zh:
+    - 36d0745f49be8fac
+    - 5b2bacc2569d9f87
+    - 63bcc2ef60c2f344
+    - a7732df489bfb708
 /agent-note-deprecate-synchronous-reads-of-arbitrary-session-events/decision/state-needed-after-resume:
-  en: e393309432e87d21
-  zh: e1de0efa07abfdba
+  en:
+    - 0b568e0d38523252
+    - 5830f8d79305239b
+    - a485a1eb04c6be0d
+  zh:
+    - 49e719ebb42f52ba
+    - 8e95ff00ab7e8848
+    - c3a6c97dec077455
 /agent-note-deprecate-synchronous-reads-of-arbitrary-session-events/decision/operations-that-require-complete-history:
-  en: 38653e50be5bd235
-  zh: a2e4dead2ad61124
+  en:
+    - aa2f4eb573939902
+    - f94916a50e67a3a3
+  zh:
+    - 90f4e3821e1bddff
+    - fa9f79c907f100e8
 /agent-note-deprecate-synchronous-reads-of-arbitrary-session-events/alternatives-considered:
-  en: 82d983c9c1110797
-  zh: 2f491c4bb559b4f2
+  en:
+    - 0e368c5cae5b2928
+    - 15819eb802ee28d7
+    - 6119e2aff3b6be5a
+    - 93de3534b8cbde13
+    - df6b8c8ca27a64fa
+    - f2c3f91954ca0614
+  zh:
+    - 145946340a66851a
+    - 76136ef5249c23eb
+    - 8e9b8c367434b416
+    - c5ece428b148536e
+    - c7d73c486138510d
+    - e4991a92099259f1
 /agent-note-deprecate-synchronous-reads-of-arbitrary-session-events/consequences:
-  en: eadd46697f6ad6bf
-  zh: 38de0e9a72c027e9
+  en:
+    - 06fba136b3ed9ba2
+    - 7a90607dcc698cc0
+    - 89452c3c3f042e75
+  zh:
+    - 1d230dbadf4a2a21
+    - 7b268143f4146199
+    - 9bcad00a60c65303
 /agent-note-deprecate-synchronous-reads-of-arbitrary-session-events/related-decisions:
-  en: 037813a1627520ee
-  zh: b0f7a75ab4c26bff
+  en:
+    - 0afc01eeff8e0140
+    - 170cc2f1f757b4a7
+  zh:
+    - 21df4ece678fa73c
+    - f811acf91afd1b72

@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/instruction-home-override/guide.md
 /:
-  en: 7081d888aedd32d2
-  zh: 167263e5e4e514cc
+  en:
+    - 7081d888aedd32d2
+  zh:
+    - 167263e5e4e514cc
 /instruction-loading-resolves-one-harness-home:
-  en: b308584aa55910bd
-  zh: 910cc6b2b7f9b3ea
+  en:
+    - 3bfc5fea5e6a985b
+    - 49a8ec2fe23adab1
+  zh:
+    - 89e8bf473aa5678f
+    - 9504cd87c9b4bc41
 /instruction-loading-resolves-one-harness-home/change:
-  en: afd003587be927b4
-  zh: 15dcd2ec55a5c968
+  en:
+    - 1be7544e7af518af
+    - 2da283da8bfd9eaf
+    - 8578706f3d5c1df1
+  zh:
+    - 069bc479881190d6
+    - 4468ce59b58ab46c
+    - fc017016df6813d6
 /instruction-loading-resolves-one-harness-home/migration:
-  en: 483d23f92ad84a8c
-  zh: 3c2648ebf2156b34
+  en:
+    - a7b3aa35ccacc6d9
+    - bf8b709e16bda8c2
+    - ea438f468e2b364b
+    - f67c2b3c5868d3f8
+  zh:
+    - 11614ed7048262a3
+    - 18859f126b840db8
+    - 1fc8a4c528dafc4c
+    - 6c046f067467e781

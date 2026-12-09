@@ -1,40 +1,129 @@
 # Bilingual-pair consistency record for 2026-08-05-agent-teams.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-05-agent-teams.md
 /agent-note-durable-agent-teams-over-continuable-children:
-  en: c914d8148bfc4bf9
-  zh: a8115f87c0ac6cae
+  en:
+    - 558c87c7f093e242
+    - bab8289edb415675
+    - c5e98e3240f16d7c
+  zh:
+    - 558c87c7f093e242
+    - c5e98e3240f16d7c
+    - cebfee1f9e1ab43c
 /agent-note-durable-agent-teams-over-continuable-children/problem:
-  en: 567b68ab8eb4b5b2
-  zh: 31a40aa22821d63a
+  en:
+    - 0a718ee26bbda7cc
+    - 70a969dce3283824
+    - 9a23d1346c3e6758
+    - b78b419efa14241e
+  zh:
+    - 3461120e188517a0
+    - 60bef7e9cea926a7
+    - 70a969dce3283824
+    - a8172207275ce9f7
 /agent-note-durable-agent-teams-over-continuable-children/decision:
-  en: affeddb8788ea73b
-  zh: 73615d3ccbd71871
+  en:
+    - 49c3bb31e679b5b7
+    - a15c7c13f167e5ac
+    - a165f7474ce151c8
+    - b3705fe5ddd59293
+  zh:
+    - 4d995cf676e352bf
+    - 5df0ccebf332be7e
+    - a15c7c13f167e5ac
+    - da4df483f8f27dba
 /agent-note-durable-agent-teams-over-continuable-children/profile-delegation:
-  en: f4c8d8760c7ebcf4
-  zh: 32ccca202a7769ac
+  en:
+    - 07680f3fbc23d766
+    - 09c60cc4b3047b30
+  zh:
+    - 09c60cc4b3047b30
+    - 8f8a16357ec69dd8
 /agent-note-durable-agent-teams-over-continuable-children/team-identity:
-  en: d79f4425f2c1929f
-  zh: 6586410db4a02cd1
+  en:
+    - 8ec39eb52ae466e6
+    - c3a3bd466cc5bf2e
+  zh:
+    - 831dfcaf0d5c135a
+    - c3a3bd466cc5bf2e
 /agent-note-durable-agent-teams-over-continuable-children/provisioning-and-recovery:
-  en: 624e9d42af1af859
-  zh: 020dcbb26211ea67
+  en:
+    - 5f98b588d24a8b31
+    - 69e7f466f7609480
+  zh:
+    - 525e3999fc78b2b1
+    - 69e7f466f7609480
 /agent-note-durable-agent-teams-over-continuable-children/mailbox-and-task-transactions:
-  en: bfa07b5bc6354360
-  zh: c82119c0a5ea7f01
+  en:
+    - 10f98160deb5adaa
+    - 2b89d5e0e4855777
+    - 37110460d7a93043
+    - 73e1315f8d30e2cf
+    - 79cca48ec435cbfd
+  zh:
+    - 1981b3ff8379a6a8
+    - 6738b65b42cb912e
+    - 73e1315f8d30e2cf
+    - 824d14e40a574651
+    - e05d7fcd737a8e15
 /agent-note-durable-agent-teams-over-continuable-children/shared-checkout-boundary:
-  en: 384f75638b0f1fb6
-  zh: b7ab1191784d3d27
+  en:
+    - 1949fe4ce8a85219
+    - b6a48c80ced5260c
+    - c7a43222e9a335f0
+  zh:
+    - 1dabaac9657df863
+    - 5a8940db0e2452cd
+    - b6a48c80ced5260c
 /agent-note-durable-agent-teams-over-continuable-children/web-projection:
-  en: 1dc1386f5033e83b
-  zh: 533803da51f3716f
+  en:
+    - 13ecc8f93b46f460
+    - 31a3c4f06c29c625
+    - 637107f35f3e1662
+    - b11120b062f673f4
+  zh:
+    - 637107f35f3e1662
+    - a03a738d806dbda3
+    - dfb31eed912af30c
+    - fbb206052fd68a24
 /agent-note-durable-agent-teams-over-continuable-children/alternatives-considered:
-  en: 087ffae4744a129b
-  zh: 842dc1ded7f8d9c3
+  en:
+    - 14847a098ff8c6b3
+    - 20d3bb543de7e70f
+    - 2c3a4208cb76ad08
+    - 6119e2aff3b6be5a
+    - 86d0bc1f05ca6e88
+    - 8eeccdae0bde50b8
+    - c71dfc30bc1f86a7
+    - d00b7d87ae4924f9
+  zh:
+    - 0c64e3c642765405
+    - 6119e2aff3b6be5a
+    - 62f3fee08e75b28a
+    - 777dcfc182d52ab5
+    - 7804a71ce40018a7
+    - 9895135a50c18e1e
+    - 991d7084bd5d6bd6
+    - f9f175d171cef898
 /agent-note-durable-agent-teams-over-continuable-children/testing:
-  en: 2ff7adaaaa65fad7
-  zh: 9c7dd682abe988d1
+  en:
+    - 58c0e45301d54500
+    - 7f8f7c9be74a8d52
+    - fe4a5af1d27131ab
+  zh:
+    - 34048f6734a2353f
+    - 58c0e45301d54500
+    - 9cfd809c83dd67d4
 /agent-note-durable-agent-teams-over-continuable-children/consequences:
-  en: c071fa2ccdb911b5
-  zh: 3b8cf0d3303a4d40
+  en:
+    - 1cf64e2452177d6f
+    - 880e6c2fdadb284a
+    - 89452c3c3f042e75
+    - c24896252d44593f
+  zh:
+    - 150cb8112e049995
+    - 61f9ef0fd037ec5c
+    - 89452c3c3f042e75
+    - a416e302d2dfd88b

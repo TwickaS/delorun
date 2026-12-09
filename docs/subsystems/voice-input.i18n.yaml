@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for voice-input.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/voice-input.md
 /voice-input:
-  en: b21f58d0dcb90287
-  zh: be60807d02623a87
+  en:
+    - 71feb289f1f52e37
+    - b823436e1482b4ba
+    - fcbf99ddd016f82b
+  zh:
+    - 63be181de4e872f3
+    - e0188e7e83121ea5
+    - e5a867a00c1931f3
 /voice-input/provider-selection:
-  en: 3a5ec4718b839349
-  zh: a8448bd6064d4c81
+  en:
+    - 1ba73e0fc5e64f56
+    - 64eb7bc72e4ceaa5
+    - da63b7025380ca96
+  zh:
+    - 3366532944b25983
+    - be3782e5e122ee3f
+    - fd91223d8229d57c
 /voice-input/browser-and-host-ownership:
-  en: 404d67d8276522db
-  zh: f653397888d2e616
+  en:
+    - 523d5d5829ea3904
+    - 8830dd8ed3c8060e
+    - a922cb601128ba67
+  zh:
+    - 035a44824b2b9a86
+    - 2085de670335ab75
+    - fd4e36be32f8e7b3
 /voice-input/preparation-and-settings:
-  en: 9350b2e58813262e
-  zh: c3b5e5cb100408af
+  en:
+    - 478947c3922afe87
+    - 7bcd47919e9e15e8
+    - 84ecde353003e0c1
+    - de3f88e0a2c939b4
+    - e35d4579f9b9a731
+  zh:
+    - 2071ff2b32929dcd
+    - 7f8165f4bccca914
+    - a367d9a4ebe655ed
+    - c093ecacc61858cc
+    - ee29846a2a2dc199
 /voice-input/design-rationale:
-  en: 604b86d95ac007b3
-  zh: 472db5ba5905eddc
+  en:
+    - b35f4bf82b326ed2
+    - fa9cf43897c3b7a0
+  zh:
+    - 59c05d6d42270796
+    - 9f17cc057b7eb509

@@ -1,34 +1,130 @@
 # Bilingual-pair consistency record for import-deepseek-chats.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/get-started/import-deepseek-chats.md
 /:
-  en: f1e54dadcf708e46
-  zh: 27bf2d9692bb0d39
+  en:
+    - f1e54dadcf708e46
+  zh:
+    - 27bf2d9692bb0d39
 /import-your-deepseek-website-chats:
-  en: 2da98f3e5d2d8f5e
-  zh: 1181968a369e2bc7
+  en:
+    - aceb0920ae67bb85
+    - b489bc5f5c38948e
+  zh:
+    - 00d99d7eb1659e1a
+    - b67c54ff5acdab15
+    - be0eb11e99534dd9
 /import-your-deepseek-website-chats/summary:
-  en: 55d923738ae7cf0d
-  zh: 1379ce2e39004730
+  en:
+    - 30ac03ff33731529
+    - 6afd0a7427c9d4ed
+  zh:
+    - ed867795b2060a11
+    - f240e14408fd11cc
 /import-your-deepseek-website-chats/contents:
-  en: d9350d60c84f319b
-  zh: 8f9cff7b852e8415
+  en:
+    - 0cf87a4865f269ca
+    - 35e1c3f3ac9be703
+    - 5ea9150d334aca7e
+    - 624e5c6774ba967b
+    - 8efaa8797cbbbfe4
+    - 9c6f40a5e0e47e19
+    - d9fb80bb0fc1a733
+  zh:
+    - 11aae1f36050ca04
+    - 2c6343c7dddb1ca7
+    - 691cf9f516db790b
+    - 782bc6d579ebfdac
+    - 979d8ceaf45a2b33
+    - dffa6f0ac5dd0366
+    - e7ed18deb4d03ba4
+    - f51b1191725ef07a
 /import-your-deepseek-website-chats/export-your-chats-from-the-website:
-  en: aeb955d1791ec612
-  zh: f3d944c1a356bd17
+  en:
+    - 25ab36934f53a118
+    - d50f52d5d0976a60
+  zh:
+    - 1a27ffd79d248091
+    - 87e7df8fc953a057
+    - d9d7a43cdabd7963
 /import-your-deepseek-website-chats/turn-the-import-on:
-  en: 60f482d13caf4c70
-  zh: 8a4f6861368ab75f
+  en:
+    - 6d7e5f90776d329e
+    - f51fe9393e012137
+  zh:
+    - 00e3a1f08cb734c6
+    - 4cad266b43939172
+    - adf3aa005c087d89
 /import-your-deepseek-website-chats/upload-the-file:
-  en: 15f39a0430f57bdd
-  zh: dc93a22e0b5e14c7
+  en:
+    - 357b9c7995f43519
+    - 4b44193f7a30e740
+    - 7a24444885c68bd7
+    - 8538e3dcc171c38a
+    - 99e060e4564d2e71
+    - c65ef42ecf8686f3
+    - d4f973b8de30c0a7
+  zh:
+    - 26da1d431291f141
+    - 78ee230fb0f9af3b
+    - 7d1112ce7875cdb8
+    - 95a224c302b67b73
+    - b38e8d745c23fd84
+    - bc193b6e876bc16b
+    - dd656cc657381ef4
+    - ed75f2ea7e6ea9cf
 /import-your-deepseek-website-chats/what-is-imported:
-  en: 88fe256290e8ae12
-  zh: 04b99215446facf2
+  en:
+    - 17df901d09104e77
+    - 352bdeb30320199f
+    - 4ec5fe8452bffb8b
+    - 698660137633aaf3
+    - 72163046710725fd
+    - 7caf2ec4370b0352
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a8e736c4087553d0
+    - cb8de65952f34ba9
+    - dd0b5a464d9ec911
+    - e8dd148fa3140013
+    - f126df8545bb9b30
+  zh:
+    - 24d1f2616092d5e3
+    - 29b20e90e83a4f33
+    - 4b4a4e0b23be6a32
+    - 59a580b88d58aea4
+    - 6392b0f342f58199
+    - 6eabb4ac76fc79a4
+    - 88ac44c1aa8fc3c2
+    - 8b892d9dcb4abebc
+    - b26a60b3f105d5f3
+    - b29a0f7f79a76f46
+    - c2d43cc12065e217
+    - d75f76f7479dcee8
+    - dfc83eb6aaf18dca
+    - e64e34d447e37007
 /import-your-deepseek-website-chats/what-is-not-imported:
-  en: 67ed2cca449ff8a8
-  zh: 033291aade3a1888
+  en:
+    - 42bf70f5753a721c
+    - 7f2218a2d56740b2
+    - bfd186038fef640d
+    - e9e074d87a532e77
+    - f36c59badd82c764
+  zh:
+    - 130eaf630c65cedd
+    - 518b198373324627
+    - 64d75e2250879dc3
+    - c63655206054363a
+    - de5a845ea09cfd01
+    - fdcd0714bc9dbb97
 /import-your-deepseek-website-chats/next:
-  en: 28145ca46ab08457
-  zh: 87a526567b4e9a93
+  en:
+    - 0e6be781ec221b01
+    - 494c5d7e91a1ef19
+    - 88cae4fc43af79e9
+  zh:
+    - 0142f56530c9048f
+    - 30a0859c096366b8
+    - d6646dadda93a131

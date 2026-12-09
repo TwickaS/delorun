@@ -1,70 +1,556 @@
 # Bilingual-pair consistency record for c04-admission.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c04-admission.md
 /:
-  en: f7b0b7dcc5d74a14
-  zh: 0c734da1a0e4b24a
+  en:
+    - f7b0b7dcc5d74a14
+  zh:
+    - 0c734da1a0e4b24a
 /contract-c4-admission-and-listeners:
-  en: e4e4badf87ecbef1
-  zh: 0dc31ac6cf775288
+  en:
+    - 14ab503f64563c92
+    - 373ef51b53606d95
+    - 81b925ba31f3888e
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - a2704d1aed24be3d
+    - af2c82a4f656dbac
 /contract-c4-admission-and-listeners/summary:
-  en: e5d64c3a31a685f1
-  zh: 60e5def4b5c0dfcf
+  en:
+    - 09a80761d95f1a86
+    - 30ac03ff33731529
+    - 69f68707c1b5e97b
+  zh:
+    - 69f68707c1b5e97b
+    - f240e14408fd11cc
+    - fd1f8f214fb76edf
 /contract-c4-admission-and-listeners/status:
-  en: 68ea081e353a510f
-  zh: 792bca7ece4d8042
+  en:
+    - 10b08ea7a362bfa0
+    - 2318f679f44f7f7a
+    - 4fc60e8d06c23934
+    - 7415414b99fe5981
+    - 8b1501efecf5aaab
+    - bcbdb3e5d95464b4
+    - da46237c90330b26
+    - de84e1e67fcba521
+  zh:
+    - 0a2215a50447d560
+    - 2318f679f44f7f7a
+    - 681513e4dd5bd16a
+    - 6815e09ebc8f9110
+    - 8f78452bfb8b9d33
+    - 99efefe8c1208723
+    - aec9180532b8110e
+    - f511c5e79f648a1d
 /contract-c4-admission-and-listeners/contents:
-  en: cc8c482a97471688
-  zh: e10a2e80903fe40a
+  en:
+    - 2aa06d823ab1cb35
+    - 35faed6611d8afdb
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - ab53de12b4e151ed
+    - d1fa396324c83a0a
+    - f2f6f7aaa2efd40a
+  zh:
+    - 0c17bc99bae34e8d
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 37a81e7776c61d3b
+    - 3dbf0c4a8a6667fa
+    - 9e12305d3db6d6ae
+    - bd9fb97e89dffe25
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c4-admission-and-listeners/contract:
-  en: 39cadec1d5dc150e
-  zh: add9ad7d3bf31526
+  en:
+    - 26553161b1a9a560
+    - a6a679b6345a7aff
+  zh:
+    - 26553161b1a9a560
+    - 9cd17127ad0156f1
 /contract-c4-admission-and-listeners/contract/authenticator:
-  en: 7a7588b0e4199ad3
-  zh: 6343c740aed1f08b
+  en:
+    - 06487ae94174dd98
+    - 06d1d5a5b9d66822
+    - 269ec9c58a61ba9f
+    - 3237d7cbb082dd2c
+    - 564c3212bfff8636
+    - 642115e40a2bd3b3
+    - 7cda2d4066119862
+    - ad0b9a41bd427642
+    - bf633ecb488ef30e
+    - c2827b7e2c3b8ab6
+    - e639e8f09e21536a
+    - ec460989faee267f
+  zh:
+    - 047e3e8ca99d994a
+    - 06487ae94174dd98
+    - 17a1e7268548d58f
+    - 26216107908be49d
+    - 2aad22a73301af46
+    - 594ee8c0df6b3799
+    - 60ad3cd029507d37
+    - 64577340a25b7495
+    - 9a533b6d5eefe49e
+    - ad0b9a41bd427642
+    - c7bb9a03bd2ebfdb
+    - f327612e16d2ccca
 /contract-c4-admission-and-listeners/contract/listeners:
-  en: bd8f3e4407e0e0d9
-  zh: 7dce1e165aaf28d7
+  en:
+    - 34e989a35de939d1
+    - 6be446aebfc68900
+    - 731ebb1ca319e085
+    - 8b233eb71dfb6e30
+    - 9032ec64e80fc046
+    - 93b50c07fe556ad0
+    - a35a11f89b58f64c
+    - c95c28cf606f2a80
+    - d46b9518b5af198e
+    - e67cd09d3d20bcca
+    - f4c18fe6688ae55f
+  zh:
+    - 116ad14902e83f09
+    - 48b09d610d3a641e
+    - 59e3528ee849f379
+    - 7a6d9438e0e4480b
+    - 7c61ff82aa08230a
+    - 9e484cf733a7c550
+    - aa2aafad2304514b
+    - c9d09bc66c870577
+    - d25f7f516d99c21e
+    - e67cd09d3d20bcca
+    - f1232f976fe7865b
 /contract-c4-admission-and-listeners/contract/dispatch-order:
-  en: e1f7e4f509c46e56
-  zh: 155410f7dc540a35
+  en:
+    - 0da4ddab7f823040
+    - 1d85d37aa2a72dc4
+    - 3cf7c51a8208aad7
+    - 741f47a11272df0a
+    - 7d4daa5985e28911
+    - 84583a12c0bd503a
+    - 9a61ca1f50cd70c5
+    - a3a79cb5d57d8b39
+    - abc9df49f4f4fd70
+    - b92d3922707b5d8a
+    - b9df65f4748cadd2
+    - c0aafe02f9454941
+    - c35bc71d3664dfa7
+    - e47619169da72bbf
+    - e9a95d92045690cb
+  zh:
+    - 03f1a14a0790d91d
+    - 09f7a956a6efd6b7
+    - 22df3989b5cdcc98
+    - 2cee1cf8df2284ba
+    - 3557b38b4d4652cf
+    - 4a9aae6cd2209601
+    - 4fa2327f8329b4f8
+    - 7d2ea352bdd2eafc
+    - 7d4daa5985e28911
+    - 83b1e023bab1203e
+    - abb3fda434a0961c
+    - ca3b3119851eec8f
+    - cccdf28d93ede838
+    - df8189e6929fe31a
+    - eaf3009adb38e37a
 /contract-c4-admission-and-listeners/contract/pre-login-allowlist:
-  en: f027c6233f673874
-  zh: 7715dd3978cb5da7
+  en:
+    - 024bc1ee3f06bddd
+    - 1e0667bbaf1cbe9d
+    - 23c5c138ce4c11f3
+    - 4202f91617a14865
+    - 450dd20f484e57a7
+    - 562b65e83af64508
+    - 7439b839bf1dc498
+    - b36a285bf1411a6c
+    - b84c7ddd86b30f37
+    - ba9eb97fd20ba148
+    - bec999b4966cec47
+    - c24fd535d678f86b
+    - cbe73082035c9246
+    - e5e1b4f74aa718b3
+    - f1903a6421790e40
+    - f1b749bd8a49c599
+  zh:
+    - 07ae6654a49b5ce7
+    - 2befa2c6819e4e8a
+    - 31cff8ad9666ba48
+    - 32ffb06f6b6e16d5
+    - 450dd20f484e57a7
+    - 4b04f801bd3e86c0
+    - 50510e6490a8a34f
+    - 581693ff9bc1f474
+    - 69c012aabfeeb91a
+    - 75f2d30f39877994
+    - 89ca4c34759a1b49
+    - b5a4dbb085c11676
+    - d5552fb96d0a2818
+    - f0e5cc16840b7b7b
+    - faa152c3e09d69bc
+    - ff9c763b52a95223
 /contract-c4-admission-and-listeners/contract/sessions:
-  en: 29dce2b4ba074f84
-  zh: ac153df8a611b78e
+  en:
+    - 2a4ad504dbab92ba
+    - 69d8f41c46250f38
+    - 6e2b83081e750703
+    - 6fcd6d00fe32bd12
+    - 776ef987dcbb5a33
+    - 7d2cae14a6f8caea
+    - bb9e682c0a98844b
+    - c476ff2501b3235e
+    - c6e00ebbcce631a8
+    - c8cea3daee6e43be
+    - cf632a686635dd0a
+    - eac08229a7ea8e84
+    - fff245652b0d4169
+  zh:
+    - 0223813463586e0b
+    - 08c5a91c3b7270e1
+    - 16e24b9b82d210c8
+    - 19f3800c3c9c32ae
+    - 347bbddbc5a10f32
+    - 6fcd6d00fe32bd12
+    - 8cb329897897cb12
+    - 9e44aa59e8cb6ac2
+    - bd3dbeaae778ae04
+    - c2d2dadcf1d8973f
+    - c4fb54373b5229fc
+    - e767dca62eb3ac64
+    - f5a7505953d25d6b
 /contract-c4-admission-and-listeners/contract/page-unlock:
-  en: 158222fe0e2c3534
-  zh: f582a0630e997b17
+  en:
+    - 13b4d0071a7508af
+    - 39ac520947a9d607
+    - 40ab239dad8c418e
+    - 5b4f1a0c2f3dae9f
+    - 69520e3bd6643e0a
+    - 772755c10a2725a1
+    - 8cdaefb839846bee
+    - d3762799f6736c21
+    - d95cae2e289b1db6
+    - e935fd6d60aa8397
+  zh:
+    - 0f00bbe17b330834
+    - 13b4d0071a7508af
+    - 16bd82e60b3f5d72
+    - 322a1a7cd043dd26
+    - 5d29279d22b09814
+    - 817b05a9e0efd15b
+    - 8d915092be490124
+    - a1651a2a4599c353
+    - ab46d8f0415963e0
+    - fc62c2dfd6a60f3a
 /contract-c4-admission-and-listeners/contract/launch-tokens:
-  en: 1ed4d7f0273ef836
-  zh: 7a6e46b82e827de1
+  en:
+    - 2947145a2f401c8c
+    - 2d831492535841cb
+    - 2e60065187925eb7
+    - 4634827a6a3c46dd
+    - 4b41c5e68c0617f9
+    - 4b467511e9de96c2
+    - 6d0daa1a36af1a09
+    - 771d6bd44cd3bb63
+    - 8059ecdbe3b43770
+    - 9c01ac8fd8618958
+    - 9e57470b6ae99d8b
+    - fd0cbe8f65a88594
+  zh:
+    - 2947145a2f401c8c
+    - 387b252cb359deaf
+    - 3ebdc7a72e92a463
+    - 534abf4b730aa44d
+    - 56c64894c7cbf1d7
+    - 837e1f6a46414617
+    - 8904d90f4e5b127a
+    - 94103e2cae0252ec
+    - b5de620033708860
+    - b78c43b1f2264eef
+    - c67b1b2f2373295f
+    - f86c959c1230313d
 /contract-c4-admission-and-listeners/contract/rotation-and-revocation:
-  en: 2c94a2627f9c3cf9
-  zh: 97df99701dc3e46b
+  en:
+    - 3e52ee162f9e0ba5
+    - 46509673c7575a68
+    - 465b62c13eabe479
+    - 4e4def42b431af15
+    - 56de9ffa811f6107
+    - 67eb58fa3b0cb509
+    - 7ba52ee9e50c5948
+    - 9abac7062ac25874
+    - dafd0893837e3669
+  zh:
+    - 0474dad6f0d0d74d
+    - 465b62c13eabe479
+    - 515caa0ecf935c19
+    - 597760d5b7b232fe
+    - 63ad3de94753362a
+    - 90a8d5c74d00fac2
+    - b1f408e974496e18
+    - c778fd051c2bd066
+    - f654514047f7ce4b
 /contract-c4-admission-and-listeners/contract/response-headers:
-  en: d1ccedb4459862a2
-  zh: 0113a9dc551f81ed
+  en:
+    - 02507bea61b8091c
+    - 0c8bb384b7127484
+    - 32c15d576c9451be
+    - 401054cf021ecba5
+    - 534325903a1608f1
+    - 61dbf45b9303e354
+    - 74e28d2304b1babe
+    - a05e5b28636d5fea
+    - ad2bbcbec5a187f9
+    - cd8937e2098f788b
+    - e17c200e7ca22c2b
+    - e4f0e4a916e2382f
+    - e7bff6708e147dcc
+    - ecff794154e1b21c
+  zh:
+    - 02507bea61b8091c
+    - 12230484472f5247
+    - 27d1f5c0c9d32677
+    - 32c15d576c9451be
+    - 401054cf021ecba5
+    - 4f0a91626d75c44a
+    - 6c3bae63a19e17b9
+    - 74e28d2304b1babe
+    - 8b3581c7e984c0ee
+    - ad2bbcbec5a187f9
+    - dacf572e2bd5b8f4
+    - e17c200e7ca22c2b
+    - ecff794154e1b21c
+    - ffa542fa9215cacd
 /contract-c4-admission-and-listeners/contract/trusted-types:
-  en: 11680a4887ec85f4
-  zh: af0d79a5026af8e3
+  en:
+    - 06ef63a0b970ee22
+    - 157ccb15d84163ae
+    - 5ded25dffd47a880
+    - 7189512353284ca5
+    - 9354bdecc0083143
+    - a8dd84c628e803d8
+  zh:
+    - 157ccb15d84163ae
+    - 61dfc725f0cd7933
+    - 7189512353284ca5
+    - 72b24954a9e5685a
+    - f5d0746a5b4be4b5
+    - f8fd2117b302f7c3
 /contract-c4-admission-and-listeners/contract/refusals:
-  en: 2fe8f484b4c90b45
-  zh: 9ea7a7f00dba84ae
+  en:
+    - 00bf287b37852b36
+    - 1de15117ee81d43c
+    - 4947f8ec51e2e15c
+    - 4d057190ec4d8fee
+    - 7777649ab6a298c2
+    - ac1f4b2d156683be
+    - b0cf6f67840a37fd
+    - b44da03e58271f9d
+    - c68bf3c0020c0b29
+    - e331d946d96a8006
+    - ef83fbb6ed6a092b
+    - f22ec3f9c141af1b
+    - f29615fde0d0a30b
+    - faf1732db9108788
+  zh:
+    - 209b21235bef87c9
+    - 2698ff908ce308af
+    - 31a31f9522b06226
+    - 4d91f978be70d7e2
+    - 5520f45013762995
+    - 5f407209231e4c89
+    - 7d455e1e82b7a7a4
+    - 815ada8b3bd4a65f
+    - 8e53fc0f708e8a46
+    - 90ca65f3d74f411b
+    - d720ed5eabc4bfa6
+    - ed6c0b721414aba7
+    - faa187520aa07cdb
+    - faf1732db9108788
 /contract-c4-admission-and-listeners/consumers:
-  en: ec0e9a26f98b0baf
-  zh: 251b7858868f9922
+  en:
+    - 619bc5c0231dbc75
+    - 6eeab6e322eeaeb4
+    - 803f1660415dc385
+    - 9d1060319ccb3d41
+    - ae11b6c39626dfe4
+    - afd93f0be7070330
+    - b152a9181f82e9fb
+    - b78111e6d67a7793
+    - bc528acc60fb417d
+    - eb41b559720508fe
+  zh:
+    - 18aa90a5bbbf3fb1
+    - 2916849b02cf270a
+    - 476ac8cc8a6fdd9b
+    - 5de870777396d234
+    - 619bc5c0231dbc75
+    - 7cb9dd40d81ce2bf
+    - b4a26ccc7d010818
+    - c742a4b05946f85c
+    - f3d735816182435e
+    - ff6be8a465531337
 /contract-c4-admission-and-listeners/compatibility:
-  en: 3a541087251757d5
-  zh: 313b079d4532af7d
+  en:
+    - 2473767617ccb9c6
+    - 41f0164e2304f086
+    - 4e8179e57482e4df
+    - a620015e6a766e99
+  zh:
+    - 39069afc1cb159a7
+    - 636cfadc338da035
+    - 95eb964318e0db6e
+    - a620015e6a766e99
 /contract-c4-admission-and-listeners/security:
-  en: 3f6a2da8e4141756
-  zh: e00cb5102e4b89c7
+  en:
+    - 0a30ab8689b73ea3
+    - 11193cd672b04d08
+    - 14eeba5cc82f3af6
+    - 16c35423a5c55040
+    - 213d448ee0284d7e
+    - 239ed5f662e9b2d2
+    - 245ed8d8656ef420
+    - 280ba7a3b4855454
+    - 289c756272565fa8
+    - 29befa5de718726f
+    - 2e162878f9022ac7
+    - 335d93c1c8b8233d
+    - 3411e35370e5aa18
+    - 49a5e1ad7d3365c3
+    - 4a4900eb47abc0fd
+    - 4a7c13313ad41508
+    - 4d776da84ff59697
+    - 52543dba9bf0d349
+    - 526ec8a0701a744b
+    - 52dd534c9b86afd8
+    - 56dada48174c50d8
+    - 60e40f3809792898
+    - 6aa60fb313c688d3
+    - 7aff6338a33949a2
+    - 7d08d96dc38aa27f
+    - 7dc2999092168009
+    - 80d90b23f60af3aa
+    - 86e3b103e749bcf2
+    - 8accf0b5f228dc2c
+    - 9693d585b55e0272
+    - 98fe17bca293f3dc
+    - a18938d2e5b3cbb0
+    - a22f38a955f7dd02
+    - a6f7c6b33ff12aa0
+    - a7f093cdd1679f76
+    - abf87e9b0e2b9a35
+    - b0ad259a217c55f5
+    - b49cdfa017109843
+    - ba50d186be22697d
+    - be2bb0b96982023f
+    - be3bd1504aa5b11d
+    - c286bc9080c379b2
+    - c9d558bb29e6324f
+    - cce56e2139179434
+    - d5aa0a99ddb006e5
+    - d5d0bb0bf8ed4603
+    - e31e47153bde8ee8
+    - e3f5c44971260f59
+    - ea17b87949ec536e
+    - f46a5a5b10e9133d
+    - f56cdc2dba4bb81e
+    - f5cb39400b22a368
+    - fcad1183e03f7273
+    - fcb3d74e587e0c4f
+  zh:
+    - 0163a44e1d8f35ec
+    - 0a6bf9198c69e578
+    - 0c9b5730e58f2a84
+    - 0e4e516b95e26a60
+    - 1992ee90c509f52a
+    - 1a91eaa321e5d87d
+    - 21b978f52536342e
+    - 2c9e38053615c3d8
+    - 353711a7e2e4d04e
+    - 3c9ea24e9afaad7c
+    - 3d100e75811d3be8
+    - 3f1641114c493cdd
+    - 4795fd803948e49b
+    - 490a3c851e59745a
+    - 59dade8131507e8f
+    - 5af64b3dd134a017
+    - 5d0bd2d3afe0f1f5
+    - 5e59e5c17317a5ce
+    - 6126e35e702db9bc
+    - 62985c2e81c36b41
+    - 62aa7bb2eac3374a
+    - 6f876b859e4a4224
+    - 74e09727b4f7c7b1
+    - 7583453788972e6c
+    - 773ed85136f380c5
+    - 79308c83738a9d2e
+    - 8208465f3aa4ab79
+    - 82b02c6d6e95a178
+    - 88082dc0156f8120
+    - 8c5e59026f8d8ce0
+    - 9063baf94d45a85c
+    - 964bd6bd941b04ed
+    - 9724fc83302c9fa3
+    - 972d9661366cc1da
+    - 99b3a5276b0d936d
+    - a18938d2e5b3cbb0
+    - ac0eb6f5748555b0
+    - bd3db46b7e33f579
+    - bdc34db4c6b6e15c
+    - c0cd14979d5cf4a7
+    - c63e40864ec0b237
+    - c8b73d593322871d
+    - c9b07c4dbac6e8aa
+    - d165994427004f9e
+    - d214e3cfd6957108
+    - e0244e77669c63d4
+    - e5fbcb063e42f959
+    - e612a6c5b83e9afc
+    - f116bb2924a6ec03
+    - f287acaa797abede
+    - f73f0d24ca1ef32d
+    - f8f3093044899d53
+    - fb48cb58d91d0305
+    - fb5b2ede8e6dd10e
 /contract-c4-admission-and-listeners/security/what-this-does-not-prove:
-  en: 668abf73ab55bdfa
-  zh: 70c524c486fb3c8a
+  en:
+    - 03805cf5d23063b0
+    - 265c48db6434c9ab
+    - 3bcbc6be1ca0e3a4
+    - 43676b1c51f2be23
+    - 65ecc30914d67aa7
+    - 833ab1ab4f95c9a1
+    - 8931fa7457ae9f38
+    - 9d1ef1052564cf55
+  zh:
+    - 151d5e10eb464a7b
+    - 3d36f1ef666f1e1e
+    - 5167ef6326e4f4b2
+    - 6b7d7fd4ba47e35f
+    - 799d903b6774e474
+    - 8931fa7457ae9f38
+    - b9847d25ea557ac6
+    - e8bfa466e76fe867
 /contract-c4-admission-and-listeners/decided-values:
-  en: ee3f964a0a8e7743
-  zh: 02056d985d463a37
+  en:
+    - 1830daa95a9d4455
+    - 682c655927858142
+    - 793a09b69b931f0e
+    - 8c2086d58fcef751
+    - a4d1272eb2705cf4
+    - a95289a9883de017
+    - ce826fcbf081cbb3
+    - ddb4f3195a1430e2
+  zh:
+    - 06627e1816d59920
+    - 1bc911b65eb3bb15
+    - 1d2bfba553c8bbf1
+    - 39b923fb74dfc736
+    - 3efa5ad673178caf
+    - 4db8a6738884239c
+    - d051227aed5bdd89
+    - d2e235647a59f2fd

@@ -1,91 +1,665 @@
 # Bilingual-pair consistency record for c14-oidc-passkeys.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c14-oidc-passkeys.md
 /:
-  en: 9a6ce9f85f86aea6
-  zh: cff75c8b224ea5da
+  en:
+    - 9a6ce9f85f86aea6
+  zh:
+    - cff75c8b224ea5da
 /contract-c14-openid-connect-and-passkeys:
-  en: 756b70d68705e2c0
-  zh: 6e30c6465bbfd3b4
+  en:
+    - 14ab503f64563c92
+    - 4271880fc2578e88
+    - cb2e7a69f7d6dc23
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - 5edd92275df641c9
+    - 63c57250c1485578
 /contract-c14-openid-connect-and-passkeys/summary:
-  en: bb5718bca238e73f
-  zh: 6af8e6cd5027f8a1
+  en:
+    - 30ac03ff33731529
+    - 69f68707c1b5e97b
+    - 7107000c3ba4bd67
+  zh:
+    - 69f68707c1b5e97b
+    - abf0b0a466324c9c
+    - f240e14408fd11cc
 /contract-c14-openid-connect-and-passkeys/status:
-  en: 643469d1a3d33466
-  zh: 1a2cd9d9715d21bd
+  en:
+    - 2318f679f44f7f7a
+    - 79cc414dda2ec0dd
+    - 821f01e7332cc708
+    - 8b1501efecf5aaab
+    - a4ebc6a12411e812
+    - d1e44a3d9705faa2
+  zh:
+    - 15e8209288992e91
+    - 2318f679f44f7f7a
+    - 5ee8550b4dbdf768
+    - 6815e09ebc8f9110
+    - 890df2fae86aa1a3
+    - a4aef833b4215d59
 /contract-c14-openid-connect-and-passkeys/contents:
-  en: d165f93573aa3951
-  zh: 53ec1a717888436c
+  en:
+    - 0eac748a43f54be1
+    - 2aa06d823ab1cb35
+    - 35faed6611d8afdb
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - d1fa396324c83a0a
+    - f2f6f7aaa2efd40a
+  zh:
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 37a81e7776c61d3b
+    - 3dbf0c4a8a6667fa
+    - 9e12305d3db6d6ae
+    - b0cc47e6a2db9e1e
+    - bd9fb97e89dffe25
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c14-openid-connect-and-passkeys/contract:
-  en: 01be7ced4357bf93
-  zh: d0b98165ff86d494
+  en:
+    - a6a679b6345a7aff
+    - bd5ba95cc785ffde
+  zh:
+    - 9cd17127ad0156f1
+    - bd5ba95cc785ffde
 /contract-c14-openid-connect-and-passkeys/contract/relying-party-ids:
-  en: 265aa0f397bace48
-  zh: a1288875f4b3a60f
+  en:
+    - 43166da0774dcae5
+    - 699187fdba0cda73
+    - 6afc421d8e05f807
+    - 8d4560f83074d9ad
+    - 92ebf15642ba6204
+    - aa002004fda265f0
+    - c6645eaf6749fb2d
+    - cf1eb401f3ca540f
+    - d16c475448aec424
+    - e03823d2429659df
+    - e0649202a5b262e8
+    - fc906ca0f723c847
+  zh:
+    - 053c11543d223b5d
+    - 09c73d1f81c5b40f
+    - 3973120907ee9cd3
+    - 600de3588a600be9
+    - 6afc421d8e05f807
+    - 76a4146cfae64753
+    - a103168b083d1c61
+    - a93d22d078f8c744
+    - ac377f5002bfacef
+    - aec0fc90747573d9
+    - c4a3425fc739cb27
+    - eb3b6ee95c07a1a2
 /contract-c14-openid-connect-and-passkeys/contract/enrolment:
-  en: 9b6f97d5ebf43b71
-  zh: 080439e72c703320
+  en:
+    - 2227c46ae7784faf
+    - 7c78e76144df2154
+    - a6b00ec93234502b
+  zh:
+    - 084db6272b868134
+    - 7c78e76144df2154
+    - 92c80a7a0d7698fc
 /contract-c14-openid-connect-and-passkeys/contract/passkeys:
-  en: 5e84629bc57d266e
-  zh: e16c372d07ef8520
+  en:
+    - 269c96d7cfebb372
+    - 3e138a8577785753
+    - 3e30a3688440e42e
+    - 5bd57a87417711d5
+    - 662fb5a8796f28e4
+    - bdc71c0cfdcc78de
+    - fbc65ba9ffc55975
+  zh:
+    - 4e169ab1b16aa05e
+    - 4f68f1a1d6d6aa08
+    - 662fb5a8796f28e4
+    - 71eaba2ea33a76d6
+    - 7d2da3f0f2251866
+    - 901787ee3139a2c0
+    - 94893ab50e05532d
 /contract-c14-openid-connect-and-passkeys/contract/client-registration:
-  en: dc16e208eb1035e1
-  zh: f6da3a0d5c7905ca
+  en:
+    - 30fe207e9025a0b6
+    - 75fe6ad4a94c828d
+    - aaac4b0dc1002b51
+    - bf2df12a62813333
+    - e36d5fea6b82c132
+    - e4648dd807fabdba
+    - e81e1cf55c25b52b
+    - f2892c2f0de1abf2
+  zh:
+    - 006cdafbb89db66b
+    - 30fe207e9025a0b6
+    - 4497212c28db2297
+    - 49d6098632bb049f
+    - b9f0f00a5a88fae2
+    - c61131953dd9ab5e
+    - e673e566d2cfd685
+    - f80f8cb1435d5475
 /contract-c14-openid-connect-and-passkeys/contract/authorisation-flow:
-  en: 788fd5ed6d28687d
-  zh: cff2369e050dd5e6
+  en:
+    - 3cc6b601e4ab8dd8
+    - 4769409ed19ffee6
+    - 82648ea4220c34db
+    - 953c21c9b0c65795
+    - 9e4f314d02dde024
+    - f2532e319ce4f13e
+  zh:
+    - 13eda6567a49fde4
+    - 1e5bbbec790d9f85
+    - 20993cf3a11266c5
+    - 64fd7a7a4dedceb2
+    - 82648ea4220c34db
+    - 878fb6e672719912
 /contract-c14-openid-connect-and-passkeys/contract/id-token-checks:
-  en: 6b7027a742a4abf1
-  zh: 0af023e062292189
+  en:
+    - 45eb2fa9c10d0241
+    - 4caf074b11048898
+    - 6005c81118aa2129
+    - 69f16c36d952aa56
+    - 6f04cc0edad11aeb
+    - 9191ca953f59dc5e
+    - a1d5216d3ff14dfc
+    - a3967a8282c2e093
+    - a4ca8dece2457d9a
+    - b3ffb58b64b45105
+    - c169ef112c93cf15
+    - d2b6d91347c981d4
+    - f81ff9efa61d6f2d
+  zh:
+    - 0b0109d62841e0dd
+    - 1324a46133c1d038
+    - 1578eda8b5cdfcb2
+    - 15afa1cd2f174fc9
+    - 17ecc6b729ff3713
+    - 1ddf1a9f4ae1d82a
+    - 453a5a0ab272200f
+    - 6f04cc0edad11aeb
+    - 825dd9b35d431f97
+    - b3c5077528bdf922
+    - bf61347e3c5a34ca
+    - caf4d0169b56bb16
+    - e189bcc3f83c3ff5
 /contract-c14-openid-connect-and-passkeys/contract/owner-subject:
-  en: ab7731f45d653351
-  zh: 15df3c9affde78a9
+  en:
+    - 0ae2c9a133729af3
+    - 3661fbcf500ff57a
+    - 53e77a98a0ad66fb
+  zh:
+    - 0ae2c9a133729af3
+    - 2f0b5762411baa8a
+    - 7f7c40526de5acd8
 /contract-c14-openid-connect-and-passkeys/contract/re-authentication:
-  en: 24ac41491facd631
-  zh: 07b9f43baaf1b339
+  en:
+    - 05a09c588aedb6a9
+    - 8e39cdbac39e7262
+    - e9d721f0a18a3120
+  zh:
+    - 0ab3be2c1238050e
+    - 8969813423bf7cb9
+    - 8e39cdbac39e7262
 /contract-c14-openid-connect-and-passkeys/contract/signing-keys:
-  en: 0541abeae79c9779
-  zh: f14812bc166118a6
+  en:
+    - 3ed0783d698e3b95
+    - 4417a575424e73b0
+    - 75656c744073cfc7
+    - f40ee88d8f6dd3dd
+    - fba806c281b7525b
+  zh:
+    - 00a8720b778248a7
+    - 79df98a608d72829
+    - 7d23217b67e40315
+    - f40ee88d8f6dd3dd
+    - fac142b457b23507
 /contract-c14-openid-connect-and-passkeys/contract/tailnet-identity:
-  en: 8b1dc48d8a7728ae
-  zh: b8267a64e91d4807
+  en:
+    - 2268c966c99d0b1a
+    - cd0e47705fcb9eaf
+    - e4c42e06afdff6e0
+  zh:
+    - 8a7f619dea5a4634
+    - 8f4257f432ba8af0
+    - e4c42e06afdff6e0
 /contract-c14-openid-connect-and-passkeys/contract/tailnet-membership:
-  en: 40365cfca9c32550
-  zh: 115712d8dccd5099
+  en:
+    - 21870f10f36b71af
+    - 726b1e78949acdaa
+    - b0fd07981e9951a5
+    - cbff9a6942b9dcdf
+  zh:
+    - 0373d96de0971a47
+    - a34e77c17680800c
+    - a93811735ba59755
+    - cbff9a6942b9dcdf
 /contract-c14-openid-connect-and-passkeys/contract/what-a-device-may-call:
-  en: 82d4d138abb80aa8
-  zh: 120f63b93ccb1293
+  en:
+    - 6c12d49781c4d1a0
+    - 8a4561868287424f
+    - 9eafdae869c242d7
+    - 9ec15d29582627f7
+    - a3e087d8c25f8acd
+    - b0013218bafc2a24
+    - ca7fe13dbd888545
+    - e69c39ecbed87e60
+  zh:
+    - 5c6f9310d6233b6d
+    - 64b39301f8bb88ba
+    - 9f8c51a22cd5b8c7
+    - a3e087d8c25f8acd
+    - a82563ba8c2de699
+    - b168b05cf6ec67be
+    - d0b6b42112a23c08
+    - ffee31a891a0b044
 /contract-c14-openid-connect-and-passkeys/contract/elevation:
-  en: 84fd1cca6f7409d1
-  zh: 148cdc282bb0c9ae
+  en:
+    - 048b5fe97c4b994e
+    - 116063a64b100661
+    - 2da112b2018b96ca
+    - 338c250c08909c70
+    - 3584363f0b0cc864
+    - 38bb71cdd1e93fb1
+    - 47a5154830c3a391
+    - 4ef11e0bf7225658
+    - 5da6516591b26c16
+    - 5e772385760f3d59
+    - 61ad004c4a8437d2
+    - 66050740e4a9a8e2
+    - 699c5de42df06dfd
+    - 6fad6f1141e45b00
+    - 72777b1bd322e800
+    - 771f55582e102f4d
+    - 771f55582e102f4d
+    - 7d0f5333129eaa90
+    - 7d6e8ec0ae08e2e3
+    - 8de7c430496d3662
+    - 93bccf6cb72fdb8b
+    - 95c59323da0ad256
+    - 99d6da1a9e2e3ea2
+    - a742216e8b40f7a8
+    - aa0a31591dff2a0f
+    - b49d71c038d57c50
+    - bc5a3160485d3215
+    - c2808b838ce1feb8
+    - c8aac4412b79f04b
+    - c93284459f485902
+    - c9b8ae9847aa939c
+    - d29432dc3b526828
+    - d56210b8023418ef
+    - d82a9464434ef265
+    - dadf1c71751c3ffc
+    - ee4fed362b4a845c
+    - fd8638e84cecf8e3
+  zh:
+    - 00b89a7123c095fc
+    - 0257394559cbecf5
+    - 0573f244e626a478
+    - 1128984eaaca2c3e
+    - 1ab4fdbb05bffd28
+    - 24bd8fd99f3679d4
+    - 3074ab4e041f0a13
+    - 336437960f615fb9
+    - 492737f8c6baa256
+    - 4c8d3678003ec5a6
+    - 543540c7400e14ad
+    - 682b0072e3cda6de
+    - 72777b1bd322e800
+    - 7de31d51445df209
+    - 85ff5429be23ec11
+    - 8a8f78818db4a70f
+    - 8a8f78818db4a70f
+    - 924b33e7a03434c0
+    - 943f5e9a9d97569b
+    - 969542013b6c1bc7
+    - 98a699dcd0e440bf
+    - 98bd207d5089aed0
+    - 9e2c3ec290b9e56f
+    - abcc1013f8e868a3
+    - bbe4e11b15943107
+    - bc30353c8a3c6d69
+    - bc5e5a27709a0b9c
+    - c05ea5e4de1a5410
+    - d10f98864921c630
+    - d1817b741336da3c
+    - d4ea80c68566a419
+    - da368164b2b58078
+    - eb72d4717491c1c0
+    - eb8e22409a7e56ee
+    - ed3cd7f7d947ea8a
+    - f4f436cbfcacf709
+    - f5fee908613cd76e
 /contract-c14-openid-connect-and-passkeys/contract/face-id-unlock:
-  en: 7aab3ffa6a29daa8
-  zh: 1b424eacd9cf9a74
+  en:
+    - 0381b75a49c65616
+    - 03c232af4e678000
+    - 1447962195a4eb24
+    - 2e49d153ff1d0bc4
+    - 363ad2be57f95db5
+    - 39015917c3b5c0bb
+    - 3a973b36c5526910
+    - 562d6117664e9f02
+    - 5a58830529982c87
+    - 5faec208ffbcbab6
+    - 6b9488253c6bd987
+    - 86ba2a726d4f0a6d
+    - 88b2dba193cdfc74
+    - 8f8f58eed394bcac
+    - 9276f805f08b6652
+    - 9d798230f3adbf11
+    - a927a3ef3823411d
+    - e3c80fd9e81d588b
+    - eff7c34741fba17c
+    - f4ae40231159d9d1
+  zh:
+    - 2ac7b8da9891e87e
+    - 2d00f9f23ae74247
+    - 41558a4d3210ec1e
+    - 4309b4ecb9d4d981
+    - 54fe1e16138b7c82
+    - 55931f44645f7504
+    - 5c5c168a92b95852
+    - 5fd21c01ba7e5263
+    - 7637929fdf66a3db
+    - 7f5395211a9250e2
+    - 7fcc1b4375d8b620
+    - 8130b96ec45de031
+    - a463188ccc848b02
+    - bdcf2908deac2313
+    - c834892a10a8761c
+    - d4995851baed38e2
+    - d68f8733872fde76
+    - e3c80fd9e81d588b
+    - f63b91a0046ce102
+    - fc9f7ccb49b4b331
 /contract-c14-openid-connect-and-passkeys/contract/pin-mode:
-  en: a327d5c83e50e940
-  zh: 6ac132c8e918638b
+  en:
+    - 058ac066f0bf892b
+    - 1430983292ab5c37
+    - 2defb10c4054798d
+    - 4071288b509a886c
+    - 51034a39f886f775
+    - 5787248e25ba7d7d
+    - 90b2d8cd63dc5bed
+    - c00c4ee701fafd71
+    - c9dba3569bb3ac59
+    - fdabe0acf445e5b2
+  zh:
+    - 0d3e7e6f56cdaa8c
+    - 38f6962683829a87
+    - 3cd939d3efe477b5
+    - 65c8e3506b9ecbf3
+    - 75c3cd4a2f83ae42
+    - 7e43f890028a5631
+    - 87dee8e2c4df9350
+    - c731566f2a88b7de
+    - e15c3009a70edc19
+    - fdabe0acf445e5b2
 /contract-c14-openid-connect-and-passkeys/contract/limits:
-  en: a72ddae0f679d724
-  zh: ac19d58423de47a9
+  en:
+    - 0a19e2f4298f4546
+    - 25f45b4da70a2bfb
+    - 2b99bb2595eb2873
+    - 329a3061834d311c
+    - 32d236431b7878ce
+    - 34d18138485ac44f
+    - 4e2d03327001f61c
+    - 51f3d6434a9ef937
+    - 733e1251b2c3d94a
+    - 96512e97349a59be
+    - a29de1a1df4a8bb5
+    - c96e3ef34ea90f02
+    - cf8be47b70a840a4
+    - e2af123becd38592
+    - f96fc7735a54fe32
+  zh:
+    - 258103d3eb84ddbb
+    - 292c55cca92c6a5b
+    - 2f572f7f9ba514fd
+    - 386d1cb5e047e1de
+    - 4bed9bbab8fc948f
+    - 4d6bb9da1c17dc1f
+    - 5461035c1c7a5d69
+    - 6b0d77d7b3baa74e
+    - 79fb76f88822bfb4
+    - 92d31c1f8598debe
+    - 96512e97349a59be
+    - b94dfaf281bcb955
+    - d107138866199ff3
+    - e5e8007aa1da9cb4
+    - e6a05a7a1c23d884
 /contract-c14-openid-connect-and-passkeys/contract/errors:
-  en: e172311af0313ef1
-  zh: d364e8a00c7ca823
+  en:
+    - 024adf905c962268
+    - 066edeb48a4087ac
+    - 0a8317d22222f213
+    - 2ccf7709e5dc49b4
+    - 3cbacb26ebc2b9e7
+    - 3eede3521356c80a
+    - 4331108cb3ed63ec
+    - 4525429c8e0fc73e
+    - 501f1bc43946c631
+    - 55b8febd0c1f1607
+    - 5e9ffcfdd3c3888d
+    - 6935793e6585100d
+    - 73ca4f40f4f4f456
+    - 7f7cb8d9b9c51079
+    - 83aa5bdc4d2e5fc0
+    - 935eab7ffb0e4d1f
+    - 990922a980efff6b
+    - a66df813a7634098
+    - a70f3900f95c7812
+    - b3869d0a4ff2af47
+    - c40de1eae5409d33
+    - d2d8893077b7cb1a
+    - e1bb06fe42bd3b6a
+    - e1d5fa90d45457b2
+    - e66f02c4c6314445
+    - eaa0f625ba32d4d9
+    - f5bf153a4df3ee65
+    - f7719a0b032f1353
+  zh:
+    - 017c38ff79d979ce
+    - 072b63b6eacd1852
+    - 0bf5843b2b207aed
+    - 10e01bc29857b548
+    - 119180ddc90a13a4
+    - 11c7d910cba8e74f
+    - 12335d7920e50921
+    - 1fa7195ec32bece2
+    - 2714dd19a6908e47
+    - 561c3cefd5b351f8
+    - 5a08ef622e8605ad
+    - 62251b8c6185b5df
+    - 66ee05565bde5f2c
+    - 6e2e5c0ccc1316d9
+    - 6f810ae25a833ce8
+    - 7e3383a04ba3180c
+    - 84ce164707e59e4d
+    - 8b178bd5bf57f4d3
+    - b03cacd285acdaf5
+    - c820246950c9a3af
+    - ca3f0dade163ed25
+    - cab222c578b952fb
+    - cd117c36fe488d2d
+    - d4583b6bc4195bac
+    - dba540a9dc3b6061
+    - e912575e3096e416
+    - e964d5d1e9995553
+    - eaa0f625ba32d4d9
 /contract-c14-openid-connect-and-passkeys/contract/delorun-issuer:
-  en: b7203a6816b5bc55
-  zh: 6127c61efdfeefde
+  en:
+    - 1013f02c720fd742
+    - 3993f4d03b03a9c1
+    - 4e7033993a0dc87a
+    - 8a7eddb12a53fcb6
+    - c17c028bbc5b946f
+    - c6a5fa3a7768dd3d
+    - d88789225ab1efc9
+    - faf1732db9108788
+  zh:
+    - 07aa3dcd1e93f663
+    - 63d7e9318dd3c33e
+    - 970de2637a5c3fab
+    - 9f57c7c4c14cb048
+    - a5cb96c00b1fbf62
+    - c8e9484a00c70feb
+    - dbd1cfdc0fefd944
+    - faf1732db9108788
 /contract-c14-openid-connect-and-passkeys/consumers:
-  en: a364f544d5ebac68
-  zh: 64399ccdd6f722c6
+  en:
+    - 210b3741eaebb783
+    - 619bc5c0231dbc75
+    - aac7d18b143b44fe
+    - ae403e5848374137
+    - b81a10dde7784085
+    - bc528acc60fb417d
+    - ef5374b841b0ccb6
+    - f781ac1f6ebbe8cd
+  zh:
+    - 1a8695550123aac8
+    - 46abf9e24671fc68
+    - 619bc5c0231dbc75
+    - 8ecf27888fe81ce4
+    - 987d9ab0da1ac53c
+    - c742a4b05946f85c
+    - e1b2e4a7c58b1f62
+    - f05da11d65bc40a9
 /contract-c14-openid-connect-and-passkeys/compatibility:
-  en: 33920b0a42258627
-  zh: 1dbaa430a41344f7
+  en:
+    - 0f6b66aae4d299f3
+    - 3e31b687e1381176
+    - 4e8179e57482e4df
+    - 63b6c65055ed8db0
+    - 853c7adf5ede91f6
+    - 91f46eddb079aa44
+    - 9856406cd029f2e2
+    - a620015e6a766e99
+  zh:
+    - 04c4c101c0ec6d34
+    - 0dfe762af663f12e
+    - 508b0deb792b079c
+    - 5bec5d4a8b57c335
+    - 636cfadc338da035
+    - a620015e6a766e99
+    - b2e346867961a79e
+    - f39b060cb1347fa5
 /contract-c14-openid-connect-and-passkeys/security:
-  en: 4764e00b68169ea0
-  zh: df956b1546db1222
+  en:
+    - 03a657a56b14de83
+    - 146b7c7583f86271
+    - 14eeba5cc82f3af6
+    - 16b04e6882f6e923
+    - 1c0e57beaee47597
+    - 2717193958264d4c
+    - 2d7d0b13ac02b856
+    - 30c9f4287c9d1867
+    - 388fa7db3e2cef64
+    - 3daba559db047fbf
+    - 3eacbad8a8791e94
+    - 4408a3679b28ead9
+    - 4dbb528e9c2f97a4
+    - 4e86147a9a47a747
+    - 52543dba9bf0d349
+    - 5d66839e9227a352
+    - 63782516620a527b
+    - 645be7fc3cb8d568
+    - 6dfc04a2aa5d127d
+    - 76b0dbb2d2b217f3
+    - 7a6bdfc4cf7571d1
+    - 80d90b23f60af3aa
+    - 90aa88728bc4d7ca
+    - 92f06ee21be4e294
+    - 98fe17bca293f3dc
+    - 9d2b94afce2377db
+    - a18938d2e5b3cbb0
+    - a69af72aa31683e4
+    - a88248ef797a8bc3
+    - afc44246b9b060d5
+    - b08419a4696514f5
+    - b3b93ac39237411e
+    - b754eb78470586b5
+    - bce5c12563906ef2
+    - d799bfbcb07a912b
+    - df9a8a64755c3227
+    - e017c4ad27ab12d1
+    - e1b863eb9890a84b
+    - e462fae5bbf3de1c
+    - f4061bef5cf24518
+    - f8272ec76ac75b65
+  zh:
+    - 0163a44e1d8f35ec
+    - 01ac80c8a946b41d
+    - 04bb4f13151f9782
+    - 04fdf368b5b6d517
+    - 07cae0c48235bfdd
+    - 0b367a8b8026dd40
+    - 0d10c38d6a77b449
+    - 17172dcab6952334
+    - 1833a9a292eb9f39
+    - 1e96841e4b5a81af
+    - 223b0d9a92d7ced3
+    - 22a3747f283c9b8a
+    - 290eeed7bf53ea63
+    - 37dc829aebe0d572
+    - 3ae3d099a84b9a8c
+    - 4a7586470b92928b
+    - 4c835942edf6b5d0
+    - 6191b9c2bca78bab
+    - 65800d0cfb1f4322
+    - 69f3455e3bd7498a
+    - 6b104542dfdc802f
+    - 8b2bb0d869bf120a
+    - 8d9a48001a330e1c
+    - 989171671700642d
+    - 9aaba6926ab510ed
+    - a18938d2e5b3cbb0
+    - a275935785e362e1
+    - ac0eb6f5748555b0
+    - ae7d0a6d115400d3
+    - bd1d08ef34792808
+    - c6d6c9490cdf05d4
+    - d214e3cfd6957108
+    - d7c5775eecaebf5d
+    - dd1ab77967ff7363
+    - e36a118785406374
+    - e48dccfcaa5588b5
+    - e612a6c5b83e9afc
+    - e6debe8c5b6ea2ac
+    - e70524c7a6764875
+    - eaa2aa10c6b3b83c
+    - fe8dc0f80e59bffd
 /contract-c14-openid-connect-and-passkeys/security/what-this-does-not-prove:
-  en: c8e5ba2a881a7930
-  zh: 3bbea229c30e0309
+  en:
+    - 107569ba3685deda
+    - 1845232cdcf40170
+    - 26897076e2609bdd
+    - 833ab1ab4f95c9a1
+    - 8931fa7457ae9f38
+    - 8a7717cf0cf7d090
+  zh:
+    - 8931fa7457ae9f38
+    - 8cde86f7c2cbc193
+    - aa1f16948423a39f
+    - cc1e5b714d022000
+    - e8bfa466e76fe867
+    - ffed522dd93c4a12
 /contract-c14-openid-connect-and-passkeys/decided-values:
-  en: b21bb07f876f59e3
-  zh: d71354e995e43127
+  en:
+    - 1830daa95a9d4455
+    - 2b239d92ad710114
+    - 40694128cdbf1040
+    - 6b88cececec84809
+    - 8f2131875ff9738a
+    - f4061d8c0faefefe
+  zh:
+    - 0f5646eea9ad1d1c
+    - 39b923fb74dfc736
+    - 5745fc20fb0ac1b0
+    - a59237a344d5a136
+    - b25e3d157c0a8a22
+    - dfc4ff4f71dd1cac

@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/pi-ai-default-capacities/guide.md
 /:
-  en: 61a3259e0c1e7893
-  zh: 0c96fdeebcb2368f
+  en:
+    - 61a3259e0c1e7893
+  zh:
+    - 0c96fdeebcb2368f
 /pi-ai-default-model-capacities:
-  en: cc30c7c81bcb89eb
-  zh: ee0b1b5f82676f9e
+  en:
+    - 8d5527193c56df86
+    - cc3c4ffa8df16e9d
+  zh:
+    - 62d028ba3268c259
+    - afee822cddfb926e
 /pi-ai-default-model-capacities/change:
-  en: a47430fe02282532
-  zh: 4f8d65358bb36431
+  en:
+    - 2da283da8bfd9eaf
+    - 8e1011093ff48546
+  zh:
+    - 4468ce59b58ab46c
+    - 6b23ee0360484f4f
 /pi-ai-default-model-capacities/migration:
-  en: ca3e5882f43f88c3
-  zh: 89d939f046a6ee1d
+  en:
+    - 808955ccaeb3b2c1
+    - 81825816b0195f79
+    - 8d41dfc7776080c7
+    - a7b3aa35ccacc6d9
+  zh:
+    - 155292d74adbe6c8
+    - 6c046f067467e781
+    - 89e8382528fc4462
+    - c6525ad062956cc1

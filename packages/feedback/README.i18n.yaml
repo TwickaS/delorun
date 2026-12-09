@@ -1,25 +1,74 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/feedback/README.md
 /:
-  en: b5ab77523ec2a8a7
-  zh: 91b75813642d9934
+  en:
+    - b5ab77523ec2a8a7
+  zh:
+    - 91b75813642d9934
 /feedback-recorded-human-feedback:
-  en: 7223837490fb7cd6
-  zh: df1ddec79a7130ac
+  en:
+    - 1ce8092bf9fc52d4
+    - 23c45e6ba67d3f88
+  zh:
+    - 220ec1b1e5c83c95
+    - 4ade5fae1b790f7a
 /feedback-recorded-human-feedback/summary:
-  en: fe2bc27de843bee6
-  zh: ede057cf78113d1d
+  en:
+    - 30ac03ff33731529
+    - ba98e000ca7e22ec
+  zh:
+    - 4ac421077ccf1967
+    - a166cd4942b3a912
 /feedback-recorded-human-feedback/table-of-contents:
-  en: 09848f4d056e4fc1
-  zh: 8df6139cff0288f6
+  en:
+    - 01d3dfeb8c90bae4
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /feedback-recorded-human-feedback/packages:
-  en: 4f4a9077ea895f1c
-  zh: 32702e58c10db7e3
+  en:
+    - 0f09a4cbeaa1a78f
+    - 114486ce757d1d3b
+    - 3b9cbb6b60ab8793
+    - 55fd24012e149534
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - f3a703d5c53d90f7
+  zh:
+    - 071d69011efaab14
+    - 76b1e576232e15b9
+    - 8b70d31394205712
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d324d0f50ff002da
+    - d791ddc7a48a60b7
 /feedback-recorded-human-feedback/related-documentation:
-  en: 616fb75d21090170
-  zh: e8fd4adcc39be3a9
+  en:
+    - 583ea1239a55aa9d
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - 98158106e2e3c0ea
+    - d88f30e5b4b674db
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - cb3e15c29733145a
+    - e5a1649c84eb4f2b
+    - e6ae2885c5513caa
 /feedback-recorded-human-feedback/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

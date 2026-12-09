@@ -1,61 +1,234 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/test-support/llm-mock-server/README.md
 /:
-  en: 7a361871c93c1d91
-  zh: dd8097d1293fa845
+  en:
+    - 7a361871c93c1d91
+  zh:
+    - dd8097d1293fa845
 /deepseek-ai-dsh-llm-mock-server:
-  en: bf31466ee0c85b69
-  zh: 77ac4edc39b8fc19
+  en:
+    - 5c963a61e2ba4406
+    - bda7d6b71974bc82
+  zh:
+    - 5c963a61e2ba4406
+    - e0a2ebbd12f0d2fa
 /deepseek-ai-dsh-llm-mock-server/summary:
-  en: 1cfa2887c40b3229
-  zh: 14963d3d17f980f9
+  en:
+    - 30ac03ff33731529
+    - 47679ff90da37402
+  zh:
+    - 9f920328ca76a752
+    - a166cd4942b3a912
 /deepseek-ai-dsh-llm-mock-server/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-llm-mock-server/use-this-package:
-  en: 63ee5ceab28cd036
-  zh: d0028db082c0eb66
+  en:
+    - bbff250eba0f1b89
+    - d0ad0d5069d3ee0c
+  zh:
+    - 0a618f05cc88ee2b
+    - a3435741378f168d
 /deepseek-ai-dsh-llm-mock-server/use-this-package/running-it-standalone:
-  en: d0e61cdbdfb31f04
-  zh: ee15e7717cd58253
+  en:
+    - 339f6f4121abf741
+    - 5fbb9faeee2d1aad
+    - 6da53a863872ccf2
+    - 795b2d818c345c3c
+  zh:
+    - 8025db695ed127e3
+    - b37eed4c8257dba2
+    - c72d455ef46f523c
+    - e2f85daa722a54ca
 /deepseek-ai-dsh-llm-mock-server/use-this-package/scripting-behaviors:
-  en: 6b7a2b230324c945
-  zh: b90a504e7eef1ed6
+  en:
+    - 46c9aa648f97a4fc
+    - 4839b2c5230e5c91
+    - 5f15c5534d911a9e
+    - 64cc284b1078c07e
+    - 78107fa03c8bd340
+    - 8e81e73bdc1517c4
+    - 9f3e6bcf5629b3e9
+    - 9f7813ebc05ccc2e
+    - ab6a1c845b1803b9
+    - ac83415d35bff591
+    - b98a282e8163da18
+    - bc6895f5c089ad7c
+    - c85c6efc766e78c3
+    - ded3307c5e9b4643
+    - eae3b7e126ab7b2e
+    - f0a788208211e387
+    - fbf13af32860618d
+  zh:
+    - 007451d424741d65
+    - 153218906d06f451
+    - 46914571e9cefd62
+    - 5188b1386209c057
+    - 7e13721375482b79
+    - 88921c5081b62f6a
+    - 8f675ece1df1ade0
+    - a215c5450e090fd3
+    - a5b89f37575800ed
+    - aae8237fcffe5504
+    - abacd253a6873c63
+    - b72b4ac31e3be389
+    - cf5bbc6db4ed292b
+    - d165c693334f18fc
+    - d2d0895453f3952c
+    - ef6393b47c71a546
+    - f760a91680f3a8c3
 /deepseek-ai-dsh-llm-mock-server/use-this-package/random-mode:
-  en: 8287cedf469f450f
-  zh: cdf4509f60441983
+  en:
+    - 47f79ec8269563de
+    - 8624ea37988eab22
+    - 903087f26820e14d
+  zh:
+    - 2c223caf5a3fcb09
+    - 9da019b983e6db77
+    - eec3c3092fd2eb72
 /deepseek-ai-dsh-llm-mock-server/use-this-package/timing-and-content-controls:
-  en: 82bfb84a4c299dcb
-  zh: faa501b565972dbf
+  en:
+    - a508f44819d7a2f8
+    - d0fb7e785350d1ed
+  zh:
+    - 1b157274d42ae878
+    - 20462a3adbc03959
 /deepseek-ai-dsh-llm-mock-server/use-this-package/what-can-go-wrong:
-  en: 36649554f10ab587
-  zh: ef58d0b44e514387
+  en:
+    - 0e24d9b33c456852
+    - 426050f87b2db19b
+    - 66bc564467970e77
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - e9f5456d7384d37a
+  zh:
+    - 46b107f480de52f3
+    - 5365730d00441525
+    - 561bcf9d36c7f124
+    - 73be087e93080f9e
+    - 8915191d8a4a4caf
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-llm-mock-server/understand-the-implementation:
-  en: 14ffdce5018881ec
-  zh: 7701df55150a8704
+  en:
+    - 0e27d62c5dc27fdb
+    - 9a678d23f8ed2d37
+    - ee4615a04fa6503d
+  zh:
+    - 47128155571a9344
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-llm-mock-server/understand-the-implementation/design:
-  en: 393a6ca8f1eb021e
-  zh: d71bc369d550b527
+  en:
+    - 72dffd1ead30cf4f
+    - b54fe2aea89eb525
+  zh:
+    - 1f59aae3c1b6f702
+    - c2a168779b27bcf3
 /deepseek-ai-dsh-llm-mock-server/understand-the-implementation/source-map:
-  en: 893c33eff2af34d1
-  zh: 44eed7b3810023a9
+  en:
+    - 09bd840d7c46c6bd
+    - 354d1084049f9a67
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - aa014daefc604352
+  zh:
+    - 0be4d09b0539b44e
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 97b59d160861f9d2
+    - e8f4398ca95c2e61
 /deepseek-ai-dsh-llm-mock-server/understand-the-implementation/wire-flow:
-  en: 34abeb79b2e0cdcd
-  zh: d175185e4f1cc190
+  en:
+    - 73be087e93080f9e
+    - 77d143c60a2c8684
+    - 7dc014a3ac6e2bfb
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 0cf33e6f15cd9bd2
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 9941b49a1d0ef57b
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-llm-mock-server/further-exploration:
-  en: 79a13f659787f291
-  zh: e9068375f5a55211
+  en:
+    - 070901d14d98df95
+    - 32ee74e73815fbe3
+    - 52148d6ba261271b
+    - 6898a56215c351db
+    - 73be087e93080f9e
+    - d2f43a611e0eeed5
+    - e6a35be4b7722696
+    - f2c2b89a944789ee
+  zh:
+    - 070901d14d98df95
+    - 2df0f83c9a054b75
+    - 73be087e93080f9e
+    - 9b0938d7fea57814
+    - b884642be47b3891
+    - cd49ae940ad9fbb5
+    - d3486131dfc52401
+    - fd5237680a7b43e4
 /deepseek-ai-dsh-llm-mock-server/model-experience:
-  en: cab9e731c97838bd
-  zh: 9a540b7a27929ea9
+  en:
+    - 215e7ba838619b7b
+    - c7cccfceaf430433
+  zh:
+    - 06250e111fba89f6
+    - a311da3843709f90
 /deepseek-ai-dsh-llm-mock-server/model-experience/kv-cache-effect:
-  en: 59d1d037a1ddde08
-  zh: 08a72ec95d5bf454
+  en:
+    - c282d4823d82c072
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ec1760c1d9f5bdbf
 /deepseek-ai-dsh-llm-mock-server/known-limitations-and-deferred-work:
-  en: 968ce23ce200caf5
-  zh: 953408a424bc0297
+  en:
+    - 255a42f7124eba76
+    - 270a4c95bd2739c9
+    - 6200d449e1ad7e54
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - e95cf5b545eb0c3e
+    - ee4321aed45c603f
+  zh:
+    - 0648ce26ac325cc0
+    - 101bf859c076c644
+    - 2a0c27ed98f7ef52
+    - 448daa5e85a7cdbe
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 88e8cca305452445
 /deepseek-ai-dsh-llm-mock-server/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

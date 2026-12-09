@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.3/ptc-caller-cancellation/guide.md
 /:
-  en: 6deb73f8bd3b1b2a
-  zh: 8bafa6e8c6277923
+  en:
+    - 6deb73f8bd3b1b2a
+  zh:
+    - 8bafa6e8c6277923
 /ptc-caller-cancellation-uses-the-standard-tool-error-code:
-  en: c647ac85178ef0ea
-  zh: a6e5b76d53bbb6ef
+  en:
+    - 53ee9fc58cae5b7b
+    - b7c61dd4bf6ff8bf
+  zh:
+    - 63c6c59e21c7850f
+    - 71900b5171e7eb84
 /ptc-caller-cancellation-uses-the-standard-tool-error-code/change:
-  en: 1a9a455bf55e6b81
-  zh: ec925abc44d7684f
+  en:
+    - 29f45f335e2a3f9e
+    - 2da283da8bfd9eaf
+    - c58fe0a246a42051
+  zh:
+    - 4468ce59b58ab46c
+    - 47d315ab23b30f59
+    - 7d8a046f3ca6c83d
 /ptc-caller-cancellation-uses-the-standard-tool-error-code/migration:
-  en: e3bbbebda24059c0
-  zh: 926e91f3ce5a8a72
+  en:
+    - 63cd42b5984a9c3b
+    - a4bf703d084fc4b9
+    - a7b3aa35ccacc6d9
+    - f1310f3422e803a4
+  zh:
+    - 13c0a349cac2e42a
+    - 6c046f067467e781
+    - d20c51344d94a065
+    - fb7a6703bbc456fc

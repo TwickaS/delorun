@@ -1,31 +1,120 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/preview-flags/README.md
 /:
-  en: 121bdde34af91360
-  zh: a0a8fc66d62e43ea
+  en:
+    - 121bdde34af91360
+  zh:
+    - a0a8fc66d62e43ea
 /delorun-preview-flags:
-  en: 31a4549e9da441d4
-  zh: f1ec06c790d3bafa
+  en:
+    - 30572f2fe54dbff3
+    - 7898ccfdeb488b09
+  zh:
+    - 00d99d7eb1659e1a
+    - 7898ccfdeb488b09
+    - c51b96537e929996
 /delorun-preview-flags/summary:
-  en: 6ecbfd6cee6a1a2c
-  zh: 0339e089adde18de
+  en:
+    - 30ac03ff33731529
+    - 7c4d12ba357b7007
+  zh:
+    - b2203c291cb68f75
+    - f240e14408fd11cc
 /delorun-preview-flags/contents:
-  en: e194162bc282a481
-  zh: b97e3c85a22ae1b4
+  en:
+    - 0776b80d88f828bb
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 62cd76ecc0fa6c85
+    - 7e1fff40e8b89edc
+    - e212628cb6bd01f9
+  zh:
+    - 519578c9fe7d6e19
+    - 812dcdefd5e4ada7
+    - 8a5d4906c52b8575
+    - a46ac7962d3676ea
+    - c02d41ef85eb0e99
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-preview-flags/declare-a-flag:
-  en: 1716f88f61f30bc2
-  zh: c530dbdc3ccc05f9
+  en:
+    - 7df1e19071dd3902
+    - aa0e8296d3b2e87b
+    - ae9e1cbedf313db7
+    - b843af98b5f711bc
+    - d6802d8dbc503d5d
+    - df707a6f68e553f2
+  zh:
+    - 1a39710af8372a79
+    - 8bb1521476ddb88f
+    - a9bdd360dec5c142
+    - ab8ddebbba5bafd9
+    - cfbd9bbe3d72735b
+    - d52383d20b3dc9fa
+    - fbf664c6b1091c14
 /delorun-preview-flags/turn-a-flag-on:
-  en: 2bcfc192a3e844a4
-  zh: c98a090813344d4c
+  en:
+    - 1057353d9e7b8c68
+    - 2cea48a507c190f6
+    - 6c3275a3d89b87c3
+    - 8372b7c4c66318cc
+    - b807399c9e22c406
+    - b862b79fb0b7e58d
+    - cdabffe508154c65
+    - d4c4a7c11e3445fb
+    - fdd90395a2dbc16f
+  zh:
+    - 2bfee7757fb720ce
+    - 42435c2686a3b4bc
+    - 477ac5d2dc65a08f
+    - 53a593bcd55c34e8
+    - 56c6260753161015
+    - 86d6f19d78efb908
+    - b0116668b7b2458c
+    - c5ccb2909900c437
+    - e8b808347242d310
+    - e9f3bd3d872413c2
 /delorun-preview-flags/read-a-flag:
-  en: e030897f0f0e91e9
-  zh: 6a6327e3af6bc4bf
+  en:
+    - 73d8b1b35f2e67ea
+    - 8b118ce356055a77
+    - 8b8cb19e7f3340b6
+    - aab20ed8bad4dff5
+    - c915073c215c3477
+    - cf4d60b6597a87da
+    - e0ff62c432aaa091
+  zh:
+    - 03fe4d9cddd7e664
+    - 256dd8a66cebe3f5
+    - 3dbf0c4a8a6667fa
+    - 422808a3a31b47df
+    - 4b35e69228bab1fd
+    - 671848bb89dbd8ee
+    - a781b9a986374dd0
+    - bdc9e9b8f832ac8e
 /delorun-preview-flags/contract:
-  en: 2fb7b82d4306df82
-  zh: 66d6912cf7724119
+  en:
+    - 2b19a817f1bcfe2d
+    - 864deb438c87c3e1
+    - a6a679b6345a7aff
+    - b35d957976a5d77f
+    - bd9e1a5d573bf8e1
+    - ca9e299a41ab7a74
+  zh:
+    - 0e7d2a92b4dda1a3
+    - 5b0114cbae72d095
+    - 5b093c8dc53a6167
+    - 6c35e13a7d4f3dd0
+    - 6db68ea721fb4d7b
+    - 8a59700b44a1ce09
+    - 9cd17127ad0156f1
 /delorun-preview-flags/tests:
-  en: 3eae048c5da43385
-  zh: 847feee37d32005c
+  en:
+    - 8b1a2bca483ccee0
+    - cc8a014a59b26eee
+  zh:
+    - 7b9fc215b23c8d37
+    - dafa29513c5f19ed

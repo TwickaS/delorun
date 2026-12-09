@@ -1,25 +1,86 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-check-tiers.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-11-06-delorun-check-tiers.md
 /agent-note-delorun-s-checks-run-in-tiers-and-the-full-uncached-run-is-the-correctness-evidence:
-  en: 581dc9a0a9e7d766
-  zh: 6c6fb74e2042e739
+  en:
+    - 0b9060ffa7014a2c
+    - 4352fbd4ccff8882
+    - f3fc11d72f858476
+  zh:
+    - 71974ea432308f98
+    - ae962800744e3769
+    - f3fc11d72f858476
 /agent-note-delorun-s-checks-run-in-tiers-and-the-full-uncached-run-is-the-correctness-evidence/problem:
-  en: da2a09b96d567c11
-  zh: 33eed4c75707eb5d
+  en:
+    - 70a969dce3283824
+    - faff3943addca4cc
+  zh:
+    - 18c61bf840a6518a
+    - ef3db9695bc014cc
 /agent-note-delorun-s-checks-run-in-tiers-and-the-full-uncached-run-is-the-correctness-evidence/proposal:
-  en: 179a593f4a81350f
-  zh: 97e8b69d90ca0d33
+  en:
+    - 06459215e8d5d651
+    - 23812f44942e57d1
+    - 6cf1dd99402e0a9b
+    - 77eb2588105d5472
+    - 986dd8097aac4d3d
+    - b924ffaa66cb11ee
+    - d1e5d7f64d813b4a
+  zh:
+    - 0862338c321de4d7
+    - 2c89af85628555c5
+    - 5d316f48f83870fb
+    - 792874bf785c942b
+    - 89c112a5d1b068a5
+    - a00d418135642727
+    - ceceeea89e255bce
 /agent-note-delorun-s-checks-run-in-tiers-and-the-full-uncached-run-is-the-correctness-evidence/related:
-  en: 7d77fc883362729a
-  zh: 518850d4bae0937b
+  en:
+    - 360b809597ba79e6
+    - 3e990055ae7f1563
+    - 630a5d69a7093105
+    - cbb184d21e3a8d75
+  zh:
+    - 21df4ece678fa73c
+    - 7d2f83c21a03685e
+    - 86bc5e0ab7444ec9
+    - e4898e95031eedf6
 /agent-note-delorun-s-checks-run-in-tiers-and-the-full-uncached-run-is-the-correctness-evidence/alternatives-considered:
-  en: ba876832fd03d393
-  zh: be15d5949330a49d
+  en:
+    - 2f8b689f2751583a
+    - 6119e2aff3b6be5a
+    - 6336e42e1f917e1a
+    - c67627f4a675d87e
+  zh:
+    - 2ae85d203b6917ab
+    - 30ac4114d2f19004
+    - 4237c596c10e1ee9
+    - d6a31eed5790ae14
 /agent-note-delorun-s-checks-run-in-tiers-and-the-full-uncached-run-is-the-correctness-evidence/acceptance-criteria:
-  en: b4d2d38b5ec4fcaa
-  zh: 3ac117fd47440e01
+  en:
+    - 0d66b1c33a5bf112
+    - 26911898ffeba8be
+    - 2ac046c438aa4b9e
+    - 2fd3c9c626d87595
+    - 9a800dab4dbb7e1f
+    - a5eae4df62f60b4f
+  zh:
+    - 3074fdc908618666
+    - 3b3e5723d4568866
+    - 6b0d94b67dfc0d19
+    - 6d688af5594025f5
+    - 8398f5ade5e9dd4c
+    - f8c63d590f5fb286
 /agent-note-delorun-s-checks-run-in-tiers-and-the-full-uncached-run-is-the-correctness-evidence/risks:
-  en: 461cebde7063908b
-  zh: 213eea24e6259671
+  en:
+    - 1fae90643e8d2fe5
+    - a59aa64d46a2d8ac
+    - ba3820c3d109fe49
+    - c5aa18bb2c1fe41d
+  zh:
+    - 074291de3bb64c2d
+    - 1eaed465ed7115f0
+    - 522d672ebf1abcd6
+    - 6f164ab0c6a4e484

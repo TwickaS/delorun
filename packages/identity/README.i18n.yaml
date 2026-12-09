@@ -1,25 +1,68 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/identity/README.md
 /:
-  en: af129300f17f72a8
-  zh: 06c9861653665d2e
+  en:
+    - af129300f17f72a8
+  zh:
+    - 06c9861653665d2e
 /identity-shared-identity:
-  en: 152b64184497a129
-  zh: 2b1c2bd8facbd698
+  en:
+    - 7ed631531e07a984
+    - c05beb0501bc3ae3
+  zh:
+    - 01e8907ba8acf93a
+    - 77937139dce1ec48
 /identity-shared-identity/summary:
-  en: 48291c4db327f787
-  zh: 8bb8e7790fb93dad
+  en:
+    - 30ac03ff33731529
+    - 7a7634fe1c2e71a0
+  zh:
+    - 7a58fccfeab82d85
+    - a166cd4942b3a912
 /identity-shared-identity/table-of-contents:
-  en: 09848f4d056e4fc1
-  zh: 8df6139cff0288f6
+  en:
+    - 01d3dfeb8c90bae4
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /identity-shared-identity/packages:
-  en: bef88ced81f6d23d
-  zh: 654c9e6977ba5052
+  en:
+    - 55fd24012e149534
+    - 8b78543399bbb82c
+    - b12ebf4559a5a85a
+    - d0787f610ebdd00c
+  zh:
+    - 85863599176022e2
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d791ddc7a48a60b7
 /identity-shared-identity/related-documentation:
-  en: 1a83b471bac505db
-  zh: 5cdd074f6e4861f3
+  en:
+    - 16fd8be857422847
+    - 67ce200d49f5caaa
+    - 70febc069725fed8
+    - 8e5560369869e162
+    - fb62f9030f01d2c1
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 4c3d9bc5e6eb5ed2
+    - 67ce200d49f5caaa
+    - e92f8fb508956677
+    - f63b002ec206bb0e
 /identity-shared-identity/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

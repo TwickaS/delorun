@@ -1,25 +1,90 @@
 # Bilingual-pair consistency record for 2026-09-20-desktop-browser-webview.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-20-desktop-browser-webview.md
 /agent-note-retained-desktop-browser-webviews:
-  en: 59456b799c9d5d5e
-  zh: 19a88c553986b463
+  en:
+    - 61b25352ea5c8b66
+    - 8b424349a19b8227
+    - c5e98e3240f16d7c
+  zh:
+    - 3f30df6661e62c65
+    - 9cdeb718a1cff04c
+    - c5e98e3240f16d7c
 /agent-note-retained-desktop-browser-webviews/problem:
-  en: c6abffbd4077e427
-  zh: a7a0a2c2a99cc70b
+  en:
+    - 1a0b9ab4090bd83e
+    - 518b4990fbf73791
+    - 70a969dce3283824
+  zh:
+    - 594ba4f346090ced
+    - 70a969dce3283824
+    - c5d6a3e0179473d1
 /agent-note-retained-desktop-browser-webviews/decision:
-  en: f4970f18902b8974
-  zh: 2b1a5fa3fc05f256
+  en:
+    - 4ba3c50bf12795f0
+    - 55bcdfa3e496b51a
+    - 5c8e85d80a015cca
+    - 977bae6dc762d9f0
+    - a15c7c13f167e5ac
+    - bfce20a47e80276e
+    - c3d88e0d3e1d8b30
+    - c9acd6d3deb63cbd
+    - fa9aad89a5aa4784
+    - fe65ea31ef010c84
+  zh:
+    - 162ea9ee3727fbfe
+    - 35ee4d894b95d9c8
+    - 5af548e7581384e5
+    - 96174d1d26174b30
+    - a15c7c13f167e5ac
+    - ac4e47902471dcc3
+    - b421e9a7305770a4
+    - ba3e6bc5b4274656
+    - bdbd6567d3d6e263
+    - ed32e758a92d56e9
 /agent-note-retained-desktop-browser-webviews/decision/storage-ownership:
-  en: fac51097030c3670
-  zh: 86868bc1b9a6d8cf
+  en:
+    - 06e380cab5ba7b09
+    - 7b1040b7d8f0fea1
+    - b13d30d0c7b9a642
+  zh:
+    - 555e27649c8c154e
+    - 7b1040b7d8f0fea1
+    - ffe904001a7e3c06
 /agent-note-retained-desktop-browser-webviews/decision/initial-guest-policy:
-  en: 21ab346f9a98863c
-  zh: efa115f530d22de3
+  en:
+    - 205531d4bd097d3c
+    - 4747a060d40a707f
+    - 475f69e1eee604eb
+    - dac8d0a438f5c2a5
+  zh:
+    - 083826321f73d940
+    - 205531d4bd097d3c
+    - 29d28b130bff605c
+    - 60a5dc4f817ea5ad
 /agent-note-retained-desktop-browser-webviews/alternatives-considered:
-  en: 884daa089df32dcc
-  zh: 7e16d740897555c9
+  en:
+    - 16818c0c09147759
+    - 18a9478c301fd34c
+    - 2940cda33cb12591
+    - 6119e2aff3b6be5a
+    - 6a850fc24ff6b090
+  zh:
+    - 036649dfbc0ba243
+    - 2890ad8869e89265
+    - 6119e2aff3b6be5a
+    - b157061032f80869
+    - c206582be7510ec1
 /agent-note-retained-desktop-browser-webviews/consequences:
-  en: 01d4a2e6f638d5e9
-  zh: 9804b00edea2b03c
+  en:
+    - 62feb34b08aacf79
+    - 89452c3c3f042e75
+    - 9f4645ac4e9307b7
+    - e6216aa099e33214
+  zh:
+    - 303c044cb7d64d10
+    - 5b4780e16bb4c729
+    - 8489fadc80e2511a
+    - 89452c3c3f042e75

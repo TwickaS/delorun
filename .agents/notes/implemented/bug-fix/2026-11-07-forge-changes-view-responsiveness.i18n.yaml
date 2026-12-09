@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-11-07-forge-changes-view-responsiveness.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-11-07-forge-changes-view-responsiveness.md
 /agent-note-forge-changes-view-responsiveness:
-  en: e809ffea0d880a4b
-  zh: 6725e6a9bd1c3bd1
+  en:
+    - 36efd9acc0331818
+    - adb373ad2b156ca1
+    - c5e98e3240f16d7c
+  zh:
+    - a15258ee03410544
+    - b0f25d48065510f2
+    - c5e98e3240f16d7c
 /agent-note-forge-changes-view-responsiveness/problem:
-  en: 77fab27f3d4a4a59
-  zh: 46e0fa8b9ef978a7
+  en:
+    - 70a969dce3283824
+    - ec912a21f09fbb6a
+  zh:
+    - 70a969dce3283824
+    - 7842e6fba1d53af8
 /agent-note-forge-changes-view-responsiveness/decision:
-  en: 40550cf129ab4c0c
-  zh: 2e9a3597d03ce185
+  en:
+    - 42626c0f29f87115
+    - 661aaaff14619ebd
+    - 9fe5736a2bfc155a
+    - a15c7c13f167e5ac
+    - a3adecee93c6b5f6
+    - f40b20fedb1f9aed
+  zh:
+    - 8c8495baad98b3a5
+    - 96eb2d0cb0b04de8
+    - a15c7c13f167e5ac
+    - c472e9e8abbda769
+    - cfb0dc7859286532
+    - d336ff10edb9dafc
 /agent-note-forge-changes-view-responsiveness/alternatives-considered:
-  en: c9833999164e8b67
-  zh: 9459a95f307db854
+  en:
+    - 363b83be035a454b
+    - 60e10cd982b8529b
+    - 6119e2aff3b6be5a
+    - 711bb980bb4c0042
+    - bfa21614502e945e
+    - df1b9ca4d095f1da
+    - f46a432ee2ed0724
+    - fd1e9c144b56d971
+  zh:
+    - 063e83284516e514
+    - 39dfbb8e44436a49
+    - 6119e2aff3b6be5a
+    - 766a962fbaa7ecea
+    - a3c67ca397770bff
+    - bc94fd3f0ec25b40
+    - dc98bf8142a28406
+    - eb958a6b66949060
 /agent-note-forge-changes-view-responsiveness/consequences:
-  en: 2d74147e306ed174
-  zh: f1369020f27f92c0
+  en:
+    - 89452c3c3f042e75
+    - d86c405509f7dcb0
+  zh:
+    - 89452c3c3f042e75
+    - f34070edc00a2ac9

@@ -1,28 +1,149 @@
 # Bilingual-pair consistency record for package-surface.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/package-surface.md
 /package-surface-rules:
-  en: 28d4c2d7da24269f
-  zh: d723b807815401d7
+  en:
+    - 325138b32728a15b
+    - 8314bbcd0298f4bf
+    - eb9d16ebb435e09e
+  zh:
+    - 13d937053261172f
+    - 3500c3e9b739dd89
+    - 757a2f5b8a95e04e
 /package-surface-rules/a-plugin-package-exports-what-the-loader-loads:
-  en: 44a06f50e751f06b
-  zh: 339dea7be403fd0b
+  en:
+    - 29c5de1ce45b5fed
+    - 2c4213f32c3356b9
+    - 4264c0509771314f
+    - 80a421def79b44fe
+    - 8374d64235b71fd5
+    - a4b1f638e1e2b5ed
+    - b47dcd55cdc59a58
+    - c6e27ca9b630c7bf
+  zh:
+    - 2d50d25d77cb51aa
+    - 35945eae82d47e97
+    - 5ed1adc92ad80335
+    - 62fdd2e1074bfdca
+    - 641b3627a77582b7
+    - 78a854c4582e90e0
+    - a81fea3b13e83b44
+    - cb835785e700845f
 /package-surface-rules/two-package-shapes-and-both-are-dynamic-plugin-packages:
-  en: bf79c6acf35c90a5
-  zh: 9f2ce6c7f6493b17
+  en:
+    - 1e7e49a35d5eab53
+    - 4006eeeddd7d0ddb
+    - 492888c4f985ca28
+    - 4b4166125fd4d5a4
+    - 57976525e8885a93
+    - 78e848adcdaa365c
+    - 981a0757332ef6c9
+    - a2efe5c877b39e9c
+    - a84559a738197209
+  zh:
+    - 151586b57968ad3b
+    - 45bd12f978944483
+    - 4f837ebc36632c63
+    - 5c19d954e182575a
+    - 66f1cdb368d10f6c
+    - 6e6c34ac65133375
+    - b3dff061b7092bcb
+    - d0825dda395ab41e
+    - e116168fbe8d3ec0
 /package-surface-rules/package-json-exports-uses-the-standard-key-set:
-  en: 692ded0ff903609d
-  zh: c871ab58ca92ad70
+  en:
+    - 1f280e2d33891f7f
+    - 440634a9dbe11bdc
+    - 94797504b7094ec5
+    - 99e6d2b801a1e4b3
+    - a931634c798a0333
+    - e47d3a3620caa08f
+    - e9fd967e1cd6f62e
+    - f554f29e0074d323
+    - ff13749fe94cbc11
+    - ff28b00f519079a5
+  zh:
+    - 0b75c03e439bf94b
+    - 1750e314cf97b607
+    - 20cce70d60347a96
+    - 5212059d295e5460
+    - 567146b48b57d0cb
+    - 8c5b90ccf46da142
+    - 978cf11b0ef7a93b
+    - 9ac18b41b45d9934
+    - a2e06836f70d62fa
+    - c738f8b9c303987d
 /package-surface-rules/dependency-declarations-and-version-consistency-are-enforced-by-the-dependency-scan:
-  en: d99eea464fb5c428
-  zh: 73e5c4fb067c4fa1
+  en:
+    - 0564922c4861b163
+    - 2cfcd2a835ce7876
+    - 3f316991ae184f9b
+    - 832ab6130a34c264
+    - 8c25c1275de7f5f8
+    - 8c8e7693b2193d6c
+    - 93b018abfee75b8d
+    - bf290e5e9c997cf5
+    - dc062c12fdd8988b
+  zh:
+    - 0747fb4aa364aa2c
+    - 0eedb235d2fffd7b
+    - 3aadfed66c47646d
+    - 424e0e6939822b72
+    - 529bd5777ad7f73c
+    - 97d724ab01a3b941
+    - a6cfbad65cd9d998
+    - cee799bc274b2d74
+    - f5ad7f1316ad00c5
 /package-surface-rules/internal-dependency-syntax-follows-the-package-family:
-  en: 0b3c0da2bfcea15c
-  zh: 133b381f64c42d1f
+  en:
+    - 06b6e8dd8c4930cd
+    - 5598b3b15f900b24
+    - 87e0546f883619d9
+    - 9efc4b5095728a70
+    - aac9044fc3dc448d
+    - b5823c9cec4f5f57
+    - cd77704fb48ed5f7
+    - d2890830fc1911cd
+    - d94c7d44863b6ffb
+  zh:
+    - 2c67fe94f918ed4b
+    - 4fedd5fdcfccbdfd
+    - 52f6d86aab82e3c0
+    - 5b2d68abeea78e21
+    - 775b8aa77b195b29
+    - 7bc8a32ab7a2398d
+    - 8808c54ee3540440
+    - dd8287cd1d870bfd
+    - ee51d3102d82eec9
 /package-surface-rules/a-new-resolve-hook-is-refused-outright:
-  en: b420ae3e228432d5
-  zh: 0c49c4a9c3a5262c
+  en:
+    - 1481bf1178420729
+    - 1977d2d5bd90828d
+    - 413f99e09d88459e
+    - 862c21c3d3d02976
+    - b7d5d79cb3b05875
+    - ba0143b4d67c9b42
+    - c4bfd70e1d6c7c02
+    - d4ae2d39e497d549
+  zh:
+    - 14bf85f69298fd69
+    - 1a92d168b750f646
+    - 3a02b5bd85568a36
+    - 4d38ed048fb9d829
+    - 9344ea5b14c6056d
+    - b26fb10359afed26
+    - c6def9119e76bd1c
+    - d41447ba476c1c67
 /package-surface-rules/package-modules-do-not-await-at-module-scope:
-  en: 29a58b3f804be042
-  zh: 8a83a21366dac897
+  en:
+    - 41c55b437435e509
+    - 8314af5d513a8803
+    - 8d501891db64303f
+    - d214c1aa29aa3966
+  zh:
+    - 7807c2b791d7dc23
+    - a8984301dd9a5277
+    - cd17c58cf6ee6fcf
+    - cdd180485c8197ff

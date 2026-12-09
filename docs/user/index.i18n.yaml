@@ -1,10 +1,17 @@
 # Bilingual-pair consistency record for index.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/index.md
 /:
-  en: dc6b778eb6f830d6
-  zh: dc6b778eb6f830d6
+  en:
+    - dc6b778eb6f830d6
+  zh:
+    - dc6b778eb6f830d6
 /deepseek-harness:
-  en: 3a39bd0977f30953
-  zh: f8f5b9b5006bbe01
+  en:
+    - 7eee2e96e4dec924
+    - d8b3351ece777166
+  zh:
+    - d8b3351ece777166
+    - fa05418bbd63844b

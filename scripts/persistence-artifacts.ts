@@ -1,9 +1,11 @@
 /** Render complete persistence documentation pairs without Git or file mutation. */
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { hasLanguageSwitcher } from './translation-links.ts'
 import {
-  computeTranslationPairingRecord, renderTranslationPairingRecord, translationPairPaths,
+  computeTranslationPairingRecord, parseTranslationPairingRecord, renderTranslationPairingRecord,
+  translationPairingRecordFormat, translationPairPaths,
 } from './translation-pairing-record.ts'
 import {
   languageSwitcherTargets, parseTranslationMarkdown, parseTranslationPairingManifest,
@@ -46,7 +48,10 @@ export function renderPersistencePair(root: string, source: string, en: string, 
     translationStructureSignature(zhTree, sourceTargets, { ...context, sourcePath: paths.zh, markdown: zh }),
   )
   if (errors.length > 0) throw new Error(`${source}: bilingual structure mismatch: ${errors.join('; ')}`)
-  const record = computeTranslationPairingRecord(paths, en, zh, context, { en: sourceTree, zh: zhTree })
+  // Keep the format the stored record has, so a record moved to the block format stays there; a new one is in sections.
+  const stored = existsSync(join(root, paths.meta)) ? parseTranslationPairingRecord(readFileSync(join(root, paths.meta), 'utf8')) : undefined
+  const format = stored === undefined ? 'sections' : translationPairingRecordFormat(stored)
+  const record = computeTranslationPairingRecord(paths, en, zh, context, { en: sourceTree, zh: zhTree }, format)
   return [
     { path: paths.source, content: en },
     { path: paths.zh, content: zh },

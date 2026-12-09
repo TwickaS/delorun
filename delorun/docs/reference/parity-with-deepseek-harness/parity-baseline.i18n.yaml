@@ -1,79 +1,491 @@
 # Bilingual-pair consistency record for parity-baseline.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/reference/parity-with-deepseek-harness/parity-baseline.md
 /parity-baseline:
-  en: b16e618d4d354b97
-  zh: f7d0f06d18ad7580
+  en:
+    - 0beb06a293902b94
+    - 7b56b29fea2e0638
+    - 82c84eaa8aac7c97
+  zh:
+    - 00d99d7eb1659e1a
+    - 3e49a65afb3dd2ea
+    - da67fd976b0881e5
+    - f52f1807199cd972
 /parity-baseline/contents:
-  en: 2c84af45b12e69df
-  zh: 1dac3646ecd92a0f
+  en:
+    - 0755659ab347b00e
+    - 12ef44f1ab69e4f3
+    - 192b21ec2dbb9478
+    - 2492e0d25a2a7251
+    - 624e5c6774ba967b
+    - 6c1ff385fb666640
+    - 6ca472bc65e9ceb6
+    - a97583727e132219
+    - d90bbe04b8626be1
+  zh:
+    - 0755659ab347b00e
+    - 2ad6b1538b6692f7
+    - 331168492c85ae36
+    - 409b1c44a1d05867
+    - 77282e474f77fb0d
+    - 88a4c1a4dc403b0a
+    - a4efc1d38c02c2e4
+    - c230e74af34957bc
+    - e7ed18deb4d03ba4
 /parity-baseline/reference-host-and-tree:
-  en: f1f8538e6362f4b9
-  zh: d5d822db0e264066
+  en:
+    - 4667aa5ae5810223
+    - 76f72d4235a45dd0
+    - 9121a36dc417be7c
+    - 94af5fe3b8a37d71
+    - 9d3b60954e7301f8
+    - b8fcd8f68dd9a147
+    - d3938d49739cf65c
+    - f9535a1450e45836
+  zh:
+    - 15723023fd1e2b2e
+    - 2cb65d7ffb11b5ea
+    - 382d7cde898f8b5c
+    - 4f99c1d701a4570d
+    - 4ff672b27b817418
+    - 54e398151134dbab
+    - 9d3b60954e7301f8
+    - d5f3f40a85632636
 /parity-baseline/passes:
-  en: 75e0df938c4e5cdc
-  zh: 38f8e688af421611
+  en:
+    - 5ea1dc597df51b31
+    - 638f92f2a6183163
+  zh:
+    - ca84c3e358f922b2
+    - e7178316a0ee6be3
 /parity-baseline/passes/pass-1-plain-environment:
-  en: 5743321e966fc02a
-  zh: 8f20b7224b9fa6ab
+  en:
+    - 214357dc11cf7827
+    - 48f4d077b86da4b0
+    - 6e5f5807781d92d9
+    - 7129a9da268158a9
+    - 9dfb6641d76584ec
+    - c9f4f23565c235ed
+    - d0816e68e18ea4ef
+    - d9e1c599a5a69036
+    - f8efca62b7287913
+  zh:
+    - 214357dc11cf7827
+    - 48f4d077b86da4b0
+    - 6e5f5807781d92d9
+    - 9dfb6641d76584ec
+    - b1e125139b358f3d
+    - c9f4f23565c235ed
+    - cc6fe60ff628020d
+    - d9e1c599a5a69036
+    - fe98b2d92eccf88c
 /parity-baseline/passes/pass-2-as-upstream-ci-sets-it:
-  en: c154edd8d4a84484
-  zh: e02de68bc24c328b
+  en:
+    - 083d9b295ca199d6
+    - 509aac6a981bd937
+    - 6e51baad00fd63ef
+    - 815ed41a0e25abcb
+    - 9dfb6641d76584ec
+    - c7ccc7e5c2328e6b
+    - e426cfea58661b2d
+    - e568d05fd8cd4def
+  zh:
+    - 053a9294abf17207
+    - 083d9b295ca199d6
+    - 47e85fc025f1ea1d
+    - 509aac6a981bd937
+    - 815ed41a0e25abcb
+    - 9dfb6641d76584ec
+    - e568d05fd8cd4def
+    - f652c2fbe9439f0e
 /parity-baseline/passes/changes-between-the-passes:
-  en: 90b8814b037c8e92
-  zh: 801be5f0ad5a0c30
+  en:
+    - 21ed060624bc5e47
+    - 28a28680671808f5
+    - 388b1fcd3a0a8b38
+    - 64a878a3ca061f92
+    - 99582aff2330bfdb
+  zh:
+    - 10bf73a674ec4d8e
+    - 755fc185a2a5d240
+    - 9ebabe547740df91
+    - c8bce6a023c25424
+    - d5a410418db9a50c
 /parity-baseline/passes/scenario-counts:
-  en: df489e81b2e951c5
-  zh: a28a4947f225f9bd
+  en:
+    - 0366c1c4d10db56a
+    - 101b8e1cd0daa49c
+    - 2f2290ab55d6d996
+    - 30a1ccfe866be008
+    - 4c9ce749c0f34632
+    - 5ec36e7c4a50d757
+    - 8bf5c10c951b4643
+    - c2a01b65c8bf4ee2
+    - e8959a63056fd54f
+  zh:
+    - 0366c1c4d10db56a
+    - 101b8e1cd0daa49c
+    - 1cc187fc101b4d81
+    - 4c9ce749c0f34632
+    - 55b55b8a64ee27f1
+    - 5ec36e7c4a50d757
+    - 8bf5c10c951b4643
+    - c2a01b65c8bf4ee2
+    - e8959a63056fd54f
 /parity-baseline/environment-as-upstream-ci-sets-it:
-  en: e9b31bade8e3be48
-  zh: 6edfa0b8d09edd7d
+  en:
+    - 1242f2fd8b349384
+    - 2fbcfeabe7bec604
+    - 448228d314bd6a3e
+    - 49bff3eb47103a6e
+    - 5f474f7733b2bab8
+    - c886537b4ab4597e
+    - ef3aec65fa7312de
+    - f1d54c18b32fa336
+  zh:
+    - 3528d327434fe57a
+    - 530850a83e8eac4c
+    - 5fb2cf7bfa07d69e
+    - 86b79f0a38b9b814
+    - 8dd287f51618408b
+    - a66807736eb83b15
+    - ae89274f0069b0b2
+    - fb75c741d9ef263a
 /parity-baseline/environment-as-upstream-ci-sets-it/wsl-confinement:
-  en: 2f0dd745d5de7f61
-  zh: 556317708f21c52b
+  en:
+    - 719e2b2c60303bb3
+    - d6480fc3a8574f87
+    - e0f83b988dcb7413
+  zh:
+    - 60bf2e5eff8610ba
+    - 719e2b2c60303bb3
+    - ce2630ff1d9788a0
 /parity-baseline/node-24-check:
-  en: 1031f44d6a638bb8
-  zh: c5952ec190dc29ac
+  en:
+    - 14a771e2fb2b217d
+    - 19119c746db6f76a
+    - 297232f4a49e5177
+    - 2f00118152af483b
+    - 3021ff837efec536
+    - 437116d820702d21
+    - 683e9e54b589266c
+    - 6acb97ccfa9fef40
+    - 93791ed949ea42a4
+    - 9d2a5515850d13ac
+    - a6522f765503cc12
+    - ab2ba2fbdc7621dd
+    - b7bf20d646cf3b6a
+    - c79cd8e3b93a0057
+    - d4cc5e74429009ef
+    - d8aa83a39e6feb51
+    - e0b5eea62105edc6
+    - e1c762889b7f3adc
+    - e6b507a0da572e7e
+    - e88afd0df97d3c1e
+    - f510382f4751649c
+    - ff5d88fcfa643f3b
+  zh:
+    - 19119c746db6f76a
+    - 19bbffe219ddbeb5
+    - 1fd7cc2076c097de
+    - 381dfdcf2bac0db5
+    - 40a335f977a14299
+    - 62552c3dd728085b
+    - 683e9e54b589266c
+    - 8673a919ef32503c
+    - 958c5fa78feb4a45
+    - a39f11529ddce973
+    - b0eb69afc3139781
+    - ba3fd00612016b22
+    - d0587989cf032185
+    - d67ef68193365263
+    - ddde7de6d98b3aea
+    - dfc1d0425c2198e4
+    - e020d4452165fca6
+    - eb75f140989cfe5a
+    - ef04dc2ab532a37d
+    - f09ed5c75c9925e5
+    - f0c2ae1b7cfd9c09
+    - fb009be06eeb7284
 /parity-baseline/classification-of-the-remaining-failures:
-  en: 490976d503a6b4ec
-  zh: 032e4f57b7a2a97e
+  en:
+    - 012897e55a4dcfc9
+    - 06e12db5dd434b9d
+    - 29a6a5d2040fb6fc
+    - 4fcd59187d40f7ea
+    - 54d1b45253245fdd
+    - 5f1bdeb2b6b22145
+    - ba1ad0a608fa0404
+    - d5097445114bc254
+  zh:
+    - 012897e55a4dcfc9
+    - 042d39b6bd719594
+    - 19a44567a4063620
+    - 24bd4ba52bca1be3
+    - b1d15427bad2dbbe
+    - c1545b43a03283ae
+    - e423da538b96bbfc
+    - e73406acd6475098
 /parity-baseline/classification-of-the-remaining-failures/a-host-state:
-  en: 9f06f9fa66f6a7de
-  zh: c717e4ef896cfe9f
+  en:
+    - 0967debf736356cc
+    - 0c361fc7e420dfce
+    - 1ef06e37ac9a1d62
+    - 20a3d898f9310504
+    - 5ad8908e62df6c9d
+    - 6c2c91ef91dcdfb8
+    - 73d1986e0a661798
+    - 9520f1ff10c56142
+    - bc2c4f0a527b7768
+    - dc7126ff81eafec6
+    - eb74da67f378371a
+    - f5390eee1f017136
+    - ff5a63e86ee7beb1
+  zh:
+    - 04a9651853224af5
+    - 0c361fc7e420dfce
+    - 1ef06e37ac9a1d62
+    - 20a3d898f9310504
+    - 29e72679261e54b4
+    - 6c2c91ef91dcdfb8
+    - 6dcfdceef12c0c86
+    - 73d1986e0a661798
+    - 7ee478906030f474
+    - 9520f1ff10c56142
+    - bc2c4f0a527b7768
+    - e503d4962f177d21
+    - fb8484b79ba4ebc3
 /parity-baseline/classification-of-the-remaining-failures/b-upstream-test-bug-on-wsl:
-  en: a19d3472af577e7f
-  zh: 108645d95c7b8744
+  en:
+    - 29f93c994498d302
+    - 39fefc540dfdee16
+    - 52bc9323d0622386
+    - 733349a6bb952d43
+    - e1b10644352536b3
+    - ff569da405db6ec4
+  zh:
+    - 0037e9fef08293c7
+    - 39afff9a0e091253
+    - 6720c61acba9db30
+    - c8d9b44106f0eb99
+    - cc17d3eab1e78edd
+    - f6a403d252bb0be7
 /parity-baseline/classification-of-the-remaining-failures/c-flaky-under-the-full-run:
-  en: 632633e5363ace8c
-  zh: 5a3f92bbc88ebe80
+  en:
+    - 0127a87645a9a494
+    - 088beb53ff159f6f
+    - 1f5f9d90415ab761
+    - 2cf59d2e53ed9c3f
+    - 2ece1b377323824c
+    - 4547e534e6197426
+    - 5d9c4ac28634a369
+    - 6761dd3f68633354
+    - 67d2dbb47c8c8f1b
+    - 6fefbabb37f6be2d
+    - 7f819af3917c28a9
+    - 933c3e1d453ac00d
+    - a1d045d84c3adf26
+    - bc7d6615f2010266
+  zh:
+    - 0127a87645a9a494
+    - 088beb53ff159f6f
+    - 1f5f9d90415ab761
+    - 2cf59d2e53ed9c3f
+    - 3da22680f93b7d60
+    - 4547e534e6197426
+    - 5d9c4ac28634a369
+    - 6761dd3f68633354
+    - 6fefbabb37f6be2d
+    - 7f819af3917c28a9
+    - 918ad1825ecbbfd5
+    - 933c3e1d453ac00d
+    - a1d045d84c3adf26
+    - ce93c5f81d5bcfcd
 /parity-baseline/classification-of-the-remaining-failures/d-other:
-  en: 964208ec37d36d88
-  zh: a570f045b97d5540
+  en:
+    - 0ca95b20fe326139
+    - 19799fcc4e4c5f5c
+    - 2665124311aa55b5
+    - 688175828a5d5e7c
+    - 7c34166d12dbbac4
+    - 8fec87b421153620
+    - 93c4568ee441bae8
+    - dd2a2abd1fce81e1
+    - e72829a77891537c
+  zh:
+    - 323977d076b531d3
+    - 3331a0f21889cf47
+    - 79d1796a603b81df
+    - 8fec87b421153620
+    - a2c2868c464987a4
+    - bdae46534f6a61df
+    - e0f3222a277aab0c
+    - ed61435038d5b5ed
+    - fe699e74688fe7c0
 /parity-baseline/web-e2e-after-the-rc-5-drift-fixes:
-  en: 5417309917ea70de
-  zh: 0cfc62deb543cc1c
+  en:
+    - 14c8d54ae6ad030f
+    - 35c68935d2b4ec43
+    - 666f99663be3125e
+    - 688ec0b1f2a7b3be
+    - 6c838228f7412822
+    - 879ddeadcd864a48
+    - 9027a2488bec9019
+    - 93c9e6f9d523dc31
+    - a4cc755a743f9715
+    - b62fb2c36f542a8f
+    - c8c751c5bb4a7541
+    - dc9417a924a60e47
+    - df125ec0b58d2474
+  zh:
+    - 217d8f704b15a5d9
+    - 2522a63968422c10
+    - 42ea24f914bab630
+    - 49a7edab2ed0146e
+    - 4faeb184e9e01393
+    - 4fda9443cb1deaf3
+    - 6abab296ce1c0665
+    - 8986ab4f8d1a0d52
+    - 93c9e6f9d523dc31
+    - 9ade2736fba120d6
+    - ad7af8f2e336a43a
+    - de601ac86846abde
+    - ea45574830ba25d5
 /parity-baseline/host-state:
-  en: 9e88c6de71508e6e
-  zh: becb07028b9850c8
+  en:
+    - 0ff8107cb210356a
+    - 411cd18583462505
+    - 4f13ad530fff50d7
+    - 9a7a3aa45eb9b8e0
+    - addb8cb59d87b57f
+    - e88ff77017cba65c
+  zh:
+    - 08d0a693a8f5b5fd
+    - 139d8c63cf508cc2
+    - 15c6830c9db7724b
+    - 411cd18583462505
+    - bf4eb94ac6b727d2
+    - ca1f04ec9ac9d1c5
 /parity-baseline/green-base-on-main:
-  en: 4d09defb10939767
-  zh: 28f74f514cdfba0c
+  en:
+    - 2f4c6a4cd50c74ca
+    - 4251107b88a504c8
+  zh:
+    - 4b997d7ecf86c6d2
+    - c6a89e90d5e1afac
 /parity-baseline/green-base-on-main/procedure:
-  en: df5ebfa1f24ac485
-  zh: 7583bc10593eacf3
+  en:
+    - 0873a4fa63255168
+    - 500d043eab3e3455
+    - 5d385f5006e5a6ae
+    - 8213d97bd4634a6f
+    - d9c7dc8bd6ad6703
+  zh:
+    - 718c3d5f69fa719e
+    - 9a6d7f4cc04fd64a
+    - 9dbb918c4d2d8e51
+    - a436f37f66927b02
+    - dfba1073e5aad91b
 /parity-baseline/green-base-on-main/prerequisites:
-  en: 3b50e35bc3121c33
-  zh: 6041e91ce67564d1
+  en:
+    - 06853ecee3d6e5f2
+    - 2397dc23bb1d76c5
+    - 2d809e09e5c71f9a
+    - 6e3b5141e191c5d0
+    - 774d48bc4be54565
+    - 79094979f4265422
+    - a0e515f7a9307e11
+    - b358962a3f959280
+    - bd506737f64b3460
+  zh:
+    - 1146af6bed22af6b
+    - 140c79b7e1b7881d
+    - 22fca4ef9b1864b9
+    - 2d347a9aeb6360bf
+    - 494a82e62c011e39
+    - 70dc6e27eab1dffc
+    - 7463d99d3062e174
+    - a4aef4692b18e8aa
+    - ff608ffc9bd2acff
 /parity-baseline/green-base-on-main/results:
-  en: 5e5896aa69d6eb47
-  zh: 763bba7710006b38
+  en:
+    - 054b020dc2380b30
+    - 13f1df1fd8780d83
+    - 1451026f0cebf723
+    - 169060d5bea1d8cc
+    - 1aa090a53b33ee53
+    - 1e86bffbcfbd271a
+    - 213eb7ae8e5148ef
+    - 3022876eea2fc382
+    - 3313fee67900d55c
+    - 4c5b1cbc2c38b44f
+    - 61c2e248dcff50c9
+    - 64171cab7e45f793
+    - 754edd5906394841
+    - 838f80e5ab057ca9
+    - 8e1b2953471f22ba
+    - 8ff7b568272418aa
+    - 923b343240cf7d8a
+    - a11fa029edad5d82
+    - b3dae62f15c6d247
+    - baa452f2e328cd90
+    - c82518c1d8d7f339
+    - d8d26c31932438cb
+    - ee38e12b5d6393a9
+    - fa823b73fbc733ff
+  zh:
+    - 00f94a716cca89b8
+    - 1e968227a205f234
+    - 21b27b653886e5f2
+    - 2bcc1a038670dfa3
+    - 3b5d758f03947540
+    - 41597aba8dd75fd7
+    - 4bf986ac3f1b2676
+    - 765a7c4655654c0a
+    - 85dcf52d8570878e
+    - 88ece5981b30a0d7
+    - 99995a9c9aa730ca
+    - 9c1b3919e754c3e7
+    - a52c9ca3bdc53c40
+    - b4729efb29798e9f
+    - b98875bb9d1b3b52
+    - c27e7e075fed7366
+    - c61fb8e6a103e1ae
+    - d37a4a6e323d8f2a
+    - d865cac6c8447057
+    - f093cdabc960376e
+    - f163dbf863525d20
+    - f37120c1ca4dfcb4
+    - f980e16c53278c79
+    - fe808115bd0c526f
 /parity-baseline/green-base-on-main/exclusion:
-  en: a49160f9d8e51b60
-  zh: ef0c53222424e7f3
+  en:
+    - 44e0bb7d74aac6af
+    - 47217170f0e401db
+    - 573665cb431078dd
+  zh:
+    - 0e9243d750c4a6db
+    - 279e48e198fde47a
+    - 47217170f0e401db
 /parity-baseline/green-base-on-main/contention:
-  en: 15c6548c894a0519
-  zh: 07c27f8e9156cce3
+  en:
+    - 2f5b616ebf80776c
+    - b1796746a9b06773
+    - ced624e57d3cb441
+    - d52302ca544d6781
+    - dd78a5bcb7ae8ccf
+  zh:
+    - 107cafdff028c0a5
+    - 2566e4eec9362070
+    - 37e0a5460a003e22
+    - 4f211093fab23426
+    - 84d8d3173e2ed9a4
 /parity-baseline/where-to-go-next:
-  en: 2e38e97e8aef0125
-  zh: 0499eab888abe4cb
+  en:
+    - 2f169370e2707b02
+    - f3e6d38869fb5890
+  zh:
+    - 5205e59100ea3724
+    - 87f05435d69c0368

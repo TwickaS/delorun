@@ -1,55 +1,453 @@
 # Bilingual-pair consistency record for c11-setup-answers.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c11-setup-answers.md
 /:
-  en: 97ea8cfa9f809377
-  zh: 47e73a1d8b064f60
+  en:
+    - 97ea8cfa9f809377
+  zh:
+    - 47e73a1d8b064f60
 /contract-c11-setup-answers:
-  en: 892689c114b90b9c
-  zh: d53244f36fa5c504
+  en:
+    - 14ab503f64563c92
+    - d9542e11c86717f6
+    - f71a58db3e37e796
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - 5c0a9a5cba881d15
+    - ec801a9102ce4153
 /contract-c11-setup-answers/summary:
-  en: 719a2f3ba55d11c8
-  zh: f636534a49ad6786
+  en:
+    - 30ac03ff33731529
+    - 69f68707c1b5e97b
+    - 7efc23d04b82296a
+  zh:
+    - 3210dad0aa85a5e0
+    - 69f68707c1b5e97b
+    - f240e14408fd11cc
 /contract-c11-setup-answers/status:
-  en: f2137d9fef548f8f
-  zh: e8d4f10bc097f844
+  en:
+    - 2318f679f44f7f7a
+    - 2edb808b05a90612
+    - 4fc60e8d06c23934
+    - 766e04d5e532dcec
+    - 8b1501efecf5aaab
+    - da4706dacfb90921
+    - feeda71b002a155f
+  zh:
+    - 2318f679f44f7f7a
+    - 27a5c1955950931e
+    - 6815e09ebc8f9110
+    - 7386c03cb611626a
+    - 869cb955dabeeea5
+    - 99efefe8c1208723
+    - c5ff250e164d6263
 /contract-c11-setup-answers/contents:
-  en: 5610c10ce5494829
-  zh: be8c3be70fa370da
+  en:
+    - 25f2954dbf4e5424
+    - 2aa06d823ab1cb35
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - d1fa396324c83a0a
+    - d29018610cddba02
+    - f2f6f7aaa2efd40a
+  zh:
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 3dbf0c4a8a6667fa
+    - 6e181fde26634cd2
+    - 9e12305d3db6d6ae
+    - bd9fb97e89dffe25
+    - cbd34ffdedb5e959
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c11-setup-answers/contract:
-  en: 83a5725682b108c4
-  zh: 7b8c51f511ebd229
+  en:
+    - 32e8ca8110018e6d
+    - a6a679b6345a7aff
+  zh:
+    - 32e8ca8110018e6d
+    - 9cd17127ad0156f1
 /contract-c11-setup-answers/contract/use-cases-and-sections:
-  en: b7863b5e30bb56bb
-  zh: 4418a7e9d329b257
+  en:
+    - 1430a72418f16ee8
+    - 237cbe44ba2cf1b8
+    - 2cc769d14a9be5d0
+    - 471e525d9822cddb
+    - 5f4708e9c2fec72f
+    - 7045a282d8ca9224
+    - 9d1ac0fe1f83e0a4
+    - b73ad1270a7f7e0b
+    - d3dc22a7a2f97cd0
+    - d5df03efb27d7ace
+    - d892a1747a731f7b
+    - e2c85a13133aa243
+    - e32337bfa2b34c80
+    - ed1e75b3acf73dd2
+    - f0633b6819d12ba6
+    - f6656d52d9590f73
+  zh:
+    - 095204cfdbcfa249
+    - 0967040b9923c8b3
+    - 0a49bcc6b43c03c3
+    - 237cbe44ba2cf1b8
+    - 244e069971fbcf5f
+    - 582ff7101c5ccdf2
+    - 63f01fc05f459175
+    - 6d638db7b22126be
+    - ada3f9a75dd78f11
+    - b73ad1270a7f7e0b
+    - c6e0c7d2ecbfe196
+    - c8011c21daedf159
+    - e450dd40e6d9d1ed
+    - e5238b86895f2bd4
+    - f2fe8ef5cfab6ec8
+    - fa9aec7aecd9be49
 /contract-c11-setup-answers/contract/questions:
-  en: 467d73a81f9472d9
-  zh: a17444b796ad8f42
+  en:
+    - 0fee9b708831da0d
+    - 1544c5914e724f34
+    - 52b2380950893f2b
+    - 59fb6eb9baac297a
+    - 6f93a55015832879
+    - 9390002311e32091
+    - 999eeddf12106c52
+    - 9d1b29e7301d0beb
+    - 9f3b57087b9656e0
+    - b9beee7160947b32
+    - c41be7f7ded66124
+    - c4f34f2efdd1918a
+    - cd76e5fd6917c618
+    - dd354c5e00cebed1
+    - de58bc03c61f724c
+    - ede444c71c9117da
+    - ee44e374ed2a0317
+    - efd4d4140950b85f
+    - f761e07dad71b43d
+  zh:
+    - 044896e91015ff9d
+    - 0b9106f571f05523
+    - 149be943743ec93a
+    - 1797736cfb3c2eb3
+    - 1f36f589a5875db0
+    - 426ba12642c02079
+    - 52acb7ea72b40920
+    - 5fd28e5ce36a36ea
+    - 6209bdd05216d0da
+    - 98a96b12ee92be60
+    - a34766e6f30a3ad1
+    - aaa133bea536838c
+    - b5689518ae57cd7e
+    - c920e1b857fd1791
+    - d6987b6e73791737
+    - db6f9553443d9a8c
+    - eea222c013c886ec
+    - efd4d4140950b85f
+    - f8413b43535555ee
 /contract-c11-setup-answers/contract/model-providers:
-  en: 2fb643895476e8c9
-  zh: 39b0463caf292f60
+  en:
+    - 045040add4db19d1
+    - 14c0d4acf8ed37c5
+    - 1829480c1b4a3f28
+    - 1e08bff146b9716d
+    - 2d103489810a35e5
+    - 45fded6be8a064ec
+    - 5c3e08e1f8c0d572
+    - 70c88e6a09b8a403
+    - 88c94ca111b743a5
+    - 996eea97375a5b04
+    - b35d6e42e6a934c1
+    - beaacc9b42d82d21
+    - c1c517b953df1907
+    - c1d7681eeace9164
+    - c61c0e732dfbf27e
+    - ca662763a3accac8
+    - d4fb8fc65dec4b59
+    - e1649cc3569c6078
+  zh:
+    - 0388b2545a36198c
+    - 0d6843667f10310d
+    - 201f4098c7dead50
+    - 24aff4fd723bb46f
+    - 26d311605104849c
+    - 45fded6be8a064ec
+    - 5701d8f5c3b69e03
+    - 5a39d680f0ec2348
+    - 5a8167447a793cca
+    - 6bd2bc0a9c21c5ac
+    - 6e6135640417efa4
+    - 7f52a32e0160a9b4
+    - 9a38dcb4244ce5d0
+    - cec79ef09a5663a8
+    - dad278999ba91812
+    - dfb577469bdbfdd9
+    - e803207fb582d7db
+    - fd8f313a3ed1bc24
 /contract-c11-setup-answers/contract/answer-schema:
-  en: 2bd84762eed87978
-  zh: 0cad96be95057d2d
+  en:
+    - 00de44f3d71097e0
+    - 06a33437b7856acb
+    - 2a4eb866f1f4af44
+    - 2f60df424c3af18b
+    - 39996e64de8532de
+    - 3f9d0b8f4809a373
+    - 4986c896dcd831ae
+    - 507e3dc560baf8a3
+    - 50ac5000e1bd9000
+    - 647246f811697cad
+    - 6de176c8134541f3
+    - 6ed247f15d59b5c2
+    - 75990b2383aece95
+    - 7fc880ce1c00745c
+    - 9464bef1c8418d30
+    - 99e6dad1ae4a7ed0
+    - a5b4b6bb4174919d
+    - a60fe335d333fb59
+    - abc99f9abb6b22e8
+    - c13bf779c8644266
+    - c2d449548ce0411a
+    - c929de9cbd93285a
+    - e3a3bb7f978c895f
+    - ed709f1a852d4f41
+  zh:
+    - 03a94b23b2b37c9c
+    - 03fb44bbdf5f625a
+    - 088992d6577a0a77
+    - 219aae3c6444d456
+    - 3432297258f25cd4
+    - 3550920b07ad07b5
+    - 44be8378d8848412
+    - 4cb09f460eee833e
+    - 4ebfa7a3902189d6
+    - 4fcc1e8d9541f610
+    - 5ae7f9f5c81bfadf
+    - 5ba37c74d10c0943
+    - 66b8fa77fe27e108
+    - 7aea58e004d1f9cb
+    - 853ef3e2feafb666
+    - 8dc41ccdce422cec
+    - 977d1368f2979e3b
+    - 9aaaae8241168107
+    - af6c26a0824151b2
+    - b2cb76fdb13baf8b
+    - c929de9cbd93285a
+    - d5a1e120b7f2395f
+    - deaec9bcc5baba74
+    - e738b3fec4dc9fdf
 /contract-c11-setup-answers/contract/profile-writes:
-  en: d4f395d2481b26f9
-  zh: e90a3a20a0da3ec4
+  en:
+    - 003598558b9d7775
+    - 0a435fed2e9c1a71
+    - 231c5c307d557530
+    - 3855a352dc3f9c19
+    - 393541c44d070fc2
+    - 3d384542b788ef1f
+    - 4b8f2497ca6c1245
+    - 798a3930cdc2ecf0
+    - 7d3bb3e86b9452e8
+    - 84830c18c04d9e5b
+    - 8e010d90108f3e27
+    - 909a7540d84068c1
+    - 98f706d588bcb0a3
+    - a05d0690612aa014
+    - b794a2796ccb8fdd
+    - b7964025f1a66ab7
+    - e965f8ddc7e41ab3
+    - f62089ca34b11a86
+  zh:
+    - 07b7486ea862f031
+    - 0f81bc0e6134d905
+    - 11abc821960eb031
+    - 4277eba1b3fb205b
+    - 484152d7e3ab25d9
+    - 8c97cc3191b59db7
+    - 9289a1f69cb41238
+    - a05d0690612aa014
+    - a3ace5e19a0adc72
+    - a57fec386c457f99
+    - ac9ac079df5bce73
+    - be422f7504465057
+    - c1ed78ff2bcbd036
+    - d80062bda2db722e
+    - e7e93fa96b8ccb61
+    - f8afe5261fd6ab08
+    - fcbe558a22b7f253
+    - fd25f892b8d59b72
 /contract-c11-setup-answers/contract/the-yes-and-config-forms:
-  en: 7029f0e799a7a27f
-  zh: 778fd2b2a147656e
+  en:
+    - 0687b92d20dd1c0f
+    - 29fd768397a35e92
+    - 37da523485b02422
+    - 66331862bc66e857
+    - 71e69b6dd0907d5f
+    - d9acb2687a15c9de
+  zh:
+    - 29fd768397a35e92
+    - 40aa861d876b3e28
+    - 5907e1281a2b3903
+    - a032864caf53d19e
+    - a60018edb7f76724
+    - f1fd332686df5eb3
 /contract-c11-setup-answers/contract/statements:
-  en: 75b2bf47603caff7
-  zh: 550dcaeda1357c6d
+  en:
+    - 1f25e8b601a97cb7
+    - 1f61db5845975c61
+    - 2f98c7d0da3e108b
+    - 799891dfa1e94776
+    - 7b937186367015c0
+    - 88a5c4822c24c6d9
+    - bc6012d87c8f3a76
+    - faf1732db9108788
+  zh:
+    - 03bf6b6164bdccd7
+    - 0ec918cdd6a0da66
+    - 2aad5df554cc8efb
+    - 6ce60d48e523aa19
+    - 71073bf22e3429ac
+    - cbc0cc3106965978
+    - f87868e6b1ee01e4
+    - faf1732db9108788
 /contract-c11-setup-answers/consumers:
-  en: c87a694d938c38ca
-  zh: c4b6fb34eef0f59a
+  en:
+    - 619bc5c0231dbc75
+    - 6bd76487dca4e336
+    - a4bd8d6ac44ac1eb
+    - bc528acc60fb417d
+    - d28755937eefae92
+    - f933104ffba62a42
+  zh:
+    - 619bc5c0231dbc75
+    - 8341df6114b4f7e7
+    - a465e10d5a91b6c3
+    - c742a4b05946f85c
+    - ce2ca9bea7818fc1
+    - f4b74f3c2dea3c4a
 /contract-c11-setup-answers/compatibility:
-  en: 6dbeeb21d1d8fdb9
-  zh: 8175cc4972531631
+  en:
+    - 2cefc0733cb07384
+    - 4a6398cf0a027165
+    - 4e8179e57482e4df
+    - a620015e6a766e99
+  zh:
+    - 5802bac22ee46499
+    - 636cfadc338da035
+    - 7e6f4eca830f0664
+    - a620015e6a766e99
 /contract-c11-setup-answers/security:
-  en: 074d4390a97cdb8f
-  zh: 1113d0e4c135f3f2
+  en:
+    - 03fb2252fc6d7b6f
+    - 0c386d926327ef00
+    - 12849aa6cc319a65
+    - 14eeba5cc82f3af6
+    - 1ae76df065852a12
+    - 1cb06e3998451265
+    - 1eb6eeed22b555b1
+    - 204ef55de18e17a1
+    - 213b56c9ba812049
+    - 2713e7be924690c6
+    - 295da4c32b515e6d
+    - 34ab4bf031a244be
+    - 3daacceb21270007
+    - 3e65e7be85c5465e
+    - 3eb3dc27ae2377f0
+    - 42a5bf469790bd26
+    - 479911c6955de232
+    - 4c34b0cc84dc477c
+    - 4ec16d5405ff9e3b
+    - 50eb46725dce5ed2
+    - 52543dba9bf0d349
+    - 60c9b74c6169ba8a
+    - 664be20b13789816
+    - 68680329077717b8
+    - 68e30eef0a99d5fe
+    - 7cca2ec3984f9262
+    - 7dc7a0be1112702b
+    - 80d90b23f60af3aa
+    - 81f4ca33281a0336
+    - 8931fa7457ae9f38
+    - 89e67f8547e458a4
+    - 8e0e821aa87d4348
+    - 98fe17bca293f3dc
+    - 99edeb40d766621d
+    - 9e2e2f151b5013af
+    - a1a69401ab372628
+    - a3c6ac509901f053
+    - abc38f6507cc93c2
+    - b1b4e7e99fe92420
+    - bf18941a57d32028
+    - ccde2b874be666e9
+    - d040c5ca7f29aa53
+    - e6851c0e21e2487e
+    - e9ba39c24a505c33
+    - f41e1e88c54c6c33
+    - fd783b7757de5ce6
+  zh:
+    - 0163a44e1d8f35ec
+    - 03fb2252fc6d7b6f
+    - 06ef04a5bec00917
+    - 0ddf7df27bf2f3fd
+    - 1440109608075c09
+    - 16f4ba734d4a6a05
+    - 193a17082062ad02
+    - 1ae76df065852a12
+    - 1c6f83907e8603ee
+    - 213b56c9ba812049
+    - 291b0a59da335780
+    - 29b44108e52fbba7
+    - 42a5bf469790bd26
+    - 479911c6955de232
+    - 4c34b0cc84dc477c
+    - 4e43d6dde6e49d24
+    - 4eb52f9142cd4a56
+    - 4f06cc2a293ed431
+    - 4f57f8283660355b
+    - 50eb46725dce5ed2
+    - 52051fda4c1bdf19
+    - 57b2db53d8c3bdb8
+    - 5f14cd184b20c72d
+    - 61a6dcd66dd8a7eb
+    - 664be20b13789816
+    - 68e30eef0a99d5fe
+    - 80298349bcee2f1d
+    - 838f3dabf81a6272
+    - 8931fa7457ae9f38
+    - 8e0e821aa87d4348
+    - 9e558566450f4f80
+    - a1a69401ab372628
+    - a3362d471b6a2de8
+    - ac0eb6f5748555b0
+    - b1b4e7e99fe92420
+    - ccde2b874be666e9
+    - d214e3cfd6957108
+    - dd8e451b617d6e13
+    - e03cd7ab11f1764c
+    - e10986d5ce7c4612
+    - e612a6c5b83e9afc
+    - e9ba39c24a505c33
+    - e9fcbece3afeb89e
+    - f25340df4a4e32bf
+    - fd783b7757de5ce6
+    - fe2db4c00ed1de9d
 /contract-c11-setup-answers/decided-values:
-  en: 53daf8fb70b894e0
-  zh: 9581457af73fe92f
+  en:
+    - 1830daa95a9d4455
+    - 264ec195b241cafb
+    - 3910468bb8772459
+    - 41605dab1c0c7008
+    - 66312ff2f86df98e
+    - a23dc011cd39c999
+    - a874727ae1da33b5
+    - f4e43600255d139f
+  zh:
+    - 02fcb01ff2d01abf
+    - 389400651ae918a6
+    - 39b923fb74dfc736
+    - 43284caf72b35d06
+    - ac77190c21a07331
+    - b7f07f48d32ef010
+    - e517b39a3757a8cc
+    - e9a0f8b5fbceda80

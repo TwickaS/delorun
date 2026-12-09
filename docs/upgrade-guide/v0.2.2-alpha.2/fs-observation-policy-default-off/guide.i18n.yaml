@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/fs-observation-policy-default-off/guide.md
 /:
-  en: 94b863d7f57ffb37
-  zh: 158af8a6f172ee5f
+  en:
+    - 94b863d7f57ffb37
+  zh:
+    - 158af8a6f172ee5f
 /filesystem-mutations-no-longer-require-a-prior-read-by-default:
-  en: e6dd0c06f99737e4
-  zh: a706b0bbdea94aac
+  en:
+    - 5af1f8ed6fccc399
+    - 8e6f54b6f81dd690
+  zh:
+    - d16c562270b2761b
+    - d9ed7ee354749689
 /filesystem-mutations-no-longer-require-a-prior-read-by-default/change:
-  en: d7a64f82068f7869
-  zh: 8a42e9c0a56cd3e5
+  en:
+    - 2da283da8bfd9eaf
+    - db23fa0aab1e462f
+    - e56549ce443100fe
+    - ecef33d34241b292
+  zh:
+    - 06010735754ece00
+    - 4468ce59b58ab46c
+    - d3112e4b1381d523
+    - fc3dfc491fd2192b
 /filesystem-mutations-no-longer-require-a-prior-read-by-default/migration:
-  en: c156c11ab737f75a
-  zh: faadea98c8558d07
+  en:
+    - 49b939e36b70f727
+    - 554e7cbee8530318
+    - a7b3aa35ccacc6d9
+    - aa4f332c43b91942
+  zh:
+    - 6c046f067467e781
+    - c8f7698a27b9d2b9
+    - c9612923360533b4
+    - eaf3c6d880835e4b

@@ -1,31 +1,122 @@
 # Bilingual-pair consistency record for cost-meter.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/everyday-use/cost-meter.md
 /:
-  en: 4ad8aa34a3ce5fba
-  zh: 8799ad5e1aa5f372
+  en:
+    - 4ad8aa34a3ce5fba
+  zh:
+    - 8799ad5e1aa5f372
 /see-what-a-chat-costs:
-  en: 00017ccc058cf5a0
-  zh: 3c2ca991c2e438e8
+  en:
+    - 21fa1787f30df5f1
+    - 2e7e5c0b23ea29c8
+  zh:
+    - 00d99d7eb1659e1a
+    - 585ba15a04e47ede
+    - e2503b28dcb6bd27
 /see-what-a-chat-costs/summary:
-  en: 3e7a0b2979bc42ca
-  zh: efff2d234eb1ac55
+  en:
+    - 30ac03ff33731529
+    - 4d0d8bba4dad71ad
+  zh:
+    - bf241d671d64695a
+    - f240e14408fd11cc
 /see-what-a-chat-costs/contents:
-  en: f0f150d7393cb0f2
-  zh: 24f493378f9d3c6f
+  en:
+    - 624e5c6774ba967b
+    - 6bfdd6f5fd8e9345
+    - 8efaa8797cbbbfe4
+    - 9da89d32d7d84831
+    - b748939d6406f080
+    - e5fd1226bdb6f649
+  zh:
+    - 1aa5250432f9988d
+    - 2fffb20818c9d24e
+    - 4c6764f1d733b366
+    - 691cf9f516db790b
+    - 92862a1ff537552d
+    - e7ed18deb4d03ba4
+    - eb7d3dffe75c2889
 /see-what-a-chat-costs/turn-it-on:
-  en: 20c8d936f4af3dd5
-  zh: 7d298ed0d34f4859
+  en:
+    - 1ae95ed9d2082d0b
+    - 5a6499e07fce712c
+    - 8912fb3f03d2dc20
+  zh:
+    - 32735c85b7f57337
+    - d0aa7f80ffd5b1de
+    - f5652fbbcb59b66f
+    - fec115611f3df49a
 /see-what-a-chat-costs/what-it-shows:
-  en: a1d61ad0604af988
-  zh: c99b67541c13d36d
+  en:
+    - 31ba62480eb5b768
+    - 57a04ebb5f67be01
+    - c9f07c7ea3c783ab
+    - d25edfdc9904a86e
+  zh:
+    - 030b5e7cefa930e1
+    - 5df19ad351af404f
+    - 69f3004981636058
+    - dcc3b8b81dc37593
+    - ed4b0e110cbb70a3
 /see-what-a-chat-costs/prices:
-  en: 752b9744ee70dc82
-  zh: 618979bbc2fd63ba
+  en:
+    - 05aa252c217392a9
+    - 1461ae1fc805c0f8
+    - 1b99a0cb9f2aea2a
+    - 2be46c966520094b
+    - 630b6c9daeca4640
+    - 69cd3122a2548d42
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 89cfb327b729c9fa
+    - 8f017522789970b9
+    - a10df1cc3d8a9253
+    - ad0b1de530761749
+    - fccaec40fd297520
+  zh:
+    - 2af19e5b5651e351
+    - 3e0adad57df8773a
+    - 46432f73fabfdfd9
+    - 502feae1063cc3c7
+    - 5294d94a6cfe480b
+    - 55cf648b1228dcbf
+    - 76b03200beb07d15
+    - 7d4ce0305c8adf73
+    - 7fe0c32506970900
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - ad039e81753c3cb2
+    - c2d43cc12065e217
+    - ede25aa95375b3e6
 /see-what-a-chat-costs/what-it-does-not-count:
-  en: b99ddbe9cca1c087
-  zh: 4b4feb59c87ccf4a
+  en:
+    - 22f93a949cc3beaf
+    - 56eebdcc44244fb5
+    - 67fec844283621bb
+    - 79c5385dc09c4c26
+    - 83611b837d02de31
+    - b894ef45be92e559
+    - c144e56049b42d2c
+    - fe62388abcd12df6
+  zh:
+    - 2a7c31c1e0418042
+    - 3f288560c99c7b27
+    - 53307bd790167e32
+    - 8c2862fbd57d7ac7
+    - c145fe0da7094d75
+    - c63655206054363a
+    - c67135d8591d391f
+    - cd5daf2f2a31ed22
+    - eee1365e24e4117d
 /see-what-a-chat-costs/next:
-  en: 265f9daf0120e635
-  zh: 767e561225f28716
+  en:
+    - 0e6be781ec221b01
+    - 88cae4fc43af79e9
+    - d7479861b21f4da3
+  zh:
+    - 0142f56530c9048f
+    - 11c4d4c0722f0999
+    - d6646dadda93a131

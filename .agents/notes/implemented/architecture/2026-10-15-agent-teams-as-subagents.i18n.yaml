@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-10-15-agent-teams-as-subagents.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-15-agent-teams-as-subagents.md
 /agent-note-agent-teams-teammates-are-subagents:
-  en: f49f9e7ef588e612
-  zh: 7da804056221af51
+  en:
+    - 555274423bedee0d
+    - c5e98e3240f16d7c
+    - c9b2a39ef473e533
+    - e41915624e900e35
+  zh:
+    - 00d5b2296af238f3
+    - 99872daa01892108
+    - c5e98e3240f16d7c
+    - f4c97bf008cdae7e
 /agent-note-agent-teams-teammates-are-subagents/problem:
-  en: ca2848e3bbc3a009
-  zh: 0551e32ff6d187d0
+  en:
+    - 70a969dce3283824
+    - 9d5600e05d9ffdd6
+  zh:
+    - 41c57560f1ef8f24
+    - 70a969dce3283824
 /agent-note-agent-teams-teammates-are-subagents/decision:
-  en: 2c29c42cc02a9a05
-  zh: bc542e3a27cfd03d
+  en:
+    - 3d880d765ca7f89a
+    - 4e10d77c63e117cb
+    - 52f2632bea7d7242
+    - 79e7989ea2c35110
+    - 889c88ba2d7b023c
+    - a15c7c13f167e5ac
+  zh:
+    - 329e5bea8cc54be1
+    - 5468c18e2cd02f53
+    - 6848a3f06e861356
+    - 7fbad4278ee1ce69
+    - 8a31cdb5fd1dfa27
+    - a15c7c13f167e5ac
 /agent-note-agent-teams-teammates-are-subagents/alternatives-considered:
-  en: ef0cf648ff54784f
-  zh: 2a0b3745a54e7072
+  en:
+    - 3d386d9a926cf726
+    - 6119e2aff3b6be5a
+    - caecab281f158c73
+    - e7fdabd8e10a6b09
+  zh:
+    - 36948c557887e20b
+    - 6119e2aff3b6be5a
+    - 6fd5b6a64ff1618b
+    - 854eba58dc394f4c
 /agent-note-agent-teams-teammates-are-subagents/consequences:
-  en: 3ff718671be076fa
-  zh: 38a367077ce95d52
+  en:
+    - 47f3ad96154fc9df
+    - 89452c3c3f042e75
+    - a7388d0cbf5dca59
+  zh:
+    - 89452c3c3f042e75
+    - a04408b1f7281ee4
+    - a27c6a4a392bbb05
 /agent-note-agent-teams-teammates-are-subagents/testing:
-  en: a0ec8546a783bfd9
-  zh: 8920b46970e3a2de
+  en:
+    - 58c0e45301d54500
+    - 8bd27fecb185056b
+  zh:
+    - 0a6809455e882a59
+    - 58c0e45301d54500

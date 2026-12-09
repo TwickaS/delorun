@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/ripgrep-search-root-argument/guide.md
 /:
-  en: 9e30a384ed6738ca
-  zh: bfc83c3c6fdd2d4a
+  en:
+    - 9e30a384ed6738ca
+  zh:
+    - bfc83c3c6fdd2d4a
 /runripgrep-takes-the-search-root-and-an-argv-builder:
-  en: 9a348c30518639a1
-  zh: 58789b6bf6175793
+  en:
+    - 07f450374c731263
+    - 2927fcdfbfc9a859
+  zh:
+    - 01b4f3d5ce1059aa
+    - 7bcf6144194e94e2
 /runripgrep-takes-the-search-root-and-an-argv-builder/change:
-  en: 5138f0616969bab9
-  zh: 7b7b6e2e95dd0674
+  en:
+    - 2da283da8bfd9eaf
+    - 81a55fa07eef805a
+    - a439e4e452e894fc
+    - c254e2b8010b5ec9
+    - ef9c0fa25259e9fd
+    - f1a150658f5ecabc
+  zh:
+    - 14ebc7aa5b6ef926
+    - 1950be9fca9c5717
+    - 2a7f38fca24e2e3b
+    - 4468ce59b58ab46c
+    - e7da27e19dbbc4d4
+    - ef17e5c8821dcac0
 /runripgrep-takes-the-search-root-and-an-argv-builder/migration:
-  en: 69722bd145e07d0f
-  zh: 0328f52308b2d102
+  en:
+    - 596e8e658b68213c
+    - a7b3aa35ccacc6d9
+    - e70e4953430f4a1f
+    - f28ef1254126a572
+  zh:
+    - 06a16afec257604a
+    - 6c046f067467e781
+    - b1e8d2c2f998bce1
+    - d0bbb6dafc9e4908

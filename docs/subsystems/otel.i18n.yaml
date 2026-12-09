@@ -1,7 +1,18 @@
 # Bilingual-pair consistency record for otel.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/otel.md
 /otel-reporting:
-  en: cdeb3f13ccb9f2b4
-  zh: d0bd71c86bf29858
+  en:
+    - 69667a77c61514d5
+    - 6ca889d6c84cb82c
+    - b5192c69fd7b0289
+    - e07b617308cb7418
+    - e661dc27cab82d68
+  zh:
+    - 6fe25cb02ae6627a
+    - 7831af9a879d2b24
+    - 7e8a7cb06a4dc30f
+    - bb5f797e652a681a
+    - ff39a139a1fd9fdf

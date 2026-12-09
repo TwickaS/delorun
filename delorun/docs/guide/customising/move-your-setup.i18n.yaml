@@ -1,37 +1,155 @@
 # Bilingual-pair consistency record for move-your-setup.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/customising/move-your-setup.md
 /:
-  en: 2b97175695d133f7
-  zh: a5f7fbe8c48a49c3
+  en:
+    - 2b97175695d133f7
+  zh:
+    - a5f7fbe8c48a49c3
 /move-your-setup-to-another-computer:
-  en: fe92e1e62dec1f12
-  zh: 98bfa8ba0d2d3fbb
+  en:
+    - 4af4becd93050f6b
+    - ea88f3a0cb58810a
+  zh:
+    - 630f5cea697609b5
+    - c7318d83d8817c4e
 /move-your-setup-to-another-computer/summary:
-  en: f2afebed99f3fa70
-  zh: 1de7408c284deda7
+  en:
+    - 30ac03ff33731529
+    - 4405a7ff94190d2f
+  zh:
+    - 30ead488d2d48ebb
+    - f240e14408fd11cc
 /move-your-setup-to-another-computer/contents:
-  en: baa2b6df5f25085b
-  zh: 80ae70ec31d26e94
+  en:
+    - 0bc96c1f6ecd34e5
+    - 1c2d53e868161d27
+    - 2d0b3c4248dad637
+    - 48ce7dd8e3abe1ba
+    - 624e5c6774ba967b
+    - 7d65e5033641bcc7
+    - aef7dd805acb929d
+    - f907b2820538364e
+  zh:
+    - 0b0e92f513ba1666
+    - 0d36954fb794dbf6
+    - 41732984f1be5df7
+    - 6a3228d6f6b25337
+    - 807612bb5f527523
+    - 88eddd7ca74e8121
+    - aa431e41ef6bd8bb
+    - d37f2751b2cd4dc7
+    - e7ed18deb4d03ba4
 /move-your-setup-to-another-computer/write-the-file:
-  en: 236629388aef9f68
-  zh: 61248a9a7381dae9
+  en:
+    - 020da050660b192b
+    - 76a09dc0aeef51c0
+    - 7d8c2f0292140c50
+    - 7e0467f766ae9adf
+    - 9ea665498db29bdf
+    - b7861a4d46698b62
+    - ba6d80f5575cf249
+    - e65bf78068216e10
+    - eb14a3f7e74e8afa
+  zh:
+    - 033ebc634306196f
+    - 16990c5dcc109d40
+    - 21852bbbf233fb4e
+    - 2af43049914162eb
+    - 637eebe223b7a4a9
+    - 641510b0d3e9dee1
+    - 994f6126e31cf48e
+    - a3362e7c4291b8a9
+    - a70f7d1c4bb75004
+    - fe68c90e3e18454d
 /move-your-setup-to-another-computer/what-the-file-holds:
-  en: f101e69bc21e80ba
-  zh: 346e34aacad5dd8e
+  en:
+    - 28dedc01f0a2b022
+    - 4fbd6593d9ac7764
+    - 5b957f30cc6c6a2a
+    - 9029dfe1fc738378
+    - 9084bc5ce8b84f43
+    - ad237e8224cbf6f8
+    - de7bbef899ac917d
+    - f005455846095370
+  zh:
+    - 0dcf1d8c268f6501
+    - 1e0c22773930e355
+    - 245b99c3e5b8cdcd
+    - 3c0be9722f33fc2b
+    - 5e9b3b9db669a5ed
+    - cfe7cc78a6298ba4
+    - d6aa224fc7c8a469
+    - dcbb08a6d13a9ed1
+    - e07b97546040105f
 /move-your-setup-to-another-computer/import-the-file:
-  en: 3195a3d0bcc8d323
-  zh: b5eafc2869e4785e
+  en:
+    - 16d85db645996c95
+    - 22cea850b8751cf4
+    - 3cbff5810d7d0d12
+    - 5b5f6fb4b796f261
+    - 61ec2b53ae328daf
+    - 6f998746442edcf1
+    - a5823f694862b301
+    - b682d199989d2d46
+    - bacab879780d8022
+  zh:
+    - 0a894982d0a00028
+    - 0f6a6a7faff8efd1
+    - 2ab82a4f7715b69d
+    - 5969f9da047ec177
+    - 68b195cbcfd13f6c
+    - 8da982ef4ca020d8
+    - 95995a174b5e051b
+    - 986af49840065e7f
+    - db159a8a151a2269
+    - e6553cc05c5a308a
 /move-your-setup-to-another-computer/after-the-import:
-  en: 5ad277213070301b
-  zh: 2c6159f2dce50aec
+  en:
+    - 564f82fcebc97e48
+    - 99964c1bfb5ade07
+  zh:
+    - 99f720e6bf62eb5f
+    - cefb2dfd6336469b
+    - d758cd2b4cde9e9f
 /move-your-setup-to-another-computer/go-back:
-  en: 576a81330afb9761
-  zh: 8bc5ce079df0215b
+  en:
+    - 87e1f6e07dd3d223
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 94352f7c5af05fbc
+    - 9654f29e006c4922
+    - 9aad883b0093ec80
+    - ad6db7d2635a07cb
+    - ade1f4d8a59ee5c8
+    - e9ef32223d429f82
+    - f9c6c5d4ce5a9cde
+  zh:
+    - 019a63f897b1fb9c
+    - 1f9be2e3b37ee706
+    - 5be326e95cfdde8c
+    - 81955c3bc4e655e3
+    - 88ac44c1aa8fc3c2
+    - 88f7c58d65eb10a0
+    - 8ada0ad87a2d86d2
+    - 96be8211900af464
+    - e139ba336f75d166
+    - e6e9b459391d32f1
+    - fc81f34347ed3e62
 /move-your-setup-to-another-computer/in-the-studio:
-  en: 8329d202961fd47c
-  zh: 87f2e2e360a79467
+  en:
+    - 50ea99ce2a2285aa
+    - b97df51aef0b8abc
+  zh:
+    - 13a91821b05286fb
+    - 9bdd1f65a2ed9997
+    - cabf7805d466a200
 /move-your-setup-to-another-computer/for-the-technically-curious:
-  en: 8694ede02d78c304
-  zh: 9cb3ffb7d775cc00
+  en:
+    - 44395d4f948b16d5
+    - 8c3b6e84bec1c848
+  zh:
+    - 019b73fe10836a20
+    - 9bfd985c0d012c4c

@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-13-explicit-worktree-creation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-13-explicit-worktree-creation.md
 /agent-note-explicit-worktree-creation:
-  en: 68d9e5eab7671458
-  zh: fc889567986f2bbe
+  en:
+    - 2f7b5a9a8aaba76d
+    - 8babf007455b0155
+    - c5e98e3240f16d7c
+  zh:
+    - 1a1651c949463c0c
+    - 697640b01411cc44
+    - c5e98e3240f16d7c
 /agent-note-explicit-worktree-creation/problem:
-  en: 12ab239ab0c58e31
-  zh: c32874442ce66041
+  en:
+    - 3f2773ceaf47f283
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - a5392269863efdc1
 /agent-note-explicit-worktree-creation/decision:
-  en: 571a2d4c5352170b
-  zh: aeb12b849c5f8d31
+  en:
+    - 00c582695da955a4
+    - 07e7d543ede15eea
+    - 2ba73aeb20d92cb1
+    - a15c7c13f167e5ac
+    - bee1fc56cf26f4e9
+    - dd9a4d943e7c03b9
+  zh:
+    - 0b9af5fb5bcc013b
+    - 49c54e316c7727be
+    - 89217da05f77e599
+    - a15c7c13f167e5ac
+    - e18acfeee5de7df6
+    - e6c585309b7c441b
 /agent-note-explicit-worktree-creation/alternatives-considered:
-  en: 72d42e892a37b94c
-  zh: 92a14a51c6a89c53
+  en:
+    - 5d8d9fec1c1d22f7
+    - 6119e2aff3b6be5a
+    - 8df7d353c84c848e
+    - b1ebfc0813bbf4e9
+    - e230b4e233711688
+  zh:
+    - 0098bd5a14494d38
+    - 6119e2aff3b6be5a
+    - 8de7d8f5e3a5e664
+    - d8d159b8782a2157
+    - e4192e9a8a9c755a
 /agent-note-explicit-worktree-creation/consequences:
-  en: 2643edaca2e8b283
-  zh: 6e2b66ce43638a39
+  en:
+    - 5ac46df24a7fbfca
+    - 89452c3c3f042e75
+  zh:
+    - 27fd1366023b149a
+    - 89452c3c3f042e75

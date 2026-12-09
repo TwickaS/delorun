@@ -1,19 +1,70 @@
 # Bilingual-pair consistency record for 2026-09-03-jobs-seam-consolidation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-03-jobs-seam-consolidation.md
 /agent-note-one-output-ring-one-projection-one-event-stream-for-background-jobs:
-  en: f4cb113e6501a363
-  zh: 55693cca6db201b0
+  en:
+    - aa6664d58fcc612a
+    - c5e98e3240f16d7c
+    - f96a64065669dbdc
+  zh:
+    - 0307716d711e8303
+    - c5e98e3240f16d7c
+    - c6bead5f3b3a4c37
 /agent-note-one-output-ring-one-projection-one-event-stream-for-background-jobs/problem:
-  en: 2e213085523c8ebe
-  zh: 28229d752ccc7ec4
+  en:
+    - 442c9b0d48f23b70
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 6d5c6544935e0d89
 /agent-note-one-output-ring-one-projection-one-event-stream-for-background-jobs/decision:
-  en: a7e2bd18a7e647f0
-  zh: 1d8f5500a3b0502a
+  en:
+    - 10edace8e0b757e2
+    - 49f47383c0cbccb8
+    - 5265b121cada0f43
+    - 8ad0d35acc149209
+    - 9d9e57b3ce51f4c7
+    - a15c7c13f167e5ac
+    - b242108aa947b89d
+    - b6145eb447371dda
+    - c0edaa72b6465a97
+    - e5570863cfc3775e
+  zh:
+    - 12eeb7dc04e9cd71
+    - 14ac1d658b973fc0
+    - 1e5d95482215b235
+    - 3a40bb5a219ced5b
+    - 51511003a32bcef5
+    - 63bcc2ef60c2f344
+    - 6d875a22749457b8
+    - a7fd4601a0dd9558
+    - bfc70c0430b1151e
+    - ee93edc5ad7ae698
 /agent-note-one-output-ring-one-projection-one-event-stream-for-background-jobs/alternatives-considered:
-  en: 09be2a1cf1d52fd5
-  zh: 0bf0e18c73542012
+  en:
+    - 0009dee72bf53dd1
+    - 200a86f8f3931aad
+    - 6119e2aff3b6be5a
+    - 80dc5c1051ae66e2
+    - abd1e1f79fcf54eb
+    - cff51927ff40d14b
+  zh:
+    - 197d4a6636be329e
+    - 2e7c41b0a2068da0
+    - 4237c596c10e1ee9
+    - 448ed5fc0f127fc1
+    - a5984f4c97dd7e4b
+    - eb33964710f0b8ce
 /agent-note-one-output-ring-one-projection-one-event-stream-for-background-jobs/consequences:
-  en: 3263801e173b6b86
-  zh: f6f51bb3f77a817e
+  en:
+    - 48932acde88fe3bf
+    - 89452c3c3f042e75
+    - d678c97817db0f11
+    - d8a4bee441a76f8c
+  zh:
+    - 6c5076deac535526
+    - 7f52863ff9ac1114
+    - 8e52053952c30d40
+    - 9bcad00a60c65303

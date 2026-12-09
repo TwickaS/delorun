@@ -1,28 +1,115 @@
 # Bilingual-pair consistency record for 2026-07-07-tool-call-timeout-policy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-07-tool-call-timeout-policy.md
 /agent-note-tool-call-timeout-policy-as-a-plugin:
-  en: 46fa7d1eac4fe061
-  zh: 7a62f8f7b1c66722
+  en:
+    - 68d09de9eac70ef3
+    - c5e98e3240f16d7c
+    - c6c4d2ea7be28c42
+  zh:
+    - a8da6ce0483d03aa
+    - af8b36d28eb76f0b
+    - c5e98e3240f16d7c
 /agent-note-tool-call-timeout-policy-as-a-plugin/problem:
-  en: b5fffa80b58fb184
-  zh: aadf28f95924b1ad
+  en:
+    - 51bf78bc081340e1
+    - 70a969dce3283824
+    - dcb520ff313d39b5
+  zh:
+    - 18c61bf840a6518a
+    - 40ce697b0434b2b5
+    - 87adf06b865e80c5
 /agent-note-tool-call-timeout-policy-as-a-plugin/decision:
-  en: 04889f664ab7657d
-  zh: 2af5913f5e9c1927
+  en:
+    - 125be4558079b3f8
+    - 1b6024df78b7fe91
+    - a15c7c13f167e5ac
+    - ad06f752ef6eef8d
+    - b6e5b2cc6ddf085f
+    - bdab1e61502477b0
+    - d279b901a9b7b5be
+  zh:
+    - 12e2d077cd73a8a5
+    - 22c6123371d3f76e
+    - 63bcc2ef60c2f344
+    - 8b65399a9b492850
+    - b1f7019c651f4a45
+    - d9c157157d3b1918
+    - da8d9f17f286d3cd
 /agent-note-tool-call-timeout-policy-as-a-plugin/decision/the-tools-execute-around-dispatch-extension-point:
-  en: 8c3b46fa8a48a863
-  zh: 662eb09bb7542be8
+  en:
+    - 8518354972233c12
+    - cdad6866d62d4092
+    - e19e61091f77b43b
+  zh:
+    - 40b0e047ef84b68a
+    - 6085d69b09057400
+    - be5cb9b54992e3dd
 /agent-note-tool-call-timeout-policy-as-a-plugin/decision/the-timeout-policy-plugin:
-  en: 96f5932514a33e41
-  zh: 5951d9451ccef1bf
+  en:
+    - 1a30355fdf8770c4
+    - 3151c4cc4f4e34b1
+    - 795c44a3972ebf86
+    - 7d0374e368c37adc
+    - 84ea80b1d94553c2
+    - a0dd3410321d1717
+    - e44844f777226eb6
+  zh:
+    - 14666e28a45b78c3
+    - 3af6a309edd4b666
+    - 5ead05fede5fe168
+    - 736171d45d8c0fe0
+    - 8eea8eb8201f1438
+    - 9b0b2cd101e06659
+    - cd6526901ac4e309
 /agent-note-tool-call-timeout-policy-as-a-plugin/decision/existing-tool-adaptation:
-  en: 43add9b1f723ce89
-  zh: f3ee56f97faa2e60
+  en:
+    - 13b4799dc7c02389
+    - 519e066a27733064
+    - 6361b9ca4a3e26d3
+    - 6bbccab02f8a1da0
+    - c504abb70d44bd1c
+    - fb48c9fd27d0e4da
+  zh:
+    - 154f3f63d9aa012e
+    - 16929b0891d2b33b
+    - 29aa1b1b1beb5bd4
+    - 4fc6fa8094bf2371
+    - 642a0dab7083ecd8
+    - 890a21644cf1d068
 /agent-note-tool-call-timeout-policy-as-a-plugin/alternatives-considered:
-  en: dc6da8743b4266fb
-  zh: 5c28667d952b230a
+  en:
+    - 0cd56c1359cc6e3e
+    - 2312f644cdb40c24
+    - 6119e2aff3b6be5a
+    - 66132dc1218f402d
+    - 82b1d4bcc145159a
+    - aab4884b706a91b5
+    - b17215f4c172f2d3
+    - e95a236eb8c07b06
+    - ea243d6cb5243ec9
+  zh:
+    - 214f8b0d23c24c7e
+    - 400764197f568243
+    - 620ed5a04fc3ad60
+    - 63167ceb0f7fbde7
+    - 76136ef5249c23eb
+    - 83c103ef432ab97a
+    - a4b1bbcadb827dc1
+    - a79a35ce3df6d62c
+    - d7f9fac908b111b2
 /agent-note-tool-call-timeout-policy-as-a-plugin/consequences:
-  en: f7429a5c1fe6b6a1
-  zh: 748401be79f89b05
+  en:
+    - 3db40f28b53fbcc8
+    - 596c45920616dbd9
+    - 5eec6b1f8c02a8a3
+    - 6f91c97155114997
+    - 89452c3c3f042e75
+  zh:
+    - 1200ac7866ceade8
+    - 369ef08784baa098
+    - 70d0c2acf9a56c72
+    - 9bcad00a60c65303
+    - cb56417ac34c93d4

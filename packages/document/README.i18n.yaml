@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/document/README.md
 /:
-  en: d9a998354c825d52
-  zh: ebfa0348be528b01
+  en:
+    - d9a998354c825d52
+  zh:
+    - ebfa0348be528b01
 /document-office-documents:
-  en: 3e516b9627deabcd
-  zh: 0f42f57278733204
+  en:
+    - 878871f15726ba71
+    - ff360d701cd7f942
+  zh:
+    - 4d1b160f44f3f02c
+    - bf7cf314a50da8d1
 /document-office-documents/summary:
-  en: 34bf8811e9365492
-  zh: 9a71bb7bbd57649a
+  en:
+    - 30ac03ff33731529
+    - f2f795895846c384
+  zh:
+    - f240e14408fd11cc
+    - f9e8a4cab48aca37
 /document-office-documents/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /document-office-documents/packages:
-  en: 225177a571e9754d
-  zh: 466ffd3d6b89f95d
+  en:
+    - 21423b6bd144e7f0
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - 91e77fc6df189a9a
+    - a35941c512be81ed
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 0472ebb150e1fe70
+    - 56369bc0ee105d06
+    - 73be087e93080f9e
+    - 74a70b9f0f084291
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
 /document-office-documents/related-documentation:
-  en: b9691c6ee2c4db99
-  zh: 133970f11bfb85ee
+  en:
+    - 26ae4d1d2ebad117
+    - 67ce200d49f5caaa
+    - 88370fcea10ff02e
+    - 8e5560369869e162
+    - b23feecfece660b0
+    - dcf61d184d3c2b1f
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 39512cc40918557e
+    - 67ce200d49f5caaa
+    - a84cca802cfe7131
+    - d2c91727b29cb2aa
+    - d3a659823ca07456
 /document-office-documents/dev-note:
-  en: 5de1d6304e00c58f
-  zh: e58fc8dda0bea8d5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

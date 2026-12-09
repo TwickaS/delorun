@@ -1,37 +1,176 @@
 # Bilingual-pair consistency record for logs.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/help/logs.md
 /:
-  en: 6c618cd9a908a76a
-  zh: 08571bdd749409cf
+  en:
+    - 6c618cd9a908a76a
+  zh:
+    - 08571bdd749409cf
 /where-delorun-keeps-its-logs:
-  en: 59ecb89f00800023
-  zh: 556ad29ec7b3bda4
+  en:
+    - 11e7e7e3f5898f31
+    - d53d3f3036479852
+  zh:
+    - 00d99d7eb1659e1a
+    - 0867244e88e06519
+    - 13b533370df8f246
 /where-delorun-keeps-its-logs/summary:
-  en: a1bc482cf3162e52
-  zh: 7dbd01f2afee4253
+  en:
+    - 1489f58648204999
+    - 30ac03ff33731529
+  zh:
+    - 75c4c632caaedbd4
+    - f240e14408fd11cc
 /where-delorun-keeps-its-logs/contents:
-  en: 5dfa08a93a03f19b
-  zh: 4d2603dd0e586e2c
+  en:
+    - 269d2d562d400ad5
+    - 624e5c6774ba967b
+    - 8efaa8797cbbbfe4
+    - 9387a9c47501336c
+    - 9967a3b3787df658
+    - c11f55aa125e3f78
+    - f907b2820538364e
+    - fd291e4a04d3eb85
+  zh:
+    - 0d36954fb794dbf6
+    - 2580b6727d98f55a
+    - 691cf9f516db790b
+    - 6bf7701d7e532ff9
+    - 7b547e0f5954e135
+    - 95d5d160c3155418
+    - b5982a8576144497
+    - cfc9d2fbb6effb09
+    - e7ed18deb4d03ba4
 /where-delorun-keeps-its-logs/log-locations:
-  en: e91253f0665a3ed5
-  zh: e5fc7ba2db76115e
+  en:
+    - 0019a78d48c66cc0
+    - 1b8b98c72ae05354
+    - a564296d240afbf3
+    - ab26c975c0004d13
+    - e47c17e7bcf2df3d
+    - e89b4201e5677dd1
+    - f5bb8056450e93da
+  zh:
+    - 13aed99b1b8a99f2
+    - 169e265c8077334d
+    - 34fbf37f2552fca4
+    - 59bed022db1859e8
+    - ae069b7092a46e8b
+    - b4c6b5f563c15c7b
+    - b68a9db3e9736060
+    - d2fcf9840f70b6ab
 /where-delorun-keeps-its-logs/what-a-log-holds:
-  en: b63ce87a290a333f
-  zh: ede0a543fb4b626e
+  en:
+    - 22d52a48c4eb3197
+    - 2968322414f85565
+    - 8018e5571867c3b3
+    - 980c95391f082263
+    - aa28b855c9623005
+    - d3c01c8f7dc335c4
+  zh:
+    - 2f9bfa8566a05dd8
+    - 3adcb4a30712c62e
+    - 760c821c384b949b
+    - 962b5c07c74488db
+    - caf0557cf337417a
+    - d2f4554513791dd0
+    - f1baf764c67f4e2d
 /where-delorun-keeps-its-logs/how-long-logs-are-kept:
-  en: dab0fb77169b1609
-  zh: 6df15f2fd87fd4bf
+  en:
+    - 1f017faa7046ec51
+    - 72c5971afc4763d1
+    - a1fd1a330fae4d47
+    - af7fc4ea383727c7
+    - dc45744864a1a9d5
+    - ea76966da1b57454
+    - ef7dca4d336fdb38
+  zh:
+    - 06d842af80e2f36b
+    - 0e6d814d41d30d83
+    - 11426344b3d8e3d8
+    - 2e9cd1ef51862d12
+    - 5c7034f1e7c8773e
+    - 9a1b4fff261681ef
+    - c557a73e8bb08142
+    - ec84bb041d78d7cd
 /where-delorun-keeps-its-logs/reading-logs-with-delorun-logs:
-  en: e8d3df07be6d6535
-  zh: 73f9b62491a06dfa
+  en:
+    - 191c46eee4b5022f
+    - 1c7440a65fc313f9
+    - 1eed8a7d7b2935ee
+    - 1f141664edd7c571
+    - 3c9073c77f55399b
+    - 3dd29e4bda55ef0f
+    - 4c2b138c6174bda2
+    - 5ea13bca2f3afafb
+    - 89a74d0e84289fef
+    - 908dd4509583849e
+    - 9c95ed17ebac703a
+    - d2009c590614f4fa
+  zh:
+    - 2a6f9a9fc0b5e70e
+    - 3a047b4b33525ede
+    - 3f9e0ffe2e51674c
+    - 4eebbd34ff0aec77
+    - 54a171e61c5178e8
+    - 939d801508c518a4
+    - a3bcf9a9821a7eb6
+    - b5782ba19f4bc150
+    - c5bf602451ffb3c1
+    - c6f47be857357db6
+    - cd89ec67ee97af65
+    - e10343215e7e145a
+    - fb99689b9aa54f0c
 /where-delorun-keeps-its-logs/clearing-logs:
-  en: 1e5af702ebab9e78
-  zh: 5c43473016c5f2f0
+  en:
+    - 073d6943fc5ca56f
+    - 34de694c4cd5c896
+    - 5f2842cdbcf860f4
+    - 7757ed8ce4f33929
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a10df1cc3d8a9253
+    - b7941ed7430b5e18
+    - c0f17db21fcb0b83
+    - cd99dcdc5fe926c0
+    - df2ab07ba0940de2
+    - ed9043cbb75c97b8
+    - f2d37b95ca37a2a6
+    - f5d047711969875b
+  zh:
+    - 328311d2d3a7f1e6
+    - 46a455edf3b369e9
+    - 5294d94a6cfe480b
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 9654bcd0e885c10f
+    - 9fc33ef75b935142
+    - a11b56b27e40fd64
+    - a2042056e20bd93a
+    - ab1441fc544a3a1d
+    - bd99c2a21dce2e84
+    - c2d43cc12065e217
+    - c63655206054363a
+    - e65d9c6210f983c7
+    - e755ae4a75873476
+    - f4ed7ca1575563c3
 /where-delorun-keeps-its-logs/next:
-  en: 5790544f1646cb90
-  zh: f312e7c215faa886
+  en:
+    - 1dca4808fbaa6bc7
+    - 88cae4fc43af79e9
+    - b7e694db4f4a46a9
+  zh:
+    - 38da661a6bcc6608
+    - 87e9a2b0496236ef
+    - cabf7805d466a200
+    - d6646dadda93a131
 /where-delorun-keeps-its-logs/for-the-technically-curious:
-  en: 9fdaf455b8b65bc8
-  zh: 2de286d7c8719fb3
+  en:
+    - 63f9866398b561e1
+    - 8c3b6e84bec1c848
+  zh:
+    - 019b73fe10836a20
+    - 9d1dfd9f821002a0

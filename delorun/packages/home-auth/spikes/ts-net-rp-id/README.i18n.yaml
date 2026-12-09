@@ -1,34 +1,121 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/home-auth/spikes/ts-net-rp-id/README.md
 /:
-  en: 1bb842c9290f04b1
-  zh: 431cca0b1365d62d
+  en:
+    - 1bb842c9290f04b1
+  zh:
+    - 431cca0b1365d62d
 /spike-passkey-relying-party-ids-on-ts-net:
-  en: 94d311e74602e615
-  zh: d99eae59c3284ea6
+  en:
+    - 55bba51801721285
+    - 86a4d892520e2008
+  zh:
+    - 0a2f9075aa899369
+    - 15545791b1fb958a
 /spike-passkey-relying-party-ids-on-ts-net/summary:
-  en: 11149e3c00b661a3
-  zh: 3a1eb32e90426c07
+  en:
+    - 1140ae7d0b05b984
+    - 30ac03ff33731529
+  zh:
+    - 3823a4f24dcafe03
+    - f240e14408fd11cc
 /spike-passkey-relying-party-ids-on-ts-net/answers:
-  en: c23c014306f42624
-  zh: 66596b1e5c897f68
+  en:
+    - 28f582eae04ccc4a
+    - 3d9a54189adde7e0
+    - 6db55136d457c351
+    - 6e946d089399ebc3
+    - 870bc5c04ef997f1
+    - 8b4c478f8dbfd9e5
+    - a170845cbdb433a5
+    - f2bcc2fdaa9d5ec4
+  zh:
+    - 0a466432c9cc0341
+    - 0d44791ea1867665
+    - 2ec2e04e0f9304fb
+    - 63d9812309f3db19
+    - 7d473c01d50e60ca
+    - c8d1f62b8ba5daa6
+    - f219309b5b6840a5
+    - ff4d4fc7d4711734
 /spike-passkey-relying-party-ids-on-ts-net/public-suffix-list:
-  en: 178a7fd5de1d0865
-  zh: e6665ab58fa9d743
+  en:
+    - 12f2deced8641181
+    - 675f5a84b41fe2f7
+    - a034ba7fb9415a4b
+    - b4895d736f068518
+    - c2abb797ef860e09
+    - c46959888fd5255e
+  zh:
+    - 0e6adbf0438129a8
+    - 10402ede1be2a47c
+    - 4c59067a34ecebe4
+    - a00493c2e9173076
+    - c43855b054c53e04
+    - c697c9a7f927cdf3
 /spike-passkey-relying-party-ids-on-ts-net/browser-results:
-  en: 9cadd05af2972729
-  zh: 68899a6c2e859502
+  en:
+    - 0590af9ec2996eef
+    - 26b6c8a93b320cdb
+    - 33e67e2611c0668e
+    - 36c299992c4b94c0
+    - 40829e38edb4e893
+    - 5a1271987e364f18
+    - 611d8023b772c27a
+    - 9153284123b5da04
+    - a6e689aa78e26f6c
+    - a703e485eb4d9ba0
+    - d5dfc8c566633f51
+    - de1bb3b18df5a1f6
+  zh:
+    - 017534360aac9886
+    - 059efa19a2f352d0
+    - 09e958d69e413ab2
+    - 0b9e551db6152f3e
+    - 21e9dfc52b9080b4
+    - 34ba9512328f7dc7
+    - 73b8caf5df68c892
+    - 891f16da385ce586
+    - 986b38e88e55a1a2
+    - b6f45d60b87c869c
+    - f6ff851f552e5bf8
+    - f71ff1221d8fb431
 /spike-passkey-relying-party-ids-on-ts-net/not-covered:
-  en: 743aacdddfe13814
-  zh: 442b167c3b33fc87
+  en:
+    - 1c1c55a136312c9a
+    - 1eb2dfcf4f071543
+    - 59ffa240d02a9bee
+    - 62fc5d7fa828f20d
+    - a2d6b223569c1334
+  zh:
+    - 19901deaf354ba85
+    - 7fa336a41a159f3e
+    - 97bfa3490f41a7c7
+    - d2edb62624df7c2e
+    - d73e2e63f15944da
 /spike-passkey-relying-party-ids-on-ts-net/commands:
-  en: 83693e11ac8301be
-  zh: 51be5024f78bb644
+  en:
+    - 043a6ef87a3207f9
+    - 36cd3f2bb454f575
+  zh:
+    - 840f8df52ad84d3b
+    - a7897921911d1d21
 /spike-passkey-relying-party-ids-on-ts-net/files:
-  en: 63319a87f6ca4f1a
-  zh: 34895ffd7b5156ab
+  en:
+    - 0a21099189e38051
+    - 4ecc66ab1316df91
+    - c55f78cb1186e8e9
+  zh:
+    - 56e732a0e9a2ed5e
+    - 635b5fbbaa6fbd31
+    - b3360c8b210623cd
 /spike-passkey-relying-party-ids-on-ts-net/reset:
-  en: 8011c21725f4fb03
-  zh: 80836fa4881eccbe
+  en:
+    - 024fd66b820a50d1
+    - 0598740436f26d3d
+  zh:
+    - 40c60fa4f6ec5f60
+    - 64d45760726f6ab6

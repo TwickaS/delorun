@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/auto-review-user-sources/guide.md
 /:
-  en: 5602b65244dc3b42
-  zh: a2d8b6485e75a097
+  en:
+    - 5602b65244dc3b42
+  zh:
+    - a2d8b6485e75a097
 /auto-review-recognizes-user-sourced-instructions:
-  en: 3901da6e70cc6bc7
-  zh: 8b8963da4cd39d0f
+  en:
+    - a34cd14dc0c7572d
+    - af7f4e9d2ee68363
+  zh:
+    - 08a9c82387588b72
+    - 7a355b7cf30b8783
 /auto-review-recognizes-user-sourced-instructions/change:
-  en: 4aa55907b4704194
-  zh: c5e4b94e2358a6ca
+  en:
+    - 2da283da8bfd9eaf
+    - a2dc52caeabbad41
+  zh:
+    - 4468ce59b58ab46c
+    - 94fed47cd380e79c
 /auto-review-recognizes-user-sourced-instructions/migration:
-  en: 5502daa0b833f046
-  zh: 2a7811dfd6d86004
+  en:
+    - 2ddc2a5547575508
+    - 5319b05f9f7e24e6
+    - 86316fadfb484cd2
+    - a7b3aa35ccacc6d9
+  zh:
+    - 364719ef5c4ef827
+    - 40c4507b621a0132
+    - 6c046f067467e781
+    - cf249f3a5f0d0e3a

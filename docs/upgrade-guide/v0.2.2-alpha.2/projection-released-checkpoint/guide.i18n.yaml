@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/projection-released-checkpoint/guide.md
 /:
-  en: 738f2376c5a8ebe5
-  zh: 078f2a08d8b6ad4b
+  en:
+    - 738f2376c5a8ebe5
+  zh:
+    - 078f2a08d8b6ad4b
 /released-projection-units-stay-in-checkpoints:
-  en: 9355d9de711acc7d
-  zh: eb89da6b886a7556
+  en:
+    - 3b073ff6b8943c1b
+    - d6f9f1e097a3ebec
+  zh:
+    - b34e900d49d964e0
+    - d83657e4a5e6aab6
 /released-projection-units-stay-in-checkpoints/change:
-  en: 5944b6c7b72e15e4
-  zh: 051d68e2eb5151d7
+  en:
+    - 2da283da8bfd9eaf
+    - 43ee41916a683231
+    - 5986ebdd82a9a5f3
+    - a612032493cfbccc
+  zh:
+    - 4468ce59b58ab46c
+    - ba6a99b1036d6692
+    - dfef3d433e2b552f
+    - efbe8ca44e4eb54f
 /released-projection-units-stay-in-checkpoints/migration:
-  en: 9f24ecf12748eb41
-  zh: c07649e79a0174f9
+  en:
+    - 0e115e38ccbc830a
+    - 6762ead16d93e065
+    - a7b3aa35ccacc6d9
+    - b5210b40b3358e5b
+    - debd74517b4471d9
+  zh:
+    - 4a1be9d394a8de5a
+    - 6885570d84ed9c62
+    - 6c046f067467e781
+    - 8ed26d145d89a416
+    - d14034b879fadce5

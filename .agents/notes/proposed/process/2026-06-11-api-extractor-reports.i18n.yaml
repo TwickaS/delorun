@@ -1,25 +1,60 @@
 # Bilingual-pair consistency record for 2026-06-11-api-extractor-reports.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-06-11-api-extractor-reports.md
 /agent-note-api-extractor-reports:
-  en: 5bf55ca547e54ed9
-  zh: 62bc2de82f342803
+  en:
+    - 4c81d8552746e76f
+    - 6b192eda578505fa
+    - 812817e5e9820911
+    - f3fc11d72f858476
+  zh:
+    - 49568f3937579f42
+    - d7d6d2250988f3a6
+    - f3fc11d72f858476
+    - f9fc5c7751fbf828
 /agent-note-api-extractor-reports/problem:
-  en: 1155ed0bd1964b95
-  zh: 4d00955e7602b8b4
+  en:
+    - 6cb2ab0bf6bdf09a
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 69f328ba77aa0f7c
 /agent-note-api-extractor-reports/proposal:
-  en: bdf121c8a35a7cf6
-  zh: 106d7be6dba363cf
+  en:
+    - 986dd8097aac4d3d
+    - fa3e09aca28bb99d
+  zh:
+    - 2c89af85628555c5
+    - bbafd0ef478c9f3e
 /agent-note-api-extractor-reports/alternatives-considered:
-  en: 36a7bef28b50f0a1
-  zh: 1051720fd8c30f7a
+  en:
+    - 19bf047887000d83
+    - 6119e2aff3b6be5a
+  zh:
+    - 09a24bcb23efceed
+    - 76136ef5249c23eb
 /agent-note-api-extractor-reports/acceptance-criteria:
-  en: b3dd74eab1781311
-  zh: 63fd46fd11656832
+  en:
+    - 26911898ffeba8be
+    - 5e841e99607a11f7
+    - 99f9399995c4bf59
+  zh:
+    - 2cc366733cf73f37
+    - b2147f9a7f771ade
+    - f8c63d590f5fb286
 /agent-note-api-extractor-reports/risks:
-  en: 21838e31d29b87fb
-  zh: c72c81ef53b090e0
+  en:
+    - 1fae90643e8d2fe5
+    - 5cdcad9a35b37c02
+  zh:
+    - 074291de3bb64c2d
+    - 47b418e01cf31fe7
 /agent-note-api-extractor-reports/why-deferred:
-  en: e2a8a7c13f4db704
-  zh: aeae101a9a77d677
+  en:
+    - 327be65dec81808d
+    - bc89f434f1765d99
+  zh:
+    - 07099183747ae1b6
+    - 2308fb7a445596a0

@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-17-standalone-schedules.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-17-standalone-schedules.md
 /agent-note-standalone-schedules-and-session-targets:
-  en: ce8ed282ec843da0
-  zh: a5ca78422ea009ec
+  en:
+    - 0eda88158f57cf76
+    - 2e6b3e4a8eeb4387
+    - c5e98e3240f16d7c
+  zh:
+    - 323671075bc047ae
+    - c5e98e3240f16d7c
+    - ebf92b23aa6d81ca
 /agent-note-standalone-schedules-and-session-targets/problem:
-  en: 2a6769cd378455bb
-  zh: 84cfb0f2e1fde8e1
+  en:
+    - 70a969dce3283824
+    - d33db29d2c714d27
+  zh:
+    - 6b4deb5121d850bc
+    - 70a969dce3283824
 /agent-note-standalone-schedules-and-session-targets/decision:
-  en: 73ed15d2219f2898
-  zh: db8ea6ae79a95241
+  en:
+    - 06fd8b531e023d5b
+    - 0fc38bad781b5476
+    - 8191c3a846b37e7c
+    - a15c7c13f167e5ac
+    - a722d971b08a47fd
+  zh:
+    - 293c08d5198ec459
+    - 3fb9e38f70d4c1e2
+    - 4bf9e08cbfa9bc75
+    - 73180b7d22d5b794
+    - a15c7c13f167e5ac
 /agent-note-standalone-schedules-and-session-targets/alternatives-considered:
-  en: 1def5c19511fc59e
-  zh: 84f0f5d568272c39
+  en:
+    - 4f185c9be6274371
+    - 6119e2aff3b6be5a
+    - 671385c9fe40a7d9
+    - 9082355877daed8e
+    - 90bed2dff6bb5e74
+    - fe45e662eb6e62fc
+  zh:
+    - 6119e2aff3b6be5a
+    - 906de60431a24541
+    - b4b82929d093347f
+    - b70a5bc3488642f1
+    - be8d87b5c33fcf31
+    - c79de2745237af61
 /agent-note-standalone-schedules-and-session-targets/consequences:
-  en: bda079e488b5374b
-  zh: d5ffe96b33e8e65d
+  en:
+    - 8714ad47b723b3d1
+    - 89452c3c3f042e75
+  zh:
+    - 604bdd63ed93a2fa
+    - 89452c3c3f042e75

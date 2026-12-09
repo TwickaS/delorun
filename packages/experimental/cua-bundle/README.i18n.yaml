@@ -1,46 +1,143 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/cua-bundle/README.md
 /:
-  en: cc518dcd97629a96
-  zh: 465e999011282dc3
+  en:
+    - cc518dcd97629a96
+  zh:
+    - 465e999011282dc3
 /deepseek-ai-dsh-cua-bundle:
-  en: 9084fb48d0f6489c
-  zh: ce692972d91cf663
+  en:
+    - d6974f004f4f4bf1
+    - e1d6c1ce3b8a6979
+  zh:
+    - d6974f004f4f4bf1
+    - fe27618c015936d2
 /deepseek-ai-dsh-cua-bundle/summary:
-  en: 0d93f44a8ce7404c
-  zh: 6a73ed42d0efc9ea
+  en:
+    - 30ac03ff33731529
+    - 960bdcfeca74c1c3
+  zh:
+    - 0b94d8c26ae35340
+    - a166cd4942b3a912
 /deepseek-ai-dsh-cua-bundle/table-of-contents:
-  en: b563e4ec4727d0de
-  zh: d0228da978238e05
+  en:
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - b3cb1ebce20c49df
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-cua-bundle/use-this-package:
-  en: 5c025a58990bb2eb
-  zh: c3d1280ccbdfe214
+  en:
+    - 13bd66c55699d668
+    - 4bb1d1c94473da26
+    - 5f33d793ddc566b1
+    - 73be087e93080f9e
+    - 86ce5938dbdbec17
+    - 8ba7cbaed052d636
+    - 97c1ca465c5473ed
+    - bbff250eba0f1b89
+    - d4011af95aa9d404
+    - f26a80b8b12ecc64
+  zh:
+    - 0a618f05cc88ee2b
+    - 3119f5ace96a7a16
+    - 32c3cb02063a280a
+    - 3715cf3d4172de27
+    - 469de0a3bcd81796
+    - 53b82d832110e2b2
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 952c3e5f79ee0cd9
+    - a790052f6d0b7093
 /deepseek-ai-dsh-cua-bundle/understand-the-implementation:
-  en: b1011db52cfc17cd
-  zh: 6fa8798fedc5c0b6
+  en:
+    - 1e589a5467dd135f
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b4927e3f3242592d
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 141466ef888fe846
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 8e37973560ab4f23
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-cua-bundle/further-exploration:
-  en: 9f15d56b5b16e1ca
-  zh: 75eb08e8828c8877
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - ef52e40e38689b0c
+  zh:
+    - 070901d14d98df95
+    - 73be087e93080f9e
+    - d3486131dfc52401
+    - ef52e40e38689b0c
 /deepseek-ai-dsh-cua-bundle/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-cua-bundle/model-experience/computer-use-in-ptc-sessions:
-  en: e8f11f45b375771e
-  zh: e8f11f45b375771e
+  en:
+    - e8f11f45b375771e
+  zh:
+    - e8f11f45b375771e
 /deepseek-ai-dsh-cua-bundle/model-experience/computer-use-in-ptc-sessions/what-the-model-sees:
-  en: 591af735d1eb92f6
-  zh: 3632bffa33c77b28
+  en:
+    - 1312b98744781f91
+    - 6c9d125c481ec016
+  zh:
+    - 04cf301476f91d56
+    - 1312b98744781f91
 /deepseek-ai-dsh-cua-bundle/model-experience/computer-use-in-ptc-sessions/token-effect:
-  en: e8de232e96220fe7
-  zh: 5c791307e2123667
+  en:
+    - 35cf559f4603120b
+    - 4e71aa7b033b7e13
+  zh:
+    - 2ee3e167195cc3cc
+    - 4e71aa7b033b7e13
 /deepseek-ai-dsh-cua-bundle/model-experience/computer-use-in-ptc-sessions/kv-cache-effect:
-  en: 417c40acd93df532
-  zh: 69cc5cf7140c75a9
+  en:
+    - c61815b313f7efa2
+    - d3d420496198e5e6
+  zh:
+    - d3d420496198e5e6
+    - fe0a247c75a07dcf
 /deepseek-ai-dsh-cua-bundle/known-limitations-and-deferred-work:
-  en: 559776e398bb7c47
-  zh: 27adfd2cacad1ee6
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 7b828661cb65d099
+    - 8364a1003b7a0510
+    - b159782019bf3572
+  zh:
+    - 2450ec6d83247ce6
+    - 3aa876694aefd10a
+    - 67ce200d49f5caaa
+    - 7664436c23d09494
+    - 8364a1003b7a0510
 /deepseek-ai-dsh-cua-bundle/known-limitations-and-deferred-work/dev-note:
-  en: 0a1253c6f7b5e8b9
-  zh: ce96645b3e75874e
+  en:
+    - 3d53a97e4184a0f7
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 903ea500e7ccf842

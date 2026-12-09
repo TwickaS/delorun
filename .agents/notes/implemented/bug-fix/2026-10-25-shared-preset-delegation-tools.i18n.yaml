@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-10-25-shared-preset-delegation-tools.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-25-shared-preset-delegation-tools.md
 /agent-note-shared-preset-delegation-tools:
-  en: 2f33b8a19d8291b8
-  zh: 4f49de632ac53d01
+  en:
+    - 673653262e3c1e50
+    - 88e9d48923d6169d
+    - c5e98e3240f16d7c
+  zh:
+    - 2748b17956f8405b
+    - c5e98e3240f16d7c
+    - eb28c28f1fe81691
 /agent-note-shared-preset-delegation-tools/problem:
-  en: 3150532ae6efd14c
-  zh: 3c3d662c5bcb323b
+  en:
+    - 70a969dce3283824
+    - a3869655c7b8c78f
+  zh:
+    - 18c61bf840a6518a
+    - dc972f41a0581d55
 /agent-note-shared-preset-delegation-tools/decision:
-  en: ccaa0792d54fe79d
-  zh: b2993214c35c1db0
+  en:
+    - 3ca94c48962900a9
+    - 3ff5f4d77a49ffca
+    - a15c7c13f167e5ac
+    - f4fe91aa1b8bd7b2
+  zh:
+    - 07e6c131ad5f3d61
+    - 5685bcce3f30a6d6
+    - 63bcc2ef60c2f344
+    - 8820a32a2b49c073
 /agent-note-shared-preset-delegation-tools/alternatives-considered:
-  en: 2f53caf2af750178
-  zh: cd4d9b823a9348dc
+  en:
+    - 095e56a5565d9da6
+    - 46edb06defdbe2e2
+    - 6119e2aff3b6be5a
+    - aff78155383f8f7a
+  zh:
+    - 4237c596c10e1ee9
+    - 69d7c3b33dfcceb6
+    - 946b18f33573a1b0
+    - a43c86c6b4d55a37
 /agent-note-shared-preset-delegation-tools/consequences:
-  en: 4aaaaec2038b3f1d
-  zh: b52bdd02118ffb6f
+  en:
+    - 3181b7c7f105d951
+    - 4e3f81a4581f251e
+    - 89452c3c3f042e75
+  zh:
+    - 2e2fad25d9836b44
+    - 7af5c2045d7348de
+    - 9bcad00a60c65303

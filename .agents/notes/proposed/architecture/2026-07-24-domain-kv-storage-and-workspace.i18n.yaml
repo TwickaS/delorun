@@ -1,49 +1,334 @@
 # Bilingual-pair consistency record for 2026-07-24-domain-kv-storage-and-workspace.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-07-24-domain-kv-storage-and-workspace.md
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity:
-  en: e1792a25ca5d684d
-  zh: ddb20d72b56eebf8
+  en:
+    - b9c63901a630e50d
+    - e3b8e698466bebca
+    - f3fc11d72f858476
+  zh:
+    - 7b38a4d1e904dfd8
+    - ceea15de3e83e7f9
+    - f3fc11d72f858476
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/problem:
-  en: 22a80335f54b17e9
-  zh: 6c0d695a4dba7f0d
+  en:
+    - 06c16a0b6903d8b0
+    - 0ca911f8cae0e544
+    - 223a9f956e90a778
+    - 70a969dce3283824
+    - e8af150151e0b690
+    - f65d2fef9646280b
+  zh:
+    - 0232bcd2bde85b32
+    - 18c61bf840a6518a
+    - 31ff6ea447ba142a
+    - 45f57487dc834777
+    - 8ce29b692d5336c6
+    - eeb03fc463a5eea8
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal:
-  en: 34e5bde1535a2bb1
-  zh: 559deb25b2ec50ba
+  en:
+    - 09f5673cf1806ff1
+    - 2bfb977bc86dc94d
+    - 31ba70e8d49ac3d1
+    - 768d83f61d35db0c
+    - 79ab42dffa194d89
+    - 91d5c0e1fddde517
+    - 986dd8097aac4d3d
+    - 9893e4da64cd46f8
+    - a67fdc7b0837ddde
+    - b44bc8fe45e2f78a
+    - b934c60d26d7ba58
+    - c7896e204296bdee
+  zh:
+    - 457082c5ee55f073
+    - 584ff22717d14419
+    - 60f9ad21c5f070d4
+    - 68e0461764e48bab
+    - 6ad76dc4d7df437b
+    - 7dc95a4e61afe24a
+    - 9d1e5a55e7c75081
+    - b934c60d26d7ba58
+    - ca258a5d37ffa6a0
+    - cf6a9c1da536aa84
+    - e343d0100f4bb492
+    - f62256e9052f06de
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/dsh-storage-the-storage-hub:
-  en: 5eb0b18c2adf5111
-  zh: 856ee7b1464b8bfc
+  en:
+    - 21e90018b870d2df
+    - 2f2219abf9ff90d2
+    - 43b612c7ad355e1d
+    - 4db7b7577ffdb056
+    - 68ec6cc929a164f0
+    - 6c640082865e9869
+    - 6e169487f2ce5748
+    - 71aa16a43de3c730
+    - a0172360571d649c
+    - bac595b4cc0b47ef
+    - c347fa496c7993c2
+    - c8b72648f7538bef
+    - d8f4563044f75afa
+  zh:
+    - 21bbf985e30e7abf
+    - 2940777598951a4a
+    - 3786b6a57592406b
+    - 4aeb0f78d3f3fb15
+    - 5fcca9d91d8fc2ea
+    - 62f1e2733090f352
+    - 6c91419b6f356c7b
+    - 7a18758c934c7e64
+    - 880815ec22841c4a
+    - 9e57043917d4212c
+    - abc7777fdceba2d7
+    - d60aaa95f346e849
+    - ee3b7ba7fe3db9d7
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/dsh-storage-json:
-  en: a18ec1e534a5488b
-  zh: 2f5beb445e30554b
+  en:
+    - 9616999c763b0c1d
+    - 9fe2a3ace2d5e035
+    - c8b2382e14434e30
+    - cebb048a80892393
+    - df31f0c516560154
+    - fefd9a769ed3500f
+  zh:
+    - 2f0a5cfa1cf8f423
+    - 8cce7783fd9fe3aa
+    - a0389ae4fbe16547
+    - a10bcc67e3ae331f
+    - c7e639fed713f97f
+    - c8b2382e14434e30
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/dsh-storage-sqlite:
-  en: 1a4bebbbf52db7a2
-  zh: 425c32b0dc17b49e
+  en:
+    - 0b22379e8f0b0732
+    - 18497bd1d7a4802d
+    - 4737b049935fabce
+    - 62c6130966164a50
+    - 84053ce46c8d758a
+    - ca50b2e3b50a5bf5
+    - f2266a03939dbd47
+  zh:
+    - 30c808a326d65363
+    - 4819b20611e89f6e
+    - 62c6130966164a50
+    - 66404533798489b4
+    - 7af57030c5659798
+    - e9d3733bdd3bd2b1
+    - f0bbc92c9224cb37
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/dsh-domain-the-domain-data-form:
-  en: b99e07359dc78dc8
-  zh: 4af881d0b6d5b628
+  en:
+    - 09e09762d2d1e809
+    - 171fc1ea34947ec6
+    - 1760de3ade620182
+    - 1fb5e94a373bbde3
+    - 2579f4747565505e
+    - 2971c25acdf96cac
+    - 31b4e72981fad818
+    - 62f6534f6eeaa286
+    - 6d7e09f1f2e8b02b
+    - 89a9c82aa7f97364
+    - a95ad3f1b524cf47
+    - be30005fa45ae6e9
+    - cf2748e7bdd8ad88
+    - d3ee3bacab6a107c
+    - d971750585a430e0
+    - eb97db178e44d779
+    - f0268d1fa6f8a551
+  zh:
+    - 012ac51445c11be8
+    - 1d7612bf64aba03c
+    - 4426225f399cd067
+    - 4ba9ae4c814423cf
+    - 52002cc9ba506f7e
+    - 594c153af983bc64
+    - 68098b964fb2fc8c
+    - 7791d43889a37132
+    - 7851c3fac4e47b96
+    - a29106314fd520b8
+    - a68741a80d78b209
+    - ca341dbc0893ce1b
+    - ebccd6def4bf35c0
+    - f7e92fbf2f5e137e
+    - fb1d0dabfed46588
+    - fe54db985934e7f7
+    - fff9d148fba87c51
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/future-work-session-side-deletion-design-settled-not-implemented-this-phase:
-  en: a3824326587b6539
-  zh: 9736e3060bd57651
+  en:
+    - 1c19bd9548f6b5a6
+    - 3311e2e96a29943c
+    - 4970ffc1d5261e7c
+    - 5f483995adca3283
+    - 71499d1f83ccd930
+    - 76154db0a9a58c26
+    - 7c80ef532e68a30f
+    - aa73971978b1e4bd
+    - da50136ed93cf414
+    - f01a85a1e8304e93
+    - f62da7edb2de0a40
+  zh:
+    - 1c6a5952013a89da
+    - 215d8f5b1af5d0ac
+    - 3c197bd69bebf093
+    - 487b23efa3adedf8
+    - 6aa8bccdbfa796e0
+    - 6f838c5b26360df3
+    - 803021e935c8d3db
+    - a822f98773aeac9f
+    - c0d11bcada6316ad
+    - d27d3f119c93de4d
+    - eb5916f905be6e8c
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/dsh-workspace:
-  en: 13e68c6072cbfc98
-  zh: 5f111dd13038b535
+  en:
+    - 12310b051604b54b
+    - 1afa006cc613c1fb
+    - 2a749ef9610095d7
+    - 3c985cad19e88183
+    - 3cca9fabd846ca6a
+    - 3f1bdb093c6004eb
+    - 402b6954a51c7043
+    - 4d56cc5fcc7076dd
+    - 5cc331d1c677e0da
+    - 87aa959790695755
+    - a9a1865b1eed4df2
+    - bd7e75ec232b5062
+  zh:
+    - 01d29b0741097567
+    - 32c231962c3b0d93
+    - 3afd7333436729ee
+    - 3f1bdb093c6004eb
+    - 57d3114236d4ffa1
+    - 90b4df3df2fc3d6f
+    - 93a12b781969f55c
+    - b88fbb7311954516
+    - e9c1afdeb9433b29
+    - ee0ca7abfb8030ae
+    - f7001d389c643112
+    - f9206fd1ed4dfe21
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/reuse-and-the-session-backend-migration-outlook:
-  en: e586acdb16085b91
-  zh: 4fae53c5b9e4fd5b
+  en:
+    - 117b176783797b85
+    - 4cb44aefb1555128
+    - 90599d80ba3a8ef8
+    - 95d947803fced4a2
+    - a39f361c5b4fb392
+    - bbd1e277eda325d3
+    - c34d55669bc410b6
+    - ca62c04c6dec083d
+    - d3d886c9ff889f81
+  zh:
+    - 1630c22fa2bfdc3c
+    - 4351c0438aeea46b
+    - 447c6ab8250646c1
+    - 4ea63d9d19a445d7
+    - 7b67de6f18d1751f
+    - 873ed97387989988
+    - 8942d02fd05cd8c3
+    - 98455d9065b15579
+    - a8cbdb7a4a9be104
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/test-matrix:
-  en: 4f8560110ec03322
-  zh: 574d611d6e086e96
+  en:
+    - 0782843795ff7b85
+    - 24bacf657c6d3978
+    - 34614214f6b5f89f
+    - 360ab83ba8586d38
+    - 5a5b27c3eae4daa2
+    - 91e0d205880fb442
+    - c5bfff9d359a93db
+    - c6da44d574f52de8
+  zh:
+    - 199b6a1ea79f5611
+    - 292d766d8b5e444d
+    - 52c19ef1c2ea9887
+    - 7c3b6a48073be037
+    - 9694e995742d3476
+    - adecb654101286dc
+    - e46e6d1b24f8cf2d
+    - fdfef118eab82466
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/proposal/out-of-scope-list:
-  en: 6a8b96b362f8a742
-  zh: 4ba5c96353ae46f5
+  en:
+    - 01df0eaafa97b387
+    - 0baa0ec0722fabbd
+    - 31399f994e902413
+    - 5d6b5a64c77ca03c
+    - 6baee5ae56118c2a
+    - 70667b1d81d2e0e2
+    - 8245d462483b5d8d
+    - a914c13dcb5d1fc4
+    - b1f585a1e9831848
+    - b8739f591de2b176
+    - bff4319d9886cc3e
+    - c0efdcb3a5bcf6d5
+    - eea50b7bd232c71f
+    - efcb6788cfec5df5
+  zh:
+    - 14d15e8dcbf61cd7
+    - 2187a6cf7d6c30ec
+    - 3388af1a96cdd797
+    - 464cbef3472a1325
+    - 4df7c02301bd9ffc
+    - 53449de8ab4f418b
+    - 5f7c7771acf5896b
+    - 6e1fcb9c0dd9c823
+    - 7de1857242f7a2a2
+    - 979c4e3b68cf5768
+    - aa860bcc46bea5c1
+    - ad775b1af6214eba
+    - c24ad66b2c8a186b
+    - fd2a48d2ecde9d92
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/alternatives-considered:
-  en: 159649c838437048
-  zh: 286e2f61c796cb1c
+  en:
+    - 2fd18757a0e19523
+    - 3886d0c7d205a331
+    - 515846c08504c4ad
+    - 5647eea033da9da0
+    - 6119e2aff3b6be5a
+    - 761e6e55e5f3b91b
+    - 7cc54073258fb094
+    - 875ecfe7cde8f2bb
+    - 8ee8b1c48bcd336d
+    - aaa272e4787de092
+    - b9ce39fcd9fbd479
+    - bb3b9e1bf38312e3
+    - ed3e265b0858f8e4
+    - f5d579f8959f7b76
+  zh:
+    - 0e2f1e4ee1951d12
+    - 2acef4ee28f8db2e
+    - 37a946e5f08e81c6
+    - 456325e1e0539b76
+    - 6e409987a22e27c4
+    - 72f295c400123593
+    - 943977cf1f408297
+    - 94c7e25380e2e2a8
+    - 97e40031148ec913
+    - 9c382992108408dc
+    - acbebd922461146b
+    - e01a6c669a9ec6aa
+    - e027baf57c1d17f6
+    - e5f06bf11ad440f6
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/acceptance-criteria:
-  en: ec4f2e69de32577b
-  zh: 64a4d049a3b75004
+  en:
+    - 26911898ffeba8be
+    - 31ffebfc7ef42a0c
+    - 4faa20390adb3174
+    - a8be34d55ebfc7f3
+    - c0b6bcb941fbcb10
+  zh:
+    - 457ee932b3826d97
+    - 5fbf19b33abb01c6
+    - 8a6c1bb5c4c17ddd
+    - c083c3a32acec685
+    - f8c63d590f5fb286
 /agent-note-domain-kv-storage-capability-seam-and-the-workspace-entity/risks:
-  en: d5d49b31afe6cfab
-  zh: 19606893bbde5b03
+  en:
+    - 1fae90643e8d2fe5
+    - 4013d78466a162e5
+    - 4cabca2ff90d6b14
+    - b614eb3210b757f5
+    - bfac2052e1fb4af2
+  zh:
+    - 074291de3bb64c2d
+    - 487ee8072ecc0ba6
+    - 69daf73edb31128a
+    - 94ed876cbb086000
+    - ab3da5a720e0f90f

@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-10-08-published-source-and-docs.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-08-published-source-and-docs.md
 /agent-note-published-source-maps-and-documentation:
-  en: dbec3958b6bb3a8c
-  zh: f17abeb0533b4191
+  en:
+    - 30bd8699b7c40f6d
+    - c5e98e3240f16d7c
+    - f44b24d2b4fd3699
+  zh:
+    - c5e98e3240f16d7c
+    - e7d4771dc46aa914
+    - f529d75538b44a7a
 /agent-note-published-source-maps-and-documentation/problem:
-  en: 699d35bd0bb12645
-  zh: c9e362c336c6b440
+  en:
+    - 70a969dce3283824
+    - e136377710883546
+  zh:
+    - 70a969dce3283824
+    - d715c3afe2b4f7a4
 /agent-note-published-source-maps-and-documentation/decision:
-  en: 0181de5ab7314873
-  zh: 6af13b56cf779d9f
+  en:
+    - 0481bef153a85d4c
+    - 183deae99d662b9f
+    - 838fcc96e0a4ed87
+    - a15c7c13f167e5ac
+    - ab50b3815d88c251
+    - b17b1cdabffe5c8c
+  zh:
+    - 28fd768428ecdb08
+    - 54e60478c2caeaab
+    - 9e236dc515c32a83
+    - a15c7c13f167e5ac
+    - afa1a29d49b3b785
+    - e2dc1cc7cb004f66
 /agent-note-published-source-maps-and-documentation/alternatives-considered:
-  en: 953acd4b427b6698
-  zh: 43426e6213773943
+  en:
+    - 2769ee43b54b33d7
+    - 3f3d96bf00784d30
+    - 6119e2aff3b6be5a
+    - 9ebd79564d60ea4e
+    - a3e9d4466092ce06
+    - d29a29f3ab3b3c74
+  zh:
+    - 4a3e8b07c0f68433
+    - 563acdc06add7354
+    - 6119e2aff3b6be5a
+    - 67935394f4c2bc11
+    - 74586bc19f51b32b
+    - da9b0a82b3955888
 /agent-note-published-source-maps-and-documentation/consequences:
-  en: e57d7a2d3b5cbdac
-  zh: 1f7c314b09643ae6
+  en:
+    - 765d1357bb762d35
+    - 89452c3c3f042e75
+    - 8eb18b4674357c64
+    - dea7f6dd658ce0b8
+  zh:
+    - 1fb85958c52d49a5
+    - 89452c3c3f042e75
+    - ad502164aed94b9d
+    - f9ec679e7fd6d964

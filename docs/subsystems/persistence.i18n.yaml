@@ -1,37 +1,102 @@
 # Bilingual-pair consistency record for persistence.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/persistence.md
 /session-persistence:
-  en: d6ca00339e679318
-  zh: 917896dfe65cd710
+  en:
+    - 08bd45909806d421
+    - 16c54d344d164962
+    - 2f6a25b65fc168b4
+    - ac5185e3f3d84b60
+  zh:
+    - 0d0136920f663605
+    - 26480846a7086bb6
+    - 4e4e915739f8a97f
+    - 7129ba6dedc6fad9
 /session-persistence/sessionhandle-one-open-channel-onto-a-stored-session:
-  en: 283765de86ff454d
-  zh: ef8fcf55a3071243
+  en:
+    - 006c21983dabd503
+    - 5959bffb0129b9eb
+    - 81630fac3ca21dac
+  zh:
+    - 77a480138bb1a61e
+    - b35cbcda576e8387
+    - d1ea598ad97f884a
 /session-persistence/the-flush-checkpoint:
-  en: a751d1952a47d938
-  zh: f0ae8447fdc26dfb
+  en:
+    - 1fb599a8560ca8a3
+    - 70f1ec01ba055bfe
+  zh:
+    - 8cda68f858cab748
+    - d208528bda628290
 /session-persistence/crash-recovery-preserves-an-interrupted-turn:
-  en: 534044a0ce482d52
-  zh: d2e8a7dfeb066946
+  en:
+    - 0cabb721e2c7c5bb
+    - 26a8d5ed477ef3a1
+    - 62eaa7bbf07804b0
+    - ae59b7baa5e0d6c2
+  zh:
+    - 0793797ad3fed019
+    - 3a4a0ef003440386
+    - 840a7789aeddc05d
+    - c10f83ee705f2771
 /session-persistence/sessionlocation-per-session-artifact-metadata:
-  en: e310ff426d848262
-  zh: 8a7667349b0549a7
+  en:
+    - b2fefa947e4297f9
+    - d58a96db661b4c8c
+    - ea34cb3f0ddcbab5
+  zh:
+    - 5429824620d8077c
+    - ab13de9de7324ee8
+    - b2fefa947e4297f9
 /session-persistence/sessionheader-metadata-beside-the-log:
-  en: 5795ae03d2d163cd
-  zh: a46ceeb22cfbb6a1
+  en:
+    - 28510a20e43524a0
+    - 73c66ad8163a319e
+    - 90c9b2b67fa8bcc0
+  zh:
+    - 33254befeb0ac1de
+    - 929cf7bfb7b204a5
+    - e51cca50c187a36f
 /session-persistence/format-refusal-logs-a-build-cannot-faithfully-read:
-  en: fa822e9185bf758b
-  zh: 7fcdbe2f69f848b9
+  en:
+    - 0698d4d6aa40bc99
+    - da94bfcbbb252b4a
+  zh:
+    - 4b5b21aa0f9d6ed3
+    - 66d48ad3430382cc
 /session-persistence/createsessionoptions-seeding-and-metadata:
-  en: 627c1f7798802ae7
-  zh: ebfe7fb5a7f981b9
+  en:
+    - 0f147745e3f57f16
+    - 4df6865bfb8f53bb
+    - bf586cee9686acb3
+  zh:
+    - b69be508dc380d96
+    - de21e88f1a7ded2b
+    - ee274f414d718aa6
 /session-persistence/preparation-and-restoration-ownership:
-  en: 8a37d5ec058058e5
-  zh: 9c54c2c06c167c0b
+  en:
+    - 73c8c93967c85e07
+    - e541a2e084c37ecc
+  zh:
+    - 2f7c6a9cf944dcdc
+    - f28c5fcaa878c25f
 /session-persistence/lightweight-source-revisions:
-  en: 142ff3bed547efcf
-  zh: a73ca5ea4743d3e8
+  en:
+    - 0a69b3b2d037891a
+    - b780005bc5b333a7
+    - f1fc9bc4f4f9fb36
+  zh:
+    - 00831fb1ad2a4ac5
+    - 091abdcddf7079db
+    - 8fbf1ebe371eab07
 /session-persistence/the-backend:
-  en: adcd78909565b046
-  zh: a09bcb6ec0ebad9e
+  en:
+    - 30851169326115a9
+    - 35a5d348f51feeb7
+    - aef103923db41c54
+  zh:
+    - 291cb49c15643efc
+    - b7bc02e338cb57c7
+    - f7b471a61ccd0a23

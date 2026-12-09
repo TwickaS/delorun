@@ -1,46 +1,145 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/core/tool-executor-native/README.md
 /:
-  en: a167e9f03780ad63
-  zh: 2e5dc0bd2d08c46e
+  en:
+    - a167e9f03780ad63
+  zh:
+    - 2e5dc0bd2d08c46e
 /deepseek-ai-dsh-tool-executor-native:
-  en: 7e09b7d3b4389e09
-  zh: 2c774c33639bdd64
+  en:
+    - 5cb99b9e744850e8
+    - 90c100296ca2ba24
+  zh:
+    - 160244b52087627d
+    - 5cb99b9e744850e8
 /deepseek-ai-dsh-tool-executor-native/summary:
-  en: 0ef12f2cb7b8f23e
-  zh: bc79ea00254bfb21
+  en:
+    - 30ac03ff33731529
+    - 8aa735da1ea27c41
+  zh:
+    - a166cd4942b3a912
+    - b2681c5affe4b956
 /deepseek-ai-dsh-tool-executor-native/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-tool-executor-native/use-this-package:
-  en: 0e73b1a49308a0f6
-  zh: 968b3ee68284d849
+  en:
+    - 73be087e93080f9e
+    - 81e86844f1f0fc78
+    - 8ba7cbaed052d636
+    - a2a40211651764b7
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 55f0668da26750d7
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - e270553e9ff77f16
 /deepseek-ai-dsh-tool-executor-native/understand-the-implementation:
-  en: 6a06c6b318f58436
-  zh: 4f572feca095e3a6
+  en:
+    - 0e27d62c5dc27fdb
+    - 4c29859dfef9064f
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+    - fd8f6f781bc14c67
+  zh:
+    - 61a078aee070dc37
+    - 697340e214a31507
+    - 73be087e93080f9e
+    - 83507d2fda302f94
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-tool-executor-native/further-exploration:
-  en: e8ae407b0ecdc5d3
-  zh: 022a8a714d24da4b
+  en:
+    - 070901d14d98df95
+    - 396ed9a50d11f79a
+    - 52148d6ba261271b
+    - 72ea3c76166b155e
+    - 73be087e93080f9e
+    - e8778e6fbc84ee1f
+  zh:
+    - 070901d14d98df95
+    - 11848f4a31758d1b
+    - 1367c4fc426cccdc
+    - 25af3cb457c169fa
+    - 73be087e93080f9e
+    - d3486131dfc52401
 /deepseek-ai-dsh-tool-executor-native/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-tool-executor-native/model-experience/visible-tools:
-  en: 735cc6f4f3bf4cda
-  zh: 8dab814b4bba5a7d
+  en:
+    - 735cc6f4f3bf4cda
+  zh:
+    - 8dab814b4bba5a7d
 /deepseek-ai-dsh-tool-executor-native/model-experience/visible-tools/what-the-model-sees:
-  en: e1f3bbf06e45c22b
-  zh: 490cb060c38ccd4e
+  en:
+    - 1312b98744781f91
+    - 4f482990b9f4c452
+  zh:
+    - 536760ce01aa7730
+    - dce981b4ef456b44
 /deepseek-ai-dsh-tool-executor-native/model-experience/visible-tools/token-effect:
-  en: 81684f49f932e3a3
-  zh: 6db2d0a125d990d8
+  en:
+    - 050c0526a0ab5fd3
+    - 4e71aa7b033b7e13
+  zh:
+    - b7554faa768651cb
+    - c29858dffa56b642
 /deepseek-ai-dsh-tool-executor-native/model-experience/visible-tools/kv-cache-effect:
-  en: c0d457297034cf64
-  zh: 1dfb5c7f83033d92
+  en:
+    - 4d959bee816427ba
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - b9fa97b624701733
 /deepseek-ai-dsh-tool-executor-native/known-limitations-and-deferred-work:
-  en: 4271a88c7d41a6a2
-  zh: 99e9db876937a281
+  en:
+    - 255a42f7124eba76
+    - 5d0a7bddffc21859
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - ea2acde74c9ee41d
+  zh:
+    - 0648ce26ac325cc0
+    - 4ed97275b10104a1
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - bb3a47da724d94e3
 /deepseek-ai-dsh-tool-executor-native/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

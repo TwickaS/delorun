@@ -1,22 +1,67 @@
 # Bilingual-pair consistency record for 2026-08-10-host-plane-ownership-after-presets.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-10-host-plane-ownership-after-presets.md
 /agent-note-what-stays-host-plane-once-presets-own-the-agent-plane:
-  en: 4b22d7def09af6eb
-  zh: 89b43fb2761cb17b
+  en:
+    - 0f97300c464da169
+    - c5e98e3240f16d7c
+    - d287a7f6a6914d74
+  zh:
+    - 0f97300c464da169
+    - 2fc3693211ab1775
+    - c5e98e3240f16d7c
 /agent-note-what-stays-host-plane-once-presets-own-the-agent-plane/problem:
-  en: f060b06cffd3ab9b
-  zh: 350ce35558846227
+  en:
+    - 249d3c2ec1bd33fe
+    - 257dd6bf8bb29edc
+    - 70a969dce3283824
+    - 9b2b081047b6272a
+    - efdf287978d953f8
+  zh:
+    - 18c61bf840a6518a
+    - 34c40b5fe316e58d
+    - 38b3325906732463
+    - 517e5b1bd0ce3781
+    - 98d3308cffbf9334
 /agent-note-what-stays-host-plane-once-presets-own-the-agent-plane/decision:
-  en: be767ee6f00ac6c3
-  zh: 7742a77e3ea12a5e
+  en:
+    - 701e690ce8ba2dfd
+    - 8b31a844949a8989
+    - 9c1d901fff081b95
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 98024dfa8841abf6
+    - af3d5dcfa7af6ddf
+    - bca6555b504c011b
 /agent-note-what-stays-host-plane-once-presets-own-the-agent-plane/testing:
-  en: 960fc4b18dff9f38
-  zh: d549e33100351124
+  en:
+    - 25be389ab947667d
+    - 58c0e45301d54500
+  zh:
+    - 7b9fc215b23c8d37
+    - b5a6df35963b60dc
 /agent-note-what-stays-host-plane-once-presets-own-the-agent-plane/alternatives-considered:
-  en: ca7c9088d0793e1e
-  zh: ea648bac9e726c64
+  en:
+    - 2ec68cd6c189a152
+    - 6119e2aff3b6be5a
+    - cd607a0e8058b028
+    - d7bc87fdd11996b3
+    - fbb47001ad9a7e4e
+  zh:
+    - 24fe9a619d83f2fc
+    - 4237c596c10e1ee9
+    - 4d0f99238e6a3f25
+    - ab7049d71b35f117
+    - f192403c55669aa8
 /agent-note-what-stays-host-plane-once-presets-own-the-agent-plane/consequences:
-  en: 0a426923c2a1f774
-  zh: 29626804b99b35ff
+  en:
+    - 634f745f32d09568
+    - 89452c3c3f042e75
+    - f141da656286ad95
+  zh:
+    - 85af1c9e0f556449
+    - 9bcad00a60c65303
+    - e40d724feb662a14

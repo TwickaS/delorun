@@ -1,94 +1,596 @@
 # Bilingual-pair consistency record for c05-device-approval.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c05-device-approval.md
 /:
-  en: dda214082df87c16
-  zh: f1749d5955ea1451
+  en:
+    - dda214082df87c16
+  zh:
+    - f1749d5955ea1451
 /contract-c5-device-approval:
-  en: a36300850d6aa68c
-  zh: 98ea292c6c6aeebe
+  en:
+    - 14ab503f64563c92
+    - 43385fa6d65f725b
+    - f7227cd9a53cabf4
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - ece7d85b32e4ae07
+    - fd1b27e2d65604d2
 /contract-c5-device-approval/summary:
-  en: f782a14471996f28
-  zh: fb935274a65be795
+  en:
+    - 30ac03ff33731529
+    - 69f68707c1b5e97b
+    - 84ec7f635a7bd6b0
+  zh:
+    - 69f68707c1b5e97b
+    - c90ebe941ee98312
+    - f240e14408fd11cc
 /contract-c5-device-approval/status:
-  en: e2f72e51c29a128c
-  zh: c1e08c2c5e3ac456
+  en:
+    - 2318f679f44f7f7a
+    - 4fc60e8d06c23934
+    - 8b1501efecf5aaab
+    - b0a3dba5206b3926
+    - c38f46cfdf26ce15
+    - cbaf4de2e6975ccc
+  zh:
+    - 003e2c135ea62c3e
+    - 2318f679f44f7f7a
+    - 4888f9297e96fc98
+    - 6815e09ebc8f9110
+    - 99efefe8c1208723
+    - be389183baaf2050
 /contract-c5-device-approval/contents:
-  en: f6b1785f56e76252
-  zh: a0f19785ea53b912
+  en:
+    - 2aa06d823ab1cb35
+    - 35faed6611d8afdb
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - d1fa396324c83a0a
+    - e23d7169d3c3aac0
+    - f2f6f7aaa2efd40a
+  zh:
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 37a81e7776c61d3b
+    - 3dbf0c4a8a6667fa
+    - 9e12305d3db6d6ae
+    - bd9fb97e89dffe25
+    - cefdd7b6c19ebad9
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c5-device-approval/contract:
-  en: f01b7dcd9a443524
-  zh: 612df9cabb1d68ca
+  en:
+    - 91ebcc00712b41ff
+    - a6a679b6345a7aff
+  zh:
+    - 91ebcc00712b41ff
+    - 9cd17127ad0156f1
 /contract-c5-device-approval/contract/keys-and-storage:
-  en: e6e130f7307dca60
-  zh: 79720ad9e7243b82
+  en:
+    - 1c190022f3e6a6f7
+    - 21a28b2bbc317301
+    - 21d55a8045967d65
+    - 4a3881ea9cc45272
+    - 4f628053fa651913
+    - 670503caa0e327b0
+    - 8cd66be85a363728
+    - 9a73c17befc13698
+    - a6b3228418838977
+    - b4a9c52031cdb85a
+    - cccfa88f3d207ecd
+    - e7bcef94c17fcaaf
+    - e9e95ff01b56dc79
+  zh:
+    - 07ac6e4527cda67e
+    - 0ae5746f043179e7
+    - 291ecf11b8caa9a5
+    - 438b97a9db1e5209
+    - 4a0a39d711e5c5c6
+    - 7547108fdcb4d639
+    - 84b080a9ca5f63ca
+    - 881a670c51814ef5
+    - 94b367f2ff9f6e89
+    - b1f1a80f16776edc
+    - b4a9c52031cdb85a
+    - c8f31fd35b3d7d7a
+    - d8372bd1ab087f61
 /contract-c5-device-approval/contract/binding-to-an-address:
-  en: 79b44deed524f601
-  zh: 0fab32686a2e2729
+  en:
+    - 0d30f22197bc3aca
+    - 2e5e2f1c64f0ef3c
+    - 8bb8f225b233c737
+    - 92fad57f59350a93
+    - a7befb8142f42208
+    - fffd7f85fe291be3
+  zh:
+    - 3a2605b93c23ed56
+    - 4aa96eba7b59992a
+    - 555ae37d84bd4b11
+    - a502285f79d2ae0f
+    - a7befb8142f42208
+    - c671a81ba8ec96a6
 /contract-c5-device-approval/contract/owner-claim:
-  en: f4bace457321329c
-  zh: 27ff8987686af91e
+  en:
+    - 1990c845b6e06668
+    - 19cc95f390641d56
+    - 44d5473562544fd0
+    - 469dddbfe16719fb
+    - 887dbecc73da6960
+    - 9c54eca3fb194431
+    - add237850aa7f0c7
+    - b9f44a8916cc945d
+    - cfa1ddfaaf5a6448
+  zh:
+    - 2f226f27a315547a
+    - 4aaabd380097f89b
+    - 5efa59da315f7152
+    - 5ffa0e67f11676b2
+    - 8e655b7892e65377
+    - a74ebe53bfc6aca1
+    - b9f44a8916cc945d
+    - bf3b33064c64067a
+    - dd0f85d41f3a04dd
 /contract-c5-device-approval/contract/approval-request:
-  en: 45c2cafdeb8f008a
-  zh: 7304d0dba70b0d23
+  en:
+    - 089379dfcd47e5e1
+    - 1824849c9b30da5c
+    - 1fe22d9bce8d3e76
+    - 30066c47c73db545
+    - 598876a9f67fe466
+    - 8d1d350ee20b5df0
+    - a4849abc2d9e3b3f
+    - c94e6100f3da2817
+    - d7ee3611b70d8325
+    - dd10c7ad156aea52
+    - df46556ed32e0823
+  zh:
+    - 0c42ff1cd52ff1a1
+    - 44375325553a8f6d
+    - 44fca9ffcaed5682
+    - 49fd194cada32571
+    - 5874e900f5744638
+    - 8d1d350ee20b5df0
+    - bac4a7dc475184d3
+    - c6fa312e1f23a7de
+    - cae7844a91569d5c
+    - d7ee3611b70d8325
+    - e7d2ef4276ecf590
 /contract-c5-device-approval/contract/approval-window:
-  en: ed9dd6bb0262b5de
-  zh: d4673a4a23d00e22
+  en:
+    - 63903a24e37ea8ac
+    - 769b90e458829ba1
+    - b999272de82b214a
+  zh:
+    - 0449be2f4c67b2fa
+    - 6be60e8193ad9010
+    - 769b90e458829ba1
 /contract-c5-device-approval/contract/pop-up-pairing:
-  en: f4ac728e58d0d112
-  zh: 7d331b84d94e6beb
+  en:
+    - 2504c3aca81ca26a
+    - 2fe68c8ce8576305
+    - 41fbd07249084214
+    - 44f0167bda8eb2a1
+    - 61e1e13ea27406fb
+    - 63e5d759f7e27aba
+    - aac892a88cd0def9
+    - d0f55da3de3b8cb6
+    - d7f232c140d50136
+    - e967d15f218548af
+    - f4c163ef7e30cd0f
+    - f9b6fef2f68bee7b
+    - ff74454b63f378ef
+  zh:
+    - 13e568ac7b8cd9f5
+    - 21a8c74a88baf17f
+    - 3c9f4fb741861358
+    - 7033551a869eeeea
+    - 714ff498b41a15b6
+    - 82ebea712916502f
+    - 86d17ef1d1abbe19
+    - 88d11376bc7c842e
+    - c3a2809ab1df5b7b
+    - d0f55da3de3b8cb6
+    - d70c840874e953f1
+    - d7f232c140d50136
+    - e967d15f218548af
 /contract-c5-device-approval/contract/match-code:
-  en: 6486a12fd6ff91f5
-  zh: 5cb82b146777e265
+  en:
+    - 10cab97fca6d9e43
+    - 3eb5b624ad8c45c1
+    - 4e14dcc1a5749d3f
+    - c82010f8b4d727b2
+    - e02163ffaddfbbce
+  zh:
+    - 10b217f08fb95916
+    - 4e14dcc1a5749d3f
+    - c5621f2dc8eb1364
+    - cd6b5e21dd39812e
+    - ee11f541840148b2
 /contract-c5-device-approval/contract/approval:
-  en: ebac68ecfaccbef9
-  zh: 1decd4c3ca0cdae8
+  en:
+    - 084cbcb070d1c14d
+    - 1824849c9b30da5c
+    - 2257cd8b68e09b3a
+    - 2da7d9a4c74957fb
+    - 3445aec16e238892
+    - 4e0526e34efc8bee
+    - 651e632bc54bb952
+    - 841aca443505a8db
+    - 99a70a0ce9c1a652
+    - b02e3ea7a5522a1b
+    - b5aa042baa7aeb38
+    - c1bdd7b8eec71404
+    - c4bfd0a579c58e79
+    - d7ee3611b70d8325
+    - e4d06c2fa9b96157
+  zh:
+    - 0d57a396bfdaaa78
+    - 0d6bcbe8fadac3a1
+    - 28c9296d553fabfb
+    - 2d498a26431fb0f5
+    - 3445aec16e238892
+    - 6c9e12c07953e8f1
+    - 6df48ab9f0899348
+    - 80ddaac8684d1d1d
+    - 8f21e0fe8f923e2c
+    - 986d77cd0c621bc5
+    - bba6499890617b70
+    - cae7844a91569d5c
+    - d5abee31815f1492
+    - d7ee3611b70d8325
+    - e8f5c6073ae5b5fc
 /contract-c5-device-approval/contract/approval-prompt:
-  en: 7dc574cdd47b1de5
-  zh: cdede30ba3cf54b8
+  en:
+    - 2b525af0b985ddcf
+    - 5facbcb37a87f2a9
+    - 956ff1263f9ab576
+  zh:
+    - 956ff1263f9ab576
+    - 9c3705e924dd5bae
+    - cd3c13aa3bfc32b0
 /contract-c5-device-approval/contract/local-approval:
-  en: a1e3d64a1738a655
-  zh: 6619a6de324f5227
+  en:
+    - 72519c129a959c3a
+    - 765a28ffcf2e6875
+    - 896732b2e45749e0
+  zh:
+    - 0904f4a80cf7ba57
+    - 72519c129a959c3a
+    - f4e5e4d10fcc92a3
 /contract-c5-device-approval/contract/sign-in:
-  en: ac33033e968a74b7
-  zh: d97772854a6ec7e3
+  en:
+    - 37681e7ba79bce29
+    - 3d5ffcd121fb8cf5
+    - 5005bd015dfbddd1
+    - 96f548cb3fea9e76
+    - d0b22ef154b5a6b9
+    - f1f573fd3dde15eb
+  zh:
+    - 027bd7486c89fc84
+    - 2b31831fdb6c1a65
+    - 38e09fb2fac5b8f9
+    - 5005bd015dfbddd1
+    - 70034eac53664f78
+    - c9f08bd34f6511d6
 /contract-c5-device-approval/contract/removal:
-  en: 68e9fe73c2b71799
-  zh: 273e4685fbd60bb1
+  en:
+    - 275d60d2b38ad71b
+    - 73a011c8b05f7188
+    - 7e96ba3f2120ea9d
+  zh:
+    - 7e96ba3f2120ea9d
+    - cca21edb621d3eb3
+    - f1debd783f5fe0f4
 /contract-c5-device-approval/contract/reset:
-  en: d2251fc6f2df5e19
-  zh: b6d1a5417f4dee01
+  en:
+    - 40c65dbb90d3c49e
+    - 93cdbfc19d552d0f
+    - d262a99ac986f481
+  zh:
+    - 40c65dbb90d3c49e
+    - b5eb2e13ebc79a17
+    - bde4b8107014642f
 /contract-c5-device-approval/contract/recovery-kit:
-  en: 1ac987fbc3c568ca
-  zh: 78062175be8b92c9
+  en:
+    - 34007a9002057376
+    - 5595362171d908bd
+    - 774004953402e62c
+    - 77aa98aa1703e7ec
+    - 81ea8acb4f85f811
+    - 9540713292dda194
+    - c60eecf4fb71cb68
+    - d5e55cb26cd8f885
+    - e1a34fb2a4a7802d
+    - ec52df70f08d17b0
+    - fd4b6251aebc93b7
+  zh:
+    - 2b159b8e340b15fd
+    - 3e36c8ce2f67586c
+    - 4339fb13a35ab3c1
+    - 58f676c28d218dfb
+    - 62d1e3adda419960
+    - 7ba232b79fd77c56
+    - 871de2360b1f30dc
+    - 9540713292dda194
+    - a6deb06cdde0c021
+    - a8dddfa2b38668e8
+    - bafb6d381eb2ac28
 /contract-c5-device-approval/contract/desktop-app-on-another-home:
-  en: 033c365caf37c5a0
-  zh: ed6216e0a1b14d83
+  en:
+    - 14cf929978c0caf0
+    - 3e85e1396ba8ad6d
+    - 5271d6abb888e7a7
+    - 88b650ece698b35f
+    - 91af5b61591a6f2b
+    - a0b48d2fa73bcf97
+    - d7be63bac03c1750
+  zh:
+    - 159040568ef303d6
+    - 3378b331b713ee30
+    - 4390d2fca56cec80
+    - 91af5b61591a6f2b
+    - ab6deaf9b8def296
+    - d3b9d23ed1313302
+    - de6891aa8822878a
 /contract-c5-device-approval/contract/alerts:
-  en: 54374cf08dd44c89
-  zh: 06da55fc83722c00
+  en:
+    - 2cc2d04755f564e1
+    - 3a60b03f50946ff9
+    - 672fd55701f36e8b
+    - 72bbbb7c34ab9310
+    - aee6b1087c00029d
+    - dfb31f2a954eb0fa
+    - ed4b99568969e813
+    - fdabe0acf445e5b2
+  zh:
+    - 0fa22d63b83dccd8
+    - 26698a5d9f1dc2c9
+    - 3f445aecdb25a21f
+    - 4ba133887fef3566
+    - 514d1b6fbe51ba4d
+    - 78198d3e6e77f0d9
+    - 8b8526fee3d3f755
+    - fdabe0acf445e5b2
 /contract-c5-device-approval/contract/limits:
-  en: 7ac0a26c2e842990
-  zh: 907b54c1de73ea5f
+  en:
+    - 03e942fcea525d5f
+    - 1db940c9a9c18fac
+    - 2351cb6eaca76123
+    - 46d98f1d5b6d37c9
+    - 6b18243f65f38a89
+    - 733e1251b2c3d94a
+    - 749eb19f909990f1
+    - 7f4def8897045fba
+    - 96512e97349a59be
+    - 96b2299b5726bedf
+    - 9deb3424d9cb07a7
+    - b01e9b700008885e
+    - b2c9ce458692690d
+    - b613cdf6a3e49f5d
+    - c96e3ef34ea90f02
+    - e410cf68f6261ad5
+    - ecdab585125e7ca5
+    - fd9f4cd9e7dce1c9
+  zh:
+    - 0397d9c4dbdf77f8
+    - 150d2c4150172052
+    - 1ed020668471df76
+    - 21e0be98538b0209
+    - 2a40114e9f1f6733
+    - 2f3d5be1a7cf10a2
+    - 4df9f9dda60565fb
+    - 6ae0352ad149cc3b
+    - 6bba5ede4f2e80d2
+    - 788244d19753b227
+    - 7ea1307292175d94
+    - 8e67b357756297b8
+    - 96512e97349a59be
+    - a38d1708e15cac8e
+    - a81c3a6ee51d2d2c
+    - dd792a55eb8f931e
+    - f3c05fa88e618b92
+    - fe5c300217cc517a
 /contract-c5-device-approval/contract/errors:
-  en: b161bd19db4ea135
-  zh: 27fbc4bb2488e6a1
+  en:
+    - 0bdb963bf125bd8f
+    - 0cf4f624e91ef9b8
+    - 157f4e7d00132449
+    - 1769232873b28fac
+    - 1b05e61072e2aff2
+    - 2c979bf5a7b18d29
+    - 4a3ff79369cc6eb6
+    - 4d80d903e9b7ca0b
+    - 59149a4f40bcdd0d
+    - 5e3296c2ae80963d
+    - 626cd866b68596da
+    - 64a5da810e73a9e4
+    - 77890e5404dfd8cb
+    - 787f989e37a3486e
+    - 7f7cb8d9b9c51079
+    - b44da03e58271f9d
+    - bd4e0e55ea3372f9
+    - c6229a7733a63b84
+    - e9329abcd38470fb
+    - f550bbcfce66c110
+    - f7c87f1dc78b652a
+    - ff6c5d310b0b9b8e
+  zh:
+    - 0cf9bb1e723534d1
+    - 1b2a3780b94fc540
+    - 2b0ada17c6c9cb60
+    - 3fdcbfbdb496f22a
+    - 43698dbfbe4937b1
+    - 4d80d903e9b7ca0b
+    - 57695d7d2595f324
+    - 57834a90bc2829af
+    - 69258a065c6fd2f6
+    - 780ce47ef1b8eccb
+    - 8907d4b9b94027f2
+    - 956805467e8be073
+    - a4946c7d7820f019
+    - b2de3e81a52f2779
+    - c5daffed247f959c
+    - c7fae096cf8778f1
+    - cd117c36fe488d2d
+    - d627b9cacfe6a639
+    - ea67c1e963e023cc
+    - eb679e8c49ee5fbb
+    - f7b55aeac8c8dcac
+    - faeca5f95340b41f
 /contract-c5-device-approval/contract/delorun-mailbox:
-  en: de6957e6ce5cb080
-  zh: 8f2df2e7728a12f7
+  en:
+    - 2f4ceec33642f476
+    - faf1732db9108788
+    - ff6dd5864161e1c7
+  zh:
+    - 9e4b2ebf561b5cde
+    - e96ae5dad301c663
+    - faf1732db9108788
 /contract-c5-device-approval/consumers:
-  en: 01b67904e78edd67
-  zh: 260a4a5d09cedc70
+  en:
+    - 311d843d22d96f8d
+    - 34d95e5a2611118e
+    - 43255e1220f01b0f
+    - 619bc5c0231dbc75
+    - 95321e25f4dc5341
+    - 95b97ee2661152fe
+    - 996da39fc8d6e333
+    - bc528acc60fb417d
+    - f3ddc6d184c5ab08
+  zh:
+    - 22cf6531e090a905
+    - 4df14a80df3a5c7f
+    - 619bc5c0231dbc75
+    - 64d629b193d6e435
+    - 6c0841f85fa2bb29
+    - 6dabd2fae30ebf2f
+    - c742a4b05946f85c
+    - d00c8e37dd23317e
+    - dbde181395d87f26
 /contract-c5-device-approval/compatibility:
-  en: e6c9fa99c59eaa01
-  zh: 4c124ffd6828380c
+  en:
+    - 0263b5734bd97224
+    - 04609186acee05e7
+    - 4e8179e57482e4df
+    - a620015e6a766e99
+  zh:
+    - 1d8df30a2652ba13
+    - 3fc554b6e2586a96
+    - 636cfadc338da035
+    - a620015e6a766e99
 /contract-c5-device-approval/security:
-  en: aabcc205f5a49fb4
-  zh: 70d45a2198b7f437
+  en:
+    - 06a50e86664e31ce
+    - 0d1dff75e9ee41ec
+    - 11427e10ef842814
+    - 14eeba5cc82f3af6
+    - 175fa76e1760d787
+    - 1b9362047c44b640
+    - 1fb9cf60e7da448b
+    - 23682178494a6ee9
+    - 2a5497b0b59681c1
+    - 31bde26b3532acb4
+    - 35335058bc74adca
+    - 486041da99ca6454
+    - 49c8e6849c6e8ce8
+    - 4af30c06dbb2a91e
+    - 52543dba9bf0d349
+    - 60e3d347e7c0338e
+    - 6fb15bcca845eb38
+    - 7ccb11d3a79bcd75
+    - 7f8144f11ce91ef6
+    - 8083f24702ed136f
+    - 80d90b23f60af3aa
+    - 85fa3e20adb96639
+    - 8eaa2ddb12cc559e
+    - 954eee7359355678
+    - 98fe17bca293f3dc
+    - a18938d2e5b3cbb0
+    - a7d5bb764c422126
+    - a9e3ba22823c533b
+    - ac4a36ce8c61b8ab
+    - b08056a7cd6edf57
+    - b52548586c45fe6a
+    - b83e8a97d36ef313
+    - bae91e547401c8bf
+    - bb0748fe1a6918df
+    - c84c9383b3d9ed06
+    - d89e205760832fbe
+    - e833d7dfc141ee8a
+    - eadc2ca09dbdeb68
+  zh:
+    - 0163a44e1d8f35ec
+    - 07ba3926506ca026
+    - 10b22019bea81c85
+    - 1a268b808caad8e4
+    - 1a8767a6d2cbd07f
+    - 1f168fa276073479
+    - 2bc15cd0989c5746
+    - 2f2e4f6c153afc89
+    - 2f5dca1a64b46a9c
+    - 30f650b1af88be9d
+    - 35e9763bca8241b2
+    - 3b2ec500f524f0da
+    - 46dd8c7c57f53bf7
+    - 5af81e0491338159
+    - 7357075e4a7d003b
+    - 752cae6060c4fbdd
+    - 7e0d6de4c273bfea
+    - 7f1f8c274f4c33d9
+    - 8252011285909687
+    - 8d34162529d4c5dd
+    - 8ecd2fcd17735264
+    - 912d3f9cc8b760e6
+    - a18938d2e5b3cbb0
+    - ac0eb6f5748555b0
+    - bbdbd23423330792
+    - bc87c739690e7369
+    - c0e937a8a0b9dcf7
+    - c8459b6edfbccbc3
+    - cb9c85d73d2ff473
+    - cc83747b3e5236d6
+    - d207e9f26695ef94
+    - d214e3cfd6957108
+    - e41ba55e4cc8db91
+    - e612a6c5b83e9afc
+    - e8ae1981bef2ca65
+    - ef0c47ce9975ff84
+    - ef3cde3c8e246829
+    - f71a49ad73e495b6
 /contract-c5-device-approval/security/what-this-does-not-prove:
-  en: 8dc077aa2f449caf
-  zh: 6690146ff344c3b3
+  en:
+    - 1b686720ecb15e67
+    - 833ab1ab4f95c9a1
+    - 8931fa7457ae9f38
+    - 97b09183967ff9e6
+    - 9b03adcb0bcbbd8a
+    - deb5dcf4a22a92f3
+  zh:
+    - 3f9664715e64f2d0
+    - 672eb996cc500b83
+    - 8931fa7457ae9f38
+    - afb7a5266805f3a2
+    - e45226a574b47e8b
+    - e8bfa466e76fe867
 /contract-c5-device-approval/decided-values:
-  en: 664c2fee0586ebff
-  zh: d62db0f9a0fcc38e
+  en:
+    - 1830daa95a9d4455
+    - 2cb5910d7a0429f3
+    - 40330b96eadd4a11
+    - 5faf026feaebb851
+    - 84945f7d5683df7c
+    - 95e9311730f9b725
+    - d962a71941a75582
+  zh:
+    - 38e8bc3dc0a8626d
+    - 39b923fb74dfc736
+    - 719a9c66489d2eb9
+    - 769efdd7da670705
+    - a439243e8707b0bf
+    - ae6d1d078036acb8
+    - ec933372466b64b2

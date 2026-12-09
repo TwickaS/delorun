@@ -1,31 +1,132 @@
 # Bilingual-pair consistency record for 2026-07-10-parallel-tool-call-execution.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-10-parallel-tool-call-execution.md
 /agent-note-parallel-tool-call-execution-by-per-call-safety:
-  en: bbc8567dc50716d1
-  zh: 4ddef348cc74b39c
+  en:
+    - 0155b1612f59808c
+    - 931338775230d050
+    - c5e98e3240f16d7c
+  zh:
+    - 1585b3498d1ddcdb
+    - 3e91e2021cfe85ef
+    - c5e98e3240f16d7c
 /agent-note-parallel-tool-call-execution-by-per-call-safety/problem:
-  en: 41ffece5e72e022f
-  zh: e813a3efb9c12646
+  en:
+    - 70a969dce3283824
+    - 71ca5d8d11c19022
+    - b06ffe3fe8fb3431
+    - b3b81f0b3f413ed1
+  zh:
+    - 18c61bf840a6518a
+    - 4470ba648914335f
+    - 6f1864fbd18e73e4
+    - 8ce09ac218049147
 /agent-note-parallel-tool-call-execution-by-per-call-safety/decision:
-  en: 532bb7268d9b93ce
-  zh: ad47162233222ab0
+  en:
+    - 2e7e984520fadc00
+    - 3f3f35fe8f40eb96
+    - 5b77b03b0010e005
+    - 75187061aa019746
+    - 76a60262977b69b8
+    - a15c7c13f167e5ac
+  zh:
+    - 08b2c627f267574a
+    - 130caba905dd3268
+    - 5daa073f853ec653
+    - 63bcc2ef60c2f344
+    - 7ca32d17298a1d12
+    - c05ce207c6c54303
 /agent-note-parallel-tool-call-execution-by-per-call-safety/scheduling-and-ordering:
-  en: 47010d626ab15117
-  zh: a5b77385d7a3e781
+  en:
+    - 052ecc711cbd7e5f
+    - 09093dd9534505ec
+    - 0ad580d1005ce064
+    - 56176cff81b7758c
+    - 652744a2ab28954b
+    - 6713a78cbd6f83ad
+    - 6804667c2dd8f7be
+    - b7adb09dadbc1895
+    - f7585b4eab698180
+  zh:
+    - 2eeeceff78bfedeb
+    - 34bd6d16be1073dd
+    - 568d00847c7779fe
+    - 717c8af8118c5f5b
+    - 919ef46b817a9ebf
+    - b7e4896144c91b72
+    - c05a08fb001cd9b7
+    - cc3f9cd55e3746b2
+    - d513e5cb2356fecb
 /agent-note-parallel-tool-call-execution-by-per-call-safety/safety-contract:
-  en: 16c4ee08b65ead23
-  zh: df80d6e49982615b
+  en:
+    - 2ae646449cede125
+    - 51ba76546ef4d93b
+    - 9f69be67f6241d5f
+  zh:
+    - 56d9c2d2a1d49888
+    - 9f5ec57dc9d8d6eb
+    - e29dbb00a6fb82a6
 /agent-note-parallel-tool-call-execution-by-per-call-safety/configuration-and-declarations:
-  en: 082e5a02b092b656
-  zh: ca674a08323d8cc1
+  en:
+    - 02567e814fc5e24c
+    - 5c28dd86e7907d9f
+    - a450f958a0275f31
+    - aaab3612f93c079e
+  zh:
+    - 0a70ca5fde7cb45c
+    - 0fbb7b7238c0d983
+    - 551b384b92d00996
+    - af4104d8ce45b3b4
 /agent-note-parallel-tool-call-execution-by-per-call-safety/verification:
-  en: 20d0e1724ebc1247
-  zh: baa89694cea135c8
+  en:
+    - 80937328f4f7b240
+    - bfc5291754aff8c8
+    - cac9c9392bcde906
+  zh:
+    - 966c751c4ff1d73a
+    - b8e34c81a8211533
+    - f88454c968d631e0
 /agent-note-parallel-tool-call-execution-by-per-call-safety/alternatives-considered:
-  en: 17becc038bb7df7c
-  zh: 673d9a9bdfa39edf
+  en:
+    - 1755049237d74216
+    - 38b07b712e4ce8ab
+    - 47278709f61a7acb
+    - 528b7fb96698c5f8
+    - 6119e2aff3b6be5a
+    - 6cf0c2c7af4045b6
+    - 74b15f0532292a83
+    - b45830860614b864
+    - bb394b35057bd6bc
+    - dc3e065de0ff664a
+    - f42a31af4876d968
+  zh:
+    - 14568046db301239
+    - 6e51a40f4c4570e8
+    - 7bac6d9b7baeb53e
+    - 8346a6626d1c65be
+    - 87c45384422d87b7
+    - 97d313071e4600c2
+    - 9ba85e90b259330f
+    - c49519df514b7708
+    - e01a6c669a9ec6aa
+    - f32f5a36bde1858d
+    - fe14dd460ab30c85
 /agent-note-parallel-tool-call-execution-by-per-call-safety/consequences:
-  en: 20a3e29931e01aa0
-  zh: acbfc61dd710d960
+  en:
+    - 0527d9e966f9320c
+    - 4d176da103c3149c
+    - 4f23fc017b2be2b1
+    - 89452c3c3f042e75
+    - 8c6d482df438e908
+    - b0745655228fc9aa
+    - cfd825dc1eb8e384
+  zh:
+    - 0b7caa2cf1a550a6
+    - 23c306813eb66694
+    - 5ae387cd46f6599f
+    - 8540c4ae2543dd6f
+    - 8f7e6a8e72da85fc
+    - c5a66371821384d0
+    - e035a3126edad17e

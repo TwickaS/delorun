@@ -1,64 +1,381 @@
 # Bilingual-pair consistency record for c20-operational-logs.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c20-operational-logs.md
 /:
-  en: fdec7b5592aaefb5
-  zh: 4ed704b2ea91b2bd
+  en:
+    - fdec7b5592aaefb5
+  zh:
+    - 4ed704b2ea91b2bd
 /c20-operational-logs:
-  en: 8ecb8a324e2908fb
-  zh: e08788cb2e4fac00
+  en:
+    - 39344030dd594ef5
+    - bdb4c5289b7be1de
+  zh:
+    - 00d99d7eb1659e1a
+    - 593bf781aa0974c5
+    - d806cd43547a3f6a
 /c20-operational-logs/summary:
-  en: 227c6dc2675b12e6
-  zh: d2d8a862d2a0ee2c
+  en:
+    - 30ac03ff33731529
+    - f07896ebb363201e
+  zh:
+    - 69f68707c1b5e97b
+    - 9dc95f4161a572b3
+    - f240e14408fd11cc
 /c20-operational-logs/status:
-  en: 68a1bb3ec25c98db
-  zh: d3eafd09c7ecfb95
+  en:
+    - 1e3ceea7d3508475
+    - 30877003eb62a343
+    - 37145580bf70cf17
+    - 4fc60e8d06c23934
+    - 666dbf7189746fe3
+    - 8b1501efecf5aaab
+    - bcd6ee7e015c5e14
+    - efb16e8316c31385
+    - f73cda97f7f1d0c8
+  zh:
+    - 05656926c2d0484f
+    - 17c9379956b6c869
+    - 4f36ced22fc5154e
+    - 6815e09ebc8f9110
+    - 6cb776702e00f1c2
+    - 702180431c28dbf2
+    - 99efefe8c1208723
+    - efea57a8b16352b8
+    - f281f5beeeea44b1
 /c20-operational-logs/contents:
-  en: 089e5513f905cb0d
-  zh: e2494295df57a891
+  en:
+    - 13fa35e0c77c7a8c
+    - 1e44f854692de07d
+    - 25f2954dbf4e5424
+    - 269d2d562d400ad5
+    - 337be17c8c7c6812
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - 73841b1b3380acd6
+    - 95fa81a5bf2f8775
+    - a1caf38c35364fd5
+    - b4c81cdc1ff790b5
+    - cbfaad3b4f44cbd7
+    - d1fa396324c83a0a
+    - d43821fb7c80ac25
+  zh:
+    - 2c6def2c407e6e96
+    - 344f34845d653383
+    - 4bee655cd6b6c0a5
+    - 6f3ede6d7532413e
+    - 8b440b0f5c280daa
+    - 95fa81a5bf2f8775
+    - b51971d50a79730e
+    - bd9fb97e89dffe25
+    - cbd34ffdedb5e959
+    - cc2ae02b50181ffc
+    - e7ed18deb4d03ba4
+    - eb233912f717fe33
+    - f5c048cc3fb43dfe
+    - fb25725e88ffe581
+    - fee031dbc707df58
 /c20-operational-logs/surfaces-and-destinations:
-  en: c8d48b8e619d5c8e
-  zh: 5ed783f4aba21105
+  en:
+    - 393c874957407b78
+    - 3b92ea0154c0a4a3
+    - 5c32642f9df975ec
+    - 84f0a678b2fc01e5
+    - 92fa6fe4142a120d
+    - b6174a18f14af734
+    - b6f3dd916d4e8dce
+    - c3b7566433b87d7a
+    - d60abc503595c65a
+    - edc2fb0a38b7b4d9
+    - f04b7402d3fbbdc3
+  zh:
+    - 05cb08827d7c71a5
+    - 13aed99b1b8a99f2
+    - 3889122a697085f3
+    - 40387108c71ae01e
+    - 4db6f828e4638f9f
+    - 59d757d0d55103f7
+    - 7b318944db98b7ff
+    - 88cebd71c1414b3a
+    - 963e41232315bb13
+    - bade21398e687796
+    - d7bbaba752de0a15
+    - deed7c8696b77cab
 /c20-operational-logs/what-a-log-holds:
-  en: b23bdaafa26a9653
-  zh: b7c40ae26e2d4f1a
+  en:
+    - 22f2118c2bb24e43
+    - 2968322414f85565
+    - 2f5bbbf28117b018
+    - cd53311ea61a429d
+  zh:
+    - 038d22e5c29cd41c
+    - 37cbcee08f8223f5
+    - 4b7e9e21f8501747
+    - 87091b0c02aad134
+    - cef79f43a0dd95f0
 /c20-operational-logs/record-format:
-  en: 9701fa3c5b020076
-  zh: 6338a43b476e361e
+  en:
+    - 1b5c24771deb6314
+    - 1f19adf3925b7691
+    - 208f9e0fa7bec3fe
+    - 23924e212658684a
+    - 25e47986cdf5f832
+    - 2b2649401e1bcc34
+    - 53099522179a2ee0
+    - 541f81928546b4a2
+    - 6826b557343e6510
+    - 6c024c154b4b4fea
+    - 76e33fa0a8bfae55
+    - 844295bc7f490d63
+    - 88153c28a8f5652a
+    - 89c4a2a78031c1c3
+    - 9bd0338da79da3e8
+    - 9d34d2c65b16f04f
+    - a6e1a989f9515a94
+    - ab1f3f7b70b618ca
+    - c4a7ebcf95103b9f
+  zh:
+    - 05f54811cb56bdc3
+    - 09596c460fb23d4d
+    - 0e5aadd8d6937130
+    - 2bac908c3c4562e2
+    - 416b60a52ed67e0f
+    - 439255de74ed81c9
+    - 63264679eee9897d
+    - 638ce7424145a323
+    - 731328e9ef486575
+    - 772b00b5887b69bb
+    - 8564d8e0b76cbe24
+    - 8d093f06f1a33c7d
+    - 99297d874d88bb4e
+    - 9a2f5f7c842e5dc2
+    - a24e58f2fa4c4a23
+    - b389db8fd8b9561d
+    - b48290b478559952
+    - be7a4ff11065871b
+    - f1dbbea897a99ebc
+    - ff530bf5262af5a7
 /c20-operational-logs/rotation-and-retention:
-  en: ac69619bcce31976
-  zh: 43bf856db79c92f1
+  en:
+    - 49fb1bf68e1815fa
+    - 56c72e8384ec60bd
+    - 7bdbf06a993c68b8
+    - 808bc96358ec0431
+    - a4a1cd4d5dde980b
+    - acb2ea7a702e6a7b
+    - ad144634f3dc974a
+    - b17af5abeeb7bda0
+    - bc233dddd8aff1fc
+    - d2fa2c644e284e29
+  zh:
+    - 1816bf5d17dc0f22
+    - 2093b5385ff83f07
+    - 20a193c8ac29ccf3
+    - 42f7065ff825f2e4
+    - 548bee913963684f
+    - 8541edca9146e7f3
+    - 89ca11c650b34a5b
+    - 8da83a3c27fa281a
+    - 8fe4b3b1c802b858
+    - df6120675a643c86
+    - eb9594f664627246
 /c20-operational-logs/redaction:
-  en: beb0248a2ae613ad
-  zh: d9c44309732f8251
+  en:
+    - 2f377e77ff767d39
+    - 54d76c5fc28c43b1
+    - 5ad6517f026dca4c
+    - 5e3d23c469dab0b2
+    - ddbc9fd050e24a1d
+    - ea8963164627c85e
+  zh:
+    - 23ac6fb9ca00d05e
+    - 362d394855c8877a
+    - 3bfaca5bd5026f9a
+    - 41a587bbecf16bc3
+    - 57a59087d63eada5
+    - 57c56b3d90b5f151
+    - c93244ba70e11523
 /c20-operational-logs/delorun-logs:
-  en: b9afdc74b10aabe8
-  zh: 4fc6b11095666857
+  en:
+    - 151834de79f3ecfa
+    - 4a4fdbc0563ef6f8
+    - 57a15ccfb6f665ef
+    - 98283d4f221b01d3
+    - ae23bb0443ce8488
+    - b6f6f6eef5a46251
+    - bfd1a06bd4bfa319
+    - c1c89d3259f367e0
+    - cb2db6d341b35f2b
+    - d9709ee61ef1c496
+    - f8be32235ed47a64
+    - fb9ce43d14bc9792
+    - fc7e103db51e8bca
+  zh:
+    - 148775aaca9402cd
+    - 1d6dddef8c4f1502
+    - 39ac72c602701e75
+    - 4a2cdffc499d544f
+    - 4a4fdbc0563ef6f8
+    - 50ff4b98698da24c
+    - 7c294d98f0e006aa
+    - 8ca2118f3188cddc
+    - b12bdd4e9fa28550
+    - bf231eea4839bdaa
+    - c52132cb33e615c1
+    - cf05e5e4b52453aa
+    - dc9a88067474337e
+    - e571b3d145a310c5
 /c20-operational-logs/purge-and-process-logs:
-  en: d3700a35ba5ca241
-  zh: e379daba996e20ee
+  en:
+    - 1f0051c693a177e1
+    - 9ba2ee5435a3a064
+    - bbc2bcbf17d92751
+    - e23493be1e8ffef5
+    - f80197b0cf7b450a
+  zh:
+    - 170bdcdb7c548b76
+    - 2c4dee07e6e5e1e2
+    - 325f24205bc41f48
+    - 7371309ee289b649
+    - 786eef232568db13
+    - fdabe0acf445e5b2
 /c20-operational-logs/limits:
-  en: c174897059ed9e8e
-  zh: 84a221235187f6db
+  en:
+    - 1432512968720b35
+    - 3cfeae91926acbbb
+    - 4eadf13148814dbe
+    - 68c8d3995fdaf422
+    - 6a071c663765eaf2
+    - 6d5d4b1cbea84897
+    - 7d4c7064eb83b9bd
+    - 8550a37ed45ff610
+    - 97b5740986e1ddfc
+    - 9edd0c380d089870
+    - c96e3ef34ea90f02
+    - db36cb2d8832ec64
+    - efe4aff4d35e0966
+  zh:
+    - 0ad7358b2f247b77
+    - 1f4577cfb39e3a20
+    - 43539a4c897c2ec3
+    - 66d296602ec364c4
+    - 7a504b36885286f1
+    - 7ca11bae9642b94d
+    - 86d091d066146084
+    - 943a4cff57c0fb9a
+    - b75dd755f8627ff2
+    - c087ba8260e731bd
+    - d3f844e99989bf12
+    - db1f2c64c359d819
+    - dcacb660a60ad2ea
+    - faf1732db9108788
 /c20-operational-logs/consumers:
-  en: 350b44e1c4349e8f
-  zh: 85a8b74eb64a5857
+  en:
+    - 3807f6d04ab23728
+    - 38435b183d425628
+    - 747b318ee9c13f3f
+    - bc528acc60fb417d
+    - ebc899d6f55d8b43
+    - f31381c93b4634b6
+  zh:
+    - 0d51058159e4b09c
+    - 21a4ca22fd7dd7c6
+    - 4915d6f20acca4ce
+    - 619bc5c0231dbc75
+    - 72638013a9b2e7f3
+    - c3ad1984a08cf90e
+    - d910c29ed818336a
 /c20-operational-logs/compatibility:
-  en: 9c81f262a7e1247f
-  zh: 7535af0cfbb4f4d7
+  en:
+    - 4e8179e57482e4df
+    - 6470a99a518b7014
+    - c5c488a5e1be7414
+    - f44623c057420f4a
+    - f719ccbf990aea7e
+    - f721eea9c579587b
+  zh:
+    - 5041ef8e03258cb1
+    - 636cfadc338da035
+    - 796657f12d4ca9b2
+    - 85c3338c1fa97045
+    - 9c87bcdc63c20a50
+    - a620015e6a766e99
+    - db3d5f3331bf3026
 /c20-operational-logs/security:
-  en: 52543dba9bf0d349
-  zh: e612a6c5b83e9afc
+  en:
+    - 52543dba9bf0d349
+  zh:
+    - e612a6c5b83e9afc
 /c20-operational-logs/security/requirements:
-  en: e992f6b05c2edda2
-  zh: 64dacad9ca18d2dd
+  en:
+    - 2b0c19102a0fe244
+    - 43006709ba62c6c5
+    - 744ce5b618f1a2b2
+    - 8fa8d9ef49d50fac
+    - 9e253d44ee86bab6
+    - a73e30b8356f68af
+    - dd7face065b36ece
+    - f4ae8ab7c4656bd1
+  zh:
+    - 0aef1f89b2a95111
+    - 0efe82bbd7fabd49
+    - 0f9b1fb669e0548c
+    - 6e0766c0165ba689
+    - 7c6ae4d07cf58f6d
+    - a3b2dbf64ac80464
+    - d3c45a179aecc9ec
+    - f78dcef952b4377e
 /c20-operational-logs/security/denial-tests:
-  en: fe78f8521b0c3b79
-  zh: 8edaf1854ca661b7
+  en:
+    - 1732bcf995ddef15
+    - 225819487cc5bc6b
+    - 36f0fcd0cf9bb235
+    - 58ca8e72ac22aeea
+    - 5bf831c31901dd1f
+    - 7800b51d31cc7f10
+    - 94237234d5da1805
+    - ac1f51d2fe677ce5
+    - ce59d3c48ba936a4
+    - d0f97fcb147611cc
+    - dc9a70949a7133ad
+  zh:
+    - 0ccabf7ece269663
+    - 1d8edf45de30c694
+    - 60aa3c7a6822d178
+    - 88575e6ab1b8ec60
+    - 8f25659a1ab05dd4
+    - a765ab67e0565a30
+    - d0107d7ae1066319
+    - efa543f34eff0e73
+    - f2f3a8cb977054b2
+    - f94426c2f7fb220d
+    - fa970819c3ec99b2
 /c20-operational-logs/security/what-this-does-not-prove:
-  en: 86d2c1efc9cb11b1
-  zh: 7e3ec7393ebe7959
+  en:
+    - 4c7caf20491a5f20
+    - 694a6eaacc0cf568
+    - 833ab1ab4f95c9a1
+    - d0b0b62eed68bcf2
+  zh:
+    - 09ad3f6e8b038276
+    - 619e7faf3c1b6a9d
+    - 760c20105942c06f
+    - e8bfa466e76fe867
+    - e8cd9f2fc6a252e4
 /c20-operational-logs/enforcement-per-platform-and-dialect:
-  en: d431478d58f1dfa9
-  zh: 07790b7871ed3444
+  en:
+    - 0c18bba2ed6de199
+    - 0f185c2b7e584fb3
+    - 19ab4e1d37a4c70b
+    - 373732e27db1db0f
+    - 84f4def5f58c66d0
+    - b06adf554b03ca83
+  zh:
+    - 1cde5e556b93ab34
+    - 93b3b4668ed6b207
+    - a2a8906d6a094375
+    - afc6b6a314874a07
+    - ce61532a6f4c9b88
+    - e12f52b2b73f5960

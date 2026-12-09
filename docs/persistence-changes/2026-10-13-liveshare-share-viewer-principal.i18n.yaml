@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-13-liveshare-share-viewer-principal.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-10-13-liveshare-share-viewer-principal.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /2026-10-13-liveshare-share-viewer-principal:
-  en: 9b8097ab5922733e
-  zh: e52f33004c75f18f
+  en:
+    - 1d4ca98e1e332888
+    - a0073ad4fc1ecdde
+  zh:
+    - 04e8ff49997bd6d7
+    - a0073ad4fc1ecdde
 /2026-10-13-liveshare-share-viewer-principal/summary:
-  en: 32551ff4ee358694
-  zh: f6cfc403bed4f780
+  en:
+    - 30ac03ff33731529
+    - 9d964ddde9e504a8
+  zh:
+    - a166cd4942b3a912
+    - ce7fe4a1e598f483
 /2026-10-13-liveshare-share-viewer-principal/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /2026-10-13-liveshare-share-viewer-principal/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /2026-10-13-liveshare-share-viewer-principal/compatibility:
-  en: 3c4faef3cc5010bb
-  zh: 051485cd767ec6bc
+  en:
+    - 4e8179e57482e4df
+    - 58aabd33ebd444ec
+    - 66ea5c8cc5c66344
+  zh:
+    - 58aabd33ebd444ec
+    - 636cfadc338da035
+    - 8415d0a64ce05d49
 /2026-10-13-liveshare-share-viewer-principal/verification:
-  en: 427079a2393d0ffe
-  zh: 17249b4e0fc0faeb
+  en:
+    - 67ce200d49f5caaa
+    - 80937328f4f7b240
+    - c6e8eabe03980e69
+  zh:
+    - 67ce200d49f5caaa
+    - 78cb245e48084dd4
+    - f88454c968d631e0
 /2026-10-13-liveshare-share-viewer-principal/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,28 +1,179 @@
 # Bilingual-pair consistency record for claude-code-mods.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/claude-code-mods.md
 /claude-code-mods-compatibility:
-  en: e520df3bf44e1160
-  zh: 557956eaf6faf4a7
+  en:
+    - b9fbfc395028ab04
+    - bd055d4aacb95aa6
+    - d91e11842f9d4020
+  zh:
+    - 3d32eafe11527d65
+    - 654d823c8fd71af4
+    - a20acc5e01824cbb
 /claude-code-mods-compatibility/packaging-and-loading:
-  en: 75cf021ce8babaab
-  zh: caa20540f8bce11a
+  en:
+    - 4a4129d7951a8647
+    - 9060443657909dc1
+    - 9a94893067f9017b
+    - a9d2c7c16bec71ec
+    - b0e2886ac29b513c
+    - b8ffd858e50ea510
+    - b9c78d8606df50ad
+    - bb9a312f222673a9
+    - bbdf852ffb1f5d18
+    - da92a31fd278012c
+  zh:
+    - 06cda8621cfc3617
+    - 16f123cfe1f64234
+    - 1ed5055476b076ca
+    - 43db601c0d6cd20a
+    - 6147fe050ab7a190
+    - 634af6af5906d313
+    - b5385e3bb99b172d
+    - d8101927cb6301f1
+    - db6a9c85226d27e4
+    - fffc976f6c5bbd2b
 /claude-code-mods-compatibility/events:
-  en: cea776ec0063c311
-  zh: 6b8c8b32f2f7ede9
+  en:
+    - 054af33e807ec8e0
+    - 42dc0311ee018bde
+    - 62a858694dc9e00b
+    - 81fd3e75813881dd
+    - 890fe8f4f18e0010
+    - 8c3c1f6fe1b04af0
+    - 9774276079c06f62
+    - b52a0abc8b532494
+    - c1b1db0b111fb18a
+    - ce59f2949c92d27d
+    - d26d00401c854c93
+    - e8d7e226acebfe2b
+    - f21bf862c34a7b7b
+    - f4776ba3d0fd53ce
+  zh:
+    - 0ff17001d21aa0c9
+    - 22f3a8dc3e9d99db
+    - 2cc3320ab2be1ab4
+    - 5700ab63394056d9
+    - 99a59584cbd9c906
+    - a6e8e05e896d95c6
+    - aa70f4716028f077
+    - b3704445f83e7052
+    - bcc7404ca71788c3
+    - cfc14fe0bfcf1a65
+    - d2bb64f3d68b8e80
+    - dffecd46357057eb
+    - e86769f50a69055a
+    - f047826f77d72afa
 /claude-code-mods-compatibility/the-chain:
-  en: 111c186536345342
-  zh: 8ddc81c78c05a840
+  en:
+    - 055e4e068176d6bb
+    - 0f0a3380f7240aad
+    - 1d30b5ae45b91abc
+    - 20c66556fc9ebcfc
+    - 23c36f9df4948c6c
+    - 3717fb129a42608e
+    - 6fabcac91fae1ee6
+  zh:
+    - 09161625614c4d4b
+    - 1e644788c059f0d2
+    - 391b991776375920
+    - 4e822e6d2dd36b5d
+    - 6aafb654f1a043f8
+    - 763236b6974635f1
+    - d0499ab8b4da6477
 /claude-code-mods-compatibility/members:
-  en: 11c3d07e9deea30a
-  zh: 3a47a1114869d845
+  en:
+    - 1501d7883efe7dc6
+    - 168b9c1e5630867a
+    - 1847a65bae5ca413
+    - 2025a6abb6d0af2d
+    - 3093d0f5c4a5bd7e
+    - 37b5fd970a9234dd
+    - 4b1b2d22c48c7baa
+    - 6a0e07e12404d05e
+    - 6fcd2162525ac004
+    - 7446b084fc6d0d65
+    - 779d1f6f3323849b
+    - 838ae44a9b3b04e3
+    - b4f80d58c1962d62
+    - ce7932dbbd2f1220
+    - d31f96e054c6be21
+    - dc3a26c128337596
+  zh:
+    - 0d5241f14c0e2fe6
+    - 0e2fcd4ee80a872e
+    - 13ebdccb29ce4da2
+    - 169754d96b49d9fa
+    - 2a4de2ecda2b76e6
+    - 4575e69b72a9200d
+    - 568de1c5a7768a88
+    - 6c164f74caff719d
+    - 76ed4d6b3d23b4bc
+    - 8a2e7064f62f14ad
+    - 9a7e6289cf4d4edb
+    - a5c3ab3a7b4d29ef
+    - be7de0c10103d8c0
+    - cbc82c4de3d7bd57
+    - cbe71065c4aca8bc
+    - ebb6dbf66eeb63db
 /claude-code-mods-compatibility/drawing:
-  en: 1bd1a60970fcf426
-  zh: 8f6a8e069f742fb7
+  en:
+    - 0d1d244d1baf01de
+    - 1d44e3fece7435a7
+    - 264f299ec8b9359a
+    - 2712e23ab90b34e9
+    - 37610668e30cae92
+    - 3975afbf7c6aa1d8
+    - 6a2bb5e601bd4a62
+    - 9e05002e341e3071
+    - d026f4ed9249417a
+    - d6ce036b045768ff
+  zh:
+    - 0285e0e5ff6e1822
+    - 282ca7ccc3d4ca7c
+    - 4a976cc1bf6982e0
+    - 4aae3238a77b463b
+    - 60675dba2c016386
+    - 87e304b2fc2daeda
+    - 95bb4249bc1d56ac
+    - 9f1bc22a30ab3f13
+    - b0ecf67f7c42b5e9
+    - c2aa2afa7ad896f5
 /claude-code-mods-compatibility/testing:
-  en: 8b3530b79e09a067
-  zh: c041e63f7fd8de5a
+  en:
+    - 32deb43d0fbc6e23
+    - 36bfbdf293bba861
+    - 51b2d1230e12891f
+    - 58c0e45301d54500
+    - 839a48c41e28cd06
+    - c766f10c7bdbe28a
+  zh:
+    - 2a68248cc2ec0d93
+    - 7b9fc215b23c8d37
+    - 93d5fd2a2f9f22cb
+    - 95a9d9e0d9c7161e
+    - 9f8162df633ea3a2
+    - b0fbc3c6aea993bc
 /claude-code-mods-compatibility/the-example-mods:
-  en: b3ef5ea831c5c48f
-  zh: fa64186430e7c772
+  en:
+    - 000eb862a9accd1d
+    - 2b54641e827f1ec9
+    - 2f0b1bfa42e35510
+    - 4dd61d26784c45d3
+    - 670698752bd8ec64
+    - 76b37a9fdff63062
+    - 906c9605fdba02d0
+    - 9beda242a3207ddb
+    - e139a6d939b6f77d
+  zh:
+    - 1648669dc844c3df
+    - 3251342c0eea53a2
+    - 3a59494c990fd82c
+    - 517d545c5df5edbe
+    - 671c5d7ca454ce81
+    - 7597afdf2cff0bf5
+    - 8e9f7b6c03befa54
+    - bb6ee3c0a59ee0e6
+    - c2b94da1b1a76bee

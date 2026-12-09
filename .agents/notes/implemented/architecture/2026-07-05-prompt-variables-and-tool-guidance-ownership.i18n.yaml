@@ -1,40 +1,125 @@
 # Bilingual-pair consistency record for 2026-07-05-prompt-variables-and-tool-guidance-ownership.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-05-prompt-variables-and-tool-guidance-ownership.md
 /agent-note-prompt-variables-and-tool-guidance-ownership:
-  en: 6f8b4a9d26ab3e50
-  zh: 9741e5718e647f0a
+  en:
+    - 10cdf348144d3669
+    - 5b54c90c1ab44e09
+    - c5e98e3240f16d7c
+  zh:
+    - 38a0029ea0d7cfc2
+    - 5bbf1c16c23f70b6
+    - c5e98e3240f16d7c
 /agent-note-prompt-variables-and-tool-guidance-ownership/problem:
-  en: 8ccef8fbd9260dfe
-  zh: 106b2bafe969c676
+  en:
+    - 5baee6f6a7f46e69
+    - 5ea24a74301a7c0f
+    - 63ba433669ca0e2d
+    - 70a969dce3283824
+    - 8d105fb5e2ae379f
+    - d269b5ff7c1e6056
+  zh:
+    - 18c61bf840a6518a
+    - 35578460ab542277
+    - 8a98123fea95ce5b
+    - a886364975873fe7
+    - e09ce572bbbdbbdc
+    - e5a7a6105e8d5f62
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision:
-  en: 8d3c456a97365869
-  zh: 983421e09cc90d5e
+  en:
+    - 4ed5cc93cfe5aac8
+    - a15c7c13f167e5ac
+  zh:
+    - 3263c8a623b97810
+    - 63bcc2ef60c2f344
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/assemble-context:
-  en: 46e67248692e333a
-  zh: 51c5f2c6152c94d7
+  en:
+    - 1249c8a6303ee5b4
+    - 4e5d1e21298d97bb
+  zh:
+    - 1458447d8118b6f6
+    - 5fd75a655a3f1011
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/prompt-variables:
-  en: dc41d226f111d574
-  zh: c6242bf30b2ed61c
+  en:
+    - dad870d08f4e6918
+    - e031a098df75012b
+    - ea46eb5651009184
+  zh:
+    - 567abec3363360da
+    - 5932094f32680fcd
+    - 8c606eff52885e44
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/persona-as-the-order-0-section:
-  en: c2d32c0ac5d28759
-  zh: 59cd252ba6da6e59
+  en:
+    - 904529988c34f5b3
+    - e4f19b8f0b8efc60
+  zh:
+    - 25b7c8c21456f9ee
+    - eb5e2f020f84612c
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/tool-guidance-ownership:
-  en: 308c0d2ef4e41f56
-  zh: d38f84a517da20df
+  en:
+    - 3a9930234e879200
+    - bd70bac2d80b5bd9
+  zh:
+    - 83a32b4ad0852307
+    - 8481553180ff8d6d
 /agent-note-prompt-variables-and-tool-guidance-ownership/decision/the-subagent-conversation-history-descriptor:
-  en: 1cb9644f22918749
-  zh: fb9fdee133159ab2
+  en:
+    - e651ce1e85a4aea3
+    - eb1ab4f4be665bfc
+  zh:
+    - 4d0a606519969e90
+    - 927dc3daae601903
 /agent-note-prompt-variables-and-tool-guidance-ownership/alternatives-considered:
-  en: 9a114359d2e8988b
-  zh: ce39453408b2af7f
+  en:
+    - 1da1c0f13c14779d
+    - 6119e2aff3b6be5a
+    - 7d00bf5c8fa189f0
+    - 8baae27712268fa9
+    - 9e8e3db2e6bcca5c
+    - b8f7493aab0b9b6d
+    - e18f0846b1ee6003
+  zh:
+    - 50ecc4823c8b669d
+    - 5bdf2ea12335f084
+    - 5ce70fb7b4ddc6ee
+    - 6117902a218a19dc
+    - 76136ef5249c23eb
+    - b72f260b734349a8
+    - fac2080b73dd31b1
 /agent-note-prompt-variables-and-tool-guidance-ownership/out-of-scope:
-  en: 06169acd6e002300
-  zh: 605cf02f81df48bc
+  en:
+    - 7cf6e50ff8afa4db
+    - bebd7495df222d10
+  zh:
+    - 7ddc30aac185335d
+    - bc64e3a00dcee482
 /agent-note-prompt-variables-and-tool-guidance-ownership/shipped-invariants:
-  en: 31ba63101fca5790
-  zh: af4ceefab2033142
+  en:
+    - 63d2c22130c4ce81
+    - 7fc422b58c027c48
+    - 91b4e899cc4ccfa7
+    - e04d1b7f57e9288c
+    - e0a4686f5059187b
+  zh:
+    - 8dfc51518e79cb67
+    - 9661eee525a03b31
+    - ae75d32a5dc7d61f
+    - c32048e052e96dd4
+    - e56c82b2064d9902
 /agent-note-prompt-variables-and-tool-guidance-ownership/consequences:
-  en: 94c38eb61a2dcd4a
-  zh: 8a047857b6d3a4a3
+  en:
+    - 00b963beafb2c62e
+    - 5b4d3893c4d8abec
+    - 5f689a0afc323c72
+    - 89452c3c3f042e75
+    - 98659b4ab40b7cfc
+    - e97e45b87efdde5e
+  zh:
+    - 592f06e933302ec4
+    - 6dafc28b724e9ade
+    - 95eb3983eb209c56
+    - 9bcad00a60c65303
+    - cda9c18e594b14d0
+    - d391604e87e5c6cd

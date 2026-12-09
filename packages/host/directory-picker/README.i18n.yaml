@@ -1,58 +1,179 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/host/directory-picker/README.md
 /:
-  en: 12d81f579b3578c5
-  zh: 31ceb9bec2a62864
+  en:
+    - 12d81f579b3578c5
+  zh:
+    - 31ceb9bec2a62864
 /deepseek-ai-dsh-host-directory-picker:
-  en: e84723c63aadd64b
-  zh: 352d628e628db0b8
+  en:
+    - 525a9e29f282f907
+    - 9f9deeffff4962db
+  zh:
+    - 3183865d0fd528bf
+    - 525a9e29f282f907
 /deepseek-ai-dsh-host-directory-picker/summary:
-  en: eccb4c3b89bf1072
-  zh: 97f245651d77ec7c
+  en:
+    - 0b860a05110bcc13
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - b201f97000a13d64
 /deepseek-ai-dsh-host-directory-picker/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-host-directory-picker/use-this-package:
-  en: 05f272a3dc5484cb
-  zh: 0cc21b2d26fc0ff0
+  en:
+    - 62505305d7755f35
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - edccc0aafd273921
 /deepseek-ai-dsh-host-directory-picker/use-this-package/choosing-a-backend:
-  en: 74e78cb98af5353d
-  zh: 0b77d2b2c04d7bba
+  en:
+    - 16a3c741cd6aba37
+    - b3ef9560987b8cbb
+  zh:
+    - 007ba72b11d5f524
+    - 93a11053ec1e7020
 /deepseek-ai-dsh-host-directory-picker/use-this-package/the-capability-contract:
-  en: cb6a87e5fa0dcda6
-  zh: 721c2c9271f633df
+  en:
+    - cba8b5636b3c23f7
+    - f583f8eb2a974f7e
+  zh:
+    - 0757f635d7eb6c39
+    - f2e931e4528a56c3
 /deepseek-ai-dsh-host-directory-picker/use-this-package/what-rows-carry:
-  en: 9842d42847a8240f
-  zh: e3bba4ee8075e6bc
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - cc9d008a2e6ced61
+    - cdd8be1dd62c4b3e
+  zh:
+    - 01aa7cdbb7b6d96e
+    - 33abd91536934596
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-host-directory-picker/understand-the-implementation:
-  en: 42b15ac6321706aa
-  zh: 4ed0861911abaf5d
+  en:
+    - 0e27d62c5dc27fdb
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-host-directory-picker/understand-the-implementation/design-concept:
-  en: 83c5f6025b89178a
-  zh: 8e7c011376abef02
+  en:
+    - 8ca8918ba24ef091
+    - b07de7e5deb1c982
+  zh:
+    - 26360afde03f293b
+    - a089c6adfbaddfcb
 /deepseek-ai-dsh-host-directory-picker/understand-the-implementation/the-merge-extensible-vocabulary:
-  en: 3a5018ce8b2b8a6f
-  zh: 6d27549330773627
+  en:
+    - 013bc4f8e48178e5
+    - 0806e817c89e4c6f
+  zh:
+    - 27ea33125da6ea2e
+    - bf3fdbc521d25658
 /deepseek-ai-dsh-host-directory-picker/understand-the-implementation/source-map:
-  en: 742ee37fe9c70d93
-  zh: 93f0371cc6ec6dae
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - fcd389d5b05131b6
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - cadcc8e7cb628a38
 /deepseek-ai-dsh-host-directory-picker/understand-the-implementation/failure-vocabulary:
-  en: 410862f3762b441a
-  zh: f15318e549388618
+  en:
+    - 4b0dfae4c7c36d4a
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee9ad0c7dfb39128
+  zh:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - c31f686f07fce26c
+    - d0ff63b3280e2767
+    - d7320381434830f4
 /deepseek-ai-dsh-host-directory-picker/further-exploration:
-  en: b754663543f57bea
-  zh: 3643038842112e2f
+  en:
+    - 00421a918ab6e4d0
+    - 070901d14d98df95
+    - 13e34ce2990f00b5
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 80f2740d3d80f1fc
+    - a5d9003c3be8dbd0
+    - c76e11cf1b083772
+    - f20a10af52194607
+  zh:
+    - 070901d14d98df95
+    - 6e831e48069f37d7
+    - 73be087e93080f9e
+    - 9bb7bb8a6edd7ed4
+    - a34fe79f9fe20ca9
+    - b34891cabf883b61
+    - d3486131dfc52401
+    - e1e20cb7fc11ec99
+    - e541037e7b0ef14e
 /deepseek-ai-dsh-host-directory-picker/model-experience:
-  en: 90a8149ae911c396
-  zh: 887d434607099162
+  en:
+    - 215e7ba838619b7b
+    - d915131d85d0da5c
+  zh:
+    - 64eb28d03c04b428
+    - a311da3843709f90
 /deepseek-ai-dsh-host-directory-picker/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: de54f3467ef3b9be
+  en:
+    - bfa4013e97617737
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 70914bb1b8b0ad60
 /deepseek-ai-dsh-host-directory-picker/known-limitations-and-deferred-work:
-  en: 8c2c5c2dcb2bd5ec
-  zh: 17005c66ae6029ad
+  en:
+    - 1d3b6b01b1d4040a
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 6973cfe0e4d2fa1a
+    - 8364a1003b7a0510
+  zh:
+    - 0648ce26ac325cc0
+    - 311b2d9a828edda5
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - e4a04c96fa209c63
 /deepseek-ai-dsh-host-directory-picker/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

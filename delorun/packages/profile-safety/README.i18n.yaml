@@ -1,55 +1,198 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/profile-safety/README.md
 /:
-  en: b0db5af79a692fc6
-  zh: c97f96cd0012432f
+  en:
+    - b0db5af79a692fc6
+  zh:
+    - c97f96cd0012432f
 /delorun-profile-safety:
-  en: 00100144301af7ad
-  zh: 342eb10b5b9a7bcf
+  en:
+    - 373bdb960781edf4
+    - c20a0222a37187ea
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - c20a0222a37187ea
+    - d06bef40852fa3af
 /delorun-profile-safety/summary:
-  en: ad28738084981b02
-  zh: bfb82fc5d74ea051
+  en:
+    - 00f0c1470b971866
+    - 30ac03ff33731529
+  zh:
+    - 15b2cf005d4ef01b
+    - 2318f679f44f7f7a
+    - f240e14408fd11cc
 /delorun-profile-safety/contents:
-  en: 99dad41caf5b2e9e
-  zh: 735960a364af6b0b
+  en:
+    - 1ab62e956961aa1e
+    - 1e57455d1c9237ef
+    - 3764836ce7f50eae
+    - 39b556ca4c44e715
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - 6626f4afe6a260e9
+    - 796e1fdfe800222f
+    - a77194437ef56f8f
+    - b89e8dced8f445b2
+    - c27ff7e8ce85ef8c
+    - c47675c3154fa131
+    - e65dab89b6ad4b54
+  zh:
+    - 05ff0b166e85ea84
+    - 107b89ca0d5b1c00
+    - 1255da2476ab2a4d
+    - 18a54700d587dfdc
+    - 1e57455d1c9237ef
+    - 200376f38bf052f4
+    - 51d9d4eb2c8c446a
+    - 5a18705d3062b34f
+    - 7b5a640b7bca4012
+    - aae308ee38061a53
+    - be178efcb08b36b3
+    - d0067bab6d9775cf
+    - d08c101f84a416df
+    - e7ed18deb4d03ba4
 /delorun-profile-safety/use-this-package:
-  en: 7b859474ebbdf194
-  zh: 8a1343c2de59777c
+  en:
+    - 1c0606f71c297e56
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 128923b3b45a23db
+    - 2f3a59436469ed7c
 /delorun-profile-safety/the-carry-check:
-  en: 9a725a75a9d29b1c
-  zh: b619cb5735ca229b
+  en:
+    - 04efd845d06ec4ae
+    - 0e59f8a03485c8c4
+    - 2e3e6f1d8341d329
+    - a7aeec0936ab6fea
+    - b10f7c5ce5695eca
+    - b45110b12b46e946
+    - c64caa8a5074b13c
+    - c78bb3514b5d51c8
+    - deebbc12da1d35f9
+    - effb1ab44462af61
+  zh:
+    - 318ba7e8590496bd
+    - 54b51b349d54573c
+    - 579779c8e44e0280
+    - 591692d94ea7140b
+    - 8ab4e201cad8d4ff
+    - 95668b3dd64dd706
+    - a6417775b11a90a3
+    - ce0adcb8b11fb203
+    - e4aebf6fe9430260
+    - ef4e60ecb22dc966
+    - f8234e402057008a
 /delorun-profile-safety/what-a-profile-holds:
-  en: 91cb2a5e6004180c
-  zh: afccbbd661aa00da
+  en:
+    - 320b7fc80b3443a3
+    - 38f1ba9ad2464d03
+    - 72ccb78cb955a467
+    - 856268bcd7ee2f5d
+    - 893a4c78ef36a077
+    - 9ccfb216e89e6e21
+    - c88e32cc0d52d173
+    - d7b38ec86a8a54fb
+  zh:
+    - 2b218e9e727de128
+    - 4aa8020d8c55adf6
+    - 51b85be9d452dd85
+    - 8413c0f3f78ca4ea
+    - a45710185cba3bad
+    - a635c9b111fb7808
+    - ac907a2f59123813
+    - bbb10a23aa3624d4
+    - dc8ac975b5470f3c
 /delorun-profile-safety/the-extended-history:
-  en: 9397093413d68b2f
-  zh: 2b4b4f7605ddad2a
+  en:
+    - 14bbcf2af4d95aba
+    - ac6ed56326f27ed1
+  zh:
+    - 196df9062c660b59
+    - 37898469e0e2f2ba
+    - 5529f6d84a4aaa0f
 /delorun-profile-safety/secret-fields:
-  en: e2691012b858bfc2
-  zh: ddd61a2b8911f8b5
+  en:
+    - da1902fb44ab2719
+    - daccd9ce476c27a9
+  zh:
+    - 4691fe5c81096406
+    - 4b5ce86ac7023c48
+    - 4bb82eba27658241
 /delorun-profile-safety/undo-restore-and-rollback:
-  en: f70e8f598f552691
-  zh: 442a9c8541dbace9
+  en:
+    - 04e2d8da0433ff26
+    - 46a82c243699f832
+    - fa256b5d42fb89af
+  zh:
+    - 28d894c552432b03
+    - 9898a85f3581c01d
+    - a6dadcdaf4861e13
+    - dd752d2e93fe55ba
 /delorun-profile-safety/versions-for-people:
-  en: 01b058ea076ab102
-  zh: b3fbce6404bf6fdf
+  en:
+    - 4ac001ce1cf94335
+    - d1bf8349ed39024f
+  zh:
+    - 0fc6a8e9fac3ef1f
+    - 7eb70ae656a668fe
+    - e5795d8299d5a324
 /delorun-profile-safety/eject:
-  en: c2caa33719f94d9f
-  zh: 2f96180ec5be6f2c
+  en:
+    - 4cc2ad2b8caa63bf
+    - 4f5320f497e42acc
+  zh:
+    - 3835bf778ef54963
+    - 5f0a543617b820fd
+    - e74c7a4d44547749
 /delorun-profile-safety/safe-mode:
-  en: 48cea364d8d73043
-  zh: 343726be86cf0148
+  en:
+    - a4d965158f9f7c8d
+    - feeb645b294704d3
+  zh:
+    - 1e8ce6bb937fa844
+    - 2b476dc9bb1ee53d
+    - 730d5ec924a5a47a
 /delorun-profile-safety/delorun-recover:
-  en: 97e20a4873caed36
-  zh: 995f39b4cddc4dd3
+  en:
+    - 1c5222042e076c68
+    - 3983ca987181dcb6
+  zh:
+    - 1c5222042e076c68
+    - 96512e97349a59be
+    - ee16409b465edece
 /delorun-profile-safety/errors:
-  en: d326965620608705
-  zh: 00758c54af81e76d
+  en:
+    - 4445f6cf6cdfdbe3
+    - e9b24ed8ef3e9933
+  zh:
+    - 5429961b749fbae8
+    - 765e774ac7f32a83
+    - 872b233fb7191702
 /delorun-profile-safety/not-covered:
-  en: dbbb6d81360937eb
-  zh: 10b00fad6cfa4748
+  en:
+    - 5b82e3765af09045
+    - 62fc5d7fa828f20d
+    - 73c2223309c00773
+    - 8217a9cc255d94ea
+    - 87c68bac7e630a76
+    - d2a1306a051f152f
+  zh:
+    - 4255ad6a12b1ce0e
+    - 6ff86f9cfdca0449
+    - 7fa336a41a159f3e
+    - 8143c4ec98fc1b64
+    - 8bd16c06f3cacd86
+    - a2c526f7d7f76523
+    - f50db4c468c6abd9
 /delorun-profile-safety/development:
-  en: 7793d694c93b094b
-  zh: 9919ace83acf39ce
+  en:
+    - 08b48c3d0b1898f2
+    - 79aaa555947d20b3
+  zh:
+    - 6aa206f09591de9b
+    - d7467d215beea63b

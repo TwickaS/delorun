@@ -1,64 +1,193 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/session/session-checkpoint-policy/README.md
 /:
-  en: c1a916a186cc8718
-  zh: df5c4fd5aa22f005
+  en:
+    - c1a916a186cc8718
+  zh:
+    - df5c4fd5aa22f005
 /deepseek-ai-dsh-session-checkpoint-policy:
-  en: a81e37f590635a9f
-  zh: ad2699e68c7998c0
+  en:
+    - def9199b722be117
+    - e2ceb638cbd9ac08
+  zh:
+    - 7afd5e5d25543f17
+    - e2ceb638cbd9ac08
 /deepseek-ai-dsh-session-checkpoint-policy/summary:
-  en: 4c422b2080e00d23
-  zh: a3a19de29dee904f
+  en:
+    - 14116a47193ad8f4
+    - 30ac03ff33731529
+  zh:
+    - 811c990e991f90f3
+    - a166cd4942b3a912
 /deepseek-ai-dsh-session-checkpoint-policy/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-session-checkpoint-policy/use-this-package:
-  en: 623577d7e2cb1b9f
-  zh: 16a95159209f76de
+  en:
+    - bbff250eba0f1b89
+    - f409aa13877a9d48
+  zh:
+    - 0a618f05cc88ee2b
+    - ce9bb10d75abfe0d
 /deepseek-ai-dsh-session-checkpoint-policy/use-this-package/when-to-choose-it:
-  en: 228690f1706b19c6
-  zh: 9a96ab84fe16d507
+  en:
+    - 8b3c648957dc0c34
+    - d1715f53b4be3512
+  zh:
+    - 4a5b1d8ef14d8041
+    - ab17cd899d386f32
 /deepseek-ai-dsh-session-checkpoint-policy/use-this-package/minimal-configuration:
-  en: 876985641b6fe16c
-  zh: fe4f99cbe91a7445
+  en:
+    - 7e32fdf2571d190c
+    - 91d0601f25a00fc8
+  zh:
+    - 0e14b8c3b29a8617
+    - 47b0fea96120ce5c
 /deepseek-ai-dsh-session-checkpoint-policy/use-this-package/what-becomes-durable:
-  en: fce6fd58119eefdd
-  zh: 835a96d079993e01
+  en:
+    - c1f1209486d84a99
+    - fc0811455360ebde
+  zh:
+    - 0a6838c5e7ef87b0
+    - fd1f6733207aac1d
 /deepseek-ai-dsh-session-checkpoint-policy/use-this-package/observable-behavior-and-failures:
-  en: b30a5a36f9a7960c
-  zh: 283e2a5579ae280b
+  en:
+    - 09913db4894e2fcb
+    - 1b4e0b8fddfd5e24
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9b72ede35f951186
+    - adfaa02ee4b62841
 /deepseek-ai-dsh-session-checkpoint-policy/understand-the-implementation:
-  en: 460ae50c9878a197
-  zh: 526a8a465de55fcd
+  en:
+    - 0e27d62c5dc27fdb
+    - e7f9c79a5cf2340a
+    - ee4615a04fa6503d
+  zh:
+    - 37c7079908b1364e
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-session-checkpoint-policy/understand-the-implementation/design-concept:
-  en: cd40c7a1f0db9efb
-  zh: 17115c9612497465
+  en:
+    - 8ca8918ba24ef091
+    - b6b81a53ab411821
+  zh:
+    - 26360afde03f293b
+    - 4d13d1b17377f9ad
 /deepseek-ai-dsh-session-checkpoint-policy/understand-the-implementation/source-map:
-  en: b5d34d94faba3266
-  zh: 522350af3f2ed1e8
+  en:
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - f09283c996dcb8b7
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b1ffe806bc23a887
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-session-checkpoint-policy/further-exploration:
-  en: d9b34c4e3ef78f1d
-  zh: 73e98eecc32ee654
+  en:
+    - 070901d14d98df95
+    - 224efdcfd9e75e8d
+    - 2bb58d05e807fbfa
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - a7b78ca3620d9f23
+    - b01ef31581ab15b8
+    - f56c8915ad353f66
+  zh:
+    - 070901d14d98df95
+    - 08e55162dfcf4057
+    - 1fbf8214ccebed37
+    - 73be087e93080f9e
+    - 922e960afb2596a9
+    - d3486131dfc52401
+    - df6596026d7c4937
+    - effc46637973a6c0
 /deepseek-ai-dsh-session-checkpoint-policy/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-session-checkpoint-policy/model-experience/interrupted-calls:
-  en: 5cb4bf82d559c081
-  zh: 649c4c50efbd84c7
+  en:
+    - 5cb4bf82d559c081
+  zh:
+    - 649c4c50efbd84c7
 /deepseek-ai-dsh-session-checkpoint-policy/model-experience/interrupted-calls/what-the-model-sees:
-  en: 11ab6b8e058fd0f5
-  zh: 962d12789d6ee01a
+  en:
+    - 1312b98744781f91
+    - 5e103d46e23e33f8
+  zh:
+    - 9607c973e07259e6
+    - dce981b4ef456b44
 /deepseek-ai-dsh-session-checkpoint-policy/model-experience/interrupted-calls/token-effect:
-  en: f40f910529dce107
-  zh: 39564b13a8263e9b
+  en:
+    - 4e71aa7b033b7e13
+    - ec9f9756cfc6530e
+  zh:
+    - 018ec1415cc45522
+    - b7554faa768651cb
 /deepseek-ai-dsh-session-checkpoint-policy/model-experience/interrupted-calls/kv-cache-effect:
-  en: b99544650c31f190
-  zh: a08afbc2b5d5241c
+  en:
+    - 098d14f8d3b0421f
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 4fdea51a487d322f
 /deepseek-ai-dsh-session-checkpoint-policy/known-limitations-and-deferred-work:
-  en: 5e4efe1b7d8a40e7
-  zh: e593b2cd8810c9a7
+  en:
+    - 255a42f7124eba76
+    - 4e59b086e3cf067d
+    - 67ce200d49f5caaa
+    - 72e3b3584d3caaa5
+    - 8364a1003b7a0510
+    - bc9b24b771cb76e8
+    - d864c8cc892e7df1
+  zh:
+    - 0648ce26ac325cc0
+    - 4fd1b540fc5f9609
+    - 57d5ce698c81ffe6
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - d317e562cd56be5a
+    - f570d9ec042d18b7
 /deepseek-ai-dsh-session-checkpoint-policy/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

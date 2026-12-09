@@ -1,25 +1,78 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/ssh/README.md
 /:
-  en: cc733bef2f8faa24
-  zh: 5af0a04d349066ce
+  en:
+    - cc733bef2f8faa24
+  zh:
+    - 5af0a04d349066ce
 /ssh-posix-remote-execution-providers:
-  en: b0cf352e20ea98f7
-  zh: 2cd695d6e0710822
+  en:
+    - 04b2996c2344680c
+    - e5727a832c061948
+  zh:
+    - 384db6c0b46c64c4
+    - f60ad1e62bc568cf
 /ssh-posix-remote-execution-providers/summary:
-  en: 0f6b92200d01f322
-  zh: f6da6f842ccd7f9e
+  en:
+    - 30ac03ff33731529
+    - a8eacbcc5e5abe21
+  zh:
+    - 35b40e8ac09f9a29
+    - a166cd4942b3a912
 /ssh-posix-remote-execution-providers/table-of-contents:
-  en: 09848f4d056e4fc1
-  zh: 8df6139cff0288f6
+  en:
+    - 01d3dfeb8c90bae4
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /ssh-posix-remote-execution-providers/packages:
-  en: 9834da4173b14e73
-  zh: 3061df591af18dbb
+  en:
+    - 142459800ad244b7
+    - 202f25e750d7313f
+    - 28307122dc747c45
+    - 3e04f1cc99e58606
+    - 59ad5a7d8046c7c1
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - fc3e80c31c30e7b3
+  zh:
+    - 12a8bb8fe97c07d3
+    - 4b9943b6c33cce03
+    - 5361eb16523e4ab9
+    - 6b0384ea660090a4
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d39f3c8ca77518c0
+    - fccecd8acfee6a69
 /ssh-posix-remote-execution-providers/related-documentation:
-  en: 7ebd72bec519e550
-  zh: 20023cb415ddae24
+  en:
+    - 143307871498c92e
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - a442453dace59c9d
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 440ad64d1fe1f6ca
+    - 67ce200d49f5caaa
+    - a1c199a86a215d1d
 /ssh-posix-remote-execution-providers/dev-note:
-  en: 1c6c2e1fc4a5c914
-  zh: 16223cd641384c0e
+  en:
+    - 2af8f84797bd97a0
+    - 553332818bbc9a44
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 5ebc07ed8ca975c3
+    - 6eedcbe2785f10ea
+    - 88ac44c1aa8fc3c2
+    - e844a7152fd66b97

@@ -1,37 +1,114 @@
 # Bilingual-pair consistency record for 2026-06-18-session-surface.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-18-session-surface.md
 /agent-note-session-surface-an-ordered-projection-over-the-event-log:
-  en: 9ea7a8765e7f3259
-  zh: 17e0d51645f01edd
+  en:
+    - 04fc234ec727710a
+    - 81a60665fc65d1c3
+    - c5e98e3240f16d7c
+  zh:
+    - 4d0caee722f4eadb
+    - 659fd673c1b61a8c
+    - c5e98e3240f16d7c
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/problem:
-  en: 4f7a9d20d71a6ab3
-  zh: 958abbdfefec4f21
+  en:
+    - 70a969dce3283824
+    - a6b1072e93e6a29b
+  zh:
+    - 18c61bf840a6518a
+    - df5f186ea2687112
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/decision:
-  en: a9944b568ec51fad
-  zh: 6717d30db31b81d7
+  en:
+    - a15c7c13f167e5ac
+    - ff8f15afcd6815a4
+  zh:
+    - 4a73260a26513d93
+    - 63bcc2ef60c2f344
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/decision/top-level-surface-metadata-on-sessionevent:
-  en: 788fc16ecdedc252
-  zh: 14d05c2a1272de5d
+  en:
+    - 205764957fab56b8
+    - 6749828a3b091ac1
+    - a62a886c98219ab5
+    - e7690d68f0600616
+  zh:
+    - 05665fbcdcfc1a0f
+    - 78f67930e9814847
+    - e2f2f38969356c21
+    - ec3903799cf0a7f1
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/decision/surfaceop-two-operations:
-  en: ff075eec0881094a
-  zh: 1f7768f28b8996d5
+  en:
+    - 27d84ba992782afe
+    - 499b78a41783bff5
+    - 7ad4c8966e280d4d
+    - cde6ea5e67ad7a24
+  zh:
+    - 09a9a14a80805d82
+    - 4d903e105ec0af95
+    - 83128b3eb877752b
+    - a8db9d2e0e78eb22
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/decision/surfacemanager-delta-based-not-full-rebuild:
-  en: 0b10fd9c5166d17b
-  zh: 02de01f70c03f70e
+  en:
+    - 0e84df93cbd1ca07
+    - 2a9ee861f51d7b55
+    - f403d9d3573ced03
+    - f65d86af037aaeb9
+  zh:
+    - 0fbb2b1e61986b79
+    - 3f138da066105e2a
+    - a661a9d0b9e51727
+    - bf75a110fd1135dc
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/decision/persistence:
-  en: 9bb1f81b86b24760
-  zh: fe4948645dd0c66d
+  en:
+    - 06a19b5139617a3a
+    - a0563e2e1e1f7385
+  zh:
+    - 4cd9816ef4b55a4d
+    - ce463fa09d9c69c2
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/decision/crash-recovery:
-  en: ee71f9c0f12b6a0e
-  zh: 403b1723f808391d
+  en:
+    - 0d3611cbe48d6a88
+    - ec2692f00da48330
+  zh:
+    - 8a551f91a9868cdb
+    - d5b5425f8a376e55
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/decision/invariants:
-  en: 98f39e77083d67b7
-  zh: 634a9227fc2a7ec9
+  en:
+    - 95b4cca099f6d461
+    - ccc312d5254e6b60
+    - ef7c80b09b4e7555
+  zh:
+    - 47b3c166f5bd86a4
+    - 87318fdfc366ee31
+    - 987a736e3f47453f
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/alternatives-considered:
-  en: 193157129e65e487
-  zh: a0a73b8a9cbd78e6
+  en:
+    - 0f032417babaa00e
+    - 1406f9ca51b96362
+    - 2ab71ba8cf5c3532
+    - 6119e2aff3b6be5a
+    - 6a14cc23910c549e
+  zh:
+    - 392ff082487a99df
+    - 4119342d8b6e7792
+    - 61530aa35a6a642d
+    - 76136ef5249c23eb
+    - fc28e413bd3bcdb9
 /agent-note-session-surface-an-ordered-projection-over-the-event-log/consequences:
-  en: 801b67f8da564a22
-  zh: 3c0433ed07083050
+  en:
+    - 2f735bc5805c0c5a
+    - 4fcfc02b4ca52923
+    - 56e9090827221c2e
+    - 836977afba3a9535
+    - 89452c3c3f042e75
+    - 9c801b2116b7449c
+    - d9a01d43b2ede85e
+  zh:
+    - 14ea64d8ade6f5b3
+    - 5e83e318cc4929ef
+    - 9bcad00a60c65303
+    - c76ccb2e9e5d2887
+    - d0e37c3fec346f02
+    - da06ab020bc35aba
+    - fd98581d2138fc93

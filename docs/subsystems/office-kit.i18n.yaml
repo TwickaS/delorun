@@ -1,19 +1,70 @@
 # Bilingual-pair consistency record for office-kit.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/office-kit.md
 /office-kit:
-  en: ba1e27aece3a68c3
-  zh: 50ca71dd6c6a5438
+  en:
+    - 1bd2518291b8471c
+    - 20798074fb2c6f2c
+    - 748b231be2c22999
+  zh:
+    - 20798074fb2c6f2c
+    - c40531e8d17aec40
+    - d906bd3fe803a0eb
 /office-kit/ownership:
-  en: 26905a1cd6947042
-  zh: 16c00f451ddd15b0
+  en:
+    - 5734a73f5afb3a0d
+    - 5f7acfa59a5aea41
+    - 9ac1e747dea3ab44
+    - e6fc94ec54a1da46
+    - ea73af3a3a4ceeed
+    - f6d4fcdd304cf193
+  zh:
+    - 10fb2598cb5784ee
+    - 32de66296766159e
+    - 39e874cf1ed3d1c5
+    - 7a7df75d6697a561
+    - a727b7474d18d11a
+    - c69ecc6249fd681e
 /office-kit/requests-and-results:
-  en: 4ae99f63ed85ce7f
-  zh: 0db77cfc734788b1
+  en:
+    - 0a85e0a83ff24951
+    - 0d3ccea8096f5629
+    - 402a9d5f04af44a3
+    - 4446ebd4f447f28a
+    - 6dcbe7bbd5567dd0
+    - b0efced067c69b13
+    - c72025598f7dc998
+    - cd48b2a315577eee
+    - d7a2f9121c631d0f
+  zh:
+    - 2caf629222b3d1bd
+    - 65326b3ad698e6d1
+    - 7ae9e587e3fa0743
+    - 7dc12f2edcb29640
+    - 880e6f0ed619fe86
+    - b192920cb863e6d1
+    - c4af04bdd91ba7fa
+    - db35b631ba1329e5
+    - e096224ea7c6a101
 /office-kit/preview-reads:
-  en: 3a373dfc9dd945c3
-  zh: ff5f9a16d0e7b96f
+  en:
+    - 0c4339d8ebdff12e
+    - 161881a1fab3c012
+    - 33431f331866c2f0
+    - d6f91e5b7e79aeb6
+  zh:
+    - 0292856da22c1568
+    - 60f0058b43089e24
+    - 913ed307088da4a8
+    - fca595d3c60939f1
 /office-kit/engine-selection-and-limits:
-  en: a26e451e9e481c52
-  zh: da1f4a160a6c2094
+  en:
+    - 140936b14279d920
+    - 6d4a214101d8461d
+    - f34ef2fc00c9d523
+  zh:
+    - 93d03d1917e39fa9
+    - 992f80d76a1cc709
+    - e48b501613b1b8ca

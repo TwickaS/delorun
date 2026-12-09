@@ -1,37 +1,156 @@
 # Bilingual-pair consistency record for web-client.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/web-client.md
 /web-client-architecture:
-  en: 4936655bc5d3ba5b
-  zh: 062419330dea65b3
+  en:
+    - 265c76ef02d7f930
+    - 5a29abd71ba21941
+    - 9619236d2990e83b
+    - 9c9af679b1629869
+  zh:
+    - 112c62a1f534a9e2
+    - 135ac996637b0f70
+    - 3cd19bd6dc3d4dde
+    - ad8ce55e2fc8c82f
 /web-client-architecture/layers-and-ownership:
-  en: c0454bca818f86ee
-  zh: 427582150fd3b976
+  en:
+    - 350f221fff555e23
+    - 3e8b318b02d031a1
+    - 5827590db1c992d8
+    - 83b8928ed45042d8
+    - 96ccdeb18b1a266d
+    - 96d00e9c77d072e4
+    - abff262caa7bd297
+    - e10f3aed61e1d26e
+    - e37300b090c87dd2
+  zh:
+    - 19c40007dc82fbc3
+    - 24440b29300d88ab
+    - 2da5d76217d2ec2f
+    - 5a3ce20e05576042
+    - 744339774ac2c5f4
+    - 7d3fbb2da2d51c58
+    - 844014b95864d811
+    - da1ad4d3131ac3e9
+    - f281c5a77cc3e4b0
 /web-client-architecture/browser-boot:
-  en: cd68c46a3f365235
-  zh: 9ac2f7c65cabb144
+  en:
+    - 98c419aa7b74800f
+    - a8f4381c68baf05f
+    - f17512a8a021e1a7
+  zh:
+    - 68737a2696f2c9e7
+    - 70caf928ee5b200f
+    - ad0f93a0d98d8ee1
 /web-client-architecture/remote-communication:
-  en: 426b09164210b77a
-  zh: ce576099ee668984
+  en:
+    - 4cf7f8f30f333660
+    - 4d969cac8e04fc72
+    - 7c6c4aefdd765f19
+    - f6c17992db5fe8d4
+  zh:
+    - 69fc8f3283b3c83f
+    - b4940c16a3fa18a4
+    - c2d75f4d4d3bda20
+    - c5d9608a7f33976a
 /web-client-architecture/client-models:
-  en: 13be17c2a2790ae9
-  zh: f5af715d0ae222be
+  en:
+    - 56dc08597112b1d5
+    - 62d5e4946e776000
+  zh:
+    - 62d5e4946e776000
+    - fa5a8b1d6fec8af0
 /web-client-architecture/client-models/sessions:
-  en: e010ab37d059025f
-  zh: f857a2fc2720a28f
+  en:
+    - a1b1c354685ee046
+    - a613ffca4c2d67b2
+    - c8cea3daee6e43be
+    - d00bc38c493e99d8
+    - d72668aef14bbea8
+    - eacb51cab9b2ec2d
+  zh:
+    - 02565aaa87b690c2
+    - 3d1c847b2f082e11
+    - c43a05e4ab9e9b66
+    - c8cea3daee6e43be
+    - d4fa59e804b4ec24
+    - f0a2986e261126f3
 /web-client-architecture/client-models/workspaces:
-  en: c063711f8247c240
-  zh: 5e54758bbaf1670c
+  en:
+    - 0dcaaa65b0a07824
+    - a7b7e803f9d2552b
+    - d8c003f6b3a230b1
+  zh:
+    - 0dcaaa65b0a07824
+    - 15b073d25948db97
+    - 3a88d9736bfe9476
 /web-client-architecture/conversation-and-presentation:
-  en: 9a22492f0d4359c6
-  zh: 55d449e383e88f62
+  en:
+    - 0b717bc67539948c
+    - 27d21578e02665e4
+    - 594ea36087a645e1
+    - 6a312e7edc0bc9a2
+    - cd7d3c464a4a8826
+  zh:
+    - 04d3c95426449f4e
+    - 0f21a8294c0675d7
+    - 802a7c5f0d96ccd9
+    - 9dc92f8af51598da
+    - da91d314c6507fa9
 /web-client-architecture/data-paths:
-  en: a254278432416473
-  zh: 567c2d3c6a20b304
+  en:
+    - 006ade8bf9d85ec6
+    - 12b66b2af351b345
+    - 1dd4095e51077dd6
+    - 698839e3942b71f3
+    - 787d136e9b691a8e
+    - 939a776e7fcc31ca
+    - 9a67c46e9c513f74
+    - cb15767ab290d97a
+  zh:
+    - 044f400f9f45a003
+    - 0dc65d741b5a2869
+    - 182eee96d793f400
+    - 38f3c8c608329d8f
+    - 43e10900ea4f5454
+    - 759fb313b2323b1a
+    - 7a9a1cba97623625
+    - 8957dae375cbf1d1
 /web-client-architecture/reconnection:
-  en: 478f461e261b1ca5
-  zh: 626791d04656faee
+  en:
+    - 27cfb300dc7533f7
+    - 3b4dc3fcd9903d10
+    - 7d32047f2b19d1a7
+    - b01e83461d62b8a1
+    - b21a079c4cc4e1c5
+    - cfa922b5b6a373bd
+    - fa477600d8f8b063
+  zh:
+    - 33d4ce7f300d95ee
+    - 50f8d637291013de
+    - 525ae07b8db2cb27
+    - 5bccb62337965566
+    - 956129aeb0c0bfec
+    - a9742cc3f1d4f16d
+    - cbdef6c5f1973385
 /web-client-architecture/package-boundaries:
-  en: 3e64e8c28f0c4cb1
-  zh: 47aa81c2ace5ba89
+  en:
+    - 1cc6fbbbc555f38c
+    - 3f110577d14f2b54
+    - 5d8b22f263171517
+    - 7864f47949a9f3a8
+    - 8c6844b14d0e0d43
+    - 94bd23db81317b8b
+    - cce027b960dc7376
+    - fcad13db7ee40b10
+  zh:
+    - 0706f24a79c18287
+    - 0f3c81b7e96ba3b3
+    - 2edffae18a62fbf0
+    - 7df7fc1c1bf25402
+    - b09753b753e0dd07
+    - b16d2c98017926f8
+    - c86727ac72b8d6f0
+    - f4324cd39c8e0360

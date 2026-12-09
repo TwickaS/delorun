@@ -1,40 +1,107 @@
 # Bilingual-pair consistency record for 2026-09-05-client-resource-model.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-05-client-resource-model.md
 /agent-note-client-resource-model:
-  en: 48276fc837820219
-  zh: 2d99ee9eae22e1e0
+  en:
+    - 775c2cd8d5883992
+    - 8feb43a3876568ac
+    - c5e98e3240f16d7c
+  zh:
+    - 09ba44776c82e235
+    - c5e98e3240f16d7c
+    - d96fff99d5fb56fb
 /agent-note-client-resource-model/problem:
-  en: 22aec3ac5b197342
-  zh: 0cd0b1f8094addb3
+  en:
+    - 70a969dce3283824
+    - b97639471527778e
+    - beb46e62d25fa515
+  zh:
+    - 4ac48f1ca77851a2
+    - 70a969dce3283824
+    - b3c84f0b0d05fc1e
 /agent-note-client-resource-model/decision:
-  en: 78afa8698a884b98
-  zh: b33cfcae7e75660f
+  en:
+    - a15c7c13f167e5ac
+    - e13826dfbec32e34
+  zh:
+    - 4cd4611d7baf730e
+    - a15c7c13f167e5ac
 /agent-note-client-resource-model/decision/addresses:
-  en: f369df55e7e0bf77
-  zh: 593d4741326dc536
+  en:
+    - 21a5051b5d72c252
+    - 9180b1aedde52975
+  zh:
+    - 096a75ee347e5de1
+    - edb9d1822e554510
 /agent-note-client-resource-model/decision/the-service:
-  en: f42277e961bb7209
-  zh: 9f3f8a50ad55cf4a
+  en:
+    - 4ce4e11efb9ce13d
+    - 6f3ad12ccf624b19
+  zh:
+    - 0a0b0c16c9f60ba6
+    - 98d06b605af06d1b
 /agent-note-client-resource-model/decision/the-hook:
-  en: 4f082c4f5a44320a
-  zh: eba5449b7a1fd52e
+  en:
+    - 5fc7633620e781b6
+    - b3f9b4462a70e422
+  zh:
+    - 3397c9e85c827552
+    - ec38235f88c0f901
 /agent-note-client-resource-model/decision/frames:
-  en: bc1c4e9a9e8e9b20
-  zh: f80a77ee66943ce4
+  en:
+    - 73954cca6ccd97ff
+    - f417c6b328ff03bb
+  zh:
+    - 591321cccafe97d4
+    - 7eabc44019a60894
 /agent-note-client-resource-model/decision/lifecycle:
-  en: b67e81a19faa5605
-  zh: 1244213c3fc7ae4e
+  en:
+    - 04e1cb1d5f181255
+    - 6ed5ec27876e0090
+    - 6f498606d14e05ca
+  zh:
+    - 9696d40fece8e748
+    - 971d59779d663b9f
+    - 9731ecd7f365f5fe
 /agent-note-client-resource-model/alternatives-considered:
-  en: 288b448e7f1de8af
-  zh: 997e10c66decce34
+  en:
+    - 58d9c964b96b5c3f
+    - 6119e2aff3b6be5a
+    - 8ec0a2166eb7613b
+    - aa210385ea77cb77
+    - af581fc9981b2b51
+    - cb3a6336efd118a0
+    - f1593be0646b04f3
+  zh:
+    - 034c2bedafe119a8
+    - 3157ccf383d2b01f
+    - 6119e2aff3b6be5a
+    - 66f75efabc24da1f
+    - 95fdfe441bfa5dca
+    - bba6c50d005c98da
+    - bdf0c0e794ad703a
 /agent-note-client-resource-model/consequences:
-  en: 3eda54cb5d74ed00
-  zh: ce60b6fef04acb9a
+  en:
+    - 10b2f921b55cf83d
+    - 89452c3c3f042e75
+    - 9831467d8db59e8c
+  zh:
+    - 407d6a873a5a9cb0
+    - 89452c3c3f042e75
+    - bfe0ba4d51b952d1
 /agent-note-client-resource-model/testing:
-  en: ca2c610e4f0352ac
-  zh: fbaa69ee8de7e4c1
+  en:
+    - 3805521d1fce62cf
+    - 58c0e45301d54500
+  zh:
+    - 4f7b98f72cd41417
+    - 58c0e45301d54500
 /agent-note-client-resource-model/deferred:
-  en: 312b46f16d88f301
-  zh: a530b3940859079c
+  en:
+    - 2516bdf0bf82fa90
+    - db02951af4b5f60f
+  zh:
+    - 2516bdf0bf82fa90
+    - 964d82e246c9de1c

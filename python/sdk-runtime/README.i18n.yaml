@@ -1,19 +1,84 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk-runtime/README.md
 /deepseek-harness-runtime-bin:
-  en: 1ea1d8e6d2c14b02
-  zh: 8e0b9903158667a1
+  en:
+    - 346c9737f1786e27
+    - b33589a4953a67e5
+    - bc23e1bf6307625e
+  zh:
+    - 8e06bcb7cb6348e3
+    - b33589a4953a67e5
+    - e7dbe5003eaba39f
 /deepseek-harness-runtime-bin/installed-commands-and-artifacts:
-  en: b1314b95771612fa
-  zh: f06b96e1feba3757
+  en:
+    - 025e322813d18281
+    - 2ba149e8226d4f4f
+    - 2e4cd5fc35b673f5
+    - 51c2fcdad4fee424
+    - 646d5cfdc0972c59
+    - 6c897914c71c0002
+    - 72978f0ab1d7cf0d
+    - 95529b6171735769
+    - a3b9fbe5aca9a8d7
+    - b959364f5d0d1705
+    - be43fd6cd5d7d040
+    - e3a656845de50a1e
+  zh:
+    - 0ee1b025c5f4ebe7
+    - 3579cbe7add63eb5
+    - 361611ba71bdcd82
+    - 4aee9032abe1ae6a
+    - 6085411def8913cf
+    - 7424e03f92044f2e
+    - 7800169d25ae0be9
+    - 7caf3ab278f0786c
+    - 90a17e89004c692c
+    - 9be0c3f1e76ea115
+    - 9ccdaa3f49e54902
+    - f7e40d5f5c44289a
 /deepseek-harness-runtime-bin/python-module-api:
-  en: 78a200e328d96637
-  zh: f3b7a0b69b7a39e0
+  en:
+    - 2dcf6133e7855aa8
+    - 3048d0e940f98ea2
+    - 3a36f519c89e0b42
+    - 63899acf922ac9d1
+    - 916044c41b0436e7
+    - a0fbc02ff8576adf
+    - a10260cf6344d6cf
+    - db589e454fb32b46
+    - efd5729a17ba6899
+  zh:
+    - 085c47c38a0e50f5
+    - 18fe6d66e103e37f
+    - 2873249362c91c31
+    - 289027d067354d36
+    - 572eb42431788e3f
+    - 65eeacdeae0ab02c
+    - 66f631f54f29dde0
+    - 6ccdbcf89621d45e
+    - 74bd3fd2b57e7498
 /deepseek-harness-runtime-bin/packaged-profile-resolution:
-  en: d7acc2c43da2cff4
-  zh: 38bdc89484c2b41c
+  en:
+    - 00ee14d761e3c637
+    - a959548d267f24eb
+    - b8cd9438e93ed596
+    - dc5bb61ad6e81ed8
+  zh:
+    - 0edac7d969138095
+    - 44eedebfe573fff9
+    - 86362b2c83cc2e9d
+    - d1d07c79066be841
 /deepseek-harness-runtime-bin/build-and-distribution:
-  en: 2512cd7c3624ef6e
-  zh: 455f6a528e5f9d61
+  en:
+    - 3b57441f3fdea112
+    - 782c4565d2f8caa9
+    - cc4cd35b216df1f7
+    - e3a2a8e3ce112d81
+  zh:
+    - 1abde653df2b83a0
+    - 1b355474b0395134
+    - 644a40497f002bcc
+    - 73e1e9b0b62c0731

@@ -1,25 +1,98 @@
 # Bilingual-pair consistency record for 2026-07-29-durable-last-activity-index.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-07-29-durable-last-activity-index.md
 /agent-note-record-last-activity-in-the-session-index:
-  en: f64dc6aee10c755f
-  zh: a28d8450c78b0c01
+  en:
+    - 5ce1c502088b99e5
+    - c8daa2060d1a8de6
+    - f3fc11d72f858476
+  zh:
+    - 46fa5e91964ca47a
+    - dcaf36e329a6e359
+    - f3fc11d72f858476
 /agent-note-record-last-activity-in-the-session-index/problem:
-  en: 485ea0012ab3d9ed
-  zh: cc02544a320a22bb
+  en:
+    - 100ca7698e86978d
+    - 4310b7b547c31b14
+    - 70a969dce3283824
+    - a65f3bf0fb837d6f
+    - b04731d224506b9e
+  zh:
+    - 18c61bf840a6518a
+    - 5484613649ee3dba
+    - 843ff0fcfbbdc9e5
+    - 95f0d9aa5e05fe07
+    - b854745d9bef2877
 /agent-note-record-last-activity-in-the-session-index/proposal:
-  en: 2260380e10b59eb6
-  zh: dcf5a7f2d6003021
+  en:
+    - 1e112ed030000b57
+    - 211069d3ef72e2ca
+    - 3c50fc443a75ae9f
+    - 447ec8027ca40f63
+    - 7e6eee706c194e16
+    - 986dd8097aac4d3d
+    - ba8aa903646ad89d
+  zh:
+    - 2493bf8eeee867aa
+    - 2c89af85628555c5
+    - 38f9ae4ad9dbd330
+    - 640ea7e98c5bd2c2
+    - af5ab5d2e12f60d5
+    - b7c5738e40772089
+    - ee4b5989d4fec470
 /agent-note-record-last-activity-in-the-session-index/alternatives-considered:
-  en: 7a40315717074a92
-  zh: f7f1e7bf79a85863
+  en:
+    - 60647401570c19a0
+    - 6119e2aff3b6be5a
+    - 7bb337d63d1ca754
+    - b197c8f427ea5f95
+    - b8569b30916539ca
+  zh:
+    - 4237c596c10e1ee9
+    - 7627306c1c75f8d0
+    - 8d5cac7423253b86
+    - b61cdf99bebfa761
+    - d01a382c3baf5dfd
 /agent-note-record-last-activity-in-the-session-index/acceptance-criteria:
-  en: ec546e4feceb77a7
-  zh: a29c9268e1c189c7
+  en:
+    - 26911898ffeba8be
+    - 3988ea0123cf0ec4
+    - 5514cd0fbf1f35de
+    - 7e3b09f144bcac50
+    - ce18f013c58d8c43
+    - f02e96588a0e723e
+  zh:
+    - 34204b200a92a7b4
+    - 4b6ecdd06e4b84e2
+    - 4ce4c82d469f6732
+    - 7802149b6e43d327
+    - de2f8252a7ab3cb9
+    - f8c63d590f5fb286
 /agent-note-record-last-activity-in-the-session-index/risks:
-  en: 9aaf88097b46e9b6
-  zh: d16e5bbbe221b139
+  en:
+    - 1fae90643e8d2fe5
+    - 31060be5792e3fc0
+    - 4e688701d999f37e
+    - 86ad81041ac44e4e
+    - c7faad3d27a7af2c
+  zh:
+    - 074291de3bb64c2d
+    - 44557d1c5f00cba7
+    - 72e4222f7fdc3d25
+    - db3d8bff18e49b2f
+    - e40312730c7accc9
 /agent-note-record-last-activity-in-the-session-index/related:
-  en: 6baa1ed65ac7dd16
-  zh: 2cb7b878fb233220
+  en:
+    - 1b6adefb06f4ddb9
+    - 524d76e9aab4c3df
+    - 630a5d69a7093105
+    - 97762f59ca64cda3
+    - b265465717169faa
+  zh:
+    - 7be4eb6f5671835b
+    - 856754d3a51a1412
+    - a659ef963a1e7390
+    - c455a8e98cba8677
+    - d87c159256fc11df

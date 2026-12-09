@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.0-rc.2/account-sign-in-errors/guide.md
 /:
-  en: 26d3106bedaf5410
-  zh: 0414d05784bcfc3e
+  en:
+    - 26d3106bedaf5410
+  zh:
+    - 0414d05784bcfc3e
 /account-sign-in-error-codes:
-  en: 8d92729fd1c381f0
-  zh: a526d1a54a583d2b
+  en:
+    - c48df21c02f9bcbf
+    - c7e9eae9580f45c3
+  zh:
+    - bc0d390e9d7cce0f
+    - cb08b251c070e272
 /account-sign-in-error-codes/change:
-  en: f1bace911bbf5247
-  zh: bee091aef4b4a0e5
+  en:
+    - 04272e2b4e5cdf12
+    - 2da283da8bfd9eaf
+  zh:
+    - 4468ce59b58ab46c
+    - 5e7e3f447be37adc
 /account-sign-in-error-codes/migration:
-  en: be6e29a39279aa38
-  zh: 29c34f23f3b172fa
+  en:
+    - 4cf89d3f2088ca8f
+    - 5c393ee761b64c23
+    - a7b3aa35ccacc6d9
+    - ae99ebad04717612
+  zh:
+    - 6c046f067467e781
+    - 812c4022bb21f054
+    - bbe052de84624715
+    - f65161d010f47b1a

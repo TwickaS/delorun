@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/built-in-japanese/guide.md
 /:
-  en: cfd1ffd2cd268220
-  zh: 2ed03b1063f3319d
+  en:
+    - cfd1ffd2cd268220
+  zh:
+    - 2ed03b1063f3319d
 /built-in-languages-replace-duplicate-language-packs:
-  en: 5855b69ac12a5f50
-  zh: a81de3239837f1c4
+  en:
+    - 4276fc1b5985137d
+    - 62626bc1be045933
+  zh:
+    - 71ddb62a038f049d
+    - 98ad6446e35ac932
 /built-in-languages-replace-duplicate-language-packs/change:
-  en: 665e68d784661f15
-  zh: 2fff6fcfceea7994
+  en:
+    - 2da283da8bfd9eaf
+    - 5735d9c5c2579fe5
+  zh:
+    - 4468ce59b58ab46c
+    - a9d5a10b0fd1eb59
 /built-in-languages-replace-duplicate-language-packs/migration:
-  en: 6f77e0b507e09ca7
-  zh: 59e0c71780f06e9e
+  en:
+    - 4dbcab3bc1fce2b7
+    - 7cf1d7be1cea6ddf
+    - a62c0f69d2f3924d
+    - a7b3aa35ccacc6d9
+  zh:
+    - 6c046f067467e781
+    - a478d3f3d0582d62
+    - ab2ea7b4642c6a6e
+    - e3b4246ddffaf1e4

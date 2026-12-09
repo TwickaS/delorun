@@ -1,25 +1,80 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/todo/README.md
 /:
-  en: f9468c9e9689351a
-  zh: b56e2a1624ef7d3d
+  en:
+    - f9468c9e9689351a
+  zh:
+    - b56e2a1624ef7d3d
 /packages-todo:
-  en: 9402aaa4ac047a22
-  zh: 96ff5f09e974cade
+  en:
+    - 58bed19fa26dc9a9
+    - 862a937f15d716ea
+  zh:
+    - 0423cceedae77097
+    - 58bed19fa26dc9a9
 /packages-todo/summary:
-  en: 8e99ed58cb881726
-  zh: a0342c8c1abdb676
+  en:
+    - 30ac03ff33731529
+    - 918670036b7445b8
+  zh:
+    - a166cd4942b3a912
+    - a795fa605d3fa117
 /packages-todo/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-todo/packages:
-  en: 812e0f54dc1972a2
-  zh: 0acffa7fcffc487f
+  en:
+    - 2bfcd174f340bce7
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 04dfd05328175280
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
 /packages-todo/related-documentation:
-  en: c9e3603df924f7ca
-  zh: 3f46dd9c40365da1
+  en:
+    - 0160db9d4839fbe9
+    - 67ce200d49f5caaa
+    - 720b3b09c1e547bc
+    - 73be087e93080f9e
+    - 886518a69b681d2e
+    - 8e5560369869e162
+    - cb5fd4137cf11d0e
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 4b8911ad35e22ad4
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - c52cb0d94e88792a
+    - f357f07eba7ee170
+    - fe5dced391c16c7f
 /packages-todo/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,43 +1,233 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-multiview/README.md
 /:
-  en: 0197ed938602c22e
-  zh: 3af517b3fc5b626e
+  en:
+    - 0197ed938602c22e
+  zh:
+    - 3af517b3fc5b626e
 /delorun-plugin-multiview:
-  en: d501bd90e9579fa0
-  zh: d3cbb6da68829df0
+  en:
+    - 66b1b2423b5dc583
+    - 78f81fecdb8dd18e
+  zh:
+    - 66b1b2423b5dc583
+    - dd65f8af216ce711
 /delorun-plugin-multiview/summary:
-  en: 116ac6a39eedea0e
-  zh: bd6fa24ab7b4b04e
+  en:
+    - 30ac03ff33731529
+    - 4348aa32eb9053f3
+  zh:
+    - a166cd4942b3a912
+    - fce02fff001e95b3
 /delorun-plugin-multiview/contents:
-  en: 817a73557b0ceb64
-  zh: e64504e921903532
+  en:
+    - 08c0d7c6f81844b1
+    - 40bf14f3db254049
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 8dd63d3715eb9c1c
+    - ac25d532adeb90ca
+    - c952f08ff01f0918
+    - cbfaad3b4f44cbd7
+    - e212628cb6bd01f9
+    - fc88331682617542
+  zh:
+    - 18da3f9033f7c4a1
+    - 22ac7252de2d076e
+    - 585cfd4279938e23
+    - 75c4ab644a66cae4
+    - 7a682905d1f3a299
+    - 8dd63d3715eb9c1c
+    - a759a0ccd5d375ee
+    - c952f08ff01f0918
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - fc88331682617542
 /delorun-plugin-multiview/using-it:
-  en: c7a0d3fe1e9d2897
-  zh: 95446ca6ca487447
+  en:
+    - 02a725fad438fba1
+    - 71d53325333ef434
+    - 892d38c7be1ddcbb
+    - 9c88af6038e4d3b5
+    - bc3000883ba073e6
+    - c847b7301e994f14
+    - f614a3aeeb099a12
+  zh:
+    - 0de33fa119e686be
+    - 286674adeba077e9
+    - 482ca1fe8948acbf
+    - 6c543ed0f523f996
+    - 92f649e707a0ebb1
+    - b86e34a4155e44fa
+    - c621a5ab022909c9
+    - f4e0196074b024c2
 /delorun-plugin-multiview/panes:
-  en: 1db9893e50e381a8
-  zh: 2828930b38a70959
+  en:
+    - 0abaced43949d6c1
+    - 17aeb5baad9da3f6
+    - 3bd18d4105645fda
+    - 50586f9bad3a1332
+    - 6d40da6bf573641f
+    - 9693923ccd682918
+    - acb69da7ce8f52a4
+  zh:
+    - 180f94478a576214
+    - 2c5bdd810c10037d
+    - 37e834c659eb5680
+    - 937157bdc9ab4310
+    - b19cd1c871123d4c
+    - b62e7f868cb79d3b
+    - dca3b1b8e5896208
+    - fbfa326a4c387d7e
 /delorun-plugin-multiview/layouts:
-  en: 1276e081f6d0ff32
-  zh: 69678278d09e7105
+  en:
+    - 02a4c54b9ed2f382
+    - 0984366cb920b448
+    - 18cb52ba1d82d7d5
+    - 382a42a8b7b0f7cb
+    - 66a6e1dc468ee3a8
+    - 6b70ada818e2fca8
+    - 6c0cb32fb2930d3b
+    - 89eaa6d7bd4ac437
+    - 8baba4ca9341e8ca
+    - 8c17575caa7e1d7d
+    - a6ea7891bb014671
+    - b93b55b1fc62dc30
+    - cf5023ddf78da96d
+    - f719ca54c55c6395
+    - fe6157a50f0a6ed9
+  zh:
+    - 032f61b850ad6ed8
+    - 1778676231dd545d
+    - 30c890c78f33cc4a
+    - 3f790a918b62a475
+    - 4addfdbe5378a6d7
+    - 4d2b74cb7d34b439
+    - 52f0385f2c67947f
+    - 66c4553f73acf8a6
+    - 79d71ddc508de4c8
+    - 7d0c8b2f5b2e8074
+    - 8c4d962f37d7d572
+    - b14563e72661e017
+    - c46705d1375331a1
+    - d427cb2fa4428f33
+    - d5dfe26e0a373d2d
+    - e4b15dee47436718
 /delorun-plugin-multiview/settings:
-  en: 507508ccfdde1e8d
-  zh: aa0a924e83ec028b
+  en:
+    - 0e7f4a18598d51fe
+    - 5b827aed4d9896eb
+  zh:
+    - 03277b64deef25a3
+    - c454346ba8547b6c
+    - e156968c81c5782a
 /delorun-plugin-multiview/keyboard:
-  en: a8e226859e21c3b6
-  zh: 6719be0464c31f86
+  en:
+    - 172abb4ee0ef2a4a
+    - e6bdab2833a93831
+  zh:
+    - ab9784303f82c129
+    - ac979cfb25910736
+    - e2ab682d3805834e
 /delorun-plugin-multiview/configuration:
-  en: 76dba22164f9254f
-  zh: c80b115698e9aaa5
+  en:
+    - 0b80bab711a847eb
+    - 0d0187e738b2d610
+    - 1590251a1415648e
+    - 1667640fa01cb02c
+    - 2a4599433d95ec1f
+    - 3333399cb18a8dc3
+    - 3751e48175ade630
+    - 37f210b46aa90130
+    - 3bbee91b1f955a03
+    - 4a9d325c60bcff59
+    - 770caf19c0450aa5
+    - 79232a37d29a55e0
+    - ac2e6489298b4c12
+    - b09c0a16f8cd7794
+    - b3cd77234c0b7c7e
+    - b4b4d1509cf4b735
+    - bb981a685b23fe61
+    - c6957e100342e547
+    - cae7d0e176b3ac4c
+    - d3a92715798caf58
+    - dd96e929caeca60e
+  zh:
+    - 00c89d91cb42be93
+    - 058dc9ccec3bdcca
+    - 0750cafedd1de8fb
+    - 083edf67662d24c0
+    - 1b6478ead4dba791
+    - 2d7d5609a9ed3cc3
+    - 37dcca25e7c211fb
+    - 3dbf0c4a8a6667fa
+    - 417adc9a8dac3b56
+    - 44514240cbcb8207
+    - 4715debc91f8a58f
+    - 64c66fd4025ec8fb
+    - 6b84c33641c4568f
+    - 75fc2cd5948238c7
+    - 9972cef01bc68b8a
+    - a99f34354fdf1102
+    - b9e6ccf8801ba4c0
+    - bb5a9048c900a9f1
+    - c3f6a7ba01f0fbc0
+    - d925f6fbc9ea4cd4
+    - e69c74adaa733485
+    - efe49d7a08c0a640
 /delorun-plugin-multiview/contract:
-  en: 9da735e37e350431
-  zh: 1405ca85cce40d14
+  en:
+    - 139d60c12b2d9764
+    - 235f7281cce86cb1
+    - 552f77af135e9090
+    - 818638b87ce82441
+    - 95756c32ae67fd76
+    - a6a679b6345a7aff
+    - ba50bfe57d7a033d
+    - e3c682a99dae7512
+    - edb613dba241e06c
+    - f4f06c80bfabf393
+  zh:
+    - 1b9ce0378ee9fe2f
+    - 2ea1569aadda4704
+    - 794bbb9db0a5c54c
+    - 8795677197d8e079
+    - 9c77cf9d6ee8eae3
+    - ac40c678aaf191d6
+    - b5e1564a6c4237c2
+    - c30007355012a373
+    - cc578c036258295a
+    - d226cd6ab637a863
+    - fdabe0acf445e5b2
 /delorun-plugin-multiview/limits:
-  en: 341a21b2d32c8049
-  zh: 18d1d0f012642995
+  en:
+    - 13216a3b5f36f782
+    - 28569800590eff17
+    - 68c8d3995fdaf422
+    - 7a75eba6cb5ac65b
+    - c7cf8424a90075a6
+  zh:
+    - 6a3a10dd1b95bc0b
+    - 6a8fda29cad47873
+    - 6db68ea721fb4d7b
+    - 7e638b00eadba900
+    - a3f1570da02a2960
+    - fb4f7870679c54c8
 /delorun-plugin-multiview/tests:
-  en: c4bfd39199a8a28d
-  zh: 50488bd1970ff87a
+  en:
+    - 26609f1a6747d268
+    - 83be92e8e6b0ac77
+    - 8b1a2bca483ccee0
+    - a4855c7ba342c271
+    - c4dae1d08d87ac33
+    - e80011b713e9c93e
+  zh:
+    - 228c6fcfcf571b39
+    - 49a3ab25ebf86460
+    - 7b9fc215b23c8d37
+    - 8fd97c6236836e15
+    - c1f9e7e2cbfeff8e
+    - df3ce50108860e18

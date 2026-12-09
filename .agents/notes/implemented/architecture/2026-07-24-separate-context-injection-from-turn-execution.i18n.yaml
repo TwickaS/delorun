@@ -1,28 +1,113 @@
 # Bilingual-pair consistency record for 2026-07-24-separate-context-injection-from-turn-execution.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-24-separate-context-injection-from-turn-execution.md
 /agent-note-separate-context-injection-from-turn-execution:
-  en: f0090d5d271cbd9d
-  zh: 7ff28e03f1273093
+  en:
+    - 17f3a2d1a3ce25dc
+    - c5e98e3240f16d7c
+    - d44d3730de556e6d
+  zh:
+    - 0f4ae8fda1f7b99c
+    - 9faa6714bd56d8b6
+    - c5e98e3240f16d7c
 /agent-note-separate-context-injection-from-turn-execution/problem:
-  en: 2eefc25e17f62a90
-  zh: 81bc7ff2649b2704
+  en:
+    - 175127be80abb58d
+    - 2a4c6d9a7f8f6e45
+    - 70a969dce3283824
+    - c5acc78814f2d74f
+    - fb24bf0e14c7c3ae
+  zh:
+    - 18c61bf840a6518a
+    - 22c61d6cde7ee39f
+    - 688d82e3e8e39d16
+    - 8c273a144b987e1b
+    - c95f69d2325cadfa
 /agent-note-separate-context-injection-from-turn-execution/decision:
-  en: 83dba9117127cbb4
-  zh: 2b6b428a1c97d3b1
+  en:
+    - 5aaa9cb2f21212a4
+    - 676e88a72060b54d
+    - 9363352cc4791fc8
+    - a15c7c13f167e5ac
+    - b9ed8517c88a0ff5
+  zh:
+    - 63bcc2ef60c2f344
+    - 86a01d8319ea760c
+    - 873cc8134ba86d66
+    - ab78ae6927e6fa00
+    - e3a172ceabb5f87c
 /agent-note-separate-context-injection-from-turn-execution/injection-lifecycle:
-  en: 16005492be54cb4f
-  zh: db460e0ebf838d54
+  en:
+    - 1dbc06e4d94e87e9
+    - 271515f0968f7397
+    - 2e326cfea94bf274
+    - 4556439bf7afc5f1
+    - fcbc1f144e4977e7
+  zh:
+    - 0ab79d0a1d0fbbb5
+    - 639691e069a8fe20
+    - 6b568add1c6e5820
+    - d89e48d84a10c622
+    - e3a3db0e0142861e
 /agent-note-separate-context-injection-from-turn-execution/extension-and-caller-semantics:
-  en: 9c7a10ac4679f137
-  zh: 0f19c11778a02929
+  en:
+    - 2492f4ee43ba2995
+    - 3dd1af4c615b3cb1
+    - 41c5df7d10f3c3cd
+    - cd80b4396abc40c0
+    - da45ef6d3c6c7bf6
+  zh:
+    - 3d43dd6e50ca0146
+    - 6d5238c708211a28
+    - 7b4a8990f8858417
+    - 7d1285685fa3eddd
+    - af3b32b892ffe0cd
 /agent-note-separate-context-injection-from-turn-execution/alternatives-considered:
-  en: 0efad389c38dfe95
-  zh: 13dd73de20226540
+  en:
+    - 0e41f59208131e61
+    - 2c4ed0d0c6e949e7
+    - 38e1485eefa10177
+    - 5b6c5409bc2720e6
+    - 6119e2aff3b6be5a
+    - d6bcb0e2d4aae343
+  zh:
+    - 4948e9da171c71cb
+    - 676c11d94cec7fe2
+    - 76136ef5249c23eb
+    - 9a751cbbbae5d9ac
+    - e8671a94af2354bc
+    - ef9e564e638e3ba6
 /agent-note-separate-context-injection-from-turn-execution/verification:
-  en: 56fe8195ed669f6d
-  zh: 503ca0ce723c69b1
+  en:
+    - 2cdb82f9723b172e
+    - 3102013ea358821b
+    - 33f63e1eb34d22f4
+    - 4a18bf14c0d84488
+    - 67c2acca43a16cac
+    - 735467cd430d8164
+    - 80937328f4f7b240
+    - bff8a322a0dc91df
+  zh:
+    - 76afbc5f90db9462
+    - 97d5a18a10e5abfe
+    - a0ba473d1515a898
+    - ac896c2d58bd14a1
+    - af8a9fffd7ce5fd8
+    - b926bf693449632a
+    - bce6dc39a4f1ceb0
+    - f88454c968d631e0
 /agent-note-separate-context-injection-from-turn-execution/consequences:
-  en: 71079e4dede5e12f
-  zh: deb46b5a4f151678
+  en:
+    - 26e1c651a70886b3
+    - 87646733e7d13b18
+    - 89452c3c3f042e75
+    - af679978bfa126ae
+    - f134bccf838ff41f
+  zh:
+    - 29d832da38fffd8f
+    - 2ecd724409c9f9c7
+    - 875306c652013359
+    - 9bcad00a60c65303
+    - e1d33225573af3b3

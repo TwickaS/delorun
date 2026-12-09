@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-10-public-package-manifest.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-10-public-package-manifest.md
 /agent-note-public-package-manifest-fields:
-  en: 1ea0f036c6d0ba67
-  zh: 3e885b6827315f74
+  en:
+    - 82da6adbdc6b672f
+    - bea519d19c870107
+    - c5e98e3240f16d7c
+  zh:
+    - 67854d894aef92a7
+    - 6d096a60b9527759
+    - c5e98e3240f16d7c
 /agent-note-public-package-manifest-fields/problem:
-  en: e4bafc2b26cae6d2
-  zh: f8226b200b627c55
+  en:
+    - 5da3adc3b6e2aba0
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 2b0dc48bb85a9266
 /agent-note-public-package-manifest-fields/decision:
-  en: 8586a9687da8e327
-  zh: 2dcd1c1fdb856412
+  en:
+    - 3aee2f8916eb89e7
+    - 44cc2fa8a5207c47
+    - a15c7c13f167e5ac
+    - eae70d55eb23eeea
+    - ff1ce9d708e8935b
+  zh:
+    - 2069ee441a0ca6c2
+    - 2c341358c83a13b1
+    - 63bcc2ef60c2f344
+    - ce2274872aa200e4
+    - f91f96285a4e1ef3
 /agent-note-public-package-manifest-fields/alternatives-considered:
-  en: 656ef2c1e7853d01
-  zh: 21c525fda71c6def
+  en:
+    - 6119e2aff3b6be5a
+    - 8b7463518426b437
+    - 9aa551ecc6b2e79f
+    - e6db0880fb88cdd5
+    - fe4909c2b6ac760f
+  zh:
+    - 296db0b2fb81e257
+    - 302bb01098707561
+    - 3d2f77d5a58d9885
+    - 4237c596c10e1ee9
+    - 81285e9f4bfeb5a1
 /agent-note-public-package-manifest-fields/consequences:
-  en: 7221805e563eceb2
-  zh: d171144ecef841e9
+  en:
+    - 0f21d9014bbae7ef
+    - 89452c3c3f042e75
+    - f7c35bacf9e69e8f
+  zh:
+    - 9bcad00a60c65303
+    - aab8f13866e57e23
+    - db5500aff23beec8

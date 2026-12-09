@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/python-optional-resources/guide.md
 /:
-  en: d6baeff3354ba733
-  zh: 54e736a9718228f8
+  en:
+    - d6baeff3354ba733
+  zh:
+    - 54e736a9718228f8
 /download-optional-python-runtime-resources-explicitly:
-  en: b9a46f870d69cf79
-  zh: 1ed1da9167fad3b1
+  en:
+    - be9caad326485cd2
+    - d6d8f8b59f8880a5
+  zh:
+    - 2490c0471c666100
+    - ab531d5bef476552
 /download-optional-python-runtime-resources-explicitly/change:
-  en: 92d45d6f2a499e9b
-  zh: d4560da85fc5cfbf
+  en:
+    - 2da283da8bfd9eaf
+    - b66458290050d600
+  zh:
+    - 4468ce59b58ab46c
+    - 699614e04bec7b07
 /download-optional-python-runtime-resources-explicitly/migration:
-  en: 0f0b15be52301aed
-  zh: 646d7b47069714d4
+  en:
+    - 6b0aca5801e7bed6
+    - a7b3aa35ccacc6d9
+    - b0c631aebb3d208b
+    - cd004b9eab7b67fb
+  zh:
+    - 0880a8e8cecdb980
+    - 3d3c38531affa58f
+    - 474117bca1fa9b2e
+    - 6c046f067467e781

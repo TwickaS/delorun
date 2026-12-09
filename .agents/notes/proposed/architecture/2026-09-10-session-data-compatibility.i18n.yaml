@@ -1,31 +1,78 @@
 # Bilingual-pair consistency record for 2026-09-10-session-data-compatibility.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-10-session-data-compatibility.md
 /agent-note-session-historical-data-compatibility:
-  en: bcc2d17eb800361c
-  zh: 8f74cc9e1c9f3729
+  en:
+    - 0d7cbc657d910dce
+    - 8d237c12ab3751bd
+    - f3fc11d72f858476
+  zh:
+    - 3cd6aaec964b7bb4
+    - 7ce38fd6ade2183e
+    - f3fc11d72f858476
 /agent-note-session-historical-data-compatibility/problem:
-  en: d125f39227dc17ee
-  zh: ab83089486d70796
+  en:
+    - 70a969dce3283824
+    - 8b26004f2c901a7d
+  zh:
+    - 70a969dce3283824
+    - dfe0e9b4a90c1a1e
 /agent-note-session-historical-data-compatibility/proposal:
-  en: 986dd8097aac4d3d
-  zh: 986dd8097aac4d3d
+  en:
+    - 986dd8097aac4d3d
+  zh:
+    - 986dd8097aac4d3d
 /agent-note-session-historical-data-compatibility/proposal/start-with-0-1-5-rc-1-v3:
-  en: c0f09bb8e2c3aac5
-  zh: 4b7c8d3b1d1a0f76
+  en:
+    - 23c3deb9145f1c71
+    - 6ab8031d34322a57
+    - 7d9842922172af34
+  zh:
+    - 2a802426f3885c70
+    - 3957fd7a44943079
+    - e14c80e41e34ffac
 /agent-note-session-historical-data-compatibility/proposal/effect-on-ordinary-users:
-  en: 7e8616cc65f825e3
-  zh: db9e5a3e1090985e
+  en:
+    - 0cd787d64cfcffa3
+    - 3fbd924ae79060aa
+    - 71b041fe1dfc3277
+  zh:
+    - 2bf9f470a2f5032d
+    - 680f5a9a0e0650dc
+    - c2cac735a0cf3717
 /agent-note-session-historical-data-compatibility/proposal/invariants-after-provider-replacement:
-  en: c3a8bb8665ca6d95
-  zh: 96a4b52c31fcc19d
+  en:
+    - 3cb543083539856f
+    - 8dda74b11ee0cb5f
+  zh:
+    - 1e586fb3cb51711c
+    - f61af2563a92c1e4
 /agent-note-session-historical-data-compatibility/alternatives-considered:
-  en: 8d34713ac1ca54ea
-  zh: 25b01743baa11434
+  en:
+    - 32f5182a68bcd8cd
+    - 4ed90eb45a220d57
+    - 6119e2aff3b6be5a
+  zh:
+    - 6119e2aff3b6be5a
+    - 72ffaa6a5949e437
+    - 7c3fbddf19ba435f
 /agent-note-session-historical-data-compatibility/acceptance-criteria:
-  en: abd8b41ca33f4398
-  zh: 54865a11723b670f
+  en:
+    - 26911898ffeba8be
+    - 42b2f43a1b018e43
+    - 7ae209b41b40495d
+    - 7bc3130de68b0e59
+  zh:
+    - 1593ef055fa5ecf3
+    - 26911898ffeba8be
+    - 6a3eb432be370dad
+    - d511868f48809bfd
 /agent-note-session-historical-data-compatibility/risks:
-  en: 2cb87e77f846c8fe
-  zh: e4e2f7eae02e0a7e
+  en:
+    - 1fae90643e8d2fe5
+    - daca71967bbba709
+  zh:
+    - 1fae90643e8d2fe5
+    - 47dcf7295a5612d1

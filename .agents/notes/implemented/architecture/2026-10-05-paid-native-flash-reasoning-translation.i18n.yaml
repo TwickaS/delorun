@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-10-05-paid-native-flash-reasoning-translation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-05-paid-native-flash-reasoning-translation.md
 /agent-note-paid-native-flash-translation-uses-independent-queries:
-  en: 37a2416d68e5a73d
-  zh: ae439aa6ec6a2feb
+  en:
+    - 0a07bc07bc13cf13
+    - 6a7019e41b714030
+    - c5e98e3240f16d7c
+  zh:
+    - 5c622cc64a76fb3d
+    - c5e98e3240f16d7c
+    - eebc32920cc00828
 /agent-note-paid-native-flash-translation-uses-independent-queries/problem:
-  en: 1029e393c5794564
-  zh: 6044cd7da7fc0947
+  en:
+    - 70a969dce3283824
+    - 829979c071502fec
+  zh:
+    - 18c61bf840a6518a
+    - 40fc2461c9b85cda
 /agent-note-paid-native-flash-translation-uses-independent-queries/decision:
-  en: be443b5b9ed2d0a4
-  zh: 399c3c196a3a5858
+  en:
+    - 10bc50e5bc1cac15
+    - 5b6945d348607e2f
+    - a15c7c13f167e5ac
+  zh:
+    - 4455b9c12427e895
+    - 63bcc2ef60c2f344
+    - e290cf868080fc48
 /agent-note-paid-native-flash-translation-uses-independent-queries/alternatives-considered:
-  en: e5ec698f302c8ae8
-  zh: b3a7d4f037ca6bdb
+  en:
+    - 257003d1c93a381e
+    - 6119e2aff3b6be5a
+    - b4202cde27450d4a
+    - ca879896e4bc06d7
+  zh:
+    - 4237c596c10e1ee9
+    - 96b7c2b27437de38
+    - d5b64b0a2028c2eb
+    - f82ca28e7f677aac
 /agent-note-paid-native-flash-translation-uses-independent-queries/consequences:
-  en: 74d2e9a7f22b6555
-  zh: 249e56f0c7071fe3
+  en:
+    - 89452c3c3f042e75
+    - dbd9f90994bbc053
+  zh:
+    - 9bcad00a60c65303
+    - cdcfc9ce72d5d917

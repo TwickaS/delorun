@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for public-deployments.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/public-deployments.md
 /publish-the-web-ui-behind-a-reverse-proxy:
-  en: 867565aa675f3fb3
-  zh: c60606b5e5bdb778
+  en:
+    - 0541fadd7d0900cf
+    - 5945db388dae6645
+    - a2e1ceaee2d8a9db
+  zh:
+    - 32d53ffcf5e664a8
+    - b24cc115c5998571
+    - f92772ab865b4ca9
 /publish-the-web-ui-behind-a-reverse-proxy/what-public-url-advertises:
-  en: 924b28b211478f01
-  zh: b098d5a53a29c883
+  en:
+    - 7b716f834b675df1
+    - ccb1d1b3fed4bdff
+  zh:
+    - 89a76a79585b9c49
+    - 98516e06dbede151
 /publish-the-web-ui-behind-a-reverse-proxy/what-the-proxy-must-do:
-  en: 2f93051763125365
-  zh: 1dd699cb84ecf034
+  en:
+    - 10e7e1c66d45f8cc
+    - 4f364f72a3d34d25
+    - 8fa4988897685553
+    - 9c982572bb881aea
+    - a30163bc54507b78
+    - c45bed49f3215634
+  zh:
+    - 13c63969fe0c19d5
+    - 4522226bad7adf38
+    - 67d92973bb51ad91
+    - 808c3cbe0c4ae89d
+    - 977de8c20640880b
+    - e799fa2006459965
 /publish-the-web-ui-behind-a-reverse-proxy/trust-the-authority-browsers-use:
-  en: 08e5a6cc45918876
-  zh: d59178e10e915748
+  en:
+    - 0ceb53acf5217209
+    - a1ad7f1e329d1b6d
+    - e63ad8854776c145
+  zh:
+    - 6c34c1838cd3a312
+    - bea6a846a73667cf
+    - dee5bf0ace66b70f
 /publish-the-web-ui-behind-a-reverse-proxy/secure-the-external-leg:
-  en: 2afac1f10e2d2e88
-  zh: f9b4b03a5aad27e1
+  en:
+    - 1ee4ea30301c486f
+    - 2446fe50330d5325
+    - a8db944c5eae9254
+    - b1b1deb8e464f05a
+    - fbdf0dee225eb903
+  zh:
+    - 0c8c249afcab9e09
+    - 1fe0cbe9e93f9072
+    - 4c0253ff21ea12b1
+    - 554fd21a779c4304
+    - 5c5f915ab1d02744

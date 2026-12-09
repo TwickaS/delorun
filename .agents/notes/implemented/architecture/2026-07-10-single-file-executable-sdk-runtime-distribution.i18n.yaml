@@ -1,43 +1,144 @@
 # Bilingual-pair consistency record for 2026-07-10-single-file-executable-sdk-runtime-distribution.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-10-single-file-executable-sdk-runtime-distribution.md
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe:
-  en: 00b5d91d3e44a9f8
-  zh: eabd3c4b338249b3
+  en:
+    - 2952135a680709c2
+    - 64f282eeab6a7237
+    - c5e98e3240f16d7c
+  zh:
+    - a92d929561275811
+    - c5e98e3240f16d7c
+    - e7eccf2f7e3efe91
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/problem:
-  en: 112178b76e5209f6
-  zh: 68726254ae530566
+  en:
+    - 6d6ce450ab854631
+    - 70a969dce3283824
+    - 89c9d1b0b3499a47
+    - b6b03f33688b9dab
+    - fe5d71f0a443e049
+  zh:
+    - 18c61bf840a6518a
+    - b49bf08cd175a79e
+    - b4b3008a1047a2e8
+    - c078225cf639cded
+    - fb38e750066e9ff4
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/decision/packaging-route-yao-pkg-pkg-s-sea-mode:
-  en: f1c2b60e9474111d
-  zh: 5de398b5e8554429
+  en:
+    - 32cf7ffdfe96af73
+    - 53cec9123bebbd3a
+    - 6705394640eb7a8a
+    - 8add570af0c03ec9
+    - e104f6c6f43b308f
+    - f714a34257c3d02a
+    - faadffb64664c879
+  zh:
+    - 26029546b0b11932
+    - 359174ab9b836deb
+    - 362ef34d3884595a
+    - 4d3272be9e5a442f
+    - 58d54560039dda1d
+    - d9ad31423ccfe724
+    - f34dfd24db1db74c
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/decision/the-serving-interface-is-a-plugin-inside-the-dsh-application:
-  en: 5fdde26e9e8c6108
-  zh: 629559d733c1f0c5
+  en:
+    - 05ff84baf82f7887
+    - 15db9b3a5f842a67
+    - a753ffb193139ecc
+    - ca3e911edbe00fe2
+    - f6a245b3c2b6b87f
+  zh:
+    - 0b2cc1c095bb495d
+    - 45c77177379540c4
+    - 562ca87a1b13da2b
+    - 757988159910104c
+    - 913a78b43a5e6e84
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/decision/plugin-resolution-the-vfs-holds-a-real-package-tree-the-closure-manifest-is-the-deploy-root:
-  en: 985e0eb63f3d1fd6
-  zh: 337cc44fadc6227e
+  en:
+    - 353b248744d03d07
+    - 9a987a1121a091e3
+    - a0ca54a6c946a8ad
+    - e276a579aba68d83
+    - f1f439c151b0189e
+  zh:
+    - 11b2f123f8b4db3c
+    - 11d4d6ae780b61a8
+    - 780f44e5054a9d6d
+    - 7f0d441df51a89ae
+    - 9e5e0736b9a4ed2e
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/decision/build-pipeline-and-artifacts:
-  en: c8a257bc11df309a
-  zh: ee695b575fc2db00
+  en:
+    - 3540c57705761101
+    - 3564e513bb6ec7d6
+    - 36dd745b9a829a31
+  zh:
+    - 0616c242b3f50d91
+    - 0dd56b0ff18c0e24
+    - a524bb745a292d7a
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/decision/python-sdk-distribution-two-carriers-exe-for-production-node-for-development:
-  en: b2a740a1ab7a5002
-  zh: a48be6ca6fc65912
+  en:
+    - 2fb59ba15bcba395
+    - 7339a18fd8ecc933
+    - 99300b56b87bc8ab
+    - f225599cc2c6de5b
+  zh:
+    - 15953b48bcb0289a
+    - 654bf69475332ea7
+    - b423cd3b50f44a87
+    - ce714842b7110ad4
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/decision/naming-lineage:
-  en: 31a5aecb8bf828bb
-  zh: 2dffb6fd2e0f8194
+  en:
+    - 423116f31067b0ab
+    - 91bcb878732c9f80
+  zh:
+    - 07f633c0736bdc48
+    - 4fc749eeb150d7e8
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/packaged-workflow-and-code-execution:
-  en: 0426f598f3f44e64
-  zh: fc66728e17f3bcfb
+  en:
+    - 7ca9b8efbc485bad
+    - 9b99876bdfb34933
+  zh:
+    - c500ceea370e2bb0
+    - c7fd01c988a893c9
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/testing:
-  en: 8e7f46bbb595afa9
-  zh: 4641894ed285d717
+  en:
+    - 58c0e45301d54500
+    - c354227264005e82
+    - f2ad395a6b2a9680
+    - ff20fbbac936d87f
+  zh:
+    - 7b9fc215b23c8d37
+    - 8a085893009d62b1
+    - 8b919d1444409456
+    - fb1dd0f6e8102fa6
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/alternatives-considered:
-  en: 50d965ca81a401ba
-  zh: 0c6296245b97b9ac
+  en:
+    - 176d0af0a7aa5057
+    - 6119e2aff3b6be5a
+    - a1c6133ba80e72a4
+    - e02b6cb07c6e1bf1
+    - f48ff35547e6b354
+    - fe749531c14a72a4
+  zh:
+    - 264e0dc1fe716e94
+    - 421ca51c6c281d52
+    - 42a8f2634cb4674a
+    - 6f309b9a60a58ecc
+    - 76136ef5249c23eb
+    - ed09c8d73912b20d
 /agent-note-single-file-executable-sdk-runtime-distribution-single-exe/consequences:
-  en: 601a72b3a7a91fe4
-  zh: 5baaa866e789923e
+  en:
+    - 89452c3c3f042e75
+    - b8fabf832d3df35f
+    - c820d9ce0bdde036
+  zh:
+    - 9bcad00a60c65303
+    - e084bd9ad36e100a
+    - efd2578fc1a8655d

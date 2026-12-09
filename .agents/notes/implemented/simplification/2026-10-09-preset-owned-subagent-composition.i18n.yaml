@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-10-09-preset-owned-subagent-composition.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-10-09-preset-owned-subagent-composition.md
 /agent-note-preset-owned-subagent-composition:
-  en: 08d7745426af0373
-  zh: 26f9afb3cc941a9a
+  en:
+    - a041b98373802b67
+    - c5e98e3240f16d7c
+    - c8b85f69ac65419c
+  zh:
+    - 3416611167fddfa4
+    - 382615905144aba9
+    - c5e98e3240f16d7c
 /agent-note-preset-owned-subagent-composition/problem:
-  en: 97cd4f941fe8eaa5
-  zh: b3dabbd7020a8991
+  en:
+    - 70a969dce3283824
+    - ef8f80192b58f938
+  zh:
+    - 18c61bf840a6518a
+    - ee4e94c485d00bb4
 /agent-note-preset-owned-subagent-composition/decision:
-  en: 7dfefd4689562847
-  zh: 0bbfd0a8ce41c9ac
+  en:
+    - 3bb74c88ab85d8e5
+    - 3e24e0af05b0e642
+    - 6238230ca5d4ae2e
+    - 9db1179f88a9a036
+    - a15c7c13f167e5ac
+  zh:
+    - 352ce54e8da7414f
+    - 5c3d33ce2df2d397
+    - 63bcc2ef60c2f344
+    - 7e186aea0e6202b5
+    - 899b2b9a40d83ea0
 /agent-note-preset-owned-subagent-composition/alternatives-considered:
-  en: c87c4638a36cc45d
-  zh: ee2c8e044108f0eb
+  en:
+    - 1bc16f1271ba826e
+    - 495b91b046cf50f0
+    - 6119e2aff3b6be5a
+    - 9fab38a90522b676
+  zh:
+    - 62a37d1e7c6c3286
+    - 76136ef5249c23eb
+    - 82229b70b22fadc1
+    - 9c7ac8386d1ff015
 /agent-note-preset-owned-subagent-composition/consequences:
-  en: a7404d17d0a62ad9
-  zh: 783a490d3aafc5ca
+  en:
+    - 53dcc8ce9cf5a937
+    - 89452c3c3f042e75
+  zh:
+    - 287da677da2addb1
+    - 9bcad00a60c65303

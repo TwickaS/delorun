@@ -1,25 +1,90 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/compaction/README.md
 /:
-  en: 4fe8f6f7b09339c1
-  zh: d138739147e506ef
+  en:
+    - 4fe8f6f7b09339c1
+  zh:
+    - d138739147e506ef
 /compaction-compaction-capability-family:
-  en: 6a34829e201f8502
-  zh: 658ebd87d47af24a
+  en:
+    - 152fce42e6b3d03f
+    - 4978b593eabe52a9
+  zh:
+    - 91a7e5c30f9f8471
+    - ea5763428fb2ba33
 /compaction-compaction-capability-family/summary:
-  en: a0ff7525b70a868b
-  zh: 8f5394af82de6686
+  en:
+    - 18b60be23c85b61b
+    - 30ac03ff33731529
+  zh:
+    - 03cfdb13090966b2
+    - a166cd4942b3a912
 /compaction-compaction-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /compaction-compaction-capability-family/packages:
-  en: ff30478097349347
-  zh: ec5c73197eaf1718
+  en:
+    - 2a46a10ac15c9564
+    - 3b46be28405088ff
+    - 3f411d0f9133e536
+    - 6afdbf5ade174ffb
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - 92ac1bcb299bc540
+    - c841ded59bf3ade4
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 0a6d89782e7176d6
+    - 176d289cf823bd87
+    - 361e69967bc19425
+    - 39491469488a0981
+    - 6ee10401906381f8
+    - 73be087e93080f9e
+    - 8ef75119e0bf11e1
+    - 9f855c60fd4d9bc1
+    - c9721723df6e7282
+    - d0787f610ebdd00c
 /compaction-compaction-capability-family/related-documentation:
-  en: 0020d0c72ba568db
-  zh: 11c676c264d4ea5e
+  en:
+    - 2bd85c95b043a020
+    - 67ce200d49f5caaa
+    - 6b4a04cf7de07ed7
+    - 8e5560369869e162
+    - 959da8a2fc003f07
+    - aeff1cb2eea16264
+    - c7345faa48323359
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 467840319a41629d
+    - 49c95ff74408143a
+    - 67ce200d49f5caaa
+    - 6f8d294fca77f5ba
+    - 8287f91aa4d0ac09
+    - ffea1e061c6894f4
 /compaction-compaction-capability-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

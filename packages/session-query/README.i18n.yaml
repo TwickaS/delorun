@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/session-query/README.md
 /:
-  en: 03834649fae34d8d
-  zh: c5faab18f14666f4
+  en:
+    - 03834649fae34d8d
+  zh:
+    - c5faab18f14666f4
 /session-query-session-retrieval-capability-family:
-  en: 65758f8a3a8d5406
-  zh: e6f4d737bf11851a
+  en:
+    - 7c55abfbbc45d059
+    - 87bd85fcb40d2457
+  zh:
+    - 56a9bab4c484626e
+    - 6bda34eb065db3a2
 /session-query-session-retrieval-capability-family/summary:
-  en: b2a84a2330f8770e
-  zh: fdf89c6e704bced0
+  en:
+    - 30ac03ff33731529
+    - 9c828f9b19fde0d6
+  zh:
+    - 1591bf26e520aea6
+    - a166cd4942b3a912
 /session-query-session-retrieval-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /session-query-session-retrieval-capability-family/packages:
-  en: 03f48fd85e12934a
-  zh: 4fb3f345f5d91572
+  en:
+    - 321c196ec997fe69
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - bc7bf50592ffd2f0
+    - d0787f610ebdd00c
+    - e2a2bf5baf784832
+    - f4117e51fb5e0bbc
+    - fb9f9664aa02550e
+  zh:
+    - 5b085cf83ffca991
+    - 5e84dbda7b1356d5
+    - 73be087e93080f9e
+    - 9434d44d19590d7a
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - e06a6dc33e832fa3
+    - ec52d3982595cff4
 /session-query-session-retrieval-capability-family/related-documentation:
-  en: aa03439fc68a285d
-  zh: eb074a3318b92024
+  en:
+    - 32c428519a4c47d5
+    - 574311e72498d17a
+    - 67ce200d49f5caaa
+    - 79398c7439f4ff15
+    - 8e5560369869e162
+    - f04f01c35dbb5d88
+    - f89509a8ef6133d9
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 4f5c3ad7eb26daad
+    - 67ce200d49f5caaa
+    - 80b7aacfaa2c4bd3
+    - 93a5c12f9ead799c
+    - b15fdf759c5ea64f
+    - d612f097c02efba9
 /session-query-session-retrieval-capability-family/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

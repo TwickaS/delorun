@@ -1,19 +1,60 @@
 # Bilingual-pair consistency record for 2026-08-26-ban-ambiguous-origin-label.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-26-ban-ambiguous-origin-label.md
 /agent-note-ban-an-ambiguous-origin-label:
-  en: 98843ceb0ee72c06
-  zh: e4963bfe0e1b1314
+  en:
+    - a68c691471a8f4b6
+    - c5e98e3240f16d7c
+    - d66a467b10670ea7
+  zh:
+    - 0c58c3430de899f1
+    - c5e98e3240f16d7c
+    - d3a04c974986d4d2
 /agent-note-ban-an-ambiguous-origin-label/problem:
-  en: 2a7be6b2c47fcf47
-  zh: 4050a22cc935c81a
+  en:
+    - 615ba337982a1f81
+    - 70a969dce3283824
+    - 8929fec8cfe674a1
+  zh:
+    - 028760ca1182dab4
+    - 18c61bf840a6518a
+    - 22f30daa1d9eae25
 /agent-note-ban-an-ambiguous-origin-label/decision:
-  en: bb8507460f159ad1
-  zh: 357b5e6065cf389c
+  en:
+    - 3e0d1f1e5e1ed647
+    - 69928d5fd01ad27f
+    - a15c7c13f167e5ac
+    - a238e43442a77718
+    - ac18ef78e9a1866a
+    - e2289cd726298e10
+  zh:
+    - 37b593405709cee7
+    - 63bcc2ef60c2f344
+    - b0efc0c63b04a4be
+    - c221cc67e78f6a22
+    - f0210ee08804ece7
+    - f758ed89fefe8a87
 /agent-note-ban-an-ambiguous-origin-label/alternatives-considered:
-  en: 50421d71ea80fef9
-  zh: 512625bd4dac0734
+  en:
+    - 02f0d74383cca053
+    - 3b9887d5cc8460d3
+    - 6119e2aff3b6be5a
+    - 8425b052d4956ed9
+    - e5395db7b1269c93
+  zh:
+    - 13886fc69b9ac742
+    - 155f063223bb8647
+    - 5ea97fdb1fb4dc88
+    - 76136ef5249c23eb
+    - cbbb7eefe203d7fd
 /agent-note-ban-an-ambiguous-origin-label/consequences:
-  en: 51a4f9c099f993f1
-  zh: 655bcf2eda1835ff
+  en:
+    - 89452c3c3f042e75
+    - 8ccd7a1f787a7d9a
+    - 994cbc9c3c04f960
+  zh:
+    - 9bcad00a60c65303
+    - b1bae794b7a028f7
+    - c22b1778f4b8e516

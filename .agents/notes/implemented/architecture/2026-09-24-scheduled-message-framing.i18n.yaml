@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-09-24-scheduled-message-framing.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-24-scheduled-message-framing.md
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user:
-  en: f524c3b0ee74c586
-  zh: ec4e85f0fd853532
+  en:
+    - 4874f9033714966f
+    - c5e98e3240f16d7c
+    - d20f61add2d30de4
+  zh:
+    - 35bed078d76244ab
+    - b54a554ad7919a06
+    - c5e98e3240f16d7c
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user/problem:
-  en: 57f2fb0a35f6a420
-  zh: 7174afde673c62d6
+  en:
+    - 70a969dce3283824
+    - c29302ed639b3a76
+  zh:
+    - 70a969dce3283824
+    - cd75194c6f46bcaa
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user/decision:
-  en: 136514e302d80f4c
-  zh: b34e140f41547d06
+  en:
+    - a15c7c13f167e5ac
+    - af83e10f16e081b9
+    - be6f36c236333ffc
+  zh:
+    - 141c5b800cd084dc
+    - 24433c3daf565043
+    - a15c7c13f167e5ac
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user/alternatives-considered:
-  en: 49cc4e396052fc09
-  zh: adb8b01f29ce76fb
+  en:
+    - 15329c9973c93874
+    - 6119e2aff3b6be5a
+    - 66245a36eb1bd7db
+  zh:
+    - 6119e2aff3b6be5a
+    - b1784997f136f7e0
+    - e838ffc14dd56594
 /agent-note-delivered-reminders-are-framed-as-scheduled-messages-from-the-user/consequences:
-  en: 55c346fbd5feb417
-  zh: 29631345d447f643
+  en:
+    - 64edc5bbe89e9ae8
+    - 89452c3c3f042e75
+    - 9c2cc7037827508d
+    - b59658c8bdd34d95
+  zh:
+    - 090802a6cec237cf
+    - 0eb2b5e15be2b4db
+    - 89452c3c3f042e75
+    - e6b1c1ba731339bb

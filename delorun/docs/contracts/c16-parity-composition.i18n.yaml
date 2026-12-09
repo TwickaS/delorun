@@ -1,25 +1,111 @@
 # Bilingual-pair consistency record for c16-parity-composition.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c16-parity-composition.md
 /:
-  en: 8fb81326f8202056
-  zh: a5af1321cdd39608
+  en:
+    - 8fb81326f8202056
+  zh:
+    - a5af1321cdd39608
 /contract-c16-parity-composition:
-  en: b8e3d47a9984b6e2
-  zh: 694bc1a24e6da89b
+  en:
+    - 14ab503f64563c92
+    - 1e14f67cf6cd820f
+    - 6389deef4312a3ff
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - 807bd7e0d9f35a79
+    - e10908ebb922f6dc
 /contract-c16-parity-composition/summary:
-  en: aab9caf66590da37
-  zh: 7dbd4054659b5cd2
+  en:
+    - 039c0e7bc425cffd
+    - 30ac03ff33731529
+    - 69f68707c1b5e97b
+  zh:
+    - 4e30421793067c5d
+    - 69f68707c1b5e97b
+    - f240e14408fd11cc
 /contract-c16-parity-composition/status:
-  en: 18fdbc6a4c6d38af
-  zh: 8d46ba828da4f4ad
+  en:
+    - 795e2bd8c9108547
+    - 8b1501efecf5aaab
+    - 9aab67f355a8d423
+  zh:
+    - 6815e09ebc8f9110
+    - 795e2bd8c9108547
+    - c63d678c69bd6225
 /contract-c16-parity-composition/switch-registry:
-  en: dfa8a9997973e726
-  zh: 050431067de8209b
+  en:
+    - 23f47f7fd018a2ba
+    - 243fec2a359ae6bb
+    - 30d6b595667686a0
+  zh:
+    - 15a9ec768d2c5ab0
+    - 243fec2a359ae6bb
+    - 719c40bc108b4827
 /contract-c16-parity-composition/changed-defaults:
-  en: e78871ba82e0d191
-  zh: 905ecb7eed10f16a
+  en:
+    - 56d18334df5ad6d0
+    - 599f3d3bb77c0659
+    - 6ea6b6b183e357d4
+    - 9596f9dfa412e0d7
+    - a620015e6a766e99
+    - a6fb05b3a584057b
+    - b9e97e95106b29fa
+    - f5541e42bb424a4b
+  zh:
+    - 0764515cf1729feb
+    - 28eb5acc687e3ebf
+    - 2b57fee46ff7aff0
+    - 4ef7dae740df8d68
+    - a620015e6a766e99
+    - cc59fc14d2b223c0
+    - ded4fbc912dba9df
+    - f5adf912f4fee1c0
 /contract-c16-parity-composition/security:
-  en: fb0778f0836e282a
-  zh: 0f4587bba1496893
+  en:
+    - 03470dcbc6555b45
+    - 14eeba5cc82f3af6
+    - 1e080cc6d4692606
+    - 222751dc76d52465
+    - 2c60d1634eff335b
+    - 38b336cbf0f6eebe
+    - 52543dba9bf0d349
+    - 5c9a337aa57f01e0
+    - 824a51b2468616fd
+    - 85454ac8739c64f6
+    - 8874e2368e59f0db
+    - 93b5aa9be0cff079
+    - 98fe17bca293f3dc
+    - a7b03d0c72de2336
+    - ba76586969e4d1ae
+    - cc61d3d32f6ef82b
+    - d610d9518a9cdec6
+    - e05fedc7c431f0fb
+    - e9894fd45d173815
+    - f93d571901dc4ade
+    - f9f0bc4837c2feec
+  zh:
+    - 0163a44e1d8f35ec
+    - 1fffb38d13e398b0
+    - 38589f93b64d91e3
+    - 55b97a9bda777b63
+    - 7185c71940ea0849
+    - 735955ba581f41d5
+    - 793d55be4be9ba21
+    - 7ef5b37bf3548fa6
+    - 8354168f56b5e608
+    - a30a2a0b11a6bbee
+    - ac646d3fdbe2aa82
+    - b75de55cd186004e
+    - b78575f9aca40059
+    - c96916de7711492d
+    - cae91ff684e5371e
+    - d08f4c1c7d664ce1
+    - d214e3cfd6957108
+    - d3a051fde1b0e89c
+    - e5a20140b3fd548d
+    - e612a6c5b83e9afc
+    - ead3ea7aa32779b4

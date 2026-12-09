@@ -1,22 +1,73 @@
 # Bilingual-pair consistency record for 2026-07-17-one-send-one-turn.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-07-17-one-send-one-turn.md
 /agent-note-remove-implicit-batching-from-ordinary-sends:
-  en: 5376ddae6e8cf5b9
-  zh: 1dae892f25da755e
+  en:
+    - 0c947b12b1385f4e
+    - 5857e3d35583707e
+    - c5e98e3240f16d7c
+  zh:
+    - 09971ffc68943f79
+    - 7261100a9b803be4
+    - c5e98e3240f16d7c
 /agent-note-remove-implicit-batching-from-ordinary-sends/problem:
-  en: ed05e7ef01abfafc
-  zh: 40293ad57c00f902
+  en:
+    - 381f469bc4f31aad
+    - 4cde69a8185b2d1d
+    - 70a969dce3283824
+    - 7c0b76e878008c63
+  zh:
+    - 18c61bf840a6518a
+    - 21763be0d5c1ecdf
+    - 7d04122c90dfdb7e
+    - 91eb6dd31cdddb8d
 /agent-note-remove-implicit-batching-from-ordinary-sends/decision:
-  en: b173fc358ed6ac4b
-  zh: 549ae0cf806b90d4
+  en:
+    - 0e91a148138cf4e2
+    - 1a8c32cc06122c74
+    - 1e178ace58295b3c
+    - 1f6db01102a5f31b
+    - a15c7c13f167e5ac
+    - a4f4637165647240
+    - a9423b88a543cc08
+  zh:
+    - 0ff1e271c791a0b4
+    - 3fc6fa232674c60f
+    - 4385a082c70c78a7
+    - 55c0c21bf67dcc3c
+    - 63bcc2ef60c2f344
+    - b5ea7048c6fdfbc3
+    - ff6f60122edf3a60
 /agent-note-remove-implicit-batching-from-ordinary-sends/alternatives-considered:
-  en: f944e18c49b30b4c
-  zh: cfcc0b18ce94f37c
+  en:
+    - 6119e2aff3b6be5a
+    - 75213b2b175dfaa8
+  zh:
+    - 76136ef5249c23eb
+    - e179ad222ac498d3
 /agent-note-remove-implicit-batching-from-ordinary-sends/verification:
-  en: 9f75f226ac06ba1f
-  zh: 2ae17eda85a56324
+  en:
+    - 057b192102eb74b0
+    - 6b08f7c5e04d7cd9
+    - 80937328f4f7b240
+    - 923d03001ef2c69e
+    - a218aad8087995e9
+    - a3d778ac20f136d1
+  zh:
+    - 58da01bb8ecd40e5
+    - 7f610914139bdb6f
+    - 8db51bc70ae18358
+    - 9400da2fc234748f
+    - d2dcfd910c4411ae
+    - f88454c968d631e0
 /agent-note-remove-implicit-batching-from-ordinary-sends/consequences:
-  en: afb9764a5345a188
-  zh: 10ee27c54cbdbbdb
+  en:
+    - 24790ee0a7330fc0
+    - 4b2b819f54d8cad3
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
+    - e045e3c6d36afe0e
+    - e7258ca201bd376e

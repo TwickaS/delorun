@@ -1,16 +1,63 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/schedule-agent-tools/guide.md
 /:
-  en: 534c875c6423421f
-  zh: 041b62aed9b5689f
+  en:
+    - 534c875c6423421f
+  zh:
+    - 041b62aed9b5689f
 /schedule-tools-manage-every-host-task-by-rrule-and-target:
-  en: 390ea3dd55433b66
-  zh: eb1b5e4cf2ae6551
+  en:
+    - 2f547951d317f6b7
+    - c3593c9a629ee534
+  zh:
+    - 52c64ae10d558236
+    - 5ad41c10a3d21419
 /schedule-tools-manage-every-host-task-by-rrule-and-target/change:
-  en: 3609120a0dee5cee
-  zh: 0b5d3c77c998e46d
+  en:
+    - 0f1d1c93621e66d1
+    - 1c1087531847bd53
+    - 1fc936203850393a
+    - 263fd0ff5e019e6c
+    - 2da283da8bfd9eaf
+    - 51eb63b9e36059ba
+    - 77b4cb9c9dc6b156
+    - 7efc7ce27e737ca7
+    - 9a7ce51a3d6c14ef
+    - aa1228fd409a3999
+    - b047931d2ff9208a
+    - d58b8440d594e1c4
+    - da75de09476bdcc4
+    - fdd1496d28610e1a
+  zh:
+    - 22761a2833f1f0a3
+    - 27a2884ddc778748
+    - 4468ce59b58ab46c
+    - 4a2124247bac60b2
+    - 60262dafc08a2743
+    - 8610c14701ca455f
+    - 8660b2f96fd9ff49
+    - 8672e4bdb922bae8
+    - 86a9b4e857802403
+    - 8b877924b952ab00
+    - 9576c5628f29e962
+    - bb28dea0226de278
+    - e8bfec7c2518e5f6
+    - facf366c92e46212
 /schedule-tools-manage-every-host-task-by-rrule-and-target/migration:
-  en: ca46aafc12815cc4
-  zh: c99e9160e2bb871e
+  en:
+    - 031c245d3786717d
+    - 71c4551d3281eaed
+    - 9aef0fbc20e20662
+    - a7b3aa35ccacc6d9
+    - d0969ae2a6c70699
+    - e250eb75d32a30c0
+  zh:
+    - 26923593027c5569
+    - 631ba3356d8a1d89
+    - 6c046f067467e781
+    - 9efc1f3bc77f2185
+    - ac09616510ab49da
+    - d4620fedc74c5178

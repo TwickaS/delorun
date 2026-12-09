@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.3/inbox-only-agent-wait/guide.md
 /:
-  en: f09a5fde2cedb48c
-  zh: beec903a10ed62ee
+  en:
+    - f09a5fde2cedb48c
+  zh:
+    - beec903a10ed62ee
 /agent-waits-require-inbox-input:
-  en: 96c9f5fc6514557a
-  zh: aac52f37d543ed9b
+  en:
+    - a5049fd32e2d0eda
+    - c8277b6d3297cfbf
+  zh:
+    - 0ca0d3f95f1daab0
+    - 7cf60ce9ff7ff0a0
 /agent-waits-require-inbox-input/change:
-  en: 568583cb15f85337
-  zh: 6c7e3028f23d1f3e
+  en:
+    - 03e96897f7d8b8c0
+    - 21fd88ed7d77847e
+    - 2da283da8bfd9eaf
+  zh:
+    - 4468ce59b58ab46c
+    - 457e011a52a076bf
+    - 955ce716cf57b4f4
 /agent-waits-require-inbox-input/migration:
-  en: 156a027d11ad3769
-  zh: 301029cecd3ae640
+  en:
+    - 34b4913cc4ef4023
+    - a7b3aa35ccacc6d9
+    - b133105aaa40a08e
+    - fa80ee0d6ca9d3d4
+  zh:
+    - 065553b3365955b9
+    - 6c046f067467e781
+    - 74f4b93c34630d8e
+    - cacfb969aae92e78

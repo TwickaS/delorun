@@ -1,46 +1,227 @@
 # Bilingual-pair consistency record for 2026-10-11-lossless-build-speedups.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-11-lossless-build-speedups.md
 /agent-note-build-speed-ups-that-keep-outputs-unchanged:
-  en: 48682b646b8f993a
-  zh: 4c26cb4aab5cd08c
+  en:
+    - 6e0b18db31b0409d
+    - 8de25a8d1b1796b1
+    - c5e98e3240f16d7c
+  zh:
+    - 66c0295a595dd7a9
+    - 6fb7be22447710d6
+    - c5e98e3240f16d7c
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/problem:
-  en: 46551eb7e33c40ca
-  zh: f8c1fc063fa77062
+  en:
+    - 076bb66161e2ed9b
+    - 276272f226afbe84
+    - 4764a91d6a184a66
+    - 4d8e83217e630f5a
+    - 70a969dce3283824
+    - a7ee8003c65364e6
+  zh:
+    - 18c61bf840a6518a
+    - 7715337bac87e757
+    - 90d5f78a96b12a38
+    - c766fc5a4486e1b5
+    - d35112cd7fc22eb8
+    - f7be4551db356012
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision:
-  en: 3948d6fc3fabf32e
-  zh: c3b8dcdfe8168275
+  en:
+    - 100ef765f535f9da
+    - 1e0b416fd6fce7de
+    - 27aae52404e5c852
+    - 2946b8d9e5bd5546
+    - 49e884eea0999fa6
+    - 62348ffc8cc1bd02
+    - 78e0eb39084410a9
+    - 8ce4b914c9969163
+    - a15c7c13f167e5ac
+    - b50e311c876922d8
+    - bc855af824d966ad
+    - fb7d11332a9dd43e
+  zh:
+    - 1a01171d6a47d255
+    - 55429514f7de7fc2
+    - 63bcc2ef60c2f344
+    - 97a0fbb6b8590979
+    - 97e6ecb625e60acf
+    - ba3b6469464e4fac
+    - c2e88089aa67d658
+    - c4890abc847a1ce7
+    - c66ff7e6ebddeb97
+    - cefa6f5b6a49838e
+    - f4542fd2cef0e817
+    - f9a110655c6bb9b4
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/measurement-conditions:
-  en: 2ab844073ec7c336
-  zh: b25e39f2f80b0d7e
+  en:
+    - 0bd7787fdf46389b
+    - 5466b5ad90527ea8
+    - bc9e61fe49691d97
+    - e6145be7c053a429
+    - ff937aca08ae597c
+  zh:
+    - 0ff82b1efd8a65a9
+    - 187bfdfe6fd32021
+    - 440f9168caef07f5
+    - 55d795b06f4eb177
+    - 58458ad60e72285f
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/1-only-the-root-manifest-declares-react-type-packages:
-  en: 1101c94d04f9c7e9
-  zh: 413b7b15f98a5f62
+  en:
+    - 10d57ceffbf1c305
+    - 49aae9cee1f1e4d0
+    - 7dd7f48a71895108
+    - b61dfcb370a45558
+    - dee100cad6c1fff4
+    - e31c6db7cc4a7a24
+    - e90398ca7a13f43f
+  zh:
+    - 18ef79fd51a00f27
+    - 18ffb3148b6f6a4a
+    - 50b7ccedfad81fc7
+    - 54ca9c1f5efe405a
+    - 6ebeac7843755492
+    - a9b73bb30a02743f
+    - c3d34132f697cb83
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/2-typert-selects-packages-by-manifest-first:
-  en: 1ae4b65792db0975
-  zh: a11c0d90842a3b55
+  en:
+    - 00cbd371e54e198a
+    - 45a16d5caab399d8
+    - 9de652a1e76c1195
+    - ade0497a09b6ce1b
+    - dc248b1e5ad7344f
+  zh:
+    - 126d1cbdf6764c05
+    - 2c900c3287ded8c1
+    - 3296cbe59cdedb09
+    - 3e0f5b07b6111212
+    - f02658cc64f1ede8
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/3-typert-does-not-expand-aggregate-include:
-  en: 0c8ab2d412113914
-  zh: 01ba4f5042422d77
+  en:
+    - 2f25641409eb120e
+    - 76e7f3e126b820cb
+    - 95a771e02cbae066
+    - b901b454fde98cc2
+    - f42cd27744811af7
+  zh:
+    - 0f7d7f98cc5a9b4a
+    - 199a006dbc676434
+    - 38fffd2c830cc07c
+    - 71f87228c0bd491a
+    - a607a39b170df14a
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/4-typert-parses-package-tsconfigs-lazily:
-  en: cd6e05c61a7cc495
-  zh: 480d2d85d78d2d7f
+  en:
+    - 151f879015cb0c7a
+    - 20bdc9523d598883
+    - 28e72e07c0f27731
+    - 30017c74d88c77bc
+    - 5f15cb853ff7bae0
+    - 69c721506f580535
+  zh:
+    - 363204e5a058e190
+    - 3c4cd309b48c8c58
+    - 6b24b5567b5e7e3a
+    - 91521d59bd487946
+    - 927a607d8e5bed8d
+    - f949beca953dcb53
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/5-the-typert-workspace-root-also-requires-packages:
-  en: b2bea05b59abe4b3
-  zh: 1e3304dec8a77146
+  en:
+    - 0ece7c8c1c6365e2
+    - 3952008d35f9e25b
+    - 6d3ca7e42d12d410
+    - 6dab47c57bc40cf1
+    - 864ec3e434254dad
+    - a1e48634a3ded755
+  zh:
+    - 52e6b9d10f3f2bf3
+    - 55191dfa69fa611e
+    - 5b0f08dc93ec52e4
+    - 5eddc160d64e3a75
+    - 8d385355ad7efb88
+    - ee3f528e862b30dd
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/6-typert-generates-in-a-worker-thread:
-  en: 0362483a79c07881
-  zh: d84a2390b49c4012
+  en:
+    - 0468eb13553d7a2b
+    - 42b5403659050341
+    - 4ed1f4e69b7ae3c1
+    - 64abed24168908ec
+    - 8a747b6ed8649e3a
+    - ee5bd1c4097ca0e9
+  zh:
+    - 383e24c1da832012
+    - a523da2a0b2ca2d3
+    - e25efadf8a0551c4
+    - e3c7feff60c2b048
+    - e9ffe07128736bdc
+    - ea8b8bbcf99b7ea0
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/7-the-typert-transform-hook-filters-by-module-id:
-  en: b5ad6b5506c150d5
-  zh: 25f09e4ab74696ad
+  en:
+    - 206f7165512deff1
+    - 24804705a3484221
+    - 7288de5fdb1224c1
+    - 87ca345a46b71680
+    - d372b7377391dc36
+  zh:
+    - 0879de73065b0099
+    - 60577543aaa81866
+    - 662aa86fbce8db46
+    - cbc0d0da2bdb4194
+    - fa93c5efcb30f61b
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/decision/8-client-tsdown-presets-read-the-manifest-from-the-package-directory:
-  en: 80c2ddc5fdff0b5f
-  zh: f5ce309a2e88ff4f
+  en:
+    - 08113d561271d2ec
+    - 2aa5ddbbfba13a94
+    - 3799da61320fc20e
+    - 6343f3e43d1cf10e
+    - adc78c68f2487a96
+    - c2f6970debb2e516
+  zh:
+    - 2ff227f5147dcc92
+    - 465ad15e167e5460
+    - 7bbef6487d386aaa
+    - dc205f5a46f16bbc
+    - ee739ac3794ecfbe
+    - f83e84182f56090b
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/alternatives-considered:
-  en: 8def70ac09c5250c
-  zh: 5385aa58fc4b0b3b
+  en:
+    - 02ec5744a552f534
+    - 252385ff269b9862
+    - 3ea8e5b3fdd17131
+    - 6119e2aff3b6be5a
+    - 628472316c77f96a
+    - 6dcc81d408c7ea14
+    - 8a3cc281f9876794
+    - 9cc28135e7cd046a
+    - a69c5454352511f1
+    - b3b46b510b724429
+    - c57440f3173a59ee
+    - e123defd79b6c55c
+    - e4b6c02370149c1e
+  zh:
+    - 0ad008ddc83205cf
+    - 4237c596c10e1ee9
+    - 444285b0bb68dae5
+    - 54ce88163caeccc3
+    - 5785d29489ab6afc
+    - 6edfa80758b83652
+    - 7c6ed1c18eb8ce44
+    - 7f2933b9fdc5aff4
+    - 86636ad1090290d3
+    - ade5a060b4bac8df
+    - f30b99f79513d092
+    - f325c2d519f00a02
+    - febc2971f8170786
 /agent-note-build-speed-ups-that-keep-outputs-unchanged/consequences:
-  en: 93a96d3ed398f348
-  zh: 93b7c7405be981a6
+  en:
+    - 4c6a1ab0162d2aed
+    - 4d1bbdfb9bff8213
+    - 544c4de438422a23
+    - 89452c3c3f042e75
+    - d5b4f11f333a60bf
+  zh:
+    - 35554810119419df
+    - 9a00729499d05f2f
+    - 9bcad00a60c65303
+    - aa7325f6279cbc0e
+    - b6489d5228058302

@@ -1,46 +1,147 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/tool-worktree/README.md
 /:
-  en: 7c7c8316f315eee0
-  zh: dfd3abcef256029e
+  en:
+    - 7c7c8316f315eee0
+  zh:
+    - dfd3abcef256029e
 /deepseek-ai-dsh-experimental-tool-worktree:
-  en: db61f6b6ad671f45
-  zh: 9f3083d7f5605cbb
+  en:
+    - 2e70745c5ef82984
+    - 64177d73b0b0bc42
+  zh:
+    - 64177d73b0b0bc42
+    - a37253e4d6598d1e
 /deepseek-ai-dsh-experimental-tool-worktree/summary:
-  en: 106bccb04bd14134
-  zh: 579b316a56bebbb8
+  en:
+    - 30ac03ff33731529
+    - 3606ab6a5ce50130
+  zh:
+    - a166cd4942b3a912
+    - bb66bfc216a6e889
 /deepseek-ai-dsh-experimental-tool-worktree/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 2f8a621b991260a1
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 20f2cb86cfda3e84
+    - 73be087e93080f9e
+    - 7836e602fe1a3eed
+    - a3dc32efafad8261
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-tool-worktree/use-this-package:
-  en: f357051b201aa5b9
-  zh: ace93e12e8d4de82
+  en:
+    - 002703856b474ca3
+    - 5ed231e35af7166d
+    - 722dfb09ce910663
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 5667cf3cc8bcb0e7
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - ad5a2825b7e499b3
+    - ccc340f768680d1c
 /deepseek-ai-dsh-experimental-tool-worktree/understand-the-implementation:
-  en: c03f875211ab69a8
-  zh: 8f49b82f90a60223
+  en:
+    - 0e27d62c5dc27fdb
+    - 0ee62865b1ee00cc
+    - 5170d35a4ee276de
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 3eafb1a3d263d7b3
+    - 486a4121b7e92fa3
+    - 61a078aee070dc37
+    - 73be087e93080f9e
+    - 83f0fe5677519af0
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-experimental-tool-worktree/further-exploration:
-  en: 6ec5bb0f5bfbbaa4
-  zh: 45009dd139621d0e
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 67ee62062fb9e2fa
+    - 73be087e93080f9e
+    - d19099e39f85e362
+    - d98b34934e4b8c05
+  zh:
+    - 070901d14d98df95
+    - 35ec188a9f34a8a8
+    - 428b96ca7e15953f
+    - 73be087e93080f9e
+    - de641c0d2ae9f670
+    - e611749f32e954cb
 /deepseek-ai-dsh-experimental-tool-worktree/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-tool-worktree/model-experience/creation-tool:
-  en: 4062fcaa4794bed7
-  zh: b56d35fc675fc430
+  en:
+    - 4062fcaa4794bed7
+  zh:
+    - b56d35fc675fc430
 /deepseek-ai-dsh-experimental-tool-worktree/model-experience/creation-tool/what-the-model-sees:
-  en: e37073be01ff5cd1
-  zh: 02fd0282863c708c
+  en:
+    - 1312b98744781f91
+    - 1a5b83ee8092b3d6
+  zh:
+    - 2fb1503171e3bdba
+    - dce981b4ef456b44
 /deepseek-ai-dsh-experimental-tool-worktree/model-experience/creation-tool/token-effect:
-  en: 6c3f73ba01233a36
-  zh: d64d87a425db4fbd
+  en:
+    - 4e71aa7b033b7e13
+    - b6f697a5772ecebe
+  zh:
+    - 4406fd71df7f2439
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-tool-worktree/model-experience/creation-tool/kv-cache-effect:
-  en: 365f8ccedfa61bbb
-  zh: aa328044ba2528b8
+  en:
+    - 876ea1abcbba6a10
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 57012b4c53c7f8c1
 /deepseek-ai-dsh-experimental-tool-worktree/known-limitations-and-deferred-work:
-  en: 7cfc071dfc3f9c83
-  zh: f36ae822e801db12
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 779304bda8b33322
+    - 8364a1003b7a0510
+    - c544740fc25c21c3
+  zh:
+    - 496d33504d8f2936
+    - 67ce200d49f5caaa
+    - 834e68e37c4767c7
+    - 8364a1003b7a0510
+    - d1d01218ea36bf42
 /deepseek-ai-dsh-experimental-tool-worktree/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

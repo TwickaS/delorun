@@ -1,43 +1,256 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/home-auth/README.md
 /:
-  en: aa5388fc40eb9e27
-  zh: 432f22a400f603f1
+  en:
+    - aa5388fc40eb9e27
+  zh:
+    - 432f22a400f603f1
 /delorun-home-auth:
-  en: 50063bab0ef743ba
-  zh: 6ed6473762452310
+  en:
+    - 12c2640b9aff3dbc
+    - 7e836aa3177dd6c1
+  zh:
+    - 00d99d7eb1659e1a
+    - 12997d2ec2a2177f
+    - 12c2640b9aff3dbc
 /delorun-home-auth/summary:
-  en: 337ba6cb76aac5a3
-  zh: 8d6d749e7bffe884
+  en:
+    - 30ac03ff33731529
+    - d07b55c9a41ad424
+  zh:
+    - 118e1688451ad680
+    - f240e14408fd11cc
 /delorun-home-auth/contents:
-  en: 9b351fc6dc0899f9
-  zh: a78f57dc773a13d3
+  en:
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 8dd3c20503fd76e6
+    - 8fdfec3fbe7a0fbd
+    - 9bcede67756c6e7e
+    - a4d5575f93233c50
+    - b3e8df630b904038
+    - bea293d380ec703a
+    - c2f882dda7bf06b6
+  zh:
+    - 3b62f1e445eb34e9
+    - 5655d513c3c0c260
+    - 62636e16caf382bc
+    - 772c24c1f6412519
+    - 866309c9fa6f806f
+    - 8aacb89d40be0a91
+    - d5949c2b9c022256
+    - d8fc98f645398078
+    - e7ed18deb4d03ba4
+    - edf2d71728473237
 /delorun-home-auth/the-owner-claim-and-device-list:
-  en: 39e9c0b508002424
-  zh: 9bfe0deb009d56bf
+  en:
+    - 011795bb558eb9ad
+    - 028b3949849b6d15
+    - 06a6c5a1999bcf70
+    - 1c483fdc1855c1e8
+    - 58fa7ebe1cc108bd
+    - 6879e0a0893909dc
+    - 8eff654a66b19a2c
+    - b005f4ce503a01eb
+    - de6f04a061dcde9a
+    - e1ffc41df20a0b94
+    - ef1203d679bc2b41
+  zh:
+    - 0c6f08deedb12484
+    - 0fa35d9e5af81b93
+    - 1a3307cb924fb847
+    - 1b7e88ca97516535
+    - 5adbc9a543439533
+    - 84b53d5edad826af
+    - 926663328deedb67
+    - 9315ec0ed489c3eb
+    - 9adf14c1c5b74a3c
+    - a369189412deca98
+    - beba98cc3be03646
+    - ecf95b2a348294e1
 /delorun-home-auth/reach-sign-in:
-  en: 48ed28080276c897
-  zh: 25c7fb9e37638e44
+  en:
+    - 40d1ea55c706a681
+    - 5795f4c914f236ec
+    - 619d4931d5981597
+    - 6b08207a4d505dfc
+    - 6e8f5df5d990ebac
+    - 6fb64d1c96182cf3
+    - 73e3bc0c3116740f
+    - 7df8ca7fedf46684
+    - 85cdb5621845ef41
+    - 88f625ee6b726692
+    - c8e2912a9203d09a
+  zh:
+    - 1651b4405323cb81
+    - 1e4447d633771a8d
+    - 2e6f4ba01130a92c
+    - 3f4d5e5fcb19c57b
+    - 606218c090dc4ca8
+    - 9350d0b04dd2108b
+    - 9cb31c70d65c0bc0
+    - a8df0317e4b9c05d
+    - b2568d7c1bc34a55
+    - d2961d31cb082b92
+    - d6da12d091985cd6
+    - ea74905677d99b09
 /delorun-home-auth/the-admission-denial-suite:
-  en: 158ff271168e9fed
-  zh: 6074e3c198b11cb5
+  en:
+    - 0719c8f7b4a4cf31
+    - 3bda58196120549b
+    - 49349d5b5923ab63
+    - 548752a69c372c5d
+    - 635b0936a3cfdaca
+    - 6b6ff414b21c94f7
+    - 7539182c59c11572
+    - 8907ce42316191c6
+    - abd3aeda630062a3
+    - ad8d15bc48bc2f89
+    - b7cb22d0a10c0778
+    - c0c2c288127471ac
+    - c8a28b829ce03765
+    - f3c5058b853c6889
+    - f704f59a3a3a308b
+  zh:
+    - 037ef2490e71f7e6
+    - 1a1da139c97c77b9
+    - 344f7fed346f46a4
+    - 3786cc3b8536f293
+    - 3c93142445474d36
+    - 6eff2d978b180759
+    - a717d525ccdc844d
+    - a92d004481b08440
+    - ad8d13e7333be4d5
+    - adef78423c12d34d
+    - b7f98b2343f87ee8
+    - c43eb907d687e68e
+    - e351eba5b9ed432a
+    - eab0ad0cce17205e
+    - f389581aaf3bd791
+    - fb830df1e975b736
 /delorun-home-auth/the-reach-access-denial-suite:
-  en: af84381bb0d02831
-  zh: 91d543a534b6ba1e
+  en:
+    - 04ab5cc6dc2ac29f
+    - 6aab6082cfae2d20
+  zh:
+    - 2b44407ea690bda1
+    - 8994c0731461ef97
+    - 9dab9aafb9d57cc8
 /delorun-home-auth/dangerous-mode:
-  en: eef067eb07e87bf3
-  zh: ac85b085f848e2dd
+  en:
+    - 034fb0c9bfe2587a
+    - 052279ed1ca0fc1c
+    - 10559c7b7b287aa0
+    - 126b7834597c122a
+    - 156319ccd120c8a0
+    - 3c6efbfa8a04cd4c
+    - 3e3079d5d9023908
+    - 45db37c719981d96
+    - 58a08b6cdada7783
+    - 71382cada90f1c28
+    - 7ed162b8a52e079e
+    - 8451aa7489116c52
+    - 93474b183c220294
+    - 966741dfb74e73f5
+    - 975d90f3104f1a19
+    - ae8e2348326ec9b2
+    - cb9317eb35897c93
+    - d285d10b9b2e3cf2
+    - ecbea1c7224374c7
+    - f4fc0b85c3046548
+    - fad43f3248912885
+  zh:
+    - 05e73b2a2e1e2763
+    - 09cd649de03016a9
+    - 15fae44a2ca88e90
+    - 169d7b89ca555d1b
+    - 1d67eaa530b012ed
+    - 229daee56d856a5d
+    - 3228ca1ea4f0c2e7
+    - 37ecf9dfb8010b37
+    - 3999379e4c516d0c
+    - 4262a08ac9d78d2c
+    - 57195d2ef6d36a39
+    - 72d30d2b6222d639
+    - 7cb545d8db0ce034
+    - 853fdee5be296404
+    - 9779b127394ff41c
+    - a99a2bc344e305a9
+    - afdd1e578b53cb5f
+    - b99c40e94fe9dd00
+    - c2f6d1c40ee5777f
+    - c5212b78d7617276
+    - e3c80fd9e81d588b
+    - e6275438d5ed4038
 /delorun-home-auth/pin-mode:
-  en: f6ec78fd8cc535c1
-  zh: 3f8b222be96aa72d
+  en:
+    - 1774c975c8c2c916
+    - 181cd3b098acd8ed
+    - 39b89e3ef4b9295a
+    - 6a73af8e601481dc
+    - 7c020fc4878dc8ca
+    - a50806f693771ad7
+    - cdd27e0393e8de21
+    - f6732bdad7354967
+    - f8e517b33b161c0f
+  zh:
+    - 462fd701cb0e188a
+    - 6383450bf329fe07
+    - 72777b1bd322e800
+    - 7a33791e946327ca
+    - 924ccb5c5b7bf8f7
+    - af9278f429449362
+    - be77bed88501a559
+    - c8c6dcaf1ca91c1a
+    - da069f144564ad62
+    - e66f403f07af11f1
 /delorun-home-auth/face-id-unlock:
-  en: ce2b12629d9f6a12
-  zh: 6d0fe9b25f3bf753
+  en:
+    - 00bd904dacd4f764
+    - 3677ba1e5f204fa2
+    - 3a973b36c5526910
+    - 651bfc9f80cc6051
+    - 94f0e554cba280fc
+    - d0c9ab2d165338b5
+    - d28a428d52c5c917
+    - dc4df2d6f804223a
+    - ff7def9cdeacd911
+  zh:
+    - 12510208e11c1fc3
+    - 55931f44645f7504
+    - 7296ec87d2118383
+    - 927b0f3d71c2ef04
+    - af644f391a1cf8b3
+    - ba006dd98b75abfe
+    - c3896a1cb4ebd3b4
+    - d0fcc7b348ef3fe6
+    - d66a75c3c763cbca
+    - ec9a33723e3bb734
 /delorun-home-auth/notes-for-the-provider:
-  en: d670eede8687ab13
-  zh: a29a1c520d60df0f
+  en:
+    - 1e1e0cf97ab81b1a
+    - 397f1bc43514dae6
+    - 6b004714917e21c6
+    - cd6a032a4ba226de
+    - eb246c09896d9684
+    - ef95cdd1c08e745e
+    - f4794ecf5d6add18
+  zh:
+    - 1068c26be14e44be
+    - 15697e25c29ebf41
+    - 36961101fe58b27d
+    - 6db68ea721fb4d7b
+    - 785c6f5f85a107ea
+    - ce8a28d5f86a5bc5
+    - da8de9a3903683cc
+    - dd5e2a876c0aa73a
 /delorun-home-auth/tests:
-  en: 6e035fdb093146b8
-  zh: 7aec886e3100ea54
+  en:
+    - 8b1a2bca483ccee0
+    - caa88c0d11896d3c
+  zh:
+    - 7b9fc215b23c8d37
+    - 9e7a0a589fbd344a

@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-10-05-persistent-machine-translation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-05-persistent-machine-translation.md
 /agent-note-machine-translation-results-use-shared-session-records:
-  en: 0587db1f8b7b3c6d
-  zh: 63af01050024d4d1
+  en:
+    - a776fa799e619624
+    - c5e98e3240f16d7c
+    - cc05b4bc92377b39
+  zh:
+    - b38677486e41f376
+    - c5e98e3240f16d7c
+    - e82f82767bb33587
 /agent-note-machine-translation-results-use-shared-session-records/problem:
-  en: 4194ba9786778876
-  zh: 6b99613a4d0dd5d2
+  en:
+    - 123b651fdbd55110
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 4f8845a226bdff19
 /agent-note-machine-translation-results-use-shared-session-records/decision:
-  en: fb8800dede33177b
-  zh: b3f5098e54d5d982
+  en:
+    - 82ab98c9a7fa4e38
+    - a15c7c13f167e5ac
+    - b0906ea17982348d
+    - e10a791727cf3c18
+    - eb457e2ddf026e2c
+  zh:
+    - 027ed44521c53504
+    - 4e2cc4b6bf20f364
+    - 63bcc2ef60c2f344
+    - c1c0b1a52b3b8dfe
+    - d3cf729f99f82f39
 /agent-note-machine-translation-results-use-shared-session-records/alternatives-considered:
-  en: 3f251877332d74cc
-  zh: 61991d5fd4704a99
+  en:
+    - 3bc64bc9f827fa00
+    - 40832e534665fc66
+    - 6119e2aff3b6be5a
+    - e28135ab8161c3a1
+    - f9739671726c9adf
+  zh:
+    - 4237c596c10e1ee9
+    - 8494c2de2dbf4caa
+    - 8e0fdcf46706ac03
+    - 9102d1408e36cf3a
+    - c46d96f1014cc8d1
 /agent-note-machine-translation-results-use-shared-session-records/consequences:
-  en: c51bbb4ec6b7f20b
-  zh: 856dbfdf47509d90
+  en:
+    - 89452c3c3f042e75
+    - d1433f96676c22ef
+    - f3118be8c79861e6
+  zh:
+    - 57505cc653064463
+    - 99db386ac3fd6e09
+    - 9bcad00a60c65303

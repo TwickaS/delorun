@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/tool-executor-plugins/guide.md
 /:
-  en: 3b1ca9e0f78709e0
-  zh: 13f23adcc722f319
+  en:
+    - 3b1ca9e0f78709e0
+  zh:
+    - 13f23adcc722f319
 /mount-a-tool-executor:
-  en: 73002a2963b9ea27
-  zh: a67ea382d7c70c61
+  en:
+    - 0d412b409527fb8b
+    - 7c5c4909a10ac094
+  zh:
+    - 81d4d25893e71e69
+    - b6bad60b3d60dea2
 /mount-a-tool-executor/change:
-  en: fac0b27c9452c4f2
-  zh: 2f53fd013ff460ba
+  en:
+    - 2da283da8bfd9eaf
+    - 5c35a94759692f88
+  zh:
+    - 306496cf5c62c15b
+    - 4468ce59b58ab46c
 /mount-a-tool-executor/migration:
-  en: 4d91c0177d06f4bd
-  zh: e93047b58a5aef4c
+  en:
+    - 02c7b8d302b03f7a
+    - 2c7f537526d3290f
+    - 4da035314c452086
+    - 5ef9066007988f71
+    - 6207d8543f4d4946
+    - 77b8b1452ddec61c
+    - a7b3aa35ccacc6d9
+    - cbb9309cf6e58d63
+  zh:
+    - 07534b0e56af307f
+    - 0d6de52c0741ae3b
+    - 5a317eb3395c2255
+    - 6c046f067467e781
+    - 76d061ebb47d086b
+    - c1873f00c1423bc3
+    - ca5627a97138c8e0
+    - d17b7462e727e28e

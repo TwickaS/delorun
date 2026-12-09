@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.3/attachment-read-access/guide.md
 /:
-  en: 1e002ad3fd9b1e79
-  zh: aeba3ee1e74fa2ae
+  en:
+    - 1e002ad3fd9b1e79
+  zh:
+    - aeba3ee1e74fa2ae
 /image-read-requests-carry-the-complete-attachment-reference:
-  en: df690494e7cec0b8
-  zh: e21d937f2f305d8e
+  en:
+    - 16efa5b7a3cf4ea3
+    - 8ecdbb95bce9e9e9
+  zh:
+    - abb4dc120e3fcb73
+    - f8e9843dd144d518
 /image-read-requests-carry-the-complete-attachment-reference/change:
-  en: cca17091c60b9757
-  zh: 8f300ab9d0b870d8
+  en:
+    - 1db62ac42f722597
+    - 2da283da8bfd9eaf
+    - 8c4d2f4572494307
+    - de44f192bdc4be3f
+  zh:
+    - 2583b28c7f630904
+    - 4468ce59b58ab46c
+    - 4b13538c56fc3fd5
+    - a29bbb4e91afe7d3
 /image-read-requests-carry-the-complete-attachment-reference/migration:
-  en: b593e623619ea508
-  zh: 41714f50a249f941
+  en:
+    - 86cbb03563190b3b
+    - 9d32800db6c5a83c
+    - a7b3aa35ccacc6d9
+    - e427ee944844c28b
+    - f0ed6745588d92f4
+  zh:
+    - 13778fb6dffab262
+    - 296b734bbe08c6c9
+    - 3b2538fc8229fdf7
+    - 6c046f067467e781
+    - 88ab04bc94e3d55f

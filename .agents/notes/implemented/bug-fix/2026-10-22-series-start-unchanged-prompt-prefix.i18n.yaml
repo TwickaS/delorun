@@ -1,22 +1,67 @@
 # Bilingual-pair consistency record for 2026-10-22-series-start-unchanged-prompt-prefix.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-22-series-start-unchanged-prompt-prefix.md
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node:
-  en: f62e2980951e0cb3
-  zh: 3cd4fd49a89fae40
+  en:
+    - c5e98e3240f16d7c
+    - d862adf7e2b742e0
+    - dd19066a9e3a516b
+  zh:
+    - 38b61981c7b669c9
+    - 9231649542018623
+    - c5e98e3240f16d7c
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node/problem:
-  en: b2b7d5e9a4850ece
-  zh: cbd91b67969bca02
+  en:
+    - 59d1c16249c0e5b4
+    - 70a969dce3283824
+    - b7af2bae991d1678
+  zh:
+    - 5dd03dbcb5ac9a0d
+    - 70a969dce3283824
+    - d102856b0cf26ad5
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node/decision:
-  en: 8a3404207a36ecfb
-  zh: d8bc1decefa60a20
+  en:
+    - 2dda033b3c78b322
+    - 7e54a305cf6b75c2
+    - a15c7c13f167e5ac
+  zh:
+    - 9b83ab76c751014b
+    - a15c7c13f167e5ac
+    - e87fdb048cef49e4
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node/verification:
-  en: 1970ea84337ce9b5
-  zh: da5b9928606c07c6
+  en:
+    - 0990c79b3f493432
+    - 4e71da8b475e61f9
+    - 80937328f4f7b240
+    - 97fff94e98a9c23c
+  zh:
+    - 27a93908417a7a93
+    - 80937328f4f7b240
+    - badf499264cc2edc
+    - f9807806dff0bdbd
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node/alternatives-considered:
-  en: 2e87f55619f04607
-  zh: 7ca5a8e9a42a799a
+  en:
+    - 4b756f42a867541c
+    - 6119e2aff3b6be5a
+    - a5f4407c81050c4b
+    - cc3b8ab8b1850602
+    - dd12b1661f8e86eb
+  zh:
+    - 6119e2aff3b6be5a
+    - 698938e0843ad92c
+    - 99d168e6a0f914eb
+    - d2cfb4b4e4597764
+    - da3454d229d58a19
 /agent-note-a-series-start-with-an-unchanged-prompt-keeps-the-surviving-system-node/consequences:
-  en: bf8a9d6c56722efd
-  zh: 18dfdf8a7b9bcb5c
+  en:
+    - 08689138f1e68841
+    - 4bba1d1e541a9982
+    - 732f5eb5bc385fe2
+    - 89452c3c3f042e75
+  zh:
+    - 5f17ee0670b8d1a5
+    - 89452c3c3f042e75
+    - ab3878c9579b610d
+    - d84352110a88aaa7

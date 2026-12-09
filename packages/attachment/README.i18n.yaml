@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/attachment/README.md
 /:
-  en: 45edc3b0f7e4c61f
-  zh: 34032617b731defb
+  en:
+    - 45edc3b0f7e4c61f
+  zh:
+    - 34032617b731defb
 /attachment-durable-attachment-capability-family:
-  en: 10d0411d511b2bcf
-  zh: e1638ec309de04cc
+  en:
+    - e4c3992ed0eb7002
+    - e7cb5dc848024f08
+  zh:
+    - 7b769a394a9cbe9f
+    - 8e7dc96c6019cdc9
 /attachment-durable-attachment-capability-family/summary:
-  en: a34dd6206d6b3ae8
-  zh: acbff9279eb83953
+  en:
+    - 30ac03ff33731529
+    - 837431bd333e09ec
+  zh:
+    - 468570470ef07622
+    - a166cd4942b3a912
 /attachment-durable-attachment-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /attachment-durable-attachment-capability-family/packages:
-  en: ad42a47e03cfe15e
-  zh: 29757f523d316c4c
+  en:
+    - 32344a675ddbb160
+    - 73be087e93080f9e
+    - 78c534a492ab0a2a
+    - 8b78543399bbb82c
+    - bc006b88de727c53
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 0cf375be66a4e1e8
+    - 65e23f3c51ae100f
+    - 73be087e93080f9e
+    - a6744b970208dd5e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - fc51388c66391664
 /attachment-durable-attachment-capability-family/related-documentation:
-  en: 266c2248482f594e
-  zh: ad5a2668505373a0
+  en:
+    - 14f84bc656c3cbca
+    - 241b6d4dd8425d34
+    - 6558062d25c50fea
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - a739fc79018abf21
+  zh:
+    - 20aca0fe0fed7958
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 6c8fbd7b1f33a391
+    - bfcda740ec7419d5
+    - cb1bd8d5b99f043a
 /attachment-durable-attachment-capability-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

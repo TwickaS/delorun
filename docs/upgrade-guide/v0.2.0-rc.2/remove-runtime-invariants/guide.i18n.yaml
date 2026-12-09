@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.0-rc.2/remove-runtime-invariants/guide.md
 /:
-  en: 3cb412fe69354a6b
-  zh: fbd2dd7abcd08ed7
+  en:
+    - 3cb412fe69354a6b
+  zh:
+    - fbd2dd7abcd08ed7
 /runtime-invariant-plugins-are-removed:
-  en: 573fd5239a856cab
-  zh: edb2683d049a81b7
+  en:
+    - 7a35f4499a807a70
+    - ebe45b284c8dfc37
+  zh:
+    - 483014cdb2a2df16
+    - f4815a0897594ad9
 /runtime-invariant-plugins-are-removed/change:
-  en: 58c246cfc02ab19d
-  zh: 4826b8cbb34e1363
+  en:
+    - 2da283da8bfd9eaf
+    - 884c301058de82a9
+    - 887d5889e94de5dc
+    - 8d17b0142cad0792
+  zh:
+    - 18954ee6350eb994
+    - 4468ce59b58ab46c
+    - 9684f6be3c323942
+    - bec2c60516f4d3c9
 /runtime-invariant-plugins-are-removed/migration:
-  en: b42a35a30b792f84
-  zh: 0ddbccc4b93410a3
+  en:
+    - 01617fb4ec010bba
+    - 824c443f7a868249
+    - 8511c9a5f696f68f
+    - a7b3aa35ccacc6d9
+    - c0a376bb0ac807e9
+  zh:
+    - 0479b53d2ff1cfbb
+    - 6c046f067467e781
+    - 9aad0d331f22d13f
+    - e67629423b8a1283
+    - fae76d81f30bd627

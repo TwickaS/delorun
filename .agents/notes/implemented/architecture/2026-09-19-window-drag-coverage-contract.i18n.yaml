@@ -1,25 +1,118 @@
 # Bilingual-pair consistency record for 2026-09-19-window-drag-coverage-contract.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-19-window-drag-coverage-contract.md
 /agent-note-window-drag-coverage-as-a-contract:
-  en: 120846e859b20561
-  zh: 9511a261d15f87b5
+  en:
+    - 4ee7f40d471e841c
+    - c5e98e3240f16d7c
+    - fa33e1412f83adaf
+  zh:
+    - 7a14f517e7bf630a
+    - c5e98e3240f16d7c
+    - ea4e73de774ef4ce
 /agent-note-window-drag-coverage-as-a-contract/problem:
-  en: e4a1c339c31fb1b5
-  zh: 0e9db2a9ba74e6c7
+  en:
+    - 486c1d1b937256c5
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - c29f1bfca25e1e71
 /agent-note-window-drag-coverage-as-a-contract/decision:
-  en: 81dfb36a4657e6ef
-  zh: a45de8e3e2eb9b1e
+  en:
+    - 08016428fe1e5170
+    - 2461c7e4b28e03a6
+    - 3636eb772e2509c3
+    - a15c7c13f167e5ac
+    - a97515fb9f1bee8b
+    - cb17c4c19c2db3ea
+    - f0d7b0ee144ab8ea
+  zh:
+    - 2993ff03b0b4bc6f
+    - 454bae2b6d47cb81
+    - 8feebf2d6dcb96aa
+    - 96de54638fbd9a60
+    - a15c7c13f167e5ac
+    - c3ee9624eeabe25a
+    - df8622f46e450e93
 /agent-note-window-drag-coverage-as-a-contract/alternatives-considered:
-  en: aeed84530a2bd3f2
-  zh: c6700d1df49e342a
+  en:
+    - 03a8bc9c143dde3f
+    - 47f6d3c64fca102a
+    - 4a73cbf1ffd40c96
+    - 6119e2aff3b6be5a
+    - ad498c8cb22058b0
+    - b4c7708a3b9b6c69
+  zh:
+    - 21000229edf97076
+    - 6119e2aff3b6be5a
+    - c4d7776adc035e82
+    - d627df54dfe09875
+    - e41c6c4ba88cb147
+    - f7eb931875ef165d
 /agent-note-window-drag-coverage-as-a-contract/consequences:
-  en: 3fd5dae1e0e941df
-  zh: 3d08c93ebef37e09
+  en:
+    - 4576b1270c904d31
+    - 570b7ffd5148ba6b
+    - 5fcb52e808912ea3
+    - 7b70e03274663c1e
+    - 877c424310322238
+    - 89452c3c3f042e75
+    - e497695bb5b935b3
+  zh:
+    - 2b6edd7094fd3c70
+    - 3a50f8f377f69875
+    - 89452c3c3f042e75
+    - 90a6b28db78299a8
+    - 920a3bdc16629d1f
+    - d0f04d6730bb8ec0
+    - eca183751c3675ee
 /agent-note-window-drag-coverage-as-a-contract/testing:
-  en: a1ef0400a5661962
-  zh: 93f508fc38e0e83c
+  en:
+    - 1e44d78e19be07ed
+    - 57356f60d7210f58
+    - 58c0e45301d54500
+    - 8683f5ecf81a329f
+    - 90b9ddc040361e82
+    - 9a784f27e79e87cc
+    - a823302f5ecfadf8
+    - bbf63225d1cc7b5f
+    - c0692c232663c8c2
+    - dd5d874518ce7029
+  zh:
+    - 1287e411a5b98741
+    - 24beb058c0c3c94f
+    - 2851cc54a9257785
+    - 58c0e45301d54500
+    - 7261cb7480787c07
+    - 91ac39bba1a019b7
+    - 9533913187587e2b
+    - 98ff5708346dd799
+    - 9b7efa6a7d9ae4f3
+    - dd40d1743ae9f069
 /agent-note-window-drag-coverage-as-a-contract/manual-state-matrix:
-  en: 20a0ef140cf73bb5
-  zh: e66b97049abe7364
+  en:
+    - 02eb54204fa5c438
+    - 03516bad24c4f300
+    - 33bcfe3caa041f7c
+    - 41566b6c72034a3d
+    - 45c060f1417c2a18
+    - 68b7117a0fb2bbf7
+    - 73e490c6c3836bb9
+    - aa7d784272df3f40
+    - bb4616feb261ffdc
+    - bb4cd009c5a76048
+    - f989599debdf871a
+  zh:
+    - 204b642e8731c8a9
+    - 399f74a84fd6d790
+    - 3dfb1452f77670c1
+    - 4a3c2c4aa066e34a
+    - 7338dfaa5fc7fca0
+    - a317c72b5f3f09c9
+    - aa7d784272df3f40
+    - b14f009d0e6ab065
+    - bec20a2223f29399
+    - f1bf26986838d6ff
+    - f57fc3ccb11076f4

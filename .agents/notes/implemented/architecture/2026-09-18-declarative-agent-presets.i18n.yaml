@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-09-18-declarative-agent-presets.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-18-declarative-agent-presets.md
 /agent-note-declarative-agent-presets-and-retained-revisions:
-  en: 0a9b9ab7a29ddce9
-  zh: 10893a464cde0f97
+  en:
+    - 2ffc1005c1dec488
+    - 7b5def9f9fb60430
+    - c5e98e3240f16d7c
+  zh:
+    - 61174c0af94dd0ea
+    - c5e98e3240f16d7c
+    - dc7648f7bc9e3ffe
 /agent-note-declarative-agent-presets-and-retained-revisions/problem:
-  en: 725f773bb350218e
-  zh: dd8fbc09ef48208d
+  en:
+    - 70a969dce3283824
+    - 783c436b823a9413
+  zh:
+    - 70a969dce3283824
+    - a7c8959fafe91ffb
 /agent-note-declarative-agent-presets-and-retained-revisions/decision:
-  en: 88edb925b556300c
-  zh: c6f05b641513d768
+  en:
+    - 636ea94b4093d279
+    - 9b56b8aae0eff8b3
+    - a15c7c13f167e5ac
+    - a25f9d6a8ae82d75
+    - e59189c666df55c4
+  zh:
+    - 1cdd03390c773ee3
+    - 292540d475800a0d
+    - a15c7c13f167e5ac
+    - b3168b817240b6e9
+    - bbf401554c78250d
 /agent-note-declarative-agent-presets-and-retained-revisions/alternatives-considered:
-  en: 09f40eab4659e9f6
-  zh: 7a70da0d0ae6845b
+  en:
+    - 0299f487c609ea26
+    - 2d21ff8584622069
+    - 47137be1c8e70481
+    - 6119e2aff3b6be5a
+    - f9e3cf2759dbce33
+  zh:
+    - 2cd6491b4e035e39
+    - 5d378de5797a833b
+    - 6119e2aff3b6be5a
+    - 702b4d92e15bd86d
+    - 7aaae9aa82f2b4f1
 /agent-note-declarative-agent-presets-and-retained-revisions/consequences:
-  en: 24179c31261b0942
-  zh: 651c61bb5e53fd78
+  en:
+    - 7498162653fc1e33
+    - 89452c3c3f042e75
+    - a8edd5dcfc41ce35
+  zh:
+    - 89452c3c3f042e75
+    - 897779b39fbdfacd
+    - c86b004cf72c3f4e
 /agent-note-declarative-agent-presets-and-retained-revisions/testing:
-  en: d1a38a45212d4ebd
-  zh: 6ca7a86078515284
+  en:
+    - 256f78841f145f92
+    - 58c0e45301d54500
+  zh:
+    - 4fb6b453e26ee8e1
+    - 58c0e45301d54500

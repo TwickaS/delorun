@@ -1,37 +1,116 @@
 # Bilingual-pair consistency record for 2026-07-02-tool-render-intent-union.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-02-tool-render-intent-union.md
 /agent-note-tagged-render-intent-union-for-tool-call-presentation:
-  en: 599dd6f91059580e
-  zh: b6a46767bb4198e6
+  en:
+    - b9e96f14edcfe460
+    - c5e98e3240f16d7c
+    - d5137ea3f541de75
+    - e757d4ce52fe0aa5
+  zh:
+    - 66c928d058dc228e
+    - aa053f9ed9bb7c79
+    - bf07422566c31c00
+    - c5e98e3240f16d7c
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/problem:
-  en: 3a4b92dca651b979
-  zh: 6b10ce7ba3681180
+  en:
+    - 4a7172dcd080b295
+    - 70a969dce3283824
+    - 77f4a37a1816c78d
+    - 7e9bc20fe83fca42
+    - da7b6c27d6298202
+    - df124cc83b0af561
+  zh:
+    - 0fa4c6a8d7da2e5f
+    - 18c61bf840a6518a
+    - 4c5657a15dd97338
+    - d7654c3b3f644340
+    - e6e437529c9cbf20
+    - f061ad4783ea5c43
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/decision:
-  en: aff6d789bde63f17
-  zh: 73782526b46a3ee5
+  en:
+    - 061fd9334116f749
+    - a15c7c13f167e5ac
+    - ee89cef043c8c6fc
+  zh:
+    - 31dcf0d2d042d635
+    - 63bcc2ef60c2f344
+    - dbfba97c74435e85
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/decision/why-a-tagged-union-beats-the-field-bag:
-  en: ed7b15039050e65e
-  zh: a719562b5fcdbd4e
+  en:
+    - 0a75b5d4b41c25e6
+    - 29c500de51ddaac9
+    - 2a014c129dfbfc12
+    - ba96a9c2b838997a
+  zh:
+    - 565773da3d7278cc
+    - 82b782a1bc44d3e9
+    - 8b7a28055d43bd82
+    - b4ec8ada6d5c7e8f
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/decision/producer-mapping:
-  en: c87f22a29caef002
-  zh: 7bfd28c1df80b8a1
+  en:
+    - 1bac92f72ac74498
+    - 58e49b2dc82aff39
+    - e88478aa36166b91
+    - f49ff33365300433
+  zh:
+    - 5445fbd167c91690
+    - 81f46874d1a7a0d4
+    - c69dc1b010dba22b
+    - c7cf81b16bc2873b
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/decision/terminal-fallback-ownership:
-  en: 0bb2f60726afc4d9
-  zh: 60040141447b4a2e
+  en:
+    - 09d92b5d516c4068
+    - 1673f48bcdfa147a
+    - 82f1309e7b14f41e
+  zh:
+    - 29cb7d18a7a958ee
+    - 2ea81ee9f4765168
+    - c67c462d0acaf217
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/decision/purity-preserved:
-  en: 1ba6a480967c524d
-  zh: 90535e843f346bcf
+  en:
+    - a6e1bfef80a2b26b
+    - cef8e35c57566046
+  zh:
+    - 1a1b20ab2cc205ec
+    - 61e9b8ea84e822f3
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/alternatives-considered:
-  en: 2cd4801f3162227b
-  zh: 76afaa23bc2b9eb0
+  en:
+    - 0b3af87f05bf6409
+    - 39ea2c0a9bdd707c
+    - 4fe54249d5163de6
+    - 6119e2aff3b6be5a
+    - 665e8538858e7567
+  zh:
+    - 1c0a7abd69a214ff
+    - 2c6a15cde509769e
+    - 37ccd20ca6295695
+    - 5bb74788d5e16417
+    - 76136ef5249c23eb
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/consequences:
-  en: 81d8366d826285c2
-  zh: b437b862794c146e
+  en:
+    - 89452c3c3f042e75
+    - c0e3d6f1e2712b17
+  zh:
+    - 1260ef08789d811c
+    - 9bcad00a60c65303
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/non-goals:
-  en: e9d60967a9b3f9bd
-  zh: 6dfa9ac30d847879
+  en:
+    - 8d5910ae91727b37
+    - ffeed051341f6222
+  zh:
+    - 21d0a5280d52a3cc
+    - 60483f97f5186731
 /agent-note-tagged-render-intent-union-for-tool-call-presentation/related:
-  en: 00bdd1bb918bc844
-  zh: b6d40587041e3245
+  en:
+    - 630a5d69a7093105
+    - 8df8a30f004d525f
+    - c3bce0503199af31
+    - e4da92c715096d27
+  zh:
+    - 36bbc52ca40804fa
+    - 6dace62e4d917679
+    - a659ef963a1e7390
+    - d916d07dc71e306d

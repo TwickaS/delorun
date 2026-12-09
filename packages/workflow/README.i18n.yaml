@@ -1,25 +1,88 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/workflow/README.md
 /:
-  en: 0b277ab2cedf1fd0
-  zh: 50be5faef003fdcf
+  en:
+    - 0b277ab2cedf1fd0
+  zh:
+    - 50be5faef003fdcf
 /packages-workflow:
-  en: 8c61f1eb2b3756e5
-  zh: ee5ac986d79f877c
+  en:
+    - a1931ae1cb859b5f
+    - e906c741aeb29d44
+  zh:
+    - 6067b05e6c1b4bf3
+    - e906c741aeb29d44
 /packages-workflow/summary:
-  en: a9979139cc977767
-  zh: 236b94317a7cdb0d
+  en:
+    - 24271c232a9eb5a2
+    - 30ac03ff33731529
+  zh:
+    - 0bdcedd55a73df84
+    - a166cd4942b3a912
 /packages-workflow/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-workflow/packages:
-  en: e9129c49136545bc
-  zh: c65e319b99b1ef7d
+  en:
+    - 3b1fa32656788af4
+    - 459e4e84d8aec3fd
+    - 725c642dbb1e56a3
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 2332f0ab4c1312c3
+    - 2486b6b02193f2e0
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d7281ac7766c432b
+    - ec52d3982595cff4
 /packages-workflow/related-documentation:
-  en: 3df6652066a10ec7
-  zh: ae2c0e77aefe667f
+  en:
+    - 10fb5e39b5da4891
+    - 1dda453dd8a6b0fe
+    - 4cc3e90285bf366e
+    - 66a785e30ca1ece2
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 792efb905ffb6ac2
+    - 8e5560369869e162
+    - dd84d93cb58feba3
+  zh:
+    - 07e32c9ff6a479a6
+    - 0e538cfb3615cb54
+    - 216c7b8bcb0dc9a2
+    - 385c595ace1b07d5
+    - 5a06a7e70e4cb1b6
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8174b2aa406de390
+    - c02783440f3b3dc2
 /packages-workflow/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

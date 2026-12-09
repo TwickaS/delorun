@@ -1,67 +1,240 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/typert/protocol/README.md
 /:
-  en: f05430dc6311d1e1
-  zh: ad9779e051bc21f8
+  en:
+    - f05430dc6311d1e1
+  zh:
+    - ad9779e051bc21f8
 /deepseek-ai-dsh-typert-protocol:
-  en: c0a0d129924ee1ed
-  zh: b0edfa8b75f8de41
+  en:
+    - 2ccdfe9cdcfccabf
+    - 8a459f78ec959001
+  zh:
+    - 007e3e0b4670baf7
+    - 2ccdfe9cdcfccabf
 /deepseek-ai-dsh-typert-protocol/summary:
-  en: 2eaad6529802274f
-  zh: 6a8aa3cbc2ea6aad
+  en:
+    - 30ac03ff33731529
+    - 6f097e58c8762908
+  zh:
+    - 77a16970a78a1ad5
+    - a166cd4942b3a912
 /deepseek-ai-dsh-typert-protocol/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-typert-protocol/use-this-package:
-  en: c479b5b665822198
-  zh: 1ffb789c18043baf
+  en:
+    - ad445a0def76a943
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 7019c61d494d27c8
 /deepseek-ai-dsh-typert-protocol/use-this-package/exposing-a-host-method:
-  en: 63968de5fc817d06
-  zh: fbe2804b2a2d70d3
+  en:
+    - 380bc7712a1fbc9b
+    - 7f1f76c9c9512369
+    - 86a12881bd62feb1
+    - 8cd33373946f8b7c
+    - 9d1946f88c5f4e6e
+    - a0873cb792006ed1
+    - a73cb32dafa64766
+    - b19fe101989749e8
+    - dcc53d55a0006454
+  zh:
+    - 11d0b1971a00d962
+    - 2718a0d78df2e0a1
+    - 3517cad14b98a015
+    - 354141e47430d0f6
+    - 83c14a0b79562b2f
+    - 9dc9c425684d3983
+    - aec025e9d456612a
+    - cb4d7f4c17404533
+    - e3c3ff10a79f8ec1
 /deepseek-ai-dsh-typert-protocol/use-this-package/identifying-the-caller-and-admitting-non-owner-callers:
-  en: 668e1adf84ba4c50
-  zh: 56561e73ec79ee38
+  en:
+    - 39a720d5a4fe2726
+    - 8afffcff0352a334
+    - ca768666d5e116fc
+  zh:
+    - 24af243c5eddf8da
+    - 60b51b590b34a13f
+    - d5a764b321befdce
 /deepseek-ai-dsh-typert-protocol/use-this-package/associating-host-objects-and-contexts-with-wire-identities:
-  en: 3db384ae6f215632
-  zh: 56207184b09d4018
+  en:
+    - 6bbaf43d2f12960b
+    - 86409e807741b41c
+    - 8d19978b7ef79acc
+  zh:
+    - 8724405ef05e2546
+    - abfaeee970538c68
+    - eb5be55813829912
 /deepseek-ai-dsh-typert-protocol/use-this-package/reporting-and-reading-a-remote-failure:
-  en: 4ba5266ddb014029
-  zh: e31ae6438b9b4aa5
+  en:
+    - 5adeffb0fa952263
+    - 9d55bbb0afc185b7
+    - d7706fe5976050fc
+  zh:
+    - 0a2880cdff4dadb2
+    - 74489a78921496cc
+    - c6e3aa1e071acc9c
 /deepseek-ai-dsh-typert-protocol/use-this-package/receiving-forwarded-host-events-on-the-client:
-  en: 1101bd1d1419618c
-  zh: 6ff036538d237e0a
+  en:
+    - 198bae93b0963c61
+    - 6cc07773a740e3eb
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 73be087e93080f9e
+    - 8903f4a72bea9ea6
+    - 8ba7cbaed052d636
+    - d19eea634dc663ee
 /deepseek-ai-dsh-typert-protocol/understand-the-implementation:
-  en: f1a51c9826244574
-  zh: bd3ebd8831c6bf84
+  en:
+    - 0e27d62c5dc27fdb
+    - 16e7942182c7cdb3
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 84f8b4d12135192d
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-typert-protocol/understand-the-implementation/design-concept:
-  en: 4f45bb46a1920984
-  zh: 70408d3b59d2735a
+  en:
+    - 8ca8918ba24ef091
+    - bd157fe1d753f15f
+  zh:
+    - 26360afde03f293b
+    - ad165c76a973e461
 /deepseek-ai-dsh-typert-protocol/understand-the-implementation/remote-markers:
-  en: 082530713c5cea83
-  zh: 592fe5d9636ef288
+  en:
+    - 1927fe8afc3fbce4
+    - 826e543d27091d38
+    - e9d3a96d6ce924e4
+  zh:
+    - 1fce6ae8346755bd
+    - d7b08b3637df400e
+    - dc1999cfe8c74394
 /deepseek-ai-dsh-typert-protocol/understand-the-implementation/protocol-maps-and-descriptors:
-  en: c202904201402211
-  zh: 3db1d83683b4fd2a
+  en:
+    - 0ea13e36b1dcd3ba
+    - 711d444d261f8dff
+    - 7a784cbffc162006
+  zh:
+    - 0d9164fff1ec76cd
+    - 5c85618e045f9d14
+    - 99b0c75e89b7c729
 /deepseek-ai-dsh-typert-protocol/understand-the-implementation/wire-identity-grammar:
-  en: aac79a7b4682371e
-  zh: bc9cc513c1ced3e6
+  en:
+    - 73f7eecb5110c6bd
+    - ba0f3e7223d89fc3
+  zh:
+    - 0a9630511f9476b9
+    - 1d420697e8d1f0a5
 /deepseek-ai-dsh-typert-protocol/understand-the-implementation/source-map:
-  en: 74fdb78bf4e7753b
-  zh: dad439ba2a323ff9
+  en:
+    - 0055a5bf4a6b23df
+    - 4500bbb1c5fab4ed
+    - 554ac78ddc816913
+    - 5c0bee35f88e00d6
+    - 7077d333bac61b77
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 86315548189a458f
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d8217f0c5b8c7290
+    - fa844381f7317a8d
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 31cc569197a6d9f3
+    - 50c5650fbe553e03
+    - 73be087e93080f9e
+    - 86b94db1233fdb58
+    - 88ac44c1aa8fc3c2
+    - c8d34c4e8abb92ca
+    - cbaaa6cb210c5ba7
+    - d0ff63b3280e2767
+    - ee1ca2a59cca348c
+    - f9e9292897adb2f6
 /deepseek-ai-dsh-typert-protocol/further-exploration:
-  en: 84191d1b07fb8bb6
-  zh: 9a5212732ed38ab6
+  en:
+    - 070901d14d98df95
+    - 0d56c2a8d2a1de52
+    - 17ab797f3b067629
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 7bcad3b2186c6e95
+    - 897d7887b0bc931e
+    - 95c5acc724412395
+    - abb1c80f9f2e1f61
+  zh:
+    - 070901d14d98df95
+    - 29a21fc96c7354ac
+    - 56efdc0943a7aa5b
+    - 719fcf95e1600e94
+    - 73be087e93080f9e
+    - 97648a590bbcc9e9
+    - d3486131dfc52401
+    - da03ba024b892746
+    - ef48d04128d9c56c
 /deepseek-ai-dsh-typert-protocol/model-experience:
-  en: dc0c83c97e195e97
-  zh: 1f11dd080898d6c0
+  en:
+    - 215e7ba838619b7b
+    - 63abd5980ec10682
+  zh:
+    - a311da3843709f90
+    - e5cbff4c71c76a50
 /deepseek-ai-dsh-typert-protocol/model-experience/kv-cache-effect:
-  en: b1c49d5e440d9d41
-  zh: 87ead78472415189
+  en:
+    - d3d420496198e5e6
+    - d69c4fefb9cf919d
+  zh:
+    - 4c4f9b9338471834
+    - b560740b1b13e6ba
 /deepseek-ai-dsh-typert-protocol/known-limitations-and-deferred-work:
-  en: 32a7ede4de20ad4e
-  zh: 57b86c314cd376b8
+  en:
+    - 0771c714c53b5d3d
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a50f0b870035d082
+    - de8c8e21e51a4d52
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 78cb0ee790eec7b6
+    - 8364a1003b7a0510
+    - 913411f95e1428b0
+    - 94a67ea8d7a3f2e1
 /deepseek-ai-dsh-typert-protocol/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

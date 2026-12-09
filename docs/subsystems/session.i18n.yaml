@@ -1,76 +1,229 @@
 # Bilingual-pair consistency record for session.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/session.md
 /sessions:
-  en: 28fb7eb8f758fdf0
-  zh: a36d6f03e331ad86
+  en:
+    - 450319ae96298c4c
+    - 5a9914f57163c750
+    - 90c9b2b67fa8bcc0
+    - c8d4d3aa07148d70
+  zh:
+    - 0c18d852a35a2b61
+    - 33254befeb0ac1de
+    - 9e4d8d34a26fec76
+    - d2cc9b781c4cd4e8
 /sessions/sessioneventmap-the-event-vocabulary:
-  en: 541354f6468e117d
-  zh: 2d7a665bad828a02
+  en:
+    - 2bf1bbe272af5f8f
+    - 3a87968fd33077c2
+    - 760e0c88327db661
+    - 7f5bc968dbe89c5c
+  zh:
+    - 2bce8100a65f20c8
+    - 2bf1bbe272af5f8f
+    - 48eff760c7a4dbe3
+    - 79af3fe02ff86ea1
 /sessions/sessioneventmap-the-event-vocabulary/the-request-header-event-request-header:
-  en: 6eb931fcb2f4ab8d
-  zh: d822a83384cc1fee
+  en:
+    - 1832e965daceb0cc
+    - be0467b68fa022ce
+    - edc43b95e81feb1d
+  zh:
+    - 6c8554a1554ad72b
+    - abac9d3f9f5dcc2b
+    - d4636cf7e183c459
 /sessions/sessioneventmap-the-event-vocabulary/the-route-capacity-event-request-context:
-  en: 7e21ea8bcdb16b7a
-  zh: a377774d3596dbeb
+  en:
+    - 072a5dcff4968fe5
+    - e952b33827a5f4e4
+  zh:
+    - 1987ec51ad92e3f9
+    - 2dca4fdd8bafb3d5
 /sessions/sessionevent-t-one-log-entry:
-  en: 622d333d9d903795
-  zh: fdc9ee663330f01e
+  en:
+    - 158ca1db1871f026
+    - 5eb762b10045c882
+    - 8270f28b5c52752f
+    - ac4232eeab91ac2f
+    - e0c091d8034beb70
+  zh:
+    - 26ed186a747364d8
+    - 322131f0bc54a807
+    - 604734a326893198
+    - 8b5ec50763ee3c18
+    - 9bda015c7b0997d1
+    - ac18ad5c9cc9b171
 /sessions/surface-types:
-  en: 55fa7be0643afc08
-  zh: 0bc544886c68cdb3
+  en:
+    - 90f6a38eefa06a79
+    - de743d785c2149d4
+  zh:
+    - f999332f8566206b
+    - fdbc3614c224e650
 /sessions/surface-types/surfaceeventtype-the-message-producing-subset-of-event-types:
-  en: 2f1b6a16a4ee7cc1
-  zh: 7f16b568c4aa940f
+  en:
+    - 2f1b6a16a4ee7cc1
+  zh:
+    - 7f16b568c4aa940f
 /sessions/surface-types/surfaceop-how-an-event-entered-the-surface:
-  en: 8fcc967516a13692
-  zh: d3978d3b8d02c566
+  en:
+    - 0b91971253695f32
+    - 61dcc6ae74ff3b90
+  zh:
+    - 48a78371fca43a0d
+    - 83130cec9dde0e96
 /sessions/surface-types/surfaceintent-the-parameter-to-session-append:
-  en: c65cc976acad9005
-  zh: 3efd10779881cba5
+  en:
+    - 7f28ad42da33f51b
+    - a195776ee379d7d5
+    - a9d8a5a799ae13b5
+    - d765e73fe19f6ae0
+  zh:
+    - 7f28ad42da33f51b
+    - c985cd704aee441f
+    - fae2ce696fc40eb5
+    - fcbdd74320309d97
 /sessions/surface-types/plugin-owned-message-projections:
-  en: f1f73607d650620f
-  zh: b3ef72f19fb5ee3d
+  en:
+    - 02d539cdd75c8db4
+    - 2ad3bdda5a1e51fc
+  zh:
+    - 17d0d6923655fd71
+    - ea126801c3f6f072
 /sessions/surface-types/sessionsurface-the-live-readonly-surface-projection:
-  en: 350259099d8d60c9
-  zh: 7b25db461748c04e
+  en:
+    - d45d45e1e0d5a597
+    - dc28d714026ddbee
+    - f5e34780b33c6f72
+  zh:
+    - 03e1d659c68572db
+    - 4a0355138de4e7bc
+    - fb90fdb32cb88db5
 /sessions/surface-types/surfacefoldreplacement-and-surfacefoldresult-a-complete-surface-replay:
-  en: 13820e0611b2e141
-  zh: 2aafb1e5e3dc42f6
+  en:
+    - 1df4a87f1fb4bbb4
+    - f8982a606ee19aa5
+  zh:
+    - 431976d98433d58b
+    - e3d11b7d920b7bcc
 /sessions/session-public-api:
-  en: 2dbf1890d8c38701
-  zh: 9948971a092b3243
+  en:
+    - 2dbf1890d8c38701
+  zh:
+    - 9948971a092b3243
 /sessions/session-public-api/sessioneventinput-one-proposed-event:
-  en: 90c3989856a301dc
-  zh: 839a494d5b2b1fa4
+  en:
+    - 3f7ae1df519e3a5f
+    - d5cb9a883890abf1
+    - e5d2402b2aeb2c8f
+  zh:
+    - 53fc2ce3843046d1
+    - 74fa64dde1e677e5
+    - c3ffe9c3ae4311af
 /sessions/derived-history-derivemessages-and-deriveeventmessage:
-  en: 45d1a9ee6d610ac5
-  zh: 79c061252fde4ceb
+  en:
+    - 0ed621802d7b649e
+    - 5c822810a0b29be3
+    - 6760800965e712e8
+    - 753c2d16ec3f0bf8
+    - ce4448123467e178
+    - de07d8c1691fa196
+    - f86736cba05b70fa
+  zh:
+    - 54fe50359b83dd7e
+    - 56c59826281e869c
+    - 642a36b5491f1976
+    - 824ff4afc4cc2d36
+    - a691ba45f4651e5f
+    - df589cd7661193f3
+    - e405364826824ba6
 /sessions/live-session-fork-api:
-  en: 06189884c62a80a1
-  zh: 30121aed7a011c72
+  en:
+    - 040b0be9f729f020
+    - 1527a83f429da9dc
+    - 4c4c0397cda96bf0
+    - ffbe0571c859b5c7
+  zh:
+    - 4879b6b8204b428c
+    - 594505827ee311e6
+    - 717cf4eacafc45f0
+    - 852947cf1101bd16
+    - b02384264926a302
 /sessions/why-a-turn-ended-turnendreasonmap:
-  en: 966cc60273fb3911
-  zh: de5123ea9dbb0df2
+  en:
+    - 212f0e3f567789b0
+    - 7a4f067ab7285889
+    - f261b8def73d01c1
+  zh:
+    - 1acb3378d97e7aca
+    - 5fdd47c5d5822f3f
+    - a967e9576fd252ce
 /sessions/execution-enclosure-and-standalone-events:
-  en: 9091c5446e8cb9a2
-  zh: 04c8c4fd5d0eaefc
+  en:
+    - 41d5c47a53772bcb
+    - 55d7f39459093d5e
+    - 8a08c376eb1d5e27
+  zh:
+    - 6cde7469664a0be0
+    - 934923814f7c4873
+    - cd7d20413e375bc0
 /sessions/the-end-seed-boundary-session-end-seed:
-  en: 63b4059793255ca3
-  zh: 6bc7891c320249f4
+  en:
+    - 05b70a8ec48e5a0e
+    - 129d608b028653bd
+    - 8c546a80ec6bfea4
+    - a626b5537cf8a9c6
+    - c895bd8e6eb7ca02
+  zh:
+    - 07452d0011b7885c
+    - 1fd7a0a94fb4962f
+    - 2c672bc775a38293
+    - 6835ea03f7d23b09
+    - badba179f07feff9
 /sessions/plugin-contributed-log-only-events:
-  en: 0a014a755b75449f
-  zh: 9d59d74490a1bcb2
+  en:
+    - 56b5275e0408eb19
+    - 7ee8cd88288a4e1e
+    - 8a063a00347e7e8d
+    - a75a985e6040177d
+  zh:
+    - 0dc0b84ae33ad43d
+    - 763abd2a65d9e8df
+    - d72951f69b60d659
+    - e2b858bd07d968b3
 /sessions/plugin-contributed-log-only-events/plugin-records:
-  en: 15102fd0b937fbf3
-  zh: 37ebf1d715db097c
+  en:
+    - a002981600150a3e
+    - dbbe9663b7226e7f
+  zh:
+    - 24a1be239a81853e
+    - c7cdb93cd2fb2618
 /sessions/durability-contract:
-  en: 62e3e4fbcba292a3
-  zh: cb6dcaf531621e85
+  en:
+    - 15ba77a96659e1c6
+    - 9687a75e08ed472e
+    - c5a5260dfc02a483
+  zh:
+    - 4339a7dd1cd87850
+    - 75c2df20be78fbbe
+    - ea8c1a18929091cb
 /sessions/remote-catalog-and-workspace-opening:
-  en: dd27307e0d7c893c
-  zh: b77d2a749b7b641c
+  en:
+    - 242ecb2286eaed6d
+    - 43224e728df151d0
+    - 5ad2ef30e950d85b
+    - ba2e7a3f6e6c3bab
+  zh:
+    - 05d3989d27f3fa4e
+    - a78f9a4be1574341
+    - c98545de0c2c8c15
+    - e0de2281596c24dc
 /sessions/session-log-upload-exclusions:
-  en: cfe3323aade972be
-  zh: 8423b490c47c5013
+  en:
+    - 48e67c90f0d19b96
+    - 5d5587a778c82465
+  zh:
+    - 2c1e6d6f2bc831bd
+    - 5919d78a45fe9395

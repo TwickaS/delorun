@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for adding-a-vendored-package.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-vendored-package.md
 /cookbook-adding-a-vendored-package:
-  en: f4eda20eb37f2d46
-  zh: ecf2b59d40f63275
+  en:
+    - 51905af1b9097c90
+    - 7c764d9545b831e1
+    - 88398bb5809a5451
+  zh:
+    - 8ace5d1bf26d92a9
+    - 8ecbd06d66f7e908
+    - be1bd06b87804c35
 /cookbook-adding-a-vendored-package/1-copy-the-source-in:
-  en: 4cde59b8108d03e2
-  zh: 39b842dcdc678a45
+  en:
+    - 3f285b4bd69231bc
+    - 68d452d4d2e7adfd
+    - c6cf8140782048bf
+    - efa99ac8427a211a
+  zh:
+    - a7acdeedf30e71d4
+    - ae2df4116678c715
+    - b5403fd72a8b98b1
+    - f5d2b3967e5b072b
 /cookbook-adding-a-vendored-package/2-register-it-in-the-root-configs:
-  en: 5c29db234af3eb3b
-  zh: 7cea907bf30e2043
+  en:
+    - 17f8ece0a186160f
+    - 195500a42d77e3ba
+    - 37b47376069cb9ac
+    - 5f3ff3a00ac87d5c
+    - 7741d6559f65924d
+    - 8e98eb158d0088cc
+    - abf44d0b95f983f8
+  zh:
+    - 004e05c1067dce78
+    - 3a28519ff3660c67
+    - 549bfe37d2c0bff4
+    - 7089d173fefdffa9
+    - ba59bf5d74ed010e
+    - f1d0bb2a72a9b969
+    - fea83053c57efc13
 /cookbook-adding-a-vendored-package/3-mind-the-manifest-guard:
-  en: 04f0b9d516b61910
-  zh: 919a32ce8cb5536a
+  en:
+    - 5bd67781a5c0ba8b
+    - b1d3c45d75d8f1d0
+  zh:
+    - 770ba0622e7cf214
+    - 95e45d38728e19d2
 /cookbook-adding-a-vendored-package/4-verify:
-  en: d73b1b6a5aa6353f
-  zh: 15b3a4241e3b65ff
+  en:
+    - 247185f92aadaad4
+    - 47708de96a173d41
+  zh:
+    - 67c5e420a0acbaa1
+    - c05dc21123111979

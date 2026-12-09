@@ -1,22 +1,77 @@
 # Bilingual-pair consistency record for 2026-11-04-plugin-entry-value-exports.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-04-plugin-entry-value-exports.md
 /agent-note-plugin-entries-must-not-add-value-exports:
-  en: 7fa97c44ef2ea43c
-  zh: 40b94e6a814ff3be
+  en:
+    - c5e98e3240f16d7c
+    - de52f3cde2c2a9bd
+    - e28181c8466e0dcd
+  zh:
+    - c5e98e3240f16d7c
+    - c7251937cc15544b
+    - dbaec815ee95d22f
 /agent-note-plugin-entries-must-not-add-value-exports/problem:
-  en: 430b0f35a1358a2f
-  zh: 83b10ec03fab2477
+  en:
+    - 6c104c12cec47a69
+    - 70a969dce3283824
+    - d8d87b3b72e7f9d8
+  zh:
+    - 18c61bf840a6518a
+    - 3870b3ba6035387c
+    - ff866a00422623bb
 /agent-note-plugin-entries-must-not-add-value-exports/decision:
-  en: af431ecc09ef6646
-  zh: 3231ab74de70dffa
+  en:
+    - 01b9c84de8e1b424
+    - 34dad87f4d0fc8f9
+    - 4b894d118d7cb479
+    - 821db4a6ba3f5e58
+    - 8682961381c6931e
+    - a15c7c13f167e5ac
+    - d1a0c290c4ff4551
+    - fb779003c122e988
+  zh:
+    - 5dcc8a06619bdbf6
+    - 63bcc2ef60c2f344
+    - 6b3e928b68c53b9f
+    - 7d8643ff60e76225
+    - 91aeca2752787f3d
+    - ac8867f8c2a832b3
+    - e3815051a99467ea
+    - ffeb54e016c79a7c
 /agent-note-plugin-entries-must-not-add-value-exports/alternatives-considered:
-  en: eba451c0ac372a95
-  zh: 906cfc30c66680de
+  en:
+    - 6119e2aff3b6be5a
+    - 6b278f6697438e5e
+    - 6d1406fd8c7135de
+    - cb2b8e7c03bb487d
+    - d2b574307a984bd0
+    - f5b137fae5d91db7
+    - fec93153f571faa6
+  zh:
+    - 05a23ba65237e3b4
+    - 2143f2efa5366864
+    - 3372b592d92023cf
+    - 4237c596c10e1ee9
+    - 7edaaa99486202ae
+    - 821e0a356b65b3ec
+    - 97fbec663b585faf
 /agent-note-plugin-entries-must-not-add-value-exports/consequences:
-  en: aef0c3a9efa2e76a
-  zh: d490227953a5f397
+  en:
+    - 63bbabd1152e8ece
+    - 89452c3c3f042e75
+    - 93fa8356775d1a3e
+    - b5c73cef9853c173
+  zh:
+    - 397fd55174e87cf0
+    - 61b87e387a9f6204
+    - 660b5b67dc0f3dd6
+    - 9bcad00a60c65303
 /agent-note-plugin-entries-must-not-add-value-exports/testing:
-  en: 50085a461a070e5c
-  zh: 4d9935def73c5b6a
+  en:
+    - 520603e84d930ed9
+    - 58c0e45301d54500
+  zh:
+    - 38e457234900f479
+    - 7b9fc215b23c8d37

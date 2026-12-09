@@ -1,37 +1,138 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/package-manifest/README.md
 /:
-  en: 8cffb2f57844db66
-  zh: 20b158511886ac50
+  en:
+    - 8cffb2f57844db66
+  zh:
+    - 20b158511886ac50
 /deepseek-ai-dsh-package-manifest:
-  en: 90fdf4daddb42135
-  zh: 42350a2d78d2bd81
+  en:
+    - 7820eac2e369ab43
+    - de779c1e85d231c9
+  zh:
+    - 4c065f791f85fb14
+    - de779c1e85d231c9
 /deepseek-ai-dsh-package-manifest/summary:
-  en: f68bfdd934eb4af6
-  zh: 41a873a9f251c814
+  en:
+    - 30ac03ff33731529
+    - 5ac82d45a87442db
+  zh:
+    - 98a74fd2d68dca40
+    - a166cd4942b3a912
 /deepseek-ai-dsh-package-manifest/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 1db86285abf6c499
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - c9565777c81cb233
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-package-manifest/use-this-package:
-  en: ac9b9f0adac9bbfa
-  zh: 0c6a9548836e756e
+  en:
+    - 1370624df6677a27
+    - 2f3a4cf8e4bd3840
+    - 353d22dd724f1deb
+    - 4f5795b69de28c9c
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9a50e71ba00ab44b
+    - b862b79fb0b7e58d
+    - bbff250eba0f1b89
+    - c489f517c8294c1d
+    - cf9451aee4ffc17e
+    - dccf1557a354de16
+    - e48975a2e0084542
+  zh:
+    - 0a618f05cc88ee2b
+    - 2d9435d25cfdfa85
+    - 2e7536a8ca78bb44
+    - 73be087e93080f9e
+    - 81bbf78dccc08a39
+    - 82b44408139e4cea
+    - 86d6f19d78efb908
+    - 8ba7cbaed052d636
+    - 9c82105bdf62a28e
+    - a13d344e3aa544da
+    - a3430633fe985022
+    - c982d3de9661bd5b
+    - effd77100391270f
 /deepseek-ai-dsh-package-manifest/understand-the-implementation:
-  en: 41ec449dee927f04
-  zh: ec1b583bd9025d84
+  en:
+    - 0e27d62c5dc27fdb
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b5716ad38b6c400b
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 73be087e93080f9e
+    - 8819dc045455f522
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-package-manifest/further-exploration:
-  en: f2352ec5d94ac3bd
-  zh: c2eb0889554f1a7f
+  en:
+    - 070901d14d98df95
+    - 0aac7f39db279520
+    - 25758df394b1e92d
+    - 52148d6ba261271b
+  zh:
+    - 070901d14d98df95
+    - 4ff43aaf4d6a409c
+    - d3486131dfc52401
+    - fff53dc51670be84
 /deepseek-ai-dsh-package-manifest/model-experience:
-  en: 0b5aaa4787068a57
-  zh: bdb5dabe0b33ff9d
+  en:
+    - 215e7ba838619b7b
+    - 619f1ef2600bf0f1
+  zh:
+    - 2014881b0abb052e
+    - a311da3843709f90
 /deepseek-ai-dsh-package-manifest/model-experience/kv-cache-effect:
-  en: 2ed74a2a33958543
-  zh: 7d63c3a3801bef13
+  en:
+    - 2a431712a3c17351
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - a0c07e269450ae95
 /deepseek-ai-dsh-package-manifest/known-limitations-and-deferred-work:
-  en: e64464780f3e36b6
-  zh: fec64944da4710ce
+  en:
+    - 1d7c16f287c1cf27
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - f8b993b399b15b52
+  zh:
+    - 04d3607b8161bda7
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9d1026633e56cb49
+    - c47d688a83276ef8
 /deepseek-ai-dsh-package-manifest/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

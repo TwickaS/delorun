@@ -1,49 +1,202 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/runtime-store/README.md
 /:
-  en: 5a4836f24d846842
-  zh: c5042453a819fb2e
+  en:
+    - 5a4836f24d846842
+  zh:
+    - c5042453a819fb2e
 /delorun-runtime-store:
-  en: 8df43720df80adcb
-  zh: 164c4a70102f1d8c
+  en:
+    - 628f9021126b6727
+    - f7b4866639589f1a
+  zh:
+    - 00d99d7eb1659e1a
+    - 628f9021126b6727
+    - a7597eca2d87d2a0
 /delorun-runtime-store/summary:
-  en: 61fcdb7add352509
-  zh: c98b09ae90dcfd03
+  en:
+    - 0ec593063c1eb219
+    - 30ac03ff33731529
+  zh:
+    - 31c219ea92d32407
+    - f240e14408fd11cc
 /delorun-runtime-store/contents:
-  en: ef27ce2c585869e8
-  zh: c8b07bacc765190f
+  en:
+    - 0daff88f80452cf9
+    - 1ab62e956961aa1e
+    - 22fa093d26207320
+    - 351da06eb1ffe5ec
+    - 3764836ce7f50eae
+    - 4e82cb4da8b393de
+    - 5015c9b321c7e8af
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - 796e1fdfe800222f
+    - aa7dafe5ddf4fee2
+    - e724bcb67b2bcc59
+  zh:
+    - 05ff0b166e85ea84
+    - 1255da2476ab2a4d
+    - 31fa08394e011c19
+    - 5a18705d3062b34f
+    - 638a9f61d7dfe1c1
+    - 86313c19c8ae6111
+    - 91c2c818f4460e18
+    - 966bf97444fbb1f1
+    - c7bac95653546df6
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
+    - e9377f97bed29ef0
+    - f1e200a1c26a3381
 /delorun-runtime-store/use-this-package:
-  en: 06bb1e362c62f852
-  zh: ec9ed98dac75e013
+  en:
+    - 5c6e73a1e3f25c39
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 22efd5db8e53bb58
+    - ee63168ee425600e
 /delorun-runtime-store/pointers-and-switching:
-  en: ff5ffad0a4107a54
-  zh: 06219dd9e9beaef9
+  en:
+    - 2670f020d20d4b14
+    - 4399f7801817f736
+    - 5f63d571dab1d8cf
+    - 8f5155dcb8b2d497
+    - e36fbe3d1f0ca1cf
+    - e5f66db8097fe0f0
+  zh:
+    - 006eb26d80afcf48
+    - 6ed409caac397de7
+    - 87d1d32274ad7bd8
+    - d0856fc2f661190b
+    - dd5ead08661e6e53
+    - f905cd87b4d17981
+    - fcefbb2e56d3fd98
 /delorun-runtime-store/rollback:
-  en: 48888f1649cc4b40
-  zh: d9847ce2a1595cc1
+  en:
+    - 48a0dda1bd9ac5b0
+    - 69ff8feee504932c
+  zh:
+    - 3083cef23cef244d
+    - 7d7f1740406a586b
+    - bad062a6860e7fe9
 /delorun-runtime-store/installing:
-  en: f2b9be7c6657a637
-  zh: 6b153b3bbfdf6317
+  en:
+    - 0005f45eef668cbf
+    - 1f89e52528d3b14c
+    - 35e37865f796f1ad
+    - 7c85869c53a0446e
+    - 9e24a858a5cd39bb
+    - a0354fdd247f6a2a
+    - a5f4420626fe1924
+    - bb53d69669538676
+    - ecab50c544eb5718
+  zh:
+    - 07fed5c50d023299
+    - 09e8e925dbfb6f91
+    - 4e6e59ca981b16f6
+    - 50ca82df59e0bc52
+    - 56313b8863ddb02e
+    - 605a1a8150b754fb
+    - 96adaaa60d66b082
+    - a924e19a334bab66
+    - a97352676d5623b1
+    - d1fbcf6c0c03487c
 /delorun-runtime-store/retention:
-  en: 4c3b5431c3383fc7
-  zh: 78c63a087fea5d0b
+  en:
+    - 0a8443e156ea4708
+    - 6c94b6d2935bf213
+  zh:
+    - 539f6775c7ddec36
+    - 92ba27ecc4716a03
+    - bf590801d74750cf
 /delorun-runtime-store/the-start-check:
-  en: 24e34295afb75686
-  zh: fed5f0450e8a1255
+  en:
+    - 4b3fa446e43b4db1
+    - 84423d037b722b9a
+    - be194858e0e4d35e
+    - db47c0a3e7f04371
+    - e46f81a7653fd75a
+  zh:
+    - 18e08c245b3c4617
+    - 210b9477a958ab91
+    - 470aec85d0a527c5
+    - a1d79e236eb8b169
+    - c627d2087cb88e2c
+    - ea8f92c2326a97e2
 /delorun-runtime-store/launching:
-  en: 17cdd0709c5ccbcb
-  zh: 827fab59d7712d3a
+  en:
+    - 3bdca6538e37b9b5
+    - 67ac4dceab36e252
+    - 8ef196eb1e84fcff
+    - d38bc8f3112a2628
+    - deec0a144035bc7a
+    - f53682c72e46eebf
+  zh:
+    - 160fa32db11dae9f
+    - 5e714c20a723c2e8
+    - 96512e97349a59be
+    - 9c3fab52473664f8
+    - 9d57fa00020871a4
+    - ca23aa5b681d4ec1
+    - d9b3582e0079d357
 /delorun-runtime-store/errors:
-  en: e51997e8c2712539
-  zh: b6591facae53decc
+  en:
+    - 1950fe8ab6bc0f63
+    - 3ef3252ac2038a92
+    - 4445f6cf6cdfdbe3
+    - 4753d4f7090fafb7
+    - 4b98e447b243b62f
+    - 5625b948452ee334
+    - 5ac723581f104777
+    - 5e3abacf3a9bcf1c
+    - 66e78b39c9b3097c
+    - 6c7ef1e522aa6353
+    - 8175c1acc9d63960
+    - 84b0f633cfd51c0c
+    - d9eee86f50a6ba0d
+  zh:
+    - 01622d70e074f726
+    - 028d9f6dc160c06d
+    - 0cd5f6d0b668dfff
+    - 17915eecd232262c
+    - 2af27a1f8a918fd0
+    - 4afb922642d5b083
+    - 4d307e93d6cc63b6
+    - 5429961b749fbae8
+    - 6b32b99a92f17932
+    - 8c023003d2a1b118
+    - 98b96cdaeb00ba9c
+    - a7fe8eebfa781144
+    - c1704685fd26ee76
+    - cf458a382e0c1fb7
 /delorun-runtime-store/crash-safety:
-  en: b85fd17fcb9367c9
-  zh: d617b6bf4ae0ba75
+  en:
+    - 160e3243e94ef6f6
+    - 1a4b87a525b38f4b
+  zh:
+    - 1336dba5a5bd67c2
+    - 872b233fb7191702
+    - ba79f439a6b773a7
 /delorun-runtime-store/not-covered:
-  en: 78725082a4b4707c
-  zh: 5f3f41921170b357
+  en:
+    - 5f5f84ffa83d8228
+    - 62fc5d7fa828f20d
+    - 816faaeef086cfc8
+    - e7cc3d77b1d66aa3
+  zh:
+    - 007f4a39b6bf912d
+    - 560db570368bf0d2
+    - 6ff86f9cfdca0449
+    - 8b13de5935f5ec62
+    - 8d3b085583153b94
 /delorun-runtime-store/development:
-  en: ea2f703e23997073
-  zh: a086477c65001052
+  en:
+    - 08b48c3d0b1898f2
+    - a04473a1ba14dea6
+  zh:
+    - 6aa206f09591de9b
+    - c27dce63fd89e420

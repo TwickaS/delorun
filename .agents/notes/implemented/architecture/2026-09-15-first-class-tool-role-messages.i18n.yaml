@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-09-15-first-class-tool-role-messages.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-15-first-class-tool-role-messages.md
 /agent-note-first-class-tool-role-messages:
-  en: 7241f8eb82eda881
-  zh: fecbc696803c619b
+  en:
+    - 95783cc152a10c33
+    - c3cba26cb0c920a4
+    - c5e98e3240f16d7c
+  zh:
+    - 25578f03510364b4
+    - 6c5dbe47c6af75e3
+    - c5e98e3240f16d7c
 /agent-note-first-class-tool-role-messages/problem:
-  en: d1bff2dd3b7c5070
-  zh: 866aecc4211992fd
+  en:
+    - 43c8691fee9ed6bd
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - a51a8f5762ad8eb7
 /agent-note-first-class-tool-role-messages/decision:
-  en: fd6733aee2f00a16
-  zh: 9dd9c2e7525ba9be
+  en:
+    - 5e84d363da926370
+    - a15c7c13f167e5ac
+    - b22db59eafbfd1cf
+    - ffc6bf0338138c6d
+  zh:
+    - 0303bf9aa17233dd
+    - 1844aa5a218dca95
+    - 63bcc2ef60c2f344
+    - 6d7ec5efbdd4490b
 /agent-note-first-class-tool-role-messages/alternatives-considered:
-  en: 5f727366e0885a7a
-  zh: b1ac16578076c286
+  en:
+    - 59189247287e05cd
+    - 6119e2aff3b6be5a
+    - adff883cc8cc085a
+    - bba1f61755f00b25
+    - bc0cca59935ad584
+  zh:
+    - 0d2f2139d78fd5c1
+    - 3bd889b96cc66c00
+    - 740974f4eb3bebde
+    - 76136ef5249c23eb
+    - c51169c93f5d5cf4
 /agent-note-first-class-tool-role-messages/consequences:
-  en: 6fb4a2047b748ba7
-  zh: 5382786860f2e624
+  en:
+    - 2cde9b148d484443
+    - 89452c3c3f042e75
+  zh:
+    - 31ea9463be312694
+    - 9bcad00a60c65303

@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/web-search-default-provider/guide.md
 /:
-  en: 2a8012259f83b47f
-  zh: 913cf3290acedfd0
+  en:
+    - 2a8012259f83b47f
+  zh:
+    - 913cf3290acedfd0
 /search-defaults-to-the-deepseek-search-api-exa-and-perplexity-are-removed:
-  en: d74d9ae56bde707f
-  zh: 45eafef25e659780
+  en:
+    - 205032a725f6bed2
+    - 69e1b58659981bd6
+  zh:
+    - 2a69ffe45bcdd737
+    - 57bce8f8c214e6fa
 /search-defaults-to-the-deepseek-search-api-exa-and-perplexity-are-removed/change:
-  en: acb404257af50295
-  zh: c22c29e18fc1dbab
+  en:
+    - 2da283da8bfd9eaf
+    - 642db40015b6eaf5
+    - d6b01a7dbfbb6523
+  zh:
+    - 24cd8a054c640f92
+    - 4468ce59b58ab46c
+    - 54a93adf10b33425
 /search-defaults-to-the-deepseek-search-api-exa-and-perplexity-are-removed/migration:
-  en: 5f69931cdd39ea2f
-  zh: 7e569007c068151c
+  en:
+    - a2a034d6c35672e4
+    - a37cf5521cf8d629
+    - a7b3aa35ccacc6d9
+  zh:
+    - 436722ce3ed53630
+    - 586d6c4dd4b481ae
+    - 6c046f067467e781

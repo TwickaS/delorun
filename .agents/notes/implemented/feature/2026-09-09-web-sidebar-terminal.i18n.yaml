@@ -1,22 +1,79 @@
 # Bilingual-pair consistency record for 2026-09-09-web-sidebar-terminal.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-09-web-sidebar-terminal.md
 /agent-note-web-sidebar-terminals:
-  en: dfb245f871011059
-  zh: d64c0bd9cbe5f652
+  en:
+    - 5d461d0d6cb9a9d5
+    - c5e98e3240f16d7c
+    - f763406a3aa21edd
+  zh:
+    - 2845bf5fd90eeb5d
+    - 5d461d0d6cb9a9d5
+    - c5e98e3240f16d7c
 /agent-note-web-sidebar-terminals/problem:
-  en: 71813b1cb1f750ba
-  zh: 64d2b999933ccd98
+  en:
+    - 70a969dce3283824
+    - a9035bba0d8b190b
+  zh:
+    - 1696b88f9129530a
+    - 18c61bf840a6518a
 /agent-note-web-sidebar-terminals/decision:
-  en: d3acc67b30f2ccf5
-  zh: 90f4b6db49b521ed
+  en:
+    - 39ca8e70a17b3ed8
+    - 4a39329b06e825bc
+    - 54240a7ef4c88ded
+    - 6a832c6874680697
+    - a15c7c13f167e5ac
+    - bb89faeeedd58489
+    - c589c215b506d3b6
+    - e79e39a89ad3c665
+  zh:
+    - 11a73f0a0011c524
+    - 1773da2582332758
+    - 22760533d90282da
+    - 6bf7d437e3681e0c
+    - 70bc1f618c2af92b
+    - a7cca15b5663352e
+    - c17657b2af33421c
+    - ff261e3705c47ff0
 /agent-note-web-sidebar-terminals/alternatives-considered:
-  en: b0ffb94cd5033e9c
-  zh: 9294bb76503c858a
+  en:
+    - 2aa2e3813313307b
+    - 334699daf91b0425
+    - 6119e2aff3b6be5a
+    - 740982d2448eb47d
+    - ac30289aa14980cf
+    - bd2e51ed285ff50c
+    - decbb402d4a54234
+    - eae107af58550cc2
+    - eb9e84eeadd82930
+  zh:
+    - 31f19c9751a00d73
+    - 3bf4ffb584ffa1a7
+    - 3d950c4545260623
+    - 4237c596c10e1ee9
+    - 76274b9ef66a34f7
+    - 7d81b570c5bc74b4
+    - aa16c6032a6ecf72
+    - ab457bb78637ee60
+    - ea8e865f9ffba9f2
 /agent-note-web-sidebar-terminals/consequences:
-  en: d710787595b5dc89
-  zh: 4df9518c32698f85
+  en:
+    - 43d70bfc08bb22ba
+    - 89452c3c3f042e75
+    - 9431e375ee2893c5
+    - a0a78c7df2614c51
+  zh:
+    - 4fc32b729baf8a38
+    - 5ae387cd46f6599f
+    - 6124d391506390f8
+    - 7d7dbbd3be0a422b
 /agent-note-web-sidebar-terminals/related:
-  en: 2ae8d413f928803f
-  zh: 3075efb83112b130
+  en:
+    - 630a5d69a7093105
+    - a2e6f4f3ba3ee42d
+  zh:
+    - a659ef963a1e7390
+    - f9561d636297e424

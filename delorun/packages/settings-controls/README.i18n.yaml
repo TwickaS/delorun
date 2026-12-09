@@ -1,25 +1,78 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/settings-controls/README.md
 /:
-  en: 3acc3ca1dbc9997a
-  zh: 821c631ae8d59b0d
+  en:
+    - 3acc3ca1dbc9997a
+  zh:
+    - 821c631ae8d59b0d
 /delorun-settings-controls:
-  en: 024aa88794105b08
-  zh: e5ea9a0f795d821a
+  en:
+    - 47427db6c01a3e65
+    - df69dca298df0901
+  zh:
+    - 00d99d7eb1659e1a
+    - 47427db6c01a3e65
+    - 47b1a6177f28a521
 /delorun-settings-controls/summary:
-  en: 84ddd4273ab2a9c5
-  zh: 78d9624600b538ca
+  en:
+    - 30ac03ff33731529
+    - a5454a19e152a416
+  zh:
+    - b69c35debd431920
+    - f240e14408fd11cc
 /delorun-settings-controls/contents:
-  en: bba432c4912aeb77
-  zh: 9bc3d032483328ed
+  en:
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 796e1fdfe800222f
+    - e212628cb6bd01f9
+  zh:
+    - 1255da2476ab2a4d
+    - 812dcdefd5e4ada7
+    - d0067bab6d9775cf
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-settings-controls/use-this-package:
-  en: 554e36b719699f59
-  zh: d01430ceaf28f4f5
+  en:
+    - 23225bfc5b5f7ff6
+    - 2dcffd9fe924b374
+    - 304e9de1342be798
+    - 5bb32849980bb9a6
+    - 81baf083653d4843
+    - bbff250eba0f1b89
+    - cec3c2ef41345ab3
+    - d2d38862830079b7
+  zh:
+    - 0a618f05cc88ee2b
+    - 1c2392e605a3b805
+    - 209800cca61de706
+    - 3dbf0c4a8a6667fa
+    - 5ba73c267f25240c
+    - 6437b9068eb2831d
+    - 9e8d2543a6698f23
+    - ab9fd69e042b5823
+    - e6f842052d8f9ea4
 /delorun-settings-controls/contract:
-  en: 5e3871a249653e16
-  zh: 0fe6edbe725b1dc4
+  en:
+    - 05a35f8426ccf7f5
+    - 5a4024bed05051c5
+    - 72198fa1ebd5847b
+    - a6a679b6345a7aff
+    - e941b8b9782ebf84
+  zh:
+    - 508ee9062e58e67d
+    - 6db68ea721fb4d7b
+    - 7a90f02ab9bc6595
+    - 88faa88a26fe25b9
+    - 9cd17127ad0156f1
+    - af3c48be51366d86
 /delorun-settings-controls/tests:
-  en: b7eeda437a008773
-  zh: ec5647fbb39d8169
+  en:
+    - 0c5e5a3d2bd7a1a7
+    - 8b1a2bca483ccee0
+  zh:
+    - 7b9fc215b23c8d37
+    - b056c44ef8d52f7c

@@ -1,43 +1,178 @@
 # Bilingual-pair consistency record for 2026-09-19-timed-user-question-two-settlements.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-19-timed-user-question-two-settlements.md
 /agent-note-timed-user-questions-as-two-settlements:
-  en: 5b6fa73158a11213
-  zh: b55c32342d6e6692
+  en:
+    - 3a6dd7296f618a10
+    - c5e98e3240f16d7c
+    - e18bae5a84ceac18
+  zh:
+    - 0667acd93a96fd1d
+    - 7b3b8fcc22aed572
+    - c5e98e3240f16d7c
 /agent-note-timed-user-questions-as-two-settlements/problem:
-  en: f665127a9b5b8225
-  zh: b19845f62310f3a2
+  en:
+    - 376174fed238bbc2
+    - 70a969dce3283824
+    - f2669ca5dac7e19b
+  zh:
+    - 273c126510610236
+    - 2bcc05f0c33b4779
+    - 70a969dce3283824
 /agent-note-timed-user-questions-as-two-settlements/decision:
-  en: ce869bf2eed04e81
-  zh: 5b1fcf44c44c6137
+  en:
+    - 46fe32c44268e30f
+    - a15c7c13f167e5ac
+  zh:
+    - 6d39a6d5f1ec771f
+    - a15c7c13f167e5ac
 /agent-note-timed-user-questions-as-two-settlements/decision/modes-and-scope:
-  en: adccc5dc758ad8f6
-  zh: 50304d68db42e8b1
+  en:
+    - 054538d513891a92
+    - 613a9eb95c55405e
+    - 74d2e7c4c545b168
+    - a978177b5c925926
+    - df388a054906db17
+  zh:
+    - 116656b1caf5449d
+    - 24be5a2fb6064db6
+    - 360224a6bdb8e8cb
+    - c280d2c207456001
+    - f4ffda0d24ac7f75
 /agent-note-timed-user-questions-as-two-settlements/decision/ownership:
-  en: a28e37fda6e9eaff
-  zh: 9ca622e09ab24b4d
+  en:
+    - 5734a73f5afb3a0d
+    - 7d0ff31ccafa8b8e
+    - 81e93252bf89f1e2
+    - 8f28208585c39288
+    - 9ee0023b1fa878a6
+    - b536327d5895c857
+    - dee30a180dde12cc
+    - eee1471c70fc0ba9
+    - f8bcd99fb6329322
+  zh:
+    - 1acd7a15aabae667
+    - 205a0cdcbb7a54c0
+    - 21cccff30a42a691
+    - 85abcfada0128b5d
+    - 9bf3017f2a3741f7
+    - b1b6838733506736
+    - b6f43376616bc114
+    - bbc3c46b015bb310
+    - ece7aa8d2a702cf3
 /agent-note-timed-user-questions-as-two-settlements/decision/foreground-wait-and-claim-lifetime:
-  en: 447713bbdf1ab4d8
-  zh: 2757678ae47822aa
+  en:
+    - 29c78e8468877b15
+    - 4f634f5432c6b6d0
+    - 5c01f5faf4f7e38d
+    - 7020adb7a0aa82d3
+    - e8f714bbf103fe0b
+  zh:
+    - 15a50d6df5120e7f
+    - 2f721ec571b6d012
+    - 8771a25ea76fdc1d
+    - af880899a61ff93b
+    - edfd05aeb647765f
 /agent-note-timed-user-questions-as-two-settlements/decision/durable-state-and-late-answers:
-  en: 93f3def953d10a2e
-  zh: e1106340e0043254
+  en:
+    - 631fe57beb16e93a
+    - 6b86ef0281b8d55c
+    - 88bb627a3c2879c4
+    - cd9e68c7f49b7031
+    - dc14ffce34155c86
+  zh:
+    - 3438a522cd17926a
+    - 4914e368fe561144
+    - 6b15633b8d261d7d
+    - 769b24fe12d3f8b8
+    - c9b1cbdb2e46014c
 /agent-note-timed-user-questions-as-two-settlements/decision/card-state-and-delivery-races:
-  en: 3dd7321bd37c51bf
-  zh: 2d1f058732bd6d0f
+  en:
+    - 300ba47f46936d08
+    - 32edc951bce53e5d
+    - 89d046b26a19f753
+    - e0a6aa9ca6853113
+  zh:
+    - 5c14bd38f9e04122
+    - 60f7ddb93e89c64f
+    - 80f75d82ac69f573
+    - d0106f6bbe442105
 /agent-note-timed-user-questions-as-two-settlements/decision/local-countdown-and-panel-actions:
-  en: 3a33f2583e30e32a
-  zh: 0ad7e8d1e47dc510
+  en:
+    - 677d1456ae384a48
+    - 75ac3934fd7613e9
+    - 85074b9600bcac25
+  zh:
+    - a092fff480fba30c
+    - a13ed1886d0fd80c
+    - ee5622eccd987622
 /agent-note-timed-user-questions-as-two-settlements/decision/reply-node-and-grouping:
-  en: d87d7432c37405a7
-  zh: 49f1bbf53856851a
+  en:
+    - 059325a1d8dad6bf
+    - 56c3dcad83712873
+    - 63355f7ba386deb9
+    - 7c9304436df75fcd
+    - 94ab5225912b72a7
+  zh:
+    - 6c1ba35583a2b65a
+    - 807b727311dcab86
+    - 8fd38c26391f8926
+    - f144fd0583bb5cb2
+    - ffaf29ad41d71d97
 /agent-note-timed-user-questions-as-two-settlements/alternatives-considered:
-  en: 1a070542bfa40e68
-  zh: 82e32964da912dd8
+  en:
+    - 26d4a496e224c3e3
+    - 2c545829ec768871
+    - 397b4a52fd23e91b
+    - 6119e2aff3b6be5a
+    - 6d6f5498fdb2542f
+    - 90181c7398494d60
+    - 97d8a40b8d6f1111
+    - d274ef467af32769
+    - e3ffe0297dd90d48
+  zh:
+    - 42a9059d4aa658b9
+    - 53f26a9cf7ab241b
+    - 5a22ffabda155752
+    - 6119e2aff3b6be5a
+    - 66897f1ebf53d5e2
+    - 6a122ce62836680b
+    - 6e4798a697944671
+    - f4f2aa3ef37a126d
+    - f844417d98fb075a
 /agent-note-timed-user-questions-as-two-settlements/verification:
-  en: 1d19d196c363a273
-  zh: 7cb0475f0cb554d1
+  en:
+    - 0f78354d7651b4fe
+    - 0f8f217d4b468e47
+    - 4eb6e094faa33b37
+    - 80937328f4f7b240
+    - add9416bf56d0d1c
+    - c9d3db599fb98fee
+  zh:
+    - 07f6c087b08faed4
+    - 1b4cd388e7589a6a
+    - 21c59bf42d441d61
+    - 7034dabb26e8ab01
+    - ae60889004b0d6d0
+    - f88454c968d631e0
 /agent-note-timed-user-questions-as-two-settlements/consequences:
-  en: 0580e85cc12439c5
-  zh: a4b151d2c9e5b747
+  en:
+    - 00e27a934f017899
+    - 020b677f6bf4f202
+    - 2e313323316a6ded
+    - 682d274d64952928
+    - 89452c3c3f042e75
+    - 90beec1b63c9be54
+    - ba9503bd298c3c44
+    - d3b7e71e80328114
+  zh:
+    - 3091729670fee7ef
+    - 393e5c1fddd40e11
+    - 540ba3d5bb83126d
+    - 5f36f0c841aa66cd
+    - 89452c3c3f042e75
+    - 8f9262c3a0d11944
+    - 9d3417aab1130183
+    - e1fd771458463834

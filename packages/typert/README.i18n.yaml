@@ -1,25 +1,86 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/typert/README.md
 /:
-  en: 43fe34a7197464c7
-  zh: daece7b90e4daad9
+  en:
+    - 43fe34a7197464c7
+  zh:
+    - daece7b90e4daad9
 /packages-typert:
-  en: e40877a2c7aa409f
-  zh: 4c8399e41b2530b3
+  en:
+    - 6544f12a06fc6ec2
+    - 97696c82815f23f5
+  zh:
+    - 97696c82815f23f5
+    - b2b89625927079ea
 /packages-typert/summary:
-  en: 0d9c8dbe70597f50
-  zh: 44e0f56a1140b912
+  en:
+    - 30ac03ff33731529
+    - cfe57535ee6afb79
+  zh:
+    - 2683df77c1467e92
+    - a166cd4942b3a912
 /packages-typert/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-typert/packages:
-  en: 02a7abfa8c4d5283
-  zh: d98c274255478861
+  en:
+    - 0c6fc549c9f84f3f
+    - 178eb61ad2cb5cf3
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - 8f7f70ee223c299d
+    - 9edf986270a41a84
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 1996cc48d612dce1
+    - 34542c460d009bcd
+    - 5316954c9c071ccd
+    - 5d3d5d082ea29911
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
 /packages-typert/related-documentation:
-  en: 579a757871b6cec6
-  zh: 7a559d7661631629
+  en:
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 7c6b3042726357dd
+    - 8e5560369869e162
+    - a3ef938aec578c57
+    - abb1c80f9f2e1f61
+    - e6c90aa7ced09e03
+  zh:
+    - 130b9bdb0f9620ad
+    - 216c7b8bcb0dc9a2
+    - 56efdc0943a7aa5b
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 9594b78fc3d9ce4e
+    - c768225d3ba46e6b
 /packages-typert/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

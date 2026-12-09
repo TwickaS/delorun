@@ -1,19 +1,46 @@
 # Bilingual-pair consistency record for 2026-09-06-python-runtime-windows-hosted.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-06-python-runtime-windows-hosted.md
 /agent-note-windows-python-runtime-ci-stays-on-github-hosted-windows:
-  en: d36b4627e3216a22
-  zh: aabdaed56959936a
+  en:
+    - 324189a9da39ef31
+    - aed0a7107b8697be
+    - c5e98e3240f16d7c
+  zh:
+    - 3dc4cf251f3f6c7f
+    - 790f0d0f1673e682
+    - c5e98e3240f16d7c
 /agent-note-windows-python-runtime-ci-stays-on-github-hosted-windows/problem:
-  en: 247a7f45ac7568ac
-  zh: b2d30fcb3c35afe9
+  en:
+    - 17324d6674e8da12
+    - 70a969dce3283824
+  zh:
+    - 0a15a1e67c19465a
+    - 18c61bf840a6518a
 /agent-note-windows-python-runtime-ci-stays-on-github-hosted-windows/decision:
-  en: 4e026cf7b2dd0dc5
-  zh: 3ccedb299bcfb9a2
+  en:
+    - a15c7c13f167e5ac
+    - eac98e1f197e7fa8
+  zh:
+    - 46b913e576326766
+    - 63bcc2ef60c2f344
 /agent-note-windows-python-runtime-ci-stays-on-github-hosted-windows/alternatives-considered:
-  en: 817e77f011ea35c8
-  zh: 2087bc653620a60f
+  en:
+    - 28c5d2ebf928eee3
+    - 291e99d3a26f8163
+    - 5cf8dcad53d932fd
+    - 6119e2aff3b6be5a
+  zh:
+    - 3b9eb2e25292e649
+    - 5347e2a8596bc0a8
+    - b2a09f231c21b2ae
+    - ccd20163f9c4c51f
 /agent-note-windows-python-runtime-ci-stays-on-github-hosted-windows/consequences:
-  en: c31f88bace48ff9e
-  zh: 4698cd5ee3152e87
+  en:
+    - 89452c3c3f042e75
+    - d55eccaad544d858
+  zh:
+    - 9bcad00a60c65303
+    - b6d0dc1aafc2c2ea

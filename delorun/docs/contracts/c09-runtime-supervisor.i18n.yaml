@@ -1,88 +1,635 @@
 # Bilingual-pair consistency record for c09-runtime-supervisor.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c09-runtime-supervisor.md
 /:
-  en: f7cdd065f3ff7fe3
-  zh: 4c6dc44f7f61cfed
+  en:
+    - f7cdd065f3ff7fe3
+  zh:
+    - 4c6dc44f7f61cfed
 /c9-runtime-and-supervisor-interface:
-  en: d1444bec3120cd57
-  zh: c2138bdc11cb3949
+  en:
+    - 046570398d4c0b67
+    - 3ef6667e1968a7ab
+  zh:
+    - 00d99d7eb1659e1a
+    - a937d34cfc506333
+    - c758f0c3d93d94b2
 /c9-runtime-and-supervisor-interface/summary:
-  en: 83fd0288bf9e1ba9
-  zh: 5237b6f673bb7150
+  en:
+    - 0fb912692b652a34
+    - 30ac03ff33731529
+  zh:
+    - 3471ab432ca7e57b
+    - 69f68707c1b5e97b
+    - f240e14408fd11cc
 /c9-runtime-and-supervisor-interface/status:
-  en: 4df57b1b44ae262b
-  zh: 23a5c0123c00d5f2
+  en:
+    - 396a226bcf67902c
+    - 8b1501efecf5aaab
+    - abb04afaf26e16ed
+    - b12cc65b23f64ec3
+    - be444f03b8ee88a5
+  zh:
+    - 038f9d207a7c3329
+    - 6815e09ebc8f9110
+    - 69cb00de110a1807
+    - 9acd9fa04b885145
+    - ded5c8f2f0a22fd0
 /c9-runtime-and-supervisor-interface/contents:
-  en: 6d3f932003bd19e7
-  zh: d5d8f1a20bb7b7f4
+  en:
+    - 1ab62e956961aa1e
+    - 1c4c3d70377854e5
+    - 25f2954dbf4e5424
+    - 337be17c8c7c6812
+    - 35a0eebb0cabb7b9
+    - 4a2527d8daeeda78
+    - 4f8d1878d677d217
+    - 5488aa05b8f5ba13
+    - 5dca42e89d37b98f
+    - 624e5c6774ba967b
+    - 6a221a6e8fecbc95
+    - 701f1bb63d5e1f8f
+    - 81664c80834caf1f
+    - 9c823434db5cd195
+    - a1caf38c35364fd5
+    - c9a71b7e9398ff2c
+    - c9ff9c5ea925fd3b
+    - cbfaad3b4f44cbd7
+    - d1fa396324c83a0a
+    - dac99b51e8b3e33c
+    - e0ffa5bbd508e4c0
+    - eda0ee47d2eecde4
+  zh:
+    - 29313a1abe118fb4
+    - 344f34845d653383
+    - 4b156b2afd247583
+    - 4f4c631bfc552504
+    - 509284ff90f2f5c4
+    - 5a18705d3062b34f
+    - 786e3da71da5f8c5
+    - 8b440b0f5c280daa
+    - 975f215873bf7418
+    - a578846d9567c9e7
+    - aeb2db1019cff074
+    - bd9fb97e89dffe25
+    - c46068b675cbeb7b
+    - cbd34ffdedb5e959
+    - cc2ae02b50181ffc
+    - cc3acd9fe84a20ae
+    - d2032cadd77c3725
+    - d4b31f3a4643f065
+    - e28d75032061e411
+    - e7ed18deb4d03ba4
+    - f4d0a00265d23fc8
+    - f5c048cc3fb43dfe
+    - fd52751c3b7993ee
 /c9-runtime-and-supervisor-interface/the-runtime-provider:
-  en: bd7ed7a2fb49dfd2
-  zh: f697b192b814c1ab
+  en:
+    - 30ad26d0e650928c
+    - 34082c9b30894cc5
+    - 405729c1980ad7f3
+    - 475beafa6af1e888
+    - 8cf9ddc0f7d47cbc
+    - 91d918fbbe578446
+    - ac7d8fb9d91ad752
+  zh:
+    - 38ca3efdfee5dcb1
+    - 6701c421068c97cd
+    - 78a949abb66f80ee
+    - 8c83d3210a7df1c4
+    - a65bfb825a1b7aad
+    - ca0dcf6bf031c44f
+    - e6c33dd6391affd5
+    - f49293f1865ed462
 /c9-runtime-and-supervisor-interface/the-capability-report:
-  en: aa0221e621305481
-  zh: a2d787a2d0e2f6ac
+  en:
+    - 1ab4fc9d2bc8690c
+    - 2b4e59fa62639fbe
+    - 436455a10ee59749
+    - 50e06983054afa71
+    - 7481578a3db77110
+    - 957765e7b1f6bc35
+    - e840923e04118ad2
+    - ec5356b4f2cb8a0a
+  zh:
+    - 05845567ae2142dd
+    - 0c222ed32ab599ff
+    - 23b2810fb82f7541
+    - 51aac8fe0f0f270c
+    - 5fede742d978ce64
+    - 80df428d9b505528
+    - 936608fb5b9dc25b
+    - ce47adc3d15ede1d
+    - d3f092609d9402c5
 /c9-runtime-and-supervisor-interface/docker-shapes:
-  en: 336ae62b738079b2
-  zh: 4ce00b3283760fd6
+  en:
+    - 18fb0bc43f1f6055
+    - 24b57921c3ed9dd6
+    - 2d474aa508e29148
+    - 3cf76c1e9ea3b219
+    - 69075165b36bd355
+    - 6935019b4b62cc94
+    - 8044facc68f78e92
+    - 944df61c0c15d0c2
+    - 9ff0100e0f93cec4
+    - ac9cdfaabc603e2b
+    - b6051c172f24a3e6
+    - bc839ccc9dc2046b
+    - e9f5204f24ec5da1
+    - efdbcc0dfd405ae0
+    - f4b241a7d87e5db7
+  zh:
+    - 07868f2b85558831
+    - 33abf7d454596ac5
+    - 4311f7c43967d939
+    - 46307105d6ffdf52
+    - 711ffd2a75d404c1
+    - 9dc40d039a491855
+    - 9e8d4ef077945614
+    - ac02dacf8fceaf69
+    - acb93897c29c2472
+    - af0c95b12bbbcc30
+    - cf077429a1c6b6c5
+    - d46d6128f9ae5684
+    - dc6cc6d45af0a5c9
+    - e1b2b9aa332a20e5
+    - e34d9fe822ad7db6
+    - e5feecc2a737ac1c
 /c9-runtime-and-supervisor-interface/sandbox-backend-per-shape:
-  en: cbc4a840177420cd
-  zh: e1fdc1fc64600096
+  en:
+    - 1093c8b9606374ce
+    - 5f92770fa00b9443
+    - 884bdc8d1d1596db
+    - a26281beb6f8652e
+    - c51ce04d4325c6a1
+    - cd41a6dfbc3907f6
+    - e2de623f67458a4b
+  zh:
+    - 11e827d2015da80e
+    - 221eb1282b3a4de7
+    - 244504d5129401a1
+    - 31c154ed6be2ef60
+    - 5992419d4aa8bc7d
+    - 60d7c477636a84f8
+    - 8e0ec26b3e654852
+    - ae23c0298dd79045
 /c9-runtime-and-supervisor-interface/containers:
-  en: db59688406d37bbd
-  zh: b44809d8b551de6a
+  en:
+    - 1944236c11c6bc7c
+    - 197d0b65ed1c80f2
+    - 22b0e75959ebf01c
+    - 2c9f21776543e3f3
+    - 4b8a6b571d9209b0
+    - b9ce50f56c7bdcb7
+    - c94b56a07add4d54
+    - cac5fdc2694c6689
+    - cb11f843aa7d35bd
+    - e27b01edf117aaf1
+    - e6b81fee4d4791cf
+    - f05c6ac6714e087a
+  zh:
+    - 01ac20694fa4a949
+    - 0ca903da1812d072
+    - 242b4223c59d6b95
+    - 29d82febe1da0564
+    - 33ec6cd7aadf1022
+    - 45878764146231c3
+    - 5112440f95b53d63
+    - 5e336ac3d1af8bc3
+    - 7359e26221360eeb
+    - 7e6d808daae35745
+    - cd820ddb39f179e2
+    - e238b745be0161b6
+    - f5637f494523185a
 /c9-runtime-and-supervisor-interface/networks-and-egress:
-  en: dbe34b393fc3909e
-  zh: 54dcf0a104d26fda
+  en:
+    - 09aec2be8f788d13
+    - 0ae5272ce6cf42a3
+    - 0bcc8afb41230e40
+    - 29eb26b2a813fa49
+    - 5eef001d0e77d4e0
+    - a82cc39a92aa7143
+    - bcf188a6dc78606f
+    - c4a79a5a602493ff
+  zh:
+    - 1821cd350f25b37d
+    - 1d968e9296b25b3f
+    - 5fef22298323a32d
+    - ab177046265ab287
+    - b8b7f8cfbc58d000
+    - c3365913971e9c9f
+    - d3ad1f48af753627
+    - de20bcf288113d00
+    - e7abaabcae04d387
 /c9-runtime-and-supervisor-interface/resource-presets:
-  en: 4e23e944823304ea
-  zh: 9a2bcdd23dbbc1a5
+  en:
+    - 5c9084325d1428f4
+    - 5d210eadef002568
+    - 824206c7674c668c
+    - 94bba2c844b65c88
+    - b8b6649ca73a90e5
+    - c9fc2b284ea2227e
+    - ca5194d8e9306c12
+    - cee2c6489c347a56
+    - e6b04e272c62b106
+  zh:
+    - 06d6c7216bffe184
+    - 4f0dabcafb0caff5
+    - 527f93fcaa0ec03a
+    - 630b27271b1eb8f6
+    - 69cb9ca729fb964b
+    - 74402a58c923039f
+    - 920b5080490ccab3
+    - b77ba2c22959d991
+    - ca5194d8e9306c12
+    - cee2c6489c347a56
 /c9-runtime-and-supervisor-interface/credential-forwarding:
-  en: 104253d8b7804ca3
-  zh: 9ba242285d1b611c
+  en:
+    - 1ac05db19fbe812c
+    - 251a2dc8a424c83a
+    - 279015cc5c749426
+    - 28576f3162801bc6
+    - 2f7c15882ae57c1e
+    - 7a02fd960bb63c37
+    - b81873eb29716667
+    - c85af19afa2dde57
+    - fe0e1c6205c5999f
+  zh:
+    - 14e9394703570bbc
+    - 2744d73eef6f500c
+    - 275db890ed063287
+    - 9159fbf919e330a9
+    - ab55b33abccd4201
+    - acd417404c5623c7
+    - c4af049de8c65c8c
+    - c9d823135a46c822
+    - d2112be10198bd37
+    - ece18efeca6fa88b
 /c9-runtime-and-supervisor-interface/the-docker-supervisor:
-  en: 775c1769cba65957
-  zh: 0ba5d855614e108b
+  en:
+    - 13ae1b866b076da9
+    - 13b328b76faabe80
+    - 769d5e914c399e8e
+    - 796ff30f54aee1bd
+    - 91d6ac50c4dae6b4
+    - b4d10fd33be711ee
+    - d2fe749b95a09d26
+  zh:
+    - 0ffbacf9b575ba7b
+    - 18568edb55159231
+    - 1bec0237f4168cb5
+    - 6cb1fa968830ef49
+    - 9eb2f9fd0dc32998
+    - b55fd3b426b5c22d
+    - cf825ebd3add9cb4
+    - f19d3907889a20cf
 /c9-runtime-and-supervisor-interface/the-supervisor-api:
-  en: d888e3b8925ae251
-  zh: e51dac802099aa4f
+  en:
+    - 0a3a4ef990e82b21
+    - 10c345953171a238
+    - 143b1e6ab4926255
+    - 23e3c483fd2d05ae
+    - 6b78ba90fd981dcf
+    - 7ac4684cdc56e895
+    - a066c2096f088303
+    - a1de99efc78869d7
+    - a26f7a5f148d27c1
+    - a48159276a475569
+    - b4aea10de48eb05b
+    - d55d1f4d2d46928e
+    - daa466c7ddce68f8
+    - e4b5f1750bab2e66
+    - eb1dcfc4ed0d0aed
+    - faaa2da6a9273ec9
+  zh:
+    - 126c6ccf778bc5a6
+    - 2b1a3bee7a95cc6e
+    - 3b254723545d64bd
+    - 3bd3d78b13023cbb
+    - 3f7136ae1dfff4a0
+    - 579bba4f09a17979
+    - 6a484dc2d0a76351
+    - 8cf2e5d844647be7
+    - 9a6047870b4db40a
+    - b80afe74b04c9a61
+    - c1885a1b8b1b6d4e
+    - c80f20a52b50e696
+    - c9403e4dbd556541
+    - d1ec421d6e6020e4
+    - d6645e4fdda10da7
+    - d856e2de2c7b4763
+    - ee8f7c726400a29e
 /c9-runtime-and-supervisor-interface/supervisor-roots:
-  en: 8c0aee9632744e92
-  zh: 1b9dc4b18340e5ec
+  en:
+    - 3bfa9bab0310346c
+    - 4f2e620d74013186
+    - 5efb911bda8c7e66
+    - 91627ef99a215d8f
+    - a014760a10a9b5dc
+    - ba50453217c9ca97
+    - c8e46625a03a5498
+  zh:
+    - 0fd941cb2b035897
+    - 1a53f22b259d8fba
+    - 293ee17024a2bc58
+    - 328a00690c04d3ef
+    - 5caa993ca058949f
+    - 8a936c8749ca1fc2
+    - a0b65fbcec253f58
+    - f1e5004e60011c57
 /c9-runtime-and-supervisor-interface/the-s2-helper-channel:
-  en: 556dff1d00ce52fd
-  zh: 9a7f971801983812
+  en:
+    - 0c5d1954e58b481c
+    - 1c4733a40d888e41
+    - 2ba5937d2d7562e6
+    - 3acb1f022c7a4fe2
+    - 581e6175574524a9
+    - 85b1f85c0a709489
+    - af88fe083ed819ca
+    - dcf12ebd705827b3
+  zh:
+    - 1cc602c115fe19b9
+    - 1e3e26a1c47e8cf4
+    - 27ed52ca44064ed3
+    - 44ebc9a01d73417a
+    - 703b7d29a6a4bb47
+    - 7eadd79e21b45d22
+    - 99fd8f80497e76d6
+    - d4b409b05436c3b4
+    - e554872c3ad9ffb6
 /c9-runtime-and-supervisor-interface/images:
-  en: 4fee512d0387112b
-  zh: 01a3d0cef1a6ba41
+  en:
+    - 3724d15720fd0f6d
+    - 57312c1992365eb0
+    - 5cd947c246ab6f46
+    - 894be2a7fa39c565
+    - 97d67f4392f72b6f
+    - 9a83dd7675659445
+    - a543e293c615aa54
+    - c0237d7635e253c2
+  zh:
+    - 3a75545a0d751797
+    - 57f2b719cfaf98a8
+    - 61eca5954ba0d6f9
+    - 966c8522714ef45b
+    - 9e021f4ffc1b9113
+    - a22e9433eee714e4
+    - c2dd48a2fb2e6e00
+    - ecf5c681afb1d70a
+    - f77ea18c15193219
 /c9-runtime-and-supervisor-interface/the-container-denial-marker:
-  en: e7fdc61678454ce4
-  zh: 15a5dcf72ce33b94
+  en:
+    - 0d554e3a96cf5c75
+    - 6491ef58f9733d91
+    - 7211a4a1c7ce8c3c
+    - 767cede40ff15116
+    - ac98b29ac9e4ae79
+    - c41c8a396dd97609
+    - d787590a4518cc02
+    - e10d93acc93690e3
+  zh:
+    - 2739f55b0ecf30f9
+    - 331ac2614dafa5c5
+    - 38e348cc143f6e02
+    - 3a5c090eb02787f2
+    - 5457139f89ee9137
+    - 751fe844606d7de5
+    - a693f0640f8ea669
+    - b6dc8a432c419766
+    - fdabe0acf445e5b2
 /c9-runtime-and-supervisor-interface/limits:
-  en: 9e650573f4027231
-  zh: 672c78d9f250c864
+  en:
+    - 1bc02de953b295fe
+    - 2284f65f017c28fa
+    - 5602dcc10acfb3b7
+    - 68c8d3995fdaf422
+    - 69bfbf215c144c89
+    - 87123cd42031cbea
+    - 8e4b13df5e6d3c37
+    - 8f7b4c672c2ab7f5
+    - 92d81eb4e88587fa
+    - 9feaf5cf61712a4c
+    - adbb5c23ee220b1b
+    - c96e3ef34ea90f02
+    - decfcd1649196cca
+    - e37f0d1a2d2f994b
+    - e8daa9d1f14e0b6e
+  zh:
+    - 05a7b08daf59d434
+    - 237df3c70a8de872
+    - 3c401e696b503bf7
+    - 465e0b8042dd7121
+    - 59768612b62d8c55
+    - 7801ac7ca46ab61a
+    - 87234e0284880621
+    - 903899cfc65ca799
+    - 96512e97349a59be
+    - ae59ab1b7b9d2840
+    - b75dd755f8627ff2
+    - c8f916246f96d289
+    - d1daf1beb26a042a
+    - d3f844e99989bf12
+    - f2964115833d439a
+    - f624a059c7fd3403
 /c9-runtime-and-supervisor-interface/errors:
-  en: 0c7b727539e0e61d
-  zh: 49ea1ec73b38fbf1
+  en:
+    - 0c5184bb6c96e1b7
+    - 136edb0622169180
+    - 1979ab83b7c14fc9
+    - 1a822d23f97faff3
+    - 361a7d35ef3d65a8
+    - 3ce7017356f020c1
+    - 3ef3252ac2038a92
+    - 4445f6cf6cdfdbe3
+    - 8d40cf169c8a177c
+    - 9176f72f3e71422a
+    - 92b2485b0f027229
+    - 9e8d6b5a8ec75f0c
+    - a256d3e5cd2f30e5
+    - ddc68dff261ee641
+    - e06f4f4852c76dce
+    - f482d8c3ecf5a47c
+    - f516b402062ac4db
+    - f781855085e9ecab
+  zh:
+    - 1483c7974fa5a2d7
+    - 1c7c348d0c8ca1fd
+    - 39319567ebb7ec3d
+    - 42e84eb575687f74
+    - 4cc3f3a84e2c6739
+    - 5429961b749fbae8
+    - 5af244d40afef16d
+    - 6262a649171c7bc1
+    - 69ec8c2a01ae4f01
+    - 87467da1f6056611
+    - 8a70851b7bafa31a
+    - 8c023003d2a1b118
+    - 8fbcea81085a4974
+    - 92722f49db1a10d5
+    - 98601b320e361afd
+    - ce97ed5eca5ffb99
+    - d337b5663238ecc3
+    - e2a6642aa8da562c
+    - faf1732db9108788
 /c9-runtime-and-supervisor-interface/consumers:
-  en: ea38cebf6eb69a15
-  zh: f40e0e3a6cd20adc
+  en:
+    - 1956d604c9a2d597
+    - 3b1039e979e763e4
+    - 8fd3964a6d92aad0
+    - bc528acc60fb417d
+    - cc70c31809870962
+    - eca4f3631c7d4998
+    - fa1a5f1818e32052
+  zh:
+    - 21a4ca22fd7dd7c6
+    - 257619b2ec525dd1
+    - 3d2cf3254d2f6ed1
+    - 440a0d514f314cf8
+    - 5a48236e475a1364
+    - 619bc5c0231dbc75
+    - 6ca252235a5617a7
+    - cf58f0522373269f
 /c9-runtime-and-supervisor-interface/compatibility:
-  en: 7c4c060ed1e3b93a
-  zh: 6e908807fb6c2195
+  en:
+    - 27f4f583946c26e9
+    - 4e8179e57482e4df
+    - 7a8bd6aeb1df071b
+    - 91ae6740c44684e2
+    - ee92032b8db49601
+    - f719ccbf990aea7e
+  zh:
+    - 091e7f76dadcf524
+    - 483c6f48897caa3a
+    - 636cfadc338da035
+    - 8fd0f42e903c6784
+    - 9c87bcdc63c20a50
+    - a620015e6a766e99
+    - cd7d93a0e38e644b
 /c9-runtime-and-supervisor-interface/security:
-  en: 52543dba9bf0d349
-  zh: e612a6c5b83e9afc
+  en:
+    - 52543dba9bf0d349
+  zh:
+    - e612a6c5b83e9afc
 /c9-runtime-and-supervisor-interface/security/requirements:
-  en: b138c121fc36dcad
-  zh: 3788fa75a6502960
+  en:
+    - 0f2f4cbd8c8ed652
+    - 2b0c19102a0fe244
+    - 3cd1a85c33538bf0
+    - 53eae137c54c84ca
+    - 645cdfe65a4230ad
+    - 6ef85e041bad549f
+    - 76e7a2986841ecd7
+    - 78b8525e226c8644
+    - 79d129f9b7b34154
+    - 96bebdf7bc25f701
+    - bbe98c6a34b8f752
+    - cae0b5c3d7e64797
+    - d946e4147cd529d4
+    - fac6038027a146fd
+  zh:
+    - 007addb78a5b439f
+    - 0318092b39a650a5
+    - 0d6ada4e47e02da7
+    - 0efe82bbd7fabd49
+    - 19f07a08b49f18ca
+    - 2349b9dc01ddac73
+    - 31526982fb09ad96
+    - 36908a87fafa42ea
+    - 669653b16cd35478
+    - a84833cac0b00e45
+    - c6ac4c47944f962f
+    - cb979b850042a8e7
+    - da08077e7f627ce2
+    - e1f8f5da1c05c147
 /c9-runtime-and-supervisor-interface/security/denial-tests:
-  en: f2a19e8ae06d7cde
-  zh: c776da9589d3157e
+  en:
+    - 11adf792a04af89e
+    - 14c19e875825cebb
+    - 1c433a6cb2167f79
+    - 3a52224d5e130702
+    - 4924ecf925f7d00d
+    - 58ca8e72ac22aeea
+    - 6673affcf9fb4cb5
+    - 6c1cfbade12a41c5
+    - 9031c84c18ed579a
+    - 93d0c550aa0a4b54
+    - 9cb76adaf9e6cd68
+    - a30e5933ba4c122f
+    - b0069ea659e10e6f
+    - b7158530eb693b36
+    - bbd176ae70a7cf21
+    - ce59d3c48ba936a4
+    - e072d01c2851c48b
+    - e35eb37d77df8b7a
+    - ec64428de3bf9a64
+  zh:
+    - 0c2a5653114fa8ca
+    - 1a69efa5d387ac70
+    - 1c29fde7cb9b37cd
+    - 206f9071c2594572
+    - 2b7edb18d93b8476
+    - 3af136b77eb78970
+    - 66757cccc3984d6e
+    - 6fb791fbdaa0db11
+    - 718301692fef8535
+    - 8d8471fa21e47a3b
+    - a732ef35523d8309
+    - aa0fb3de5842785a
+    - b974a1b9eca7711a
+    - be475b3a6a3884ed
+    - c004b43d371a5c5a
+    - d0107d7ae1066319
+    - e76eae3996836456
+    - ec577b09e492546f
+    - fa970819c3ec99b2
 /c9-runtime-and-supervisor-interface/security/what-this-does-not-prove:
-  en: 84fb36ccbddc1b34
-  zh: 92e491f610e03d9a
+  en:
+    - 211bb89880c0d79b
+    - 2d6ae79ee440749a
+    - 652c2499c42ab852
+    - 6db2575b67499264
+    - 833ab1ab4f95c9a1
+    - b41d43a3f0bb13c5
+    - b74e403b02b3c220
+    - d1e05bf802dcd736
+    - e010f134df8d7394
+  zh:
+    - 0c50ce45fcca4591
+    - 41f512dfa9d6cb0e
+    - 760c20105942c06f
+    - 7dc567d69ed14d67
+    - 8ea4d0ff03a0af7d
+    - 9612db238abc4b70
+    - b3dd529ecff69f1d
+    - e8bfa466e76fe867
+    - eaaeb34e2f93c4df
+    - fca5e27e78287034
 /c9-runtime-and-supervisor-interface/enforcement-per-platform-and-dialect:
-  en: 221436eea747644e
-  zh: 0154bdcfd096e5c4
+  en:
+    - 002c21521f45c091
+    - 373732e27db1db0f
+    - 3dfbd665b7da9f3d
+    - 47c64ed432aa0a20
+    - 72d0ae822faa2625
+    - 75d3e0e64b690517
+    - 7e918d990efa76a4
+    - a997d11535371e05
+    - bd1bf9a14725f1aa
+    - d92fa58d2a9da8ac
+    - e0e00db9e0929307
+    - ee22cfa7d4b6a3d4
+  zh:
+    - 045e671baf851a22
+    - 2982fa5873511d0e
+    - 4b8f3ddd895e21a1
+    - 4de768e829b14e1c
+    - 60a22930cb1ed741
+    - 67dbcbcc3897b1ff
+    - 87195485362a49e4
+    - 93bb002bc78a584e
+    - afc6b6a314874a07
+    - b931b6224537b9d4
+    - d4cfac5fecef96a5
+    - e38037b3bfec199f

@@ -1,49 +1,190 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-mcp-consent/README.md
 /:
-  en: eafd071fb8500d37
-  zh: 49f7a6421aa69bab
+  en:
+    - eafd071fb8500d37
+  zh:
+    - 49f7a6421aa69bab
 /delorun-plugin-mcp-consent:
-  en: a72a2b4804ac4a19
-  zh: 3b0edf35918c42cb
+  en:
+    - 57777fe7b187fe37
+    - dd63e8f3870bfb99
+  zh:
+    - 00d99d7eb1659e1a
+    - b0def63fdfeeceb3
+    - dd63e8f3870bfb99
 /delorun-plugin-mcp-consent/summary:
-  en: aae14406364fe758
-  zh: cae3bc20e4f54334
+  en:
+    - 30ac03ff33731529
+    - 68c0879cce01998f
+  zh:
+    - 8815cebd04f0024e
+    - f240e14408fd11cc
 /delorun-plugin-mcp-consent/contents:
-  en: 24aaf22e91419a73
-  zh: c8050d9aaa1d8c59
+  en:
+    - 1da773b3bf003cdf
+    - 266e58a7985ff798
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - 77d03272b279854d
+    - a2abaaef630bac6b
+    - af312aa65563879c
+    - e56f4f0487f062da
+  zh:
+    - 05ff0b166e85ea84
+    - 30d0201bb96df572
+    - 5a6364f842be73e0
+    - 8970aa5238513143
+    - af3707b72a3d278f
+    - b265b31373e0c85c
+    - bc4c041b30b9f6f3
+    - e7ed18deb4d03ba4
+    - fad2a0ab450983fa
 /delorun-plugin-mcp-consent/the-service:
-  en: 8f5e5bbf5d64e1bf
-  zh: 2bb430e3eceade7f
+  en:
+    - 0f3105da2f318fe5
+    - 273dda1aca803e27
+    - 3b450096181a918b
+    - 4dfdc7f56839af7e
+    - 6783679d10671233
+    - 8be8cc25ee10347f
+    - d452efe8383cb332
+  zh:
+    - 17bb9b588cc1dff9
+    - 2049879702a1940a
+    - 2d928870b75b0df0
+    - 33a87d153bf8f6db
+    - 5b0ba3bd604a60e5
+    - 827eab0592d4f7a1
+    - 893c877f4af2de2c
+    - 92430cadfe060029
 /delorun-plugin-mcp-consent/the-acceptance-store:
-  en: 189f54e9a42a82d7
-  zh: 32ce6293e5b61781
+  en:
+    - 143c552edb956cca
+    - 5cb06ad317e29051
+    - 6bd3caf87396dca5
+    - 83548a2beee7dd0d
+    - 9a248956e32626c5
+    - c14c4a9c4f4b1492
+    - f9facd85a1c479d6
+  zh:
+    - 3e0a9fb04ab3c50b
+    - 543f4a71a9f97b42
+    - 77ec683d5e839b14
+    - 7a64649ac1f118dc
+    - 86607808b02a3e0e
+    - 89350ad4dee09e2c
+    - a608344786f1d9fc
+    - d9353f46d6418ce7
 /delorun-plugin-mcp-consent/reviews:
-  en: 552d5272c13f8c0c
-  zh: ebef9c8eba191ceb
+  en:
+    - 62260fc2955f1fa6
+    - 8e268276311cf8a9
+    - 9f525b19e76f3eea
+    - d71ba8b964833713
+  zh:
+    - 2fa73d4149c3521e
+    - 4d9131c99a52d54c
+    - 9f1497bc69db151a
+    - 9f525b19e76f3eea
+    - bb242644f4a426bb
 /delorun-plugin-mcp-consent/reviews/origins-and-the-ask-mode:
-  en: 59617aaedd15219f
-  zh: 616622a5553428d9
+  en:
+    - 167c9a11a7d702a4
+    - 2869e880e7275983
+    - 335e7dd0c6f4c888
+    - 3ad89e3d65383a52
+    - 99ada56b5bcdfdb7
+    - 9bc3f7069fb85323
+    - be1876ae137a051d
+    - c2385c51715a7e18
+    - c81c0d1208d59da7
+    - d645d793f87f574e
+    - d97702ccc67bd75a
+  zh:
+    - 167c9a11a7d702a4
+    - 2869e880e7275983
+    - 335e7dd0c6f4c888
+    - 3ad89e3d65383a52
+    - 99ada56b5bcdfdb7
+    - 9bc3f7069fb85323
+    - be1876ae137a051d
+    - c2385c51715a7e18
+    - c81c0d1208d59da7
+    - ccd0224b96e1f480
+    - d645d793f87f574e
+    - d97702ccc67bd75a
 /delorun-plugin-mcp-consent/reviews/pinned-files:
-  en: 7507da958850ecf3
-  zh: 5f5b6b87f4b65c76
+  en:
+    - 49c1a51012b639fa
+    - 96904d37c3ee09b4
+    - 9e6bd8e9e36dffcc
+    - a3515286b404fa16
+  zh:
+    - 3ab0fc474702ff85
+    - 5752a928fbf4fce3
+    - 6bccfc43fe96c12e
+    - a4616c1b2873ae3e
+    - d1348342dbefa398
 /delorun-plugin-mcp-consent/reviews/places-chats-can-write:
-  en: 09f27ed3bd888165
-  zh: 8e6bc0bb82630f0d
+  en:
+    - 187893bd7d74eed6
+    - 66771d9d23bd4bfe
+    - 850d028832efa310
+  zh:
+    - 0145ef71c317d583
+    - 1ce1588db6e7188f
+    - 54e0cf1067f474ce
+    - 9e7f5ed055c7e05f
 /delorun-plugin-mcp-consent/recording-an-acceptance:
-  en: 433260a6ca4b1d49
-  zh: f4ac3a7cb8f82aad
+  en:
+    - 17720226033d467f
+    - 6964ab07422abcab
+  zh:
+    - 2b54560d58692fd4
+    - 628755c1cadb8313
+    - c33289f73d4e0beb
 /delorun-plugin-mcp-consent/pending-reviews:
-  en: 9a4e70de7c6778fa
-  zh: cbdd131fe743d0f1
+  en:
+    - 04e1ef2c1280c206
+    - 3c8362051ea4a06d
+    - 40bf300e0a4d608b
+    - 45dc5c04400ae297
+    - 773cf42e2d9e509f
+    - 80871a61897cacd6
+    - 87980825ee72694e
+  zh:
+    - 0d05f331af14f277
+    - 336b1e578652f9e4
+    - 59ca454472a6e4f0
+    - 85a440f2d3baa25a
+    - 9531993943b438c1
+    - a87551cea57872f9
+    - c5b213811973bd71
+    - e40469ecb0fd0764
 /delorun-plugin-mcp-consent/the-mcp-add-consent-switch:
-  en: 213ada4406ebd281
-  zh: 03f9e27bc510680d
+  en:
+    - 444db50a0a74e450
+    - 667d52b968751a73
+  zh:
+    - 650bf007d95b2292
+    - 6ff86f9cfdca0449
+    - d690e247b9628d9b
 /delorun-plugin-mcp-consent/development:
-  en: e88f901717c18edc
-  zh: b4fbd14ba859b781
+  en:
+    - 08b48c3d0b1898f2
+    - 31623cbf0b9213c2
+  zh:
+    - 2c1ff335a37675b7
+    - 6aa206f09591de9b
+    - c953bab30159de4d
 /delorun-plugin-mcp-consent/when-the-service-fails:
-  en: 7462332472a4ece3
-  zh: 97dda96652dfbba5
+  en:
+    - 990117d74577f924
+    - ae779beaf9f954fb
+  zh:
+    - a97dbd5d4dea856a
+    - b52f441bb78925f9

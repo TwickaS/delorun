@@ -1,25 +1,68 @@
 # Bilingual-pair consistency record for 2026-11-23-delorun-release-log-entry-key-agility.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-23-delorun-release-log-entry-key-agility.md
 /agent-note-the-release-root-lists-the-log-entry-keys-and-logs-it-trusts:
-  en: 8168f1133052f27e
-  zh: 87a578f0fcc39094
+  en:
+    - 66f953bbb22939e2
+    - 6d8a2d26cddab609
+    - c5e98e3240f16d7c
+  zh:
+    - 6d8a2d26cddab609
+    - 9a50d23274b932d9
+    - c5e98e3240f16d7c
 /agent-note-the-release-root-lists-the-log-entry-keys-and-logs-it-trusts/problem:
-  en: 73e63e3e48441540
-  zh: 73e63e3e48441540
+  en:
+    - 64498cd9c9edd663
+    - 70a969dce3283824
+  zh:
+    - 64498cd9c9edd663
+    - 70a969dce3283824
 /agent-note-the-release-root-lists-the-log-entry-keys-and-logs-it-trusts/decision:
-  en: 68e07e0ece742491
-  zh: 14347cdaeccc396c
+  en:
+    - 053dc488f17150ed
+    - 18d7dbce30dac339
+    - 68a492e3326e0fdf
+    - a15c7c13f167e5ac
+    - ecd7b71ab7b2d365
+  zh:
+    - 18d7dbce30dac339
+    - 4e705e13aa357b4c
+    - 68a492e3326e0fdf
+    - a15c7c13f167e5ac
+    - ecd7b71ab7b2d365
 /agent-note-the-release-root-lists-the-log-entry-keys-and-logs-it-trusts/verification:
-  en: f2ae70241b777698
-  zh: f2ae70241b777698
+  en:
+    - 0ac23a6d499bc602
+    - 80937328f4f7b240
+  zh:
+    - 0ac23a6d499bc602
+    - 80937328f4f7b240
 /agent-note-the-release-root-lists-the-log-entry-keys-and-logs-it-trusts/related:
-  en: f334c6164bef2587
-  zh: f334c6164bef2587
+  en:
+    - 0de68ca3fd49d534
+    - 630a5d69a7093105
+  zh:
+    - 0de68ca3fd49d534
+    - 630a5d69a7093105
 /agent-note-the-release-root-lists-the-log-entry-keys-and-logs-it-trusts/alternatives-considered:
-  en: 5286aa6dc80e6718
-  zh: 937efba51b4eeb97
+  en:
+    - 2e1b50b0755aa96c
+    - 40f5751c1114f8fc
+    - 5e29eb0cca3cc44b
+    - 6119e2aff3b6be5a
+    - ae25eb9417fab19c
+  zh:
+    - 0c0eaac1466870af
+    - 40f5751c1114f8fc
+    - 5e29eb0cca3cc44b
+    - 6119e2aff3b6be5a
+    - ae25eb9417fab19c
 /agent-note-the-release-root-lists-the-log-entry-keys-and-logs-it-trusts/consequences:
-  en: 15bbe376158b9307
-  zh: 15bbe376158b9307
+  en:
+    - 29d2382fe2a5c2c9
+    - 89452c3c3f042e75
+  zh:
+    - 29d2382fe2a5c2c9
+    - 89452c3c3f042e75

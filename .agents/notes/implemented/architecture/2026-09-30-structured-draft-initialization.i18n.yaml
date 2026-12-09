@@ -1,34 +1,121 @@
 # Bilingual-pair consistency record for 2026-09-30-structured-draft-initialization.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-30-structured-draft-initialization.md
 /agent-note-initial-draft-content-and-structured-reference-restoration:
-  en: 88202480bcf49e10
-  zh: 3f2aff8ad2be0faa
+  en:
+    - 3f9e9b875a12a031
+    - 5f7ef9bef1211187
+    - c5e98e3240f16d7c
+  zh:
+    - 34043bf4e11f8fc0
+    - c4a98f38cdeeee00
+    - c5e98e3240f16d7c
 /agent-note-initial-draft-content-and-structured-reference-restoration/problem:
-  en: 6aa396e12264ee48
-  zh: 56849a18acaf830a
+  en:
+    - 70a969dce3283824
+    - 858450d5faa8d98a
+  zh:
+    - 18c61bf840a6518a
+    - cec86ecba39e3533
 /agent-note-initial-draft-content-and-structured-reference-restoration/decision:
-  en: 1a370f23ee32b6a4
-  zh: fb969ec929a6c7c9
+  en:
+    - 5a11f6acd53de346
+    - a15c7c13f167e5ac
+    - a9bbab27173d33cc
+  zh:
+    - 01757aef1940c357
+    - 63bcc2ef60c2f344
+    - ae3c5ba976afc904
 /agent-note-initial-draft-content-and-structured-reference-restoration/decision/data-model:
-  en: 7f33895364a9f5cc
-  zh: f1c79ea15f5c151e
+  en:
+    - 3643bb10735bce08
+    - 4ce8f6b734e072a3
+    - 704f58335f231263
+    - d4d7ef2be2f4ac4f
+  zh:
+    - 06ffe91230077d1b
+    - 42d9a4b181dfb8ba
+    - ebcaa60603ef448f
+    - f342f04c42ab0547
 /agent-note-initial-draft-content-and-structured-reference-restoration/decision/classes-and-methods:
-  en: e57394545d9d93ff
-  zh: 5ab142e661750b82
+  en:
+    - 198331ac1cbc375e
+    - 1deefe92389a1d4d
+    - 2177fe48cf09655a
+    - 34c6cc0cc05fdaf0
+    - 37be41585c0dc7aa
+    - 48062356dfc87cde
+    - 5ecde5e81fe3e571
+    - 814d0c0a76e44e62
+    - 881ea84b55827e01
+    - 89be51bdf50f7e94
+    - 98d98f4d090106d2
+    - a84dfad3685ce820
+    - ae60ba8aaf78e3ba
+    - e3053c98fe629aaf
+    - f60f8ef430744fce
+    - fabae8763d5bccb3
+  zh:
+    - 0141919bffe9cd7c
+    - 0360a8937401b675
+    - 09d0f12f2e189f98
+    - 1262887318c89808
+    - 2cdf3e788845fde1
+    - 33eeb8be713c4730
+    - 4defe306f1742915
+    - 5d4c0e5056b3808a
+    - 619ac3e6d0b6906e
+    - 6de7a917e71bcc74
+    - abd3f3636c9cfb04
+    - ba2130c97c28dc5e
+    - c19b6382e29fdffb
+    - cea123102b5509df
+    - d16da0b6613c4116
+    - ec1ef20032b9c414
 /agent-note-initial-draft-content-and-structured-reference-restoration/decision/data-flow:
-  en: dd57e639e9328f1d
-  zh: 5e16cb2e3a73597c
+  en:
+    - dd57e639e9328f1d
+  zh:
+    - 5e16cb2e3a73597c
 /agent-note-initial-draft-content-and-structured-reference-restoration/decision/asynchronous-skill-matching:
-  en: 3b6a99c417384470
-  zh: b62951995eda2fb0
+  en:
+    - 43998ebf961cb1b2
+    - d7ba2a9edd645731
+  zh:
+    - ad795d3e7c4e0960
+    - e46742b4a5c0bb07
 /agent-note-initial-draft-content-and-structured-reference-restoration/alternatives-considered:
-  en: eddaec471425fafc
-  zh: b206ecdb12e8c33d
+  en:
+    - 4629ec0043451787
+    - 51235e104237ea91
+    - 6119e2aff3b6be5a
+    - e7f2f9046b104899
+    - ebe3cec91a1532b6
+  zh:
+    - 273e31f559a13405
+    - 3eaeac27b4343050
+    - 4237c596c10e1ee9
+    - 5e201b5b5b8c1c70
+    - ba2e89cb1107e44f
 /agent-note-initial-draft-content-and-structured-reference-restoration/verification:
-  en: 341f4f36936f686a
-  zh: 479fbe04e810f640
+  en:
+    - 6aa83bc09a15fa2e
+    - 80937328f4f7b240
+    - c7bf4a3c046e3e39
+    - f59549222aab5a1f
+  zh:
+    - 01ce49e4f5e3ceae
+    - 3ce60a1a46e40ab7
+    - 85fe4ba2b1cfa150
+    - f88454c968d631e0
 /agent-note-initial-draft-content-and-structured-reference-restoration/consequences:
-  en: ff4f9527db80f790
-  zh: f3e57093c058f643
+  en:
+    - 30e4e51e26c3e687
+    - 418b94ecc0824f55
+    - 89452c3c3f042e75
+  zh:
+    - 0ac483238f3ed896
+    - 7fa23e9dbeedf129
+    - eb96c48ab42fed52

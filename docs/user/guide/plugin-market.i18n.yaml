@@ -1,34 +1,169 @@
 # Bilingual-pair consistency record for plugin-market.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/plugin-market.md
 /plugin-indexes:
-  en: 5ee6a364e2708ab9
-  zh: 369781529be73628
+  en:
+    - 0538f5bc95f54348
+    - 1541e5c8a29a575d
+  zh:
+    - 185c39d4b8c71785
+    - cf4164246934087b
 /plugin-indexes/summary:
-  en: a1d8f17e7c4b8357
-  zh: 13b95dcedde344f2
+  en:
+    - 07ba9e9d4a7fc41f
+    - 30ac03ff33731529
+  zh:
+    - 522bb01d60a99a33
+    - a166cd4942b3a912
 /plugin-indexes/table-of-contents:
-  en: a8d1e6785c3c3c30
-  zh: 7ea1eaa8204a5a1e
+  en:
+    - 16f827a6758ff076
+    - 5646cbd5ff5d8e88
+    - 8f69bcfd17f83a13
+    - b1184b13839abe33
+    - bbb29d3ef35a88ca
+    - c8ffa4b531826c6b
+    - d7665328bca200f2
+    - ff17ed4a8ea935ec
+  zh:
+    - 17314d8ab04f653d
+    - 2aa9220eba25793b
+    - 3e82260f01cefa6c
+    - 8f44e43098e4ff23
+    - e7ed18deb4d03ba4
+    - fd6a5cec09968535
+    - ff17ed4a8ea935ec
+    - ffe4155d5effe4f8
 /plugin-indexes/turn-on-discover:
-  en: f98bc0913d4bd046
-  zh: 104094714786507e
+  en:
+    - 06a11624bb84d9e8
+    - 38ecc98479da110b
+    - 8553bfbd81d0da85
+    - 87a1813a109864bd
+  zh:
+    - 36ceaf0e84efaa42
+    - 3d330de7d68c83c0
+    - 751ddbc9790e328d
+    - 87a1813a109864bd
 /plugin-indexes/browse-and-install:
-  en: 0f5a4082d5debe9b
-  zh: c0e53f186cb31cd4
+  en:
+    - 225b1555177ef110
+    - 3eb02a400ee1f543
+    - 53b888b9dc3b949b
+    - 6234bba39cc1c987
+    - 665bf99a1b2b9fba
+    - a52b059aa56a6e3f
+  zh:
+    - 225b1555177ef110
+    - 44c40c9a32ed219a
+    - 6eb10c222979c84f
+    - b3daa4830666ce2d
+    - ba1eb6a7a998ea8d
+    - f952c5abb258a5a9
 /plugin-indexes/publish-an-index:
-  en: b85b82b22c1e14b8
-  zh: 920c0d6f20956c07
+  en:
+    - 2eea2add669134fa
+    - 4d270269c26bf072
+    - 708e05e213474053
+    - a8287681034d83ec
+    - f9872d9badc7496d
+    - fc4e408c0bdc2619
+  zh:
+    - 16282eb21b0792f1
+    - 3d83ebbd92f17a87
+    - 4daafd3e6598073c
+    - 708e05e213474053
+    - 98c90e60c7c2859b
+    - b868019c15de0eea
 /plugin-indexes/generate-an-index-with-the-reference-generator:
-  en: c4326a91313ddb75
-  zh: 02455354b61e0d79
+  en:
+    - 03a60ea596028aa8
+    - 20dacfb617714903
+    - 3cc0498243b65c56
+    - 7a80ef75947b7ba6
+    - 8462534808d222c4
+    - e816776d1e093434
+  zh:
+    - 1de8028c7e8983bc
+    - 20dacfb617714903
+    - 4dff8b82434082c4
+    - 5a83fcb2c4bf4980
+    - a0582897a9992c1e
+    - c3e22063e0ae0ad3
 /plugin-indexes/index-format-reference:
-  en: 49a19adfe82d8244
-  zh: 2d744c3e225ed181
+  en:
+    - 00169ffc27160819
+    - 0eca8739b6be76cf
+    - 117c4dc1679cdf01
+    - 2035042afd34da66
+    - 2102e716d0eb3b7d
+    - 251776477f8bd1e2
+    - 3c2e2a816abd871c
+    - 3e7c65f964af71e5
+    - 46324759437d6ca3
+    - 50837f7aa0ff2d19
+    - 64db2082399c89bd
+    - 67ed66c21baefa18
+    - 6f1f8d0f830ba90c
+    - 76bc8d9299e30551
+    - 830cc9636f8d929b
+    - 87107906a40c8a4e
+    - 9340f3e6501f44f5
+    - 99177fbb02b4cade
+    - a9e0a862611fbb90
+    - c03b597864b68d33
+    - c3ee0d9ad5c575a3
+    - d0ff63b3280e2767
+    - d9f3e32b7cdcf765
+    - ddbc9353dbc3a837
+    - e9f0fa78513080e6
+    - f526be3237bf2f2e
+    - f70ce2ecd65faa90
+  zh:
+    - 02d0e1c96c113261
+    - 031d65e615cbc4e9
+    - 10d139ab18144f0a
+    - 1b2e0b36d1bc2c83
+    - 1c6a8d59d6f1c4ca
+    - 20c51a01e7791b75
+    - 2217d9ec11f9f9a3
+    - 278c880d6e927188
+    - 34b1e892586cb3dd
+    - 381bf1d0eb1caeae
+    - 598393de597d7b01
+    - 61860dd48fa06362
+    - 7c1deca6c2596444
+    - 806b2c4ac7878b15
+    - 8e09022e19b924d5
+    - 953baf86f7e59d9a
+    - 9bca94360e12d48a
+    - abe477b268c98cc3
+    - af511a98a9d90072
+    - b524cbe13b105d82
+    - c3b0bf05d17e8dea
+    - c6859b2926f55b4f
+    - cd6a2c6aa49c4ed7
+    - d0db9f3cb5a87391
+    - d0ff63b3280e2767
+    - e314b9d1a6cff36a
+    - f8a29f6d3a8f3d4e
 /plugin-indexes/further-exploration:
-  en: 2223e92806e7e79a
-  zh: 093309e1c40caa6c
+  en:
+    - 436919d089d1ca55
+    - 52148d6ba261271b
+    - ae68b1193f29631a
+    - e961599e536083bc
+  zh:
+    - 31bdec1c59f4a3fd
+    - 92356bbf7ffa75f4
+    - d726c7e288bc72c8
+    - ffb3715f8e9f5795
 /plugin-indexes/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

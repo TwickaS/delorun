@@ -1,37 +1,124 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/ssh/sandbox-ssh/README.md
 /:
-  en: 222090dbd09cc030
-  zh: 24e479b8ff87e6d4
+  en:
+    - 222090dbd09cc030
+  zh:
+    - 24e479b8ff87e6d4
 /deepseek-ai-dsh-sandbox-ssh:
-  en: ae397f91d266146f
-  zh: 1b6bf9730ed10edb
+  en:
+    - a1c30838103536de
+    - ecffc102e37ac20f
+  zh:
+    - 186ec1b7dbf24639
+    - ecffc102e37ac20f
 /deepseek-ai-dsh-sandbox-ssh/summary:
-  en: 8af877de577db380
-  zh: e65585c91fd874b1
+  en:
+    - 30ac03ff33731529
+    - 48059aa75bd2f7af
+  zh:
+    - 9c88cd0d8e769ebf
+    - a166cd4942b3a912
 /deepseek-ai-dsh-sandbox-ssh/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 725b47765ee8f30b
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - b3cb1ebce20c49df
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-sandbox-ssh/use-this-package:
-  en: 1a44e3c4d22d8bfe
-  zh: b53825c3da5e002c
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8e6e7e1c7871041b
+    - 9b9802564e9da746
+    - bbff250eba0f1b89
+  zh:
+    - 05d19b2dc16b4b5d
+    - 0a618f05cc88ee2b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - cd36c0190d3cd622
 /deepseek-ai-dsh-sandbox-ssh/understand-the-implementation:
-  en: b4c1c32707dc9f7e
-  zh: 33a0b69e312aa80d
+  en:
+    - 0e27d62c5dc27fdb
+    - 58433fb3c9077bbb
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 30557c6bf87f7846
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 953ead28087a05ed
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-sandbox-ssh/further-exploration:
-  en: 56145c4fead194d7
-  zh: 4e65796fc22b3031
+  en:
+    - 070901d14d98df95
+    - 3fd78399249fa977
+    - 52148d6ba261271b
+    - 5de38cad917b7145
+    - 73be087e93080f9e
+  zh:
+    - 070901d14d98df95
+    - 727096aa4b1e58f2
+    - 73be087e93080f9e
+    - 95f6ec7a78ee23e9
+    - d3486131dfc52401
 /deepseek-ai-dsh-sandbox-ssh/model-experience:
-  en: 586c0afcf6a3097d
-  zh: 4723c59f600a3b04
+  en:
+    - 215e7ba838619b7b
+    - 7968e21a7c9e813a
+  zh:
+    - 4599a38f765488aa
+    - a311da3843709f90
 /deepseek-ai-dsh-sandbox-ssh/model-experience/kv-cache-effect:
-  en: 21f304c66e5ba98b
-  zh: 18185d5b164f8216
+  en:
+    - d3d420496198e5e6
+    - e01fa3eabf47c152
+  zh:
+    - 4c4f9b9338471834
+    - 8162e6ad37158a58
 /deepseek-ai-dsh-sandbox-ssh/known-limitations-and-deferred-work:
-  en: 916d7c0e971765bb
-  zh: 56d347094c07bc5d
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - b92ac18c717c65a6
+    - e15ed0866caf3363
+  zh:
+    - 2450ec6d83247ce6
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - c3e491ee640d4b15
+    - f94895e2d32a1584
 /deepseek-ai-dsh-sandbox-ssh/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 8ec3e73528ddb1a6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

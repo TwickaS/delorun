@@ -1,40 +1,189 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-dockkit/README.md
 /:
-  en: 93fc2e9e86fc50f8
-  zh: 61c7c38a66935ad6
+  en:
+    - 93fc2e9e86fc50f8
+  zh:
+    - 61c7c38a66935ad6
 /deepseek-ai-dsh-client-ui-dockkit:
-  en: 9d34bd85fc9e76b4
-  zh: 615d1d2eab451c87
+  en:
+    - 0064a015c0b4ff49
+    - d5d6194d9a0a5ec2
+  zh:
+    - 0064a015c0b4ff49
+    - 2e4a8582e7024cf8
 /deepseek-ai-dsh-client-ui-dockkit/summary:
-  en: 3ee4584a73215ef4
-  zh: 051170a6d0993fa5
+  en:
+    - 263f18ce98b7ad3b
+    - 30ac03ff33731529
+    - 3f9b865705be38ad
+  zh:
+    - a166cd4942b3a912
+    - b5b6c273e1f5c135
+    - b85143ec1c390c87
 /deepseek-ai-dsh-client-ui-dockkit/table-of-contents:
-  en: 42038fdc402b9c2a
-  zh: 99890f8f908624ce
+  en:
+    - 01d3dfeb8c90bae4
+    - 0d4ca45cac13cfd1
+    - 1916e67dc1c41fce
+    - 2c1c1269da1a5f7c
+    - 651db8f466074aba
+    - 73be087e93080f9e
+    - 8975699798f35848
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 2c1c1269da1a5f7c
+    - 48b952cf4582aad6
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - 97f3db385f88b521
+    - d5e26fe358d1ebb0
+    - e24a45e066fbebc0
+    - e7ed18deb4d03ba4
+    - fe9243082fac9766
 /deepseek-ai-dsh-client-ui-dockkit/the-two-layers:
-  en: 718f52cfce426009
-  zh: e8282e2e3713d242
+  en:
+    - 2dc3e988b6089c84
+    - 4348148d8e390ead
+    - 5cdeda11ed4e2dcf
+    - 6ecba735d518c8af
+    - 7e13aa445bb6798e
+    - a13765b072248688
+    - af4f4fa65edb19f0
+    - b41614f5ae1c7839
+    - bcf5c222adaeb609
+    - c198cfaa23a31caa
+    - da7bb20fbdeeb27b
+    - de31e3970aefa972
+    - e8a73e65cc6f0bbf
+  zh:
+    - 080ffb13d2c47abe
+    - 10938dcbb76cd13f
+    - 1837f5dc66ddd0fd
+    - 466b6d8a55007387
+    - 544e0df1d2804136
+    - 58418b30df14cc2c
+    - 7dad6aa5ac5d0ba3
+    - 8b670ba866354562
+    - 9375a4058f3f6951
+    - b166f256f737436e
+    - da7bb20fbdeeb27b
+    - e1873580405919ba
+    - ec42052e1b5f366a
 /deepseek-ai-dsh-client-ui-dockkit/embedding-it:
-  en: 53bbabeb910c6f77
-  zh: 51fb4f8fb78cfd02
+  en:
+    - 0a98806de9566662
+    - 0bcf0f0b885c7a62
+    - 115d324d3c5ed2a7
+    - 291dd925e495e6cb
+    - 3bfed019e9ba603f
+    - 3c1bbb4c0662ae51
+    - 42ff36540ec8d70a
+    - 4fa18f6e9b89adfb
+    - 8fdf8236ffe17a91
+    - 927ab3560377f3fd
+    - 95db9d08b88c97b2
+    - a04543150b518efd
+    - a3084c842c26ff82
+    - a832296117e61562
+  zh:
+    - 44ab5129387c4cca
+    - 6d3b790cc521ed5d
+    - 755316920f952533
+    - 8a08c6a6a7115545
+    - 95db9d08b88c97b2
+    - 977d96606596e2c6
+    - bcfb85f7c1a8d0a7
+    - c207f95aa8becdc4
+    - c5c1798e9aecb0dc
+    - d5087d6631573fe0
+    - d600462b7bd2bae0
+    - dc939fa7fda7aba7
+    - e89fbe4c10627994
+    - f6c5111bb2cc485c
 /deepseek-ai-dsh-client-ui-dockkit/interaction-rules-worth-keeping:
-  en: cf2d00ce2b7d5719
-  zh: 5510420f8872e23a
+  en:
+    - 1c32a6181a839099
+    - 26c9c5baee4dbc04
+    - 4144d32b31ae8606
+    - 55f1bfc47a91ff96
+    - 6ac71f46ee2a7622
+    - b556ed211cd6debd
+    - c6036544e40dc6de
+    - d226d30e3286475a
+    - d5c3885b0f7316a2
+    - d8265858b42a7a50
+    - e26e2baa35facf95
+  zh:
+    - 1e6bff1c17127180
+    - 26c9c5baee4dbc04
+    - 31f7a7d151aa49b1
+    - 3836ab787900a57c
+    - 4c0a33b38647ee13
+    - 7ef263992e81ee61
+    - 9bfc6eea8e49b2e8
+    - b419a3c3b77b9b85
+    - d6ac7d6696a0070c
+    - fae437737120bd51
+    - fbf6850bbc13b365
 /deepseek-ai-dsh-client-ui-dockkit/build-shape:
-  en: 21216ba5798d7f5f
-  zh: ac505fdcd5c114d4
+  en:
+    - 070901d14d98df95
+    - 1a54d41a9251e47c
+    - 8e69ffd0989ff3b2
+  zh:
+    - 070901d14d98df95
+    - 32325645002de7a7
+    - 6238d68e1d177f9e
 /deepseek-ai-dsh-client-ui-dockkit/model-experience:
-  en: cdebb91645623401
-  zh: fe262db316714fa8
+  en:
+    - 215e7ba838619b7b
+    - cfa9d354a108a489
+  zh:
+    - a311da3843709f90
+    - afe7accf7fbe3db9
 /deepseek-ai-dsh-client-ui-dockkit/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: f57cc48a1b5cbfa9
+  en:
+    - bfa4013e97617737
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - a16ce9c90fb60b6f
 /deepseek-ai-dsh-client-ui-dockkit/known-limitations-and-deferred-work:
-  en: 4323810ca5a87e6c
-  zh: 3a24af2ea4467ab7
+  en:
+    - 1c3b1d14def01def
+    - 255a42f7124eba76
+    - 470d1d3e8393cecf
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - bec1f055c6308aff
+    - f78bf7fb4c2c627e
+  zh:
+    - 0648ce26ac325cc0
+    - 1a6f902437cdcb26
+    - 25df1916cd32ef59
+    - 67ce200d49f5caaa
+    - 6adffb7dfcd0ff6a
+    - 7489fb1bfe58d893
+    - 8364a1003b7a0510
 /deepseek-ai-dsh-client-ui-dockkit/known-limitations-and-deferred-work/dev-note:
-  en: 45680a19e42f401a
-  zh: 5500de88331c8a59
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 86bed70ec9313601
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+    - bdf2153a49a09974
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1
+    - bf7267716b1502e8
+    - fb7c515a65035261

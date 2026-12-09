@@ -1,22 +1,75 @@
 # Bilingual-pair consistency record for 2026-08-09-explicit-schedule-time-zone.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-08-09-explicit-schedule-time-zone.md
 /agent-note-explicit-schedule-time-zone-boundary:
-  en: 475b5512c7155605
-  zh: e564e8c4f718f0c0
+  en:
+    - 25fc3b9e6c25f7ea
+    - 943bba1a931c6cc6
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - cb2c425b15f8cc35
+    - ef719101c9e6f620
 /agent-note-explicit-schedule-time-zone-boundary/problem:
-  en: 4a7e52f6a16dec96
-  zh: d558db30801355d9
+  en:
+    - 70708efe1fbc1729
+    - 70a969dce3283824
+    - bc90bf98847bb67a
+  zh:
+    - 18c61bf840a6518a
+    - a3a40fd82786dee5
+    - d6df70675a6006f1
 /agent-note-explicit-schedule-time-zone-boundary/decision:
-  en: 6f233286c95b5294
-  zh: 5a1f4ba6f5ccbd36
+  en:
+    - 261da1bb36f3b333
+    - 5cad86d919c8a408
+    - 86345aa8effd2997
+    - a15c7c13f167e5ac
+    - e76ef0e42a03efda
+  zh:
+    - 1984447e097650f5
+    - 63bcc2ef60c2f344
+    - 7570329ce49dfe2a
+    - 75a4d5401e3a635b
+    - 764af23047a65804
 /agent-note-explicit-schedule-time-zone-boundary/alternatives-considered:
-  en: 982fe0b8d24a66ce
-  zh: e6dceee1ce776d21
+  en:
+    - 11c1a962619bd9bd
+    - 33e35453b49dfcac
+    - 6119e2aff3b6be5a
+    - 6279b03f72fd0a99
+    - ab60e6a2ffc80165
+    - e6ee7cbc6bf8852b
+  zh:
+    - 2c4ea345f77905d7
+    - 3b9eb2e25292e649
+    - 3e8fbf565048477e
+    - ba77f3128ea14fb7
+    - cc463ef86505fa2b
+    - ff1a53ce38dfc703
 /agent-note-explicit-schedule-time-zone-boundary/verification:
-  en: 56dcb44f09be3713
-  zh: 59a6814a662458ad
+  en:
+    - 1f51667c77eeb3d7
+    - 80937328f4f7b240
+    - ad4e6f3cb9b273c0
+  zh:
+    - 12a09d7ad3e256c7
+    - 3cd53c86c45b384d
+    - f88454c968d631e0
 /agent-note-explicit-schedule-time-zone-boundary/consequences:
-  en: d9358667c58662e4
-  zh: d536bb0fccd9f0a9
+  en:
+    - 34076c44dc0e739c
+    - 89452c3c3f042e75
+    - 9e42a3c5675b6ecf
+    - bfcc12a8ae278b93
+    - dcee59f773c35849
+    - ddc806f0bef1806e
+  zh:
+    - 017b6ef701bd7012
+    - 5cf1760b3ea0f6d8
+    - 6736118e7c950eaa
+    - 9bcad00a60c65303
+    - cc819b5effe3d465
+    - e0dd0ab1b434b0a7

@@ -1,67 +1,277 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/sandbox/sandbox-windows-acl/README.md
 /:
-  en: 14d3fdd57b94c86f
-  zh: abcd3b4f9dd908fa
+  en:
+    - 14d3fdd57b94c86f
+  zh:
+    - abcd3b4f9dd908fa
 /deepseek-ai-dsh-sandbox-windows-acl:
-  en: e7cdbd2652fe80ab
-  zh: 04e1d187313a0bd5
+  en:
+    - 8d4f7113c3cc82b9
+    - c7c63714cb29c600
+  zh:
+    - 619773edafc3312d
+    - 8d4f7113c3cc82b9
 /deepseek-ai-dsh-sandbox-windows-acl/summary:
-  en: 777921135c23ee55
-  zh: 7c726cc63995d443
+  en:
+    - 20cf7ac1dc732a14
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - bd8cc447b8865927
 /deepseek-ai-dsh-sandbox-windows-acl/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-sandbox-windows-acl/use-this-package:
-  en: 58b220faa66b2f05
-  zh: dda42e4197d80bfe
+  en:
+    - bbff250eba0f1b89
+    - e4e7997831eefe8b
+  zh:
+    - 0a618f05cc88ee2b
+    - 382b3068abc95ed9
 /deepseek-ai-dsh-sandbox-windows-acl/use-this-package/when-to-choose-it:
-  en: 510d0b1ef7db159d
-  zh: dc2cf25b3db14c63
+  en:
+    - 8b3c648957dc0c34
+    - ec5e9f7f6d3b5fdd
+  zh:
+    - 4a5b1d8ef14d8041
+    - 683046a4d3f485cc
 /deepseek-ai-dsh-sandbox-windows-acl/use-this-package/direct-api:
-  en: 16596607bbccc2a3
-  zh: 30bc370a5281bf0d
+  en:
+    - 3b2ab47c9e83880a
+    - 6e4c183a67bf3454
+    - c8384ab6f2c9544a
+  zh:
+    - 6573d40d1e610ed4
+    - 9bae7dc8389acc38
+    - a3c4de05329e7a38
 /deepseek-ai-dsh-sandbox-windows-acl/use-this-package/what-confinement-gives-you:
-  en: 289e65bddf20dd79
-  zh: 7ff72ed64c4b4d1c
+  en:
+    - c68b0c2c589d29c0
+    - cba16c074f98f886
+    - fb0467959123317b
+  zh:
+    - 88393a15c4690dbb
+    - b36049a43688397c
+    - c8eabf492bc10cf8
+    - e7317a7d7de8936d
 /deepseek-ai-dsh-sandbox-windows-acl/use-this-package/failures-and-recovery:
-  en: 7fc0707debb1e67c
-  zh: e3b5529bf82f868e
+  en:
+    - 39ae021196594f66
+    - 3cb797b128816913
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9d14ff82db8073fc
+    - ade98810924168ce
+    - cf0976f8d6e43ffc
+    - f75e2f205fc5baae
+  zh:
+    - 083e135c90de390b
+    - 279fd7351f1adf55
+    - 3e7b502d13418178
+    - 68c5a7c3a3052196
+    - 7096910bedd4c7df
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - d8415743fdb66c75
 /deepseek-ai-dsh-sandbox-windows-acl/understand-the-implementation:
-  en: c2cde86c85c2c619
-  zh: a29a114e591f9d3f
+  en:
+    - 0e27d62c5dc27fdb
+    - ecfb8ea4c5e5bc90
+    - ee4615a04fa6503d
+  zh:
+    - 4b281938109362af
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-sandbox-windows-acl/understand-the-implementation/mechanism:
-  en: a37ea37f2d527693
-  zh: 749b5a263d0e1534
+  en:
+    - 26a25444c71da1f0
+    - 617c8234cdb8477c
+  zh:
+    - 0c385ed3cdded458
+    - 8c1b6fce52535462
 /deepseek-ai-dsh-sandbox-windows-acl/understand-the-implementation/modes-and-token-lists:
-  en: 9c8d9af84f9abd99
-  zh: 1c82b355aa5f210f
+  en:
+    - 2af4901fbb473b8b
+    - 86bb8bf2376e1cc0
+    - 97d5908fc4de5f93
+    - f09896a742d98054
+  zh:
+    - 097a6b186ef1f880
+    - 41e5dd82b98769c0
+    - 491196b681a01213
+    - 6bd5ce2354f50d9d
 /deepseek-ai-dsh-sandbox-windows-acl/understand-the-implementation/the-confinement-runner:
-  en: 0847de0e53e50061
-  zh: 90fa3dcaf080c3be
+  en:
+    - 3e06fc293deb0221
+    - cfc9be200cd8a04b
+    - dc7a23667f034fc7
+    - e0cced17921626c6
+  zh:
+    - 898e594b0e670b86
+    - c9a7890b0447a9f2
+    - f24cfea109f2db46
+    - f6788fc1ca82064d
 /deepseek-ai-dsh-sandbox-windows-acl/understand-the-implementation/verified-boundaries:
-  en: ad02570eae90037f
-  zh: fd78c2318de18dda
+  en:
+    - 069b9e4598c04cc7
+    - 0bce72f14f026a85
+    - 0eea3868f56c45f1
+    - 10b62e59ee8c08b2
+    - 6bb98c391ce986d6
+    - 721101515d497fac
+    - 75c70a4109fb9956
+    - 75d0894c3e76286a
+    - 8361be696483953b
+    - 9abe707350094692
+    - bee34d708e0b520f
+    - de489ecfa3a295d2
+    - ee6235fb228cf0a2
+  zh:
+    - 1d1b5449d0404932
+    - 4f403def69236b9e
+    - 5d79acc5b9f87913
+    - 68462f6fb4d93a86
+    - 76d4116a9ad52999
+    - 7bdd50fd0e6071d6
+    - b82389b56750c311
+    - bd0b7315e6fd4275
+    - c883da67152bc67d
+    - cc43f713b66c7e8d
+    - cca2a42330a2dec3
+    - d8663be8873ac72c
+    - f8974dad36323785
 /deepseek-ai-dsh-sandbox-windows-acl/understand-the-implementation/header-verification-and-source-map:
-  en: c19df6b7a756b779
-  zh: b8267b26bd191d97
+  en:
+    - 105e9f458d1d6454
+    - 3ca3c23736fbe086
+    - 5137590c160e5195
+    - 554ac78ddc816913
+    - 6a55382a5ab6d2ba
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - bf26cf4b55e17214
+    - d0ff63b3280e2767
+    - d4d44c38ad1ee787
+  zh:
+    - 0d5672bff1d24386
+    - 2c78a4e4e9f1a26c
+    - 6cd3e71d2439d78e
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 9bd7605c43fb0690
+    - c8d14b9a269e0a30
+    - ce1cac5a614a3f31
+    - d0ff63b3280e2767
+    - ea9fa32472594044
 /deepseek-ai-dsh-sandbox-windows-acl/further-exploration:
-  en: 7850da9522bf984b
-  zh: a9f2273a85bafcf9
+  en:
+    - 070901d14d98df95
+    - 1b330a179a1bd52d
+    - 4d0263717170a007
+    - 52148d6ba261271b
+    - 531583718f2cb291
+    - 73be087e93080f9e
+    - 978dd89be1914414
+    - beb8168de7b39ac8
+    - c3dea3a106184944
+    - dbab56da666f9dca
+  zh:
+    - 070901d14d98df95
+    - 1eeb0ad1a1f6eb36
+    - 23cd96ca29edfba5
+    - 3c3d7aec85ce0f1d
+    - 56648154b3f2dd7b
+    - 709f91262bd38de2
+    - 73be087e93080f9e
+    - 7a76ab8d652d65ba
+    - d2932d334f95cf1c
+    - d3486131dfc52401
 /deepseek-ai-dsh-sandbox-windows-acl/model-experience:
-  en: bbb19594a2c2e4d4
-  zh: 075a65d9b9182aad
+  en:
+    - 215e7ba838619b7b
+    - 9d407ccd91af8cf1
+  zh:
+    - 5830d69e801b0c07
+    - a311da3843709f90
 /deepseek-ai-dsh-sandbox-windows-acl/model-experience/kv-cache-effect:
-  en: 817eb1b7de13872e
-  zh: 06fe175e41e7459b
+  en:
+    - 78f7d76bcb6f3ca8
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 734d8f63813d7246
 /deepseek-ai-dsh-sandbox-windows-acl/known-limitations-and-deferred-work:
-  en: 046831a864786b2a
-  zh: 4a261fbab3396ea4
+  en:
+    - 255a42f7124eba76
+    - 474d8a033616cccb
+    - 54bb4c775cfeb88c
+    - 57da60d731ef7295
+    - 67ce200d49f5caaa
+    - 7a26bca7569a7212
+    - 7cf50cb1e1d1f29c
+    - 8364a1003b7a0510
+    - 927b81bf6cf2be19
+    - 9da94dea3951e1ac
+    - a6ba226881443c55
+    - bd74f34afed0239b
+    - e1c22f82a5f3c1b8
+    - ecbf977cd9690fc7
+    - edc502ea411fe34e
+    - fc2460c5b8c056cb
+  zh:
+    - 0472417ecbff52ce
+    - 0648ce26ac325cc0
+    - 0daa7d8b88a8b174
+    - 2fd55885da4185cc
+    - 31aadcd90bfcd369
+    - 4173d639a3aefd13
+    - 41970bc2c2335143
+    - 67ce200d49f5caaa
+    - 79182239e79b4b31
+    - 8364a1003b7a0510
+    - a17ccde74065253e
+    - aa5d4806c334629b
+    - af2da5beac3308d0
+    - af5119bbb1c78f48
+    - cdc8a02ba13dba9f
+    - f5610a69ed4649a8
 /deepseek-ai-dsh-sandbox-windows-acl/known-limitations-and-deferred-work/dev-note:
-  en: cc273320f6a1beaf
-  zh: 5c57a312ddc50651
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 6a4bc7a00f5631db
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 6161985f73cb8012
 /deepseek-ai-dsh-sandbox-windows-acl/known-limitations-and-deferred-work/dev-note/future-warnings-and-cleanup-surfaces:
-  en: 8872c7b4c8ce1cc7
-  zh: c7fb4eefa013c7b0
+  en:
+    - 050940661dd3fa86
+    - 62ec98345a7e265c
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 2c35aa3de3dfdb59
+    - 2c686647d4971552
+    - 88ac44c1aa8fc3c2

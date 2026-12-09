@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-09-20-unambiguous-tool-arguments.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-20-unambiguous-tool-arguments.md
 /agent-note-unambiguous-tool-argument-compatibility:
-  en: dcb2b9835f9ee758
-  zh: 68be9713f74571c4
+  en:
+    - 440d6cfeae458d91
+    - 710fe8b3c43a72c9
+    - c5e98e3240f16d7c
+  zh:
+    - bd996315d6228eba
+    - c5e98e3240f16d7c
+    - cc1c2a5187c99563
 /agent-note-unambiguous-tool-argument-compatibility/problem:
-  en: c389c332bdadbbe4
-  zh: 217520278ccf0932
+  en:
+    - 3862e7bd0e66ece3
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - aec4109c26649806
 /agent-note-unambiguous-tool-argument-compatibility/decision:
-  en: 71c04efcfd972b02
-  zh: d1f842920b1b0e3f
+  en:
+    - 67b6eb76b4dcf73a
+    - 8426560e54b59140
+    - a15c7c13f167e5ac
+  zh:
+    - 0acd542467ea9274
+    - 33f4b07d38f8b45f
+    - 63bcc2ef60c2f344
 /agent-note-unambiguous-tool-argument-compatibility/alternatives-considered:
-  en: b2a96695819a978f
-  zh: c6f84b244be0dddf
+  en:
+    - 0928eb277f5234cd
+    - 0d07ec16834ca972
+    - 6119e2aff3b6be5a
+    - d5ef1c9dd98d3320
+  zh:
+    - 0a849e5953100103
+    - 4237c596c10e1ee9
+    - 99db1a886240c379
+    - a10aa6d0d307fd53
 /agent-note-unambiguous-tool-argument-compatibility/consequences:
-  en: bd24ad737c617c90
-  zh: dbb7fa67c41af828
+  en:
+    - 3dd360ebe1248e7c
+    - 89452c3c3f042e75
+  zh:
+    - 602147f4ed8699f3
+    - 9bcad00a60c65303

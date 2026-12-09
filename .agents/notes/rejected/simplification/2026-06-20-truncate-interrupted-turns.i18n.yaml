@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-06-20-truncate-interrupted-turns.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/rejected/simplification/2026-06-20-truncate-interrupted-turns.md
 /agent-note-truncate-interrupted-final-turns-on-load:
-  en: 71d2ea22bb13721d
-  zh: 8c215ff52de9ba0d
+  en:
+    - 73434b80dcef3b97
+    - c404b48ab25f90fc
+    - deae014f1771bf00
+  zh:
+    - 6a1fd1c2aa363d3b
+    - 8dffacbe102bc9fb
+    - 990299588b0f9a22
 /agent-note-truncate-interrupted-final-turns-on-load/problem:
-  en: d96af2be3caa1b54
-  zh: 02cb84c44916fab9
+  en:
+    - 634c8f22a25949ad
+    - 70a969dce3283824
+    - d4cc6620b76f34c5
+  zh:
+    - 18c61bf840a6518a
+    - 54a0bb35822f6c46
+    - 81dceb614dc04bdb
 /agent-note-truncate-interrupted-final-turns-on-load/proposal:
-  en: 764ee72b3b2b654a
-  zh: 92ea690926ff99a4
+  en:
+    - 0feb7a3634df4b76
+    - 986dd8097aac4d3d
+    - dd9a4a618ee4f856
+  zh:
+    - 2c89af85628555c5
+    - 86f61f93022f58f9
+    - fed60db499bcec19
 /agent-note-truncate-interrupted-final-turns-on-load/acceptance-criteria:
-  en: 5aeb3cf919f6d9c7
-  zh: 8cc171e48d5c0761
+  en:
+    - 26911898ffeba8be
+    - 68e314b03cbd0a6c
+    - 7d5d883a186b16f4
+    - ac4b29dd78ec1584
+    - cb30993c6d035a32
+    - daab1303468a8f9f
+    - f9ef0255c75beb2d
+  zh:
+    - 3bec1a0f8fc14a84
+    - 5ada9cc9ca95b3c2
+    - c404afcbd41f6c1a
+    - c58e78e5742e21ba
+    - c83741dc97b63d5b
+    - dda1a23f63f0efe1
+    - f8c63d590f5fb286
 /agent-note-truncate-interrupted-final-turns-on-load/what-we-give-up:
-  en: 583aa8d003225c57
-  zh: 2d90befccf8be0ca
+  en:
+    - a21edb645d774fe8
+    - c18f57b375a6b2dd
+  zh:
+    - 8b49019448a27a94
+    - b15175e67e00f8ef
 /agent-note-truncate-interrupted-final-turns-on-load/related:
-  en: 5c7d59ca77bb80f3
-  zh: d05db535d6359fcf
+  en:
+    - 00e95fa98609df5e
+    - 324cd9da49356d98
+    - 630a5d69a7093105
+  zh:
+    - 00e95fa98609df5e
+    - 5904046496a283f4
+    - a659ef963a1e7390

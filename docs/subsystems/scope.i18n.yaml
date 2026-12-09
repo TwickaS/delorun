@@ -1,16 +1,44 @@
 # Bilingual-pair consistency record for scope.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/scope.md
 /scoped-registration:
-  en: b786b68190a93d3f
-  zh: d487dc4263d61a53
+  en:
+    - 1e04e92a8e92ed69
+    - 822f5b4c49e41a7f
+    - e32e34a95cbf1309
+    - ef2b359922de685a
+  zh:
+    - 4f768731c0c55f09
+    - 8355ebab9eb294d6
+    - 9ffa4340eb33ef42
+    - b2e4819fdb9a25b0
+    - d5b3e2ea08222a74
 /scoped-registration/identity-and-dispatch-carrier:
-  en: f4e1bdd96c43a845
-  zh: c74409f7f81bd0e0
+  en:
+    - 1866df978e88fc90
+    - 44d94f6e8dd78122
+    - ef7ac784946e25da
+  zh:
+    - 06897657a64faaaa
+    - 6761e129b5a41efc
+    - f7bfc56db16c388a
 /scoped-registration/owned-registration-context:
-  en: 7908e0caa7acf71f
-  zh: 2979adca7cf33912
+  en:
+    - 588aa1b61771baaf
+    - 97051b25245204b5
+  zh:
+    - 046104e0b90e10a0
+    - 797444d9ef164656
 /scoped-registration/scoped-registry-layer:
-  en: 19c3ed72868597e5
-  zh: 6dbb5327817e0118
+  en:
+    - 1e202e43b6aa0c29
+    - 2cb12e6db4637a8b
+    - 5029e26102525ddc
+    - f3d84f8e516eeb41
+  zh:
+    - 6f94e5418f4a6596
+    - 748bcba5fce540c9
+    - a25fd2e87d6ba751
+    - c9b7f93416ade264

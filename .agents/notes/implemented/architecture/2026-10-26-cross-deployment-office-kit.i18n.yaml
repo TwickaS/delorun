@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-10-26-cross-deployment-office-kit.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-26-cross-deployment-office-kit.md
 /agent-note-office-skills-in-every-deployment-with-one-office-kit-package:
-  en: aef0b589f3562990
-  zh: c2227dd19e282c6f
+  en:
+    - 10a0037ba6c2a05b
+    - c5e98e3240f16d7c
+    - d11f0cb5b62484f8
+  zh:
+    - 9cae6e114b4cf632
+    - c5e98e3240f16d7c
+    - caf2c7840e70d6b4
 /agent-note-office-skills-in-every-deployment-with-one-office-kit-package/problem:
-  en: 129d30508926bbc5
-  zh: 15feff44556fc9b7
+  en:
+    - 0d8ecc701f5bc65a
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 2e58bf114be90929
 /agent-note-office-skills-in-every-deployment-with-one-office-kit-package/decision:
-  en: 7d70a22025ab858e
-  zh: cc37cb9932e78787
+  en:
+    - 380c6b1710a2e6a2
+    - 868216e9f947a1d0
+    - 9a2d8032442c7dde
+    - a15c7c13f167e5ac
+    - a2c8091238e4cd13
+    - a5da89365ed268fa
+    - d9585810d09d3a83
+  zh:
+    - 0740f1909135eb74
+    - 0a45c953a6a8d2a8
+    - 57bb405ba70cbed6
+    - 63bcc2ef60c2f344
+    - beeba5acf5c6ffec
+    - d331303b82956435
+    - f39c13310bc1599e
 /agent-note-office-skills-in-every-deployment-with-one-office-kit-package/alternatives-considered:
-  en: 167c52da0171028f
-  zh: 9c87c2370d0719df
+  en:
+    - 44552428d33f416d
+    - 6119e2aff3b6be5a
+    - a41698634ea30bdc
+    - c8917809169ac379
+    - cf4e3ebeff864780
+    - dcf3f4cddf50a9be
+  zh:
+    - 09dc551eb9a528c9
+    - 3292f37cb6e65dec
+    - 4237c596c10e1ee9
+    - a9aa7d1ddd0071e6
+    - ac8e229aae4c0ad9
+    - fd8ae448eca4722c
 /agent-note-office-skills-in-every-deployment-with-one-office-kit-package/consequences:
-  en: ffd13aad24ca750c
-  zh: a22f513e123f31b4
+  en:
+    - 2a03bc879f0c5116
+    - 6e0e5f5a8505825a
+    - 89452c3c3f042e75
+    - f4027019cf39be16
+  zh:
+    - 41d4686e8347bcb3
+    - 5ae387cd46f6599f
+    - 6c57b71a5ad267cd
+    - 871cfee06565267b

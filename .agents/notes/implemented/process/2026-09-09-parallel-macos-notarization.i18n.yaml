@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-09-09-parallel-macos-notarization.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-09-parallel-macos-notarization.md
 /agent-note-parallel-macos-notarization-from-isolated-app-copies:
-  en: 610808eedf6e8fdd
-  zh: 2db10903004a3ebd
+  en:
+    - 54caef4a1de1e81e
+    - a71c524510c2e48b
+    - c5e98e3240f16d7c
+  zh:
+    - 19a99590b68decf8
+    - 5d00c03ebc14dba7
+    - c5e98e3240f16d7c
 /agent-note-parallel-macos-notarization-from-isolated-app-copies/problem:
-  en: 12c2160b03bac5e0
-  zh: 2222e4490505f728
+  en:
+    - 111512cd3e5ae68f
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - a17e73a4cb09d5f3
 /agent-note-parallel-macos-notarization-from-isolated-app-copies/decision:
-  en: 9084607b8e5ecba2
-  zh: 00d70d13629a7dd4
+  en:
+    - 1e70b2ee9b3a5caf
+    - 2aa1acd353f2285e
+    - 5d1e080860b8c52b
+    - 9f31e3c5fc4d3ad7
+    - a15c7c13f167e5ac
+  zh:
+    - 51285b472d23d4fa
+    - 63bcc2ef60c2f344
+    - 99dd7a31fd90abb7
+    - e0b92f4f7f60451c
+    - ea6e1a0f092cb0ef
 /agent-note-parallel-macos-notarization-from-isolated-app-copies/alternatives-considered:
-  en: 0ec8e4f3902e17e6
-  zh: 3df3091fc01ab600
+  en:
+    - 4bdd9bc1f5cdaa9e
+    - 6119e2aff3b6be5a
+    - 914379a09140fb93
+    - a8a70f0e292fa68d
+    - e9e170203d90bb5d
+  zh:
+    - 11ad03d039f916af
+    - 2384b69eaca12bee
+    - 2d4f8cfe761d5618
+    - 4237c596c10e1ee9
+    - 5d63d421b5dd91f2
 /agent-note-parallel-macos-notarization-from-isolated-app-copies/consequences:
-  en: 81b2cc070cc05152
-  zh: 30c684868025f994
+  en:
+    - 34eabc700053b6fd
+    - 4b4287c3a4319793
+    - 5bc005d2da921257
+    - 89452c3c3f042e75
+  zh:
+    - 26bba77222e843db
+    - 4420f1bbcabd542f
+    - 5ae387cd46f6599f
+    - d73929ecf2840a6d

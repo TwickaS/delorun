@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/cua-native-platform/guide.md
 /:
-  en: 3938944aa9e69309
-  zh: 82f148f46c1e50cf
+  en:
+    - 3938944aa9e69309
+  zh:
+    - 82f148f46c1e50cf
 /native-cua-application-and-window-api:
-  en: 207c515390c5e529
-  zh: bd4d90881efb011d
+  en:
+    - 7fd0db22ec5d36af
+    - 92b28f9fb1ef2652
+  zh:
+    - 7107e13fdc6c2508
+    - 9b4b0b9df675ac89
 /native-cua-application-and-window-api/change:
-  en: e5d1027faa55adba
-  zh: 4b88ad6a70977fb3
+  en:
+    - 2da283da8bfd9eaf
+    - b33dd1644373f848
+    - cd18617a9d8656e5
+  zh:
+    - 13a5c6a91dc5f4ce
+    - 4468ce59b58ab46c
+    - d0feda35b6474361
 /native-cua-application-and-window-api/migration:
-  en: 071b67613c512b84
-  zh: 7ee32d8dbcf7a0f2
+  en:
+    - 2c2aad8ec047ddee
+    - 638526e38163068d
+    - 8c1ca0bf29fbaf58
+    - a7b3aa35ccacc6d9
+    - c0ed32e0dad4b1b5
+    - de985456aa12c063
+    - f142ad307cbcb209
+  zh:
+    - 1624d70ae9b03e17
+    - 6c046f067467e781
+    - aeecf40f741afd99
+    - ba5f37daea62d868
+    - c07cb59c439f7a3a
+    - d1c7c5a84a75adbe
+    - f3cc5878733c19d4

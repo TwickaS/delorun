@@ -1,43 +1,270 @@
 # Bilingual-pair consistency record for 2026-09-21-conversation-build-groups.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-21-conversation-build-groups.md
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly:
-  en: 011f264e0aea8d0c
-  zh: d0ad8b4334af619e
+  en:
+    - 669246ec0eb7b9df
+    - 689335a7f0de2d61
+    - c5e98e3240f16d7c
+  zh:
+    - 3354540291ca3b95
+    - 83492c63e4ab3113
+    - c5e98e3240f16d7c
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/problem:
-  en: 83dd98f48ee30a1a
-  zh: 66dec35b4b54f291
+  en:
+    - 01e06ada3122aff1
+    - 26bae9cf95a0f812
+    - 42522f9b82897c51
+    - 70a969dce3283824
+    - ab20921529f199e9
+  zh:
+    - 4b6968b0c971d71c
+    - 511c9db9c2da2a7b
+    - 70a969dce3283824
+    - 7527605be6722fd9
+    - be8b741d8b2faf5d
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/decision:
-  en: d4216ce4d80382e8
-  zh: 9ee608af410e81e0
+  en:
+    - a15c7c13f167e5ac
+    - dadd9355629f321b
+  zh:
+    - a15c7c13f167e5ac
+    - b0719cc7159de2e1
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/decision/responsibilities:
-  en: d7cf1bd544f163ee
-  zh: 2433f3faa5f5abcb
+  en:
+    - 1f428ec636e278dd
+    - 30b041877d0a79dd
+    - 3cf552dbca74a2a0
+    - 5d7aa6b718b32d39
+    - ae964f7ec89c6563
+    - c4b161671e160f52
+    - cd4e5102f4fb6aca
+    - d0b7d9a713d119bf
+    - de8957a59c540e7b
+  zh:
+    - 2909b221eff03a99
+    - 2954b2f40d29c7f3
+    - 2d805388c6a9c684
+    - 69934263d4a1a12f
+    - 6f6d0ed24c906a26
+    - 82f0561153915b24
+    - b54cf28b4ecca6ba
+    - b7638849a386f969
+    - dc03f3f8549e4c29
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/decision/related-decisions:
-  en: 0889aeb088ed31b2
-  zh: 539f03253b48c59b
+  en:
+    - 27be0062fad4a8c1
+    - 66a2b2c9c67b31b4
+    - 8abd5b5a48d284d1
+    - 8baa4d9afc3d026d
+    - 90c3b4815a00ffbc
+  zh:
+    - 1c9b4aab149ef959
+    - 33210c7397d4c97f
+    - 600a8b05ac3e42ed
+    - a8016600c93e954a
+    - b30f8170860a4583
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/definition-input-state-and-registration:
-  en: 9fb89bddbfd75627
-  zh: 950c319db123c637
+  en:
+    - 2e1cc2371863acef
+    - 6dccb837d1e6adb3
+    - 744a6b13096621be
+    - 8992073eadb62700
+    - 9eafa71959940ee1
+    - ab31e75db833fe3f
+    - ad38434e196c43ff
+    - b4b3de705318cb3f
+    - e651c7775933fecd
+    - f7b8b78911b91231
+    - f8055a045a4c2248
+  zh:
+    - 0361415b09adaf4c
+    - 0fe3a637cb509595
+    - 77b205fa6ad31d18
+    - 810419f3bc179346
+    - 85d5dc32edba00dc
+    - 8b01b38aaaff1e76
+    - 955067b6ffafa68c
+    - b8fb49b18b9135fa
+    - bb7685cb934bc7a0
+    - d08b5a95737899b3
+    - fee817d26e980c5d
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/node-group-references-and-updates:
-  en: 13034cf7eb143055
-  zh: 4ff0c0be55028258
+  en:
+    - 0fea9933b54d7719
+    - 1bce943b5b526169
+    - 2e6ae897fb66784d
+    - 3f8d3a428785a803
+    - 41bec155bca3f995
+    - 457ecd9fd0b2bf10
+    - 475530b2c60e3d6c
+    - 4d3804e0ebe900c3
+    - 51b33c6a9f928bcd
+    - 6dde8a4e01761723
+    - 7ec81e962dde76e6
+    - afa4909d96861ded
+    - c25894b95da49b0f
+    - cf86eeea59730c09
+    - fc5adf1c4656599f
+  zh:
+    - 086a475a7e5d7c03
+    - 1454bbe6184c50a7
+    - 1b33f71e1d205b19
+    - 1e7c947ad759d8e6
+    - 2f7590ac8e452e87
+    - 31c116d048d03e1e
+    - 4ba49b5b57277f5a
+    - 695c29fa76cf96bf
+    - 7aaa531c0dd2d468
+    - 81882f2448e9ba3a
+    - 836ea687b18c4574
+    - 92116701f2274f15
+    - e07bdc5dac131f69
+    - e2dd528246e0a6b5
+    - f69ebfce1a2c2ebc
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/assembly-order-and-lifecycle:
-  en: 52a1bbfe6e9bcac7
-  zh: dabbcd108f68bd14
+  en:
+    - 01ff9e51e9c51c04
+    - 0b9b4eb01c630228
+    - 0bb8ac2e4829a547
+    - 0fc0cf29aba5450f
+    - 2218a0f7e55eed7c
+    - 818e12bc1dc37425
+    - 81c8251959b23d86
+    - b922564ba402afa8
+    - d3b5251fef4fb700
+    - d62fd94acd4a4f9f
+    - dd7a618fb91b8333
+    - ee210c96ee64ac84
+    - fb9600ad09be90b0
+  zh:
+    - 2c51ae4ea5ca9a3b
+    - 33595c1d2cd2fd2d
+    - 39597fac737a283c
+    - 400407115ee1973c
+    - 4ce2547616ae7cd8
+    - 513f50fee92790d1
+    - 6ea1fb0069df21f8
+    - 990098ca082caf1a
+    - a3d9ec2a09e44338
+    - b6dfdc6130b161fd
+    - cc6ef57f90f104b9
+    - d71b10817d48353f
+    - e34f8259b484b8e3
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/concrete-implementation-locations:
-  en: 85715eb77bf73713
-  zh: 7e6c90830b65281b
+  en:
+    - 0066a7d1769adf88
+    - 008cd42ea346bd59
+    - 044d896f9c082a10
+    - 1f20d10abe0f5754
+    - 36aa451c77683cb9
+    - 3863d65c4f4c4806
+    - 405854003dc8182f
+    - 49c575d0806b299d
+    - 4a55d404cc4d8821
+    - 727b02b554d52828
+    - 72881a581a4e5ec3
+    - 943dc70ea19c0af4
+    - bd953ae794d51965
+    - ed36ea64beae39ca
+  zh:
+    - 1e006e561c4dd2b6
+    - 25787d7b1141bccd
+    - 268c889b93c802f7
+    - 310e2ab9e214841a
+    - 3ebbae8e14536001
+    - 59706b20c7490188
+    - 5d005ed907c2bb86
+    - 6a2ede0901b9caf4
+    - 9d1f06968be8d402
+    - aaa450516562a73f
+    - adc430c1d3b5565d
+    - ba69f1333573fb84
+    - cec3e7087caabf77
+    - d8cae26660762d4a
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/react-reading-and-presentation:
-  en: 7636207f33e971a4
-  zh: ace1f5bbaf5a01b5
+  en:
+    - 86ab3dc579a41752
+    - 917b57618f4f9025
+    - 9f5cf7ca602d271e
+    - b3a9adc34dfd163a
+    - b49b320c597a5a84
+  zh:
+    - 0a9179605872bc46
+    - 6ca6100758cb2d96
+    - 923b66d1aab3ad9a
+    - cf7d7e021d5d8f49
+    - dc49c40eba023417
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/alternatives-considered:
-  en: 21a74f9031f86a92
-  zh: c6abd0a5dfbf56a8
+  en:
+    - 42da2d08fd29f30f
+    - 4b1be08bcb84ea9b
+    - 6119e2aff3b6be5a
+    - 7e544ade967c3f49
+    - 7f2b10d067c0bd6d
+    - 8fae3afbe666ae70
+    - 91909d96c110b80f
+    - ab95077421a72075
+    - cb792338605d42c6
+    - d2d0427fecc10d6a
+    - d3b10b88f69c911f
+    - dbae0217832dcbdd
+    - e58fa40a3d19f700
+  zh:
+    - 0b8077bcef8ec9e5
+    - 2dd034ea9dc45209
+    - 4ade67dc76fa7647
+    - 6119e2aff3b6be5a
+    - 66481dd138563f59
+    - 6976612b3d6fadff
+    - 6b01e80b894ea964
+    - 744bd09ffe88193c
+    - 8acb47c3b4d0d130
+    - 926580e744e7ff44
+    - ae038e8745f130cc
+    - c8753263bae13183
+    - f077991caa6d5276
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/verification:
-  en: ff829b9a2772df95
-  zh: df0e6524d00034df
+  en:
+    - 436707e1acf7efc4
+    - 65242acedc0e0421
+    - 6572fc5bfaa24245
+    - 80937328f4f7b240
+    - 925a2a6eccc57f98
+    - a11c55b578f409e9
+    - e91cbe4b50f960a7
+    - eb9c5980cdea6744
+    - f3a704f28a0e2779
+    - fa890585bf792713
+  zh:
+    - 0b3f5fe3928e9437
+    - 1353fff28362e402
+    - 1d7e3c2e85d219cd
+    - 7f9b527f3bf7e909
+    - 80937328f4f7b240
+    - 8bd3e15c441b8cd6
+    - 9d6786ecf53a5485
+    - a180ada820eee9e7
+    - cdb99dcc2e0c1283
+    - eead74199c6811d7
 /agent-note-definition-owned-grouping-with-generic-node-group-assembly/consequences:
-  en: 236ddec90acc6ca1
-  zh: d4807f635e217766
+  en:
+    - 2dd0a8e979cbcc3e
+    - 89452c3c3f042e75
+    - 8cba8935d7cc3908
+    - 9cb69f3b514c5443
+    - a6f681782f52a85c
+    - b8ba247673dc677b
+    - bf5148d947a431f9
+    - f0a90140a36acd17
+  zh:
+    - 02878af1acf5e292
+    - 36bb8a99712aa053
+    - 49f465f7d29ed11a
+    - 69ba1ee8c57bc760
+    - 89452c3c3f042e75
+    - aaa1a1061b4cab0a
+    - ebc7a002558ab14a
+    - efb2c1d2a167c3d0

@@ -1,46 +1,248 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/cli/README.md
 /:
-  en: 2f60a20fc2bdd5af
-  zh: b79bb59bc32fcd6c
+  en:
+    - 2f60a20fc2bdd5af
+  zh:
+    - b79bb59bc32fcd6c
 /delorun-cli:
-  en: 577872206f2283aa
-  zh: 09840d45818364ae
+  en:
+    - 269748751dcd5621
+    - 70ba7f9e8539d361
+  zh:
+    - 00d99d7eb1659e1a
+    - 70ba7f9e8539d361
+    - 9547a4be7cd3d2f5
 /delorun-cli/summary:
-  en: 1943af928e78be5f
-  zh: a15bcd0ae2581276
+  en:
+    - 30ac03ff33731529
+    - 3953a22949f0fe90
+  zh:
+    - 09b924d9ad6cbdbc
+    - f240e14408fd11cc
 /delorun-cli/contents:
-  en: cbfa723e5a1b301d
-  zh: 8194fcee638add02
+  en:
+    - 27e890fa9c8d6b06
+    - 34732597e6e396d2
+    - 5b63346035c9708c
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - 7772312a5cd134ca
+    - 8c01125fd6a858e8
+    - a3d32306d3c31415
+    - b54bfe7f47be0609
+    - c93541af2178f51d
+    - d3e0bc534ebb03c2
+  zh:
+    - 05ff0b166e85ea84
+    - 0cef8e7e7a7332b0
+    - 3800acbd05657698
+    - 47e92be9399f58c4
+    - 57cfe7fce6c751b8
+    - 7f756d6fc9e253b9
+    - 803ad0d9ee9a26ef
+    - b00ccadc8e3de25b
+    - c81f373967f5452f
+    - c93541af2178f51d
+    - d62bbff4843cd014
+    - e7ed18deb4d03ba4
 /delorun-cli/commands:
-  en: 423b1c19d938931f
-  zh: 48e98bda6c6a857b
+  en:
+    - 007923208caecabf
+    - 1889627003860655
+    - 193c201fb4adf2e0
+    - 20ccd63c3adfa86b
+    - 2d2e6c7eeba28783
+    - 2d8bc7a41cc6261c
+    - 34e14e6769d95284
+    - 36cd3f2bb454f575
+    - 3a5f94497f667f89
+    - 403a3a66d4e4c5e5
+    - 46443efb7a656c74
+    - 5c76dcdfbf60169e
+    - 5dc15f417032c513
+    - 5ebd98ff6342bc6e
+    - 76b90edb8ec7eea9
+    - 7a51dea8a4bc129e
+    - 80c79ecaa0e05a67
+    - 813c76c2127a7f21
+    - 923be9e1441ef91e
+    - 964bbd8c0aa241d2
+    - a18b370e54632c5f
+    - a7218cb869f96a61
+    - b2b1b9991526eca4
+    - b6e3559b81b80b3a
+    - ba969b3d151e6b1c
+    - c7426c49f240b461
+    - de36c1cc98666048
+    - de8f5cb33ae94374
+    - e74781bcc4fe4426
+    - e7eec4a9aa2f0c36
+    - fdff647bf4d1cb9b
+  zh:
+    - 16f3f5c623366511
+    - 19d126596e5630c3
+    - 1de84dbbe0189bfa
+    - 21b87f9400f6323e
+    - 29b63fd2cb48260c
+    - 2e96fc3fc336e407
+    - 30574a7f816831a7
+    - 428010b518417b88
+    - 45f6d4a39504d4ea
+    - 4b89cdf113ef6a00
+    - 4eba135502425564
+    - 67c6be2a222edd2a
+    - 6bb702f7f3659026
+    - 6dbf160a7423807c
+    - 73a5d274b21a8278
+    - 83a59d1619181b80
+    - 83c9059f579bf537
+    - 8791750b3bbd8d9f
+    - 8a3a5dc08be8cdeb
+    - 941794102309c4ff
+    - 997d3350a484b20f
+    - 9ca75d300f2a9b07
+    - 9ff693793d49269b
+    - a12e59f89d5cca8c
+    - a23954fcbd4c661c
+    - a7897921911d1d21
+    - af8486b1895e1f2c
+    - b2752d22725730b0
+    - b8f89dc1dc12fcad
+    - c28ae7688d1a75c3
+    - e1c1da07e5109449
+    - f08337073a3b6908
 /delorun-cli/the-home:
-  en: 847fb2699c2367a2
-  zh: 69f93164a9b24c37
+  en:
+    - 0be5bd811a7c42a9
+    - 65f7d63d86062ded
+    - 9340fedd05f369a6
+    - a698fe803836707e
+    - baf2343720b52b63
+    - e7926a9e958c1ba4
+  zh:
+    - 163a89999176b905
+    - 26230b09a93475b8
+    - 53ec64976571d650
+    - 715b136083b0ab26
+    - 7606da8b4653ce9c
+    - 93f971fedef993d0
+    - f9200921ddccc33a
 /delorun-cli/profiles:
-  en: 8c0ad048e217b39d
-  zh: 9471e5fe113de8ca
+  en:
+    - 67e6b987226eff29
+    - 6f07fc5053783348
+    - 713bb632b5122bbf
+    - 79da8994189152fc
+    - f6c7e1ccfc4d7ef0
+  zh:
+    - 19838ed3d70fe8c0
+    - 6fca91e5edaeb00c
+    - 7132b1c4bd1dbc38
+    - cfdab9b49ff6ce8f
+    - db3bc6c48c77036a
+    - f4dbfd53be2da55c
 /delorun-cli/setup:
-  en: 044ebda7868a4771
-  zh: 4cd7d0ea56fb4a97
+  en:
+    - 0ecddf15e1aff85f
+    - 1492dc4b1b7ce191
+    - 32ed7f7fee576316
+    - 4d64054d959347da
+    - 6cc234555e8532a4
+    - 6e4be491c0a0c821
+    - 9ca3105c46a520cf
+    - ac705f18c8967c2e
+    - af68a188c2c32f65
+    - be1725a1c71213c4
+  zh:
+    - 0a4650abd7c007b1
+    - 0ecddf15e1aff85f
+    - 455e8c50ad388fe1
+    - 555d02eedc7cbc2d
+    - 5630919f20202a33
+    - 6293eee28b3b94eb
+    - 6f8ff14a9c4d2596
+    - 8ecee3a8897cb807
+    - 9be61972d21cd78c
+    - b083a9d0debd73ec
+    - e08e6119931f4b8b
 /delorun-cli/the-home-process:
-  en: f37c442f69e17313
-  zh: 1453c4df0b5c4d3c
+  en:
+    - 44148c0c47efffbf
+    - 860b0ed32751d9c0
+    - a556adf869601090
+    - b339ea6a44d4d012
+    - c89fe6dd87a03026
+    - dc0d50720db66c2b
+  zh:
+    - 03a305f7b23dcfd8
+    - 26c8502476141c86
+    - 317ac34b78f646f1
+    - 322a582eaa85b0a6
+    - 8a8bfd010dd223d1
+    - 946cea601ddc2d16
+    - b3353ff0744fcdc4
 /delorun-cli/opening-the-studio:
-  en: 3f9e7ccc2550c4d1
-  zh: c1d8889686fdc5cf
+  en:
+    - 2429827964395bbf
+    - 2de83f33f58a7b08
+    - f5f10bfa8ee37a25
+  zh:
+    - 246d48df33ea7214
+    - 313ace0c96ceefe6
+    - e7cd384ac0fafbfd
+    - ff52c2a265ff1c0a
 /delorun-cli/how-delorun-runs-upstream:
-  en: d58b27fb03d67575
-  zh: ad272e827c8cf3d0
+  en:
+    - bd04fb8bf8bb8255
+    - ed29afc345c813eb
+  zh:
+    - 27bf3abfa3f1a8f1
+    - 793e10d63dae6598
+    - f207eb209aa8e0a9
 /delorun-cli/extension-points:
-  en: 0a6630dc46113852
-  zh: 00c939d7d8d59173
+  en:
+    - 113233ee24ea9fa2
+    - 7442057e23558cc4
+    - 97897e1ad3e8d276
+    - 98ea84912ee492e2
+    - ca01eddb27f9ab9a
+  zh:
+    - 5cfbf44729f499fb
+    - 95d155cbabef8fe7
+    - 96e726fd27ae19c6
+    - ac08431b50a5aeb3
+    - bcac94499eb05c7b
+    - fac4b86bf9533b52
 /delorun-cli/not-implemented:
-  en: 3bf5691e94cceffe
-  zh: d0f1c32f5b388773
+  en:
+    - 03a782351101dddc
+    - 07a142457f6a2b59
+    - 0ae5e4c8e73db461
+    - 2d504e40ffb0102f
+    - 318c3659a0632626
+    - 53aee9e238b2a7f7
+    - 68c2731ede3d0bf6
+    - b4f75abf6b97c60c
+    - ee5f467753bed571
+  zh:
+    - 1da28c76ba63ca96
+    - 3797ad7f46a326c3
+    - 6ff86f9cfdca0449
+    - 7e2d9791e9ed28df
+    - 87e425c057a5930d
+    - 9032b57bf5e90288
+    - aef0f9fbe25c2ac9
+    - b0b7a70d95ea30f7
+    - c70be8abe65066c7
+    - e5982a515e551bfd
 /delorun-cli/development:
-  en: 9f9f61288fc6c407
-  zh: 72fc5ec72f60b481
+  en:
+    - 08b48c3d0b1898f2
+    - 4fa4ba2ee42ef116
+  zh:
+    - 6aa206f09591de9b
+    - 78ae49223375498e

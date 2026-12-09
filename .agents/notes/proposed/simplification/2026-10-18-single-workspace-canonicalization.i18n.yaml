@@ -1,22 +1,49 @@
 # Bilingual-pair consistency record for 2026-10-18-single-workspace-canonicalization.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-10-18-single-workspace-canonicalization.md
 /agent-note-canonicalize-each-sandbox-workspace-once:
-  en: d9beb1e7a988d598
-  zh: 9ff16ea850cb3d57
+  en:
+    - 469dc0b5178e1d17
+    - 7fd5330435f3c16f
+    - f3fc11d72f858476
+  zh:
+    - 55803fa6b41b0388
+    - df1a9bd1a2c3ac6e
+    - f3fc11d72f858476
 /agent-note-canonicalize-each-sandbox-workspace-once/problem:
-  en: 04219da3d9301a2d
-  zh: 92a399597d315cba
+  en:
+    - 70a969dce3283824
+    - 7c010c4ef2807b80
+  zh:
+    - 70a969dce3283824
+    - d6890c3637ac7363
 /agent-note-canonicalize-each-sandbox-workspace-once/proposal:
-  en: d5017ea68bf366ea
-  zh: 6aa157b402d4d8d0
+  en:
+    - 986dd8097aac4d3d
+    - eedf0f85e7bdfa59
+  zh:
+    - 986dd8097aac4d3d
+    - aa7a3cdfca5c5352
 /agent-note-canonicalize-each-sandbox-workspace-once/alternatives-considered:
-  en: f73a3a3a1a90fb16
-  zh: 3ec1d23f24436e26
+  en:
+    - 56ca247aba6fa796
+    - 6119e2aff3b6be5a
+  zh:
+    - 6119e2aff3b6be5a
+    - 67d103c90a84b974
 /agent-note-canonicalize-each-sandbox-workspace-once/acceptance-criteria:
-  en: 0a2aa37511fa5574
-  zh: 15258e58b498d944
+  en:
+    - 26911898ffeba8be
+    - abe70c4cd35bb855
+  zh:
+    - 26911898ffeba8be
+    - 4eed85ea0c909c3e
 /agent-note-canonicalize-each-sandbox-workspace-once/risks:
-  en: 1fdb53b7c48b1f8d
-  zh: 999debc230df8d39
+  en:
+    - 1fae90643e8d2fe5
+    - d5fdc84717dfa35a
+  zh:
+    - 1fae90643e8d2fe5
+    - 9aa2179204c2469b

@@ -1,28 +1,107 @@
 # Bilingual-pair consistency record for 2026-09-16-sidebar-browser.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-16-sidebar-browser.md
 /agent-note-sandboxed-sidebar-browser:
-  en: eae586a5966353a5
-  zh: ca3a7283e3fae594
+  en:
+    - 67c61fd91301de7a
+    - afeb45ca6d01abf0
+    - c5e98e3240f16d7c
+  zh:
+    - 63e9aac804a849b9
+    - 6afe8048d17e5ab1
+    - c5e98e3240f16d7c
 /agent-note-sandboxed-sidebar-browser/problem:
-  en: 5236141e90e42b81
-  zh: 1af6306b20797603
+  en:
+    - 1dc04999a6912505
+    - 70a969dce3283824
+    - b64697990799fb00
+  zh:
+    - 70a969dce3283824
+    - a0b6176d39fcd104
+    - d8226159157574c4
 /agent-note-sandboxed-sidebar-browser/decision:
-  en: 123077d0c519f6c9
-  zh: fc447d313dc72e0c
+  en:
+    - 349a0c2a4562a4e3
+    - 37ff54f1508d00f8
+    - 3929232fff2865f7
+    - 56056b19554745a4
+    - 5c63c8760e0834fa
+    - 73a7703fee097087
+    - 7c40f5ae9ac4cc90
+    - 8daff2353ee8426a
+    - 9031a9cddfc8f01f
+    - a15c7c13f167e5ac
+  zh:
+    - 0c8c5fd8333cf3e5
+    - 159509266538c7a8
+    - 5267779bc06e66c5
+    - 6e707041c37a2027
+    - 7664cb430bfd5069
+    - 8c4d28038ec5a321
+    - a15c7c13f167e5ac
+    - ab8c23178d1bc230
+    - c07a8459173735df
+    - e670540394eeeffc
 /agent-note-sandboxed-sidebar-browser/web-navigation-states:
-  en: 6aec277c70600c7d
-  zh: e2b53f01072b2423
+  en:
+    - 1325069bccb0bd72
+    - 24a038ecf136e24d
+    - 35aa27a5024e945c
+    - 54fe1f9d1bb4003d
+    - 58bbeb8a3f959b22
+    - 5dd7c15ce7d6f4e3
+    - d5cce795181664b6
+    - f642aca31709f71f
+  zh:
+    - 14c2b9e824e3eacb
+    - 2a9e29e2aade9d7d
+    - 3997c4a691cc255f
+    - 4bf3a66e58da30cb
+    - 7a56cc58aa947cd1
+    - a9bd49df0cfd4964
+    - c1b4a3bc1487c66a
+    - cf73680f67698870
 /agent-note-sandboxed-sidebar-browser/electron-carrier:
-  en: dd20fa5656fc5779
-  zh: 94b5908de0695755
+  en:
+    - 1a33894235ddf7a5
+    - 63441796970b80f0
+  zh:
+    - 63441796970b80f0
+    - 75b878e148cbe8af
 /agent-note-sandboxed-sidebar-browser/alternatives-considered:
-  en: 73919eb8d5618982
-  zh: 18d2f5becae72790
+  en:
+    - 6119e2aff3b6be5a
+    - 650ddb2453214b90
+    - 7c0662be1179f59f
+    - ac1e0197bd1ccd99
+    - ada194d41706825a
+    - b65af4c944cbf046
+    - f965ef373aa6d74b
+  zh:
+    - 1b8f2cba5b8b707a
+    - 340b1adaba4c6510
+    - 5f18ae54a3138f13
+    - 6119e2aff3b6be5a
+    - 81ccb550d134cc9d
+    - bc59557f97186f3a
+    - dede44f3aac40305
 /agent-note-sandboxed-sidebar-browser/verification:
-  en: 91563b2be0b76a37
-  zh: 24e55764bc85b8ae
+  en:
+    - 80937328f4f7b240
+    - eaff7db9d964bc4a
+    - f515f43a1fa57e53
+  zh:
+    - 18ad1933ce3a9e81
+    - 80937328f4f7b240
+    - daa940d828b40922
 /agent-note-sandboxed-sidebar-browser/consequences:
-  en: d9844d90ebdeb553
-  zh: 7f05c8e911bd73c4
+  en:
+    - 89452c3c3f042e75
+    - cf935092e1641700
+    - d87ef3cf4756a65b
+  zh:
+    - 89452c3c3f042e75
+    - 9affc0f06ce8e1c8
+    - f4ded875ff7d2088

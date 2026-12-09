@@ -1,52 +1,215 @@
 # Bilingual-pair consistency record for update-notice.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/update-notice.md
 /:
-  en: 180161557411fd29
-  zh: 21cdf7ea7059e63b
+  en:
+    - 180161557411fd29
+  zh:
+    - 21cdf7ea7059e63b
 /the-update-notice:
-  en: e710908879279b28
-  zh: 450bd9f6d5c4ace9
+  en:
+    - 25298c5d05a6b693
+    - de6aa01ca886ce1e
+  zh:
+    - 00d99d7eb1659e1a
+    - 1b6b61cb0cb2a1c7
+    - 3cf63e6b1994d7c6
 /the-update-notice/summary:
-  en: 83a3dbe4c270012e
-  zh: 1c2513bb7fa3e95f
+  en:
+    - 30ac03ff33731529
+    - 7263ccd3274ec95c
+  zh:
+    - ee8771ef36c57e49
+    - f240e14408fd11cc
 /the-update-notice/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /the-update-notice/what-exists-today:
-  en: 28d9ec88bb13b783
-  zh: ea0ee894c8f67927
+  en:
+    - 07774313f8f05562
+    - 14d62f439404de3e
+    - 1e4992e7db12304e
+    - 4dee509fb4065305
+    - 8bbe2fd6b88b406f
+    - dc559db496a3a311
+  zh:
+    - 03655d4f83cd81af
+    - 14de67903e757a05
+    - 23b2845331568e51
+    - 8f56284265a245b5
+    - b6e05f70ebd1ff44
+    - b83ca7c5f23eac78
+    - d1edbb97d4658eaf
 /the-update-notice/the-rules:
-  en: 69ac054b668fcc66
-  zh: be9454bd35582018
+  en:
+    - 69ac054b668fcc66
+  zh:
+    - be9454bd35582018
 /the-update-notice/the-rules/the-check:
-  en: f7e3d6b6daf358b2
-  zh: fa200a1744463a6b
+  en:
+    - 14b58c8c5efcb89c
+    - 4be792fbdabab3d8
+    - 856e986f17a8046e
+    - 904fb7f55883729a
+    - 9f55c43505f655c2
+    - a38a77044ee2144c
+    - d70fe865ae9713e7
+  zh:
+    - 12cb00d13e189ecd
+    - 18f6a905f201cb1f
+    - 1d38561f41453a14
+    - 2a35c8fe5e90ead9
+    - 5e29a0941557c666
+    - 8158bf11731572de
+    - e3dc314e16c1dde1
 /the-update-notice/the-rules/the-signed-fields:
-  en: a5d5ec63675a9985
-  zh: 1f2c3b28abcc612d
+  en:
+    - 41fddbb29807d7b6
+    - da237f4f47835762
+    - f81063c9245a9d69
+  zh:
+    - 3ad992858fb6970c
+    - 65fe3e302de99b22
+    - f839a807df8c78b5
 /the-update-notice/the-rules/when-it-runs:
-  en: 9e9df036e6d8f433
-  zh: 5a9622360050d7d6
+  en:
+    - 039e09d843b803de
+    - 0d35b3c3cd91c9f3
+    - 6f7392bf28353114
+    - 7efc82e6d68289e6
+  zh:
+    - 45b5f09e35af995c
+    - 665f7d448caaaac2
+    - 82988b8b19001e84
+    - fed9f6c0fbf66e3b
 /the-update-notice/the-rules/where-it-shows:
-  en: ec30c791c9dbdafa
-  zh: 6be860b3ec0f921f
+  en:
+    - 07f3455bada6ec59
+    - 14a6d9e8ad19d812
+    - cb011b89dbe1ffea
+    - fe8ac167a7a0ada9
+  zh:
+    - a556b812af1091e8
+    - bdd9b12c982ec630
+    - f46ea5605ccb4d00
+    - fce31e295beef543
 /the-update-notice/the-rules/consent-and-control:
-  en: ded63e63dd191abf
-  zh: 4e4bb3fd35f036c6
+  en:
+    - 31ba17dea29d62dc
+    - 544a928543b76c52
+    - a1bfabb840256a63
+    - b0e49709c1db9f29
+  zh:
+    - 9ed3ca4f612a0773
+    - bda1a14e07549628
+    - c4528d84ea37cb4a
+    - d6adf98fdd2d1f22
 /the-update-notice/the-rules/the-patch-rule:
-  en: 05b9a70af9d653f2
-  zh: 6a1d24a2de990f69
+  en:
+    - 6626e1a4cf1da259
+    - 6bc971c68b527a85
+  zh:
+    - 5fd41c52baf05356
+    - 6f1a840b6bae84bb
 /the-update-notice/the-rules/targeting-delorun:
-  en: fcc518c57de65e9b
-  zh: 2f7bd22d450652bc
+  en:
+    - 17528a7e18232c38
+    - 2659c27ec1870aba
+    - fc144195f0331671
+  zh:
+    - 29639973aa092753
+    - 3159dd45f0ad9048
+    - 8914fb32c003dd9c
+    - fa3e67b3613e0200
 /the-update-notice/what-this-does-not-protect-against:
-  en: 97775b96cac74ef8
-  zh: 9fe0c9a59c701666
+  en:
+    - 2270a9b39d55d128
+    - 3e9002161bc754da
+    - 5193c4071243c678
+    - 6a81412abcbe3f5a
+    - e34a919288be33e8
+    - ea6f0ceff669e444
+    - f65ee6830e7f1feb
+    - fa41dc17362ba3f9
+  zh:
+    - 5b2a113d2fd99344
+    - 7d9222ce5b58f077
+    - 9ac76c2c0740647d
+    - ae047b69ebebdf69
+    - c92ae60fdf9f4a3f
+    - cded4a49c7c42961
+    - debc7f8a0d3b2dca
+    - f73f0232d6729991
+    - fc340f0ae0b7bf3d
 /the-update-notice/denial-tests:
-  en: b4c1f654902d3115
-  zh: 191f83f69ea6accf
+  en:
+    - 139adccf7e807952
+    - 1a89dcbb4d92f36a
+    - 22deb9654f93629e
+    - 26cc5a86f53833fe
+    - 2fff4c2495b6ed61
+    - 41f09ec8abaf941a
+    - 5e0a59bc20064e82
+    - 65124220ebdfb7ca
+    - 6ac661ef363de2b4
+    - 703cb855ca2a79a0
+    - 7dcce5f6eaff2dda
+    - 8c5e9bbc4c7a8aec
+    - b7a7474b8e10712b
+    - bc442dcf28c2b8af
+    - bca0ea5ba8fd16bc
+    - cc951e6668303e23
+    - ce59d3c48ba936a4
+    - d50d3f8583b03ad9
+    - d5c5e408c74befb0
+    - d6622e32e7bce669
+    - d84f9b8ebb552cb0
+    - e84420286d16cf9b
+    - f708323a67db788c
+  zh:
+    - 090a335a35c3c02f
+    - 125a95e71949eb9e
+    - 208220f53e92f723
+    - 2652072b9758c954
+    - 2e9fcfa46eefb11b
+    - 2faca71ce1410351
+    - 305068a066cf5acd
+    - 42b59fd12d2d6997
+    - 4575d0804da6b91b
+    - 4c4ff40b7fc52172
+    - 68e151d3e89d346b
+    - 6f81eb81f2e7f68f
+    - 7dd836984728c281
+    - 8e52823e624b8ef4
+    - 95f489e9e1d0923a
+    - a43ffa1a54dfd4c0
+    - a92d004481b08440
+    - b333df4a7da74590
+    - bad4292719c047a3
+    - ccd71ea30112e84e
+    - df958909200f82ec
+    - f208a0be0fdba462
+    - f2449771c9a7d335
+    - fe48a19997651e55
 /the-update-notice/implementation-status:
-  en: dd8968d4deeef16d
-  zh: b076f15ccdeca6a2
+  en:
+    - 2472fd6b979684d5
+    - 2c15476662529680
+  zh:
+    - 0ee26dce21aa9a52
+    - 2fa4d24a70bcc8bb

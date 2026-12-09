@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/jobs/README.md
 /:
-  en: b25bee480c2d5ffb
-  zh: 8c10268ce42d83b1
+  en:
+    - b25bee480c2d5ffb
+  zh:
+    - 8c10268ce42d83b1
 /jobs-background-job-capability-family:
-  en: d8461ef8c073603a
-  zh: f8aeb3e919c41256
+  en:
+    - 02057b37b485ec7f
+    - 603c65c7b0588c58
+  zh:
+    - 42e1be90b746da21
+    - d4bf496ab8e52fcc
 /jobs-background-job-capability-family/summary:
-  en: 6c7629a9fdaadbe6
-  zh: 60314e79eaec6446
+  en:
+    - 30ac03ff33731529
+    - ad5ae3b8a32f7d09
+  zh:
+    - 25eb709c4cdd7193
+    - a166cd4942b3a912
 /jobs-background-job-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /jobs-background-job-capability-family/packages:
-  en: 1f71d83d0fdd3108
-  zh: 48ed241913efb8b4
+  en:
+    - 409c7079db494be4
+    - 73be087e93080f9e
+    - 889965c24d87201d
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - e5b950ab05499c3b
+    - fb9f9664aa02550e
+  zh:
+    - 1e2ae1bb4ef331e2
+    - 73be087e93080f9e
+    - 775dfd715a34348b
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d382a74f0d9473e2
+    - ec52d3982595cff4
 /jobs-background-job-capability-family/related-documentation:
-  en: 0dc44959a8c37ad8
-  zh: 018615674d569046
+  en:
+    - 057f431e88f0e84f
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 797c8273a94cacab
+    - 8e5560369869e162
+    - cd0642377bfa4b09
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8834f47a63c7df7a
+    - b6db2eebfffab5e6
+    - c06a8194ad2eb5b0
 /jobs-background-job-capability-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

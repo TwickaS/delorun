@@ -1,25 +1,108 @@
 # Bilingual-pair consistency record for 2026-10-18-websocket-permessage-deflate.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-18-websocket-permessage-deflate.md
 /agent-note-compress-the-remote-stream-websocket-with-permessage-deflate:
-  en: 0bc2e23413bf72c1
-  zh: 5bb252767d0a9fac
+  en:
+    - 35f21b856fdf8deb
+    - 8aa44032ca95e0d7
+    - c5e98e3240f16d7c
+  zh:
+    - 3ed4ec5d41530d10
+    - c5e98e3240f16d7c
+    - ce9e0009358fb3af
 /agent-note-compress-the-remote-stream-websocket-with-permessage-deflate/problem:
-  en: 4b2b62b888cf4735
-  zh: 9d5c1ffce7c253b5
+  en:
+    - 573ae3c11c037e3e
+    - 70a969dce3283824
+    - d4608546ef17c87e
+  zh:
+    - 18c61bf840a6518a
+    - 489b1a62bb68bbbe
+    - 5b7d7043f8ce3f55
 /agent-note-compress-the-remote-stream-websocket-with-permessage-deflate/decision:
-  en: f0d660d42cd9cfbf
-  zh: a1fff91323e6b213
+  en:
+    - 1291a4deed15edb0
+    - 421a2627a2d56ef2
+    - 524fc2a2fd958cdf
+    - 5398c5cba6a504d0
+    - 658a3ed97fc5730d
+    - a15c7c13f167e5ac
+    - bd205d1c753fe96f
+    - d3508dee5aa62609
+  zh:
+    - 0297505aac1d3dd5
+    - 0a56dfeb6217f216
+    - 0dde9d50526f457c
+    - 1bb23810e8fa2cb4
+    - 55e33a89129cc64d
+    - c1e11665d29646fb
+    - fccacbf350a2acd9
+    - ff261e3705c47ff0
 /agent-note-compress-the-remote-stream-websocket-with-permessage-deflate/decision/negotiation-and-degradation:
-  en: efd339349731b4eb
-  zh: d4fafd884b3cfc75
+  en:
+    - 0ac4e21d2a8580f5
+    - 651ed9a28f0e146f
+    - 74f81451b1911952
+    - ac0aee84978ff0dc
+    - b30169ab99bd4149
+    - d4e645e1deda322b
+    - eeaa3a625939cf97
+  zh:
+    - 1246cf1d8b420c54
+    - 2fa4791df9edca73
+    - 3d8f95a4942926d1
+    - 425154ce1901b92f
+    - 4ed7ede72b140f8b
+    - 7d31756e7156efb4
+    - c770175e7c1a9ded
 /agent-note-compress-the-remote-stream-websocket-with-permessage-deflate/decision/failure-and-capacity:
-  en: 5f666978c80f0098
-  zh: 69afb0f62622c5cb
+  en:
+    - 1e521612c80d830e
+    - 3c4f7cabb0c54f8e
+    - 713b941d2d2ba247
+    - 8bba6793f917cd71
+    - c51cb4f6c035e798
+    - fb80eb2a057f36fc
+  zh:
+    - 7002cc61bc470ff1
+    - 7beec48c10a706d5
+    - 7d11ada66a85c5ef
+    - 93a12b781969f55c
+    - cc477d39df74f7ac
+    - ee0460a8d083e2f0
 /agent-note-compress-the-remote-stream-websocket-with-permessage-deflate/alternatives-considered:
-  en: 1df91aee779c7c51
-  zh: b8db98186b21143d
+  en:
+    - 0e5578889237bc27
+    - 2fda484316f20fca
+    - 3f0bd04bf76c4681
+    - 6119e2aff3b6be5a
+    - c5ccb83a9fae167e
+    - ecd86f88b1b29aa0
+  zh:
+    - 43f7632ef925d23c
+    - 545ecad2eb729821
+    - b8aea3c45d5f1b67
+    - cf10ba028698922c
+    - e01a6c669a9ec6aa
+    - ec2de797f30a5a36
 /agent-note-compress-the-remote-stream-websocket-with-permessage-deflate/consequences:
-  en: b6e6e5fb4dc0f38d
-  zh: fbaa18b8c4b53940
+  en:
+    - 05e88e0d90bc33f1
+    - 760a94338888001b
+    - 853384a7b64ac151
+    - 89452c3c3f042e75
+    - b07c5346c3ce7af7
+    - c105b9c21cc3cbf2
+    - c7053d065ad92c03
+    - feb4fc646dd8314a
+  zh:
+    - 01dee56fedf9c104
+    - 12e8eeb0aeee2cb7
+    - 33ed8de4073a44f2
+    - 3dc9eccef40de996
+    - 482e1ccbd7836aac
+    - 9bcad00a60c65303
+    - 9be54d24f6d0ef04
+    - f979bcbf17f866b0

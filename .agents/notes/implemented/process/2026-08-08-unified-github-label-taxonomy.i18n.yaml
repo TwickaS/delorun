@@ -1,28 +1,115 @@
 # Bilingual-pair consistency record for 2026-08-08-unified-github-label-taxonomy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-08-unified-github-label-taxonomy.md
 /agent-note-unified-github-label-taxonomy:
-  en: 59560a685380483f
-  zh: 1bf2324f05c8968a
+  en:
+    - 4606144e142841c7
+    - c5e98e3240f16d7c
+    - d53d99d1d3c559a7
+  zh:
+    - 894825184d2a888c
+    - c5e98e3240f16d7c
+    - feb213d7fa6ea8a9
 /agent-note-unified-github-label-taxonomy/problem:
-  en: 8c0c360d500f22f0
-  zh: 97c815076ee9b53b
+  en:
+    - 70a969dce3283824
+    - 7fdcdc8dd0023cea
+    - abeb92429e727b82
+  zh:
+    - 071398fcb41cc640
+    - 18c61bf840a6518a
+    - 95711b0fef77e45c
 /agent-note-unified-github-label-taxonomy/decision:
-  en: 398fb26c5da12e42
-  zh: 02c16ca5058283bc
+  en:
+    - 566936fb3bbf4afa
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 88e67493a45257d2
 /agent-note-unified-github-label-taxonomy/decision/kinds:
-  en: 04e51bc9313727a0
-  zh: 443388bc0472c368
+  en:
+    - 28fbff2602be402f
+    - 37a8c268ccdc9dc0
+    - 6db31a3b416d3d4f
+    - 7b19d2a92124d928
+    - a41050c7af3c8d4e
+    - afaf9489b201cb19
+    - b4951edb8f7f2b80
+    - b701b4292466141c
+    - d8b075bfabf4b529
+    - f104729d1a9378d5
+    - fcf41bcd5fe3f717
+  zh:
+    - 0d049090958b8bae
+    - 11b619c189e7d46c
+    - 23768a09744d6d0f
+    - 38514db6f0e64eb7
+    - 453bd80f6b870ee5
+    - 4d06bea7a57e7874
+    - 54fa45597b0f483e
+    - ca086fc92ee31bfc
+    - cc836d1ff2188ca8
+    - e05396eb5f823683
+    - fa4d4a49ad195652
 /agent-note-unified-github-label-taxonomy/decision/areas:
-  en: b8d485a8222d0938
-  zh: 8fbb27557db98023
+  en:
+    - 177ab62c2d3ab3de
+    - 6b28aedfd0998ff1
+    - aaac166c3c9a3a23
+    - ae312c47e238e4f7
+    - bef03a33e7488ec1
+    - cc8fb5848f842d54
+    - e8fdcaca558b1c58
+    - f600aabe620b42e0
+  zh:
+    - 2f03e5fde6b99707
+    - 41b2d03c3aa17e1f
+    - 5e6c11bd941fb54e
+    - abac8072e063593e
+    - cc1f143190530ab0
+    - db2c2a4feebbfed2
+    - ddc380c2a0223e9c
+    - ecdd46a04840e521
 /agent-note-unified-github-label-taxonomy/decision/issues-and-migrations:
-  en: 6d720c37cf806ae6
-  zh: c16c420482d02067
+  en:
+    - 2f9ba3a0edf4e427
+    - 73b76c77b753cc74
+    - b691976d9205f399
+    - d2b0b70081658290
+  zh:
+    - 4ccb398e9138f749
+    - a817fee8d6435dd9
+    - c8f28f0610520fe2
+    - cc85a00baf0b0df7
 /agent-note-unified-github-label-taxonomy/alternatives-considered:
-  en: 57740baaeda04f6d
-  zh: 8da0aabac6b06424
+  en:
+    - 6119e2aff3b6be5a
+    - 6be31ef76ee4cb1b
+    - 86f64d7f8be9f02b
+    - b22fd2a2830a7c49
+    - b69c108b579d343f
+    - c4307fddf75268fb
+    - e02144c2025f46ce
+    - e3814f8be9bbc1f3
+    - ed07cf948fa70aa7
+    - f91f3b180e113209
+  zh:
+    - 4237c596c10e1ee9
+    - 4993b63e31bd193c
+    - 4fd4e814b92e8b32
+    - 552a15b694891a44
+    - 986dc77d71e511a6
+    - a45bd7d13072b41b
+    - b2a13fd2dc21f76c
+    - c77f95b4cd9fd714
+    - d495f813e266fa9f
+    - ffa0a1ffb2023ce4
 /agent-note-unified-github-label-taxonomy/consequences:
-  en: 41169a21b2ac9801
-  zh: 5506bf106f95163d
+  en:
+    - 68a67e03f7cb2252
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
+    - e74763c0b58f8cda

@@ -1,79 +1,455 @@
 # Bilingual-pair consistency record for c06-relay-protocol.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c06-relay-protocol.md
 /:
-  en: 0739c4a1b5266374
-  zh: 4d28c2264652a1ce
+  en:
+    - 0739c4a1b5266374
+  zh:
+    - 4d28c2264652a1ce
 /contract-c6-relay-protocol:
-  en: 687b954dc3b033da
-  zh: d357aca3f1019af2
+  en:
+    - 14ab503f64563c92
+    - 299b2b5c21661ed8
+    - ca6ab719c37ecce4
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - 6164d4ee8883da5c
+    - baf8dc853b21eb50
 /contract-c6-relay-protocol/summary:
-  en: 48fc2daf59fe0a9b
-  zh: b9784aa940057da5
+  en:
+    - 30ac03ff33731529
+    - 49dd70f42e4d725c
+    - 69f68707c1b5e97b
+  zh:
+    - 69f68707c1b5e97b
+    - d2d45f6f2e396438
+    - f240e14408fd11cc
 /contract-c6-relay-protocol/status:
-  en: b263003f441da3ea
-  zh: 5cad87f3257ac6e7
+  en:
+    - 0913c7d9c770e47c
+    - 18db21d2319b9548
+    - 2318f679f44f7f7a
+    - 2abc7bbfacbf33f4
+    - 2b17439f03f8ef81
+    - 4fc60e8d06c23934
+    - 8b1501efecf5aaab
+  zh:
+    - 2318f679f44f7f7a
+    - 487af4564d094051
+    - 55658ca622330c8d
+    - 6815e09ebc8f9110
+    - 99efefe8c1208723
+    - 9f485ee520b6baef
+    - cd1798e6322af4a0
 /contract-c6-relay-protocol/contents:
-  en: 43e0a896afb92715
-  zh: 21c1ce12b818e8bb
+  en:
+    - 2aa06d823ab1cb35
+    - 35faed6611d8afdb
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - d1fa396324c83a0a
+    - d76074772f53d8d7
+    - f2f6f7aaa2efd40a
+  zh:
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 37a81e7776c61d3b
+    - 3dbf0c4a8a6667fa
+    - 9e12305d3db6d6ae
+    - bd9fb97e89dffe25
+    - dd3ece9615119e25
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c6-relay-protocol/contract:
-  en: 96b2246f7b10179f
-  zh: 845e6240c0e8aaea
+  en:
+    - 4e83033f8a5c2802
+    - a6a679b6345a7aff
+  zh:
+    - 4e83033f8a5c2802
+    - 9cd17127ad0156f1
 /contract-c6-relay-protocol/contract/parties:
-  en: d905d41952ff7570
-  zh: ef0e19962be565c9
+  en:
+    - 15b24f8dcbe739ac
+    - 26f36390181d51df
+    - 4aedead455165a65
+    - b65602a75084d5c9
+    - c964cbd303c96e8d
+    - cb5af93f3c22ea8a
+  zh:
+    - 00612a044d0698c3
+    - 15b24f8dcbe739ac
+    - 367d1bab1db49b53
+    - 4cf506e63db5d7e6
+    - e810cd1ddce5b2c1
+    - ed69a050149db000
 /contract-c6-relay-protocol/contract/relay-configuration:
-  en: 7eac0896fbe964ec
-  zh: 7f79f7222de693b5
+  en:
+    - 01eaf0928758280b
+    - 1824849c9b30da5c
+    - 295286755b4ed4d8
+    - 45e9d7cf0f117690
+    - 6689ccdaa21f947a
+    - 760f42962ce570c1
+    - 7986ec7a65614d9b
+    - 7bd1fdee18f613f4
+    - 82015a9f71399e8c
+    - ad67f3f2674e9566
+    - c937406b3f296cb9
+  zh:
+    - 216b778698cfbf3f
+    - 3e12dda75b56a297
+    - 45e9d7cf0f117690
+    - 4c0b626905ae1ff5
+    - 4e55b8e4c308cf4d
+    - 89cb7d1f2403cfef
+    - a75691322783681e
+    - cae7844a91569d5c
+    - cc3903ac1f1464ba
+    - e2855699ba7e9323
+    - fceec53c69f35cb8
 /contract-c6-relay-protocol/contract/tunnel-token:
-  en: 42eb2cf52923e7a0
-  zh: 5f32060e161949f3
+  en:
+    - 3230616cea78bf1d
+    - 7c4369ea2a0c18fa
+    - 8d398d708afc6443
+    - 995a414386e54323
+    - e47ccf4cfaeee2a2
+    - e8de90726307f190
+  zh:
+    - 484174f3bb928496
+    - 8d398d708afc6443
+    - 992328cbebc2deb4
+    - be75a8e4b86c67d6
+    - dc8862e0151ed809
+    - f8ea2169d434ca64
 /contract-c6-relay-protocol/contract/handshake:
-  en: e859340a7a5e28a3
-  zh: cd576f21ba99ac2d
+  en:
+    - 003e16082b2fda01
+    - 0db1e3c11eec0983
+    - 1d73fe4b79cd954d
+    - 222d675ab3812d43
+    - 4aace44c633b21a7
+    - 81d8feead05b1603
+    - 875b442baaf5efa5
+    - bd47dd312e1a5601
+  zh:
+    - 12fc08194bf63ef4
+    - 5c2e05cb58ef6e3b
+    - 5c3279cd59a69f66
+    - 67d00d1f10aa66e3
+    - 7323de1e9fddfff7
+    - 81d8feead05b1603
+    - 9f8340d974f37aee
+    - d41019987191a4ed
 /contract-c6-relay-protocol/contract/frames:
-  en: a4539c4fdc6c736e
-  zh: f06f733452f23c88
+  en:
+    - 00a61c6d70f99885
+    - 23e9be9603dc50f9
+    - 3d1e33b56913506d
+    - 5ab2af32782552d2
+    - 66838c3cff4833ab
+    - 67ba7d5763b0a45e
+    - 67ce5723d9d08108
+    - b0a1adf94631ad9b
+    - d421600da79ec7b0
+    - f417c6b328ff03bb
+  zh:
+    - 0284e50f454fe1f0
+    - 13e454218a3908a3
+    - 164dd71a71f00328
+    - 5ab2af32782552d2
+    - 7e2c5f0a0250700f
+    - 7eabc44019a60894
+    - b35e3000210dbce8
+    - be7498aeb3d3364a
+    - c3c32e3be96bad20
+    - c5b93c420d2ee88e
 /contract-c6-relay-protocol/contract/flow-control:
-  en: 27de220f2c05e6dd
-  zh: 030bba8e48137f97
+  en:
+    - 1a6eb3891c2e07aa
+    - 3aff47ddaa9e448c
+    - f88ffe298e9ade44
+  zh:
+    - 3aff47ddaa9e448c
+    - 3ed1474426b3e999
+    - a5216c05304d5408
 /contract-c6-relay-protocol/contract/sni-routing:
-  en: 7d1fa9c1aa219187
-  zh: b745f9aa25306f68
+  en:
+    - 87961b8c62759a5b
+    - 90b6a5aec2b7144a
+    - af2db85113a4d742
+    - bf32897bebd548e9
+    - c6121007c3ad4190
+    - d30f7518a95e3d74
+    - d52d6f47e1e479fd
+  zh:
+    - 04373b36b9d40e49
+    - 8789e958a1df28d3
+    - 9741bca1f07ce239
+    - 9ccd5d68bd9733ef
+    - 9ea27ede5106c8b5
+    - bf32897bebd548e9
+    - fc30abad03cd013a
 /contract-c6-relay-protocol/contract/one-live-tunnel-per-name:
-  en: 9c1c89f48c815f17
-  zh: c46e93df5d293cf3
+  en:
+    - adf1b32256e117c0
+    - db86a58f46ebc47e
+    - f4470d95f8deb25b
+  zh:
+    - 835dff5dee85c81a
+    - 9216e1e6e233cfd8
+    - adf1b32256e117c0
 /contract-c6-relay-protocol/contract/rebinding:
-  en: 0535262eb4ee0b44
-  zh: 01e461169ef336f4
+  en:
+    - 08491a835ef58613
+    - 24eb68139a65d957
+    - 2ef0e22ab097e56e
+    - 8fb44e9c20d95339
+    - a367ff5bc22bcad5
+    - f6fae4fecb2bcf66
+  zh:
+    - 92dd373494af780f
+    - 9fdecf460b72c986
+    - d0d093bd4188635c
+    - d35eeef85c2d3847
+    - e4ddbae87ad1bad3
+    - f6fae4fecb2bcf66
 /contract-c6-relay-protocol/contract/announcements:
-  en: 5a2e57d88e8fb0cf
-  zh: 0a5d71a475b93651
+  en:
+    - 4c444f537177d16b
+    - 72fabd8d339bf79c
+    - f543c7db3363e846
+  zh:
+    - 4c444f537177d16b
+    - 539b7aaae43a8b42
+    - 787357b17a76cf3e
 /contract-c6-relay-protocol/contract/certificate-monitoring:
-  en: 3bcad58eb201cebc
-  zh: ec6371ff36c121ab
+  en:
+    - 17bff38a02d19156
+    - 88ca21de0478a64f
+    - 97b9e5fb23df7bb4
+    - 9f0fa735f19e0670
+    - ae994af1f6c68a61
+    - de076e1941f31291
+    - eb54802d4cff8ec2
+    - fcdabf9bc3bfc370
+    - fdabe0acf445e5b2
+  zh:
+    - 16ab3a27f1977127
+    - 4487ad64bb51500c
+    - 5a8d8b8f90ae90ac
+    - 69fa4e1bf916f7a1
+    - 76ec4400369298da
+    - a30402205a2aa8fe
+    - acf2e92ffc349210
+    - dae9db95a86640e2
+    - fdabe0acf445e5b2
 /contract-c6-relay-protocol/contract/limits:
-  en: 5f18edfe5d033223
-  zh: b50f6eb28903c7e6
+  en:
+    - 1bb0f6995308d00d
+    - 259bf0f59e39e851
+    - 36a3c62ba1f15275
+    - 3abde8196ff4fe72
+    - 4bb8dcf8afc923fe
+    - 4e0fbde4e916972d
+    - 5f36e4a15c850f2c
+    - 733e1251b2c3d94a
+    - 7cb945177621949e
+    - 87c31ddc60ef6a9f
+    - 96512e97349a59be
+    - 97fd816ab9edb0b5
+    - b70f568a1c1fe02b
+    - c58b039e7c47e45d
+    - c5f3218213e5903a
+    - c96e3ef34ea90f02
+    - cdb7cc6c0d17d19a
+  zh:
+    - 362d687f8ec09022
+    - 3a723efad8fa89a4
+    - 46cee0da05ad5778
+    - 4ae39efc8062cac0
+    - 5fb0fc87fcc1deb7
+    - 710f4ead2060d0bc
+    - 721892f6077a2397
+    - 81b0d3d248a9cd81
+    - 8c417dcb0b7391ad
+    - 96512e97349a59be
+    - 9d835de2cf9cfd55
+    - d9f3564c1a96f05e
+    - db9df40769ad0fd5
+    - dd65b4a8f79f38ed
+    - e584e369d5b0f94b
+    - f276092f42f9cd56
+    - fd6e3d6fc20392a8
 /contract-c6-relay-protocol/contract/errors:
-  en: 1bf260e89eb0ff47
-  zh: 3b8a90b853e8120d
+  en:
+    - 0158d42e427c6f2d
+    - 1f398468e020c05f
+    - 25974f8d46069fb7
+    - 2fb84c79e30c80ce
+    - 38e45d0db65ac069
+    - 66f7ead589d4ff56
+    - 731108e59f531c60
+    - 7f7cb8d9b9c51079
+    - 9e720f0499f16c10
+    - bffa555ec171fcb0
+    - c385fc0b88228483
+    - d6318068b2dfc934
+    - f4fba46d15d75bd7
+    - fa2715369da63218
+  zh:
+    - 073b00efd26dbed2
+    - 26dd7bf46807156c
+    - 303c93790a4d1a5e
+    - 3be34079b7b0e3f9
+    - 48bcbfd56eb806a9
+    - 728232439eaaa482
+    - 72d8ec23f734a4ee
+    - 75718a318a036630
+    - 9e720f0499f16c10
+    - a96ce7a06cccfc8c
+    - b0d000be2c868e87
+    - cd117c36fe488d2d
+    - efa576a0db86dc1d
+    - f67ef260f1c8a0e1
 /contract-c6-relay-protocol/contract/delorun-relay:
-  en: 722e67815487066f
-  zh: 177eec3a457078e8
+  en:
+    - 01f75e0afa82d700
+    - 0562bf8d395690f3
+    - 0820718d32bc6a97
+    - 2c840db55bb69a92
+    - 6fec76a70aa9b56d
+    - 88c5c50f6cd27571
+    - d93a6645ab5e8512
+    - dee5c0bbca92aa26
+    - faf1732db9108788
+  zh:
+    - 0ccb23f5de963bb9
+    - 2e20c348ba4967bc
+    - 3985d561197c2704
+    - 40e375fca2620e67
+    - 44dc37bba0fad8a5
+    - 5ab4b128c4b64877
+    - 88fe55ddb4debe22
+    - dcba1c2528150f1d
+    - faf1732db9108788
 /contract-c6-relay-protocol/consumers:
-  en: 2e74b6f8851ffd1c
-  zh: 65b207f118fb0b06
+  en:
+    - 02244a72b9a8fb43
+    - 2cdf2e4e48f1eb5d
+    - 40a2428fa79bd2a4
+    - 619bc5c0231dbc75
+    - 698347f7c876bd2b
+    - 8166ddb0abebe404
+    - bc528acc60fb417d
+    - f5ed64a828f8bb04
+  zh:
+    - 01518a41b4f5e92e
+    - 23df1087ef8044cc
+    - 41412b961932f317
+    - 4bdb34c89f265c98
+    - 619bc5c0231dbc75
+    - 64a54b03ae9ed0df
+    - 9d30d396668d4d4b
+    - c742a4b05946f85c
 /contract-c6-relay-protocol/compatibility:
-  en: 1fafce8b391bdfa9
-  zh: 80bb1c3a29cac3b3
+  en:
+    - 4e8179e57482e4df
+    - 63ddf96608c19015
+    - a620015e6a766e99
+  zh:
+    - 636cfadc338da035
+    - a620015e6a766e99
+    - a8018ec90d020d83
 /contract-c6-relay-protocol/security:
-  en: 1c132c28889854e4
-  zh: 24887abe5fdabbeb
+  en:
+    - 017cc2e8f3634e41
+    - 124e6102bf2063bf
+    - 12690e89eb0b2d1d
+    - 14eeba5cc82f3af6
+    - 22556a001e8bb498
+    - 23d79b99b4d80343
+    - 2b367325956e2a9f
+    - 45e34c9d7f47e0c1
+    - 52543dba9bf0d349
+    - 54c92b9233e42e96
+    - 5e93716320a93aa5
+    - 603141a0d014974b
+    - 69393ebda2b0e0ca
+    - 70b4b5926930a7d9
+    - 80d90b23f60af3aa
+    - 9489062b5d39fc33
+    - 962c318a40e589cc
+    - 98fe17bca293f3dc
+    - 9bb7c19a90a016cb
+    - a18938d2e5b3cbb0
+    - b3d02f982dd06e10
+    - d095f9e61ab145c4
+    - db82e34bb3b12fb6
+    - df73b9790eae0e03
+    - e6e614abb3eff842
+    - fbd9c02b46e8516e
+  zh:
+    - 0163a44e1d8f35ec
+    - 0782da8895389c2b
+    - 2b1cee4e630c72e3
+    - 2db63b8b957df497
+    - 5184c23acca1f3a9
+    - 5493b803aff2a259
+    - 618daa8618f15333
+    - 6445a558f6cf3adf
+    - 66f1d57733ff5077
+    - 6d88dd22ff99f426
+    - 7f3e843a06483232
+    - 8914371508ec7b87
+    - 99f762cb4ba95466
+    - a18938d2e5b3cbb0
+    - a808f7c5f2ff5bde
+    - ac0eb6f5748555b0
+    - b1360faff46dad48
+    - b2f215588a22f795
+    - b89e12a0ddc67c28
+    - ba12a6e4441fbe43
+    - c1eef9a2067f61d4
+    - c7d1a962bd850158
+    - d214e3cfd6957108
+    - e612a6c5b83e9afc
+    - eb89c96a00300b6a
+    - f949432da161a1f1
 /contract-c6-relay-protocol/security/what-this-does-not-prove:
-  en: 14248bfda716f429
-  zh: e1e6283fbeb5fd4b
+  en:
+    - 000a0ea75e1e3db7
+    - 833ab1ab4f95c9a1
+    - 8931fa7457ae9f38
+    - db435ac0439ef206
+    - dff83c09f50bdb72
+    - e4e39ccb72ef8a20
+  zh:
+    - 48d6c600f91b324a
+    - 53b017f147b4242b
+    - 5e2962211629a61b
+    - 8931fa7457ae9f38
+    - e8bfa466e76fe867
+    - f0fbc6e7fbe5758d
 /contract-c6-relay-protocol/decided-values:
-  en: a45973ea64995eb6
-  zh: ee23b9a2333f3d91
+  en:
+    - 1830daa95a9d4455
+    - 30c64ccd65342cc4
+    - 66d5dfe341018249
+    - 8c4295479deef16a
+    - 94a7223fd302ab34
+    - e6ed5d97472ff0a9
+    - efb5e545713c0740
+  zh:
+    - 08eece9d9d2b9792
+    - 2e0351bf30595494
+    - 39b923fb74dfc736
+    - 53f4771a40728e50
+    - 81a1714f316c6414
+    - d0774601eb10ac2e
+    - d29c68a2f934c7f7

@@ -1,28 +1,95 @@
 # Bilingual-pair consistency record for 2026-09-11-posix-ssh-runtime.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-11-posix-ssh-runtime.md
 /agent-note-posix-ssh-execution-providers:
-  en: 416e4093259a80aa
-  zh: a04797294e6af446
+  en:
+    - 71a15291b4490422
+    - a9b82442793d0143
+    - c5e98e3240f16d7c
+  zh:
+    - 4757749601e121ed
+    - ba6d26d5795bf3d9
+    - c5e98e3240f16d7c
 /agent-note-posix-ssh-execution-providers/problem:
-  en: f67f6add03a36e85
-  zh: 656be288f8b2e1d2
+  en:
+    - 657699dded68cddb
+    - 70a969dce3283824
+    - a35ad486c1dd3c8e
+  zh:
+    - 18c61bf840a6518a
+    - c7915f83877ee995
+    - e2a27fd1b5b22dce
 /agent-note-posix-ssh-execution-providers/decision:
-  en: bc22949098fc3028
-  zh: 76618180bc0bac56
+  en:
+    - 0810bb9a6ac0ce1e
+    - 280ef9cd76c724bb
+    - 71b4ec5a994d6e6d
+    - 79fb9db4678f7240
+    - 7e3437f96dd281e5
+    - 8c06b22ca0040045
+    - 9e2cd64ba9550ec5
+    - a15c7c13f167e5ac
+    - be59f021c5d4ecce
+  zh:
+    - 12632501ae5581c6
+    - 2b01b341ab6caead
+    - 2e8f6c6fcf0fbdf1
+    - 43848aef68c38285
+    - 472b1842f88f22ce
+    - 6215fd8787681c0f
+    - 63bcc2ef60c2f344
+    - 6bbc1432418ccff3
+    - c479a9e265f2e55c
 /agent-note-posix-ssh-execution-providers/decision/helper-deployment:
-  en: c479fdb58ed617f1
-  zh: 17cfefa778e3fd71
+  en:
+    - 154948e6c319f623
+    - 4a1e821f4545d470
+    - 861de63542e2eef7
+    - d4ab8ff2e39230f1
+  zh:
+    - 03af49a8562fde55
+    - 31f4b381c76e9e9d
+    - 98178c983d5033fc
+    - c2de6390549942bb
 /agent-note-posix-ssh-execution-providers/alternatives-considered:
-  en: 4efffb3edba91689
-  zh: 40100a70e5f55a42
+  en:
+    - 2b48c4a511df1bc3
+    - 3ec760d736106d81
+    - 41e81023ac46bb33
+    - 594c711c9496ab84
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
+    - 4d9c3c75931b3077
+    - 53ebe3de7cf5e0a2
+    - 8315021741f1d3a5
+    - c5f9a98e7d1ee3c9
 /agent-note-posix-ssh-execution-providers/consequences:
-  en: f29359ab89feb084
-  zh: db7505b8d4a5351a
+  en:
+    - 1b81baa3702d8ad6
+    - 627e530a16e6e903
+    - 89452c3c3f042e75
+    - b9e66c3ca556e043
+  zh:
+    - 035f80b8e060c6a1
+    - 5ae387cd46f6599f
+    - a2931ee58a979944
+    - ec06a7efd2155a68
 /agent-note-posix-ssh-execution-providers/verification:
-  en: ee72e88fd40d6769
-  zh: 56f0e0c8f3365973
+  en:
+    - 80937328f4f7b240
+    - 978117cdb12f6b36
+    - a21248004d37b211
+  zh:
+    - 2761e8a91941bf0e
+    - 95c8fea456c3bcba
+    - f88454c968d631e0
 /agent-note-posix-ssh-execution-providers/deferred-work:
-  en: f300f112c9a09f7e
-  zh: b4708a0b7f596420
+  en:
+    - 55d7994aa4fdfa02
+    - eb9876a65fa34119
+  zh:
+    - 95de92a9a361be69
+    - ad529f3106a4b4ad

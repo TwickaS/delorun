@@ -1,25 +1,78 @@
 # Bilingual-pair consistency record for adding-a-remote-api.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/adding-a-remote-api.md
 /cookbook-adding-a-remote-api:
-  en: 246576de000498de
-  zh: 421cf6609455390b
+  en:
+    - 289fada7a06f936d
+    - 463cd461fe13bfa2
+    - 6945081e9e398042
+  zh:
+    - 52f409ec29aff95c
+    - 99e0598265b36c38
+    - a76df88bf3986d55
 /cookbook-adding-a-remote-api/1-declare-the-api:
-  en: 59e2a48bf15a8789
-  zh: 4c5e469e718a7da1
+  en:
+    - 200e2971063211c7
+    - 8ee56661ec5425c9
+  zh:
+    - c60d144079e88dba
+    - f36b81ba5cb66dee
 /cookbook-adding-a-remote-api/2-declare-the-failures:
-  en: 1083ef8c3a7f88a4
-  zh: c3dee91a1222d217
+  en:
+    - 210b4db89995f0b9
+    - 382044499801225a
+    - 3ae30c0272d4d80e
+    - 8e13539d275c8143
+    - b8ff57fc7946f194
+    - c611a84f0d83b9b4
+    - d3130f66fbb91d2f
+  zh:
+    - 1ff2c76b8c653bca
+    - 380f04153c4d4f62
+    - 3a89a075069a9c8c
+    - 8e13c8c9dd9c7adf
+    - aaee9c3fa31f1523
+    - b23de57d1c0b63a9
+    - d163a76305500c03
 /cookbook-adding-a-remote-api/3-register-it-on-the-package:
-  en: 8094987f6720ab2c
-  zh: 305c9fee378491cc
+  en:
+    - 0288d42729fbfb85
+    - 168d0047e8af0861
+    - 6310ea3f52cc07df
+  zh:
+    - 590130ba27bf39f3
+    - 642ff2f4d0882fcb
+    - 788a9a26b224478c
 /cookbook-adding-a-remote-api/4-consume-it-on-the-client:
-  en: e731407eac4052b8
-  zh: 7524dadfc4383db4
+  en:
+    - 20e05ca97056ca85
+    - f4541bb2947fa011
+    - fbe3beebf829cca7
+  zh:
+    - 97d779c5d3aa981c
+    - bcfaf92cbc44da9d
+    - cc1eaa10c0ed11d2
 /cookbook-adding-a-remote-api/5-test-it:
-  en: e9cc8025b9032332
-  zh: d3b290ade3b62462
+  en:
+    - 2b6b0861e6b4050e
+    - 7f38339a682b881a
+    - b88b66cc34412e20
+  zh:
+    - 0def8f77ec73e3f9
+    - 6e9005d54a41dc5a
+    - b12cbe5e12cce6a1
 /cookbook-adding-a-remote-api/verify:
-  en: e9a191d462935571
-  zh: d906d01236dfa9ff
+  en:
+    - 1aea98bc47f3d2b6
+    - 6b2cd9d89b5d315d
+    - 9fb6d35b9791cf61
+    - cf9ce41de8598d1b
+    - db90e3a77d452f19
+  zh:
+    - 14674f508363fb23
+    - 5c3717af430e2223
+    - 7203e1554670aae7
+    - c56dd0d7b6d55b22
+    - f88454c968d631e0

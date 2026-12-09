@@ -1,37 +1,213 @@
 # Bilingual-pair consistency record for architecture.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/architecture.md
 /deepseek-harness-architecture:
-  en: 20678ed3f962afba
-  zh: 87a2b81675d93346
+  en:
+    - 5ff9bdef4bb0fbc9
+    - 861903d49ed8f7f1
+    - d83ca07387137634
+  zh:
+    - 8b6939d525af9f65
+    - d16198e307284ebb
+    - f8c790ce9f6cf8fa
 /deepseek-harness-architecture/cordis:
-  en: da5060e577578ea7
-  zh: d0b98c3731e2b8ab
+  en:
+    - 7f0947dd355eae7c
+    - d7507a8045a7d085
+    - f167384e1b6ef9ea
+  zh:
+    - 5460f5717112cb2c
+    - 73ac8099741af087
+    - d7507a8045a7d085
+    - e9fe3386f1e17150
 /deepseek-harness-architecture/profiles-and-bundles:
-  en: 21423f481b18b0be
-  zh: 5343bd7ea0fae5bc
+  en:
+    - 0752d5b5098db15b
+    - 07afa37cf3f2f3c6
+    - 0e29d4d24988b3fb
+    - 16104e2cd41db8ac
+    - 33185aa4c092603d
+    - 47eea7bbdd2ee20e
+    - 941b678c7f185a02
+    - a1419ae11632258f
+    - d2d999dcd771932c
+    - d2f010079bf2c29c
+    - ec8a9ec46dab17c7
+    - fd783f33bfd38619
+  zh:
+    - 247f520a800fb51b
+    - 3ac8b281486ffd60
+    - 40aa9d5d3856030f
+    - 5e8c786cd6c9d1a0
+    - 646e5df961b6392e
+    - 7847655ca7a564d3
+    - a4a9e3ea2e05ed53
+    - a879beb8408322ad
+    - b310436a13260c11
+    - bc090de5ea5418b1
+    - e51f2e6532e9655c
+    - f1d8f1991f78a146
 /deepseek-harness-architecture/application-launch:
-  en: 334b4f390b6e376b
-  zh: ce094f24c6162be3
+  en:
+    - 1cc7945c4711296e
+    - 36ff18d746265016
+    - 7c071982317d9ea6
+    - ff8f4d0647a132b1
+  zh:
+    - 23b050de2a1bb12c
+    - 3ec398d164a322f5
+    - e271751e2572e5da
+    - e3890ca74c2af532
 /deepseek-harness-architecture/desktop-application:
-  en: b9eeb18645121a8b
-  zh: 70d87a12c43e042a
+  en:
+    - 08808c52aa7d475d
+    - 0e5fb22230657e26
+    - 59ad5ba5f630ae83
+  zh:
+    - 6e00ac4511e4a710
+    - 7b336e17991d577f
+    - e7ef4107ae2879ff
 /deepseek-harness-architecture/core-packages:
-  en: 20ef882e44b06a10
-  zh: c10c3934ed5570e9
+  en:
+    - 2bb1cf1f991baabb
+    - 5a723e90a470da56
+    - 74080ba838e8c238
+    - 7b36d62cca504d6b
+    - 9e886f919af0c391
+    - af9fcfb377957af9
+    - ccfc3fcfee625436
+    - dd571fdce03c454a
+    - fb17a9d0718184df
+  zh:
+    - 00dad50393a524a9
+    - 112828f454ce167e
+    - 2f3392e2486d9dc1
+    - 80dd6add88b99f70
+    - 94df56a2516f5a6b
+    - a734db20f6b6a548
+    - c7a36579c473221c
+    - cc074e7f6792c252
+    - e01c8b926661fa27
+    - f262ba70cfb771cb
 /deepseek-harness-architecture/events:
-  en: 0d4481070a0ba352
-  zh: 026be77a9f3db68e
+  en:
+    - 05e3a36f0d91eb34
+    - 3199d58a414faf34
+    - 6569ba9c56aee9e1
+    - 8cf633dbdfb6a909
+    - 9df2bd257a65bd41
+    - dd1c29f06706fe16
+    - f4776ba3d0fd53ce
+    - fa4cd5a596cd4e88
+  zh:
+    - 212d1d2b8d4f7df0
+    - 276d00f604388b8c
+    - 32eddadf75858b7e
+    - 7c1e689e7891155b
+    - afd97f2a13a6c6a4
+    - b28c7f650e5bd895
+    - e86769f50a69055a
+    - ecc41947325b1ebd
+    - fa3ede501235af52
 /deepseek-harness-architecture/turn-flow:
-  en: 1d496f1893bdbb8d
-  zh: f16d162a803fc791
+  en:
+    - 02270971fe44d5fc
+    - 23534730254476b7
+    - 30744c95f76e82da
+    - 66fbcd0867ff6a27
+    - 6b8ea1540a476045
+    - 6ec2fec7f16c78c5
+    - b3cb868f47d4d374
+    - cb32c899fa84131f
+    - f7e778521031f852
+    - ffdfe77db6ba25f8
+  zh:
+    - 1e79bc414f6ebfd9
+    - 57f3fdf9a72d7e00
+    - 57f5be2cf44135d0
+    - 7394d9a4f0caa64a
+    - 9c69b41a74246a42
+    - af322718123a1740
+    - bf69960b93f0b99c
+    - d2b54b9117578bc1
+    - e14ec444989d6a5d
+    - f21fc744a75b6344
 /deepseek-harness-architecture/session-log:
-  en: b3b63d8fe7cab9fe
-  zh: 3703fcf30b1639d0
+  en:
+    - 09153fd008200c95
+    - 091ffa51797a3dda
+    - 41dee2c1c04f87fa
+    - 8e9af9f8bf0b0e55
+    - e767235bec36bbb7
+    - ecf28f15593657d9
+  zh:
+    - 0e735dd5a0fb1083
+    - 9d2a7d8c5b7d2f7f
+    - a3865f208cdfaef5
+    - b98abe527ff19974
+    - bf47e1efd2346e50
+    - ef800377c80d335b
 /deepseek-harness-architecture/capability-seams:
-  en: 1d425c445bfcc931
-  zh: 834d486f88e68edf
+  en:
+    - 514984b210718aaf
+    - 840db3b378ac52a3
+    - 9f34cd5f2e0d8212
+    - cb9f973fafa43b89
+  zh:
+    - 055e5cb62211b0f3
+    - 9fdbc9e7e26466fe
+    - ae448b59b2bcc5a5
+    - f8edf22ffb0f2f80
 /deepseek-harness-architecture/where-new-behavior-goes:
-  en: ee73b1861378b099
-  zh: 9a182be609485f67
+  en:
+    - 06345021fe962891
+    - 0f67c7c36d07f257
+    - 24d94ecbbc32042d
+    - 4a35d077cfc12e03
+    - 4d45a2853d812f22
+    - 55aa3c03bead7cf2
+    - 5b0c623103162b9c
+    - 67a125731b89e5ad
+    - 685d48a1161f5ffc
+    - 69e3d9ce875e1bdc
+    - 6e606c8a62e72d58
+    - 8118bbe14daedf25
+    - 834cbeb092fb2283
+    - 8adc6d2142aff7ce
+    - 8f296de0d9d3f773
+    - 914e60e39bf2bc00
+    - 94327440d35fe21c
+    - a6fa37f8ad8146a2
+    - abea36262a7fbfb4
+    - ae9742dd84cd0dda
+    - b70da894c6c0c08f
+    - d6dad0dab9507420
+    - d8905a831cfc3ca3
+    - ef8c4e022459b56c
+  zh:
+    - 00c9c958f862ae7d
+    - 0643cfd9d74bdd50
+    - 073528e36f4c5f4d
+    - 15122aac10111b50
+    - 17af789417dc027f
+    - 1a987eb3dd506357
+    - 2cbd07937b47798d
+    - 3e4fb43560f0ce0a
+    - 40982b3aa5718154
+    - 44d54f51077e89b2
+    - 58f5cc3f550f1331
+    - 5a85f1297e2c4a00
+    - 7ff68f3db85fde95
+    - 999cd08e8832558b
+    - b95f39ec51821ab7
+    - b98b230a3fef868f
+    - bc81342a4e0492f8
+    - c611e319d26cd1b9
+    - cf4bbd4f5b9f1ea9
+    - d5900d424f04ca2d
+    - d76f43924cb7c634
+    - ebee56c3848bb9a3
+    - ec34136ddb589cf1
+    - ee15f1dd06d5bbe1

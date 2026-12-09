@@ -1,31 +1,108 @@
 # Bilingual-pair consistency record for 2026-08-26-published-dependency-faces.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-26-published-dependency-faces.md
 /agent-note-published-dependency-faces-and-bounded-peer-relays:
-  en: 553313933867d0f4
-  zh: 11288efed41eea50
+  en:
+    - 1563860d511d96a7
+    - 7337438f7b981f71
+    - c5e98e3240f16d7c
+  zh:
+    - 174db08e8a61dc0e
+    - b351e9eca6ced92d
+    - c5e98e3240f16d7c
 /agent-note-published-dependency-faces-and-bounded-peer-relays/problem:
-  en: a8357e7e0735ad71
-  zh: 5217d99a4ef921c7
+  en:
+    - 5e1671cab1fee8ef
+    - 70a969dce3283824
+    - 71ec78fed29ea3ea
+  zh:
+    - 18c61bf840a6518a
+    - 46bdde3df6a1e15e
+    - 513c57f34332f37d
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision/package-selection:
-  en: 931b678bcdb42dbe
-  zh: 95dbebdb03c50d1f
+  en:
+    - 2b660e35d65bc7fe
+    - 4dd2ad09acfbec3c
+    - 5556e49a97ec5111
+    - 88cd8942fb393240
+  zh:
+    - 17948cedc1942cd0
+    - 3d5b1bdb46245b59
+    - 50dcaee7b62a2dc7
+    - b6df8ed6e2009ee1
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision/dependency-sections:
-  en: d34ebac6c1c7642b
-  zh: 2cf3a60df14b072a
+  en:
+    - 171d5284ac22c05b
+    - 2465d284278ac3d5
+    - 3e218af2d8f1de28
+    - 3fdd2a275a23a339
+    - 572bf431bd5de3ed
+    - 9252a6b9a5b4fc94
+    - 9f10857250d986b9
+  zh:
+    - 01e2e1b6432cd3d8
+    - 556ec103f9e1261a
+    - 708c78e850f8174e
+    - 8626cfd9f014e16e
+    - 8deff5a1d8ae65de
+    - 92f904c799dcc5bd
+    - cb12587099fbd3a8
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision/maintainer-workflow:
-  en: 5983475fa551ca90
-  zh: a5519f4817f65e8c
+  en:
+    - 15fe842cb26507a1
+    - 220e7126f11755dc
+    - 6f31de1f79a5238a
+    - 7abc0ae44e7c0d0a
+    - 92cd85c080a3d76f
+    - ac746708da7fdcfa
+    - e65a58170e2a15af
+  zh:
+    - 0e9dc0c83e1291ba
+    - 1e4e2292a9834253
+    - 5b385873cfa9531f
+    - 760121cf07e02659
+    - a4c9a0ed46e2d7ac
+    - aae56dd986cbc780
+    - db98472653c5fcdf
 /agent-note-published-dependency-faces-and-bounded-peer-relays/decision/performance-verification:
-  en: 4ef3cc92457794fd
-  zh: 16ac73ea9760223b
+  en:
+    - 385ddfb5b950ba0d
+    - 82fbef030181c7aa
+    - a25753e7ca8829f0
+  zh:
+    - 5b8936dc748299be
+    - c91f3773e182ab8e
+    - f0f2775ee5d2eb3e
 /agent-note-published-dependency-faces-and-bounded-peer-relays/alternatives-considered:
-  en: e1c6f1cebc9dc6d2
-  zh: 8c4b1959cdd6b3f2
+  en:
+    - 239a43161203062b
+    - 2411c95e854b6688
+    - 6119e2aff3b6be5a
+    - 8a32288caf06ecb2
+    - a2f5d47938f16b5a
+    - acf357461356eccc
+  zh:
+    - 0583ec034971165f
+    - 21172322243cece1
+    - 3a5d303af8a62d52
+    - 4237c596c10e1ee9
+    - bb9c8dbb7f39d6e9
+    - c080858906ed6972
 /agent-note-published-dependency-faces-and-bounded-peer-relays/consequences:
-  en: 70e475315e0898e2
-  zh: bcb54a35da49fc99
+  en:
+    - 418ec22340259718
+    - 7621918d96ac010a
+    - 7e914d5219ade346
+    - 89452c3c3f042e75
+  zh:
+    - 19b3bd13b4023649
+    - 6aeebef0d26443c1
+    - bb5baf6d5610e8ba
+    - f00384fbfaa44fe1

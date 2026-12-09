@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-09-14-session-log-upload-default.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-14-session-log-upload-default.md
 /agent-note-default-deepseek-session-log-upload:
-  en: fcb31f3679ced0e2
-  zh: 0e07b8a08f7e004f
+  en:
+    - 6e8100c06c4e06eb
+    - a6edae3dda4c9a55
+    - c5e98e3240f16d7c
+  zh:
+    - a7f543cc4ceefc2c
+    - c5e98e3240f16d7c
+    - ebf2d48fb332fe32
 /agent-note-default-deepseek-session-log-upload/problem:
-  en: f9721b730c7e70c7
-  zh: 367e7839912cb726
+  en:
+    - 70a969dce3283824
+    - a1d7618a6fc51fb3
+  zh:
+    - 18c61bf840a6518a
+    - 7e9d5db47a3e8334
 /agent-note-default-deepseek-session-log-upload/decision:
-  en: b72ef475a41b1a23
-  zh: b17a68367679730b
+  en:
+    - 334fe600c8077ae5
+    - 7b1f11a3589ab81b
+    - a15c7c13f167e5ac
+    - c811bea5cbae8bbd
+  zh:
+    - 63bcc2ef60c2f344
+    - 9d83c936bf438dc6
+    - b1ac55d124f0a62e
+    - e5bbc58da8fc0d4d
 /agent-note-default-deepseek-session-log-upload/alternatives-considered:
-  en: 4cc4b61d76f84ff3
-  zh: bdd29ea66037f744
+  en:
+    - 3314c88728fe1d18
+    - 6119e2aff3b6be5a
+    - 6e7cda5eeba51356
+    - d549fe5320963ab9
+  zh:
+    - 38bc864e7f95113f
+    - 4237c596c10e1ee9
+    - 825bc9a12349ad5f
+    - 8814ab31571d0412
 /agent-note-default-deepseek-session-log-upload/consequences:
-  en: 31d0c8deb33dbe3f
-  zh: 8af3905630c629a0
+  en:
+    - 89452c3c3f042e75
+    - e6f6e085571bc40e
+    - f342935bceddf1c6
+  zh:
+    - 9bcad00a60c65303
+    - c5aacac11dd8117d
+    - eaa2b009c12fedec

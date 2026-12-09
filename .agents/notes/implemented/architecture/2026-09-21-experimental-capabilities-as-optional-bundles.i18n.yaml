@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-09-21-experimental-capabilities-as-optional-bundles.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-21-experimental-capabilities-as-optional-bundles.md
 /agent-note-ship-experimental-capabilities-as-optional-bundles:
-  en: 9ec3d64c70d601b6
-  zh: c85722cfc7bf70df
+  en:
+    - a4855f73cbd341b6
+    - c3e433ac6cce1136
+    - c5e98e3240f16d7c
+  zh:
+    - 221fbaeba22fde1f
+    - a42e55b143de065d
+    - c5e98e3240f16d7c
 /agent-note-ship-experimental-capabilities-as-optional-bundles/problem:
-  en: 2ba6c43b20a3d347
-  zh: 5647179ddaa38ad9
+  en:
+    - 70a969dce3283824
+    - c00d55662a17c469
+  zh:
+    - 18c61bf840a6518a
+    - e300d19f5c656c26
 /agent-note-ship-experimental-capabilities-as-optional-bundles/decision:
-  en: 191ca8bffb101db2
-  zh: 1365bef5cd830a5c
+  en:
+    - 54a58478234232b0
+    - 9859d47745bf0ae4
+    - a15c7c13f167e5ac
+    - c2e490d7a1021fc1
+    - ebc33429e78715a7
+    - f5e7545c1eb9e3c1
+  zh:
+    - 59f8f4df3151589a
+    - 63bcc2ef60c2f344
+    - 68164d7662bc4141
+    - 983a4ad80bf4fbfb
+    - 99a07dd5c1238655
+    - c458fca91fb8a76f
 /agent-note-ship-experimental-capabilities-as-optional-bundles/alternatives-considered:
-  en: d6f40bf02df37ab7
-  zh: e5b85ce9d41e8754
+  en:
+    - 30d0b585e474c2a0
+    - 506b84da35d9a7b8
+    - 6119e2aff3b6be5a
+    - 9f4f0640284dd2bb
+    - e51802d5756fd303
+  zh:
+    - 4237c596c10e1ee9
+    - 652c36b833ef1f9d
+    - 6bd8cabe815f26ee
+    - 7d1f7df40f385138
+    - 800e220127bd1718
 /agent-note-ship-experimental-capabilities-as-optional-bundles/consequences:
-  en: 3064da835e892958
-  zh: bfcf967b6acc6f85
+  en:
+    - 578536cb9ce4e843
+    - 6babdcae892fded9
+    - 89452c3c3f042e75
+  zh:
+    - 998090ffdc39d595
+    - 9bcad00a60c65303
+    - dfb748f0b154575f

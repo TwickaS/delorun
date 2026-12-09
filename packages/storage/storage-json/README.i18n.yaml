@@ -1,64 +1,219 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/storage/storage-json/README.md
 /:
-  en: 322dcc67eb62e0eb
-  zh: 456d6b3d2514c508
+  en:
+    - 322dcc67eb62e0eb
+  zh:
+    - 456d6b3d2514c508
 /deepseek-ai-dsh-storage-json:
-  en: b04256279a328d19
-  zh: b0913489b49403b1
+  en:
+    - 156808ce5ba47639
+    - d790684e80239dc5
+  zh:
+    - b2893594dd88d14f
+    - d790684e80239dc5
 /deepseek-ai-dsh-storage-json/summary:
-  en: ba875a866989d7d8
-  zh: 92e94db1d3d3577e
+  en:
+    - 30ac03ff33731529
+    - b42150cacd9b050d
+  zh:
+    - 43a643a1d0ef01e4
+    - a166cd4942b3a912
 /deepseek-ai-dsh-storage-json/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-storage-json/use-this-package:
-  en: 87ddc847b7024cac
-  zh: 6e97d0f216587d5b
+  en:
+    - 5482f1d4eacff901
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 730e9654b30bd294
 /deepseek-ai-dsh-storage-json/use-this-package/when-to-choose-it:
-  en: 40e60fa139e0d6f6
-  zh: 0c4ce58c26ee4bf7
+  en:
+    - 8b3c648957dc0c34
+    - c8fe1913c283125a
+  zh:
+    - 4a5b1d8ef14d8041
+    - e496a125e262620d
 /deepseek-ai-dsh-storage-json/use-this-package/configuration:
-  en: 7144aa3b5af76874
-  zh: dfc528d027f86037
+  en:
+    - 3b8d78420b7bce24
+    - 6641dd1d4b649b4c
+    - 9d98fe290556c346
+    - b3cd77234c0b7c7e
+    - f7c02dfc289106eb
+  zh:
+    - 1c2d1408d4224eea
+    - 40c6125369b7dc3d
+    - 535874de200c884d
+    - 96e908b45307111f
+    - a99f34354fdf1102
 /deepseek-ai-dsh-storage-json/use-this-package/observable-behavior:
-  en: 79d83481397cb10b
-  zh: e160178363a57ba6
+  en:
+    - 2d87e0733eb5928b
+    - 49b4fdb80616e9fc
+    - 585a3243a2695caf
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - eae8ec473311f2c2
+  zh:
+    - 116e2287743c0eec
+    - 4435dc2aa66927a9
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8e71ac2b83a69d88
+    - ee6003ef321e0fcb
 /deepseek-ai-dsh-storage-json/understand-the-implementation:
-  en: b7d222309b3e5438
-  zh: 807c7314ee341d94
+  en:
+    - 0e27d62c5dc27fdb
+    - e5910394004450cb
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - 657e869e0696a669
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-storage-json/understand-the-implementation/design-concept:
-  en: 975a4b005d9f8d0d
-  zh: 71127701477ae358
+  en:
+    - 2f09e3be158053d8
+    - 8ca8918ba24ef091
+    - 9af7a55f77f09bf3
+    - acb371f93cb5fff2
+  zh:
+    - 26360afde03f293b
+    - 3bdf2a0bfe9bd5c8
+    - 82860903a278ad2d
+    - d4c97b293c9a4b52
 /deepseek-ai-dsh-storage-json/understand-the-implementation/file-formats:
-  en: b3de0a697db4f916
-  zh: 56b26f7823392bd5
+  en:
+    - 113ede97cade1780
+    - 645bb7937e0dbfae
+    - 9c91907976aaf9f9
+  zh:
+    - 508f53a04c6086cd
+    - d2216bb1b7414494
+    - d7aaff7443ebbc52
 /deepseek-ai-dsh-storage-json/understand-the-implementation/source-map:
-  en: 77af81b16be4613e
-  zh: 29cb5047fa82d12a
+  en:
+    - 1222914932a5e48e
+    - 513d292ceeba25ff
+    - 554ac78ddc816913
+    - 66ef9b2b0429a6b8
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 77aecf4bc1593985
+    - 88ac44c1aa8fc3c2
+    - d013ca9fa5583ea6
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 6a27b36bbd066882
+    - 73be087e93080f9e
+    - 839fe9c5e45e9f97
+    - 88ac44c1aa8fc3c2
+    - af077aa84c201e5d
+    - d0ff63b3280e2767
+    - dfb65f12431e0b31
+    - e9e9bce34384daeb
 /deepseek-ai-dsh-storage-json/further-exploration:
-  en: fa243a6d5778a3b4
-  zh: 64189101520d677c
+  en:
+    - 070901d14d98df95
+    - 2034093898289d9c
+    - 3f938239389dcec5
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 867ba7d92b4b4dec
+    - bddf9b2bda0c212b
+    - d939526fcf69d21f
+  zh:
+    - 070901d14d98df95
+    - 29d775cdcc9db308
+    - 58ce950ff4a2c5d2
+    - 73be087e93080f9e
+    - b7e4efbe03bbdafa
+    - c99bc242a5dc068a
+    - d3486131dfc52401
+    - ebb0fd86b71988f2
 /deepseek-ai-dsh-storage-json/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-storage-json/model-experience/stored-domain-records:
-  en: c5d5ffaf6b114f3e
-  zh: 97db23b0b14ff1c0
+  en:
+    - c5d5ffaf6b114f3e
+  zh:
+    - 97db23b0b14ff1c0
 /deepseek-ai-dsh-storage-json/model-experience/stored-domain-records/what-the-model-sees:
-  en: d0798e9e30583b55
-  zh: 968f7f595b4bf1ff
+  en:
+    - 1312b98744781f91
+    - edadf877127e194c
+  zh:
+    - dce981b4ef456b44
+    - ffee5f78aaffa0f5
 /deepseek-ai-dsh-storage-json/model-experience/stored-domain-records/token-effect:
-  en: 592ed887c69e5c46
-  zh: cb9be9de6e38db55
+  en:
+    - 04b88955d54ff734
+    - 4e71aa7b033b7e13
+  zh:
+    - 868ccc181435126e
+    - b7554faa768651cb
 /deepseek-ai-dsh-storage-json/model-experience/stored-domain-records/kv-cache-effect:
-  en: c13c59d13a5f1651
-  zh: 5aab838ae3ff5324
+  en:
+    - d3d420496198e5e6
+    - f5a30d31bdeb3ff4
+  zh:
+    - 4c4f9b9338471834
+    - 70c7f9b36b431495
 /deepseek-ai-dsh-storage-json/known-limitations-and-deferred-work:
-  en: 073ca8d8c9bb8123
-  zh: 088ca8438f11ce6c
+  en:
+    - 11fca7137cade2f4
+    - 255a42f7124eba76
+    - 2561d8371e050878
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8f99bf1e81621d96
+    - 9536f8a85f10c737
+    - ac10f5964b0f3696
+  zh:
+    - 0648ce26ac325cc0
+    - 0ccb3b8deeb0e0d8
+    - 2b624bed64b383de
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - a33c2d9dd224bccc
+    - d652ca6bc9c422c2
+    - e5a039ed4c026cb2
 /deepseek-ai-dsh-storage-json/known-limitations-and-deferred-work/dev-note:
-  en: dd40dd4cb9109aea
-  zh: 3fd79d2242eccadb
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 6447ceb8ebbfd8a3
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 4207d07f3545ec3e
+    - 88ac44c1aa8fc3c2

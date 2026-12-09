@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/conditional-tools/guide.md
 /:
-  en: 1dc343c5aa10de02
-  zh: 59ac1c2052255919
+  en:
+    - 1dc343c5aa10de02
+  zh:
+    - 59ac1c2052255919
 /declare-conditional-tools-through-step-admission:
-  en: 4edb4c80b402de77
-  zh: 856160ec69c515ea
+  en:
+    - 47c38326f3b375e7
+    - b1ded2eb2b7378e5
+  zh:
+    - 3afcb10dd21ed3fe
+    - 4ecd3ff5509614e7
 /declare-conditional-tools-through-step-admission/change:
-  en: e140ab052beb78ed
-  zh: 9603c44ae7731ab8
+  en:
+    - 2da283da8bfd9eaf
+    - 3c34d5626fd3b456
+    - 811b97b21b8ae182
+    - 89681ad2b8e252aa
+    - a0380e2be5418cfb
+  zh:
+    - 4468ce59b58ab46c
+    - aa4f4b5fdd26669f
+    - c04e019cf9c5ab36
+    - c689268fe89d584a
+    - e72bcf31671e217a
 /declare-conditional-tools-through-step-admission/migration:
-  en: 364c2a62343a608b
-  zh: c00ab4611b1fc4e3
+  en:
+    - 17bd6c969e338b31
+    - 52d5d633238b8bb5
+    - 5b5ea21ce79a6290
+    - a7b3aa35ccacc6d9
+    - cf4e74f295e4a05a
+  zh:
+    - 1b22aa49a6422fc6
+    - 6c046f067467e781
+    - 8d218bc7a4839455
+    - c19bb9216c45a9b2
+    - d8749a1e20a2fb39

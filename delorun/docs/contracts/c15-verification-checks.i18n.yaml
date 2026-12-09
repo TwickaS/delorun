@@ -1,52 +1,312 @@
 # Bilingual-pair consistency record for c15-verification-checks.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c15-verification-checks.md
 /:
-  en: 9f41689914e4482a
-  zh: a404691f2a84ae8f
+  en:
+    - 9f41689914e4482a
+  zh:
+    - a404691f2a84ae8f
 /contract-c15-verification-checks-and-report:
-  en: d0ec47a1fd3ffb8c
-  zh: ee3ae89c2d686e25
+  en:
+    - 14ab503f64563c92
+    - bd7a715bf298b4b0
+    - bff304d6b3e7dc0f
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - 2eb98670431fecdc
+    - 54fdd311a0c0c02b
 /contract-c15-verification-checks-and-report/summary:
-  en: 3816ec18a3d1af64
-  zh: 1e923fed89d29a80
+  en:
+    - 30ac03ff33731529
+    - 69f68707c1b5e97b
+    - e0516966faef4921
+  zh:
+    - 69f68707c1b5e97b
+    - abc2b401ba5e605b
+    - f240e14408fd11cc
 /contract-c15-verification-checks-and-report/status:
-  en: 136227ae7d4e841a
-  zh: 361f0d57be89f8b5
+  en:
+    - 2318f679f44f7f7a
+    - 3ec51f53ee844cf0
+    - 4fc60e8d06c23934
+    - 87ab49e1fd4adb36
+    - 8b1501efecf5aaab
+    - baba1a2aef9efd19
+  zh:
+    - 2318f679f44f7f7a
+    - 6815e09ebc8f9110
+    - 8d139038063e6c42
+    - 99efefe8c1208723
+    - eb6d02558089d778
+    - faddc05c708239aa
 /contract-c15-verification-checks-and-report/contents:
-  en: 16a832e7837821ce
-  zh: 3dc9723db6d244ba
+  en:
+    - 25f2954dbf4e5424
+    - 2aa06d823ab1cb35
+    - 302c55273fa000e5
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - d1fa396324c83a0a
+    - f2f6f7aaa2efd40a
+  zh:
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 3dbf0c4a8a6667fa
+    - 88916b969b02acb2
+    - 9e12305d3db6d6ae
+    - bd9fb97e89dffe25
+    - cbd34ffdedb5e959
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c15-verification-checks-and-report/contract:
-  en: 942c84e93db80f37
-  zh: 17858544d76b7b83
+  en:
+    - 60ae9f941186c3f0
+    - a6a679b6345a7aff
+  zh:
+    - 60ae9f941186c3f0
+    - 9cd17127ad0156f1
 /contract-c15-verification-checks-and-report/contract/registry-entry:
-  en: 716ad59c14a2e5ec
-  zh: 6d5b25409849fccb
+  en:
+    - 37d30e44e033155e
+    - 3abdfaa559e2f75f
+    - 9d22587bf85b2dfd
+    - d0b1c176d3fabd93
+    - d5ba7bf1223bc5b1
+    - dfe311ac77d75599
+    - f6eef80804d0d9d7
+  zh:
+    - 98ec29076df5f13d
+    - 9d22587bf85b2dfd
+    - a9d6c6d6b05a8cd5
+    - b58ae6923ed7ef00
+    - c34d53cb24b4a88d
+    - d480f4bceeb56689
+    - ebc8e2a4a49d4b70
 /contract-c15-verification-checks-and-report/contract/checks-and-stages:
-  en: 31d17c1574216fb0
-  zh: ba1fc2f5b110c66a
+  en:
+    - 476d58240bbbb70f
+    - 50992a75f21520cc
+    - 55f033ac67f9263c
+    - 5953d169a01d3c99
+    - 60f812fc3a5552a4
+    - 65979876e2398e5d
+    - 7da87af04afd0268
+    - a5cc0aad16456a34
+    - b04253682893ba10
+    - b46ab0a0dbfdff59
+    - b94065775476ee8a
+    - bcd5d3979c4da2b4
+    - cae9c16eb0bcbfd9
+    - d4783364fd42e338
+    - e225d4a5847da16c
+    - e77b43ec0ae8efff
+    - f1679e4b0bb24035
+    - f56e922edb780dd9
+  zh:
+    - 2fcfe411a82dd89d
+    - 336f0e0168e23cb3
+    - 524e4f9b6b13e1a4
+    - 5cc000e6320dce73
+    - 67396c79541376e7
+    - 7040861f2e82431b
+    - 73cb2e715f44f2b6
+    - 83d7eab12e99fc71
+    - 871a8a1875bda6a6
+    - 8e3f5e8445a9d8f2
+    - b4c702451d3ed331
+    - b719c758f73b60c6
+    - c1a9f2cb2d33e5cf
+    - ca4f10d5370e0b63
+    - cf4338c7cf657953
+    - d4783364fd42e338
+    - e045069515e8bb2d
+    - f418d9a128a920bf
 /contract-c15-verification-checks-and-report/contract/results:
-  en: ed3cf1152c47f087
-  zh: 9f5a1772e9492835
+  en:
+    - 19dbcdd9019107be
+    - 28a15202de2cfff6
+    - 3c5dd5ba90fd5600
+    - 6e1dcf5c73085e97
+    - 749fa0941eeffc2c
+    - 8e1b2953471f22ba
+    - f2a44af4ab808517
+  zh:
+    - 137009598eab9890
+    - 2c37662d68477293
+    - 3330e729c620924f
+    - 3c5dd5ba90fd5600
+    - 6ab68fef0df10595
+    - 765a7c4655654c0a
+    - cfb6c4296db3efdb
 /contract-c15-verification-checks-and-report/contract/modes:
-  en: 42bd2bb8106978c8
-  zh: b2ba6cd3e7b03704
+  en:
+    - 35f98f8bfb72238c
+    - 38f22d67c22a3e8c
+    - 670832f082e32b3e
+    - 727099d160dbe6fa
+    - 7cd9c01f1407d2f8
+    - 879a65b5efd8832c
+    - 9d4defb208747cd3
+    - c382defc78b0d7ad
+  zh:
+    - 11bea407d0d68610
+    - 438c21a8b4a5bb1c
+    - 554ac39719838efa
+    - 728ec3ffd5f0e777
+    - 7b72070fa2e0bf79
+    - 90f6677189c308ce
+    - c382defc78b0d7ad
+    - f128e4955240e7b6
 /contract-c15-verification-checks-and-report/contract/report:
-  en: 8550c0e047a6ffe6
-  zh: 932857caa54f890e
+  en:
+    - 047f341dfba3d672
+    - 15d7c638aa78d3c0
+    - 1f253c75403c8dc4
+    - 265c84b96b89c1fc
+    - 306052ba8530805b
+    - 636fec2ac23cb59a
+    - 645828d24e3001fb
+    - 7703ed4160b61791
+    - 97645fcef305916e
+    - a0db553a05ba752e
+    - ad2429d0e8f0b66b
+    - af149ecef17b0ced
+    - bdf29ed1a92f6556
+    - bfd7959a50413ef6
+  zh:
+    - 047f341dfba3d672
+    - 06c0fa5d4d3e030e
+    - 2869dc84208b053d
+    - 401141a455648bbe
+    - 567248edcbff3137
+    - 594a6722dbbc810b
+    - 65caed2ff557340f
+    - 675f42052e9bd3c1
+    - 7a2f1237986c4296
+    - 98492b943d17b6d4
+    - a53f92b5531950f3
+    - bc9d7a184d2793fb
+    - cc5ed05792aaa791
+    - f491c05cd90f2732
 /contract-c15-verification-checks-and-report/contract/badge:
-  en: 05fe376951875bf2
-  zh: f3e339f8a5570264
+  en:
+    - 40ad274eb874a479
+    - 962083ac148c491e
+    - faf1732db9108788
+  zh:
+    - 6ee6ae38aadb1944
+    - ea462821040d0676
+    - faf1732db9108788
 /contract-c15-verification-checks-and-report/consumers:
-  en: eb60b2afe558bb65
-  zh: bd59da4123fe8941
+  en:
+    - 03220569aebe210b
+    - 619bc5c0231dbc75
+    - 71e49c6a9d620cbd
+    - acda617deea5bb3a
+    - bc528acc60fb417d
+    - da3cf84da81f3d49
+  zh:
+    - 1e8845d7f4ceaf99
+    - 619bc5c0231dbc75
+    - a205fd62a5e82ded
+    - c4e40e492895c33d
+    - c742a4b05946f85c
+    - dc281e8ae5e2cdbf
 /contract-c15-verification-checks-and-report/compatibility:
-  en: bb541ca9140ffc25
-  zh: f95fe05c81d06e0a
+  en:
+    - 4e8179e57482e4df
+    - 54f196d74c74d201
+    - a3e4bb805868f0d1
+    - a620015e6a766e99
+    - ea7205c446188b43
+  zh:
+    - 1052ce8b749b8a9a
+    - 631ba8957093ead8
+    - 636cfadc338da035
+    - a620015e6a766e99
+    - f4a99a850e700947
 /contract-c15-verification-checks-and-report/security:
-  en: 5f1b90b0ead6560b
-  zh: f90ebc35d07f8af7
+  en:
+    - 02114adb355df4e4
+    - 09372d56cb84b023
+    - 14eeba5cc82f3af6
+    - 176df2a33668d0f7
+    - 1ea608a83d37c035
+    - 2334126778ca0809
+    - 24bbd33bb715920e
+    - 26ac3a66e17ee2b7
+    - 32e1e0615895c3a5
+    - 39e0105f1a27fc4b
+    - 3b89c34a53c2d7a2
+    - 3de1160594e96fd8
+    - 4cfb11488c1adfcd
+    - 52543dba9bf0d349
+    - 5661b14dd552716d
+    - 76ad0a7acc7cf073
+    - 80d90b23f60af3aa
+    - 81a7be5118d572ee
+    - 8931fa7457ae9f38
+    - 98fe17bca293f3dc
+    - 9bef69f7eed6bde0
+    - adf97014fdcd5ca7
+    - ba370ae24cb7ab17
+    - cb2ce0a767a8822f
+    - dc4bd5e83559e5f8
+    - ee3d16c0c8ca6127
+    - f41e1e88c54c6c33
+    - f8ddccb396d77c96
+    - fce07443ce7a6621
+  zh:
+    - 002de9196dc9d21f
+    - 0163a44e1d8f35ec
+    - 0a69c5f30848ca3b
+    - 175d61cca706b4fc
+    - 1f8ccaeed387897b
+    - 21b47254ebf06f3b
+    - 32daab1c2936d055
+    - 3a79677f51336ec2
+    - 3e9d89c25ce703c7
+    - 468d057c67c2b827
+    - 48b9bc0982c3f29d
+    - 4b0408e98cd21519
+    - 61a6dcd66dd8a7eb
+    - 6e5add82b2cab881
+    - 711d316d176cd911
+    - 7ba9724fd6d9a695
+    - 8931fa7457ae9f38
+    - a492abce5891fe58
+    - a8f2446a2e5701ca
+    - ac0eb6f5748555b0
+    - b4eb06e429d6665a
+    - bc71feb224b7dd7d
+    - bd6b71857cd715dd
+    - c843992a87cae94d
+    - cf6b34c2b15c7404
+    - d214e3cfd6957108
+    - e611e8b394a85890
+    - e612a6c5b83e9afc
+    - f4c365515cdc64a5
 /contract-c15-verification-checks-and-report/decided-values:
-  en: 71446960164313ea
-  zh: c071ef06d5368123
+  en:
+    - 1830daa95a9d4455
+    - 54ca11760e7870d5
+    - 63426076b1e1728a
+    - 656f4ab030d3855b
+    - 9c589d5fb8bbc3f7
+    - ac4526192fb3d032
+    - b618c93b39e37bf8
+    - ef2302dc39355c5a
+  zh:
+    - 00530635f33cfefc
+    - 2479237d1fbcf9ce
+    - 39b923fb74dfc736
+    - 5815654c87e425b1
+    - 5b41e132e60951af
+    - 83514d86da6d6034
+    - bffeabbdb22009bf
+    - f463c097c3015cf3

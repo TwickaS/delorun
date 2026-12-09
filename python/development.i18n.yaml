@@ -1,22 +1,89 @@
 # Bilingual-pair consistency record for development.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/development.md
 /python-contributor-workflows:
-  en: e14647f4d39e03f6
-  zh: 354bd37e6aea1e86
+  en:
+    - 27fe9b21873e9ba0
+    - 655b89e260b39349
+    - a51fad9b3a9dae6b
+  zh:
+    - 199a6c3d355b2157
+    - 92cff5b81faf98af
+    - e0ee451403db3ae2
 /python-contributor-workflows/build-runtime-artifacts:
-  en: 8e99640e4936332d
-  zh: 729d5de1e0ad2869
+  en:
+    - 3774c76288a1dd14
+    - 68b8cf1f8665309e
+    - 6f20378461b983be
+  zh:
+    - 258e0355146eedb4
+    - 334d9896a5a56aba
+    - dff4c4ff15a4baeb
 /python-contributor-workflows/validate-the-sdk:
-  en: ad4d61dccf2756a4
-  zh: 9365affc91287738
+  en:
+    - 173f6b785a3d58a0
+    - 2f6cbeba14870d7b
+    - 431f8b871a0ac8da
+    - 4a3bd709ed4afeef
+    - 61e12553ee7326a6
+    - 6745179b277c1134
+    - 854b66e869c904ae
+    - 888d1f92f0b7ce30
+    - a74943f24eaac492
+    - d8d68681660030be
+    - ea81b708d6b76af3
+    - f8aa715ee0f22b3e
+  zh:
+    - 01f1bab911c4505b
+    - 0c0a7ba53f46061a
+    - 1f82e5fed6b79087
+    - 306b3b4cd693113f
+    - 38d7a1df95aa4fb7
+    - 789a4b0833cdc05a
+    - 7c1a94d70f8b925e
+    - a012d97791eaafd8
+    - a3f7feb72653dd65
+    - a9c1d3dfc891ad94
+    - bb8942387e3c4c0f
+    - d2050f7d2713ad17
 /python-contributor-workflows/run-against-node-source:
-  en: 940c941d189a8248
-  zh: 321f5183383d4a12
+  en:
+    - 4ed6d49b8bd88efc
+    - 76c92a5a80058a31
+    - 9792b3fc081ee292
+    - cafa40524c5988a7
+    - d3fe37fcd732b3a7
+    - ecd66491c6835abd
+    - f5653f22634c6c9e
+  zh:
+    - 11109632623b58f9
+    - 180c96756595298b
+    - 49595f4afd17c305
+    - 551dff52ddd5f29b
+    - 91af15873fb508ea
+    - d0ffc7a8d52907b7
+    - f8d93d8c266c3282
 /python-contributor-workflows/build-distributions:
-  en: 4aa941562dba5482
-  zh: 50543a92b3d0cf04
+  en:
+    - 155746320080c691
+    - 1e49803bc50dbc84
+    - 74a91ff0ba3c6245
+    - d2a8a53ec5848255
+  zh:
+    - 2fce09f51e8444da
+    - 73d20a601fe6af0f
+    - 86b087612a04351b
+    - b4530dd8183de416
 /python-contributor-workflows/validate-a-release-candidate:
-  en: dd3298f2b221451f
-  zh: 8dad5bf59caa2636
+  en:
+    - 1456a5a7b048c2e0
+    - 83ce10aed311398f
+    - b27b26cfecaf292c
+    - cf910197afb973dd
+  zh:
+    - 3ea7cdd6f45428c2
+    - a3775827390ab383
+    - a95a0efabd345dc7
+    - e4105d678427bbe1

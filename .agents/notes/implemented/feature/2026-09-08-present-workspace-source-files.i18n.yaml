@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-09-08-present-workspace-source-files.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-08-present-workspace-source-files.md
 /agent-note-present-declares-workspace-source-files:
-  en: 8e9f703ce074f949
-  zh: 37e27d1591d31b9d
+  en:
+    - 68f07a7802a0500f
+    - c5e98e3240f16d7c
+    - cd457a4224702807
+  zh:
+    - b6e311c0573b379c
+    - c5e98e3240f16d7c
+    - c841eda2cb489cb8
 /agent-note-present-declares-workspace-source-files/problem:
-  en: 8598b8d2e92bcfa1
-  zh: e3ae5fc294711095
+  en:
+    - 467e140da9d51132
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 5472db8bb802844d
 /agent-note-present-declares-workspace-source-files/decision:
-  en: 13ea1b1be39b214b
-  zh: cd4cea316f8eae51
+  en:
+    - 76da21ddfd18214a
+    - 813f652cc22525f9
+    - 874c48415c4ec394
+    - a15c7c13f167e5ac
+    - ece87154c4b42c2f
+    - f0d9cd11d1105219
+  zh:
+    - 2073df22e191be32
+    - 4e857196a2166b23
+    - 63bcc2ef60c2f344
+    - 7fb050dfa0ae415d
+    - 97da67b8b9edfd61
+    - e532e666b3f5575a
 /agent-note-present-declares-workspace-source-files/alternatives-considered:
-  en: b959eae9786351da
-  zh: 030c06051d6ac4be
+  en:
+    - 1ae66a4bde27629f
+    - 6119e2aff3b6be5a
+    - 884208c15d7341a6
+    - 9a1ca838f1bc99af
+    - bf8249e59bbd1970
+    - f9434112977aa7cd
+  zh:
+    - 09b75c30655f731c
+    - 4237c596c10e1ee9
+    - a175ea4989e4eaac
+    - a327ee82113d6649
+    - b1fcbb8e1d639dfe
+    - e6b3db6b4a27ec2f
 /agent-note-present-declares-workspace-source-files/consequences:
-  en: 98cd6d2356003a58
-  zh: 6e0b46c4ec6ba4b5
+  en:
+    - 0c79291ebf1bdacd
+    - 741616e252c9cfb3
+    - 89452c3c3f042e75
+    - f3230bdf6c747a48
+  zh:
+    - 0f6765e6ece4c8d5
+    - 343262d2cf755538
+    - 5ae387cd46f6599f
+    - 93f75a60186e0ad7

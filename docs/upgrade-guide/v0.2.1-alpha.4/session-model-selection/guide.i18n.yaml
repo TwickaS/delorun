@@ -1,16 +1,49 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.4/session-model-selection/guide.md
 /:
-  en: 3890f393c1af5500
-  zh: 64fce473a9f35fae
+  en:
+    - 3890f393c1af5500
+  zh:
+    - 64fce473a9f35fae
 /session-model-selection-applies-at-the-next-step:
-  en: ac99540fa45af789
-  zh: 68b33ea8d0063615
+  en:
+    - 9b25a768950532a7
+    - e0726f7b892d8089
+  zh:
+    - 8aa3c408a497c138
+    - 9cc3ad60e7ced755
 /session-model-selection-applies-at-the-next-step/change:
-  en: 5ab837106ca3bd0c
-  zh: 5a6d2e65f3cdb191
+  en:
+    - 0ddf8c2fa97f0413
+    - 2da283da8bfd9eaf
+    - 39c49442102f70d2
+    - aed6d8c048632707
+    - ebfb9bd390b43f30
+  zh:
+    - 372a51f2e3a2a3ac
+    - 4138641976439b3c
+    - 4468ce59b58ab46c
+    - 74f50fa0d4657f90
+    - f538fa4f4eea8c8f
 /session-model-selection-applies-at-the-next-step/migration:
-  en: bf4f6d902cfe5a78
-  zh: f19cb24e45d50dc4
+  en:
+    - 5507fe782a71b3bb
+    - 7c7e53f002fb3b52
+    - 7cbe1730faa4f89a
+    - a7b3aa35ccacc6d9
+    - a7bbf2e398567edd
+    - b76c19ed62654f26
+    - deed737b674ab69c
+    - fd5f5ef345c1ae00
+  zh:
+    - 0564f03610e40119
+    - 41d57722d763e4cb
+    - 508f8af73f6bea9a
+    - 6a8ac5c0df7a2432
+    - 6c046f067467e781
+    - 742f1257ef85a07c
+    - 8b92dc1b17e2d90d
+    - ffbcc391aa928136

@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-10-21-replaceable-icon-sprite.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-21-replaceable-icon-sprite.md
 /agent-note-replaceable-product-icons-through-an-svg-sprite:
-  en: 2b527e550e071451
-  zh: 7de256912270cae0
+  en:
+    - 6b43dca557ea6e2b
+    - bc93fd892c82e1b2
+    - c5e98e3240f16d7c
+  zh:
+    - 1885a276364a9bf9
+    - b3e2995fc9a3e4ae
+    - c5e98e3240f16d7c
 /agent-note-replaceable-product-icons-through-an-svg-sprite/problem:
-  en: d55557fe41ab87c8
-  zh: eea3f7d0c82561bf
+  en:
+    - 1aeebcb11e8c7857
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 71628e0eaf1e3c45
 /agent-note-replaceable-product-icons-through-an-svg-sprite/decision:
-  en: 6ddd80eae56693dd
-  zh: 4d654a76eb64c50a
+  en:
+    - 26ece47cfe04f3d0
+    - a15c7c13f167e5ac
+  zh:
+    - 0bfd0dd5e288dba3
+    - 63bcc2ef60c2f344
 /agent-note-replaceable-product-icons-through-an-svg-sprite/alternatives-considered:
-  en: 2e25ece88bccdb22
-  zh: bb24a28bef7ea7ce
+  en:
+    - 01b40aa0ca2542ec
+    - 1e6510299d0922ea
+    - 6119e2aff3b6be5a
+    - a6c7180b74be7af3
+  zh:
+    - 05371d8f7ea9ca92
+    - 4237c596c10e1ee9
+    - 469e67cc33fae6e7
+    - 585231a315ea0b1b
 /agent-note-replaceable-product-icons-through-an-svg-sprite/consequences:
-  en: 0ad6db37bbb76ddb
-  zh: 0ca09d55a2167970
+  en:
+    - 11a46a03a772a497
+    - 48f1fedd1c625379
+    - 4cc7852e97436464
+    - 89452c3c3f042e75
+    - b6a03b0084861ff8
+    - bf4c98f576136d98
+    - f07c4a8557dc7669
+    - f82efb98f3e5faed
+  zh:
+    - 1ec2cca940466244
+    - 3cbc51a13f6b06fc
+    - 6374f094c32c0949
+    - 8a87f38fa1eec8bf
+    - 9bcad00a60c65303
+    - cb01c44f47b1d4c4
+    - ecc75647a2597575
+    - f2f4796fc65e44e9

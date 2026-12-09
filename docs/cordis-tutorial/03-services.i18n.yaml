@@ -1,22 +1,69 @@
 # Bilingual-pair consistency record for 03-services.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-tutorial/03-services.md
 /3-services:
-  en: 15915c1948e99dcd
-  zh: 769f50dcd06a1c6e
+  en:
+    - 03da69a2c02a9406
+    - 6b9502a0cb803925
+    - 8148d6b2094af2f4
+  zh:
+    - 35652a46016e9e8b
+    - a202829ee537c6b6
+    - e07c36d7e61b140b
 /3-services/provide-a-service:
-  en: dafc130ada001863
-  zh: 820921c32e8ce5fe
+  en:
+    - 33647eac855f7e68
+    - 71782e16c779aa60
+    - 7693c892cb61cefb
+    - 85646e366b947694
+    - b66b69e497dd460f
+    - ed1d04f41f64b6ce
+  zh:
+    - 994ab5613646076d
+    - b21b8d3c6262d616
+    - b5681d899756a510
+    - c8f7821b914e339e
+    - dbc200f8da271043
+    - e0ddcb48bf3207c1
 /3-services/consume-a-service-with-inject:
-  en: 1b4faa79ebc5e3d7
-  zh: 5170a8291e4aaf34
+  en:
+    - 12640d5ea6e9f9da
+    - 45484e4ac73d3519
+    - abed78e139c1510b
+    - d722433dd71d9249
+    - e01f088ba08f1f16
+  zh:
+    - 2a617064a98184e9
+    - 52a326870d6d143c
+    - b2d81aeb7e41786b
+    - c8063b0fc0509131
+    - f41beff34cdeabd7
 /3-services/dependencies-are-tracked-after-load:
-  en: 5cadb845bd8ebdb3
-  zh: cce559c73d7bda66
+  en:
+    - 37260a117eee1e47
+    - 5c271b8ab878e8ed
+    - 5dce92e4423c7295
+  zh:
+    - 513160e9d3a37022
+    - 6b61f6cbcf220b77
+    - 796aedaede84acb5
 /3-services/optional-dependencies:
-  en: f765739ab1e2061a
-  zh: 71ddc054022b66a9
+  en:
+    - 63a69b827e0bb8b1
+    - d550cfed96e0fa94
+  zh:
+    - ac6988d9f1e1a41d
+    - ed9e84925d49c3c7
 /3-services/naming:
-  en: 11dfa5c4f8aed0e0
-  zh: d28f7c86f58cdf3e
+  en:
+    - 057a1807ee54447f
+    - 4330b2b976bf5103
+    - 82c92a4a17f06af3
+    - ca7e68002da7a224
+  zh:
+    - 1d4d9b88c20203c9
+    - 4330b2b976bf5103
+    - 59507ef958cd0989
+    - 77ff797f71688715

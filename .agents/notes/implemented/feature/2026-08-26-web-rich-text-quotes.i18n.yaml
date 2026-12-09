@@ -1,22 +1,61 @@
 # Bilingual-pair consistency record for 2026-08-26-web-rich-text-quotes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-26-web-rich-text-quotes.md
 /agent-note-durable-rich-text-quotes-in-the-web-composer:
-  en: 49522a0a81db6981
-  zh: 92e81872377e96e9
+  en:
+    - 5769b3e72373f62a
+    - b6ad55f01cfffea8
+    - c5e98e3240f16d7c
+  zh:
+    - 7c70f8d7b1cafaca
+    - c5e98e3240f16d7c
+    - f2ca0f70d0b801c8
 /agent-note-durable-rich-text-quotes-in-the-web-composer/problem:
-  en: 7bd295c086ad9905
-  zh: 704dc665acfaa5ec
+  en:
+    - 0047bbdd0eaa6739
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 7177d3a684c236c9
 /agent-note-durable-rich-text-quotes-in-the-web-composer/decision:
-  en: d27134e46ab55ea0
-  zh: 3f1da063b661a1b3
+  en:
+    - 5a8fa31168738399
+    - 68ae7c49ade43946
+    - a15c7c13f167e5ac
+    - b0661b7d9855fd06
+    - c341149feadfabb8
+    - d3ed720181d0de3f
+  zh:
+    - 340254180604b093
+    - 58bdc7a85c237bd7
+    - 6246e4d471c6b1db
+    - 63bcc2ef60c2f344
+    - 7c4f40c097c4bca4
+    - f442d6bc03b66149
 /agent-note-durable-rich-text-quotes-in-the-web-composer/alternatives-considered:
-  en: 1999da9f900c9be3
-  zh: cf6aad990a180851
+  en:
+    - 0a4959664c5df1a8
+    - 6119e2aff3b6be5a
+    - 6be219998c834950
+    - ec9ff0b5ea17b6f3
+  zh:
+    - 4237c596c10e1ee9
+    - 75ee977f4dd19e05
+    - 8993fbca775f4d20
+    - a5a1940ff48a8be4
 /agent-note-durable-rich-text-quotes-in-the-web-composer/verification:
-  en: b320c262d9c08ee4
-  zh: 6047f864213a2b4c
+  en:
+    - 0b4dcf88f8ffe6d3
+    - 80937328f4f7b240
+  zh:
+    - 845a118fb8e803bf
+    - f88454c968d631e0
 /agent-note-durable-rich-text-quotes-in-the-web-composer/consequences:
-  en: bb6f4338aad0ec41
-  zh: 93a4396b619492b1
+  en:
+    - 19f114f012447632
+    - 89452c3c3f042e75
+  zh:
+    - 4d9386b9293ad3a3
+    - 9bcad00a60c65303

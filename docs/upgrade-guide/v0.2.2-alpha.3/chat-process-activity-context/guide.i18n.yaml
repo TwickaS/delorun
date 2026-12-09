@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.3/chat-process-activity-context/guide.md
 /:
-  en: cee1fd1a4a871edb
-  zh: d02fdd6e917aacc1
+  en:
+    - cee1fd1a4a871edb
+  zh:
+    - d02fdd6e917aacc1
 /chat-processactivity-adds-context:
-  en: eb074a142ff239d1
-  zh: a73ee547890e9ec9
+  en:
+    - 02305647e3ae3635
+    - b377739dcf2bf6bc
+  zh:
+    - 838754cb6adab37b
+    - c884f780f3ae085d
 /chat-processactivity-adds-context/change:
-  en: 27273494c758b014
-  zh: aa34a345a74a39c8
+  en:
+    - 2da283da8bfd9eaf
+    - d77d0909040bcc39
+  zh:
+    - 4468ce59b58ab46c
+    - ea02c18b663ca50a
 /chat-processactivity-adds-context/migration:
-  en: 220c40bf5382ac52
-  zh: aae0d1731127571a
+  en:
+    - 615069a0cace1c12
+    - a7b3aa35ccacc6d9
+    - ba2ac377ce171af9
+    - f8456e774339758c
+  zh:
+    - 373301ccad966acc
+    - 3d472db4cc7f06f5
+    - 5930053aa8903c0b
+    - 6c046f067467e781

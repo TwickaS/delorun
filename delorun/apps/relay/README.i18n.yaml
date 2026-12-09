@@ -1,46 +1,214 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/relay/README.md
 /:
-  en: f45bac5ff4cde08c
-  zh: 71a8d98997042dbc
+  en:
+    - f45bac5ff4cde08c
+  zh:
+    - 71a8d98997042dbc
 /the-self-hosted-relay:
-  en: 97f7aff1c16fa0a2
-  zh: 624a2d2dfd1d642f
+  en:
+    - 1a20b1bda29bbf48
+    - b71fe307f17435bd
+  zh:
+    - 00d99d7eb1659e1a
+    - 6a70eb4c34fd0632
+    - fdc78f6185238515
 /the-self-hosted-relay/summary:
-  en: 8456d54573f958fc
-  zh: 20823468cd1caf83
+  en:
+    - 30ac03ff33731529
+    - 42dda57b27b96a34
+    - e19c9bf1a03e8cab
+  zh:
+    - 2ab770dcdcbafbd0
+    - 3749e9374f659e0f
+    - a166cd4942b3a912
 /the-self-hosted-relay/what-the-relay-can-and-cannot-see:
-  en: 25cd721a7126990e
-  zh: d772c0d93d52657b
+  en:
+    - 437a4f2766efc8b8
+    - 4c66112e3deecfd0
+    - 5db37579ca9369da
+    - 89e6785e38542fc1
+    - 8f7e93d4ce5d51d7
+    - bd53707eb8a76340
+    - d362692f1365c9e1
+    - e639c369a3fdb3b1
+  zh:
+    - 0fcdd2eaba8c01fa
+    - 11e9f747a396fe8f
+    - 1b3b16e6e523f6e0
+    - 2d4df567ac23ba2e
+    - 753768dda0dbe16f
+    - aa2dbd0a8ae0cf5c
+    - c4b0051c875ff26e
+    - e24baf5fa0658bc0
 /the-self-hosted-relay/configuration:
-  en: 81de08b26b64fe28
-  zh: a5b4dc9f25549987
+  en:
+    - 1824849c9b30da5c
+    - 368ad57147d6ccb9
+    - 37f210b46aa90130
+    - 3cb162fe833dc2b2
+    - 56d916e8567d5f17
+    - 72355b27be666065
+    - 85d83edf58e35811
+    - 8902d0ef5b49df45
+    - 9b87a3184e5f84ff
+    - dac59d3df401bdc3
+    - f368b06c9eaa7b7d
+  zh:
+    - 0dfad05a3719d106
+    - 1cd0e7f16bcfa680
+    - 2d7d5609a9ed3cc3
+    - 6b0d32feeab21284
+    - 7b6cd6513ccfca28
+    - 7f167b53bac293a2
+    - 8391e90a1a9193c0
+    - b87f72edfafa4793
+    - c6c98d54e00067d2
+    - d80d45f354066c09
+    - e6d41452286e8e1e
 /the-self-hosted-relay/tunnel-token:
-  en: ccfcec1d966e787d
-  zh: 6721173f5c5a2fee
+  en:
+    - 4424bc35233fd64b
+    - 4e12251dad17debb
+    - 60c0c09332f85dec
+    - 89677c44c131e163
+    - ac655e5c560baba0
+    - ea3f31dbffc93fe7
+    - ffd55dd5a3e0ba2c
+  zh:
+    - 22e41f93b2133b4e
+    - 26ff85b1eec8940d
+    - 31e23df6cc3bd049
+    - 4057168ffa4d92f9
+    - 9de861815d184c84
+    - d0b401b563c819a8
+    - db8805277e14d6de
 /the-self-hosted-relay/handshake:
-  en: 56c61ac464cf6877
-  zh: 48fa3f53852f2375
+  en:
+    - 11c9a8e1148ff028
+    - 1fa45a16681f0c13
+    - 3e7fd19c4c0b733f
+    - 57a20b5ec6124abf
+    - 9a97dab379cf0c48
+    - a44ed4d7ba027a8f
+    - c9fdc44ead6413ea
+    - e003c6fffd0bbcf8
+    - e64244a889f24611
+  zh:
+    - 09dec854170bdfae
+    - 0e799d81733593bf
+    - 1986ad9a607642c3
+    - 2f18d19bf5fa1bf1
+    - 498a0a6a625c1a5c
+    - 7ad5c289bf0b29c5
+    - 96e86b561416ace6
+    - dd8a2c39e502c054
+    - fcc73b15d012c9ed
 /the-self-hosted-relay/frames-and-flow-control:
-  en: e40b885e9f74df6f
-  zh: 09dc228f79096e3f
+  en:
+    - 1b1d2acca03653e2
+    - 318926be9e647a4c
+    - 32866af39a3a2959
+    - 40e5243fef861f15
+    - 437eb357ec574c4d
+    - 4867868520e40c55
+    - 9fc8f93d914e38db
+    - a94c631bc50d85b2
+    - d1123b08c1f4394e
+  zh:
+    - 08957e4292a6549a
+    - 17b6b8b5bf46692c
+    - 2681ee751277081d
+    - 67524df4e4a96fee
+    - 71f3c8452e32d1c1
+    - 87eb523043e14c6e
+    - ad43594aeaeadae7
+    - d09bad4c94cf5569
+    - fb27a0e36346d217
 /the-self-hosted-relay/sni-routing:
-  en: 866ef92633be87a0
-  zh: 9c7c09a31bfed575
+  en:
+    - 3bd6fbd4062a195a
+    - 839eb71c0048228d
+  zh:
+    - 9526cff7f4efe054
+    - ef3351ab8420d7ff
 /the-self-hosted-relay/the-image:
-  en: 1e62a0e007dc32d5
-  zh: 712f1468577735ab
+  en:
+    - 293f2cdb76a6425e
+    - c89aea4af71d9b6f
+    - d2f97bf5ae0be0c0
+  zh:
+    - 2c53b2365e4a914b
+    - 5e69dee1d0cf7560
+    - ecf5c681afb1d70a
 /the-self-hosted-relay/the-log:
-  en: d74cfda1bcad9627
-  zh: 7fc653b62a416a3f
+  en:
+    - 1527216d180fb055
+    - 34cc6ada00880077
+  zh:
+    - 8959d6c8a71c49d0
+    - 8ddc1606e5b5b7d1
 /the-self-hosted-relay/specs:
-  en: 763d48842693a9e3
-  zh: d92805ec537aa5c0
+  en:
+    - 0891774a09bb3223
+    - 0a4ff70a1adf8fee
+    - 0c20de7818053f13
+    - 2139dfface9900b8
+    - 2466faea5becf90c
+    - 4485d41c0756bd2a
+    - 513d553358ed0a37
+    - 518e6e31c7dee686
+    - 5c345db5172157ae
+    - a9ec8bb80b841f05
+    - b5a1b12f20ef6807
+    - f4ff16e3e1339bda
+    - fd95803a3a62fb92
+  zh:
+    - 0ed1eecd5d58d201
+    - 1442db8176e1a8c4
+    - 20ac03f5e23f1bd8
+    - 2badc744e1ab153e
+    - 2e9a01eab31b114b
+    - 334624746c8e8190
+    - 52e92073f21f604c
+    - 743981bc5e6dbd67
+    - 7ac76dcf500b8708
+    - 8bfc26cd2ba33f4a
+    - b26d99a0218a5a96
+    - e28890101d1e0557
+    - e3e3d32301a47024
 /the-self-hosted-relay/files:
-  en: 1cd7cb5103900785
-  zh: 40092f4235bc45ed
+  en:
+    - 0003ac5a05add60c
+    - 0513f9cfb0f45ccc
+    - 33c77aed33e683d0
+    - 67a581b90e285ac1
+    - 70a220faa55c0ad6
+    - 73a46889feb4d85a
+    - b15f78c654a9dfd3
+    - c55f78cb1186e8e9
+    - d83710542f2bbbe3
+  zh:
+    - 1e2ea708cba03b21
+    - 3b27233f67971d94
+    - 51ad299864e13b88
+    - 540ca9daddcd27ce
+    - 5c230262060215c2
+    - 7dc80be929d4e4cd
+    - b3360c8b210623cd
+    - ba6bcef69832423b
+    - e9850844043fa158
 /the-self-hosted-relay/not-in-this-app:
-  en: 5d46034b738b18ed
-  zh: 34bf1de7352e7d21
+  en:
+    - 139003bec1b89f94
+    - 2ce3d14758f667c6
+    - ce57598af6975348
+    - e88bbcf23f50704b
+  zh:
+    - 15dd6d39e24b11a0
+    - 4d270aa97d2f8cb6
+    - 928c006bafa3df6a
+    - d2a55a272c0da016

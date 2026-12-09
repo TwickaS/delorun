@@ -1,37 +1,134 @@
 # Bilingual-pair consistency record for 2026-08-21-deepseek-llm-api-request-extensions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-21-deepseek-llm-api-request-extensions.md
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages:
-  en: bbb93b705960a21b
-  zh: 0fc6fc150215f08f
+  en:
+    - 91bce39f1c7dead8
+    - a0abb727adcfb25a
+    - c5e98e3240f16d7c
+  zh:
+    - 033300aa950101e0
+    - c5e98e3240f16d7c
+    - f96799640c5dfb06
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/problem:
-  en: 4945ce54f66df55c
-  zh: 9fbd833c1d8122a7
+  en:
+    - 6e721ff2e3192896
+    - 70a969dce3283824
+    - 8801ff7d0b26f4d3
+    - dff540a7f4bc7b4c
+  zh:
+    - 038410026ea016a9
+    - 18c61bf840a6518a
+    - 78c764a9f068ac07
+    - 850369377dc445a3
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/decision:
-  en: d2452e4a39db0b6b
-  zh: 87f7e0be1f613285
+  en:
+    - 422c7ae203c7e703
+    - 8903c7c4468a38be
+    - a15c7c13f167e5ac
+  zh:
+    - 3ba40f626694ce43
+    - 63bcc2ef60c2f344
+    - 998dfc5da66a2fbe
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/incremental-session-log-field:
-  en: 4e3138fbdd94259b
-  zh: 8fda801522045b88
+  en:
+    - 1bd14f6e337cf84b
+    - 556d31ad25075c69
+    - e348cb4a2696e920
+    - f08b2cc781cc9c9a
+  zh:
+    - 87550eb504c1b011
+    - a0b8f777220d5dc1
+    - a9d8720d7a0cb457
+    - fb326600e174cd36
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/plugin-package-field:
-  en: 0e51b8d8a1bd60fc
-  zh: dd18fd176c3f101f
+  en:
+    - 4243b587f16041e7
+    - fb80b9d33fa78759
+    - fd9635920f6279c3
+  zh:
+    - 3cabf325db8ee1d9
+    - 7f7beafad723f53f
+    - d93fb25108bb85a9
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/deferred-inventory-caching:
-  en: eb69576e756f4aa1
-  zh: 5c1923159da3f7a2
+  en:
+    - 08330c4cb4d76d70
+    - 20dace6ca75eae98
+    - 46a439820bed225b
+    - 8f8f8fda0ca1b222
+    - b7649d7d30918ba8
+    - d06647290e494882
+    - d2863562fae57e16
+    - d43cee92b8d72f6f
+    - d92fc18fe77fa11c
+  zh:
+    - 08330c4cb4d76d70
+    - 3baf60f6715ee363
+    - 3c1116b91f28a802
+    - 3fd89ce3b3f7ad17
+    - 4def093bce52fd94
+    - 628dc3674a138d7b
+    - d2863562fae57e16
+    - d92fc18fe77fa11c
+    - f2fc1455669f117d
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/verification:
-  en: ed730f117365f007
-  zh: a9a36702bc72a9f7
+  en:
+    - 15bb811231683366
+    - 80937328f4f7b240
+  zh:
+    - d0de6945fcd02a92
+    - f88454c968d631e0
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/alternatives-considered:
-  en: 5faf7699272f99b4
-  zh: 7a402e24c80131cf
+  en:
+    - 3afe83774865c626
+    - 6119e2aff3b6be5a
+    - e96e358eea1e1028
+  zh:
+    - 31eb629a23cb851b
+    - 4237c596c10e1ee9
+    - d21b7fd912828aa5
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/alternatives-considered/why-not-request-relative-message-references:
-  en: 3f03c2028adf5814
-  zh: c50f7f7b0af04655
+  en:
+    - 0ac4e1dfafe83d52
+    - 45047c7fbdb51772
+    - 457687747bd57b62
+    - 74a0b54e382403b7
+    - 7d672f551aeab0fd
+    - c0752ffe82335042
+    - dfd9dd9ee7270e55
+  zh:
+    - 09c9b85c154830e5
+    - 495a99b75d553a7c
+    - 625aae56eff75ecd
+    - 6ef8530e520c21a1
+    - b726dc045b856e5d
+    - ce50821d873005af
+    - ea16ef8302de30da
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/alternatives-considered/why-not-omit-assistant-chunks-or-overlapping-event-data:
-  en: b6eff63f49220dcc
-  zh: 8e4a6c785ed2256a
+  en:
+    - 0a99abb5d90c7f2e
+    - 5a87164dc6c038ff
+    - 7388437c9e4a2249
+    - 83e31fde216ebfa7
+    - b61f765ba02230cd
+    - f52c1e3c52abb915
+  zh:
+    - 060d62bcc3e791ea
+    - 1138a1b39cec717a
+    - 11948bea16ad7997
+    - 154cbbe8ba530fa4
+    - 1cdbe24f0f445368
+    - b5d8891fe29840b7
 /agent-note-deepseek-llm-api-request-extensions-for-session-logs-and-plugin-packages/consequences:
-  en: fed545acefb91f2a
-  zh: c474a94bb956bbf6
+  en:
+    - 034312cecec55792
+    - 569ef08b52e32b96
+    - 89452c3c3f042e75
+    - e0b5538a80d3afe8
+  zh:
+    - 1542051ab8f2dcb7
+    - 9bcad00a60c65303
+    - cea767223e4a4dcd
+    - d6b63f6cf7b7b726

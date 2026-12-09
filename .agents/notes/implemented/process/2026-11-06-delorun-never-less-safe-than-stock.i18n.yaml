@@ -1,25 +1,64 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-never-less-safe-than-stock.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-06-delorun-never-less-safe-than-stock.md
 /agent-note-delorun-never-moves-an-approval-refusal-or-escalation-toward-less-safety:
-  en: c00548675bf30e3a
-  zh: a57d86a5bbbb643c
+  en:
+    - 776a2155a57f8188
+    - afb4d7764dce2ebc
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - de7f2db65f563664
+    - e488cc2bcf311922
 /agent-note-delorun-never-moves-an-approval-refusal-or-escalation-toward-less-safety/problem:
-  en: 63da020c5ab5b0a5
-  zh: fb6c342e00d75b97
+  en:
+    - 70a969dce3283824
+    - 87ca116fbad14e0d
+  zh:
+    - 18c61bf840a6518a
+    - 3d2489eb57966cc9
 /agent-note-delorun-never-moves-an-approval-refusal-or-escalation-toward-less-safety/decision:
-  en: 1296506be061f32f
-  zh: 9e6ed30acfdd448a
+  en:
+    - 5a2802d3e29732f7
+    - 68a5564c0ff46235
+    - a15c7c13f167e5ac
+  zh:
+    - 32783629a68cce17
+    - 602ab55e2cd585d9
+    - 63bcc2ef60c2f344
 /agent-note-delorun-never-moves-an-approval-refusal-or-escalation-toward-less-safety/verification:
-  en: 9068e5b3309cc729
-  zh: 811b68662dee7acd
+  en:
+    - 119b885aa6b84fe0
+    - 80937328f4f7b240
+  zh:
+    - 34be6003c81e95c1
+    - f88454c968d631e0
 /agent-note-delorun-never-moves-an-approval-refusal-or-escalation-toward-less-safety/related:
-  en: 70a29056e833c017
-  zh: 1605648840eed6bb
+  en:
+    - 630a5d69a7093105
+    - aee7203a159235ff
+  zh:
+    - 21df4ece678fa73c
+    - a0197869937bd8b0
 /agent-note-delorun-never-moves-an-approval-refusal-or-escalation-toward-less-safety/alternatives-considered:
-  en: 79855c2f13cc6612
-  zh: ebf95f60e4e58ea3
+  en:
+    - 41ba33f467f84066
+    - 6119e2aff3b6be5a
+    - 943a7ec7d40f7627
+  zh:
+    - 07831858827eea9f
+    - 76136ef5249c23eb
+    - a1352bf02fed16c5
 /agent-note-delorun-never-moves-an-approval-refusal-or-escalation-toward-less-safety/consequences:
-  en: ce5e23460f9835ae
-  zh: 52d05dc54dc2c98b
+  en:
+    - 2ec0864bc7ddfe55
+    - 45f0933c2de459e3
+    - 89452c3c3f042e75
+    - ef9bc21b781ed1e9
+  zh:
+    - 46c403d3727dc3d1
+    - 89ef5e555cf4bd8f
+    - 9bcad00a60c65303
+    - ee35c58f7a5b6a0b

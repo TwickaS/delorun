@@ -1,25 +1,84 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/terminal/README.md
 /:
-  en: c7b99e9725406516
-  zh: 49bcc1910c4dfc87
+  en:
+    - c7b99e9725406516
+  zh:
+    - 49bcc1910c4dfc87
 /terminal-persistent-pty-capability-family:
-  en: 23811d44b564b29d
-  zh: a74d2f7625f5f6dd
+  en:
+    - 3441ae7901174fac
+    - afb76cb9f2660ec0
+  zh:
+    - b0e5e1f46347b2cf
+    - b7795e03d97a2572
 /terminal-persistent-pty-capability-family/summary:
-  en: 07d4e06f5d65348a
-  zh: d2f9bc7efa388659
+  en:
+    - 30ac03ff33731529
+    - f357d21011b1912a
+  zh:
+    - a166cd4942b3a912
+    - a347f959ca03d6b9
 /terminal-persistent-pty-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /terminal-persistent-pty-capability-family/packages:
-  en: 97c1c1589ece792d
-  zh: 5e1a4751b5e0082e
+  en:
+    - 09e1b6aa18dcd18d
+    - 73be087e93080f9e
+    - 7b8c32bd1113cf2b
+    - 8b78543399bbb82c
+    - b420f76be82f4a3b
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 73be087e93080f9e
+    - 7f6d411b31a712ec
+    - 8af5058c08c6e08e
+    - a6744b970208dd5e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - f7f945c04c06958b
 /terminal-persistent-pty-capability-family/related-documentation:
-  en: a6b75a7138b492dc
-  zh: c0417c9fb9ed69f0
+  en:
+    - 2b31030f701a748c
+    - 4a448fab4c99e1c6
+    - 6558062d25c50fea
+    - 67ce200d49f5caaa
+    - 67e46842cb020d3d
+    - 8e5560369869e162
+    - ac4bef35d27e89d3
+  zh:
+    - 20aca0fe0fed7958
+    - 216c7b8bcb0dc9a2
+    - 3cb2525d0cade124
+    - 67ce200d49f5caaa
+    - 71cf6566c93229f1
+    - 93a61f14b84a98d5
+    - b9c627fb376e4418
 /terminal-persistent-pty-capability-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

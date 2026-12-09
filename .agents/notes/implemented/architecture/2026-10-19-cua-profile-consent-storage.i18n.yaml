@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-10-19-cua-profile-consent-storage.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-19-cua-profile-consent-storage.md
 /agent-note-durable-computer-use-consent-within-one-profile:
-  en: b2aa270d586efd93
-  zh: 99606fa28dc4a752
+  en:
+    - 8357f8c5faafd0a7
+    - c5e98e3240f16d7c
+    - dce15bd937a6dc42
+  zh:
+    - 00ae47b77d6b4c89
+    - 9f82f40dfcbf6e55
+    - c5e98e3240f16d7c
 /agent-note-durable-computer-use-consent-within-one-profile/problem:
-  en: f2c70036a57ddb41
-  zh: 9bbbf3dd09d486f5
+  en:
+    - 3dfe51002f0593aa
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 2b9f663ba6fcd456
 /agent-note-durable-computer-use-consent-within-one-profile/decision:
-  en: 11622523090f5d88
-  zh: 1d0f8ad94645f069
+  en:
+    - 18411907e06c4715
+    - 273c016a19e0d35d
+    - 2f2b90ba589303f7
+    - a15c7c13f167e5ac
+  zh:
+    - 40433c139d8e9525
+    - 5ace1108661bcd58
+    - 63bcc2ef60c2f344
+    - b587afe9c21e4986
 /agent-note-durable-computer-use-consent-within-one-profile/alternatives-considered:
-  en: 2af74afa3ecaf3b9
-  zh: 96f7f43c5d1150df
+  en:
+    - 6119e2aff3b6be5a
+    - 99c80e7ae68cb71f
+    - e83e253c60ba1ddf
+    - f16c49516b466097
+  zh:
+    - 27be60f381bb4949
+    - 4237c596c10e1ee9
+    - 49308a69e370dd72
+    - 955498300a80994a
 /agent-note-durable-computer-use-consent-within-one-profile/consequences:
-  en: 66fe232589e46d64
-  zh: fc69831be76248d9
+  en:
+    - 1b7591b1add966d6
+    - 89452c3c3f042e75
+    - 8ffa6d27df1cd917
+  zh:
+    - 0798266c2a123c34
+    - 2d8742f7b1a63228
+    - 9bcad00a60c65303

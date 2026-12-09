@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.2/pi-ai-azure-provider/guide.md
 /:
-  en: 51d5b5b4d2fb1b8a
-  zh: 4dc9af2458a8fcac
+  en:
+    - 51d5b5b4d2fb1b8a
+  zh:
+    - 4dc9af2458a8fcac
 /azure-provider-route-rename:
-  en: 105c73820d057e28
-  zh: 91a7bfc5c282e164
+  en:
+    - 85d3219b0b65ed58
+    - b80efcbb0262e640
+  zh:
+    - 690b9ddbb54e066a
+    - 78dbde83ff51e9bb
 /azure-provider-route-rename/change:
-  en: d5ce9089d8aa7119
-  zh: f337926f85b01bc1
+  en:
+    - 2da283da8bfd9eaf
+    - a7217381b35d97b4
+  zh:
+    - 4468ce59b58ab46c
+    - 61d6298b8e459185
 /azure-provider-route-rename/migration:
-  en: 8fb23fbb8184fa00
-  zh: 8c44fb293a8dd70a
+  en:
+    - 1b7685dc0f3c7ea3
+    - 5d62bc80620846dc
+    - a7b3aa35ccacc6d9
+    - e59bba88a6e78e1b
+    - f048733d5c58472c
+  zh:
+    - 3336cc069c017838
+    - 4202f1bfc51f29c0
+    - 63f9aded9f167608
+    - 6c046f067467e781
+    - 8bd6458d48e7258a

@@ -1,25 +1,98 @@
 # Bilingual-pair consistency record for 2026-07-19-required-cancellation-through-tool-capability-seams.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-07-19-required-cancellation-through-tool-capability-seams.md
 /agent-note-required-cancellation-through-tool-reachable-capability-seams:
-  en: 7999f4da8ee4fe80
-  zh: ea49c90e2bbaacb8
+  en:
+    - 2286cb2af758f5ae
+    - 8671b32a4d8c2fed
+    - f3fc11d72f858476
+  zh:
+    - 06b388b4daad17f4
+    - 8bb028c574633269
+    - f3fc11d72f858476
 /agent-note-required-cancellation-through-tool-reachable-capability-seams/problem:
-  en: c244ddd6aadf87ad
-  zh: d30d623e9bf25c6b
+  en:
+    - 038e250fe9a38c79
+    - 70a969dce3283824
+    - dc2e138231f9ef7e
+    - f0f17212e044e83b
+  zh:
+    - 18c61bf840a6518a
+    - 977071d9465ef99c
+    - aacabcf06d8a9771
+    - cf5f3a5003fed769
 /agent-note-required-cancellation-through-tool-reachable-capability-seams/proposal:
-  en: 20ed2d4cacc14f0c
-  zh: 19ee19bcf3596048
+  en:
+    - 52d74a4739af8c0c
+    - 733a9d5cb6a0fcb0
+    - 986dd8097aac4d3d
+    - ddca7fac4803aeec
+  zh:
+    - 7cedf2e6a190bd1f
+    - 86608f78aa640fa7
+    - d31982da663f3c22
+    - d8e71c39695d47f2
 /agent-note-required-cancellation-through-tool-reachable-capability-seams/proposal/scope-boundary:
-  en: c9df2c946d26f728
-  zh: cc5bcd1710a864ef
+  en:
+    - 4cb9b7c4a6adfafa
+    - 5812d1050ff35450
+    - 70fc5e27c218245e
+    - 810f8dd071663edd
+  zh:
+    - 151b17716449d680
+    - 5e57e21ca36dcae5
+    - a43c60a7fb68315e
+    - f183e475aaca2d80
 /agent-note-required-cancellation-through-tool-reachable-capability-seams/alternatives-considered:
-  en: 0f2e31037bb1071c
-  zh: 6c654c553300ceb5
+  en:
+    - 2364cf65dc22cc78
+    - 6119e2aff3b6be5a
+    - 7e5f86472c81afa9
+    - 85b22aca266ae69a
+    - a162a00cfb2e8411
+    - aad0789ac1e1d602
+    - b327e3fdfeb8aa9d
+  zh:
+    - 24a62645e5608e8d
+    - 325fc8f0dcdc8de7
+    - 3b679367f75a3ad7
+    - 3ca853c029435306
+    - 4237c596c10e1ee9
+    - a28321b45d61ce2d
+    - e4bed6d3e7756688
 /agent-note-required-cancellation-through-tool-reachable-capability-seams/acceptance-criteria:
-  en: a439a907dc6b2457
-  zh: a693d1b8bb05b67f
+  en:
+    - 2342e151049041ce
+    - 26911898ffeba8be
+    - 683de51af00e4009
+    - 6eb9027af22f3b7a
+    - 8726dc2d581ca0bf
+    - 9cfba2b752b4dffc
+    - b9984b63c60c119f
+    - e065b26eb785a0a5
+  zh:
+    - 4b4b145f8dbc5d24
+    - 5f93a6d958e7dc86
+    - 6dfcff28e40b39cc
+    - ab4029410481de88
+    - c3f2924c48004e67
+    - cf7cbea4e2d66b89
+    - f113dd19e3b9df66
+    - f8c63d590f5fb286
 /agent-note-required-cancellation-through-tool-reachable-capability-seams/risks:
-  en: c071970c88e73cb7
-  zh: 58eaf135ac19ecc9
+  en:
+    - 1fae90643e8d2fe5
+    - 40cbe96fa4355e88
+    - 86441c0577aae71a
+    - ba98476c29e41b96
+    - d840c0f19b0dd0fe
+    - f9bc374f09156dfa
+  zh:
+    - 074291de3bb64c2d
+    - 377e4307774e749a
+    - 48d34fc74189ab0e
+    - 6405c79a8f32f4ee
+    - 6be4698908466e55
+    - cc55cf0c49159f78

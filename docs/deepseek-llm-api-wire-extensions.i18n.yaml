@@ -1,34 +1,167 @@
 # Bilingual-pair consistency record for deepseek-llm-api-wire-extensions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/deepseek-llm-api-wire-extensions.md
 /official-deepseek-llm-api-wire-extensions:
-  en: 39729b071744e94b
-  zh: f3a1913295e78b5f
+  en:
+    - 619e2f6e3a3a15f8
+    - 89b4a5b81dd157a5
+    - d38f79a306fb974c
+    - e660174274bd0e9c
+  zh:
+    - 1c14bff337ed56c0
+    - 4718f93ca265e621
+    - 552670a2910bf8af
+    - 581f7424774bdae7
 /official-deepseek-llm-api-wire-extensions/wire-namespaces-and-versioning:
-  en: 1da81051addc4b47
-  zh: 3e8d7cd3f8c1cdba
+  en:
+    - 2fc059ab6b49a401
+    - 48674ccc90a0db68
+    - 7d650a9f546aa47b
+    - 884dc7e23b75dccd
+    - 9b32246e2d963adc
+    - 9b78d18f0c702db4
+    - b974dfdbdee35fd8
+    - cc17def41997ebf1
+  zh:
+    - 2bd6474d7027f230
+    - 50cc0184120f48d7
+    - 54aa3fa2acc8d2ae
+    - 569fd08eeb63fed5
+    - 649fd409196613f3
+    - 6d9a6e9f87f9d781
+    - 96bb7f6ba380a214
+    - ed587edf408ab558
 /official-deepseek-llm-api-wire-extensions/request-headers:
-  en: a55fbcd176b7a7a7
-  zh: ed8b10f6e840cc44
+  en:
+    - 38dfea844031ab3f
+    - 3e9bf22c033b5e74
+    - 7322009b03e748db
+    - 929fe3678ae352aa
+    - ba0a4f438a5ebdf9
+    - c3848af8a554799f
+    - cd2840bb2cde09dc
+  zh:
+    - 098b4e0bb7345b20
+    - 43adb988c06ef865
+    - 852ba123c155940a
+    - 8641a80f97a7cb57
+    - 8ec76c57bf5aea10
+    - ad424e8202aac07c
+    - b910c3c328d2bf30
 /official-deepseek-llm-api-wire-extensions/body-extension-transaction:
-  en: 48001cfd1281a23b
-  zh: d410530ae8aa2823
+  en:
+    - 59c0fe72ef503a26
+    - 5b3e8f2d5d3dfdea
+    - 730784aece77cff3
+    - 78080de43b6d42f7
+  zh:
+    - 4e659acf78fe0ae8
+    - 95866d9c72751580
+    - b1e9e011088b46dd
+    - eafdbd2a8c1fc28a
 /official-deepseek-llm-api-wire-extensions/dsh-plugin-packages:
-  en: f89059050613f3e8
-  zh: da5cf2a4eeb81b75
+  en:
+    - 033c377c497fe79a
+    - 05103bd9c220c5ca
+    - 1b74fa46ec5ffa89
+    - 2ca4d05cdfb7457c
+    - 2de6deeb391a8cd2
+    - 80fde98a1fae5a4c
+    - 836f258dede65260
+    - d1b083dffe0c070f
+    - d1ef8d89af238a42
+    - e99fc12158e10a56
+    - f6f89c11910f218c
+  zh:
+    - 05103bd9c220c5ca
+    - 0aef6687804ea8c9
+    - 0b910a62a740744d
+    - 0d4e14fb2236fd1f
+    - 10ec400b8975be8d
+    - 166b510d031b1305
+    - 300170c789b9456f
+    - b993c93b3e098170
+    - cb92f1cc300c2b3d
+    - de7f655f0f2d435c
+    - e489f020ce8fdc99
 /official-deepseek-llm-api-wire-extensions/dsh-session-log:
-  en: 0d033f72951e2920
-  zh: 767efca0dc39ac03
+  en:
+    - 033c377c497fe79a
+    - 11f6c0b9597587ae
+    - 1aef222bb9fc7fee
+    - 6ff67afb8c90a9f6
+    - 7fcb0d810cdecfbe
+    - 8a36aa137ed0dedc
+    - a87d8ef065c928d3
+    - ab7a5b4c872ea9e8
+    - e8800731817f1e02
+    - fe422eae2251fc87
+  zh:
+    - 157867f8adc00f7c
+    - 2f8f3de19dd313dd
+    - 336d7b9adf381ede
+    - 36c7188f3d4f7ac3
+    - 3b2ea88d866dc9c9
+    - 6f2ac9765e8d2ae7
+    - 6ff67afb8c90a9f6
+    - 79d7ec6f71df1368
+    - 82db635f97c3956d
+    - e489f020ce8fdc99
 /official-deepseek-llm-api-wire-extensions/dsh-session-log/wire-session-header:
-  en: ccd8fcd773df21c4
-  zh: 7ea020068ad093ae
+  en:
+    - 2b34f9375c2d51f3
+    - 399bc27c7e550d91
+    - 3cc2fb9704e2e2a4
+    - 3f9ac467f569723f
+    - 4c8270e518af465b
+    - 74435fd5e93f05bb
+    - 8c1e00c6952af045
+    - 929beb3044dceff6
+    - c4cf38d3bd81f3db
+    - d0d874999519c7c0
+    - d22e8e46b9871537
+    - fbcfef3b61a548c2
+  zh:
+    - 07aef13166c1167a
+    - 30531df420d404f3
+    - 34d625faf198ed6c
+    - 41b70e0bdf671390
+    - 54cce63db6b5088a
+    - 9a45e61c88af5e40
+    - 9c25f4e115543848
+    - c18f637398cca4f3
+    - d4fbed8654208da2
+    - db183d1df864a445
+    - e8972c132fdec040
+    - ec42dcb831f1d261
 /official-deepseek-llm-api-wire-extensions/dsh-session-log/canonical-event-envelopes:
-  en: 008a21df5e314154
-  zh: 8855710a37542ec5
+  en:
+    - 286e2d1bccb81a34
+    - 29af9941e638af9c
+  zh:
+    - 6983ab2c72b38c6b
+    - dfbcb7783ce9c01b
 /official-deepseek-llm-api-wire-extensions/dsh-session-log/acceptance-watermark-and-at-least-once-delivery:
-  en: 4d84cb1e61f9cf58
-  zh: 8a63ce3069e2f0b3
+  en:
+    - 055f7d6cfb71716f
+    - 191b96fddc1d33d8
+    - 54624837fc9808ad
+    - f1526bdaa2265058
+    - f1fdb3e449f7a34a
+  zh:
+    - 2fc7c360a7c5225d
+    - 6e75f0a790418c51
+    - 7dd8a214b7715c25
+    - 7df0fc3a85cd501a
+    - 897f01a2e4ba5d6e
 /official-deepseek-llm-api-wire-extensions/exposure-and-receiver-requirements:
-  en: ae93d9a44245b12f
-  zh: 8b95fc66c6e653c2
+  en:
+    - c3c4e1586ea8f9e8
+    - c4860958afa0ceb0
+    - d482e0c6495b2ec9
+  zh:
+    - 18dd741f8e1cf4d9
+    - b3db37142a2c8537
+    - e1fb89b3c3323e1b

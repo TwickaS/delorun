@@ -1,28 +1,111 @@
 # Bilingual-pair consistency record for 2026-07-06-timeout-deadline-library.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-06-timeout-deadline-library.md
 /agent-note-a-shared-timeout-deadline-primitive-with-hard-kill-left-to-each-capability:
-  en: 4a9921fef5e65cc8
-  zh: 672cd27d68310cb1
+  en:
+    - 095f06a62cac7d45
+    - 260a01592501108f
+    - c5e98e3240f16d7c
+  zh:
+    - 91004a5f2e8b10cb
+    - abb012b21e4f661f
+    - c5e98e3240f16d7c
 /agent-note-a-shared-timeout-deadline-primitive-with-hard-kill-left-to-each-capability/problem:
-  en: f3fb995aaf40ac76
-  zh: 95bbc4d7d79e558c
+  en:
+    - 2fb801ae150caaea
+    - 508f4add63506716
+    - 70a969dce3283824
+    - 9ef5a0dce6bd73c4
+    - b0dea7d8ce5bd768
+    - c0ff6af70c05a9ec
+  zh:
+    - 18c61bf840a6518a
+    - 1a07de072aeaea7d
+    - 603983d3c89702c4
+    - ca57ec82b5d9cdfe
+    - e2410b71186cd3e4
+    - e3473709b69fd0c0
 /agent-note-a-shared-timeout-deadline-primitive-with-hard-kill-left-to-each-capability/decision:
-  en: 18645d82d9e40107
-  zh: 73e510f1ed1106e6
+  en:
+    - a15c7c13f167e5ac
+    - ae75d8d42375908e
+  zh:
+    - 63bcc2ef60c2f344
+    - f9900020cd8d7a49
 /agent-note-a-shared-timeout-deadline-primitive-with-hard-kill-left-to-each-capability/decision/the-library-api:
-  en: c62681afef60a0db
-  zh: 69827b4b3165b3da
+  en:
+    - 12a66900c757e4ad
+    - 3b110fab74b4e761
+    - 72d4ed19ef21b79e
+  zh:
+    - 2a6a81635bbac1e2
+    - 560a874a0c780042
+    - 5c4b712fd00098d0
 /agent-note-a-shared-timeout-deadline-primitive-with-hard-kill-left-to-each-capability/decision/the-division-of-labor:
-  en: 263c8e17bbc87ba0
-  zh: d75a74f47713e79f
+  en:
+    - 0dfc6adfc5fea12d
+    - 0eed9e329bf6d701
+    - 466fb4faaedc4829
+    - 5cb75b884c2b9300
+    - 795713146c8d1bd1
+    - 89046bfcb9e21673
+    - 9341db6781892beb
+    - 956251a3352ba739
+    - 9942b0b2b39756f8
+    - d7087233df06c816
+    - e524e0853319999d
+  zh:
+    - 1316255cb4434d8f
+    - 432e94e38dac9626
+    - 45bfec80614481f3
+    - 582d6ffd4165004c
+    - 58e2758ceebf1d7b
+    - 5dd682f20a0c36df
+    - 680923ae618d2036
+    - 8e702538a9b77a99
+    - 8ee2a3bffc167563
+    - a0018adf20b3e9e6
+    - a64ac7e40571742a
 /agent-note-a-shared-timeout-deadline-primitive-with-hard-kill-left-to-each-capability/decision/how-each-capability-consumes-it:
-  en: 333eab4967d753ec
-  zh: dd7537bb82cc717f
+  en:
+    - 08782532e3737804
+    - 09867f7ddb202f40
+    - 7043cc7409ce2707
+    - f235a9a827865411
+  zh:
+    - 3938ab25fc52132d
+    - 9fec3defdca594c4
+    - a3c4eb482fcf2bb7
+    - d63d8d143d882aa5
 /agent-note-a-shared-timeout-deadline-primitive-with-hard-kill-left-to-each-capability/consequences:
-  en: 0f723f16456c343d
-  zh: 52b7aab9a6c4f7be
+  en:
+    - 2d0ddedd5834a012
+    - 6f6506770e44984b
+    - 79365592eb84a2b7
+    - 89452c3c3f042e75
+    - 9e617c7ec7a5ca2a
+    - cd3834b99e784ba5
+    - dbef26edfd798e58
+  zh:
+    - 3612d097e401b55e
+    - 9bcad00a60c65303
+    - 9be3c2dbae0ffb04
+    - a3812647d4392ee1
+    - b83942dc776cb172
+    - ea9854f8bd544f86
+    - f21b3b82e7d01501
 /agent-note-a-shared-timeout-deadline-primitive-with-hard-kill-left-to-each-capability/alternatives-considered:
-  en: 0f3e3ecfa399c81a
-  zh: 951c2ee71047b11a
+  en:
+    - 6119e2aff3b6be5a
+    - 6972f4a8f6f36290
+    - 76b9a9eca9916b8a
+    - d0704299a4384cb2
+    - ffb90fb522f941a0
+  zh:
+    - 3663912a1007a447
+    - 76136ef5249c23eb
+    - 87a590338df1797d
+    - 8e017d45c33c558f
+    - 8ec5a8e78809f36e

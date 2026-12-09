@@ -1,22 +1,89 @@
 # Bilingual-pair consistency record for 2026-07-15-agent-initiator-scope.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-15-agent-initiator-scope.md
 /agent-note-initiating-agent-scope-over-asynclocalstorage:
-  en: b0a59e3a34c41826
-  zh: 7131428a14901d14
+  en:
+    - 26b7f4c13e40143d
+    - 75246cd07389ddf3
+    - c5e98e3240f16d7c
+  zh:
+    - 42f625c28c8324a9
+    - 48e1ae99c98ec568
+    - c5e98e3240f16d7c
 /agent-note-initiating-agent-scope-over-asynclocalstorage/problem:
-  en: a26991200892c735
-  zh: 04a7dfaca64e3f0c
+  en:
+    - 2d65f35517085a79
+    - 2f928eedd03f4c85
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 9a8fee93427c40d4
+    - f212fe665b4b7eee
 /agent-note-initiating-agent-scope-over-asynclocalstorage/decision:
-  en: a30ffc5c5e7b24a9
-  zh: cc09b1d6e2b0228f
+  en:
+    - 0728a859af0117f6
+    - 0cd0049b2c2d8013
+    - 3aead4b8194127d8
+    - 8919495df1242798
+    - 8f5ff6fef00d9730
+    - 920a75d6e8fc5df1
+    - 97cdcb4afe8915cf
+    - a15c7c13f167e5ac
+    - b9431e4c38e22345
+    - d78bba23a24875a2
+  zh:
+    - 45815215097d118c
+    - 63bcc2ef60c2f344
+    - 6540a766edb30c8c
+    - 8a869d6000c04cfa
+    - 95bd25e6c88214ca
+    - ab724b11ecf61eed
+    - d00d343a504a95c7
+    - d4f3b15e123dbc49
+    - f1d98645eb4073b8
+    - fac4e6530b2c2939
 /agent-note-initiating-agent-scope-over-asynclocalstorage/verification:
-  en: 312f5c4b843d515e
-  zh: a8993e3b84844fab
+  en:
+    - 80937328f4f7b240
+    - 92931669f7fedc0f
+    - edef803712811114
+  zh:
+    - 706b0dd0f9be09a1
+    - f88454c968d631e0
+    - ff6e3a36455bb2b5
 /agent-note-initiating-agent-scope-over-asynclocalstorage/alternatives-considered:
-  en: fd2ae1369fb3fbc6
-  zh: e2a3d7f9331fc8ac
+  en:
+    - 2546f16a67736c06
+    - 3efc570e76b8e468
+    - 458b3119dd2198e8
+    - 53cb362066136a1f
+    - 6119e2aff3b6be5a
+    - 67a212ff1db3b0ff
+    - 9eaaf3f199c2bb3b
+    - b0cc7e603793190f
+    - d9e1eac9a266e643
+  zh:
+    - 0423cdfcb70e2d68
+    - 2a537954c39e266f
+    - 4237c596c10e1ee9
+    - 4c0ed5399280cfd7
+    - 62b1150579b46077
+    - 746753befa2cc1da
+    - 9fa5249294cd4ea2
+    - beb2f2ea56073297
+    - cced1ba4548c1fab
 /agent-note-initiating-agent-scope-over-asynclocalstorage/consequences:
-  en: 625c6afc49489e29
-  zh: ed7e5c5e56c781fb
+  en:
+    - 3509e81bae8f5847
+    - 89452c3c3f042e75
+    - c042a1bda1bd17d2
+    - cc7cfd70d66dd454
+    - f5eef511477f4566
+  zh:
+    - 00b24a2b222d6b0d
+    - 4dd6f89eab5a2fb7
+    - 518146579ea91948
+    - 9bcad00a60c65303
+    - fa07d096d55408b7

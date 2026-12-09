@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-09-13-workflow-ptc-sandbox-reuse.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-13-workflow-ptc-sandbox-reuse.md
 /agent-note-reuse-the-ptc-node-sandbox-for-workflows:
-  en: 6db90d1dcfccd294
-  zh: 0b66b16319b023a0
+  en:
+    - 2ff0aa73b98c3fab
+    - 3152a3fd2d303867
+    - c5e98e3240f16d7c
+  zh:
+    - 23d108b562cc38cc
+    - c5e98e3240f16d7c
+    - c88b55cb90a49d4c
 /agent-note-reuse-the-ptc-node-sandbox-for-workflows/problem:
-  en: 42235162e945e015
-  zh: 4edc5633720cd6cc
+  en:
+    - 70a969dce3283824
+    - b479f9051bd78d64
+  zh:
+    - 18c61bf840a6518a
+    - 2a21c7c82da2c908
 /agent-note-reuse-the-ptc-node-sandbox-for-workflows/decision:
-  en: 5112e6adc51b9c40
-  zh: 06277d1d753a9b6b
+  en:
+    - 2f1a2d50c8dfb314
+    - 3e883f2daae26605
+    - 4a7b555f679c2ffe
+    - 89933107140e1548
+    - a15c7c13f167e5ac
+    - c1262b924edc4240
+    - c5d0ab88f7b599e0
+    - e51a43247a32c935
+  zh:
+    - 0e8757e825960370
+    - 34c05f060c7dd6ae
+    - 435508eb006d1f01
+    - 63bcc2ef60c2f344
+    - 80168ea23a294104
+    - 86e930bf440067c6
+    - 966f6bcc9ab2430e
+    - d85cb2616eb9505f
 /agent-note-reuse-the-ptc-node-sandbox-for-workflows/alternatives-considered:
-  en: 56d9a25713227146
-  zh: 2cd89bf6ccc3b3bd
+  en:
+    - 0755ba2a37e621f8
+    - 6119e2aff3b6be5a
+    - 74909fd1c08bcd96
+    - 90cb3334dd0f654d
+    - b81e0953334103dc
+  zh:
+    - 20b0bf46ed2f5196
+    - 49cae14c2586cb39
+    - 76136ef5249c23eb
+    - 8a3661449138785c
+    - b8c2394a354800d0
 /agent-note-reuse-the-ptc-node-sandbox-for-workflows/consequences:
-  en: e650b834a6f6a3f2
-  zh: de677719cdd49047
+  en:
+    - 283ed08aff0662de
+    - 29b9f591bb2444fe
+    - 89452c3c3f042e75
+  zh:
+    - 2b812f8ff1d152eb
+    - 9bcad00a60c65303
+    - fc8ddb884cc91374

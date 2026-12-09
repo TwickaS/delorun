@@ -1,52 +1,213 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/home-process/README.md
 /:
-  en: 096124aa2a61a928
-  zh: bd40f32fce3b05a7
+  en:
+    - 096124aa2a61a928
+  zh:
+    - bd40f32fce3b05a7
 /delorun-home-process:
-  en: fd369891be27ccd2
-  zh: 2a0942e159e67b21
+  en:
+    - 54d674748b161b26
+    - c0924ff8672a3b60
+  zh:
+    - 00d99d7eb1659e1a
+    - c0924ff8672a3b60
+    - c5ac21a0a1c01c12
 /delorun-home-process/summary:
-  en: 40072fb3d92da2de
-  zh: 1265c8bacd7a8e6c
+  en:
+    - 30ac03ff33731529
+    - 3258f9380060ea59
+  zh:
+    - bff8e77e47cc1248
+    - f240e14408fd11cc
 /delorun-home-process/contents:
-  en: a9b6ec3d04fb7395
-  zh: 65add68a088e833e
+  en:
+    - 11db7844ed1cef24
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 7a4dcfeaa87e5801
+    - 9cf6a7334b34ffdc
+    - a583d482ac6f3747
+    - a788db80e43eaf6d
+    - b1c4b308d3aa1d82
+    - b7580c3cad41f3e8
+    - ba8931adba536427
+    - d3e0bc534ebb03c2
+    - dff52c1b7e5c9dc2
+    - f526f6ba57ca99bd
+  zh:
+    - 0aa92825557ce1cb
+    - 2be9ca1a4cf5e3f6
+    - 58a994c925acc5cd
+    - 69918aa37dd2dd5e
+    - 73b1a71187d06868
+    - 776dec2a59dd3dc5
+    - a9aba31ff21d307d
+    - ac78208db7550988
+    - b745d14821fc516f
+    - be6daa44df0f848b
+    - c2a56170e1806aac
+    - cbc36cf0d04a1343
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-home-process/starting-a-home-process:
-  en: 4cff4a7f7355ed10
-  zh: 3b3f833936ddd56a
+  en:
+    - 4d92d4c5776b492f
+    - 52d1acae61a965ac
+    - 62abdcdc0c262831
+    - 785429450aa29220
+    - 78e70ec9d0267693
+    - 86677ebac5a869cd
+    - 99c49a1dc83769ab
+    - a06b357562330ea1
+    - c7ebbca79f2d2120
+    - ca4e7c3c3037c6a8
+    - d114960a54cdb1d2
+    - eee7b988b3aba1c6
+  zh:
+    - 0d890afe930d751a
+    - 1f9e292b0da01447
+    - 4b5a1284a8cb7976
+    - 5664e6f66bf97366
+    - 6d636dd8377f8172
+    - 7f3c28a7e3432e52
+    - 9c1250cf1c657e6f
+    - b00902b26f438a2e
+    - b466c8e3427cba2a
+    - bce6395f7078f086
+    - cc506c831a4b2fb3
+    - d532d3393ebdf964
+    - f3590a58f32400e0
 /delorun-home-process/the-update-channel:
-  en: 37ce19e6a11b5b68
-  zh: 25ef5a8d4924a14b
+  en:
+    - 48e39902d48e0e91
+    - 61d520171cef003a
+    - 6fa33ae019e7808a
+    - 88f162ae787f57af
+    - db34f9d589a8b526
+  zh:
+    - 104349bd4f8ad496
+    - 10bb26d0cc38b66d
+    - 275030a75669af13
+    - 381ed8203705bba8
+    - 6db23dc2ce5b5ef8
+    - d41dffdd8d585672
+    - de562f93ec1cebe0
 /delorun-home-process/the-update-handshake:
-  en: ef3e4fb2d0d21c62
-  zh: f512d2eee62f9e92
+  en:
+    - 2e92d29830cf8897
+    - 44d364d682767e81
+    - 5f5210a4234665be
+    - 8a140a39a79ae116
+    - a50e9a7620a3deb4
+    - cafa44a3ceb208dd
+    - d0cb276de32f7155
+    - e9fcd759e7b77171
+  zh:
+    - 0e51b3b40934a14b
+    - 779f05eb8fa46708
+    - 7adfcf194403de24
+    - 7cd7e4fe947031e2
+    - 93d50b25dea13be3
+    - 967b3524884cecfa
+    - 9f31605d0ee092fe
+    - f4b51cf3e90bdee7
+    - ffe5d210204a0790
 /delorun-home-process/the-handover:
-  en: 3be2bc895745b1f1
-  zh: e41b4e6301ba32f1
+  en:
+    - 776b09bcdb8d10e7
+    - c31d52c9a904b6dd
+  zh:
+    - 5648a9b3eadca759
+    - 8ebe95140cffb550
+    - e806a94e144bab82
 /delorun-home-process/the-restart:
-  en: 6c64d162bd19311a
-  zh: 48bbc4a9c1fca586
+  en:
+    - 4682e3321f8c26bd
+    - f985a2610939f16c
+  zh:
+    - 49f7e3386a8f5736
+    - a6bcff46478fea0e
+    - e875e083ba63c0f5
 /delorun-home-process/interrupted-updates:
-  en: a4f07cf35beebbb0
-  zh: 8818da728245b491
+  en:
+    - 58baf5421ed65e72
+    - 6bceddd0022a88ca
+  zh:
+    - 68e6e19c7a490d7a
+    - c069542b77b0c70b
+    - e49c417b0a087e22
 /delorun-home-process/stopping:
-  en: 75f618d1c45cab19
-  zh: 323a3cc65cc44718
+  en:
+    - 9c9d93433ee14665
+    - af7c6ebe476fbb4b
+  zh:
+    - 0b145a129b7d63a1
+    - 8574a186f17dcedd
+    - f3e49a43b3977f95
 /delorun-home-process/the-supervisor:
-  en: 8360e1834244610e
-  zh: 852ae6389a358225
+  en:
+    - 293276e1d45ceef4
+    - acb7534ced0692c9
+  zh:
+    - 5cfe5152b6296f63
+    - 93425e3a4200b876
+    - a849f37f8f063ff3
 /delorun-home-process/the-operational-log:
-  en: b54b92a8b468aa83
-  zh: f66c3a2f5aabaaee
+  en:
+    - 86681a32bf704c75
+    - f1c997622a012265
+  zh:
+    - 5924f414fd475297
+    - 9d0e293dc2d9f202
+    - e4c0d00dd030e760
 /delorun-home-process/seams-for-other-packages:
-  en: acdf6aecdc98fa1f
-  zh: b012c46cb595b255
+  en:
+    - 3828ed4332a86ce6
+    - 3bf398c10f842e1b
+    - 55e2afa3a9c59b24
+    - 5792116c376c944e
+    - 68b141f5a0f902a9
+    - 6bb2e73860a52b6f
+    - a707ebf986609815
+    - d45468c74dcec5fd
+    - faace8117c124865
+  zh:
+    - 1aabe2d94bbd7627
+    - 2ba3e16763e97617
+    - 8d713fe11600c496
+    - 96af261d5adf0b87
+    - 96e726fd27ae19c6
+    - a1d67a35bb110265
+    - aa527df6a06f6278
+    - b5b692d13d112ddc
+    - db47bc88b5159efd
+    - de25dfa7d7236eb7
 /delorun-home-process/not-implemented:
-  en: 45a6525ee8f10bff
-  zh: 6077363ad3e34941
+  en:
+    - 03a782351101dddc
+    - 1151174c49ad7456
+    - 49dbe52fdff1f6fe
+    - 685c619648234111
+    - 68deeed344ca7945
+    - bdbae18da48081ce
+    - c12865fc4afec188
+  zh:
+    - 5b08ed563ebfff17
+    - 5d79e92ea4681eaa
+    - 6db68ea721fb4d7b
+    - 841590b13bce52ef
+    - 91ff730a3d094db9
+    - b03d9a3a89291bb8
+    - c674136027517f9b
+    - d0549c1df94feb35
 /delorun-home-process/tests:
-  en: dd7669aa2bbe9688
-  zh: 6b8926b6fb17adc1
+  en:
+    - 8b1a2bca483ccee0
+    - b37386f3d604f7ff
+  zh:
+    - 6d6a366be21b8054
+    - 7b9fc215b23c8d37

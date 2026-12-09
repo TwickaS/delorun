@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for 2026-09-20-dynamic-tool-updates.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-20-dynamic-tool-updates.md
 /agent-note-active-tool-headers-and-stateful-request-projection:
-  en: c40dd7568bba391f
-  zh: 295ce33341e0aab7
+  en:
+    - a29c12021a58f903
+    - c5e98e3240f16d7c
+    - e9cbd5adef1cf657
+  zh:
+    - 356f485edc36d927
+    - 7f5b01ab61e5a2e4
+    - c5e98e3240f16d7c
 /agent-note-active-tool-headers-and-stateful-request-projection/problem:
-  en: 97fe58a13135b4a1
-  zh: 7490373a8d941da5
+  en:
+    - 43339d0c23333043
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - 7affada0db0ea8b1
 /agent-note-active-tool-headers-and-stateful-request-projection/decision:
-  en: 24138152d511bf12
-  zh: 95516d7566b6db7c
+  en:
+    - 2df5d2806486c64f
+    - 409396fca234a0ed
+    - a15c7c13f167e5ac
+    - b241c38dd0407b5c
+    - ca961ed563431c11
+  zh:
+    - 1351c95cbb9a13f3
+    - 23f7cfe6393976c1
+    - 324888849587e488
+    - 32ac5cc63041f51b
+    - a15c7c13f167e5ac
 /agent-note-active-tool-headers-and-stateful-request-projection/alternatives-considered:
-  en: 311db1f781e386e7
-  zh: 7e3312544154a158
+  en:
+    - 3c567c3de1f71841
+    - 6119e2aff3b6be5a
+    - 72f9547ef9bd1c66
+    - ae8f9454eb3e11ae
+    - b5300b0d031b4238
+    - d928eba8c2e42819
+  zh:
+    - 48fdcb8bbfd142df
+    - 6119e2aff3b6be5a
+    - 9008279e2edf1114
+    - c87e9656ecfdf1b0
+    - d42c8c37b6735399
+    - ecbc06cd0c0ab598
 /agent-note-active-tool-headers-and-stateful-request-projection/consequences:
-  en: 8a64dba42c01f647
-  zh: 9e7ba7a5bd855031
+  en:
+    - 1495c54262c1a9a7
+    - 26c33de70974c4b0
+    - 4f6dc99c5851801a
+    - 89452c3c3f042e75
+    - d0261619aa1fccbf
+  zh:
+    - 66f3a53d2b5858bc
+    - 7b46fb4a5eb36da5
+    - 89452c3c3f042e75
+    - aeeea79f8bdb64af
+    - ca5607206182cc10

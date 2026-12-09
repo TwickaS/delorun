@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.2/cordis-timer-wrappers/guide.md
 /:
-  en: a1e092dfacd2aed8
-  zh: 838448e5bf0f9d93
+  en:
+    - a1e092dfacd2aed8
+  zh:
+    - 838448e5bf0f9d93
 /timer-wrapper-return-types-and-disposal:
-  en: 8b8de9b0fc2e3fc3
-  zh: ffa20b7ffa7540ef
+  en:
+    - 8bc5cee2436cf356
+    - c71d0d8b476ce784
+  zh:
+    - 21915b59b3789d3e
+    - 958be2745c422b4e
 /timer-wrapper-return-types-and-disposal/change:
-  en: 3d607c2a17936a5a
-  zh: 1c90b9bce38e4186
+  en:
+    - 02bc0dea25300594
+    - 2da283da8bfd9eaf
+    - 54ac242521a807af
+    - af8691da3056552e
+  zh:
+    - 2d3987fb6b8c3f21
+    - 4468ce59b58ab46c
+    - 7da0145666a52e1d
+    - 988e2ae3a3eb9c83
 /timer-wrapper-return-types-and-disposal/migration:
-  en: 569f590747c713c5
-  zh: f38f7af763209b94
+  en:
+    - 61ea4459cd2d2286
+    - 903031112f5d66a3
+    - 957d4a8a1c18b5ba
+    - a7b3aa35ccacc6d9
+    - cf8a7860109a0b3f
+    - ef8cea2327eec0bd
+  zh:
+    - 0a556d4edf18f7a9
+    - 1c6aab295b22a715
+    - 451c3bd942ee037b
+    - 6c046f067467e781
+    - bfa62e0372c54584
+    - c0bfddd9afea05f9

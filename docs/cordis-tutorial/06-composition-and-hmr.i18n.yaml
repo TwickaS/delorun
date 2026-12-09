@@ -1,16 +1,61 @@
 # Bilingual-pair consistency record for 06-composition-and-hmr.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-tutorial/06-composition-and-hmr.md
 /6-composition-and-hmr:
-  en: 628a6175275ee566
-  zh: 0880eb3d5a90be9e
+  en:
+    - 1b9c189dfa20393d
+    - 64282df50d121313
+    - dd0ffb772337a4c7
+  zh:
+    - 01d8654660ead95f
+    - a461afdd1d5c1386
+    - c473121c377f0dcc
 /6-composition-and-hmr/entries-are-more-than-a-name:
-  en: bdbf57b5166d37e5
-  zh: 9b3b38f52be1dbd9
+  en:
+    - 63b0b016ff371a45
+    - 6e8c0ebc9e2aebc8
+    - 7b12fba55fb045e2
+    - 8f0e9aece894b4dc
+  zh:
+    - 0ff74c8b6f250771
+    - 5dd2eaba6d8b689f
+    - 8a0eb3fd750e88ca
+    - ff161f071259e416
 /6-composition-and-hmr/hot-module-replacement:
-  en: 3ee3fbb053f19118
-  zh: 35145132c1c01a37
+  en:
+    - 019a087bf2a43b70
+    - 18b563fa376aca62
+    - 2840edb512cc2174
+    - 68f480a574f788ba
+    - 958f10b53a7189d1
+    - aece5e382722de28
+    - e4cbae46a59f0ff3
+  zh:
+    - 148cbecf8a9cefe4
+    - 1fb3f14059cc72c9
+    - 3744c6e48452c5cb
+    - 550dac66f7fec0dd
+    - bf18802664a185bc
+    - c1f04a442c3b9ae6
+    - fdb43e521e6c1259
 /6-composition-and-hmr/diagnosing-a-plugin-that-never-loads:
-  en: 25907bb752af3a02
-  zh: 7b8fefc7567d9aef
+  en:
+    - 0c39718d51fd8b9a
+    - 17c60af32de2a11f
+    - 4330b2b976bf5103
+    - 756719a9c531af5a
+    - a9013ff0cf991f4b
+    - aecafe99873bde8f
+    - d0c8dfe0aaa43868
+    - f857159d71920672
+  zh:
+    - 1c628b61004c4afe
+    - 4330b2b976bf5103
+    - 649dc2899d4a1218
+    - 725535c92b5b747a
+    - 8c0269647e7e4ba3
+    - 9821e5e37bed42d7
+    - adc3a6143f4e624f
+    - c16249ba6cfa74c8

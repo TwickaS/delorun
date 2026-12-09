@@ -1,19 +1,60 @@
 # Bilingual-pair consistency record for 2026-09-17-persistence-schema-review.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-09-17-persistence-schema-review.md
 /agent-note-persistence-schema-policy-and-review:
-  en: 354306d8acf2141b
-  zh: 01b9235a77121284
+  en:
+    - 6b54f1457873227a
+    - c5e98e3240f16d7c
+    - f5f0304e3ae4933e
+  zh:
+    - 1a980a8e2f6260e4
+    - 8bf948e4193b6efa
+    - c5e98e3240f16d7c
 /agent-note-persistence-schema-policy-and-review/problem:
-  en: 4dfc8768cd580993
-  zh: ad78f2ff4c22b390
+  en:
+    - 70a969dce3283824
+    - a7a68119f043e0d6
+  zh:
+    - 0729d6065c16e25c
+    - 18c61bf840a6518a
 /agent-note-persistence-schema-policy-and-review/decision:
-  en: ab2a881b58bb6e05
-  zh: c6e7b7b9854a0f94
+  en:
+    - 19c60bf8266f4c3e
+    - 21669167694e7e86
+    - 7997fe5ac951a3c2
+    - a15c7c13f167e5ac
+    - ae9bd736ce0d774f
+    - e6c1c21c1c26466c
+  zh:
+    - 281f20c389f3202b
+    - 426e804c23dbf808
+    - 63bcc2ef60c2f344
+    - ebb51ac74f9755fa
+    - f89c0d56532d56fd
+    - fe3f73f2ea4d0707
 /agent-note-persistence-schema-policy-and-review/alternatives-considered:
-  en: 4a73283af97bcd4b
-  zh: 952cf965d7615737
+  en:
+    - 6119e2aff3b6be5a
+    - 63e026ab8c06aaeb
+    - 64c5c2d72ef7917e
+    - 665ea8f176282a88
+    - 83950ceb347e9615
+    - a6add648a515cf02
+  zh:
+    - 4237c596c10e1ee9
+    - 4ca9fac61fc6aef6
+    - 78230ab37e57bd06
+    - 7fe92908480affe2
+    - 9d5d1d0ffc907cd5
+    - dddd136fd4f95fde
 /agent-note-persistence-schema-policy-and-review/consequences:
-  en: eeadd60710998de9
-  zh: 5c48f512f1d53d2c
+  en:
+    - 435d19c7372e4208
+    - 89452c3c3f042e75
+    - b3892e8443edfd46
+  zh:
+    - 5ae387cd46f6599f
+    - a53dd203cdf424d9
+    - e908b7bc483ac248

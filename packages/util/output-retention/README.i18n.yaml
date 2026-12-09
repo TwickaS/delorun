@@ -1,67 +1,212 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/output-retention/README.md
 /:
-  en: 058416b280f64a3a
-  zh: 6dd741394b67bd30
+  en:
+    - 058416b280f64a3a
+  zh:
+    - 6dd741394b67bd30
 /deepseek-ai-dsh-output-retention:
-  en: 909b14f93584c835
-  zh: da2b6de301df901a
+  en:
+    - 3c6e064b23714368
+    - e5af42ad55b2b742
+  zh:
+    - 59543bdfaa9bcefe
+    - e5af42ad55b2b742
 /deepseek-ai-dsh-output-retention/summary:
-  en: 22e523125ade3619
-  zh: 2cf48b1a6658056f
+  en:
+    - 30ac03ff33731529
+    - 6081c936e5d203c1
+  zh:
+    - 713bb2395c3d377a
+    - a166cd4942b3a912
 /deepseek-ai-dsh-output-retention/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-output-retention/use-this-package:
-  en: f62f2da3b880d972
-  zh: be8b8bea3bff9cb6
+  en:
+    - 31f022749eeff6f6
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 3877804f256831cc
 /deepseek-ai-dsh-output-retention/use-this-package/bounding-a-list-of-items:
-  en: 4e33df2bffae04a9
-  zh: b79773e1936605bf
+  en:
+    - 67db3808d31c6c47
+    - 863bd14234910014
+  zh:
+    - 19452b95d8b0b3df
+    - b7d7be1b0f984184
 /deepseek-ai-dsh-output-retention/use-this-package/bounding-a-text-stream:
-  en: c0002b8dd81f4732
-  zh: 4f8c0e9f03e4ecf9
+  en:
+    - 15c9c3c7a3f6f707
+    - abbd5ad0994f605d
+  zh:
+    - 69270ce81401c693
+    - e1cde5e039d165e0
 /deepseek-ai-dsh-output-retention/use-this-package/building-the-omission-footer:
-  en: 24a79057aea704e0
-  zh: ab6b91d0d1c3b8d7
+  en:
+    - 84db0c528c98a4d9
+    - d3cec54ffbb11757
+  zh:
+    - 9a79593a06af5287
+    - ff9a1f2be4b7da13
 /deepseek-ai-dsh-output-retention/use-this-package/capping-a-character-budget-preview:
-  en: ca55f16ac7f494d4
-  zh: 181c19d0d5f0128b
+  en:
+    - 4f05d4a34cd99ecf
+    - f1d281e522627439
+  zh:
+    - b4f229ab47b12bdc
+    - e68602fcb27969ab
 /deepseek-ai-dsh-output-retention/use-this-package/what-truncated-means:
-  en: d496be708ac637dc
-  zh: 739017ce47f08148
+  en:
+    - 688bb4ce900fd15e
+    - 7d66cf224e79a6c5
+  zh:
+    - cd6c577eba05379d
+    - eb95c9c538a1787a
 /deepseek-ai-dsh-output-retention/use-this-package/how-the-current-tools-use-it:
-  en: ed4b3b343ad80143
-  zh: 65dd1f707c3ac747
+  en:
+    - 01948a64b9102a93
+    - 11f0019c4d198dba
+    - 2fe85c4cedb1e192
+    - 4a4800514fad225e
+    - 4cfebf4af6d75ea6
+    - 54a02f29734a0d6c
+    - 6d74eff39af4cd71
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - d23b69d7ad1cb156
+  zh:
+    - 18ed1f87c3bedf42
+    - 1ca1989b08639466
+    - 65ea327bbcfe2e7b
+    - 73be087e93080f9e
+    - 7fdca90e529e6afd
+    - 8ba7cbaed052d636
+    - 99b953f55194ed52
+    - 9e3de3ab41e387bf
+    - e64d872e7bf35cea
+    - e7f2907c983a5b01
 /deepseek-ai-dsh-output-retention/understand-the-implementation:
-  en: fd2a6c959bfe864e
-  zh: 25b11d28aced568c
+  en:
+    - 0e27d62c5dc27fdb
+    - 90e47ad088d7ade5
+    - ee4615a04fa6503d
+  zh:
+    - 424573e257f7773f
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-output-retention/understand-the-implementation/source-map:
-  en: 1345eb3d839aa564
-  zh: 4470f726cb8fb3b0
+  en:
+    - 41ecdc2ab89f370f
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 4eec6c2085a32a67
 /deepseek-ai-dsh-output-retention/understand-the-implementation/two-retainers-two-resource-models:
-  en: 6a5dd228d9f9808b
-  zh: 9bba82c5771ee705
+  en:
+    - 05bc55ae3b863542
+    - 4461d84dba67af47
+  zh:
+    - 36fb68a0c1ece45d
+    - 5237160eb7592d66
 /deepseek-ai-dsh-output-retention/understand-the-implementation/how-the-budget-facts-stay-honest:
-  en: 101d99e1107d91c7
-  zh: ab64a35b62938db1
+  en:
+    - 8ff42c53e619c2cf
+    - b71696ea617f1956
+  zh:
+    - a279ca7e7b8f5e08
+    - ef3cf3d6d443d0df
 /deepseek-ai-dsh-output-retention/understand-the-implementation/the-read-render-exclusion:
-  en: f76b67fa9e940705
-  zh: e7731bfd31cc9f5c
+  en:
+    - 73077acdce442255
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 9bce7c97b5f43b6f
+    - d0ff63b3280e2767
+  zh:
+    - 6cae5cd2a8d4921f
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d7e0b94eaf1ec88f
 /deepseek-ai-dsh-output-retention/further-exploration:
-  en: 32497c10ffb10c75
-  zh: 1176c882cbed93c0
+  en:
+    - 070901d14d98df95
+    - 14cd0ea5a7d43cc8
+    - 52148d6ba261271b
+    - 633e34ad6e815df4
+    - 73be087e93080f9e
+    - aa6514992169d070
+    - e6226f3079eebb12
+  zh:
+    - 070901d14d98df95
+    - 73be087e93080f9e
+    - 783662aaf9cc0216
+    - c4addfb6b951313d
+    - d3486131dfc52401
+    - ecf5e27eba92d144
+    - f334e51e93b8b89c
 /deepseek-ai-dsh-output-retention/model-experience:
-  en: 247cdeeae9390244
-  zh: 0720d77e0a1d1c15
+  en:
+    - 215e7ba838619b7b
+    - fe4d18fa2472ded4
+  zh:
+    - a311da3843709f90
+    - b0a177dff24e99af
 /deepseek-ai-dsh-output-retention/model-experience/kv-cache-effect:
-  en: 4487c456cf996b48
-  zh: 2c25fe4a5a53f345
+  en:
+    - 17518a672eaa55d4
+    - d3d420496198e5e6
+  zh:
+    - 2a2e9e3896d2a2ee
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-output-retention/known-limitations-and-deferred-work:
-  en: 34e646397df5e681
-  zh: 344609df5eb0c4fa
+  en:
+    - 255a42f7124eba76
+    - 2648e27c873d0b78
+    - 337a5bd41d887ca9
+    - 67ce200d49f5caaa
+    - 7617b78add23fe12
+    - 8364a1003b7a0510
+  zh:
+    - 0648ce26ac325cc0
+    - 2801275e49ba8132
+    - 623e299b089e5ef6
+    - 67ce200d49f5caaa
+    - 6b0621b987990356
+    - 8364a1003b7a0510
 /deepseek-ai-dsh-output-retention/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

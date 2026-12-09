@@ -1,25 +1,84 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/schedule/README.md
 /:
-  en: c57bc81198c6afee
-  zh: ce1d4a8809665f56
+  en:
+    - c57bc81198c6afee
+  zh:
+    - ce1d4a8809665f56
 /schedule-host-owned-scheduled-tasks:
-  en: fea93c6e5daa4066
-  zh: 389d44d484652638
+  en:
+    - 68a965dde604aa61
+    - ee66a48e8b7ade04
+  zh:
+    - 488fc8e8a7c541ae
+    - 5c74e96fd6c2dd7b
 /schedule-host-owned-scheduled-tasks/summary:
-  en: 0f461e39d56de625
-  zh: b40b2b301406574a
+  en:
+    - 30ac03ff33731529
+    - de3c96a8017f1097
+  zh:
+    - 5d8fdb61a843c839
+    - a166cd4942b3a912
 /schedule-host-owned-scheduled-tasks/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /schedule-host-owned-scheduled-tasks/packages:
-  en: 127f5bd047d6beb7
-  zh: 4a3207f22eb927bb
+  en:
+    - 17d50330acde0561
+    - 452072dd617e8174
+    - 55fd24012e149534
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - 9b73b4d06033f261
+    - d0787f610ebdd00c
+  zh:
+    - 5b5c654319382952
+    - 61ce598c6d7b105d
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d791ddc7a48a60b7
+    - d827512435e2428b
 /schedule-host-owned-scheduled-tasks/related-documentation:
-  en: 05d8f1245b6daa71
-  zh: d69abe8536b0c433
+  en:
+    - 061cd2506a7d8926
+    - 67ce200d49f5caaa
+    - 73ac9f596971453c
+    - 73be087e93080f9e
+    - 7b3f53e0bc58b79a
+    - 8e5560369869e162
+    - c32f0ae0ee46c575
+  zh:
+    - 1f74abb4893c5bbd
+    - 216c7b8bcb0dc9a2
+    - 55b559590dd4822a
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - d3a946e74401f722
+    - fb458a8907895258
 /schedule-host-owned-scheduled-tasks/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,22 +1,73 @@
 # Bilingual-pair consistency record for 01-first-plugin.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-tutorial/01-first-plugin.md
 /1-your-first-plugin:
-  en: 2b4f2febdeebdc74
-  zh: 98bc166d6cfd188a
+  en:
+    - 1d39a6dbdc5e1fd5
+    - 1d75de9433870d45
+    - 6d701123f5dcdbd8
+  zh:
+    - 51266485ad9578bf
+    - b4ffb2d9ba54aada
+    - f2175079bf6e2bcf
 /1-your-first-plugin/write-the-plugin:
-  en: e2ec9e26bfd71d59
-  zh: 7c0d2b90a711ae4b
+  en:
+    - 2bad375c59ab25c4
+    - 70f06150f2d43fa9
+    - d0a395789cd3f383
+  zh:
+    - 0f176548ea8ef52f
+    - 69f034ccf36a24d1
+    - 6d4fe08183a41c9a
 /1-your-first-plugin/compose-the-app:
-  en: 529a55fb5ee74567
-  zh: f4b447fc0a68c0dd
+  en:
+    - 72a13c7bbc1e45af
+    - 9fbf51a2d8fe4b43
+    - fb2605ef0c9b0de9
+  zh:
+    - 5b751ef1c4f34ca9
+    - e821cad3f6e56320
+    - efc9df9eed4f8894
 /1-your-first-plugin/run-it:
-  en: 7c55b7ecb982e94e
-  zh: dec70eb3ef18faec
+  en:
+    - 07d10aafc2447062
+    - 5350d592a43d19c6
+    - 5bc7d6eb11589ed6
+    - 6cc4f69c74605647
+    - 91320f2b7fb1be63
+    - d765dec690d957f2
+    - eb2f2f26477a3299
+  zh:
+    - 098c631451f16175
+    - 73a9a90d22c09419
+    - bbde5e83a66ba773
+    - e3254dbaf78428aa
+    - eb2fb8d78c7d6bc0
+    - fac3a74207770735
+    - fd9636f10b767d15
 /1-your-first-plugin/the-two-other-plugin-shapes:
-  en: 39b0764924d85146
-  zh: 801fb0297e282df1
+  en:
+    - 19c94fe69a13a9dc
+    - 3ea0012168a99b29
+    - 98e5a7927a9be9d5
+  zh:
+    - 3633c72358db950c
+    - f7dd9edc21a1ba67
+    - fad6a538600349dd
 /1-your-first-plugin/try-breaking-it:
-  en: 127d7a0916de2b66
-  zh: 86d4616c7a6aa82a
+  en:
+    - 3affcca8a0401826
+    - 3ffb139b79c2639c
+    - 4330b2b976bf5103
+    - 991761ebc8a84777
+    - a25eee8067d323b2
+    - a497d99bfcc82416
+  zh:
+    - 4330b2b976bf5103
+    - a20b9d979eb0cc19
+    - aa7d96cc9bd5e5c3
+    - cfbe44189cf096b3
+    - ea8b982a7b765ac7
+    - eb4870863e4c743e

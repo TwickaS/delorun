@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-09-05-canonical-feedback-log.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-05-canonical-feedback-log.md
 /agent-note-canonical-feedback-log-and-request-delivery:
-  en: 7dd56e2d495370cf
-  zh: 0977ed8b2f45dbe5
+  en:
+    - 55b3905874dd8894
+    - 761922869eb0c8bf
+    - c5e98e3240f16d7c
+  zh:
+    - c43e4aa2d710d884
+    - c5e98e3240f16d7c
+    - f9f1d21914176d8b
 /agent-note-canonical-feedback-log-and-request-delivery/problem:
-  en: 702e5973c264ec35
-  zh: 71b095565593629c
+  en:
+    - 10fe3482a9edb463
+    - 70a969dce3283824
+  zh:
+    - 069fae61eb863914
+    - 18c61bf840a6518a
 /agent-note-canonical-feedback-log-and-request-delivery/decision:
-  en: 7ae952bbc9193865
-  zh: f120bed1d1782470
+  en:
+    - 63e3d6867570f39c
+    - a15c7c13f167e5ac
+    - ad1bc199dd0233bf
+    - bed4297a9e7c328b
+    - e0f66f7d19f7ed77
+  zh:
+    - 2449a4558e3a5df3
+    - 63bcc2ef60c2f344
+    - 9142457a4bb277a1
+    - 9d118c4ecba45c19
+    - acaaba816f360f81
 /agent-note-canonical-feedback-log-and-request-delivery/alternatives-considered:
-  en: 9ddfc84ac3a25f3b
-  zh: f185250a0ec512ba
+  en:
+    - 5ef9f7de7bb37b9e
+    - 6119e2aff3b6be5a
+    - 630de343b0058fc4
+    - ca00bc5fb812b62c
+  zh:
+    - 4237c596c10e1ee9
+    - a7b1f3065c7b37e6
+    - ceb000f62140f8a5
+    - e47dcfb87677b8f2
 /agent-note-canonical-feedback-log-and-request-delivery/consequences:
-  en: f1f99907cd77bdef
-  zh: e97b76e4a19c5581
+  en:
+    - 050248ae2b07ad69
+    - 89452c3c3f042e75
+    - dfa42fd0d5b1eb5f
+  zh:
+    - 9bcad00a60c65303
+    - a0bcf4cc57962f01
+    - d8c3879c0247af19

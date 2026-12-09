@@ -1,43 +1,124 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/acp-app/README.md
 /:
-  en: 54af04fe07d4168b
-  zh: e4ceb9a3f653e74b
+  en:
+    - 54af04fe07d4168b
+  zh:
+    - e4ceb9a3f653e74b
 /deepseek-ai-dsh-acp-app:
-  en: 7bc0c99f44486156
-  zh: 9e77e6431619bcca
+  en:
+    - d5f55ee0c42822d5
+    - ff803de99a53d2bd
+  zh:
+    - 4f58e420805b9d73
+    - ff803de99a53d2bd
 /deepseek-ai-dsh-acp-app/summary:
-  en: a9c25b4f78fe815e
-  zh: 404b80450b716e56
+  en:
+    - 30ac03ff33731529
+    - e7807ba3d6b91284
+  zh:
+    - a166cd4942b3a912
+    - b52e934df904175e
 /deepseek-ai-dsh-acp-app/table-of-contents:
-  en: 636fbd365057be75
-  zh: d12fd8759c7e62e5
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - a7d1ee8fa0063709
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 46740babf0b19f49
+    - 73be087e93080f9e
+    - a9f7daee2b4238d0
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-acp-app/use-this-package:
-  en: 253968fa459a1fe0
-  zh: 419ff64d21b0f8d4
+  en:
+    - 2aabcd2d31cf0d14
+    - 73be087e93080f9e
+    - 9a1b91880e4a8ada
+    - bbff250eba0f1b89
+    - bceaf14379120d70
+  zh:
+    - 0a618f05cc88ee2b
+    - 73be087e93080f9e
+    - 9a1b91880e4a8ada
+    - c483c9d0ca073b21
+    - dd064c1ecb362039
 /deepseek-ai-dsh-acp-app/standard-automation-workflow:
-  en: a275f648857abadb
-  zh: 128eec8a97db5542
+  en:
+    - 070901d14d98df95
+    - 363dea6b2b021ab4
+    - 74fe35b90aab83f5
+    - 9e6fe535362f7f46
+  zh:
+    - 070901d14d98df95
+    - 675053252dc667d7
+    - dd426ea2fc2e5391
+    - fa8e4b984c080de7
 /deepseek-ai-dsh-acp-app/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-acp-app/model-experience/acp-coding-agent-persona:
-  en: a7451ee84e5e156a
-  zh: a7451ee84e5e156a
+  en:
+    - a7451ee84e5e156a
+  zh:
+    - a7451ee84e5e156a
 /deepseek-ai-dsh-acp-app/model-experience/acp-coding-agent-persona/what-the-model-sees:
-  en: eab16c37bdefccf5
-  zh: 93b318b3959e2c5f
+  en:
+    - 10e709d6ba9c0a7e
+    - 1312b98744781f91
+  zh:
+    - bdc586c3c2b3b318
+    - dce981b4ef456b44
 /deepseek-ai-dsh-acp-app/model-experience/acp-coding-agent-persona/token-effect:
-  en: 371d28831239e0a8
-  zh: 0d2678654607b657
+  en:
+    - 43a6bdc6150564d1
+    - 4e71aa7b033b7e13
+  zh:
+    - 614b16beb666f54f
+    - b7554faa768651cb
 /deepseek-ai-dsh-acp-app/model-experience/acp-coding-agent-persona/kv-cache-effect:
-  en: 8a5d250256381538
-  zh: 0578eaa7f774753e
+  en:
+    - cd60ae038b043df6
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ecf7770d1dc082dc
 /deepseek-ai-dsh-acp-app/known-limitations-and-deferred-work:
-  en: e5e9b2ef3b75e6f6
-  zh: f34d43d5dd68ab60
+  en:
+    - 09b53d562d01d9cb
+    - 255a42f7124eba76
+    - 3b84362eea42c5cf
+    - 67ce200d49f5caaa
+    - 7273bfc4f35ed163
+    - 8364a1003b7a0510
+  zh:
+    - 07b2e2c129d9b156
+    - 13e401e976652ac2
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - eb925d70be26f941
+    - f474584bcffe905e
 /deepseek-ai-dsh-acp-app/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

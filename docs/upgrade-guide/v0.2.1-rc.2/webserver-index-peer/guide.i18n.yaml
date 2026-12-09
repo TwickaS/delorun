@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/webserver-index-peer/guide.md
 /:
-  en: 4182112137303167
-  zh: 8451ce873cfca164
+  en:
+    - 4182112137303167
+  zh:
+    - 8451ce873cfca164
 /webserver-index-rendering-takes-a-peer:
-  en: 7986c2aaf1511f53
-  zh: a6f78fc166e1ea19
+  en:
+    - 55492c644ce17e79
+    - 5a0d9fb188f818ba
+  zh:
+    - 0d634b81d15bddf6
+    - 5944671256f0517f
 /webserver-index-rendering-takes-a-peer/change:
-  en: 07a11388305a0124
-  zh: 662003b29c238d30
+  en:
+    - 2a5eca85933ff61f
+    - 2da283da8bfd9eaf
+  zh:
+    - 4468ce59b58ab46c
+    - b9c75e0e91c5111e
 /webserver-index-rendering-takes-a-peer/migration:
-  en: 7ef144b29ffb2f39
-  zh: defb62ecc4ba6c2e
+  en:
+    - 6d90c62f5b8f08ca
+    - 772898d47537a75a
+    - a7b3aa35ccacc6d9
+    - ee43353cabfe7856
+  zh:
+    - 33217eed9455ab9c
+    - 6c046f067467e781
+    - c3244da788730dc7
+    - eb6026f719e1b203

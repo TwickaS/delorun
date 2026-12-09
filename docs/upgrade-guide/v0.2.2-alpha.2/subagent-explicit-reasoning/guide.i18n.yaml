@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/subagent-explicit-reasoning/guide.md
 /:
-  en: 74a51bb421eb125c
-  zh: 2fccbfa5bcafb2af
+  en:
+    - 74a51bb421eb125c
+  zh:
+    - 2fccbfa5bcafb2af
 /subagent-reasoning-overrides-require-an-explicit-route:
-  en: f6bc10b254fe4420
-  zh: 9ac48f0264d1bd69
+  en:
+    - 1bee10b5c9e5fff6
+    - 1d4948714faf2213
+  zh:
+    - 3e545a637448c926
+    - 803c779ef5da6647
 /subagent-reasoning-overrides-require-an-explicit-route/change:
-  en: e31a906fc29dd5a6
-  zh: 2fa39b8bcbdfdb38
+  en:
+    - 2da283da8bfd9eaf
+    - 7d69b7a73be49a64
+    - bb45281e1555fded
+  zh:
+    - 1a054b0a3e701cf1
+    - 4468ce59b58ab46c
+    - 62b77be85defbbb5
 /subagent-reasoning-overrides-require-an-explicit-route/migration:
-  en: 9ebfdab054389c89
-  zh: 7c50e28db91781e4
+  en:
+    - 0ea23173fc64482f
+    - 15b29689885753f9
+    - 55b1546b32055712
+    - a7b3aa35ccacc6d9
+  zh:
+    - 6c046f067467e781
+    - 9788eb289d82cde6
+    - b01d9eaaa178e5e1
+    - fbda65d8e74767a8

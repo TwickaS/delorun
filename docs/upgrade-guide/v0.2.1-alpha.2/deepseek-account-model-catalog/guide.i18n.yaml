@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.2/deepseek-account-model-catalog/guide.md
 /:
-  en: 60a8441ae7ea6841
-  zh: 3715b44e11c5131b
+  en:
+    - 60a8441ae7ea6841
+  zh:
+    - 3715b44e11c5131b
 /deepseek-account-models-come-from-the-account-listing:
-  en: 2208c82c24d75a53
-  zh: fa6c53c925aae6f2
+  en:
+    - 0e916990dfb77df3
+    - 8f92e456cecae2e9
+  zh:
+    - 85958fe0f7165e44
+    - c9936bd11380e88f
 /deepseek-account-models-come-from-the-account-listing/change:
-  en: bf4c84372b8b1316
-  zh: af1623701d19b62e
+  en:
+    - 2da283da8bfd9eaf
+    - 883cf339b64db667
+  zh:
+    - 4468ce59b58ab46c
+    - 56434aabb1fc25a5
 /deepseek-account-models-come-from-the-account-listing/migration:
-  en: 7ce26a5a1926b292
-  zh: 35dfc17997834e4d
+  en:
+    - a7b3aa35ccacc6d9
+    - b761cc21811b6d8f
+    - ca23ad1869c1c76d
+    - d06578beb62843cb
+  zh:
+    - 15e37b3005acd0f2
+    - 3434d861bd1f5ffe
+    - 6c046f067467e781
+    - a34f06f6fa47b317

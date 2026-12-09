@@ -1,31 +1,157 @@
 # Bilingual-pair consistency record for api-gateway.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/api-gateway.md
 /api-gateway:
-  en: 735eb4f22d5f6f71
-  zh: 697eef269b133039
+  en:
+    - 12fb5c9c10c0f98a
+    - 90a93e8b0b184aba
+    - f3b165062cebf813
+  zh:
+    - 122ab4b38923d4bb
+    - 12fb5c9c10c0f98a
+    - c0612e1cdcc767c5
+    - d33e0aa14acc9932
 /api-gateway/programming-model:
-  en: 008d81750e966b5d
-  zh: c31ca07da77ffdcc
+  en:
+    - 0803b1247c168d04
+    - 1d7907bd2d1a85a4
+    - 2c3ab46ede3e35d9
+    - 7d5e75e999391d90
+    - 86fb2cfe0935be9d
+    - 9ba9394b94d33e79
+    - a3db7ebf62f27798
+    - c7bb63fe6676b275
+    - e82cad2ceed92849
+    - eda52f35ea2940cf
+    - edc3d34ad244b7c3
+  zh:
+    - 0cac6bf2caa50493
+    - 0fb6ac00a6414126
+    - 2006fab430c67c8c
+    - 3e2e03d9d235e3f7
+    - 5106c235bf2c5768
+    - 787b49bd75a9f22d
+    - a134098e38e733d9
+    - ad4c117a8e57c8e2
+    - d39c57a025685014
+    - d87a132f6799033b
+    - e4cdd87aa92dc186
 /api-gateway/component-responsibilities:
-  en: fe382a9bcc768cc2
-  zh: 78e3d50d59780c3d
+  en:
+    - 2bc9d59a299e16d8
+    - 5251c03170978845
+    - 58502e8f9c2518a2
+    - 8bf0a6b0bbaf2d5e
+    - 9505d09e9f4b7f41
+    - 96e47a9b3ecb1532
+    - b0f88f9f4f882342
+    - c3459acc7cf6da58
+    - e82e525fce13e8be
+    - ec2d613fc189d67f
+    - efd357d5e3b361f8
+    - fec1da7ab97f9306
+  zh:
+    - 193336f5ef634bbd
+    - 1f40ee8fae3a10da
+    - 327ff2de22f7b69d
+    - 3974533c5bec46a1
+    - 3c1683a020793ae2
+    - 63c17d2abc158c29
+    - 7c4a4022851e56a3
+    - 9aeb339e44751747
+    - b11e20c11d1045e7
+    - cbd3ce8c52ef2ef7
+    - e9a524481ed66e98
+    - f267455ff1d8f299
 /api-gateway/strict-generation-pipeline:
-  en: 5e1c9c0e0929d0e4
-  zh: dc2d9ae2374d6970
+  en:
+    - 0e57b4f9bea795dc
+    - 1e1089bf6bbfc6a5
+    - 1e95d49c793e2d30
+    - 1fb1162e14e55860
+    - 2f5aecaccd321d30
+    - 4997be407fdc3bdb
+    - 691aac9122965e9a
+    - 6f00f896dbeda8ae
+    - 8bbd5959c3ff0ebd
+    - 9d194d87fb6ee521
+    - a5dd5fb46abfb3c7
+    - ad6d6f1ba8d000ed
+    - df2a40005773e8fe
+    - e4e6361ba901bf3a
+  zh:
+    - 2e718b3dbb8fca5e
+    - 490238daf0047363
+    - 6d9b47845ce33b69
+    - 79e0e248cb835050
+    - 82862e5c0a9af1d2
+    - 853e8a3ca3a327a3
+    - 890ca02d1c90c0aa
+    - a344361d7b41bea6
+    - aa1f95083aebed83
+    - b6e33c177a5d566b
+    - c9dd7523832811bf
+    - c9fad5f4a14d5e45
+    - db3243e1a8de74cf
+    - f05cead0dc59812d
 /api-gateway/runtime-invocation:
-  en: 37b4858fa48a61b6
-  zh: 9a296a2171f1ab7d
+  en:
+    - 08123fbd29af5a55
+    - 300a9e9158e553cf
+    - 3599b67d85bc9187
+    - 6780cfdc2adf29cf
+    - 68b058dfc40c0f1d
+    - 7f8c34e2776ccf02
+  zh:
+    - 26ec99a044ff6aa1
+    - 3acd45e804dcb68e
+    - 3f1fa3e8787bae86
+    - 45e602431e75be68
+    - 6cd229f35e5d2dd9
+    - 9011a3966389dfe7
 /api-gateway/src-development-fallback:
-  en: 9570ffe7a348e5ac
-  zh: 2b70b61b1ff1fbb0
+  en:
+    - 24f4e8c24c0b9675
+    - 3e96327614eaf534
+    - 5082c7cf1c6dccb2
+    - ee294b78a96cdeb7
+  zh:
+    - 4950add371f89d5b
+    - a7b670003632f030
+    - ae8351a0ca94982d
+    - d853df3e5fa368f5
 /api-gateway/development-mode:
-  en: 56f37b64ddd8ab68
-  zh: e1cbf07fb425bb85
+  en:
+    - 1122e4b595431c73
+    - 799138d243c06de2
+    - 8147e54977dc9cf5
+    - 87416616b9afc1b0
+    - 9f0d04e3b740b5bc
+  zh:
+    - 27f0ef9585466c86
+    - 39ff9c267ebc2610
+    - 5f83f5858a33d9db
+    - b2b7e5504bea663b
+    - ddf7ecbc6d2bebc0
+    - fd31f795ed6194b2
 /api-gateway/boundaries:
-  en: e6befc5f8c90f97b
-  zh: 4ace4a493fd2b41f
+  en:
+    - 0ea04e72e3d5dcf9
+    - 102b3b7df4353188
+    - 1c6e9bf04bebf11a
+    - b25c4c9abc714cef
+  zh:
+    - 1418aef8779aa9cc
+    - 2319ddfcb70a20ee
+    - 5e69119d8e99efdb
+    - 5e9b43e45fcd8d53
+    - 755948e3be02d7b6
 /api-gateway/boundaries/business-ownership:
-  en: 980ef04e501a3896
-  zh: d2f6db14e5135b68
+  en:
+    - 3c6dc286bd689b6a
+    - d3fafd099f3ff90f
+  zh:
+    - 24853e06c4a91aba
+    - 8dd28d138e0b6b92

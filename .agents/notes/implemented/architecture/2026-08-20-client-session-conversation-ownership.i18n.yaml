@@ -1,151 +1,648 @@
 # Bilingual-pair consistency record for 2026-08-20-client-session-conversation-ownership.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-20-client-session-conversation-ownership.md
 /agent-note-client-session-conversation-and-ui-ownership-layers:
-  en: 24e6b5894fbcdc97
-  zh: 1fe37f9234be5ff4
+  en:
+    - 171cde5ee10ff094
+    - c5e98e3240f16d7c
+    - db6426a44f804dd3
+  zh:
+    - 00dbe140292b68ef
+    - 639a5e69476d5e86
+    - c5e98e3240f16d7c
 /agent-note-client-session-conversation-and-ui-ownership-layers/problem:
-  en: 87d3188b6f534c2a
-  zh: e805eb702d3f0f7f
+  en:
+    - 2dce7b4604bb33c2
+    - 5c4f9c755c61df63
+    - 70a969dce3283824
+    - 817f72cb48695cbf
+    - dbcf2d2bd6008941
+  zh:
+    - 18c61bf840a6518a
+    - 3dde29f43a877986
+    - 49294a8fe21b7111
+    - 60833b6eee9841fb
+    - d6ed11f5f914d8f7
 /agent-note-client-session-conversation-and-ui-ownership-layers/decision:
-  en: 0db1b673e3486661
-  zh: ce9fdf739a211943
+  en:
+    - 406cccedfe9a03a0
+    - 836ccced3dabdea4
+    - a15c7c13f167e5ac
+    - d9e1edfdd6bfd1d1
+    - ec50559e7bb2c78d
+  zh:
+    - 01b790f606cf5c11
+    - 30464c616b2e0a45
+    - 9d4f51b0ec47bc42
+    - c400e01692c8e448
+    - ff261e3705c47ff0
 /agent-note-client-session-conversation-and-ui-ownership-layers/layering-principles:
-  en: 8fa111a6c0477c2c
-  zh: 89bfc65c4986c521
+  en:
+    - 8fa111a6c0477c2c
+  zh:
+    - 89bfc65c4986c521
 /agent-note-client-session-conversation-and-ui-ownership-layers/layering-principles/controllers-are-react-free-logic-owners:
-  en: 821989170ad76994
-  zh: 0ed142bea166fc3a
+  en:
+    - 9ad19d16edf6d163
+    - a359a055068fb46f
+    - faa925382fd97ae8
+  zh:
+    - 058e041620caff81
+    - 344a292ac5dd24d2
+    - 94928aa3fe7b5bf3
 /agent-note-client-session-conversation-and-ui-ownership-layers/layering-principles/ui-adapters-own-react-integration:
-  en: 4d032e048364fb97
-  zh: 82a435531efdaa78
+  en:
+    - 261d0be4b547cbbd
+    - 2655fdc9d1a13b83
+    - 28e2d1af2267cb42
+    - 4a648e406b261f69
+    - 5caf0f880b7fa16b
+    - 6090584dfe988ba7
+    - 712dac7cf7899b18
+    - b5e91ef94238d4ce
+    - c9d8e7905beac85a
+    - d0cfe96c299c131a
+    - dc7f83452a4e844b
+    - df5017a825f2945c
+    - e23f30ac68581bba
+  zh:
+    - 1485e3cb83760c29
+    - 261d0be4b547cbbd
+    - 38e08102fefc98c4
+    - 90741c77dc19de32
+    - 988248182e87ae9d
+    - 98994797d7551af3
+    - afb737c73c666b23
+    - bddf414e91184a4e
+    - dc7f83452a4e844b
+    - df5017a825f2945c
+    - e23f30ac68581bba
+    - e576a205db5b46c2
+    - ff63a7e687fe8243
 /agent-note-client-session-conversation-and-ui-ownership-layers/layering-principles/slot-scopes-and-standard-props-are-separate:
-  en: b6f585ca87e1fc6f
-  zh: 53fd58c3e93cf17c
+  en:
+    - 4cbb46b5f16cd744
+    - 5ff61079b5ac5ac4
+    - 7959ab5d12ef74ef
+    - a28d164e38adb5b2
+  zh:
+    - 0634fc5267baa82b
+    - 3d5fdad91741fcd9
+    - 5ea7a1409f510234
+    - 87b217b128ad4838
 /agent-note-client-session-conversation-and-ui-ownership-layers/package-ownership:
-  en: 2fc4b50a651b1847
-  zh: 7dceeecb9c58e838
+  en:
+    - 0e0ce0455f8fb39e
+    - 170a300c5d8dc939
+    - 1757049e2948af5b
+    - 1ef45b136f7653b2
+    - 391be2297f69d51e
+    - 47d8a9d1da151039
+    - 579264f6c8b4a0d1
+    - 82a4d67bf4fc7a57
+    - 83ddb85ece8744e7
+    - 8de68bb7a56f8534
+    - b1b969f5b78faac7
+    - d284168a420b2200
+    - ec1e396b43c18b00
+  zh:
+    - 056dbdc83e9da4f4
+    - 0b78e414b001e0ef
+    - 17d9a99c6684568d
+    - 2cebc267b9c34831
+    - 2d86de322e1f3477
+    - 342bca03b1726ee3
+    - 5fef33b8c6b07800
+    - 724345ecec60c101
+    - 8a601c784490251b
+    - 964b5f914e91e927
+    - eb5b13c6d2b51af3
+    - f1f374ea02130cd7
+    - fe1922aae5871fd2
 /agent-note-client-session-conversation-and-ui-ownership-layers/overall-data-flow:
-  en: e7c11e82db080dd4
-  zh: 5a8a501a128366d6
+  en:
+    - 0a2b657186772928
+    - 95c255434264369f
+    - bf9097d64a6341b5
+    - ef655e960bd51902
+  zh:
+    - 234ec5ed642c4576
+    - 3b89773f8c726da2
+    - aa783b0c33207026
+    - ea5b52c4f480522a
 /agent-note-client-session-conversation-and-ui-ownership-layers/session-controller-client:
-  en: b88f651b1bfb8b5e
-  zh: b88f651b1bfb8b5e
+  en:
+    - b88f651b1bfb8b5e
+  zh:
+    - b88f651b1bfb8b5e
 /agent-note-client-session-conversation-and-ui-ownership-layers/session-controller-client/scope-of-sessionsnapshot:
-  en: 0abb8da3074137f6
-  zh: 92a0074930bb63b6
+  en:
+    - 345ffa5bf6ba8b54
+    - 3b46835ff17a6ee6
+    - 44628152ddb3152d
+    - 5ef6b02290f91777
+    - 8b35e64bebf06f94
+    - d38c745eb06c1178
+    - dfbe450ba44b0acc
+    - e1b0af1928f88701
+    - ef0fdc5ee69f96ce
+    - f3552019844eafbb
+  zh:
+    - 00644aa7f4371c1b
+    - 20415de9ae8c744e
+    - 20fecb80c99c1739
+    - 296b25f59859db51
+    - 3320aee4a7985a2d
+    - aaeaee2b754c97ae
+    - bfb21d90c7f0a1af
+    - c66c40c639657f44
+    - dd792c221cb50d6b
+    - feb3351f70095dd5
 /agent-note-client-session-conversation-and-ui-ownership-layers/session-controller-client/three-read-faces:
-  en: 87f83e04ee6bfe38
-  zh: 9bf3548897e80e45
+  en:
+    - 0993a539b0314515
+    - 0e138fa3ef380553
+    - 512178c6e477ab7c
+    - 6d34e01330f902ca
+    - 9281b187b1d3f8e1
+    - af186a7f32dfca6e
+  zh:
+    - 1291f2e578414414
+    - 3a46ea01a7fe6886
+    - 4a1c040ad598ba0a
+    - 993feaee2fdd749d
+    - c1912e6c4e45b146
+    - f2fa7ca083885c2f
 /agent-note-client-session-conversation-and-ui-ownership-layers/session-controller-client/sessioneventsource:
-  en: 377ec73183b2e461
-  zh: 6f24c1f723d20938
+  en:
+    - 0339a425c099347f
+    - 27a41e67e3eb7eb0
+    - 4a439c2a4b48144d
+    - 9de672bafa1d215c
+    - c136cb64cb6f50df
+  zh:
+    - 41104614e3b0a1f0
+    - 4a439c2a4b48144d
+    - 6b7f420f06f8f7ea
+    - 8f09516155c2ad37
+    - 8fac24dd3c8d622a
 /agent-note-client-session-conversation-and-ui-ownership-layers/session-controller-client/session-binding-lifecycle:
-  en: d03dd92afa683183
-  zh: b9b7ae5d845bf472
+  en:
+    - 078d43ce831dd003
+    - 2ad50218cf4bc900
+    - 42116ef9f8ed9562
+    - 6255a33a06b1eb4e
+  zh:
+    - 1816c02e78fd21f6
+    - 46bb202c36e6b4b8
+    - 86ef3ee7cb47b27b
+    - 906d8eb6a49bab88
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-session:
-  en: 860315b96703371d
-  zh: 860315b96703371d
+  en:
+    - 860315b96703371d
+  zh:
+    - 860315b96703371d
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-session/service-responsibilities:
-  en: d075ba28fd37bff2
-  zh: e2d430d1f3e89b15
+  en:
+    - 3040236b8edf6d58
+    - 4471a68ae2a9a617
+    - 5a1b9810d89f084c
+    - 67e57e14c9bfc2eb
+    - 8ecfc7b223c70b48
+    - 955824b32d0ea467
+    - bc0f7ff74687ff63
+    - db93f78ff2ceaed9
+    - f2fecdebc4bb03f8
+  zh:
+    - 321aab6a95aaa010
+    - 3d6065de902d6406
+    - 5a83c66b28bca5af
+    - 6f88abf4fc99c51b
+    - 78cd982d31f4f9cf
+    - 886673f3f71ab391
+    - bc6a1c93407cb581
+    - d6a5105d1be6547e
+    - e99a37e7d1da49a1
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-session/standard-source-registration:
-  en: e4be6d4b1d79b342
-  zh: 7cb0e8c0f6358b50
+  en:
+    - 1075aa0ebf8da917
+    - 59cfcca11500992d
+    - 730f0421b1b73f4d
+    - bba8483823c6949b
+  zh:
+    - 67519a9e3f1e96aa
+    - 94db27808fb9c9e6
+    - a152425ca65984c5
+    - ff09fa5725738602
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-session/scope-binding:
-  en: 84c20cce96035340
-  zh: d1cc2a2e5f86f86b
+  en:
+    - 15be8f52ddc1f265
+    - 5a1fce8a7e778a87
+    - 616ef782bfb7e685
+    - 86874788bafc81ae
+    - 98baef83cf153108
+    - bfb682927230655f
+    - c5fce5c272b0cf19
+    - dee8a1e2f213965e
+  zh:
+    - 15be8f52ddc1f265
+    - 22df9dfe2a3685c4
+    - 48377224a223acda
+    - 9f48c0ffe60aa199
+    - a03764631232785a
+    - bd4317a78222b7f9
+    - ccc2397e73a567ed
+    - df44e19cb08e82d8
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-session/sessionprovider:
-  en: 5d9bdb1f784f97f2
-  zh: a4b3de7a21b84fce
+  en:
+    - 0a71c325580713b3
+    - 19684c6d1d2e732d
+    - 38acce829c2c48c2
+    - 7fbe9c85af189322
+  zh:
+    - 0a4e1bffd026211e
+    - 19684c6d1d2e732d
+    - 4f631399c7169f7a
+    - fcb558265eb2152c
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-session/pending-interactions:
-  en: 85e358a03ffac4ba
-  zh: 54b1d5ed6197f2c2
+  en:
+    - 5a0f0afef2f46de0
+    - 6f55fb7e316969bc
+    - 803b7457f171a7d5
+    - 81733d26f5514805
+    - a2d52a9b1f559df7
+    - cd670fbe6215d434
+    - dd8c558bfb274c00
+  zh:
+    - 04dc350a67293977
+    - 315d93584dcee39d
+    - 5cbcbbded0d66f4b
+    - 5d1a1aa6061919a5
+    - 7086a7270f8189ae
+    - 74bf9b443a7ca210
+    - d2d8b0b94991c7c8
 /agent-note-client-session-conversation-and-ui-ownership-layers/workspace-controller-and-ui-workspace:
-  en: 45e5f41550e62a3d
-  zh: d4e6d8f5b397bb51
+  en:
+    - 45e5f41550e62a3d
+  zh:
+    - d4e6d8f5b397bb51
 /agent-note-client-session-conversation-and-ui-ownership-layers/workspace-controller-and-ui-workspace/scope-of-workspacesnapshot:
-  en: db0bb2a43bbdbbcc
-  zh: a064d7ffc42bb4a1
+  en:
+    - 03227e85c5bfdb93
+    - 13895c7ed2500458
+    - 21cd6bfb427368cf
+    - 44b115f4d544a810
+    - 5b907a62c80fd9fb
+    - 65fdaa3d288dd73e
+    - 8265d521cccf5f9e
+    - f1b3d0564bfa33da
+  zh:
+    - 10782b1560d7e260
+    - 2b0fe19845d78ba8
+    - 38050062c3bd0767
+    - 62a44583dc607bee
+    - 7208bdcbd3d7036e
+    - 7c4e984eb01ab91c
+    - 8ebb8d50be53486c
+    - cc92c0b75f52d8bd
 /agent-note-client-session-conversation-and-ui-ownership-layers/workspace-controller-and-ui-workspace/ui-workspace-composition-responsibilities:
-  en: cb73b43d8b485bd0
-  zh: 134538a67bf6da0d
+  en:
+    - 1033ac141cbad45b
+    - 1f4ea8bcd96f7fa0
+    - 233aaa3c28eb5c84
+    - ea3cd64674bcf02c
+  zh:
+    - 9a5cc1a41111a8fe
+    - b9b677311ef4f54e
+    - ce91a1babc1937a1
+    - e5ea86f1022e366e
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-conversation:
-  en: b23aedfa06639f39
-  zh: b23aedfa06639f39
+  en:
+    - b23aedfa06639f39
+  zh:
+    - b23aedfa06639f39
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-conversation/assembly-core:
-  en: c004ba2b21b22344
-  zh: ae66652c239ec213
+  en:
+    - 31b3d4d06303d25e
+    - 45f0343fbd682aba
+    - 5f141684ea66fda3
+    - 78817e7871882aa0
+    - 9444100d509e9cfd
+    - b6c1cf7445967211
+    - dfa9dfec4d8081a3
+  zh:
+    - 5d89e66be52fa5c1
+    - 851665c4ed8180fc
+    - 8d44c7716c27e74d
+    - 9d48e0e526bf78cd
+    - a429a839faacfb98
+    - dc7c7a248ba26a39
+    - e4dc240c06d9f040
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-conversation/definition-and-view-registries:
-  en: d35b868d88cff47d
-  zh: 0e718ca3efdbf224
+  en:
+    - 8bf1a41cb7619ec0
+    - 9332f3f8f5540f5b
+    - cd0bdbe274363cc2
+    - d29c62fdfb73d7a9
+    - fafeb9d045472bb8
+  zh:
+    - 2ea88776c96c7ca5
+    - 83e259a88a7c52f0
+    - b981da122e1d99f2
+    - d9ced9e84bb63d91
+    - ddc182fd2dda64a9
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-conversation/conversation-react-adapter:
-  en: 913a8f9b4f481bff
-  zh: ca18aa731f15250f
+  en:
+    - 0007b083fecc1dda
+    - 5d78f7355049bb05
+    - 74cfd14a84ac7b2e
+    - 7dd44ae672097890
+    - 9a23fc8fbcc09191
+    - aa52026b4750204d
+  zh:
+    - 080bf9d38053a20c
+    - 98120c36decff098
+    - 9a1925496b75ee25
+    - 9a23fc8fbcc09191
+    - ae84ed0d64c07bdc
+    - bdfd236266fd314d
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-conversation/input-and-composer:
-  en: 0a38e5b9f71f06f9
-  zh: 40077352131fae48
+  en:
+    - 04876856c2e50b5c
+    - 65488d3c0a32eaa4
+    - fa11659a13af6d22
+    - ff422d6327e5a1aa
+  zh:
+    - 5c93a62d5b61a2e4
+    - 668c1d2081d40193
+    - 7634a63da0172bd6
+    - a3b21cda777b103e
 /agent-note-client-session-conversation-and-ui-ownership-layers/chat-and-trajectory-targets:
-  en: 8ad17fee25bef35f
-  zh: b5e3d07111cdde7a
+  en:
+    - 8ad17fee25bef35f
+  zh:
+    - b5e3d07111cdde7a
 /agent-note-client-session-conversation-and-ui-ownership-layers/chat-and-trajectory-targets/chat-owner:
-  en: 43a4a38d9500ebd4
-  zh: 2df24d5530ab11a7
+  en:
+    - 59c38b8aa8a5fa0f
+    - 7e5d41592b3fdb05
+    - aca86577247a5b32
+    - e18614157978a94e
+    - fa43ac241c6ceba3
+  zh:
+    - 5838a242e238e410
+    - 76d1bb59aeb6df09
+    - a250b799c996064b
+    - f0274b6652d76299
+    - fa43ac241c6ceba3
 /agent-note-client-session-conversation-and-ui-ownership-layers/chat-and-trajectory-targets/trajectory-owner:
-  en: c8d48f4e7ac3a6f2
-  zh: a65f680c30f6123c
+  en:
+    - 8b4c95d1d0b1a768
+    - b41fac8de63f345e
+    - b5ba963363c72754
+    - f25ba50ac458acb8
+  zh:
+    - 0adcd905a71faa50
+    - 8b4c95d1d0b1a768
+    - c665096284d98991
+    - f19b8752d135e30d
 /agent-note-client-session-conversation-and-ui-ownership-layers/approval-and-question:
-  en: 45e1a7d1a4f8b73a
-  zh: 712e01e736199846
+  en:
+    - 45e1a7d1a4f8b73a
+  zh:
+    - 712e01e736199846
 /agent-note-client-session-conversation-and-ui-ownership-layers/approval-and-question/stable-registration:
-  en: 877881c5ae993245
-  zh: 6098103c5414c6e9
+  en:
+    - 96f61f762f27802c
+    - af51d66c756fbbec
+    - e9d41a95049b411f
+  zh:
+    - 2fb6c5cc343468af
+    - 6bff31752c7cc62c
+    - 993b7d0a96c1a01e
 /agent-note-client-session-conversation-and-ui-ownership-layers/approval-and-question/one-waterfall-request:
-  en: b1ff0285ab378448
-  zh: 9acc318381df9cce
+  en:
+    - 0eb16926a4aedc94
+    - 1b8d1931cf608c80
+    - 5c465e6cdbf3cefa
+    - b5ab1f19869aa6e4
+    - bcdcd6f8693a1a03
+    - cf2a46a548caad6e
+  zh:
+    - 5eddc0c7abc6176b
+    - 88b529499e15f992
+    - a64f2a755b231d8c
+    - df0d2c40ac834a69
+    - e3b716852d01854d
+    - ead967217b696bc0
 /agent-note-client-session-conversation-and-ui-ownership-layers/approval-and-question/one-pending-projection:
-  en: 4cbfb31b44db8d6e
-  zh: 110e5067c82bbce3
+  en:
+    - 54acac14a80ba9fb
+    - d6c21214e1f5b717
+    - e6bf353b1dca81e1
+    - f8bb2c24768d1d13
+  zh:
+    - 0f72c65cb03e4ca9
+    - 400f0080a009cf45
+    - affc90a94e28401b
+    - e4f3945358e1eade
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-renderer-and-store:
-  en: d8de1632a217da9f
-  zh: 32e68fc042041f42
+  en:
+    - d8de1632a217da9f
+  zh:
+    - 32e68fc042041f42
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-renderer-and-store/ui-renderer:
-  en: 928e5816ad6430ea
-  zh: b3e658f276d4e572
+  en:
+    - 162cd9dd99dc62f0
+    - 2842c7277760bdf8
+    - 46157abf32fe580e
+    - 54d8524d8d965083
+    - 6a1bc19bd750071d
+    - bad7d41a4ecb96bc
+    - c67abc10dcf1f419
+    - d23a46819b8232d2
+  zh:
+    - 43fa99c70c937796
+    - cd6385e7d3c231f8
+    - d0196322fef30553
+    - d23a46819b8232d2
+    - d2e504a2a01da26b
+    - d6b2feed590e9813
+    - e29f91cbef2a4b14
+    - ea4021327246d976
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-renderer-and-store/store:
-  en: bf24926000a4fc38
-  zh: 702ecdb4aab9dc12
+  en:
+    - 239f757ac1df54ea
+    - 5b4a1dabbbd06b4d
+    - a6176254c355762f
+    - e13522c1c5b1fd82
+  zh:
+    - 53f8cfe26fb536b8
+    - b42c3c0f78faa1d7
+    - e13522c1c5b1fd82
+    - ef924ede2ecbad2f
 /agent-note-client-session-conversation-and-ui-ownership-layers/ui-renderer-and-store/registration-and-release-order:
-  en: 7f9a4b5da9c857a4
-  zh: 6e5d5c870fcea214
+  en:
+    - 093785bf0a6403e2
+    - cff0c89c812b87f6
+    - e10718cfe6b5c996
+    - fd3692e5882b968f
+  zh:
+    - 41f553bcefd72c20
+    - df36cd0b8e456a0b
+    - f403095e7485d8be
+    - fe5a419a762e009b
 /agent-note-client-session-conversation-and-ui-ownership-layers/composition-and-dependency-direction:
-  en: 6ec1176913cdabab
-  zh: b0a0c8f443e51d33
+  en:
+    - 037793e3c9403e0d
+    - 283c7d6b4e1a5a3f
+    - 2ffd3bbd1aef29ad
+    - 95358551c1ef1526
+    - b3b7d37e13163852
+  zh:
+    - 1d6f31efb71d37b2
+    - 2a553eae3f8780e9
+    - 32828b2146bd042f
+    - af59a550dcd004e8
+    - e5ce8e52ce30bf64
 /agent-note-client-session-conversation-and-ui-ownership-layers/developer-guidance:
-  en: 53c7e08a0e422d7e
-  zh: 57a1417c0a4d5dd5
+  en:
+    - 53c7e08a0e422d7e
+  zh:
+    - 57a1417c0a4d5dd5
 /agent-note-client-session-conversation-and-ui-ownership-layers/developer-guidance/choose-the-data-owner-first:
-  en: e16f4903a20d477c
-  zh: bfe217c7d93314ed
+  en:
+    - 16f09baa6901fe8b
+    - 66249c288057462c
+    - 6802de750fc83dc6
+    - f01303de4f627347
+  zh:
+    - 72f3f92bb1ad0e62
+    - 858f0ecf594928b1
+    - b002216ab136cca0
+    - f257b35c121474f0
 /agent-note-client-session-conversation-and-ui-ownership-layers/developer-guidance/add-session-scoped-data:
-  en: e5e6831f726d1e68
-  zh: 1a12311f64b7da5c
+  en:
+    - 0362ab63aff72566
+    - 0e5be0dc5cac6c25
+    - 10a89abb7dd56108
+    - 18a63427ed75e63d
+    - 351e6316c2afebfd
+    - 4ebe194c4541c913
+    - ddb76d761425c280
+    - f9db847259e23a8f
+  zh:
+    - 0ad47e7fcf70a906
+    - 3c7a2a066a9c17df
+    - 56f8ea84f02ecec1
+    - 82b2b4fb1e69a896
+    - 944c0d317bee6cb8
+    - bbfe66ea6765c090
+    - cf90baad1962756c
+    - f2797f50ec36f79a
 /agent-note-client-session-conversation-and-ui-ownership-layers/developer-guidance/add-a-conversation-target:
-  en: a5ecfa4225fa559b
-  zh: e1da4db4f80e246b
+  en:
+    - 0dfc5005b13efee5
+    - 35c6729f129a621b
+    - 4dc9ba8e4a0b19c4
+    - 5258afe50a19c0bf
+    - 9846013423654fba
+    - bdf8d66ad898d8b0
+    - d52ffbd21cbe5ceb
+    - e222f18e03828694
+  zh:
+    - 4457d0edbf2f00b8
+    - 497bb44e0b64c26a
+    - 55bc82db83240a5b
+    - 71b498612213b633
+    - 80aebe62bac84983
+    - a6b7baa12b0c9b11
+    - a715001b7b0bc053
+    - ec96ca2a6a1f1d89
 /agent-note-client-session-conversation-and-ui-ownership-layers/developer-guidance/add-a-pending-interaction-domain:
-  en: 19985324015f1b4a
-  zh: 3055d88e1173a2db
+  en:
+    - 6dc1f045a1d3ad7b
+    - 92afa9f7e707fdb4
+    - 9df7febae1285432
+    - a2b290bc9434bd2a
+    - a9db4de2af451c94
+    - aab318e574ed03f5
+    - bbb9714a5408683b
+    - cb0fd346e89eb9eb
+  zh:
+    - 2213e7e416400d07
+    - 356022985c3833e7
+    - 46421208560bd822
+    - 4bfaab5c103b2083
+    - 6a9cafe8d11e4ad8
+    - c41f1a36d236210e
+    - db847d7a9c8b56f5
+    - f71bf460c372cfc3
 /agent-note-client-session-conversation-and-ui-ownership-layers/developer-guidance/review-checks:
-  en: 2800c6393a75210d
-  zh: 7bdf8911d3f0bb22
+  en:
+    - 13115dce5eb976f7
+    - 1bba387c1e515490
+    - 3fb6abe5ab87ae05
+    - 55bbc747598ddc6d
+    - ad3daefebc5afe39
+    - c14ffb2b52ab7cb3
+    - f1817644183d94f8
+  zh:
+    - 0ea3c4c9eb8c19ea
+    - 594dcbec1bcd96c0
+    - 9f085511a9b6d959
+    - a808dd94e1eaee59
+    - c4ff0ff295b6a635
+    - c9f92f0a3c1dba1a
+    - d8f2c5160fdf18d0
 /agent-note-client-session-conversation-and-ui-ownership-layers/verification:
-  en: 04c54874beafe7ff
-  zh: e13dffa5d952069a
+  en:
+    - 80937328f4f7b240
+    - fd611bfd007f1446
+  zh:
+    - 4f0bae3d798b5cb7
+    - f88454c968d631e0
 /agent-note-client-session-conversation-and-ui-ownership-layers/alternatives-considered:
-  en: 83dce7fe89397a9f
-  zh: 8076ebb1d61ba6bf
+  en:
+    - 0257c8b9f698fcee
+    - 0a3883dc0441d24e
+    - 1f31ddcdb9819eb4
+    - 3a613401edcbbf67
+    - 3f6023c8683deeef
+    - 42032b1119ac482a
+    - 5601030cea194196
+    - 589a2f14438f6e00
+    - 6119e2aff3b6be5a
+    - 7c7123c54d5090e6
+    - a44758cfa0cad3b6
+    - b422ecc9365a5299
+    - d3dbf547d987af02
+    - ff5dff1398657ada
+  zh:
+    - 3da1a101e957a7f5
+    - 494b50ddd8419a32
+    - 71d40ac9d96aefd6
+    - 8a54bb06b7320866
+    - 8da8fac613109ef9
+    - b50a2fa4afaeb6b1
+    - cc39063b7bc6744e
+    - ccf91c595b6afba2
+    - e01a6c669a9ec6aa
+    - e20d514a619cffcc
+    - e56f82158347bb19
+    - f06d567b7d4bda1d
+    - f163227785f416e9
+    - f7b99e9fcaa85430
 /agent-note-client-session-conversation-and-ui-ownership-layers/consequences:
-  en: 307497e3f0eb2158
-  zh: c7189a9811edb4a2
+  en:
+    - 13bb6c39133920d4
+    - 7ff732cedcd21929
+    - 89452c3c3f042e75
+    - 8efaf7940c9ceac2
+  zh:
+    - 07cd83908b109f8f
+    - 6e026f9ccc46878f
+    - 8f3519401b0d08cc
+    - 9bcad00a60c65303

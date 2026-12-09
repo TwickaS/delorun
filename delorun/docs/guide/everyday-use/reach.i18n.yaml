@@ -1,58 +1,538 @@
 # Bilingual-pair consistency record for reach.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/everyday-use/reach.md
 /:
-  en: 04cd32140c511c70
-  zh: 6faa5e32603802ac
+  en:
+    - 04cd32140c511c70
+  zh:
+    - 6faa5e32603802ac
 /reach-the-studio-from-your-phone:
-  en: cc79ef287438dd90
-  zh: 51d265358fdd305f
+  en:
+    - bc5928b17dabfd39
+    - f9b202d8ae5dd238
+  zh:
+    - 00d99d7eb1659e1a
+    - 472d68b10b15491d
+    - f968a51865676383
 /reach-the-studio-from-your-phone/summary:
-  en: af3390315b23c010
-  zh: c289c3f92f5b58cb
+  en:
+    - 30ac03ff33731529
+    - 339c29046153eb29
+    - 4d755bb147bb4e9b
+    - 75b68d3618198897
+  zh:
+    - 56725be49cac2585
+    - e366d7c04e933ad7
+    - f240e14408fd11cc
+    - f8cb74ea84ed72df
 /reach-the-studio-from-your-phone/contents:
-  en: a37ccfc10cd8b358
-  zh: b56b3b14e8c70fb9
+  en:
+    - 0efc796cf75d0fee
+    - 1095508ef005fa7d
+    - 2c7f3f397280cddf
+    - 342bfb1faefd6424
+    - 35eb4054f67e63e6
+    - 624e5c6774ba967b
+    - 8efaa8797cbbbfe4
+    - 9d643a8364e66572
+    - c1d0075606f16193
+    - c91007582c888020
+    - d287737088349c6a
+    - d5195571b5c56a66
+    - db1ac70d445fb51d
+    - f47b2bdb30de2810
+    - f907b2820538364e
+  zh:
+    - 0ca16baaaf6928d9
+    - 0d36954fb794dbf6
+    - 0ec900d2aa6097a8
+    - 20681b84a456ab26
+    - 245e4bafa8af780c
+    - 2eaa4c25cb7f35cf
+    - 40b6e12a0f80be02
+    - 48b237de7f75d1c1
+    - 48b7799f14ba1eaa
+    - 4fb600b95f591ac1
+    - 691cf9f516db790b
+    - 759f6fe0ea26df33
+    - 84a4c48ef9d797f1
+    - ac288a49f1eb5061
+    - ae6eedfe81070c0c
+    - e7ed18deb4d03ba4
 /reach-the-studio-from-your-phone/what-you-need:
-  en: 6df2a894183c3810
-  zh: 943ad582f0e2dea9
+  en:
+    - 3fc02bb1080c0b10
+    - 792e90ea450aae7a
+    - 909d777040673870
+    - b848fbd41f4640ac
+    - e82cd072a0c56b1e
+  zh:
+    - 040c69a0e79fd353
+    - 3b235097fdede447
+    - 3b56d46cc2e1fce9
+    - 5e14e9e3c6ad9c79
+    - 85cad70817bdcaa2
+    - 932c12889c2ed8c5
 /reach-the-studio-from-your-phone/start-from-nothing:
-  en: b3ed7f36c05d91cc
-  zh: 3f69eab35e31bb9e
+  en:
+    - 0efdb9d7c420932a
+    - 315718a672191d92
+    - 31b153e8ad0db317
+    - 526cef06ef93dbaa
+    - 653b497aa5a6cfb3
+    - 68b1bbcf61c24abb
+    - a093a2286c75215c
+    - ae17292d6e442a32
+    - fcc8bcac90033858
+  zh:
+    - 28c8239a3b7bdcd1
+    - 296a2350f8b4ce4b
+    - 34b69eb3395574dc
+    - 423123010180583d
+    - 6fcbcfb4de786357
+    - 83c2023eb1f2d930
+    - 8a162128d0090775
+    - 96eaa879845c298b
+    - ab19fb53b9d427f3
+    - cd856562983f04e1
 /reach-the-studio-from-your-phone/turn-remote-access-on:
-  en: 5aa3a9b5c592b63a
-  zh: 33c23d002eb7bef0
+  en:
+    - 0d9d031d2ff98297
+    - 608259ec88350a72
+    - 71d15d7a003af397
+    - 7f155798ca470d15
+    - 7f1fcfd1944dfc15
+    - 7f627fd70d9cf2fd
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a0195f7cde98605c
+    - a10df1cc3d8a9253
+    - b29a137ed0e2f712
+    - b4fb020406a1a530
+    - c44126e4ec64e9df
+    - dabcd464e9c61a16
+    - e85c96e1e4f7df95
+    - e8861151c54cd7eb
+    - ea758472d9eb342b
+    - f8f0702bbf28b8a5
+  zh:
+    - 040139c08e4fb306
+    - 062bd3cddeea7822
+    - 0fd541e4014bf614
+    - 1dedb4ca79994736
+    - 20ce31429946f241
+    - 2cc89f938d1a210d
+    - 41929db4c3649d05
+    - 5294d94a6cfe480b
+    - 7d732c11fa419b1b
+    - 81bca82c6ef68fc6
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 88fe26e87ed937e0
+    - b43881f2858bcbc9
+    - bde2feedaee4ee3a
+    - c2d43cc12065e217
+    - ce60b0f999826c55
+    - e56d25064eca1140
+    - ec48c553aac72d70
+    - ff5a9c3dd4f4446f
 /reach-the-studio-from-your-phone/approve-a-device:
-  en: 3b7fd5c2a85d57be
-  zh: d6bd5358df1cf376
+  en:
+    - 015eb167782dddc7
+    - 0250416ddb1e3800
+    - 04f1298669ad8221
+    - 29d5f17e201b4024
+    - 2b15617bbae5d1f4
+    - 2bb53db81c6c67c2
+    - 2be6a084362362da
+    - 537df771d569bb26
+    - 64c981765179db98
+    - 6587e3c208f99536
+    - 68de90ecf9b42d45
+    - 6961add8160dcd93
+    - 6dd91db87fb09e61
+    - 7072d8c1c0bb4649
+    - 760cea4a059fed82
+    - 7c18c34e5aa4e66e
+    - 7d983a43fc2a5c5b
+    - 822f2bff428ef301
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8a49acd65ef8f506
+    - 8f017522789970b9
+    - 954b327a844265e6
+    - a058f37f21229f1d
+    - a10df1cc3d8a9253
+    - bc9fea12b3336d0f
+    - cbbb3eb994127e9c
+    - dcafac8758a7be4d
+    - e4c7a86915b6fc22
+  zh:
+    - 01fb9d1e14f3e7ab
+    - 059f49c198c60a22
+    - 05b25070358db2f4
+    - 0b68d66c3f7f21c2
+    - 0f0d25d07b6cbfac
+    - 2826d73e01586cfd
+    - 44c14f52e1ec2ab3
+    - 49e78177c6c0a5bd
+    - 4a17eec46ccdb7df
+    - 4a608e59988449e2
+    - 5294d94a6cfe480b
+    - 57bec514df760eb4
+    - 6149b3ccb2c25edf
+    - 6aec2a821dd88dab
+    - 6bff4377ed8a4f6d
+    - 75adc2c515f476c8
+    - 7aa2d10363c6eba0
+    - 84c59375cd51097a
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - a9277ad4b1506368
+    - b8d8e2955f556881
+    - c2d43cc12065e217
+    - c7210eafee71eaf9
+    - cc2219b15b32f285
+    - d02c7e5a5b17959a
+    - d4a102091374ee86
+    - dad7fad2e239e27b
+    - dfdf975eec23ddee
+    - f755f50bb655899a
 /reach-the-studio-from-your-phone/keep-approval-yours:
-  en: 1cae63146d1f72d8
-  zh: 67f6f28531c3328e
+  en:
+    - 03f1dc120179a5cd
+    - 2755405c58f517de
+    - 5aeefd9ae23bba9a
+    - 62a548cbeaa2bc71
+    - 6340657ccd60b02e
+  zh:
+    - 2ae2508b94c14262
+    - 6144589f0157deb4
+    - 7b1c4a30233dca11
+    - 7f6dede226391806
+    - 9649a273873ae8a4
+    - cceff89c9edf1d24
 /reach-the-studio-from-your-phone/what-an-approved-phone-can-and-cannot-do:
-  en: 2c553af12f8d4f91
-  zh: 65f30337d3718848
+  en:
+    - 06d9d80551b564c3
+    - 0a8a60c2837bd073
+    - 15d73dd60b94eb9d
+    - 19804dda9e326e08
+    - 20b0d8b7dc12711c
+    - 2153b396e493768c
+    - 2d0280a3d57dfb2f
+    - 35c0b08f037b8744
+    - 40d20c9cc13e0c08
+    - 415eeda62d88b2ca
+    - 45bdd0fe7e965ecc
+    - 4a321c9ed0ea9e5f
+    - 4dd71654a774d6b0
+    - 4eccf30bf3338809
+    - 5648b63cc234dbff
+    - 59c86156b97c05e2
+    - 68a23a3ad155571c
+    - 6aa1492c37c81e68
+    - 6f320c7df6c3607d
+    - 7c3899cfc817310d
+    - 7e4fccd0709e4fb7
+    - 87287ec53863b08a
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8e3ce5abfe916843
+    - 8f017522789970b9
+    - 92cb805de1050fe0
+    - 95d1b24ce866f262
+    - 96b61fa92d38bb1a
+    - 9bd1b40564f9a78a
+    - 9f6e2dd8b108d413
+    - a10df1cc3d8a9253
+    - a5e4bf81b527ed72
+    - a81c4700f9c72155
+    - adf1eda2ffe06b2e
+    - bb49bd0ab996209c
+    - c5611388fad9a17a
+    - c6a9f4b7f7c739b7
+    - c96688d898967092
+    - ce27dbdbf5267f38
+    - cfcdf8cde54611b4
+    - d0e1754288cca2ca
+    - d3815f6b1c299b94
+    - d8c723fdd6c8d315
+    - de23ea91d09626ab
+    - df683764bf70a156
+    - e146b9083cf837c5
+    - e65a7d3bba2c31d7
+    - ea9990bd15768e32
+    - eaf95ad3ea440a56
+    - ec2d3329b9429482
+    - ece3750546cc802d
+    - efda991775c58093
+    - f12a67f9936832c9
+    - ff46a24350a1af32
+  zh:
+    - 021d2a1262cc023a
+    - 0243db2d21ad11a7
+    - 03f475d972f1fee5
+    - 082fd5472273dc7b
+    - 132329dd539bd795
+    - 2f982fc77e9bd5c4
+    - 3499845bf26f4766
+    - 379a8ba3def2de91
+    - 3da57d8e2064557a
+    - 3e04a19003a84294
+    - 43edfce159dfbc60
+    - 4634d84530d434ba
+    - 46f015c50bf71cf0
+    - 47c083f2bb59339e
+    - 489bc7c598168d14
+    - 491412bf939509b7
+    - 49e06c89b2ed6338
+    - 4c48f85d6e6364be
+    - 526170a3d3a06d77
+    - 5294d94a6cfe480b
+    - 53343be69c7f90f5
+    - 5598ee9f7442b326
+    - 57246e17c6250bac
+    - 583adb61314df9bd
+    - 5b05e8272c247798
+    - 644d05130f42465c
+    - 66b7e0b4c05d1b55
+    - 779d71382b74c3c5
+    - 7a29f93a4a9be5a9
+    - 7c3ad07ea745b902
+    - 7cdcf140136cf833
+    - 7e183183f6d0444b
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 93fec77f56697249
+    - 95906c2776702c66
+    - 96141bff17f0c5d4
+    - 9ded72e90fa1f841
+    - a0455072fe294516
+    - ad2cd89060dfe1f9
+    - b10f4f957f146441
+    - b16500f64a79599c
+    - c0149ed14216545e
+    - c2d43cc12065e217
+    - c5dd0031712dbf9a
+    - cc20c1c71b8e1c3a
+    - cce10a290ffa84a1
+    - cd13753c6ceaa9e5
+    - cd6ae6291a818e4f
+    - d30bbbc9a6e0479e
+    - d95174f72f7cab40
+    - dab017e6afd419ed
+    - df57a989a1c1da64
+    - e2aa7415a7c145eb
+    - f4277083b5dec0a8
+    - fa217f813df62f17
 /reach-the-studio-from-your-phone/confirm-with-face-id:
-  en: dc74adb60f3304b0
-  zh: 4eb40cb649d2e864
+  en:
+    - 00cf19af7ec9ac6d
+    - 0941d0c1db9145a0
+    - 0ebac90daf711bda
+    - 171a1df40f07991e
+    - 239f5d3e9987ee3d
+    - 23e3910f457d253e
+    - 24377de7b754a5ac
+    - 28b39bd7097e052a
+    - 2a4ae76bebff6ff8
+    - 41f39ab71718dccc
+    - 4212e0acf61d27c4
+    - 4b848606b0720a5a
+    - 572cad3032fa7717
+    - 581a6b42b6da2acf
+    - 5e8e215563ce2dae
+    - 6a9f613df479f476
+    - 6eb015258d01eef4
+    - 6fb8f473933ee6d5
+    - 702d262fdff222d9
+    - 76887daa323e9485
+    - 7817bb21e2378ee4
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 94b91299d990625a
+    - 9e1e4e8c16f69431
+    - a031e3a685626e6f
+    - a10df1cc3d8a9253
+    - ab4b288f78da42fd
+    - aea5764da7ea3082
+    - af0ef0d1cda6c73d
+    - b323fc90976473f0
+    - b5dab3c101dcb5c9
+    - bb3c9fac26e87fc9
+    - c1ddcf103529b470
+    - ce41cb1d4162ab77
+    - ce4b8e7a107ef37a
+    - d03dd1bd6c04aa3e
+    - dc6c0ae6b5af5d7a
+    - e4081a10f5727c8f
+  zh:
+    - 01830923e69d5622
+    - 0da2ea341486a4d5
+    - 0f9da4642e3a205c
+    - 1d66ab255c83dc17
+    - 1e2121c244684d9c
+    - 2513bf8b33a09c85
+    - 296c1d5b8849617f
+    - 299690628c3c7fce
+    - 2e83f23e40c3f361
+    - 38ac5a91c8061e45
+    - 4307bea66a0c4910
+    - 7fc4e898147cbb73
+    - 837de4f787043013
+    - 856918fa42340a1b
+    - 87c3ab4667cd6190
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 88ce5dc1679f7675
+    - 8939ac80254eb683
+    - 8b2bb06019408569
+    - 8f017522789970b9
+    - 972baa8459c0ddf1
+    - 9ef23a99366254ed
+    - a10df1cc3d8a9253
+    - a354e4fe916b1eff
+    - a7a3a6f574290644
+    - b70ada95b6fc6023
+    - c45861cf77f6702a
+    - cb64d2b2548ce0b6
+    - ce48f98e1f14f21d
+    - d04490f468496760
+    - d0fa6de872a00ee5
+    - d73e04142b7c1183
+    - e295a2b6a0e597cb
+    - e783b5eb40143872
+    - e941d5127680a1b3
+    - f391a597c989da75
+    - f5b6697300d6a375
+    - fa6589404cc43bf0
+    - fbdbe41a03a0ab7a
+    - fec8e2123cce2023
 /reach-the-studio-from-your-phone/confirm-with-a-pin:
-  en: 42ccd68bcd39dba7
-  zh: b60423252ceacb90
+  en:
+    - 1e037e64a9286f6f
+    - 2844d4e7c17eee9d
+    - 4154f6d0bb3df01c
+    - 48ccbf05cc9044a8
+    - 6300646ba3748067
+    - 74829caaa56e585b
+    - 7a51dea8a4bc129e
+    - 805015547e2184f0
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a53b6c0831acf354
+    - d4a226e43d56d6e0
+    - dbaa5d8842d49ea3
+    - e8988d73d0a34307
+    - ffdb56739a374dc6
+  zh:
+    - 10015170ff243923
+    - 20dfa5a35d7961e5
+    - 4c52aa01b6b73ba9
+    - 5d070613e1b5183e
+    - 67c6be2a222edd2a
+    - 70e09dc8ea851756
+    - 840b0547417ff8ae
+    - 88ac44c1aa8fc3c2
+    - 9e0a21cb08c7a524
+    - a24dc139bfd00a23
+    - c21a7961604c3e99
+    - c2d43cc12065e217
+    - f0167d530a14c8ff
+    - f3718522bc6c5557
+    - fbcc6b2b00f946da
+    - fc7ba3234ec13a02
 /reach-the-studio-from-your-phone/remove-a-device:
-  en: b96680bae01a0e7f
-  zh: 00120dc544c97d4d
+  en:
+    - 0985aa91e84e6187
+    - 312800d9b7208370
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 8f103cbe1bf178e8
+    - a09fc03f3b460462
+    - cdd1a5f229de8e78
+    - dd2c34b08ef23682
+  zh:
+    - 07acc3188333ea51
+    - 6ead2de4da296d3a
+    - 7bf164490fb570b6
+    - 88ac44c1aa8fc3c2
+    - 8ff4cc929aef1a33
+    - 9c1eabac60e5a322
+    - a6952c8d6d0907bd
+    - c2d43cc12065e217
+    - e00ba431f914bfde
 /reach-the-studio-from-your-phone/turn-remote-access-off:
-  en: db2ea78672741c98
-  zh: 8b8718e439ad378f
+  en:
+    - 05564ad96b98f1a6
+    - 1fec2361b40f6aed
+    - 658237a09b6958cd
+    - 6cd7b06aea5da62e
+    - 739a7a23430c1166
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a0fed6ef6984bbce
+    - fc4323ae830a2915
+  zh:
+    - 394a59ebb91df759
+    - 3d4f41023701a5ae
+    - 40c5078aabc8e340
+    - 4dfcbcadd2ab1f18
+    - 50d8a657fd5b64cb
+    - 5236e3721c922df7
+    - 570027e8e222bd7e
+    - 88ac44c1aa8fc3c2
+    - c2d43cc12065e217
+    - ee0185ac22d3e0e8
 /reach-the-studio-from-your-phone/get-a-one-time-owner-code:
-  en: 606bb48ac13be824
-  zh: f39939cc4a100d96
+  en:
+    - cc4e72a112d163cb
+    - ea76d522bac21aac
+    - f1ec17e86f14ad32
+    - fb23c39aaac23265
+  zh:
+    - 29e57d229e1a4cc3
+    - 2c5b405832ccc856
+    - 31f24ad701b9c176
+    - 6916d524b43dcb3b
+    - b9bf0f6e2077bb43
 /reach-the-studio-from-your-phone/what-tailscale-sees:
-  en: 8b61e12a26d11104
-  zh: a99447dbe86f7275
+  en:
+    - 1ded6bbf64ffb964
+    - 5ffef49331252631
+    - dfd211d2c4b65e35
+  zh:
+    - 6fa26789985e3c48
+    - b33628a6028926a3
+    - c63655206054363a
+    - c83e8fe1409bddc3
 /reach-the-studio-from-your-phone/next:
-  en: 0aeff3b08468c139
-  zh: 187834967c4fb89b
+  en:
+    - 4eba874df6ca6589
+    - 6854da37e487b0b3
+    - 88cae4fc43af79e9
+    - b102ddb53031c394
+  zh:
+    - 071290597019840f
+    - 118efda6c3f0acc2
+    - cabf7805d466a200
+    - cdd84049c97e7f8d
+    - d6646dadda93a131
 /reach-the-studio-from-your-phone/for-the-technically-curious:
-  en: 282b0f02a0588a86
-  zh: 2ced41da41cad771
+  en:
+    - 0a3afeee92234e8e
+    - 8c3b6e84bec1c848
+    - b5f10bd4d5258f3f
+    - fc6cbfa3cfce9901
+  zh:
+    - 019b73fe10836a20
+    - 9f8ae6e5731deab6
+    - bec4838d74a39d41
+    - f1d87247ab31ac7b

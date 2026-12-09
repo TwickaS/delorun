@@ -1,31 +1,118 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/browser-setup/README.md
 /:
-  en: 0b0287d4a6008c8a
-  zh: fd6ad0a4faf7a76f
+  en:
+    - 0b0287d4a6008c8a
+  zh:
+    - fd6ad0a4faf7a76f
 /delorun-browser-setup:
-  en: 4a678bb199d80a6f
-  zh: 2a28879ab2328dcd
+  en:
+    - 966d04eafc8fb372
+    - e077ee4738d84dc4
+  zh:
+    - 00d99d7eb1659e1a
+    - 86c6c460191b0cb7
+    - e077ee4738d84dc4
 /delorun-browser-setup/summary:
-  en: 5fb0f3d83e8485e4
-  zh: ac8cfc4d60f69213
+  en:
+    - 30ac03ff33731529
+    - be17717a30fa8751
+  zh:
+    - f240e14408fd11cc
+    - f65d075ff345e818
 /delorun-browser-setup/contents:
-  en: 1cbdb55a161f4948
-  zh: 0b8d1f3ad147168a
+  en:
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - b2176335017e13a4
+    - e212628cb6bd01f9
+    - ef8cedec93d5d920
+    - f8f220d27e72f876
+  zh:
+    - 6470f99da848c50a
+    - 67b59805791f5ed3
+    - 812dcdefd5e4ada7
+    - b90a42fceeb8131e
+    - d5949c2b9c022256
+    - d87bfa2b08a33ef8
+    - e7ed18deb4d03ba4
 /delorun-browser-setup/read-whether-browser-is-ready:
-  en: 65a0c8309bcac9ee
-  zh: bfceb1e9c449f1ba
+  en:
+    - 14bea09aa275b425
+    - 27b2a01b6d68f6ee
+    - 29026db6b09c461a
+    - 445a9bc68d6a1653
+    - 5745928aeb52232f
+    - 84e2d4c7054c271f
+    - 8edd56347a09d0e0
+    - a218755094de944f
+    - e4e413f945f9a60f
+    - e5168cc07428c878
+  zh:
+    - 0a84502456571797
+    - 1444a079bd7c7e51
+    - 45beff43724a054f
+    - 49a60d1e8d5d3167
+    - 712fc2c41b26b04d
+    - 83441e11a8c0ed5b
+    - 97c62332a8094d48
+    - a7de022c2b8a48bb
+    - ba577708b015565f
+    - bee55e53af44a3c1
+    - d87587e5a10911df
 /delorun-browser-setup/the-home-s-choice-and-the-page-s-states:
-  en: ec9a19839f93720b
-  zh: bcb962d4d5727cb7
+  en:
+    - ab2253e489335864
+    - d17c59991a18d35d
+    - eb5902888070dd0b
+  zh:
+    - 04e627a808b54fbe
+    - 1d635bd870f97c2b
+    - a2ad3ab5ca693eb7
+    - eefc49f43be6d678
 /delorun-browser-setup/draw-the-choice:
-  en: 4beedbae1898dc2c
-  zh: 79d4abdb8bdf58db
+  en:
+    - 020835dd6e57a3c1
+    - 16e9a5f91e6b09ee
+    - 177fe414c2ad183b
+    - 220b0a56447428f5
+    - 2b03c9c2561a9af3
+    - 2b3df16f5ae01414
+    - 5bbfba371ebacd42
+    - d3e30d251079802a
+    - dcf96cbeb4e9f426
+    - edea22489c3089cd
+  zh:
+    - 004db2283a8f3072
+    - 3dbf0c4a8a6667fa
+    - 62a1fdf5ce6cfe88
+    - 7fbae04f4d2ca9e7
+    - 82525dca85abee75
+    - 84e3a3d5ef4f2024
+    - 8c5ef08ef4c41abb
+    - 8daabf9000815f1b
+    - 94a07346e70302bc
+    - 94e69a115d666b8b
+    - 9fc36e64c93d653d
 /delorun-browser-setup/contract:
-  en: 83ff1424317ea921
-  zh: 4384af391d531b26
+  en:
+    - 15a23ed84e1e4339
+    - 42547765b54391bb
+    - a6a679b6345a7aff
+    - ae557a956d62a799
+  zh:
+    - 2769ff8cb1fb985a
+    - 6db68ea721fb4d7b
+    - 9cd17127ad0156f1
+    - cd0da32eb901203f
+    - d68786189228db73
 /delorun-browser-setup/tests:
-  en: 189b44cc3bf62be3
-  zh: 3bb4c5d8f43e3c7a
+  en:
+    - 5da4ef675918dc14
+    - 8b1a2bca483ccee0
+  zh:
+    - 7b9fc215b23c8d37
+    - c381adb0a7ea6a5d

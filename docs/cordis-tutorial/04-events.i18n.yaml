@@ -1,16 +1,69 @@
 # Bilingual-pair consistency record for 04-events.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-tutorial/04-events.md
 /4-events:
-  en: c0d426252aeee143
-  zh: a9d91f2ef46e2d3b
+  en:
+    - 241d3d6d98d398e7
+    - 2ececb1f58062a1c
+    - a48f9de39d3a5e92
+  zh:
+    - 0299e7b387734e2e
+    - 121b620f678bc11a
+    - b338eb82d644fc66
 /4-events/declare-emit-listen:
-  en: a5b9207a435caf1f
-  zh: 3e06d12249fb712e
+  en:
+    - 8f189acb69b11848
+    - 97beeffb21e102ac
+    - a46cb6b71d4ff802
+    - beeaeac68ce97530
+    - d74a29a103a40ad0
+    - f03ce8549f7f6f29
+  zh:
+    - 0a895aa20d619229
+    - 0d17e71bca373db2
+    - 11b86830b40de6a5
+    - 426186ff002d7598
+    - 77251becf427bec0
+    - c912270a28e49524
 /4-events/dispatch-modes:
-  en: 24799f579b04b2d4
-  zh: 97d4d82dc3a02c75
+  en:
+    - 0c87a3b1813d42fd
+    - 164ebf430803ffc5
+    - 209cab7313ad0b67
+    - 448748d9f44f0b28
+    - 4ff83ee8c8e4c0a3
+    - a714a11fd00195c1
+    - ada345350c554d0a
+    - bcc299083f80aeec
+    - e7efd4d71565a24c
+  zh:
+    - 017d479ff1325ddf
+    - 1d93df63180f45bc
+    - 1f6af3b6816f4499
+    - 39904017037a286f
+    - 5f41eddabda35616
+    - 66388135c753e0cd
+    - 8df2319c976ee3f8
+    - bdfe88fb297aec32
+    - ef2d8a377a397a82
 /4-events/waterfall-transform-or-short-circuit:
-  en: a0027cc61e674138
-  zh: c96dd1e7d559b748
+  en:
+    - 1b35f0ecf2ba4fd5
+    - 2dc45400ce26b7e9
+    - 4330b2b976bf5103
+    - 6b253f3e817747ba
+    - 8a86f392c6137479
+    - a2de27e078147293
+    - c218fd65f68b7dfa
+    - dbb3f43ed7a045d6
+  zh:
+    - 099542d91772cc75
+    - 2e9c49013608afa1
+    - 4330b2b976bf5103
+    - 52536dc8e1bdf6d1
+    - c983d6d773baba5e
+    - cb8c65ff5c5aab8e
+    - fb5f361fb4726c0a
+    - fff19530a08b8522

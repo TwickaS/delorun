@@ -1,28 +1,103 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/historical-formats/README.md
 /:
-  en: 1257a74512f9daed
-  zh: 74e1378126c7dd99
+  en:
+    - 1257a74512f9daed
+  zh:
+    - 74e1378126c7dd99
 /session-persistence-formats:
-  en: a740a4786e0488d6
-  zh: c17883a78695cf67
+  en:
+    - 806c9fc37ea2b078
+    - d5b36a78a6709ea8
+  zh:
+    - 38b09f0cb7240d49
+    - f744e500982546cc
 /session-persistence-formats/summary:
-  en: f1592445394a7daf
-  zh: 2a1c5f7fa307db45
+  en:
+    - 30ac03ff33731529
+    - 584f1916eb840e7e
+  zh:
+    - 2fa4057e759c5f01
+    - a166cd4942b3a912
 /session-persistence-formats/table-of-contents:
-  en: 14c57f30e676f6e3
-  zh: b1a0ccf26fab3727
+  en:
+    - 01d3dfeb8c90bae4
+    - 6e66d5ff20eac7e1
+    - 73be087e93080f9e
+    - 76ac02507c18f343
+    - 8f69bcfd17f83a13
+    - 997f205543d4154b
+    - 9e5b36f13c9b8ca8
+  zh:
+    - 1ecb3f0caeb9733d
+    - 44c21556cee9f45c
+    - 73be087e93080f9e
+    - 9e5b36f13c9b8ca8
+    - ad01577033274070
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /session-persistence-formats/format-references:
-  en: 6bebd4d844f873c8
-  zh: 888119b8123c20e9
+  en:
+    - 0d0a7f545d6b678f
+    - 1382dac089841d38
+    - 178abb2c71e17e13
+    - 2bd5bc1b9ecda385
+    - 45f3ba2bf93d9df6
+    - 56c442be7eb878cd
+    - 5df0e8ed3d1f2126
+    - 9dc504d23f5b5142
+    - ba7cde7327980ec4
+    - d12e4820ef8f0c9a
+    - f866b6462f4099f0
+  zh:
+    - 00509dd68df6099e
+    - 0d0a7f545d6b678f
+    - 1382dac089841d38
+    - 2bd5bc1b9ecda385
+    - 56c442be7eb878cd
+    - 5df0e8ed3d1f2126
+    - 870a2968b5ddfc17
+    - 9dc504d23f5b5142
+    - cdfc61649c949a1c
+    - d12e4820ef8f0c9a
+    - e837931dae414609
 /session-persistence-formats/scope-and-evidence:
-  en: dcbd9bb09fb13e0f
-  zh: edd4b4f839460d7c
+  en:
+    - 1641a31dcb94b11e
+    - 1ec324fdbb7593be
+    - 7634ce5aa0861404
+    - 8fee56904e43e70f
+    - 9c4bd634c79a84b5
+  zh:
+    - 01d572e90e8b1d71
+    - 0afba5e15a1e2b77
+    - 7634ce5aa0861404
+    - a5a854f9e8abdc97
+    - eb2b848e4d9915c4
 /session-persistence-formats/maintain-coverage:
-  en: 1b94f27e2567d230
-  zh: 56de748760566b75
+  en:
+    - 0b47eacf4eb2f985
+    - 2e9f6260fc9c5028
+    - 30be1801217068fc
+    - 62039b807fae27e5
+    - 67ce200d49f5caaa
+    - c65e2d578e773383
+    - dd5d73efa016b186
+  zh:
+    - 12116523ed5283c3
+    - 25b6df6ec9a15aa3
+    - 3c4c1216dc54e95b
+    - 634ecd8ce806c21d
+    - 67ce200d49f5caaa
+    - 6868a6e64aeac58e
+    - ecbebe393e9697ae
 /session-persistence-formats/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

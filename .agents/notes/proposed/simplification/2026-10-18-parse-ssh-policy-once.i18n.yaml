@@ -1,22 +1,49 @@
 # Bilingual-pair consistency record for 2026-10-18-parse-ssh-policy-once.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-10-18-parse-ssh-policy-once.md
 /agent-note-parse-ssh-policies-once-at-request-admission:
-  en: 0c215d7a2d291857
-  zh: df3c91383d122974
+  en:
+    - 1e2045b479360fc5
+    - a53e94ac46504d12
+    - f3fc11d72f858476
+  zh:
+    - a30eacff93757dde
+    - c08408421ff1f4fb
+    - f3fc11d72f858476
 /agent-note-parse-ssh-policies-once-at-request-admission/problem:
-  en: 3cb8bcfb464726d4
-  zh: f87f7cc23e7d161c
+  en:
+    - 6275bd3acad33b3c
+    - 70a969dce3283824
+  zh:
+    - 1e56dcc139f280c0
+    - 70a969dce3283824
 /agent-note-parse-ssh-policies-once-at-request-admission/proposal:
-  en: 71eb2e823861a3b0
-  zh: 0f6fb08df9b3217f
+  en:
+    - 07499aa388ea404b
+    - 986dd8097aac4d3d
+  zh:
+    - 95a9a3b66a1658db
+    - 986dd8097aac4d3d
 /agent-note-parse-ssh-policies-once-at-request-admission/alternatives-considered:
-  en: 98230674c8b68772
-  zh: 068c70ede9914a05
+  en:
+    - 0ce6c4804cabc34b
+    - 6119e2aff3b6be5a
+  zh:
+    - 6119e2aff3b6be5a
+    - 945351d623953f34
 /agent-note-parse-ssh-policies-once-at-request-admission/acceptance-criteria:
-  en: e48ed6ba31628951
-  zh: 240022dd565487bc
+  en:
+    - 26911898ffeba8be
+    - 96fe7f47f24cb267
+  zh:
+    - 26911898ffeba8be
+    - cb655a85454fc871
 /agent-note-parse-ssh-policies-once-at-request-admission/risks:
-  en: 0d2e4cd1658f0d1a
-  zh: 6838c9083b629c8b
+  en:
+    - 1fae90643e8d2fe5
+    - 7eeeb0bc3f2167ba
+  zh:
+    - 1fae90643e8d2fe5
+    - f86271018581b5fd

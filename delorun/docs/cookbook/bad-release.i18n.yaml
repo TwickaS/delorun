@@ -1,28 +1,98 @@
 # Bilingual-pair consistency record for bad-release.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/cookbook/bad-release.md
 /:
-  en: 482574706caa99d8
-  zh: 4f52b4353bd0dff6
+  en:
+    - 482574706caa99d8
+  zh:
+    - 4f52b4353bd0dff6
 /handle-a-bad-release:
-  en: c769f36f765fa685
-  zh: 9c4bd46d12c1ca2d
+  en:
+    - 1e58330927142093
+    - b69f26a78deb2ee3
+  zh:
+    - 00d99d7eb1659e1a
+    - 65a6ac9ed20d187e
+    - a3d7b031d353480d
 /handle-a-bad-release/summary:
-  en: e09f1ea3ff052ba0
-  zh: e5f21c62b0d8b402
+  en:
+    - 30ac03ff33731529
+    - 56b048c47f714379
+  zh:
+    - 63d5dfb1651443cc
+    - f240e14408fd11cc
 /handle-a-bad-release/contents:
-  en: 440794117b1521f0
-  zh: 709889a2c76a2d08
+  en:
+    - 47218d0ac12a8b43
+    - 624e5c6774ba967b
+    - 7d3823a3c9e794c2
+    - 84c97a90148ccff1
+    - d8a8b7719f3e990f
+  zh:
+    - 44149ed53f61943c
+    - 6a91841fd6dcaf67
+    - 7cd0e964a765a59c
+    - d5c3859c25a5681e
+    - e7ed18deb4d03ba4
+    - f93609b9b2202ea4
 /handle-a-bad-release/what-people-already-have:
-  en: 164ed3eccc15060c
-  zh: fd6fb521cc4df16f
+  en:
+    - 38db63649ec183f5
+    - 5dcfabfae96e3ec6
+    - d87e24977c7c424b
+    - ed5dd52b52736268
+    - f94a3612b8bb0fab
+  zh:
+    - 1d1c9d8ac60087b3
+    - 4f279edc03571a79
+    - 69018b4d47ad7334
+    - 6f7628814b4ae695
+    - d6f9627557996410
+    - d9a87bdd1b85ca2c
 /handle-a-bad-release/the-steps:
-  en: 3bb28cd01910c657
-  zh: b571116c7f123b7a
+  en:
+    - 112027eb6c80d26f
+    - 2f43e61e5c2745db
+    - a504346f26ce8736
+    - d89e009c69b22913
+    - dd7e6a93974aebc5
+    - e31b04d28bfd8937
+    - fb627b7db94a8ddf
+  zh:
+    - 0bcdaaeaaa2a4e17
+    - 1c3d33e1f7ae1a41
+    - 30583c68ab640813
+    - 4ded3be9c7d7646e
+    - 576c883dbdede88f
+    - c5a072a0782f3c75
+    - edac5272697a3c08
+    - f7a721af1dae0d21
 /handle-a-bad-release/the-command-for-people:
-  en: 49af4bf2f2f36a45
-  zh: c6f262ce16df1152
+  en:
+    - 1dfd89fd6b3067de
+    - 6dab53af285f15d1
+    - 80645c3744e086da
+  zh:
+    - 183f26315661a6fc
+    - 4d3b6b8aa690d99a
+    - 7e9ceb23268cc02e
+    - 91df90aa89d4322c
 /handle-a-bad-release/rehearse-on-a-test-channel:
-  en: 7128cf54953ceaa5
-  zh: 059e14f348a525c5
+  en:
+    - 0dc1e0ba9a557775
+    - 5112f1c339d68ab6
+    - 7d4136aa81db016a
+    - 8b5cf936ef726a32
+    - 90408efa47244961
+    - b286a2b174b58374
+    - be4f539a8df89fcd
+  zh:
+    - 08038e056a31bef2
+    - 1d0498d7332edeb9
+    - 5f5715c7a60d4a30
+    - 6e3a6177ad9c1a64
+    - 93665a69eca46149
+    - c4e232c4c675f21c
+    - faa22069fcc666d9

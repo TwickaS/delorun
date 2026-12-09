@@ -1,25 +1,94 @@
 # Bilingual-pair consistency record for 2026-10-11-chat-group-tree-exchanges.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-11-chat-group-tree-exchanges.md
 /agent-note-chat-group-tree-positions-and-exchanges:
-  en: b26212eda152d6c6
-  zh: a801a75ee0c07911
+  en:
+    - 34a363f2c0a6aa3f
+    - a494fda08a9bd71a
+    - c5e98e3240f16d7c
+  zh:
+    - 0f51d3662c3101eb
+    - c5e98e3240f16d7c
+    - eaa00419b4fbdc98
 /agent-note-chat-group-tree-positions-and-exchanges/problem:
-  en: 84858bc0e1e268ab
-  zh: 39ebb2979968d6cc
+  en:
+    - 70a969dce3283824
+    - 7c7778c7fac88988
+  zh:
+    - 5bb7e88490ae0207
+    - 70a969dce3283824
 /agent-note-chat-group-tree-positions-and-exchanges/decision:
-  en: 043e48fc04003f7d
-  zh: 15842c3db3fc83f4
+  en:
+    - 0edddb122a65b00d
+    - a15c7c13f167e5ac
+    - b2ec816abba92e27
+    - c9081c3d691ceb4c
+    - d679fce26a9b637c
+    - e28f627294dc15f9
+    - f9c7348db4204c6a
+  zh:
+    - 0d9afd3689579e31
+    - 10a79ef24a2de587
+    - 10fb25bdc9908c3c
+    - 85d66c2e4bc8da4a
+    - 94d2cbb9350b94a4
+    - a15c7c13f167e5ac
+    - d336a6aa83fe94bd
 /agent-note-chat-group-tree-positions-and-exchanges/why-mark-the-opening-rather-than-the-notice:
-  en: db8d77cd773ad646
-  zh: ab2f03b8fc58e952
+  en:
+    - becf81f6bfd4d9f4
+    - db8f339686c5537e
+  zh:
+    - 7d87a9fb2861157c
+    - edc82ab0a7c2708a
 /agent-note-chat-group-tree-positions-and-exchanges/alternatives-considered:
-  en: fd9152c3f5edb035
-  zh: 259337cdcc5969a5
+  en:
+    - 053770d2ffd6b29a
+    - 348b43360a2b8c9c
+    - 3e8eb84537572c38
+    - 4056c83ad25c6125
+    - 42b92d667b53b111
+    - 6119e2aff3b6be5a
+    - 6bc3ced89e7acaab
+    - ce15fd3cdf4e5c04
+  zh:
+    - 016939521b39c167
+    - 115c01c1eec68491
+    - 1fb0841daba47729
+    - 2170e0ac070059fa
+    - 35704fa9d0ce772d
+    - 6119e2aff3b6be5a
+    - d65ce1d2b8b91d56
+    - fb665d0f06c400c0
 /agent-note-chat-group-tree-positions-and-exchanges/consequences:
-  en: 2a98bb21bb1315d1
-  zh: be4a320e9b427a79
+  en:
+    - 7192f1fca4675d93
+    - 89452c3c3f042e75
+    - 90725efaf1cff5d8
+    - 993866cec7e21036
+    - cabb0a71121667b3
+    - d002774967276f7c
+  zh:
+    - 17412627e909af52
+    - 365d573917c08eba
+    - 5ef94ffe7f9d2f81
+    - 89452c3c3f042e75
+    - a56a86b71041bf2f
+    - f598fed0512f769c
 /agent-note-chat-group-tree-positions-and-exchanges/testing:
-  en: e2e3982718e16ef4
-  zh: 4f3802946e51c55c
+  en:
+    - 09e123ae25b031f5
+    - 51fe8745cd1041bc
+    - 58c0e45301d54500
+    - 5a0af98d370221d2
+    - 8e9b385f3befb72a
+    - bfa1dbfa9f010df4
+  zh:
+    - 08fff1fef2ee0740
+    - 2e9d54f280cdf8ae
+    - 537cfae6b9dd607e
+    - 58c0e45301d54500
+    - b5c40f2bb6fdc653
+    - b7b811c74ddfaab7

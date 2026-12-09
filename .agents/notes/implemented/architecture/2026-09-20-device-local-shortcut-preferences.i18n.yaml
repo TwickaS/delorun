@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-09-20-device-local-shortcut-preferences.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-20-device-local-shortcut-preferences.md
 /agent-note-keep-shortcut-preferences-device-local-and-commit-before-activation:
-  en: 0f033ac1e9acec35
-  zh: 06f3bf59003446ea
+  en:
+    - 39aeaa7ef0e18230
+    - 88aec1c1abcc3972
+    - c5e98e3240f16d7c
+  zh:
+    - 0a3a857a3de1fd8c
+    - c19fc416391b5bf0
+    - c5e98e3240f16d7c
 /agent-note-keep-shortcut-preferences-device-local-and-commit-before-activation/problem:
-  en: d1d3ef4f6e66e5a7
-  zh: 5691f2b106617a86
+  en:
+    - 52ea1f4f0a2d5fd9
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - f84df561241bb37d
 /agent-note-keep-shortcut-preferences-device-local-and-commit-before-activation/decision:
-  en: 21f8da8d396c3f55
-  zh: 46de3df8141bcb0a
+  en:
+    - 59eed233d75c4b8c
+    - 68013fd8314b5d2f
+    - a15c7c13f167e5ac
+  zh:
+    - 5410d97c34ec7160
+    - 63bcc2ef60c2f344
+    - e0b1f2454b863143
 /agent-note-keep-shortcut-preferences-device-local-and-commit-before-activation/alternatives-considered:
-  en: 202dcaddc6c9c400
-  zh: 3f8e3576c2324636
+  en:
+    - 281df93c69086dca
+    - 53001206427dc3e1
+    - 5e28cb738f956f8d
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
+    - 66035915d06893fe
+    - cd5233610d32fef5
+    - e67790fea12431a8
 /agent-note-keep-shortcut-preferences-device-local-and-commit-before-activation/consequences:
-  en: 9dcfdef13faa374f
-  zh: 1951198555fcc9ea
+  en:
+    - 89452c3c3f042e75
+    - 8e8cadd404b9966d
+  zh:
+    - 5ae387cd46f6599f
+    - 61c156a21dc8766a

@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-06-11-event-sourced-sessions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-11-event-sourced-sessions.md
 /agent-note-event-sourced-sessions-with-derived-message-history:
-  en: da3abc821101e4b3
-  zh: c206fa4830920592
+  en:
+    - c5e98e3240f16d7c
+    - db1e5387939ab8a3
+    - de2a3e6904c31f97
+  zh:
+    - 75cba54e21b7720f
+    - a5c7193198f417e1
+    - c5e98e3240f16d7c
 /agent-note-event-sourced-sessions-with-derived-message-history/problem:
-  en: 63b684d349a48a15
-  zh: 7603f64b445db129
+  en:
+    - 70a969dce3283824
+    - efafb40d3fbe96cb
+  zh:
+    - 18c61bf840a6518a
+    - a2e9e87b3d003009
 /agent-note-event-sourced-sessions-with-derived-message-history/decision:
-  en: d60f161037a10269
-  zh: 799a15fae2534ec4
+  en:
+    - 274fb9660555938a
+    - 98984163a685b900
+    - a15c7c13f167e5ac
+    - ea5e1abe52841f52
+  zh:
+    - 3f73dcadade777d8
+    - 4205b04656568710
+    - 63bcc2ef60c2f344
+    - fecb0ecd6a724dc1
 /agent-note-event-sourced-sessions-with-derived-message-history/alternatives-considered:
-  en: 73541e0833eb9559
-  zh: ddca382d54e498e5
+  en:
+    - 4153416cd9678f1b
+    - 6119e2aff3b6be5a
+  zh:
+    - 1e90db9badacedca
+    - 76136ef5249c23eb
 /agent-note-event-sourced-sessions-with-derived-message-history/consequences:
-  en: 0b534fa20cdf9711
-  zh: 0a89b988816b9266
+  en:
+    - 07105cdaceb23602
+    - 0be4d4786b5ee934
+    - 44af723a080202c0
+    - 89452c3c3f042e75
+    - eb562c6676d26d00
+  zh:
+    - 016e6fda9a44ad1c
+    - 11581b8a59e4fea3
+    - 3af3980ec7a8ccdc
+    - 3b58bec4ac529e03
+    - 9bcad00a60c65303

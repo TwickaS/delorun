@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-23-store-scoped-image-reads.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-23-store-scoped-image-reads.md
 /agent-note-image-reads-use-attachment-store-access:
-  en: 31c8a0d9016d99af
-  zh: 05db308dec85db67
+  en:
+    - 1a5d6096c1224ef4
+    - c5e98e3240f16d7c
+    - fda87d8da0263d4f
+  zh:
+    - 13c4479045331b8a
+    - 58f512d7008ee5c9
+    - c5e98e3240f16d7c
 /agent-note-image-reads-use-attachment-store-access/problem:
-  en: ff8886cfa4634163
-  zh: 46dfdd50638b64c2
+  en:
+    - 70a969dce3283824
+    - 7a7fec8b143d8d2f
+  zh:
+    - 70a969dce3283824
+    - f04e43aaeb9fbea0
 /agent-note-image-reads-use-attachment-store-access/decision:
-  en: 439a3277ee3b169d
-  zh: c9f1e10254850844
+  en:
+    - 0fb9159f7fb46bc7
+    - 61c47f41f0276985
+    - 7bda9088581b6646
+    - 7fd5fd5982b6f16a
+    - a15c7c13f167e5ac
+  zh:
+    - 32566671aa24f1d6
+    - a15c7c13f167e5ac
+    - a41d5eed264d001d
+    - b50d485175968cde
+    - ef106f3100b37efe
 /agent-note-image-reads-use-attachment-store-access/alternatives-considered:
-  en: 0c7a8319c0c91dc2
-  zh: 6b7b58b142839571
+  en:
+    - 1f3104c87125af90
+    - 43e6ecb99ef8ebb2
+    - 6119e2aff3b6be5a
+    - df35f97b225f3a2f
+  zh:
+    - 31a3ba57ad757ef8
+    - 5156fe39f5e66993
+    - 6119e2aff3b6be5a
+    - 8e78881c76346457
 /agent-note-image-reads-use-attachment-store-access/consequences:
-  en: a46c3d951077ec7d
-  zh: 30a0cc5bcb681a21
+  en:
+    - 0ca59503534b9ef4
+    - 103fe9163b451cc8
+    - 32417c4e792c1691
+    - 89452c3c3f042e75
+  zh:
+    - 2740b950121b0dac
+    - 89452c3c3f042e75
+    - e4726c7cef23b8b0
+    - f88fed1bcbbe78b9
 /agent-note-image-reads-use-attachment-store-access/verification:
-  en: 89603b3a4c3e12df
-  zh: f1b01d166f399f87
+  en:
+    - 4c2c9a5a624fa135
+    - 66b986c839a2aa0e
+    - 75a2312a7f339c1e
+    - 80937328f4f7b240
+    - 981e9305468620a8
+    - f398f86208e3f957
+  zh:
+    - 1cca91a200716a53
+    - 202c2dbacff38546
+    - 4d98812804280384
+    - 80937328f4f7b240
+    - a824028f4618b41d
+    - de6dde99fea52dbe

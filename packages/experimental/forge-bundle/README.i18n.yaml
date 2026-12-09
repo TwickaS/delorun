@@ -1,37 +1,124 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/forge-bundle/README.md
 /:
-  en: 75db4d505f21f46f
-  zh: a0e463c38ed59efa
+  en:
+    - 75db4d505f21f46f
+  zh:
+    - a0e463c38ed59efa
 /deepseek-ai-dsh-experimental-forge-bundle:
-  en: 567570af44a77fa2
-  zh: 3d7722fe3ade65d6
+  en:
+    - 9a98687358d8c5e5
+    - 9f2da4685cd15868
+  zh:
+    - 9f2da4685cd15868
+    - c79925db074360c5
 /deepseek-ai-dsh-experimental-forge-bundle/summary:
-  en: 8d8189bb9a91f049
-  zh: 27f02215d6919b3d
+  en:
+    - 30ac03ff33731529
+    - cabd0dccd3d59705
+  zh:
+    - 8643206f60cfcd84
+    - a166cd4942b3a912
 /deepseek-ai-dsh-experimental-forge-bundle/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 2f8a621b991260a1
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 20f2cb86cfda3e84
+    - 73be087e93080f9e
+    - 7836e602fe1a3eed
+    - a3dc32efafad8261
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-forge-bundle/use-this-package:
-  en: 33679bed06be4e74
-  zh: 77dcfac9570d1fbc
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9196fa17f47f9f15
+    - a17987e28a617f7e
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 73be087e93080f9e
+    - 7c0929f723c695ba
+    - 7de611a65498340c
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-experimental-forge-bundle/understand-the-implementation:
-  en: b25e0de13e5e1ed0
-  zh: 5b0eff3cf148dfee
+  en:
+    - 31405dfc8fddf891
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 8a675864bd178d64
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 0f3ad6e447001fd2
+    - 3eafb1a3d263d7b3
+    - 6e11dbb3498c158e
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-experimental-forge-bundle/further-exploration:
-  en: ab1f524b8ad79c55
-  zh: 137cfcb6d192c269
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - e34f2d57a0050b6e
+  zh:
+    - 070901d14d98df95
+    - 35ec188a9f34a8a8
+    - 73be087e93080f9e
+    - ef6d8452bc0aef30
 /deepseek-ai-dsh-experimental-forge-bundle/model-experience:
-  en: 48e871ea5f1238c8
-  zh: 6d40dddf8de9d610
+  en:
+    - 215e7ba838619b7b
+    - 8e31d70897d0990d
+  zh:
+    - 29d08baa5e77ab56
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-forge-bundle/model-experience/kv-cache-effect:
-  en: 0192ab064b8000a7
-  zh: 1a1de04f87631b9a
+  en:
+    - a327422cb13f1d02
+    - d3d420496198e5e6
+  zh:
+    - 43152d372f71c145
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-experimental-forge-bundle/known-limitations-and-deferred-work:
-  en: ab489084b24ecb16
-  zh: 6be1686e9741dffa
+  en:
+    - 255a42f7124eba76
+    - 447b1e000003fd8d
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+    - dda9f9dde49fce79
+  zh:
+    - 01deeb9b3a5f6d64
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 834e68e37c4767c7
+    - 8364a1003b7a0510
+    - b701d76eacddccbe
 /deepseek-ai-dsh-experimental-forge-bundle/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

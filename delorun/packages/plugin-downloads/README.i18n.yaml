@@ -1,28 +1,81 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-downloads/README.md
 /:
-  en: f7d00c43d92b540c
-  zh: 435569b24aa4edbf
+  en:
+    - f7d00c43d92b540c
+  zh:
+    - 435569b24aa4edbf
 /delorun-plugin-downloads:
-  en: b156797cd1f785da
-  zh: 989c6f3dba7a8b1f
+  en:
+    - 055a07a849d4c658
+    - 152a824630eb102f
+    - 1b43fe26243b88ee
+  zh:
+    - 00d99d7eb1659e1a
+    - 055a07a849d4c658
+    - 1be8f0cf002b34dc
+    - 925322849a2f73af
+    - fec115611f3df49a
 /delorun-plugin-downloads/what-it-shows:
-  en: 2a6ccb71880ecf3d
-  zh: 55b7240897d6f0ba
+  en:
+    - 0a18e0828dbd5378
+    - 5650756223a6a6c3
+    - 933585fee90c2e5b
+    - cc139966051c1008
+    - d25edfdc9904a86e
+    - d8b0a69e3c0e0ebc
+  zh:
+    - 22871116966a28ed
+    - 28355994da98aeca
+    - 29750e4f171a755b
+    - 3fd7c07f2d9ae59d
+    - 4e3d0454b41c3a63
+    - 62bd4aefcf054ea1
+    - d622eb0b19b7b9a8
 /delorun-plugin-downloads/the-data-seat:
-  en: 8731d7b4027a7365
-  zh: f3c9dc37f864d889
+  en:
+    - 898c5fa9a207fa48
+    - 8a692e1abd776f59
+    - 8c9cb4c3165f9f05
+    - 9e96b05a5025577e
+    - fdcd789a1c9899ef
+  zh:
+    - 151553c45f875808
+    - 32049041389b1315
+    - 7db68d2c6dcc94a4
+    - dc50580817ed8b0f
+    - e1d7a74ad98d6f54
 /delorun-plugin-downloads/in-the-setup-guide:
-  en: 533a84bb5a003add
-  zh: fa5447bdddb2fb22
+  en:
+    - 9c53eac4e23a52f5
+    - bd4e91a4293438d2
+  zh:
+    - 00ff9ca3f1457a85
+    - 16014341d707fa55
+    - 6c38e38857dc2a5c
 /delorun-plugin-downloads/look:
-  en: 67107a329580d84e
-  zh: 7a91d581062f29c7
+  en:
+    - b764d34e252707cb
+    - fcb5ef4ed3c8560a
+  zh:
+    - 259ea1a4d1a01845
+    - 6db68ea721fb4d7b
+    - eaf5cc87834c1806
 /delorun-plugin-downloads/tests:
-  en: 0374d026a6c9a345
-  zh: 464d8f77546131c6
+  en:
+    - 1e581d74ec983285
+    - 8b1a2bca483ccee0
+  zh:
+    - 0752167d95f5cc65
+    - 7b9fc215b23c8d37
+    - cfe8f3e6fa887662
 /delorun-plugin-downloads/harness-page:
-  en: e9469d640513774d
-  zh: f34a8baa272fe98b
+  en:
+    - 1f4c5d6e4d49f9cb
+    - 6515bc1d3e9a4bbb
+  zh:
+    - a89c15c546848aeb
+    - cbdfeaf850017fee

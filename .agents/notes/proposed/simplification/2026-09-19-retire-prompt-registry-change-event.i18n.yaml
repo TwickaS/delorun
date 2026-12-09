@@ -1,22 +1,61 @@
 # Bilingual-pair consistency record for 2026-09-19-retire-prompt-registry-change-event.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-retire-prompt-registry-change-event.md
 /agent-note-retire-the-prompt-registry-change-event:
-  en: 081a6a1f8f256c6e
-  zh: c49dd9c0e7e42f24
+  en:
+    - 234b5f6d036bbe50
+    - 43536e41d091296e
+    - f3fc11d72f858476
+  zh:
+    - 4b43a3df54966e76
+    - c00182ef9f83f365
+    - f3fc11d72f858476
 /agent-note-retire-the-prompt-registry-change-event/problem:
-  en: 53a2f8957e78dc15
-  zh: 75fa547166f1d45a
+  en:
+    - 70a969dce3283824
+    - f5db4d23f8892b7e
+    - ffe44d8eb95a5504
+  zh:
+    - 131719ebf9b90385
+    - 18c61bf840a6518a
+    - fc2cd6870cc150fd
 /agent-note-retire-the-prompt-registry-change-event/proposal:
-  en: dba84cfd3aa5f719
-  zh: d3f6eece6f2f8148
+  en:
+    - 0c61c2ac674526a8
+    - 1420a2e372810259
+    - 52e4036c96fae63c
+    - 986dd8097aac4d3d
+  zh:
+    - 09fe5701375156d0
+    - 15af2b2bc8318739
+    - 2c89af85628555c5
+    - 7e6caf8f592a93b6
 /agent-note-retire-the-prompt-registry-change-event/alternatives-considered:
-  en: 768edcebf26d1af4
-  zh: 7c009a2f1513061e
+  en:
+    - 000a05f3e2b15556
+    - 18777da10985ee24
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
+    - 62b316190bfc4950
+    - ed952add75cd85a0
 /agent-note-retire-the-prompt-registry-change-event/acceptance-criteria:
-  en: 1ca375eac1e970f7
-  zh: 741e1d56ec2bc89b
+  en:
+    - 26911898ffeba8be
+    - 28e70d229114b1b5
+    - 8702feb43292fa7a
+    - b2ec1155c2b5e489
+  zh:
+    - 472e0b58c9dd3d1b
+    - 7db5dec44bd00af9
+    - cdc4c6fc82c18c2b
+    - f8c63d590f5fb286
 /agent-note-retire-the-prompt-registry-change-event/risks:
-  en: 0a86fce4d2962eef
-  zh: cecb538a90fdd5ea
+  en:
+    - 1fae90643e8d2fe5
+    - 44b35c0a327374f6
+  zh:
+    - 074291de3bb64c2d
+    - 60aa90fd34692465

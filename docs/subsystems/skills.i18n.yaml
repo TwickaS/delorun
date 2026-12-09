@@ -1,28 +1,109 @@
 # Bilingual-pair consistency record for skills.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/skills.md
 /skills:
-  en: ad77015352a17ed6
-  zh: 5c84933161845393
+  en:
+    - 1b7108b148779b8a
+    - 5ea51b02169e689f
+    - 83f109ccdc8589f1
+    - a5cb4919ee6d2be8
+  zh:
+    - 352f69903346369b
+    - 5ea51b02169e689f
+    - 8269549481268f4b
+    - decc17a0d4dc85e7
 /skills/provider-registry:
-  en: abe338b6c6d1ebd1
-  zh: c604db2de10a23c4
+  en:
+    - 7b55f4ad85b54b19
+    - 7cc430b29726496b
+    - 93b0ce241480d323
+    - bce56a79fb23a31f
+    - d0c2f6516f7896da
+  zh:
+    - 041cf8fde599c00e
+    - 062176d005cb8eb6
+    - 799adaf37d6b658b
+    - ad3e9da754ccda1e
+    - bb5c59401edfd198
 /skills/local-discovery-priority:
-  en: 390fc00bbccfb777
-  zh: 96ff7abfbd4b911b
+  en:
+    - 10bb3fcf86628f1e
+    - 31fc666dba196818
+    - 520327b33f397cf0
+    - 594672796ce7b4d3
+    - 66e1ddabd4e70d52
+    - 6aee45dd2e14c452
+    - 8b3915dda93eb121
+    - 90e7e7ca8514dc15
+    - 9a7d3e109c03525b
+    - 9e885aa345a75c47
+    - d570b1352a3d1e06
+    - f034f5224ce5f91a
+  zh:
+    - 2cdcefe7139acfa0
+    - 520327b33f397cf0
+    - 64e5bd259b538a11
+    - 66e1ddabd4e70d52
+    - 6e7333ace70c3572
+    - 7ceadc65de7a01ea
+    - 8b3915dda93eb121
+    - 90e7e7ca8514dc15
+    - 9e885aa345a75c47
+    - c3dc1066c6f24fe7
+    - c96161c278b22aa8
+    - d570b1352a3d1e06
 /skills/skill-identity:
-  en: 61295a9cf1c51588
-  zh: 1c4c1582688d2310
+  en:
+    - 8cd89246197c9d6f
+    - f6e56a553c4ab5ce
+  zh:
+    - 14f1a48316a87ed9
+    - ee6bd41860f74138
 /skills/summaries-candidates-and-complete-definitions:
-  en: fdc9f7c9c7f1ba0f
-  zh: 0ce311eb495233e6
+  en:
+    - 296ffa503eb29096
+    - 32b820093632f06a
+    - 843ea675392415b6
+    - b28890e62800516a
+    - e2d90398afc67624
+    - f00dbf8aa8eca7e8
+    - f4dda8ab235017f0
+  zh:
+    - 117476a75f048b16
+    - 2b1e3f329b8c9cdb
+    - 3454464686cb8075
+    - 3e0696dd6bf52326
+    - 7179b093bc45a0a1
+    - 7d3214dd13135fe9
+    - df86bdebae77909e
 /skills/lookup-and-configuration:
-  en: e60215d73b0abe75
-  zh: a086985044324141
+  en:
+    - 09d76a9a7fd867fe
+    - 337a658123ab31dc
+    - 6ec8d7970ddc08c1
+    - cf80123012cad27a
+  zh:
+    - 1e1b595d784ae290
+    - 65a277b53fcab874
+    - 69c52ae6ccec0362
+    - 8e3f1a0bac1ea512
 /skills/session-catalog-and-tool-contract:
-  en: 6624024d8fc01937
-  zh: 79533abe482565d8
+  en:
+    - 129dac8455dc74a4
+    - 24cb1f90d5bb744a
+    - 8b25d6ff760b90b0
+    - f9b165de90df8366
+  zh:
+    - 12596f1222624d31
+    - 51844d9459abb34b
+    - 5e80aee6b764977c
+    - c4cc38a0c9d63093
 /skills/browser-session-catalog:
-  en: 1209dc6ee65fd476
-  zh: af3b7ef836564d05
+  en:
+    - 1a7de30cc80ed491
+    - 78f1e78a274d3e9b
+  zh:
+    - 4c1948fec959b720
+    - b3898fd35a1a49d6

@@ -1,46 +1,240 @@
 # Bilingual-pair consistency record for c10-host-qualified-keys.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c10-host-qualified-keys.md
 /:
-  en: 7b36b36ba1cf7675
-  zh: 7d7d45a4df00df17
+  en:
+    - 7b36b36ba1cf7675
+  zh:
+    - 7d7d45a4df00df17
 /contract-c10-host-qualified-keys:
-  en: 79e522dce6498557
-  zh: bcb9512cb985033a
+  en:
+    - 14ab503f64563c92
+    - de017414d0531edd
+    - e6d80d2cb7c98485
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - 407edbc4774c7cce
+    - 8ab578ba613c3fbb
 /contract-c10-host-qualified-keys/summary:
-  en: b3fd780c28445b1b
-  zh: f2085e56b9a290f3
+  en:
+    - 30ac03ff33731529
+    - 666544cb2b30a76e
+    - 69f68707c1b5e97b
+  zh:
+    - 69f68707c1b5e97b
+    - 6fd0b34dc7bf90c7
+    - f240e14408fd11cc
 /contract-c10-host-qualified-keys/status:
-  en: e96bc78c5be06155
-  zh: 0cf0c370c7f92463
+  en:
+    - 2318f679f44f7f7a
+    - 4fc60e8d06c23934
+    - 586a7c6eba3b5bbc
+    - 5f451d773e2fd330
+    - 825c3d658e2072af
+    - 8b1501efecf5aaab
+    - b1f8e370a8082e9f
+  zh:
+    - 2318f679f44f7f7a
+    - 6815e09ebc8f9110
+    - 91c229c4ebbb8358
+    - 99efefe8c1208723
+    - b42ce6f1cc5f8697
+    - e72ce6bcd010cab4
+    - fa026a9f29a613df
 /contract-c10-host-qualified-keys/contents:
-  en: ab8924fbe5490c5e
-  zh: 1e4be6a37fc85e80
+  en:
+    - 25f2954dbf4e5424
+    - 2aa06d823ab1cb35
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - d1fa396324c83a0a
+    - eeb394c5b82b9ef6
+    - f2f6f7aaa2efd40a
+  zh:
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 3dbf0c4a8a6667fa
+    - 9e12305d3db6d6ae
+    - 9e9881eb6da892be
+    - bd9fb97e89dffe25
+    - cbd34ffdedb5e959
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c10-host-qualified-keys/contract:
-  en: 678232d971b98e51
-  zh: 72b59b1877a0da53
+  en:
+    - a6a679b6345a7aff
+    - c36285f6446cedc2
+  zh:
+    - 9cd17127ad0156f1
+    - c36285f6446cedc2
 /contract-c10-host-qualified-keys/contract/host-id:
-  en: 9445b07bc93ddb51
-  zh: cb33b4e4f742548d
+  en:
+    - 28d70b1690bc1afc
+    - 4278a1ca33c5dd59
+    - cd04b514374dcc48
+    - e71019dc76bf7372
+  zh:
+    - 28d70b1690bc1afc
+    - 312e2766e38ca672
+    - 558db5d76edad914
+    - e477330a0e4fd3e1
 /contract-c10-host-qualified-keys/contract/host-qualified-keys:
-  en: 64875bde27d9ff83
-  zh: 374c165fe123e252
+  en:
+    - 08780d7e5633c516
+    - 6ca197cd6d7046d2
+    - 6ccf18059c1369b5
+    - a78e0537207c1e6c
+    - c3acea7711d5ce22
+    - f91d44dec61976d8
+    - fd67e74e5575c28a
+  zh:
+    - 0300e10ff664c7af
+    - 2dc4bf8eb7d71632
+    - 6a9e240991861630
+    - 6ccf18059c1369b5
+    - dab5f1bcf7dd8c1c
+    - e696dca1c016e7d9
+    - f9a2b15cfab92085
 /contract-c10-host-qualified-keys/contract/persisted-browser-keys:
-  en: ab53f6503b5f9b0e
-  zh: b393f5376a095655
+  en:
+    - 051a9170b56c943d
+    - 1214d79200237d5b
+    - 3e8f93e9a0689c27
+    - 420902910090ce14
+    - 486a4de4a522c638
+    - 548430274146d450
+    - 5af1e6d4a7e01dce
+    - 7da4146820d31211
+    - 8228feb19fa7f560
+    - 8243991c335b2656
+    - 912aa1c7cb5915f3
+    - 9415a471a64c082c
+    - 9a407691c2b24bfc
+    - a15fc6181f025f81
+    - a7812d7d8129b6b3
+    - a9830917699e0c30
+    - b4a50a7db0547c75
+    - b52121d98ed2e9de
+    - d45bc855c8433f81
+    - e0ade12d68a0f638
+    - fe37e7266a0c2045
+  zh:
+    - 05ab014d45787553
+    - 0d990619f1041f21
+    - 1214d79200237d5b
+    - 1eaf73064733c5fb
+    - 1f39188d563b437a
+    - 33666c124831dd7f
+    - 5ffcdbda7319ae17
+    - 6a1906edfe153bf6
+    - 6b72aee25ab45328
+    - 700d1850c2d18ad9
+    - 919e09081cba76fc
+    - 9b41406b3598a86e
+    - a68c90c242f266f7
+    - b0aa2aaecad694f6
+    - b94bddecc2c5a167
+    - c8c8b1166a67314f
+    - ceca18fd5336c786
+    - dd6931d5a354d109
+    - e5c2bdf65ba985b4
+    - f387e5bbb381dc75
+    - f455ccef8ceaaa3c
 /contract-c10-host-qualified-keys/contract/unchanged-formats:
-  en: 9e3c56bb83a640b3
-  zh: d604c0e1a7b1eb1c
+  en:
+    - 45a88da957171a31
+    - 90ba6cb85b14430c
+    - faf1732db9108788
+  zh:
+    - 81e17e0f9d06df26
+    - c95708f2e2ab2c31
+    - faf1732db9108788
 /contract-c10-host-qualified-keys/consumers:
-  en: 1dbe6aff46f20cfc
-  zh: f0f84526b82cca77
+  en:
+    - 1438333e97120de5
+    - 2ff8322e913f25a3
+    - 411068ae21169ea6
+    - 619bc5c0231dbc75
+    - aef6ee7fcc271bcf
+    - bc528acc60fb417d
+    - e0b79e4f7296f9b6
+  zh:
+    - 03d271bdeef26849
+    - 0fc8d190ea0aebdd
+    - 37c526a9ecb4190e
+    - 619bc5c0231dbc75
+    - 9bf8814a3849b885
+    - c695801a91553c7b
+    - c742a4b05946f85c
 /contract-c10-host-qualified-keys/compatibility:
-  en: 1241ba4a775e7c74
-  zh: 89d781d39c4b40f3
+  en:
+    - 3c45b54d930c5433
+    - 4e8179e57482e4df
+    - a620015e6a766e99
+    - bb3b179b3adb43fa
+    - ca266e3438b897d2
+  zh:
+    - 02f9fd9df8f0c678
+    - 4e848f3916bf9e22
+    - 636cfadc338da035
+    - 65b961c686139761
+    - a620015e6a766e99
 /contract-c10-host-qualified-keys/security:
-  en: 6408c079ac2cd307
-  zh: a18c568783b57137
+  en:
+    - 14eeba5cc82f3af6
+    - 1c382c62751b5182
+    - 3f8a3e6e1077c8af
+    - 44ffee057dddd384
+    - 52543dba9bf0d349
+    - 5633235ae5c50c7d
+    - 80d90b23f60af3aa
+    - 837944387652d7bf
+    - 8931fa7457ae9f38
+    - 98fe17bca293f3dc
+    - 9a3fa1cb7066fdf8
+    - 9dd74ab6a09291dc
+    - 9fa57bd9eb18bb8b
+    - a08352eab15ec1ee
+    - bef79e96fc07fece
+    - cd1dfba1e84b3619
+    - e65850f0171feea5
+    - f41e1e88c54c6c33
+    - f8f79f95ba9cf087
+  zh:
+    - 0163a44e1d8f35ec
+    - 06fc8e63f3709bf7
+    - 3dd49938957d47d4
+    - 51ebb5b56e90c377
+    - 61a6dcd66dd8a7eb
+    - 8931fa7457ae9f38
+    - 8a273107df4d3e99
+    - 933f007115f26f58
+    - 963ef72bd0f5a04e
+    - ac0eb6f5748555b0
+    - aea5c5f775d0cab8
+    - b9a779783f944ce0
+    - d214e3cfd6957108
+    - e16310df551fb40c
+    - e612a6c5b83e9afc
+    - ee4b599b68cc8627
+    - f06fb2a975737e15
+    - f63b0841c6c57450
+    - f7339340cd9dbfd2
 /contract-c10-host-qualified-keys/decided-values:
-  en: e0135d21a1c0aa5f
-  zh: 85e4742fc92a2cc6
+  en:
+    - 00d055e30d7af738
+    - 01efe0f748756af5
+    - 1830daa95a9d4455
+    - 98e3518489614b19
+    - f6d0b28d73b6899e
+  zh:
+    - 0e7e1df4dfe0768a
+    - 1fbfe9bf1f8387f6
+    - 1fe51a543b652c4e
+    - 39b923fb74dfc736
+    - 864c6913961669a9

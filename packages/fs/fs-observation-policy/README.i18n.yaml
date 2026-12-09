@@ -1,70 +1,221 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/fs/fs-observation-policy/README.md
 /:
-  en: 2e7d205b959bad5b
-  zh: 78111c063c98c309
+  en:
+    - 2e7d205b959bad5b
+  zh:
+    - 78111c063c98c309
 /deepseek-ai-dsh-fs-observation-policy:
-  en: 7fddbb6d5b42812b
-  zh: 2894feecfbdcc099
+  en:
+    - 46f70ad68968bd82
+    - 4ae2b998a7997be1
+  zh:
+    - 46f70ad68968bd82
+    - e26053be3fbfea20
 /deepseek-ai-dsh-fs-observation-policy/summary:
-  en: e74517566c1827b2
-  zh: 803c6ddf5cbd3842
+  en:
+    - 30ac03ff33731529
+    - 4b48ce31e1c70d3e
+  zh:
+    - a166cd4942b3a912
+    - c22c203b55a849e7
 /deepseek-ai-dsh-fs-observation-policy/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-fs-observation-policy/use-this-package:
-  en: f19a836edde57918
-  zh: f680adeb40a6e317
+  en:
+    - 2791f863c5051dd7
+    - 7ca2fc5107c80c7e
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 1987eab2c8020935
+    - c9dac95c1eb2574f
 /deepseek-ai-dsh-fs-observation-policy/use-this-package/minimal-composition:
-  en: d85e3b814b43768e
-  zh: 89d3672dbb2f6d30
+  en:
+    - 134eb43a2b3b0087
+    - 1fba7556231d1bfa
+  zh:
+    - 57ea645f644d7b62
+    - 5fc70fd8a7a3e8dd
 /deepseek-ai-dsh-fs-observation-policy/use-this-package/what-changes-for-the-model:
-  en: 91686925a433794d
-  zh: 9ac2a197203d6549
+  en:
+    - 9833f0d4f9da3feb
+    - b10441669e70b016
+  zh:
+    - 90d94b8d9a0d5a33
+    - ab35f3970a98ba86
 /deepseek-ai-dsh-fs-observation-policy/use-this-package/failures-and-recovery:
-  en: 1ecc7b68f7c7b3f0
-  zh: f6a9800786ed30c0
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - cdd699c1f777a83e
+    - f75e2f205fc5baae
+  zh:
+    - 083e135c90de390b
+    - 4b5eab51ce17908f
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-fs-observation-policy/understand-the-implementation:
-  en: 612e69f76edc8795
-  zh: 55edab9956941616
+  en:
+    - 0e27d62c5dc27fdb
+    - 4f57db8ecd8570e6
+    - ee4615a04fa6503d
+  zh:
+    - 42d6b2875fc24d92
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-fs-observation-policy/understand-the-implementation/design-concept:
-  en: 54eef802ac087112
-  zh: f30b2ed5dbc268ac
+  en:
+    - 4ff388787a190350
+    - 8ca8918ba24ef091
+    - a2c1df27e7043df3
+    - e6ca5fe33c323c28
+  zh:
+    - 26360afde03f293b
+    - 9e9c506baa75e087
+    - ad32e7866acc58eb
+    - cbe9b94db711b1f3
 /deepseek-ai-dsh-fs-observation-policy/understand-the-implementation/source-map:
-  en: b9833b0ab790a500
-  zh: ba7c3108c61e1727
+  en:
+    - 14dc7ff04e3bb5ab
+    - 456b77bf73d7a883
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 6557674de77bc4ab
+    - cfb2b2e6ff5e48d6
 /deepseek-ai-dsh-fs-observation-policy/understand-the-implementation/decision-flow:
-  en: 73aa4270241081dd
-  zh: bb51748111e748fe
+  en:
+    - 051bc7a14bf15f3f
+    - 7a8cc543e95569a9
+  zh:
+    - 7145e163d85eb320
+    - ed99215bf27a25c5
 /deepseek-ai-dsh-fs-observation-policy/understand-the-implementation/single-slot-first-wins:
-  en: 226bb7885eb147b8
-  zh: 0b68d59ddc55fb07
+  en:
+    - 53378a8509029100
+    - c7eaea407a7c7550
+  zh:
+    - 1dc6dcc015d25f73
+    - cdfe171d06c36312
 /deepseek-ai-dsh-fs-observation-policy/understand-the-implementation/lifecycle:
-  en: 02a1e3e7707706fb
-  zh: eff587af0445d032
+  en:
+    - 6f498606d14e05ca
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - c416153fb5cd2360
+    - d0ff63b3280e2767
+  zh:
+    - 094f6bf49c491923
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 9731ecd7f365f5fe
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-fs-observation-policy/further-exploration:
-  en: c89ef001db3d1efe
-  zh: 382165321299c86c
+  en:
+    - 070901d14d98df95
+    - 1c34e775c0ea472f
+    - 3f1d145cee4e4f0c
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 8ad22ad6e4b0d632
+    - aecac7af32d7f7df
+    - b9f511bfbd4be994
+    - d782c05814650d2f
+    - f203b4268012c1b1
+  zh:
+    - 070901d14d98df95
+    - 07442f419fd7e1f8
+    - 08431eadb703a8fc
+    - 22f8bd49e0ff4179
+    - 54b4227b57ab2a99
+    - 73be087e93080f9e
+    - ac6b4ef3dd550fc5
+    - add4f5a52b37477d
+    - c9cfa09d1d8a4d96
+    - d3486131dfc52401
 /deepseek-ai-dsh-fs-observation-policy/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-fs-observation-policy/model-experience/filesystem-tool-outcome:
-  en: ee1f02dc1bb69955
-  zh: 9ba9205a9b15d132
+  en:
+    - ee1f02dc1bb69955
+  zh:
+    - 9ba9205a9b15d132
 /deepseek-ai-dsh-fs-observation-policy/model-experience/filesystem-tool-outcome/what-the-model-sees:
-  en: d4ec7d7b302845c8
-  zh: 6e412aa23798524e
+  en:
+    - 1312b98744781f91
+    - f6cf28b31dd9b742
+  zh:
+    - ddd1617f340fb279
+    - e6fa6ab96234737c
 /deepseek-ai-dsh-fs-observation-policy/model-experience/filesystem-tool-outcome/token-effect:
-  en: 425ccc7dafa6218d
-  zh: d2c1a29955a60e3d
+  en:
+    - 47c7a5298370c502
+    - 4e71aa7b033b7e13
+  zh:
+    - 95980aa2fe1eb7ea
+    - b7554faa768651cb
 /deepseek-ai-dsh-fs-observation-policy/model-experience/filesystem-tool-outcome/kv-cache-effect:
-  en: 2fbf2175168e8244
-  zh: 3d6bc05b9eadfbc2
+  en:
+    - 99fb7a5a629770ae
+    - d3d420496198e5e6
+  zh:
+    - 0ccdc86b16fabb1f
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-fs-observation-policy/known-limitations-and-deferred-work:
-  en: 2a9237f283f57b96
-  zh: fbd53b396d3076fa
+  en:
+    - 255a42f7124eba76
+    - 49cf1b768c9ef726
+    - 67ce200d49f5caaa
+    - 79dcb5ee853cf9b9
+    - 8364a1003b7a0510
+    - b318806e6f830427
+    - ca254a41dbbe89ad
+    - ddc7a7f2c7cfade2
+  zh:
+    - 0648ce26ac325cc0
+    - 09e7af90517cf855
+    - 0b1cd71e352d38a9
+    - 210e2e756aef99f3
+    - 28a35ee76c2b6505
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8a0ff469917daaee
 /deepseek-ai-dsh-fs-observation-policy/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

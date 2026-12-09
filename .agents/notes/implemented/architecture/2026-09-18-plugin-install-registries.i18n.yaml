@@ -1,22 +1,69 @@
 # Bilingual-pair consistency record for 2026-09-18-plugin-install-registries.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-18-plugin-install-registries.md
 /agent-note-plugin-install-registries:
-  en: 88c789616a978d0c
-  zh: 27c9b37d12be8a6a
+  en:
+    - c5e98e3240f16d7c
+    - d888ae95772fa1f6
+    - dcb64099f5f0fd44
+  zh:
+    - 1848e5f4be2fc4a6
+    - c5e98e3240f16d7c
+    - e099aea4e551d561
 /agent-note-plugin-install-registries/problem:
-  en: 0b7713b33c9b665b
-  zh: eab1dac3e14c8587
+  en:
+    - 1865b451440b00b1
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - f859d4910334b93f
 /agent-note-plugin-install-registries/decision:
-  en: 23bb185c5795943d
-  zh: 7939b6a738290adf
+  en:
+    - 11e69d13bf0fd57e
+    - 42f194ca3086d6ce
+    - 44f467f96a5debf2
+    - 8828c4673ab768a3
+    - a15c7c13f167e5ac
+    - b6baf6d661519d92
+  zh:
+    - 6fa064cf4d989654
+    - a15c7c13f167e5ac
+    - bea3c8c62ba54599
+    - c4046a9e76f70e09
+    - d2f1e47ad7f779bc
+    - ee151c469cc28a31
 /agent-note-plugin-install-registries/alternatives-considered:
-  en: 247f164eaf0196fa
-  zh: 7863dcfed12161c0
+  en:
+    - 07f62c83cf93e97e
+    - 4eafff34f6fc8ffd
+    - 6119e2aff3b6be5a
+    - 95e558b25bf0ed4e
+    - c12bc5d6739d7400
+    - daea4f25db2556a1
+    - dd740e56031b3be4
+    - e3676177879cf9ae
+  zh:
+    - 20b342872230ac02
+    - 2260adbbc0276f1e
+    - 3376c1787091acc7
+    - 56ad07c07982fe4a
+    - 6119e2aff3b6be5a
+    - 80e56d12089bcc6f
+    - 88d525e6ab1aeebc
+    - e29dc07640292f06
 /agent-note-plugin-install-registries/consequences:
-  en: 9a4c2233b869350a
-  zh: 86562a4c8573d1c1
+  en:
+    - 89452c3c3f042e75
+    - d030980dbebe9941
+  zh:
+    - 0991aab5c5cf05d9
+    - 89452c3c3f042e75
 /agent-note-plugin-install-registries/testing:
-  en: 6c7a39b22be31df7
-  zh: 6eee9b14ed9be704
+  en:
+    - 58c0e45301d54500
+    - bf15ae48835c4417
+  zh:
+    - 58c0e45301d54500
+    - e2c32370c59152e2

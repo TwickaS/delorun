@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-09-27-progressive-office-skills.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-27-progressive-office-skills.md
 /agent-note-progressive-office-skills-with-ordinary-shell-execution:
-  en: 42e2f062c37e9ef1
-  zh: 5cd3d421adec1cac
+  en:
+    - 844b1065e2fb79b4
+    - c5e98e3240f16d7c
+    - e052ad4e6ddba43c
+  zh:
+    - 1ac093be515d0a0c
+    - 2042e1136259461b
+    - c5e98e3240f16d7c
 /agent-note-progressive-office-skills-with-ordinary-shell-execution/problem:
-  en: a9984a594cdac98d
-  zh: 38768e7699bc8d39
+  en:
+    - 6aac9a6f69d1ea01
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - d81a764c25f7333e
 /agent-note-progressive-office-skills-with-ordinary-shell-execution/decision:
-  en: 391c5d75994ab7e7
-  zh: f820f407eb2d8769
+  en:
+    - 23bdb3ed71cadda1
+    - 9aeeaf7d5301532d
+    - a15c7c13f167e5ac
+    - bfca62e385d9d714
+  zh:
+    - 3562e33a923461e5
+    - 399394525572e281
+    - 5445e35fe34ee5c9
+    - 63bcc2ef60c2f344
 /agent-note-progressive-office-skills-with-ordinary-shell-execution/alternatives-considered:
-  en: 0689e709dc1ff48d
-  zh: 5d2108ccdd13f093
+  en:
+    - 54bbd0983185aa95
+    - 6119e2aff3b6be5a
+    - b3090f1b3ea79412
+    - fd7aa3c103a67d94
+  zh:
+    - 4237c596c10e1ee9
+    - 8fc89fa562aa92ee
+    - a5d11faa5cf5c0ee
+    - af10b36b98140938
 /agent-note-progressive-office-skills-with-ordinary-shell-execution/consequences:
-  en: cd4ff2423b2f5f9e
-  zh: 63135aeae9c46415
+  en:
+    - 70464f3f60a54db5
+    - 89452c3c3f042e75
+    - a4783ca66400073b
+  zh:
+    - 5ae387cd46f6599f
+    - 8fd5277a7b360656
+    - f71638ba02daa20b

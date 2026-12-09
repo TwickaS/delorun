@@ -1,124 +1,377 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/core/agent-loop/README.md
 /:
-  en: 5d57c28077cb670a
-  zh: 8113ea0248d66a17
+  en:
+    - 5d57c28077cb670a
+  zh:
+    - 8113ea0248d66a17
 /deepseek-ai-dsh-agent-loop:
-  en: b711ded29c7b9a17
-  zh: cbccba927743f35f
+  en:
+    - 6265ab37a7b85820
+    - f9ff88a06a891ec7
+  zh:
+    - 3c905ed90d587ba1
+    - f9ff88a06a891ec7
 /deepseek-ai-dsh-agent-loop/summary:
-  en: b2971780b74fd785
-  zh: 05a3043f49fb646d
+  en:
+    - 30ac03ff33731529
+    - 8b7b854a7dc126e6
+  zh:
+    - 2c283e7906d68130
+    - a166cd4942b3a912
 /deepseek-ai-dsh-agent-loop/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-agent-loop/use-this-package:
-  en: 35a960c0100a6aa4
-  zh: 438e133fb4c24a9e
+  en:
+    - 266cf0b156bf1a40
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - f7f2ff04552fe786
 /deepseek-ai-dsh-agent-loop/use-this-package/configure-declarative-agents:
-  en: d5ac4be018308358
-  zh: 4c429a40f666abfb
+  en:
+    - 1ddc09e3171d4975
+    - 3208f094675b848e
+    - 38730f9997a61a6a
+    - 40d1eaef137cf7ae
+    - 4c06d64db468fa8e
+    - 73a25f0b2db3b5f7
+    - 796c2dce899bb69c
+    - b18b7d726d517b6b
+    - b3cd77234c0b7c7e
+    - b814d44c13803c75
+    - bf70afdedbeaa6a5
+    - d4b6ec88276796d1
+  zh:
+    - 123990fb32015723
+    - 1609ad7327a5ed01
+    - 16774fc04872604b
+    - 26d0c1556dcba021
+    - 4a2cb492cd742b98
+    - 572de1d8d0c00183
+    - a99f34354fdf1102
+    - ad55694623dfec95
+    - b5a35c7f7c9d907d
+    - bb92679bfc06bb04
+    - de0eb89629d0724a
+    - f752bd4efa4ebd3f
 /deepseek-ai-dsh-agent-loop/use-this-package/create-or-resume-agents-programmatically:
-  en: 82ec792637e8e57f
-  zh: e32f8ec5ee17afcf
+  en:
+    - 6f194d80334a12ce
+    - 7d052c12de203746
+    - a34def6dce395f35
+  zh:
+    - 2dc5e197ac93f08c
+    - 4ae9a8b3a1ce18e8
+    - 967a185db883291a
 /deepseek-ai-dsh-agent-loop/use-this-package/what-a-step-does:
-  en: b789acbbfd6a3094
-  zh: 85b4d093ae23ce7d
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 90ca7332c0753494
+    - c58675a3d9cb6493
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8c0195f3a563c041
+    - fca203732aaa6d4f
 /deepseek-ai-dsh-agent-loop/understand-the-implementation:
-  en: ce7e776e9d516bdb
-  zh: 59d2751743db7795
+  en:
+    - 0e27d62c5dc27fdb
+    - 6801352a0c885ae5
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - d4a4a2eee334f5ce
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-agent-loop/understand-the-implementation/design-concept:
-  en: 030202c112f89366
-  zh: 621d53ed755cafa3
+  en:
+    - 8ca8918ba24ef091
+    - cf9868fbc49cd7b5
+  zh:
+    - 26360afde03f293b
+    - dcab65f048c40694
 /deepseek-ai-dsh-agent-loop/understand-the-implementation/request-headers-and-adapter-defaults:
-  en: 21547fd3591f1ff7
-  zh: 80b622e5a0827505
+  en:
+    - 2f95532a028b1f19
+    - 5e22d7270c034187
+    - 82e9d6f420390263
+    - df80fc3f4b4273c9
+  zh:
+    - 14b2a3a87ecfda6e
+    - c54317282821a8ef
+    - f1e4d5ca419528d0
+    - fdcdab22577cb125
 /deepseek-ai-dsh-agent-loop/understand-the-implementation/source-map:
-  en: ec2bf804bd1a5439
-  zh: 316e767507e859ef
+  en:
+    - 449c1a8a54cc927b
+    - 554ac78ddc816913
+    - 687a371d127a6112
+    - 76cb6c441b6a38ee
+    - 79cc21651e78772e
+    - 967ce0de96e85f66
+  zh:
+    - 16b760d0db0ab722
+    - 19576d960b11e4cb
+    - 1c621abfd2efa9e7
+    - 2c78a4e4e9f1a26c
+    - 9c44d136d087f026
+    - f2d5414fed402a38
 /deepseek-ai-dsh-agent-loop/understand-the-implementation/creation-and-teardown:
-  en: 6f692f65e19622e2
-  zh: cd98a027647d8dee
+  en:
+    - aedac6c8d3df119e
+    - bb4b735b586d02dd
+    - d8e08852fbb20e59
+  zh:
+    - 020c82d7b76e96e2
+    - 095c794fa1882cae
+    - 610fb5987cb84ce3
 /deepseek-ai-dsh-agent-loop/understand-the-implementation/persistence-integration:
-  en: 3b48a480036bd5df
-  zh: 28cea2036b0dccee
+  en:
+    - 270c29e4f6dc3637
+    - e7b26381a1f9e9a6
+  zh:
+    - 51fc98cd0f52f63a
+    - cd7fd4c1049c0fac
 /deepseek-ai-dsh-agent-loop/understand-the-implementation/turn-and-step-flow:
-  en: 4bd3c8b4a9ee8cf8
-  zh: 2f4965a3197bed0e
+  en:
+    - 504c5b3a63f536fe
+    - 5ca805530500f3e9
+    - 82fbc7706a1109a8
+    - f2f715bc8aa88132
+  zh:
+    - 0878d048cd524c5c
+    - 4e2891571744fc1f
+    - 9d3cc79b1b1e7b5e
+    - d271d570980bfe6a
 /deepseek-ai-dsh-agent-loop/understand-the-implementation/failure-and-cancellation:
-  en: 58de5f2a5eec8ffa
-  zh: 905ca54841a643c4
+  en:
+    - 2edc011708c13eb9
+    - 36f3efcaaf17f02b
+    - 565b267368562c79
+    - 5d51d685c6212755
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - f2f642f65e5f00d0
+  zh:
+    - 659e86797043dfdb
+    - 6c9474baa6eb4241
+    - 73be087e93080f9e
+    - 73e4d53dae5d49b1
+    - 88ac44c1aa8fc3c2
+    - c6fdf198d049149d
+    - d0ff63b3280e2767
+    - ea92e6630da42c98
 /deepseek-ai-dsh-agent-loop/further-exploration:
-  en: 7ac519f8e635acbc
-  zh: 975e514915dc6c9f
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 533e955d17f48ec0
+    - 5eebd63a78e33117
+    - 73be087e93080f9e
+    - 86a1af7043ab8f85
+    - bbdb9e98c02de57e
+    - c341684f1153e490
+    - fb2b5ce604c510e2
+  zh:
+    - 070901d14d98df95
+    - 1576b18b96060e45
+    - 26c697071568bcf1
+    - 4ac26726b0f76aa8
+    - 73be087e93080f9e
+    - 7c62a251058cd924
+    - 9bb8d0ae6ddf6587
+    - d3486131dfc52401
+    - d88b23b0d3dff25f
 /deepseek-ai-dsh-agent-loop/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-agent-loop/model-experience/complete-conversation-request:
-  en: 5507d83eb979c737
-  zh: 0ffde85d627b3933
+  en:
+    - 5507d83eb979c737
+  zh:
+    - 0ffde85d627b3933
 /deepseek-ai-dsh-agent-loop/model-experience/complete-conversation-request/what-the-model-sees:
-  en: 5535c140d026135c
-  zh: 9364a413606fe3e4
+  en:
+    - 1312b98744781f91
+    - de157dff12b23ef5
+  zh:
+    - 589827ef72677f42
+    - dce981b4ef456b44
 /deepseek-ai-dsh-agent-loop/model-experience/complete-conversation-request/token-effect:
-  en: ad93d8d61968a25d
-  zh: 268ff858b0fa96e8
+  en:
+    - 4e71aa7b033b7e13
+    - 4f4c280747ff7f67
+  zh:
+    - 1fb4689f619cb0f8
+    - b7554faa768651cb
 /deepseek-ai-dsh-agent-loop/model-experience/complete-conversation-request/kv-cache-effect:
-  en: 12a2fc9e3654ddbf
-  zh: 133b7ca59925c82a
+  en:
+    - af1108349abd54e2
+    - d3d420496198e5e6
+  zh:
+    - 1e80ff2361006b9f
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-agent-loop/model-experience/runtime-context-reminders:
-  en: 26e77ac20c98b259
-  zh: fdb8ff9283361077
+  en:
+    - 26e77ac20c98b259
+  zh:
+    - fdb8ff9283361077
 /deepseek-ai-dsh-agent-loop/model-experience/runtime-context-reminders/what-the-model-sees:
-  en: 68708ef860055484
-  zh: ab6c1adf49781491
+  en:
+    - 1312b98744781f91
+    - b7c40e39d5738f6e
+  zh:
+    - 28e045d36d6b5362
+    - dce981b4ef456b44
 /deepseek-ai-dsh-agent-loop/model-experience/runtime-context-reminders/token-effect:
-  en: 23892a2e82df1adc
-  zh: e7d01e3b28da6bcd
+  en:
+    - 4e71aa7b033b7e13
+    - 8e9cf9c6990f188a
+  zh:
+    - 523fdd127027f370
+    - b7554faa768651cb
 /deepseek-ai-dsh-agent-loop/model-experience/runtime-context-reminders/kv-cache-effect:
-  en: c7a9803ccea0c7d3
-  zh: ba8a882feebe3132
+  en:
+    - c297635dd3aa5c7c
+    - d3d420496198e5e6
+  zh:
+    - 1128c57fafe0b51b
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-agent-loop/model-experience/retained-message-history:
-  en: 50d33d852dec1e28
-  zh: ec15695304f25f38
+  en:
+    - 50d33d852dec1e28
+  zh:
+    - ec15695304f25f38
 /deepseek-ai-dsh-agent-loop/model-experience/retained-message-history/what-the-model-sees:
-  en: 0a36273eff0815fd
-  zh: 1aa1e856d8b1afc9
+  en:
+    - 1312b98744781f91
+    - 4048cfa78ed79178
+  zh:
+    - ce9d9301718f677e
+    - dce981b4ef456b44
 /deepseek-ai-dsh-agent-loop/model-experience/retained-message-history/token-effect:
-  en: 91552b9cbef55638
-  zh: 6e835a66d984f62d
+  en:
+    - 4e71aa7b033b7e13
+    - e26f3b89a9492a3c
+  zh:
+    - 077ee1945189a87a
+    - b7554faa768651cb
 /deepseek-ai-dsh-agent-loop/model-experience/retained-message-history/kv-cache-effect:
-  en: 2b82cd95e6335e91
-  zh: 2275f0c808427bf1
+  en:
+    - 3e90019df76b308a
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 635a88b6c039397e
 /deepseek-ai-dsh-agent-loop/model-experience/undispatched-calls-after-cancellation:
-  en: a7afa95628111dd8
-  zh: 1d72925e9915f75f
+  en:
+    - a7afa95628111dd8
+  zh:
+    - 1d72925e9915f75f
 /deepseek-ai-dsh-agent-loop/model-experience/undispatched-calls-after-cancellation/what-the-model-sees:
-  en: e3c07034229f15ed
-  zh: b0ee0507606b34ce
+  en:
+    - 1312b98744781f91
+    - 870167c05ff5cb5e
+  zh:
+    - ba9f229c15f3d850
+    - dce981b4ef456b44
 /deepseek-ai-dsh-agent-loop/model-experience/undispatched-calls-after-cancellation/token-effect:
-  en: 7c139b3584615343
-  zh: 02d5d8239b502b06
+  en:
+    - 4e71aa7b033b7e13
+    - a2bb78d9cd92bb0c
+  zh:
+    - a5b1fe5c50cf997e
+    - b7554faa768651cb
 /deepseek-ai-dsh-agent-loop/model-experience/undispatched-calls-after-cancellation/kv-cache-effect:
-  en: 1750eea3cc5bf2d8
-  zh: 519d37b0cb4467a7
+  en:
+    - 305dfda9b4cc5047
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - c0becd677723cbff
 /deepseek-ai-dsh-agent-loop/model-experience/unanswered-calls-after-step-failure:
-  en: 0f150799ee294e40
-  zh: 4c283b07367dfa4a
+  en:
+    - 0f150799ee294e40
+  zh:
+    - 4c283b07367dfa4a
 /deepseek-ai-dsh-agent-loop/model-experience/unanswered-calls-after-step-failure/what-the-model-sees:
-  en: a62feae35f09ff13
-  zh: d20a0172d86f6515
+  en:
+    - 1312b98744781f91
+    - efe461596a6fd146
+  zh:
+    - 4aea2d97f9375429
+    - dce981b4ef456b44
 /deepseek-ai-dsh-agent-loop/model-experience/unanswered-calls-after-step-failure/token-effect:
-  en: cefdf878a21a681a
-  zh: 96d8271b257478d6
+  en:
+    - 4e71aa7b033b7e13
+    - 4fea722c5be929c6
+  zh:
+    - b7554faa768651cb
+    - fede0b03ad634e7a
 /deepseek-ai-dsh-agent-loop/model-experience/unanswered-calls-after-step-failure/kv-cache-effect:
-  en: 83531f2a13cc1f0e
-  zh: 81a780d637dd8c5d
+  en:
+    - 107691c9ea15e3e6
+    - d3d420496198e5e6
+  zh:
+    - 4201f530c2445000
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-agent-loop/known-limitations-and-deferred-work:
-  en: a57822fab5e6fdfd
-  zh: 39f97b0c5040f7c8
+  en:
+    - 047e08dfe8b9901e
+    - 255a42f7124eba76
+    - 3b323e723a497517
+    - 54a16c9c91ba4f3c
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9fe9917239f6a8a8
+    - ab2be7869d4d42d2
+    - dea390f187129d96
+    - e1f497140dabd3ac
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 6ed5a793882f3e8e
+    - 78c1cb6bc9351f8b
+    - 8364a1003b7a0510
+    - 8de80c322fd39a82
+    - 8ed5144e30ba164c
+    - c15a26ed01c17ff5
+    - e6570f26e29e9e48
+    - ec7ee2dad8eb44c3
 /deepseek-ai-dsh-agent-loop/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

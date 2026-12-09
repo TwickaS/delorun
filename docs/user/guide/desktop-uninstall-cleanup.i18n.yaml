@@ -1,16 +1,49 @@
 # Bilingual-pair consistency record for desktop-uninstall-cleanup.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/desktop-uninstall-cleanup.md
 /uninstall-dsh-desktop:
-  en: bbd616011b211905
-  zh: 93b6146e97d9bb88
+  en:
+    - 24ec2c624b8c974d
+    - 37e6e22389468746
+    - bba1e2d0701853de
+  zh:
+    - 59d24dfa3546514d
+    - b47c98d528be1fd9
+    - c605606218fa6ef6
 /uninstall-dsh-desktop/1-uninstall-the-app:
-  en: 6ba6b5bc4153c3cd
-  zh: 36712b216d118155
+  en:
+    - 248ba42670082fad
+    - 5bc92446246ba29b
+    - 776f01cdc057d9d7
+    - 89e7128318aa4297
+    - a28704eda931ce66
+  zh:
+    - 24942cea47bd12e0
+    - 4b80bfdd0a9808b7
+    - a308802001bb61bb
+    - c26a23101b11cc4a
+    - e034be5746143d71
 /uninstall-dsh-desktop/2-clean-up-local-data:
-  en: 459985c888cb631c
-  zh: 30771182f880e27b
+  en:
+    - 0d22421eb8d5cea2
+    - 712a175151f0d13d
+    - 71ef3aa909ac6a87
+    - 97a0f293f0298c56
+    - e49a37ef72fa505a
+    - f1ae2a75ed1f9972
+  zh:
+    - 2888c63555d268cb
+    - 36063e1ed88773e9
+    - 36c77d39a5afa770
+    - 712a175151f0d13d
+    - 7976ad5f7bfc6b8b
+    - f1ae2a75ed1f9972
 /uninstall-dsh-desktop/3-verify-cleanup:
-  en: 396bdba7cd24b278
-  zh: 2488dc9721081aee
+  en:
+    - 52e0b3a8ba0a4b40
+    - ea6a87a936737159
+  zh:
+    - 4c11454f280732a5
+    - e83eb623adfccca4

@@ -1,25 +1,104 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/contract-home-layout/README.md
 /:
-  en: bc4474340518b2f1
-  zh: e10523fa8001a41f
+  en:
+    - bc4474340518b2f1
+  zh:
+    - e10523fa8001a41f
 /delorun-contract-home-layout:
-  en: 1bd95624a47ff6ae
-  zh: 764b164d91e0773b
+  en:
+    - 5deb30272ecb6177
+    - 8554fa85d0d1f711
+  zh:
+    - 00d99d7eb1659e1a
+    - 8554fa85d0d1f711
+    - 8aa4e996ed006ed7
 /delorun-contract-home-layout/summary:
-  en: 5299b6201326da37
-  zh: faa01c117ed704b1
+  en:
+    - 30ac03ff33731529
+    - f825ccfa2058939f
+  zh:
+    - d4499399e0b64dca
+    - f240e14408fd11cc
 /delorun-contract-home-layout/contents:
-  en: 1ffe367869c8e873
-  zh: 6c568e4f110c14a4
+  en:
+    - 13064834a55bbe08
+    - 30d671d7465f5d5f
+    - 624e5c6774ba967b
+    - 796e1fdfe800222f
+  zh:
+    - 1255da2476ab2a4d
+    - b4701421987c626e
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
+    - fa3205b77fa245cd
 /delorun-contract-home-layout/use-this-package:
-  en: 10527966eae5066a
-  zh: cac157e196fd9a2d
+  en:
+    - 31cb033a6dee6df0
+    - bbff250eba0f1b89
+    - d182c16a68c28279
+  zh:
+    - 0a618f05cc88ee2b
+    - 1a440564375817be
+    - eb727a76640d0584
+    - fafc5b993cdd8df3
 /delorun-contract-home-layout/home-entries:
-  en: fb6747d329e84333
-  zh: 3a5ed9c9fa9a36a5
+  en:
+    - 0156b26696f7bf7b
+    - 0586c17516fc7061
+    - 0ded541bbfb73bc7
+    - 355532f2b7c4f319
+    - 386d5cddf3b6c5b0
+    - 3be06b0018002c43
+    - 51606cd647b2ea5f
+    - 5d948a30331a3a89
+    - 8476a7b00d985090
+    - 9c5a32cce236fa28
+    - c37a8b4422c6a21a
+    - cf1ae55cf5d3ab06
+    - d544ca7c07ee9296
+    - e6b95867c301dc9f
+    - f148a47ddb2c784a
+    - f4f173fb0f0a476d
+  zh:
+    - 0738700c1f91b5a9
+    - 0a969c283281184e
+    - 0e85275599069df9
+    - 268e03bf8f7492cc
+    - 328530dfe3797848
+    - 3abd59ef7aa0d821
+    - 4ae6c69a2cca3495
+    - 52b3093827e06417
+    - 76ce3fc4b2b40024
+    - 91644ed7cfbadd80
+    - a52b275bea7f0b5e
+    - a8fc3d74e88b75b9
+    - ad9b564e9d2714e5
+    - d1a6869254b62d0f
+    - db1844da59d961fc
+    - f4d0f322c3c122b7
+    - f70ee67fb5e1c7a6
 /delorun-contract-home-layout/exports:
-  en: bb8b471d85aaf0e0
-  zh: 9ecc9eeff376e205
+  en:
+    - 106011fda2290a45
+    - 372344be267f1da7
+    - 5448fc0fc404a1af
+    - 7339ec5900cbc70c
+    - a8fa9013d99fd0a5
+    - ae6f51308cfb8c21
+    - b960c7cf73f296f4
+    - cefb9e7c39925903
+    - d2be7ad48342f6f3
+  zh:
+    - 22ae8821cc72e4b9
+    - 48166a9fa7da38f5
+    - 65dba4e1e1897e59
+    - 7ec618389b65c133
+    - 8012f19c37c1b24f
+    - a5aed47ea2ef803b
+    - d8f0991c121e29c4
+    - dba800286885bd0c
+    - dd2cf09701a72cc1

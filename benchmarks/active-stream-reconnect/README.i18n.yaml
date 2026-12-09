@@ -1,7 +1,16 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write benchmarks/active-stream-reconnect/README.md
 /active-assistant-reconnect-benchmark:
-  en: 3fe52f5c243a6fde
-  zh: 89c0c51aa79f0604
+  en:
+    - 50cb363a7bfc9fcd
+    - 80553cb862d147e6
+    - 8ec650da24f7b792
+    - 906150ce0afe6820
+  zh:
+    - 372d283c2ca0c057
+    - 8f5e7b76dad70188
+    - a92c10b5bcf44969
+    - b9c9c998a9a682bf

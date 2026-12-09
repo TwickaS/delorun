@@ -1,31 +1,134 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-workspaces/README.md
 /:
-  en: 9b5c7d589e2e39b0
-  zh: c59aca273af81da0
+  en:
+    - 9b5c7d589e2e39b0
+  zh:
+    - c59aca273af81da0
 /delorun-plugin-workspaces:
-  en: f77e105aed18c144
-  zh: 704428f1ab9de7ac
+  en:
+    - 718aa2ef65587957
+    - 8c1bf5b5c42f199a
+  zh:
+    - 00d99d7eb1659e1a
+    - 3ab02f734043650e
+    - 718aa2ef65587957
 /delorun-plugin-workspaces/summary:
-  en: 777987c350396bb8
-  zh: 633dc76f99d5551b
+  en:
+    - 30ac03ff33731529
+    - 5cd024b5f5ccde5b
+  zh:
+    - 55698d480eea3492
+    - f240e14408fd11cc
 /delorun-plugin-workspaces/contents:
-  en: 856049dfd6a2638b
-  zh: 2fb5356ebc723c6d
+  en:
+    - 08c0d7c6f81844b1
+    - 214f45e242d66460
+    - 4a90ca8a944ae67e
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - e212628cb6bd01f9
+  zh:
+    - 3dbf0c4a8a6667fa
+    - 702749487a837cb2
+    - 75c4ab644a66cae4
+    - 812dcdefd5e4ada7
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-plugin-workspaces/contract:
-  en: 72ddf68cd4f33125
-  zh: 2ca0cf56cf12dbfa
+  en:
+    - 135cc0a5e42d8c26
+    - 3610a3bd0ecf5a19
+    - 3661d5e973c94fdb
+    - 6ca538bbf5d7b996
+    - 7c4b3e38d87ad830
+    - 8e4247cb2c519c54
+    - 957de99aad1170a1
+    - a6a679b6345a7aff
+    - bcc3c846f274d6c8
+    - cd2eecb21fd9c2d0
+    - dcf1da1c2007a425
+    - eef20542a1bd7fe5
+  zh:
+    - 06869922792746c9
+    - 0a96fa4a5a6d3446
+    - 1cd90a9d19e4ca26
+    - 5d403467e5312789
+    - 72ddd5b45ead072a
+    - 866aa66ea5cfc94c
+    - 9cd17127ad0156f1
+    - ad8ae3ff31394dad
+    - bc003172f72763f4
+    - da6dcfc0b69c9661
+    - db3c48a8cbca96ff
+    - e108be685dec9e64
+    - e2ab682d3805834e
 /delorun-plugin-workspaces/configuration:
-  en: bb14da62adfc5dc1
-  zh: d10a51e991258f12
+  en:
+    - 0b6b0c6adb67773e
+    - 37f210b46aa90130
+    - 5062f636d541079b
+    - 5d852a173b4767aa
+    - 5ed7f29574f4683b
+    - 5f5136771bbc86bd
+    - 6429caa436d4d1ba
+    - b3cd77234c0b7c7e
+  zh:
+    - 2d7d5609a9ed3cc3
+    - 377e9f78d53b4634
+    - 3ce7a34164a02f24
+    - 69ff4e67c426815e
+    - 74c9ed8a461e10b7
+    - 78f9885afcf7e265
+    - a99f34354fdf1102
+    - dcc1b2a9f8ba666e
+    - fda000d0b7809414
 /delorun-plugin-workspaces/carry-forward-review:
-  en: db497b6fe76d4be4
-  zh: 41169a9128e9fd40
+  en:
+    - 2feb8881c0f708b5
+    - 8f31344b255d6be7
+    - bcec43fef2b07107
+    - d0c48af6f4c64d6e
+    - d4b0f8b7ef3fc240
+  zh:
+    - 2d1f707817df9faa
+    - 42b9ced4b4157a46
+    - 44ea6fba457f1828
+    - 46f839f2495f81e4
+    - 5cf152a74a6e03ca
+    - 6469eade7853c388
 /delorun-plugin-workspaces/known-limitations:
-  en: 74ff77563a11a24a
-  zh: cb06cad937a2e63b
+  en:
+    - 0550f73dea97b9cf
+    - 4342cd1742dabe83
+    - 562dcecb18a4457f
+    - 6eeaefe061e223ed
+    - 7270ba0e2739a5dd
+    - a5eae9ddc91db5f3
+    - aab38d606e164af7
+    - c8918fe0a46a576a
+    - d73f53a495625ecb
+    - fa654864081bd224
+  zh:
+    - 2706aa73d413c3ec
+    - 2b7b84c0c28abaf9
+    - 5a8c5971e6c9e504
+    - 6db68ea721fb4d7b
+    - 90be35000cbbde2d
+    - 972af7fb52aa5939
+    - b9b4e24e11ea68ca
+    - c237e93dc3a9d38d
+    - d50bbb698a8db80e
+    - ecafb01d4c1855ba
+    - ffa5956ed5a8f710
 /delorun-plugin-workspaces/tests:
-  en: 037cb89ed9ebee56
-  zh: de6dfee7ad08b1d3
+  en:
+    - 8b1a2bca483ccee0
+    - c90d93bd622be341
+  zh:
+    - 692d89318c3b99c3
+    - 7b9fc215b23c8d37

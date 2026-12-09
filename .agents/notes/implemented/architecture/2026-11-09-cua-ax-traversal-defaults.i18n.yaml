@@ -1,19 +1,42 @@
 # Bilingual-pair consistency record for 2026-11-09-cua-ax-traversal-defaults.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-09-cua-ax-traversal-defaults.md
 /agent-note-ax-traversal-defaults-and-per-read-limits:
-  en: 71a088b589135b94
-  zh: 40a0accb1f6d100b
+  en:
+    - 4624aebfb09b5dad
+    - 68d09e5d7c84f0f1
+    - c5e98e3240f16d7c
+  zh:
+    - 4abd1ea755925b58
+    - b147aaf5015b518f
+    - c5e98e3240f16d7c
 /agent-note-ax-traversal-defaults-and-per-read-limits/problem:
-  en: 18405553f792f64c
-  zh: 1b6891403539c2f8
+  en:
+    - 2c4b895014705709
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 658cb064159b3cf0
 /agent-note-ax-traversal-defaults-and-per-read-limits/decision:
-  en: 89cb2b1f33b0551c
-  zh: b57839093a735c2a
+  en:
+    - a15c7c13f167e5ac
+    - e584a9386c9e8b63
+  zh:
+    - 0530b3a2a319b62d
+    - 63bcc2ef60c2f344
 /agent-note-ax-traversal-defaults-and-per-read-limits/alternatives-considered:
-  en: c15d84e0bbb18b39
-  zh: 4799291d7a66fa04
+  en:
+    - 6119e2aff3b6be5a
+    - 6677e4df8e4f0906
+  zh:
+    - 4237c596c10e1ee9
+    - 4b6ca3c9b251470f
 /agent-note-ax-traversal-defaults-and-per-read-limits/consequences:
-  en: 687f4ba2af13e847
-  zh: ae5777022619b71d
+  en:
+    - 89452c3c3f042e75
+    - 8d4a23954914c04e
+  zh:
+    - 017914b621aad06d
+    - 5ae387cd46f6599f

@@ -1,25 +1,68 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-contributions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-06-delorun-contributions.md
 /agent-note-contributions-are-welcome-under-mit-with-dco-sign-off-and-agents-act-only-on-maintainer-briefs:
-  en: 119861ba61289be0
-  zh: 311859e5fa1af5c8
+  en:
+    - 0b3c9e7e56d6d65e
+    - c5e98e3240f16d7c
+    - f8f61a7363dd3662
+  zh:
+    - 2be7cc1ac9e096c9
+    - c469f153a8aba28a
+    - c5e98e3240f16d7c
 /agent-note-contributions-are-welcome-under-mit-with-dco-sign-off-and-agents-act-only-on-maintainer-briefs/problem:
-  en: 5d6698be04701a8e
-  zh: 5ff71495285d273b
+  en:
+    - 70a969dce3283824
+    - da6f70ba5f0efb4c
+  zh:
+    - 18c61bf840a6518a
+    - 9269e447e202802a
 /agent-note-contributions-are-welcome-under-mit-with-dco-sign-off-and-agents-act-only-on-maintainer-briefs/decision:
-  en: 03393b9c9ebeef1d
-  zh: f2ae7aba1b15cc94
+  en:
+    - 03e3c3462fbfd91f
+    - 83577c5cc319c7e1
+    - 9f33c1d1cf9bbf2e
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 9eef25eb61792ea1
+    - b2656c0b37d05600
+    - c2a4c78c76dcfada
 /agent-note-contributions-are-welcome-under-mit-with-dco-sign-off-and-agents-act-only-on-maintainer-briefs/verification:
-  en: 9c265fa8b949dc6d
-  zh: 5bec54769ae673b1
+  en:
+    - 7de367fc4390ed0d
+    - 80937328f4f7b240
+  zh:
+    - 7d7d9883237041e2
+    - f88454c968d631e0
 /agent-note-contributions-are-welcome-under-mit-with-dco-sign-off-and-agents-act-only-on-maintainer-briefs/related:
-  en: 407124feb676d7c3
-  zh: dcc4e1bd21de82dc
+  en:
+    - 630a5d69a7093105
+    - cbaf86a3fb552d38
+    - eed744c0993894e4
+  zh:
+    - 21df4ece678fa73c
+    - a5dbc831e15210f9
+    - e6296c91c4aaae70
 /agent-note-contributions-are-welcome-under-mit-with-dco-sign-off-and-agents-act-only-on-maintainer-briefs/alternatives-considered:
-  en: a7286753f9a32780
-  zh: 4ac85618ce345dc9
+  en:
+    - 6119e2aff3b6be5a
+    - 6a5231d7edc034d8
+    - 7732098f7eb749b3
+  zh:
+    - 1e5d0a257f054808
+    - 2159eb247ae0802d
+    - 76136ef5249c23eb
 /agent-note-contributions-are-welcome-under-mit-with-dco-sign-off-and-agents-act-only-on-maintainer-briefs/consequences:
-  en: 269f8ef005d166cd
-  zh: de6f00195e133c18
+  en:
+    - 65abf2b289381c36
+    - 89452c3c3f042e75
+    - ac2d57bba169e9ad
+    - eb1bb928b6e7b285
+  zh:
+    - 0e30153f47c7b314
+    - 7191bb201b8fc86f
+    - 7aae64e9e69d588c
+    - 9bcad00a60c65303

@@ -1,31 +1,172 @@
 # Bilingual-pair consistency record for 2026-10-15-chat-keep-assistant-replies.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-15-chat-keep-assistant-replies.md
 /agent-note-keep-every-assistant-reply-when-a-turn-folds:
-  en: 813e0e2590457f2d
-  zh: 12b01305ae439712
+  en:
+    - 445ace4f575b7729
+    - c5e98e3240f16d7c
+    - c6b3283e97a488f6
+  zh:
+    - 3cb8203b1e792ca1
+    - 9797ea553396e28a
+    - c5e98e3240f16d7c
 /agent-note-keep-every-assistant-reply-when-a-turn-folds/problem:
-  en: 967c8df85ef30286
-  zh: 7cd5f219fe42f567
+  en:
+    - 219f50653aa3243b
+    - 489bd4ddbfa61c42
+    - 6cc5ed923850925a
+    - 6e104c4526ecbd41
+    - 70a969dce3283824
+    - bcedfd2854f20c79
+    - c25e153265234075
+    - cc4e0cb3e5b2b57d
+  zh:
+    - 03b57fed4896c454
+    - 11bfdd071882d0e1
+    - 280b38f451763733
+    - 4fa29269654c37aa
+    - 69228f807f2fbc69
+    - 70a969dce3283824
+    - 91a51bbe895a572c
+    - c54b4ec7961819bd
 /agent-note-keep-every-assistant-reply-when-a-turn-folds/decision:
-  en: 7f59f284df26b5fe
-  zh: b6ae20ffdb506ac3
+  en:
+    - 08651c29782dedbe
+    - 2bb1b49479be3aff
+    - 2ffeb2b06c80f17f
+    - 6ae3da4ce7218116
+    - 755375d542ed5af9
+    - 89a564b3c30c9cd1
+    - 8e2248095d78cfb8
+    - a15c7c13f167e5ac
+    - ff810632a1e4cc90
+  zh:
+    - 11be45c2d42bacdd
+    - 1f0d6d546fbfa322
+    - 4da891745feaec52
+    - 99c916f7c16a0948
+    - a15c7c13f167e5ac
+    - a4bbb67ff66124f9
+    - ad1695faf1c41ad8
+    - c2a45b0f6d8399d0
+    - f699554539e14368
 /agent-note-keep-every-assistant-reply-when-a-turn-folds/decision/what-stays-visible:
-  en: 41d8322fb0a8d010
-  zh: a413bfdffb34833f
+  en:
+    - 1d26e3ea308626da
+    - 2641a31976d8ea3b
+    - 3e4fc85378a370e7
+    - 8335db3d0fd7ca26
+    - 89bb60bc1fdff5da
+    - a5521ceef7a8e347
+    - a9c1d4d91d0578e0
+    - b82128119c92a9f7
+    - ba9a28ce0c9c0d01
+    - c5bd01e1bcea473a
+  zh:
+    - 0599d0a57ee942f2
+    - 06cccf5b7382dc69
+    - 1e7f1a3d6f4b3de4
+    - 3e0f9fb8b3fef5da
+    - 60bc0753bc485844
+    - 91ae02a74537ac5a
+    - a2bc0cf60d42ba6a
+    - a2cb704ffc8f3d2c
+    - bf02bf7a196a7ac5
+    - cb4f10d7b50227ba
 /agent-note-keep-every-assistant-reply-when-a-turn-folds/decision/what-does-not-change:
-  en: 352c5bdf25c09c62
-  zh: 24878584535b4d57
+  en:
+    - 28904d4f87ac7f40
+    - 2ecc5a4e7970427a
+    - 31dd8898656017db
+    - 87d712d9b170f821
+    - b034d13e05205abf
+    - bde380afd8d511e8
+    - cb7387b2eb9a889c
+  zh:
+    - 3e62501d7be6cb5b
+    - 44792849d6af4663
+    - 4e3d078d2eac8c82
+    - 56ab4a60c2c57ae6
+    - 57fe6d21dac129e6
+    - b634a46700b74a50
+    - e5294c988646180d
 /agent-note-keep-every-assistant-reply-when-a-turn-folds/decision/implementation:
-  en: e40156780daec8fe
-  zh: 4447a61c2b1574c8
+  en:
+    - 00d550f02880ec3a
+    - 2d3a6b796aa285e6
+    - 3923704e3546c3e6
+    - 3f0697e6679377b6
+    - 4d39fc8562c6b1e5
+    - 51caf3037e554f88
+    - 869d223f9a997bb6
+    - d3a49120831381ba
+    - d8d979f97167534f
+    - dcb8442eb82ef6d8
+    - f2caa83c534cf618
+  zh:
+    - 0975f26e448df067
+    - 0b762959685b3296
+    - 1c20900dfed2cd19
+    - 2bf3a3668584877f
+    - 3fd7c07f2d9ae59d
+    - 40863cc7d904436c
+    - 7bff32e2f1a1e7e0
+    - ae6a955e52dfa612
+    - bdb4d03759cbfdd3
+    - e5070ea90ff0fc9d
+    - f8831309eea7a473
 /agent-note-keep-every-assistant-reply-when-a-turn-folds/alternatives-considered:
-  en: 28694c0a82df72ac
-  zh: 8f6f81c833cf8f2c
+  en:
+    - 19763efd062c2308
+    - 2dd36f26e0f13e77
+    - 42dd76a474541648
+    - 48c79fa0ac715cfa
+    - 6119e2aff3b6be5a
+    - 8d60b788c41d8515
+    - aaa682546816996e
+    - ae0c63704730bce1
+    - d7b301c72795d25b
+    - ed87dadd81c0f33e
+  zh:
+    - 0450dbd4d64a1e1e
+    - 0cc41b781ac9696b
+    - 28b925576c1e40a0
+    - 49791e63588d754b
+    - 58007a3792271556
+    - 6119e2aff3b6be5a
+    - a9f580fa0a86e14f
+    - c976b88a2bc81e41
+    - db629e84bea31c36
+    - e3d7098a2228d432
 /agent-note-keep-every-assistant-reply-when-a-turn-folds/consequences:
-  en: d648f688c7e6c87d
-  zh: d84f1a43de8992b2
+  en:
+    - 89452c3c3f042e75
+    - a723b474f4335ec8
+    - c223f6ffcbcfe50b
+    - c6af0a0de1ad944c
+    - dc82e5c9731fe336
+    - e4aa7bab850683c9
+    - f34356583cfcc393
+  zh:
+    - 07d39ea95da21aec
+    - 456110a37507a2ac
+    - 522ecb79791fedea
+    - 552b770cb0d17620
+    - 8399a5dc161411b2
+    - 89452c3c3f042e75
+    - c908a6562623d398
 /agent-note-keep-every-assistant-reply-when-a-turn-folds/testing:
-  en: 70133688614f2a5c
-  zh: 931a2710211ced3f
+  en:
+    - 3381885aec0b2275
+    - 4dcc9293eee38f4e
+    - 58c0e45301d54500
+    - 846c6d52bdd6bba4
+    - bb2fa427fdcc34f3
+  zh:
+    - 23ad866a924314c4
+    - 2ffce9e0f207b78c
+    - 58c0e45301d54500
+    - 949997ddaaec57ef
+    - b327550b92a21534

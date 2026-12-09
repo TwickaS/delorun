@@ -1,22 +1,109 @@
 # Bilingual-pair consistency record for 2026-10-14-registry-bundle-updates.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-14-registry-bundle-updates.md
 /agent-note-registry-and-git-bundle-updates:
-  en: 970e28efc1c454c5
-  zh: 397ea3ace1d5b172
+  en:
+    - 00d5a0b501dcad1e
+    - 810c89d0f9209b7d
+    - c5e98e3240f16d7c
+  zh:
+    - 6e7d6f3a5c091a1c
+    - 9b856c131928504f
+    - c5e98e3240f16d7c
 /agent-note-registry-and-git-bundle-updates/problem:
-  en: b1cf4a8c1135321c
-  zh: e60ab2a2d876fc72
+  en:
+    - 70a969dce3283824
+    - f1f4a99f51c0360f
+  zh:
+    - 18c61bf840a6518a
+    - 41fc9a80087a0974
 /agent-note-registry-and-git-bundle-updates/decision:
-  en: 29e891007e8efe08
-  zh: ac038ad0c2e17618
+  en:
+    - 0364750580272e50
+    - 45b89a00bd565aa4
+    - 4cd241641e7ec5df
+    - a15c7c13f167e5ac
+    - b00b58ed6eb1df00
+    - b060d0fa7cfabeb1
+  zh:
+    - 138b52f6afb7b69c
+    - 406e553a31d99b54
+    - 63bcc2ef60c2f344
+    - d5492e90c0cef64b
+    - dd38a89356ba4d92
+    - e4adee5ecd01bcc7
 /agent-note-registry-and-git-bundle-updates/alternatives-considered:
-  en: ba19c772e06f1f7d
-  zh: 65d18f2d89ac3adc
+  en:
+    - 016bac498e328599
+    - 1c082c0c9c56018c
+    - 2c311ccd3b0c79ec
+    - 32d8efe000eadc55
+    - 5fafeb9412f332af
+    - 6119e2aff3b6be5a
+    - 63a2dd171c249e8d
+    - af6cacf826f71f0e
+    - b1eefe4ddfe98afc
+    - ecbe44b3c315ed1d
+  zh:
+    - 247b01017e111446
+    - 4237c596c10e1ee9
+    - 4c7bb35422923130
+    - 6586eddae8165554
+    - 6f01f376b285c6af
+    - 7916ca371c3317bb
+    - 93690827715be23f
+    - 93a99f430a85dcfb
+    - c3333ebf76371f63
+    - ca7385ffd50feb55
 /agent-note-registry-and-git-bundle-updates/consequences:
-  en: aa716f92ddbdd547
-  zh: 01c29b7f21db33b4
+  en:
+    - 065388c02b558998
+    - 08fdf0df7e4cc97c
+    - 3f611593c9eb8eaf
+    - 42945d89776d199a
+    - 89452c3c3f042e75
+    - 8c6f997e59d6fa0e
+    - 8e497b6ae7fdb6d9
+    - e202d0a1beff9cb1
+    - eb5a3a9b3b2e0681
+  zh:
+    - 0cd64ec43c4633b6
+    - 23d1ce38ec40a573
+    - 3d3e3ad5dd01e444
+    - 663a3daf9953f77a
+    - 96d20465d0e7a7c2
+    - 9bcad00a60c65303
+    - a6f6a67cf69ad992
+    - e8655744b1e1d69d
+    - f3a0f4ffa4f88951
 /agent-note-registry-and-git-bundle-updates/verification:
-  en: b0ac6f7faff0f5d5
-  zh: 5bbc3d5c16d4f2f1
+  en:
+    - 5b557b199a4591e9
+    - 5f75ecdb2624825b
+    - 77c5291f0d642337
+    - 80937328f4f7b240
+    - 91c0ac9f064219c7
+    - 9eadf38678944c30
+    - ab34ca8145ab93ba
+    - af0e2d8a26950df0
+    - db09058e3eb75118
+    - e690acb12fe6a69b
+    - e7c4c7296a36f0f3
+    - ec985e3b57f4accc
+    - ed108386598a43a8
+  zh:
+    - 00aead9ecd90bab5
+    - 07a54eae3997c717
+    - 19cc92715b90398b
+    - 293f40ca95a2e256
+    - 33a926863ab2c9d6
+    - 350a5c181e80123d
+    - 491880a1df31b285
+    - 770855baba84b220
+    - 804e57d1dbcdd88f
+    - 86adb2c1f2fa70a8
+    - ba0ff32562edd7cf
+    - f88454c968d631e0
+    - fd8d238b807ddf3b

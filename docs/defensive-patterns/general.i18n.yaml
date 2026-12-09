@@ -1,52 +1,190 @@
 # Bilingual-pair consistency record for general.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/general.md
 /defensive-patterns:
-  en: 324de84cf5239e89
-  zh: b3bdfb17d01e5a6c
+  en:
+    - 6b0ddade12638e13
+    - 8166832b4b803fd0
+    - d2fd2c238fac52dd
+  zh:
+    - 178fe3ec8bc4cd7a
+    - 3c44f40fe5190bde
+    - 6e9265092ca96398
+    - 9d62cb935b1a0c16
 /defensive-patterns/report-orthogonal-outcomes-independently:
-  en: c16f636f8f522db4
-  zh: 94c523b536df786d
+  en:
+    - 11f7f7a2e93ad83f
+    - 2fed749e8a6f1183
+    - 3f2ff6b37cf73344
+  zh:
+    - 3006edef8b337888
+    - 4aa2ecbf50cd805b
+    - afe07cac6b42525f
+    - fa506a228e8bff62
 /defensive-patterns/honor-public-contracts-on-both-sides:
-  en: 656746d485640b3a
-  zh: f75cd0333dc5bc9b
+  en:
+    - 23f2279544f5378a
+    - 91c36d264522481d
+    - 9baacb36fbf8b236
+  zh:
+    - 17d401428f692223
+    - 67529933bb063f57
+    - 7e8d804e0f8d9952
+    - cb9f177e6c451a11
 /defensive-patterns/async-state-is-not-synchronous-state:
-  en: f58b3f3fb047f434
-  zh: daea224503617808
+  en:
+    - 9fa9cceeb5730075
+    - a160a419b249da0c
+    - da04b284f4802838
+  zh:
+    - 74b23ee3c9eb2da7
+    - 7fe04865d1182b57
+    - d7605c03147fd176
+    - df9ac6ec6469cfaf
 /defensive-patterns/timing-does-not-carry-correctness:
-  en: 5778664b676a0079
-  zh: e99aeabf0631f647
+  en:
+    - 04ce6b6d4bd7fa6a
+    - 0a0c8a9eab19d652
+    - 276b7229e94120e2
+    - 74d6941a083f1801
+  zh:
+    - 4a18a2f884a864b8
+    - 8578d959e42398a5
+    - 9ac9e76ecdc0dc67
+    - d5111e5391341798
+    - ff4716f09d816261
 /defensive-patterns/optional-inputs-state-both-behaviors:
-  en: 243e275fee74f54e
-  zh: a58e04b6e3ac0e7a
+  en:
+    - 4bd1eb4294780985
+    - 5cc19dc8e69dd663
+    - 6c18e3c2635f3314
+    - c62f483d3d103e07
+  zh:
+    - 00c945ed91d7bbe6
+    - a4fe5ab195ea0257
+    - e032ea5c0edd5cd7
+    - eefecdc21e547658
+    - f4d10d052fc6d99f
 /defensive-patterns/one-value-states-one-fact:
-  en: 598d9041ccfaba7c
-  zh: 2ac9f98c97015f66
+  en:
+    - 07e034cc8caeff4f
+    - 088a42addad9d954
+    - b952a0a205add143
+    - c9c9243730a63aca
+  zh:
+    - 4f26ead2d80c6111
+    - 7fb7349acba6f621
+    - b3cf8de529a91b7b
+    - d8a5e6fce52e8e95
+    - dc6516aadb0e3278
 /defensive-patterns/a-new-active-current-singleton-is-refused:
-  en: 8bf36acf96fa4c33
-  zh: bb6db31a63bcf383
+  en:
+    - 1b181871495638ca
+    - 2328e7667b57791d
+    - 6e8975f5e4876b4c
+    - 6eb739db11522fb0
+  zh:
+    - 18067704d3c724f6
+    - 3fd9b81d5f32af60
+    - 56c96cc59906dd11
+    - 883468fab35db9f1
+    - de2affe4cfb136b0
 /defensive-patterns/shared-state-has-one-owner:
-  en: 053e2c485eec2613
-  zh: 2817da00572c789f
+  en:
+    - 1ce6c58ed5078417
+    - 217624f26718a187
+    - 5044c4a35ed37763
+    - 585cbeca2d4c5a9c
+  zh:
+    - 234e81bd9903b15d
+    - 5e7e89491d6e6a17
+    - 89281fcc3cc73d28
+    - bc6ef7dc02641c66
+    - d5b73e5bb5506c4c
 /defensive-patterns/a-business-capability-owns-itself:
-  en: f74f2467e507455f
-  zh: fe1bae04be5ad63a
+  en:
+    - 1a8e5006acf38f59
+    - 2dc2fed8c60d1716
+    - 6fb774f50f7f2e98
+    - c5703775a3387e89
+    - ee3864f3481dd0b3
+  zh:
+    - 0144a619880a7fa4
+    - 0f9e60c67a678ab7
+    - 9ff8954c09b930bd
+    - a31a481205c81b68
+    - a6efaf6e8be9c5e1
+    - c566ca1cc853003d
 /defensive-patterns/changes-carry-performance-evidence:
-  en: 0d6855d1ae0ef4ae
-  zh: 0f771999398ce052
+  en:
+    - 7af1ea0fc79e99ec
+    - a7c61f25ecc09cdc
+    - ac569ffc13ee11ba
+    - b63a9cd15df1aead
+    - c28408ca800a4bbc
+    - c87ac1d80294b915
+    - f0024cdf50ee3527
+    - fa728ebcb274e859
+  zh:
+    - 280f40c88822c66f
+    - 2ce2fa6d22392b04
+    - 3459087ca8950b10
+    - 5187f5b504e2ebec
+    - 8df1c960f9d3e0e1
+    - 9cd10ccb22314f19
+    - b65dd71a72d7bb48
+    - dce8e8dcc815bf65
+    - ef4831e8589a3a91
 /defensive-patterns/migrations-preserve-behavior:
-  en: 6213e051f51437b8
-  zh: 853580b3a4fec100
+  en:
+    - 2c91578815a1ec59
+    - 967702da4c5112d9
+    - b680dd46e43cf933
+    - bef3f593b516b3f2
+  zh:
+    - 10c7394415542900
+    - 3e57d1f9cca2ec66
+    - a1d7fb69fb219245
+    - a3cffeb8720f36d9
+    - e37daad17f5513a3
 /defensive-patterns/dispose-must-reach-quiescence-not-just-request-it:
-  en: fbe37a0b23d7fd20
-  zh: 3505e4b22f9a84d1
+  en:
+    - 346b03b2fcb6e80f
+    - a1bb32a34d18ac8e
+    - f8c10158a41e7dd6
+  zh:
+    - 72668efeb3e8ae42
+    - 7730080cf0bb900a
+    - e536e34009f56523
+    - ef0630f8b5f0e8eb
 /defensive-patterns/contain-callback-exceptions-in-the-dispatcher:
-  en: f01ada986dfb0cb9
-  zh: eb4a5713026e403a
+  en:
+    - 004935201d4a36c9
+    - a50f90989e93656a
+    - db9d59a3b745187c
+  zh:
+    - 13721e1a13e8c955
+    - 6296928dd76c5082
+    - c34c280a52fa258f
+    - e7764b043c2eb4b9
 /defensive-patterns/never-hand-untrusted-output-the-ambient-environment-or-predictable-paths:
-  en: 6fb7938f5197f520
-  zh: 01eb670a852f24e6
+  en:
+    - 0e4eb29f6f6393c4
+    - 428c385cc7aba820
+    - f5c72b92be426eb0
+  zh:
+    - 62b642d8290edf51
+    - 8277c36d3f204a44
+    - 955095bfc332e999
+    - f4c9fc1d5d3bb9d9
 /defensive-patterns/unlink-link-shaped-paths:
-  en: 35944dc084b41ded
-  zh: 0e59beebd9fb6d22
+  en:
+    - 17b96302f83352f5
+    - cfbd4e5e62fa8d07
+    - d591384558a49202
+  zh:
+    - 10292171f6c72818
+    - 57839b1dd8d0a702
+    - caf20e6a3e0d36ca

@@ -1,34 +1,135 @@
 # Bilingual-pair consistency record for 2026-08-15-product-subagent-noninteractive-permissions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-15-product-subagent-noninteractive-permissions.md
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions:
-  en: feb20636c72ade23
-  zh: fd2e9f192a3fa527
+  en:
+    - c5e98e3240f16d7c
+    - cdaa68e22150a99c
+    - e69ebdf6bcd4b4c7
+  zh:
+    - 2c9f23a8a226fc44
+    - 8e00a1c9981d414a
+    - c5e98e3240f16d7c
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/problem:
-  en: 04481e9087fdfca0
-  zh: 33071e25054460c5
+  en:
+    - 70a969dce3283824
+    - 98525bbd18e66cd0
+    - d78eefd964128700
+  zh:
+    - 70a969dce3283824
+    - cae772afe289031e
+    - d58668708377688f
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/decision:
-  en: a4635e16af21d478
-  zh: 6cd59ad7e2bb9885
+  en:
+    - 107fd522e95b115f
+    - a15c7c13f167e5ac
+  zh:
+    - 8d09cd1f49fe7acb
+    - a15c7c13f167e5ac
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/decision/claude-code:
-  en: dbbd5e37924de6f7
-  zh: 33c327f0737894c4
+  en:
+    - 0af88f82e39046f8
+    - 24da10b1c18a84b1
+    - 3cf087ef15f975d0
+    - 4bfe7b05cb751964
+    - 5aa479632089a527
+    - 90715fa036cc6541
+    - a33f13c62894fe89
+    - b1662c02a37325c4
+    - bdee1a325a279403
+    - e612784982637d51
+  zh:
+    - 7f009e016ae3a00c
+    - 873043312c14e381
+    - 8d20d56b70e43e3a
+    - 9d01ab98d58b2078
+    - b1662c02a37325c4
+    - b6998e2e392721fc
+    - bb1f572860977ec1
+    - bc8406bede568ebe
+    - e05a3ef54002f0ad
+    - f4f5a5f4e1c7591d
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/decision/codex:
-  en: 75114f6529699ebd
-  zh: 19dab70be62fb3d7
+  en:
+    - 271ff2567c2eabf3
+    - 2be5d07235dacf7b
+    - 640ffb44d53e88e2
+    - 656e1f6531ecde9d
+    - 8205cf6613f5508f
+    - a2dde0ba4f25a152
+    - c4d10be82d679e7d
+  zh:
+    - 2b96e86cf163015c
+    - 39f54acfe59dc4fd
+    - 552ce9ac4a254fc2
+    - 76cfa509ef90af72
+    - 82a57320b2871946
+    - a2dde0ba4f25a152
+    - f7a7e477b0a2bb56
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/decision/failure-diagnostic:
-  en: 5439f8ab6ad61d42
-  zh: 4b3f9bee3794b2f2
+  en:
+    - 19e621e65c01dfcf
+    - 4018d6efe2a7b088
+    - 4340fcd72fb3da92
+    - b6127247294f10e7
+  zh:
+    - 0e9e17e899d933aa
+    - 3127a2d4fcd70a4e
+    - a4ef1e7fc96a7bbf
+    - ef8b2a4b59e2398f
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/decision/ownership-and-lifecycle:
-  en: 987eec9a67ba131d
-  zh: 735399cd3ac78a45
+  en:
+    - 013acfcf0805f255
+    - 214771d9262ce757
+    - 31ec77b08b57d67b
+    - 51258071d670f039
+    - 9ee36caea9d5a173
+    - bba84eb9ec09ff76
+    - e59e76614c9cb336
+    - ee3c4137040c92b7
+  zh:
+    - 750c9e34668828f3
+    - a71fa4b055457f25
+    - bd510e9edd7bca9d
+    - d8e0c10a34a1adc2
+    - eee33fe3d63b63b8
+    - f4e86db39bd96343
+    - fe2ff6bca5b50ba4
+    - ffd1d370108ef70d
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/verification:
-  en: 16a02354fe427b8e
-  zh: 948225be10331c8d
+  en:
+    - 76549787715def16
+    - 80937328f4f7b240
+  zh:
+    - 80937328f4f7b240
+    - cb426cc67e3610da
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/alternatives-considered:
-  en: 7b6bbb52fd5e4cbc
-  zh: c8e7ab515cd6c0db
+  en:
+    - 019d2bbb32bfbb8c
+    - 1ec23a8d774e5b13
+    - 2f47feadc44ee36d
+    - 3f6b0c92cd357013
+    - 40fac1be892fd44e
+    - 6119e2aff3b6be5a
+    - b2193477fc50b6ae
+  zh:
+    - 1f6a7a2a336d1913
+    - 259bb9d13b5ac2d7
+    - 34e2b1308b7f6a5b
+    - 6119e2aff3b6be5a
+    - 8d8c9068870bf8ca
+    - b4fc411f178784ce
+    - bec316df13fdd3ac
 /agent-note-product-subagents-use-profile-selected-non-interactive-permissions/consequences:
-  en: 6e995471b4cb9ff4
-  zh: 9baf59015a911310
+  en:
+    - 4a7989933cec5074
+    - 57deb2ddba60c613
+    - 7c01b983237c518b
+    - 89452c3c3f042e75
+  zh:
+    - 2ea02252ac7f567d
+    - 4a990233b8ab49d6
+    - 89452c3c3f042e75
+    - f0895c64c938c6f5

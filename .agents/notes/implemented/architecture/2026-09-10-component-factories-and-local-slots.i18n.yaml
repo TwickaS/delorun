@@ -1,34 +1,135 @@
 # Bilingual-pair consistency record for 2026-09-10-component-factories-and-local-slots.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-10-component-factories-and-local-slots.md
 /agent-note-reusable-component-factories-with-local-slots:
-  en: c59d9a681b69c8e0
-  zh: 987e95099a9bbe2a
+  en:
+    - c5e98e3240f16d7c
+    - c7f80ac94a5797f9
+    - edbc0b5a8eebe797
+  zh:
+    - 346eaf76117e5c9f
+    - c5e98e3240f16d7c
+    - d31f9050884012f2
 /agent-note-reusable-component-factories-with-local-slots/problem:
-  en: ba5734b4b97a73b5
-  zh: 29f3fc9b7b88f25a
+  en:
+    - 6904ee2e2d43a1fa
+    - 70a969dce3283824
+    - 8ed2c3820a789f39
+    - c867c7181d72ec18
+  zh:
+    - 18c61bf840a6518a
+    - 2c73f56eb9b4e20f
+    - 712d7827ced79ba5
+    - 9a3c0d412e8db727
 /agent-note-reusable-component-factories-with-local-slots/decision:
-  en: 21aa3e44ee63ef30
-  zh: dbbed5107b354ff1
+  en:
+    - 5017426650ab4499
+    - a15c7c13f167e5ac
+  zh:
+    - 12d6292c5ade0b01
+    - 63bcc2ef60c2f344
 /agent-note-reusable-component-factories-with-local-slots/decision/opposite-registration-directions:
-  en: cbe40f4b1db77180
-  zh: d471b9b15c1180a8
+  en:
+    - 0207f3f24842fea5
+    - 0eb7529b243544d8
+    - 4a8e463784fc0136
+    - 59b226c87ec70f50
+    - 7db8a0cddce2fe02
+    - 84c64c1b88bf2511
+    - 8bfedd239239010f
+    - ad4d277cdda9ff7b
+    - b2a8f84203f0bb26
+    - cfe0f07dce3be482
+    - d08fb94acb92444e
+    - e032a46eb6fe26d2
+  zh:
+    - 2f7ad82ce20291c7
+    - 7bfe0e09d2a643bb
+    - 7c4437b89a7a11a4
+    - 81954acb4e007793
+    - 84c9925a94b0dcdc
+    - a7ab915ce3fd6f71
+    - da6b4c5e3316aa07
+    - e0bef9dbb0cd53ef
+    - e4aee4e92b498d62
+    - ebec730b634cac76
+    - f35c90e69b10b987
+    - f735b37b858594b4
 /agent-note-reusable-component-factories-with-local-slots/decision/definition-and-occurrence-lifecycle:
-  en: 5b1dbbc3cdadb743
-  zh: 8efdfb12b80d305d
+  en:
+    - 3158b61b44a68203
+    - 9851577bab984430
+    - a3544ad547dbb7e4
+    - a5a894abe63cd8ba
+    - b7a6e7cefdfa6564
+  zh:
+    - 228caf621e811957
+    - a12d04af4bb1d764
+    - a99282afe8b9d7df
+    - c1b33a92842011b6
+    - e38b3e47acd25b29
 /agent-note-reusable-component-factories-with-local-slots/decision/local-slots-and-ordinary-children:
-  en: 4efed23287a0332e
-  zh: fa4079f4e47dd3f3
+  en:
+    - 3f4194ead5b25a9b
+    - 6e72638337288d65
+    - ab98d79181d85e38
+    - b2c974a22a783867
+    - f8a2cd4cb9a71351
+  zh:
+    - 397b1aad1d784b6c
+    - a4134ce5737f1713
+    - c2ca7dae25317d79
+    - ca7deef6dafb321a
+    - f87dcdbf6d65f332
 /agent-note-reusable-component-factories-with-local-slots/decision/first-shipped-use:
-  en: 39d1d419e793b2d9
-  zh: e5aa14bace690f52
+  en:
+    - 59f57da1e9b341da
+    - 6aba4d42f2c25a6e
+    - f09d8df97712cfcc
+  zh:
+    - 21eaedd1c4eb7459
+    - 8e070da56db2e41a
+    - ae7f27d7c2e3cf79
 /agent-note-reusable-component-factories-with-local-slots/decision/type-and-runtime-enforcement:
-  en: dfa80b7d19335a1f
-  zh: 19fddd013bac8cee
+  en:
+    - 6eccbdb08a35ccee
+    - a6d67b2c502e0a22
+    - d0cc1e6fdfac67c8
+  zh:
+    - 1fe88b8f6a69f04d
+    - 95e8de5a3db97aea
+    - a0ed5d3dff4ba207
 /agent-note-reusable-component-factories-with-local-slots/alternatives-considered:
-  en: b20072038b089ea9
-  zh: 129aa0705c030356
+  en:
+    - 10ece562bc73ce20
+    - 4b705347b281facd
+    - 5fd5a3fde4ab0795
+    - 6119e2aff3b6be5a
+    - 676a32dfe80277bc
+    - 9b04c66a5f63e7bb
+    - b7208a734bb1540f
+    - f87a36c30478007c
+    - fc6695cd345f178c
+  zh:
+    - 0e8ff3fd518f74b3
+    - 16f441cb144f8570
+    - 21a30b0db19b2f51
+    - 4237c596c10e1ee9
+    - a3289f93d0db174b
+    - b1f6244f4d0fe21a
+    - d2524f89e2512ca3
+    - da19a86ba4ce2c81
+    - f5fbdd24175938c0
 /agent-note-reusable-component-factories-with-local-slots/consequences:
-  en: 14271ca39d681ca6
-  zh: 76bceb0182164a6d
+  en:
+    - 89452c3c3f042e75
+    - a66beba8dc2afcaa
+    - bccbd9edad225099
+    - eb40f0b4e4f29ff1
+  zh:
+    - 22072a273628d6e2
+    - 5ae387cd46f6599f
+    - bc43896c733346a5
+    - e7238ba3ef01e948

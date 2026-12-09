@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-07-29-terminal-llm-stream-failures.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-29-terminal-llm-stream-failures.md
 /agent-note-terminal-llm-stream-failures:
-  en: 2bb7cfe655fb5fe9
-  zh: 48aefa99e0787bdd
+  en:
+    - 29eb91d704d8cb32
+    - b297816f12d91b4e
+    - c5e98e3240f16d7c
+    - d13ae215d3b48c63
+  zh:
+    - 21727a1e659874df
+    - 6f594b1941a5e57d
+    - 8885c6c5242a328e
+    - c5e98e3240f16d7c
 /agent-note-terminal-llm-stream-failures/problem:
-  en: 41363fca57ae20e6
-  zh: 1d05eeeecaafa7f3
+  en:
+    - 70a969dce3283824
+    - 9b588283f8795380
+    - f53deec508e2e27f
+  zh:
+    - 508b39bac701ae1c
+    - 70a969dce3283824
+    - a02fb823ab3ce84d
 /agent-note-terminal-llm-stream-failures/decision:
-  en: dd1dd01dda70bfb7
-  zh: 8715075a5be2f7b7
+  en:
+    - 8740b8f5d97a0db8
+    - 8ce1731fc18729e2
+    - a15c7c13f167e5ac
+    - a5470500c7bfcc12
+    - aa13c6aafae5205c
+  zh:
+    - 0bd081a4547d8274
+    - 6ff0bdbd4414ea91
+    - 75e33c947e1003d1
+    - 8b4dca4c26e86fbd
+    - a15c7c13f167e5ac
 /agent-note-terminal-llm-stream-failures/alternatives-considered:
-  en: 46153a92b2135aae
-  zh: 0b8fdaf1f7edeb77
+  en:
+    - 201360fc75744f22
+    - 6119e2aff3b6be5a
+    - 71d257d1a02e8df4
+    - 84c008dbadef7afe
+    - c155693ba7818dc9
+  zh:
+    - 0b4b26fea9dcb345
+    - 6119e2aff3b6be5a
+    - ab252190d75f9c1c
+    - d3f707afec4f9005
+    - f18d2441dd2dddd9
 /agent-note-terminal-llm-stream-failures/consequences:
-  en: 9bf05473682c5cef
-  zh: b93f32470eb08cf4
+  en:
+    - 89452c3c3f042e75
+    - f34049f6f87f4a4b
+  zh:
+    - 83c7597211423ea3
+    - 89452c3c3f042e75

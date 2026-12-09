@@ -1,28 +1,77 @@
 # Bilingual-pair consistency record for 2026-09-06-v3-canonical-session-envelopes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-06-v3-canonical-session-envelopes.md
 /agent-note-canonical-v3-session-event-envelopes:
-  en: 17b0c507058d0bba
-  zh: cc281197005d02c8
+  en:
+    - 41bd9b232658c49d
+    - c5e98e3240f16d7c
+    - fa912f54cf8cc093
+  zh:
+    - 07de464c7568a669
+    - 52b45c3917f9b0cb
+    - c5e98e3240f16d7c
 /agent-note-canonical-v3-session-event-envelopes/problem:
-  en: 60cc4d9e1122118f
-  zh: c1e8d767dc1999e8
+  en:
+    - 70a969dce3283824
+    - 9f0543888ec53092
+  zh:
+    - 18c61bf840a6518a
+    - 62acc8f9c8a7c137
 /agent-note-canonical-v3-session-event-envelopes/decision:
-  en: f75747b415bfd13b
-  zh: 18e5e35853e4b506
+  en:
+    - 6afecd572f71f33d
+    - a15c7c13f167e5ac
+    - a78d4e7a744e438e
+    - c6cfeb7829c64b97
+  zh:
+    - 164a2bcd33dea561
+    - 63bcc2ef60c2f344
+    - 8ab5f5ff888293ac
+    - ee4db8bdb045ec8d
 /agent-note-canonical-v3-session-event-envelopes/decision/validation-ownership:
-  en: 6fb18468df0b93e1
-  zh: 8dd4dd58a883884f
+  en:
+    - 43f8066413c012b3
+    - 695fa85e9510293b
+    - c4de59e770d75ce1
+  zh:
+    - 1abcbcf0e913e76b
+    - e1f6ae96ecf5f7ec
+    - f7988da8e93096df
 /agent-note-canonical-v3-session-event-envelopes/decision/released-v2-to-v3-conversion:
-  en: 1f76511cc4c2fcfd
-  zh: 77633f9860f14d9d
+  en:
+    - 2c66532d83275bfa
+    - 4a56d39e12fd09d5
+  zh:
+    - bdb56e354aad3e79
+    - d37a51cd5a63809d
 /agent-note-canonical-v3-session-event-envelopes/alternatives-considered:
-  en: 08c196bc596a0b2a
-  zh: 55bbbec345e9a078
+  en:
+    - 20967ec08dc99eea
+    - 317f9af32d52ba78
+    - 6119e2aff3b6be5a
+    - b2378731465f0ce3
+    - d07a8792e77be164
+  zh:
+    - 0789de5d31c63c1f
+    - 76136ef5249c23eb
+    - c69a6778764e5115
+    - dc4986885dbc02be
+    - fbd2f4b339d7651b
 /agent-note-canonical-v3-session-event-envelopes/consequences:
-  en: 9e88dd3830fb0522
-  zh: 8be0d8bde8d0d9d2
+  en:
+    - 06ba7c3cd0dd6e2c
+    - 89452c3c3f042e75
+    - fa8e057a2c3eeee9
+  zh:
+    - 9bcad00a60c65303
+    - f1489c379f8aaa7a
+    - fea2481d823fc51f
 /agent-note-canonical-v3-session-event-envelopes/verification:
-  en: 31ec0b1095035042
-  zh: 05d9f08138da1136
+  en:
+    - 80937328f4f7b240
+    - f486cd6e7bfd273d
+  zh:
+    - 4cd0d3305ed9bd2b
+    - f88454c968d631e0

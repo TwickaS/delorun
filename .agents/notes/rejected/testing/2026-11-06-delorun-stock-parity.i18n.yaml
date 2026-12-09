@@ -1,25 +1,74 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-stock-parity.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/rejected/testing/2026-11-06-delorun-stock-parity.md
 /agent-note-a-fresh-install-follows-stock-dsh-checked-by-a-parity-replay:
-  en: 351da58163a64754
-  zh: d8d9e4e020edaa91
+  en:
+    - 02fca3b295e79b4c
+    - 2613a4fd38cc56a2
+    - 9f1e591ef1fdf412
+  zh:
+    - 2afee4cfe7a0955c
+    - 9f1e591ef1fdf412
+    - c0127d54a077213d
 /agent-note-a-fresh-install-follows-stock-dsh-checked-by-a-parity-replay/problem:
-  en: d11a241bc190f602
-  zh: 4cda43cf5d1c9da4
+  en:
+    - 2000453dce1f434b
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 495bcc0fa5b5355a
 /agent-note-a-fresh-install-follows-stock-dsh-checked-by-a-parity-replay/proposal:
-  en: 12ee7369dab6a730
-  zh: 5dbd076d02a12df6
+  en:
+    - 3bc43e7bf843e261
+    - 986dd8097aac4d3d
+    - b79ad4201d0fb869
+    - df34bfb9f2f87c75
+  zh:
+    - 053631645e16efde
+    - 2c89af85628555c5
+    - 7929fdf46a2b570b
+    - 7c94033e76843ed4
 /agent-note-a-fresh-install-follows-stock-dsh-checked-by-a-parity-replay/related:
-  en: bb39994bf5ceb5c8
-  zh: 5cccd99d687da71f
+  en:
+    - 3862217329d259b5
+    - 630a5d69a7093105
+    - a4d077b67ec6bfc3
+    - cd5314ce12c523c4
+  zh:
+    - 21df4ece678fa73c
+    - 8e55e1fcaa0bc776
+    - aa88e657f7f17663
+    - b14ff47e96962320
 /agent-note-a-fresh-install-follows-stock-dsh-checked-by-a-parity-replay/alternatives-considered:
-  en: a08313c8da100c40
-  zh: 44f502bedd6a863d
+  en:
+    - 6119e2aff3b6be5a
+    - 92e4ee88cfa35ef2
+    - e4d326c6976fdf85
+  zh:
+    - 4237c596c10e1ee9
+    - 5fe1bde4c2587717
+    - a50787d1d1077d8c
 /agent-note-a-fresh-install-follows-stock-dsh-checked-by-a-parity-replay/acceptance-criteria:
-  en: db4ebfe1d5d0627b
-  zh: 683da03975b30cd9
+  en:
+    - 17d78eec54112f26
+    - 26911898ffeba8be
+    - 5930be87e6c4868d
+    - fb02de954ed58c32
+  zh:
+    - 53af75a5d82d3039
+    - 839eac21a80fbb85
+    - 9cdbc309ef8b230f
+    - f8c63d590f5fb286
 /agent-note-a-fresh-install-follows-stock-dsh-checked-by-a-parity-replay/risks:
-  en: ffca39099bad970e
-  zh: 270f6d3935c3137e
+  en:
+    - 1fae90643e8d2fe5
+    - 87aad505ad75a164
+    - ef3dd8f30c070694
+    - fee8a1295481f029
+  zh:
+    - 0122893629b624bd
+    - 074291de3bb64c2d
+    - 74df1d307907dddf
+    - ff673d1ba28aebc7

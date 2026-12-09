@@ -1,73 +1,344 @@
 # Bilingual-pair consistency record for 2026-06-24-web-capability-seam.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-24-web-capability-seam.md
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers:
-  en: ca120635fc40431c
-  zh: 6be7c5ae3c86cdcc
+  en:
+    - 847c21062d6cf728
+    - 90e2bbfc12052c1d
+    - c5e98e3240f16d7c
+  zh:
+    - 9bba5d47af57ff98
+    - ac111df386a1919d
+    - c5e98e3240f16d7c
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/problem:
-  en: df1e82a74c42fa1d
-  zh: 8d5452360a0dec8a
+  en:
+    - 202fc4ef374c607b
+    - 663fdc9f1ca2a1b0
+    - 70a969dce3283824
+    - c67859d96fb8d7a2
+    - eee688647195379c
+  zh:
+    - 14cb8444eb9dc0f5
+    - 18c61bf840a6518a
+    - a549534fbdf9f377
+    - c650187f0c18efb9
+    - f680f32260ab6f2e
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/decision:
-  en: 7a4921d82cd11749
-  zh: 6ab506109afc1351
+  en:
+    - 0a98268daf3cf3e4
+    - 2cd822b7112598a9
+    - 42d773cdf2e67015
+    - 51f3cda41e90718a
+    - 598ce0c356dd1a49
+    - 5ad62f8194c2e629
+    - 5e005b98d5e9ffc8
+    - 5e71c6c4b8182c7c
+    - 7aba3e9e3713d9d6
+    - 97af87be715965fe
+    - a15c7c13f167e5ac
+    - a88e511c3c1c5fbb
+    - c5929dd7e641549c
+  zh:
+    - 0f069f010b137f3f
+    - 4ce48090440ba4e6
+    - 544ecd2c239afc2d
+    - 63bcc2ef60c2f344
+    - 6942adf6bacee0a3
+    - 6d236ecfec14aa48
+    - 77f5d436a4ca2478
+    - 9580baa457c38a7b
+    - 9d967002bc603706
+    - b9a8f7bd62b00fbe
+    - dcc966811b37b01b
+    - f3e14f67ead47932
+    - f79f116c9a62aea5
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/package-topology:
-  en: 3394139c17d28ba8
-  zh: 66857733ba51d98c
+  en:
+    - 0db4c46204c30aa0
+    - 1438e17faef5acf4
+    - 1b2e2825c4ae74f8
+    - 235ffa6e13ef3220
+    - 82976a3824aa7e7f
+    - e2e6973b556c0392
+    - e4cf6ba8cab518c0
+  zh:
+    - 27e1f5dbf483dc2a
+    - 58277d8076ac4a95
+    - 7c59c0867401cf3d
+    - 7e805b5f80424425
+    - 89ec41fa5797883c
+    - 9c524326feced2c3
+    - d950a791798718e4
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/ctx-web-contract:
-  en: b432f80a424c3e49
-  zh: faa26925fdd98387
+  en:
+    - 29ca9252904e3129
+    - 2b1a9ba00b9d808c
+    - 53755da79a661e45
+    - 59d28ece48a31374
+  zh:
+    - 07ee58a75f9ff36d
+    - 89e1fb31629b2577
+    - d17d9b13afd4396d
+    - ee9ca76e7bbf9eb2
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/provider-availability-and-selection:
-  en: afc540d986e00d68
-  zh: 84795770d00228c3
+  en:
+    - 00b4261d519b0c29
+    - 1201bf37569319d2
+    - 2c07e3b1b943a2dc
+    - 334f1884d59258be
+    - 3492b22f5c336589
+    - 3fd2dd6f5a45504c
+    - 40e059601e59d10f
+    - 46884fd4ded0e6bd
+    - 542609dfb8f05c36
+    - 69cd4f24b27af0dc
+    - a4a7d70d3d023ef8
+    - b1525c4897bb299b
+    - b65035c7881e9b52
+    - be3221dc1891ae2f
+    - c432b00bfac90ac9
+    - cb7406380a27b772
+    - dbfcfcc9e94c08e9
+  zh:
+    - 0865c0033e088a22
+    - 20d59ebeff32de30
+    - 42b01a5f2ab6e4bf
+    - 54f0e2f5edb05f2d
+    - 5cf9091c1d1e38e4
+    - 674e687f3e84cab4
+    - 85cb8ba67fd6c243
+    - 8bd90aa6f7bb6a80
+    - 9eaa13d9a0ecf372
+    - a248fd243cafa2b9
+    - a7dd2b29063ed70f
+    - a9546f459d3518bc
+    - b6967a8c5ae4a82d
+    - b860a9d78ca6dec6
+    - dd17ae371a8bb5f0
+    - e6f3a20716792327
+    - f489053ecc75b428
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/search-request-and-result-schema:
-  en: ccf6404ae7f3172e
-  zh: 3253035ea49e2548
+  en:
+    - 077e471029c434ec
+    - 0938cc5fbbe8c37d
+    - 0e895f0475b5c2f2
+    - 23de0b62b948c899
+    - 2e6f548ccbfa537c
+    - 74316e973f9066a5
+    - aa31b51040c77aa5
+    - ad9544e409e85ba0
+    - b895cb8ef1b758b3
+    - dc8c72e924eb2f05
+    - e595dbd844fa978c
+    - e9b2b31d95dba4c6
+    - ff354ef0f53bac1b
+  zh:
+    - 194b5d2910522fe1
+    - 2456dc579281e42b
+    - 29b6f4b0d7ec56c1
+    - 489fe3ca7d27a80a
+    - 6c74ba4ac8826237
+    - 942c7d1d5274a7a1
+    - a7c9c26f5f112f8d
+    - b724694889889c6f
+    - ba7645d5f8d202d6
+    - bf234e78e31adabf
+    - e0377ddf9e79631c
+    - f561d02e409d45ac
+    - fa0f442e18cbf971
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/fetch-request-and-result-schema:
-  en: 6dba3b9a51c28b6d
-  zh: 58a93f6ba2d269ea
+  en:
+    - 016acdec8460251c
+    - 045a974042e64d6e
+    - 12e46e7ad99f8012
+    - 1df0481b9f4481f0
+    - 24f6409352e983a5
+    - 27b1be0025842355
+    - 320005f00d4eb219
+    - 4a1b5cd0aac16e0d
+    - 79ba434eaa175ba8
+    - 7bfa53b202fff648
+    - ae2dd76e31473d51
+    - b82de15bddefc1d0
+    - bddb6476e015d9d0
+    - ce8b69a54874fb97
+    - d81e413678a08063
+    - eec6d5459f9d54ed
+  zh:
+    - 0a21367e15d2551c
+    - 27f7818c101820b4
+    - 2d7dd10f86772309
+    - 3968e04091b62f6a
+    - 3aa65649deff555c
+    - 4401e58d18a28e1e
+    - 548dc688569f2484
+    - 64b18cd7418e7722
+    - 77b08da7fb579a69
+    - 7d7d0faf84bba078
+    - 8c73c425244badbd
+    - a741132d9141e447
+    - aede6190b4da276e
+    - d65ac555bdb834c9
+    - e04f95cfc0133881
+    - f804235fcaee846f
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/tool-consumer-behavior:
-  en: 62127883453dd79c
-  zh: 01503a8177a0ddab
+  en:
+    - 00164017fd941059
+    - 6be867cb5d13713b
+    - 78e2d3afcbc72c5b
+    - 847c7fbaa3a57f07
+    - a91c5d55ea2bf29a
+    - d8566824b2722e91
+    - f4982e2a5d8204d7
+  zh:
+    - 2053070ff975450a
+    - 580abaadf9958805
+    - 5fb82892f4f1d9e9
+    - 6368946626890c75
+    - 92139050857ca752
+    - b81494182c64aa27
+    - d4975f1cf177b3e7
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/errors:
-  en: 3440f2b34b93f4a1
-  zh: 57a8f784c7e26eff
+  en:
+    - 10adc788403d748e
+    - 10f527aad2a0570b
+    - 36e99750131f6e89
+    - 4445f6cf6cdfdbe3
+    - 497b4756c80317f0
+    - 7fe2ae348da70955
+    - 857f51573afa842c
+    - 8b0ea2c10f8f1d42
+    - aef259debfc26b4f
+    - be6480c4c59f1a86
+    - c293f55f22d43945
+    - d8081123f42a436f
+    - dadd64a9107ce513
+    - df227823ad231eca
+    - dfeda67b8afd87a7
+    - f3b27ec6e374a8d3
+    - f5e1590be15cc1e5
+  zh:
+    - 10adc788403d748e
+    - 16b57d7b5000360c
+    - 36e99750131f6e89
+    - 3d21b6dc30a88d67
+    - 497b4756c80317f0
+    - 5429961b749fbae8
+    - 5f533c24c3a68e47
+    - 7fe2ae348da70955
+    - 857f51573afa842c
+    - 8b0ea2c10f8f1d42
+    - aef259debfc26b4f
+    - be6480c4c59f1a86
+    - c293f55f22d43945
+    - d8081123f42a436f
+    - dadd64a9107ce513
+    - f3b27ec6e374a8d3
+    - f5e1590be15cc1e5
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/testing:
-  en: 03da2f3422183384
-  zh: 10fede51a415ce11
+  en:
+    - 58c0e45301d54500
+    - d10c4dd8e87a5763
+  zh:
+    - 7b9fc215b23c8d37
+    - b310f96d2df7c272
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered:
-  en: 6119e2aff3b6be5a
-  zh: 76136ef5249c23eb
+  en:
+    - 6119e2aff3b6be5a
+  zh:
+    - 76136ef5249c23eb
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered/let-each-provider-register-its-own-model-facing-tool:
-  en: e0d84a9b1b9c2123
-  zh: 9e116a7b96751563
+  en:
+    - 120aa8b2d0251f0c
+    - c9548f89594abefa
+  zh:
+    - bf169258a0d2afeb
+    - f6478f5de195237b
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered/put-provider-dispatch-directly-in-dsh-tool-web:
-  en: 68ef45e8e5a36de9
-  zh: 0013786ed77e03a8
+  en:
+    - 628fbe683cadb2c7
+    - f358f3b66b6196ee
+  zh:
+    - 206b86497eef647c
+    - a8ccd7b2cbf3ca7d
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered/split-search-and-fetch-into-two-seams-dsh-search-dsh-fetch:
-  en: 3fb72ba3e554f20a
-  zh: aff5f0add5773388
+  en:
+    - 0d25b727eea06b43
+    - b633934c5c8c9061
+  zh:
+    - 3ba47be2b5aac339
+    - 48f3de6361596179
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered/choose-the-first-registered-provider:
-  en: 1800706ea0f6b90b
-  zh: ced985b7657e2d7f
+  en:
+    - 95a1fb3760233ba8
+    - 9fec059ae37d6402
+  zh:
+    - 7fdcc8b205721f45
+    - ae83f86efec5a013
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered/treat-firecrawl-exa-tavily-parallel-extraction-as-fetch:
-  en: fc22e6a8bfaeaa20
-  zh: 64032ea6ab61b836
+  en:
+    - 0f5bafcc5d125906
+    - c4992b0e4d201fe2
+  zh:
+    - 4f17564269cf2c40
+    - fc8eac96a75dbe17
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered/mirror-claude-code-s-url-prompt-webfetch-shape:
-  en: 56a080de39e96056
-  zh: 937336a73de70518
+  en:
+    - 00770a0802b3445b
+    - 30b03b1830cab7c1
+  zh:
+    - 8122a9bffc2607d2
+    - 94a029c511c6382d
+    - f5c6268eb133c14a
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered/restrict-fetch-to-public-addresses:
-  en: af3014c0de7ff66f
-  zh: 509040c9183327fe
+  en:
+    - 17e6abf8914c8537
+    - 5f235d3fd05d564e
+  zh:
+    - 320a914b13b1b078
+    - fc16fe1a2dffafc6
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/alternatives-considered/require-per-call-approval-before-public-fetches:
-  en: 3ea94ffb142d144a
-  zh: 89645f68412f6769
+  en:
+    - ba967e9a3bd750c5
+    - fdb8fe52206e1993
+  zh:
+    - 2c78d04149814358
+    - 7c9e1962a6fe08e2
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/consequences:
-  en: 8e7523b2858efaf3
-  zh: aff8fc74eb439ed6
+  en:
+    - 0b8486057feee1b4
+    - 1d291a76d8b31a65
+    - 52a901bae9146b1d
+    - 61933037f8be2f02
+    - 89452c3c3f042e75
+    - 9c2cbd0b0fdc2b95
+    - d23066b5fc399bd0
+  zh:
+    - 0305dccc1f6bc363
+    - 092971c375f63e47
+    - 789d95046a67e449
+    - 7a69210b0c35954c
+    - 82347ab250288a75
+    - 9bcad00a60c65303
+    - a1391f9249e5538a
+    - f6a0fcf9fab631f1
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/deferred-work:
-  en: ddb599fd2ac1647c
-  zh: c0b8f446cf483b3c
+  en:
+    - 55d7994aa4fdfa02
+    - 56b31133c1210186
+    - a09f9116c6363f07
+    - bc5f32cdf809e27f
+  zh:
+    - 1eb33cca83f7d66c
+    - 308c8e31e71b6aaf
+    - d04467a452337602
+    - e413d2e7c65e7544
 /agent-note-web-capability-seam-stable-tools-over-multiple-providers/open-questions:
-  en: 63848c6ef9a6ab44
-  zh: 041b340802091e60
+  en:
+    - 67cc8cd35b20ee10
+    - 7d15237b384da28a
+  zh:
+    - 2319e2daebd0fcaa
+    - 80c042cd68b47dfd

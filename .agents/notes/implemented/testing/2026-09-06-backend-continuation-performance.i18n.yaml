@@ -1,25 +1,122 @@
 # Bilingual-pair consistency record for 2026-09-06-backend-continuation-performance.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-06-backend-continuation-performance.md
 /agent-note-performance-baselines-for-tool-heavy-backend-continuation:
-  en: 542fea07db8861a3
-  zh: 3a9d381c2366f5ec
+  en:
+    - 1cc19508edcfda9c
+    - c5e98e3240f16d7c
+    - e30ddaea103ccabd
+  zh:
+    - 0d513a05a307eb09
+    - c5e98e3240f16d7c
+    - ffa8e4f5a039202e
 /agent-note-performance-baselines-for-tool-heavy-backend-continuation/problem:
-  en: c6a89dac7dea293a
-  zh: b10610932d55996c
+  en:
+    - 70a969dce3283824
+    - 771bbc69bdacfba1
+  zh:
+    - 18c61bf840a6518a
+    - ba226d2999f280a7
 /agent-note-performance-baselines-for-tool-heavy-backend-continuation/decision:
-  en: a6dca710f2f43b03
-  zh: 49b507d106c5ec81
+  en:
+    - 077c6e0243717be8
+    - 0bedd8140aa389f9
+    - 2d95dc918ec3f757
+    - 3df86ed113c866ed
+    - 53f69b38cdd82baa
+    - 615adc03068d70b3
+    - 664ac44fbe10bbea
+    - 7d8d174cde7613fb
+    - a15c7c13f167e5ac
+    - c68e33122cd431ea
+    - cc206c8134ab6d2e
+    - d87d7e19bfb242b7
+  zh:
+    - 0854cc374216a5fe
+    - 0b44d589b0d1529c
+    - 1c4cf392633028ef
+    - 4cbceafbc30074fa
+    - 67c19eba73d01926
+    - 6a9b19d5c5afbe13
+    - 7415f4076a434047
+    - 80c49b0800b6f68a
+    - 8650b789065d7be7
+    - a63e2120c0a7706a
+    - f188782441d2777e
+    - ff261e3705c47ff0
 /agent-note-performance-baselines-for-tool-heavy-backend-continuation/calibration-evidence:
-  en: 16498006f02baebb
-  zh: 7b64cb0629ee1753
+  en:
+    - 0e9d7c5ca7398325
+    - 1abde88410a611f5
+    - 378b88bb12fa5075
+    - 3efcdf464c1efef5
+    - 4b728a922d7021da
+    - 54dacac353b961ad
+    - 58b6a15b632ee2a3
+    - 9ba81888aae3e32f
+    - a950fc0abcd55ff7
+    - bcabc1a07add6f71
+    - c55b82e22576d556
+    - d3f23a952bda47e5
+    - d45b507b08335302
+  zh:
+    - 0abcbfd8dfb377fd
+    - 0ec18df2e7f85153
+    - 249b11f278366b55
+    - 2b2d222505108df2
+    - 5d96cc6760c23ad5
+    - 6c667d048d959aa3
+    - 6ea146b30212aef8
+    - 832361ff98042088
+    - 8fd54321232aaba7
+    - 9ef8b92dfb1c8049
+    - b7cfcdbe151d54eb
+    - cfd9544a0ef3e6e3
+    - d4dd0ef0c6477acd
 /agent-note-performance-baselines-for-tool-heavy-backend-continuation/calibration-evidence/sdk-minimal-checkpoint-calibration:
-  en: f4b52851e35cec56
-  zh: b419546dda8abf21
+  en:
+    - 163940f23719f1a7
+    - 367c2fbe82fcd009
+    - 5c46b2a7f121baa3
+    - 5f32b1574cc1856c
+    - a32d7eaaf0113696
+    - cd788189a00beeec
+    - d48b0fbbb3cf9d69
+    - e6647363e6abe802
+    - f9f771d9bfdfdccc
+    - fce71109e2605b3f
+  zh:
+    - 22f9d80f8746ec34
+    - 4d64b88ae4a29a5e
+    - 5de01dfb3358e6bd
+    - 5f32b1574cc1856c
+    - 8e025f5907968eac
+    - 934e0fee137ff6a2
+    - a32d7eaaf0113696
+    - c477bed6505c43b1
+    - cd788189a00beeec
+    - fce71109e2605b3f
 /agent-note-performance-baselines-for-tool-heavy-backend-continuation/alternatives-considered:
-  en: 3a61dff7c926eb22
-  zh: 8f2633b16be78233
+  en:
+    - 0bee4b77bbf60c94
+    - 6119e2aff3b6be5a
+    - 63b49ac5ec5d72d4
+    - d9f300dd8d0953b8
+    - e02bdce174dcc938
+  zh:
+    - 26f058309cb1b2c1
+    - 4237c596c10e1ee9
+    - a5d448d5bb232c3d
+    - bea8ed69fd8657c0
+    - d74bc3a561c1b5cf
 /agent-note-performance-baselines-for-tool-heavy-backend-continuation/consequences:
-  en: 0ffe42f70b26de41
-  zh: 367038e53dc04ff4
+  en:
+    - 89452c3c3f042e75
+    - b94a55551e0d52be
+    - e87b0515651c1a16
+  zh:
+    - 28791160986b0c7f
+    - 9bcad00a60c65303
+    - c6505abee6bac67a

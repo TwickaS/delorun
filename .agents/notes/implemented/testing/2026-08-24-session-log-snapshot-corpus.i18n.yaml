@@ -1,25 +1,114 @@
 # Bilingual-pair consistency record for 2026-08-24-session-log-snapshot-corpus.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-08-24-session-log-snapshot-corpus.md
 /agent-note-session-log-snapshot-corpus:
-  en: 9cb40b5081c110bc
-  zh: 17c221d99b579119
+  en:
+    - 0b5ff7ab3eaa2cee
+    - c5e98e3240f16d7c
+    - dd94f3e601fb8531
+  zh:
+    - 0b5ff7ab3eaa2cee
+    - 658923fbad9943d9
+    - c5e98e3240f16d7c
 /agent-note-session-log-snapshot-corpus/problem:
-  en: ec6f331737be909e
-  zh: 5faee4c81cf2314f
+  en:
+    - 68519dc4a1eff9d3
+    - 70a969dce3283824
+    - 75decd6c2c4ec754
+  zh:
+    - 70a969dce3283824
+    - 9b5a7afb9ad1b645
+    - a5d887187f4a44bc
 /agent-note-session-log-snapshot-corpus/decision:
-  en: 2cee77ed3a9bb339
-  zh: be2cc1724e1fc13a
+  en:
+    - 2aea0a1de32b4f89
+    - 3b464c2e5d992400
+    - 40178a1af022c1fe
+    - 73bafc1cd814b98b
+    - 83a70a41a0601f45
+    - 86c12578ca18d430
+    - 9f33c48bdb4509ab
+    - a15c7c13f167e5ac
+    - c05602c5fc5949e8
+    - fe0662b670483dc2
+    - ff156d8408f63ca7
+  zh:
+    - 11dcdec63cd7a2cd
+    - 24328e846d553be9
+    - 63f34b3058975de4
+    - 85d353866514c67e
+    - 8acf6174bbe7864b
+    - a15c7c13f167e5ac
+    - c1baeda4951257fb
+    - cc59abb7bfc0262d
+    - d4673a867ac818e0
+    - e7eeace25c6db69f
+    - ee102c7333a6f5ce
 /agent-note-session-log-snapshot-corpus/alternatives-considered:
-  en: 76db318c1c2dad2d
-  zh: b868b7c9b29c1e00
+  en:
+    - 01ce5f6bef5f13a7
+    - 201b228a449c7308
+    - 4a794291153d27f5
+    - 6119e2aff3b6be5a
+    - 8af654e2f32801ca
+    - 94294e562d68dcaf
+    - ad89b5ea8629a987
+    - af3294b899b252ea
+    - c620328006f22e52
+    - e3d71c1ff2dec3a1
+  zh:
+    - 1cd3897e94622b02
+    - 3842bf16679a264b
+    - 5378b7052a62a37d
+    - 6119e2aff3b6be5a
+    - 927b4c8fa525d557
+    - bb2a94ec4093dd8a
+    - be1c4fac18b374d5
+    - bf413b075022e0c3
+    - d07a0f6d32d45807
+    - f866929dead4651a
 /agent-note-session-log-snapshot-corpus/invariants:
-  en: 04098d11861c90ae
-  zh: 6af6c376fe1ba8bb
+  en:
+    - 03549757b82a40e3
+    - 473a4d7d3c038235
+    - 48a55b1e8f703fec
+    - 4e9f7ce2a945d5c1
+    - 4fea4acbbed695a5
+    - 50b719e49b65e41a
+    - 6851e80797fc06d2
+    - 6bfdb2ec21943b23
+    - 6eb363057579fee8
+    - c59f390d4fd15b0a
+    - dd7dfc3e3c1e8275
+  zh:
+    - 003fc000353a1ee4
+    - 05c311b30ca4aaa0
+    - 2852a09dc321ad20
+    - 2b33ca9ec2091336
+    - 44b73b17953a41ba
+    - 65b364878e774570
+    - 93912a445466bbb1
+    - b0273497ef880413
+    - c59f390d4fd15b0a
+    - f62f1c992d1ccd86
+    - f8e5843342caf41f
 /agent-note-session-log-snapshot-corpus/consequences:
-  en: 3d5810a9518fcb8d
-  zh: 075ad9a226b8b312
+  en:
+    - 89452c3c3f042e75
+    - c10bc9a5145f70bd
+    - f401971f3d47cf0b
+  zh:
+    - 2913c9fcd69930dc
+    - 89452c3c3f042e75
+    - eb06b489f9d75d39
 /agent-note-session-log-snapshot-corpus/risks:
-  en: 333b33afa03cf4e1
-  zh: 3b8f3bcdf57cfe8e
+  en:
+    - 1fae90643e8d2fe5
+    - 6cb9a4503d118e24
+    - aa4a88e2147a528b
+  zh:
+    - 1fae90643e8d2fe5
+    - b0fa01eeb13e82f5
+    - e78c91e643bb70ce

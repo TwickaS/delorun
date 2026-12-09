@@ -1,28 +1,111 @@
 # Bilingual-pair consistency record for 2026-09-01-v2-embedded-assistant-streams.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-01-v2-embedded-assistant-streams.md
 /agent-note-embed-assistant-streams-in-v2-attempt-settlements:
-  en: ada7ae6629d0d4e4
-  zh: cc1f9a43e87d2dee
+  en:
+    - 74328de91b10d269
+    - c5e98e3240f16d7c
+    - de979b6ea17c7de3
+  zh:
+    - b203b86e01ea4ba6
+    - c5e98e3240f16d7c
+    - cde4b79aecbfc036
 /agent-note-embed-assistant-streams-in-v2-attempt-settlements/problem:
-  en: 9e95306554ecd1ca
-  zh: 40478697fbc94e33
+  en:
+    - 433ec6ccf034a60b
+    - 4a34f918ce625ab4
+    - 70a969dce3283824
+    - f80daabe97b9bf4b
+  zh:
+    - 18c61bf840a6518a
+    - 6ba8e4af5ac1fab8
+    - a32d9ee403cf702e
+    - f7775157825d5e71
 /agent-note-embed-assistant-streams-in-v2-attempt-settlements/decision:
-  en: 14558bfaf20998db
-  zh: d883b1dd6f024b93
+  en:
+    - 0cf0af6825ed02e4
+    - 26094c694f5f4634
+    - 3460e97b40584d98
+    - 491332f5143e0aa9
+    - 62a17470d024ef75
+    - a15c7c13f167e5ac
+    - abbd7960e5ce536d
+  zh:
+    - 2313d5910bd56a6e
+    - 2f3dc530c1b18701
+    - 3a4b81e807fcaa4d
+    - 63bcc2ef60c2f344
+    - 81f6ee45cb3ca3d2
+    - d8abfd5defa63fd4
+    - fde4aac184493a21
 /agent-note-embed-assistant-streams-in-v2-attempt-settlements/decision/live-presentation-and-durable-replay:
-  en: 1dc0ec0236da450b
-  zh: 0cf2bb3c7e26eb17
+  en:
+    - 18410ac750d82db7
+    - 7fbb429d79aba2c8
+    - 81348fe5b2a28f4e
+    - e3710e37fa67b655
+  zh:
+    - 7c57b7446501fcc4
+    - 9bdcb2f51c070939
+    - dd8b030996aa48ba
+    - e0531d21c5c4abc4
 /agent-note-embed-assistant-streams-in-v2-attempt-settlements/decision/released-v1-to-v2-migration:
-  en: c1b5a775aa073a9a
-  zh: 45a16998d636aec1
+  en:
+    - 10c574e5ce435271
+    - 18a33f82fba2d722
+    - be2d852bae3f215a
+    - cb7a049890b109f1
+    - e163802c82c8ef70
+    - ee951006ef2e0b0b
+    - f8871ce401fdb310
+  zh:
+    - 583fa0c4395b7254
+    - 9bb8ba5face9baa1
+    - 9ef7d6b3fe164b57
+    - df9e7413c60c2345
+    - e3756a5746a23705
+    - f123ab917b3fa71f
+    - f1353e4df8b30776
 /agent-note-embed-assistant-streams-in-v2-attempt-settlements/verification:
-  en: 64b75fcbb0c3f819
-  zh: 6fe01443a7abec72
+  en:
+    - 57ab3426c4540b0c
+    - 694cd7ef737fc097
+    - 80937328f4f7b240
+    - bc72ea3989854ca0
+  zh:
+    - 4dd198d60f4a8e6a
+    - 5a7e33bf4fcdd21b
+    - d98906543715fa87
+    - f88454c968d631e0
 /agent-note-embed-assistant-streams-in-v2-attempt-settlements/alternatives-considered:
-  en: 74cdc6838df6172e
-  zh: ebca79a08ff3ebe4
+  en:
+    - 38802a3ebcdcebc7
+    - 504300223fbf95f4
+    - 6119e2aff3b6be5a
+    - 8ddfb2145f8d42c4
+    - b7adb4565e88f0e3
+    - c72946c44fa006f1
+    - d000b863cbcdb511
+  zh:
+    - 009f01a56dc44b6e
+    - 15a4c072a6c06069
+    - 42071b655b65cdd0
+    - 805a4388b7683706
+    - 98c2e75321c87fdc
+    - e01a6c669a9ec6aa
+    - fa792ba7352a425a
 /agent-note-embed-assistant-streams-in-v2-attempt-settlements/consequences:
-  en: fc745b93d5e92f50
-  zh: 4fa418c30e1968b4
+  en:
+    - 01c3bdfa06bc6709
+    - 41bff5758896a4d7
+    - 89452c3c3f042e75
+    - b76cd250c5b9a467
+    - c7c171d2270ade80
+  zh:
+    - 2741862f00f55241
+    - 45951dd0008f0261
+    - 6fe30397a6e0cd12
+    - 9bcad00a60c65303
+    - fd77fe6f09bc08bb

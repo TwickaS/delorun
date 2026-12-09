@@ -1,67 +1,232 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/browser-use-stagehand-native/README.md
 /:
-  en: 3f9127c3981e9453
-  zh: b4fcc1468319b9b2
+  en:
+    - 3f9127c3981e9453
+  zh:
+    - b4fcc1468319b9b2
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native:
-  en: 4b88ed0b7d903e32
-  zh: 6375e389216d981c
+  en:
+    - 3dea4f7582ace2fc
+    - f50bdbe716b7230c
+  zh:
+    - 02c49808aa64e03f
+    - 3dea4f7582ace2fc
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/summary:
-  en: 05c2fd0d2d2856a0
-  zh: fd90ef7fce885498
+  en:
+    - 30ac03ff33731529
+    - da609ca0a8727a58
+  zh:
+    - 98b1fba30ae48d13
+    - a166cd4942b3a912
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: a949126695843224
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 130f9728f3660e09
+    - 3a07364f3df2a3f8
+    - 73be087e93080f9e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - e9de0b04b6689aa8
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/use-this-package:
-  en: de47f71ab56fd0ed
-  zh: fdc58f273a7dba3d
+  en:
+    - 9ad025dbc2639b66
+    - bbff250eba0f1b89
+  zh:
+    - b20a47f82d8ab6e0
+    - c8c1213a2ef0da42
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/use-this-package/minimal-configuration:
-  en: 80f10a24e30b6d82
-  zh: 26d3f5e350715a38
+  en:
+    - 0a945a42d82919aa
+    - 1d2d5ff4767a0e81
+    - 2813ca0065a585b7
+    - 29c093cda51f97cb
+    - 34d3ba5c3a10da7c
+    - 3e237ab0f06d45ba
+    - 5c7606cf00699b53
+    - 6307b370cde3360d
+    - 78e57f7d97ebd505
+    - 7e145211ff652efd
+    - 7e32fdf2571d190c
+    - 9e01599f51d957ea
+    - b3cd77234c0b7c7e
+    - d71358b972224b21
+    - f1dbea52d0110f0d
+    - f5a899e65ec54ed4
+  zh:
+    - 043fcaedd5b63a66
+    - 0e14b8c3b29a8617
+    - 1116be48ccc1be1a
+    - 1b3fcc8c731c23a1
+    - 2a0d53585deee4ec
+    - 518bebcb5509e3c8
+    - 5680aec6bf421a23
+    - 9f4e1eb4c9de46f3
+    - a99f34354fdf1102
+    - c172f6c0affffac6
+    - cf1dc116c349ec14
+    - d724322e054c05ba
+    - e902bcaa9b3653ea
+    - f5ac8d458955b78f
+    - fb6ec17896e36865
+    - fcc9c4693eca69f3
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/use-this-package/verification:
-  en: fea3ad16a77fc478
-  zh: cf551a8a2d183f93
+  en:
+    - 1c65155781687e77
+    - 73be087e93080f9e
+    - 8708e5c209cd5357
+    - 8ba7cbaed052d636
+    - ee9a33bab72f8055
+  zh:
+    - 0b434a39010b8774
+    - 4884fa10313b3b11
+    - 65ec98d5f459ffcb
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/understand-the-implementation:
-  en: 123351a7c3d46f3e
-  zh: bf1cc2628edeb8d7
+  en:
+    - 0e27d62c5dc27fdb
+    - 0ea818524818955b
+    - 48e7634375df5695
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 9507e4154d0e89bd
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 17e7df11a4b17383
+    - 61a078aee070dc37
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b892474381c29440
+    - d0ff63b3280e2767
+    - d8da0bedbd96032a
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/further-exploration:
-  en: eff8f4541eb26ca7
-  zh: 76a61fe9bd48df2a
+  en:
+    - 070901d14d98df95
+    - 1b8d605fc74b3438
+    - 23934c0af4ab337c
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - e793c91f2ad652ce
+  zh:
+    - 070901d14d98df95
+    - 1998ce412726e323
+    - 3958e946447c210a
+    - 73be087e93080f9e
+    - 8ec6b1f245b40fe3
+    - ac9923c9577c51e6
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/browser-guidance:
-  en: db27706a7478c425
-  zh: d36d746cf60e56c4
+  en:
+    - db27706a7478c425
+  zh:
+    - d36d746cf60e56c4
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/browser-guidance/what-the-model-sees:
-  en: c76eeb849a7dcc9d
-  zh: 466f6573ee758f66
+  en:
+    - 1312b98744781f91
+    - 2795caa0af428c0a
+  zh:
+    - 531d4efa9ce05de7
+    - dce981b4ef456b44
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/browser-guidance/what-the-model-sees/browser-guidance-text:
-  en: d618f1a8fcd2f9b4
-  zh: a2c8620646573b9f
+  en:
+    - d618f1a8fcd2f9b4
+  zh:
+    - a2c8620646573b9f
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/browser-guidance/token-effect:
-  en: 54fb52d906a0ed1d
-  zh: 0c92cb1daf790ce9
+  en:
+    - 3123bc3b16757fee
+    - 4e71aa7b033b7e13
+  zh:
+    - 13e1be4d67eb5234
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/browser-guidance/kv-cache-effect:
-  en: 8b85590b83e40fc0
-  zh: 9061599a76700e66
+  en:
+    - 6f58959221d6e5c7
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - b07883b662efc67c
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/native-browser-tools-and-results:
-  en: 0295a32030d24cd0
-  zh: 65ef3d8920d811c2
+  en:
+    - 0295a32030d24cd0
+  zh:
+    - 65ef3d8920d811c2
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/native-browser-tools-and-results/what-the-model-sees:
-  en: 615b72f1971846c8
-  zh: d0ec71a9905137df
+  en:
+    - 1312b98744781f91
+    - 5339f76b4b6c24df
+  zh:
+    - dce981b4ef456b44
+    - f90068b339c1cdda
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/native-browser-tools-and-results/token-effect:
-  en: 8c75c58031e659c8
-  zh: b40294201e358ce3
+  en:
+    - 4e71aa7b033b7e13
+    - b79e218b5b26ed60
+  zh:
+    - 4e87c11877bd495a
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/model-experience/native-browser-tools-and-results/kv-cache-effect:
-  en: 2bd36c8da753a1e5
-  zh: 172e2151f7c7b0cd
+  en:
+    - 9741c41dd8aab06e
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - a9077c0e205e2e18
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/known-limitations-and-deferred-work:
-  en: 27754d9785e555ae
-  zh: 89fef432cebabef6
+  en:
+    - 0d58b2c20b4f3965
+    - 255a42f7124eba76
+    - 40adc47fbe820bb3
+    - 5297d0e1d0880ad4
+    - 67ce200d49f5caaa
+    - 71e4188a0505a1a7
+    - 8364a1003b7a0510
+    - e623e34e317f72a2
+    - efb9ba4f3a6370fa
+    - f0051787989ada9b
+    - f3bb64e6eb69d305
+  zh:
+    - 1646d9c6a96a3968
+    - 239f717f9bf23aa3
+    - 2cf659adcf18231a
+    - 39da349ad510f4b6
+    - 4a0b37ac2f96e24f
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - aa0c9094a7e0da73
+    - b51b2bc2b60eeefe
+    - e0221c152df135b5
+    - e78773849d5a7c69
 /deepseek-ai-dsh-experimental-browser-use-stagehand-native/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

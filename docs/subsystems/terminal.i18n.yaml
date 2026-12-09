@@ -1,19 +1,44 @@
 # Bilingual-pair consistency record for terminal.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/terminal.md
 /persistent-pty-sessions:
-  en: 5debd6ec3dc43d0b
-  zh: 716307c837310aaa
+  en:
+    - 0a790a62c7f2c5b8
+    - 7b4ebaae2bc957d2
+    - def123910dd69fa4
+  zh:
+    - 2e3166748f85eb3a
+    - 8e70b08c1199c5b6
+    - c2641e0d52574b66
 /persistent-pty-sessions/identity-and-readiness:
-  en: d2b0f4a2ea428e95
-  zh: 732e30b50b24a1cd
+  en:
+    - 3f8862502980b606
+    - ecdd654ab8bfee9a
+    - fbacab3fa899be2d
+  zh:
+    - 4a658e5bbf188046
+    - 545ad22ee29e82fc
+    - f6c289895b2b470f
 /persistent-pty-sessions/backend-and-live-session:
-  en: 327d7a0e306ceb35
-  zh: 3ad5ef2c23413cdd
+  en:
+    - 1d3e3fa5f708ce78
+    - f9da617ce2ebcbd3
+  zh:
+    - 8d6f45a181bf161d
+    - acdf8de34c310730
 /persistent-pty-sessions/send-and-retained-output:
-  en: c895ec190cf3e5d8
-  zh: 6fc443e08946e17d
+  en:
+    - 16cf9a8eaf941422
+    - a79d5bf9b2fd70d4
+  zh:
+    - a4a46f2ad1544a0c
+    - adfa571cf60a3c15
 /persistent-pty-sessions/ownership-and-durability:
-  en: 5604e1d1c450882a
-  zh: b97d925978aad7e2
+  en:
+    - 83f1dcbb128ded53
+    - a247b6c042fc383c
+  zh:
+    - 269b058dfb7fd5ee
+    - f03961a04ac7f963

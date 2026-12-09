@@ -1,43 +1,166 @@
 # Bilingual-pair consistency record for 2026-09-04-right-sidebar-docking-infrastructure.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-04-right-sidebar-docking-infrastructure.md
 /agent-note-right-sidebar-docking-infrastructure:
-  en: 850908fd93d39f7e
-  zh: 371d9b0d946c2cb4
+  en:
+    - 23d52409cec9b268
+    - 6fbd8faedd7ed0cd
+    - c5e98e3240f16d7c
+  zh:
+    - 3a5f30ae19370c45
+    - 59b6dbadab5c42fc
+    - c5e98e3240f16d7c
 /agent-note-right-sidebar-docking-infrastructure/problem:
-  en: dae256ae605900f2
-  zh: 11e9c51126ad836c
+  en:
+    - 70a969dce3283824
+    - b78e12c511c4fe92
+    - dc38b8389876195f
+  zh:
+    - 2392c56d780c4510
+    - 70a969dce3283824
+    - bd7037611590c289
 /agent-note-right-sidebar-docking-infrastructure/decision:
-  en: a4e8f98a9ed5a52f
-  zh: 5e8a9afff0939348
+  en:
+    - a15c7c13f167e5ac
+    - a697e658bcc5152e
+  zh:
+    - 199763a3a7827154
+    - a15c7c13f167e5ac
 /agent-note-right-sidebar-docking-infrastructure/decision/package-topology:
-  en: 7dfd8ad3a822b421
-  zh: 338151c69866c7d5
+  en:
+    - 5fa5dd74086eead9
+    - 8de82132c6b9dbc4
+    - ccf6ec1f4ea54e3c
+    - d1a1ee2689500513
+    - dfcb5a0135337b4d
+    - f50ae3ab41b86bab
+  zh:
+    - 292d73592f7a2372
+    - 31e85ccb9718432a
+    - 36a469b4619242f9
+    - 5b582f4274e0f088
+    - 78b74314aa1f7d6c
+    - eef640c2f70f9001
 /agent-note-right-sidebar-docking-infrastructure/decision/layout-engine:
-  en: af79bc03cd8e8f72
-  zh: 88145221570301bf
+  en:
+    - 5b434ceae40da4b6
+    - 6a9e36691aebbfc7
+    - c5a6b33411db01c4
+  zh:
+    - 74654a2617e22809
+    - a9fc7b5f8e92f651
+    - cc56238053013f4f
 /agent-note-right-sidebar-docking-infrastructure/decision/the-frame-s-right-column:
-  en: add016d9b9a2bbc4
-  zh: 2a089451b4381467
+  en:
+    - 189cc5cb0a916154
+    - 2a6e815a15b2e42b
+    - 4ccfe36eadee6d35
+  zh:
+    - 44f030fd44eee182
+    - d128e1e4b3fbf3ff
+    - dfc6b79b835c188b
 /agent-note-right-sidebar-docking-infrastructure/decision/state:
-  en: c0548c6c6d55c952
-  zh: 268473645c953a63
+  en:
+    - 248a700fbb55bac6
+    - d740007af0130ed5
+    - dbc144f0ed3e971d
+  zh:
+    - 096e509b165831d9
+    - 2a4e1cc29f59e8e0
+    - d2593e09f1571b3d
 /agent-note-right-sidebar-docking-infrastructure/decision/beyond-the-surface:
-  en: 2a6ff6980587f18a
-  zh: 912723a000b32006
+  en:
+    - 2eb3fd958a47a730
+    - a7d43802c816d88c
+  zh:
+    - acb7352e6d9557da
+    - bbd61b2a4068f2ab
 /agent-note-right-sidebar-docking-infrastructure/decision/entry-points-and-removals:
-  en: 372a1a775a7d8e4e
-  zh: f9ad77b399a07f1d
+  en:
+    - 425bef4f98f214ca
+    - 869e16f04c87c0d3
+  zh:
+    - 3dc0abe2cbb14f7e
+    - bf33ed584906b9e1
 /agent-note-right-sidebar-docking-infrastructure/alternatives-considered:
-  en: 6569babd25fc0599
-  zh: f9d93c937b2cad60
+  en:
+    - 0f7396f10ba61f61
+    - 1bbdf67d01869b57
+    - 5847f73049041d11
+    - 6119e2aff3b6be5a
+    - 7f210aca05727635
+    - 9fd337197829809d
+    - c1ee263c0b7c1c66
+    - d913721e10028aca
+    - e211ccd31db27c07
+    - eb62b047de1ff369
+    - eb6c13327c7a1cc0
+    - f29aa3fbfbd34f57
+  zh:
+    - 01b6c87c626ddcbf
+    - 1117154d320c54e6
+    - 184f76ce45b29c31
+    - 6119e2aff3b6be5a
+    - 6bafe127acb62472
+    - 70fcd3fef48ef931
+    - 74956a71634b1e0e
+    - 7e452b1e8a623d1e
+    - b048ee9ff5ad6f73
+    - b44c1504ac3caa00
+    - e3681d8b21ddc371
+    - f2bd8cb784aba82e
 /agent-note-right-sidebar-docking-infrastructure/consequences:
-  en: deb3f1a934c49958
-  zh: 040de05a3c602858
+  en:
+    - 12a006378f8c9c15
+    - 14f1a74dfb65229e
+    - 26a80ae151520294
+    - 3689299484ea068c
+    - 483b104a12d5124e
+    - 6423e5f2a1640723
+    - 7107efb66193d0bb
+    - 89452c3c3f042e75
+    - a31aca5159a21e1e
+    - a93746173d9f693d
+    - c5dd1c25ef5b5258
+    - c721e80460bde8db
+    - ee1c855a70cfa1fa
+  zh:
+    - 137764c2045c45d1
+    - 5bc9fd03931d280d
+    - 5f221e0cf7bbe5fa
+    - 771044ee949f4096
+    - 7c45927369a58f62
+    - 89452c3c3f042e75
+    - 8d14329fe0a36768
+    - 97690a8e4a4d1545
+    - a058fe1ef8c616c8
+    - b94fa44803852e95
+    - be5ea4f912b73272
+    - da1649bbf1ba2fec
+    - e80ab165b6c2d618
 /agent-note-right-sidebar-docking-infrastructure/testing:
-  en: c7ca930dede9f819
-  zh: 44c76a4faefe7268
+  en:
+    - 0d9d6cb2b4377bce
+    - 58c0e45301d54500
+  zh:
+    - 58c0e45301d54500
+    - e6d23a8db0bd1be6
 /agent-note-right-sidebar-docking-infrastructure/deferred:
-  en: 6c2cd149c6ecf2b0
-  zh: b2673dee64de6bd6
+  en:
+    - 15080c5f0f1f38c2
+    - 231126d9dcadf57a
+    - 2516bdf0bf82fa90
+    - 6a00666aca7d0086
+    - ade7a66e1035b35a
+    - d8c2562e0ae8e1f6
+    - e40786087f728af1
+  zh:
+    - 13c682d90e7584ab
+    - 2516bdf0bf82fa90
+    - 57cc3955cfb23242
+    - 5a0fd3910fd5c160
+    - c0d56833b8a36e55
+    - e16c6dd5222f96b7
+    - ff3c0b70519043a6

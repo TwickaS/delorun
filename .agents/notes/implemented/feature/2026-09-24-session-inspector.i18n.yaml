@@ -1,25 +1,92 @@
 # Bilingual-pair consistency record for 2026-09-24-session-inspector.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-24-session-inspector.md
 /agent-note-session-inspector-data-ownership-and-navigation:
-  en: bf781f92c7d025d3
-  zh: bff723de610cadfb
+  en:
+    - 30c9ff2c1e57987a
+    - 89256af08b0d1934
+    - c5e98e3240f16d7c
+  zh:
+    - 66d83fdee55baae1
+    - c5e98e3240f16d7c
+    - f5cd2f58854818cf
 /agent-note-session-inspector-data-ownership-and-navigation/problem:
-  en: 701a51da8516dda5
-  zh: 5c816c6d0123e332
+  en:
+    - 285ffbce129786bc
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - a28f47d2d4adad09
 /agent-note-session-inspector-data-ownership-and-navigation/decision:
-  en: 3cce35b9d81d0639
-  zh: cffb09878c9a50b4
+  en:
+    - 02ceaff429078cee
+    - 2205783819d3f4be
+    - 2590d6bd31312404
+    - 2bd00e3131e8830a
+    - 745566bb83d4d267
+    - a15c7c13f167e5ac
+    - a96f96b044f54571
+    - b07daf037d32b039
+    - c737b91b5ea5089e
+    - fb8d77d326d9d0bf
+  zh:
+    - 1f8d7cb2165da7a2
+    - 3f449a107f60494e
+    - 521f17fdcb9d17de
+    - 63bcc2ef60c2f344
+    - 6a14611aa62a770a
+    - a6053e5ea1f1451f
+    - af4eb7d37477031b
+    - c02ea4d8b609c712
+    - d9f830f406e8694f
+    - e5c210eae6899d5f
 /agent-note-session-inspector-data-ownership-and-navigation/runtime-diagnostics:
-  en: 3a31de3a4ec96a1d
-  zh: d231917978c34ef6
+  en:
+    - 9064ebec0bc3ba1e
+    - 9091773a525fc858
+    - c1313eb065788b5b
+    - de6a741a77c40e3a
+  zh:
+    - 876a57336557b686
+    - 8d6a3c1c95e3b234
+    - b318c8ed1026be97
+    - f071760e81870602
 /agent-note-session-inspector-data-ownership-and-navigation/alternatives-considered:
-  en: 64658e4c356224cb
-  zh: ceabef316dca2457
+  en:
+    - 0dfd336e6559fd1d
+    - 14854d0177abc9de
+    - 2db6fe14a5e447a5
+    - 464960062c2d5223
+    - 6119e2aff3b6be5a
+    - aa608cf49362dda4
+    - ae1c6e9228696159
+    - eaddcf06ec63d04d
+    - efe35e8958a9ca9c
+  zh:
+    - 1f6ef69d0c9553d6
+    - 3469f07b66cbec70
+    - 35b3089e2d2b5f21
+    - 4237c596c10e1ee9
+    - 6e8d9ae8fc200544
+    - aa1208e8cf6df761
+    - b392b6698533c47c
+    - b61daf631f71667f
+    - d33929d251bb200d
 /agent-note-session-inspector-data-ownership-and-navigation/consequences:
-  en: a19bcffa41bcbf4d
-  zh: e6eb665efc5e838b
+  en:
+    - 89452c3c3f042e75
+    - 92d5a8c73a2b4566
+    - d8836c08ac5e567a
+  zh:
+    - 9bcad00a60c65303
+    - cc52c0dcef373920
+    - f807887276356887
 /agent-note-session-inspector-data-ownership-and-navigation/testing:
-  en: ff09aac1983cef78
-  zh: c3b5669826b5777b
+  en:
+    - 58c0e45301d54500
+    - 5b08df98e8461362
+  zh:
+    - 7b9fc215b23c8d37
+    - acb8c5959abb8fc4

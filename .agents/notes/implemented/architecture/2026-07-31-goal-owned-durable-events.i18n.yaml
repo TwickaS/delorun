@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-07-31-goal-owned-durable-events.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-31-goal-owned-durable-events.md
 /agent-note-goal-owned-durable-events:
-  en: a8fca44de335547c
-  zh: e0cc7072f2247a19
+  en:
+    - 81e8886091fc8bf3
+    - c5e98e3240f16d7c
+    - d9f0babbb0921d48
+  zh:
+    - 5960199a3fb8919e
+    - 74de64db73482f6b
+    - c5e98e3240f16d7c
 /agent-note-goal-owned-durable-events/problem:
-  en: 882023626c792880
-  zh: 1966501718e96f92
+  en:
+    - 0197fb07f5269f81
+    - 5fac9765e251b82e
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 54fd14f4a1a8c384
+    - f310216a4a345d7e
 /agent-note-goal-owned-durable-events/decision:
-  en: cc99d9ce1f6ebb9a
-  zh: 34e519f16d8d5e3e
+  en:
+    - 60a20892d8fe8a9d
+    - 81d506259e6474e3
+    - a15c7c13f167e5ac
+    - e3a25434b702c40b
+    - fb9e01fefd5c3dc3
+  zh:
+    - 3402a00408877510
+    - 54946e6b47f3fe25
+    - 5c755791fb93d9c9
+    - 63bcc2ef60c2f344
+    - bf5ed976e9db46a1
 /agent-note-goal-owned-durable-events/alternatives-considered:
-  en: 7d79dfa834d9168f
-  zh: 0b3e82a7d0ef71b9
+  en:
+    - 0f7ae67328e9183e
+    - 6119e2aff3b6be5a
+    - 791aa04753dd3786
+    - a2907d945233afbb
+  zh:
+    - 1d78ca1f3975b10a
+    - 4237c596c10e1ee9
+    - 85982cb4f96baba2
+    - c90349eae2803581
 /agent-note-goal-owned-durable-events/consequences:
-  en: b2a2f902f126f318
-  zh: 8a38fe8acb0a2241
+  en:
+    - 5c6adea398878c65
+    - 89452c3c3f042e75
+    - 8eac17006a6d9e46
+  zh:
+    - 6fbebeac6d192944
+    - 9bcad00a60c65303
+    - bf1c8483d85a5dc6

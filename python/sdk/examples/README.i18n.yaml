@@ -1,28 +1,103 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write python/sdk/examples/README.md
 /python-sdk-example:
-  en: c97ffc5ce0f7db05
-  zh: bdd91202075498a3
+  en:
+    - 067d54e75c6060e3
+    - 14b61c7b0e0e678f
+    - 5153a4a97c3f4045
+  zh:
+    - 00efd420cf8172c9
+    - 0ef02bea3a1a4860
+    - 74e8a2f1e896c081
 /python-sdk-example/run-the-minimal-agent:
-  en: ac09bb6bc3ab76a0
-  zh: e69d1e2bd796f3bf
+  en:
+    - 1584a154b5c1c290
+    - 2bff330b169bf714
+    - 3d6739927884ac4a
+    - 41615b7a41475b5b
+    - 4cc05427bb854b36
+    - 73a34b4999b13b2b
+    - 782ba01b96ba718a
+    - 7b156e2d5b9d8179
+    - eb43578c578d2eb5
+    - f45e2ea276b85cd9
+  zh:
+    - 28907e25772f591a
+    - 2bff330b169bf714
+    - 2ca1fb24ebc7d499
+    - 65ef416254ae251f
+    - 8fa3e9e5b51cd5ff
+    - a512529becbc976f
+    - b3bc94075493905b
+    - f10670b2a2efa7e2
+    - fa0cf908d6735f44
+    - ff7c99c053a83364
 /python-sdk-example/compact-a-full-sdk-session:
-  en: 6325ac9aaf9b9b67
-  zh: 004a0ba5c2ff341b
+  en:
+    - 335cf4074ffa3072
+    - 4198a31eb84f52d8
+    - 6570435d89d65791
+    - 8c0df8ba4bd1f44a
+  zh:
+    - 2e7f9daf72200124
+    - 6570435d89d65791
+    - dcb9fe49b4720e1c
+    - ebfa640fb767504a
 /python-sdk-example/change-session-permissions:
-  en: 1fe5e06c6842a53b
-  zh: ff0836d8cffaeef7
+  en:
+    - 28ff0eda42d381ec
+    - 33988b9d9f98934d
+    - 35db71d1c3af52bc
+    - 50ea4993a6ed8bac
+  zh:
+    - 23245723a921bf20
+    - 28ff0eda42d381ec
+    - 52fa67a821c8160e
+    - 76b244b78d161d24
 /python-sdk-example/review-a-plan:
-  en: 7a6d2d7929724240
-  zh: 8a938c71a827f09b
+  en:
+    - 273f8f57f7cb00dd
+    - a72c80f0006e54ee
+    - baf5c00d3963f95b
+    - cf23abf9a0a32b7c
+    - ec702b2fcd7957cf
+  zh:
+    - 1107e2c91a4a1712
+    - 4c0c101d0b7fd398
+    - 9fd2714126beb59f
+    - a72c80f0006e54ee
+    - ac4104d10fb9f104
 /python-sdk-example/run-a-goal:
-  en: 59f62e70dc508bd6
-  zh: bb10e2db241a2e92
+  en:
+    - a541082757ccd1ae
+    - b7ac1e8f94c3150a
+    - eb722dfa6bf6d5a5
+  zh:
+    - 00a02d30ca77c9e0
+    - 0948794b50db8e26
+    - b792e7d4200d025d
 /python-sdk-example/manage-full-profile-plugins-with-approvals:
-  en: 654011a3ca04a691
-  zh: c33714237e9d5c64
+  en:
+    - 2fd91c4ff5679359
+    - 310b88db5384b766
+    - a685ab9ae976ef20
+  zh:
+    - 6822d710ba7594c1
+    - cef31f3bed825f31
+    - ec1a9160a3ca4bc4
 /python-sdk-example/add-plugins:
-  en: 5e1e30dac13f6c9e
-  zh: 0af98ebb75c88f43
+  en:
+    - 2ea96a57571f5ade
+    - 520783d328d5d2b4
+    - 73626dc01983e8dd
+    - 9ef180ddd77433fc
+    - c12d2d986992a452
+  zh:
+    - 070f1966d5b5a946
+    - 4dfad4ad5c6010ca
+    - 636776f808cc2c98
+    - b281f153fca7de8f
+    - cb528fdce0b49739

@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-08-24-user-authorized-subagent-model-routes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-24-user-authorized-subagent-model-routes.md
 /agent-note-user-authorized-subagent-model-routes:
-  en: 572df418f108d72b
-  zh: d17c31e1c4150155
+  en:
+    - 6cd3eb31b50042c6
+    - be69ef4fc92e695d
+    - c5e98e3240f16d7c
+  zh:
+    - 2fa427d40fd8f3a4
+    - 7517d0e6b748a3f1
+    - c5e98e3240f16d7c
 /agent-note-user-authorized-subagent-model-routes/problem:
-  en: 3238dfb7db7dfdd8
-  zh: ec3bdd9a9da0a321
+  en:
+    - 312aa3252cf15676
+    - 70a969dce3283824
+  zh:
+    - 1c7e74eab9f8a9d9
+    - 70a969dce3283824
 /agent-note-user-authorized-subagent-model-routes/decision:
-  en: 9eeb42f10be1bd28
-  zh: 24e6cca2db77444a
+  en:
+    - 1bbbe6b687a5eed8
+    - 63b84fd9fbe38947
+    - a15c7c13f167e5ac
+    - e055e7f22b56c33c
+    - e97356cf867e82fc
+  zh:
+    - 87de3ad758bd8a84
+    - 945f2a3e7b2580d0
+    - a15c7c13f167e5ac
+    - b55219b2c651db31
+    - cb6750c30ceb39b2
 /agent-note-user-authorized-subagent-model-routes/alternatives-considered:
-  en: e41c17226190ea8b
-  zh: d3b1395fafe75f01
+  en:
+    - 0ff20d7c8e0d5a02
+    - 36bea7cbce9f5427
+    - 6119e2aff3b6be5a
+    - 83920b7bdb184124
+    - d9b66d75df56b469
+    - ef15052f6894a844
+  zh:
+    - 070956c021bc7192
+    - 6119e2aff3b6be5a
+    - 6d32f0cecbcbd039
+    - 6f6efb46af550771
+    - ad5495c2998a7812
+    - be9643518af8f895
 /agent-note-user-authorized-subagent-model-routes/consequences:
-  en: 26244ba796f6ed70
-  zh: 47e9744719b05f0b
+  en:
+    - 217c35e6302672ec
+    - 89452c3c3f042e75
+    - 89f408d0acad1d18
+    - 957d0e1d49616c59
+    - c63b66be5370b5e4
+    - f4493c38d2fa4a72
+  zh:
+    - 0606d6a14d0bf87e
+    - 2245ece9021f5149
+    - 89452c3c3f042e75
+    - 99c4055ba00a7b81
+    - c7f589e98a5294d5
+    - efc5b04661c33c50
 /agent-note-user-authorized-subagent-model-routes/related-decisions:
-  en: 0eead87ec1172d81
-  zh: 4e776a583f5a00a5
+  en:
+    - 0afc01eeff8e0140
+    - 736a0e45d34b8ba6
+  zh:
+    - 0afc01eeff8e0140
+    - 4a222c28ebeb17f7

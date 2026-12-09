@@ -1,43 +1,214 @@
 # Bilingual-pair consistency record for 2026-10-29-event-triggered-automation-tasks.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-10-29-event-triggered-automation-tasks.md
 /agent-note-event-triggered-automation-tasks:
-  en: fe57a78907eab083
-  zh: 4ac96eeb365ac012
+  en:
+    - 23bf43d878dd5486
+    - 2c157fc0000bbdd6
+    - f3fc11d72f858476
+  zh:
+    - ce0d7eb44b4f16c6
+    - d32d2cd9c6603b64
+    - f3fc11d72f858476
 /agent-note-event-triggered-automation-tasks/problem:
-  en: 491a791a201d0b2c
-  zh: 5a98f693ac4b5e77
+  en:
+    - 0bf85361c0390e08
+    - 2560ebce6c9e8c7c
+    - 70a969dce3283824
+    - 71fc893d59c37381
+    - ee875d93d9cd5b12
+  zh:
+    - 18c61bf840a6518a
+    - a883d6b53c36b168
+    - e927727ee4126d7d
+    - f5353077121941be
+    - fd4d60b4716025e5
 /agent-note-event-triggered-automation-tasks/proposal:
-  en: 7906d9f791e0ba02
-  zh: 3a083d451344f072
+  en:
+    - 38a3b73e226658b5
+    - 3e9415b20468799e
+    - 6b4d4082c8baf155
+    - 96db64f62096eeeb
+    - 986dd8097aac4d3d
+    - 9c70d2549265a6e1
+  zh:
+    - 2c89af85628555c5
+    - 3706a124854aa2cc
+    - 451c1c8922d68a23
+    - 54f4d788afdf0c7e
+    - 5b3c1d54f3b3e167
+    - d061a4c82d2314d5
 /agent-note-event-triggered-automation-tasks/proposal/layers:
-  en: 8bf2fc8ccb162c59
-  zh: e993b9ae72f8d9a2
+  en:
+    - 02981788332e5c04
+    - 23131e8fb019af71
+    - 2e23deb787c2d957
+    - 38c7512b6700beb0
+    - 618b9ec4e946594e
+    - fa2c5c82c0f7d9b9
+  zh:
+    - 1419b1fef8e2653d
+    - 680e75c0fb7144f6
+    - 992b5dfdb13c242d
+    - 9e5652df59ee3a6b
+    - b9bed4ad2f95005d
+    - da7701dba4243746
 /agent-note-event-triggered-automation-tasks/proposal/sessions:
-  en: 7ec83684c8c19e31
-  zh: 27df2725836e5f7b
+  en:
+    - 36404a390296ae59
+    - a6163081815be770
+    - c8cea3daee6e43be
+  zh:
+    - 8cb329897897cb12
+    - 91345e53cba5022c
+    - f476a03c0520702b
 /agent-note-event-triggered-automation-tasks/proposal/configuration:
-  en: 21be7e27081aff54
-  zh: 7973f7f0d064db35
+  en:
+    - f0929d7e8d63dedd
+    - f7c02dfc289106eb
+  zh:
+    - 96e908b45307111f
+    - f3178badf0e42bc7
 /agent-note-event-triggered-automation-tasks/proposal/mechanisms:
-  en: 2403ec84b12279ec
-  zh: 7e245af54dcf4a1a
+  en:
+    - 116d6aec13cfb0a3
+    - 2b8938a89b92c358
+    - 78b5dc98604998ae
+    - ac779481f3b45b47
+    - d24fd40e26ca1342
+    - da32cc438b5ed817
+    - f81173a88f36b915
+  zh:
+    - 3f002e81018d43ef
+    - 5ea9ae8d9a91dc51
+    - 5f9f35c2665cd85d
+    - 6f02be1a54199aab
+    - 8c1b6fce52535462
+    - 91d5a0213215a247
+    - c2173e10ef28485c
 /agent-note-event-triggered-automation-tasks/proposal/product-scope:
-  en: c003c908f407ccb2
-  zh: 6113569a44d52202
+  en:
+    - 1157efe53be0ded4
+    - 182112ca1ca9641f
+    - 613b1d840f4bc20d
+    - 892310d6ec40e230
+    - b9c0af215e082f7b
+    - df7f80bd93d8600b
+  zh:
+    - 4ce795628519dbd0
+    - 57231cf7352862ff
+    - 57d0db77ce26fa47
+    - 8a2c54e40b4ae83f
+    - a547ec40b5c5833e
+    - df3c9f317f20dc5d
 /agent-note-event-triggered-automation-tasks/proposal/event-triggers-as-infrastructure:
-  en: 4c62e16718896e9b
-  zh: 9c61ea9b6e1f4f22
+  en:
+    - 103a4936ab572557
+    - 1b19ee56b3258bdc
+    - 40741c5ec0a9b9db
+    - 4ba931a6132ce143
+    - 5536b79d0c842a40
+  zh:
+    - 0bd819e00d156f45
+    - 0be7a9738d39bd5a
+    - 0cbddf70a94ebeda
+    - c3f7b8f48bbef135
+    - f4793bc741cc01d4
 /agent-note-event-triggered-automation-tasks/proposal/delivery-order:
-  en: 79cf498bf3566051
-  zh: 4537f1bd3df527b4
+  en:
+    - 0d89ac6f1fbbb435
+    - 886b67ec2308ae0c
+    - d2708426af316fd1
+    - e2b152479058a01d
+    - ff49a5609c6d721e
+  zh:
+    - 190ce86fa61020df
+    - 35a88c0d5f8e8cf7
+    - 8c20dc9dbcb1a918
+    - 9a2bab9b424f1a76
+    - a9d0246e64985305
 /agent-note-event-triggered-automation-tasks/alternatives-considered:
-  en: 21df079f7d7c3f4d
-  zh: 67f4ab221aacf2cf
+  en:
+    - 0c97fed3540bbc95
+    - 1c6cee8b28f7f74e
+    - 1dfa6bf8f8538fd3
+    - 404dd4b45f299b96
+    - 4cb99b97ffebbf21
+    - 4e9d0e18b09c1782
+    - 6119e2aff3b6be5a
+    - 6742013de57b8601
+    - 7705117a945ce758
+    - 9d103259d1893b98
+    - aba4c95ef53a81a6
+    - da1cec162764f80c
+  zh:
+    - 17c97cf88ecd25fa
+    - 4237c596c10e1ee9
+    - 4c43134a25da9a2f
+    - 5241c45be12a2744
+    - 6aa58ec1afde869b
+    - a89ff24a165cbc24
+    - b3ea3dfbe84efdbb
+    - b41eac0dbf0029c7
+    - cedc37a3ad9346b3
+    - dfd974e0d68d6bf6
+    - f05f0671174e4d27
+    - fc21a5dea49d6810
 /agent-note-event-triggered-automation-tasks/acceptance-criteria:
-  en: 504feb2cc59f4457
-  zh: c78cd50f2f336562
+  en:
+    - 03a5755c248179c2
+    - 051fbf11a70d08a7
+    - 22c9349134a74b7b
+    - 235ba320632545e7
+    - 26715bcdd932f23c
+    - 26911898ffeba8be
+    - 2709063f4c6ceae7
+    - 2b62f1a124f0a986
+    - 3be5a4b110b334b0
+    - 539e86676ed08fcc
+    - 701181b7900bc2da
+    - acba4e76c1979557
+    - afff0fc14ca7cf78
+    - d4213dddc9488a0b
+    - ff5a460843d0f785
+  zh:
+    - 08cb413a1934e99b
+    - 3a0e714897ecb8af
+    - 6668f6bbd3250e66
+    - 74f74287ca30817a
+    - 8e99ad0bfb2cd6ea
+    - a1872bb9f7f21a7c
+    - a99b588e74caf8e7
+    - b5b87e5ac8f895d0
+    - b6fdced48461c159
+    - d44a44bc005560a0
+    - d78443d5241e979b
+    - d78533c7e5d5eac7
+    - f611876f3dd35aa7
+    - f8c63d590f5fb286
+    - fdb3f388728772dc
 /agent-note-event-triggered-automation-tasks/risks:
-  en: 35edb8d5b6a1cfa4
-  zh: cb8dbc339c6055be
+  en:
+    - 1fae90643e8d2fe5
+    - 23125decd676c214
+    - 3c05a079b5a80d78
+    - 77592db4bfeb1024
+    - 7807c1611c7196dd
+    - 7bac3ac657338831
+    - 9c1396ca7a1b1784
+    - a600685c5512f088
+    - ecca7f3fe1738770
+    - f733e1f2913136e2
+  zh:
+    - 074291de3bb64c2d
+    - 24011daf64d33b9d
+    - 302130ac4f466ec3
+    - 377cf601a62a5da4
+    - 51eee551be7d5a7c
+    - 5bc05f8246a4ce0d
+    - 65b881bb605e46fd
+    - 9b8f2fa65d0ec9b7
+    - a9f2e47482d50904
+    - d49f5bcc6894e3a3

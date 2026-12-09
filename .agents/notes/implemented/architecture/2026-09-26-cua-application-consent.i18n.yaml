@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 2026-09-26-cua-application-consent.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-26-cua-application-consent.md
 /agent-note-application-consent-for-native-computer-use:
-  en: d570ebf4790311f9
-  zh: a6ec87cb3ae3d0f1
+  en:
+    - 4e0eff21c60dbb4e
+    - c5e98e3240f16d7c
+    - e8b51afdb9c98819
+  zh:
+    - 54d01546b260e400
+    - c5e98e3240f16d7c
+    - d4ad5d725424ad58
 /agent-note-application-consent-for-native-computer-use/problem:
-  en: b32a7ce6483b9b48
-  zh: ec0938ad032b99d8
+  en:
+    - 70a969dce3283824
+    - d361b53a7a7d2d1c
+  zh:
+    - 18c61bf840a6518a
+    - a2da0e657353fe49
 /agent-note-application-consent-for-native-computer-use/decision:
-  en: b34d24e39879277e
-  zh: 03363665d4682ddb
+  en:
+    - 1b70804c97a0bc52
+    - 40602bfc13dfd1f3
+    - 4d3275907de47129
+    - 63ce0b2151180c9f
+    - a15c7c13f167e5ac
+    - cc72260d5ca8b6be
+    - db7d12217323b595
+  zh:
+    - 405e34f84b855be5
+    - 59f700f0e6aee943
+    - 63bcc2ef60c2f344
+    - 6cc54c8d81af093e
+    - c6895dbcc0513c89
+    - df56d03b2dc2d747
+    - eb3fe1a8c80c09fe
 /agent-note-application-consent-for-native-computer-use/alternatives-considered:
-  en: 18b2c124f1d4e601
-  zh: 621a6c9512d5612b
+  en:
+    - 6119e2aff3b6be5a
+    - 81516e44e9d41f3d
+    - 82b1bc1f41109f29
+    - 99e2294c41e03b15
+    - 9a7ea7b50a4b3a89
+    - b82d21af5f9b039a
+    - c718c5e7ac5ad2f9
+  zh:
+    - 0ed6a829456e06e3
+    - 4237c596c10e1ee9
+    - 511471c0bed7e83a
+    - 575ff9d8f381adb5
+    - 953f7146e4b196ed
+    - a8ed13dba1107cdc
+    - bcfb3328915c805e
 /agent-note-application-consent-for-native-computer-use/consequences:
-  en: 4bda3366af65250a
-  zh: 7c83561b4db07284
+  en:
+    - 43698f0f41b33268
+    - 78bade538f3b2df2
+    - 89452c3c3f042e75
+    - b108dc3948b3e3e2
+  zh:
+    - 060f47eeaca9998e
+    - 068d6549d0a4ded5
+    - 5ae387cd46f6599f
+    - 6d08ac6fc5112814

@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-10-09-cua-shared-native-helper.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-cua-shared-native-helper.md
 /agent-note-shared-native-cua-process-with-agent-scoped-state:
-  en: 65056aee19bf6b22
-  zh: 9823fa0c33497ff9
+  en:
+    - 1f2ae566c9f88d3d
+    - c5e98e3240f16d7c
+    - cbe918f905c9ddb6
+  zh:
+    - c5e98e3240f16d7c
+    - e9bca03bf59b7c8b
+    - fbd52917e519b3e3
 /agent-note-shared-native-cua-process-with-agent-scoped-state/problem:
-  en: 386864a282e5ad58
-  zh: a4ea75ec70eb7778
+  en:
+    - 70a969dce3283824
+    - 9ee6d41926b7943e
+  zh:
+    - 18c61bf840a6518a
+    - bd17b51bb3299bd8
 /agent-note-shared-native-cua-process-with-agent-scoped-state/decision:
-  en: 60ec2276ed0bff33
-  zh: 5fb48cc787194254
+  en:
+    - 4298dfe8b2596909
+    - 902c7feef66f732f
+    - 9496209b8bb065b8
+    - a15c7c13f167e5ac
+    - bc5dd0476441b2df
+  zh:
+    - 16b881cefc8c8d00
+    - 63bcc2ef60c2f344
+    - 9ef76a57d983a997
+    - ad0f3c993b2b5b25
+    - b13d2d8c007bebfb
 /agent-note-shared-native-cua-process-with-agent-scoped-state/alternatives-considered:
-  en: 883f71387f599160
-  zh: 4b5f1450be799397
+  en:
+    - 172bd8f3cbdfcea2
+    - 6119e2aff3b6be5a
+  zh:
+    - 108cf86b71f223bb
+    - 4237c596c10e1ee9
 /agent-note-shared-native-cua-process-with-agent-scoped-state/consequences:
-  en: 518a4abf2c4c95be
-  zh: 72bf2b9817975368
+  en:
+    - 4bd3c1423377cee7
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
+    - dedea58da0aea933

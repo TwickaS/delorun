@@ -1,118 +1,517 @@
 # Bilingual-pair consistency record for threat-model.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/security/threat-model.md
 /:
-  en: ac7197e103e5c518
-  zh: fbe9a15f5e448572
+  en:
+    - ac7197e103e5c518
+  zh:
+    - fbe9a15f5e448572
 /delorun-threat-model:
-  en: b857459b93b90ada
-  zh: 62178febe2eff96d
+  en:
+    - a61f3d352889dfd4
+    - e362d297428cda77
+    - f0d85b9dd1c0bac9
+  zh:
+    - 00d99d7eb1659e1a
+    - 086e702e3e256426
+    - 949945091474bbb7
+    - a271777e10ff32a8
 /delorun-threat-model/summary:
-  en: c2a635757fd1495d
-  zh: 3ff4c4e5280c1b57
+  en:
+    - 30ac03ff33731529
+    - eac735736f9b2ecf
+  zh:
+    - a387870a64f01fd3
+    - f240e14408fd11cc
 /delorun-threat-model/contents:
-  en: 9f4840a6d4c1d6ff
-  zh: f92e6b1327f75fe0
+  en:
+    - 2115920c513fcca4
+    - 624e5c6774ba967b
+    - 7bd7d68fa1688d96
+    - a4af6122efb9234d
+    - c9a15c8d23a61f81
+    - cf37494c8441e544
+    - d3b99c24fce8201e
+    - e03ac757864a6d72
+  zh:
+    - 4e734386cf2be809
+    - 5ce4af4bfcb8105d
+    - 5fbf5a4512468a1e
+    - 6d0dc0b4428a8e8e
+    - 6e26867fc362e4ab
+    - 91aa6a8ae6ef7786
+    - b079c30a4f6901b3
+    - d1d165ee32878c70
+    - e7ed18deb4d03ba4
 /delorun-threat-model/goal:
-  en: 17fe7033e1dc320c
-  zh: f0d6071d51ba32ad
+  en:
+    - 12bc779b31642c99
+    - 32c0357481561e84
+    - 3e06662d4e50fb9a
+    - 3eed03b9f55ea7ab
+    - 47228a493adad8e3
+    - 62bed278c16f8062
+    - 6728d0bdabb13acc
+    - 75c551684dc5d2a3
+    - 8fa760fbc00fdece
+    - b565e37804fc7fa8
+    - ccca87176690b12b
+    - d1d71b607387f2c2
+    - dc6f1841521e27c8
+    - eb2ec0e437a66224
+    - ef314b444ff354a8
+    - f11fa9fddb19ae23
+    - f1333895ff8a797c
+    - fb0d3cc4bf41efef
+  zh:
+    - 03278c86ec14dffc
+    - 17fd2630235b8978
+    - 1eec834a811e2367
+    - 276aeae55d9ba745
+    - 464dcb2536465a7e
+    - 503773bf69b0dadc
+    - 6752d21bc24fb57f
+    - 6d69f4a66fd3ea17
+    - 82509f13243f0ecd
+    - 87adc286357ee83d
+    - 89b7db955c1560b0
+    - 8c58de2c7f8d3700
+    - 910930e9c31b0af9
+    - 9c920ebdae81bbe0
+    - a1dcf669191416f0
+    - c465d1d8dd148c19
+    - d5e1476765e3f64f
+    - e4a158c9d4c83474
+    - ef6dfdbbbc9ef750
 /delorun-threat-model/where-delorun-s-protections-apply:
-  en: 23541ee6f04a9a08
-  zh: 100de51c58d69517
+  en:
+    - 0bc6420f6ffd21d8
+    - 45267bf85895e1f6
+    - 685216620a8abdb6
+    - 94ba884340dc9f26
+    - 9f8c14d06443f0ca
+    - e9fa3822f4a8860e
+  zh:
+    - 21577c0838f5ab09
+    - 65348bea17f75290
+    - 6b71768caf1a30e7
+    - 71704daa62fcd37a
+    - 765baa2524414abb
+    - 80eaee12cd13982e
+    - abd13375943e56d3
 /delorun-threat-model/assets:
-  en: be367ebea3938bd9
-  zh: 35fbb8c9793c2343
+  en:
+    - 0d4fb0770eb77c73
+    - 0e86e3daf9aceeaa
+    - 76161ccb20543ea3
+    - b4c24b11cc4069b8
+    - bd1ae274384e05d5
+    - e71881f8887415f7
+    - f0722595d1d8724a
+  zh:
+    - 20d9998d130c5238
+    - 4348ab8c947af52a
+    - 633091723f26757b
+    - 83272c934d009ab6
+    - a68c16f3e3645d8e
+    - c87120977b0ad9f7
+    - cdfe4fa2bda486eb
+    - fd74892aaa1503cb
 /delorun-threat-model/parties-and-trust:
-  en: c261a17929625605
-  zh: cd8592b6b91f7d1c
+  en:
+    - c261a17929625605
+  zh:
+    - cd8592b6b91f7d1c
 /delorun-threat-model/parties-and-trust/the-person:
-  en: 1275ec1cf9691c64
-  zh: 7bd737b8fb284204
+  en:
+    - 849c4ebd12940c8c
+    - eb9a8d3d4ae54828
+  zh:
+    - 96ce2ab7e58d0554
+    - a1aa3f79f6646916
 /delorun-threat-model/parties-and-trust/the-model-and-its-tool-calls:
-  en: c2f6618394a16dfb
-  zh: addcb43a418304a2
+  en:
+    - 6ed00e9b8f387ffb
+    - d72c50e960c7b9b5
+  zh:
+    - 5dc31d90056c4ed1
+    - 67197e6c265241de
+    - 97af4feb3d1d3bf1
 /delorun-threat-model/parties-and-trust/plugins:
-  en: e0a7af0d5989e1c0
-  zh: c022c741532acad2
+  en:
+    - 490ae92b33e6ee05
+    - 6fdfd07c223ebe0a
+  zh:
+    - 1823404bcdbbf030
+    - 769bc1336284981e
+    - d9931a2e13fde455
 /delorun-threat-model/parties-and-trust/other-local-processes-under-the-same-user:
-  en: 3f63493a79249a1c
-  zh: 266a391aa1037444
+  en:
+    - 0d2135b7c859b74f
+    - e8543efb363dc7d3
+  zh:
+    - 381ece3858fe67e7
+    - 3a112076ef31e9e7
 /delorun-threat-model/parties-and-trust/other-users-on-the-machine:
-  en: 55b30d4903ce4224
-  zh: 6e3d51b499825364
+  en:
+    - 4b34794672cfda47
+    - ee6459f25d6fcd11
+  zh:
+    - 0f8601db144bffa6
+    - 8a1b2f579884d5c4
+    - dc21abbe2aa2d876
 /delorun-threat-model/parties-and-trust/the-network:
-  en: eca5d49ad0175a0b
-  zh: 05bd1bc52c8457ca
+  en:
+    - ab7a05be6e5b7e04
+    - f095020e0dbd2642
+  zh:
+    - 41337610b855cd20
+    - bd7ed32e550e5627
 /delorun-threat-model/parties-and-trust/tailscale-a-self-hosted-relay-and-an-oidc-provider:
-  en: 877918f977be16fe
-  zh: d84154749ecb9ccd
+  en:
+    - 012f60b6798e5ace
+    - 310e89db6e85a00b
+  zh:
+    - 3b825e9c2d336a41
+    - 4d25548bc276ae8f
 /delorun-threat-model/parties-and-trust/the-delorun-project:
-  en: c6876aeae50b6e3a
-  zh: 94d9c709288cd1d5
+  en:
+    - 6895951ba7e8086e
+    - f08c86168d48c4c7
+  zh:
+    - 0441316a0938efb5
+    - 0a5a19e07324f386
 /delorun-threat-model/parties-and-trust/upstream-and-dependency-authors:
-  en: c0681399c0094d1e
-  zh: 743ba6f67ba30fab
+  en:
+    - 589f0317ed9598b3
+    - 8cf872a3d45393de
+  zh:
+    - 5df38360fa29ae6f
+    - bb51148748e576a7
 /delorun-threat-model/parties-and-trust/a-party-holding-a-stolen-device:
-  en: 300d62fcdd01bb71
-  zh: ce516a67ce6e209d
+  en:
+    - 4dfbf65ae481e0af
+    - d3743dc7cf5d5d5b
+  zh:
+    - 60df920f5d13d740
+    - 643a1fc408533495
+    - ef042557cba79c09
 /delorun-threat-model/boundaries-and-their-defences:
-  en: 48b5e578bba0381b
-  zh: 58b49d245690f953
+  en:
+    - 0a7b9275b75efb17
+    - 134f21fc42dbf241
+    - 1366ccfaad8d1d82
+    - 2a4921b68adc7805
+    - 5c4855c176c16ca1
+    - 68d7a91ce66b1fb5
+    - 6ddfb454e7095f03
+    - 8abb1b6869d57ee9
+    - 968e6cebf2ea8adb
+    - 99c72f87c82d08d5
+    - 9c97eee15fe633b4
+    - 9ea8c093eeb380c7
+    - 9f189fbd250c9ee5
+    - a06b7eceee6d7626
+    - b573ffcd3efd37f1
+    - bd8a0af6868ad2c4
+    - da10ce975ac99a3f
+    - e5dc6389f2e6fec7
+  zh:
+    - 18493141fe845f10
+    - 23bd7661a7340340
+    - 2f7639d94a0702b1
+    - 301ef34afa36f01f
+    - 31a254eb5df3c6b4
+    - 36bc2d8fdce446dd
+    - 6dbd85d7464a6ae5
+    - 7e708639d6ffd563
+    - 7f53d1804684f4c1
+    - 8aaa3dc99b17a110
+    - 97cde9a7b6ccb7b0
+    - 9ba28f19418350f7
+    - a186fa60ec0474d5
+    - a8c5b1727842d5dd
+    - aa4abe7d04f680ab
+    - d017af469a292750
+    - d1b5124b7d401eb6
+    - f0462d8436e5baeb
+    - fd11e19567f41280
 /delorun-threat-model/boundaries-and-their-defences/confinement-of-native-commands:
-  en: c8238dd568fe371d
-  zh: 55a77ea03fd35876
+  en:
+    - 02e64dcfca3221dc
+    - 0841d06333c2cb48
+    - 2a88fab37a8baff1
+    - 2b7c0dbc194ab596
+    - 317aaef9e8f48f12
+    - 49bad93e307a0e43
+    - 663de55a43fc658a
+    - 70277e96f7a9ca28
+    - 7f248feebc2c8e04
+    - ae39823897c43a34
+    - b39cdb0797e47d30
+    - b6b78e2a56f40106
+    - cb6ab49ce605998a
+    - d1fd73bc477794b4
+    - d528b6630ed4fce5
+    - d64c205a771ce3c0
+    - eb62b8d7f28958af
+  zh:
+    - 3a015eeb11bddb0f
+    - 4755510f7a3e17f9
+    - 482a46c43a377eae
+    - 4b84a0bcd9c01e5a
+    - 64ebaf53c28f75fb
+    - 665adbf50aedf2ba
+    - 6d519a2fd87d5e84
+    - 6e37de23f7b0056c
+    - 7bde61fb55ff5365
+    - 7c4bff2672bd4f06
+    - 913c808d9312d8d2
+    - 92da5432cbbcfd16
+    - b009627cee5bf675
+    - ca7b480723c4f12b
+    - d20f663f883b3187
+    - d7f5f94edab2071d
+    - dd5d837324d3d3bc
+    - dddce3120922d847
 /delorun-threat-model/boundaries-and-their-defences/the-home-s-control-channels:
-  en: de80cef4a0694ac5
-  zh: 3a5015571f22112c
+  en:
+    - 063b27bbf5a94150
+    - 9458e948b2a2dd57
+  zh:
+    - 24d0c4cea89940c9
+    - 6e020179a0d3f943
+    - f198b4e7d87c5f21
 /delorun-threat-model/boundaries-and-their-defences/container-isolation:
-  en: 83a5e1a163de7714
-  zh: fcede09955394c43
+  en:
+    - 0cd17208d1f055fb
+    - 9a57c93944418f3d
+  zh:
+    - 0b33558e558f1120
+    - 3d10c20b1864a687
+    - d21a926399dacc3a
 /delorun-threat-model/boundaries-and-their-defences/admission-and-listeners:
-  en: eb599d3f7d7177a5
-  zh: 202def4c5c41025f
+  en:
+    - 44d98c2b7268cf8b
+    - a29a023b4e1c0111
+  zh:
+    - 2e07d32f66069c5e
+    - 64ce4f15751a9a0b
+    - b4e4ede1c2aac3a9
 /delorun-threat-model/boundaries-and-their-defences/device-approval:
-  en: aacdd8bf6e4ab41e
-  zh: 83147b3f5b0c096b
+  en:
+    - 16cdfeec079f005c
+    - 53c760d29702b6a5
+  zh:
+    - 347e294abc7c7d1c
+    - 4e2c4be2a8121b24
+    - 9c7a15d713aab74c
 /delorun-threat-model/boundaries-and-their-defences/reach-providers:
-  en: 57d80bb93f00c977
-  zh: bf3882aca8f85eba
+  en:
+    - 0a6ac275eb855cce
+    - ef30261ff64f6ea1
+  zh:
+    - 72519c129a959c3a
+    - db09af8a51b61fdd
+    - e79aceec073f14d4
 /delorun-threat-model/boundaries-and-their-defences/sign-in:
-  en: 8a54cea338f21850
-  zh: 0ca38c8613f39b68
+  en:
+    - 306fde4d4ea332b5
+    - 37681e7ba79bce29
+  zh:
+    - 027bd7486c89fc84
+    - 69c686bf028b634d
+    - adc66777ca5b8e7b
 /delorun-threat-model/boundaries-and-their-defences/releases-the-log-and-the-rebuild:
-  en: 4462ed0155e6e0a6
-  zh: 8ef6a4a5ae37a806
+  en:
+    - 3a67ad9fd988d33e
+    - 4440f43216b8ad7c
+    - 5b4fc123b8182658
+    - 7130f447bf74cab7
+    - 922318d39fb50a56
+    - a4e662cb87ed0a8c
+    - d9eab0f24772061e
+    - dfdef1059e08a9b5
+    - e675bad0b4872ca9
+  zh:
+    - 4e981cb79949e3e9
+    - 4f8c395d6c17e160
+    - 4fcaa8f1547c3230
+    - 5524b2f6541ab4fb
+    - 685d3ccf61773c46
+    - 9003223f317edea9
+    - 93721db131196900
+    - a3f2515a20b6afe7
+    - ab61ad2242903676
+    - ccb10b1ba1868b05
 /delorun-threat-model/boundaries-and-their-defences/the-catalogue-and-revocation:
-  en: 31a63bd78844747d
-  zh: b9ce9ad030542d2b
+  en:
+    - 9ce9416cd48ce9ee
+    - e98902e0e3c65f50
+  zh:
+    - 009aefe71c8127a1
+    - 1235de7680e204f0
+    - a4ca6f5a28fefc86
 /delorun-threat-model/boundaries-and-their-defences/updates-and-rollback:
-  en: 9f860686adfe519b
-  zh: 9fa1fb3bc160cc1a
+  en:
+    - 42e3db267ac64ce3
+    - 8b86488dc5fd6f6b
+  zh:
+    - 056c23464bfe001e
+    - 5ad4abf515bfb86f
+    - f2daf47936f6e7aa
 /delorun-threat-model/boundaries-and-their-defences/archives-and-untrusted-chats:
-  en: 41080a799cdf6228
-  zh: e06e3d5601c96998
+  en:
+    - 432db582d7cb69f2
+    - 6c9c3d00e2a9e9a7
+  zh:
+    - 999abdb6c3beea8c
+    - c79608422e23397a
+    - f6f0eecb80faddf0
 /delorun-threat-model/boundaries-and-their-defences/logs-and-redaction:
-  en: 602f0d2f7b955498
-  zh: 982607f163572853
+  en:
+    - 164092bef226851f
+    - 2975881aacf70b85
+  zh:
+    - 58aabd33ebd444ec
+    - dc8a1062402e8bf5
+    - eab1021cdabbdb4b
 /delorun-threat-model/boundaries-and-their-defences/verification:
-  en: 2c12fbd1d698dbc7
-  zh: bfbf7bae9cbf21cc
+  en:
+    - c0ca5643bdec406e
+    - ee9a33bab72f8055
+  zh:
+    - 4884fa10313b3b11
+    - a0f1a4c6a3067a71
+    - eceaf8786db6afd9
 /delorun-threat-model/boundaries-and-their-defences/parity:
-  en: 360b3607778c98a1
-  zh: 5c8be16c37a798e2
+  en:
+    - 3bb5e85d84e20b6f
+    - 549bb758776ea82e
+  zh:
+    - 1a9f6d1e11fdcb34
+    - c379d08b625b2c8f
+    - f283de2ff811ddbb
 /delorun-threat-model/boundaries-and-their-defences/the-web-fetch-guard:
-  en: ad4ff772ba478437
-  zh: 717b62f1761c1f97
+  en:
+    - 129eb674f8ebdc75
+    - 5f0a9f3b940220e7
+  zh:
+    - 139161c26d18c55a
+    - 5b692130426f733d
+    - a4b8867b716bddc4
 /delorun-threat-model/boundaries-and-their-defences/data-sharing:
-  en: b4c38569927d7b83
-  zh: 9af0f46b620066ef
+  en:
+    - 0bba56e3f0769be1
+    - 833b69b92c8e9fcb
+  zh:
+    - 57809f7a09ee0e19
+    - b2b89baffb1d0dc4
+    - f1af6cff0d6fd919
 /delorun-threat-model/what-delorun-does-not-protect-against:
-  en: bb1d3fdf62a7d54a
-  zh: 3289249d00f5792d
+  en:
+    - 05775edf934a0f25
+    - 0e34aa107c458648
+    - 10c693d8f9a9a4a7
+    - 1430d236037f2a82
+    - 1f6aea129ef12bb1
+    - 2804aeec727c742b
+    - 3077dc866178216a
+    - 43fadc2aaaa027b6
+    - 44e8e7ff04cb163f
+    - 46899cdfce3cc339
+    - 46a4f06910e778e2
+    - 46f01f4327aa5751
+    - 49a1c31b2d70bbb7
+    - 4ae9f3ed8991830f
+    - 52c32794c88b5ca2
+    - 549c5ec3ece254aa
+    - 5c1d1c037db17d77
+    - 5ca15e8d0f65c106
+    - 625406b4ca5758e5
+    - 6a269e36c11f2fae
+    - 6e6c89da13bb1bf5
+    - 6f10bc2586838319
+    - 6fe0b5494e80d9e9
+    - 73b3e47a7461c516
+    - 7de7b17254983b1e
+    - 87e6268f65eebda1
+    - 8b78f8e9ec0226bb
+    - 8becb748859d29a9
+    - 8e1db6a6d016a63d
+    - 9053899fd6a80d7b
+    - a7700c256bbad579
+    - b567acefbafa39cf
+    - c12adbc466f8dbae
+    - d5040a029ad62690
+    - e0c7d3f58f0d30af
+    - e54ab1523cdad07d
+    - e7b5f609589a5b1e
+    - f55169a87667022e
+    - fa42e30484d1c7f0
+  zh:
+    - 014d2f0e086036e5
+    - 0260d000d8c6eab5
+    - 084de6d3e1b8dd5e
+    - 1216291394a60fb7
+    - 149a65ac1175a733
+    - 15e36af2b23c97d2
+    - 253cc6c3107f4dc4
+    - 2b76ca72d05f8f36
+    - 3e00c40408dfc4c5
+    - 3f23729a7b407de8
+    - 450c7b3589a44ec7
+    - 4f87fc204c755976
+    - 58d89ab574a3d149
+    - 6ceabbc411703fa0
+    - 6de108afe60a68d0
+    - 72215935ca1fff3e
+    - 7862807f72f9470b
+    - 796d0b21576253ab
+    - 846255ad75b80137
+    - 881c376d84209f3d
+    - 88fb7fc6bb5007af
+    - 8979686e75124b3a
+    - 8b6aabc53abfd4aa
+    - 948db51cf2f10053
+    - 9f640ecda9c92448
+    - a0ef5d0c67589624
+    - a3a297c196fea0b5
+    - a56ccc2563edc91b
+    - b119dc48e65e0291
+    - b3547dd5932c7f06
+    - c6c67fce6eb5dba9
+    - d16b995e4c06f72a
+    - e4cbb7e691cf1e07
+    - e84db1b2f40e32b2
+    - eefc69311e2430ce
+    - f1155d4f24621e57
+    - f216a9fbf5aba84c
+    - f2e41ab36db607f9
+    - f99e77f09c6b43da
+    - fff2eb05a7657656
 /delorun-threat-model/how-changes-keep-this-true:
-  en: d43c7b16adf619c4
-  zh: fff0a6dc6c14ec7c
+  en:
+    - 18d63b5886716862
+    - 5045cc876b5f81ca
+    - 826ddaa5b31c0e00
+    - af18dfd966c44193
+    - e1e71eef35b51e46
+    - ed3b767190de3946
+  zh:
+    - 1a38e23758ab0b4e
+    - 36f4bad06434208d
+    - 5ea5f32f38a39216
+    - a372618a61b30c35
+    - c6ac40a8280b7d85
+    - d79fd57a0403cbc2
+    - ea9b417681bb57b4
 /delorun-threat-model/consent-and-network-seams-when-their-service-fails:
-  en: fdd552273e49c806
-  zh: 46547ed8ea487a7f
+  en:
+    - 536a3c3144429b9a
+    - 7aada445153e77e0
+  zh:
+    - cd0110c5669309e4
+    - d90818a0ea0613f3

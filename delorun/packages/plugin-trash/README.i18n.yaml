@@ -1,31 +1,106 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-trash/README.md
 /:
-  en: a81d22c0f7ab4cc3
-  zh: 416a2f89a2457b53
+  en:
+    - a81d22c0f7ab4cc3
+  zh:
+    - 416a2f89a2457b53
 /delorun-plugin-trash:
-  en: 9b0270978c7dc546
-  zh: c350e8e2a32ed976
+  en:
+    - 1488fcba94e4150b
+    - 1601df1c2ac94667
+  zh:
+    - 00d99d7eb1659e1a
+    - 1601df1c2ac94667
+    - c7c668bdaf749850
 /delorun-plugin-trash/summary:
-  en: c71b951422ec6221
-  zh: 7e545fb996227ac5
+  en:
+    - 30ac03ff33731529
+    - 8d7fa4da02e7f084
+  zh:
+    - 7b548af73737b639
+    - f240e14408fd11cc
 /delorun-plugin-trash/contents:
-  en: 3541e49f3e3489a1
-  zh: 0796004d670b44ff
+  en:
+    - 08c0d7c6f81844b1
+    - 20c3e1cccd10b5b2
+    - 331ad4920469d09a
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - a2ec43a904125b1b
+  zh:
+    - 03478e62b6046144
+    - 1400cae5e595bcf6
+    - 15c0c1a88489b87f
+    - 4b47d16ad10a911e
+    - 75c4ab644a66cae4
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-plugin-trash/how-delete-is-taken-over:
-  en: 56858d5eeec68c21
-  zh: 66b6989dba9895be
+  en:
+    - 674f4b581aab00f0
+    - e8ef9fb1249359a6
+  zh:
+    - 139c2801073a9326
+    - 3973db0861b12695
+    - d41654a142a3df6d
 /delorun-plugin-trash/the-harness-half:
-  en: 33290c80b0710ca0
-  zh: 6fc74f37fc426611
+  en:
+    - 519739ed3608011d
+    - 59b8a4e2a0920d10
+    - 5f3c5a920066f9ad
+    - 760210e043da20ad
+    - 932ca8a70e71bbdf
+    - d5ee5bed176e460a
+    - e274dc7a81fb834c
+    - ead576b82c5735eb
+    - f328e22f880d8c9f
+  zh:
+    - 032b37974f33b37a
+    - 26d8ee5c28e6a263
+    - 32b276006ab030fb
+    - 498ddd360eb74f97
+    - 4e4f4a1548cb3c65
+    - 6ac7c8789043e1d5
+    - 72829a493d69aea5
+    - b25d9f02e926aeb7
+    - b6ce4c5ca05a9314
+    - cf9ad1e2e191eaa9
 /delorun-plugin-trash/the-studio-half:
-  en: bd3d58a01023c989
-  zh: 97bd641a3efbec67
+  en:
+    - 26a0ee4a6d89c9a1
+    - 71cbb466b16abe98
+    - c27c9c74e7c3028a
+  zh:
+    - 1660e6749babf35d
+    - 37a3313c19c4bd2f
+    - 5c274f0e70102c85
+    - e2ab682d3805834e
 /delorun-plugin-trash/configuration:
-  en: 8e23695a14888224
-  zh: b05630fd6ec4c907
+  en:
+    - 37f210b46aa90130
+    - 69ab47aa2c8cba6e
+    - 74a1b648731aa819
+    - a65efd7d0f22374b
+    - dfd62d2799c2b38f
+    - ef2e0030f69dff45
+    - f87174ce9e1659ee
+  zh:
+    - 2d7d5609a9ed3cc3
+    - 69ab47aa2c8cba6e
+    - 6db68ea721fb4d7b
+    - 74a1b648731aa819
+    - a65efd7d0f22374b
+    - dfd62d2799c2b38f
+    - e41d9c5e9357c789
+    - f87174ce9e1659ee
 /delorun-plugin-trash/tests:
-  en: f8ee4b39af5a8dcb
-  zh: 7a5536901591f67d
+  en:
+    - 1c9d2d5b90d8491f
+    - 8b1a2bca483ccee0
+  zh:
+    - 39c5d3190ec9a9a4
+    - 7b9fc215b23c8d37

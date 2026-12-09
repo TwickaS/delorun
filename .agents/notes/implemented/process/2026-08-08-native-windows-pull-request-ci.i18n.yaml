@@ -1,19 +1,78 @@
 # Bilingual-pair consistency record for 2026-08-08-native-windows-pull-request-ci.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-08-native-windows-pull-request-ci.md
 /agent-note-wine-and-native-windows-ci:
-  en: 9c96424c10b83c6b
-  zh: b2adf0c650fbf529
+  en:
+    - 9d2e9af9a5eb70e8
+    - c5e98e3240f16d7c
+    - d44ac936e1f0231c
+  zh:
+    - aad9a4c96a72f355
+    - c5e98e3240f16d7c
+    - e9a9759682c1641f
 /agent-note-wine-and-native-windows-ci/problem:
-  en: 3e229ecf646af866
-  zh: d358507b1e1d381f
+  en:
+    - 4f3cf434c221a023
+    - 70a969dce3283824
+    - b5048551e038dd63
+  zh:
+    - 0815a417b38d557a
+    - 18c61bf840a6518a
+    - fb8fe18dccd08958
 /agent-note-wine-and-native-windows-ci/decision:
-  en: afd392c17c21ceee
-  zh: 0f175b6d2907504d
+  en:
+    - 1051c9b75596a9c3
+    - 40d6a21ed62430da
+    - 5ddf94fb810cbcf2
+    - 6a50e0fd2db62543
+    - 86af3957c044eb70
+    - 8d9ab2aefedf17dc
+    - 9d94a091e928a014
+    - a15c7c13f167e5ac
+    - d56c46e0adcdabae
+    - ed409f54e1080d1a
+    - fb01f2d09011a0e0
+    - ff8de7bd52ce6558
+  zh:
+    - 05860c0ce58c7bad
+    - 11fc34e54e1452bd
+    - 23f292749a533112
+    - 63bcc2ef60c2f344
+    - 9c5dce7c089120bc
+    - 9e4779d949bcd60d
+    - b919f343c30bcb47
+    - ba6652015f0d975c
+    - cd40f07758ebf282
+    - cd69f1eb419c86df
+    - f3e05ddb26e6604f
+    - f3f9ea9e8201e0b2
 /agent-note-wine-and-native-windows-ci/alternatives-considered:
-  en: 0e9a322cfc38d313
-  zh: f7bdeb86ba4fea1a
+  en:
+    - 17e02235d53f74de
+    - 1a9c515a245b8ac0
+    - 2dae4064d8f54acf
+    - 6119e2aff3b6be5a
+    - 9807e6243ade3028
+    - 9f085ac9d95a1533
+    - c12148f03fdacc6e
+  zh:
+    - 1170130db36faa03
+    - 5021c1c5426368b8
+    - 76136ef5249c23eb
+    - 9700205592d71c44
+    - b5215110200a351a
+    - e0fb7fa69e89a600
+    - f4c7134271ce7e77
 /agent-note-wine-and-native-windows-ci/consequences:
-  en: 3dc1ae32e0a74331
-  zh: ab0e9d00aad92d62
+  en:
+    - 1cc97235206a051a
+    - 30d1074b2868ec25
+    - 89452c3c3f042e75
+    - a6f139decbb9513b
+  zh:
+    - 55c3d235c34a0cc4
+    - 9bcad00a60c65303
+    - c239455620ff8cc4
+    - f4d40bc4f7300ece

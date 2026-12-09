@@ -1,28 +1,95 @@
 # Bilingual-pair consistency record for session-format-status.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/session-format-status.md
 /session-format-version-and-release-status:
-  en: 91b0700056e51bc2
-  zh: acf848640296be3a
+  en:
+    - 083ceffa85efd258
+    - cb1174276555b592
+  zh:
+    - 89b4274111fa7dc7
+    - f8d969fe08a871e4
 /session-format-version-and-release-status/summary:
-  en: 702f6c39cc29beca
-  zh: 75cd72d886640bb5
+  en:
+    - 30ac03ff33731529
+    - bf74a13c74995579
+  zh:
+    - 2ddf3a3efdee0d71
+    - a166cd4942b3a912
 /session-format-version-and-release-status/table-of-contents:
-  en: 4b723de0471eae1b
-  zh: b308bf89ea47ae05
+  en:
+    - 01d3dfeb8c90bae4
+    - 6de0170b13a14dca
+    - 7eba3ca87e5eba25
+    - 8af2517d11e6345e
+    - 8f69bcfd17f83a13
+    - b7d1a251c245b99a
+    - bf48f5106a8ad8f0
+  zh:
+    - 2c255aad09ddb927
+    - 6de0170b13a14dca
+    - 845d2995e11babc8
+    - b3196b4f941df7ab
+    - c3592986c1d64b05
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /session-format-version-and-release-status/sources-of-truth:
-  en: 02d18ba8a66cfb10
-  zh: 54b753bbcb8f8a9e
+  en:
+    - 1036596fc9095187
+    - 178703e4c002aa3f
+    - 7b5a7cb14ea6dcaa
+    - ad8c8d68356cc147
+    - bf1540297bdf89da
+    - cc3ed3be8d0717e8
+    - efc574d1a392dab1
+  zh:
+    - 04c9cf712ac67676
+    - 185c3b1c1aca9f62
+    - 3d414c646156d787
+    - bf1540297bdf89da
+    - ca869de659810a24
+    - d1fe132e6c74fb9d
+    - f349e15cb4ea7170
 /session-format-version-and-release-status/finalization-record:
-  en: c84a45a0489804c9
-  zh: 4f4474a678c90ffe
+  en:
+    - 5793817292030182
+    - 9d5cda15a0226c27
+    - 9f86a78848793583
+    - d0a06504c0bfef47
+    - ed5b5a4ffdaf39d6
+  zh:
+    - 28c3928e096b1a0a
+    - 36625fd75b61f56e
+    - 5793817292030182
+    - 943fc01c9ff34933
+    - c74b8ca43c8e6c92
 /session-format-version-and-release-status/release-record:
-  en: 83ce79a241b630d7
-  zh: 53f3c461ef731f67
+  en:
+    - 2eaebd94fbf84c28
+    - a48fd8e1e636ccb4
+    - cac098b9b643a729
+  zh:
+    - 91aa848f3f75dcda
+    - c9dfd01a70f7e3fe
+    - cac098b9b643a729
 /session-format-version-and-release-status/updating-the-record:
-  en: 0d6e8f65604b1394
-  zh: 0c8dd27ad4d37649
+  en:
+    - 22b1dea9620cd970
+    - 67ce200d49f5caaa
+    - 7829699fb57ba694
+    - bf6145690fa4dbb3
+    - ee54d0e923fe35b6
+  zh:
+    - 02c98e6fc223b1b5
+    - 67ce200d49f5caaa
+    - 964fd13686d1696b
+    - 984dacf9352914d5
+    - b356b88bb180815d
 /session-format-version-and-release-status/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

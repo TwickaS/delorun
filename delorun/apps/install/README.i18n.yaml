@@ -1,37 +1,151 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/install/README.md
 /:
-  en: 6614e19a1b3541d9
-  zh: 556b2fff7b58af93
+  en:
+    - 6614e19a1b3541d9
+  zh:
+    - 556b2fff7b58af93
 /delorun-install:
-  en: 2a21ef8e7d06dfe4
-  zh: 8e9783cdf378f70d
+  en:
+    - 1b9d34ef0cf28e6d
+    - 44c8d4b577ecf893
+  zh:
+    - 00d99d7eb1659e1a
+    - 1b9d34ef0cf28e6d
+    - 62be0070259624b5
 /delorun-install/summary:
-  en: f659167a930cbe1f
-  zh: 7878ae896b67672a
+  en:
+    - 30ac03ff33731529
+    - 6979f5096734fb4f
+  zh:
+    - 8076be87ba7b00c5
+    - f240e14408fd11cc
 /delorun-install/contents:
-  en: 2b904b95367ef5cf
-  zh: 36c43810d3ad0e6c
+  en:
+    - 039ba9856a04b7b4
+    - 1e5f81e3d194c56e
+    - 23541eb50616909f
+    - 3794bfbcf129d4d0
+    - 5c4855c176c16ca1
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - 728acfbeacb071d2
+    - d870d02c562519ac
+  zh:
+    - 039ba9856a04b7b4
+    - 05ff0b166e85ea84
+    - 0ca033d1a88be94f
+    - 71071bf6ffd87fda
+    - 96fc2bae80632c77
+    - b62553fd7e08181f
+    - c77a17ba644cf6f4
+    - e7ed18deb4d03ba4
+    - e93f302a42c6fb2f
 /delorun-install/downloads:
-  en: 187dffde3a07774d
-  zh: a73f3fbd8a593ec8
+  en:
+    - 0bac185a36911b27
+    - 32b3ea2a9b72b15d
+    - 58aabd33ebd444ec
+  zh:
+    - 1aafff81130d6e8c
+    - 58aabd33ebd444ec
+    - c4647dbb93b89411
 /delorun-install/verification:
-  en: 5734e8f7bfc3fef7
-  zh: 00d737dd0aa85e65
+  en:
+    - 25806599bbc45d64
+    - 2d91b2cffa07a0f6
+    - 6ebae56c33d067cd
+    - 80937328f4f7b240
+    - 8598a33ecc66453a
+    - 9a6337d0ad24db52
+    - be34fe3455b2bc31
+    - dfb6c47c309db3ad
+    - f1bf0cc561c8fa76
+  zh:
+    - 23fbf51bb738b14d
+    - 40d710313780981d
+    - 821d7e9e97beb379
+    - 8562c10a493d2bb0
+    - b940ff212b386a94
+    - cf8430540a8789b3
+    - d3351f6b19a2d432
+    - dfb6c47c309db3ad
+    - e896b8596e08f71f
 /delorun-install/the-release-log:
-  en: 5e6b8ae3410dde84
-  zh: 72a724f89a24bcb6
+  en:
+    - 2cc28c4b2edc1439
+    - 5b917e526ec179e0
+    - c59b4cdf5586041c
+  zh:
+    - 23ec6276f4196906
+    - c59b4cdf5586041c
+    - c5f075c283575897
 /delorun-install/extraction:
-  en: ccef46d257bc0ed0
-  zh: d9a8e0a9d159bd7b
+  en:
+    - 7227636943cfa344
+    - ae92f4e9db99a1fa
+    - f29074c077eb8738
+  zh:
+    - 373482f7775cb18f
+    - 7227636943cfa344
+    - 96ef4d1b1928f9d4
 /delorun-install/what-a-home-remembers:
-  en: 39d07cb242e1d082
-  zh: 6b8ba5d2b83e2a0a
+  en:
+    - 41ecebc3a7e2f649
+    - ad85c37a83e7f66d
+    - c3d76b68b7f49392
+    - fa7c46e119351111
+  zh:
+    - 270eb1c64bde3c2e
+    - 6fbcd88dcc9c1e64
+    - 7c88b19b53f6eb89
+    - fa7c46e119351111
 /delorun-install/failures:
-  en: d0153363604b066a
-  zh: 43eab85dfbb66f0d
+  en:
+    - 01cbac0f20b414ad
+    - 0331c3c4a3172151
+    - 1b29626a7eab4b78
+    - 2ae36c500ea32cdf
+    - 4db30bb5b3a9967d
+    - 51035d384365d58e
+    - 6ff86f9cfdca0449
+    - 75729b44f7b98a5e
+    - 8361a5c9435e2753
+    - 8eba95fcf24db732
+    - a8365f7bc0dd4340
+    - ac45646afd5a493c
+    - c68f4d43f52ef254
+    - d597f1dd788ce921
+    - dfbc1797e824b6f9
+    - eaa50cc4a7b7af4d
+    - eb0aa315e127cc71
+    - ff0d2610ad1ae332
+  zh:
+    - 2bc56a1fd1cbf954
+    - 3be2e8d3642fd09e
+    - 3df20250c64929b7
+    - 3e094f9171d917ea
+    - 40cb4b5495c76b19
+    - 58b9cc22ffd8a75b
+    - 5b3b85293e1de837
+    - 64cb5c5a9fb6701e
+    - 6c7059c679454550
+    - 6ff86f9cfdca0449
+    - 7726c2b3ef4d5c5e
+    - 8ac09790bff1fd6a
+    - 8c023003d2a1b118
+    - 9ff6aabb604bd7cb
+    - a533a4ffea0e33ec
+    - b4b80c3f57af8b6f
+    - f499af14f910dacf
+    - f7255ae18edc3efb
 /delorun-install/development:
-  en: 49d413841d874209
-  zh: 3bbf0fed588a099d
+  en:
+    - 08b48c3d0b1898f2
+    - 562f72e70aa42cf7
+  zh:
+    - 6aa206f09591de9b
+    - ea3bc9dd91b7382f

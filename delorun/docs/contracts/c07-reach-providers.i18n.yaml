@@ -1,70 +1,456 @@
 # Bilingual-pair consistency record for c07-reach-providers.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c07-reach-providers.md
 /:
-  en: 6e135f6400b256c7
-  zh: 55eef540073ec65f
+  en:
+    - 6e135f6400b256c7
+  zh:
+    - 55eef540073ec65f
 /contract-c7-reach-providers:
-  en: 646765f2eebc3b06
-  zh: 2b098d9b423f27a4
+  en:
+    - 14ab503f64563c92
+    - 6d3e02eb15adade9
+    - ec12f5335e4e0faa
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - 2ce8cac2d1d5d831
+    - 3a206c5c1f640979
 /contract-c7-reach-providers/summary:
-  en: f7976dbae05dd89f
-  zh: b3ca45cfa4c93fd3
+  en:
+    - 30ac03ff33731529
+    - 45d2d16a90dada11
+    - 69f68707c1b5e97b
+  zh:
+    - 69f68707c1b5e97b
+    - ca9416cd3e0370e0
+    - f240e14408fd11cc
 /contract-c7-reach-providers/status:
-  en: 306f5f2d3de4e48e
-  zh: cda185b8f9e02256
+  en:
+    - 00b9c024af48b03e
+    - 2318f679f44f7f7a
+    - 4fc60e8d06c23934
+    - 5921b3acf52820d3
+    - 60d5418ff45e896f
+    - 8b1501efecf5aaab
+  zh:
+    - 2318f679f44f7f7a
+    - 2d7f38d6bfab0ea0
+    - 532900dcdf5bda67
+    - 6815e09ebc8f9110
+    - 99efefe8c1208723
+    - e2570b8889320aad
 /contract-c7-reach-providers/contents:
-  en: 4bf2a61c43253669
-  zh: c1f805c913889c0e
+  en:
+    - 2aa06d823ab1cb35
+    - 35faed6611d8afdb
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - d00897f67d998b7a
+    - d1fa396324c83a0a
+    - f2f6f7aaa2efd40a
+  zh:
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 37a81e7776c61d3b
+    - 3dbf0c4a8a6667fa
+    - 769337460ea38bad
+    - 9e12305d3db6d6ae
+    - bd9fb97e89dffe25
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c7-reach-providers/contract:
-  en: 10b83fa3a579072f
-  zh: 8812008c5de02731
+  en:
+    - a6a679b6345a7aff
+    - c796fa84bc9803bb
+  zh:
+    - 9cd17127ad0156f1
+    - c796fa84bc9803bb
 /contract-c7-reach-providers/contract/reach-options:
-  en: f14a97206ea0129f
-  zh: 70288ae50664c16e
+  en:
+    - 1432d73251e527e3
+    - 3c75a241bcb4a2c2
+    - 7b4d43e4049bd069
+    - 7fbe9e7dd15b719b
+    - b2252549b5aa9d8f
+    - c5b4fbb5b6de0d67
+    - da24496716a53311
+  zh:
+    - 23ae1130d8d343cf
+    - 282cf1837639a469
+    - 3c75a241bcb4a2c2
+    - 8daefa14345a423e
+    - 968edc1f2e78d18e
+    - afb1f9e4bbfc7320
+    - e79aceec073f14d4
 /contract-c7-reach-providers/contract/provider-service-definition:
-  en: 2e276b8aead39507
-  zh: ef05f7c0f9753b5e
+  en:
+    - 1ee9c0005833a1a6
+    - 20a1e95a677f6c41
+    - 26b38a5ff26aaa41
+    - 3de79c1bb27dd829
+    - 4f89650fc5c01b6d
+    - 519795c2bb1b38dd
+    - 5b4ef279dfff9aa0
+    - 67043a3146a046ca
+    - 9aa8a48f5a696a92
+    - a0136121504ba194
+    - b09e2cc8f86b3a2b
+    - b6474854314242ef
+    - dea65aebe14f1ea1
+    - fc21d9d426fa239c
+  zh:
+    - 04dccc623f936e5b
+    - 20cc04edeec468df
+    - 2a2d672a6013e1fe
+    - 2b37d9c96bf807b5
+    - 302df27fe5f11322
+    - 4eb12bda964cfe83
+    - 67c8776420861284
+    - 7035653ce402e601
+    - 8422a3d3d24ea796
+    - 8b6b32261059976d
+    - a28bed05d5dd7802
+    - cd344db79985ea6e
+    - d139d49f6d71f7a3
+    - fc21d9d426fa239c
 /contract-c7-reach-providers/contract/states:
-  en: 5d81903a50835d6b
-  zh: 7600c9b431529d43
+  en:
+    - 19fd503bf585dac1
+    - 277a2a4c3b696aed
+    - 3537e9d887c6d473
+    - 3551cca7e0e4094a
+    - 3b5a0bf6643a4c54
+    - 965f3ab3a627a26d
+    - b3b9a471966b6fbc
+    - de10ab9081ba2acb
+    - f36ef7703a0f6104
+    - f6cd88d65b82b305
+    - fe4125b88157631b
+  zh:
+    - 096e509b165831d9
+    - 0cf70d5b092ac519
+    - 19720b1e7d3d0f90
+    - 519fa15f8711aa2f
+    - 7e3f70c9082b3d74
+    - be3a1f1048cd8826
+    - c75d9ee6c422c3ca
+    - ca5290a70a7b642d
+    - d60e583bb0d6dd6f
+    - de451c19c4aba3a5
+    - fe4125b88157631b
 /contract-c7-reach-providers/contract/visibility-notes:
-  en: cf1a8063aeee8321
-  zh: 49867d9125f84fe9
+  en:
+    - 0fba8c3635523997
+    - 2ee0a8e56d5f036e
+    - 36d2daad8866dbd3
+    - 5c8f2207742cb85b
+    - 66539b07df9b918e
+    - 84a85fb9841a706e
+    - 851c73e7e27560ae
+    - c69ee503812a243e
+    - f83d54e5316194e2
+  zh:
+    - 3530a4fe1a463b7c
+    - 436103384c71138d
+    - 5c8f2207742cb85b
+    - 6bbda355d6e1d64a
+    - 8a16a2df02298a18
+    - d0eb5b7442b17667
+    - dff2c0a0c1a840bd
+    - f4d6ff7061080978
+    - f9d8611e8e86b414
 /contract-c7-reach-providers/contract/configuration-rows:
-  en: 1d372c5fabcd75f5
-  zh: 95e75ef22fdb75a2
+  en:
+    - 027266c4a6158bd8
+    - 19ffbedf6f8a85b6
+    - 2e95ba89bb70608a
+    - 45caf672ff0d9640
+    - 6c8c481083dd6905
+    - 6e5087d6c04f7506
+    - 7142f649e0667f2f
+    - 8b033c1b6fae4c6c
+    - 98e2a14475276d8f
+    - 9a2794ec2124c6f8
+    - a2df6353284a867a
+    - b1abecac7bc5d8a7
+    - be0a61e84e5fcafc
+    - c228776df18a849f
+    - c7ef15d556cb1e41
+    - c91afb394d338094
+    - d0c1e80ea6f45916
+    - ffbe70f70cf49e64
+  zh:
+    - 0947389091a52f19
+    - 0ee9c2b6a174187c
+    - 19ffbedf6f8a85b6
+    - 1b94ef8c944f7ff3
+    - 1ce62a273445fa58
+    - 23c38a2f03f0e1dc
+    - 2780a2b93d9d7d91
+    - 31069861921124d9
+    - 5143022e5daf23a6
+    - 67d4b65550ec2a6b
+    - 85020c0a018d1224
+    - a0ec01e4f925bb5d
+    - c0d9a5b1127799d9
+    - d459e86f02522abb
+    - d9544fd02d00b340
+    - e65c8cdcea57c36b
+    - ea0b78175fb8dd7a
+    - faddc3c6d5448cc4
 /contract-c7-reach-providers/contract/tailscale-serve-target:
-  en: 886ec62dfa83d683
-  zh: 782e7c862c284084
+  en:
+    - 13a8462a6870e71b
+    - 1877e4da6a824d73
+    - 2813fc367899fc7c
+    - 368fef68e6adbffd
+    - 5bb58f3fc6352d47
+    - 632c468307eda1c1
+    - 6c8cccd4e120b61a
+    - 8c69f5ccb10d90fd
+    - 928680968a946997
+    - 9a506c93e7265cb1
+    - 9b929a8bf536c908
+    - 9c14090c3b25dc72
+    - b55dc7ad183a658f
+    - b8418e4b2fb21c46
+    - ce4212b1f846d0f3
+    - e5775971c9d58266
+    - fcca93d072e3566f
+  zh:
+    - 040f1016e0eb6320
+    - 2a4ed462e6bd68b5
+    - 4c0233507ea173db
+    - 522ce87487caf109
+    - 644067a72290af72
+    - 69f5eeaac7d474bb
+    - 6c9dd741817e30cb
+    - 96969b5e60849ba8
+    - a33ee6d4a8e46f40
+    - a3f5a232d2bc7d71
+    - b4f0af382668008c
+    - b55dc7ad183a658f
+    - b7bd49465f0142bd
+    - e230e6da02caaff2
+    - e885a8f7a26adad4
+    - f55b14b77f652dbf
+    - f6574bf19cfdcb92
 /contract-c7-reach-providers/contract/identity-headers:
-  en: 95603f1183397309
-  zh: e33afdfda8e44208
+  en:
+    - 0e4cf0de687a817f
+    - 32ce7a2ebf0d0abc
+    - 8572343844a900a1
+  zh:
+    - 0e4cf0de687a817f
+    - 583fd1d166eb81b0
+    - 807d71496782deeb
 /contract-c7-reach-providers/contract/funnel:
-  en: dfc489187579ab0e
-  zh: 0ed6518da4c8a3b2
+  en:
+    - 938db515ebe6b8a3
+    - c3cb5fb0964b3318
+    - d85d6e47705b4484
+  zh:
+    - c3cb5fb0964b3318
+    - d85d6e47705b4484
+    - e178ce20b6964b96
 /contract-c7-reach-providers/contract/own-domain-reach:
-  en: 9bffb91977841163
-  zh: 1001f14b526698bc
+  en:
+    - 373c8b40d160be9f
+    - 60e76d46ac448c49
+    - 91b21bacb4f018f2
+    - 96512e97349a59be
+    - a1cba56e02accf64
+    - a4f105fd5ed40b95
+    - b8b8d0adf7f7fa20
+    - c2f94986c93f5f49
+    - c780d01a861ae942
+  zh:
+    - 14a14090008d4777
+    - 2486bc8100bc7fe6
+    - 3c726923ecd783f7
+    - 457bade857b7a5d6
+    - 673e01531d6b923d
+    - 917889294c834e61
+    - 96512e97349a59be
+    - dd7eeef233eb4f1f
+    - f447b9da985c10bd
 /contract-c7-reach-providers/contract/errors:
-  en: 5289c9faccaa8b28
-  zh: 07111f5251be501d
+  en:
+    - 00f477adc06b20d5
+    - 1d0019f815940526
+    - 1f6b7fd41d1f1edc
+    - 36c18c35d7d48b69
+    - 3c2a3fd4bfaf49c8
+    - 4ef1cdecd4e426b3
+    - 59c0fd1d1974eaa1
+    - 5e9ffcfdd3c3888d
+    - 7f7cb8d9b9c51079
+    - 7fddcd5817e71305
+    - 895ed5ee32f5d872
+    - 8c16dd9807168757
+    - a6ff6d3d124227da
+    - ab86f453fa74602f
+    - bfc31bf77ad1afba
+    - c48a2b3f513794b2
+    - cae0cf659051b99e
+    - dc072f134ab0fea0
+    - e63ac39e9f953c52
+    - e8e77687179ee971
+    - efdf49e31ac1f315
+    - ff5efb7146c44e31
+  zh:
+    - 00d918ea684ea900
+    - 017c38ff79d979ce
+    - 1688e6a0597e0553
+    - 208be2214b22e115
+    - 30193f2031e4f1b9
+    - 3c2a3fd4bfaf49c8
+    - 4014d190a403a968
+    - 40637461dc1be027
+    - 5a92a07b9f8e1619
+    - 6aff708edeaabb9a
+    - 7e9caf3b973a7e4a
+    - 8379729b0e6bed00
+    - 8ca91cbe80357e1c
+    - a0e6945aad8fa865
+    - b73820128d789b4e
+    - cd117c36fe488d2d
+    - d14ac99f775fda55
+    - e3392fb1cb17eb93
+    - e9926bd57d2bf519
+    - ecbb567868ce3c8e
+    - f3dca14ceb337969
+    - f6ae6ad7e594591d
 /contract-c7-reach-providers/contract/delorun-relay-client:
-  en: eca4a39c69d1e2c9
-  zh: 7366bf7a313250c4
+  en:
+    - 04ad9cafdee24a08
+    - e3a3ca45a87b0839
+    - faf1732db9108788
+  zh:
+    - 2ac13d17661bff79
+    - f622f1135f07c663
+    - faf1732db9108788
 /contract-c7-reach-providers/consumers:
-  en: 35f0daef5a4a6429
-  zh: 8f2f642bd5b5e63d
+  en:
+    - 0d6c7e4a22135088
+    - 44e263563f57c06d
+    - 556d27e25500d90f
+    - 619bc5c0231dbc75
+    - 9c9c091b1831b62a
+    - b442e21940c013ef
+    - bc528acc60fb417d
+    - c6b82f072eeaaeeb
+  zh:
+    - 220468a380e3c7af
+    - 359fb03f4f46908a
+    - 5996608939f92d10
+    - 619bc5c0231dbc75
+    - 6ac1f4aecde4fb25
+    - 88a850f7a72c4ad3
+    - b32bc997652bb1cf
+    - c742a4b05946f85c
 /contract-c7-reach-providers/compatibility:
-  en: 5a1d75387ab51d7e
-  zh: 14964ddf3dca119e
+  en:
+    - 4e8179e57482e4df
+    - 557dea537f7a5004
+    - 616b7b91840958df
+    - a620015e6a766e99
+    - e06617596e9b8180
+  zh:
+    - 0036ee441acb35a7
+    - 4ead68974d9584cf
+    - 636cfadc338da035
+    - a620015e6a766e99
+    - e3577f334fa0f6e9
 /contract-c7-reach-providers/security:
-  en: dbdb42029e608acc
-  zh: 7a3c4c327613bb54
+  en:
+    - 0bb3d8fd3dd6b357
+    - 11ccca9ba686d15d
+    - 14eeba5cc82f3af6
+    - 1ade40ad3569070f
+    - 1b54fa2037f5bc8f
+    - 230e79104921247d
+    - 4629e25634f0c378
+    - 52543dba9bf0d349
+    - 549809bdf737cefc
+    - 54d62fa718367341
+    - 56c118980c00a7c1
+    - 5c7c7d31c31b7795
+    - 62c36a0de05927a9
+    - 68df7cd389906a78
+    - 80d90b23f60af3aa
+    - 8865e32e1e4e3415
+    - 98fe17bca293f3dc
+    - a18938d2e5b3cbb0
+    - a8d69740f417d949
+    - bbae3f1d64046418
+    - befd71229b2512d1
+    - c0137cb9e9f402b3
+    - c50b811929c33c29
+    - ca6a1910e320b364
+    - cf0e6faf4af45f1b
+  zh:
+    - 0163a44e1d8f35ec
+    - 0704f83c311043a9
+    - 2ede49f5d98b1be8
+    - 42c764d972902064
+    - 43220d1a28670ace
+    - 46ef9072e7d68112
+    - 4c67f4fe65170dd2
+    - 5239c05bf7f44f26
+    - 5986153b6cdfb734
+    - 6171823ac010ab58
+    - 646a76effb85134d
+    - 6b23c010fd64b34f
+    - 788ec7fbc8934ee7
+    - 7de5ce32e6be674a
+    - 81b1488f498dbb51
+    - 9741eeb7ca742a5c
+    - a11bedb2a683c062
+    - a18938d2e5b3cbb0
+    - aad7d9a8308e531b
+    - ac0eb6f5748555b0
+    - c09265a36fcac542
+    - cafb19a837bfa593
+    - d1825e92da7b55e5
+    - d214e3cfd6957108
+    - e612a6c5b83e9afc
 /contract-c7-reach-providers/security/what-this-does-not-prove:
-  en: 5a40689a308cd871
-  zh: 8bc14ec8c9a4c428
+  en:
+    - 0571649177bee2b6
+    - 2f1fb9427da550f9
+    - 379207dca8a4c396
+    - 5be1424a6ef2cb9d
+    - 833ab1ab4f95c9a1
+    - 8931fa7457ae9f38
+    - 908d878c2c893482
+    - aa986e71aa83ada0
+  zh:
+    - 12cd020eca21b50a
+    - 6a4d22fa3e77e940
+    - 73388ef48184cd8b
+    - 8931fa7457ae9f38
+    - c94675871665e81a
+    - e8bfa466e76fe867
+    - f0a10ec70a91c10e
+    - f983dcb6469bea7d
 /contract-c7-reach-providers/decided-values:
-  en: 67dbd8f7d1c6c964
-  zh: 3ac632ffecb10bb4
+  en:
+    - 1830daa95a9d4455
+    - 520ddf3b50fd6742
+    - 8b46017b1e5ed8ae
+    - c8a7a25b9d4b0b89
+    - cd6cd1b903c34d71
+    - dd6258541f482f2e
+  zh:
+    - 1223ae1088f22e6a
+    - 39b923fb74dfc736
+    - 4919943d71164f42
+    - 7ecc7a7690d38191
+    - 7f21080aef2b6245
+    - dcc4ca5abfd2f5a3

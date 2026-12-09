@@ -1,43 +1,294 @@
 # Bilingual-pair consistency record for daily-use.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/everyday-use/daily-use.md
 /:
-  en: 3a88aa7d72a8c0e6
-  zh: 5421b06a8e0e29b5
+  en:
+    - 3a88aa7d72a8c0e6
+  zh:
+    - 5421b06a8e0e29b5
 /daily-use:
-  en: ac3f91543514ff69
-  zh: 43fb777ce25a5fbf
+  en:
+    - 4183622867cc2232
+    - f9f2aa33b2b8b239
+  zh:
+    - 00d99d7eb1659e1a
+    - 259f58df24fc6310
+    - a7debc7196edf8a0
 /daily-use/summary:
-  en: 9cde4b5bc9d39b24
-  zh: b636a8c41b457781
+  en:
+    - 30ac03ff33731529
+    - 7311b15304c3f130
+  zh:
+    - 8cb442c90172939d
+    - f240e14408fd11cc
 /daily-use/contents:
-  en: 67b236688d3cd08a
-  zh: cf615bb4f1b07de9
+  en:
+    - 0d173e554c51f55a
+    - 51251194395d25fc
+    - 624e5c6774ba967b
+    - 62a8740e349ba08c
+    - 8efaa8797cbbbfe4
+    - af2d9316ad89bbb8
+    - b86b957eabb269c1
+    - f33623f68317f8c5
+    - f84b65a082308090
+    - f907b2820538364e
+  zh:
+    - 0d36954fb794dbf6
+    - 0f338bb443d3c540
+    - 1f59774d627dcc32
+    - 505241cadf725b58
+    - 543aabeb712afe24
+    - 691cf9f516db790b
+    - a4dac3bef2281fe6
+    - abe1b498e8ea7b22
+    - b5ea4464a8839464
+    - e4f804b9edb83bd3
+    - e7ed18deb4d03ba4
 /daily-use/start-open-and-stop:
-  en: 6dd6114651d0c59a
-  zh: 68cb1f77fa7bdd0b
+  en:
+    - 24ba8dc14d55091e
+    - 24fbca47cd4d3250
+    - 25bbf99c91f67e32
+    - 35361cc3a2302ed6
+    - 682e9cb4ffa3d48a
+    - 71aa0d455e6f604e
+    - 76a62fd2239c9e87
+    - 79a9a0a707536d28
+    - 7a51dea8a4bc129e
+    - 809b1c30bf481377
+    - 846ea508eba74dd2
+    - 86a993ac9c618faa
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 931b44167f81907e
+    - 9bd09ea24bddcfdf
+    - 9ce524e39d58943f
+    - a10df1cc3d8a9253
+    - a2f5fd5d0d9e26f4
+    - adab59020e90c6e8
+    - d49c45fae5d7230b
+    - d795d5269e74c4c7
+    - d91d2b08accfc756
+  zh:
+    - 16e84e5060063466
+    - 1c66a8b773758b79
+    - 1ff354a4db5e4f42
+    - 3ee03bd624ffc1c2
+    - 465e7063721bc17d
+    - 4fe12dd5ad449dfa
+    - 5294d94a6cfe480b
+    - 54493b58f4d426b8
+    - 67c6be2a222edd2a
+    - 6e2c67389e715ece
+    - 7fb48d135be6262e
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8ca66e7365dc3cee
+    - 8e1307634764401c
+    - 91ac58f60a424f4b
+    - 9af7e8e0b07d9684
+    - b21d96a463c80300
+    - c2d43cc12065e217
+    - c5b4c54f98993648
+    - cf2e94c493612f9f
+    - da811af402f3fd31
+    - e082569509a51ab6
+    - efb4384942bd0ba3
+    - f79b125a13019884
 /daily-use/check-the-release-and-your-setup:
-  en: 6acd4f606eb2abb0
-  zh: 1d0a9e696a65a99f
+  en:
+    - 25ea6a771281e5fc
+    - 4135738116112b86
+    - 6eaf6c1d60354a6c
+    - 73ed1a831cff7f99
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 944969f80bb72e2b
+    - a10df1cc3d8a9253
+    - a21021f6043e355e
+    - e967b8253a38b5f4
+    - f32be3724e267d74
+    - f5093ef8be82b521
+    - fb54465e4028a053
+  zh:
+    - 1deb1ca56ca61a81
+    - 241df83b6a647843
+    - 2a9ff9e4af45fa02
+    - 2e5f845509ab68e4
+    - 48f7cc9b0cb13a04
+    - 5294d94a6cfe480b
+    - 574a053224a21b1e
+    - 737a42fde2a54dae
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 9ec7202155bebcda
+    - a1bf400b047fd503
+    - c2d43cc12065e217
+    - d16a62aafaa95ddc
+    - e44cc28d0f721a9f
 /daily-use/workspaces-and-what-the-model-may-change:
-  en: 3a560c4469220dfd
-  zh: 11908ea6aaa84411
+  en:
+    - 143876df3897cd54
+    - 2fe4cea0fdbc016e
+    - 4e760af43c64825c
+    - 57b7fee97aad1ff9
+    - 5a21b0c380cc0a8b
+    - 5c20c6560e97b4b2
+    - 6fcb681a0b43fe9e
+    - 713e198343d8bd80
+    - 804c12e325a6e733
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a06745e097a5e51e
+    - a10df1cc3d8a9253
+    - a13a796e2f82617a
+    - c180306cb7851344
+    - c7ebfdc40b8aad8c
+    - cb84b4690f40deb1
+    - d4bd42c436d01b6f
+  zh:
+    - 028c148a182a0442
+    - 1d1e7f2a0f8481a8
+    - 40497b659bd05f04
+    - 43bcb3076fe165f4
+    - 44a50d0024501b50
+    - 4de82a5128d0c4b7
+    - 5294d94a6cfe480b
+    - 56d804f1c5fcb89f
+    - 763c02329205f665
+    - 7d96a2c03584f651
+    - 872e3b452b0ebc38
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 942e1c4a234b3da3
+    - 9fc1b81c63b41a42
+    - ad976ca66170889e
+    - bc48f7187d0fffab
+    - c2d43cc12065e217
+    - c4a8c5befd8befd3
+    - fde63115b390302d
 /daily-use/make-delorun-yours:
-  en: 9828c0c603ae019d
-  zh: 981661ae5e0cfd70
+  en:
+    - 032058301438abb6
+    - ba9188c85bc1ffae
+    - bc9968d1be1ac4fe
+    - d5b559a24f6071b4
+    - e714c1b8201ea180
+    - ed2662f44fb59151
+  zh:
+    - 2394719cb5ab73ae
+    - 239cc3d52bf573d5
+    - 40a5f0bc78920cd9
+    - 45cc991882bf67e7
+    - 7281d92b16544aef
+    - 7c0b4ea40859e0be
+    - b9464ac488429ef4
 /daily-use/safe-mode-and-recovery:
-  en: 676a99b10fc8f897
-  zh: e17d4253ba51a062
+  en:
+    - 1366cc98667fd12d
+    - 2d4492fd0af69c0c
+    - 31dff22c7ef9c54e
+    - 36271042f3653ed6
+    - 6d6576a7ec5ed4a9
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 8f34940c4e33df7c
+    - 9945af5594ca58b4
+    - a10df1cc3d8a9253
+    - da9345518c820915
+    - e0dc505b78065ed7
+  zh:
+    - 0052b3fcbcc874e4
+    - 149b22b57dc61628
+    - 4200761f9be8ab59
+    - 5294d94a6cfe480b
+    - 5cdb6a0c875a0ca7
+    - 67be15346179a2b9
+    - 7590afd94d11acbe
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - a3e308c1ca57708f
+    - b0d952389523ce14
+    - c2d43cc12065e217
+    - e39a1d7bc04635c7
+    - ea82cf23fe80c27d
 /daily-use/trash-export-and-import:
-  en: 5073b329fc8d9ba5
-  zh: 2368095d2fc77028
+  en:
+    - 10d4b11bce2c57f3
+    - 57c4611ea2a7db31
+    - 5a45317ee588ecc2
+    - 740e56e542220cb0
+    - 7a51dea8a4bc129e
+    - 8776c7ed1b9b3d57
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - a3a8ce3f79bd89c3
+    - ade20e1da6896640
+    - ba5450d90302a690
+    - bda0229bdb774859
+    - ced2d779aa2992ca
+    - fe9bb7589b8830ab
+  zh:
+    - 0d3e5e1bb3596260
+    - 4a887b214b3211fa
+    - 4f29870afaf9777a
+    - 5ac9b13cbd666c0d
+    - 67c6be2a222edd2a
+    - 88ac44c1aa8fc3c2
+    - 8f62d74d59223a9b
+    - 93ab166e1ab00d09
+    - 9cad76a777b5408c
+    - acacbbeb8ede89f7
+    - bed7fefd4af2698d
+    - c2d43cc12065e217
+    - ec0fc1599400bdb8
+    - f354bd3405d0de37
+    - fe5e7b23699a36f5
 /daily-use/the-plugin-and-headless-commands:
-  en: 81db31bbdf8df1b6
-  zh: 5db0316fdb885375
+  en:
+    - 5bc50986236eddf7
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - ca2a57ebe73824fa
+    - ded46c7629190501
+    - ecd30fce92431576
+  zh:
+    - 35717cde0586e7d7
+    - 5b5d417f000c13a4
+    - 7af6786cb5e4f370
+    - 88ac44c1aa8fc3c2
+    - c2d43cc12065e217
+    - c63655206054363a
+    - e71ded9322076429
 /daily-use/next:
-  en: 1dcae1fe510d7cf9
-  zh: 8b03397d99bd65ca
+  en:
+    - 0bb4e3a82153c752
+    - 55a9d6e0a354d105
+    - 88cae4fc43af79e9
+    - 953bb2f575e5a1ff
+    - c0b25a5789199c30
+    - e8aefc13f18c765c
+    - f37dd78980cdc10d
+  zh:
+    - 49f98b96ea30df6b
+    - 7e53e6f3126bb3fe
+    - 9bdfeafef8f23f8f
+    - c039fc3d9790c73a
+    - cabf7805d466a200
+    - ce83f7d78eb33e44
+    - d6646dadda93a131
+    - ea1137472a7c3356
 /daily-use/for-the-technically-curious:
-  en: 08132615c5406e38
-  zh: 9ae9a6ed2b18a8ed
+  en:
+    - 8c3b6e84bec1c848
+    - d187a3099f540f8c
+  zh:
+    - 019b73fe10836a20
+    - f840217bf86fa415

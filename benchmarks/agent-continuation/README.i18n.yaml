@@ -1,22 +1,59 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write benchmarks/agent-continuation/README.md
 /backend-continuation-benchmarks:
-  en: 5617153059c8a2da
-  zh: ea0f0023d3c9dd63
+  en:
+    - 3dd65ab59a448c6d
+    - dc304968eaf17991
+  zh:
+    - 143b02a9ab5b1d7d
+    - 196644dede2bdb70
 /backend-continuation-benchmarks/summary:
-  en: 211ad192bd000827
-  zh: a7b9422642a21f9e
+  en:
+    - 30ac03ff33731529
+    - e9e494b170db3842
+  zh:
+    - 6a464752c1bb5a01
+    - a166cd4942b3a912
 /backend-continuation-benchmarks/table-of-contents:
-  en: 66a769ce60d49ff3
-  zh: 7e0bfa7c598157fa
+  en:
+    - 01d3dfeb8c90bae4
+    - 4c355a8711f968ae
+    - 6ee45050a812dd67
+    - 8f69bcfd17f83a13
+    - 9ae27396b53f3479
+  zh:
+    - 365d1cbb37b3ed9f
+    - 4c355a8711f968ae
+    - badd3e59b7f8c8c5
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /backend-continuation-benchmarks/run:
-  en: a9a943044795029c
-  zh: 45c8257f51ec658a
+  en:
+    - 143a9cf543a14e94
+    - 4e0248e4c6474fc6
+    - 814fd2d8aec5bd50
+    - 8620ce60533bc670
+  zh:
+    - 143a9cf543a14e94
+    - 951c40215ac8139c
+    - aa400731bc7f5da8
+    - eb2fb8d78c7d6bc0
 /backend-continuation-benchmarks/measurements:
-  en: 84301730c56f0614
-  zh: 6e90a8d6574fa896
+  en:
+    - 0cafc50b714b8ec2
+    - 48888231ca303354
+    - 67ce200d49f5caaa
+  zh:
+    - 4f368462b6da989f
+    - 67ce200d49f5caaa
+    - aaad4bf11faf77b8
 /backend-continuation-benchmarks/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

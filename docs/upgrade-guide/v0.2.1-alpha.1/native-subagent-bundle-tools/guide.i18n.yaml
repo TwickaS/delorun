@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/native-subagent-bundle-tools/guide.md
 /:
-  en: 4e1c7b1bfb2ba5ca
-  zh: c3f5ac60d10a215f
+  en:
+    - 4e1c7b1bfb2ba5ca
+  zh:
+    - c3f5ac60d10a215f
 /native-subagent-bundles-include-global-tools:
-  en: 8f785a4b502f1f78
-  zh: 527952686410adba
+  en:
+    - 3e791d8ccf0b7ed9
+    - 6413b91d5de02aae
+  zh:
+    - 42ca6336735f37fa
+    - 526f3a8c712ac57b
 /native-subagent-bundles-include-global-tools/change:
-  en: 3432d6ba2ccf6492
-  zh: 41cdf90f9d5b330d
+  en:
+    - 2da283da8bfd9eaf
+    - 389bf811deccbded
+    - 5ee0c607dd0acaee
+    - 9f59c0503d51d026
+  zh:
+    - 09251364a3b46677
+    - 4468ce59b58ab46c
+    - 7f32faf219836e01
+    - c9ea7d834914ec70
 /native-subagent-bundles-include-global-tools/migration:
-  en: 304dc5243b2f8159
-  zh: 38cd9aa136dc8009
+  en:
+    - 3321423168e1dd43
+    - 375efa6a7bfef014
+    - 6d0d5427d8b55cd5
+    - 7a79410d794f11ec
+    - a7b3aa35ccacc6d9
+    - ce2a784173840457
+  zh:
+    - 39dc33f32766db77
+    - 6c046f067467e781
+    - d029beaefe43f585
+    - e100f876091e91d0
+    - e2be9bc8bf02e664
+    - fd9ba03f451cf38a

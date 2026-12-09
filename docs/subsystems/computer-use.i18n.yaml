@@ -1,16 +1,65 @@
 # Bilingual-pair consistency record for computer-use.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/computer-use.md
 /computer-use:
-  en: e02a2e4cc9970cba
-  zh: 29aac6c0530a582f
+  en:
+    - 042edf081ee70db7
+    - 06dd989edc1692c2
+    - 086dd5e396072156
+    - 46c2cf4e0f3f0486
+    - 4c42e5fa4f274b6e
+    - 763b63644d43c303
+    - 8ab4f20b19c31069
+    - 9f9d510189b514f8
+    - b9d3e2f94ecc481d
+    - c8c1bf594f54526c
+    - cee6b5e52455e6a7
+    - e76b4eded768d19e
+  zh:
+    - 095ecb3203d96552
+    - 5c5c4f25e2d4a39f
+    - 89a7ca333f92e989
+    - 93db9949f16a0f21
+    - aa2564c8dc6d982b
+    - b5777f69e61b238b
+    - b6c0e284e5e3822d
+    - d4410665f90cfd40
+    - de213534010354dc
+    - ef196fbb442d300f
+    - f7c348fff96a1535
+    - fbc8ec4bc8f407fe
 /computer-use/choose-a-provider:
-  en: fa2e0d7b41c0450b
-  zh: af9a799711f901e6
+  en:
+    - 2542cd4ae786f561
+    - 2f54de3f74024098
+    - 3421f4fa7db2304d
+    - 5edb2b45b393fe19
+    - ce745b1fe81587d2
+    - dd923b16c65caa70
+  zh:
+    - 17f40b5250cad522
+    - 2ed74c57c89f2ac8
+    - 3e4c4e7917b93338
+    - 7ea5f47abf42eefb
+    - b9cfba7a0738bdfc
+    - d3e84ac5c10b5764
 /computer-use/lifetime-and-desktop-sharing:
-  en: 08ff155ad3d75953
-  zh: 48821856b6dff051
+  en:
+    - 2d18abbc7c4d1541
+    - 810460adf1db3d8e
+    - e88a117f4a3be404
+  zh:
+    - 51777f4bdb4cd81d
+    - 97b3e94a8454c4be
+    - 9fdb6ee4e77d318a
 /computer-use/results-and-platform-requirements:
-  en: 9211e67d14dc1ac5
-  zh: dc8e4da898a417d4
+  en:
+    - 2e7f5285f4eb4116
+    - 6382d29b12761eef
+    - f47a91bbca911af7
+  zh:
+    - 33a36c83f7ff230a
+    - 43f9c9522265c01c
+    - dd3ee5caf5ac210f

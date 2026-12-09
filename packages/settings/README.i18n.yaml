@@ -1,25 +1,74 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/settings/README.md
 /:
-  en: a7df4a73b5bc97a3
-  zh: d9e966126b2ae6e0
+  en:
+    - a7df4a73b5bc97a3
+  zh:
+    - d9e966126b2ae6e0
 /settings-plugin-configuration-forms:
-  en: 95c64f8cd2c3c6fd
-  zh: 980d612b82a8fad5
+  en:
+    - 304dd4982338acc1
+    - bc8e4d9827883689
+  zh:
+    - 3b188034037f9538
+    - ae47e971d9596280
 /settings-plugin-configuration-forms/summary:
-  en: 069010e8669a54df
-  zh: d165c5c8b236d5ed
+  en:
+    - 30ac03ff33731529
+    - 455abffc37ddbcc9
+  zh:
+    - 05038d8312d46187
+    - a166cd4942b3a912
 /settings-plugin-configuration-forms/table-of-contents:
-  en: 09848f4d056e4fc1
-  zh: 8df6139cff0288f6
+  en:
+    - 01d3dfeb8c90bae4
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /settings-plugin-configuration-forms/packages:
-  en: c7f90f860be67ecd
-  zh: ddb24168e20ba599
+  en:
+    - 618c2654d04482c1
+    - 8b78543399bbb82c
+    - 93bd40acfe328190
+    - bb6a779795cd0164
+    - d0787f610ebdd00c
+  zh:
+    - 0d27111213d238ee
+    - 63432e617b7e3de8
+    - c9721723df6e7282
+    - cf13857c5ecbac3c
+    - d0787f610ebdd00c
 /settings-plugin-configuration-forms/related-documentation:
-  en: 398e01c5f85b9e00
-  zh: cb3f5f6d8ce20dbf
+  en:
+    - 161e34bde5f6152b
+    - 6060f086e494deaa
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - eef89d6c52902a7b
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 77fffd821a05d1b1
+    - 975c886b2354df6c
+    - b94ee722a6906bc0
 /settings-plugin-configuration-forms/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 3fee785f424f1018
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1
+    - e844a7152fd66b97

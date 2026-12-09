@@ -1,52 +1,235 @@
 # Bilingual-pair consistency record for update-and-rollback.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/update-and-rollback.md
 /:
-  en: f53c431e6306343f
-  zh: 6f3b315538a33eb1
+  en:
+    - f53c431e6306343f
+  zh:
+    - 6f3b315538a33eb1
 /update-and-rollback:
-  en: 3c3362e04c6a0a77
-  zh: ab26271dc0b402ea
+  en:
+    - 7b94c958f6913e12
+    - 9af4c6a051c31a34
+  zh:
+    - 00d99d7eb1659e1a
+    - 4ef268a34bfce827
+    - 6a96b9657d27cde3
 /update-and-rollback/summary:
-  en: f23823cd25175c32
-  zh: 9279fbebafdb2c46
+  en:
+    - 30ac03ff33731529
+    - f3bd165e830847bf
+  zh:
+    - f20a2384d860cd71
+    - f240e14408fd11cc
 /update-and-rollback/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /update-and-rollback/what-exists-today:
-  en: 68fffc4cbdd19686
-  zh: 7ddb08d4e81db488
+  en:
+    - 02d2b793e2794725
+    - 07774313f8f05562
+    - 3e70845bef889260
+    - 4d8ee2eb0146a420
+    - 7242fc34786d67e6
+    - ba5a209dfd882900
+  zh:
+    - 08d9c8e5cd254d59
+    - 14de67903e757a05
+    - 6007b5424c031c13
+    - 723b8d28ac6c85ac
+    - 89363ef462aeda90
+    - 8f56284265a245b5
+    - ada1221f358bc1a6
 /update-and-rollback/the-rules:
-  en: 69ac054b668fcc66
-  zh: 5102caf5ab000af7
+  en:
+    - 69ac054b668fcc66
+  zh:
+    - 42dc4473b65dbdc6
+    - be9454bd35582018
 /update-and-rollback/the-rules/the-studio-s-update:
-  en: 0528bd514c5240ba
-  zh: 30ca59cbba1a604d
+  en:
+    - 0f5f7773d93771cb
+    - 2ba991320120a7f5
+    - 40a111f0eaaa04db
+    - 4f0d351d4cef580f
+    - 88c7354b89f2061b
+    - b50f8dc951cdb190
+    - b730828e8940ab86
+    - ba31b694f986fdf7
+    - c0b9e69182e8f971
+    - f8fe626352e06657
+  zh:
+    - 34615bef647bd4b6
+    - 35a7a56c67757c73
+    - 7443bd0bfda63de2
+    - 7f6287fcc64429d7
+    - 95d506cd0f64853d
+    - b9c7de0c06165a14
+    - f15e623109c5d5da
+    - f4f8439b11ce21ae
+    - f83cc3aef6b5fc03
+    - fd23a0e7a764fe23
 /update-and-rollback/the-rules/the-report-names-a-data-change:
-  en: 83032b465001c9d3
-  zh: ba26984903d67d8d
+  en:
+    - 6c10b8da9e409f83
+    - d02655dbf34b5e40
+    - f582f9c199924699
+    - ff31e1e1957c257c
+  zh:
+    - 129cc17b31b55f24
+    - 912f0031fb56ad99
+    - 94349e2353a45c2e
+    - a5e9ffd1caf7b269
 /update-and-rollback/the-rules/the-copy-is-taken-by-default:
-  en: d811144e3048a6e7
-  zh: bc43ffab243c991d
+  en:
+    - 3a4b6885081f4b3a
+    - 3cdcbe5d93bcfc69
+    - 423cdedc7973def8
+    - 6f1cd4b33a42d38e
+    - 7049257614e26058
+    - 78ea911509e54bc6
+    - 9ff35f726411af8e
+  zh:
+    - 058e9173053a9201
+    - 863b7a58cee7a0b0
+    - 94f5a5473f45210d
+    - 96169a8d03559481
+    - b3089597b561b817
+    - d4fbfa6d67baa2fd
+    - e076bf1b2c40b545
 /update-and-rollback/the-rules/every-way-back-uses-one-table:
-  en: db48c1eb6ac143ad
-  zh: 6f46a96a998ea4e7
+  en:
+    - 54cb6bee7d9f8a2d
+    - 6891d20222d37544
+    - 6bbaac8494fdeaf2
+    - 78589226dde021aa
+    - 8325575978beb3a7
+    - 877dc3645e42c0b7
+    - a4ad70c8990e211a
+    - aed33ccc70508605
+    - c49a97fa7958b4d1
+    - f582a469c9fc583b
+  zh:
+    - 1590c5a38f908f8c
+    - 2736b3d1ee090845
+    - 2a0bdb3d7b9d0b9f
+    - 305eb64bd8b4897b
+    - 41183385a97b78b3
+    - 5bd5a763a3edef8c
+    - 5dc81a262401c5b1
+    - 6c27c24caf1defc5
+    - b7722c8552e056b3
+    - f324629595afa27f
 /update-and-rollback/the-rules/before-the-command-is-wired:
-  en: e5fda43ead902ca1
-  zh: 5b7325b6ac503888
+  en:
+    - 02811ca0849fc291
+    - 0573f5d98ecdea8d
+    - 5ed7a28973d62e62
+  zh:
+    - 68ba90937886498a
+    - e00bee937683fef2
+    - fc0aa14596ae2dc3
 /update-and-rollback/the-rules/no-version-goes-down-on-its-own:
-  en: ec74f5f65091830f
-  zh: ef855bd841773cf7
+  en:
+    - 07ccd546cad3a48a
+    - 1a3df2463ded13bc
+  zh:
+    - c02b083f194975cf
+    - ca7fa52d8c768d94
+    - ea68a07ed143c5fd
 /update-and-rollback/the-rules/the-desktop-app:
-  en: dc7fa42c43f41f79
-  zh: ab7c71e0729f6f9e
+  en:
+    - 0d3f99e8509bd726
+    - 144d841aceace9c6
+    - 34421804f9a729c9
+    - 681a573ce3ce3d8e
+    - dc25b5ae05b9485e
+  zh:
+    - 2830aa269c629be2
+    - 29639973aa092753
+    - 3c3ca87d0176a2a1
+    - a6009ede3529f7e7
+    - ac9b4b80fa9d40a8
+    - fd1c956d06a2aa48
 /update-and-rollback/what-this-does-not-protect-against:
-  en: 1e43271f4b616eed
-  zh: 178119b01698cba8
+  en:
+    - 034e3185c18408d5
+    - 087fc0a788ddc56b
+    - 6a987f0ecb3ba7c0
+    - ca0b11944246fdd9
+    - e94273eb270d2890
+    - f551a9a7980f4f19
+    - fa41dc17362ba3f9
+  zh:
+    - 13bbb0ef743d6428
+    - 3ce77805057a51fc
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
+    - da77ff16428437a3
+    - dc5631f74bf3bcef
+    - e36322b9c14800dc
+    - f71fe39380b22ea7
 /update-and-rollback/denial-tests:
-  en: ed1097934cd2d757
-  zh: f6c9a88deac5ff8b
+  en:
+    - 021c63b91cf5324b
+    - 0298271d425b94af
+    - 16fb70981f370a95
+    - 1dc85289a045153f
+    - 36dda578105dbbd0
+    - 4abb06efded13fc9
+    - 61679f1765fe0943
+    - 720b541692241f9a
+    - 7d2f8f0e4af85f95
+    - 896411b211058f11
+    - 8b936fb78e82d3db
+    - ce59d3c48ba936a4
+    - d0122ec92f95834b
+    - de71d015917b8e51
+    - e026dfbe3ad4ab36
+    - ec4603949f4824bc
+    - f708323a67db788c
+    - fed4b7c6e7bcebbc
+  zh:
+    - 0512c29f1566723d
+    - 1b5496e6a92a197d
+    - 244fd4b1251057d5
+    - 2c80808c7349cd9f
+    - 36170820d25a79d0
+    - 3c6d64e41eaf3fab
+    - 3cacff2c5fc94630
+    - 4dc191eb8fb1b029
+    - 52e35041209afe9f
+    - 5580f1b984717ff2
+    - 82624ba696c6f802
+    - 950563a6f3e358c6
+    - a63f70dfc04fca11
+    - a92d004481b08440
+    - d7993fc661c83a58
+    - df958909200f82ec
+    - f2449771c9a7d335
+    - f5b63706dfd334ff
+    - f924af96ed1a98a4
 /update-and-rollback/implementation-status:
-  en: 16a1e2f24a091b1a
-  zh: 65ff9d3846107b76
+  en:
+    - 2472fd6b979684d5
+    - 6973a231b1930bd4
+    - 74a347dc30e0bc51
+  zh:
+    - 0ee26dce21aa9a52
+    - b2a91036cad28239
+    - c88e82394bbf3ed3

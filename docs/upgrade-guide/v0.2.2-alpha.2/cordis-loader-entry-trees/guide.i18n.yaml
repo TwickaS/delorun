@@ -1,16 +1,45 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/cordis-loader-entry-trees/guide.md
 /:
-  en: 02dfa517303f3206
-  zh: abf9a22603299cc7
+  en:
+    - 02dfa517303f3206
+  zh:
+    - abf9a22603299cc7
 /loader-entry-tree-reports-and-include-persistence:
-  en: dc27815908c90cd9
-  zh: e9cc077d4d3fdbec
+  en:
+    - 19a59dba180ccc08
+    - bcbd8a0a51d824b1
+  zh:
+    - 37c0ef2c749b9f8d
+    - 9e3e8618c16da851
 /loader-entry-tree-reports-and-include-persistence/change:
-  en: 6bbe6a3a14e182d1
-  zh: 4256bd997293f8f2
+  en:
+    - 2da283da8bfd9eaf
+    - 34c0acd3faf4297c
+    - 8b90da18782f4b93
+    - b44beba0b153e870
+    - b8a2946bee47cb5a
+    - d2b4dff86e309408
+  zh:
+    - 344a79c5c54d937d
+    - 4468ce59b58ab46c
+    - 77b5637ab92343b0
+    - b593217636f5340e
+    - bcfc6d936416ba2c
+    - bf7f800da9b4e217
 /loader-entry-tree-reports-and-include-persistence/migration:
-  en: 574f30ad53da1e66
-  zh: 1b9914c4ead412f7
+  en:
+    - 1c1b120071dca28d
+    - 32a5b03e241df1ab
+    - a7b3aa35ccacc6d9
+    - cea5ba1f310c3426
+    - fcf398ced7453fee
+  zh:
+    - 2c8de4b381eede2e
+    - 4866a0eb3672a39b
+    - 5734c53c12f6247d
+    - 6c046f067467e781
+    - c48e8e7c8929aa41

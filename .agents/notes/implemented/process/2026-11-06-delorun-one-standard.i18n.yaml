@@ -1,25 +1,64 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-one-standard.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-06-delorun-one-standard.md
 /agent-note-one-agent-guide-documentation-standard-skills-folder-and-notes-tree:
-  en: 8ea273b2dd652e67
-  zh: 1dddede230744337
+  en:
+    - 82b4511f24dbbc58
+    - c5e98e3240f16d7c
+    - d644dc14c4258c32
+  zh:
+    - 3e9cfdcfa60f4acc
+    - 450463ae4e79af81
+    - c5e98e3240f16d7c
 /agent-note-one-agent-guide-documentation-standard-skills-folder-and-notes-tree/problem:
-  en: 2d812e8f24767000
-  zh: 34b66993353fefb6
+  en:
+    - 11a02be6fc65873b
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 37c6b6e5fec9fd77
 /agent-note-one-agent-guide-documentation-standard-skills-folder-and-notes-tree/decision:
-  en: f1e434b9b7e6e9cd
-  zh: b5a1d2bdc6b1c847
+  en:
+    - 3e1fb6c6d574157c
+    - 7e76957e4efabb51
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - b03786a30a339940
+    - e5e8f4cd25a214a8
 /agent-note-one-agent-guide-documentation-standard-skills-folder-and-notes-tree/verification:
-  en: 01078c6d7def4881
-  zh: b29854062d57f6e1
+  en:
+    - 80937328f4f7b240
+    - cdb688155996e4d9
+  zh:
+    - c1a06357ba17ab98
+    - f88454c968d631e0
 /agent-note-one-agent-guide-documentation-standard-skills-folder-and-notes-tree/related:
-  en: b40619cc5b68a702
-  zh: fe57bc44b688411a
+  en:
+    - 630a5d69a7093105
+    - 7ca589a4583a5c2a
+  zh:
+    - 21df4ece678fa73c
+    - 4eba0d4082a4d9e2
 /agent-note-one-agent-guide-documentation-standard-skills-folder-and-notes-tree/alternatives-considered:
-  en: 095582c3708fe7f2
-  zh: 4f1b345368cb2ddc
+  en:
+    - 434d47985b6c7850
+    - 6119e2aff3b6be5a
+    - b32d9e6310e52b1b
+  zh:
+    - 6d73dc6bece82b29
+    - 76136ef5249c23eb
+    - ff6070fd1d224c45
 /agent-note-one-agent-guide-documentation-standard-skills-folder-and-notes-tree/consequences:
-  en: a15d17e4536a6ae3
-  zh: 05e6a90bfac87278
+  en:
+    - 4fc1e8e770e4cfe7
+    - 89452c3c3f042e75
+    - af8303b23968db2a
+    - eab4793d288e28ab
+  zh:
+    - 49263d590ac38417
+    - 86fd6ba0248282aa
+    - 9bcad00a60c65303
+    - fb68bd08de0e7ba5

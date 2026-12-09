@@ -1,82 +1,249 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/spill/spill-policy/README.md
 /:
-  en: 07748986630e8da3
-  zh: 4ff004a12b883fdf
+  en:
+    - 07748986630e8da3
+  zh:
+    - 4ff004a12b883fdf
 /deepseek-ai-dsh-spill-policy:
-  en: e3d75c128bb2f4b9
-  zh: 15daa9f8f3efaabd
+  en:
+    - 9ffd3d89ba97762f
+    - a52e7acdedeac8f9
+  zh:
+    - 5bf05bd38900dc17
+    - 9ffd3d89ba97762f
 /deepseek-ai-dsh-spill-policy/summary:
-  en: 225c013f0f230c37
-  zh: 30634801496c205f
+  en:
+    - 30ac03ff33731529
+    - 82c65b62d15c4242
+  zh:
+    - a166cd4942b3a912
+    - a8aab92ab560e5e3
 /deepseek-ai-dsh-spill-policy/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-spill-policy/use-this-package:
-  en: 52e3b36ee5b98e7f
-  zh: 98380821aa7cde9d
+  en:
+    - 852a4f4b43a47d35
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - d8519a7279bb7041
 /deepseek-ai-dsh-spill-policy/use-this-package/minimal-configuration:
-  en: a5d85ae7f7962b9e
-  zh: 73c44a9413c3c8cf
+  en:
+    - 0940b4c1711e026c
+    - 7e32fdf2571d190c
+    - 981b062516609088
+    - b3cd77234c0b7c7e
+    - f4538d10606e37e0
+  zh:
+    - 0e14b8c3b29a8617
+    - 4ee9279a51465316
+    - 8adb3f5e8b501476
+    - a99f34354fdf1102
+    - f0f6ab66a2197151
 /deepseek-ai-dsh-spill-policy/use-this-package/what-the-model-sees:
-  en: 7cb5bba705975712
-  zh: 26adbdee1252d2bb
+  en:
+    - 387fd32a8e2e5731
+    - e9a958aa5c4f5001
+    - ede330203e55b235
+  zh:
+    - 117a4b3fc0710240
+    - 839f9bea3940dabd
+    - e336bda3d585e251
 /deepseek-ai-dsh-spill-policy/use-this-package/which-results-are-affected:
-  en: c419117e6b5f84f8
-  zh: 1a43afb623346603
+  en:
+    - 03000ee579d99983
+    - c14dc0dba111bbfd
+  zh:
+    - 195c8e7553b222a7
+    - abc0c1723a271379
 /deepseek-ai-dsh-spill-policy/use-this-package/best-effort-failure-behavior:
-  en: b4d94d99a8a9e52f
-  zh: d5cec6295cbf5ef6
+  en:
+    - 2654af9b288c197b
+    - eb4f8107092f60a8
+  zh:
+    - 096bf4fae6328435
+    - 3e20e1d08c8a39dc
 /deepseek-ai-dsh-spill-policy/use-this-package/the-durable-log-copy:
-  en: b72e6e88ada5a957
-  zh: 5c6167651618738a
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a442acd09d9a58d3
+    - ed85295a42dad6a1
+  zh:
+    - 168a921dc5b8aee6
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a7fb7d5b0bc52802
 /deepseek-ai-dsh-spill-policy/understand-the-implementation:
-  en: bb7cedc768113c0e
-  zh: ca05828dfe63b233
+  en:
+    - 0e27d62c5dc27fdb
+    - c8464035fca96b5f
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - df4cdf9268e73aa2
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-spill-policy/understand-the-implementation/design-philosophy:
-  en: a8e0d6d0651401c0
-  zh: 0e159fc19caf9300
+  en:
+    - 68aaf74ab252cb73
+    - a1bad7d655a5f001
+  zh:
+    - 26360afde03f293b
+    - 9610890f22fa9270
 /deepseek-ai-dsh-spill-policy/understand-the-implementation/the-two-arms:
-  en: a9233181feb1afb4
-  zh: e54f1498a0dea843
+  en:
+    - 11f95b1239c1b31e
+    - 1c9eb31f4697d4e4
+    - 7a7b2b11a6a98ea2
+  zh:
+    - 18e2c3f98c32b607
+    - 1c9eb31f4697d4e4
+    - 81f8baf5ed2acda2
 /deepseek-ai-dsh-spill-policy/understand-the-implementation/shared-notice-ownership:
-  en: 916aa902ea376c42
-  zh: 51fbf25c1f1560d7
+  en:
+    - b32fcb5be2261928
+    - e8fd79d0fd66f27c
+  zh:
+    - 66d30e0d979ecc9e
+    - ca741af84fff64aa
 /deepseek-ai-dsh-spill-policy/understand-the-implementation/source-map:
-  en: 355ca3b01de5233e
-  zh: 19a7c28a57171573
+  en:
+    - 0b64ef4285a41a20
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - a54b22223b7cb897
+    - aa4dbd370d197cee
+  zh:
+    - 064fd4b125eb538f
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 5069c353fdbb7abc
+    - eb5184087d0e05a4
 /deepseek-ai-dsh-spill-policy/understand-the-implementation/failure-modes:
-  en: 5640d59fdf0e064f
-  zh: 7f92c52a1bdf5bff
+  en:
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a21b61a71f439bc6
+    - c666ac473ee0134b
+    - d0ff63b3280e2767
+  zh:
+    - 73be087e93080f9e
+    - 7edf8173a36f210b
+    - 88ac44c1aa8fc3c2
+    - 8cb638c1d178e107
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-spill-policy/further-exploration:
-  en: 2b5860d2cc9a6523
-  zh: 006157ad7bc92891
+  en:
+    - 070901d14d98df95
+    - 0a882e11a7b3631e
+    - 401eb39523bef629
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 781be3bce641c614
+    - d3191e9174034cd8
+    - e0944acdb7cd0f8b
+  zh:
+    - 01498c20430b8742
+    - 06a8d2a2ae93b979
+    - 070901d14d98df95
+    - 66690a23d8f2a6e1
+    - 73be087e93080f9e
+    - c40b66505444b0a3
+    - d3486131dfc52401
+    - df5a6cb84af28714
 /deepseek-ai-dsh-spill-policy/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-spill-policy/model-experience/oversized-text-and-image-results:
-  en: 99c96010474af9cf
-  zh: 9a25fa709f21a494
+  en:
+    - 99c96010474af9cf
+  zh:
+    - 9a25fa709f21a494
 /deepseek-ai-dsh-spill-policy/model-experience/oversized-text-and-image-results/what-the-model-sees:
-  en: a701c098db84aff5
-  zh: 2b04abc792def1a2
+  en:
+    - 1312b98744781f91
+    - cb02e5a6822c3a76
+  zh:
+    - 9e2a894883aadaaa
+    - dce981b4ef456b44
 /deepseek-ai-dsh-spill-policy/model-experience/oversized-text-and-image-results/token-effect:
-  en: 02ec4218006ecb65
-  zh: 62f1d481ebf0c665
+  en:
+    - 4e71aa7b033b7e13
+    - 5efcd51e8ebe31d1
+  zh:
+    - b7554faa768651cb
+    - f00cd016787dbe03
 /deepseek-ai-dsh-spill-policy/model-experience/oversized-text-and-image-results/kv-cache-effect:
-  en: f5d5f97a153f7c70
-  zh: bee82b41983a66a0
+  en:
+    - 9a80764cd1cd2746
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - b1363e05cd694780
 /deepseek-ai-dsh-spill-policy/known-limitations-and-deferred-work:
-  en: bd38d2abae4cb4e6
-  zh: 29acb530988ee2bd
+  en:
+    - 255a42f7124eba76
+    - 5fb74b2de3a6b8fe
+    - 67ce200d49f5caaa
+    - 72e6ab18c88ec8f5
+    - 8364a1003b7a0510
+    - b88a7f050c2657fb
+    - c3522d24b88f7308
+  zh:
+    - 0648ce26ac325cc0
+    - 0d057d2f07b2eb97
+    - 67ce200d49f5caaa
+    - 762a4dda0034c7bd
+    - 8364a1003b7a0510
+    - c145e1819a4c9bde
+    - eb9f63f78a6e85a3
 /deepseek-ai-dsh-spill-policy/known-limitations-and-deferred-work/dev-note:
-  en: a63e51f03bdb279f
-  zh: 191a48d3bfc4a792
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - c24c326e4152ac7a
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - e02f546013ed97cc
 /deepseek-ai-dsh-spill-policy/known-limitations-and-deferred-work/dev-note/future-per-tool-configuration:
-  en: 7e6c4300e87f3f07
-  zh: 7b97be5218905ecc
+  en:
+    - 16540a471dfe8a32
+    - c5f3c0c418e76434
+  zh:
+    - c4f19b0e4f4536b5
+    - dd9486d53b0b155b
 /deepseek-ai-dsh-spill-policy/known-limitations-and-deferred-work/dev-note/future-earlier-spill:
-  en: dbb9f9fe93996893
-  zh: d9d3c1a46ea67595
+  en:
+    - 21a92a320b13e641
+    - 65e54bbe72cf893d
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 88ac44c1aa8fc3c2
+    - b22590532adf898b
+    - ffe77f853388eedf

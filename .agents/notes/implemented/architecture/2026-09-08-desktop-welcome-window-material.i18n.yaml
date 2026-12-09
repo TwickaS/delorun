@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-09-08-desktop-welcome-window-material.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-08-desktop-welcome-window-material.md
 /agent-note-desktop-welcome-window-material:
-  en: a362add86cddc144
-  zh: c6f482e5f9a66bdf
+  en:
+    - 07ce10da42c90236
+    - 4c71318562fc816f
+    - c5e98e3240f16d7c
+  zh:
+    - 1d75dc3d61dbadbc
+    - 8143161797010953
+    - c5e98e3240f16d7c
 /agent-note-desktop-welcome-window-material/problem:
-  en: 8578b584bda3abdc
-  zh: 85dcf44aab2cfd51
+  en:
+    - 06e606e31d897c79
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 896c99c860273806
 /agent-note-desktop-welcome-window-material/decision:
-  en: 1affa7f1fccc945f
-  zh: e5aea959e7886a59
+  en:
+    - 0ff57dd1da036bba
+    - 2cf71a294da68c29
+    - 8ff8e40808965f2a
+    - 9486c9ed3a7872fb
+    - a15c7c13f167e5ac
+    - d748cd0f93fd82b3
+  zh:
+    - 2c2686484512bbd3
+    - 617e59dfa52a478e
+    - 63bcc2ef60c2f344
+    - 7624053d23c8ab15
+    - c783a226a2939338
+    - f15ee2448b358c16
 /agent-note-desktop-welcome-window-material/alternatives-considered:
-  en: cf42e200b1d0f00a
-  zh: de96b5647f5ffb23
+  en:
+    - 3f821abbb7ee030a
+    - 43ffad381b2f3821
+    - 52b8a03d7dcd98ea
+    - 6119e2aff3b6be5a
+    - 68cdfc9ab2ef6cad
+    - daf6f6def249e3af
+  zh:
+    - 0c771aca55965407
+    - 4237c596c10e1ee9
+    - b75b82c3553faa26
+    - b7ce1705722f15c3
+    - d4f1e35353f907c1
+    - ea826af3a650c86c
 /agent-note-desktop-welcome-window-material/consequences:
-  en: fd2533d63d9a1e4e
-  zh: 5cb602962608f5de
+  en:
+    - 1653a09008433452
+    - 89452c3c3f042e75
+  zh:
+    - 6d2bcbb5a1777406
+    - 9bcad00a60c65303

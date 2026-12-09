@@ -1,22 +1,80 @@
 # Bilingual-pair consistency record for cordis-primer.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-primer.md
 /cordis-primer:
-  en: 065178153a059ae3
-  zh: d1c5c429a8c35ac2
+  en:
+    - 55ad6d8cfd324018
+    - aec95904aa011073
+    - fb6e754554682384
+  zh:
+    - 0650e6ffb5ab0363
+    - 1aeb8cd6671f2f2f
+    - 3cedbe0cb0155e46
 /cordis-primer/cordis-in-five-ideas:
-  en: c11cc0f2927f7bad
-  zh: 4fc01f41da6b1c3e
+  en:
+    - 0c3760860ef8bd50
+    - 0e1428b6bf020278
+    - 27d9007060ef2cc4
+    - 490cd8733b78c3ab
+    - 6b5c781c69d99ee8
+    - fac91baf1d5a4580
+  zh:
+    - 248fdaef78d7fbf8
+    - 29dfae8b7a7b5e5a
+    - 4a28e0944912ba7c
+    - 55fac2efb93ddfc4
+    - 8539262385265b0a
+    - 97c93b3e35f112a9
+    - a02a25ae098cc30a
 /cordis-primer/dispatch-modes:
-  en: 7adc1e4cc7a7a471
-  zh: 879bf8afcd8f7c9f
+  en:
+    - 57c4f56dfe25210e
+    - 66ee59d126b2cd27
+    - 81057035ce976bb0
+    - 81d8e6ca21fb47cb
+    - 88b0d786a99a2fe9
+    - 9d602c72a1d5ab0f
+    - bb7bda3aa50cf1de
+    - eb10041698ded7a4
+    - f1539487b3ce1a29
+  zh:
+    - 017d479ff1325ddf
+    - 27b1c1a06e9808d0
+    - 304fb92b6b7e4397
+    - 3e9fc7bf45f55145
+    - 81ac5be5e102c8e5
+    - 837b1ae51c3b720d
+    - 9c9e5e68f6470ffb
+    - d583b22104f9c4de
+    - ef24a894cc695326
+    - f6b838c500a8649a
 /cordis-primer/cordis-waterfall-semantics:
-  en: 34055815ef4034ee
-  zh: a7e0c9c8cf12959a
+  en:
+    - 57c10e8d81a2a916
+    - bfbdc96a59df23b5
+    - db4bf467d69b3480
+    - e6b5469056e0b35f
+  zh:
+    - 51303973c8ce79d1
+    - 8c318fd41a52f087
+    - 96dd92af07123b18
+    - cdf4643737079e36
+    - f1bf500cb36a492e
 /cordis-primer/loader-configuration:
-  en: affe2b40ba1aa67d
-  zh: 34ed011226c6488b
+  en:
+    - 45cef43b0cfbc231
+    - 7228253eb9fb8a34
+  zh:
+    - 1bac1f8177c320ac
+    - f07ec7c6c735cb70
 /cordis-primer/practical-rules:
-  en: 94846dacd018f8a1
-  zh: 2bae19522ab2e33f
+  en:
+    - 096453f98acccd82
+    - 1dad8584b3811610
+    - d24e0eca9d15b7b9
+  zh:
+    - 89a28dd17477c1c2
+    - da51d6c1630d1456
+    - fb276e4f62e6b862

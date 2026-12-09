@@ -1,25 +1,72 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/acp/README.md
 /:
-  en: 911abc3a94d688a1
-  zh: 1d7f8c7aa14c5767
+  en:
+    - 911abc3a94d688a1
+  zh:
+    - 1d7f8c7aa14c5767
 /acp-agent-client-protocol-automation:
-  en: e260145826e27c15
-  zh: a4bd9c26b6632ece
+  en:
+    - 84d99709ecaafeb3
+    - 9b710cb9379d006c
+  zh:
+    - 1cce46b6e160db53
+    - ee47a409c718d7b6
 /acp-agent-client-protocol-automation/summary:
-  en: 10a6812f323c256c
-  zh: cea8fa5292019ac6
+  en:
+    - 30ac03ff33731529
+    - 54ac69e06efb05e3
+  zh:
+    - a166cd4942b3a912
+    - db27edf32b23471a
 /acp-agent-client-protocol-automation/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /acp-agent-client-protocol-automation/packages:
-  en: e8a1cf12592f3ad2
-  zh: 7b7e193f18294750
+  en:
+    - 55fd24012e149534
+    - 73be087e93080f9e
+    - 7aa22358a504b44e
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+  zh:
+    - 51220bb45fe99690
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d791ddc7a48a60b7
 /acp-agent-client-protocol-automation/related-documentation:
-  en: 8a6902df545370aa
-  zh: 898a2886286b3b98
+  en:
+    - 31d51f0eaca1474a
+    - 67ce200d49f5caaa
+    - 6ec761b2200c78ae
+    - 7da09bc66472068d
+    - 8e5560369869e162
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 26a848042d05c07d
+    - 4308ea03ecc2f9c7
+    - 5df2ed304e9b90a2
+    - 67ce200d49f5caaa
 /acp-agent-client-protocol-automation/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

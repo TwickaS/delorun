@@ -1,40 +1,133 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/sdk-app/README.md
 /:
-  en: 8148fef9eb6f852e
-  zh: f4419bed153c9760
+  en:
+    - 8148fef9eb6f852e
+  zh:
+    - f4419bed153c9760
 /deepseek-ai-dsh-sdk-app:
-  en: 1393fc0c2c6cf60c
-  zh: 61e2f2c46463101b
+  en:
+    - 624ddcfeae653172
+    - cc7d18404441df39
+  zh:
+    - a06c0bfe69950bb2
+    - cc7d18404441df39
 /deepseek-ai-dsh-sdk-app/summary:
-  en: 5583f814d74d685f
-  zh: 7d52ecc2cdcd78d4
+  en:
+    - 30ac03ff33731529
+    - c4e6f7f4159d7b04
+  zh:
+    - 27b7b28f6a3ed0bb
+    - a166cd4942b3a912
 /deepseek-ai-dsh-sdk-app/table-of-contents:
-  en: 4e53164159b5ce41
-  zh: 89582dc0294d0776
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-sdk-app/use-this-package:
-  en: 544309ea0bdf6d79
-  zh: 67f1f40c075d38b2
+  en:
+    - 06112c4401e0ed23
+    - 070901d14d98df95
+    - 0d83bc1ad4ecb2ec
+    - 29496175b7269d96
+    - 55626434b8dc77b3
+    - 73be087e93080f9e
+    - 9194be1793b2be36
+    - a395f1b7752b06b3
+    - ae6caad5e512e59b
+    - bbff250eba0f1b89
+    - dfa733df975688ab
+  zh:
+    - 070901d14d98df95
+    - 0a618f05cc88ee2b
+    - 1555167b56b39816
+    - 63bbfc64ff45a61a
+    - 73be087e93080f9e
+    - 7c8de792f7584c9a
+    - a9abe76f777e0f9e
+    - c0889d0cc34e49f1
+    - c0ab85eb4b769568
+    - dd9e7cac712a3f73
+    - e98da7f6239ea7fa
 /deepseek-ai-dsh-sdk-app/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-sdk-app/model-experience/sdk-model-context:
-  en: 4f88e647c6df4f42
-  zh: 2bd3e4b0bdfe9412
+  en:
+    - 4f88e647c6df4f42
+  zh:
+    - 2bd3e4b0bdfe9412
 /deepseek-ai-dsh-sdk-app/model-experience/sdk-model-context/what-the-model-sees:
-  en: ad791a4a35ba67f9
-  zh: 9db11217e21f6b64
+  en:
+    - 1312b98744781f91
+    - 218130f11b816480
+  zh:
+    - 585bac8d77076ca0
+    - dce981b4ef456b44
 /deepseek-ai-dsh-sdk-app/model-experience/sdk-model-context/token-effect:
-  en: cef8efe97fe1ff16
-  zh: c052ab3e6706efa6
+  en:
+    - 4e71aa7b033b7e13
+    - ec321e0441371790
+  zh:
+    - a5aa0f55a7ce9e4e
+    - b7554faa768651cb
 /deepseek-ai-dsh-sdk-app/model-experience/sdk-model-context/kv-cache-effect:
-  en: b1169743449b2272
-  zh: 98d465d802bf55c1
+  en:
+    - 8e26070b7ee2f6db
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 8681da647548d6e1
 /deepseek-ai-dsh-sdk-app/known-limitations-and-deferred-work:
-  en: d1d4567b7d2b9d8d
-  zh: c1618617d1562d8b
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 718af7874877a918
+    - 7273bfc4f35ed163
+    - 8364a1003b7a0510
+    - 97533f48c2013601
+    - a73dbbc6884c3f94
+    - b4b181a79ca755e2
+    - bf1f7722b220f409
+    - d7a81e8fe9e5381c
+    - fdcad197b817673e
+  zh:
+    - 0648ce26ac325cc0
+    - 0ded9b67ba0a9fef
+    - 2cbd7966a02da447
+    - 4011a922ccbf5bb3
+    - 67ce200d49f5caaa
+    - 6b79901a04046307
+    - 8364a1003b7a0510
+    - a6cba7628bab2f98
+    - aa7794c08ee32395
+    - f21b4486c41176d4
+    - f451fbfd1c23ce82
 /deepseek-ai-dsh-sdk-app/known-limitations-and-deferred-work/dev-note:
-  en: b9b4e27513ebba78
-  zh: 51b123ac60ff28c6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 784c24950d1b5237
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 8a630285451ff015
+    - a45f7047339636b1

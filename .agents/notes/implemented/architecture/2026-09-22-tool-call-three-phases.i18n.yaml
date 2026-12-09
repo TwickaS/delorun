@@ -1,34 +1,109 @@
 # Bilingual-pair consistency record for 2026-09-22-tool-call-three-phases.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-22-tool-call-three-phases.md
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid:
-  en: d8d1cdcedf0b5d8e
-  zh: 79e4466489558365
+  en:
+    - 37760bc0c3aca19c
+    - c5e98e3240f16d7c
+    - e891f6039ae0e672
+  zh:
+    - 6135ac2fd94c7879
+    - bd285e372d442e55
+    - c5e98e3240f16d7c
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/problem:
-  en: 0539e5f25f594681
-  zh: 5446bd08229eab9b
+  en:
+    - 70a969dce3283824
+    - 793c048d9223e216
+    - d896796496e04789
+  zh:
+    - 18c61bf840a6518a
+    - 8997b93920fcb663
+    - d71f3de1d4bcaa1a
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/decision/one-tool-owns-three-stages:
-  en: c4bac1088a4fd3bc
-  zh: 549348deae5485c1
+  en:
+    - 034558d0c9c2a83d
+    - 12b964eb41c828f9
+    - 46cab923b68b0928
+    - 6afcc8e3eda5cd4d
+    - 93252f5bb203ee93
+    - ac528b78d25d5fe4
+    - e954d347ef638478
+  zh:
+    - 05b6ad52c70169da
+    - 124b86125b200152
+    - 9eef36d161f5c9e7
+    - ac6aa4458d7eff2d
+    - c60c4d542f691f22
+    - ca5a4b8142f9bd77
+    - d67ace232de3e279
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/decision/start-marks-an-initialization-candidate:
-  en: 7771032e6ad227e7
-  zh: 313d32ab5312d965
+  en:
+    - 9a7e684a3cee56bd
+    - d12ec1a84c3a3e18
+    - d48eb328bc64db23
+    - f81159fec50b65e5
+  zh:
+    - 48e902137dd9d6f2
+    - 7949fd0bcff31afe
+    - 7e74b0ae4ab66cdd
+    - fbc35a57c649d88d
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/decision/converge-on-final-state-without-replaying-preparation:
-  en: 603cbcf3379ad4f7
-  zh: e34d87ea348c756b
+  en:
+    - 2b87d4afbd5f29bd
+    - 694173835ac743c4
+    - ec5aeb0e14da9643
+  zh:
+    - 1852e9c801ea6d19
+    - 58be36c7939da1c4
+    - f0b49977795d91eb
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/decision/shared-rows-reuse-their-existing-presentation:
-  en: a5741c967212250b
-  zh: de6288916a054c6e
+  en:
+    - 2f5b7afb61741812
+    - 5fef9326013113e2
+    - 8872dab211d312ae
+  zh:
+    - 14c7e109188e1881
+    - 5bf1aa9852da9471
+    - bc2be2597513b194
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/decision/relationship-to-existing-records:
-  en: bd4984f66c507785
-  zh: 4d2372fdbc4c3cec
+  en:
+    - 694eee07ba30f440
+    - 881946fc820e7173
+  zh:
+    - 390e463503a8696c
+    - a8016600c93e954a
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/alternatives-considered:
-  en: 505095bec889700e
-  zh: b77c492de3e8641a
+  en:
+    - 3d7ec7eb3fda97d1
+    - 3f3358e6443ed0c5
+    - 6119e2aff3b6be5a
+    - 751f8a21223d7e86
+    - a21c9b6b9d410120
+  zh:
+    - 4237c596c10e1ee9
+    - af621a7b8730e912
+    - cdf54fe31c48dc70
+    - d2308121a111835f
+    - e33dca1462671f24
 /agent-note-tool-calls-own-preparation-dispatch-and-results-by-callid/consequences:
-  en: dd0e4561c50b1188
-  zh: 0ec83177ef570a78
+  en:
+    - 28e91ebcb7bd4d89
+    - 489de111990ff812
+    - 70f50b1845cdf6da
+    - 89452c3c3f042e75
+    - abe0622c234e36ad
+    - c5c00886e8877fc9
+  zh:
+    - 0cc710fbe11be06c
+    - 5ae387cd46f6599f
+    - 7abd3dec43044b2f
+    - 99a8d954b8d3c121
+    - cda1259c901928a0
+    - f6d79132118d7654

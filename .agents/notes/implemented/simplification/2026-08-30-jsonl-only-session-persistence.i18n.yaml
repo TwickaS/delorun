@@ -1,19 +1,54 @@
 # Bilingual-pair consistency record for 2026-08-30-jsonl-only-session-persistence.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-08-30-jsonl-only-session-persistence.md
 /agent-note-jsonl-only-first-party-session-persistence:
-  en: 4060d3d6df88fea3
-  zh: f6ed66cd7e39c465
+  en:
+    - 133ff79d4906b9fb
+    - c5e98e3240f16d7c
+    - df8808dbcf815b47
+  zh:
+    - 133ff79d4906b9fb
+    - 4ca33424d28e4409
+    - c5e98e3240f16d7c
 /agent-note-jsonl-only-first-party-session-persistence/problem:
-  en: fd4ad3e29b080f22
-  zh: 6b3e1e88cea3e3ce
+  en:
+    - 0003ea54709ec61e
+    - 4b4abe3ba6fafa74
+    - 70a969dce3283824
+  zh:
+    - 521dfa4e460255c0
+    - 70a969dce3283824
+    - 92c39bfd4d6bf897
 /agent-note-jsonl-only-first-party-session-persistence/decision:
-  en: 8c80ac91f1c31247
-  zh: 560796b1b338f60f
+  en:
+    - 7a72b0e5dbb453bb
+    - a15c7c13f167e5ac
+    - c7463a81946f6809
+    - fef4467e1b312d6b
+  zh:
+    - a15c7c13f167e5ac
+    - a4efd8c1ef1bab49
+    - abed5580d4bc6bfc
+    - eeb7bfdd3c247378
 /agent-note-jsonl-only-first-party-session-persistence/alternatives-considered:
-  en: d09a6b404ee37a4c
-  zh: a846a6ee2d3851c3
+  en:
+    - 299fdcc8ce879a28
+    - 6119e2aff3b6be5a
+    - 96984e4346004f55
+    - ef4c7ccf7de7f74c
+  zh:
+    - 200a409176c50e33
+    - 6119e2aff3b6be5a
+    - ca126cf8a945e5f4
+    - ca2dccd51783ed76
 /agent-note-jsonl-only-first-party-session-persistence/consequences:
-  en: 952ee4c54a2f9851
-  zh: 1e7f908464b86a4a
+  en:
+    - 25605ecda4a4c955
+    - 5ed92ebb6109e8da
+    - 89452c3c3f042e75
+  zh:
+    - 5f23d04de8294624
+    - 89452c3c3f042e75
+    - a0dcba7bd8ad1666

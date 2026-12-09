@@ -1,25 +1,76 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/preset/README.md
 /:
-  en: bf78775fc0ac661f
-  zh: 77736bbf08c5bdf1
+  en:
+    - bf78775fc0ac661f
+  zh:
+    - 77736bbf08c5bdf1
 /packages-preset:
-  en: f29a516e6f4757bd
-  zh: f160326a4f7bb205
+  en:
+    - 6ecc695b4fc64e80
+    - e05ab5f3e9dc36c6
+  zh:
+    - 15e14c1d1e019fc1
+    - 6ecc695b4fc64e80
 /packages-preset/summary:
-  en: e0d647994002f9e9
-  zh: 73611257a7484b0a
+  en:
+    - 30ac03ff33731529
+    - ae08f4f29f70869d
+  zh:
+    - 29c9b034f9903d12
+    - a166cd4942b3a912
 /packages-preset/table-of-contents:
-  en: 09848f4d056e4fc1
-  zh: 6bca793b1f500b9b
+  en:
+    - 01d3dfeb8c90bae4
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - e7ed18deb4d03ba4
+    - f1c2085f903e0072
 /packages-preset/packages:
-  en: 251a41a763196f31
-  zh: 42576a406ace69e0
+  en:
+    - 3394b6fec0a511e8
+    - 8b78543399bbb82c
+    - 909c22b8b47c5882
+    - bfd9548826af971a
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 1ed80f52b8efd243
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d2a076ee4625d76f
+    - d66d8585d1fa4e49
+    - fb9f9664aa02550e
 /packages-preset/related-documentation:
-  en: 2cc924ec88160d55
-  zh: 2e41339440c4e69d
+  en:
+    - 5db3c3981ab99343
+    - 67ce200d49f5caaa
+    - 6fcfaaae70d2b562
+    - 8e5560369869e162
+    - dfcf7dfe75fe5e02
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 5db3c3981ab99343
+    - 67ce200d49f5caaa
+    - 6fcfaaae70d2b562
+    - dfcf7dfe75fe5e02
 /packages-preset/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 99af14fddf3db5e6
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - af2e65e7bf5ec1fd

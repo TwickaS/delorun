@@ -1,31 +1,200 @@
 # Bilingual-pair consistency record for conversation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/conversation.md
 /conversation-assembly:
-  en: 986c210044271162
-  zh: afe3372d8b68d963
+  en:
+    - af1cac526e9f3e67
+    - b60c03e15c8d1980
+    - c53b3f20e102f831
+    - e04e939f9acb4527
+  zh:
+    - 559d7adca2efcabf
+    - b9d896504643a192
+    - fa35dc8e0bec2435
+    - fdba2c8609ecea56
 /conversation-assembly/data-model-and-ownership:
-  en: 9f86eaf987b4f631
-  zh: b1ecc4c292715445
+  en:
+    - 144f3e5be4e19162
+    - 171d8262b773b0fd
+    - 1fb58a31a4b7c5a3
+    - 9432108e700b9029
+    - b2e0294cf1658b20
+    - bfff969812fbb2b7
+    - cdf235acb85e3d08
+    - defecc8da0f38bfb
+    - dfa4b38e3ca7db5a
+    - e8d3ef83636678da
+  zh:
+    - 1665c2b06b71dcc7
+    - 3795b420445d805f
+    - 61ccc20b06175a6c
+    - 8b974d111909398a
+    - 8d52d5eb6901addc
+    - 9a7fdc5f8dfd5ce7
+    - 9bdfa08edd13c642
+    - bf93e9242614c14f
+    - e2c9cdf2de31d223
+    - fbd9c8eb682b7e4d
 /conversation-assembly/target-activation:
-  en: 41a32beb5c85354f
-  zh: 346f7c9a17cb1f67
+  en:
+    - 03987ed516432dbc
+    - 3b5f7d144362a2c6
+    - 6958c8cd3b58ef2e
+    - dbf4b631dcef5fe6
+  zh:
+    - 03987ed516432dbc
+    - 4487da28ad60b4fb
+    - 8e38c47df3191266
+    - af32f7509f8b17af
 /conversation-assembly/group-definitions:
-  en: 62c0a5ae4ed7e1aa
-  zh: 787ad4d04b79adaf
+  en:
+    - 11d5e26f1c4269a1
+    - 1c98ba1e37d5a974
+    - 28270672336b5cf6
+    - 293b6d79c4427453
+    - 4ff06a8b9cb9c316
+    - 660a5e7b09f777f4
+    - 71ae9e1d4ee4bdba
+    - 75866ce3a5358a02
+    - 8cc494fdbfb1866f
+    - bb774b35b7bc7e35
+    - c632718a038753b2
+    - ce9db5829fb2dfcd
+    - d87184a9e5983321
+    - ded8b8cef025c18c
+    - eb33e74c3c5fcf46
+    - fc1e51f6da8b75d0
+  zh:
+    - 00d0df2fbf7ba155
+    - 06f798761b51b51f
+    - 12706a0241b570c0
+    - 134e3355e2c38968
+    - 1e0cec7b81b9cd1d
+    - 348d25356d7fa05d
+    - 6d55962afde4b84d
+    - 7ab93e643aa4a6a1
+    - 8176ba14f000f77c
+    - 9569db8416de8d3d
+    - bac43847fe7caa38
+    - d5fe2557c9f64d5c
+    - e9587ab6eb2084f9
+    - f1ccf5372765e473
+    - f30a5208edd7d8fe
+    - f5f686108b6ba584
 /conversation-assembly/replayable-event-families:
-  en: c216e2df128b8cb9
-  zh: c039cf84b0d86ad8
+  en:
+    - 0f760e5b6a3448a7
+    - 775f8b4dca2c17ae
+    - 779423a6be396868
+    - 7fdcb49c1229be44
+    - a648eaeb83820340
+    - af6f1a9871c63665
+    - cae33916c1cc51fe
+    - d5b19795a717073f
+    - d5fb373697fb4ddf
+    - eb76b0fdbc69e44d
+  zh:
+    - 02db0c72abf2e668
+    - 116fdbca1edf3573
+    - 320b8a77a7b5ec8c
+    - 496e38a49e938899
+    - 55cabcd06a8660cd
+    - 69b7d82574eae775
+    - 8a05c23a56bfcec7
+    - 97e885d89bf5ee20
+    - a4599cc0e88122e7
+    - b390c7af26dfea0f
+    - d723f512032970f1
 /conversation-assembly/definition-and-typed-chat-payload:
-  en: d8f5e4773704c718
-  zh: f3db8c0d01080dba
+  en:
+    - 1e9f1449966310e4
+    - 2636440ea32b7ad1
+    - 4a284e59fb7209a5
+    - 593b9cf0a1d7e266
+    - 5ac9a9c46f7439d7
+    - 69a8fce7c9d68c56
+    - 7a44239c69e0e0ff
+    - 84536867e28f6da1
+    - a1e6593bd41c815e
+    - d99408fa22314141
+    - dda10d1716aeb20f
+    - e54652287bf002a6
+    - ea8e54bb8ecbb691
+    - efc2125ef34547fc
+    - f78c0ff373eaac48
+  zh:
+    - 225a94f24e95e767
+    - 2bba48ccc50f17f2
+    - 2f1949ce574a53c8
+    - 3797a98cdb4a1cca
+    - 64602e4ac66b7e04
+    - 68a81c1e8e931756
+    - 704011530d2e1a37
+    - 77839ec65b06fe26
+    - 93edc2b2e817055f
+    - aeabf50d58dcec96
+    - c7d34ce97854df5d
+    - cb28ae579f16de38
+    - cf977d3df68e2b43
+    - d6f6a30578a7a7fc
+    - feb4a0086d5b1394
 /conversation-assembly/predecessor-reads:
-  en: da849b3b5da81da8
-  zh: 467a05d89664602f
+  en:
+    - 0b830dbd907c96f9
+    - 7b28839d4f614132
+    - dc66ca046a1ef359
+  zh:
+    - a1d4a7f6e6efd87d
+    - b06343469cf60637
+    - cd9cc35aeeea8908
+    - e48b511372497a77
 /conversation-assembly/window-update-paths:
-  en: 5c6c7af4a1bf39f2
-  zh: 498f142570b25d30
+  en:
+    - 24aeb4b77744ee9f
+    - 26d311b5573a1168
+    - 305b78c4242e6f1f
+    - 31e91a072bb87571
+    - 4084bd157c1e17c3
+    - 56f1bfeec56a548e
+    - 5eaff8ac41853414
+    - 69c58411613d7c7d
+    - ffb428365ecf1356
+  zh:
+    - 137ce89e7a720f06
+    - 399597964aa06145
+    - 5653554c2e5159d5
+    - 596949979197bf43
+    - 6a9846b9b40a3a73
+    - 6c4b0e88cd6b78bc
+    - 78b873d2ae633f22
+    - 7ba979681c0527cb
+    - 9355d8d4f149918e
 /conversation-assembly/verification-obligations:
-  en: 5568539107a25029
-  zh: 74584d37a45ba0a8
+  en:
+    - 2d66883095c04b66
+    - 396827d5b1b73661
+    - 78a1ff14fa383b25
+    - a58aa2641074b9be
+    - acb4407ea17ef2a6
+    - b2cdb0f815c4c22c
+    - bd9868ad189597e8
+    - ca826b7b6567428c
+    - de963cfc1bbf448b
+    - e0c9e9c73298bc40
+    - e3c6cc0840ed8f36
+    - f1828c3cef12cffd
+  zh:
+    - 1189fd0d2f3a0076
+    - 1f86619d9f1fd044
+    - 46d017afc189407e
+    - 5acc331c9812081f
+    - 7f344e93269a9831
+    - 8c0c83794eb36aa0
+    - b074cc1470d42e25
+    - b9215b461c059128
+    - ba041678e07dccf8
+    - c75fc27309474801
+    - ce6f6710b3dbef5d
+    - eae5bc5c36c68bbd

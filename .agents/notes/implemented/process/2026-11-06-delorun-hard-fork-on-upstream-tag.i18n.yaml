@@ -1,25 +1,68 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-hard-fork-on-upstream-tag.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-06-delorun-hard-fork-on-upstream-tag.md
 /agent-note-delorun-is-a-hard-fork-rooted-on-an-upstream-release-tag:
-  en: 1692829fdba1ed2f
-  zh: 0ee424742b35cbff
+  en:
+    - 19feec683db611d0
+    - 80da4f8be2f65f66
+    - c5e98e3240f16d7c
+  zh:
+    - 6d6cad140b3feea8
+    - bcc0da095d005e29
+    - c5e98e3240f16d7c
 /agent-note-delorun-is-a-hard-fork-rooted-on-an-upstream-release-tag/problem:
-  en: 29226fcc32bb5683
-  zh: 92735c44da9503a6
+  en:
+    - 03a5588a28b6e590
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 2919686586a26ca6
 /agent-note-delorun-is-a-hard-fork-rooted-on-an-upstream-release-tag/decision:
-  en: 134e42e2d10b1ff8
-  zh: e35025acfbcfd84a
+  en:
+    - 26c5df47b153c142
+    - 8cf345e45d5810bc
+    - a15c7c13f167e5ac
+    - ed40b252ab5f43fe
+  zh:
+    - 63bcc2ef60c2f344
+    - 8e8c804015aacfae
+    - b9aa38696dbc276c
+    - f18ff7f2697cbf7b
 /agent-note-delorun-is-a-hard-fork-rooted-on-an-upstream-release-tag/verification:
-  en: 3a7d941dd864b1c8
-  zh: c5dc725b00d186fd
+  en:
+    - 6c4f7e3655780f7a
+    - 80937328f4f7b240
+  zh:
+    - 2c4819906f7fd42c
+    - f88454c968d631e0
 /agent-note-delorun-is-a-hard-fork-rooted-on-an-upstream-release-tag/related:
-  en: e1d0bf90ef06a844
-  zh: 2f55254a613f8ce3
+  en:
+    - 4938da7c6d336fc9
+    - 630a5d69a7093105
+  zh:
+    - 21df4ece678fa73c
+    - 7b184acbbe82b78f
 /agent-note-delorun-is-a-hard-fork-rooted-on-an-upstream-release-tag/alternatives-considered:
-  en: d06cffee6349bf8f
-  zh: d5ab99c8c6e6010e
+  en:
+    - 2e46b4151a4412e2
+    - 6119e2aff3b6be5a
+    - a1a25d2fc8209938
+    - fd1928f38dedfade
+  zh:
+    - 23d33674a157ebe6
+    - 5355a43da93099d5
+    - 76136ef5249c23eb
+    - b93cdbdba22beedb
 /agent-note-delorun-is-a-hard-fork-rooted-on-an-upstream-release-tag/consequences:
-  en: 696de4e589ccb1dc
-  zh: 8b71bb6d08975232
+  en:
+    - 781de54e872d3b4d
+    - 89452c3c3f042e75
+    - 8d0748195cf3d6a4
+    - db109bb1adcaa1a5
+  zh:
+    - 31a394b04c903d89
+    - 4434aea6c977d4b3
+    - 4ac4638fbe3175fe
+    - 9bcad00a60c65303

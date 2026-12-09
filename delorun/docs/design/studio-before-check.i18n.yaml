@@ -1,31 +1,104 @@
 # Bilingual-pair consistency record for studio-before-check.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/studio-before-check.md
 /:
-  en: 9c151bc26f6761b3
-  zh: 91e96ff157a6ed18
+  en:
+    - 9c151bc26f6761b3
+  zh:
+    - 91e96ff157a6ed18
 /the-studio-before-the-post-boot-check:
-  en: e51000323c8faa43
-  zh: 9624634d31c9b60b
+  en:
+    - c75948f4160d6f0a
+    - fc1c5f5ea8211f62
+  zh:
+    - 00d99d7eb1659e1a
+    - b2e7f84a2b42559b
+    - f1475bcc118d206f
 /the-studio-before-the-post-boot-check/summary:
-  en: 769f905d09364871
-  zh: 1f404cc778ba865e
+  en:
+    - 30ac03ff33731529
+    - 3ab52c8c8a94fac5
+  zh:
+    - 2f0d37c0d67324dd
+    - f240e14408fd11cc
 /the-studio-before-the-post-boot-check/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /the-studio-before-the-post-boot-check/what-exists-today:
-  en: 9a61b30eae1ad6bf
-  zh: 920f50e25e188b59
+  en:
+    - 07774313f8f05562
+    - 2127c8cfca994cbb
+    - 46705d3ad9bdd84f
+    - 478f9a6d7df76c17
+    - 51b11a0d6b19f0be
+    - 7b45e97c29facc2b
+    - 7dc81435782f92c5
+    - b6e55dee8927996f
+  zh:
+    - 0a3ed535b94dbfff
+    - 13cbab2cc2ded2d4
+    - 14de67903e757a05
+    - 316356219c0ac1f1
+    - 5e599d01df6301fd
+    - 869f6e24f2998bbb
+    - 8f56284265a245b5
+    - a029c87410a225ac
+    - b14cf780fb1ceafa
 /the-studio-before-the-post-boot-check/the-rules:
-  en: 774b5de15ebc9e51
-  zh: a1619ef85fec0320
+  en:
+    - 5745a0f9a97334bf
+    - 69ac054b668fcc66
+    - d5e77ef3fa245fd0
+    - d72d48c3be4cfa56
+  zh:
+    - 29639973aa092753
+    - 45b91b722e04394f
+    - 4ad0277b958328d0
+    - 70a58a06e9242a58
+    - be9454bd35582018
 /the-studio-before-the-post-boot-check/what-this-does-not-protect-against:
-  en: 109e3e747905df69
-  zh: 6c4e02954e2a0698
+  en:
+    - 575876d191ad377e
+    - da3f0c370347011a
+    - fa41dc17362ba3f9
+  zh:
+    - 8515cf61bacb78be
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
+    - ddf9e534b99f9768
 /the-studio-before-the-post-boot-check/denial-tests:
-  en: fa2ee1555d947d27
-  zh: cadcadf2ede8cfcf
+  en:
+    - 555c59894d20bc13
+    - 5810ab87f7d5fd8d
+    - 8715491376a31604
+    - d2b225910848bf61
+    - f708323a67db788c
+  zh:
+    - 555c59894d20bc13
+    - 5810ab87f7d5fd8d
+    - 8715491376a31604
+    - d2b225910848bf61
+    - df958909200f82ec
+    - f2449771c9a7d335
 /the-studio-before-the-post-boot-check/implementation-status:
-  en: 691959b18a187fa6
-  zh: e7967a2dccef15a5
+  en:
+    - 04d97d5b98806a2c
+    - 2472fd6b979684d5
+  zh:
+    - 0ee26dce21aa9a52
+    - a2a3e3329146dd38

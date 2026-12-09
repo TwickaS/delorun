@@ -1,64 +1,213 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/goal/command-goal/README.md
 /:
-  en: 47b9efbd26fb01af
-  zh: a9d083654a3e2cab
+  en:
+    - 47b9efbd26fb01af
+  zh:
+    - a9d083654a3e2cab
 /deepseek-ai-dsh-command-goal:
-  en: 28189ce760d60a4c
-  zh: 78b24f13e7438ecc
+  en:
+    - 4ad2dc4dda75b3fa
+    - 91a84c5cb8a5915d
+  zh:
+    - 4e7fc58ad56db3cd
+    - 91a84c5cb8a5915d
 /deepseek-ai-dsh-command-goal/summary:
-  en: 85dbb8e93f0ec6cb
-  zh: f0c8cc348b276933
+  en:
+    - 30ac03ff33731529
+    - 8e83d3b6f4065363
+  zh:
+    - 9b597fdde2fdc9f0
+    - a166cd4942b3a912
 /deepseek-ai-dsh-command-goal/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-command-goal/use-this-package:
-  en: 6851ad30832daf22
-  zh: 5a2c49fa42271640
+  en:
+    - a40830dca23d32f9
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 1474453fae40af11
 /deepseek-ai-dsh-command-goal/use-this-package/command-reference:
-  en: 98ca4ad981960f99
-  zh: 22d6ecbadbb3a7e1
+  en:
+    - 108c4033a7690e8e
+    - 56c72c7a06c06d75
+    - 5d12cb8ee9921731
+    - 6145555b179849eb
+    - 6687c9e0ad3fd1d0
+    - a3f36a2536c86746
+    - c1a338e83aaad650
+    - d1f6401d4a3bfec3
+    - fb8a403b085d3cdc
+  zh:
+    - 05aa58a0a18316b5
+    - 1a54cd09fb2fb4b8
+    - 3d21c0d6440d45e5
+    - 401a0ccf37718b4d
+    - 5de33ed361ac8fb3
+    - 8290b76b6a17cf97
+    - 834bfa7223dbe88f
+    - aa40322299d37172
+    - e8b0553190bd0d7f
 /deepseek-ai-dsh-command-goal/use-this-package/input-grammar:
-  en: 38a273cb14017e13
-  zh: d4b7b501bcd9589b
+  en:
+    - 81b56853540cc204
+    - c6e43059375c5248
+  zh:
+    - 4d1ff1c181fe9681
+    - b3089735c0e37cc7
 /deepseek-ai-dsh-command-goal/use-this-package/attachments:
-  en: e61cd7437ed4aa73
-  zh: 552c36c3b8d16007
+  en:
+    - d05095a14b1236d7
+    - fd8718cf6efd06dd
+  zh:
+    - 6dab8fdb755ad82c
+    - b58bc2428b1b9f84
 /deepseek-ai-dsh-command-goal/use-this-package/compose-it:
-  en: ba5792bd8714f1c3
-  zh: c9e5500c0a3b7651
+  en:
+    - 0d27bc3cf50ded8d
+    - 512b6885cadded42
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - c56e9571c3257833
+  zh:
+    - 5c9cc107a1699a3b
+    - 73be087e93080f9e
+    - 8b153f3adca34d57
+    - 8ba7cbaed052d636
+    - b5ec760fed8fbd8b
 /deepseek-ai-dsh-command-goal/understand-the-implementation:
-  en: 7fba8a13f8452dc1
-  zh: bbaba056cda78ec9
+  en:
+    - 0e27d62c5dc27fdb
+    - dd2965e33b67878c
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
+    - f857235e465f79d1
 /deepseek-ai-dsh-command-goal/understand-the-implementation/design:
-  en: ab637815b21bf065
-  zh: 56eb4ae2ad368994
+  en:
+    - 5277d586a453a0eb
+    - 6f271ceff7275fa0
+    - b54fe2aea89eb525
+    - c01d53f832902119
+  zh:
+    - 1f59aae3c1b6f702
+    - 27d9137ddd59702e
+    - a0ec2d2214c348f4
+    - efd2221f5306ae65
 /deepseek-ai-dsh-command-goal/understand-the-implementation/source-map:
-  en: a34756578cce7cc4
-  zh: 61079561a2bf742d
+  en:
+    - 35699ef0203182ac
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 42b9df872f62ffb0
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-command-goal/further-exploration:
-  en: 4e1cb75973770863
-  zh: 0e590263783e0cd4
+  en:
+    - 070901d14d98df95
+    - 470e06f22fc498c1
+    - 52148d6ba261271b
+    - 6e45e12518788f04
+    - 73be087e93080f9e
+    - b0a8ad69fc9658f8
+    - cea59ff4efc95197
+  zh:
+    - 070901d14d98df95
+    - 401846ad30d93edc
+    - 5b8469c02d10bffe
+    - 73be087e93080f9e
+    - 83867801251c7612
+    - d3486131dfc52401
+    - f6ed9c95950191e5
 /deepseek-ai-dsh-command-goal/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-command-goal/model-experience/human-goal-control:
-  en: b542d90272a9b64e
-  zh: 9f8bfb4ca7784428
+  en:
+    - b542d90272a9b64e
+  zh:
+    - 9f8bfb4ca7784428
 /deepseek-ai-dsh-command-goal/model-experience/human-goal-control/what-the-model-sees:
-  en: a4c7a3d502c58794
-  zh: a47ab70d7aa4f0a4
+  en:
+    - 1312b98744781f91
+    - a354b0674d8d6e48
+  zh:
+    - 2acd16bf61d41184
+    - ddd1617f340fb279
 /deepseek-ai-dsh-command-goal/model-experience/human-goal-control/token-effect:
-  en: 1c48e9c98cee51b0
-  zh: 63b2f981bdaf6ca4
+  en:
+    - 4e71aa7b033b7e13
+    - a260144eac34bbab
+  zh:
+    - 78952fa20fb08f58
+    - b7554faa768651cb
 /deepseek-ai-dsh-command-goal/model-experience/human-goal-control/kv-cache-effect:
-  en: 15426cc075dc65d7
-  zh: 496e488693a2bacb
+  en:
+    - 4137dc88f6158e9d
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - c18f56598c54208d
 /deepseek-ai-dsh-command-goal/known-limitations-and-deferred-work:
-  en: df596a8934dba006
-  zh: 45b8a32fc0433fe0
+  en:
+    - 02f279cde96058f8
+    - 117716fd72e28c4e
+    - 255a42f7124eba76
+    - 3dec25b0ddaddeba
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 88a569905dd1d5f5
+    - d302dd1b74b9c29a
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 7d9f1703b61819be
+    - 8364a1003b7a0510
+    - cb25dfcf6d123288
+    - e5a3582ba32e5bec
+    - f7c14358b634d87c
+    - fd708a53903d64c9
 /deepseek-ai-dsh-command-goal/known-limitations-and-deferred-work/dev-note:
-  en: c7a829d5a6e780fd
-  zh: 041dc046a223a711
+  en:
+    - 017bc8e971b0b897
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 95c01473713eeb1d

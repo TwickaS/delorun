@@ -1,19 +1,46 @@
 # Bilingual-pair consistency record for 2026-10-05-native-or-ptc-presentation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-10-05-native-or-ptc-presentation.md
 /agent-note-one-tool-invocation-form-per-agent:
-  en: d45e87191f6e7667
-  zh: 4350b7a9ff83b310
+  en:
+    - 13a4a5d79375b73f
+    - 815f74c94267be9a
+    - c5e98e3240f16d7c
+  zh:
+    - 846c64a2264a8430
+    - c5e98e3240f16d7c
+    - d9d14021c1feb2a7
 /agent-note-one-tool-invocation-form-per-agent/problem:
-  en: 55d25e331b37b260
-  zh: d1b091a38d1b106d
+  en:
+    - 70a969dce3283824
+    - bb9f43b6bea1fb61
+  zh:
+    - 70a969dce3283824
+    - 7b7f6db811f87578
 /agent-note-one-tool-invocation-form-per-agent/decision:
-  en: 42e5b09fbab63e84
-  zh: 883ab2072a60a138
+  en:
+    - a15c7c13f167e5ac
+    - b35d3cf0fb000308
+  zh:
+    - 3f2e8218f8b5b726
+    - a15c7c13f167e5ac
 /agent-note-one-tool-invocation-form-per-agent/alternatives-considered:
-  en: 62b0c9c4470b241d
-  zh: 4cf40e5dc6eebd63
+  en:
+    - 6119e2aff3b6be5a
+    - dd7ab701c392eb4e
+    - e5c4ee4351515573
+  zh:
+    - 059638f036f0db55
+    - 2c0cf044dbabec82
+    - 6119e2aff3b6be5a
 /agent-note-one-tool-invocation-form-per-agent/consequences:
-  en: a08a45bec640e3f6
-  zh: 9f61a47d8133f3ee
+  en:
+    - 435d2c51243f4516
+    - 4461ad81c6523817
+    - 89452c3c3f042e75
+  zh:
+    - 89452c3c3f042e75
+    - d939ea88d64e9d19
+    - dda9b6590b1db8c2

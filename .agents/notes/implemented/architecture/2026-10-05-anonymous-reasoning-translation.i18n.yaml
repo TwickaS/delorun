@@ -1,19 +1,52 @@
 # Bilingual-pair consistency record for 2026-10-05-anonymous-reasoning-translation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-05-anonymous-reasoning-translation.md
 /agent-note-anonymous-translation-remains-separate-from-model-history:
-  en: ab8fee99b1f6d828
-  zh: 0e324a42eebc1403
+  en:
+    - 61f5c137a3116642
+    - a93e26f7f22cde07
+    - c5e98e3240f16d7c
+  zh:
+    - 66fd7481d3190e27
+    - b6db27c55c0d4aa5
+    - c5e98e3240f16d7c
 /agent-note-anonymous-translation-remains-separate-from-model-history/problem:
-  en: 5e10347fa87f98b5
-  zh: cf3569631af8d66f
+  en:
+    - 70a969dce3283824
+    - 7c5266a3cdabf007
+  zh:
+    - 18c61bf840a6518a
+    - beb49f998347f27e
 /agent-note-anonymous-translation-remains-separate-from-model-history/decision:
-  en: 3c4745cc96d89ffd
-  zh: 939d5cd494346311
+  en:
+    - a15c7c13f167e5ac
+    - bc2e22843ad4d8c2
+    - ca6b150a651e851e
+    - e7fa92903b2fcb07
+  zh:
+    - 56781448a4b9f2eb
+    - 63bcc2ef60c2f344
+    - 67fa6bf1c44c82f6
+    - f43ed9e1529379cf
 /agent-note-anonymous-translation-remains-separate-from-model-history/alternatives-considered:
-  en: 083d50f8564b0378
-  zh: 50af332e64ad06f3
+  en:
+    - 33706b6e538cd007
+    - 5e115b7645384457
+    - 6119e2aff3b6be5a
+    - f54fe405098283c5
+  zh:
+    - 34a386148415e002
+    - 4237c596c10e1ee9
+    - 940913be67d93d68
+    - fa18e9aa09c6d72c
 /agent-note-anonymous-translation-remains-separate-from-model-history/consequences:
-  en: 57c774c6fb14a1b4
-  zh: 5a05393e6f1d25b1
+  en:
+    - 89452c3c3f042e75
+    - ddf2015e42b0fd7b
+    - e2170d204a0cb341
+  zh:
+    - 44f7e185a2e8fb97
+    - 9bcad00a60c65303
+    - a86b7c28846a8ff6

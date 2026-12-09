@@ -1,34 +1,157 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/api/remote-access/README.md
 /:
-  en: bbd88553f12d4f3d
-  zh: c5fa4ac3f9746170
+  en:
+    - bbd88553f12d4f3d
+  zh:
+    - c5fa4ac3f9746170
 /deepseek-ai-dsh-api-remote-access:
-  en: 15713a51f827c9c1
-  zh: a1349a5f83efc82c
+  en:
+    - c5ca8f57d4cd335a
+    - f980612bfb04ac23
+  zh:
+    - dde2ddd630e8b70d
+    - f980612bfb04ac23
 /deepseek-ai-dsh-api-remote-access/summary:
-  en: ee81bdee09f42c9b
-  zh: 41c6864e59c24519
+  en:
+    - 30ac03ff33731529
+    - 879e111af2f228fd
+  zh:
+    - 78900e8e4a65804b
+    - a166cd4942b3a912
 /deepseek-ai-dsh-api-remote-access/table-of-contents:
-  en: a18ecc232e3c3933
-  zh: b8e43580403f6d77
+  en:
+    - 01d3dfeb8c90bae4
+    - 723457cf263e6916
+    - 73be087e93080f9e
+    - 77b0d5ea586217f2
+    - 84a83f7ca89bc804
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 5d918f78370881cc
+    - 723457cf263e6916
+    - 73be087e93080f9e
+    - bbb342190638f72d
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - fd009fb8fe32a3c6
 /deepseek-ai-dsh-api-remote-access/host-service-remoteaccessservice-ctx-key-remoteaccess:
-  en: 3d009c4a86374cbf
-  zh: ba3c624639ed18b9
+  en:
+    - 3d1b50ca219989fd
+    - 3ff1668fb6093427
+    - 40780b77934e8a28
+    - 47768cded65a0164
+    - 4941148903c5f1d8
+    - 5abf223de9577e59
+    - 5bc298be8d0b69d1
+    - 7a7f5c1c62655a81
+    - 7d04f55a9c4d3a83
+    - 82d87f65db9586f0
+    - 83e01e8d869575cf
+    - 894b62642245128f
+    - 9effac663723cd36
+    - a474b26c285f9298
+    - aa97058d9e9fb17c
+    - afdd0408f8bda2ba
+    - b09ceb80c71de7dc
+    - d0184913601020af
+    - dc27bdb865136962
+    - dfc46d03f176015b
+    - ebf9c4350764bde2
+    - ef8fc243218fe7ea
+  zh:
+    - 09356ffe51fdbd4c
+    - 11bbd0822d11cb83
+    - 181686927adc5833
+    - 184cb4d07df6a2e6
+    - 3dedebce217c4d6d
+    - 440c45fcc0ea66cf
+    - 4472de1596daf81f
+    - 5567f5d1d724ce01
+    - 565510aaed151a38
+    - 6cb6a78f630949e7
+    - 6dad1b4511271afb
+    - 74353effc05ee5e0
+    - 8e35d121077762cf
+    - 9082940ce242dd98
+    - 91c341c758f6f646
+    - a1a5c94056795f2e
+    - a50d525f973cb2a1
+    - b09ceb80c71de7dc
+    - b4c2bd72e1d7049f
+    - cadec1bb0e0ab173
+    - e7c394de5b6a367e
+    - e90a019db4c39c23
 /deepseek-ai-dsh-api-remote-access/client-face:
-  en: d4cf8f646fdf2d39
-  zh: 247f643e991aa806
+  en:
+    - 070901d14d98df95
+    - 4b86c58972af0073
+    - 67cd907c7e87ce14
+    - 8389ed78a6d47b39
+    - 8774b4e92ba0ee62
+    - b5686a2a31a4a34c
+    - c622fe6e48017c41
+  zh:
+    - 070901d14d98df95
+    - 0ff2b3377c13eabd
+    - 1bac13ec38f6066f
+    - 590c95dfc00046e6
+    - 6b8034a06127be67
+    - a7e5cafe5f6a477f
+    - acd58e46be78b921
 /deepseek-ai-dsh-api-remote-access/model-experience:
-  en: 8b07250cecacd3aa
-  zh: d28ab93980bdcdad
+  en:
+    - 1255af7d0ddc41a6
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
+    - deecee5871dfdf29
 /deepseek-ai-dsh-api-remote-access/model-experience/kv-cache-effect:
-  en: 60835eca1cee4e0e
-  zh: 3b5579ceccd5b5e7
+  en:
+    - 4fa106b7a9695a90
+    - d3d420496198e5e6
+  zh:
+    - 4bb230f810afe138
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-api-remote-access/known-limitations-and-deferred-work:
-  en: 3cdc24fe91be3787
-  zh: e31be3c81be9fa9f
+  en:
+    - 086a9fdb0259b3f1
+    - 164e6e25ebcc3e6f
+    - 255a42f7124eba76
+    - 40612c6bbf4a62fa
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8e058778dd60201e
+    - 9890e194796ec7d6
+    - b1c59f7d2425898b
+    - c930b1d96a31b73b
+    - ed6650427468cadb
+  zh:
+    - 370358dbe06b15c8
+    - 6244b458eb396058
+    - 64d58c820ef08291
+    - 67ce200d49f5caaa
+    - 6fd8b10a3b49526a
+    - 8364a1003b7a0510
+    - 8a287cb65d4198aa
+    - 9a4636bad31413d4
+    - a9cfe19cee48e56a
+    - b895120adab2b7f6
+    - fd8a5b5e4cbb9d8e
 /deepseek-ai-dsh-api-remote-access/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

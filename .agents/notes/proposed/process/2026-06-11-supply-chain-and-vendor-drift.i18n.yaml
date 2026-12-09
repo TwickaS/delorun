@@ -1,25 +1,68 @@
 # Bilingual-pair consistency record for 2026-06-11-supply-chain-and-vendor-drift.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-06-11-supply-chain-and-vendor-drift.md
 /agent-note-supply-chain-checks-and-vendor-drift-verification:
-  en: 14763706c0292472
-  zh: bc846b9df1cd559c
+  en:
+    - 2815c0a9098d1486
+    - 45830ecccc84f05d
+    - f3fc11d72f858476
+  zh:
+    - 4ff26e479d033823
+    - 5859174ea0601340
+    - f3fc11d72f858476
 /agent-note-supply-chain-checks-and-vendor-drift-verification/problem:
-  en: 2668c33c520ba25e
-  zh: 5dbb2e8a25cc50cd
+  en:
+    - 015aecca0c5128d5
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 6d634d7d197c7cc6
 /agent-note-supply-chain-checks-and-vendor-drift-verification/proposal:
-  en: c9f9e2ebf0e66922
-  zh: 2c1ed4bc35bc2d90
+  en:
+    - 73ed3b50b1596d71
+    - 986dd8097aac4d3d
+    - a21d990a8d75d4bb
+    - d73e23411f7e0be6
+    - f5a0f73b695490d1
+  zh:
+    - 2c89af85628555c5
+    - a60c04f66deb24ee
+    - c54c75fd446525b5
+    - eca384ab89c9a2d1
+    - f910414303a4f89d
 /agent-note-supply-chain-checks-and-vendor-drift-verification/plan:
-  en: c52921928996b2f0
-  zh: 6c0ae36667b1bf44
+  en:
+    - 9c23b2d06985690b
+    - a8d4c684a84b5691
+  zh:
+    - 19360285e09ee9ce
+    - a09b29247f400ce6
 /agent-note-supply-chain-checks-and-vendor-drift-verification/alternatives-considered:
-  en: 39f18421ca3a9c3d
-  zh: 5923ddb6c420e56f
+  en:
+    - 3fd1d385cd99b8f3
+    - 491ad0f132d15d93
+    - 6119e2aff3b6be5a
+  zh:
+    - 16d1d27673c0613c
+    - 76136ef5249c23eb
+    - 98a51e6517799d3e
 /agent-note-supply-chain-checks-and-vendor-drift-verification/acceptance-criteria:
-  en: e770eb9ebced47d1
-  zh: df915bb02264be7a
+  en:
+    - 26911898ffeba8be
+    - 2ba86a18132f2d7f
+    - 41aabafad3e685a8
+    - 61593bfa2b33e01d
+  zh:
+    - 395dce736496f8c5
+    - 84613f7957ddb09a
+    - cac29e26517c2d31
+    - f8c63d590f5fb286
 /agent-note-supply-chain-checks-and-vendor-drift-verification/risks:
-  en: 515f9c9dd5ef7c20
-  zh: a8358875334b2c64
+  en:
+    - 1fae90643e8d2fe5
+    - c1e8bf0ff9af8546
+  zh:
+    - 074291de3bb64c2d
+    - 6a6ee244d9b7b948

@@ -1,25 +1,74 @@
 # Bilingual-pair consistency record for 2026-09-28-apply-patch-file-editing.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-28-apply-patch-file-editing.md
 /agent-note-apply-patch-file-editing:
-  en: 2ff887cb8deab0eb
-  zh: b503b00d8690955c
+  en:
+    - 5522a085a27d74fa
+    - a409709b0db28fee
+    - c5e98e3240f16d7c
+  zh:
+    - 78255f4fee655e27
+    - ac7ff4e54bc39c43
+    - c5e98e3240f16d7c
 /agent-note-apply-patch-file-editing/problem:
-  en: de9b76d89795ccec
-  zh: 588d45b7d9ca9582
+  en:
+    - 579189c302b8c1fb
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 589219cc74fe12c6
 /agent-note-apply-patch-file-editing/decision:
-  en: e3e174513948d0dd
-  zh: 80b13d7e40d38dee
+  en:
+    - 019348849f882516
+    - 04c64699ef54a19f
+    - 1318b24c8f6c3d50
+    - 6353bd5a10eeda54
+    - 7e3d2fe81f096da7
+    - a15c7c13f167e5ac
+    - f7ff6e6e1e17e162
+  zh:
+    - 0d9a8aa100d40d25
+    - 5a96a21dc377dcdf
+    - 63bcc2ef60c2f344
+    - 6c5ca6be0cef7533
+    - 7539281d03d2ca2d
+    - 7cb9a8bc6ceb92d1
+    - 81c49bed400622da
 /agent-note-apply-patch-file-editing/alternatives-considered:
-  en: fb743c9558cf24ed
-  zh: e74bdfff00dea417
+  en:
+    - 6119e2aff3b6be5a
+    - 792bd9a0923fde6a
+    - d8426841050c620e
+    - e172a7130eba5cae
+    - f61832358b387528
+    - fab8f059ad0cdafa
+  zh:
+    - 0587b0ad99a1b0ef
+    - 4237c596c10e1ee9
+    - 50d75e1b088b17fb
+    - 6aa129d93d33fa67
+    - 8946772cd0e0488a
+    - a3c920b576c66dbc
 /agent-note-apply-patch-file-editing/consequences:
-  en: b58b7324663c3c90
-  zh: 649c18a83e33e71d
+  en:
+    - 89452c3c3f042e75
+    - b16078689520a410
+  zh:
+    - 64524250d3cefded
+    - 9bcad00a60c65303
 /agent-note-apply-patch-file-editing/testing:
-  en: 82ae0a96fbae53bc
-  zh: 9a8194bdb134ae8c
+  en:
+    - 58c0e45301d54500
+    - a92941d5de653720
+  zh:
+    - 3ebec25500f58195
+    - 7b9fc215b23c8d37
 /agent-note-apply-patch-file-editing/deferred:
-  en: 9fa35fed544d9a9d
-  zh: 32fced0939325341
+  en:
+    - 2516bdf0bf82fa90
+    - cfef698407b62fd2
+  zh:
+    - 0b99bff2f157f1e7
+    - 292387e1bbdbe555

@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-09-28-pty-bundled-console-host.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-28-pty-bundled-console-host.md
 /agent-note-windows-persistent-ptys-use-the-console-host-node-pty-ships:
-  en: 5d0101a130154663
-  zh: 9fe1948abd4b6576
+  en:
+    - 3c072ce6ca510039
+    - 66b27bca7e6d7dfa
+    - c5e98e3240f16d7c
+  zh:
+    - 0f12b682f970f39c
+    - 9499e81bb213cf49
+    - c5e98e3240f16d7c
 /agent-note-windows-persistent-ptys-use-the-console-host-node-pty-ships/problem:
-  en: d5e9c94b6a210a8e
-  zh: e2e15aac77dd34ee
+  en:
+    - 1a5bf35773873d98
+    - 648d2202fccbb9c1
+    - 70a969dce3283824
+    - b97849767ec43e4f
+  zh:
+    - 18c61bf840a6518a
+    - 36a8f845f3b78763
+    - cf4d59ba81455722
+    - db4515a8067512d0
 /agent-note-windows-persistent-ptys-use-the-console-host-node-pty-ships/decision:
-  en: 1b4f56354db760c5
-  zh: f467d13f84872e66
+  en:
+    - 5b6402f9bbfb74a5
+    - 8c57de4ea6f771fe
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 9c643484818066c7
+    - c133dec6bc69b515
 /agent-note-windows-persistent-ptys-use-the-console-host-node-pty-ships/alternatives-considered:
-  en: c65cbf2fa36636a3
-  zh: fdf846dd4c8a39cb
+  en:
+    - 6119e2aff3b6be5a
+    - 7b8c4164e94a2d48
+    - 80f831074c7a969c
+    - ec7ed9f44a57fe71
+    - fc0a9fe51691d977
+  zh:
+    - 3fb065f69d7b1983
+    - 47f626a27f65735c
+    - 96da56de08764c7b
+    - e01a6c669a9ec6aa
+    - e14ba4519f2076de
 /agent-note-windows-persistent-ptys-use-the-console-host-node-pty-ships/consequences:
-  en: 5af486852c78125e
-  zh: 68215646a34b4412
+  en:
+    - 4f0994e71842cde4
+    - 7b80ffbf7d0b79a3
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
+    - bcc9a142c8a7b550
+    - e0b520c74bc75e86
 /agent-note-windows-persistent-ptys-use-the-console-host-node-pty-ships/testing:
-  en: eebdb2d7c7e61d9e
-  zh: da8dd1df06180dee
+  en:
+    - 2ab67e67c2ba0b27
+    - 58c0e45301d54500
+  zh:
+    - 4bee6e1fc6f3c695
+    - 7b9fc215b23c8d37

@@ -1,67 +1,246 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/session-query/session-query-sqlite/README.md
 /:
-  en: c47de69fc9906da1
-  zh: 6b89540bb5977d34
+  en:
+    - c47de69fc9906da1
+  zh:
+    - 6b89540bb5977d34
 /deepseek-ai-dsh-session-query-sqlite:
-  en: 1ea8c855c9e399bc
-  zh: 6c04c65b56aebf8b
+  en:
+    - 031631c8fafecb1f
+    - f1871b5202eb0fc2
+  zh:
+    - 54633b58da8a5f75
+    - f1871b5202eb0fc2
 /deepseek-ai-dsh-session-query-sqlite/summary:
-  en: e8970d4d9500f484
-  zh: d96abbbe143b3ca9
+  en:
+    - 30ac03ff33731529
+    - 4377fe90492dcbea
+  zh:
+    - 3920ff482ef247c8
+    - a166cd4942b3a912
 /deepseek-ai-dsh-session-query-sqlite/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-session-query-sqlite/use-this-package:
-  en: d3bed0996d9ba473
-  zh: 2bbcbc19264c9e60
+  en:
+    - 42b888e8f64fdb41
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - e2c0b1d69ad9c0ef
 /deepseek-ai-dsh-session-query-sqlite/use-this-package/when-to-choose-it:
-  en: d77054a6e8023089
-  zh: d44f9a5cd54dd43a
+  en:
+    - 8b3c648957dc0c34
+    - dfcaeba55ce2a52a
+  zh:
+    - 4a5b1d8ef14d8041
+    - c7da89bcad2c7189
 /deepseek-ai-dsh-session-query-sqlite/use-this-package/minimal-configuration:
-  en: 1c9d4d7e60b93c65
-  zh: b55bc598768398d3
+  en:
+    - 280c76acbfdf74fb
+    - 3baf84d061249586
+    - 5148fd7b5efcfd6f
+    - 5cdb7dc52a69d2e6
+    - 6105545ef78cf6c2
+    - 6e52aaa429002797
+    - 7e32fdf2571d190c
+    - 8ec2a830a42ce2b0
+    - b3cd77234c0b7c7e
+    - c4e61f401912173a
+    - e5352dc12ec88e45
+    - e61c4deb19fee081
+  zh:
+    - 0e14b8c3b29a8617
+    - 0efe7c71d3e280f2
+    - 304ce0d1fa44c44d
+    - 50cab014ad0379a0
+    - 50d1282e174a198f
+    - 541cac6f77a2b8f5
+    - 68d51160c38a53c6
+    - 6dfcbbca8ac3a2be
+    - a16f1b498c00af48
+    - a2e9ce03f0a65d16
+    - a99f34354fdf1102
+    - ca7c0c3cee7a52d8
 /deepseek-ai-dsh-session-query-sqlite/use-this-package/search-behavior:
-  en: 746bd842a7b9c157
-  zh: 2515443f5d3f6656
+  en:
+    - 4fe8a91bb7b47f88
+    - c8567ba0af55f03b
+    - d6bf4577fe54f803
+    - dac10e84db3f504b
+  zh:
+    - 680bbc0c6e98b424
+    - 6c14f5f3408fddc3
+    - c08b7c6a4d885878
+    - e3d3a6edd53b2392
 /deepseek-ai-dsh-session-query-sqlite/use-this-package/when-to-defer-or-disable-search:
-  en: 8df2c14374a1f3a6
-  zh: e1dd3ff73de187c4
+  en:
+    - 2584c6e260365cac
+    - 28015ae30d782058
+  zh:
+    - 960ee375d85349cf
+    - b1efb9390b850fb1
 /deepseek-ai-dsh-session-query-sqlite/use-this-package/failures-and-recovery:
-  en: 2baafe3969855b2a
-  zh: 2781c97457191214
+  en:
+    - 336a160148e3993c
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - f75e2f205fc5baae
+  zh:
+    - 083e135c90de390b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - ab4b968973025f84
 /deepseek-ai-dsh-session-query-sqlite/understand-the-implementation:
-  en: 1b4ba96f994a361d
-  zh: 50148b7af190aa0c
+  en:
+    - 0e27d62c5dc27fdb
+    - 94ef3c941ebc6c4a
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - c710192b65594ee6
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-session-query-sqlite/understand-the-implementation/design-philosophy:
-  en: 97d8f71fda5ed9b6
-  zh: fe1d0bd886dc2437
+  en:
+    - 1fd14c717aa6c300
+    - 29ba05c0dd885e0f
+    - 43b0292161c6ab51
+    - a1bad7d655a5f001
+    - e391ed059593aa66
+    - f3c97691df451f79
+    - f46b68999d3fd841
+  zh:
+    - 02ff6352ed4c2b3f
+    - 18515f987c31b971
+    - 26360afde03f293b
+    - 447f65e92f2121c5
+    - 612d4f6afc5b6e48
+    - e2528c26a71f6012
+    - f626176ffbaed30d
 /deepseek-ai-dsh-session-query-sqlite/understand-the-implementation/source-map:
-  en: b3815ff8f97ba2c2
-  zh: 2955152a8f33b40a
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - 829166b87682e35b
+    - c049bf414ac09908
+    - f04e8b7f4c079f4a
+  zh:
+    - 050bbe7119cda505
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - b420cfbab0e37b38
+    - ef56c4a001798436
 /deepseek-ai-dsh-session-query-sqlite/understand-the-implementation/index-lifecycle:
-  en: 3a99cf9f8f64ec0e
-  zh: 40585b4764282881
+  en:
+    - ca7dfe50a6685ce6
+    - f647de95515e7dc9
+  zh:
+    - 03182f004a6fc0b7
+    - 60befbc7c2a70f1d
 /deepseek-ai-dsh-session-query-sqlite/understand-the-implementation/schema-ownership:
-  en: cb1e6861a47a618c
-  zh: 18863cdd4986f4b7
+  en:
+    - 4475fac2d63b0a49
+    - 73be087e93080f9e
+    - 7f17bf809659298e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 68e1394d03ef019c
+    - 73be087e93080f9e
+    - 7c4c0a76ce273812
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-session-query-sqlite/further-exploration:
-  en: b563921a29050088
-  zh: 9a0b3d365b38bbb8
+  en:
+    - 070901d14d98df95
+    - 48625f3fed0f6898
+    - 52148d6ba261271b
+    - 5b7a86ad4c44392f
+    - 73be087e93080f9e
+    - 8aef29912ecfb1d8
+    - b388451ffc5477ba
+    - d9b422dd146b481a
+    - db1aa59f9f9af524
+  zh:
+    - 070901d14d98df95
+    - 64a8c87409298618
+    - 73be087e93080f9e
+    - 9bc283437c775ac0
+    - b689801a68c19028
+    - b87d56a5266cc325
+    - d3486131dfc52401
+    - d39e525671779b38
+    - ea52bba051f12505
 /deepseek-ai-dsh-session-query-sqlite/model-experience:
-  en: ff9dc9f0f67efd4d
-  zh: ad284a65c2091e0f
+  en:
+    - 215e7ba838619b7b
+    - 9072cada948a36c1
+  zh:
+    - 96abab1265cbbe36
+    - a311da3843709f90
 /deepseek-ai-dsh-session-query-sqlite/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: f57cc48a1b5cbfa9
+  en:
+    - bfa4013e97617737
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - a16ce9c90fb60b6f
 /deepseek-ai-dsh-session-query-sqlite/known-limitations-and-deferred-work:
-  en: 9be1b4a66f06c413
-  zh: 39b29034f3cc08b1
+  en:
+    - 247cdfe54a970ef1
+    - 248902678065a68e
+    - 255a42f7124eba76
+    - 5a46bd605c9fbdf4
+    - 67ce200d49f5caaa
+    - 72433d5556691c49
+    - 8364a1003b7a0510
+    - 8dfe1ee3bd306820
+  zh:
+    - 0648ce26ac325cc0
+    - 0caf956592e55363
+    - 64bd173864308b96
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - c960393ab2cd97a4
+    - e76f8de03a6128a5
+    - f5123a929e92d9b9
 /deepseek-ai-dsh-session-query-sqlite/known-limitations-and-deferred-work/dev-note:
-  en: d2f0d68fe29fb750
-  zh: 323d21ee73a9e3f6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 8dedada6839db8c9
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - bd7ac823cf4d24c9
 /deepseek-ai-dsh-session-query-sqlite/known-limitations-and-deferred-work/dev-note/future-alternate-tokenizers-and-search-providers:
-  en: 66b67df07594267a
-  zh: 73b6e1fd6362f168
+  en:
+    - 274d7dcff284fa3e
+    - 88ac44c1aa8fc3c2
+    - b3e035847382ac5b
+  zh:
+    - 88ac44c1aa8fc3c2
+    - cca4c4bab03a760d
+    - fb6d5dba7b1fa047

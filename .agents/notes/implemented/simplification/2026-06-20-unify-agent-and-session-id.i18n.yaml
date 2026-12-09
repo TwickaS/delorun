@@ -1,22 +1,67 @@
 # Bilingual-pair consistency record for 2026-06-20-unify-agent-and-session-id.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/simplification/2026-06-20-unify-agent-and-session-id.md
 /agent-note-unify-the-agent-id-and-the-session-id:
-  en: a3b5f1ad744e332a
-  zh: f56748eb6f1c1e8f
+  en:
+    - 8a2aa372ffd527dc
+    - c5e98e3240f16d7c
+    - f94860ea6743c3db
+  zh:
+    - bbc33c99e5d60312
+    - c5e98e3240f16d7c
+    - d495db0097cfcf44
 /agent-note-unify-the-agent-id-and-the-session-id/problem:
-  en: 98310c2d52fdf13b
-  zh: ccea68b6f7b55b2c
+  en:
+    - 5a7ccc8241c2b4f9
+    - 5e7233bf77bec793
+    - 70a969dce3283824
+    - 7ee13d135054a91c
+    - d504121ae811d4b5
+  zh:
+    - 0968847790a7e41e
+    - 18c61bf840a6518a
+    - 2529e0802e301f87
+    - 3f23dc6ff4c396de
+    - 94906baaab02c9b0
 /agent-note-unify-the-agent-id-and-the-session-id/decision:
-  en: 58fe3d6c1fbe5aff
-  zh: 564332602546955e
+  en:
+    - a15c7c13f167e5ac
+    - a579a51b851a8ba4
+    - c10835c9e892863d
+    - cd326135faea2f7b
+  zh:
+    - 0e1a9555de43d80f
+    - 468e9510d19d1eae
+    - 63bcc2ef60c2f344
+    - ea28ac5299c0d230
 /agent-note-unify-the-agent-id-and-the-session-id/alternatives-considered:
-  en: 5dba32bffc8ba6f4
-  zh: 4e0d6f084e94eaa3
+  en:
+    - 6119e2aff3b6be5a
+    - 7c833ff7561986ee
+  zh:
+    - 76136ef5249c23eb
+    - b25619f2b721a51c
 /agent-note-unify-the-agent-id-and-the-session-id/verification:
-  en: bb4f738c649a2d9f
-  zh: dd46752393643444
+  en:
+    - 2a685edb409c96c9
+    - 2beae9474c5483d1
+    - 80937328f4f7b240
+    - 84507f8b17b9fa53
+    - a8a0db8fe79b5901
+    - b6defdec4bebd5b0
+  zh:
+    - 3e0190f9a11ef947
+    - 4feda5a71054cb42
+    - 6f1b7cbac0eac77a
+    - 93b19dea9aa22dd1
+    - c9121cfd0fc8a2f6
+    - f88454c968d631e0
 /agent-note-unify-the-agent-id-and-the-session-id/consequences:
-  en: 38daf65318d286fb
-  zh: 620933bffd049c42
+  en:
+    - 3389ce719772e6de
+    - 89452c3c3f042e75
+  zh:
+    - 9bcad00a60c65303
+    - c0dd5d2685b194ec

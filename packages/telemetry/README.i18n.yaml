@@ -1,25 +1,64 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/telemetry/README.md
 /:
-  en: 53661eb6551dbf31
-  zh: 8cc1a84f4cb8a69f
+  en:
+    - 53661eb6551dbf31
+  zh:
+    - 8cc1a84f4cb8a69f
 /telemetry-shared-reporting:
-  en: 0c5ec106d3250ce7
-  zh: ab9e19ea56f1f75f
+  en:
+    - cc62876afccc5b89
+    - ddec24fa973f80eb
+  zh:
+    - 7e1f6e0dd0f9ae7a
+    - e696a9eab99d3c3d
 /telemetry-shared-reporting/summary:
-  en: 9dbe398017c89288
-  zh: 91b8c2de8176de4f
+  en:
+    - 2a805491a612b4bc
+    - 30ac03ff33731529
+  zh:
+    - 902925164f83be6e
+    - a166cd4942b3a912
 /telemetry-shared-reporting/table-of-contents:
-  en: 09848f4d056e4fc1
-  zh: 8df6139cff0288f6
+  en:
+    - 01d3dfeb8c90bae4
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /telemetry-shared-reporting/packages:
-  en: 0bc9ee219231fa9a
-  zh: 873150749266f259
+  en:
+    - 55fd24012e149534
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - d8e2494979da3817
+  zh:
+    - 9c592999ed3f980f
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d791ddc7a48a60b7
 /telemetry-shared-reporting/related-documentation:
-  en: f550e93c6228156b
-  zh: 7414955502825abd
+  en:
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - e4463290633daf21
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 5dc5503633e4b0df
+    - 67ce200d49f5caaa
 /telemetry-shared-reporting/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

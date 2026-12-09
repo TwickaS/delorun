@@ -1,25 +1,66 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-extension-point-first.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-11-06-delorun-extension-point-first.md
 /agent-note-extension-point-first-rule-for-delorun-s-behaviour:
-  en: 74a5a9c3af76b90f
-  zh: a60f82f6afb16ce0
+  en:
+    - 2be7fd44f72a2959
+    - 7f9702e4e76bc0cd
+    - c5e98e3240f16d7c
+  zh:
+    - 5eed58162f57ea06
+    - c5e98e3240f16d7c
+    - ff9ec42e8fd2de29
 /agent-note-extension-point-first-rule-for-delorun-s-behaviour/problem:
-  en: 984fa7762dfa0d43
-  zh: 6642d2ec7cc86990
+  en:
+    - 70a969dce3283824
+    - 9d60c38c0aec4821
+  zh:
+    - 18c61bf840a6518a
+    - 1bf8eb262b0a5cf9
 /agent-note-extension-point-first-rule-for-delorun-s-behaviour/decision:
-  en: 7ccbaf48ff65cb77
-  zh: 0e41faea3519fbdb
+  en:
+    - 072a180733dc02d1
+    - 80eb6274967beff1
+    - a15c7c13f167e5ac
+    - e69d92b14a1b1679
+  zh:
+    - 0d0c754af449d6db
+    - 39973d451bca7728
+    - 43e7143164cb3846
+    - 63bcc2ef60c2f344
 /agent-note-extension-point-first-rule-for-delorun-s-behaviour/verification:
-  en: 97783d4e62386b6b
-  zh: 81ac666ab27de689
+  en:
+    - 80937328f4f7b240
+    - ff732221c3d9ad06
+  zh:
+    - af1c7f9371a6d8e0
+    - f88454c968d631e0
 /agent-note-extension-point-first-rule-for-delorun-s-behaviour/related:
-  en: 2a1398a722dce688
-  zh: 9f3fdf3aaa42debe
+  en:
+    - 630a5d69a7093105
+    - a8efe0df4746f15b
+  zh:
+    - 21df4ece678fa73c
+    - c312e818c4b3e5dc
 /agent-note-extension-point-first-rule-for-delorun-s-behaviour/alternatives-considered:
-  en: 896d9fbd057bdf9c
-  zh: 5bb8976f29207346
+  en:
+    - 6119e2aff3b6be5a
+    - a9243d980caa9fab
+    - d27f503f6429ac15
+  zh:
+    - 76136ef5249c23eb
+    - bee43c21d866f66d
+    - efab4b8c1b2e53c0
 /agent-note-extension-point-first-rule-for-delorun-s-behaviour/consequences:
-  en: 810da5a7e98ba56c
-  zh: 3ba4aa506e127cf8
+  en:
+    - 5e0731806521174b
+    - 89452c3c3f042e75
+    - ca864f38b3c2a350
+    - d19fb3db66c562f5
+  zh:
+    - 18ab457e52f2e8bb
+    - 5e923a9532063c93
+    - 9bcad00a60c65303
+    - b29a00cdd50d9a67

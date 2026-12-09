@@ -1,43 +1,128 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/llm/plugin-package-inventory-deepseek/README.md
 /:
-  en: e10b56fe6b85f93b
-  zh: 7e5d4b03db35a436
+  en:
+    - e10b56fe6b85f93b
+  zh:
+    - 7e5d4b03db35a436
 /deepseek-ai-dsh-plugin-package-inventory-deepseek:
-  en: b0996e1a88373a84
-  zh: 3116d7e2bfe79073
+  en:
+    - 696ddb7631b56727
+    - fa14ce2b6d272d27
+  zh:
+    - 696ddb7631b56727
+    - eacde1c28604895b
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/summary:
-  en: 3221d18e8a799635
-  zh: 78635db501959932
+  en:
+    - 30ac03ff33731529
+    - b514432e403687e0
+  zh:
+    - 6fb08afc0f6526f4
+    - a166cd4942b3a912
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/table-of-contents:
-  en: 13227fb47b30946f
-  zh: 97fe1dca5445d22a
+  en:
+    - 01d3dfeb8c90bae4
+    - 08c0d7c6f81844b1
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - 94f622f3159f8230
+    - 975a694e5f93bb57
+    - e2ab682d3805834e
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 5d918f78370881cc
+    - 73be087e93080f9e
+    - 75c4ab644a66cae4
+    - d5e26fe358d1ebb0
+    - e2ab682d3805834e
+    - e7cf0b709ef6a65a
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/configuration:
-  en: dea20f16d15856af
-  zh: 6548dc9da63375e5
+  en:
+    - 264c64bd275eb09d
+    - 37f210b46aa90130
+    - 4b4f88f156053c44
+    - 5dc7c41fe1e4a712
+    - e2d6aedadfd4a029
+  zh:
+    - 1e762523d702643b
+    - 264c64bd275eb09d
+    - 2d7d5609a9ed3cc3
+    - 5878dee80816fe46
+    - f05191ae0255cd04
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/collection:
-  en: fd0ce77b11c992ad
-  zh: 455fe92e68f7456a
+  en:
+    - 070901d14d98df95
+    - 079d29c796b56344
+    - 6bed2d75edb90732
+    - 86255af10ad7f3b5
+    - de1fc8942847c083
+    - dfb4d3c77d91447f
+  zh:
+    - 070901d14d98df95
+    - 114c37c763cb29d7
+    - 20f89f73281b6ee9
+    - 64f4a9df07fdc7f8
+    - 90fe24f54138d29b
+    - e644e02b69ec6695
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/model-experience/package-inventory-metadata:
-  en: 8404d42a8da26f33
-  zh: b02b147c99b2d7eb
+  en:
+    - 8404d42a8da26f33
+  zh:
+    - b02b147c99b2d7eb
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/model-experience/package-inventory-metadata/what-the-model-sees:
-  en: 4bd17508e6d1b4f2
-  zh: 1b9af6cb52fca0b7
+  en:
+    - 0912eb7efe318db1
+    - 1312b98744781f91
+  zh:
+    - d4e3e127267ce886
+    - ddd1617f340fb279
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/model-experience/package-inventory-metadata/token-effect:
-  en: 0f65cf393a8ea010
-  zh: ed89ff386373899d
+  en:
+    - 4e71aa7b033b7e13
+    - 725316cbd1bdff09
+  zh:
+    - b7554faa768651cb
+    - e77564c0f107e370
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/model-experience/package-inventory-metadata/kv-cache-effect:
-  en: 6dc3e97d0281180a
-  zh: 7abe4d4b128ef32d
+  en:
+    - 194a3ac4b0d44c94
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 66f9915e99cb14f6
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/known-limitations-and-deferred-work:
-  en: cf2f28daf83bb4a8
-  zh: 3e18c67cea5e0ece
+  en:
+    - 1a90b9b35223c62c
+    - 255a42f7124eba76
+    - 3d54dd609ebe184f
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9babdc9ea22ad1c3
+  zh:
+    - 0274db8650215ce8
+    - 64d58c820ef08291
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8668225786a3f98d
+    - fb8d5e8e421a8acb
 /deepseek-ai-dsh-plugin-package-inventory-deepseek/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

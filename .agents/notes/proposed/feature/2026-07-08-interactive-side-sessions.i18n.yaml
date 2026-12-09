@@ -1,22 +1,77 @@
 # Bilingual-pair consistency record for 2026-07-08-interactive-side-sessions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-07-08-interactive-side-sessions.md
 /agent-note-interactive-side-sessions-and-merge-back:
-  en: a200e33a65a4f530
-  zh: 47d02d3736310892
+  en:
+    - 78b64ae1dd7cc190
+    - b44fd1084c27576d
+    - f3fc11d72f858476
+  zh:
+    - 121efceb897c80b6
+    - b7917e2740ea5e23
+    - f3fc11d72f858476
 /agent-note-interactive-side-sessions-and-merge-back/problem:
-  en: 212258ada8f174eb
-  zh: 9a02b100533118fe
+  en:
+    - 70a969dce3283824
+    - ed187887349fee94
+  zh:
+    - 18c61bf840a6518a
+    - 34f70ea447ae25c8
 /agent-note-interactive-side-sessions-and-merge-back/proposal:
-  en: 7f24e61247bf2d84
-  zh: aaa397f7d4aaf351
+  en:
+    - 520a2dad63f9fc14
+    - 52327cd22c311ec5
+    - 8dc977047c930074
+    - 956eb35088bb1539
+    - 986dd8097aac4d3d
+    - df0c4fab32b808bc
+    - fff9d3083a028e86
+  zh:
+    - 2c89af85628555c5
+    - 3a4f558deb6b1ba9
+    - 4149a8c0c3bf8876
+    - 9740b6fcd2911dbd
+    - bd56daac0ad15fb8
+    - c3f70634d3474baa
+    - ed830c3804fa49ca
 /agent-note-interactive-side-sessions-and-merge-back/alternatives-considered:
-  en: de50cab213a61b91
-  zh: 85b912193092dfe2
+  en:
+    - 0847cc9aad7a9990
+    - 57cca0c29f9f4e46
+    - 6119e2aff3b6be5a
+    - a93e8f36a5cfab5e
+    - df31947aee13631f
+  zh:
+    - 101c507b7df1bd30
+    - 40037efc0321cefb
+    - 76136ef5249c23eb
+    - d23e885c1adf5b67
+    - fa2efbd543625cc4
 /agent-note-interactive-side-sessions-and-merge-back/acceptance-criteria:
-  en: 3dbfd9c97279519f
-  zh: 719f54d2c0a68e0a
+  en:
+    - 26911898ffeba8be
+    - 9d34e7a915f14724
+    - aa390dc6f64705d5
+    - b779b938909e493f
+    - d88030bd936dfd8b
+    - e6c0558a55a9ffcf
+  zh:
+    - 288e747144f16d6c
+    - aa2faaac2e740e0c
+    - bcbd6d618a949ca5
+    - f37e6a3a9e0c881f
+    - f8c63d590f5fb286
+    - f90a546bf5d9403c
 /agent-note-interactive-side-sessions-and-merge-back/risks:
-  en: 2435d8e2aba0d1c1
-  zh: 3854c476bea061d4
+  en:
+    - 1fae90643e8d2fe5
+    - b74c1546e357e569
+    - c9c49877a3ac77dd
+    - caf250c5ea0e128e
+  zh:
+    - 037cff0e3f372b47
+    - 074291de3bb64c2d
+    - 699bfca931e4b8e3
+    - ef1a9bbcddd24c96

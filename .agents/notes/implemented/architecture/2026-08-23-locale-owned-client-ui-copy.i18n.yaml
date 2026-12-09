@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-08-23-locale-owned-client-ui-copy.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-23-locale-owned-client-ui-copy.md
 /agent-note-locale-owned-client-ui-copy:
-  en: 048ebc19d489b40d
-  zh: 681d1c4167f0101f
+  en:
+    - 85c64ccf949b2387
+    - bb426cd41150f09d
+    - c5e98e3240f16d7c
+  zh:
+    - 0fe8455d4d002234
+    - 4087c06256314c80
+    - c5e98e3240f16d7c
 /agent-note-locale-owned-client-ui-copy/problem:
-  en: b007d31d9998b878
-  zh: 857921e0d57288f9
+  en:
+    - 70a969dce3283824
+    - 9491d6e6ec22356a
+  zh:
+    - 70a969dce3283824
+    - 96577c3a41b7fa63
 /agent-note-locale-owned-client-ui-copy/decision:
-  en: 8a5e0abec93fcb91
-  zh: bf9fe95e48fc7eb6
+  en:
+    - 232f3b97c8f7991b
+    - 3d81df91c988b0d7
+    - 4935d18ec3c214f5
+    - 529334d0cb385242
+    - 8b6038f1248d51b6
+    - 975a32049b5a6a3a
+    - a15c7c13f167e5ac
+  zh:
+    - 1f1fa633270b77d5
+    - 3f02b87973811382
+    - a15c7c13f167e5ac
+    - a54a7d687b94ad75
+    - d5be60bbf6bf5998
+    - d9ea78f85fee14df
+    - f6f9dd5ce92a8a6f
 /agent-note-locale-owned-client-ui-copy/verification:
-  en: bc9daa07456e8496
-  zh: 9edeae0d970cc6b2
+  en:
+    - 80937328f4f7b240
+    - 867a82d157a9e052
+  zh:
+    - 80937328f4f7b240
+    - d60188fd3ff18c99
 /agent-note-locale-owned-client-ui-copy/alternatives-considered:
-  en: b04fd6aaa9b4fff5
-  zh: 7551d86cad9a862a
+  en:
+    - 07d178e0f765bb57
+    - 0c2a0e8b93ee0b28
+    - 29ccc6fda00da3ed
+    - 402c3a77b6cee4a5
+    - 6119e2aff3b6be5a
+  zh:
+    - 229809cfe85a84f0
+    - 6119e2aff3b6be5a
+    - 91aad1f1d27dfc7c
+    - b89f8a4872e99dd7
+    - c576fab731d5977f
 /agent-note-locale-owned-client-ui-copy/consequences:
-  en: fd435e249b7409e1
-  zh: e0b147cfcb565516
+  en:
+    - 13cff36e1cf38055
+    - 2a66d9d4db2338ca
+    - 89452c3c3f042e75
+    - 8db18750f38ec6ef
+    - b53ca09301688831
+  zh:
+    - 205d67f98fba127f
+    - 547ebdb1645d6251
+    - 89452c3c3f042e75
+    - a6cf752e6c9c99d6
+    - c190b81dec3a9145

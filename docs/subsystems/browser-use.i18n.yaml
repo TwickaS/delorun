@@ -1,19 +1,62 @@
 # Bilingual-pair consistency record for browser-use.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/browser-use.md
 /browser-use:
-  en: c4c91e07977a0d7b
-  zh: ae7bf1da6f4019a5
+  en:
+    - 29c38e6c79c3a9e9
+    - 3ba05ac24aca845b
+    - bc1ce1be82262def
+  zh:
+    - 7affceffd5ee66c9
+    - 9560298fc35c770d
+    - efc9ac26bcdd34bb
 /browser-use/choose-a-provider:
-  en: 1e8ff2e03064fcff
-  zh: d7164f738e5b4c5c
+  en:
+    - 2705813b545340c2
+    - 4e1df6a7bd888d06
+    - 6336095dd3f13554
+    - 9a87882d9e117404
+    - ce745b1fe81587d2
+    - d742868463b9d162
+    - e2ee1412849d329f
+  zh:
+    - 3bc9655dd3243d56
+    - 3e4c4e7917b93338
+    - 85fb839d92d2ec0c
+    - a3c6b62e2226d7f9
+    - b74a5bcd86978eb5
+    - bf24813d9cfee547
+    - d482d776041f1911
 /browser-use/session-ownership:
-  en: a6cd1aa7ea518c3f
-  zh: 44d2b40a15f81ce9
+  en:
+    - 14a028fbebcda592
+    - 575a8c14559ce77e
+    - a7983eaf1ac1a947
+    - e9cc674782a3b8c1
+  zh:
+    - 2096ea1141872ca2
+    - 990d77efa6c79d9f
+    - c50b7445932a40c5
+    - e2cb4b870ca3d512
 /browser-use/mcp-initialization:
-  en: ac4bcaf872ec5ed8
-  zh: 57d699d1b6e07caf
+  en:
+    - 35e0f794b8d3e7d7
+    - faa1b8b561dffc87
+    - fd65b8eaf062efec
+  zh:
+    - 49208eb87ef67bae
+    - 9eb83e0c1931c21f
+    - a899e818510e81e3
 /browser-use/tools-and-recorded-results:
-  en: 968055589fb64b35
-  zh: d549a52809ddcf58
+  en:
+    - 4ab0f48705688c99
+    - 58aa6dfc9c449322
+    - 838bcbe5f8f311db
+    - 86db86f226c7b40a
+  zh:
+    - 6d4a24789aa8562d
+    - 88e925ac517044f2
+    - d21464729fd19696
+    - f2cca60150419ba2

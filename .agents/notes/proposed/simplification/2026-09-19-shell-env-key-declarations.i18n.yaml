@@ -1,22 +1,61 @@
 # Bilingual-pair consistency record for 2026-09-19-shell-env-key-declarations.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-shell-env-key-declarations.md
 /agent-note-keep-shell-environment-declarations-focused-on-key-ownership:
-  en: 45ac68010d497bfd
-  zh: 388e4f51893c4615
+  en:
+    - 68d9b076361eccd9
+    - cf3a5b3eb617adde
+    - f3fc11d72f858476
+  zh:
+    - 0ce67d248b54e388
+    - 89e26f57f9f3e103
+    - f3fc11d72f858476
 /agent-note-keep-shell-environment-declarations-focused-on-key-ownership/problem:
-  en: ff308f45fc6f5242
-  zh: 025b58883a3e175b
+  en:
+    - 05e951bb004e1a96
+    - 4fa1dc8dde02e907
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 841149bf02578ecf
+    - 96a012c9472c204e
 /agent-note-keep-shell-environment-declarations-focused-on-key-ownership/proposal:
-  en: 38511c6da912406d
-  zh: 2ee9dcf7a611c57f
+  en:
+    - 03c24a6327271dc9
+    - 986dd8097aac4d3d
+    - a6b092e8c4faef10
+  zh:
+    - 2c89af85628555c5
+    - b8a9a85f1125a597
+    - f65d4469f7d97af1
 /agent-note-keep-shell-environment-declarations-focused-on-key-ownership/alternatives-considered:
-  en: 476de18c44f2ad86
-  zh: a0a15da6c5e7fbf7
+  en:
+    - 5b777bec43e7155e
+    - 6119e2aff3b6be5a
+    - e57a76f4325d2013
+  zh:
+    - 1f89af3b53f05edb
+    - 4237c596c10e1ee9
+    - 9e1c5393f2de825e
 /agent-note-keep-shell-environment-declarations-focused-on-key-ownership/acceptance-criteria:
-  en: 3196e83f9ae22f45
-  zh: 0766bf5914672572
+  en:
+    - 26911898ffeba8be
+    - 3d465920d157f20e
+    - 9fb510c5b1603708
+    - a7923e36df8f9bbe
+    - ba4566da3adc8596
+  zh:
+    - 02347eb341dd9150
+    - 3fc2bc73ca2f9121
+    - b61396f887244d06
+    - ef7c3c1c443376ca
+    - f8c63d590f5fb286
 /agent-note-keep-shell-environment-declarations-focused-on-key-ownership/risks:
-  en: 55e2677a8d48d759
-  zh: ff97043cc6a6a31b
+  en:
+    - 1fae90643e8d2fe5
+    - 7356b85b5e53892d
+  zh:
+    - 074291de3bb64c2d
+    - 9bf55d2ea8dfc6a0

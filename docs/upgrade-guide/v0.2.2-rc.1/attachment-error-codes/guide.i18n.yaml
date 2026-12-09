@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/attachment-error-codes/guide.md
 /:
-  en: 8a0a1ff4ca3ad446
-  zh: 4bd6cd51cbd791c2
+  en:
+    - 8a0a1ff4ca3ad446
+  zh:
+    - 4bd6cd51cbd791c2
 /attachment-failures-keep-their-codes:
-  en: 4f2b2f0db0646d3b
-  zh: 9467f41336a65c48
+  en:
+    - 47e430293b634afb
+    - b72f1b5fe7ef7501
+  zh:
+    - 765acd12a2a88350
+    - a43460fb8f7c7ce2
 /attachment-failures-keep-their-codes/change:
-  en: 0f8c05c401f15a7d
-  zh: adf5976a05802bf1
+  en:
+    - 0f13435d3dbaa833
+    - 162b0140c3cabd42
+    - 1644329c47b93c8c
+    - 2da283da8bfd9eaf
+    - 4ecb120002fc1744
+  zh:
+    - 02669f0d611c0c60
+    - 0da62b64987c4e38
+    - 35e2066ec25f7ed4
+    - 4468ce59b58ab46c
+    - 944a6f647b969f16
 /attachment-failures-keep-their-codes/migration:
-  en: 8599ead7a17bc7eb
-  zh: 1120fd02065567f5
+  en:
+    - 5f5a8efdcacce0c9
+    - a2b3b3f42bc3f9a4
+    - a7b3aa35ccacc6d9
+    - c2387f6918a47757
+  zh:
+    - 5551a52ebbbbf3a0
+    - 5a937d2dc667448b
+    - 6c046f067467e781
+    - 76f5a6ac8a47b215

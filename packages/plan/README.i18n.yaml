@@ -1,25 +1,78 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/plan/README.md
 /:
-  en: 7d0618763591cc1e
-  zh: 2787cf286ad71524
+  en:
+    - 7d0618763591cc1e
+  zh:
+    - 2787cf286ad71524
 /plan-plan-collaboration-state:
-  en: 88bfa63f89c7720d
-  zh: 8017ab5c89bd13cf
+  en:
+    - 7244c29dc9dd588c
+    - ccc0c04ead39e548
+  zh:
+    - 61f4bb964ed3f639
+    - 9c3437dc53926d45
 /plan-plan-collaboration-state/summary:
-  en: e7e55e6490c766ec
-  zh: 16bc34cebd0b453a
+  en:
+    - 0586975c030d625f
+    - 30ac03ff33731529
+  zh:
+    - 9b9e46954454cbe4
+    - a166cd4942b3a912
 /plan-plan-collaboration-state/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /plan-plan-collaboration-state/packages:
-  en: 851a053859e914fc
-  zh: 2430d56699265408
+  en:
+    - 078871e93217bbc7
+    - 3fa80604d311cd46
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 73be087e93080f9e
+    - 89d16611512fbd52
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - dfa78bbd1199d331
+    - ec52d3982595cff4
 /plan-plan-collaboration-state/related-documentation:
-  en: e54820a2ace8e353
-  zh: fe1020bc3fb67a06
+  en:
+    - 072bef44e51163ca
+    - 23926715ac7217c1
+    - 67ce200d49f5caaa
+    - 8e5560369869e162
+    - bf52fe9151f03027
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 42991914a552138e
+    - 67ce200d49f5caaa
+    - 8607306b21fc1531
+    - 88eb761ab4aef2d1
 /plan-plan-collaboration-state/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

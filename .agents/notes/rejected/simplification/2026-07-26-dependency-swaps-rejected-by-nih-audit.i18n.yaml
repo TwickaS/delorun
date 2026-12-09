@@ -1,16 +1,129 @@
 # Bilingual-pair consistency record for 2026-07-26-dependency-swaps-rejected-by-nih-audit.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/rejected/simplification/2026-07-26-dependency-swaps-rejected-by-nih-audit.md
 /agent-note-dependency-swaps-rejected-by-the-2026-07-nih-audit:
-  en: 4c5b109a95f79af5
-  zh: f6d451c5d5ddae94
+  en:
+    - 12c0b9fb956d0796
+    - 14f740cf1c9694a5
+    - 59b25c93c968ed8f
+  zh:
+    - 3ee1336e02ee8a16
+    - 4ef614b52a9d57de
+    - 6665823c884d6a25
 /agent-note-dependency-swaps-rejected-by-the-2026-07-nih-audit/problem:
-  en: 7b7248fc12313b69
-  zh: a55e2c3376c401a7
+  en:
+    - 70a969dce3283824
+    - 9284095506d89658
+  zh:
+    - 18c61bf840a6518a
+    - da1869e55ce2263b
 /agent-note-dependency-swaps-rejected-by-the-2026-07-nih-audit/proposal:
-  en: fcd5edbdfefd224c
-  zh: 0172065e20f9b3ee
+  en:
+    - 023eb34a8b1941e4
+    - 03181485b5550d8f
+    - 0bca8b0038ea622c
+    - 0e90b367437123e9
+    - 128824b92b1a6cde
+    - 242733718b3b5764
+    - 29862b36cf1a97c8
+    - 2b5679e36203a38d
+    - 2cc45589dcde9331
+    - 2ccacc281fc64523
+    - 36c53113f79f3ea1
+    - 38e978c60fb854e0
+    - 3933c9b09bcb5cf3
+    - 39f7cc7ef5616b5e
+    - 4d66ccd29f1e2c59
+    - 4deeee18712f4815
+    - 50f4b40b1ef3bdd5
+    - 51ddba37c106c984
+    - 55df9e4ac78b210b
+    - 6247f9dd0af1e23b
+    - 734a6ec820f83012
+    - 74a8bffa2a96f713
+    - 75fe2e49ae5595a1
+    - 82bc1e63e633daef
+    - 8577cb7ab0d459b2
+    - 986dd8097aac4d3d
+    - a00374b31275a28a
+    - a6aff58f3af500b6
+    - ae4b2756133452d9
+    - b2b4d4a3406ee81d
+    - b2dfcca41baaf6d8
+    - b9b4fc48b5f6858e
+    - c4ae2bf455339109
+    - c692a9a9b4119fb3
+    - c7de8c4df5b63db1
+    - c7e9fb683d24a334
+    - d1840837ac2c7c54
+    - d5424283b1663cab
+    - d56f186ed5c9f48d
+    - d675d1c813dc1b70
+    - e69b3056276d5bf8
+    - e7970ad3325859b7
+    - e8aea5c90ab08701
+    - ed29f83ba0c5acce
+    - efe434c6d0669591
+    - f93047741e37f768
+    - fc1147d1816c52db
+  zh:
+    - 01dc34ec71fbd340
+    - 126c2ac113907fc5
+    - 139436c811e51a2e
+    - 297e38696e0c8a6e
+    - 2c89af85628555c5
+    - 37ca281ec494b0e7
+    - 38f8bdcd76e55833
+    - 44e593d2b48d5f3e
+    - 4d02fa689dac57a9
+    - 58fc57baea17f3d7
+    - 678e2f6e4417126b
+    - 68f9977e8ebb992d
+    - 6bb532e2cd2f40b8
+    - 6c90eea990029bc0
+    - 6df5d4cb8d54bcc9
+    - 765f3c6967b25deb
+    - 7692a944eb9f5bce
+    - 7c590bcb635173e0
+    - 81242fa922dea258
+    - 8484f2ab1cd4289b
+    - 868726efebdaa123
+    - 895cc2b5d49f26cb
+    - 92f79dffb35f565f
+    - 94697c8a38e3fd7e
+    - 97705747b3d24590
+    - abedd8b57d21a20d
+    - b1c2bed7a797fa8c
+    - b7adf25d17b21c93
+    - bcf3548da78eca32
+    - bf05570e8f8738ac
+    - c4c7127b1cb5f88b
+    - cdffc336f6253970
+    - ce96346d1e643703
+    - cebf3465fb9d91a4
+    - d1fe108dd06b8382
+    - d519e250413f0588
+    - d82f50fe8d7f3658
+    - d87615658959f034
+    - e2994311b1bcf2b4
+    - e447d72a4863e8b1
+    - e74d15ae3828c388
+    - e81eefa72acd22f7
+    - ef9b29b577cd22db
+    - f42db6a5d97bbaa0
+    - fb187d00faab7018
+    - fc0a812a8e10b574
+    - fefb91de54d1bb0d
 /agent-note-dependency-swaps-rejected-by-the-2026-07-nih-audit/alternatives-considered:
-  en: 229a0110ca47384e
-  zh: 3f86f858d56190c5
+  en:
+    - 6119e2aff3b6be5a
+    - 715eaca242ba7475
+    - c5db6ae393299be8
+    - c74f7abfa3bbd83a
+  zh:
+    - 2e5fdcd1c9e0123c
+    - 5261e7045444b82d
+    - 5bf15ef3b6c91f4a
+    - 76136ef5249c23eb

@@ -1,55 +1,248 @@
 # Bilingual-pair consistency record for reviewing-ui-design.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/reviewing-ui-design.md
 /:
-  en: 7a1a3135b7683184
-  zh: b518133afc663a6e
+  en:
+    - 7a1a3135b7683184
+  zh:
+    - b518133afc663a6e
 /cookbook-review-a-ui-design:
-  en: d42b121ca63177aa
-  zh: 68b637fae3252c7b
+  en:
+    - 701dd106664884da
+    - 80747383d16aa6f1
+  zh:
+    - 70a6dae9484b5984
+    - f0529a4fb2dc9600
 /cookbook-review-a-ui-design/summary:
-  en: 79595cd97b39d494
-  zh: 1221ab4da36c6ec6
+  en:
+    - 30ac03ff33731529
+    - 649e41ca3202d6f2
+    - 7c71460284ab6339
+    - 9334a13805f058dd
+  zh:
+    - 290fa98ccdae926e
+    - 4511e8fafaf01eac
+    - 4f4fdb75d385ce3d
+    - aa33805522bbad42
 /cookbook-review-a-ui-design/table-of-contents:
-  en: 84af073b2a7eca95
-  zh: 750633fa3c458d5b
+  en:
+    - 01d3dfeb8c90bae4
+    - 0c30d26379b9789c
+    - 0c4ce25a3f83538f
+    - 1301c48a18a74443
+    - 1fbe1c4934a81dbb
+    - 36006a1ff455b2d5
+    - 648206e7cb632256
+    - 8446adc4ec07df3f
+    - 8f69bcfd17f83a13
+    - c8ffa4b531826c6b
+  zh:
+    - 01f37f7954c057b0
+    - 0c4ce25a3f83538f
+    - 3a83359a791a4e93
+    - 3bff6d05fd39393e
+    - d5e26fe358d1ebb0
+    - df8292f42bc0e3a2
+    - e5f87966fd9685cd
+    - e7ed18deb4d03ba4
+    - f3acc4c102a48a82
+    - ffe4155d5effe4f8
 /cookbook-review-a-ui-design/1-define-the-page-or-modal-in-scope:
-  en: 173ffac9500f094a
-  zh: 8e5a8dd51f23dea8
+  en:
+    - 4f7280222f839242
+    - 5378113ec9fb91dc
+    - 59fcd1aaa35eeb0a
+    - 7c9d117be89cf946
+    - b0aec75ed78d7c7e
+  zh:
+    - 27edebc624bc2600
+    - 2bcdec6dd1ef76dd
+    - 5378113ec9fb91dc
+    - 599516ffdbe23c01
+    - fe0bbe458ad364a3
 /cookbook-review-a-ui-design/1-define-the-page-or-modal-in-scope/select-scope-by-visual-impact:
-  en: 32779a00c7f935f4
-  zh: a6889ca98c5db8e4
+  en:
+    - 0277f8c493ec8fa8
+    - 3e3c859611103dec
+    - 56b561e46b9112f9
+    - 56b95359545281e2
+    - 62407437306717f0
+    - 753650c0a544ce50
+    - 933e6cb087c2a00e
+    - cdf00a780dab1f95
+    - d7025283348ae5ee
+    - e2c0a5f63b595f23
+    - e5892a744cba0080
+  zh:
+    - 2d29960d4f0324de
+    - 2e8eb3d97776d66f
+    - 3941888342411d7d
+    - 45d5a792bc3d4111
+    - 49a51e3ddff966c2
+    - 5a04ab3fb026e6a7
+    - 62407437306717f0
+    - 7ebf3501b9ab481c
+    - be2d1f2acee6159c
+    - c895c6fed8e1d625
+    - f8f7ea6daa5ee449
 /cookbook-review-a-ui-design/2-inspect-the-task-and-its-implementation:
-  en: 86301e7487e9cd74
-  zh: f13bc3da0b2ac2d3
+  en:
+    - 3173a7548b1c732a
+    - 39e14081ccbb0f98
+    - 51f6d4cf949dde68
+    - 67f689ff16775a05
+  zh:
+    - 3399172d4c83717a
+    - 48ce14e9c7d54641
+    - 98d6e876bb260f27
+    - a422c9932d86e700
 /cookbook-review-a-ui-design/2-inspect-the-task-and-its-implementation/reconcile-the-baseline-across-the-whole-interface:
-  en: 76d008d0bac44f1f
-  zh: 2357d78f350b5540
+  en:
+    - 5d8544c0bdfeb644
+    - 8cd120f2b1081b32
+    - cc20664c2b5c9d2a
+  zh:
+    - 76b99a5b1b223c8f
+    - 8a6c98ef638c9ad7
+    - 8e830b3d3080ba0b
 /cookbook-review-a-ui-design/2-inspect-the-task-and-its-implementation/make-the-relationships-explicit:
-  en: 4d26eca838abeb7a
-  zh: 30f2046b2dc70ed6
+  en:
+    - 1790014d6761f32c
+    - 1844071d74cb699a
+    - 309f54c42ebdf7fa
+    - 355aaa7ad0c5adee
+    - 5b891e4c3b3354c0
+    - 5d369b2e6a4581db
+    - 60c2951652f326e9
+    - 685f8a4e5106519a
+    - 7cd1cc4f34dd07c3
+    - 7e4e2d0fdaea31d4
+    - 8a0323a588991465
+    - 9bb574f6031e7486
+    - b3dd875860c07520
+  zh:
+    - 1805efa7e5078443
+    - 2d430d1a55d772eb
+    - 62d7a75b61a78739
+    - 7a05aadb0975895b
+    - 7f0ae0a4c808503d
+    - 7f61fc8a49fe314c
+    - a57ddf580e5b9f66
+    - caad214eafdaa8b3
+    - cabb8d65fd264d8b
+    - ce25684145eb4aa7
+    - da355f954fab3a50
+    - e39b5ad4481f3d63
+    - e55aefc0f77aed6a
 /cookbook-review-a-ui-design/2-inspect-the-task-and-its-implementation/keep-a-coverage-record:
-  en: 61b9e821e98b042a
-  zh: 9b67719f013e7c3c
+  en:
+    - 04328b2c4d82c5d4
+    - 18d18d3c48825a68
+    - 6095931c7f727d0a
+    - a4e9320d14849326
+    - a9c77b2cf5a1124d
+    - bc238614ca0bedf0
+  zh:
+    - 3bfca659c2caa2b0
+    - 43dd1e87ec9051dd
+    - 56d8d49f9e15992e
+    - a9c77b2cf5a1124d
+    - d63da0c1f0ada610
+    - ead22b5fc9cee461
 /cookbook-review-a-ui-design/3-preserve-the-starting-point:
-  en: a0f8e8d720097515
-  zh: 4ff54f0c03bfdb48
+  en:
+    - 33b8f5a8eac368f3
+    - 527fdf5758ab781a
+    - a0ad3749c5f2b9e1
+    - fae784b66e53c722
+    - fc32cbd9dd47d55e
+  zh:
+    - 0a28a76d674bda60
+    - 29a47c0ebd458eea
+    - 50bd3470acb0f10e
+    - b84ba0c8f06c4eb6
+    - fae784b66e53c722
 /cookbook-review-a-ui-design/4-change-the-smallest-responsible-component:
-  en: 8bcdb909b6825a5e
-  zh: e140ca3873b302b9
+  en:
+    - 4523895148b13752
+    - a7c219979e51cde1
+    - b04c050b5add087b
+    - b146ad92c140c543
+    - dfb677a904644a66
+    - e9a8927fb2c5d141
+  zh:
+    - 135de1602934765b
+    - 4523895148b13752
+    - 6a65b9f377a0f199
+    - 798daff2be7e0ac4
+    - a6e744cba69a59b7
+    - cced183bf369e082
 /cookbook-review-a-ui-design/5-verify-behavior-and-comparable-images:
-  en: 437f3a735dbfa486
-  zh: 7d6ccfd8da698c49
+  en:
+    - 43c0f945cd653d99
+    - 496339d1bc55c6e7
+    - e176069ef2f77279
+    - e251ad0505062245
+    - e2cb1199d851138a
+    - fa072c2f192e38db
+    - fbeed525cca12200
+  zh:
+    - 0fb1fb4677b51b15
+    - 181a4ebb730c8ba3
+    - 496339d1bc55c6e7
+    - 5e665e3196bcd76e
+    - 62840b1068c252f9
+    - a39ef63a7b78d56f
+    - f9a43e3dea04c255
 /cookbook-review-a-ui-design/6-deliver-the-complete-evidence:
-  en: 05209e150a1e6c48
-  zh: 527ed2cfe1a8a8dc
+  en:
+    - 1be482a7bb50a6fb
+    - 25abfe6cac0806ad
+    - 668ff0004d0a7c9e
+    - 81d3d5db3af6181c
+    - 908c414d899bf9f4
+    - e0f10b200346ab0d
+  zh:
+    - 15668cbaeee2bff3
+    - 1bbd9e038d860401
+    - 55271287af782dda
+    - 57e2a2addde9ea9a
+    - 771e4226a6bd2e8f
+    - f1c3195be3c072b4
 /cookbook-review-a-ui-design/6-deliver-the-complete-evidence/comparison-delivery-and-cumulative-changes:
-  en: c81cdec4ac3decca
-  zh: 9dcb16b292414fda
+  en:
+    - 5ed72b39bec8cbd4
+    - 939d0e374b401fa9
+    - a858d8e9ced7453c
+    - d0ff63b3280e2767
+    - ef4fef54a0ae097b
+  zh:
+    - 5bd7dc72cc1560f4
+    - 691c4f9b1681e587
+    - d0ff63b3280e2767
+    - d5018a128abccb89
+    - f2acea9966b8ef2d
 /cookbook-review-a-ui-design/further-exploration:
-  en: 22148a4ea027e396
-  zh: 50148975bb14ca59
+  en:
+    - 034131de6d09b003
+    - 52148d6ba261271b
+    - 67ce200d49f5caaa
+    - e349f09d173e70fb
+    - e55eba8fadb3a188
+    - f13a7763fb7a1636
+  zh:
+    - 0e9c238618706dc6
+    - 2b8cb1a920fcb9ac
+    - 38493e123c803b24
+    - 67ce200d49f5caaa
+    - 86be79058dc1ac96
+    - 92356bbf7ffa75f4
 /cookbook-review-a-ui-design/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

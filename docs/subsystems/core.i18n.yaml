@@ -1,40 +1,181 @@
 # Bilingual-pair consistency record for core.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/core.md
 /core:
-  en: f6ae07d8902e8edf
-  zh: c92fef531c6da331
+  en:
+    - 1ae7d70dbff0e706
+    - 1efb01bb6641b61d
+    - 648bc1152abd531b
+  zh:
+    - 530bfbacd706db58
+    - efe64516b410355d
+    - f240131230092930
 /core/the-spine-package-by-package:
-  en: c90cb23528ddb6c8
-  zh: 62724b7255b586b6
+  en:
+    - 05b37964679b7f0e
+    - 0dd2b2242468bb67
+    - 224b469e0bfc0f4a
+    - 2b043d983317c408
+    - 326f2cb597b386f9
+    - 68cf4b7e29929a61
+    - 6bef263c527e5b69
+    - 93c97620fa85e3af
+    - cd0099c5a3a88fa9
+    - cf8a0036eccb940d
+  zh:
+    - 25c790c5d08013aa
+    - 480b1aa71b2be5a0
+    - 4eaa7f7788b8c33e
+    - 50d1119db7d3b37d
+    - 7280a299a9f1e6f8
+    - 9011b1438a83b567
+    - a6481fa37c177c33
+    - b80d2c2e8c017929
+    - d08a7fab3fbeffe6
+    - f6a642f765e7d051
+    - fb4e1d5c7c887e56
 /core/creation-and-ownership:
-  en: d71c669c1a36bf52
-  zh: 9b335f90c84a894e
+  en:
+    - 3fcba9947ff2374f
+    - 70f97f6f57b4ca6c
+    - 9488b4cea77ac603
+    - e21f77979472d10f
+    - f9fe0b773c228d90
+  zh:
+    - 0eb1bc471e3adbab
+    - 15fc407cc697a4cb
+    - 1ffbccc936f39d0b
+    - 28f9a17cab2fcf43
+    - 55fef63bc12a60a1
+    - d0702d28c4f9f664
 /core/the-agent-handle:
-  en: 8c62505196cacd1e
-  zh: fa8dcaff490e8d07
+  en:
+    - 06ba0864dc23ceeb
+    - 0f516c467349f38e
+    - 1d60f4cd23f5bfa1
+    - 2739897b8d0072cf
+    - 2a8a6d6ca4ddb8ca
+    - 97c63dc055ff045d
+    - 9bb9c20d65a7fbd9
+    - a1aef184cab6bd09
+    - b5ef0e5d028ee269
+    - d6202297a9719488
+    - f4499ff463cd3d1b
+  zh:
+    - 0ba97fa0a9149e6c
+    - 222d0f8569d6bf83
+    - 25b058ae39eed009
+    - 3f8c551243052e31
+    - 44d1576cc497d89a
+    - 7a391011c46e5e92
+    - 80baa71b8c36dd70
+    - 82f1ba26606cb7d8
+    - ad2fd422fa1f76b9
+    - cc32963cd4ce2291
+    - e2144e11bffb2e70
+    - f71c5b496f96b118
 /core/initiating-agent:
-  en: 6c8c47ac78de2dde
-  zh: c9d527a25a85d1d9
+  en:
+    - 204f8f79b6d929bd
+    - d7fc76b1410bb2da
+  zh:
+    - 227f73299f7fec6e
+    - 8e1b7096702b0dff
+    - e9102156a82edf3b
 /core/interception-decisions:
-  en: 6fccceb0a5f1cad9
-  zh: f43c30c2386d8cc8
+  en:
+    - 073784e8f6c8c800
+    - 3e4fa639b5ee5d0b
+    - 43eff669b9405f89
+    - 573b22f7cd721f86
+    - 993044dd7be120f6
+    - a75cef5635717859
+    - ceba7b1206eefddc
+    - d6202297a9719488
+  zh:
+    - 6416f94ae6f18d57
+    - 66cd83a812a9acfb
+    - 80baa71b8c36dd70
+    - 891d3d05c0094f2f
+    - 8db67b6c2b3a6f3d
+    - 980a49673680f11f
+    - c14438a570ef75c1
+    - eee45731767f12aa
 /core/sessions:
-  en: 9a38f693a00fa80d
-  zh: d0f66664ac85ae64
+  en:
+    - 10d5ca47d1769917
+    - 3d241e37fbf58a73
+    - 53b5e7f7b87063d2
+  zh:
+    - 31f6ac21507d6ac5
+    - 95aa1afb5c65edf2
+    - ac6b84d1539de6b7
 /core/tooldefinition:
-  en: d926a9b80aada2e5
-  zh: 7e191ba5dab904df
+  en:
+    - 39cdbadd07dcef11
+    - 68a414a9e47c292e
+    - ffda649d4db8f4ba
+  zh:
+    - 5a59448223e6d61f
+    - dfc240ded1c9aa9d
+    - ee7f2b81b7769ad5
+    - ffda649d4db8f4ba
 /core/repo-wide-type-patterns:
-  en: 057db6d8bf356c0f
-  zh: 1441b39e5142b0bf
+  en:
+    - 316b5c0912a1e834
+    - 86a47022711bca06
+    - cf56ede6fc1cf2f0
+  zh:
+    - 10c3778416320b3c
+    - 2923fe526715c57c
+    - 86a47022711bca06
 /core/repo-wide-type-patterns/the-map-derived-union-pattern:
-  en: 87a19311e2a97270
-  zh: 8df92c72793e8275
+  en:
+    - 0b698ea9c9cf46f3
+    - 3a79424e19673c5e
+    - 512ba51c9d98e867
+    - 6e8e7190140a9cc3
+    - 84bb1b39a098910a
+    - 871988e06ec977a9
+    - 9f2b730ac7bb9ca7
+    - a06670a0c74fdeb7
+    - d5c890c528ac66b7
+    - d6dae12739893f1d
+    - e618df8f4f0afcc8
+  zh:
+    - 09219f44820384a0
+    - 1b4cfd83dde10dff
+    - 2a053123b07fe64d
+    - 5079bc7d740da67c
+    - 53fade0ee22dbfb1
+    - 6e8e7190140a9cc3
+    - 84bb1b39a098910a
+    - 871988e06ec977a9
+    - a06670a0c74fdeb7
+    - affe4c67aeef2586
+    - d6dae12739893f1d
+    - f38bd30f801683dd
 /core/repo-wide-type-patterns/branded-ids:
-  en: 10f8ac0f97e7c54a
-  zh: 75cd2311aabfe464
+  en:
+    - 1d857ff6bc929a62
+    - 230d0e172fba0072
+    - 524d701bd9ec8a5b
+    - 63b960419231730a
+    - a91621078d915fb8
+  zh:
+    - 35cbec51b00cd0e3
+    - 902a68cfb2ef8b44
+    - b9301d4686ea5dd3
+    - d89fdf025738cb3b
+    - de42c2a19809891d
 /core/turnboundaryprojection:
-  en: 3892ad06e90b25c1
-  zh: ee6f592230ad89df
+  en:
+    - 694ea8da1baf6e1a
+    - d2021f261e01ab66
+    - d6202297a9719488
+  zh:
+    - 694ea8da1baf6e1a
+    - 77a514285b593150
+    - 93edbd65aa69f85d

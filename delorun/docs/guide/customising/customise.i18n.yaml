@@ -1,43 +1,173 @@
 # Bilingual-pair consistency record for customise.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/customising/customise.md
 /:
-  en: 4e3a29129cfcacc6
-  zh: 6bc345a2c2bdc5e5
+  en:
+    - 4e3a29129cfcacc6
+  zh:
+    - 6bc345a2c2bdc5e5
 /where-to-customise-what:
-  en: 20c1585f2aa7941a
-  zh: 49a794290704d7d3
+  en:
+    - 45186f0a9fe0a055
+    - c78cfca26f1411bc
+  zh:
+    - 00d99d7eb1659e1a
+    - c497738db251c462
+    - ce78699afe93a817
+    - e8923efec2fb257c
 /where-to-customise-what/summary:
-  en: a0166b6cb8aa4a04
-  zh: 6359871758d6d731
+  en:
+    - 30ac03ff33731529
+    - df02c0cd9178aba9
+  zh:
+    - d41b91dd9ee4377a
+    - f240e14408fd11cc
 /where-to-customise-what/contents:
-  en: a1a557f86c03ed29
-  zh: 7e328d8a8000f99a
+  en:
+    - 30b07f8b45c6ef12
+    - 3cd563ba6df17b2e
+    - 4759fa1be0b6d1a6
+    - 624e5c6774ba967b
+    - 6790e2b5a6d7db9c
+    - 9da6e48b85da7b28
+    - a803edbfcd6bc128
+    - c2aca3e0c1289537
+    - de5a2fa17cb0b3a4
+    - ed35b1a69e965cfd
+  zh:
+    - 0169011759e92d61
+    - 1ea7599f97c2d50b
+    - 211fac7b7c808076
+    - 3c7db94bc319f8e9
+    - 49ec6357925f1ff1
+    - 6503a9a7ea09d9fd
+    - 6788bb0435862262
+    - 928ad437f0ed4c74
+    - c06a0db48ee59de3
+    - e7ed18deb4d03ba4
+    - ef3112f61f8f1841
 /where-to-customise-what/change-one-thing-see-it-undo-it:
-  en: 4304ef5650872caf
-  zh: 880a4a4f6bd68b80
+  en:
+    - 1fd983973d308af5
+    - 27cbd26ccb4475fa
+    - 497c90901c8f6fbe
+    - 5833463a86553764
+    - 8e733230d9c6a18f
+    - b9ac138c1e732bc2
+    - c0fcb1eca1c5bb0b
+  zh:
+    - 095551697cb9ad89
+    - 42fc248523378c01
+    - 4ad4a410e466df20
+    - 4fe091504cda86af
+    - a7294e0bb33b4ba5
+    - bb7c04c94f19d43b
+    - e977f15ac450b7f7
+    - f76c94cfa10fa752
 /where-to-customise-what/the-levels:
-  en: 71fe73eb9cedd8f4
-  zh: 63ed496239896d98
+  en:
+    - 2b625ee8683f5f0d
+    - 34322410b3585b9a
+    - 4423d62dc6369221
+    - 4c4f223b353a1e46
+    - 763f6e8c1b34fc83
+    - 9b29a36774cc3ade
+    - d2006a71213c55ed
+    - dd1b7b2d05800983
+  zh:
+    - 275e1b05a3b2ea5c
+    - 5dad809e6468d7f7
+    - 6bd26b15f2f70c59
+    - 6e99bd93ffb97b22
+    - 73ee13982375b9da
+    - 897a303f33d3ceb8
+    - 92951f9946abbed3
+    - d328113a234fa131
+    - ea11addb131b6ba1
 /where-to-customise-what/change-a-plugin-s-settings:
-  en: aef803469ae79d30
-  zh: 9e989909cdda21b9
+  en:
+    - d8b3a25765960cf5
+    - eab2694f66a91222
+    - ffa0618051f5a141
+  zh:
+    - 19613921331c51c9
+    - 8cf44b02a06aec59
+    - b46409c55bec0b1b
+    - d5668a40661a928b
 /where-to-customise-what/optional-plugins:
-  en: 27dfffba4721db31
-  zh: 8aac2856dc1a7bfb
+  en:
+    - 1feaffab9de47dd8
+    - 335ccc126504e81b
+    - 3567d733c5e44f98
+    - 8188e9297426251f
+    - 859c05975523eeaf
+    - 8a60ec49d468f7e2
+    - b27e10a9b864ad3c
+    - b930666adb250a3c
+    - ba8ec693b076e055
+    - ed8a2bb20ee5cf1e
+    - f0be5b1acbead011
+  zh:
+    - 02cffc7ee12f0997
+    - 080598d807023dae
+    - 0a419aab75c1ac74
+    - 2836b44f6bf69bb1
+    - 4d88e74d003ba080
+    - 644fa1bba174b49c
+    - 65257265c7dbc0c7
+    - 89de3550f9b85a3c
+    - ab6c45660e5d2315
+    - b72989a0e97d620c
+    - cb44be7615551a8c
+    - d0b8f3c1b2c66269
 /where-to-customise-what/give-the-studio-your-own-name-and-icon:
-  en: 88a6a0396182a699
-  zh: 842c0379afc6f2f6
+  en:
+    - 4a6375e176a00210
+    - 4c6012a53e18c807
+    - f722568b532b971c
+  zh:
+    - 03166ea8576a7025
+    - 0eedc58e77c02410
+    - 3a07428eaf21cd87
+    - ffbbdb888f3a090c
 /where-to-customise-what/make-an-agent-preset:
-  en: c083768cfa2c72b4
-  zh: 8a754ba96e292ad9
+  en:
+    - 27980ecc5904df71
+    - e5c721195c9e4aa1
+  zh:
+    - 33148a8a8052e282
+    - 79c831e07f32ca4d
+    - fc89480daf58bb8a
 /where-to-customise-what/write-a-plugin:
-  en: 0962cf7da9bab35b
-  zh: 661b16c35e5f5e42
+  en:
+    - b85aba955ad07383
+    - c3d40f94dad4011a
+  zh:
+    - 0f176548ea8ef52f
+    - 86efcfb85bacafe9
+    - d8586c7cb669c069
 /where-to-customise-what/fork-a-shipped-plugin:
-  en: 51eab201da69c727
-  zh: 688d641e80a3e255
+  en:
+    - 2e64d7f23c0cc03a
+    - 42fd1ea57915c8b4
+    - 504f14dc62e93f37
+    - 65b8159e8c90264f
+    - f52384b402be4e00
+    - f67ca8e342bace07
+  zh:
+    - 03e7f9d4ec4b2f86
+    - 22eb86a96ba74af5
+    - 66b03a3f9707658f
+    - a954d40828c76bec
+    - b5370bfe60ecfe4c
+    - bd895e6d0a807bc8
+    - ef48f4734b348279
 /where-to-customise-what/edit-the-harness-itself:
-  en: 5af5f95b77d8b061
-  zh: ddd7e8dac784d12e
+  en:
+    - 11747e5d150d7c5e
+    - d49f806792d21c21
+  zh:
+    - 4b8afa80c0144015
+    - cb9d4e07ccf5ce8a

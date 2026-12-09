@@ -1,70 +1,221 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/llm/llm-retry/README.md
 /:
-  en: 48b7b8ee60e92601
-  zh: 28dfac5ed11f58ce
+  en:
+    - 48b7b8ee60e92601
+  zh:
+    - 28dfac5ed11f58ce
 /deepseek-ai-dsh-llm-retry:
-  en: 3520978b6095ca72
-  zh: 6c3d4db6528f8510
+  en:
+    - 859a2bdcdf15cb31
+    - d2f6e3aea9754680
+  zh:
+    - 39eeb3b8ae807187
+    - 859a2bdcdf15cb31
 /deepseek-ai-dsh-llm-retry/summary:
-  en: 215c17e795c11707
-  zh: c9f063f79ca8b78f
+  en:
+    - 30ac03ff33731529
+    - 8bcfcf7462b54c45
+  zh:
+    - a166cd4942b3a912
+    - b673f3b82abc4967
 /deepseek-ai-dsh-llm-retry/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-llm-retry/use-this-package:
-  en: ecee4f255eaa53bd
-  zh: 2e7983fd7668fa00
+  en:
+    - 4546fe9a220cf22b
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 2eafc4a657edf263
 /deepseek-ai-dsh-llm-retry/use-this-package/when-to-choose-it:
-  en: 17f7e708d9daed6c
-  zh: 6ebf99501110948a
+  en:
+    - 8b3c648957dc0c34
+    - e8e1ea13f1450a19
+  zh:
+    - 37ee20dc4b37701e
+    - 4a5b1d8ef14d8041
 /deepseek-ai-dsh-llm-retry/use-this-package/minimal-configuration:
-  en: 95b1cf09ee2c77a9
-  zh: 4d45e437db4988c7
+  en:
+    - 7e32fdf2571d190c
+    - fe03e3a8421b47dd
+  zh:
+    - 0e14b8c3b29a8617
+    - 2451eb8b07fe7785
 /deepseek-ai-dsh-llm-retry/use-this-package/what-you-can-observe:
-  en: 21267b22ad48e012
-  zh: 521bfad2c2d8e418
+  en:
+    - cf33f1e4933e4cfe
+    - da51450f0b831609
+  zh:
+    - 93d6726cf83f6b54
+    - f6cc4b9725324a70
 /deepseek-ai-dsh-llm-retry/use-this-package/failures-and-recovery:
-  en: 730567739a21a4d2
-  zh: 3ea222c68d960948
+  en:
+    - 726077bec5338ae4
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - f75e2f205fc5baae
+  zh:
+    - 083e135c90de390b
+    - 350520897a8ed8db
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-llm-retry/understand-the-implementation:
-  en: cef3289094f94c25
-  zh: c7f40ff6e4e56de6
+  en:
+    - 0e27d62c5dc27fdb
+    - 6bfe4c18d951c37b
+    - ee4615a04fa6503d
+  zh:
+    - 0558653e905c22c5
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-llm-retry/understand-the-implementation/design-philosophy:
-  en: fc4f15a14435698c
-  zh: 3c6d83f5ba04ec0e
+  en:
+    - 808a00738284fc9c
+    - a1bad7d655a5f001
+  zh:
+    - 26360afde03f293b
+    - 9daa4d3959fc2070
 /deepseek-ai-dsh-llm-retry/understand-the-implementation/source-map:
-  en: 9b79cdd6597930e0
-  zh: 0838f3efbc1e83ac
+  en:
+    - 1da167b1e909c0e9
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - 8869e336626f2984
+    - c07a87377c77702c
+  zh:
+    - 006915a21cdf0ae5
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 541117fc44ceba7e
+    - b1c2dfd98483c5e9
 /deepseek-ai-dsh-llm-retry/understand-the-implementation/recovery-flow:
-  en: 4ba0a3ef069bd416
-  zh: e1cf971729a8717c
+  en:
+    - 2f7a805f83f2d04d
+    - ca48c7f629694f8c
+    - e1c49f30abad3186
+  zh:
+    - 4cfde183bc8ed305
+    - 7ff89aeffb05295f
+    - acea892471853c27
 /deepseek-ai-dsh-llm-retry/understand-the-implementation/waterfall-composition:
-  en: 388e8db333e03cb1
-  zh: 54b6446ac3584724
+  en:
+    - 16d0f5499af06600
+    - 6a4b84c311d33ac6
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 1100562248b28125
+    - 73be087e93080f9e
+    - 7de5fdbdf8b3681e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-llm-retry/further-exploration:
-  en: 379f79ac2cafe26d
-  zh: e6d23a010079e41d
+  en:
+    - 070901d14d98df95
+    - 43c58cd2883ecc4d
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 7e704ebd66f04f77
+    - 902eacff86227b48
+    - 98463112e1b05d5f
+    - c7cc179b7e6932f2
+    - df9d5c49995f5378
+  zh:
+    - 070901d14d98df95
+    - 3355ea43e118c669
+    - 5af0742b49828d67
+    - 73be087e93080f9e
+    - 95e98e790879a296
+    - 9f6847ebea04db41
+    - d3486131dfc52401
+    - dce4313701df886d
+    - e83c93ab62fa0b09
 /deepseek-ai-dsh-llm-retry/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-llm-retry/model-experience/model-request-recovery:
-  en: 8496b7aefbe6fa20
-  zh: ed7b60ef09380ec4
+  en:
+    - 8496b7aefbe6fa20
+  zh:
+    - ed7b60ef09380ec4
 /deepseek-ai-dsh-llm-retry/model-experience/model-request-recovery/what-the-model-sees:
-  en: 9772b77e48e70dba
-  zh: df3d4105f7b8c256
+  en:
+    - 1312b98744781f91
+    - 344c5810a73437e8
+  zh:
+    - dce981b4ef456b44
+    - e31c6f33b8a5c83b
 /deepseek-ai-dsh-llm-retry/model-experience/model-request-recovery/token-effect:
-  en: f86254d7c2ed2444
-  zh: 7e0f7b9e026e0bf2
+  en:
+    - 4e71aa7b033b7e13
+    - bd8520c078d7f451
+  zh:
+    - 9ae8cdde40809cae
+    - b7554faa768651cb
 /deepseek-ai-dsh-llm-retry/model-experience/model-request-recovery/kv-cache-effect:
-  en: 82d6bdfc0ec747ea
-  zh: 14269c9dcd086611
+  en:
+    - c8b85ef6d0226ad0
+    - d3d420496198e5e6
+  zh:
+    - 12206975d28d70f9
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-llm-retry/known-limitations-and-deferred-work:
-  en: bef1baa545592b9c
-  zh: 61984a1e10de8294
+  en:
+    - 15262ccb19085283
+    - 1aa8021059ab8ec9
+    - 255a42f7124eba76
+    - 5428e191ce6965c0
+    - 614f506f198ce7ef
+    - 6216040242c9b8bf
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - c4efa4ef2fe8b987
+  zh:
+    - 0648ce26ac325cc0
+    - 5beb0ee76893369a
+    - 5c590833026fe622
+    - 62ad6a96751681bf
+    - 6740d57c4e70e789
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9a371f5aaa60defc
+    - c60936f773b571eb
 /deepseek-ai-dsh-llm-retry/known-limitations-and-deferred-work/dev-note:
-  en: add61ee91e4ae8e4
-  zh: 3877c147b541b2c9
+  en:
+    - 210c08e50183530c
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - d3082790eb110f26
+  zh:
+    - 0196970b3551bf78
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - b858d06eb39f9745

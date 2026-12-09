@@ -1,34 +1,113 @@
 # Bilingual-pair consistency record for 2026-07-19-cooperative-tool-cancellation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-19-cooperative-tool-cancellation.md
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary:
-  en: 84c827aa3baa331a
-  zh: 10cad03e58b10e31
+  en:
+    - 40d58da6b0b77fe5
+    - c5e98e3240f16d7c
+    - d3e982d530cc950c
+  zh:
+    - 1edff0fffe1bb729
+    - c5e98e3240f16d7c
+    - eb4f28a965990df4
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/problem:
-  en: e386b22491b468c1
-  zh: 82015f5145b679cd
+  en:
+    - 1685d0506266ade7
+    - 3da475a9e31ff1c1
+    - 41d28d54b30ba5a9
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 6a4c7ff52853ba43
+    - baa134272967a7df
+    - c5b38854557650dc
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/decision:
-  en: ca66d3b6af50be10
-  zh: f054b10d0c965e82
+  en:
+    - 0c371a8e4b9997ab
+    - a15c7c13f167e5ac
+    - a5727f3b480db803
+    - e86bc96b183bcca6
+  zh:
+    - 096bf020dfefc0f3
+    - 63bcc2ef60c2f344
+    - 86bea8c64d173b02
+    - cd8a20bfc3a8b0ff
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/decision/mutability-follows-the-pipeline-stage:
-  en: 0e1399cad4151f87
-  zh: 960fa0ccbe0f8fea
+  en:
+    - add22e18be479b48
+    - c5a3f87adba23b8e
+    - c6c51a4e42b6643c
+  zh:
+    - 0bf212ba39b2868a
+    - 21b9a22d5acbc292
+    - affd84d136ad2d82
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/decision/cancellation-codes-record-whether-dispatch-occurred:
-  en: 86c5566581c1d3d6
-  zh: 3cb71fbb97bdb291
+  en:
+    - 6c49601c4480121c
+    - c30b734191bfeac1
+    - dde9f0d5567c6bda
+    - f78f0b679a70edc3
+  zh:
+    - 18f6a3733676d360
+    - 3ddb9566e1f810ee
+    - adde228404365164
+    - f3d14ae0f81b37a9
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/decision/pre-aborted-entry-short-circuits-after-materialization:
-  en: 53362db6a0c71698
-  zh: 311de45ca26d3fdc
+  en:
+    - dc26a411f00b81a7
+    - ffe46a78091a2555
+  zh:
+    - 1a42b10847d0323f
+    - 8d2f7c6e9eaa5e50
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/decision/started-work-still-reaches-quiescence:
-  en: 26e4b71366bebd1b
-  zh: 10598e12b28c586e
+  en:
+    - 20d9a77b9aaa0077
+    - 257a67225f4ddf64
+    - f33220b109066817
+  zh:
+    - 29b7f4f5a1886b0a
+    - 2d4d54d3cc63c13d
+    - a5a014023974a828
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/verification:
-  en: 983da6d0c09f5c10
-  zh: ca7c86117a1a4d5f
+  en:
+    - 19c33fc364a2bbb3
+    - 80937328f4f7b240
+    - bcd4337ef731d333
+  zh:
+    - 83961a22ffc38333
+    - 8b4c8bbbe235161b
+    - f88454c968d631e0
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/alternatives-considered:
-  en: c4d86feb135d2ac4
-  zh: 67c56c0bc2213949
+  en:
+    - 156f381314f29267
+    - 4c823f7e1a70795c
+    - 6119e2aff3b6be5a
+    - 67467364767dd0c5
+    - 6b0eed368a695cee
+    - 910190036a1aacbb
+    - abf7cc063c94d8ce
+  zh:
+    - 4237c596c10e1ee9
+    - 77e9d1857b43e70b
+    - c8a6b1b1c2cf0eba
+    - d385b29d70e7aa27
+    - e90307ec917b4c76
+    - eae92ccd7a5d10cb
+    - f435c6f906855852
 /agent-note-cooperative-tool-cancellation-at-the-registry-boundary/consequences:
-  en: 24a9ad2c4c7c86b5
-  zh: debdd29d272e07ea
+  en:
+    - 472cd208045f9dea
+    - 720ca954dfb20f11
+    - 7332cad11481731e
+    - 803951497847ca40
+    - 89452c3c3f042e75
+    - ad2837c363f56be1
+  zh:
+    - 2a25602d4e610837
+    - 40b0d09af2d198e3
+    - 73d3e89e0b43cf43
+    - 9bcad00a60c65303
+    - afd0717f82f9949f
+    - df310b6fd1565471

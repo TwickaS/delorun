@@ -1,64 +1,265 @@
 # Bilingual-pair consistency record for 2026-09-19-profile-resolution-lookup-order.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-19-profile-resolution-lookup-order.md
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer:
-  en: 7754ffbd03cff339
-  zh: cbf34c74b346654a
+  en:
+    - 846d7d8c25693889
+    - c5e98e3240f16d7c
+    - e0ee3aeb83e06cb8
+  zh:
+    - 98c1a5781f15975c
+    - c5e98e3240f16d7c
+    - df24d4c2e354efe8
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/problem:
-  en: 51374538814c0796
-  zh: ebd74420bec9687a
+  en:
+    - 70a969dce3283824
+    - 7d0f3798756b717b
+    - 7e4e920ed9a7d045
+  zh:
+    - 70a969dce3283824
+    - b1ad2a876a5e1b7a
+    - e8e631015d9e6ded
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision:
-  en: d69f81d4fc545e29
-  zh: 9fc532af8015cb28
+  en:
+    - 4fe8c71169be0a09
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
+    - c01e3266ddf3c1bf
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-1-resolution-rules:
-  en: de6ea16534218e69
-  zh: fd8e1d470a2cf056
+  en:
+    - de6ea16534218e69
+  zh:
+    - fd8e1d470a2cf056
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-1-resolution-rules/1-the-ancestor-chain-node-s-ancestor-node-modules-lookup:
-  en: 197a263bc0152b74
-  zh: ab05b5033f0a74e0
+  en:
+    - 0f1868661d17fb22
+    - 3fa4d5dc38213bd2
+    - 475136dca487800f
+    - 65869fdb0a96f058
+    - 70d224713218979f
+  zh:
+    - 0cf519371c4275c7
+    - 287a496a84e3372f
+    - 4a68deca43015204
+    - b3f0b1bd790deb2e
+    - e696071bc7de898c
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-1-resolution-rules/2-the-interception-layer-the-runtime-resolution-occupies-dsh-home-profiles-node-modules-package:
-  en: 7acd592cb967f08f
-  zh: 5b20fd69c832287b
+  en:
+    - 3b0c0ea47c5b0940
+    - 96170b6977d518f5
+    - be30c89b2ead12b5
+    - d6e2bf665285d8d7
+    - e183bb94f8dcd581
+    - ffbdd4d6c53795f9
+  zh:
+    - 08074b82c13537ad
+    - 184247f2268f8dcd
+    - 407542f47bb83231
+    - 5e816d95ee816236
+    - b185ccea3187d21e
+    - c092e51e662a5c2b
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-1-resolution-rules/3-linked-directories-peer-interception-at-each-ancestor-position:
-  en: 8b0ded021ddb87b4
-  zh: 2f4d5c33dadf50e7
+  en:
+    - 02bee52ad824b0a9
+    - 158680e95c37f4c0
+    - 726cb2f494e86d8d
+    - e88a244049621c3c
+    - efb0dfd4bd04f284
+    - fbcf4941eec055d0
+  zh:
+    - 4063e4c61266b5f3
+    - 6517a45ca5b734bf
+    - db8280af3026c60f
+    - e73553bad1f814d5
+    - fb476593c2b1a1d6
+    - fd56a9a3ecf09afb
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-1-resolution-rules/4-what-the-interception-layer-holds-the-runtime-resolution-s-scan-contents:
-  en: 5fffd66f08d4b977
-  zh: 020ef8953b20cc8a
+  en:
+    - 00a020e980bf00d3
+    - 0b21e0acbd60fc91
+    - 346110cd5936f185
+    - 38406ca98ab8d622
+    - 7e1ecec79ebfbdc6
+    - dfce6463bf7d2b42
+    - fd7ac3e49ba64d86
+  zh:
+    - 09f9196ac20eb600
+    - 0ff7907632908639
+    - 22ac0bfb514bf32c
+    - 6dc331d1392a239d
+    - acea84d5b0d5baf2
+    - c7c1995d9540e582
+    - cd1382e6c0f00810
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-1-resolution-rules/5-hook-coverage:
-  en: 644f6f9a6ff8d6c8
-  zh: 7a81f928551e9041
+  en:
+    - ae3412ca56d5a3c9
+    - b91e23f0f32823d8
+    - e965e6657627338a
+  zh:
+    - 0d2a137be209bbfa
+    - 0f823e88b1007619
+    - fc1db793aad52f3c
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-1-resolution-rules/6-package-directories-and-module-files:
-  en: c85f82cb1c60360e
-  zh: c535f1c0ec58345e
+  en:
+    - e7eb8ce53b69bfbf
+    - f9a9a34fb845a100
+  zh:
+    - 3e3b3b29808869aa
+    - eff0c6c1ce6715d5
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-2-walkthroughs:
-  en: 906e0d58e3c2aff3
-  zh: ccc3a709034865b9
+  en:
+    - 906e0d58e3c2aff3
+  zh:
+    - ccc3a709034865b9
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-2-walkthroughs/table-1-ancestor-chain-and-interception-for-esm-and-commonjs-across-request-forms:
-  en: c88d52e8715281f6
-  zh: f69aaf44655bc935
+  en:
+    - 1abcea71f7ba0413
+    - 2749ca623f5e949d
+    - 2b27a1bcfb29cb31
+    - 400db36f5bcfd1e9
+    - 4b745133c47d5de0
+    - 63ca2ab886ac1652
+    - 737d81c4e228ea49
+    - a3a5378d39837b59
+    - b93231a380ab0a5f
+    - be25f23395932553
+    - e8668e5f5c579f29
+    - fd156a1b6652e1da
+  zh:
+    - 0f2d4d61bd3aec15
+    - 3ea7aee27221af01
+    - 403892d1a59c7c08
+    - 5a7ba12188f26856
+    - 7e13e0d6c0acf282
+    - 8f52a595fa4cabd8
+    - 9d448f5ca4c96f63
+    - a4fe7ff29dcd13f4
+    - ae12fec33ffcefe2
+    - b200c1905d8b9b0c
+    - b72be0f8536fb7e1
+    - c13d4ec2ec16d5d6
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-2-walkthroughs/table-2-interception-position-for-the-web-and-desktop-profiles:
-  en: e9dce1779952a066
-  zh: d51cf26a192f3f91
+  en:
+    - 1caa8e154046d607
+    - 33ca714e2dfc1383
+    - 70fb049366a14283
+    - 74c1960ccf8dd151
+    - 88593d578521aafa
+  zh:
+    - 326a45b6f171bce2
+    - 783a51ddef2bcf42
+    - 8f894637ef45175b
+    - bddd70c75b0f2132
+    - eb819603127bc3a6
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-2-walkthroughs/table-3-ancestor-chain-when-a-plugin-is-linked-outside-the-tree:
-  en: 6fc9735fac937ec2
-  zh: e9502a116339c7c3
+  en:
+    - 0032b4cb56b1e5ec
+    - 012be1b56fb70380
+    - 19c8692a5fad2abc
+    - 39b9607aecf16381
+    - 3a636555212280a0
+    - 3e2b5c8ec255e699
+    - 4e076cc5e04d011e
+    - 5302b40eb3f752e0
+    - 62717c75e0917004
+    - c9c7e59a2855dad6
+    - cc4a1ed7e38a0ec5
+    - e392e323546579fe
+    - e7a3125a906a87e3
+  zh:
+    - 175e06efa182384f
+    - 29b5d4a341dfd495
+    - 4c135e65877720ca
+    - 53d311626c071382
+    - 6edae7712c6c5919
+    - 87764482d1e47461
+    - 8988e0f47b1fa918
+    - 975783d332080b0a
+    - ca0eb7c7e7c2547f
+    - cd4a7debe4c2a022
+    - ce8ffddcd186d9f1
+    - d016721ec2f586ec
+    - f7985459c726a071
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-3-developer-integration-guide:
-  en: 35f27b53d995d59f
-  zh: 58a47c7bfced79a0
+  en:
+    - 35f27b53d995d59f
+  zh:
+    - 58a47c7bfced79a0
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-3-developer-integration-guide/1-normal-installation:
-  en: d0bed60317e6e3a8
-  zh: 5714160678adc049
+  en:
+    - 4d870cc07d98de37
+    - b6642b67d5c792f9
+    - df630268331b43d9
+  zh:
+    - 4d0758f4a01bdfff
+    - 6a1c19373d2402fd
+    - ea589bd09f76177f
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/decision/part-3-developer-integration-guide/2-development-mode-the-plugin-repository-is-outside-the-profile-tree:
-  en: 22259a568693c641
-  zh: d81d15671398d033
+  en:
+    - 00a3bde2ef250b2e
+    - 6d94ccae1ebb57fc
+    - 79884fdab353c0dd
+    - b492e81a3ead99d4
+  zh:
+    - 1c08b2bf521bb662
+    - 448fbc4ec6b217cd
+    - 69c26e263e2fa44b
+    - 9e0e17ede84b6796
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/alternatives-considered:
-  en: 5466618bb5e3d4d9
-  zh: 7d0b6d727e33d0d1
+  en:
+    - 0f912f748016eb0c
+    - 278877567b74c253
+    - 4ca206e60c370a53
+    - 608dab24c4c56d03
+    - 6119e2aff3b6be5a
+    - 6fd47fd22d80baf7
+    - 76f4b4e183918232
+    - 9ae4f5407a023807
+    - 9b01c9fff449c516
+    - bf3260cdf064970d
+    - cdf3fd6fbd884c97
+    - ff6a9043a5e1c839
+  zh:
+    - 14e83a0e3ba0a546
+    - 6119e2aff3b6be5a
+    - 67533c1728e3bf47
+    - 6fa72e49f6a875b5
+    - 75e4d81ddff360eb
+    - 769f4f6e0c9b8a50
+    - 7dc1a2a7dc2d09b4
+    - a81acfe185cb487b
+    - ad6a79172352ab6e
+    - bdfe32fac602f70d
+    - cf5006399f7cb186
+    - d1895a565746f350
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/verification:
-  en: 328fbaca95eac5ff
-  zh: b41fbe45097d3ea9
+  en:
+    - 056ac85ef233a0e0
+    - 0c5cd31c78486cd3
+    - 663829a0ef21428a
+    - 80937328f4f7b240
+    - 84a85d16cbcea08f
+    - df4ee09ea60405c3
+  zh:
+    - 0e1e96f455806581
+    - 1a422b0b0493d987
+    - 5898cb8b03d2109a
+    - 80937328f4f7b240
+    - a65a4ae47d4b933a
+    - ead5d9e5f81894ea
 /agent-note-resolve-profile-modules-along-the-ancestor-chain-with-an-interception-layer/consequences:
-  en: 4a748267ef8d0480
-  zh: 0ecc79b3c82bf9bb
+  en:
+    - 6600def42ace9c63
+    - 7662c3636215702d
+    - 89452c3c3f042e75
+    - be63c11aa16753fb
+    - e5db24ed6ceb92ea
+  zh:
+    - 649cf118dc454cab
+    - 89452c3c3f042e75
+    - 90c0d747135a58a6
+    - c4b1e430bd74fa95
+    - fa1f8764aaf3e36f

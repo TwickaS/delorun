@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/cua-hover-ax-only/guide.md
 /:
-  en: 5ebb4c8a6b20b644
-  zh: 22a8983d06fa5789
+  en:
+    - 5ebb4c8a6b20b644
+  zh:
+    - 22a8983d06fa5789
 /macos-hover-keeps-the-system-pointer-in-place-by-default:
-  en: 6833a7851486f10d
-  zh: 22983f326fb725ce
+  en:
+    - 0cf4febabbf997be
+    - b9f65b965aae0350
+  zh:
+    - 4a647235ca13ad5e
+    - 74090a1a18472330
 /macos-hover-keeps-the-system-pointer-in-place-by-default/change:
-  en: e6d2e56ccb50e46a
-  zh: a788fc19e0771a46
+  en:
+    - 2da283da8bfd9eaf
+    - 75d85c750a5fa16e
+  zh:
+    - 2d822c8afb1f91c8
+    - 4468ce59b58ab46c
 /macos-hover-keeps-the-system-pointer-in-place-by-default/migration:
-  en: 5db40025fe40c374
-  zh: a5556c0e0b000d1c
+  en:
+    - 55292956b70f86d3
+    - 6dd9b59aad25d90d
+    - a7b3aa35ccacc6d9
+    - d4223a5176e5d5c7
+  zh:
+    - 1fd45d7bc83a1c1f
+    - 6c046f067467e781
+    - 8a623e12113540fb
+    - d9f10be88dd83404

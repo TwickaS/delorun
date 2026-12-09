@@ -1,31 +1,154 @@
 # Bilingual-pair consistency record for ui-radius.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/ui-radius.md
 /dsh-unified-corner-radius-standard:
-  en: e29e91bf80386fff
-  zh: 0bfca32865bcdfff
+  en:
+    - 16cece654267fa6b
+    - 52c0eaf5aa7b09e3
+  zh:
+    - e92c8bd44d8d1968
+    - effa993c55c103bb
 /dsh-unified-corner-radius-standard/summary:
-  en: 9f7d83fc6c1e56ff
-  zh: 1bfd616392982482
+  en:
+    - 30ac03ff33731529
+    - f085a94c78ebc1f4
+  zh:
+    - a166cd4942b3a912
+    - da6d03eb1ebedf22
 /dsh-unified-corner-radius-standard/table-of-contents:
-  en: aad65e4a8399adbb
-  zh: e76b80d421b17992
+  en:
+    - 0d0a7f545d6b678f
+    - 1116084b56fdb3ca
+    - 33f286ebf5982c00
+    - 4a04bc5837237b15
+    - 8f69bcfd17f83a13
+    - a3b3eae15332c74a
+    - ae8f2d5bb2342681
+    - ba5a846fd5a9f547
+  zh:
+    - 0d0a7f545d6b678f
+    - 0f4151e922b9bf57
+    - 910d763a115d0cc9
+    - a4b86ea3ff12d379
+    - bae9ef64aee235af
+    - db6a13d822c57f78
+    - e0505fdb1a20b658
+    - e7ed18deb4d03ba4
 /dsh-unified-corner-radius-standard/scope-and-authority:
-  en: de9f18feee8e5c7d
-  zh: 756b7f016dad9532
+  en:
+    - 260c6fc76dad2268
+    - 46e63ef128ffe48c
+    - 6d9673c1a6a3208d
+    - bd26be49d7d6f212
+  zh:
+    - 260c6fc76dad2268
+    - d59d5951c9570354
+    - e7ef539ffe2406ae
+    - f24b93ecb788d0d1
 /dsh-unified-corner-radius-standard/select-the-radius:
-  en: e736416ec85d6e16
-  zh: 0edf60fccc867295
+  en:
+    - 2798c8a28df2beed
+    - 505f0140f5297037
+    - 50ce24e9cde48295
+    - 53907e68cbbdb05f
+    - 6ba471d99626d067
+    - 6f412182ebe63b1b
+    - 7f4c586c04882374
+    - 800856133ace410a
+    - 95c09acd81ff26ec
+    - a87055f03e80ebbe
+    - b62411e76a4c00ce
+    - cbe20fe91f51acbc
+    - efe066f5a57223f4
+  zh:
+    - 505f0140f5297037
+    - 51d8092e56a641e6
+    - 53351ea6efc143e7
+    - 65624374c267d811
+    - 71fe705515108109
+    - 7ff811177bcb73d5
+    - 86688674e78bb6de
+    - 87b25ffa8f53c68f
+    - 95c13d9dc653e568
+    - 99fe348953dccef7
+    - 9fe4d9aec4918a6b
+    - be0dfb27ef8148de
+    - f008d20f249a130b
 /dsh-unified-corner-radius-standard/reuse-tokens-and-preserve-deliberate-shapes:
-  en: fb6d50f3139ad186
-  zh: 668cb0c02bd22167
+  en:
+    - 0eb9015ea36c5107
+    - 13607515b8e8826f
+    - 1dd54cdec9453726
+    - 8e92ec79cdbbff2c
+    - ae81b71ff6230872
+    - c43c5f78c7995927
+    - d164c5dcbc5bca9d
+    - db68f0dcd8c30022
+  zh:
+    - 058b5f1b8b4a75a9
+    - 1dd54cdec9453726
+    - 7bb4656cfb766286
+    - 7be6466cb0a81950
+    - 849b45739bca0853
+    - 8f35aea46aac2801
+    - ade4a3601604d987
+    - f4ecad988ac63fbc
 /dsh-unified-corner-radius-standard/nested-geometry-and-hover:
-  en: 7fe4eb7707e6a9f3
-  zh: be7530a05c205e27
+  en:
+    - 1b8cb0a47d894226
+    - 486360f6016e0ddb
+    - 6ecefb3402149144
+    - 736a60206f379db8
+    - 7d2a973a6f303aa5
+    - 8a2ac6b14969a06c
+    - 9c2562c342ba8e79
+    - b08d81b0d3d59828
+    - cc9133430c98c0cd
+    - d191c823c4fff93e
+    - e80f163a4b73d976
+    - f6f031ee528bfe96
+  zh:
+    - 11a75c44e133d3e3
+    - 1449b56740ed8f0a
+    - 1bb76ee7e8c4278c
+    - 1e69b33eaad7e395
+    - 3b0fee0553ce4153
+    - 49a59a5601768c3f
+    - 634e85ddb901c402
+    - 7761c05975fe0c7f
+    - 8a2ac6b14969a06c
+    - 90cc93b75ecb0ea4
+    - 9e9ea6c04688458a
+    - b25d2a4daabdf63f
 /dsh-unified-corner-radius-standard/settings-card-materials:
-  en: 126066f9c638433c
-  zh: a7416d255f838b92
+  en:
+    - 2bdc21c3e9244d0f
+    - 407b437d0ed87665
+    - 4762c9ae620da833
+    - 55eaed3d527b23c5
+    - 58aabd33ebd444ec
+    - 7d8d4f4028d7f049
+  zh:
+    - 35d783b831b7cbfe
+    - 58aabd33ebd444ec
+    - 6797e42cf5128f3b
+    - be23311d14a23772
+    - be6806c667bac0a6
+    - c45f66a0345e876d
 /dsh-unified-corner-radius-standard/apply-and-verify:
-  en: 2f6f10e45b27c19b
-  zh: 9eb5fd964c643be6
+  en:
+    - 152d35ca294df8f5
+    - 239a4fbb4834986c
+    - 8c8d2bd4a6bcaf67
+    - b0bbd31dfe56e003
+    - b3d439cda14737b7
+    - bb8dc0d5c9267f50
+  zh:
+    - 11523618aeaab4f0
+    - 15fd4d2a165c5dea
+    - 3bc6b2f7a38888ee
+    - 69654d55076c102a
+    - e67e4da28acae571
+    - ec1859e4b78cf91d

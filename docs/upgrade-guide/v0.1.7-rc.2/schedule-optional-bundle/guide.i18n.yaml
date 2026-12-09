@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.1.7-rc.2/schedule-optional-bundle/guide.md
 /:
-  en: 224d57a22f38ba26
-  zh: 1472851dde2bf9c3
+  en:
+    - 224d57a22f38ba26
+  zh:
+    - 1472851dde2bf9c3
 /schedule-moves-into-the-automation-tasks-optional-bundle:
-  en: 138f715e3a260eb6
-  zh: eff22703b2c79915
+  en:
+    - 1cab2fec119253dc
+    - b4d659422b4011d5
+  zh:
+    - 3c334a8fffab523d
+    - 50cbe7ca984d9d28
 /schedule-moves-into-the-automation-tasks-optional-bundle/change:
-  en: b1b250e677c23b10
-  zh: b71c1591ea4f9ce5
+  en:
+    - 291604d182d535bf
+    - 2da283da8bfd9eaf
+    - bd8a01a27557ba41
+    - dbdb1fa3f0153d46
+  zh:
+    - 4468ce59b58ab46c
+    - 4cbd67d8c6d3d5d0
+    - d5c92da4185961cf
+    - f5a6fd8110db92bf
 /schedule-moves-into-the-automation-tasks-optional-bundle/migration:
-  en: 656fea5dc45f8310
-  zh: 8dfe16d2fdacf71a
+  en:
+    - 2db12124ea0d3692
+    - 30ec5e7078654a58
+    - 712787ece775106a
+    - a7b3aa35ccacc6d9
+  zh:
+    - 382b86e5c83c8e8c
+    - 5479da96578a45b9
+    - 6c046f067467e781
+    - 9835a33bab958ec5

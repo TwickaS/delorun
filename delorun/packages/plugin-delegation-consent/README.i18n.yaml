@@ -1,34 +1,123 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/plugin-delegation-consent/README.md
 /:
-  en: 5f9027233c224db7
-  zh: ae71a3f8f90b53be
+  en:
+    - 5f9027233c224db7
+  zh:
+    - ae71a3f8f90b53be
 /delorun-plugin-delegation-consent:
-  en: 039fbf937e17066a
-  zh: f2b780e7a9bc4ce7
+  en:
+    - 9a66e517b2813cba
+    - cc2af8ab75532050
+  zh:
+    - 00d99d7eb1659e1a
+    - 7ba6fd4d8d19d008
+    - cc2af8ab75532050
 /delorun-plugin-delegation-consent/summary:
-  en: 6279d4be90329d10
-  zh: 9e236f1c3f146a3b
+  en:
+    - 30ac03ff33731529
+    - b37557c2bb628196
+  zh:
+    - 48c1abc91f501042
+    - f240e14408fd11cc
 /delorun-plugin-delegation-consent/contents:
-  en: e5af3cc37c2381f4
-  zh: 5f0e767498a8fbf2
+  en:
+    - 08c0d7c6f81844b1
+    - 214f45e242d66460
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 76e9eb9ce5a5176d
+    - e212628cb6bd01f9
+  zh:
+    - 3dbf0c4a8a6667fa
+    - 75c4ab644a66cae4
+    - 812dcdefd5e4ada7
+    - ccc7e9d3dee7f816
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-plugin-delegation-consent/contract:
-  en: cfe23da376bda961
-  zh: 10212d4694f598d9
+  en:
+    - 65890bf59faa45cb
+    - 7762fc7269d02905
+    - 8cbb89c0e520fa2c
+    - a4d8cb57de0cfde1
+    - a6a679b6345a7aff
+    - aa0213282f445be6
+    - c2b67ae6b30ec937
+    - d0f12d341f60abc1
+    - fa0c5174f148de3f
+  zh:
+    - 1520e6557c778539
+    - 16cd8f9425cb334e
+    - 4bf6ce573e5b3565
+    - 6be70dbda0c9ed64
+    - 8b78599be41564f5
+    - 998a633f8c5efbbb
+    - 9cd17127ad0156f1
+    - a6cb1e701fda47b3
+    - e2ab682d3805834e
+    - f74bc957df53a622
 /delorun-plugin-delegation-consent/configuration:
-  en: 4edbe8eae98f98ef
-  zh: 634051778f424753
+  en:
+    - 0ad4c5c36bfb290f
+    - 328bdafa4ac04be5
+    - 37f210b46aa90130
+    - 4e8e99c90a159c79
+    - b3cd77234c0b7c7e
+    - d6fffe94454ab3a5
+  zh:
+    - 1b2981a4af3ee228
+    - 1d8569f8c43630e0
+    - 2644cefb0e5ac7bf
+    - 2d7d5609a9ed3cc3
+    - a99f34354fdf1102
+    - e75d1b5e3de4b1c9
 /delorun-plugin-delegation-consent/surfaces:
-  en: a9c532decb459827
-  zh: 23c3a39402d66230
+  en:
+    - 37df185076b130c9
+    - 452669d72a3db2e3
+    - 55cdd0d6cdf6b6e4
+    - 74c333e630bad468
+    - ba3a048605da5d86
+  zh:
+    - 42b9ced4b4157a46
+    - 4c361ae6ba6aa52d
+    - 9013e37cd032196f
+    - 983626355cda682e
+    - b61d62a026c5a235
+    - e054e45a5dbc5e3d
 /delorun-plugin-delegation-consent/known-limitations:
-  en: f4245c611dccf164
-  zh: 2a3fc88ecc2357b0
+  en:
+    - 56c4100e120b074b
+    - 5add93a881551e05
+    - 6ff021b9f2d5f3e8
+    - a132b7767843a8f6
+    - aab38d606e164af7
+  zh:
+    - 2b7b84c0c28abaf9
+    - 6db68ea721fb4d7b
+    - 912a7570cbcac542
+    - cbcd3adfccbf5b88
+    - d468205be2bf4c79
+    - e146b48c48f861ad
 /delorun-plugin-delegation-consent/tests:
-  en: c1a3634e7e0cb154
-  zh: b4987f5ff5b2c383
+  en:
+    - 8b1a2bca483ccee0
+    - fca8f1ba02990f83
+  zh:
+    - 02b5891fcf9ea4f1
+    - 2c1ff335a37675b7
+    - 7b9fc215b23c8d37
 /delorun-plugin-delegation-consent/when-the-service-fails:
-  en: 660466ff7c09a5c9
-  zh: 9f25aff7ce603206
+  en:
+    - 56625e148cea5d63
+    - 990117d74577f924
+    - cb6bec5ffb488784
+  zh:
+    - 32b904246fef8edb
+    - 7679f242ea092876
+    - a97dbd5d4dea856a

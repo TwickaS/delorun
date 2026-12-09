@@ -1,37 +1,140 @@
 # Bilingual-pair consistency record for 2026-09-20-session-open-read-coordination.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-20-session-open-read-coordination.md
 /agent-note-session-opening-cache-identity-and-read-ordering:
-  en: 1ea618d07f8d8f28
-  zh: 25332949ef7af87e
+  en:
+    - 06ba4884a89a1418
+    - b55f789b09127eb5
+    - c5e98e3240f16d7c
+  zh:
+    - 410aa2cf08cd3327
+    - b27317df16bd0959
+    - c5e98e3240f16d7c
 /agent-note-session-opening-cache-identity-and-read-ordering/problem:
-  en: 490984caf5af4323
-  zh: 273ac6284e1ff67f
+  en:
+    - 512f0dcf5ca77084
+    - 6840a7dabc7cacbb
+    - 70a969dce3283824
+    - ea4404ddd2188541
+  zh:
+    - 18c61bf840a6518a
+    - 81e6d2cd1fa87392
+    - 88e25ede1ee6b832
+    - 9b6a103cfdffbd30
 /agent-note-session-opening-cache-identity-and-read-ordering/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-session-opening-cache-identity-and-read-ordering/decision/identify-the-cache-producer-with-a-service-owned-symbol:
-  en: 56bec761deb63aad
-  zh: 8b16c2b7582aeb3f
+  en:
+    - 15ef75b4760cfd14
+    - 47b848a445fca63b
+    - dffd3957b971d9ff
+  zh:
+    - 3b1bcdf02af82ef4
+    - 9c79637b6be5f31f
+    - a35e856f9309c9c4
 /agent-note-session-opening-cache-identity-and-read-ordering/decision/auxiliary-rpcs-wait-for-the-current-conversation-s-initial-open-to-succeed:
-  en: 3a09e82c1fb032e4
-  zh: c1ef33b75ab0e734
+  en:
+    - 04ca30f11ac66cb8
+    - 22124ee7c5d58e30
+    - 272d1db3e2eb47cd
+    - 3c648b4486709b84
+    - 4134ad727c6cf507
+    - 47392e315e7c985c
+    - 7e0c0badde190ac1
+    - c79da8f42f18c9ae
+    - ee053087d3bd1aa4
+  zh:
+    - 15586fbe5c0baa88
+    - 1b1befa0e02454c4
+    - 269dc322c1c09009
+    - 6444b5bfada9e906
+    - 998c60e3749cfe8d
+    - c27473f9b9461a2c
+    - c753b74129a8c11b
+    - d54901f867f9351e
+    - dda20324762c2768
 /agent-note-session-opening-cache-identity-and-read-ordering/decision/conversations-use-follow-catalog-branches-retain-explicit-reads:
-  en: 181653d75354df80
-  zh: 7984321c5a2715d5
+  en:
+    - 190da5d87875c1bb
+    - 53eac929e0218694
+    - 548d347d88e855a2
+    - 6703c19b4945967b
+    - 955c00edcc17345a
+    - cefe1759fc39acdb
+    - db0cd86b26378dc5
+  zh:
+    - 14eb07953b928663
+    - 297643e25f7a15a4
+    - 339a667ea2adc76f
+    - 7f036e5a272dc93a
+    - c33efee37dbc1648
+    - dd4beb3c64cf4ddd
+    - f38b5e852abcd362
 /agent-note-session-opening-cache-identity-and-read-ordering/implementation-scope:
-  en: f3e37b63e2e813e3
-  zh: 1c709bd0ee6cc3ff
+  en:
+    - 1eac8a9b14f4514e
+    - 433bfce7702f09ff
+    - 6fbb6ba1743d572f
+    - 8e86639f98cda8b1
+    - c20e061b578ede98
+    - e768a87661bf1515
+  zh:
+    - 0e91ad82d07e7a59
+    - 4a34e6bf9da66f1b
+    - 5c81fd6736865136
+    - c7964b88f34e3661
+    - e7a3d1a2a156dae6
+    - f23731792e16ed82
 /agent-note-session-opening-cache-identity-and-read-ordering/alternatives-considered:
-  en: 7d64c8151ffef2a0
-  zh: b899a22f4d070a78
+  en:
+    - 2f1251f68eb41e78
+    - 39def45bf77720f1
+    - 6119e2aff3b6be5a
+    - c8ef34e2a8be3053
+    - d829e8d3a7db7ffd
+    - f33130bfababaeae
+  zh:
+    - 0b3dad09ed78d7cb
+    - 2d1f80b4a4c73d2d
+    - 4237c596c10e1ee9
+    - 7fb47c831e41f2be
+    - 8c4815aaa498b478
+    - e0bda6b65f52c1b1
 /agent-note-session-opening-cache-identity-and-read-ordering/consequences:
-  en: 51a45af1622d7e4d
-  zh: f33fecfa0f889af7
+  en:
+    - 89452c3c3f042e75
+    - b00c9f3e4cb06057
+    - b24e4a478b08361a
+    - df3e0e07d3aebe0c
+  zh:
+    - 403d7eca4b11e350
+    - 7a9b59081e38a3fa
+    - 9bcad00a60c65303
+    - a4b18a8e75dc64b4
 /agent-note-session-opening-cache-identity-and-read-ordering/verification-and-known-gaps:
-  en: 13437882143e2025
-  zh: 586bcd68eaa03969
+  en:
+    - 18f5864ec6b49b29
+    - 44ac4eed1b6867c1
+    - fff43f6e9d94ffcc
+  zh:
+    - a2972b89767d3646
+    - b64143be67358875
+    - fe794da808484284
 /agent-note-session-opening-cache-identity-and-read-ordering/relationship-to-existing-records:
-  en: 1621a7c781ebb432
-  zh: 92dbac3c96da2403
+  en:
+    - 5101f7d13b25266c
+    - 7ac90fc67859165c
+    - 7f4910fc7219e6c8
+    - 8024d16f3d337aa1
+    - 8c12acbee8b7b2c7
+  zh:
+    - 34c64d721ae5c0c4
+    - 6b8ddc0f6f03968d
+    - 815ff3c63e42bb79
+    - 833fd19712d629bb
+    - df9f247eb2872484

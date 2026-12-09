@@ -1,40 +1,183 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/publishing/ci/README.md
 /:
-  en: 5bbdeb4ea94502b4
-  zh: 107894e10c74d22d
+  en:
+    - 5bbdeb4ea94502b4
+  zh:
+    - 107894e10c74d22d
 /desktop-ci-publication:
-  en: a610b66106849734
-  zh: bc1760791f56fa28
+  en:
+    - 049fe2c3de37dc36
+    - a404cd9344d51861
+  zh:
+    - 1812076e51c8d562
+    - e49e536db3645b3b
 /desktop-ci-publication/summary:
-  en: b83e1efa8cd90b90
-  zh: fd4a1887a17e2df8
+  en:
+    - 12c8344f52fe019b
+    - 30ac03ff33731529
+    - a276f72fc505bda9
+  zh:
+    - 13ccff371830cf77
+    - 3f0a4b04e003aa3f
+    - a166cd4942b3a912
 /desktop-ci-publication/table-of-contents:
-  en: 37d76f8473b967b7
-  zh: d211cc54af96672d
+  en:
+    - 1e37e97dfa01e376
+    - 23e8f44b567976be
+    - 256154dc914c072c
+    - 2a9fd3ec92bb25aa
+    - 5fb8fc7822ac717b
+    - 8f69bcfd17f83a13
+    - 9e9977aa1f5eeeeb
+    - a9fbcae5cc369f52
+    - f2a66a2ddd07fa76
+  zh:
+    - 02ea6567f4688c6f
+    - 093e9528fdebe455
+    - 2aac14d9eac173e9
+    - 5fb8fc7822ac717b
+    - 98d2bfe95c7c0fe7
+    - ca25562f09a93365
+    - e4735a28bf09c597
+    - e7ed18deb4d03ba4
+    - eb69235aa4ed91a0
 /desktop-ci-publication/setup-sequence:
-  en: 2be541ef35a092a4
-  zh: 77d87c00deb45758
+  en:
+    - 29694e1c6290138e
+    - 436d08183171e708
+    - 5b82ddf55bf66591
+    - 92b2a7406fa0e214
+    - b54138bd26f9ca6a
+    - b8945e2a48a490cd
+    - b9552b7bfdb08914
+    - c258bf23c751879e
+    - ed1fe1769e336636
+  zh:
+    - 07cb640cd4c58302
+    - 61998bcd758876b5
+    - 6725c43c866658a0
+    - 6d9f55dd904966bf
+    - 724bbc8e21b7be95
+    - b2fe3ac177fa2229
+    - b9552b7bfdb08914
+    - d5592ce22b81fb0a
+    - fd436ecbd3b401dc
 /desktop-ci-publication/runner-labels-and-queue-diagnosis:
-  en: d2195ee7581b74ec
-  zh: 0b9847afe9a2a373
+  en:
+    - 00bf41e7a56a14ac
+    - 594dc5603e89da44
+    - 6f3f2cd1d2ee1aa7
+    - 6fb6a142f391b077
+    - 8be1f6e8dc37dd8c
+    - 9132125c84f63476
+    - a97071f8d5e4c5f0
+    - c0618bbfce2f2a6b
+    - c9ac5d7cf8645e56
+  zh:
+    - 40210f20ed5b0ba8
+    - 45a445008fa4ca62
+    - 5ae001f3c7f84326
+    - 5b6066a00b7f1f7b
+    - 64f68ffb88cde032
+    - 7870f36c9b7ac678
+    - 9b73800e27929ad1
+    - c0618bbfce2f2a6b
+    - ed8e5d0ac9ec42a7
 /desktop-ci-publication/machine-setup:
-  en: 0f43f2e193e95043
-  zh: 1c1efb062c06f7b8
+  en:
+    - 07cc116255c48352
+    - 0e2321145de318fd
+    - 4f8175eb96460b53
+    - 97e82f37bf147ec0
+    - d469c3788eddfc06
+    - d6e686be083ba5cc
+    - dd37183dad31a4fa
+    - eba334cf6a122922
+  zh:
+    - 0e2321145de318fd
+    - 38e3609a7093aa47
+    - 416e52234d944586
+    - 891b1cc981e5727e
+    - a9cf957c569487c5
+    - b51060e4dc6e93b1
+    - e68ccfb80f47ea9c
+    - ef2471e82339edc9
 /desktop-ci-publication/package-and-publish:
-  en: 6325c71df74a9915
-  zh: edaa8a4502ed80a1
+  en:
+    - 278291e0a2f3f934
+    - 28a5eaa8c824fdb0
+    - 34859b3aa87c517b
+    - 36be9ea6b6495306
+    - 559a7bfcaea8fcbc
+    - 9f77b3f45a942a42
+    - dccdd0c1514b4ae7
+  zh:
+    - 079676643ab6b4ee
+    - 1ab16231b76c4911
+    - 559a7bfcaea8fcbc
+    - 62ec00ba2a59356c
+    - 92c70ec676db025e
+    - a74990154e0c389a
+    - f9568bb0f3237c54
 /desktop-ci-publication/rollout-and-website-publication:
-  en: ee7a9ab8c66df979
-  zh: c355668bc9bdb635
+  en:
+    - 369dc0162623658d
+    - 6681395c9c276dfa
+    - 82028c0ddbbaf299
+    - 991878f315d5a347
+    - c9af1a42c8c9d1f2
+  zh:
+    - 6424cc1d7f2976c2
+    - 7e66f77970c7a072
+    - 7fd57e31d27e23fc
+    - c9af1a42c8c9d1f2
+    - dd2be3c4b3085947
 /desktop-ci-publication/recovery-and-records:
-  en: d6eb9cbac5b819a0
-  zh: 0de1ec24055d1007
+  en:
+    - 09545f670699fd81
+    - 37bf68a31951bd99
+    - 5eff6030e93ac4bf
+    - 677d44d9eab45a57
+    - 6e6ba97fe9c4af8c
+    - 7dbe28e26becbc2c
+    - 9b3434805ee46078
+    - 9ce22ac84d4f130a
+    - 9faf7eeb0bbc9bab
+    - bc2d49ab001a38a8
+    - c1f56f91300f2d85
+    - e3b039f7036b03fd
+  zh:
+    - 27df69b483efd447
+    - 3fd1c03382c972a4
+    - 5eec6343547f05ae
+    - 66937799a3450773
+    - 7022daef7fce4d26
+    - 810ac6b6f1b60b58
+    - 82bb56728ad8007f
+    - 8d9df44c1d4f0545
+    - 9ce22ac84d4f130a
+    - dd06fcb90ef8fe90
+    - f3aa0cb70fd1bf47
+    - f81ab83f85e97488
 /desktop-ci-publication/restore-a-channel:
-  en: d82e2ccf70cce397
-  zh: d93dcb77cc4b463e
+  en:
+    - 275e66d021d837ee
+    - 9a171766d52d169b
+    - a29d756f79626c23
+    - f18098715da5f501
+  zh:
+    - 064847311ed3e096
+    - 393711f34f0102cb
+    - a44dc80d82d96620
+    - b6098461cd463ffe
 /desktop-ci-publication/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

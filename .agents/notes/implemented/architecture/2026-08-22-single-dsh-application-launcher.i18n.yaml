@@ -1,40 +1,157 @@
 # Bilingual-pair consistency record for 2026-08-22-single-dsh-application-launcher.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-22-single-dsh-application-launcher.md
 /agent-note-one-dsh-launcher-for-application-profiles:
-  en: c0b608af89f3a9b4
-  zh: 2995eef6243889d5
+  en:
+    - 39914f2e0f24dcff
+    - 46fc7af0c3928e98
+    - c5e98e3240f16d7c
+  zh:
+    - 9ab2ccb29caede32
+    - aba91ded47defffd
+    - c5e98e3240f16d7c
 /agent-note-one-dsh-launcher-for-application-profiles/problem:
-  en: 34b82725480cf15b
-  zh: 83cff42d5a38e64f
+  en:
+    - 19e9858a4f2ca1ea
+    - 2b6b8b0a20093c60
+    - 70a969dce3283824
+  zh:
+    - 269a8f05e7352b92
+    - 70a969dce3283824
+    - 82b1cd9028147125
 /agent-note-one-dsh-launcher-for-application-profiles/decision:
-  en: a15c7c13f167e5ac
-  zh: a15c7c13f167e5ac
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
 /agent-note-one-dsh-launcher-for-application-profiles/decision/launch-scope:
-  en: 9cea027468d5d37c
-  zh: 359c6cb7842b8b7f
+  en:
+    - 0c0f5e5f4ce3b3cd
+    - 7c2063cd1a37ce41
+    - defc09949af47364
+  zh:
+    - 92600eff0f1a2a45
+    - 9410300dc13a1bb5
+    - d513d71368e81a3b
 /agent-note-one-dsh-launcher-for-application-profiles/decision/profile-applications:
-  en: b2f0ae09c3343874
-  zh: 189ce711cd3138b3
+  en:
+    - 1b19f8e79b3a7ff1
+    - 4fd3f2fb7ace6d68
+    - 5048aa578656086f
+    - 5951a31a1bd82db6
+    - 64a30bcb9f4819db
+    - 8a5745d6b4290b75
+    - 8b54e90cd5d3d152
+    - 9cc45e6b70cad292
+    - dc917779ee2580e6
+    - e41c85f4424e35cc
+    - f48d01976755c4d8
+  zh:
+    - 1b19f8e79b3a7ff1
+    - 3332be4cd97c01e9
+    - 4fd3f2fb7ace6d68
+    - 5048aa578656086f
+    - 534b4df6beddedb5
+    - 5951a31a1bd82db6
+    - 65a0eac249ebc69d
+    - 7f99992c960cafa9
+    - be86a8fa06df1c70
+    - dc917779ee2580e6
+    - f48d01976755c4d8
 /agent-note-one-dsh-launcher-for-application-profiles/decision/typescript-sdk-customization:
-  en: 8ee88035cf64eeb3
-  zh: 6184e50fc4d47348
+  en:
+    - 405a2e8c48756561
+    - 897936d231673e4a
+    - b07bbd32b9ece9b3
+    - ca468ca3970eda0d
+  zh:
+    - 3e239bc208f61746
+    - 9a55a28e404daf9c
+    - cd3851bd8c4878ed
+    - cd87930fc433fb78
 /agent-note-one-dsh-launcher-for-application-profiles/decision/python-runtime:
-  en: 4b4cf5071b740c85
-  zh: 595e5fe8127f9067
+  en:
+    - 36b119be3b3c5a4f
+    - 651da75b5fcdbe81
+    - 7bbc027ee038a1d0
+  zh:
+    - 1f7c0a48783ff2f4
+    - a4058ff08800b499
+    - b47fb81dc84e81e5
 /agent-note-one-dsh-launcher-for-application-profiles/decision/enforcement:
-  en: 9ce8d86b65064f38
-  zh: 27b8ad426cb319a2
+  en:
+    - 50480c818cb8d6c4
+    - a9f433a8c419358c
+  zh:
+    - 9bdb2c0ddb7c49be
+    - acdcc000c54cfdf8
 /agent-note-one-dsh-launcher-for-application-profiles/existing-decisions-and-supersession:
-  en: 0db3a51bbdbd7dcd
-  zh: 5c1f3cfc6b7ee07f
+  en:
+    - 449e5aa467220cdd
+    - 8d5ce9f287913506
+    - a023914c2d746946
+    - b3485fea5f802c25
+  zh:
+    - 40506c75c7560da1
+    - 49fda5e314fea815
+    - 815098574252ff95
+    - 8268273d20ec2aad
 /agent-note-one-dsh-launcher-for-application-profiles/alternatives-considered:
-  en: 763d9f86e10af3db
-  zh: e87b35f1f7425da7
+  en:
+    - 125a099009f4e397
+    - 6119e2aff3b6be5a
+    - 7297ac4af5e36f84
+    - 7f3f8a472b2f9f05
+    - 87a23beec74081e2
+    - 89daa592d6e3a01e
+    - 96b7c8bfa899d7c0
+    - b56c512a2d5595c0
+    - e10d472f2e673858
+  zh:
+    - 141dbf996ec731db
+    - 3d4dd81b9172bcbb
+    - 4237c596c10e1ee9
+    - 5acd8578ab096e38
+    - 9d0ce1a856d16154
+    - c8d4a11aa462165a
+    - cf018188aee8bdb7
+    - d8b83c92d89e6f6a
+    - e4b03d4aac837d7e
 /agent-note-one-dsh-launcher-for-application-profiles/verification:
-  en: 0b883651974d3ac3
-  zh: 8ed0bb3ee97a25f8
+  en:
+    - 1d7990a39fb6d2d4
+    - 325c9025151dea91
+    - 3fa48ec9140ab46f
+    - 46ab85bdefa4deaa
+    - 4a5faaaaeb501f14
+    - 80937328f4f7b240
+    - b62b5891145bc4ec
+    - d7e85c9cf5c05328
+  zh:
+    - 369f078a51532ed7
+    - 3b60c924b81951b8
+    - 64cedf6581dc1da1
+    - 86f225b27692749e
+    - 9599091f53e59130
+    - c44c3cc1610928a3
+    - cd258bc8bc27ecb5
+    - f88454c968d631e0
 /agent-note-one-dsh-launcher-for-application-profiles/consequences:
-  en: 8453d34835bf6ada
-  zh: 86308a497c969b81
+  en:
+    - 55a7ba5f6c4def17
+    - 70467b890ebede23
+    - 821e4379c2a73796
+    - 89452c3c3f042e75
+    - 8c8da0abd533e85c
+    - b9d69eb0a7505536
+    - bbee21a6bf18f77b
+  zh:
+    - 047282fa46601ace
+    - 5844d5e4556e1353
+    - 5ae387cd46f6599f
+    - b61ac0079dc25cc9
+    - c4fbbb4d8f7639f7
+    - d52948db1b6344b5
+    - d6238ca2c9f9be42

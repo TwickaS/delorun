@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/api-origin-over-plain-http/guide.md
 /:
-  en: 2d5b6bec452606e4
-  zh: b58c62a63c03f5a5
+  en:
+    - 2d5b6bec452606e4
+  zh:
+    - b58c62a63c03f5a5
 /state-changing-api-requests-over-plain-http-state-their-origin:
-  en: e2a43530231cbe2a
-  zh: 2570811e9c848558
+  en:
+    - b7b4983cfde16adc
+    - da34dd16979b0b4a
+  zh:
+    - 24f6503948185d9e
+    - 3747955d169424a5
 /state-changing-api-requests-over-plain-http-state-their-origin/change:
-  en: 2894bf4689901eec
-  zh: 248c284adb800d59
+  en:
+    - 2da283da8bfd9eaf
+    - 6610be9819560d90
+    - 86dc7651c3b49a27
+    - b878e8d3c208ba6f
+    - e7c5b610fe39b33d
+  zh:
+    - 0a1878c70847dd78
+    - 4468ce59b58ab46c
+    - 7e0a4e60e42c1bd4
+    - b5e2dd4e400ed190
+    - f36622118a905250
 /state-changing-api-requests-over-plain-http-state-their-origin/migration:
-  en: 45d714611551ff6d
-  zh: 536f315c2800ba4c
+  en:
+    - 398081288385b5af
+    - 7167c9f3143f7902
+    - 9a1dd6d9a0cb4c50
+    - a7b3aa35ccacc6d9
+    - bda91b856480cb44
+  zh:
+    - 1c3d985d782204d3
+    - 1fe2588a5ebbcc0f
+    - 6c046f067467e781
+    - 92a2cca026f64a1f
+    - c165426afe33394e

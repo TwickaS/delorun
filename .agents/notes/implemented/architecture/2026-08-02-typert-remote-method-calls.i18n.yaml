@@ -1,76 +1,417 @@
 # Bilingual-pair consistency record for 2026-08-02-typert-remote-method-calls.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-02-typert-remote-method-calls.md
 /agent-note-typert-gateway-targeted-method-calls:
-  en: 4d77bacdc36f246b
-  zh: b884bf274df490af
+  en:
+    - 27e341390002c215
+    - c5e98e3240f16d7c
+    - f2d3b3f184633c06
+  zh:
+    - 2f53f810543ee86c
+    - 5f2ce900372c5351
+    - c5e98e3240f16d7c
 /agent-note-typert-gateway-targeted-method-calls/problem:
-  en: 14a83a0440499136
-  zh: 15587f8e821c5a17
+  en:
+    - 05aa5ce2c8b0271e
+    - 70a969dce3283824
+    - a517654357c74afb
+    - d07a079af11ebe0c
+    - d26ff2c56853357b
+  zh:
+    - 3c0ee12d1d2ea5ff
+    - 56024fc77d5716a3
+    - 70a969dce3283824
+    - 96d2decaec1d6c4e
+    - fdd0d9dee60f4fae
 /agent-note-typert-gateway-targeted-method-calls/decision:
-  en: 44d946b53496974c
-  zh: 403447c25a5b2d7c
+  en:
+    - 37c6fefaca6c9282
+    - 8b14398079015a70
+    - a15c7c13f167e5ac
+    - ba2e4b96f3f6fc7f
+    - d846431b12487912
+  zh:
+    - 63bcc2ef60c2f344
+    - 70f6ae1b627db3bb
+    - 9e289905e34c74ff
+    - bad871d4c3e7e59b
+    - f38cd00b62c26c7e
 /agent-note-typert-gateway-targeted-method-calls/components-and-cordis-services:
-  en: 02c20706e48467e6
-  zh: 2b0916ae0cee351b
+  en:
+    - 1072c3cb6c6d3376
+    - 698060e67d45c9ad
+    - 6f8a05583ac884c3
+    - 7734efa8b8dd7186
+    - 786d4c5448ab86f9
+    - 795eeb7e1eaeddc2
+    - 85b3bd89475e8a06
+    - 897126b8c0b7655b
+    - addea40eee689f4c
+    - c5f71a41d1d336eb
+    - e114713c9cc5aaef
+    - ed278b530442429d
+  zh:
+    - 1a5d74ded539c634
+    - 2f826734d935ccac
+    - 5563a08feb9fb82f
+    - 899b3fb3add0811f
+    - 92bf55911011d140
+    - 964623bab087f97d
+    - 9a4478b84cbfe963
+    - a069a121d7451610
+    - a376797b6e7fbab4
+    - ce7a225c8600d584
+    - f2eea4ca66b4e178
+    - f9b2bcd3ca6df0d3
 /agent-note-typert-gateway-targeted-method-calls/business-declarations:
-  en: b9394d5ef98cc82a
-  zh: 1fce07fe150722ee
+  en:
+    - 05e43c1ca0a7a91b
+    - 716ef076bd11d1bf
+    - 799a9badcbc2c15f
+    - 7d201fa104eb576d
+    - 94f19177f9543bf0
+    - 9c10060bb22261d9
+    - ab94b34a4a7e97c9
+  zh:
+    - 0b96fe8dd9678a3a
+    - 1414aafd79829f61
+    - 36b87254ee546a44
+    - 4491302f941be210
+    - 9c393c99f7cacdc1
+    - cbb55a95efe4d14c
+    - f273c4f2edd1c6ca
 /agent-note-typert-gateway-targeted-method-calls/decorators-and-the-explicit-gateway-facet:
-  en: 161dccf2b4cf565d
-  zh: fa587fe0b46bf551
+  en:
+    - 31339795fb7827ef
+    - 4f8b699fd2058797
+    - 77b4ea6dd389431e
+    - 94a1d1dab76879f2
+    - eb644e64acd993ab
+  zh:
+    - 3930d0b2690c121f
+    - aaa175f40f7741de
+    - cd1553703e1064fe
+    - f9176591364eb995
+    - f94f84d29069e5c1
 /agent-note-typert-gateway-targeted-method-calls/lookup-and-remote-scope-registration:
-  en: 9f7448898cf5cadc
-  zh: 419573c589ed6f7d
+  en:
+    - 0bbf26380b247364
+    - 1d7e83916a2d6262
+    - 4762aa0f1f7e3a74
+    - a9695e413914016e
+    - b712d606a7ada924
+    - fe51fddef1633755
+  zh:
+    - 1a04fb89c4c05912
+    - 4f9be4c30281a639
+    - 64fa68aa8e7cce6a
+    - 67e7fc49a211a7ee
+    - bef7eb191ff1926d
+    - c7cefafcc9769016
 /agent-note-typert-gateway-targeted-method-calls/invocationdescriptor:
-  en: 282b4528f458d929
-  zh: e97aba9fd26bd554
+  en:
+    - 12cfaf9b18908192
+    - 3305d7ce1eb43d3c
+    - 5278af070f2ef445
+    - 641dee363161151c
+    - 8a89dba9ea215e24
+    - 9a580be0db303463
+    - ac7e35802353865e
+  zh:
+    - 0cd3b358021bc58b
+    - 3befeae2a1b18c0a
+    - 5278af070f2ef445
+    - 686128e6da3b4d87
+    - 7a02d1f70cbefe4a
+    - a6380cfc4659fb74
+    - d8a6dfbf7beb3f96
 /agent-note-typert-gateway-targeted-method-calls/typert-runtime-registry:
-  en: 14ad652e20e699ca
-  zh: 9272bc04a35e3c6a
+  en:
+    - 1da40ccb25a0c6fa
+    - 4e3c722aadf99272
+    - 67308bb3b3345dda
+    - ef7653ffcce71db1
+    - f189d1ae93dfa45e
+  zh:
+    - 0ac06dcee723c4a4
+    - 1ef5dabfcdc533eb
+    - 544f3387e741fb9b
+    - 6898eda384d14752
+    - 6e5b55f37d8fe0f3
 /agent-note-typert-gateway-targeted-method-calls/canonical-types-symbols-and-zod:
-  en: a244f6a88fdabf3d
-  zh: e4feedb7297f4865
+  en:
+    - 017274ac0046e26c
+    - 5f7a6888d725212e
+    - 867de5fd7ff63734
+    - 94a3475518d82a19
+    - c21931efcbed923f
+    - ddac5b6563d4db7b
+    - f5cb27b212fbb3ba
+  zh:
+    - 1cdfcbea87b9f8ba
+    - 1deff0882c0c748d
+    - 4b83e22ac4a0a16d
+    - 8269ccfe4e01d409
+    - aa3d993944bdefbd
+    - adad4f48e07e6f30
+    - fcc69962a9e3dfda
 /agent-note-typert-gateway-targeted-method-calls/three-artifact-kinds-and-two-typescript-programs:
-  en: 4479d41466723100
-  zh: 3a7f398e0d0070a5
+  en:
+    - 2feaf49eb9dfc7ab
+    - 3911454b9e24fac9
+    - 4cfbf9561555193e
+    - 568910fc2ee1156c
+    - e58a8dd146716c03
+    - eed935fbe288570b
+  zh:
+    - 259271a247abea21
+    - 5360c2a83c731359
+    - 74afa63efb730755
+    - 8df9fea0805c531b
+    - f0e87e969e80c74d
+    - ff96a9b8ae6a9400
 /agent-note-typert-gateway-targeted-method-calls/the-remote-package-entry:
-  en: 91033aab32e4d8eb
-  zh: a11ada70e047af55
+  en:
+    - 2df8ca4309355003
+    - 4632858d20eced70
+    - 4d429aac569b1b27
+    - 61571918d3ea1664
+    - 6d45adb910fcfe62
+    - 7f882a87fe4fffce
+    - ebd7ad029d04fd80
+  zh:
+    - 13f86eea560c2958
+    - 6326aa80df696b83
+    - 63a4a90f091a8aae
+    - 7789b9a26772fedf
+    - 78ef0d461616fcbc
+    - 9595a9c52ade71a0
+    - 9d26300243107b34
 /agent-note-typert-gateway-targeted-method-calls/strict-consumer-api-types:
-  en: 983f55c0ed4a8edc
-  zh: 5a736e00e4b57e6a
+  en:
+    - 15f75de4cfb2e3eb
+    - 2182392ad663604e
+    - 276d341408b57a81
+    - 66101fcddd291516
+    - bd6e9fd4de0a8d50
+    - dab8dabebcf5c964
+    - f7c7cbe322cb1c70
+  zh:
+    - 04fc2105725a2889
+    - 376d16e9e6987380
+    - 5c73109a26b93dbf
+    - 7c404fbbec613c58
+    - a43dffee90f3b0d1
+    - a8f47f5620e2d835
+    - fb2805f30703413d
 /agent-note-typert-gateway-targeted-method-calls/client-typert-and-the-api-gateway-client-face:
-  en: 9dc732c13ffaee63
-  zh: 4977aaef0856956d
+  en:
+    - 28f8d3aa3cf02982
+    - 42152cc30f5e3dc7
+    - 4a794e7385e6ea21
+    - 4b9086c2ce24ce5a
+    - 51a1fef52a0f761b
+    - 63474493bb025e93
+    - 7bbc8d93bc35a439
+    - c1f81d9ff09ea785
+    - d14934b0f193a238
+  zh:
+    - 273013d48ab3db0b
+    - 27eca852963749b8
+    - 36cba028493fa361
+    - 6d04168b0f6da4ed
+    - 73a6e55e0ce6156f
+    - 9a85fd9cdc51384b
+    - ccee92ffa367ecbb
+    - d1a308e647b79095
+    - d1dcd3fdc806f35b
 /agent-note-typert-gateway-targeted-method-calls/cross-environment-isomorphism-constraints:
-  en: 5d14e1b7afc53efb
-  zh: e2f4b5814083738f
+  en:
+    - 2c2b4e052efc9ecc
+    - 4c5b66b614e320ef
+    - 542e50aea394437f
+    - 73c7dcdd0870e871
+    - 7bf961f4f20b1a85
+    - dba9280ffa64c0cb
+  zh:
+    - 01766219e557eed3
+    - 569a1e4217c6e46c
+    - 79a0c10f9e260630
+    - 8570635dd098f432
+    - c9e6d973b5f1120b
+    - cf9afcf344f5691c
 /agent-note-typert-gateway-targeted-method-calls/src-and-lib-operating-modes:
-  en: f1b8426d1cfaed35
-  zh: a370376923c98d6e
+  en:
+    - 3d7e3bb6af57fcb8
+    - 4aa96fc10136fb83
+    - 4c2cc81f6eb85bc8
+    - 614231092f61f65f
+    - 6b3e293f207da23d
+    - d211c8db48b10537
+    - dae8625ddeadc765
+  zh:
+    - 385edd083fe79c4a
+    - 4c2dea88c7b00f68
+    - 4ce7f9a692fb262b
+    - 72b5dfcb72cb9ed8
+    - 763c9afeb6b2f488
+    - c130c57caaaef011
+    - fed8055d8ed0c0a8
 /agent-note-typert-gateway-targeted-method-calls/host-gateway-resolution:
-  en: 88a95d7ab4621caf
-  zh: 89b63fb6440fca79
+  en:
+    - 03ca67d1b3b96cca
+    - 13519ae895145f2a
+    - 2601dea7da03f0b6
+    - 33fef2b5e22e1987
+    - 3a344df38e193a86
+    - 8cb3d80968438db3
+  zh:
+    - 14e6f002b28b90b1
+    - 1aa2abb5643dcd3a
+    - 38a77f4972c67825
+    - 4fbc830676ba65f5
+    - 641b02c804d428cb
+    - a2009fea583bf2d5
 /agent-note-typert-gateway-targeted-method-calls/the-shared-api-call-chain:
-  en: 391a59d0ba24cb34
-  zh: b7294d6bb5f9d297
+  en:
+    - 0645ecbd252ee9c8
+    - 0a63f939b66e6763
+    - 0a8839aa061be38b
+    - 12ff7a71a57c22a6
+    - 939e6f682635c48f
+    - ac75fc6762b3c31a
+    - cefa3287a8cc4ab1
+    - eef85bd9668008e6
+  zh:
+    - 0c2d42f22c244e31
+    - 246768c72a61e151
+    - 3b60749829eb9901
+    - 66a0493a60513d52
+    - 785db70e37808427
+    - 9ee983c101d20260
+    - eb33b1a4d3cf2a9e
+    - f5453581ac46e256
 /agent-note-typert-gateway-targeted-method-calls/connection-and-protocol-boundaries:
-  en: e8f9d48c42e27fb6
-  zh: 445bc192d67c71f1
+  en:
+    - 1b19cb2d17ddd368
+    - 84d4798ffacbc55f
+    - 95a0f18412200741
+  zh:
+    - 5a1ff497b728ffab
+    - d51fbd5d256b3fae
+    - f8a84450dc5d4288
 /agent-note-typert-gateway-targeted-method-calls/package-boundaries:
-  en: df2c448d3a0680eb
-  zh: 47327d4d26ec5887
+  en:
+    - 1cc6fbbbc555f38c
+    - 448dd6c9c8035e01
+    - 5e6c261c347a7244
+    - 7a1a422fa199d0dc
+    - 7ba28a7a47799a12
+    - 7fb647eef6556e32
+    - 91adc354d7a9cb13
+    - b15dc5108d7bc2a7
+    - c5973ccf772f887b
+    - f151f3f1a9914619
+  zh:
+    - 0f3c81b7e96ba3b3
+    - 25a9e5c169f2cfac
+    - 7cb81654c9adb7a5
+    - 7f228ee6c36a456c
+    - 86edac2e4aeabe99
+    - 8aa609b72517f1f5
+    - 92e7456e9991dad2
+    - 9377111615fe2547
+    - acddac9062732c7b
+    - fdc3b4325769c11c
 /agent-note-typert-gateway-targeted-method-calls/shipped-scope-and-deferred-work:
-  en: b1c0c3dd77c56ce8
-  zh: 769ffd4aeefd949c
+  en:
+    - 9fd61d193fad8dd0
+    - b528d5ad3fbd3057
+    - d1b4503bd38a7665
+    - d5d6279359a7b69a
+  zh:
+    - 96c1288861fca2b2
+    - ca92b0f565f4302c
+    - eedcbeb35c80bb9a
+    - f21e6825b834172b
 /agent-note-typert-gateway-targeted-method-calls/alternatives-considered:
-  en: eaa3ffe5ca14005c
-  zh: 1f0b455e30ade872
+  en:
+    - 0974f21d080d6b4b
+    - 1f0c2710648c1499
+    - 266abf80cfc5b364
+    - 6119e2aff3b6be5a
+    - 6edf81003dead0a5
+    - 9541748f752fc840
+    - 9747591fbc93c3c5
+    - a55673b6c0a521ce
+    - b3dd99c99444fd0c
+    - fbbc5dd3729ec053
+  zh:
+    - 07c8bd2347d4ee81
+    - 0f67fe26e87d9e22
+    - 6119e2aff3b6be5a
+    - 97e4afb19b045e91
+    - ab851d32ef79a115
+    - d04771a16f7f291d
+    - da71188c5f5b37cc
+    - dea8f6e9b8d8f293
+    - ea7fbf7dcb1cbb9c
+    - eabd1aed75d2797b
 /agent-note-typert-gateway-targeted-method-calls/verification:
-  en: 7433bdb522bb2083
-  zh: 545c17613b636f00
+  en:
+    - 0c1a487999b359b0
+    - 233c5698b2b16789
+    - 3b3a63d7fdd2d60e
+    - 3c44b00807431982
+    - 4b979d57636012c7
+    - 724b90579b39a1ad
+    - 80937328f4f7b240
+    - a2f77e825cebb7e5
+    - a3fb9d77a685d743
+    - dafe01e78f7e2a69
+    - dcad7fd836c3b79a
+    - f32119ec89673721
+  zh:
+    - 0903b60506f79e2f
+    - 26c8c981ec21c3a5
+    - 26dcec4579e5789e
+    - 2712adf1bf72b9a8
+    - 2d83bd590ca60f7b
+    - 52b4a22215a3f106
+    - 6698f680823930de
+    - 679b109c08d7786c
+    - 69b3a74e5bee04ac
+    - aeff013e59a47cac
+    - c0c5aefb6b24972c
+    - f88454c968d631e0
 /agent-note-typert-gateway-targeted-method-calls/consequences:
-  en: abab48251550f584
-  zh: 2568c46d78dbefdf
+  en:
+    - 27f8292e9e61936b
+    - 2b5d4fbdadcd2482
+    - 40e2d4c8401a4e03
+    - 4de2b0f37a02e0c1
+    - 51b9cf669819448b
+    - 55c7d1a2e5e639b4
+    - 89452c3c3f042e75
+    - 94da6e85bf73dcaa
+    - 9b23eb91c0655503
+    - c95fa7e80734ed03
+    - e5730a3e91176d73
+    - eb5e5cb8452736c0
+    - ed51f6110269290e
+  zh:
+    - 12dfd1d49d6c7f14
+    - 4c0611f7f13bed56
+    - 4fbb3f896ca61a04
+    - 5bd3b77ace4f0171
+    - 7359e0bea6bcdc4f
+    - 7af7fa4af71f17ba
+    - 9b181360266001be
+    - 9bcad00a60c65303
+    - 9c986a13b3534586
+    - ac978f9456e2fdb3
+    - b518302eb34ba842
+    - c90e60f8519f3724
+    - fead5ab3651389aa

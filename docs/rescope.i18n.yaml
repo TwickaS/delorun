@@ -1,19 +1,88 @@
 # Bilingual-pair consistency record for rescope.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/rescope.md
 /vendored-package-rescope:
-  en: c8aa4d3384ea1306
-  zh: 5aa030587d5b634d
+  en:
+    - 5bc7aa5388071efb
+    - 84212a74b308ecb9
+    - 8e5011c20010b75c
+  zh:
+    - 4456f0947e613ea1
+    - 7ea9ad8b18c67bd4
+    - ea1f1979cf75a9d3
 /vendored-package-rescope/name-mapping:
-  en: 50a68b9b3724eff8
-  zh: 9facad930deeb014
+  en:
+    - 20a9cff2d7ad5bf0
+    - 6812a060c9634269
+    - 7b5cc308d6ad8af4
+    - 802da497f0cc3e19
+    - 8dfeee8b3597ceb6
+    - 9f5318150a47e588
+    - 9ff20936fd66f523
+    - aafb44c20e991dce
+    - b9b7b6a548c177d0
+    - d8178ed16c50f9ce
+    - dd1a22df95a5aefc
+    - de2fa7581ae8bd4b
+  zh:
+    - 0e93f98434f1ffe5
+    - 2c2f673970a92a89
+    - 2c88f1bb9b900998
+    - 4c9d4c14694bce1c
+    - 533bcc103c3e7227
+    - 61dc72ca2ccff458
+    - 9c7989f689146339
+    - a00079ecb4ca2169
+    - a5373fe0db986789
+    - bd0be5ce77080ea3
+    - f0ef55867639d841
+    - fb3c9e98abfd2b2b
 /vendored-package-rescope/what-the-rename-does-not-touch:
-  en: 9bb7d09f8cccf695
-  zh: 2a8f3f60ae5116f3
+  en:
+    - 289dfd390e14cdc7
+    - 6163cb9b464a9441
+    - 66b8d8a6d9e29c82
+    - 817c8988f6e10d40
+    - 9204728cf3887542
+    - 956b6a659bbf7ad2
+    - 9e921c2f0e7d4f26
+    - a6ac54ff90e4f914
+    - abeae0dc07103df1
+    - ce500f9760ce88e7
+  zh:
+    - 14b11df2eff65449
+    - 36fe4601cc55aacc
+    - 4e966067d08802a2
+    - 69071dc44918ff80
+    - 856b8d43db972c70
+    - 96b927fcaf3db26a
+    - bca00c649d054254
+    - bf8e7714e5cd325d
+    - e5681531f8a4f3ea
+    - fee2a01927fa57c3
 /vendored-package-rescope/what-your-code-has-to-change:
-  en: 50a48dfda6cea731
-  zh: 55028c5c04270eff
+  en:
+    - 031156e4456331a9
+    - 565b91d5e0b7d409
+    - 8c7caeecf9f6247c
+    - 9ce96d62a25f2186
+    - d0dc20575cef6051
+    - eecab424e5dd0506
+  zh:
+    - 1e6cea7a39893e27
+    - 55fd25af8aa35f40
+    - 6f909a04313c362c
+    - 8a94fe0b53ba4000
+    - d546a9a53ec8140a
+    - f7219d05c1595c49
 /vendored-package-rescope/applying-verifying-and-reverting:
-  en: 2a7f21e03e6cb4f7
-  zh: dcf4172adf916fda
+  en:
+    - 7903fc0f758487db
+    - ab702735f671d779
+    - c4d1ea3beaab0011
+  zh:
+    - 0c41915dbecf4fbc
+    - 4a07e161afc2a60e
+    - a3d64800c7f77018

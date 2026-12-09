@@ -1,25 +1,72 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/computer-use/README.md
 /:
-  en: d53a898cc3afb1aa
-  zh: 3ef1fb5638af23f9
+  en:
+    - d53a898cc3afb1aa
+  zh:
+    - 3ef1fb5638af23f9
 /packages-computer-use:
-  en: 77ea90624a004773
-  zh: fe6dbf8414a5aff0
+  en:
+    - a9ad096c662787cf
+    - eb2790e17e211261
+  zh:
+    - 8c37e57dfa0fac24
+    - eb2790e17e211261
 /packages-computer-use/summary:
-  en: 7e5fcf9bb48c9677
-  zh: abee2be288115045
+  en:
+    - 1a93a59a526b989a
+    - 30ac03ff33731529
+  zh:
+    - 09b2cb5dce5e1e12
+    - a166cd4942b3a912
 /packages-computer-use/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-computer-use/packages:
-  en: 9aa86e6451f60c3d
-  zh: c5e6816e90f2d74b
+  en:
+    - 00e47ac6742c1950
+    - 092770578228aeca
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 744055dfbd9ca08b
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
+    - f1c20e8bac9efd38
 /packages-computer-use/related-documentation:
-  en: 58198f9f17e6120f
-  zh: 188fa0ec5c4678f3
+  en:
+    - 67ce200d49f5caaa
+    - 7d8429bd49c0f616
+    - 8e5560369869e162
+    - b7fe63346c62082b
+    - d18e7e2981897784
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 9b5802011ddeafa0
+    - cdb909257f2ec74c
+    - f29c600c147093e8
 /packages-computer-use/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

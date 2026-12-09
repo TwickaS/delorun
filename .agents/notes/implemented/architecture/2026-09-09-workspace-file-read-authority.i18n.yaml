@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-09-09-workspace-file-read-authority.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-09-workspace-file-read-authority.md
 /agent-note-workspace-file-read-authority:
-  en: 7ca22246a308d511
-  zh: c51c7343db9c8cfa
+  en:
+    - 99f63bd6fb886ca1
+    - b94971a89b055fc3
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - c82c85333a1fc17c
+    - f38db80f75b08bfe
 /agent-note-workspace-file-read-authority/problem:
-  en: ee5703dcce5d81c5
-  zh: 6c1aec04723d211b
+  en:
+    - 70a969dce3283824
+    - a5e68f6e36411246
+  zh:
+    - 2ffc2417e15fa6bb
+    - 70a969dce3283824
 /agent-note-workspace-file-read-authority/decision:
-  en: b4b88d397452d083
-  zh: 14069d83e001082d
+  en:
+    - 0b492a393768e722
+    - 3b61874019b77625
+    - a15c7c13f167e5ac
+    - ba811bed27998b42
+    - d0bffa8c75d591b5
+  zh:
+    - 24987b63e3eacab0
+    - 6946192ad81725cf
+    - 8958db838bc4af92
+    - a15c7c13f167e5ac
+    - e4cd28e3a56de887
 /agent-note-workspace-file-read-authority/alternatives-considered:
-  en: 329e575be02d7392
-  zh: a78f428b36d40f59
+  en:
+    - 6119e2aff3b6be5a
+    - 63c6fc3c331d6a73
+    - f6b1c622efa0c9d6
+  zh:
+    - 6119e2aff3b6be5a
+    - 652109d98ba19101
+    - d47001b96550a1c6
 /agent-note-workspace-file-read-authority/consequences:
-  en: 5596ccd54a474e24
-  zh: d31721c8d39b7fdc
+  en:
+    - 89452c3c3f042e75
+    - b0224e7ea6d5b38b
+  zh:
+    - 89452c3c3f042e75
+    - f3066f68b21737eb

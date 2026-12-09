@@ -1,82 +1,402 @@
 # Bilingual-pair consistency record for templates.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/templates.md
 /:
-  en: fa07fa25d3acce93
-  zh: 553852a9e86fcce1
+  en:
+    - fa07fa25d3acce93
+  zh:
+    - 553852a9e86fcce1
 /templates:
-  en: d1d9e06e996f4009
-  zh: 89d17d9d406616d7
+  en:
+    - 0aab10b04c516513
+    - 5b3c014c706b918a
+  zh:
+    - 00d99d7eb1659e1a
+    - 93b9761862f42edb
+    - a0e1d6d7f43ee7d2
 /templates/summary:
-  en: 369f3430e4e484ca
-  zh: 998a835d9d9e1dc5
+  en:
+    - 30ac03ff33731529
+    - dd164e69225a59d4
+  zh:
+    - 195979c001aca156
+    - f240e14408fd11cc
 /templates/contents:
-  en: 29cd4c7620927860
-  zh: 106644f457b6a775
+  en:
+    - 10ccf1fbed0397d5
+    - 1de9a0d2a8646ed4
+    - 1fb269df8d702f3e
+    - 476bbe570ec8a9c1
+    - 624e5c6774ba967b
+    - 87455bb55f6d3b02
+    - 8cf8a205964a0a02
+    - 9ea457fad9ea2316
+    - cdc2fa96686061c8
+    - e2ed78d2cb072812
+  zh:
+    - 0c52754944e153e4
+    - 374e54f3056decac
+    - 3864a4e403d67900
+    - 615f09f7d2d2e7a7
+    - 62ad315b0dd4f23b
+    - 89d5de627173a102
+    - ad6c551be25a3c18
+    - b8a378a3df74fd10
+    - d3a18af0960d3342
+    - e7ed18deb4d03ba4
+    - f2db1fc60da3cf5a
 /templates/terms:
-  en: 4f0473426540bb16
-  zh: 4987e9f58827b602
+  en:
+    - 17be6000a3b19d12
+    - 4dd0255fd9bdf86c
+    - 6281fb05800689a2
+    - 6fe357ab67ac9e4e
+    - ba09dc3bc07dadad
+    - e1e4fde5502ac20c
+  zh:
+    - 055751eeaea0c66e
+    - 3566372b23a2aa4e
+    - 5c5729d2e9ee0a44
+    - 800b6ed510d0ba49
+    - a79221791e33a0a1
+    - ec8a09f5e2ec6781
+    - edcf2a2900cf801c
 /templates/what-exists-today:
-  en: 98706434168bd37c
-  zh: 1aa94ffaa46546ed
+  en:
+    - 07774313f8f05562
+    - 0e00cf59a7006ad9
+    - 1168f9b811479b48
+    - 2994150a464ca4ca
+    - 41ab4dc77d2d21a0
+    - 74d599178cfa3e9f
+    - 898db847192ac281
+    - b09d79f27ce06f07
+    - b93a1ed907e7c44b
+    - c39350208b370871
+    - c8af1734231e31a2
+    - cfe39cb854ae5ce3
+  zh:
+    - 02a3edf4bfa30828
+    - 14de67903e757a05
+    - 1e58313ec9dfa095
+    - 2f184f7d3ace1526
+    - 6aef477f925e8c27
+    - 735e95142849a0b6
+    - 8f56284265a245b5
+    - 900470418dac493d
+    - 96b36fac23208e8a
+    - 9ad1b6b7adb3475d
+    - 9ff44046c9417f86
+    - a1093f5c5f802027
+    - a609896c3b9c0082
 /templates/the-rules:
-  en: 69ac054b668fcc66
-  zh: b6e53d933702308c
+  en:
+    - 69ac054b668fcc66
+  zh:
+    - b60554695df43070
+    - be9454bd35582018
 /templates/the-rules/the-template-file:
-  en: 4e3d0fa3c7b753e9
-  zh: 425a4daa411e19df
+  en:
+    - 00c96fe76c728d78
+    - 0fb356d42f8253e8
+    - 101d4d954aa08f89
+    - 1dbea2cac44d1056
+    - 2df981b867d87373
+    - 72675fda7da88059
+    - 77bb7c281fb48a2f
+    - 78aad047fb5a0a3c
+    - 9b5cecb565848029
+    - b607a7f92373cb6e
+    - c7fbe92e85d740e6
+  zh:
+    - 0182e75fa0df4939
+    - 2043608984055d57
+    - 23a276c4a02d294c
+    - 33aab8f8efb7656d
+    - 4db3028d1442d150
+    - 4e116a303cc56457
+    - 73a9118ee3e258b8
+    - 7912140eb3534b0e
+    - 7b78477cd4d447a6
+    - b69ca6893b9d8de5
+    - bdf9d7eb52f6d91e
+    - c233100824c07edd
 /templates/the-rules/the-active-template-is-the-person-s-configuration:
-  en: 0a05b248f136e6c8
-  zh: 4843f8b474f10949
+  en:
+    - 18164bb84daec1ab
+    - 484dd63fb97ed54b
+    - a6dcb01c7877d9aa
+    - f40260af8dadc36b
+    - f4ce6f5b9fee8b08
+  zh:
+    - 304ff75d36acbc2d
+    - 48b866c37cad1065
+    - 4cbe53b053217db0
+    - 6cc3ef06d7494e86
+    - 7db41c2a35d3d631
+    - e07587b0160b102a
 /templates/the-rules/what-stays-with-the-home-and-the-machine:
-  en: b2c8f33fea8836f3
-  zh: 515513f21b0ceb97
+  en:
+    - 3c0988fd7c6bff63
+    - 86596b6a3fcdb673
+    - c168da56ba874b5d
+    - e5f6fc123626e2e8
+    - e74817983d706248
+  zh:
+    - 30986bd374e42eb2
+    - 3d24ff29531c22bf
+    - 6bea62e9b4861f87
+    - ad69742b6ea342e8
+    - b4e3970276394d52
+    - fcb4d1c1d1a847fb
 /templates/the-rules/the-library:
-  en: 3246269a4b7ee7a7
-  zh: 68279d760cb16734
+  en:
+    - b57bc3b94906fc71
+    - e09ce752970900a9
+    - e0fbee45f0d5a825
+  zh:
+    - 0884f6ff7bf34bca
+    - 21920228a33f20cf
+    - 9c485b30102652ba
+    - d27208cfa2e54710
 /templates/the-rules/save-and-switch:
-  en: aaa2499ae5b15fbf
-  zh: 9be7cf5bb7a41db4
+  en:
+    - 11bab129d6c0c922
+    - 29b29d8254edeb50
+    - 4bb82236499f1b26
+    - 5a12f452c253eccc
+    - 6aa24a01d6a86a46
+    - 8b60f659f5216f9b
+    - a9e880d36fa57339
+    - fff2864902d31b82
+  zh:
+    - 2834809bee867a01
+    - 45a9e67d69e9a226
+    - 557c7ca5d930a986
+    - 8e51b31483c09204
+    - 9735a95a05f058a5
+    - b43ffa34ab6927cb
+    - c65876ccee070f70
+    - e44b2cc5f3c0a83f
+    - faa71d6358060678
 /templates/the-rules/chats-and-presets-across-a-switch:
-  en: aa78f2dab7ad9627
-  zh: 97681993e4af6307
+  en:
+    - 717bd9017a66c958
+    - 7e44270b0bbfaf60
+    - a3a44f9b8fbcaddf
+    - cf1811edd9f454b4
+  zh:
+    - 0f2afb664355b9d7
+    - 0ff7b13339b2203c
+    - 47694926ef371059
+    - b1f848a1fa7cc512
+    - e31b93f0a4d8171a
 /templates/the-rules/templates-presets-and-profiles:
-  en: 0886005507e9c52c
-  zh: e815b249aa16d2cf
+  en:
+    - 1defc93dca54b7d7
+    - 2a6419d6400d033a
+    - 86ec159ede6f7489
+    - 8756c9ee6b6136d4
+  zh:
+    - 19eaad5528101100
+    - 5490821cd7d09fae
+    - 7131706c4ee62142
+    - 9023e869e0d01934
+    - a883558e7e15db79
 /templates/the-rules/import-and-export:
-  en: 4d07972d075dbc30
-  zh: 555521e1e9b9337f
+  en:
+    - 47a9549e6f2e2469
+    - 87b14f56f4eec524
+    - dcf11b82dc24e655
+    - e5d5b5c10cfafe56
+    - f96a908543587b97
+  zh:
+    - 0a209a88d566a5ff
+    - 42ea8aa329e5eb33
+    - 64cd69908556f13e
+    - 6f9a92799c5f3fdc
+    - 75682812bfb59105
+    - f3bbf73960782719
 /templates/the-rules/backup-and-restore:
-  en: f98504e99a67d36f
-  zh: 0494796bf1868edf
+  en:
+    - 10d62a7aa927df20
+    - 69eb1e3591501bb2
+    - a424023a96f665ce
+  zh:
+    - 249d8e0ad7642404
+    - abca48403e8dc0e9
+    - b70174c7287d12d3
+    - e2632be58a0e6a35
 /templates/the-rules/updates:
-  en: 6513db5d19d273e5
-  zh: 8911144f4052eac8
+  en:
+    - 2c79c5f39561230b
+    - 3b0e28d183d6679c
+    - 51e617505e63a9c4
+  zh:
+    - 4a2f01c973c0d9a8
+    - 81cac258dcdfe3a6
+    - a3021695d01a0004
+    - d09b148f93d549df
 /templates/the-rules/changes-protection-and-the-install-check:
-  en: 7c0ad61bb02ef22b
-  zh: 624cad833f7fb511
+  en:
+    - 0adef9742432ef2d
+    - 7a33e852133d0a46
+    - 9fbda7910e7ab19e
+    - b118236645d889a6
+    - b14c8f9a79c12714
+  zh:
+    - 04ba461220df02d4
+    - 5ec660b6f1289840
+    - 875f1f670658d9c4
+    - 8af04096184fbe99
+    - 9eddd682af10bafc
+    - d49333264725b953
 /templates/the-rules/secrets-and-credentials:
-  en: de6a04eed60a7dd9
-  zh: 4026a061a06d04b5
+  en:
+    - 7ff9b47a9dc5b4de
+    - af26373d7a88c069
+    - d69d0f0ae9b8f14d
+  zh:
+    - 1e521dbc7fad77eb
+    - 2cbaaa6f95493c28
+    - 71a39b5745e12a67
+    - be17dcee4d6b8df1
 /templates/the-rules/commands-and-the-studio:
-  en: 529ed6ac1440f8b4
-  zh: f5ebb5e2b1499c74
+  en:
+    - 11cb8f827785c99c
+    - 55e2c59957d23891
+    - 9a305735ef4a1a00
+  zh:
+    - 00cd22c533c73a73
+    - 29639973aa092753
+    - 5fafd1b409c87d34
+    - d977528fc9dfc109
 /templates/what-this-does-not-protect-against:
-  en: f4821add4f9b8135
-  zh: aaa429fb755482c3
+  en:
+    - 07875cf0c5b65e9f
+    - 3d84a3e704b1203e
+    - 5095313c3a3e686b
+    - b3c1e281bc2ff5f9
+    - c0a4921527937dec
+    - c3f54238f194b278
+    - fa41dc17362ba3f9
+    - fa9c185f9e3ba7b6
+  zh:
+    - 2e4b727995108438
+    - 795f7b537f3b0ce6
+    - 9490b5ad7aaf0c78
+    - 9ac76c2c0740647d
+    - a4a99717c7245466
+    - c665fc281ed3fceb
+    - c92ae60fdf9f4a3f
+    - d8a5adf10192c668
+    - ffc70c95ef5f6e86
 /templates/denial-tests:
-  en: 6ba991f791335abb
-  zh: cfdf27478c0ee203
+  en:
+    - 08ab4bfba5a9208b
+    - 24f008cf65919e7d
+    - 498b1f25eff03489
+    - 71253edf00b09029
+    - 787dbceb2fdacdad
+    - 7f10546d9bb66578
+    - 9ba1f3ce1b92e6b3
+    - 9e93eed7382f2b68
+    - b3141a5dd011a3c5
+    - d329cdc2e1c4ddd7
+    - d8bd9df801eb13c1
+    - f5a7084c042499de
+    - f708323a67db788c
+  zh:
+    - 08ab4bfba5a9208b
+    - 24f008cf65919e7d
+    - 498b1f25eff03489
+    - 71253edf00b09029
+    - 787dbceb2fdacdad
+    - 7f10546d9bb66578
+    - 9ba1f3ce1b92e6b3
+    - 9e93eed7382f2b68
+    - b3141a5dd011a3c5
+    - cb02da92e3d1405c
+    - d329cdc2e1c4ddd7
+    - d8bd9df801eb13c1
+    - df958909200f82ec
+    - f5a7084c042499de
 /templates/constraints-for-current-work:
-  en: 6b6a1991b35ea149
-  zh: b6b6506604345598
+  en:
+    - 205762f30c39da1b
+    - 30c5534d4c5cebeb
+    - 592053807b99e2a1
+    - 6da30d219e8a86a9
+    - 7b34a4d0909dc47b
+    - 880dcb82653264ce
+    - 8e07ca8c8d702d15
+    - 977699699140ad7a
+    - bdcdd587875ddc9f
+    - c656f4327475f9b2
+    - db437ac458655c07
+    - f9c62bb795c689fa
+  zh:
+    - 05014664e7c6d4c6
+    - 1fd3b204e4a738d8
+    - 2887889a3ebcf889
+    - 613b6120a68f7395
+    - 639b1ab499a9d3d2
+    - 80e16bce25f24e8c
+    - 83aea2255531c046
+    - 9fad5b7b5671af64
+    - bbd67a127af755e5
+    - cb6c56c177e57498
+    - e77c35a2299c1ef5
+    - e82a2b9a4cba47b3
+    - fcdc4c877fbe2294
 /templates/current-code-that-conflicts:
-  en: 04289b427375c805
-  zh: 5f59b96559f9e337
+  en:
+    - 262c8e75388fd293
+    - 3edd45eda7062146
+    - 457e8cbbae82e7f1
+    - 483e89d4019b3df8
+    - 67d8aed91696b194
+    - 6ad04d930eb0ff24
+    - 719bea906c422e0c
+    - 7359d4497a59a877
+    - 7e3db72c9514fd03
+    - c904b3550f05c840
+    - f7cfc46b7a6b9df2
+    - fff31bc175643c24
+  zh:
+    - 156ec549a082f5a6
+    - 26cae52ec921ff6c
+    - 35f7bc3cdf0c83d6
+    - 3fe5a58c75a0f9fa
+    - 43c7458e3bac1832
+    - 4c201055793eeb17
+    - 5d2382004713f632
+    - 843bb30ef7626abb
+    - 87968bbb4cf4367c
+    - b40f59ec9cabe8be
+    - d59b9b0552d735bf
+    - e8563f687b95f2a7
+    - fd7872fa06fa05bc
 /templates/open-questions:
-  en: 12399db300b268c7
-  zh: 9ff1d3f23650cb49
+  en:
+    - 1593d0ec9dbf19dd
+    - 351720185ff730aa
+    - 6f092fd4f2c4aba7
+    - 7d15237b384da28a
+    - 8db0e341de61f960
+  zh:
+    - 1a89a91028b2b622
+    - 1fa8c6963d39dc25
+    - 4056c9ce61942416
+    - 458da80e1739b664
+    - 671d75943ef8dce6
+    - f2449771c9a7d335
 /templates/implementation-status:
-  en: 45d0fa83e0702c7c
-  zh: 8fa83f74e2d70fe8
+  en:
+    - 2472fd6b979684d5
+    - 69bc39655227dafa
+  zh:
+    - 0ee26dce21aa9a52
+    - e10483cbdcc25603

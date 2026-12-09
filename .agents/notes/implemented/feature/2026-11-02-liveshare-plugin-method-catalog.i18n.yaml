@@ -1,19 +1,44 @@
 # Bilingual-pair consistency record for 2026-11-02-liveshare-plugin-method-catalog.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-02-liveshare-plugin-method-catalog.md
 /agent-note-liveshare-plugin-method-catalog:
-  en: 1daaf32c7ea8d3cd
-  zh: 70a94350263d22c9
+  en:
+    - 33f5460d68b8edd3
+    - c5e98e3240f16d7c
+    - ea54828f8e338e46
+  zh:
+    - c5e98e3240f16d7c
+    - d1e91bb5417cc667
+    - f46141e5989d4c3c
 /agent-note-liveshare-plugin-method-catalog/problem:
-  en: 2122ac5fdd75f900
-  zh: dc135aaa0d1dddc0
+  en:
+    - 70a969dce3283824
+    - a98d92e78cffecfb
+  zh:
+    - 03c32e370d2c8018
+    - 18c61bf840a6518a
 /agent-note-liveshare-plugin-method-catalog/decision:
-  en: 6e0b897ba6460894
-  zh: f05866ccde01a5af
+  en:
+    - 5f09603412ca5843
+    - a15c7c13f167e5ac
+    - fcbdb412b50c9c59
+  zh:
+    - 175904f0d078e606
+    - 747adc26ac1c96c8
+    - ff261e3705c47ff0
 /agent-note-liveshare-plugin-method-catalog/alternatives-considered:
-  en: 57896311cada7804
-  zh: 01fbd1cbd05353ef
+  en:
+    - 5dd4996c3e01d66d
+    - 6119e2aff3b6be5a
+  zh:
+    - 2fb2ef8d516fb492
+    - e01a6c669a9ec6aa
 /agent-note-liveshare-plugin-method-catalog/consequences:
-  en: e2069a5f9801f767
-  zh: 0698f0b9e1e49201
+  en:
+    - 6f8d91605c1d267a
+    - 89452c3c3f042e75
+  zh:
+    - 51f10516da5a6402
+    - 5ae387cd46f6599f

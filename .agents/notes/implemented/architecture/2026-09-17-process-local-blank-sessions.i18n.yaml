@@ -1,22 +1,59 @@
 # Bilingual-pair consistency record for 2026-09-17-process-local-blank-sessions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-17-process-local-blank-sessions.md
 /agent-note-writer-acquisition-for-blank-session-reuse:
-  en: a78ef0f5b14debe5
-  zh: 8b7ef954fe622783
+  en:
+    - 1ce25cdf0bcd352c
+    - 257e88775eaf207c
+    - c5e98e3240f16d7c
+  zh:
+    - 1f0e1a8e8ecfe7ba
+    - 4b2a048438146d23
+    - c5e98e3240f16d7c
 /agent-note-writer-acquisition-for-blank-session-reuse/problem:
-  en: 837ebb0071a5611b
-  zh: 23d0f0713889ead6
+  en:
+    - 6cbcc806d1fd1f60
+    - 70a969dce3283824
+  zh:
+    - 456ce58841060389
+    - 70a969dce3283824
 /agent-note-writer-acquisition-for-blank-session-reuse/decision:
-  en: a54db0d4a97aa9b8
-  zh: a52d257b657fe99b
+  en:
+    - 43f763964c3e8afd
+    - 4c2e0ef7da1d97e1
+    - a15c7c13f167e5ac
+    - f2915bc5dbba29f9
+  zh:
+    - 3b82ca350b949e15
+    - 746f16e6b03cd9d9
+    - 9af66248f06098e3
+    - a15c7c13f167e5ac
 /agent-note-writer-acquisition-for-blank-session-reuse/alternatives-considered:
-  en: 2a67a53f7f396ba8
-  zh: 6df6ccc071fb0de2
+  en:
+    - 1b784ab5004c08c1
+    - 372e70a2a34adb7b
+    - 3a2f6091409d8e1e
+    - 57ecefabf078d016
+    - 6119e2aff3b6be5a
+  zh:
+    - 35772ea4888b6727
+    - 6119e2aff3b6be5a
+    - 926a1019324fff4b
+    - e3052e0ecdda7ddb
+    - f05a9289feb1eaa6
 /agent-note-writer-acquisition-for-blank-session-reuse/consequences:
-  en: 8307612b7476e8f3
-  zh: 87fa39e58d33d4f1
+  en:
+    - 89452c3c3f042e75
+    - e135d30262b2d60d
+  zh:
+    - 45f41aacaf481ba4
+    - 89452c3c3f042e75
 /agent-note-writer-acquisition-for-blank-session-reuse/verification:
-  en: 4367d55ae9dce5c1
-  zh: c610626f4e15eb77
+  en:
+    - 80937328f4f7b240
+    - cfba39029e65da13
+  zh:
+    - 80937328f4f7b240
+    - bb888e0409b20875

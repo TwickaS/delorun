@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-09-19-retire-app-bin-boot-helpers.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-19-retire-app-bin-boot-helpers.md
 /agent-note-retire-app-boot-helpers-used-only-by-fixtures:
-  en: db7c1d105d67279e
-  zh: 299512664ce8a27f
+  en:
+    - 4a3ea0df6101df1c
+    - 70b891e50b92fcf9
+    - f3fc11d72f858476
+  zh:
+    - 14b9c3aadb86015f
+    - e7048c4c1c0ab617
+    - f3fc11d72f858476
 /agent-note-retire-app-boot-helpers-used-only-by-fixtures/problem:
-  en: f617e973b4e5c136
-  zh: 90a32c3023bd4bbb
+  en:
+    - 19f1c5e44b8cd2e7
+    - 3595acdd519fc5cc
+    - 70a969dce3283824
+    - b695983aa88b7923
+  zh:
+    - 0e58661be325a53e
+    - 18c61bf840a6518a
+    - 8a7feb859ac59b9f
+    - c3362cf158b39d34
 /agent-note-retire-app-boot-helpers-used-only-by-fixtures/proposal:
-  en: 9887763c3f2362ad
-  zh: 00a5fdaf4ea5f438
+  en:
+    - 1297279682c58a70
+    - 91cd024f6e1176aa
+    - 986dd8097aac4d3d
+  zh:
+    - 1dd37909367422a2
+    - 202da391d4e71e18
+    - 2c89af85628555c5
 /agent-note-retire-app-boot-helpers-used-only-by-fixtures/alternatives-considered:
-  en: 3fdc33ab9299103d
-  zh: 79f42a6b79d90b8a
+  en:
+    - 56a451dc9b172c00
+    - 6119e2aff3b6be5a
+    - ebcc5ffe4cd2e3bc
+  zh:
+    - 4237c596c10e1ee9
+    - 79fd465d7c841ab6
+    - 83bf7802d3350764
 /agent-note-retire-app-boot-helpers-used-only-by-fixtures/acceptance-criteria:
-  en: a8cedd0cdfe6526d
-  zh: cb08fcd8117f9ddf
+  en:
+    - 26911898ffeba8be
+    - 68ba708e22f03ded
+    - 87e6e8a8556ac8b2
+    - cdcaf57b5a7389a6
+    - d3daeb86e77553c2
+  zh:
+    - 111b80bac131a40b
+    - 8218208d836f7689
+    - d51437f799a4d439
+    - f7844cefd2f17ab3
+    - f8c63d590f5fb286
 /agent-note-retire-app-boot-helpers-used-only-by-fixtures/risks:
-  en: caf3a0c07667e4ae
-  zh: 41195542888a3e83
+  en:
+    - 01534d07c34a8549
+    - 1fae90643e8d2fe5
+  zh:
+    - 074291de3bb64c2d
+    - 793ace9f0e561384

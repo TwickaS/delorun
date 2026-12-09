@@ -1,34 +1,179 @@
 # Bilingual-pair consistency record for 2026-10-14-host-release-change-refresh-prompt.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-14-host-release-change-refresh-prompt.md
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases:
-  en: 559df9281e9994e0
-  zh: c51f2b1f9973127f
+  en:
+    - 0e136bd106412abc
+    - 4112020e54eb7601
+    - c5e98e3240f16d7c
+  zh:
+    - 9c98a676a4cc63c3
+    - b5f92306b339ea47
+    - c5e98e3240f16d7c
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/problem:
-  en: d98f5657dd30d9da
-  zh: 19d1210e57eb663b
+  en:
+    - 221f599620b7517c
+    - 33bd29289a6689f3
+    - 46c1390fe94eda29
+    - 50dbebf3ab5a8fd8
+    - 70a969dce3283824
+    - a03ee7859bd91660
+    - b3f6ca76829370f5
+    - d990e60dc7079050
+  zh:
+    - 4a100a5bf90f74e0
+    - 70a969dce3283824
+    - 7de5c1afa8b720dd
+    - 88d8d61cc3091c61
+    - ba246fe6050aa0d6
+    - dd0132855f698127
+    - e59968e905c83b77
+    - e8148e09908873b0
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/decision:
-  en: d39be9788fe2a0c9
-  zh: 1a68a3ae4d73930d
+  en:
+    - 4d938b73f635ad2d
+    - a15c7c13f167e5ac
+    - e08688493a8fed74
+  zh:
+    - a15c7c13f167e5ac
+    - db8191c0f1b69f5c
+    - e27c4c09482b346c
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/decision/behavior:
-  en: f85ebe23d677ae93
-  zh: a829e0692e711660
+  en:
+    - 04056074d2cf373c
+    - 114e9fa22868ed47
+    - 398b253a8b137144
+    - 3c881607ec24119f
+    - 44a6ddd1264976e8
+    - 5bd78f0e77ed1f9e
+    - 5cc331d1c677e0da
+    - b60a3dd08b183ac8
+    - d2c8c706d2906f5e
+    - e2e4171b8a38902a
+    - f65e9b150fb4ab5b
+  zh:
+    - 0338dfce24c76b47
+    - 0a66015057fdee26
+    - 80b6e0d35c7c8da7
+    - af182150b2c765bb
+    - c6c37faea1fe097b
+    - c8e2719d59519c9b
+    - cb83a96022cee2eb
+    - d69cb4e4506d6b8d
+    - ddaf0a36d61e4f23
+    - e1022c48e0ec56d8
+    - ea3aa065e3c7946a
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/decision/release-identity:
-  en: e7cae8876e688f92
-  zh: 1d326330c34d128d
+  en:
+    - 16a9e2cead3fe2f0
+    - 3be9cc017ef761f8
+    - 563cf71053fbf200
+    - 78e7b502ffeb68eb
+    - b388b1135a5d6f07
+    - e70c28e3a0c4fdf7
+  zh:
+    - 36a47d10dcfc5fab
+    - 3e0560cfa4d1753c
+    - 467992dd8c7d76d9
+    - 63feaca786de08f4
+    - 940dc88a118309e8
+    - 997199830ad85288
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/decision/wire:
-  en: f15c4106f228f5f6
-  zh: ab80cf4ce62ae84c
+  en:
+    - 08b15b0100fce6d2
+    - 43f66e9b01de7dca
+    - cdcab6ac964ef170
+    - f263ae895f0a3172
+  zh:
+    - 440b98c1937c9f41
+    - 96dfc0858b31adda
+    - b577000075dad214
+    - cdcab6ac964ef170
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/decision/page-side:
-  en: c0610c8f5a0882f3
-  zh: d309cbc53183ec6e
+  en:
+    - 337e7f890bbd8e74
+    - 580aac99e881b682
+    - 7927c5cd6c15721a
+    - 9069ee2ed5572a99
+    - 97e6e69232cccbfa
+    - adce98d447457254
+    - bc5d82ae3ce30e66
+    - ff63a6738d939816
+  zh:
+    - 0caa0c403e59081a
+    - 51eac37cf390a486
+    - 804c05805192ec64
+    - 91e684bcc9645a8b
+    - db97b1b3193ffe15
+    - e38cd73b9a395f3c
+    - e8a7705f6f51c508
+    - eaf9bb8c149b0b35
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/decision/ui:
-  en: 41b5a3346a7edffa
-  zh: a05ed84017556760
+  en:
+    - 492de575e7edbe98
+    - 73456045c53df692
+    - 86be4df64d187096
+    - b976b2a1c4d109a1
+    - d0c765b39955f404
+  zh:
+    - 73456045c53df692
+    - 8dd5187bbc2bb003
+    - b140840827e40de2
+    - d2b05d2c640307a4
+    - f91bbb7277fa5216
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/alternatives-considered:
-  en: abb9d7ab9ef1df15
-  zh: 1704732daf5f2886
+  en:
+    - 1f0b73b0a82c1037
+    - 3c60d2712f1c0cd7
+    - 42c7e596279137a2
+    - 6119e2aff3b6be5a
+    - 67a4a4ab6c21694d
+    - 769f26cde98a57bf
+    - 822f768c5a7d0e2b
+    - 84c63b125c944efb
+    - 953f3400e7dcb481
+    - c3701bbbd45f8278
+    - c63794bbe941600f
+    - cfbc63160dc55cbe
+    - d73e334a8763093a
+    - f1ac3723bde6c9d0
+  zh:
+    - 2a2271446e9c8e47
+    - 5e32ace22ff2d9c2
+    - 6119e2aff3b6be5a
+    - 6a66fa80d6344541
+    - 71f93b3b6c013001
+    - 8002de8043e7114a
+    - 8f5d2e4a4b6bdb48
+    - ad546092d4f33648
+    - be19745e16c8149f
+    - c7096a33b7719cd8
+    - d3640f7554e0806d
+    - d9b4a29f4193b7a2
+    - fc32c8a3b2b50d4d
+    - ff519c5ce728c4d6
 /agent-note-prompt-to-reload-when-the-host-release-changes-instead-of-hot-replacing-across-releases/consequences:
-  en: 815b41dc4f9ffcee
-  zh: b57388264cc459c7
+  en:
+    - 0e60e5b9852054d2
+    - 143bd79fb349d03f
+    - 60a548719a481781
+    - 89452c3c3f042e75
+    - 9940ee7be5331958
+    - abb34cc7de376024
+    - c2597771469aab13
+    - cb98090da84596eb
+    - db9ba84a1d6785b8
+    - f29a2c73307f9f7c
+  zh:
+    - 1b779c0e896dcf8d
+    - 3ed88cb6ec40d11f
+    - 61285c913383eadd
+    - 89452c3c3f042e75
+    - 9fcb542edf432b41
+    - ad70533bff82eb37
+    - b4edf60e2d0417b8
+    - b66bfa037450d60d
+    - b86bd14c7c00eebe
+    - d099e40579c0ca68

@@ -1,37 +1,140 @@
 # Bilingual-pair consistency record for 2026-07-14-provider-routed-llm-adapters.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-14-provider-routed-llm-adapters.md
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend:
-  en: e57698907c40f783
-  zh: 47004d8f68af1d7d
+  en:
+    - 282bf75d80a211a4
+    - ae26393b10db8b6c
+    - c5e98e3240f16d7c
+  zh:
+    - 2021d7278eba422d
+    - 7c77f9b091644a19
+    - c5e98e3240f16d7c
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/problem:
-  en: 2e51f5fa703b0677
-  zh: 385937219b88c447
+  en:
+    - 3331671e7c70fe1a
+    - 3cae2458d5f65b98
+    - 70a969dce3283824
+    - c205087c1bac63e3
+    - e789e5e7bff0b1fe
+  zh:
+    - 18c61bf840a6518a
+    - 2fb327b15c4e8316
+    - 3d3d71b9948e7817
+    - 96debe738480833e
+    - da2811f76c0802f7
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/decision/provider-is-the-adapter-registration-key:
-  en: 4921a060c657b790
-  zh: 2f9632469c6f0b60
+  en:
+    - 66c6a14f2f62f313
+    - 92f4930b8bc21c6b
+    - bff020cd98672ae5
+    - cefe605a6074a402
+    - d27e03ec1ec93aa1
+  zh:
+    - 08abd4dcf417e474
+    - 1e8c1785979b3724
+    - 205418c05a73f284
+    - 2a59333a8114a901
+    - fd5c97e9a94f460c
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/decision/explicit-pi-ai-provider-profiles:
-  en: 1346315312eb35e2
-  zh: 3555f91c3afb49f8
+  en:
+    - 15aec7ad3870fcd7
+    - 26d5567ea9e897ed
+    - 3ee0b9a788734f24
+    - 566290d8c77aec45
+    - eb2d04c9982820e6
+    - fab287cde31c2d07
+  zh:
+    - 441052b081e9d1bc
+    - 4c52f32d82c56372
+    - b41a805f40f17d54
+    - b633783ec0d16497
+    - d0801dab2781ad7f
+    - fdf198697b436c3f
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/decision/recorded-assistant-route-and-replay-state:
-  en: ed60d078eacc67df
-  zh: a22631faf93deee2
+  en:
+    - 17960a33d01a4945
+    - 401c88bbd4abda3e
+    - 76a21a21eb2ac236
+    - 97a855aac0384deb
+    - ec663fd224902405
+  zh:
+    - 3853ec00f2041bea
+    - 518db56285937ff5
+    - ab60020c448913e2
+    - c48c1bdafadec0a4
+    - e31688bac2062a40
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/decision/propagate-the-target-through-every-request-producer:
-  en: ba1908bc1517ed23
-  zh: 1c9353a422cf74e1
+  en:
+    - 1378185ee1bb4a2a
+    - 554fcdfc7939467f
+    - 7d6090940e48ad45
+    - 8954022ca8d6b9d1
+    - d0e8f8e8ad400340
+  zh:
+    - 6cd850aaecfd4b05
+    - 724f78ab791b0e75
+    - 899679f67710442c
+    - e8e576c49607d569
+    - fd90e65cffa28c97
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/alternatives-considered:
-  en: ad0d610ea92aa9b8
-  zh: fe09d62762e73f01
+  en:
+    - 52882b191d557cf6
+    - 6119e2aff3b6be5a
+    - 68f1d5b3adfbc873
+    - e73130a017d1deaa
+    - ea5981140a417f01
+    - f8aeb026d0bdb950
+    - ff694547d56a756e
+  zh:
+    - 0a0f44082af14f87
+    - 3a5a49e5cd6777e9
+    - 4237c596c10e1ee9
+    - 4520489b0ae98cea
+    - 8a15ac9cafbe573b
+    - e3d421d29936c2a2
+    - f1286897505be70f
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/consequences:
-  en: a0c98bced8a5e6fb
-  zh: 23caf082a08ba507
+  en:
+    - 0742258f3bd7e9c4
+    - 60b9e4cc187a1d55
+    - 7a5618b10a67586a
+    - 81b52336bbdb5d1e
+    - 89452c3c3f042e75
+    - c7d047df545ebef3
+    - cefe6b32a7e86622
+    - fa2045996a2b56f7
+  zh:
+    - 0c1d99102a23387a
+    - 0d7eb689dfae389f
+    - 131b30c6e2118304
+    - 1a0f6ba02f706db3
+    - 3e83badb0ba5d41b
+    - 5ae387cd46f6599f
+    - 8b2c2f09fcec0c7b
+    - a72847ff552f5eab
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/testing:
-  en: 5a36121f12701d08
-  zh: 90f0f8ed44f7234f
+  en:
+    - 58c0e45301d54500
+    - 623b619610e637c2
+    - 7cc765eda74bc384
+    - 85385b69f692faa8
+  zh:
+    - 7b9fc215b23c8d37
+    - 91b8a7c62e8785d8
+    - a9925ada3c6a2dbb
+    - fd81efe433240338
 /agent-note-provider-routed-llm-adapters-and-a-generic-pi-ai-backend/risks:
-  en: 11db2a349f9f26c2
-  zh: 550d6017d8639854
+  en:
+    - 1fae90643e8d2fe5
+    - 79e57ef339e2e7f1
+  zh:
+    - 074291de3bb64c2d
+    - 4cd5647fa0205f24

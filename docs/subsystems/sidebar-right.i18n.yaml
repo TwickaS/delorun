@@ -1,37 +1,214 @@
 # Bilingual-pair consistency record for sidebar-right.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/sidebar-right.md
 /right-sidebar:
-  en: e84f3719f0a99a63
-  zh: 387656d860d3c2c4
+  en:
+    - 3a7086b6404979fe
+    - 8b1753d2c20c9548
+    - 9f71ba9b8b0697d2
+    - d4205982ffe85c49
+  zh:
+    - 00a6f3c7ceb13190
+    - 584912610e1c7139
+    - 6bfdd12ad3ebab96
+    - f7e5ba4398a2b48f
 /right-sidebar/position-and-ownership:
-  en: 35e347438a6ea22f
-  zh: a33a57edd698a6ec
+  en:
+    - 00478ef5bf8c5e6e
+    - 06d8a6937951bb1a
+    - 497ad2dfd803b49f
+    - 55fd24012e149534
+    - 7de586cb376e2211
+    - 8825d7935f17b301
+    - b546109eb6cd59de
+    - bed31f4ee6c6d4de
+    - ef708dcfb7619d72
+    - f2abf9cb1f522ea1
+  zh:
+    - 34c1a2002be8efb5
+    - 458c3234ab8aa502
+    - 81f9aa7417242489
+    - 8d7c7577b13fc951
+    - 9c0770c7edb2441e
+    - b607e4b18dc06776
+    - d791ddc7a48a60b7
+    - db67b9333f700cbc
+    - ec9556c80a92442a
+    - f942730278057737
 /right-sidebar/addresses:
-  en: 465f0c330fc1054b
-  zh: bd0b68a05790fff8
+  en:
+    - 05de1210843af886
+    - 1702fd51a4bef603
+    - 8d914bebb88e9808
+    - b5b6772333677594
+    - d5ee154b55a6f1a7
+  zh:
+    - 8717b0a454ed4852
+    - 9c5b77d4000b987b
+    - d0ef090361f166ca
+    - df0ce2b11f2f57d4
+    - e43a1a965555fa49
 /right-sidebar/tab-type-registration:
-  en: b7b8a7b411aee94d
-  zh: 7298c20000945d97
+  en:
+    - 0a6c55d04c4698d6
+    - 40236645618e8460
+    - 43c2cd783e193995
+    - 4fc4e30199a198ce
+    - 5542a33cf7dd1c53
+    - 638cb493a6895909
+    - 742340e61dcfe40c
+    - 7c34cd3a9aafd99e
+    - 84a770a010c43a5d
+    - b862b79fb0b7e58d
+    - c75615b1475a073a
+    - df1b1b081d8ac2d3
+    - f720f3c54f04e171
+    - f82aaeae9d1defae
+  zh:
+    - 09491b3639e22eb5
+    - 23152d63382371a1
+    - 45e51b44cbff0a1e
+    - 5021176134d920b6
+    - 850ef324efb70a54
+    - 86d6f19d78efb908
+    - 8b90a9ed1cf4683a
+    - 911036c93a423c9d
+    - 97f992d00eb7bda7
+    - a382a5b99a9317c2
+    - b3bfcc787e65558d
+    - c66370b2306869e1
+    - ca0cae52be4e32f4
+    - d9faa5464dd25cec
 /right-sidebar/navigation-ctx-sidebarright:
-  en: 2a2b3a33df9e0749
-  zh: 629c791cd2ae50ba
+  en:
+    - 008b57e425074599
+    - 11836fc526262c9c
+    - 1469aba57694ab1c
+    - 3cfaf3f87f679f7c
+    - 735a25268bf297c4
+    - 80637f65d6c0a040
+    - 87487c0230e890d5
+    - 87a9b2a752c0b436
+    - a46f72ee14a8118a
+    - b7416212a8db12be
+    - d1c70790b096abf6
+    - e61a003cc653984d
+    - eeca571732490199
+    - f5703c29808495dd
+  zh:
+    - 05806a9b9d46e96a
+    - 188e744da04321e1
+    - 3d01ab14ed593548
+    - 450d7a83d2e1500e
+    - 5104f54c6d755305
+    - 546a2d61d50a2afc
+    - 5d53771bb1023699
+    - 63ec3bdcea4bdb90
+    - 8bd192887cded15d
+    - a2332bb91d674b61
+    - b84ae9ccc157cedb
+    - cc4bac594278b65e
+    - f10577b3df361cd9
+    - fc925293b44ce31c
 /right-sidebar/slots-and-owner-props:
-  en: 6b5faaed58ab5fb1
-  zh: 2118439d3403a735
+  en:
+    - 1f051d439fae6f41
+    - 235f1a5e892f2cca
+    - 3d82deb5478b43bf
+    - 464c34abc9839212
+    - 678bb19ded0ebc24
+    - 7bf5a54ce00d3937
+    - 9b8d70dad5a89391
+    - c8ae570e07743281
+    - d37b448b2db72b75
+    - eee7617df55e94c0
+    - f32d22c2b2550e91
+  zh:
+    - 13d15ce891939b4a
+    - 34ebb32063ae82cb
+    - 4903a242ea4651a7
+    - 7cad3d07b067dfa9
+    - 8ef3468a715e6523
+    - 9561771e8f23c9e6
+    - 9e8b13ccbee06f9c
+    - ac2890b64026cba2
+    - d44c23ad774ec396
+    - e6705bc397f937d6
+    - ff10a05616464d26
 /right-sidebar/document-renderers:
-  en: 5e7e08977a598765
-  zh: 73181ef0cbf8e62b
+  en:
+    - 2d2204baa058a5d3
+    - a63ef4ba13cc5069
+    - c65c79d79da90b62
+    - c90cf91bfe300d23
+    - e9073a312d1554bc
+    - f16a655a851c5ff3
+  zh:
+    - 5ed2d827bb75c343
+    - 66a66aca568e2528
+    - 6c238c595d974b92
+    - aec6df1c5003139b
+    - ea8cf4082b3179ee
+    - f4d769e10f8aea34
 /right-sidebar/resource-model:
-  en: 2916306e6cb9282c
-  zh: cdec047989860202
+  en:
+    - 027dbb1b5654c44a
+    - 11ff89728aa7c15f
+    - 95857a9b620c68d7
+    - f8fed8d6c0ce3a83
+  zh:
+    - 28e4256f9ab77484
+    - 492f31bf07eec31b
+    - 6207b00844c6ddf9
+    - c6f261a7e9789209
 /right-sidebar/workspace-files:
-  en: 264e28c7cdf4ae5d
-  zh: a516ea0d8db9437c
+  en:
+    - 42288a7b62e1c38b
+    - af9a668b0d07ae34
+    - c38ec393d78f3d25
+  zh:
+    - 2095298f6a02e74c
+    - 28c5b6e49371ba08
+    - c38ec393d78f3d25
 /right-sidebar/shipped-types:
-  en: f8f0e368701f6669
-  zh: de364aaf3345d70c
+  en:
+    - 22ba571d20997fb3
+    - 24cce1919b7d89f6
+    - 303fb5143b560165
+    - 5884db3d97e5d118
+    - 5a686489af112e82
+    - 9656c220f1e36bfc
+    - fdf8f3b3372161a6
+  zh:
+    - 18cf38b7573949b8
+    - 47f0e46c153268b1
+    - 5884db3d97e5d118
+    - 86a495caf5533372
+    - 9da37bfd860f3fcf
+    - ab68cf6c9ea6ab2d
+    - ef7a9900c97f13af
 /right-sidebar/not-built:
-  en: 5cf5ab52c8007897
-  zh: 346490f01e318d95
+  en:
+    - 3cf669ea06178802
+    - 62b92ec674d198d3
+    - 6aab73309a582e07
+    - 7445bf5e8ac0307f
+    - 7c345f1e9721dcf5
+    - a4ed5f7cc8948ec9
+    - a5df39978a395327
+    - bac1e8de5f2a5da6
+    - e0dde3f3883b6cec
+    - f03f1e54802ca004
+  zh:
+    - 020742fb084d8886
+    - 0eedf446b5e2b053
+    - 12f38281324905b8
+    - 41da5df730ea20c7
+    - 42c5e25f7f924f17
+    - 498dc3140ad81fb1
+    - 7d2b5b8ef7ddc87d
+    - b95cf871fbca0ff2
+    - ca9d69e600357883
+    - f6bc77ee0b19feb3

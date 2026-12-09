@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/experimental-package-composition/guide.md
 /:
-  en: ba51914a407e33ae
-  zh: f0440eb120093d36
+  en:
+    - ba51914a407e33ae
+  zh:
+    - f0440eb120093d36
 /explicit-installation-and-composition-for-optional-capabilities:
-  en: 5a3fcd469d908d58
-  zh: df94cc0beddc20ef
+  en:
+    - 3364073bc799e2f1
+    - 420ab4a8909d5038
+  zh:
+    - 629724fbfba470e2
+    - 9d3490ed403c5f2e
 /explicit-installation-and-composition-for-optional-capabilities/change:
-  en: 3143b032a22268ec
-  zh: e55603836a24022a
+  en:
+    - 2da283da8bfd9eaf
+    - 3dc264ae46750cd0
+    - 4da91bc48e8e6c39
+  zh:
+    - 324844d22f470a6c
+    - 4468ce59b58ab46c
+    - 9eefa09346b62b0e
 /explicit-installation-and-composition-for-optional-capabilities/migration:
-  en: e197a95e2e59af22
-  zh: dfdda504922c1dc5
+  en:
+    - 5644cfd7cebf6ee6
+    - 6ee0836667f74c87
+    - a7b3aa35ccacc6d9
+    - fdb91af3c1e5ffd3
+    - ffaabbf8be4a35f7
+  zh:
+    - 55e315ed41321516
+    - 5dda012a9836b5c5
+    - 6c046f067467e781
+    - 6c3d2bd58d472144
+    - d4e76a81a805c423

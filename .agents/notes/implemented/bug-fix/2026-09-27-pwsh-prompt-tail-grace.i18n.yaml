@@ -1,22 +1,55 @@
 # Bilingual-pair consistency record for 2026-09-27-pwsh-prompt-tail-grace.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-27-pwsh-prompt-tail-grace.md
 /agent-note-a-seen-prompt-marker-keeps-its-own-tail-grace:
-  en: 5e8c5673a0669d9c
-  zh: c8442a6186288a2a
+  en:
+    - 3891d01552e515ca
+    - 50a1381fe42e6770
+    - c5e98e3240f16d7c
+  zh:
+    - 853bca1c76089b91
+    - c5e98e3240f16d7c
+    - f8fe445cbff4408e
 /agent-note-a-seen-prompt-marker-keeps-its-own-tail-grace/problem:
-  en: 2f5e9297c5fd4853
-  zh: 8168c90bc6fa13b5
+  en:
+    - 2a0098ab15c5a6e1
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - 78725f55a736343e
 /agent-note-a-seen-prompt-marker-keeps-its-own-tail-grace/decision:
-  en: a998f5c6abdd68eb
-  zh: a7cdd13e1e4de6c6
+  en:
+    - a15c7c13f167e5ac
+    - f28d41483bd739ae
+  zh:
+    - 94475c9656616727
+    - a15c7c13f167e5ac
 /agent-note-a-seen-prompt-marker-keeps-its-own-tail-grace/alternatives-considered:
-  en: 21a9a19b76f42758
-  zh: 30a8f5425b59900d
+  en:
+    - 029d1c05adeaddd9
+    - 6119e2aff3b6be5a
+    - 6547cec126ffff6a
+    - 6c263dd7413fab8c
+    - 81c36c48632ead85
+  zh:
+    - 6119e2aff3b6be5a
+    - 6d60b7542e7d6990
+    - 9c85417980a29be4
+    - b9cabcfd9b1ce3e2
+    - d36231c11c9ffdec
 /agent-note-a-seen-prompt-marker-keeps-its-own-tail-grace/consequences:
-  en: b58904921286a1db
-  zh: a696c2954d86c04f
+  en:
+    - 1b1c3366c31a1bdb
+    - 89452c3c3f042e75
+  zh:
+    - 00618c04597beed0
+    - 89452c3c3f042e75
 /agent-note-a-seen-prompt-marker-keeps-its-own-tail-grace/testing:
-  en: c741ea002d239ae6
-  zh: d68846526e63ce51
+  en:
+    - 58c0e45301d54500
+    - efc74aca0bf13ff8
+  zh:
+    - 29fc898a16a1fada
+    - 58c0e45301d54500

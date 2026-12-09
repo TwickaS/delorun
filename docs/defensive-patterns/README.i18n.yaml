@@ -1,10 +1,46 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/README.md
 /defensive-patterns:
-  en: 7229c49e920aa5b3
-  zh: 1dd52db6b4d84952
+  en:
+    - 46dc9cd81f769c25
+    - 4e2720c74ea116b8
+    - d2fd2c238fac52dd
+  zh:
+    - 3af55399c77d083a
+    - 3c44f40fe5190bde
+    - 6fa895026b532cd1
+    - cc0aedca55e8875a
 /defensive-patterns/why-these-rules:
-  en: ba9c90b7bddb7f1c
-  zh: b2e57acc7d749be4
+  en:
+    - 0554a5c3b621d3fe
+    - 22931e904addfefc
+    - 42158ea5184ed722
+    - 5bc80f7f7e124b5c
+    - 67b64e1658a0a745
+    - 6b1764c7282d2a6b
+    - 87e075ccad292a64
+    - a71563b4adfc52d4
+    - aee15cb01f7324b3
+    - cba7bf0ed00d88c0
+    - d0b71f49f2c73b7a
+    - ef2fb7b96e387cf3
+    - f0e8fcb3f8a97e6f
+    - fa0bd38f91b38683
+  zh:
+    - 21569acb0dcc5cd6
+    - 4103921f3c9367cd
+    - 4595fc211d61a0d6
+    - 4f1bf37349ab8fea
+    - 5ab6f2c3fc0ff5e8
+    - 5b9f9bdd4be8fa74
+    - 5db5a1afd69481f3
+    - 640dff53deafcbd9
+    - 6772874a6ff00dc2
+    - 6825bf9e963dc1bf
+    - 7993f9def1ac7d3e
+    - 7a2c184ae42ea4ee
+    - c780144e70f8376b
+    - d8a4aa85019e93db

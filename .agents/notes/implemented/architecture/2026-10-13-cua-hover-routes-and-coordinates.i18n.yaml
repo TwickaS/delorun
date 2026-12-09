@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-10-13-cua-hover-routes-and-coordinates.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-13-cua-hover-routes-and-coordinates.md
 /agent-note-background-hover-and-screenshot-coordinates:
-  en: 2abcb6476c2995eb
-  zh: 007a05272fc7f366
+  en:
+    - 2d52a1cf1f908505
+    - 7249890fb14a27e9
+    - c5e98e3240f16d7c
+  zh:
+    - 02ad5d068bedfad2
+    - a5cddb255163dc80
+    - c5e98e3240f16d7c
 /agent-note-background-hover-and-screenshot-coordinates/problem:
-  en: f96bf1ebc0719fb0
-  zh: e9a1144f0e76572d
+  en:
+    - 70a969dce3283824
+    - 81938f2e0065abf1
+  zh:
+    - 18c61bf840a6518a
+    - 1cd8c4b65448a28d
 /agent-note-background-hover-and-screenshot-coordinates/decision:
-  en: 36188669cfa9af11
-  zh: f1f0cba1ebb18f49
+  en:
+    - 1fc0bfade020a038
+    - 6157392a7f3a182a
+    - a15c7c13f167e5ac
+    - ae342ee84058e73c
+  zh:
+    - 3b34a89432aeb428
+    - 54170f0f8462cdbf
+    - 63bcc2ef60c2f344
+    - af0ed8d153df20d3
 /agent-note-background-hover-and-screenshot-coordinates/alternatives-considered:
-  en: 5fc4beaf79761c50
-  zh: 4948333b0020be28
+  en:
+    - 2c4a3971857ef24f
+    - 6119e2aff3b6be5a
+    - 72f527e29bfa4973
+  zh:
+    - 4237c596c10e1ee9
+    - 9913a7a6920b7e3e
+    - c0dddadca70deb4d
 /agent-note-background-hover-and-screenshot-coordinates/consequences:
-  en: 07a67707e1df59f8
-  zh: 459c4f2629cd3190
+  en:
+    - 2294c6100a3a0a77
+    - 89452c3c3f042e75
+    - 8fd7435a014ac06e
+  zh:
+    - 4c42e1412383ab2e
+    - 5ae387cd46f6599f
+    - b976cb3484c7e7f5

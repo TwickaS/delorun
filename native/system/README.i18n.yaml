@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write native/system/README.md
 /:
-  en: ed5e9f5d2671e1f4
-  zh: 8fa84f8f1701ce80
+  en:
+    - ed5e9f5d2671e1f4
+  zh:
+    - 8fa84f8f1701ce80
 /deepseek-ai-node-addon-system:
-  en: 3a4e2480deeeb684
-  zh: 601bdf2644a2e135
+  en:
+    - 63bf63d802987125
+    - 75d5a7f52a967c1b
+  zh:
+    - 3383772d16a79d3d
+    - 75d5a7f52a967c1b
 /deepseek-ai-node-addon-system/summary:
-  en: 2f22378ed387874f
-  zh: 6b3dafd68b4e3a40
+  en:
+    - 165ece19332754a6
+    - 30ac03ff33731529
+  zh:
+    - 30ac03ff33731529
+    - 4cb82de9ca5db645
 /deepseek-ai-node-addon-system/table-of-contents:
-  en: 31582297cf197373
-  zh: 18bf672282b2b9bf
+  en:
+    - 627b737059341545
+    - 8e040b196361cac5
+    - 8f69bcfd17f83a13
+    - 95a85359a9139a9f
+  zh:
+    - 05ff0b166e85ea84
+    - 41f9a2075564ef64
+    - 81d4e29e1dfa2459
+    - 8f69bcfd17f83a13
 /deepseek-ai-node-addon-system/use:
-  en: be1fc16b1df23ca7
-  zh: 59f1492b03768f67
+  en:
+    - 2d742733697eed23
+    - 3551271d2607907f
+    - 914c0a41b4820611
+    - 9d5dd39de18c2947
+    - ff91aaa02a7e16f2
+  zh:
+    - 3551271d2607907f
+    - 8b59495076c75fc2
+    - 937d5bc605be32f6
+    - 9cd25c9f7fabe909
+    - d8918691fa2d222a
 /deepseek-ai-node-addon-system/support:
-  en: 1636635ae2ba7c2f
-  zh: 489c417969be91e6
+  en:
+    - 228997fd9f1f651b
+    - 365bdba66cdd4d49
+  zh:
+    - 01aa4760bf331452
+    - 228997fd9f1f651b
 /deepseek-ai-node-addon-system/development:
-  en: 7a9f641c1342e76b
-  zh: c0bdfa33facc9f13
+  en:
+    - 08b48c3d0b1898f2
+    - 5329d456fbc01218
+    - 615e27f3c6eb6f55
+  zh:
+    - 08b48c3d0b1898f2
+    - 3de6fdf05fbe7957
+    - 57f84ab0965797ff
 /deepseek-ai-node-addon-system/development/dev-note:
-  en: 0a1253c6f7b5e8b9
-  zh: e41c2f4a4edbf459
+  en:
+    - 3d53a97e4184a0f7
+    - 903ea500e7ccf842
+  zh:
+    - 3d53a97e4184a0f7
+    - 969e7bb7bf0a7e1d

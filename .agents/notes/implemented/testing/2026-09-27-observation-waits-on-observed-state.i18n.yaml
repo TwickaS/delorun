@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-09-27-observation-waits-on-observed-state.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-27-observation-waits-on-observed-state.md
 /agent-note-windows-lane-observations-wait-on-the-state-they-read:
-  en: 8949f81c9d585fc0
-  zh: 34e1bdbca1cf2126
+  en:
+    - 8bbf627731f954a9
+    - 8da88383e2de7ea4
+    - c5e98e3240f16d7c
+  zh:
+    - 4f8f72e0678151b6
+    - c5e98e3240f16d7c
+    - f9f983f46fc10d2d
 /agent-note-windows-lane-observations-wait-on-the-state-they-read/problem:
-  en: 270b015afc8de8ac
-  zh: 65aeb1e270d19a27
+  en:
+    - 1fe4cd3474e48bee
+    - 70a969dce3283824
+    - 8f4197e5121097c3
+    - b733852d8163ce79
+  zh:
+    - 2b1d3d20da68a213
+    - 70a969dce3283824
+    - 91fc010905db3ba9
+    - fe756fc4d417566e
 /agent-note-windows-lane-observations-wait-on-the-state-they-read/decision:
-  en: 55a0bcab15f38620
-  zh: 677545442a19c7dc
+  en:
+    - a15c7c13f167e5ac
+    - e3901eaddfae906d
+    - ebfedc1fdc4f2aa1
+  zh:
+    - 3fbba74bb4af21a5
+    - 7016c988442e656c
+    - a15c7c13f167e5ac
 /agent-note-windows-lane-observations-wait-on-the-state-they-read/alternatives-considered:
-  en: 00e59c561085e081
-  zh: 4f6ac4dfc3259f58
+  en:
+    - 6119e2aff3b6be5a
+    - 6762cce12f86fb89
+    - bfe9e50788d45296
+    - f6e856200d671b55
+  zh:
+    - 22bd06369f30536e
+    - 6119e2aff3b6be5a
+    - 7fd50539dc9fc4d9
+    - f283c7ffacced9d6
 /agent-note-windows-lane-observations-wait-on-the-state-they-read/consequences:
-  en: ee581d7bbdfb3da8
-  zh: ea0fdd1b35543dc2
+  en:
+    - 20fd507c07c62aa9
+    - 2ab19436f2a7032a
+    - 89452c3c3f042e75
+  zh:
+    - 89452c3c3f042e75
+    - d3ef7b96d92e2239
+    - e6a1b67611bf75ba
 /agent-note-windows-lane-observations-wait-on-the-state-they-read/deferred:
-  en: 8e182739fdf90baf
-  zh: 5f93f7b7d9518764
+  en:
+    - 2516bdf0bf82fa90
+    - c8c1bbf6b3cca1f2
+    - d2d8fc387d85d029
+  zh:
+    - 2516bdf0bf82fa90
+    - 348651fb9c4d4e52
+    - d52a50c7981707ec

@@ -1,40 +1,169 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/fs/fs-patch/README.md
 /:
-  en: 80da396fec6cc3d9
-  zh: 35d4d8c713d9450c
+  en:
+    - 80da396fec6cc3d9
+  zh:
+    - 35d4d8c713d9450c
 /dsh-fs-patch:
-  en: ad2970c594c3b669
-  zh: fee247cad74b6191
+  en:
+    - ecbf62cbc8c56642
+    - f49fb19fc502b801
+  zh:
+    - 0c6b26e52b24034b
+    - ecbf62cbc8c56642
 /dsh-fs-patch/summary:
-  en: 614121759671f168
-  zh: 7cea460bb8940793
+  en:
+    - 30ac03ff33731529
+    - dc5f6e8f981011f0
+  zh:
+    - a166cd4942b3a912
+    - d0eb72dfdd047560
 /dsh-fs-patch/table-of-contents:
-  en: 170f124543e5647a
-  zh: c30de483a11a1c09
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 130f9728f3660e09
+    - 19d0086d0eb6a49a
+    - 344f34845d653383
+    - c9565777c81cb233
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /dsh-fs-patch/use-this-package:
-  en: 142b3b023512fc72
-  zh: bcfa70b710947eaf
+  en:
+    - 2dc489bf9be43a63
+    - 619bc5c0231dbc75
+    - bbff250eba0f1b89
+    - fbf816d38492d5db
+    - fd7fd8cf8eab0821
+  zh:
+    - 619bc5c0231dbc75
+    - 6d3a1d92f2932a56
+    - b20a47f82d8ab6e0
+    - c8f1aae3a54ed33c
+    - e875225965594b3f
 /dsh-fs-patch/compatibility:
-  en: 70da6aede0649b32
-  zh: 2e3ed2964ae0461a
+  en:
+    - 4324bcc35d0cb8b2
+    - 4e8179e57482e4df
+  zh:
+    - 636cfadc338da035
+    - a5afdb5c8161c775
 /dsh-fs-patch/compatibility/parsing:
-  en: 06644a9c38f7d569
-  zh: 91ca563d4e789087
+  en:
+    - 1b8b9d5e2393589f
+    - 3436e9c6bc3f604c
+    - 4bb21d00b7aacf50
+    - 746df1dc5935feaf
+    - 8440ae6ae92806b1
+    - 9b3649f7f75935b8
+    - a6ddcd08f01f8278
+    - ac068ce2a82ec45c
+    - ae640af116d1c5be
+    - b8e387aa3a79ad1e
+    - be3d6b94ee320e9c
+    - ce4821dc9850ac56
+    - de6dbdfce92fb82c
+    - ff91a9f91c187751
+  zh:
+    - 44f87857eebcb225
+    - 63c5aa9d5e6eae99
+    - 8c53545e4f066793
+    - a93f87c4fce8002d
+    - b790be375a3ad403
+    - bc5e28d171f1cbb5
+    - c07b12babd2c2d02
+    - d4ca07fa7d9efee4
+    - e2173bb2d817d547
+    - e303fae653b1e6bd
+    - e674d3041845d0cf
+    - eee9389e17ff5acd
+    - f0e9b6358136407b
+    - fbf0db587df1098d
 /dsh-fs-patch/compatibility/matching-and-text-updates:
-  en: fcd630c121472565
-  zh: 35cc062e2f76b195
+  en:
+    - 06ce10c56c45c344
+    - 3cb1e600185372e2
+    - 51da1264afa75521
+    - 8ba7cbaed052d636
+    - 8fb728c5328acf51
+    - ad5a4cc99f0b2fcb
+    - b523c1d950f3acd4
+    - c4823765a951db33
+    - d1638b5ca37508cb
+    - d8ec8556f6871178
+    - e03208ba58a080ff
+    - ef1a48f2cc7863c4
+    - f8f643f936d166f1
+  zh:
+    - 0d594ed39752f633
+    - 16f62ef26a9359e6
+    - 1826b21025969479
+    - 18d0a38c619a0a95
+    - 385278757fe46c40
+    - 401e64c2c528096e
+    - 50a065c23c31ba0a
+    - 594329a352b3b125
+    - 5c5b3be1ca27268c
+    - 7cfa6de313c65542
+    - 8ba7cbaed052d636
+    - 9e43ceafd741094f
+    - e80f788b0f51b615
 /dsh-fs-patch/understand-the-implementation:
-  en: 2ded4719a85a20bc
-  zh: e04f2614167a6c1c
+  en:
+    - 0e27d62c5dc27fdb
+    - 8369fa80dc60db24
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 1a6b68e76e87dfc4
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ece4947973bd8671
+    - ee2c5fb2204a43cf
 /dsh-fs-patch/further-exploration:
-  en: d7d750bd71805956
-  zh: 8d33c76f5895d286
+  en:
+    - 147c1b52100e231e
+    - 3cee541175b9af6c
+    - 52148d6ba261271b
+  zh:
+    - ca3d9afac5270aa9
+    - d3486131dfc52401
+    - e1f68d255a65c351
 /dsh-fs-patch/known-limitations-and-deferred-work:
-  en: b18ead2791224bc2
-  zh: a4a8ab319c072445
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 91cc858cd97b8797
+    - eddaced4d2f9a399
+  zh:
+    - 6701793e8a1309e9
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - b859b4358ad26f70
+    - c47d688a83276ef8
 /dsh-fs-patch/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

@@ -1,34 +1,161 @@
 # Bilingual-pair consistency record for 2026-09-20-unified-typert-remote-metadata.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-20-unified-typert-remote-metadata.md
 /agent-note-unified-typert-remote-metadata:
-  en: 463246d8c8732192
-  zh: cdb9f8ca8cfe4635
+  en:
+    - 3ab8141009e801ac
+    - 43d9682ebf93326a
+    - f3fc11d72f858476
+  zh:
+    - 30225a134b854c6d
+    - c12767516462118d
+    - f3fc11d72f858476
 /agent-note-unified-typert-remote-metadata/problem:
-  en: 3aa575e4c0778df1
-  zh: 5277fc49b040da50
+  en:
+    - 130ae3ac6b90d71b
+    - 514a2a551bb93486
+    - 663562a72760fff1
+    - 70a969dce3283824
+  zh:
+    - 13cb18f26270931f
+    - 70a969dce3283824
+    - 97ef5c8276be449a
+    - cf945a3ddf8673eb
 /agent-note-unified-typert-remote-metadata/technical-architecture:
-  en: eb12e56cdcc7c76b
-  zh: bebff68d354c1ba7
+  en:
+    - 25bdc6c601dc8222
+    - 30bc1a8507f27a8e
+    - 33d14591426450e8
+    - 3dea12a5b1bba63a
+    - 57ab2400eace538e
+    - 779de805a15a09ae
+    - 7d3f3a8be658967b
+    - 9d820eed77a00a81
+    - a7c53b318d0cc104
+    - b00863e413989b20
+    - caf1401b77144301
+    - f5aad006443e81ae
+  zh:
+    - 1af7e780d14d72a8
+    - 3dac0af325021383
+    - 487e7ad0a6123629
+    - 61d38a59dab528a4
+    - 73c9c9cc335bb4c8
+    - 954e0c3992c689e3
+    - 989f2dcf94cc42c5
+    - abc19f2a089a7c34
+    - b1620c202f4e90c2
+    - b83fcd1020fe3659
+    - cf21be1fe63a8f35
+    - d9acc53fc383bf15
 /agent-note-unified-typert-remote-metadata/proposal:
-  en: f5dcecbcae90a898
-  zh: 923cf3a3074a3a2d
+  en:
+    - 986dd8097aac4d3d
+    - e257c189d1bb8fc2
+  zh:
+    - 3bd1192d679c48a5
+    - 986dd8097aac4d3d
 /agent-note-unified-typert-remote-metadata/proposal/shared-generation-two-access-modes:
-  en: 733398b2346d7438
-  zh: d4e827b9dbd16d67
+  en:
+    - 3c84fe4295e9bee4
+    - 5529e323196b961a
+    - 7f4066c9523d6678
+    - c1609e628c2e9a32
+  zh:
+    - 0ddaf36f3cf57c8a
+    - 195339bb98a15a06
+    - 71d745db7426f5c2
+    - ae938c1c0a969473
 /agent-note-unified-typert-remote-metadata/proposal/downstream-migration-targets:
-  en: 261dab3eb480a0c0
-  zh: 13c3226d316d8d5e
+  en:
+    - 159daf45917eb3a1
+    - 24c8fc9105ba6935
+    - 531c2f9bd6922f81
+    - 6c0c6f6300c6f369
+    - 8f3d6cee4925126f
+    - b86bcf4d1e04ab2a
+    - f232b2d3f67dc911
+    - f7d64609121a8f85
+    - f7da194f13141474
+  zh:
+    - 056a6af4f7bfc51f
+    - 07e8cf6e8c641e0c
+    - 41000307b764279f
+    - 4746b83beaf6623c
+    - 6232c52219a0c764
+    - 791ad17897b495b8
+    - b89594b789f2446f
+    - c26311150778853a
+    - d249064d46e59a34
 /agent-note-unified-typert-remote-metadata/proposal/paired-usage-examples:
-  en: 7ef7dd38e2015801
-  zh: b97cd179bf828406
+  en:
+    - 11288d7592f997ef
+    - 41f8a4baee680672
+    - 45eb1d7fc8c2667f
+    - 5afb25c16d9f4fca
+    - 81c937803284a970
+    - 8cfc76fdee452b5f
+    - 8d7a52bcf0ee63ac
+    - 9a19680534201488
+    - 9ff7fa3889de50ff
+    - bb024f9057fc5e64
+    - c03de5d048d7faeb
+    - eadfe317fb82e457
+  zh:
+    - 15a0cef9f8d51bb1
+    - 176554a2551c66b1
+    - 277caaa9776541ba
+    - 2c57e1d2fd766342
+    - 38072f35fd599c1d
+    - 450f413834fe014c
+    - 705cf855e5bbe249
+    - 92daed290b204699
+    - b333fe6fbfe40615
+    - be9ebffbd1b133a7
+    - bf024d964f7cd893
+    - f009b85d39d37c4e
 /agent-note-unified-typert-remote-metadata/alternatives-considered:
-  en: 151b1f66af030bc5
-  zh: 44fea0898acfbdcb
+  en:
+    - 6119e2aff3b6be5a
+    - 6bdcfb41f83cb99f
+    - 7bbf6eee6b5a9555
+    - bdddb2e49c413c32
+    - c14bb9a0ed8b704f
+    - d09055c03723e0fc
+  zh:
+    - 3925b898f0d74d23
+    - 4a159d73747d4ee2
+    - 6119e2aff3b6be5a
+    - 6e61271820fd5de4
+    - 8893d42798beb946
+    - ba812c575f467499
 /agent-note-unified-typert-remote-metadata/acceptance-criteria:
-  en: d011ec1516706b20
-  zh: 945c6e3eba101368
+  en:
+    - 08ea380d181b3fbe
+    - 151835f1c0987189
+    - 1cbad69dcbf88cb1
+    - 26911898ffeba8be
+    - 3f608d89118b9cd3
+    - 5df004fe665c692b
+    - 8c10b8913b5bbf74
+    - b623a6b1dbcbf5d0
+    - b92953ed1ce25de7
+  zh:
+    - 26911898ffeba8be
+    - 4d00f6718b5bd54f
+    - 921d2903cc545ad8
+    - a3fc79c24d10ffb5
+    - b1deca9c4b0748e1
+    - b64b901fa230e0e1
+    - bed22f9458c0be71
+    - d77af21cf1b0061d
+    - f550a9beb5efef6e
 /agent-note-unified-typert-remote-metadata/risks:
-  en: a770478eac8f5fd1
-  zh: f24aa378f875f47f
+  en:
+    - 1fae90643e8d2fe5
+    - 484cecde808d277c
+  zh:
+    - 1fae90643e8d2fe5
+    - dd316d342b397f8a

@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 2026-09-21-archive-stops-running-session-work.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-21-archive-stops-running-session-work.md
 /agent-note-archiving-a-session-with-running-work:
-  en: 0fbbf70c0c7c2bfa
-  zh: 5d3119ee84af3796
+  en:
+    - 6848c3b8d2cec115
+    - c5e98e3240f16d7c
+    - f64016a6152fba33
+  zh:
+    - 4d0efaef6ce6ba5f
+    - 6c84ccdbcbef9bd1
+    - 7153f34c4dfaed86
 /agent-note-archiving-a-session-with-running-work/problem:
-  en: 7926983089aebab2
-  zh: 366e32db00674a83
+  en:
+    - 3780b5f9fddf02f4
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - bc407d7c97168ed9
 /agent-note-archiving-a-session-with-running-work/decision:
-  en: 703d8b6f837cc894
-  zh: aabe24d201ca0d81
+  en:
+    - a15c7c13f167e5ac
+    - a2f8c52a0c627de9
+    - a8d1b2f1670fd399
+    - ab832f2a624b69ee
+    - adb169d16fe51686
+    - edc1a06060862756
+    - fbf2c5e3e29b6595
+  zh:
+    - 257c74db9e1c20d4
+    - 486f3fef6babff43
+    - 5519d6949cfbd81e
+    - 63bcc2ef60c2f344
+    - 7462c3b2e6304d33
+    - aade8c46e3889a91
+    - c334b6da856aad85
 /agent-note-archiving-a-session-with-running-work/alternatives-considered:
-  en: 708268e1fe4b4b75
-  zh: 64a8f6d6f333e090
+  en:
+    - 0bb10a0943e2eb9d
+    - 427320e26b1a9dc3
+    - 6119e2aff3b6be5a
+    - 78394a232b7ae83d
+    - 8bc5872c8a3269e4
+    - a705cd3df2c776dc
+    - ca2fe40b340733d0
+    - faca98e686fe4cbc
+  zh:
+    - 4237c596c10e1ee9
+    - 4c1e1e3aa6a6ad55
+    - 69e345cf3fdd6f71
+    - 838f7f59611d5b34
+    - 8b72d7fec59abf19
+    - 9ec0c973d5c4585c
+    - b0be496d2e3e32dc
+    - f9d33c68c64ee741
 /agent-note-archiving-a-session-with-running-work/consequences:
-  en: cb3fdefd60483d62
-  zh: 87d3cead6dc8c37c
+  en:
+    - 12f21dc6175c05c4
+    - 89452c3c3f042e75
+    - c7e47e1438c3faa0
+  zh:
+    - 857f914fb74e9020
+    - 9bcad00a60c65303
+    - b9ccfe78d7838391

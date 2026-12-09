@@ -1,70 +1,211 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/computer-use-cua-driver-native/README.md
 /:
-  en: 7210ebd8c364c9af
-  zh: 3ea0e8c44830de0e
+  en:
+    - 7210ebd8c364c9af
+  zh:
+    - 3ea0e8c44830de0e
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native:
-  en: dd43792e8469264e
-  zh: 25dfd4c4083df799
+  en:
+    - 611b9819d4373f55
+    - 936b6973a8e6ef97
+  zh:
+    - 611b9819d4373f55
+    - 6ee8a24e043d6065
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/summary:
-  en: 00c3b5a33c17f35e
-  zh: 03b7d984edcab054
+  en:
+    - 2bc10eaa68e7c6f8
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - f7909dc807148855
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 725b47765ee8f30b
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - b3cb1ebce20c49df
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/use-this-package:
-  en: b1d93e5d9cdefd2c
-  zh: 26bf7c66a154e831
+  en:
+    - 579be724f03c6451
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - a34460f2d95fc0f4
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/use-this-package/minimal-configuration:
-  en: 5dc426f9c8d17959
-  zh: 402fc48b02be911a
+  en:
+    - 7e32fdf2571d190c
+    - 923bc794e4048bc3
+    - 9e44dac9ee253c07
+  zh:
+    - 0e14b8c3b29a8617
+    - 8cadf4afc05bd171
+    - d4ca4e019e9b8baa
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/use-this-package/host-requirements:
-  en: 5b907271715ce730
-  zh: 21b71f9ce6e6dafd
+  en:
+    - 89ce97a08a083c33
+    - f68cc363fbf18774
+  zh:
+    - 08ffaed38293e8eb
+    - bfe315b3d5989355
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/use-this-package/verify-the-installed-sdk:
-  en: c3022cbadb94589b
-  zh: b426ea3dbeafd352
+  en:
+    - 09ce979d31594b8c
+    - 63f246c7ffeaa6fd
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 73be087e93080f9e
+    - 89363d7191590c7c
+    - 8ba7cbaed052d636
+    - ab84b666d31a31d1
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/understand-the-implementation:
-  en: b397becc466ba383
-  zh: 758a149cf002bd11
+  en:
+    - 0e27d62c5dc27fdb
+    - 554ac78ddc816913
+    - 7056100a053977c8
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - b39f5ac92a402b7e
+    - bb2c5849cd1f4fce
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 2c78a4e4e9f1a26c
+    - 4fafaf1b0bceb3f4
+    - 73be087e93080f9e
+    - 76a15364004bb984
+    - 7cef78570a56676d
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d94947d01fc26c2d
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/further-exploration:
-  en: d24023319ead888c
-  zh: ab28be480aced0a9
+  en:
+    - 06f0c2b6b6bef037
+    - 070901d14d98df95
+    - 472a4ea04428f82d
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - ec72b86e0fef881a
+  zh:
+    - 070901d14d98df95
+    - 73be087e93080f9e
+    - c920c5ed9f3b5a20
+    - d3486131dfc52401
+    - ef644ea509ed1bb8
+    - f408d2677bfc31e1
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/system-prompt:
-  en: cf78b9dd5596495f
-  zh: bd44560f8c2435e8
+  en:
+    - cf78b9dd5596495f
+  zh:
+    - bd44560f8c2435e8
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/system-prompt/what-the-model-sees:
-  en: 5e8460349e8f1d2d
-  zh: d433e8906fd55619
+  en:
+    - 1312b98744781f91
+    - e534abb4e76b1bbc
+  zh:
+    - 7f27335b39a28903
+    - dce981b4ef456b44
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/system-prompt/what-the-model-sees/native-cua-driver-guidance:
-  en: 5e645aa8accd9ddc
-  zh: 49eaf528febf8c79
+  en:
+    - 5e645aa8accd9ddc
+  zh:
+    - 49eaf528febf8c79
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/system-prompt/token-effect:
-  en: 150326bebe2020af
-  zh: f595c0f9339293aa
+  en:
+    - 4e71aa7b033b7e13
+    - 933d6962bc4f9c96
+  zh:
+    - af8d2290e5da43bc
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/system-prompt/kv-cache-effect:
-  en: 30a65e32c47cacce
-  zh: c9a764af362c52a8
+  en:
+    - d3d420496198e5e6
+    - fec8b5414f0ed2ef
+  zh:
+    - 189f76cc70b93d87
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/discovered-cua-driver-tools-and-results:
-  en: 78541947f8ec0263
-  zh: 8d7c86c98467f137
+  en:
+    - 78541947f8ec0263
+  zh:
+    - 8d7c86c98467f137
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/discovered-cua-driver-tools-and-results/what-the-model-sees:
-  en: 1f832b4ff07d1990
-  zh: 79b580515f1cd9a7
+  en:
+    - 1312b98744781f91
+    - 6fa14c570cc71d2c
+  zh:
+    - b1c4558d4db1521f
+    - dce981b4ef456b44
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/discovered-cua-driver-tools-and-results/token-effect:
-  en: 45ae4538a26eef00
-  zh: 1df500d07e8a5cb9
+  en:
+    - 4e71aa7b033b7e13
+    - 8d0996afc0c29a45
+  zh:
+    - 9df66966f267f2e9
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/model-experience/discovered-cua-driver-tools-and-results/kv-cache-effect:
-  en: dd4780c267daf1a6
-  zh: 6502c0437085b37f
+  en:
+    - 5fc2b2589d79f8c5
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 7a9ad53df333a0cf
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/known-limitations-and-deferred-work:
-  en: 2a2a4b83ca83b5e0
-  zh: 32ca00d0ac9a30a5
+  en:
+    - 1b015ec4c4b1f329
+    - 22c1dea63ef6d126
+    - 255a42f7124eba76
+    - 3250c1579346602b
+    - 63f61efa1aeb7df3
+    - 67ce200d49f5caaa
+    - 6e3798d68db19482
+    - 8364a1003b7a0510
+    - 8a5c1f5a9a20cb8b
+    - e8104efd9ac57641
+  zh:
+    - 1c29df60c3f1092a
+    - 2450ec6d83247ce6
+    - 3aa7416f4fac9e71
+    - 613df72140c96131
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 996a9073f5c900ca
+    - d98aa99660e52bbd
+    - df41dbc91de5c707
+    - e18a4606613b20fa
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-native/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

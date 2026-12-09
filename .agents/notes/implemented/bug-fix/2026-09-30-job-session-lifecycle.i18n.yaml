@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-09-30-job-session-lifecycle.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-30-job-session-lifecycle.md
 /agent-note-persist-owned-job-lifecycle-facts:
-  en: 79d83b765acf6e24
-  zh: afe6ea9af6d96d10
+  en:
+    - 8e8dd85d4b5e84dc
+    - c5e98e3240f16d7c
+    - e7db0bc0b853fd89
+  zh:
+    - 83c5bf2c90a306e7
+    - c5e98e3240f16d7c
+    - f9ae390dd804e1c3
 /agent-note-persist-owned-job-lifecycle-facts/problem:
-  en: b3d0591cc559e466
-  zh: aa4c385e84f7eaa1
+  en:
+    - 70a969dce3283824
+    - d593cea6ae85e9cd
+  zh:
+    - 70a969dce3283824
+    - b5fd2ca696a05e04
 /agent-note-persist-owned-job-lifecycle-facts/decision:
-  en: c982a59cbe5202d3
-  zh: 9315962d2e4b8f0a
+  en:
+    - 159b4b301c5e3797
+    - a15c7c13f167e5ac
+    - a335ede4dc6cedb7
+    - a3879dd618055075
+    - e33829b989fdd693
+  zh:
+    - 3939f437264f12ab
+    - 6fd510c524ca3f51
+    - 79f9087ccacf47bf
+    - a15c7c13f167e5ac
+    - e0919d8e0730ddba
 /agent-note-persist-owned-job-lifecycle-facts/alternatives-considered:
-  en: 140cf7152a35bb27
-  zh: 001aa96687836914
+  en:
+    - 2872a865443ff193
+    - 6119e2aff3b6be5a
+    - 8dafce8d924e7850
+    - a6291ffc11963050
+    - df504eed5cc8be5d
+  zh:
+    - 2d62a120f7f88cb4
+    - 42746efe64d4bd54
+    - 6119e2aff3b6be5a
+    - 68a273dd63ac0766
+    - f1f11b890900d4c7
 /agent-note-persist-owned-job-lifecycle-facts/consequences:
-  en: 3761af53744aa0c7
-  zh: 876cb056c248c43c
+  en:
+    - 31b33acaf98866e6
+    - 89452c3c3f042e75
+    - c50f58d8bcaeb4fd
+    - eb0e79eb5e0d8dcb
+  zh:
+    - 283566c54748e46e
+    - 89452c3c3f042e75
+    - f38b5ea297e72590
+    - ff2af8ef4de2165f

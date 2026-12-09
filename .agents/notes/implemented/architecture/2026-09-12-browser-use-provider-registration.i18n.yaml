@@ -1,19 +1,74 @@
 # Bilingual-pair consistency record for 2026-09-12-browser-use-provider-registration.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-12-browser-use-provider-registration.md
 /agent-note-browser-use-provider-registration-and-session-ownership:
-  en: 68473a007451cf68
-  zh: f7a8281c5a5a2e11
+  en:
+    - 7390680ff010c0a4
+    - 841fe739a0610739
+    - c5e98e3240f16d7c
+  zh:
+    - 9b20730daff50886
+    - bfbcba71531e3e0e
+    - c5e98e3240f16d7c
 /agent-note-browser-use-provider-registration-and-session-ownership/problem:
-  en: b3513236c712132d
-  zh: df7701029eae9b31
+  en:
+    - 70a969dce3283824
+    - eda78468e45c6a2d
+  zh:
+    - 18c61bf840a6518a
+    - c40d3119862a7f5d
 /agent-note-browser-use-provider-registration-and-session-ownership/decision:
-  en: ffca30883c040835
-  zh: 3bfc6ebae9a1fe55
+  en:
+    - 191b196ed573c3a0
+    - 1ae73d840a30f2f8
+    - 40dba10ee643b802
+    - 69ab989e6ffda8be
+    - 89d8f3021d37e3bc
+    - a15c7c13f167e5ac
+    - b0ad53f03b7d0cc0
+    - c991f391ef76b70a
+    - f9febbc447cdb687
+  zh:
+    - 63bcc2ef60c2f344
+    - 68ab9161e1c772da
+    - 749d191ed7a15ae5
+    - 7d453e512b15689d
+    - 8722e5d4fb5824b4
+    - 8986aa53901ebe23
+    - af51a4507239cf1a
+    - cb908a48814e94ed
+    - e98a0b03aa67edea
 /agent-note-browser-use-provider-registration-and-session-ownership/alternatives-considered:
-  en: 44408473ef24d8f9
-  zh: 448ca799d905e9a9
+  en:
+    - 2421c389c7cddbc4
+    - 2f782e266aafc5f7
+    - 4017bda4d8ed6d46
+    - 43b0654b079cec99
+    - 54383d44bcfe7ef4
+    - 6119e2aff3b6be5a
+    - 67731df91dc7c4e6
+    - 9073d208d0ab33cc
+    - a6f8a698ccc538d5
+    - c5989b9222b20a87
+  zh:
+    - 3ad75c215950ac44
+    - 4237c596c10e1ee9
+    - 67f354e5ff6d3592
+    - 8a14f92aea185953
+    - ac7c13698a4732d0
+    - ca7086565bd1506d
+    - cafbdcce6f974411
+    - e14651ab775730f4
+    - e5000e7e255ce65a
+    - f2eed6443cf8b8bc
 /agent-note-browser-use-provider-registration-and-session-ownership/consequences:
-  en: 8eb33d4073f96236
-  zh: 42c456f778e36485
+  en:
+    - 89452c3c3f042e75
+    - b5b9c22baeffe0ea
+    - cfb3f30c2611be17
+  zh:
+    - 5ae387cd46f6599f
+    - d76c0945667bfc86
+    - fb57abdec52b76c0

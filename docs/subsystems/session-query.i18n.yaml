@@ -1,28 +1,73 @@
 # Bilingual-pair consistency record for session-query.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/session-query.md
 /session-query:
-  en: 041684440d88fbbc
-  zh: 376e7f0b173b238d
+  en:
+    - 3d325c0d5b9b9fab
+    - 573cc3a4786b1908
+    - 85c4e4a51817503f
+    - 9f3aaedbf44299e5
+  zh:
+    - 33cef35c5826c8e7
+    - 3f9dcaae771ce4d0
+    - 709fc29f488d6ab2
+    - b1d0ed41000aa97a
 /session-query/logical-records:
-  en: 839a70b2761c16f1
-  zh: 883277abce68c750
+  en:
+    - 0d70d758f8700670
+    - 39d03ff7765eaf44
+    - 54b46023ab54037f
+    - 8a54ddda4c7e822f
+  zh:
+    - 33de4684642ef9e5
+    - 4ee0123ed747669a
+    - 98d57c9e640e5403
+    - dcdb7bb596340e5f
 /session-query/provider-independent-filters-and-documents:
-  en: a1818c567b28613c
-  zh: 5dd442cf5ce0438e
+  en:
+    - 3a3c0fa7e49b66ac
+    - 4a88b502fd50f12b
+    - 918ffde3b12652ae
+  zh:
+    - 42ef9714d3cd550d
+    - aba16c9881ba8e9c
+    - df277f00340f61fb
 /session-query/full-text-search-pages:
-  en: 192dc8ec7f3a9d28
-  zh: c18aef45c61610b9
+  en:
+    - 112e9b04e5c8403b
+    - 4ef33935004c9288
+    - e20ec93b45728d37
+  zh:
+    - 7861f33c5d7b9148
+    - b4c47e086486f7c7
+    - f820184403934452
 /session-query/session-lineage:
-  en: c4b3e9e77a1b07d8
-  zh: e510802ab034ceac
+  en:
+    - 02c28f9b3b798c42
+    - 1731ad184da9864f
+  zh:
+    - 30cf4b31ed3b2d5b
+    - 8f1fcda67827b0a9
 /session-query/bounded-event-reads:
-  en: 2f4a5fa959be3554
-  zh: 3590a7f6aeeb7e02
+  en:
+    - 116c5e6ac1884bcc
+    - 1f67647003983f9d
+  zh:
+    - 193a1478e8ff5413
+    - 2ee55facf5e00ba1
 /session-query/event-relationships:
-  en: 2ec376e3a10ee5fa
-  zh: 3a7706de112f6e17
+  en:
+    - 1012710312c8bb8b
+    - 7bb37127ae462105
+  zh:
+    - 709b708367dfd79f
+    - ba2c30400b43331a
 /session-query/errors:
-  en: 34e775125232d999
-  zh: 0c5c608760c4865d
+  en:
+    - 4445f6cf6cdfdbe3
+    - 5f1d51bea4b53811
+  zh:
+    - 5429961b749fbae8
+    - 7ecb020b3a63b19b

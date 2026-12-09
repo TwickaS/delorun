@@ -1,10 +1,27 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/tests/updates/electron-updater/README.md
 /:
-  en: ff2d052de11d825a
-  zh: aa36e8c136562d5a
+  en:
+    - ff2d052de11d825a
+  zh:
+    - aa36e8c136562d5a
 /electron-updater-compatibility:
-  en: c28a2b4667f4ee10
-  zh: 51ffd9e5e08a39e4
+  en:
+    - 3b966529313b4db5
+    - 647311a3039707a0
+    - 6d930969b9338d10
+    - b904ec9c347cce03
+    - d21635b4c413f6be
+    - d7ca9c5578cadb56
+    - ebe10bfa908807b6
+  zh:
+    - 55953b7f69d95186
+    - 70096cad11915ee7
+    - a9e0c1f7a989550b
+    - b6b8a210ca77ebed
+    - cb16bd20f04f585e
+    - d468c46ae480bf76
+    - f598fa430c3823b5

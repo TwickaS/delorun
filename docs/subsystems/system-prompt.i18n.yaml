@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for system-prompt.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/system-prompt.md
 /system-prompt-assembly:
-  en: 7ad02b2146520e7b
-  zh: 93cb93c7aa12ceb4
+  en:
+    - 15a21477707a787c
+    - 27eb39affea47cd7
+    - 5ef336adc12fe21d
+    - 759abc4243de2d7d
+  zh:
+    - 12846e995055f78d
+    - 25c09cf492bd5d58
+    - 3da25fe779817c89
+    - db7f06fb9eca4103
 /system-prompt-assembly/assembly-context:
-  en: 26585a8664060a19
-  zh: 2bbe792ef28f40e3
+  en:
+    - 27fecc6dbb6e4c05
+    - 8b710e06da7484a5
+    - aafb4d0e898ec3da
+  zh:
+    - aaa66bd2048e3397
+    - c86c3c5ccf2ad61d
+    - d7d19c279eab014f
 /system-prompt-assembly/tool-provider-result:
-  en: 89cb015bf2e3e7a5
-  zh: b4340e853b34c777
+  en:
+    - 53051fe40aa4b236
+    - b37cbb8d0b75d2ee
+  zh:
+    - 74012237f5a2b354
+    - c9f1655271e2bc11
 /system-prompt-assembly/prompt-sections:
-  en: e31de7452a4f1186
-  zh: db697d4db7f88642
+  en:
+    - 2de366a1cf5620be
+    - 7717c316df9bbcea
+    - da1590e8e37da704
+  zh:
+    - 7f2bf384a7894d34
+    - b2febd15400f673b
+    - b89aadcad6f02cee
 /system-prompt-assembly/dynamic-prompt-context:
-  en: 2abb13dec8e6d041
-  zh: 8cf434f360d8a519
+  en:
+    - 066a4a7a1c8e0870
+    - 6f4511ed31c2d7b9
+    - b329c59bea2dce79
+  zh:
+    - 09e76d5ac6c31ff4
+    - 75a4a18c716bf5c6
+    - f502b459cd5f2aa3

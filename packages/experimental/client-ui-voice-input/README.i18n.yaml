@@ -1,37 +1,126 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/client-ui-voice-input/README.md
 /:
-  en: 03616f946faebe55
-  zh: 293309d5ea63305e
+  en:
+    - 03616f946faebe55
+  zh:
+    - 293309d5ea63305e
 /deepseek-ai-dsh-experimental-client-ui-voice-input:
-  en: e9ad8d109a27c143
-  zh: cb09880ab2ce8942
+  en:
+    - a3a9401da1ede02a
+    - e439fbeb4aad182d
+  zh:
+    - a3a9401da1ede02a
+    - e56cdc9caa0ea212
 /deepseek-ai-dsh-experimental-client-ui-voice-input/summary:
-  en: a75bfd33f96a2e7a
-  zh: 6866534c6a3e0662
+  en:
+    - 30ac03ff33731529
+    - e0b13c3faf39fb78
+  zh:
+    - 22f0e8476fbf16a1
+    - a166cd4942b3a912
 /deepseek-ai-dsh-experimental-client-ui-voice-input/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 364c80ee00a374ff
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 130f9728f3660e09
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - c9565777c81cb233
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-client-ui-voice-input/use-this-package:
-  en: b7a99b656839e8a0
-  zh: 5c6e2635eb20fc11
+  en:
+    - 55c864dd04aeb090
+    - 5c8de31d799ce5b2
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 967e48b446d57d09
+    - bbff250eba0f1b89
+    - cc640eb14e21a672
+  zh:
+    - 0ece9364da3ba9d6
+    - 23c10e355ec87b7c
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9d8477b9bb6e5971
+    - b20a47f82d8ab6e0
+    - c8f8e9555a4148a9
 /deepseek-ai-dsh-experimental-client-ui-voice-input/understand-the-implementation:
-  en: 8fe96eeef9afe7d7
-  zh: 11936f647ded39eb
+  en:
+    - 73be087e93080f9e
+    - 7ee38734b87e928e
+    - 88ac44c1aa8fc3c2
+    - 8a675864bd178d64
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 393bcc8e5adfffa6
+    - 73be087e93080f9e
+    - 80c9ff328e87b9dd
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-client-ui-voice-input/further-exploration:
-  en: 5c64426add9d79d6
-  zh: 4e06aa2ead8d2ccd
+  en:
+    - 070901d14d98df95
+    - 14598e83b8fef339
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+  zh:
+    - 070901d14d98df95
+    - 076e834be8a668cb
+    - 73be087e93080f9e
+    - d3486131dfc52401
 /deepseek-ai-dsh-experimental-client-ui-voice-input/model-experience:
-  en: 3c5a85f8b7129ce8
-  zh: d5f491ca88d9a810
+  en:
+    - 215e7ba838619b7b
+    - 83a724f592b710a4
+  zh:
+    - a311da3843709f90
+    - ba70bda71e1b5c37
 /deepseek-ai-dsh-experimental-client-ui-voice-input/model-experience/kv-cache-effect:
-  en: b5ec79db2e1d0dbc
-  zh: e5aff567ae5ee6fc
+  en:
+    - d3d420496198e5e6
+    - fde457169c537114
+  zh:
+    - 32a1299c5ec59a0e
+    - dee9648068bab49d
 /deepseek-ai-dsh-experimental-client-ui-voice-input/known-limitations-and-deferred-work:
-  en: e6d37618956f3ff8
-  zh: ebb74dd513ece5e3
+  en:
+    - 255a42f7124eba76
+    - 62add0dae828120f
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+  zh:
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8364a1003b7a0510
+    - adab76ee1ce72338
+    - c47d688a83276ef8
 /deepseek-ai-dsh-experimental-client-ui-voice-input/known-limitations-and-deferred-work/dev-note:
-  en: 0225ba087c5266f3
-  zh: 4e706f1b2b984e63
+  en:
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 8a675864bd178d64
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 393bcc8e5adfffa6
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

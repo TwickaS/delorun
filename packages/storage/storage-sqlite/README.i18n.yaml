@@ -1,64 +1,217 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/storage/storage-sqlite/README.md
 /:
-  en: 07adf973ef2924fb
-  zh: dbc6a9255d76b7e4
+  en:
+    - 07adf973ef2924fb
+  zh:
+    - dbc6a9255d76b7e4
 /deepseek-ai-dsh-storage-sqlite:
-  en: ec2b5805a2c77212
-  zh: 319135f3461ed09b
+  en:
+    - cbb0e2c9ee8be806
+    - fc8f056ccdaa4c82
+  zh:
+    - 636da026daa4772e
+    - fc8f056ccdaa4c82
 /deepseek-ai-dsh-storage-sqlite/summary:
-  en: b09aef281e7fa55d
-  zh: 22999e12a66ff22c
+  en:
+    - 0b5a3613d64f4e3d
+    - 30ac03ff33731529
+  zh:
+    - 8444e57639db46ab
+    - a166cd4942b3a912
 /deepseek-ai-dsh-storage-sqlite/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-storage-sqlite/use-this-package:
-  en: 98de508e10f22c1e
-  zh: 1e7d0cadc10cba8d
+  en:
+    - bbff250eba0f1b89
+    - d0ab58c07e007f66
+  zh:
+    - 0a618f05cc88ee2b
+    - 1c7b78d4447fe340
 /deepseek-ai-dsh-storage-sqlite/use-this-package/when-to-choose-it:
-  en: f5b6290fe1e6929b
-  zh: dead924928ace851
+  en:
+    - 09f941fce9125b1e
+    - 8b3c648957dc0c34
+  zh:
+    - 01a91cf713c531a5
+    - 4a5b1d8ef14d8041
 /deepseek-ai-dsh-storage-sqlite/use-this-package/configuration:
-  en: e21da50c3c40bcb8
-  zh: 0ed58b20e4a32ce9
+  en:
+    - 200d7bfce0e0e7f3
+    - 4c5d61c316045df2
+    - a09dec7f98be8889
+    - b3cd77234c0b7c7e
+    - ecee57b4ad3b86bd
+    - f7c02dfc289106eb
+  zh:
+    - 01bd965ec2a2e796
+    - 84ee80b71e8fdb31
+    - 96e908b45307111f
+    - a14be1eaaacb615d
+    - a99f34354fdf1102
+    - b9c9c73d310d43c7
 /deepseek-ai-dsh-storage-sqlite/use-this-package/observable-behavior:
-  en: b0df4ed07bf7ce0a
-  zh: 18da8edf449cfd92
+  en:
+    - 585a3243a2695caf
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8fb83188f49dbeed
+    - cbb2cc59e7d1cbed
+  zh:
+    - 1089aee773e5a9d0
+    - 4435dc2aa66927a9
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - e04318f07c7f0243
 /deepseek-ai-dsh-storage-sqlite/understand-the-implementation:
-  en: 8f003bbcea33bf50
-  zh: c79bf8f71d345070
+  en:
+    - 0e27d62c5dc27fdb
+    - 258911ba9d930c81
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - de4e817385f515f4
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-storage-sqlite/understand-the-implementation/design-concept:
-  en: 46b7d90df396de82
-  zh: b59445936f921779
+  en:
+    - 46c5f1957c65cf92
+    - 50b7c031422c579b
+    - 8ca8918ba24ef091
+    - 8fd21078cbc2043f
+    - ae9097ee8383424f
+  zh:
+    - 212ef3df8d16e9ab
+    - 26360afde03f293b
+    - 2bf7382a609da890
+    - 58ac18fad4e7103b
+    - edc5aa2011013fe8
 /deepseek-ai-dsh-storage-sqlite/understand-the-implementation/open-sequence:
-  en: 50d85e8d8e8b5bc1
-  zh: 2a7067bd7fb47b35
+  en:
+    - 5e37fcae6113ea23
+    - 83fb4ff21a95d4c2
+  zh:
+    - 3b50bfe25c81de6f
+    - 9a17de644360937d
 /deepseek-ai-dsh-storage-sqlite/understand-the-implementation/source-map:
-  en: 79780e581c765030
-  zh: fa2bb0eaf915aab6
+  en:
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 7af6e79b52b33273
+    - 86edfcfef9943d75
+    - 88ac44c1aa8fc3c2
+    - a62cf0d1f75130a7
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 569b04e26b009eb2
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a6c142c704b7ff52
+    - bd0ab35d3d7aafc6
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-storage-sqlite/further-exploration:
-  en: 07d30a2398975dae
-  zh: 747bd86ba1056eab
+  en:
+    - 070901d14d98df95
+    - 3f938239389dcec5
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 867ba7d92b4b4dec
+    - b782413b6ffd418f
+    - d939526fcf69d21f
+    - e811d7ca47d56e7f
+  zh:
+    - 070901d14d98df95
+    - 2a09395dbd1d4c79
+    - 5d7b00fa47c9acfa
+    - 73be087e93080f9e
+    - b7e4efbe03bbdafa
+    - c99bc242a5dc068a
+    - d3486131dfc52401
+    - ebb0fd86b71988f2
 /deepseek-ai-dsh-storage-sqlite/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-storage-sqlite/model-experience/stored-domain-records:
-  en: c5d5ffaf6b114f3e
-  zh: 97db23b0b14ff1c0
+  en:
+    - c5d5ffaf6b114f3e
+  zh:
+    - 97db23b0b14ff1c0
 /deepseek-ai-dsh-storage-sqlite/model-experience/stored-domain-records/what-the-model-sees:
-  en: d0798e9e30583b55
-  zh: 968f7f595b4bf1ff
+  en:
+    - 1312b98744781f91
+    - edadf877127e194c
+  zh:
+    - dce981b4ef456b44
+    - ffee5f78aaffa0f5
 /deepseek-ai-dsh-storage-sqlite/model-experience/stored-domain-records/token-effect:
-  en: 592ed887c69e5c46
-  zh: cb9be9de6e38db55
+  en:
+    - 04b88955d54ff734
+    - 4e71aa7b033b7e13
+  zh:
+    - 868ccc181435126e
+    - b7554faa768651cb
 /deepseek-ai-dsh-storage-sqlite/model-experience/stored-domain-records/kv-cache-effect:
-  en: c13c59d13a5f1651
-  zh: 5aab838ae3ff5324
+  en:
+    - d3d420496198e5e6
+    - f5a30d31bdeb3ff4
+  zh:
+    - 4c4f9b9338471834
+    - 70c7f9b36b431495
 /deepseek-ai-dsh-storage-sqlite/known-limitations-and-deferred-work:
-  en: 528ca77480d5a868
-  zh: 36fa03755b1a14cf
+  en:
+    - 0d57501d6d446749
+    - 1bbb876739653b55
+    - 255a42f7124eba76
+    - 476edce5c9acff15
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 862aed210148a776
+    - 8f99bf1e81621d96
+    - b37a8fb3aebc114d
+  zh:
+    - 0648ce26ac325cc0
+    - 0ccb3b8deeb0e0d8
+    - 3b4d4e310fd3c5ec
+    - 67ce200d49f5caaa
+    - 6d9226cef4da3c56
+    - 8364a1003b7a0510
+    - 9a85a246080df0b5
+    - d6b60d742c2733bd
+    - e54f9cd62699c25c
 /deepseek-ai-dsh-storage-sqlite/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

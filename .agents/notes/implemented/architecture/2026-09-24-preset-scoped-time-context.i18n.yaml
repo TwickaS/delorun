@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-09-24-preset-scoped-time-context.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-24-preset-scoped-time-context.md
 /agent-note-preset-scoped-time-context:
-  en: dabc6e224d2af71c
-  zh: 81dafffcf9dcb0e2
+  en:
+    - 2357700e91d350ee
+    - 730babe15449b4fb
+    - c5e98e3240f16d7c
+  zh:
+    - 416174092ce777f7
+    - 45c762c2b8c93fc5
+    - c5e98e3240f16d7c
 /agent-note-preset-scoped-time-context/problem:
-  en: 6b0d2bf60e97809f
-  zh: 8a32ad297b908ebb
+  en:
+    - 70a969dce3283824
+    - bcd11c217f343a3e
+  zh:
+    - 70a969dce3283824
+    - ba09c8d40d06f91b
 /agent-note-preset-scoped-time-context/decision:
-  en: 650d78ef725cd741
-  zh: 95dc34667246d2b5
+  en:
+    - 0ceddffc7b81eaa4
+    - 7a0f60e755218173
+    - a15c7c13f167e5ac
+    - aff9565258a05de4
+  zh:
+    - 4a10d481db68672c
+    - a15c7c13f167e5ac
+    - b35e53dd68f6b77c
+    - e84ac6910f4dbd26
 /agent-note-preset-scoped-time-context/alternatives-considered:
-  en: 3db88ad95898e9ee
-  zh: aa211bd55052331c
+  en:
+    - 6119e2aff3b6be5a
+    - 69ac75e70525eeac
+    - 7ce36f00f8f53653
+    - 86122db614b04df6
+  zh:
+    - 54f119ce04a19d8e
+    - 6119e2aff3b6be5a
+    - 708cde59dfda66e9
+    - 7a0f7ff934d99453
 /agent-note-preset-scoped-time-context/consequences:
-  en: 3d92e8f922a8d812
-  zh: 78078ba2c38f6727
+  en:
+    - 6813d7206278fc07
+    - 89452c3c3f042e75
+    - a258f16003db16c1
+    - d4487bac4755f80c
+    - e0e55bd2294e816f
+    - e7f82e26a85085d7
+  zh:
+    - 700a80fccf3a65b5
+    - 89452c3c3f042e75
+    - ab0480995ed00068
+    - ac797fc81f1e353a
+    - c837c8a26003ae53
+    - cd92cc154fa108d5
 /agent-note-preset-scoped-time-context/testing:
-  en: 16a4911143027f71
-  zh: f945e85204aebf7e
+  en:
+    - 3df9944364a77036
+    - 58c0e45301d54500
+  zh:
+    - 58c0e45301d54500
+    - aa2e5d3dafae4447

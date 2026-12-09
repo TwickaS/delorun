@@ -1,79 +1,696 @@
 # Bilingual-pair consistency record for c01-home-layout.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c01-home-layout.md
 /:
-  en: 33d64f4da93c577e
-  zh: 5cc6c23c7fa71b36
+  en:
+    - 33d64f4da93c577e
+  zh:
+    - 5cc6c23c7fa71b36
 /c1-home-layout-and-runtime-store:
-  en: 8a0ba6864cad33b4
-  zh: 97f1e482fc9da4de
+  en:
+    - 8e81330453ce08e8
+    - e225b706164aa65f
+  zh:
+    - 00d99d7eb1659e1a
+    - 25f2f175bc60ecb8
+    - 3571746a5d4073fa
 /c1-home-layout-and-runtime-store/summary:
-  en: 1e420233ac3d4933
-  zh: 9cd9d9f01e8fcd8e
+  en:
+    - 16bec65fa2d3c69c
+    - 30ac03ff33731529
+  zh:
+    - 69f68707c1b5e97b
+    - 805f5d37743e6a50
+    - f240e14408fd11cc
 /c1-home-layout-and-runtime-store/status:
-  en: 77a0cf758505bc89
-  zh: 706c386c35af6952
+  en:
+    - 10ddc70dac572e6d
+    - 2557850b999b842e
+    - 4fc60e8d06c23934
+    - 8b1501efecf5aaab
+    - cc34fd5506a2d2f4
+    - e6b030454325054b
+  zh:
+    - 25df22343d8adef1
+    - 41973cdf204534c7
+    - 6815e09ebc8f9110
+    - 7f8b996562734cd4
+    - b223fe9951c51818
+    - e535494c21bbc610
 /c1-home-layout-and-runtime-store/contents:
-  en: 883ce1fcd15257ca
-  zh: cf4d17b6f980be94
+  en:
+    - 191fd2c7e9918846
+    - 1ab62e956961aa1e
+    - 2580cf346be2b2f2
+    - 25f2954dbf4e5424
+    - 2dd8362e3734a1df
+    - 337be17c8c7c6812
+    - 4b267db4d41d9db8
+    - 5b63346035c9708c
+    - 5ce28374186821bb
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - 957107881c186b35
+    - a1caf38c35364fd5
+    - b11c28f5e259c602
+    - bb57426e1420fde8
+    - c019ed9159b682da
+    - cbfaad3b4f44cbd7
+    - d1fa396324c83a0a
+    - df1f076d9a7b6c76
+  zh:
+    - 0adf0e56960dcd30
+    - 1e50e79e5f338322
+    - 344f34845d653383
+    - 3a8b0edaada4ec36
+    - 44aafdb67d64ed88
+    - 58166b42b0915337
+    - 5a18705d3062b34f
+    - 78bd6bd0a0733424
+    - 84d898d0ca34df4e
+    - 8535be467c8da216
+    - 8b440b0f5c280daa
+    - bd9fb97e89dffe25
+    - cbd34ffdedb5e959
+    - cc2ae02b50181ffc
+    - d62bbff4843cd014
+    - e7ed18deb4d03ba4
+    - ebb4d43f82db427b
+    - f0a4dba89f406fa7
+    - f44f3bb1a70de955
+    - f5c048cc3fb43dfe
 /c1-home-layout-and-runtime-store/the-home-directory:
-  en: 8cafb35d12397f6e
-  zh: c960d9765cfcad56
+  en:
+    - 43f8628e252dc56f
+    - 7414d2453a11a2e3
+    - 83633ad232213d0d
+    - 88108cf7972828c3
+    - c0ab046aa9e18083
+    - d6d08564d6c17a0e
+    - f1b2ebc56a7c6c2f
+  zh:
+    - 442b9ad3b0d88bbf
+    - 6c0ed581086c7bd1
+    - 772c8b143e65c265
+    - 882e8596c9fa68d4
+    - 8dfb761cd1a73b16
+    - bfd1447876669954
+    - d76db66bcf008417
+    - eccf7e05344f5347
 /c1-home-layout-and-runtime-store/the-home-tree:
-  en: 4dd01337e1a85486
-  zh: cf1e08af7ea854e1
+  en:
+    - 0a40caf9c9be3305
+    - 210cb72d3845ee73
+    - 2c9a6cabcd628d70
+    - 30214151e70072f5
+    - 53a6a300e9b0c183
+    - 54f683f663c83bc3
+    - 5ceded34d7b9925a
+    - 5dba23510a6f466f
+    - 5f020a4a00365b95
+    - 635780040c4ce7cf
+    - 6b8cdf0485dbc94a
+    - 6d28a6bc637e218e
+    - 7aa55fceee74eb2c
+    - 7da07b0ad5c0a869
+    - 8c1fabb4b7e96159
+    - 926657f3d1315617
+    - a14eeb60d99d14c8
+    - a2493353bd66a8de
+    - af54ea6abf46c59f
+    - be29be9bf6e885b0
+    - c8a373e4078aed66
+    - e61eba11eb94f52d
+    - ed0e1465ca4c95cf
+    - f21e870080581327
+    - fa48dfeb3d000cf8
+  zh:
+    - 01728e090f19fa8a
+    - 0baa84ae686204c2
+    - 0eb9ed0aa4f8a592
+    - 16586adf8269ccba
+    - 1694276002d1a623
+    - 1a254b1b143b9735
+    - 3207d1ab58af4725
+    - 322472efae60fe0b
+    - 413e65f436f22a69
+    - 44e6e075ebfdb74c
+    - 4b585e2e74fa165c
+    - 5c55d937b468d261
+    - 6d13c23fa2e88a3b
+    - 7c9d0fa418fd9d9b
+    - 8319665869148d67
+    - 872afc586cc875c4
+    - 8740a80a328c16a9
+    - 910bf5b3d393eca8
+    - 94db9ff37acd7571
+    - a59e7118615c1bb2
+    - a68a815ab3bcbcd6
+    - ac6194f9827c63a8
+    - af3871a3981c73ea
+    - afd04962427f1186
+    - b2528277067a219d
+    - b6709690ea84fb4b
 /c1-home-layout-and-runtime-store/modes-and-the-refusal-rule:
-  en: 0b1098f532b31ae7
-  zh: 585256065b07087a
+  en:
+    - 0d451775a77a7ac9
+    - 1a85e92f400ae9ff
+    - 1c30f69e87008224
+    - 2c299fc0a11749f4
+    - 2e22a1521edd179b
+    - 57f62c2647e40c34
+    - e6294f343eef0bee
+  zh:
+    - 14d7a7b804302275
+    - 3e3f65ad035d2446
+    - 765bd3432bfc8bbd
+    - a324a1428be359c1
+    - a3fa8e9236fb5af9
+    - b2f4e5cdc8acc722
+    - df20dbe66e033251
+    - e3b972835b423537
 /c1-home-layout-and-runtime-store/secrets:
-  en: 8c6761d05d881209
-  zh: 64521113a1307cf7
+  en:
+    - 2d8ed9c94e00719a
+    - 722c92bd17a3ed1b
+    - 7d1923c91f046ca0
+    - 8539f0766906e609
+    - 8c4f8a7a24566c32
+    - dd9997117c7f2b72
+    - ec71f1f20574a8a4
+  zh:
+    - 182bcaf07d0ca00e
+    - 3113129772031ba8
+    - 41f216cf0f09844e
+    - 435829e04f13d67f
+    - 4bca49a3d2a277fe
+    - 700deabfd1bdf3a6
+    - 95046ac022f50563
+    - eab05309b32c86f6
 /c1-home-layout-and-runtime-store/sockets-and-the-start-token:
-  en: 25ba77f86609777c
-  zh: fa79dae684ca30dd
+  en:
+    - 09f1d0f4552a6334
+    - 14fc7c10a98d15c6
+    - 34ad6512de883c48
+    - 57f2aa2e9a66078c
+    - 9c918c76d3be953c
+    - e577619d8742952a
+    - eb29bc705d68eb45
+    - f537608b114a552d
+  zh:
+    - 076ab913c51ddd3b
+    - 0a86a10370d9814f
+    - 1e23e7f097287141
+    - 32bb8030b2ea5e12
+    - 9929a969195bbdfb
+    - 9ed3010c3a389bcd
+    - cd1ef1d45fa23d73
+    - f2f4222b81f28b26
+    - ffb3c2e5253c4fdb
 /c1-home-layout-and-runtime-store/the-home-lock:
-  en: 3a81ebe8e568ad76
-  zh: c980a77011dbd2a5
+  en:
+    - 049cde3f1a6e3a1c
+    - 22bfe83d1641d388
+    - 49e282468c428472
+    - 5730c3074c43405e
+    - 7d3a7a9e227cfc48
+    - 94ef79deb43cd0f6
+    - a0b49f9efd70e341
+    - a70c4a63df8757a9
+    - b947e1c74cfd57b6
+    - fa36f59b0f05e739
+    - ff3a50769065a912
+  zh:
+    - 1f9b5461f06327c3
+    - 26230b09a93475b8
+    - 276c9678ef14ecad
+    - 2a407f5a966b4275
+    - 5a1003671c132aca
+    - 5b5663a6419483bc
+    - 608ca8e7dbf39d16
+    - 7ed9ea638ccbbdca
+    - 83af3864d8807e01
+    - 8955986e072bc8ab
+    - e06b2e13e124fab3
+    - ebdd64975541e20b
 /c1-home-layout-and-runtime-store/profiles:
-  en: 89ef503b9736fbcc
-  zh: 23889542cd4c4a56
+  en:
+    - 41370aa386d186eb
+    - 51a05e16541810d7
+    - 79da8994189152fc
+    - af12f3fd216d54e9
+    - b54004574bed5a83
+    - ddb07707d41921fd
+    - f465ca9fa8110f3d
+  zh:
+    - 19838ed3d70fe8c0
+    - 3f07c23b5eee8c8b
+    - 5e7ec872314fcd6a
+    - 826bac26aed6ed4a
+    - 8f5c1b12daeb6cab
+    - 9e0dd8d637206091
+    - c3eeb49070fdeedc
+    - e4a6184adebbb128
 /c1-home-layout-and-runtime-store/the-runtime-store:
-  en: 2efb3b97a61429f6
-  zh: b2996ac7a38b89d3
+  en:
+    - 390cdff4d1e8aee8
+    - 3a0c591e391a9577
+    - 3e390099edd0e902
+    - 499de7c545858edd
+    - 57d6d7a91ae3aa37
+    - 66057165925a72a1
+    - 802259a0f07e3875
+    - 8479dfc50f2b9f5a
+    - 88aab052a972f871
+    - a1c35ae546c623b6
+    - d2f848b8ce1b0974
+    - e1a2b5dd17543451
+    - f33fdd2bea87d4c5
+  zh:
+    - 04ae98a98aec0a22
+    - 0e8653df5b76eee5
+    - 0f79ba769790cea8
+    - 134e3373bc1ded71
+    - 29e9ff2581566a55
+    - 52191df8ea6817d4
+    - 682631702454c54b
+    - 897d5f6b05d361bd
+    - 9bd41651a44ed11a
+    - 9f83a975e3ec2106
+    - a1e092e7afcb5d46
+    - c607edf2c039d129
+    - f8d55e966868839a
+    - fa99cdfff4cd83aa
 /c1-home-layout-and-runtime-store/launcher-and-store-compatibility:
-  en: f1a2640befa5e4b0
-  zh: 0f77582e054c5527
+  en:
+    - 88e24ebf86438062
+    - 894f540e77ee4046
+    - 91bacd032d932b1b
+    - 92dab6d1a2c38c47
+    - eea8c94dc53c6784
+  zh:
+    - 294b453e8d3c881a
+    - 67560b50dfbd59a0
+    - a851e8567537aad5
+    - cde2de1f1b20047e
+    - ea56cb55e4c7f150
+    - edc9cbbc865710ac
 /c1-home-layout-and-runtime-store/the-npm-launcher-and-the-install-script:
-  en: 71b3f9f4fb778ad5
-  zh: e0ade742f0c6bc42
+  en:
+    - 031cb7e3f088d685
+    - 17c2b94cf745a360
+    - 2e1dc64f1ec2e496
+    - 5a76e35c1bfb70e4
+    - 8f4eeaa39a6a53b7
+    - 9fd490b6c6855cff
+    - ac4a164d3264e688
+    - c94881ac3f797e16
+    - eada0cdee38f0b9a
+  zh:
+    - 265aac2737da466c
+    - 27c49cf06796a22f
+    - 3686e5a678f38fff
+    - 5246ceca0f429f77
+    - 62de37173301b689
+    - 8e79630648735642
+    - b0bf57f8b7c9abc7
+    - bf41fb6f2a833064
+    - e82117dfe46920cb
+    - fdb2bac26629b574
 /c1-home-layout-and-runtime-store/confinement-rules:
-  en: d06061e0080515dc
-  zh: 14fdfc383ae0a7ab
+  en:
+    - 01ea631ad0cef152
+    - 027844fa140fd8a8
+    - 03f25df2daea95b2
+    - 0babac3c444bc8d7
+    - 1c7fb44b38989ab7
+    - 1d4d0b0df9085e65
+    - 2630da16b8c9c514
+    - 30974d85d0668f68
+    - 42d2b63cafcd674d
+    - 44583feef7f12d92
+    - 530c93af0c1b54b7
+    - 53b6fb487051ec85
+    - 5a0c516b149193e7
+    - 7229dbb5bf90ed74
+    - 72f9b062692e7655
+    - 9225b57e00e284e8
+    - a2f22f2d395b0d13
+    - aae8e7ee8194cd52
+    - ae5872f43ae62395
+    - b15a3c55f856b7b9
+    - c092f57228ad5a25
+    - d06f272012a39d6f
+    - d7a9b92bbb4e7d7e
+    - f3bbad5c0d3d87cd
+    - f9d3b7a5e1441293
+  zh:
+    - 021015ba0ac7374d
+    - 2d5a97bda7356070
+    - 2fbc0f00c3ff725b
+    - 3bb4a5b46d11f584
+    - 3f5612fa1d1303f7
+    - 4b1bd28d093ceccc
+    - 50c60734a3de7c4a
+    - 5583fad90034eb5e
+    - 58b03877b5de4064
+    - 5db37da3c12de0b8
+    - 60ac24d3c8a309b0
+    - 6565a862aa2d1a34
+    - 7a59414dcbc800f6
+    - 7e15d692c920ffa2
+    - 87f68af7814046fe
+    - 9542dbef09ed2019
+    - 9c2f47d973f5d849
+    - b66173e7e416b1b0
+    - c30a02a04b681e5a
+    - ce9f490fbf78b7b4
+    - d639ada338adf579
+    - d96922bd5e7c3c0b
+    - d9ead2fe769b94b5
+    - f0d42e6cda4b65c1
+    - f9ade08e5aadfc91
+    - fdabe0acf445e5b2
 /c1-home-layout-and-runtime-store/limits:
-  en: 5c228bd826a3530e
-  zh: 97751d6e90d7973a
+  en:
+    - 091a9505aba68fa9
+    - 34c2e4cec270b7a5
+    - 49f806abbd924e77
+    - 606f2e4b6dbcfe5f
+    - 63eba87541cffbe8
+    - 68c8d3995fdaf422
+    - 6eb22c7f7135288f
+    - 7dbfcceed8df032b
+    - 7fb10bb8e03063f5
+    - 8f5f6b9ce922035a
+    - a068590c1be2defc
+    - a094ba266849c05d
+    - b5d7a43f85eed434
+    - c34f0b7e125af165
+    - c96e3ef34ea90f02
+    - d0d388af43778c6f
+    - d6c62f7088151407
+    - ef5f02610c373616
+  zh:
+    - 224ac9cad2d30f23
+    - 2f73833f840e90f3
+    - 3d4b668575fdf3f3
+    - 404f88b0c3188aa4
+    - 4992236e0863d003
+    - 8fcd604c76b14037
+    - 946d9634138d96d9
+    - 96512e97349a59be
+    - 98c8965422f8f24f
+    - 9d2ca05711f01205
+    - b75dd755f8627ff2
+    - b9c57ad04ad34e94
+    - ba326d4cf4c91d8a
+    - d08f8772e7a72623
+    - d3d4e0dd8a601710
+    - d3f844e99989bf12
+    - d99403812dd07336
+    - ed6a930536896e8a
+    - feb6e7cc1f4fa47b
 /c1-home-layout-and-runtime-store/errors:
-  en: c5a8c05be8b13033
-  zh: c8884dcbcd92d754
+  en:
+    - 05f04dc929575d89
+    - 060319f0ed825b54
+    - 0faab96b5f95e9b6
+    - 1efcabd5595dbf21
+    - 3ef3252ac2038a92
+    - 4445f6cf6cdfdbe3
+    - 4dadc619f5b6ef5e
+    - 559160eb29ca06f3
+    - 59001a54743854c3
+    - 92af6ce0b5455279
+    - 98d423781387863a
+    - 9906b0b3866fb41a
+    - bf394ac9175cd844
+    - bfcd65c95495eac2
+    - c9efc810e5a64a9f
+    - ee25daf408fc2b9f
+  zh:
+    - 01325ad564f4614f
+    - 18aa8db5520c4040
+    - 1ea28da86d649175
+    - 1f892f99fb13c8a6
+    - 21b63f4f1979c014
+    - 3ac3cce95e69b526
+    - 405753d41cd87664
+    - 4bffd4d96aef24ba
+    - 4d921ffb7fc767a7
+    - 5429961b749fbae8
+    - 718a9ea1bbab6a66
+    - 8c023003d2a1b118
+    - a77ae98eb4987049
+    - b322193dd1f0e619
+    - d1755d4450cab666
+    - faf1732db9108788
+    - fb290cc4cd28f652
 /c1-home-layout-and-runtime-store/consumers:
-  en: 7693f709b9fb9530
-  zh: 72aca9a7a57a990b
+  en:
+    - 0f6aa7ca9494ab26
+    - 13ef6c2cefc7f3c5
+    - 17703cbf00187eaa
+    - 1a9b3dbee81e952c
+    - 3876f7bfd0815274
+    - 712e40c0a7083fc2
+    - 7a9bf0f620462099
+    - bc528acc60fb417d
+    - d3de41271b5b2d9b
+    - ff4578862fd2e11e
+  zh:
+    - 21a4ca22fd7dd7c6
+    - 47dae038370739ce
+    - 59be7e3f34c85fda
+    - 619bc5c0231dbc75
+    - 744e31f1b856a406
+    - 8ba587481af972cc
+    - 8ea9973fb8fe93ff
+    - 8fbb96aec2197d97
+    - 93421b3b60bc8f33
+    - 998af339e587447f
+    - d8b91f9ad76cf444
 /c1-home-layout-and-runtime-store/compatibility:
-  en: 0b4928046ceb59d1
-  zh: 33de82462e25c982
+  en:
+    - 432343c810f650cd
+    - 4e8179e57482e4df
+    - b1c26f5619a8876e
+    - bf909184507227fc
+    - f719ccbf990aea7e
+    - fe02a4315085b325
+  zh:
+    - 008aaa2752114ace
+    - 1b4ffcbfaf85b71c
+    - 636cfadc338da035
+    - 66d0bc7ab5b0a3bd
+    - 6df1431b60983e94
+    - 9c87bcdc63c20a50
+    - a620015e6a766e99
 /c1-home-layout-and-runtime-store/security:
-  en: 52543dba9bf0d349
-  zh: bd232096a834cc62
+  en:
+    - 52543dba9bf0d349
+  zh:
+    - 59894ae3f1df53de
+    - e612a6c5b83e9afc
 /c1-home-layout-and-runtime-store/security/requirements:
-  en: 719b744d18a79dfb
-  zh: a911303c370cec80
+  en:
+    - 0e5d4f843e907bb2
+    - 2b0c19102a0fe244
+    - 31c93e7db560aee4
+    - 3fb3ccb6c69a669f
+    - 575237e3b398adb7
+    - 5feb4cf1d6924cb8
+    - 637979551faace19
+    - 6966bef76c5b6eaf
+    - 7cfd1ba8836b5385
+    - 8182ab3b259cea78
+    - 81dfab1d9aa355bc
+    - 90498416a4f9f83a
+    - 98ec4e5d2a64cf3e
+    - 9972fe84195a8139
+    - 998e31d0b6f7d6fa
+    - b0f86c216f8eae62
+    - bee6a4b53da2b50f
+    - e1d87ef8c90f452f
+    - e729e8130fdf8146
+    - ee33526bf216c3da
+    - f2a8e36a33b82cb4
+  zh:
+    - 0efe82bbd7fabd49
+    - 136330e1838591c1
+    - 1544945a01f22830
+    - 16861fba31d1f6c1
+    - 2401ca6fef9ed563
+    - 3aaba8164865eb2a
+    - 4e3b92e79963a9eb
+    - 5454d460ccb78c26
+    - 5e169d799f9696b8
+    - 73e70142c1c31aaa
+    - 7941f790008d5564
+    - 7a0423ef2bfcf20b
+    - 7c7f3ff4d53c9d3a
+    - 995059c90139fe70
+    - 9dec3b11aca63a4b
+    - c1bc8496a726af25
+    - c5f32e4c024f5aa5
+    - c92ae60fdf9f4a3f
+    - d08c0dbcd9fd9d37
+    - eb30c0d9631db1b3
+    - ed9da08001d08b45
+    - f93cb4304b254479
 /c1-home-layout-and-runtime-store/security/denial-tests:
-  en: 709d8411eb7142f8
-  zh: 442d0de1481aa30f
+  en:
+    - 021438acd3999324
+    - 11cff26e13891a6b
+    - 2cd6a91d63bb3044
+    - 347c1f6cc79a7e59
+    - 3ad32de6c7d45696
+    - 4650ad3fc006c56d
+    - 58ca8e72ac22aeea
+    - 592f932b73ccc72c
+    - 5b12ece174629011
+    - 6166c783dc2292c1
+    - 659208e584561a90
+    - 6cbe1872a8c9b894
+    - 7e394487d415c336
+    - 7fd1aa904828a209
+    - 8a3c25626b840f84
+    - 9c3b79a63fc0611e
+    - 9f8b42bf591ef1d4
+    - a0e4467069257bd8
+    - a12b39d5ac1a0095
+    - acecb9c8c821e4d4
+    - b9fc332addb932f7
+    - bf6052968d2dfb25
+    - c0fc654a9f49cfac
+    - c4b78563ba7dec97
+    - c8b4c71f50b46ef8
+    - c8fef2c221f96d37
+    - ce59d3c48ba936a4
+    - d7aa0a455a60f608
+    - db2148e0377057f1
+    - e861c28681ebb992
+    - ebdd56690d518b00
+    - ef91b8bc07c1962f
+    - fa2aea4f8c11fb44
+  zh:
+    - 135a7f6348a0271c
+    - 2866dd28a5448434
+    - 4c6f909460806657
+    - 4c9f80f9866dc8ee
+    - 61c94975b8ec1058
+    - 704ba85c71ef731d
+    - 7ee2fc9aada2152d
+    - 80c24b3102d04682
+    - 81e5103a8832d7b1
+    - 8bb41a4e5fcee3f0
+    - 91dfa457476e3692
+    - 937caffe6ff0e23a
+    - a18938d2e5b3cbb0
+    - a9ab873b064368a0
+    - ba501476f4b31add
+    - bbbd509d76848986
+    - be6669838a996099
+    - bf8562f2e0c713af
+    - c2ce108a475b81bd
+    - c4c1a277a8163339
+    - c7cd31abad5acad5
+    - c7f3c4779b3aacdb
+    - d0107d7ae1066319
+    - d363b049e769612e
+    - d37bd8735aad97d9
+    - e06f89a780fc3d8f
+    - e86a3a44f97bec41
+    - ebe704d8b87fe3e1
+    - f253e55edb9f8da7
+    - f2817db0f610cf50
+    - f4df0ccca66ea139
+    - fa970819c3ec99b2
+    - fc5c78af4edb9891
+    - feff566a5e0d8251
 /c1-home-layout-and-runtime-store/security/what-this-does-not-prove:
-  en: 764c4ad3be77b817
-  zh: aa22a7f8cd9007b3
+  en:
+    - 0bbf379ef0a5c273
+    - 22508ab1f96b336f
+    - 2d48f066a65c4c99
+    - 42a9165e015920cf
+    - 47dfedc1cca8da08
+    - 4b1f525dc80713f5
+    - 77a4e63cf129f9bf
+    - 790a903d7bc94d70
+    - 833ab1ab4f95c9a1
+    - a5582ffa0379c129
+    - b4ee1a8e47ea6e7c
+    - c7fd470751bf8ecc
+    - d3d04ce295db3ffc
+    - e44ec1e7f85db3fe
+    - e76ebdc30b870719
+    - f360349d1f9dd5a2
+    - f949fa53f9571575
+  zh:
+    - 1429c61daad03817
+    - 1f7e254abfe64aac
+    - 2a45f6b723eb8bdf
+    - 3135473cf552e61e
+    - 352f7e2ab815d73f
+    - 4bb0ed5d1df83179
+    - 4f82c5e56040f4da
+    - 5e7bfea7235db090
+    - 62b790d3a8df66bf
+    - 760c20105942c06f
+    - 790a88d6b21a9304
+    - 8cde2ac8f113152b
+    - 942f2bb8436271b4
+    - adaf78ce0effc2c6
+    - dcf0a4b5e99fd235
+    - e542fe29d77a5ad5
+    - e8bfa466e76fe867
+    - f1a89458ed8a33f3
 /c1-home-layout-and-runtime-store/enforcement-per-platform-and-dialect:
-  en: 9838cf167dededdd
-  zh: d2da267f7b5699ba
+  en:
+    - 015605a59a34c53e
+    - 276ef792a9abc20d
+    - 373732e27db1db0f
+    - 3a028d4632fd5c18
+    - 49a9fb97eabf1774
+    - 6dc650b5e6a063ea
+    - 6dfc0a92b918dd1b
+    - 71e3a594aae8c171
+    - 7c0c11758b862d14
+    - 80fd9f830a000fbb
+    - 99e08ee8930846be
+    - a8cdd0d96691807f
+    - b502770cbc3261e0
+    - c320c775e24e7e0d
+    - c70e97ea6b7f2a3e
+    - ca11a727211a1f4d
+    - cd0ae93e56ba19f2
+    - d0278568bb0ceaca
+    - d10760faef05c299
+    - dc0f48b4afad7769
+    - dd257c47e5101c91
+  zh:
+    - 20deeb8a033c8e66
+    - 2f9034d40330f372
+    - 38080a7c67e842d1
+    - 3aa7423e58d0c64f
+    - 3d8c834d73fac52f
+    - 4cd7d43556f96c0b
+    - 5bf0138e8ea1a9a1
+    - 5ed0380a1706b8fe
+    - 669dca357c0969ba
+    - 73995d0496daba3c
+    - 820077011a418478
+    - 96fb061ec6fb3b8c
+    - 9bd25b84b7159d40
+    - a468bf9ba294afab
+    - afc6b6a314874a07
+    - b584cd8347aaac1b
+    - c77e144420fc8661
+    - c927c4191e5e975c
+    - ce1cfa0e747f30e2
+    - e15599152f9940e0
+    - eb35b7560779a9a9

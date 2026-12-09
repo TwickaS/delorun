@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/subagent-interrupt-default/guide.md
 /:
-  en: fda192f58c50cd90
-  zh: 2ebe5d7389eb9689
+  en:
+    - fda192f58c50cd90
+  zh:
+    - 2ebe5d7389eb9689
 /built-in-configurations-disable-agent-interruption:
-  en: c253388db5ba6f5a
-  zh: af138bbc7bfd31b4
+  en:
+    - 37e58de74d697b53
+    - ba56d5b06927859b
+  zh:
+    - b29dc8fe8886ac09
+    - dd33bf887842af57
 /built-in-configurations-disable-agent-interruption/change:
-  en: 76b23fa746332e06
-  zh: d30315eab3aa53bd
+  en:
+    - 14ce2d1b2ac9d6bd
+    - 2da283da8bfd9eaf
+  zh:
+    - 4468ce59b58ab46c
+    - 461d5f6fe69a723a
 /built-in-configurations-disable-agent-interruption/migration:
-  en: 0f5bd67305b455dc
-  zh: a98770b64686d612
+  en:
+    - 12469989cc29ff8d
+    - a7b3aa35ccacc6d9
+    - b2e6589599db93e7
+    - bf613ce6417c844f
+    - c4984f2f825a1f19
+  zh:
+    - 45d82011f449c5ac
+    - 4b2f6b458e806820
+    - 69b45d0f55f198db
+    - 6c046f067467e781
+    - 8f846ad8bef75b25

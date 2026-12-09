@@ -1,25 +1,66 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-bilingual-documentation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-11-06-delorun-bilingual-documentation.md
 /agent-note-delorun-s-documentation-is-english-and-chinese-with-a-consistency-record-per-page:
-  en: 2ae14887e0c095ae
-  zh: ac330c439f1f13a7
+  en:
+    - 38f21679f1e23691
+    - 9dca4a9d63e66678
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - cb3960b965d9dd5a
+    - e6e0f8de492baad7
 /agent-note-delorun-s-documentation-is-english-and-chinese-with-a-consistency-record-per-page/problem:
-  en: 593570f36f70f504
-  zh: 29fac8389621c338
+  en:
+    - 70a969dce3283824
+    - ccf249e74e60e3e7
+  zh:
+    - 18c61bf840a6518a
+    - 6ad5743879ac75a6
 /agent-note-delorun-s-documentation-is-english-and-chinese-with-a-consistency-record-per-page/decision:
-  en: f86c685e47d28100
-  zh: ef40d7e4fdbb94e9
+  en:
+    - 41f0b9d84f40bacd
+    - 82bbf4108b24aea9
+    - a15c7c13f167e5ac
+    - b1b23beeaf02c9c7
+  zh:
+    - 4396b5829b8bf000
+    - 5a5bb253aff8f2e0
+    - 63bcc2ef60c2f344
+    - 7ffd8868a903cfdd
 /agent-note-delorun-s-documentation-is-english-and-chinese-with-a-consistency-record-per-page/verification:
-  en: bb03f52031bfe4c0
-  zh: 9e14fff5f764ff54
+  en:
+    - 80937328f4f7b240
+    - a6aff414507f7f90
+  zh:
+    - 8e267c1290155b78
+    - f88454c968d631e0
 /agent-note-delorun-s-documentation-is-english-and-chinese-with-a-consistency-record-per-page/related:
-  en: 4c1d0246d9220391
-  zh: 6ff1bc1369332831
+  en:
+    - 630a5d69a7093105
+    - abbf6ef5d18f2f2b
+  zh:
+    - 21df4ece678fa73c
+    - 6dcaf4c5842713d7
 /agent-note-delorun-s-documentation-is-english-and-chinese-with-a-consistency-record-per-page/alternatives-considered:
-  en: 2abadd65de1e262c
-  zh: 2452ec449171cf55
+  en:
+    - 6119e2aff3b6be5a
+    - 8879b29c0d359794
+    - 981302f78bc7d2f9
+  zh:
+    - 3da5fa45faf083c0
+    - 76136ef5249c23eb
+    - c41d7e908acba9ef
 /agent-note-delorun-s-documentation-is-english-and-chinese-with-a-consistency-record-per-page/consequences:
-  en: d00f5c0671652adc
-  zh: 4fd9faaec2e3e306
+  en:
+    - 543b5118268f4ae3
+    - 89452c3c3f042e75
+    - 9b161fc857af981d
+    - fa7d4795952960ff
+  zh:
+    - 004205d7db96dac2
+    - 709e451795ad3d7a
+    - 9bcad00a60c65303
+    - c2b8df5b1eb67740

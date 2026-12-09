@@ -1,40 +1,135 @@
 # Bilingual-pair consistency record for imported-chats.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/imported-chats.md
 /:
-  en: 2ae88b80dd239299
-  zh: 64824ee20a1e8247
+  en:
+    - 2ae88b80dd239299
+  zh:
+    - 64824ee20a1e8247
 /imported-chats-and-customisation:
-  en: bde7ac439c21adcf
-  zh: 413947845c1e2c26
+  en:
+    - 0a2905e924bd1fc0
+    - 1a2b16fb2ef98d9d
+  zh:
+    - 00d99d7eb1659e1a
+    - 9507780a3429786c
+    - ffdf913c3cdfdb0b
 /imported-chats-and-customisation/summary:
-  en: c747c07340154ca7
-  zh: e118d53b19e290be
+  en:
+    - 30ac03ff33731529
+    - 9b830c1b3698cba7
+  zh:
+    - 83288b5bc47139f4
+    - f240e14408fd11cc
 /imported-chats-and-customisation/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /imported-chats-and-customisation/what-exists-today:
-  en: 0577c70cece598aa
-  zh: 48321f701ae90f3c
+  en:
+    - 07774313f8f05562
+    - 1ae6a336d737744b
+    - 44cc59affa72146e
+    - 7216d6774cc56a6b
+    - f60804b1184d2aff
+  zh:
+    - 14de67903e757a05
+    - 63e4cc448aea0fca
+    - 83c7c11f99948a7e
+    - 8f56284265a245b5
+    - afea2aea4e0ef83e
+    - fe42a142a6c20bfc
 /imported-chats-and-customisation/the-rules:
-  en: 69ac054b668fcc66
-  zh: be9454bd35582018
+  en:
+    - 69ac054b668fcc66
+  zh:
+    - be9454bd35582018
 /imported-chats-and-customisation/the-rules/untrusted-imported-chats:
-  en: b4ee2b55a6d4e4ce
-  zh: 056ed7b94b5d2386
+  en:
+    - 0c1706db94f1ba1f
+    - 6133bb96e4df8c82
+    - 6dbe70c17290a171
+    - b9dcdcee28935a97
+  zh:
+    - 07d04c82ff9d42c2
+    - 157ceaae82ffe5da
+    - 1eef7d93af0cff55
+    - fac76e3144f5978c
 /imported-chats-and-customisation/the-rules/applying-customisation:
-  en: d3e1048b65b21bf4
-  zh: 9b00abc8d772e6d9
+  en:
+    - 1c6a6dd74ce77974
+    - 3a68b2cd74cd8c81
+    - 6c5bf7886763d1ca
+    - 6e6c64773d80a549
+    - ac7ce4153fbe2611
+    - d070f4f9bab1203e
+  zh:
+    - 65397c366b9c57f6
+    - ad7c822ecd842afe
+    - b2aa53b770c7d5bd
+    - b9b80c61373fe347
+    - c132f1d9009aa8dc
+    - efecfd9c49651bef
 /imported-chats-and-customisation/the-rules/a-stock-home:
-  en: 820ae28e58d4402a
-  zh: 6c977eb041a84e0a
+  en:
+    - 7d3eb161cd8fa701
+    - c31b17111bacc181
+  zh:
+    - 29639973aa092753
+    - 44f7ce9fafd349ab
+    - 93d0fd2c7eed353b
 /imported-chats-and-customisation/what-this-does-not-protect-against:
-  en: ddba2b6aca4fd91e
-  zh: 5b3832cdcbd378e1
+  en:
+    - 3b22533659b52ac3
+    - a01906f82107f4d4
+    - f9fcb89c83401698
+    - fa41dc17362ba3f9
+  zh:
+    - 28971a79dd0d60d7
+    - 831770ff003e0532
+    - 9ac76c2c0740647d
+    - c92ae60fdf9f4a3f
+    - f6fb4e6358a214b7
 /imported-chats-and-customisation/denial-tests:
-  en: 767fb73d7c571f24
-  zh: 1410c235a443c1f7
+  en:
+    - 5c659825fed1b8c4
+    - 6a2440de9eef51c1
+    - 7f401b6ce43b3309
+    - 9a26cd80171680eb
+    - 9c0cf289b0d4ffdc
+    - ccbe649152dbd5bd
+    - ce59d3c48ba936a4
+    - dad950e8bf7d67db
+    - f708323a67db788c
+  zh:
+    - 03e1d915513d3894
+    - 051e749d8cc33d9e
+    - 526b3dbf78aca422
+    - a92d004481b08440
+    - b023df32f976f26d
+    - b4ee7d34e9d6abfc
+    - c31bcd501ac76f3a
+    - db95e5520ef3adc1
+    - df958909200f82ec
+    - f2449771c9a7d335
 /imported-chats-and-customisation/implementation-status:
-  en: bfe7d4c1c4fff1ec
-  zh: 1577305dfa60dc98
+  en:
+    - 2472fd6b979684d5
+    - dd181a3a9de5d688
+  zh:
+    - 0ee26dce21aa9a52
+    - 8e26c2628a78284c

@@ -1,49 +1,226 @@
 # Bilingual-pair consistency record for 2026-07-16-persistent-pty-sessions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-16-persistent-pty-sessions.md
 /agent-note-persistent-pty-sessions:
-  en: c7796dc579fe7fb3
-  zh: 2126be0b08124ca5
+  en:
+    - 5f97e6d62000bc26
+    - 6d41c9d103ca84fb
+    - c5e98e3240f16d7c
+  zh:
+    - 8bc53bd754098e1f
+    - b75372e8e77dc557
+    - c5e98e3240f16d7c
 /agent-note-persistent-pty-sessions/problem:
-  en: cd408e9b6e9705e8
-  zh: 7811f9216b6961fa
+  en:
+    - 09c983d7c5213ffc
+    - 6d84ae0f5abbb93a
+    - 70a969dce3283824
+    - 7edd9a6eaded289c
+  zh:
+    - 18c61bf840a6518a
+    - 692192480becb994
+    - 6e9d969a47c35f06
+    - ad42bfd2a28bf5b8
 /agent-note-persistent-pty-sessions/decision:
-  en: 5656c117648160c8
-  zh: 7f7c3de8e2ea6d9a
+  en:
+    - a15c7c13f167e5ac
+    - c404b1c4a2ba083a
+    - ee880c4b11d876f1
+  zh:
+    - 0258fe423f4e35a5
+    - 63bcc2ef60c2f344
+    - 9b5a52e95ec93991
 /agent-note-persistent-pty-sessions/decision/package-topology:
-  en: 0187ac573d06a360
-  zh: 13e08f4f22bacfff
+  en:
+    - 25cb01d46eb0c219
+    - 59f13400ad310c6b
+    - 5fa5dd74086eead9
+    - 6fabdc473dac9aab
+    - b94abf541779b02d
+    - fb9f9664aa02550e
+  zh:
+    - 2950d45f653adf4a
+    - 646a50b9a7b17208
+    - 76df7da48a32841f
+    - 78b74314aa1f7d6c
+    - 9602d36a282d951e
+    - 9dcca17e3603c2f4
 /agent-note-persistent-pty-sessions/decision/agent-ownership-and-identity:
-  en: c2a38b8c0403e1e4
-  zh: 6063cf5e41a6582e
+  en:
+    - 002df327b1aa9ef2
+    - 46a0341e12a57f6f
+    - 6776bf04664b5e80
+    - a9c1c17389763e06
+    - d2ff8693f8075bb3
+  zh:
+    - 36da47943aa0f71d
+    - 4b3cd7ca9d23dbfc
+    - b610fbfe657f3a1d
+    - c693e8839d23bda2
+    - dd877f4b5b6ee91a
 /agent-note-persistent-pty-sessions/decision/security-and-process-boundary:
-  en: cf7666742795b0fe
-  zh: 4fccb74f8271dca6
+  en:
+    - 0c0c4feeb3db0ed8
+    - 0e49f74b88b74853
+    - 15f483b9d0d4d191
+    - 400ae330ccca1831
+    - d60dd804603f4e54
+    - fc43435d3227875f
+  zh:
+    - 1ac7167edd3b2009
+    - 3544e94f14720412
+    - 7009b2554602f4fa
+    - a005ff3907d95c67
+    - c67b7ed929250e3c
+    - f064c2f552358583
 /agent-note-persistent-pty-sessions/decision/six-model-facing-tools:
-  en: b92715f36550c728
-  zh: e18d7e0e2363347a
+  en:
+    - 0076a02dd3dc789a
+    - 14bb59c9f9095ff7
+    - 17076d384de080da
+    - 1b543daf5d2cf2bd
+    - 1c8f8ae3880f647e
+    - 1efb12b9e6d7a3c3
+    - 2b69f9ab63f33bd9
+    - 559575561ea7efa4
+    - 8ed62498ea29b72c
+    - 9f7d8be748c58961
+    - a3932c0b38cd2f7d
+    - b2184c98d26fb192
+    - dae8995131017be5
+    - dd787e9c0445456b
+  zh:
+    - 196b030c936583cd
+    - 4d9a7333406a30ca
+    - 56226dc3b40c9ff5
+    - 7c079c6741a091b3
+    - 7caca5b8ebeab6c3
+    - 9457c362dad85cd9
+    - a8f88e25a8cd8226
+    - b07940e6a513142b
+    - b09f29492f0c52de
+    - b8e6cda828d0ea56
+    - bc4c407768b0d8fe
+    - def11eeac40819ad
+    - e0111ead27846477
+    - e119662ae1d86ee6
 /agent-note-persistent-pty-sessions/decision/local-readiness-detection:
-  en: 8f36f06869bd5367
-  zh: f3560477a8965cbe
+  en:
+    - 0c628aaf6179f130
+    - 46ecdd9e7cf8ab07
+    - 6d9f6a1ea515135d
+    - 739762f9d76d4a14
+    - 87d2d13adae9f3d6
+    - 8b36bde65e394985
+    - b4a5a795cef7e205
+  zh:
+    - 160eed63a9b69c5e
+    - 19b12925a4554acc
+    - 53db235de4ed012f
+    - 700cafebe8fd010c
+    - ac503c72343fbabb
+    - d1bf78902c643a60
+    - df20ff4c53e0c8ab
 /agent-note-persistent-pty-sessions/decision/model-visible-output-and-durability:
-  en: 1b504ab41b47216d
-  zh: 8fb3d360b3a4e6a1
+  en:
+    - 471526d8998cb345
+    - 817db652563623ce
+    - 902f06a3a9247a57
+  zh:
+    - 595c41f3879e6e41
+    - 81fdee417a90d5dc
+    - f6ec70d04c358f84
 /agent-note-persistent-pty-sessions/decision/process-tree-teardown:
-  en: e96a972845bc3513
-  zh: d76d7dfb80985e9d
+  en:
+    - 552ed74eaee438ec
+    - 8bc2afefc53ed192
+    - 9de8453387c39724
+    - c591be1e879f435c
+  zh:
+    - 5751f7b9cd007907
+    - 901fe8eeae39c4ba
+    - b0211c4903fa0e50
+    - b0dcbb449cf36159
 /agent-note-persistent-pty-sessions/decision/composition-and-rollout:
-  en: db49b6dff73d8772
-  zh: 1f2182fd2c7dc3af
+  en:
+    - 2ccf1613797e5978
+    - 8f2347aef1c010f5
+    - ec95e48ce3d7975d
+  zh:
+    - 5abfdb7c0d757083
+    - b8ea0cd5b50ec7ef
+    - bbd4e273f5c43ddb
 /agent-note-persistent-pty-sessions/decision/deferred-work:
-  en: c0ae6d86dd5c0635
-  zh: 737bd3fda903d5e3
+  en:
+    - 1acfa5465914260e
+    - 28f198b0a4a32e75
+    - 747c18e527c54644
+    - c904aacf5f2939eb
+    - ee8c433c7e080c53
+    - f1446d81b9eb1ffd
+  zh:
+    - 16e1fbe8787bd29c
+    - 415fed6dc7069953
+    - 50880beb17c9365e
+    - d94fb76cc2713cb1
+    - db539399eeccb267
+    - eed5dfedcc5042a4
 /agent-note-persistent-pty-sessions/alternatives-considered:
-  en: cda0998b2bb05b7d
-  zh: 7cc5683a6dfd64be
+  en:
+    - 4f1c01c8d28fab3b
+    - 6119e2aff3b6be5a
+    - 64bafe960562030a
+    - 68cdce5f00abe49c
+    - 6c390e0cf6f2ddfe
+    - 837f5bd3e9b20a11
+    - 83aa12bbf6bc1813
+    - b2a62fde97913c3c
+    - d2bf2a23e00c25ac
+  zh:
+    - 2b141da2aaee4d57
+    - 2c37e6f19be5e6b5
+    - 3ca8ac749c3545f6
+    - 59225e48e92501e5
+    - 5e1925bd3b6352eb
+    - 797282fdcc8705b6
+    - d99c55113390365d
+    - e01a6c669a9ec6aa
+    - f9f555cb59a227eb
 /agent-note-persistent-pty-sessions/verification:
-  en: 08cd5f0369ee69e9
-  zh: 3e9b13ba1f8b6bff
+  en:
+    - 80937328f4f7b240
+    - 8c6b0c416301469d
+    - a2410942a3423084
+    - c464555f9223e56f
+    - d74a9fa2e662c58f
+    - e0dc0d1adba85c9c
+  zh:
+    - 18beb7c60237a99c
+    - 1caab91469eeab79
+    - 86e83c12ea8768c0
+    - 87133e41809504cc
+    - ef7de0fb773c81a7
+    - f88454c968d631e0
 /agent-note-persistent-pty-sessions/consequences:
-  en: f8784b2ca03fc80a
-  zh: e20e38014292f86a
+  en:
+    - 89452c3c3f042e75
+    - 8fb5580045445be1
+    - 9dd244c8ffda2a63
+    - a76525025067408e
+    - a7f8738544427607
+    - a8cf7fe320b71c08
+    - c71963c004abc8ed
+    - fc4f9510a784d694
+    - fe462308cf52d4aa
+  zh:
+    - 2c26a51f80a7ea87
+    - 37540fa2450d2ced
+    - 4c01e6a6c0571a5d
+    - 6689c37867cef825
+    - 66b3a1d8c0f1ff11
+    - 9bcad00a60c65303
+    - a85ce1ce3f4aad58
+    - e761db7ce629c1cb
+    - e908c121699d86d7

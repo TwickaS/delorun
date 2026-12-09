@@ -1,67 +1,222 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/action-cards/README.md
 /:
-  en: 1a68a7a733a2676d
-  zh: 01f72eb61a0626b7
+  en:
+    - 1a68a7a733a2676d
+  zh:
+    - 01f72eb61a0626b7
 /deepseek-ai-dsh-action-cards:
-  en: 63bf9077e164f6fe
-  zh: 8b696bb8c3d6fcd4
+  en:
+    - 3b10516ef2c686b5
+    - 91cd1ee9653ede46
+  zh:
+    - 3b10516ef2c686b5
+    - 55fe9b1e3c81186b
 /deepseek-ai-dsh-action-cards/summary:
-  en: 7621088773d073f4
-  zh: 57674e6dcee15997
+  en:
+    - 30ac03ff33731529
+    - 3361061116fd547c
+  zh:
+    - a166cd4942b3a912
+    - f9ca2c0e601d9fa3
 /deepseek-ai-dsh-action-cards/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: b00dddf4c88f0a45
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 37da9df40ff5fdf0
+    - 73be087e93080f9e
+    - c9565777c81cb233
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ffe4155d5effe4f8
 /deepseek-ai-dsh-action-cards/use-this-package:
-  en: e239e255a6692f95
-  zh: ae8e359e37e484b3
+  en:
+    - 2d91e1d4e46d0ff2
+    - 741f4b88ecd52c46
+    - a305c0acdf126f45
+    - b3cd77234c0b7c7e
+    - bbff250eba0f1b89
+  zh:
+    - 0a1129400c67ffa9
+    - 0a618f05cc88ee2b
+    - a99f34354fdf1102
+    - fba223839cb3c785
+    - fe2c61df65537f16
 /deepseek-ai-dsh-action-cards/use-this-package/register-a-card-kind:
-  en: 8432c02ef18eda11
-  zh: 6d43a0a32edd7e30
+  en:
+    - 6a0ca545affa3be8
+    - 82944b00f3a7296b
+  zh:
+    - 1963139d7bccd254
+    - baab751093cfb8f9
 /deepseek-ai-dsh-action-cards/use-this-package/card-rules:
-  en: aa02841280eeae99
-  zh: a4e4a07f1de5e98d
+  en:
+    - 39437460ab4819a7
+    - 712cbc16056e1a6d
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8c67b5ff749b4b22
+    - b84975e4d4b88a49
+    - cc9bb155eecb5215
+    - d4f21904d0196c0b
+  zh:
+    - 1e0a391dadb83134
+    - 432d376719e6ba9e
+    - 596b20ad973c7400
+    - 617deabdadb6f856
+    - 6a970accfe9016bc
+    - 73be087e93080f9e
+    - 74566cf5759736fe
+    - 8ba7cbaed052d636
 /deepseek-ai-dsh-action-cards/understand-the-implementation:
-  en: d92243d71d2106c1
-  zh: 47f0840fa723bb31
+  en:
+    - 0e27d62c5dc27fdb
+    - 1bca9af6ba77af88
+    - 2ba4ddd8f9c62c0f
+    - 415b22ea791b61c4
+    - 41d61703a83a3438
+    - 73be087e93080f9e
+    - 799195bcb86fed8d
+    - 88ac44c1aa8fc3c2
+    - a478a98758bffe5e
+    - af842f033062713f
+    - c9efa168d28257fb
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 267f1abb57966bdf
+    - 61a078aee070dc37
+    - 6ce3488639f5f86a
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a94b7f9836ad8472
+    - beb697a5bb8aac4f
+    - cd4bf5de2d4d2375
+    - cdd91df40bc5029a
+    - d0ff63b3280e2767
+    - dd482cf6e1a11765
+    - dd5710593a2d74f9
+    - eb2b30c2db047b10
 /deepseek-ai-dsh-action-cards/further-exploration:
-  en: 1966ab8d7063c450
-  zh: 033c2c0d258a257f
+  en:
+    - 070901d14d98df95
+    - 4c7bee1252ec6cb8
+    - 52148d6ba261271b
+    - 5a945ce1b7776543
+    - a4dbcf4e6ae38383
+    - a8ba0d055c7a3502
+  zh:
+    - 070901d14d98df95
+    - 2f98fc96ece94829
+    - 34896057715cda69
+    - 71e1bf2212d2c198
+    - 92356bbf7ffa75f4
+    - c67f05fd56ac0d68
 /deepseek-ai-dsh-action-cards/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-action-cards/model-experience/card-tool:
-  en: 4925bc5f7153825a
-  zh: 3a7bfb2210d9c6aa
+  en:
+    - 4925bc5f7153825a
+  zh:
+    - 3a7bfb2210d9c6aa
 /deepseek-ai-dsh-action-cards/model-experience/card-tool/what-the-model-sees:
-  en: 58521d3992ce42ec
-  zh: 45681f7b43e67613
+  en:
+    - 1312b98744781f91
+    - 38eabe6a86530204
+  zh:
+    - 15ef84ce7cb93ad9
+    - dce981b4ef456b44
 /deepseek-ai-dsh-action-cards/model-experience/card-tool/token-effect:
-  en: 7efaaad09be98a07
-  zh: 86c7fa13d60c3588
+  en:
+    - 4e71aa7b033b7e13
+    - eb8280dd7df81c3c
+  zh:
+    - b09da429046add00
+    - b7554faa768651cb
 /deepseek-ai-dsh-action-cards/model-experience/card-tool/kv-cache-effect:
-  en: d4192e35d47b5fa3
-  zh: c786828e123de657
+  en:
+    - 8396d3b75b7a5346
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 771c7dd3f069170b
 /deepseek-ai-dsh-action-cards/model-experience/card-status-notice:
-  en: 407ebca5eb94992e
-  zh: 779819ea83974103
+  en:
+    - 407ebca5eb94992e
+  zh:
+    - 779819ea83974103
 /deepseek-ai-dsh-action-cards/model-experience/card-status-notice/what-the-model-sees:
-  en: a14013ca3ddb5ee3
-  zh: 18cd7ffc62fd6590
+  en:
+    - 1312b98744781f91
+    - fb41b1e7e00a68f8
+  zh:
+    - 2e6d2d465e9cd7f8
+    - dce981b4ef456b44
 /deepseek-ai-dsh-action-cards/model-experience/card-status-notice/what-the-model-sees/notice-preamble:
-  en: 04dd9469bfaff052
-  zh: 35110b231b8e3928
+  en:
+    - 04dd9469bfaff052
+  zh:
+    - 35110b231b8e3928
 /deepseek-ai-dsh-action-cards/model-experience/card-status-notice/token-effect:
-  en: 4e73a2cff60b5e88
-  zh: 4887212815e7425d
+  en:
+    - 4e71aa7b033b7e13
+    - 8c192e1c38cde4c4
+  zh:
+    - 530bb3c7ba14e7a1
+    - b7554faa768651cb
 /deepseek-ai-dsh-action-cards/model-experience/card-status-notice/kv-cache-effect:
-  en: 58785543e2428dba
-  zh: 4b082f77b3b2f482
+  en:
+    - 9c20fce6339a0ea9
+    - d3d420496198e5e6
+  zh:
+    - 33c1c2c1e3da88cb
+    - 4c4f9b9338471834
 /deepseek-ai-dsh-action-cards/known-limitations-and-deferred-work:
-  en: 8e3eba4e9fda82cb
-  zh: afaf74aad9a01533
+  en:
+    - 255a42f7124eba76
+    - 3f85ec21062b8d13
+    - 442a562aacfd9b65
+    - 67ce200d49f5caaa
+    - 6fdfc8dec82e3d97
+    - 8364a1003b7a0510
+    - b192f4629c24b9e0
+    - cf91fbd4cf7ecc3b
+    - dff7f5b844659503
+  zh:
+    - 49e8d1d37a689017
+    - 4ecc075b92478639
+    - 57391ecd08a8e8ea
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 88bb1fabb85c1063
+    - c47d688a83276ef8
+    - c7d2a26e6ce948a1
+    - dcf7639b5a381520
 /deepseek-ai-dsh-action-cards/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: bd8a8936229e035e
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 6b3443a83b4b1ea3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

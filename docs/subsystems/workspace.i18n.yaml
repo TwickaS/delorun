@@ -1,28 +1,73 @@
 # Bilingual-pair consistency record for workspace.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/workspace.md
 /workspaces:
-  en: 183fd2f466e3279c
-  zh: 6e79009b7294c240
+  en:
+    - 8b4d6d3b440fd797
+    - b2cf0d65759020b8
+    - c60113edb5da093f
+    - c751baa31a22fa49
+  zh:
+    - 2d0d78dcfc6c8a89
+    - 3fa38c2026577ca9
+    - c66ebae49a48da8d
+    - e5aadefd745bfad7
 /workspaces/identity:
-  en: d61a7e78bbc1fb56
-  zh: 8397869f70cd5b28
+  en:
+    - 35278877bd9dfd96
+    - a30b1898ff0c4e0a
+  zh:
+    - 1327db35a16e860f
+    - a5ebe85b618649dc
 /workspaces/the-workspace-entity:
-  en: ce5b65fb4d0b0c7b
-  zh: aa332a17810d583a
+  en:
+    - 027f7e17db4d8d9f
+    - 92010ca3ad3b771d
+    - adf9a08e872ee5f2
+  zh:
+    - 845d4dccd947ce99
+    - 88d0178018ed452d
+    - 8c5c6016ddeebb6f
 /workspaces/the-registry-ctx-workspaceregistry:
-  en: 73b54ccf836b7f46
-  zh: 7ee93ba8bb0a616a
+  en:
+    - 2b3cd3068adf2ffe
+    - e50d91f033da3425
+    - f064dfd02d67c33d
+  zh:
+    - 3247d75c2a516468
+    - 8ff6b4842d9706b0
+    - ca181f7533c23531
 /workspaces/default-workspace-initialization:
-  en: c4307480e504ba81
-  zh: dc8a98e1b447b900
+  en:
+    - 3d1c8f9427a76bfc
+    - f2ebf6acb2aa0e29
+  zh:
+    - 2b6a568b4f981488
+    - 3d9bf9cac0bc3b99
 /workspaces/session-pinning:
-  en: 3f5ab940adbfab1e
-  zh: f759cd34e3b06ca1
+  en:
+    - 4407d668289bf962
+    - d70ff7c85fd790ee
+  zh:
+    - 1be063a6a3ac0585
+    - d2cfe731bef8b891
 /workspaces/archive-admission:
-  en: f4ae8ce5eb2ef329
-  zh: 333106e86263be40
+  en:
+    - 35d7e4a190f994d5
+    - 7f1f167ad2befbe5
+    - 86fc84741a552729
+    - b8eb5350a4303527
+  zh:
+    - 121db30b1785a3d9
+    - 6a6ce8379176be5e
+    - 8539d2d554419442
+    - 9708a55eff03d175
 /workspaces/consumers:
-  en: 6b592294ff18b4d3
-  zh: a48bec961b8182a9
+  en:
+    - bc528acc60fb417d
+    - f0b13543d9d1a5c0
+  zh:
+    - a50b24cf9b140884
+    - c742a4b05946f85c

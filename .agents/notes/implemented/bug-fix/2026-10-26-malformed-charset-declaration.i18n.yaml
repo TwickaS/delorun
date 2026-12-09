@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-10-26-malformed-charset-declaration.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-26-malformed-charset-declaration.md
 /agent-note-malformed-charset-recovery-prefers-utf-8:
-  en: d8a759b84c36b308
-  zh: 3b6ff2eb5519afb1
+  en:
+    - 9f928e98204cee3c
+    - a7605c70af8050f2
+    - c5e98e3240f16d7c
+  zh:
+    - 052ef13f81fc4436
+    - 9c54fbf564a9a0c3
+    - c5e98e3240f16d7c
 /agent-note-malformed-charset-recovery-prefers-utf-8/problem:
-  en: dce96445b3801a7f
-  zh: e026d26fa680556a
+  en:
+    - 70a969dce3283824
+    - 8e57c8400c3e46fc
+  zh:
+    - 70a969dce3283824
+    - cf9433140e171364
 /agent-note-malformed-charset-recovery-prefers-utf-8/decision:
-  en: ba74ad57757231ca
-  zh: 46999cd0100814ae
+  en:
+    - 5438db2a93cc80db
+    - 792f9fffa4030cdb
+    - a15c7c13f167e5ac
+    - e306e247f2f67cce
+  zh:
+    - 4d72dd29d270ada7
+    - 87751f8faa5f11d6
+    - a15c7c13f167e5ac
+    - d3b390c3df06d629
 /agent-note-malformed-charset-recovery-prefers-utf-8/alternatives-considered:
-  en: 9fafffb6a7a78a29
-  zh: ee1dcc27d0315e68
+  en:
+    - 25988bea074d0632
+    - 4163b60bb3c4b365
+    - 6119e2aff3b6be5a
+    - c55c1d5b83701e4f
+  zh:
+    - 13d6c4f05476d767
+    - 6119e2aff3b6be5a
+    - adf348b52d10ff9a
+    - fb0b5be781897eac
 /agent-note-malformed-charset-recovery-prefers-utf-8/consequences:
-  en: c8aad3cc3f02e81e
-  zh: 29d9313afd1c7b5b
+  en:
+    - 073558e7b310bb7e
+    - 4be0ca4bed5ef9c1
+    - 89452c3c3f042e75
+    - ace8ed7423db14ba
+    - c8cc5c214617a8dd
+    - d5fa0853140cfcde
+  zh:
+    - 291a8c469485de5b
+    - 5f6d04fcfbadc6eb
+    - 89452c3c3f042e75
+    - 8cc6088d216404d8
+    - bb69127ed9fce259
+    - d802bb7fa3f5d872

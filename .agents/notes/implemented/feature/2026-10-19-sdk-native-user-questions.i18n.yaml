@@ -1,22 +1,53 @@
 # Bilingual-pair consistency record for 2026-10-19-sdk-native-user-questions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-19-sdk-native-user-questions.md
 /agent-note-sdk-native-user-questions:
-  en: b506991bd07d87dc
-  zh: 9f3e1ecb42163d72
+  en:
+    - 80cbac556cd9460f
+    - c5e98e3240f16d7c
+    - f1d7db161879400b
+  zh:
+    - 5a2fa484f575571b
+    - bcdb30eb85d49482
+    - c5e98e3240f16d7c
 /agent-note-sdk-native-user-questions/problem:
-  en: b3dbcdb4b5bce2d1
-  zh: 60df882dc253fcf5
+  en:
+    - 14bc2acd0281f64a
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - c16a7111efc6adb5
 /agent-note-sdk-native-user-questions/decision:
-  en: 0f7b71f0ef58f5f8
-  zh: 07bb12acad27d2fc
+  en:
+    - 5e370a713e835b53
+    - 7d0dbd011b582603
+    - a15c7c13f167e5ac
+  zh:
+    - 3d9a9c97af0f2cc1
+    - 63bcc2ef60c2f344
+    - eefab7e09570e18f
 /agent-note-sdk-native-user-questions/consequences:
-  en: 46e3a450c6dce54e
-  zh: 9f99efc6f8d2ab8d
+  en:
+    - 89452c3c3f042e75
+    - a49a8a0c584b5dc4
+    - d6d29cd747d51739
+  zh:
+    - 5ae387cd46f6599f
+    - 761964f349cfd321
+    - 9078d513f4f52748
 /agent-note-sdk-native-user-questions/alternatives-considered:
-  en: 9861066ae00e7bde
-  zh: 0dec00f4e3c692e0
+  en:
+    - 6119e2aff3b6be5a
+    - 8feea609cf4443c5
+  zh:
+    - 3b9eb2e25292e649
+    - dfba9f9a4e4e3be9
 /agent-note-sdk-native-user-questions/verification:
-  en: c16fb364fe8ec13b
-  zh: fa23c162348ba682
+  en:
+    - 80937328f4f7b240
+    - f218b8a0b1dc8906
+  zh:
+    - ab59068d0f15be10
+    - f88454c968d631e0

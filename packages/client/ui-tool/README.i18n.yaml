@@ -1,52 +1,215 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-tool/README.md
 /:
-  en: d5ef8fa5a5ebfbc2
-  zh: 9870b3f207a248cc
+  en:
+    - d5ef8fa5a5ebfbc2
+  zh:
+    - 9870b3f207a248cc
 /deepseek-ai-dsh-client-ui-tool:
-  en: 03bfcfbf7f1cea76
-  zh: 142abbf07affee63
+  en:
+    - 46263e8c7e30628c
+    - 817a5a86b8926f52
+  zh:
+    - 817a5a86b8926f52
+    - 994aaaea177ca04c
 /deepseek-ai-dsh-client-ui-tool/summary:
-  en: e7ef510d1764f9b2
-  zh: 236bc66607211f0f
+  en:
+    - 30ac03ff33731529
+    - 9202f60b4bca1342
+  zh:
+    - a166cd4942b3a912
+    - c88a1b04707199d7
 /deepseek-ai-dsh-client-ui-tool/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-client-ui-tool/use-this-package:
-  en: 4d8cb38024095705
-  zh: 1baf6fa42f3fb80f
+  en:
+    - 6719b8f6408175d5
+    - 8bc650221c919248
+    - 8ca70441c971895e
+    - 90fcf55e89b769ab
+    - bbff250eba0f1b89
+    - cf6e47a7d67cee25
+  zh:
+    - 0a618f05cc88ee2b
+    - 131d2ca6b49c1133
+    - 5ec8b9f8bb486187
+    - 6a8b967cbb054a2f
+    - 6ad1a9e231be54c5
+    - 9350293b807a96e2
 /deepseek-ai-dsh-client-ui-tool/use-this-package/registering-a-business-tool-view:
-  en: e458aff61e634190
-  zh: 650e417f450b3edf
+  en:
+    - 1e76b82eaa07890d
+    - 73decf54197dae39
+    - 7b3786805913110b
+  zh:
+    - 12a36a723a13b81c
+    - 7932bfec58f55a4e
+    - d9002d019622af02
 /deepseek-ai-dsh-client-ui-tool/use-this-package/built-in-views:
-  en: 33f41ad70d0728f7
-  zh: b7c65108c5921134
+  en:
+    - 3dc18f363df2f5fb
+    - 47e62d59197f40ae
+    - 6d3c65a099a381b9
+    - 6f21fafcce31aa51
+    - 73be087e93080f9e
+    - 844230be3e819aa6
+    - 8ba7cbaed052d636
+    - 96011937030aa85f
+    - a8b5b7aa03bb888b
+  zh:
+    - 2c329c6f05fb1795
+    - 370f6eed05a92969
+    - 737c3bb9896dd2a2
+    - 73be087e93080f9e
+    - 886e5371b29a1e99
+    - 8ba7cbaed052d636
+    - c503da0204d2a601
+    - d0eeac913285616b
+    - fd9819ef059928a5
 /deepseek-ai-dsh-client-ui-tool/understand-the-implementation:
-  en: 00bc7b0c84edc603
-  zh: 1cfcf5b435248a91
+  en:
+    - 0e27d62c5dc27fdb
+    - ac11a0d3f971155a
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - d970d9f178bf091f
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-client-ui-tool/understand-the-implementation/rendering-contract:
-  en: 672e63b2f92e689b
-  zh: ba950ecb480325a6
+  en:
+    - 340b3e8c2c3d7749
+    - 7429dc0d96f98277
+    - a3da67bb7c422b01
+    - b74eacc700e95678
+  zh:
+    - 594260d442e55080
+    - 8d0b69b4f319bf33
+    - c3d31789942a90ce
+    - dff781826fe84dd1
 /deepseek-ai-dsh-client-ui-tool/understand-the-implementation/cards:
-  en: cf7e57801571d443
-  zh: fee3b0b00c6aab69
+  en:
+    - 17c800582316c7f7
+    - 28e25c995eaa24d4
+    - 2e6bb57f21aa5dc0
+    - 3270710fad907533
+    - 6d64b3749b5e3d1b
+    - a4f4b136c54afb6b
+    - bc9914e6dae4a672
+    - c6ec73040dd5392c
+    - cac8ec8b80783733
+  zh:
+    - 0b385241bbb0e3f4
+    - 1429960250ce4e1e
+    - 3cc1765dad71b382
+    - 60355aee314233fc
+    - 653b9b01e8ed088a
+    - 6e84445d3bff1efb
+    - 73aa14d599691bab
+    - 9dbde7c3fdb18e26
+    - c15d56fc181abbcb
 /deepseek-ai-dsh-client-ui-tool/understand-the-implementation/declared-optional-capabilities:
-  en: c1926deb4e5f3734
-  zh: c5845f465b94a459
+  en:
+    - 0d3810eeaebecbb8
+    - 412888111cd75e93
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 1bbb38eb42e6dab9
+    - 3ba53cc3a73dacd3
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-client-ui-tool/further-exploration:
-  en: b37600769951cbca
-  zh: 816589549d21d176
+  en:
+    - 070901d14d98df95
+    - 29b574379aa19fe1
+    - 52148d6ba261271b
+    - 61901523ad1984e0
+    - 62067946d3a50677
+    - 73be087e93080f9e
+    - 9cb48e56a745375c
+    - c11e6646e7496ab2
+    - e03d6306af87eda3
+    - f20ab9ffbf21d4c8
+    - f7bf17682c889c14
+  zh:
+    - 070901d14d98df95
+    - 2f3770b76ea12f9a
+    - 351d38b589052933
+    - 39a3da6e695ae94b
+    - 73be087e93080f9e
+    - 988a2584e36a19db
+    - a7738144b3aa1866
+    - b8cef36170714196
+    - bbaa43f5c3513b08
+    - d007d514b5e89bef
+    - d3486131dfc52401
 /deepseek-ai-dsh-client-ui-tool/model-experience:
-  en: 1e5e72dd269855d5
-  zh: 81a4756d460e3af9
+  en:
+    - 2052ae0253b15c48
+    - 215e7ba838619b7b
+  zh:
+    - 869608fae367b982
+    - a311da3843709f90
 /deepseek-ai-dsh-client-ui-tool/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: de54f3467ef3b9be
+  en:
+    - bfa4013e97617737
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 70914bb1b8b0ad60
 /deepseek-ai-dsh-client-ui-tool/known-limitations-and-deferred-work:
-  en: 49f7008105e804df
-  zh: e773f101126b01b4
+  en:
+    - 1554db5ea6d9af73
+    - 255a42f7124eba76
+    - 4ff3da32a698c99f
+    - 5aa694982504a2d0
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 87326757eac01eff
+    - bc0b2d42bb064bc1
+    - be9e2e6bf8437e42
+  zh:
+    - 0648ce26ac325cc0
+    - 18d68a54265ad121
+    - 2d793b8ea07c0765
+    - 3cbb41a59f1b0e64
+    - 4d9d3d36803afcad
+    - 67ce200d49f5caaa
+    - 72f27b3bc0b2b48d
+    - 8364a1003b7a0510
+    - eacc1eca9a316313
 /deepseek-ai-dsh-client-ui-tool/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

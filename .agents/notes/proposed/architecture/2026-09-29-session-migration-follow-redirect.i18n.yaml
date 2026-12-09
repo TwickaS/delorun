@@ -1,25 +1,74 @@
 # Bilingual-pair consistency record for 2026-09-29-session-migration-follow-redirect.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-29-session-migration-follow-redirect.md
 /agent-note-present-single-session-migration-through-follow-redirection:
-  en: 294f1872bbef5f59
-  zh: c4bf2852374fbba4
+  en:
+    - 5a7a107be46286d4
+    - ad7ce818e960aba6
+    - f3fc11d72f858476
+  zh:
+    - 32e4474d9ce99fa5
+    - f3fc11d72f858476
+    - f871e05dce865aa2
 /agent-note-present-single-session-migration-through-follow-redirection/problem:
-  en: 8d019bda1e854df3
-  zh: 49cbd8b8d869e406
+  en:
+    - 24c4bd92ef07e440
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 9633ef38043dcef6
 /agent-note-present-single-session-migration-through-follow-redirection/proposal:
-  en: b5d43cb845d165ed
-  zh: c5b3aa8eb7799134
+  en:
+    - 0b00c36c576ec399
+    - 8671befddb1cfdda
+    - 986dd8097aac4d3d
+    - a553c7567ac94576
+    - c703e6fb328fe8df
+  zh:
+    - 11762f5f4ed00e30
+    - 16c950847a6f4834
+    - 2c89af85628555c5
+    - 796ece757e5d7919
+    - 9266a1cebdeac5a5
 /agent-note-present-single-session-migration-through-follow-redirection/proposal/completion-milestone-remains-open:
-  en: 2281727adab80d51
-  zh: 4795be5613b37ede
+  en:
+    - 40a2ee4d69e039e0
+    - fcd919ba2e4d661d
+  zh:
+    - 1345af7635f7e0e8
+    - 291b35eb64b6e60e
 /agent-note-present-single-session-migration-through-follow-redirection/alternatives-considered:
-  en: bfc5d2325e710601
-  zh: 4f285a9f317cd6af
+  en:
+    - 3b8c4fdea320cc02
+    - 6119e2aff3b6be5a
+    - 9ac33193ca2db6e2
+    - a230fbbd2908264a
+  zh:
+    - 278fabcf8e1e31df
+    - 2c447507b111788a
+    - 4237c596c10e1ee9
+    - 6eade84f2125d96f
 /agent-note-present-single-session-migration-through-follow-redirection/acceptance-criteria:
-  en: e5d810300cec5f99
-  zh: 7bcef7a5ef99501e
+  en:
+    - 26911898ffeba8be
+    - 40d34f63fc3031c4
+    - 6fd3e79fd0ead523
+    - ab2355e5d6f5a0eb
+    - b9e188cb537e700e
+    - cc60208c06afdaaa
+  zh:
+    - 19775c28417d38c0
+    - 1c7a9e56d0fd24fc
+    - 1f26a8f46770552d
+    - 670b60c27bf684cd
+    - 740b493b890e372a
+    - f95f19be51a40c68
 /agent-note-present-single-session-migration-through-follow-redirection/risks:
-  en: 1704cb15dc3c0b5e
-  zh: cc4576d6e47c3b22
+  en:
+    - 1fae90643e8d2fe5
+    - dc6f5494f41ded13
+  zh:
+    - 074291de3bb64c2d
+    - e1c940c69f775289

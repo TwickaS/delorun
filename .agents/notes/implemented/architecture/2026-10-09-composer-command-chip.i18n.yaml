@@ -1,19 +1,70 @@
 # Bilingual-pair consistency record for 2026-10-09-composer-command-chip.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-09-composer-command-chip.md
 /agent-note-claimed-commands-as-atomic-composer-chips:
-  en: 66d4f149698760c8
-  zh: de219f394dfd4a4c
+  en:
+    - c5e98e3240f16d7c
+    - cfe9bc7ede0f4e97
+    - ea61e9d348bba627
+  zh:
+    - 73b50afdd2df7082
+    - a4cafaa1079468b4
+    - c5e98e3240f16d7c
 /agent-note-claimed-commands-as-atomic-composer-chips/problem:
-  en: 831c97e0de131639
-  zh: ea35b4b179ff33f0
+  en:
+    - 467a3bf76ece5653
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 85febb858e50a67c
 /agent-note-claimed-commands-as-atomic-composer-chips/decision:
-  en: 6ac53f6cd1307897
-  zh: 2f1dbe762b52f18e
+  en:
+    - 1039b8b17cfda63f
+    - 333089439cc74619
+    - 5e36d15ffca8ec2d
+    - 635479cb67e95f39
+    - 8383c22f3cbd6d45
+    - 9296257e8a881697
+    - a15c7c13f167e5ac
+    - ae6f49c636214da2
+    - e1c9f734fce0498e
+    - eb72acfea7d99ae0
+  zh:
+    - 46e80d6ac9178091
+    - 63bcc2ef60c2f344
+    - 7f14548a80c4296c
+    - 80b6bb253664fd22
+    - 96f01263bf9a8ae5
+    - b7b63f3934048ebb
+    - dceaa649bec77001
+    - e58bba3bbcf5746e
+    - e8ba1dd55b85077d
+    - ffa07c8ec20908e2
 /agent-note-claimed-commands-as-atomic-composer-chips/alternatives-considered:
-  en: 9c694a21237d7772
-  zh: b35ba7bf8b73b679
+  en:
+    - 6119e2aff3b6be5a
+    - 6adde491b8ab62cd
+    - 9cb21c72e7f865cf
+    - af602c4ec4780f4a
+    - bed1ff14e5f3a253
+    - c3fb4f61b62fae5c
+  zh:
+    - 164c4341b2b2c412
+    - 2bda3a0fca51de63
+    - 42140fc154507a49
+    - 4237c596c10e1ee9
+    - 98b54155b19fba01
+    - f290349a94f9947c
 /agent-note-claimed-commands-as-atomic-composer-chips/consequences:
-  en: 089365d6a4be0ebb
-  zh: b30384c717a7ea1d
+  en:
+    - 2b9d60104e1aa683
+    - 67fe7ff8842070f4
+    - 750a6566476f0f56
+    - 89452c3c3f042e75
+  zh:
+    - 29ce5890ef07854b
+    - 3060caa83e537efe
+    - 5ae387cd46f6599f
+    - b674682e5ebe02c9

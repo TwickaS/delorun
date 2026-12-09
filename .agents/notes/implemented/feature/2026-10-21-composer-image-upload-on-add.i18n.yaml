@@ -1,25 +1,70 @@
 # Bilingual-pair consistency record for 2026-10-21-composer-image-upload-on-add.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-21-composer-image-upload-on-add.md
 /agent-note-composer-image-upload-on-add:
-  en: 996b39b53086b9ac
-  zh: c81fade50ac895ec
+  en:
+    - ae339988909487c8
+    - c5e98e3240f16d7c
+    - da0e625aeb8602ea
+  zh:
+    - 3539cea65024cad0
+    - 64090e5d826d3ceb
+    - c5e98e3240f16d7c
 /agent-note-composer-image-upload-on-add/problem:
-  en: b184ade2bd353f50
-  zh: 00b97c91df54b310
+  en:
+    - 28689e2ee91752ca
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 3905f87d3e25e72d
 /agent-note-composer-image-upload-on-add/decision:
-  en: eada67e3c3d50f47
-  zh: 5fb4f3a5e774e47e
+  en:
+    - 5bc9990d3b91df89
+    - a15c7c13f167e5ac
+  zh:
+    - 8e58d7fb26aafe02
+    - ff261e3705c47ff0
 /agent-note-composer-image-upload-on-add/alternatives-considered:
-  en: afa82b9bce9015f6
-  zh: d088b92c2cb6c622
+  en:
+    - 6119e2aff3b6be5a
+    - 703de8af0c42b5be
+    - b785155fa6913a45
+    - e122189fe79aea0f
+  zh:
+    - 4237c596c10e1ee9
+    - 427c3a5ec172ae1d
+    - 5af7b38c285c638d
+    - 89a8d91877c549a3
 /agent-note-composer-image-upload-on-add/consequences:
-  en: 08d1bcb970beb40e
-  zh: f42db4052618c289
+  en:
+    - 046fb13c47827898
+    - 08facb3f2a4ae882
+    - 713cb095fbe3ba32
+    - 89452c3c3f042e75
+    - a41978d0479da6e1
+    - b4728ccd59947e80
+    - cacc32c6b37b6234
+  zh:
+    - 00b102e629e1c117
+    - 89908d783d99c59a
+    - 92bba65c2ee1b4d0
+    - 9bcad00a60c65303
+    - d1f9e4b0e44abc05
+    - dc1e259481d421e2
+    - e0783fb07a771983
 /agent-note-composer-image-upload-on-add/testing:
-  en: f2d2c59272ffcf70
-  zh: 46c933fd2aeb87ea
+  en:
+    - 58c0e45301d54500
+    - 9ce423b1acf69790
+  zh:
+    - 7b9fc215b23c8d37
+    - d5d7c9cd5e3d62a5
 /agent-note-composer-image-upload-on-add/related:
-  en: 6eac98f60c3b99f9
-  zh: c1e318e74f44fbb4
+  en:
+    - 31fc60239adeb02f
+    - 630a5d69a7093105
+  zh:
+    - 3c42e2487ed0b822
+    - e02883dd6faca83d

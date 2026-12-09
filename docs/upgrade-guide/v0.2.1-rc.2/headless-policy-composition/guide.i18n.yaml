@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/headless-policy-composition/guide.md
 /:
-  en: 610cf36c44391560
-  zh: 7fdfc8873482071b
+  en:
+    - 610cf36c44391560
+  zh:
+    - 7fdfc8873482071b
 /configure-policy-when-replacing-headless-startup:
-  en: 2fb959361985dd4e
-  zh: ebd14ca868ed7ddf
+  en:
+    - 31967533ecfd1689
+    - 57543024d30650ae
+  zh:
+    - 552a3bd3e7584809
+    - 77cc3931fdf8e4a4
 /configure-policy-when-replacing-headless-startup/change:
-  en: 85378b0c14641e84
-  zh: e7e859c5e59e737a
+  en:
+    - 2da283da8bfd9eaf
+    - 5182ad33b449c9dc
+  zh:
+    - 4468ce59b58ab46c
+    - d45347e9261c06d3
 /configure-policy-when-replacing-headless-startup/migration:
-  en: 8d315115e046638b
-  zh: 7736ddaa79f77206
+  en:
+    - 2abbd52827dbb833
+    - 526651b2641cb5ee
+    - 8be4fae65285e001
+    - a7b3aa35ccacc6d9
+  zh:
+    - 3c77bd413bd92942
+    - 4edf15b576afe418
+    - 56b1803e9221373c
+    - 6c046f067467e781

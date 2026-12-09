@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-08-02-native-github-stacks-and-optional-rebases.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-08-02-native-github-stacks-and-optional-rebases.md
 /agent-note-native-github-stacks-and-optional-pr-rebases:
-  en: 9427ca53db68d50b
-  zh: 9e72b34deee3bb9f
+  en:
+    - 1fed1b3a02034106
+    - c5e98e3240f16d7c
+    - f5dff7b4dc2c5450
+  zh:
+    - 847891c46e022566
+    - c5e98e3240f16d7c
+    - d9743f5ceaf5dcc7
 /agent-note-native-github-stacks-and-optional-pr-rebases/problem:
-  en: 21312af191207fa6
-  zh: 86306b4c6dd08a0c
+  en:
+    - 4957e360886eff8e
+    - 70a969dce3283824
+    - f88d44c4a817fae1
+  zh:
+    - 18c61bf840a6518a
+    - 25e057f3d1aa8033
+    - d756e73cb2653adb
 /agent-note-native-github-stacks-and-optional-pr-rebases/decision:
-  en: 893a172d6f0fc764
-  zh: 5fdeca6898882bb2
+  en:
+    - 1ddcf3008b6bcfd8
+    - 5a99906c2e84a925
+    - a15c7c13f167e5ac
+    - ca78cce34786f9cf
+    - d6d438e34e43d09d
+  zh:
+    - 007698ef1174b3d5
+    - 63bcc2ef60c2f344
+    - 80c8c987b40e8080
+    - a9d86292ab098bb6
+    - f5b54ce46f3a91cf
 /agent-note-native-github-stacks-and-optional-pr-rebases/verification:
-  en: 41be9e67f942a3c5
-  zh: e2b4910fd8e45507
+  en:
+    - 6ca1560a27f83c5a
+    - 80937328f4f7b240
+  zh:
+    - 63f93c5961d9a836
+    - f88454c968d631e0
 /agent-note-native-github-stacks-and-optional-pr-rebases/alternatives-considered:
-  en: 9c601bc6dee773f1
-  zh: 72fb6396e76ba2a5
+  en:
+    - 12b76958861a82a5
+    - 267eb2c0dff64bc7
+    - 6119e2aff3b6be5a
+    - 8def7f8cfb3a0492
+    - b187d8720373f91d
+  zh:
+    - 54d327a4b52b07f9
+    - 6ce9b260b5784823
+    - 76136ef5249c23eb
+    - c137c48d43a43471
+    - c75246d63f20c766
 /agent-note-native-github-stacks-and-optional-pr-rebases/consequences:
-  en: 7cb31f6445970432
-  zh: 0da95a9f9b521bea
+  en:
+    - 19fd5d9f59271f7d
+    - 1e7203e3f58809e1
+    - 2f92eb55f0230268
+    - 89452c3c3f042e75
+    - bde2f9cee3de6296
+    - c97770d8a6345af5
+  zh:
+    - 5d931f01dbe6fbcf
+    - 89374daae40afd11
+    - 9bcad00a60c65303
+    - acb873f585b1d9df
+    - eb101239ca33a5f5
+    - f28d55a1fcfb2c4c

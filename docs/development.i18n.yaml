@@ -1,49 +1,237 @@
 # Bilingual-pair consistency record for development.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/development.md
 /development-guide:
-  en: dd46df776b6c0a69
-  zh: 1a46cfc92cca2266
+  en:
+    - 7c18cb1927850a19
+    - b28bc8c97dce0d18
+    - f0d8a2bf50fec0d3
+  zh:
+    - 4a9007dcf161712e
+    - 578c60d4657f573d
+    - 952c575d36d85ffd
+    - a154e373738eeae6
 /development-guide/setup-tutorial:
-  en: 5207d17725c07a27
-  zh: 258884c4300ac63a
+  en:
+    - 5207d17725c07a27
+  zh:
+    - 258884c4300ac63a
 /development-guide/setup-tutorial/prerequisites:
-  en: 89e7008a741a290a
-  zh: 78012740025203b0
+  en:
+    - 06853ecee3d6e5f2
+    - 470ef15a0415bf51
+    - 883f774c0050ef8a
+    - a3eb3da0f31e40b4
+    - b0eb0c71be83886e
+    - eb394eeb6eee6efd
+  zh:
+    - 22fcb28291f163f5
+    - 33976fe5bde6bdb8
+    - 6a8244df22f3c2cf
+    - a37a524cd3ba39c7
+    - a4aef4692b18e8aa
+    - acca3a8871e0724c
 /development-guide/setup-tutorial/windows-and-wsl-2:
-  en: e86be579be6f1813
-  zh: 14f6a220337d0861
+  en:
+    - 0668b600eaabdd34
+    - 3442c0bdcfc7cee3
+    - 72dec6aa7422664b
+    - ce1529fd256aea4e
+  zh:
+    - 293f3df63bed660f
+    - 4416d8ad768dfee9
+    - 5e4d0efe4c031e8d
+    - e9bd0d3186d88636
 /development-guide/setup-tutorial/first-time-setup:
-  en: bb2bab0ef17bfc32
-  zh: 8b7cf7e9e703e6af
+  en:
+    - 01c26402a33f43bd
+    - 2660052b754bf6bf
+    - 4c7961b015e48890
+    - 7e8eafe17ae3e065
+    - 8ecb98ae3bfe7be5
+    - 92cb58d0482e585f
+    - 947897f931f48590
+    - ec150dcf9dd66437
+    - fd79d5c5da9e3c07
+  zh:
+    - 0d71183a6c7afe6a
+    - 39b5a45b0833e31d
+    - 67ac5c7a92f006e8
+    - 810a1a80cf36f981
+    - 8f14cddca1d1a1b9
+    - c4baa76f0918aed1
+    - ca596832f53dc6a4
+    - dba302753cde24af
+    - e90a41c73898db3a
 /development-guide/contributor-reference:
-  en: 3221d1076554001f
-  zh: 29f166be6a5c04d9
+  en:
+    - 3221d1076554001f
+  zh:
+    - 9ce4d1c5aaaeb43a
+    - c84462aaf62749f0
 /development-guide/contributor-reference/typescript-project-layout:
-  en: 16d67911ecaa50d3
-  zh: f5259b0fbf022db3
+  en:
+    - 1d1c88ddc7beb73b
+    - 22c17aac16b3f4e0
+    - 3f6f77ec40bc451e
+    - 40987b2e2eeb60f1
+    - 41accd6cff77098d
+    - 41d97de266f5d9ad
+    - 438cfbeb46c5d417
+    - 4972b7ceab272a94
+    - 51b6d2fb3eedc352
+    - 5b1de8153a92d800
+    - 5fab036f301066f4
+    - 6153dec8eadf85aa
+    - 6e6b83f136f05e3a
+    - 725274afbd35d006
+    - 756a7142883a3ec6
+    - 76cad162e60c2d90
+    - 8b851933fcaed29b
+    - 92c0689d963ca794
+    - 9399487d607f4d8f
+    - 946068cccec8f2df
+    - 94bfc1a416ad6582
+    - 96fa5dbd71f92340
+    - ad5746cc10e5a507
+    - afb52c6410cd13a9
+    - bbc5444920eeceed
+    - cfb2475edc8a8162
+    - d4d5272e4ae2e0d0
+    - d6015a82969feda1
+    - e0f78fa1559f929c
+    - ee4504b7eb368060
+    - f68543d9d6cff1e0
+    - fb77802638bb9b7c
+    - fec9b959604677a1
+  zh:
+    - 0938f39e2c09b09d
+    - 0b15b9a1faf70d34
+    - 0fd9a2954b6372c2
+    - 1e1e00b663ad6d96
+    - 2849c4b1d6d860e1
+    - 2e4882e7a0d0ceca
+    - 3aa4f2ddeb230a98
+    - 3e9f65017072f212
+    - 47bb67d8f2064ab1
+    - 4a90fbed593dce51
+    - 504d117bf31ad16a
+    - 54e3c3f1e6c9d820
+    - 5d189b47b516022b
+    - 6216770a9985646e
+    - 643903de9a30805a
+    - 763782e21c30b4b1
+    - 80f5e74791869415
+    - 819b7f4601e10409
+    - 8596a0b4ef192f29
+    - 887de1da56e91359
+    - 8b628b639ace066b
+    - 8ba4e9f503b90cd2
+    - 98fb3f6232d8753a
+    - 9bac2027effaeb03
+    - abbacd23c0c0df05
+    - ac6d12546c0f1677
+    - b1ffeec45135af1f
+    - c1c8b0f1545192ad
+    - c387e3373af22053
+    - d3521bdce6b99b03
+    - e86c752035ccc9e0
+    - f7c0cddbb4f79804
+    - faec225b66e7950a
 /development-guide/contributor-reference/environment-variables:
-  en: 9a0b2f1a520cfc68
-  zh: 62c9ec565909f605
+  en:
+    - 44be08f5aab0be24
+    - 81f238a40b0e26f0
+    - a63233049d2ddc83
+  zh:
+    - 45e4d4bc82b7e32b
+    - 758c3b285458a9c5
+    - 9bf0f4d6d006d814
 /development-guide/contributor-reference/git-integrations:
-  en: c3e54a8538bf8149
-  zh: c0ed06956c787aac
+  en:
+    - 176cccbee45478af
+    - 1f4a9f1480d0199d
+    - 20cbab0fa08c1f87
+    - 245a83549b2df43e
+    - 43d072844dda0d7a
+    - 44cb1aba0023e469
+    - 7b27b94b32ebff1c
+    - 941d12cc81f28244
+    - 9989db0c7ca6841f
+    - c725a7d459337706
+    - dbe5d3e50ef60e25
+    - eb437e9156022d1b
+  zh:
+    - 01c621d624bce2bf
+    - 06710255942f027b
+    - 1617bafbb8fa4182
+    - 19a3f875216d9c62
+    - 30236e719c49f5fb
+    - 30e23f7c6dd7030f
+    - 3968a7f7d11aecde
+    - 59959d0f3e1ef26c
+    - 7c896e1acae74879
+    - 8aa687546c07bc93
+    - 8f78ce8ed96d0b1b
+    - d337ff3b0827c95c
 /development-guide/contributor-reference/ci-gates:
-  en: 767e34daaba680f8
-  zh: 3f33234e7d1c52c0
+  en:
+    - 03697bb2ec64b590
+    - 5d5533f4a858b13b
+  zh:
+    - 5d5533f4a858b13b
+    - 9228b2564c2b72c7
 /development-guide/contributor-reference/daily-commands:
-  en: 08aa6ec1cdabfeb7
-  zh: dcce5ae9d3c829d0
+  en:
+    - 70798e388c112c43
+    - c5139b426da937a2
+  zh:
+    - d0b36e56ec2a2532
+    - e1277248e87ef86f
 /development-guide/contributor-reference/profile-runs:
-  en: 7ce6264a6a06dc4a
-  zh: e12b684f2bef942b
+  en:
+    - 3276d9cc4ee8ad0e
+    - 32d0d8b5b313785b
+    - 476449d23151db5d
+    - d796ac5fd2106594
+  zh:
+    - 21395f61bcb020ac
+    - 6b68ed407e857bb2
+    - 6e566c43803ddccd
+    - a4d6ae48acd41fb4
 /development-guide/contributor-reference/application-commands:
-  en: 98828fc2b972bf39
-  zh: 1dc889a3d766bf35
+  en:
+    - 048cd5d277003061
+    - 62a61974e0218e76
+    - c55e2e72565d72c3
+  zh:
+    - 8d5858cd5eb79c8e
+    - a5e98eb8d82e06f8
+    - f27c259a94abc4ac
 /development-guide/contributor-reference/todo-markers:
-  en: 85b38f78d87fc88f
-  zh: 00d5eb625e7dfb61
+  en:
+    - 0f8c81bf6d10c268
+    - 32bad2b055e794d1
+    - 73bbe1e907dee5f2
+    - a50060d8f65a0be4
+    - cd5526513841e349
+    - e44683cb298124c6
+  zh:
+    - 01f4338e43bb406d
+    - 46460643f7934c4c
+    - a2a59ea30868227e
+    - baacf667b24ee3eb
+    - d1fdf5f10caa1df1
+    - fa767c77492bb7f2
+    - feae39c6f513fe91
 /development-guide/contributor-reference/documenting-types-verbatim-ts-type-equiv:
-  en: 6b9b948e0b80cf76
-  zh: 2642f4127ed9b719
+  en:
+    - 2406081b19acf3be
+    - 5b735800b73f92b5
+    - 9a72e474845e24e3
+  zh:
+    - 2776e81dafd6868c
+    - 407f6f7b5e0d2958
+    - d410b73437777a48

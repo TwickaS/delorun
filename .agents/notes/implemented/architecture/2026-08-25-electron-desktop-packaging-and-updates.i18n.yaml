@@ -1,46 +1,241 @@
 # Bilingual-pair consistency record for 2026-08-25-electron-desktop-packaging-and-updates.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-25-electron-desktop-packaging-and-updates.md
 /agent-note-package-and-update-the-electron-desktop-application:
-  en: 477aadc664db857a
-  zh: fa18c8ec5fe00746
+  en:
+    - 965f7990d029f7b1
+    - bc682dddf121e7c8
+    - c5e98e3240f16d7c
+    - d4e7fb787e519ee3
+    - dbf862b171b5b3aa
+  zh:
+    - 3be4e82d9ebbab4b
+    - a9847ccdad96d40f
+    - c5e98e3240f16d7c
+    - cf91c8452a060790
+    - f001b076b273f83c
 /agent-note-package-and-update-the-electron-desktop-application/problem:
-  en: 5a39322836f06cd9
-  zh: 7a7ab48fe38a5788
+  en:
+    - 3e3a5cee43d91e14
+    - 59b28da3bb261369
+    - 70a969dce3283824
+    - c09c528cecc205f0
+  zh:
+    - 18c61bf840a6518a
+    - 583e5df89ac84992
+    - 7102a933a1bbef21
+    - d51203403f7da0ba
 /agent-note-package-and-update-the-electron-desktop-application/decision:
-  en: b4d04297a7abae71
-  zh: 9b770c81c2267869
+  en:
+    - 2696963a99841210
+    - a15c7c13f167e5ac
+    - ccccdf773a9dd4b8
+    - da99a7d26d45927f
+    - f12cbe871753686d
+  zh:
+    - 0024246729076a92
+    - 611eb24159b26e53
+    - 63bcc2ef60c2f344
+    - 6a96d6f33c338f29
+    - aa02788ae5958b92
 /agent-note-package-and-update-the-electron-desktop-application/ownership:
-  en: 50e16f318c5d0e1a
-  zh: 84b2ba8f1a6932b0
+  en:
+    - 26f9a6ed26eaa940
+    - 293495f9a6f55f1e
+    - 5734a73f5afb3a0d
+    - 810200256ea22ead
+    - 9650d59174c8a07d
+    - 9ac1e747dea3ab44
+    - 9d16045a08cc7202
+    - b6abdb79aaff0a9f
+    - bbe78e38cb9cce82
+    - caeadaef28a76c9e
+    - f771196b590cd76a
+  zh:
+    - 22426baaff9cfeaf
+    - 23b05395370856f5
+    - 27379cf6d6a12b81
+    - 4d4305b0b552e51c
+    - 5413173fb5a9378e
+    - 6bb816b377a0fdda
+    - 8421d17d484e6628
+    - 87a1545f587d10ed
+    - c99ce68eb1b900d6
+    - d8a116be4037807b
+    - eb674bb1b2e98727
 /agent-note-package-and-update-the-electron-desktop-application/filesystem-layout:
-  en: 4990a8ba137e28f0
-  zh: b12f68d30a5d18fa
+  en:
+    - 541645aa37ba0294
+    - d90006bd282289f1
+  zh:
+    - 7d09194689eff96e
+    - eb22ec0e57945b62
 /agent-note-package-and-update-the-electron-desktop-application/installation-and-resolution:
-  en: 29def175ab33b7d6
-  zh: 87e55ec28c20c7c1
+  en:
+    - 0037263ac01d0244
+    - 1c79a5fce9347a11
+    - 849eb2a60f4b7b34
+    - b5bdcc69a906b2a3
+  zh:
+    - 058f8f26c22ea28c
+    - 637bc62ca7debc9b
+    - 96e0deb666f97d67
+    - bfe583ec9b4435d4
 /agent-note-package-and-update-the-electron-desktop-application/updates-and-recovery:
-  en: 61a02870beb953ec
-  zh: 205ecce330959e9a
+  en:
+    - 12f275d9deb34bd7
+    - 6339d831eab4e0f3
+    - 6b0469f090c34533
+    - e5a952896e462730
+    - f97f33f994c1ec32
+  zh:
+    - 0b545d14676108cc
+    - 70b72e7bead84ba5
+    - 9eac9f1f35885e5d
+    - afb5a436da18708b
+    - f485652a30f53d1a
 /agent-note-package-and-update-the-electron-desktop-application/security-and-release-policy:
-  en: 5faaa53b58121311
-  zh: e1c3fc8d21a27d1a
+  en:
+    - 227bc0ede9cd1ce7
+    - 39198999a041aaa7
+    - 46d8cdfd4ed052e2
+    - 5750329d6046f0ca
+    - 58a43f2a0d4bbb20
+    - 622c53a9388e479c
+    - 6fae4dfc27bfc6f8
+    - 7f059de8f1b3e7b4
+    - 870d396592e12cb1
+    - b7ccafca86ddf387
+  zh:
+    - 466b425f307d47c5
+    - 540a1a19a610a1fe
+    - 7923e469df59218d
+    - 7d3ba492af97d6c3
+    - 8478bd78f96cfe15
+    - a422ceec1962af8f
+    - b6056a6d22efabd6
+    - bc8f12d1c8ff58e9
+    - c4f6c276a0888735
+    - df369939bcc2bea1
 /agent-note-package-and-update-the-electron-desktop-application/implementation:
-  en: 041a6d35ed61b149
-  zh: 617c6b90a6f4fa4d
+  en:
+    - 18477418f4c08ed2
+    - 50c313341b980c0f
+    - 7821be7ef27d4e8a
+    - 8ec1a5bb9f536a7d
+    - b69102ea42629086
+    - e824832f531e30d2
+    - eba4ba85752a435b
+  zh:
+    - 201377a404a189c4
+    - 3491aad9421431dd
+    - 40842e0d9bac2109
+    - 5b62a635bc2becaa
+    - 670a3a77d1f25ff2
+    - c2f6d4706994e7a1
+    - e1abe3c060dc0e24
 /agent-note-package-and-update-the-electron-desktop-application/alternatives-considered:
-  en: 10b1b0a8afe38def
-  zh: 0a4df988f72b8d11
+  en:
+    - 05da1d8c4d444fa2
+    - 11343672c0a28075
+    - 57241ce70ac745f9
+    - 6119e2aff3b6be5a
+    - 8538ee80bee14f75
+    - 8eac1851f6b1d4ac
+    - 90be8af08234cc52
+    - 997898dc12f0ae36
+    - e84a5035187d21d0
+    - f5f450d2938cb191
+    - fb1e22c922f35148
+  zh:
+    - 4237c596c10e1ee9
+    - 44a126ec78193be5
+    - 4f4880582a9223cc
+    - 545d50d32fa05b63
+    - 680850d38bdeb666
+    - 6c98ba2018ea915b
+    - 89906a49da94551e
+    - a3d875449385809c
+    - b0f140020d913329
+    - e495012e472576c7
+    - fc86e44f285349f0
 /agent-note-package-and-update-the-electron-desktop-application/consequences:
-  en: 44dc044cfcd6ec17
-  zh: 5e978dec54783b4e
+  en:
+    - 16ee66d850c2452e
+    - 1d9651f0c47174bb
+    - 29b51d9cd8974d0e
+    - 38f033817480a1a4
+    - 39ed5a3b7526eb00
+    - 4595918c4890e05f
+    - 4ec69f0b085adf3c
+    - 7829bbd1d276bc03
+    - 7e1eda54605c1533
+    - 89452c3c3f042e75
+    - 8e9a3823df20d249
+    - 96f3123b519df791
+    - 9b81c8964e9930a0
+    - 9ddd81c179cc6bc5
+    - a38ec50d99642225
+    - ce0a62bdaa2fefe3
+    - df29926f56a9b8b3
+  zh:
+    - 1e5f310434674b09
+    - 21a7b8400c74a571
+    - 269d23484ce9b4a2
+    - 33000a45163961cd
+    - 363a77e3bb635770
+    - 3989e61b9b2e6448
+    - 4a3dbff138552c74
+    - 5a0904b11c9f1247
+    - 6aeebef0d26443c1
+    - a450e1dcee384dcf
+    - b9d190b4d7fbe3eb
+    - c26738f1d850bb64
+    - cb8d1ffbdb969d1a
+    - e09cc3c95da10816
+    - ed53608e78b2acec
+    - f058673f04f37d97
+    - f5c40e875aca2747
 /agent-note-package-and-update-the-electron-desktop-application/review-decisions:
-  en: 54c4c2a4bcdfa834
-  zh: c280351bb3bf085f
+  en:
+    - 186f97f2f1f3e1e2
+    - 42924f35ef56da5b
+    - 6fd3664a618af15c
+    - 79a9b6dd4e0af516
+    - 95a073b175019cab
+    - b00f63a7468a5867
+    - c907810e82080877
+    - fa07ee06b7f08627
+  zh:
+    - 09be4e652728d699
+    - 54ca2a0e00a3b56b
+    - 971e2cdaf42e8972
+    - 9b148c3e44d175ff
+    - a16b8a34468a8065
+    - ce6434b64898e017
+    - e04a2b041d24e892
+    - f0802cc979cd8b4c
 /agent-note-package-and-update-the-electron-desktop-application/risks:
-  en: af59c819ae700ee1
-  zh: 6c0b4b80690fc6a2
+  en:
+    - 0ddd921393798f31
+    - 1fae90643e8d2fe5
+    - 5f1e41c36a768870
+    - 606dd725f487731b
+    - b0db6e9fac8ebad2
+    - c03210fa12c4b541
+  zh:
+    - 074291de3bb64c2d
+    - 14218198326c93f2
+    - 242b65749b4504a2
+    - 91a49d73ca486f00
+    - 9fff191af2ebc20a
+    - d12a83ffba6dcdbc
 /agent-note-package-and-update-the-electron-desktop-application/related-proposals:
-  en: b6c0cbd39966f1ec
-  zh: 5c7a919abec643ba
+  en:
+    - 6baa046cd3c89509
+    - 86c6241d8524472f
+  zh:
+    - 6fa42903cfa8d220
+    - e094f05d8b0f453d

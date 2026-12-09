@@ -1,19 +1,78 @@
 # Bilingual-pair consistency record for 2026-10-22-listed-model-badges.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-22-listed-model-badges.md
 /agent-note-model-selector-badges-come-from-the-model-listing:
-  en: cc4b8fee78e75a98
-  zh: 3cf21a37bea4410c
+  en:
+    - 11df90bb95c4c5bd
+    - c5e98e3240f16d7c
+    - f529c863726e2279
+  zh:
+    - 04bf62e2bdde9e82
+    - 933b9c00fcd26fd3
+    - c5e98e3240f16d7c
 /agent-note-model-selector-badges-come-from-the-model-listing/problem:
-  en: ed011e743511ef25
-  zh: 2389e339f1a6dcbf
+  en:
+    - 4a9b94194c5a62ac
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 3ced1f73af2d1d53
 /agent-note-model-selector-badges-come-from-the-model-listing/decision:
-  en: 84b99f80d8824117
-  zh: 94cd96f59caf5b43
+  en:
+    - 11233be67b56e171
+    - 1db5d412444c6da1
+    - 2130ef8d04359cc0
+    - 9f44281f31b8d0f4
+    - a15c7c13f167e5ac
+    - c10367fa5e5e73a8
+    - c79d5264d1250352
+    - d1f796e1790eaf71
+  zh:
+    - 074bf8186158cecb
+    - 0ca1c72a4166a81f
+    - 2715aad06894a8fa
+    - 37c33278c32c580e
+    - 63bcc2ef60c2f344
+    - 72493480b97b04b4
+    - 8c0c9304fc6e1188
+    - cc731e46e80205a8
 /agent-note-model-selector-badges-come-from-the-model-listing/alternatives-considered:
-  en: 079466e0dd56584e
-  zh: 8e33049c422d77cb
+  en:
+    - 095c87ef9f168f9d
+    - 12cc303f3296ef80
+    - 3defafd23ab293ff
+    - 6119e2aff3b6be5a
+    - 67de3108629222cb
+    - b217a1faaa9e3aa8
+    - bdd1eab137b25a3d
+    - c96f4795dae40a14
+    - d9305b9b7ba834c6
+    - fe88a2347f49041c
+  zh:
+    - 0282009c83b065d3
+    - 35ec3f0c6f9ffeb3
+    - 4237c596c10e1ee9
+    - 42d6b6f8449e9351
+    - 621a72a4fdcba727
+    - 9dd404de3c19adf4
+    - 9ec36dde28bc7f1d
+    - d07a84e5bd53290f
+    - db073d8223c9ccce
+    - f5b916c45ef98ef9
 /agent-note-model-selector-badges-come-from-the-model-listing/consequences:
-  en: 3ba39c2a109e49cd
-  zh: 3eb16676854230f9
+  en:
+    - 0060cccd874e5606
+    - 23e69cc960a88295
+    - 40907093fc7ba16c
+    - 89452c3c3f042e75
+    - 9361464823367295
+    - 9aecc1c5a69e3368
+  zh:
+    - 0c1c847a8fb7d700
+    - 0eca1d8ec31a910a
+    - 2960ef1be88525b1
+    - 53ee50f3d262ef65
+    - 5ae387cd46f6599f
+    - 853a5dd72639377a

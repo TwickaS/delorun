@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-08-05-profile-plugin-bundles.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-05-profile-plugin-bundles.md
 /agent-note-profile-plugin-bundles-replace-the-fixed-surface-overlays:
-  en: 178252acff6e206f
-  zh: 2e5785ca3485f1e7
+  en:
+    - 701d2e5fa3c06fef
+    - 9efe1d6f9aedacf5
+    - c5e98e3240f16d7c
+  zh:
+    - 2b6550911e698f90
+    - 54dff8e6a2ff0f29
+    - c5e98e3240f16d7c
 /agent-note-profile-plugin-bundles-replace-the-fixed-surface-overlays/problem:
-  en: 504dd5f06475d707
-  zh: 6557fd5649f48944
+  en:
+    - 70a969dce3283824
+    - e3c98b1588b9d0c2
+  zh:
+    - 415baafbc6d12a8f
+    - 70a969dce3283824
 /agent-note-profile-plugin-bundles-replace-the-fixed-surface-overlays/decision:
-  en: 1077d88affd90a59
-  zh: 73b07bf6dcb130ba
+  en:
+    - 785f0b5d219bdb39
+    - 85f1d39a6105414b
+    - a15c7c13f167e5ac
+    - edc85a9df342100b
+    - f2bf9e2030d373ce
+  zh:
+    - 23c6c0d854558476
+    - 2ec2ce226b8749c9
+    - 7bd36d1f117dae41
+    - a15c7c13f167e5ac
+    - aafcea6260c04f53
 /agent-note-profile-plugin-bundles-replace-the-fixed-surface-overlays/alternatives-considered:
-  en: d906d7a421c6b5c0
-  zh: b230cd58c1b7ac79
+  en:
+    - 6119e2aff3b6be5a
+    - 611a449583bfbe54
+    - 660d458eaee6faab
+    - 7e3699d4af47633c
+    - c4aefe4a17f27ed0
+    - f5bc56d1ef4eef0b
+  zh:
+    - 6119e2aff3b6be5a
+    - 6ef3d56375220c71
+    - 83cc5dec0cbf3df8
+    - 8a5d271331cda1f0
+    - b6956878e202aa5d
+    - e566fd47117f4907
 /agent-note-profile-plugin-bundles-replace-the-fixed-surface-overlays/consequences:
-  en: 1aef147a0f31dfaf
-  zh: f0a8c6cbb9f0506b
+  en:
+    - 4232183cdb645b71
+    - 45f30c23a3b8cd7e
+    - 7e98b0dad71e9273
+    - 894125b213f80f0d
+    - 89452c3c3f042e75
+    - a53c54b9ce441634
+  zh:
+    - 89452c3c3f042e75
+    - 9f54ef2a4deb6ea7
+    - b97970cec0ee0603
+    - b98a9257d5c37fff
+    - c20d5b7ad04e8e15
+    - d180105fb207c14b

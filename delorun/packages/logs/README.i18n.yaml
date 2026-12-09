@@ -1,40 +1,146 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/logs/README.md
 /:
-  en: 438f26a06a1f1f05
-  zh: d4a4c8d77be8c89d
+  en:
+    - 438f26a06a1f1f05
+  zh:
+    - d4a4c8d77be8c89d
 /delorun-logs:
-  en: d4355de60d4b4d66
-  zh: 85bdbd1cb747679b
+  en:
+    - a276845a7118397d
+    - c25b8114b2d83810
+  zh:
+    - 00d99d7eb1659e1a
+    - a276845a7118397d
+    - ef566a81ec6666e1
 /delorun-logs/summary:
-  en: 9e1706f19eb5b80e
-  zh: 7debd32344b77535
+  en:
+    - 30ac03ff33731529
+    - f981dd20cd748466
+  zh:
+    - 3f245f33765076a3
+    - f240e14408fd11cc
 /delorun-logs/contents:
-  en: 51de0e39c5efc656
-  zh: 9c3a19d6b4bd3eea
+  en:
+    - 035641fb12277022
+    - 13fa35e0c77c7a8c
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 6f06a709a7cae6d4
+    - 73841b1b3380acd6
+    - 77fbabef27c62c90
+    - 88ed303a77206099
+    - ea2a9de195015b71
+  zh:
+    - 044917fefe3b6158
+    - 0dc9923e4c877004
+    - 19ded34d589bce85
+    - 26c6f8365d346777
+    - 4bee655cd6b6c0a5
+    - d5949c2b9c022256
+    - e34a1e901fecd282
+    - e7ed18deb4d03ba4
+    - f683816e520e590c
+    - fee031dbc707df58
 /delorun-logs/writing-a-surface-s-log:
-  en: 6dc60ddbd297824a
-  zh: 618d0f0f6fe52933
+  en:
+    - 0679e66e7ae5f529
+    - 167ed5255fab7a3b
+    - 95a8b1b32c091ec8
+    - 961a449bc812ad4e
+    - 9a20b38b0b20f26a
+    - 9d9e0425c0844b6a
+    - f7dd4a264bc77846
+    - f8e9a9d4e118dec0
+  zh:
+    - 052260585d67b920
+    - 0aca143bcccf6f15
+    - 19b16b33da974398
+    - 4027cd79115eccd2
+    - 7120f5ecc24d6a4f
+    - 91aef4e5948b8848
+    - 974033cfd5596ef3
+    - af216428abcef129
+    - c9f38c4ebbb9befb
 /delorun-logs/records-and-keys:
-  en: 1fb39ca7a7983637
-  zh: aa57532c026deb0f
+  en:
+    - 77fd252ccdfc5e55
+    - bf762ece02e88705
+    - d8bf0c44355eae1e
+  zh:
+    - 42f7065ff825f2e4
+    - 4567aef1cb3d9443
+    - cfed2462babd40fc
+    - d1f725724add24d4
 /delorun-logs/redaction:
-  en: a1b02155691eaf97
-  zh: ca3cb5f8b0747969
+  en:
+    - 3fe16f9ad224e1e3
+    - 5ad6517f026dca4c
+  zh:
+    - 5856e8bce489f276
+    - 7344b3e9215bcd7d
+    - c93244ba70e11523
 /delorun-logs/captured-output:
-  en: aa3a666d6f32b4fb
-  zh: a91f3ff70215a29b
+  en:
+    - 54c1e10c10a8345c
+    - f0202b21e5e2c23b
+  zh:
+    - 9c681a73d0602e55
+    - b389db8fd8b9561d
+    - b68c584a74f3e4f1
 /delorun-logs/rotation-and-retention:
-  en: cd193747308a7541
-  zh: 39f2be42a173a9c5
+  en:
+    - 49fb1bf68e1815fa
+    - c97d0c6b3003d5e3
+  zh:
+    - 045cf97c966c2ef5
+    - 0515bf291774b644
+    - 548bee913963684f
 /delorun-logs/reading:
-  en: f55795f369adbabc
-  zh: e122b7c070ce1aac
+  en:
+    - 71697026d79eb770
+    - d4f851696877fc79
+  zh:
+    - 1f507b7a43f8a447
+    - 49e4cb5d7acc6649
+    - 793289f1af404b16
 /delorun-logs/the-denial-suite:
-  en: d5e02b05488e9c8f
-  zh: 9b8307a6cb3db94a
+  en:
+    - 087500c7434f86f5
+    - 1abbb954eee433b2
+    - 4a8562bc4a2b146b
+    - 6a40b73871bf89e4
+    - 6c6a80f32bd6f780
+    - 93db279b1a6c0596
+    - 94766bc9397712fd
+    - a98ac420ec4d8e95
+    - afbaef08cadd4b5d
+    - c389cd512c11a377
+    - cceb02d7b6482f61
+    - e7d41a20441c5962
+    - ea9667acede86c2f
+  zh:
+    - 0d58ff7bde34df0a
+    - 1c990addd45a1b69
+    - 31d8fe10d60a5b77
+    - 4376498e4a25859e
+    - 47af32343fc7a678
+    - 6267b3d31a5dce96
+    - 6db68ea721fb4d7b
+    - 86559b6464a788ac
+    - a0649e1ad1765fdd
+    - a5d8b23a4269d287
+    - a9418884bdc609ac
+    - bafceecf274656fe
+    - e5d1e9c0c676edff
+    - eec62492b22d5e24
 /delorun-logs/tests:
-  en: c9378401817fe119
-  zh: 3f114666c8975cf3
+  en:
+    - 3e13d592f1bb3a8b
+    - 8b1a2bca483ccee0
+  zh:
+    - 3ff3ad75c30f1b7e
+    - 7b9fc215b23c8d37

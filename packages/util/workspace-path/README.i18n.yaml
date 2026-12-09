@@ -1,25 +1,76 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/workspace-path/README.md
 /:
-  en: e8d97ffa99a57ab7
-  zh: 2d7247c47412c30a
+  en:
+    - e8d97ffa99a57ab7
+  zh:
+    - 2d7247c47412c30a
 /dsh-util-workspace-path:
-  en: 328c592b68c88e44
-  zh: 7a2f03def21b86fe
+  en:
+    - 6ed82fe8fcfd233a
+    - 71d9d0214c2ae742
+  zh:
+    - 03cbae4d125f0ac9
+    - 6ed82fe8fcfd233a
 /dsh-util-workspace-path/summary:
-  en: ffdecddc9c4957ad
-  zh: 33cf84892aa5e669
+  en:
+    - 30ac03ff33731529
+    - dca2258db2ed0ca3
+  zh:
+    - 658b654446691f65
+    - a166cd4942b3a912
 /dsh-util-workspace-path/table-of-contents:
-  en: e8236aa6cbcb7dca
-  zh: 500e57982344c0fa
+  en:
+    - 01d3dfeb8c90bae4
+    - 10e3f7aa308387ee
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - fa9a9f4eff8bb091
+    - fc8e1830a0daedef
+  zh:
+    - 10e3f7aa308387ee
+    - 5d918f78370881cc
+    - 73be087e93080f9e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ea3d24109a628232
 /dsh-util-workspace-path/file-addresses:
-  en: fa695bca8bd534e0
-  zh: d8feffb4794adfcd
+  en:
+    - 50a4d73fa1362902
+    - 610ef8d64973f125
+    - 73be087e93080f9e
+    - a3496571b95fc8d5
+    - aea43e012bacfaad
+  zh:
+    - 15555334bcfdc660
+    - 73be087e93080f9e
+    - aaad58823942d2fe
+    - e39a62f908c43734
+    - f1837331b0fa4a9e
 /dsh-util-workspace-path/known-limitations-and-deferred-work:
-  en: 1e6d448f4f0030c4
-  zh: c050dd5e470fe47b
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 82aecd4de531fb4c
+    - 8364a1003b7a0510
+    - fb1da16c59417e48
+  zh:
+    - 64d58c820ef08291
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - be8b934ec3ab6c4c
+    - e647fb2bba28489d
 /dsh-util-workspace-path/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

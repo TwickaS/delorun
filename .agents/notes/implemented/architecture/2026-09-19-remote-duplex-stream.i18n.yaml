@@ -1,142 +1,573 @@
 # Bilingual-pair consistency record for 2026-09-19-remote-duplex-stream.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-19-remote-duplex-stream.md
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context:
-  en: c52d4b55f470a50f
-  zh: d2d446516b1011bc
+  en:
+    - 282a3b6941504048
+    - 4cfcb5e30080d2eb
+    - c5e98e3240f16d7c
+  zh:
+    - 2e86296288497993
+    - 4b9d4bb32a2a3ecd
+    - c5e98e3240f16d7c
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/problem:
-  en: 70a969dce3283824
-  zh: 18c61bf840a6518a
+  en:
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/problem/current-state:
-  en: 2de84c3fc0a3552e
-  zh: da9cd565588bf2dd
+  en:
+    - 0b10eac5df0c32e4
+    - 1fcd7e50986b02b3
+    - 291e2b2ba6afc2af
+    - 3772e4abb298390c
+    - 6a5e102318681ecf
+    - 7e4b41b25e8c8e24
+    - 8df68dd7abdcfcc0
+    - 9b4589958be6dda8
+    - a4c92f24cc28dc50
+    - a5c1c950cd1fbe70
+    - d34050fdea35a396
+    - e888c30254dcdf7e
+    - fcdc0a7f8c737d12
+  zh:
+    - 050bc50bc7aaa8a2
+    - 12ca199d1d58a3ad
+    - 213a147836c5442d
+    - 222aac34f046f773
+    - 5e90cbfb1b36b9de
+    - 9187b6bfec7065d5
+    - 943a2c008bdd2c22
+    - b00be3ffb275460e
+    - b03f5badb9952fab
+    - cc45fa0140578729
+    - e4554181cc7dabbc
+    - f3dea1c29256c639
+    - f578c68536463f7f
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/problem/uplink-consumers:
-  en: 403103ef08958529
-  zh: 2813d9d38c2c55b7
+  en:
+    - 2c6f9c9b93d161c1
+    - 47142aa08bdb4a2f
+    - 514ed256a6e4159a
+    - 8241a2c32cf9cdd8
+    - bd0c767b0c742a7e
+    - cdb1cd0969689233
+  zh:
+    - 158792012af486c7
+    - 1f4af524816c3090
+    - 47e91ee085820414
+    - 5f5faa7dae43177e
+    - 7af4beb93af2d0f1
+    - e829ed3bc471f8a2
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/problem/consumer-responsibilities:
-  en: 28f8a3112d6ec5fe
-  zh: c70d68233e3f6b7f
+  en:
+    - 02e925a4c6380e4e
+    - 54b2e8657e6645f5
+    - 6038d63327b06759
+    - 633439212378a325
+    - 789ccefbc5ae4b72
+    - 7c3e1b70b96fb2f0
+  zh:
+    - 06a6914fad3abd80
+    - 2498f5ef04973bb1
+    - 379484f2bd33676d
+    - 3f1887748e45fe20
+    - 85dea16decda5ff0
+    - ddf4ce2aae683a82
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/problem/relation-to-background-jobs:
-  en: 5e67475010d52ddb
-  zh: ce23aad2d4aa0d67
+  en:
+    - 1f266ccc837bcc88
+    - 4103095702864a6d
+  zh:
+    - 9820810aefef16c5
+    - fa9e7eed277c1d09
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/problem/goals:
-  en: 1f8e6d20dd4b2bf7
-  zh: c6939e72e9bac277
+  en:
+    - 0ee21a5e7cac4199
+    - 12b06eed75ed22e6
+    - 315967aea8e2d013
+    - 37f633c848b8772b
+    - 714fba0aef3feacd
+    - b00af69e749d39b0
+  zh:
+    - 3c6986a3e8ba2467
+    - 3f09e38e70244cd2
+    - 64e0582e2058eb8a
+    - 765569493e3d83a0
+    - b3bd91f340300367
+    - ff9c06a46b10e08e
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision:
-  en: a15c7c13f167e5ac
-  zh: ff261e3705c47ff0
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - ff261e3705c47ff0
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/in-one-sentence:
-  en: 943208904785f7eb
-  zh: bda1969132a16101
+  en:
+    - 690f353bb190441b
+    - e137c6cf06e44e2c
+  zh:
+    - cef5d7da74041824
+    - f8591477ec95df11
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/terms:
-  en: a22cd84756773075
-  zh: 49efa0c5a37d4b57
+  en:
+    - 02b363e9ccdc0cbb
+    - 87ea4060ee804364
+    - 95cc9e8e9389f4ea
+    - a15659735c399009
+    - abe088b0e35c6126
+    - b3c2bf0221eed646
+    - c16e76b4ca40bdfe
+    - cf46fc7c97450cc2
+    - cf65f61145f86ac1
+    - d156975ee4c407c8
+    - d7258649e991a8fb
+  zh:
+    - 03ec0a26b88c1ffc
+    - 057e2f69ea879812
+    - 07e06d7996e120c9
+    - 17b252391041f8ae
+    - 22c4611261d3e23d
+    - 3bbee27e63054aff
+    - 8a517ed89f02503c
+    - 901c25fd61a84aa3
+    - ca814b5cf761cef0
+    - db1c7042ae5068fe
+    - ec38eacb05b4a819
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/type-signatures:
-  en: 5f9cd00890b6f4c3
-  zh: 600ecba7e60b63f6
+  en:
+    - 5c46caca835ffb3f
+    - 8d3673d1c3d114df
+  zh:
+    - 8ad54a58c594da5e
+    - 8ff1d7d0fdca4012
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/host-face:
-  en: 37f59749e1703ca8
-  zh: d220eded761d83c0
+  en:
+    - 09e09762d2d1e809
+    - 57d12b6051697e38
+    - 7597571b9be2519b
+    - 925ac4cc679f88bf
+    - a28b4380d4bc045a
+    - f00bc9a19cc6e068
+  zh:
+    - 478bdeaf72fcb032
+    - 6b1e68a91371c872
+    - 7851c3fac4e47b96
+    - c4404085435d6a73
+    - c73f5663f442bce7
+    - cc3db1ea6607a316
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/host-face/how-the-invocation-context-reaches-the-method:
-  en: a7180d3c194cf9d9
-  zh: 0dd7833e0e5d0a71
+  en:
+    - 26bc1b4ce68071c1
+    - 5f37918ffc6b9cbf
+    - 8ea58e35dee6e0a5
+    - 9efddaacb998aaf2
+    - c6e25d714aeff72e
+  zh:
+    - 41f49226fdee9c73
+    - 5012c298653debb6
+    - cf2d95cb442e71e8
+    - d6ed94368ce7f835
+    - eef1030eeb79f216
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/peerscope:
-  en: 182634406ed2b25b
-  zh: 0bd5900a39802224
+  en:
+    - 1e08eed6954386a6
+    - 2b4b5f470c3c5f16
+    - 40826c13581c9253
+    - 4cd47865c3e930aa
+    - 9882fbdafe451bd6
+    - b94c518c1475081f
+    - f417c85ff869eb3a
+  zh:
+    - 1e08eed6954386a6
+    - 1f0b96975d670d80
+    - 2315d73eddff2421
+    - 38e4280bf8b67213
+    - 3e30a5ad9dc9d87d
+    - 521de7b73f4b7f8b
+    - 6d455bf8223b306a
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/client-face:
-  en: 9f10347a73402b8b
-  zh: b939c7a254a8e579
+  en:
+    - 05cc47e37bb62ab7
+    - 62b90582df557219
+    - a44f6dfa5a99f80e
+    - dd13d7590925392c
+    - f4f3620fbd59009a
+    - fef69508a84a1923
+  zh:
+    - 1024c8d22eb04bb7
+    - 4aa89de85803c540
+    - 4ed912377baceb2b
+    - 5b72a68f26a4cb38
+    - 85af0970231468cf
+    - e9ea1ae65fa17f90
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/wire-frames:
-  en: 490c19bf403bc76f
-  zh: 55ad5cff840d0421
+  en:
+    - 396e8f37335bda3c
+    - 8bb96848653fd91a
+  zh:
+    - 2fc52a30b4317ead
+    - f84c38a313862a2e
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/logical-stream-state-machine:
-  en: 438963f156ea05b1
-  zh: e738fca49b9bc1cc
+  en:
+    - 438963f156ea05b1
+  zh:
+    - e738fca49b9bc1cc
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/logical-stream-state-machine/host-side:
-  en: 959d7f191895af71
-  zh: 9b70e5e36233e301
+  en:
+    - dcce529d8a4ee3b1
+    - e3ff167dc21ea83b
+  zh:
+    - 55f8b6402df4a8e5
+    - dcadf04b7c93122b
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/logical-stream-state-machine/client-side:
-  en: 6a6f94f54a29c1ed
-  zh: 1306602bae8a219b
+  en:
+    - 6a6f94f54a29c1ed
+  zh:
+    - 1306602bae8a219b
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/half-close-and-termination:
-  en: 52e2097ea66452e8
-  zh: 0cc058365773a792
+  en:
+    - 2ff3c22f65a0367d
+    - 34fff5f69ab0a4a6
+    - 38e29007435425c5
+    - 3a9e657126c6c9dd
+    - 748b0fb23a33032a
+    - 7cc9ad2d00a6243c
+    - 84edc16414dd97ef
+    - 90fa456db820ecb1
+    - d74c59073b4bb00d
+  zh:
+    - 1f44a2a4bd785e99
+    - 2d6c399bb033192e
+    - 3966427e026ed978
+    - 3988d2eae93a0207
+    - 4135f3456106a2dc
+    - 6c86b7acf9375226
+    - c0113eedd7ba59e6
+    - d33757e72652a6a4
+    - dca8fadbb1b152cf
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/cancellation-wait-lifetime:
-  en: a21405b6607345a7
-  zh: 70b3be4327ab59d5
+  en:
+    - 4e64b0b47d6d0663
+    - c547c443c6e71c9e
+    - cfd3d8b5ea6ea90d
+  zh:
+    - 573e6a3570293533
+    - b267dad99ea14ce6
+    - c359d3ca563264a9
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/ordering-guarantees:
-  en: d176a388014d0bf8
-  zh: db4a4988dcb36690
+  en:
+    - 49f22f1541f1b983
+    - 5ee6f752d3a34ec8
+  zh:
+    - 379511b8adeae24b
+    - 67994055e8d07cf2
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/backpressure:
-  en: 607a1afd89892d15
-  zh: a0aa85124340458c
+  en:
+    - 0d47cdd9086f4892
+    - 32b6591ee02312b8
+    - 7aa7737ea64c9c02
+    - d0b9d2a0eca1bf92
+  zh:
+    - 05464fd9a2cc16e2
+    - 12daa92f9c47053d
+    - 7a2af1d9570ea617
+    - be81c612f8c8248b
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/security-and-validation:
-  en: 2426665452a6a37b
-  zh: 282572d66e17a237
+  en:
+    - 1e54304bd2fc7f4b
+    - 5972344abfbdd756
+    - 622c97ee45284026
+    - 67d3e8b471859c9b
+    - 75472d64dc3c75a9
+    - 9905a341454faa2a
+    - af44749883145553
+  zh:
+    - 0d33452a062776d2
+    - 0fd723b682a193e2
+    - 3a2470feb4e56b04
+    - 4e0ec42bc4c35f8e
+    - 5b6b894c73038e25
+    - ac961066e2c57dee
+    - d8ec6cace86e70c3
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/in-process-and-worker-carriers:
-  en: df4ae60d8403cdbb
-  zh: 70c6024a2a9a1e84
+  en:
+    - 0d91350f538331ea
+    - 283ccf57c4f74b27
+    - 37ea65b99b1d656e
+    - 593815f3dee184d2
+    - ab427f73f6932597
+    - f9a0df00cb5da76a
+  zh:
+    - 06e077d577e7ca7d
+    - 2b258ddf84eaf919
+    - 6d5fe1edfa492811
+    - d9ed9c6f270bdf1b
+    - e6174e88c893666f
+    - f5adda276576edf1
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/decision/relation-to-events:
-  en: a011793e5a4400ed
-  zh: df8b20115f0348b8
+  en:
+    - 3a052f01e3cf3de6
+    - c2ccf7ea9b3cd037
+  zh:
+    - 791187fd83f39f09
+    - dfba5f53f43819c5
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/type-and-wire-definitions:
-  en: b8a63bcefdea2704
-  zh: d2aa576cf736b1b7
+  en:
+    - b8a63bcefdea2704
+  zh:
+    - d2aa576cf736b1b7
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/type-and-wire-definitions/typert-protocol-packages-typert-protocol-src:
-  en: e1b2ae30d8a8a62d
-  zh: 8790a068aa3a10e9
+  en:
+    - bd3ea1c2bf21381e
+    - bd784bdd89b7b1dc
+  zh:
+    - 2562780aed422bc7
+    - 42c7da00865190d1
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/type-and-wire-definitions/typert-generator-packages-typert-generator-src:
-  en: 3b0b1398141b9a3d
-  zh: 6a96f6785c59dad3
+  en:
+    - 061c38e1de8807bd
+    - 8b39fea5e8a24b02
+    - d0f336e9435f82dc
+    - db8e234462bed83f
+    - defd9a1aca033556
+  zh:
+    - 165e0cc4a5bef378
+    - 388d70ae792113dd
+    - 3fedb3b428e792e3
+    - 7c4bbfe419f03f35
+    - ddab1cbd176e0059
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/type-and-wire-definitions/two-names-one-entry-point:
-  en: 59188926c8e586de
-  zh: 3298be0413d14274
+  en:
+    - 72ae928da8ee882e
+    - b5d500f15c7da172
+  zh:
+    - c49b0136808c722e
+    - e1c5ec4bd3c369c7
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/type-and-wire-definitions/gateway-host-packages-api-gateway-src:
-  en: 9c8122ce6048a432
-  zh: 58f28ebe6d484a9d
+  en:
+    - 1a3c64a80c0c8daa
+    - 443efdca79e5e0b6
+    - cf3649f0e980c76c
+  zh:
+    - 1dcef16aa37a7d50
+    - a9d9ec2fef5462d1
+    - d9a5dc872d0bdd5f
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/type-and-wire-definitions/gateway-host-mux-stream-server-ts:
-  en: eb4b18a979c0665d
-  zh: 148bf697825ddc49
+  en:
+    - 2f2abbb62e19c846
+    - 78af555499cf10b2
+    - e82b85dcf74d956b
+  zh:
+    - 11ace25385733a3c
+    - 49bdd1ee080757cc
+    - 8c7ce6e64e17a4bb
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/type-and-wire-definitions/gateway-client-packages-api-gateway-src-client:
-  en: 26dcd8bebdc8d974
-  zh: e74bcef7c549e70c
+  en:
+    - 1cb00eff63b1dd44
+    - 8cad77ef9c48954f
+    - 972fcf34e38bf20c
+    - 9e33d08a6d338713
+    - fdf4287dfcdc8965
+  zh:
+    - 482cf4890466125b
+    - 5aa45fdb8f2c66b7
+    - 85abb54f6e0c41c1
+    - 88bf36bf8e910265
+    - f6e368d83ec29375
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/placement:
-  en: 40c838816d0941ed
-  zh: 4f5428a040b33b74
+  en:
+    - 182385f37d08a222
+    - 2bb48986bf532b7c
+    - 5074e8a0ad57b849
+    - 60284efcbba60c07
+    - 674ae6ee9a81dcf4
+    - 6f257dbfb70acd38
+    - 786078bb1d9b1e65
+    - 796e068c48727800
+    - 928fb1e2a91cd69c
+    - e9482fca237d3d3b
+  zh:
+    - 3c984821e42e9ca7
+    - 410991760a8432bf
+    - 93781a42c5970a76
+    - 98910751915e40c0
+    - 9a2ee11deaed9ccd
+    - ba16497d04ecccda
+    - bab285819a02ffef
+    - c1459c436cf5eb48
+    - caae4fb00af4fd5b
+    - d1c42f4cd35a336c
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/key-sequences:
-  en: 130e4f9ec7296a10
-  zh: 2a5aa1302a8db61a
+  en:
+    - 130e4f9ec7296a10
+  zh:
+    - 2a5aa1302a8db61a
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/key-sequences/open-uplink-half-close-downlink-end:
-  en: 3e8f671254c2b462
-  zh: d2dba924dfc0f09e
+  en:
+    - 3e8f671254c2b462
+  zh:
+    - d2dba924dfc0f09e
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/key-sequences/client-dispose:
-  en: a5b474d42af07bd9
-  zh: df2bd41480beb07e
+  en:
+    - a5b474d42af07bd9
+  zh:
+    - df2bd41480beb07e
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/key-sequences/inbox-overflow:
-  en: 32b009b9d90dc36c
-  zh: 52590ffa9bf9f90b
+  en:
+    - 32b009b9d90dc36c
+  zh:
+    - 52590ffa9bf9f90b
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/boundary-matrix:
-  en: c6a08daa98e3c189
-  zh: 0c9dbe16f4cdaa79
+  en:
+    - 0759925961edf855
+    - 08ec3b861bcb1411
+    - 1a4a7b8d25d85d57
+    - 257ca03a59e090b2
+    - 2d099e883ebdb560
+    - 67290c44d09e6acf
+    - 711d9e07958f49b2
+    - 7174726c9b431098
+    - 84a5734e8c5c9db0
+    - a5f05dd5fc673adc
+    - bdc184bb5e5e0695
+    - de18bf21c295baac
+    - e05c0130d65f3103
+  zh:
+    - 0a17e4350563e9de
+    - 155295ee64f9c14f
+    - 3034a86dbb3edfd9
+    - 335243ddf04b475b
+    - 64b376b41a07fb98
+    - 73dfe21e9f9cc28c
+    - 7cca5f2ae80d7152
+    - 87d83864e236106d
+    - 8b965b24bc5a614a
+    - b1095e195e56203f
+    - d53ed2e0d6faa056
+    - ec743e18235d3014
+    - ece61d10974ac2d2
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/error-codes:
-  en: 7da8cacc0a6892f2
-  zh: e22ca8d3d9161568
+  en:
+    - 348e9c130dcde5c3
+    - 370926d3167bb00e
+    - 3fae42eab443c585
+    - 6aa53b789df222cf
+    - a6e574a6aa900a94
+    - faa7db3bd861827b
+    - fe8616633579b37e
+  zh:
+    - 5f275234bdedac93
+    - 931c8b0b9d0c82d0
+    - a0a0945920655830
+    - cb315515409fe66b
+    - d36e46dae8eae45c
+    - d8a48005d3cb3a6a
+    - e076b1f095924b54
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/minimal-echo-method:
-  en: b42ab0932f8b31b4
-  zh: 7fed8cb5b6e36788
+  en:
+    - 1acf57a96d308581
+    - 8128dd7a7bf9ccdc
+  zh:
+    - 13e60c9da6a6b8d9
+    - 821389910f98f1f1
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/alternatives-considered:
-  en: b0046c9f7c12a876
-  zh: f3c37b466746b0fd
+  en:
+    - 0e5e6d5256ca0842
+    - 165fb7b92d03481f
+    - 1dbb597f3f43fd80
+    - 5e5ad3e372db79dc
+    - 6119e2aff3b6be5a
+    - a41518c46a29cdec
+    - accaab380125cadf
+    - b6eaff71daf7bdb7
+    - caa21de5a3fb4c65
+    - cac4a2735130fecd
+    - cafbacc6844c585e
+    - cdf502d33b4e26af
+    - df9806dd7683d2e2
+    - f03ffa04234e23d9
+  zh:
+    - 10580cfd059108e3
+    - 17dc848a826a128f
+    - 1c0f8103c82df6fe
+    - 22c77088bbd43e2b
+    - 4237c596c10e1ee9
+    - 561f1e1e4c2cb220
+    - 6093e0b322bd0bd5
+    - 80d6009cba83eaf1
+    - 92608efca49c66f6
+    - a6a1f14feb2ad3fe
+    - cc6e352796c6316a
+    - d67c5e3b9d5c8cd3
+    - e37d1e32d5ff4b68
+    - ea7cb2a6c785f98f
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/consequences:
-  en: dbc54ce699ef8e71
-  zh: 83144f07ae8f8759
+  en:
+    - 16742068c0f17080
+    - 3f976011b35d3960
+    - 89452c3c3f042e75
+    - 8c876002bea8272f
+    - 93f6356da4ddb5f9
+    - a7bbe36cb56203c1
+    - b4e2c16188fa276f
+    - b5c1de0cc8b46c84
+    - c976fc9a91af96c4
+  zh:
+    - 260abb893ef0c072
+    - 38b87276c97d6c78
+    - 4b628020a8246866
+    - 7c746323db1f2a2d
+    - 8368e1ca4a315c73
+    - 8e9e42a6aa4fc9b1
+    - 8ea86a82a0428cdc
+    - 9bcad00a60c65303
+    - caf7f5318d637c7f
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/testing:
-  en: 06fbeed7b82ded32
-  zh: 66accb4bd2bf64a2
+  en:
+    - 27afd3ea044db950
+    - 37be8764ff9fd771
+    - 58c0e45301d54500
+    - 7d54b8181171196a
+    - a4fb17a14bd2cd09
+    - af73546e87f48fe1
+    - ec749d6fc121c0c3
+    - f16e793651372955
+    - f9b0154a1bbeb919
+  zh:
+    - 086c0e10b604e6f0
+    - 0d8a9996117207db
+    - 1a02f2899e8c301a
+    - 35181c2b2cbe4eee
+    - 6cc2e7e521081595
+    - 7b9fc215b23c8d37
+    - 80c871c77a6aff0b
+    - bbfa745e49a179a9
+    - bc1a75f126de84c3
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/deferred:
-  en: 8368c592f30af97f
-  zh: 2ff89acb7b3ed477
+  en:
+    - 2516bdf0bf82fa90
+    - 441f8a5e2caede9d
+    - 51ff805eb1daa7b6
+    - 56ed52ef2b6fc170
+    - a4693507aa65a9bd
+    - d0b51b36b1a9ac4c
+  zh:
+    - 765b061f380e9394
+    - 999860157bb593fc
+    - b0849870ee30393a
+    - b88f832ace5f863d
+    - b9909572100f9794
+    - d4162111b1b26cc9
 /agent-note-remote-duplex-stream-one-kind-of-stream-an-uplink-channel-and-an-invocation-context/related:
-  en: 475d212ae1f9c1c9
-  zh: 21fe6c6cdb900a6b
+  en:
+    - 0bd23be5da2fceb4
+    - 3134a60dcb7b9307
+    - 630a5d69a7093105
+    - dd531e5af98fcc6e
+  zh:
+    - 2dee2ecd88422dca
+    - 835273e230e46666
+    - a659ef963a1e7390
+    - d823391de3d9fbaa

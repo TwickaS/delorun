@@ -1,52 +1,221 @@
 # Bilingual-pair consistency record for 2026-09-05-workspace-files-service.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-05-workspace-files-service.md
 /agent-note-workspace-file-service:
-  en: 4f48d3f949d8e3eb
-  zh: 4060f4e66c36439e
+  en:
+    - 311622f9614ad5e0
+    - ad0e3ddd5342d11a
+    - c5e98e3240f16d7c
+  zh:
+    - 24880fa1482d19f0
+    - c5e98e3240f16d7c
+    - f40a27cf0b77afbe
 /agent-note-workspace-file-service/problem:
-  en: 55d969715a48c9b3
-  zh: 755dab7523cd01c2
+  en:
+    - 071a10b67b3895ae
+    - 6c2173ada41e8d91
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - 7fd21c9e1b354ebd
+    - d32053743e78de06
 /agent-note-workspace-file-service/decision:
-  en: 17137a4e49e56470
-  zh: ed08cf3d2d7348c8
+  en:
+    - 97091877b4230660
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
+    - b35a9a372123d6ce
 /agent-note-workspace-file-service/decision/package-topology:
-  en: 5a8d81c95c031663
-  zh: 5bdeebe3b5e759c9
+  en:
+    - 208a6cc8ff0398ce
+    - 2adacfafb966ed42
+    - 4b1890561e6be69d
+    - 5fa5dd74086eead9
+    - 9d20332726caa84d
+    - fa6feeed7e70ea9e
+  zh:
+    - 417dfdca3eb1af10
+    - 75d9592505561ff4
+    - 78b74314aa1f7d6c
+    - ae7f6c203e8486fe
+    - c7d54944eee60143
+    - cb3b2be50445da54
 /agent-note-workspace-file-service/decision/the-workspacefiles-file-operations:
-  en: 434a2f6b3fab4756
-  zh: ea83124d00c6a79c
+  en:
+    - 193a3fcb893686ac
+    - 1b2509f6722f1bf2
+    - 8f54db294e2c126f
+    - a03725d9bf87fe93
+    - b7bbf91d0b756c32
+    - b94442fcb944fbde
+    - d0a813edf16ff8d1
+    - fa74315b0b6e57f2
+  zh:
+    - 29628489c51fd033
+    - 2ca8f719cdd76fcf
+    - 77acebbd213693dc
+    - 7bd3fd43e6fc5912
+    - cb60e4978393ba64
+    - d053faf89ee4561f
+    - d450754474200bb3
+    - d83caea1c958910b
 /agent-note-workspace-file-service/decision/paths-on-the-wire:
-  en: 7b5a96adc08177bc
-  zh: ae4692e5e62e7de0
+  en:
+    - 6ece54209614694e
+    - 7be3d195e96478fc
+    - a43f83f5892d92c4
+  zh:
+    - 2b037f803f0f35ae
+    - acb2b874782c4013
+    - cce506957dffc66f
 /agent-note-workspace-file-service/decision/file-checks-and-workspace-containment:
-  en: 1b588f346590a0fd
-  zh: 1cdac02b967b157f
+  en:
+    - 120c6a21ad9f6045
+    - 188867fd7dd1f16a
+    - 431deeba3c1d3bc0
+    - 51b60d65611f1f84
+    - 70af3b5bbe1dc66e
+    - 88af85a806b4dac2
+    - ab219668e6016601
+  zh:
+    - 0d8d3fc7907f1734
+    - 2cd57fd82b324d88
+    - 3a54403bf2c2263e
+    - 40ae6d224811d09d
+    - 5dfb1adf8b16cd6f
+    - bcbca2f3a140fea1
+    - ee8e853ba6171ac1
 /agent-note-workspace-file-service/decision/failures:
-  en: 0e419dd7bdcf38ba
-  zh: 6cb588a77593913c
+  en:
+    - 28682be02cbadbbd
+    - 332c8be5bb3d0211
+    - 48f367cd0e620d02
+    - 68527316fce057c1
+    - 8fd21ddc92600d0b
+    - 9399595c521b8895
+    - 9bc1eaae8a87ada4
+    - aada2ed7e4c20534
+    - b3bbaa574fef9e73
+    - be98d4d47d08e468
+    - ef235df931ebe092
+    - fd6afed6b340e366
+    - fdf873f8354630ea
+  zh:
+    - 20a3044755c0a1cb
+    - 2c3cdce0bb7a42f5
+    - 54a850d7735359ec
+    - 8c898e381ea29cb9
+    - 8f457189bb627714
+    - 903da9e5b06f051b
+    - ccc5f8c1ff011e7f
+    - cfb67d0ed93fe244
+    - d221368bb4d01991
+    - f334c795263f39b9
+    - f4cbd428f673cd77
+    - f634ec480a582985
+    - f7bab89c08e93ce7
 /agent-note-workspace-file-service/decision/configuration:
-  en: 796ee295af0895bd
-  zh: 4dfa113ed19f5f9a
+  en:
+    - 7696277601689af7
+    - f7c02dfc289106eb
+  zh:
+    - 96e908b45307111f
+    - f54e7a60322af72b
 /agent-note-workspace-file-service/decision/the-readbyterange-seam-in-dsh-fs:
-  en: 24d84843c56a012a
-  zh: 058f959527589302
+  en:
+    - 69196b94b4fa04c4
+    - b4ba9d5f0bfd8f24
+    - d4a485f1a1664604
+    - e07fd33ba0dc5b8e
+  zh:
+    - 2cfce7a2b891ff87
+    - 2ff930411a23e47c
+    - b45e1f01478ececb
+    - f8ca8a5ddfc9c951
 /agent-note-workspace-file-service/decision/the-client-file-provider:
-  en: 0d42d4716dde706f
-  zh: 4e95b8af2df232b6
+  en:
+    - 1e14fbf647c3d3f6
+    - 2a99affcc116b3f7
+    - 394d0962ec632faf
+    - 48c9870447b9ea9b
+    - 4cbc1aaee76a73bc
+    - c076e59d81589760
+    - fbcd584262cdb9e0
+  zh:
+    - 03331a3dc7abcb01
+    - 1a155792f1b68887
+    - 767537e1e55eb66f
+    - 7735835e85833f4b
+    - 9be5ca27fc86f1d9
+    - c187fe215a597be0
+    - f88fd3528622c959
 /agent-note-workspace-file-service/decision/related-notes:
-  en: ef015f605f7b00ab
-  zh: eee9c79faebf3dff
+  en:
+    - 0001b6747607dcfe
+    - ee550040c2027e1f
+  zh:
+    - 2ff127f8239b7ccb
+    - 3d372c3a4e970235
 /agent-note-workspace-file-service/alternatives-considered:
-  en: c750d88e0e746a99
-  zh: 9e904ad4172fda49
+  en:
+    - 010e9524af8441d8
+    - 2ab6a40288edbcbf
+    - 47a7ef9d73daf65f
+    - 6119e2aff3b6be5a
+    - 6d80a37fd32fbfe0
+    - 7b72cddf72eefb52
+    - afb9a1e705eeb217
+    - c5ef0336edc725ed
+    - f50a9a29e1111501
+  zh:
+    - 188e66a1e638d0f6
+    - 277a36c7202b9e7c
+    - 493ba90a1857debc
+    - 4aa25c81dc728732
+    - 6119e2aff3b6be5a
+    - 683059f6c27a200a
+    - b65f52a0c068c348
+    - c9f230c7957eb539
+    - f816be7b1d8cccba
 /agent-note-workspace-file-service/consequences:
-  en: 246bb7aed62f6c9b
-  zh: debf6d4129ee477b
+  en:
+    - 06c99be5cadf4d19
+    - 1cfc525bdd276d71
+    - 27f313a248519622
+    - 34827f210c315472
+    - 38c9ef5428822869
+    - 4c32a4a47442bbf2
+    - 89452c3c3f042e75
+    - 91050d6308949f06
+    - fddd955c518ecaf2
+  zh:
+    - 15571903f955e0b3
+    - 5e0ffdfc2b30527b
+    - 65b6265ed6d796bc
+    - 687b3924397e8c04
+    - 89452c3c3f042e75
+    - c457b0af0ec791d1
+    - d267795f91540bc9
+    - dc2f6f772c3136d8
+    - ffe132429ee11cb9
 /agent-note-workspace-file-service/testing:
-  en: 776c380b6150065e
-  zh: df3f0f1050966ff7
+  en:
+    - 58c0e45301d54500
+    - e63e251b72b37315
+  zh:
+    - 36bda505d9f11379
+    - 58c0e45301d54500
 /agent-note-workspace-file-service/deferred:
-  en: b033218338ca0122
-  zh: aa48fa67f9eb36c3
+  en:
+    - 2516bdf0bf82fa90
+    - 6da23e7e02339bfe
+    - 6ef60eb9d451c05e
+    - 79d616b53857c50f
+  zh:
+    - 2516bdf0bf82fa90
+    - 2b20766cd7e9c189
+    - 8587f54bae5b5c2b
+    - 971ce1313c8bcccd

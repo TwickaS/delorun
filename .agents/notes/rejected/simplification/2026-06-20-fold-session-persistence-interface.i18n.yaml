@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-06-20-fold-session-persistence-interface.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/rejected/simplification/2026-06-20-fold-session-persistence-interface.md
 /agent-note-fold-the-persistence-interface-into-dsh-session:
-  en: ec1120bc953f18db
-  zh: 905c9fcee9a2ab8c
+  en:
+    - 188ffe291892d619
+    - 939e3fc1ae6c586e
+    - 94da2c941fe0696d
+  zh:
+    - 4476557fec7adb02
+    - 734a25b07bae6c6c
+    - 99343d8b7dc0c1ec
 /agent-note-fold-the-persistence-interface-into-dsh-session/problem:
-  en: 132b1c96f4d271a0
-  zh: 52f235f23160cb1b
+  en:
+    - 0eca2c540c8f931e
+    - 70a969dce3283824
+    - cc2221df5d72c8ba
+  zh:
+    - 18c61bf840a6518a
+    - 2726d9ef7d2f5394
+    - 7a92dca7da3bc191
 /agent-note-fold-the-persistence-interface-into-dsh-session/proposal:
-  en: 8eecfc7bd6c83608
-  zh: 658fc8e8eac425b7
+  en:
+    - 986dd8097aac4d3d
+    - aedd0ff99b62d701
+    - eaaa11b3b2a3d196
+  zh:
+    - 2c89af85628555c5
+    - bd294cca64f733a8
+    - fe4967407455a711
 /agent-note-fold-the-persistence-interface-into-dsh-session/acceptance-criteria:
-  en: c6529542fe47d400
-  zh: 06aa68409bad3823
+  en:
+    - 26911898ffeba8be
+    - 3632767f9888fe38
+    - 4c0914e7758e90ed
+    - 5dfb57a8798c0ab0
+    - 850c6b596a993a42
+    - a8e098cf9be059f7
+  zh:
+    - 2325969fea8ab13a
+    - 9c94826140f1edb5
+    - a34c77a2785acd44
+    - a55db6ce524aed91
+    - d6c82120eb70d0be
+    - f8c63d590f5fb286
 /agent-note-fold-the-persistence-interface-into-dsh-session/what-we-give-up:
-  en: 595671143eb17f28
-  zh: a6f019fb64ba3a90
+  en:
+    - 00e95fa98609df5e
+    - 63720380e63a8a19
+    - c18f57b375a6b2dd
+  zh:
+    - 00e95fa98609df5e
+    - 2609bbde2b224bc1
+    - f2e988994a0a58b3

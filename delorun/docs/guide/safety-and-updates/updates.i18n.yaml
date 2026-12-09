@@ -1,49 +1,264 @@
 # Bilingual-pair consistency record for updates.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/safety-and-updates/updates.md
 /:
-  en: f82dd9d83735dc87
-  zh: b886619fceeb72d1
+  en:
+    - f82dd9d83735dc87
+  zh:
+    - b886619fceeb72d1
 /updates:
-  en: 498afb1ed1c74504
-  zh: 5ca4abe72b9af23c
+  en:
+    - 088810cad26a2418
+    - 34daa1450677eccc
+  zh:
+    - 00d99d7eb1659e1a
+    - 6d52970b6be23258
+    - f82f239119f8ebfc
 /updates/summary:
-  en: 3c4e5683d2ffc917
-  zh: 3798d5dbe0c836c3
+  en:
+    - 30ac03ff33731529
+    - a72865fd5c46d4c1
+  zh:
+    - e92dde3f3e5297d5
+    - f240e14408fd11cc
 /updates/contents:
-  en: 3f17599a28f363c8
-  zh: 95a0b0a7a6a4a496
+  en:
+    - 13a2b59c840f8b7b
+    - 1639356a3b757c7b
+    - 3f515baeaa4af274
+    - 624e5c6774ba967b
+    - 8efaa8797cbbbfe4
+    - 94fb7ccfe676b53c
+    - a4bef4b75e224406
+    - c08b89061d442734
+    - cb3b024665fb4944
+    - ebc00c019abe8e0e
+    - f14297a0bf9b01de
+    - f907b2820538364e
+  zh:
+    - 0d36954fb794dbf6
+    - 13fc3a40105c8a65
+    - 26bf3956c831abfb
+    - 2fa29361b193fc7d
+    - 691cf9f516db790b
+    - 7ad5ae3047aa1ddc
+    - 81b9c22d381f9d76
+    - 979ea6d87161b497
+    - b50711c9143dfcf2
+    - d8bf48a0dc207dbc
+    - dc0b94f87058109f
+    - e5bb0b65b3bafe0f
+    - e7ed18deb4d03ba4
 /updates/the-update-notice:
-  en: 705ca9fc326a9734
-  zh: 05c3db59e4b929a6
+  en:
+    - 1c3fbbf14c292a6b
+    - 591f2d4da31a0f72
+    - 6641819297f5bcb9
+    - 8aa3e2c15b521ddf
+    - c9954a613bd4096c
+    - ee6594ff42d9d5f6
+    - f1c5d051f6a31d59
+  zh:
+    - 0814918382db4d39
+    - 469df1d689c6e22b
+    - 6850e8632171e416
+    - 6d9f7ee7b4175233
+    - 8cde174477539bff
+    - a2d2a5c2a6574924
+    - a3b680b059fc44ec
+    - b790770ba6bd24f6
 /updates/check-and-read-the-report:
-  en: d36b6c996345e230
-  zh: ec97c6f54b53a284
+  en:
+    - 1a200ab1e2e72b2f
+    - 250b9ad0973359cf
+    - 289e6b32c9c8b9c2
+    - 54043a823332f3c4
+    - 9bc4d27a7fe4ae58
+    - acb44ead6f8a2307
+    - d4190b225457c93f
+    - e25b5113c2ce538e
+    - f5279d317a2c47e4
+  zh:
+    - 261a80ffbde8eb7e
+    - 2c25dbb320bdaa34
+    - 30f1d629d85a74bc
+    - 65f061bd4b199495
+    - 66b56ec57cfda4da
+    - a726a0ece549ebb6
+    - bc25f93c202a680c
+    - e3e6e770ab25eed2
+    - ec41f56c1df37f52
+    - fa40fccec267c4b9
 /updates/apply-an-update:
-  en: 98524bb956d55405
-  zh: 4bfd5d0130fae6a6
+  en:
+    - 1bc782198639b24e
+    - 612c54a35d76ef97
+    - 9bc2951630f0b13a
+    - cb86844e6fdcdc55
+    - df400b143f024e28
+    - e98c74675db9e6dc
+  zh:
+    - 23f946971d6ef12d
+    - 3812d8a0393afd30
+    - 610a5da7f98bb068
+    - 70130bc1df0ed35f
+    - 97e3808fe979158b
+    - ae48637dde7ec0ae
+    - d1a9da0aa86f1a6c
+    - f8737673620bed82
 /updates/what-happens-during-an-update:
-  en: 5bcc04f4c0b34259
-  zh: c4aab0730a46f037
+  en:
+    - 1080db8fb61029ba
+    - 1fa1fee779ccccd4
+    - 2887d1de74f130d1
+    - 3c212c7fbd745430
+    - 5734e1b70ca4313d
+    - 5d61795363923647
+    - 60c43b1fa0d8685d
+    - fefed3ef5e6fd6d9
+  zh:
+    - 090c0b712b8178cf
+    - 0d2bd76e61373b8e
+    - 29f1163f934cecc2
+    - 462d0e54bfd47366
+    - 53c9d8a8d6e7e534
+    - 62a0aac70e68c859
+    - a2189d10612ae2ef
+    - aab90ae3c7b9dac2
+    - d8e355b98f0d7da2
 /updates/chat-data-that-changes-format:
-  en: ac06c22e492240b7
-  zh: a91db5ef7e74a8d3
+  en:
+    - 20c4a9d2e47baeea
+    - 5bdf062ed8d1676e
+    - 8e36ba255879ee22
+    - 9fcb50b0eefcead7
+    - b8a015a4b04b49a1
+    - ea06664f04bf4bc9
+  zh:
+    - 5e1405c4a23b2947
+    - 5e26f473eb283f01
+    - 9fdf1f2997e76e41
+    - a9adfaf49d6efc15
+    - b8b253b3b98b6843
+    - d079be33e7b5b943
+    - f0261990a897e078
 /updates/going-back:
-  en: 35d71ac0a017aeb0
-  zh: 67e18eed843695c5
+  en:
+    - 15bc07847e8f1750
+    - 3c91a940a3f364a7
+    - 3ef1086e03e72862
+    - 511b39fbe9dbb7e1
+    - 53af99b05968fd2a
+    - 7a51dea8a4bc129e
+    - 9af19fef69d37e54
+    - bf0be7b4b721a4fe
+    - db942e5fc56204de
+    - dbd68a27ba3dba65
+    - e8662051d26125d8
+  zh:
+    - 3aa3f33ebc430044
+    - 487ed6586452240a
+    - 5f5511506edd58b6
+    - 67c6be2a222edd2a
+    - 7d58f4df5e55b079
+    - ac525ffe9263f6f1
+    - b7f31fa703d0feb5
+    - c9b57cbc8574c4c2
+    - e49626ef63c05ed4
+    - f09e8468cfeb05b7
+    - f0da8b1040381dd9
 /updates/update-from-files-you-downloaded:
-  en: 2061c00e75bc6448
-  zh: 5501f37135ef7195
+  en:
+    - 012744a1e804a797
+    - 0d23d87a5c7ffd52
+    - 1117a9700293b16b
+    - 88ac44c1aa8fc3c2
+    - 8e65164b9f3fcd91
+    - 8f017522789970b9
+    - ac16075ba17291da
+    - caefc5e65732657d
+    - d8ae8f233da51372
+  zh:
+    - 104be0ee8b22fa14
+    - 35df92d5ef107d3e
+    - 5948286d01eb9d87
+    - 677d20a7431b0399
+    - 88ac44c1aa8fc3c2
+    - 8cc5a565f284b889
+    - a0e581900ca105d1
+    - b359de4c82186e70
+    - c2d43cc12065e217
+    - e93c82bfea19c6be
 /updates/try-another-setup-in-the-studio:
-  en: eb0516d0112a32ab
-  zh: d2df01dfbb305394
+  en:
+    - 1bfdceea63ac4955
+    - 445c57ae08d798e5
+    - 8f3e20007d8cf545
+    - 9076dda53fd0f783
+    - a68c9982e9bf2dc6
+    - bd85722fed48c97d
+    - cbaa974fa7fe936f
+  zh:
+    - 09746636df03732f
+    - 4b6f6c3a000da42b
+    - 591f34d3ec62116e
+    - 93f3956b9a75e69d
+    - a211e5738a774ade
+    - bf534057fd537b97
+    - cb2556d09d9cd2ed
+    - cdf6e8a7886ab1d7
 /updates/channels:
-  en: eccd80ae3729db39
-  zh: c839639db043f404
+  en:
+    - 004e5fe5faa447a5
+    - 23b27c2d17221c59
+    - 83aa7d2fde5559cd
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - 98d7ad843b87e4f6
+    - 9afd61eab4f554ab
+    - a10df1cc3d8a9253
+    - a2c3664770f62890
+    - c0c3662504611446
+    - c42a2fd11b4cc8f9
+    - d4926efa8ea7ef66
+    - ff9539889a6ddf98
+  zh:
+    - 1e910d631bbf8664
+    - 313c43b415d62a20
+    - 3962fce8c2566a71
+    - 41a3cd12433d1c25
+    - 41c8798fb14ac416
+    - 5294d94a6cfe480b
+    - 74c57005ec2b1276
+    - 88ac44c1aa8fc3c2
+    - 88ac44c1aa8fc3c2
+    - 924ab63af4669308
+    - a4d2a861335140de
+    - a6cab2b10d0ce388
+    - c2d43cc12065e217
+    - c63655206054363a
+    - cc9e2aa29a3a4f5e
 /updates/next:
-  en: 1102e63c154fe817
-  zh: b6dcdedd8f291ddf
+  en:
+    - 55b083e6917fe059
+    - 5a3248dd1ff71434
+    - 7fcc01c11b8c0107
+    - 88cae4fc43af79e9
+    - f2aca86120303f27
+  zh:
+    - 29ef5ff2c378835f
+    - 5d66823f4c2254ef
+    - 9c1ffe69184d53b3
+    - cabf7805d466a200
+    - cfe69d2f95185bf7
+    - d6646dadda93a131
 /updates/for-the-technically-curious:
-  en: 3dcba654e9dedef6
-  zh: c847f9ab60244148
+  en:
+    - 8c3b6e84bec1c848
+    - 9709894932b27b3e
+  zh:
+    - 019b73fe10836a20
+    - 26636e61784322b2

@@ -1,67 +1,198 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/skill/tool-workspace-dependencies/README.md
 /:
-  en: e562521af5095c9b
-  zh: f879f7db6ee3c2b9
+  en:
+    - e562521af5095c9b
+  zh:
+    - f879f7db6ee3c2b9
 /deepseek-ai-dsh-tool-workspace-dependencies:
-  en: 36dcf46cd91bba1f
-  zh: 576d796ea71f640c
+  en:
+    - 2b7b94ae0565f9da
+    - bab06f830de0f560
+  zh:
+    - 2b7b94ae0565f9da
+    - 6e1882346629b7cc
 /deepseek-ai-dsh-tool-workspace-dependencies/summary:
-  en: 564382de2022c781
-  zh: 22657ad5d2c8efd2
+  en:
+    - 30ac03ff33731529
+    - d139ed09502adb73
+  zh:
+    - 5740e0834f75a77c
+    - a166cd4942b3a912
 /deepseek-ai-dsh-tool-workspace-dependencies/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 43ad67236ccda19a
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 20f2cb86cfda3e84
+    - 5d918f78370881cc
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ffe4155d5effe4f8
 /deepseek-ai-dsh-tool-workspace-dependencies/use-this-package:
-  en: d847797c4f42fe96
-  zh: 947fff5718bed313
+  en:
+    - 174b91f02122f710
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - e3f426e80b633278
 /deepseek-ai-dsh-tool-workspace-dependencies/use-this-package/minimal-configuration:
-  en: 97b1f99b4e9c2569
-  zh: bf6c6ce74073413f
+  en:
+    - 782eb482d5625c08
+    - 7e32fdf2571d190c
+    - b3cd77234c0b7c7e
+    - e7d78b9a0d8d8c82
+  zh:
+    - 0e14b8c3b29a8617
+    - 743f0571f57ff772
+    - a99f34354fdf1102
+    - d5f206ef0363325c
 /deepseek-ai-dsh-tool-workspace-dependencies/use-this-package/payload-layout:
-  en: 0575105cbe07c108
-  zh: 125d54d45a72bf43
+  en:
+    - 65cc8c1597b27fd7
+    - 6dab9ebaef4ed533
+    - 9c72842a1f3428ec
+    - c5d05443d0040b38
+  zh:
+    - 26c9b2ef99b4fff6
+    - 4178fba54ac229b9
+    - 5213b51f86df93d4
+    - f4f8e380cbf31136
 /deepseek-ai-dsh-tool-workspace-dependencies/use-this-package/build-a-carrier-payload:
-  en: 40e14ab104153a9d
-  zh: 34da896f77184227
+  en:
+    - 02d3de29a8c6a008
+    - 6e9116d97ff45725
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - fa5a28de963c55fe
+  zh:
+    - 028c5d55c91f03ab
+    - 7168c95b3cd4c3c9
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - af1c6ca12693b7d7
 /deepseek-ai-dsh-tool-workspace-dependencies/understand-the-implementation:
-  en: 0121e57a754cb26f
-  zh: 2933fc0415da013d
+  en:
+    - 0e27d62c5dc27fdb
+    - 650f5cf626ff7660
+    - 6b305191d3997921
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d1c57c09c2b4d8bf
+    - ee4615a04fa6503d
+  zh:
+    - 2c78a4e4e9f1a26c
+    - 3eafb1a3d263d7b3
+    - 42f82dc6bef68bfb
+    - 61a078aee070dc37
+    - 73be087e93080f9e
+    - 839cb96fb9a55603
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-tool-workspace-dependencies/further-exploration:
-  en: e78508a7d92652c4
-  zh: 5788b94b7af15ada
+  en:
+    - 070901d14d98df95
+    - 09394c211f25ffc9
+    - 0aa4a337ecd23e21
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+  zh:
+    - 070901d14d98df95
+    - 32f3987e4f56b7c8
+    - 63c4766b2efc7838
+    - 73be087e93080f9e
+    - 92356bbf7ffa75f4
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-schema:
-  en: e4c7376d4f29dbd5
-  zh: 6b7a9eaf69c9ea53
+  en:
+    - e4c7376d4f29dbd5
+  zh:
+    - 6b7a9eaf69c9ea53
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-schema/what-the-model-sees:
-  en: 5e004798009885c4
-  zh: e80c616c7ece2b08
+  en:
+    - 1312b98744781f91
+    - 3f03a5be40cad93b
+  zh:
+    - 38a43c3c5527ca9e
+    - dce981b4ef456b44
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-schema/token-effect:
-  en: 615cce9c7fcb746d
-  zh: 6b9f58e263a38d61
+  en:
+    - 4e71aa7b033b7e13
+    - bddca2edbc2465b2
+  zh:
+    - 3ea40e0bb6c78ba7
+    - b7554faa768651cb
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-schema/kv-cache-effect:
-  en: 4ee92571a5f8a71a
-  zh: 6fa2a5b21b9f0150
+  en:
+    - a9052e1b90260563
+    - d3d420496198e5e6
+  zh:
+    - 4a7cf2e7f9a491a3
+    - dee9648068bab49d
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-result:
-  en: f8ffc2b983f05ffc
-  zh: 8573891441963be4
+  en:
+    - f8ffc2b983f05ffc
+  zh:
+    - 8573891441963be4
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-result/what-the-model-sees:
-  en: c25c9db51e7d06da
-  zh: a4cdcd37bd501503
+  en:
+    - 11302126bd802c60
+    - 1312b98744781f91
+  zh:
+    - 9648cf50d0feb567
+    - dce981b4ef456b44
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-result/token-effect:
-  en: 0efada793d1e65b1
-  zh: 3eed908f43174b88
+  en:
+    - 4e71aa7b033b7e13
+    - 551c3c0b6bc12725
+  zh:
+    - 8c0b38aa96b77120
+    - b7554faa768651cb
 /deepseek-ai-dsh-tool-workspace-dependencies/model-experience/tool-result/kv-cache-effect:
-  en: 42325f307b6c259d
-  zh: d53a45f1c00ba16f
+  en:
+    - 36bc1fa95f3f60b1
+    - d3d420496198e5e6
+  zh:
+    - d0a145ead94f8278
+    - dee9648068bab49d
 /deepseek-ai-dsh-tool-workspace-dependencies/known-limitations-and-deferred-work:
-  en: 8aeacc5404854231
-  zh: 43d970fa23ac2473
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - acd8dd771cee17b6
+    - e34ad4ccd4d29c03
+  zh:
+    - 577a4624db662fcb
+    - 64d58c820ef08291
+    - 67ce200d49f5caaa
+    - 81a40c672548eeca
+    - 8364a1003b7a0510
 /deepseek-ai-dsh-tool-workspace-dependencies/known-limitations-and-deferred-work/dev-note:
-  en: f57d5fcd5b2e8a44
-  zh: b210a0dce56f2e8a
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2

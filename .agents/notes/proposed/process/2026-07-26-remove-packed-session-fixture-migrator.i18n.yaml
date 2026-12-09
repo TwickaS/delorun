@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-07-26-remove-packed-session-fixture-migrator.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-07-26-remove-packed-session-fixture-migrator.md
 /agent-note-remove-the-packed-session-fixture-branch-migrator:
-  en: 0a308bd6231fb8ad
-  zh: c72bd0f6f327fadd
+  en:
+    - 2c98ea2bad0ce8a5
+    - 4e50d1749185c973
+    - f3fc11d72f858476
+  zh:
+    - 56bd3b8232e2d6d9
+    - af0bdcb3fcb2c0bf
+    - f3fc11d72f858476
 /agent-note-remove-the-packed-session-fixture-branch-migrator/problem:
-  en: 26671139b244f2ad
-  zh: fb2bbcc283b6f108
+  en:
+    - 01d0f3c8f499fc13
+    - 70a969dce3283824
+    - f9b698dc7553f94d
+  zh:
+    - 18c61bf840a6518a
+    - 2a431d8159022e60
+    - 87a1e05199023227
 /agent-note-remove-the-packed-session-fixture-branch-migrator/proposal:
-  en: 6e9555d667a64807
-  zh: 7d7d59ae0f8859c9
+  en:
+    - 1ad11adb24acd9aa
+    - 804c6ced5c0f4f62
+    - 986dd8097aac4d3d
+    - c170512a1e9a6740
+  zh:
+    - 2c89af85628555c5
+    - 47e7f11d973f6fee
+    - 4ff77e3175c81ec3
+    - 97349de9b957d571
 /agent-note-remove-the-packed-session-fixture-branch-migrator/alternatives-considered:
-  en: 7066942e7b78faba
-  zh: 6174e50357d868c5
+  en:
+    - 1f754a70bb1da9db
+    - 203ccce04d3878d1
+    - 2242fc2738bbbf90
+    - 6119e2aff3b6be5a
+  zh:
+    - 031353a26848f5a4
+    - 18ab7964a38bdb61
+    - 76136ef5249c23eb
+    - 880ff4735615b619
 /agent-note-remove-the-packed-session-fixture-branch-migrator/acceptance-criteria:
-  en: 2ea0da4f97ecec97
-  zh: 308aed4607df56af
+  en:
+    - 26911898ffeba8be
+    - 4a3d7766068e2e97
+    - 9ba32ead00874ce2
+    - cfb7b2ddb03e0717
+    - d954c65906701145
+  zh:
+    - 0c39cee4e60790cf
+    - 2b358f1837abcbc4
+    - 95990ea7410c34cf
+    - b70151713bddca19
+    - f8c63d590f5fb286
 /agent-note-remove-the-packed-session-fixture-branch-migrator/risks:
-  en: ee7d26eb7287179b
-  zh: 96f2cf320cc1adc8
+  en:
+    - 1fae90643e8d2fe5
+    - 9ee1d7eb980eba65
+  zh:
+    - 074291de3bb64c2d
+    - 14b97e751853ab97

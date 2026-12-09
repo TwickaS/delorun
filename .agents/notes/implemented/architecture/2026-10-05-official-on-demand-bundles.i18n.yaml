@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-10-05-official-on-demand-bundles.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-05-official-on-demand-bundles.md
 /agent-note-discover-official-bundles-without-installing-their-runtimes:
-  en: 1f2387f10628638b
-  zh: c835a8ee615e9da6
+  en:
+    - c131e21b09e7e352
+    - c5e98e3240f16d7c
+    - e43a209de3f635db
+  zh:
+    - 2709d08a1ed79c46
+    - b103057a1bbf0a4c
+    - c5e98e3240f16d7c
 /agent-note-discover-official-bundles-without-installing-their-runtimes/problem:
-  en: a590bcef6c9760c0
-  zh: 19e6f61c2c7d8d3b
+  en:
+    - 6af6c0e4416a26d7
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 6ad7befda3882785
 /agent-note-discover-official-bundles-without-installing-their-runtimes/decision:
-  en: f0fabc0d4fbd1178
-  zh: cf19938a7a7dea93
+  en:
+    - 07a1918d5a2ef526
+    - 94cf184f1a4b0d85
+    - 979653df1c185552
+    - a15c7c13f167e5ac
+    - a69e1c06ff496de4
+    - ff8f134e3aefc5fb
+  zh:
+    - 0557fd1aedee3d1c
+    - 5fcd728e03062d71
+    - 63bcc2ef60c2f344
+    - 8910b5b59bfcdb9a
+    - b3c03a7257b61d2a
+    - be2e3a5cd1e02b42
 /agent-note-discover-official-bundles-without-installing-their-runtimes/alternatives-considered:
-  en: 42cb0f808a145871
-  zh: 225012615d1ecdf5
+  en:
+    - 3c5c13aac60877f4
+    - 6119e2aff3b6be5a
+    - 75904a2e9c7c3c6d
+    - ab60ccdeb8ecf635
+    - b94a1732f9027149
+    - d4829cb7a84a244c
+  zh:
+    - 3f61d803eb71c9ee
+    - 4237c596c10e1ee9
+    - 5197c96811727e7a
+    - 7242227a3d4ff214
+    - e0cf79c9d7ab3f05
+    - e1fbd0c3bba9f0e4
 /agent-note-discover-official-bundles-without-installing-their-runtimes/consequences:
-  en: 293286dcd7e3325e
-  zh: c6c15212e85d050b
+  en:
+    - 89452c3c3f042e75
+    - e7fa1b103e072c4c
+  zh:
+    - 9bcad00a60c65303
+    - dd5c9c0b057bf0c6

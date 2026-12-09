@@ -1,100 +1,391 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/mcp/mcp-client/README.md
 /:
-  en: 6440e0efb151c0fa
-  zh: d767308eb95b9d3f
+  en:
+    - 6440e0efb151c0fa
+  zh:
+    - d767308eb95b9d3f
 /deepseek-ai-dsh-mcp-client:
-  en: c3e635d210dd707e
-  zh: bd749579307d6a2d
+  en:
+    - a2706a9ebe9366c1
+    - b908161361d24a40
+  zh:
+    - b908161361d24a40
+    - f1d338a80aec3642
 /deepseek-ai-dsh-mcp-client/summary:
-  en: 428cc4078a9d5b53
-  zh: 49b867131f518c0f
+  en:
+    - 30ac03ff33731529
+    - c99d252cb02222c0
+  zh:
+    - a166cd4942b3a912
+    - be289e48ba72a3df
 /deepseek-ai-dsh-mcp-client/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-mcp-client/use-this-package:
-  en: e77871d58566601a
-  zh: c5ef229d22eb3ebf
+  en:
+    - bbff250eba0f1b89
+    - eae4a8015a7c3620
+  zh:
+    - 0a618f05cc88ee2b
+    - a12fc41fa287ece8
 /deepseek-ai-dsh-mcp-client/use-this-package/minimal-configuration:
-  en: 5aa7f0b7c321021b
-  zh: d65c506ced826009
+  en:
+    - 02ca9ffcae0a9478
+    - 1a4f45c711ddf985
+    - 1e4e1442d5b8e633
+    - 436e5b4e7f84137e
+    - 4936a0b5b4a26182
+    - 4abda38b06f4cb81
+    - 7076b19972d32d47
+    - 78526e382a57729a
+    - 7b07c529f5d9438d
+    - 7e32fdf2571d190c
+    - 7fba2034f60e3b7a
+    - b3a30c82f5a22f39
+    - b3cd77234c0b7c7e
+    - bf43ab862588ee7a
+    - c2aba2ba3165e09a
+    - c67afcbc489ef93b
+    - c8d50d4ce330bdfc
+    - d0670e4e838e8136
+    - d3f2aa3b96e293d6
+    - e245b571913ccf4c
+    - e792a77404679108
+  zh:
+    - 09b2a0d4ff4970c1
+    - 0d5e7d4b865f2251
+    - 0e14b8c3b29a8617
+    - 0f0abba929347e14
+    - 123183b06f81f55c
+    - 183f2590012b4571
+    - 30edee859294d05d
+    - 59f57a4d1cbfeb8b
+    - 5b5967cc2bffc95a
+    - 66b02413caeea9dc
+    - 7564dabf12c8750e
+    - 8024e4d9b1da2107
+    - 993384582e3a4f0c
+    - a4189a6b348d760c
+    - a99f34354fdf1102
+    - b0662fc6580ce883
+    - b2f2f065f737b644
+    - d16fb5eb9f2f4e56
+    - d3ea0d4c792740e2
+    - dcaea3c621bce3fd
+    - eababbc6141ca99a
 /deepseek-ai-dsh-mcp-client/use-this-package/tool-naming-and-coexistence:
-  en: 75ae9745d5b04796
-  zh: 8ae5b8ca6e73296e
+  en:
+    - 3df7c1f6de8c4536
+    - 43227a264363f78c
+    - 580049fbb058bef2
+    - a77ad1248e8ed16c
+    - ab070d33bad75f09
+    - c894f9125252af1d
+    - f95958e0bf49093e
+  zh:
+    - 62908d489ec56d7b
+    - 6f59f54f42b4f243
+    - 9049118ad84e3317
+    - c1c1dcfa4e565d9a
+    - ce73ab404b0795e2
+    - d199d9e37e706124
+    - d21c05cc21a86809
 /deepseek-ai-dsh-mcp-client/use-this-package/calling-tools-and-reading-results:
-  en: cad16c6102b0e316
-  zh: 03841eea6ead54cd
+  en:
+    - 80deaf7a41502826
+    - 9afe531eb738c5c6
+    - df2519d9c0835304
+  zh:
+    - 2142a95d9a44c1b8
+    - a9e0a5632a7f83c1
+    - dabd3c3c7a4d3b6e
 /deepseek-ai-dsh-mcp-client/use-this-package/startup-updates-and-reconnection:
-  en: 213d2d67088beccc
-  zh: 1e3ff5454c937f11
+  en:
+    - 4f8396bbcbd6fac6
+    - 72f7605443a49c1e
+    - be9e5d7231700c7a
+    - d462bab1988c4312
+  zh:
+    - 13e21fbbc748d26f
+    - a9d90487c340de5f
+    - be9e5d7231700c7a
+    - e9882541d227c438
 /deepseek-ai-dsh-mcp-client/use-this-package/runtime-templates-and-credentials:
-  en: 255e8f48e5981b52
-  zh: 7b4ad77794c6b7fc
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - a434a880c97cd4cc
+    - c928ff564b1fc915
+    - cf6ecbd635e50ed7
+    - e0e24ac68dc00306
+  zh:
+    - 1b79caee65743217
+    - 36bdc12663b4f953
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9a5f1d4a91507baa
+    - dd1664765b4b3256
 /deepseek-ai-dsh-mcp-client/understand-the-implementation:
-  en: d33ddd080880b3f5
-  zh: 64328f5239c26752
+  en:
+    - 0e27d62c5dc27fdb
+    - d9a0ecebf8b42d0a
+    - ee4615a04fa6503d
+  zh:
+    - 34028fadeb1e52ce
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-mcp-client/understand-the-implementation/design-philosophy:
-  en: 4e213d68082b07f0
-  zh: 7617949ba46a3b63
+  en:
+    - 33fb431f63bd9259
+    - 77b14b5fb1595b9c
+    - a1bad7d655a5f001
+    - cf356b88a5941c25
+    - e1e2c19857df1195
+    - ef5610d3e471e9e3
+  zh:
+    - 12fa7b5fab45d472
+    - 147147d7fc80d0cd
+    - 26360afde03f293b
+    - 326965c754714358
+    - 4d4b81c685e48e84
+    - 9d6cf20ab2400589
 /deepseek-ai-dsh-mcp-client/understand-the-implementation/source-map:
-  en: bfc9d3267c05b62a
-  zh: 82ca6901101e9c51
+  en:
+    - 042443ea3bdfe843
+    - 0eea8045ce94dd88
+    - 10b41ea5ce0c85a6
+    - 2730d9eb43891c9f
+    - 334bb12365d57253
+    - 458fe3e506114458
+    - 4684387b6c53d5c0
+    - 554ac78ddc816913
+    - 5617a22f7e63036e
+    - 5975c1fbd7e1b0b6
+    - 76cb6c441b6a38ee
+    - 80e7a737654876c6
+    - 819bea76a9bd1b96
+    - ba464b0a975076e1
+    - c7f34c538f1aa013
+    - cfe416e58e5fe62a
+    - f69929b38f51389e
+    - fdb0a8226e6e230d
+  zh:
+    - 02f21c366c2c6f89
+    - 17cfe636dfe0197f
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 32284afae6137d22
+    - 3dc1a40d5eab81e2
+    - 46fd97d954b48a6a
+    - 87e0b35299302743
+    - 90796324aef1b350
+    - b381bbd1bb7a6b09
+    - b93d5d14856431d0
+    - c08c76f0e2c70cf7
+    - c0aa95bd04ba4807
+    - c1a6afd208e19f71
+    - d56abbad76a72bf0
+    - d7b4572630667c36
+    - ddf316582cf8310e
+    - e73abd55d72a3b0e
 /deepseek-ai-dsh-mcp-client/understand-the-implementation/lifecycle-and-sync:
-  en: 05264796bb49c5a0
-  zh: 211dd76eb5a5ba64
+  en:
+    - 9ee684977c9f6c90
+    - aad7cba330164026
+    - cad9646fdb8f9399
+    - e3056344709b575c
+    - ffe9a952da0befca
+  zh:
+    - 941197e000258f7b
+    - 9c516c3a94f9eea6
+    - a3c6e90d121a104e
+    - d1eb39664c269cbb
+    - f6e6d71eceae30eb
 /deepseek-ai-dsh-mcp-client/understand-the-implementation/tool-execution-internals:
-  en: bb161208cc002746
-  zh: 3ab0588ca71effe5
+  en:
+    - 75f73b82fa256c77
+    - f99132afc31f3017
+  zh:
+    - 1f146ca86f553e58
+    - b6c4a037d0b11b4e
 /deepseek-ai-dsh-mcp-client/understand-the-implementation/environment-scrubbing-stdio:
-  en: fef482a6f8cc789f
-  zh: 08f4c594ec83b4a1
+  en:
+    - 0a10ff61951bbf6c
+    - 0ecfdad2d9cc21ca
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 08f335da067037d8
+    - 0fd66b0b938bb8ea
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-mcp-client/further-exploration:
-  en: 1374f838098f1fc4
-  zh: a8393b3130fd7a72
+  en:
+    - 070901d14d98df95
+    - 11245508d62ecd18
+    - 4060b5276998c0ce
+    - 52148d6ba261271b
+    - 6a22524a88cea488
+    - 71d3db5e45bf5b55
+    - 73be087e93080f9e
+    - 9dde1ef2daa43a72
+    - cece4923db5018e8
+  zh:
+    - 048a048a3ec58042
+    - 05438f84b7d0a986
+    - 070901d14d98df95
+    - 26c1b5797e6eeaf8
+    - 572af7d719099bd8
+    - 6073b34b46e65948
+    - 73be087e93080f9e
+    - b2d79e3d8ca7c893
+    - d3486131dfc52401
 /deepseek-ai-dsh-mcp-client/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-mcp-client/model-experience/discovered-mcp-tools:
-  en: 9f6397197d9a607d
-  zh: 79cf93aaf2e25a39
+  en:
+    - 9f6397197d9a607d
+  zh:
+    - 79cf93aaf2e25a39
 /deepseek-ai-dsh-mcp-client/model-experience/discovered-mcp-tools/what-the-model-sees:
-  en: 866a129e71634e0e
-  zh: b27e4b22a07c2f26
+  en:
+    - 1312b98744781f91
+    - 5b4c5cad2d56416f
+  zh:
+    - 88fbeacf1a9afbcc
+    - dce981b4ef456b44
 /deepseek-ai-dsh-mcp-client/model-experience/discovered-mcp-tools/token-effect:
-  en: ac85a6a5130c6440
-  zh: 9a31229f5355432b
+  en:
+    - 4e71aa7b033b7e13
+    - d9b78e529a5ec374
+  zh:
+    - 01ce939cdf92641e
+    - b7554faa768651cb
 /deepseek-ai-dsh-mcp-client/model-experience/discovered-mcp-tools/kv-cache-effect:
-  en: dae97512f6d61027
-  zh: 5e6103fab15ab42d
+  en:
+    - cb745c7c49a19501
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 5168df7b45de6d79
 /deepseek-ai-dsh-mcp-client/model-experience/tool-call-history-and-results:
-  en: a8503137ad03720c
-  zh: 611a2dadf7c0c706
+  en:
+    - a8503137ad03720c
+  zh:
+    - 611a2dadf7c0c706
 /deepseek-ai-dsh-mcp-client/model-experience/tool-call-history-and-results/what-the-model-sees:
-  en: 5b3a7fe5bf11e73b
-  zh: e015c2468962fcf3
+  en:
+    - 1312b98744781f91
+    - 99abef918dca5d8d
+  zh:
+    - 264470fe7d7fd8a9
+    - dce981b4ef456b44
 /deepseek-ai-dsh-mcp-client/model-experience/tool-call-history-and-results/token-effect:
-  en: cc030374eca00e1c
-  zh: d4b19b9db621b367
+  en:
+    - 4e71aa7b033b7e13
+    - 53cee66d090d3f27
+  zh:
+    - 33f40faf38073924
+    - b7554faa768651cb
 /deepseek-ai-dsh-mcp-client/model-experience/tool-call-history-and-results/kv-cache-effect:
-  en: f5d5f97a153f7c70
-  zh: 31911b4f3506d6c8
+  en:
+    - 9a80764cd1cd2746
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - ab5834bcf249236c
 /deepseek-ai-dsh-mcp-client/model-experience/server-instructions:
-  en: a3cb7c5760a8c141
-  zh: ec9fc8d4f00a5eb6
+  en:
+    - a3cb7c5760a8c141
+  zh:
+    - ec9fc8d4f00a5eb6
 /deepseek-ai-dsh-mcp-client/model-experience/server-instructions/what-the-model-sees:
-  en: d3e9d53702f9c494
-  zh: 62bd2b185abbd38c
+  en:
+    - 1312b98744781f91
+    - 8a1399117c2baf51
+  zh:
+    - 29060f8fdb97171d
+    - dce981b4ef456b44
 /deepseek-ai-dsh-mcp-client/model-experience/server-instructions/token-effect:
-  en: 082214331ebf38d7
-  zh: 2251c4f8e4d2e05c
+  en:
+    - 4e71aa7b033b7e13
+    - d685a3adf7966fcc
+  zh:
+    - 544246df343b2809
+    - b7554faa768651cb
 /deepseek-ai-dsh-mcp-client/model-experience/server-instructions/kv-cache-effect:
-  en: 189198f7ace2a991
-  zh: 00948145a803d614
+  en:
+    - 9d5f69f52d1ec2fc
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - dc35a23de0843c8a
 /deepseek-ai-dsh-mcp-client/known-limitations-and-deferred-work:
-  en: b9328b9c1ca68299
-  zh: 8d1b2f1c94108857
+  en:
+    - 12009d89b6040a96
+    - 255a42f7124eba76
+    - 2930b044e4681507
+    - 552ad51c1a172209
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8b22331440212883
+    - c082db9f74afcc9b
+    - d83b272b04c91e30
+    - eb486091fc5f2151
+  zh:
+    - 011f7371f033908b
+    - 0648ce26ac325cc0
+    - 1cddab8b24a3b7c0
+    - 64b76c9848e309c6
+    - 67ce200d49f5caaa
+    - 67ced109d780b5e4
+    - 8364a1003b7a0510
+    - 9d20be8842e0c06a
+    - a9facfd60f7d9876
+    - aa48e6e6aca74730
 /deepseek-ai-dsh-mcp-client/known-limitations-and-deferred-work/dev-note:
-  en: 34374b896d0fcd40
-  zh: 0a4c5a161a91f173
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 5e5e01205ba67ec3
+    - 88ac44c1aa8fc3c2
+    - 8dedada6839db8c9
+    - c891e5b991e49f27
+    - f101e9ff776085e3
+    - f3a0f11dc498f1ae
+  zh:
+    - 03cdb7772b70cbfa
+    - 0706fb45e6d7da51
+    - 082a6c3b8c01338d
+    - 0d09bcd53e2edd75
+    - 4f662353b73e974f
+    - 88ac44c1aa8fc3c2
+    - bd41bffef66cb7ff
+    - f86539ef790160a8

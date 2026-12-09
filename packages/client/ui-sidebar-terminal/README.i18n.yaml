@@ -1,37 +1,140 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-sidebar-terminal/README.md
 /:
-  en: cbb34e66a0b2a790
-  zh: 51f560b10b0a10cd
+  en:
+    - cbb34e66a0b2a790
+  zh:
+    - 51f560b10b0a10cd
 /deepseek-ai-dsh-client-ui-sidebar-terminal:
-  en: c1cbfa42fe4b3bb4
-  zh: 66e21aaec7680cc7
+  en:
+    - 770fa1693ffefadc
+    - f9a58d1780049c31
+  zh:
+    - 770fa1693ffefadc
+    - bbe0b118f61aff62
 /deepseek-ai-dsh-client-ui-sidebar-terminal/summary:
-  en: 519485ec46593517
-  zh: f07cc7027458713f
+  en:
+    - 30ac03ff33731529
+    - a6dc57ea2d1d81c5
+  zh:
+    - 03332c6ef46fb522
+    - a166cd4942b3a912
 /deepseek-ai-dsh-client-ui-sidebar-terminal/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 1fa9a72d1ee045cc
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 130f9728f3660e09
+    - 20f2cb86cfda3e84
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
+    - ffe4155d5effe4f8
 /deepseek-ai-dsh-client-ui-sidebar-terminal/use-this-package:
-  en: 5ca764768a2b81cf
-  zh: 03bf80562051dc9d
+  en:
+    - 220e0f793365dcfb
+    - 28f4eed255dc9c10
+    - 29052d84c889b573
+    - 4f7f85a51994ccd9
+    - 8ba7cbaed052d636
+    - bbff250eba0f1b89
+    - d3884d755bdb74be
+    - e2455a05f9fc106d
+    - f3f78b17fc55622d
+  zh:
+    - 0bbb94e2e98b4874
+    - 1ca3dd36006b3efc
+    - 48199b5347f30db1
+    - 8ba7cbaed052d636
+    - b20a47f82d8ab6e0
+    - d86472fcfa5be1c5
+    - dbe26d235eead808
+    - def8c3447c6e23f4
+    - ef1efe6a670f21d3
 /deepseek-ai-dsh-client-ui-sidebar-terminal/understand-the-implementation:
-  en: 005b5496578870d3
-  zh: 9883a41eef2a18a5
+  en:
+    - 0e27d62c5dc27fdb
+    - 26e0abb619e554ff
+    - 6b2265249e05aa4b
+    - 88ac44c1aa8fc3c2
+    - a287e544e38f0231
+    - d0ff63b3280e2767
+    - ee4615a04fa6503d
+  zh:
+    - 22d976871c6f4437
+    - 3eafb1a3d263d7b3
+    - 5382c21ed5d1ec68
+    - 6bcd45ea247b3adc
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - df8e19ba81b8b6ea
 /deepseek-ai-dsh-client-ui-sidebar-terminal/further-exploration:
-  en: 9a4ba1f433d5fda2
-  zh: b2b58d3d144d4eba
+  en:
+    - 070901d14d98df95
+    - 3594b86adb0729c4
+    - 52148d6ba261271b
+    - b1c5d28cbc3ce0b7
+    - ee0afc9c86871b0a
+  zh:
+    - 070901d14d98df95
+    - 3594b86adb0729c4
+    - 92356bbf7ffa75f4
+    - b1c5d28cbc3ce0b7
+    - ee0afc9c86871b0a
 /deepseek-ai-dsh-client-ui-sidebar-terminal/model-experience:
-  en: 2c52eec781441d2a
-  zh: 35a7c88f180f74a1
+  en:
+    - 215e7ba838619b7b
+    - 81f730831b38f8de
+  zh:
+    - a311da3843709f90
+    - f6283af9dba942ef
 /deepseek-ai-dsh-client-ui-sidebar-terminal/model-experience/kv-cache-effect:
-  en: 507d3b3b80596fdc
-  zh: 4659007c4671afdc
+  en:
+    - 1b38cb6448069fa0
+    - d3d420496198e5e6
+  zh:
+    - 1709a5fd9fcb4a63
+    - dee9648068bab49d
 /deepseek-ai-dsh-client-ui-sidebar-terminal/known-limitations-and-deferred-work:
-  en: 680cf4d409741aeb
-  zh: f350b002387436f1
+  en:
+    - 255a42f7124eba76
+    - 45d30a94a134b5d1
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9f339a6292bec282
+    - aece9c12fb9f635a
+    - df85a042634f9732
+    - ebcfd1aad1c98029
+  zh:
+    - 0648ce26ac325cc0
+    - 3a90c437b27015d7
+    - 40de5100359d49f7
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9dee51ebd1268ed9
+    - cd07a635a8cdb0a5
+    - ecf0c908264434b8
 /deepseek-ai-dsh-client-ui-sidebar-terminal/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 7aeea62eda52b83b
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a6f871ebaa08c5a4

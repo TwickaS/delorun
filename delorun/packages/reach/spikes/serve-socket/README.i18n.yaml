@@ -1,40 +1,153 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/reach/spikes/serve-socket/README.md
 /:
-  en: 55c91cc10744d9dd
-  zh: 7fceb73eb1e2445b
+  en:
+    - 55c91cc10744d9dd
+  zh:
+    - 7fceb73eb1e2445b
 /spike-tailscale-serve-to-a-mode-0600-unix-socket:
-  en: 00cdcf39474a5844
-  zh: 220559d501b4660e
+  en:
+    - 412efea5575d1200
+    - 7aec187918d7ac2e
+  zh:
+    - 90345c321ff3d432
+    - d54ca2501062a9e5
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/summary:
-  en: 4833c69bf4fd1305
-  zh: 37c9ab1dfda7f411
+  en:
+    - 30ac03ff33731529
+    - b3db20954d74d5c8
+  zh:
+    - 72fcfd39dac4048b
+    - f240e14408fd11cc
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/answers:
-  en: 42248cf6a7cf0268
-  zh: cb68ae8e23fbe20f
+  en:
+    - 285da0dfa8679ac3
+    - 3d9a54189adde7e0
+    - 870bc5c04ef997f1
+    - 9be637cd6abdf6ca
+    - d3ce8264b18d0735
+    - ebb11e81262f6755
+  zh:
+    - 0d44791ea1867665
+    - 9bb933e87e53ee7f
+    - af3b7dd62bacc471
+    - d062120148feff77
+    - efe99d5fdf2252a9
+    - f219309b5b6840a5
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/environment:
-  en: 67251995158c1423
-  zh: 5f4f544128c98bf6
+  en:
+    - 7389dc05ebace419
+    - 7ff86bdecb73a70e
+    - 9157a57b0868e27a
+    - ad7134de6c3c075f
+    - d212c707c8cfcb21
+  zh:
+    - 0342a5c79afd9388
+    - 3b23ae82723698db
+    - 71cbafe89e695a58
+    - 7fe09fe086c27626
+    - 833ba3680a9ef71d
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/why-the-socket-target-was-refused:
-  en: 336dbbf1d210d857
-  zh: 362e8c9068f8f0ce
+  en:
+    - 0c51c37cb2a36c63
+    - 67375f89dc41cd7f
+    - 6d09358dc3478aa9
+    - b5c461f1f49fc78d
+    - bea3a5ea38fb3020
+    - d844d346abc5e372
+  zh:
+    - 687590ba6c799a8f
+    - 82593a3d19090c02
+    - a5dfeeb03d074119
+    - a870b62b956a2d11
+    - e6449830cd04fdc6
+    - f5875af25e434472
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/who-reaches-a-mode-0600-socket:
-  en: 52c2a0620c303da3
-  zh: 3e243d345b04f556
+  en:
+    - 059b1177549de3de
+    - 1fe93b1f8dd56921
+    - 4865a706bf1fae5d
+    - 85ae58824c679a88
+    - 91731605753d8786
+    - a41e7ff7a91658e2
+    - a8713884a2ef0e9d
+    - abf9f679e8cffc50
+    - b0eb614ea702be2a
+    - bf51516ba7d949a1
+    - d3aed0a54b87072b
+    - fec7134872852047
+  zh:
+    - 0b3682683c53ddd4
+    - 5293a16f936b8c67
+    - 6492139ca8975253
+    - 6ad4e2e97f03266e
+    - 75d568f7448b55de
+    - a14e5479c14fd417
+    - aec9c53e94592f3e
+    - ba4e13d59fce9fc8
+    - bbc7e92711eb5f0b
+    - c372d18f94b0ad75
+    - c3ccaaa02b1698fb
+    - fd11a77347f7bdd6
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/the-fallback-path-through-tailscaled:
-  en: 382eba692cf551a3
-  zh: 8c55534be0a42293
+  en:
+    - 22f979484f4b9d64
+    - 3f14f164d1bd2724
+    - 43681c6d9b1d63a8
+    - 44d1cb6b3f836d0c
+    - 708b9192ef48a588
+    - 83c0e93a8d97b4f8
+    - 94f4532dcec06d39
+    - c3122b4b6eb1e05e
+    - c53c15beaac2a274
+  zh:
+    - 0747c39afdb59479
+    - 157bedbcda064c17
+    - 272807fe97599923
+    - 2914f2110587dcf0
+    - 2fc078ad7ffef1df
+    - 37508082a0cd2461
+    - 448709d149ff6957
+    - c117bc0bca3ef37f
+    - eaf37e7acb53faab
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/not-covered:
-  en: c761844df082e48e
-  zh: b4d8bfe395f83527
+  en:
+    - 26408a7c62c5f5b5
+    - 38a0cdfabb18d6f4
+    - 5b457c92f5c197e9
+    - 62fc5d7fa828f20d
+    - afd63f2b26140bfc
+    - b5d4548444a41bc2
+  zh:
+    - 296471b64714dbbc
+    - 5510320091978830
+    - 6bf213cc359b3517
+    - 7fa336a41a159f3e
+    - 9aed06b34e15393f
+    - a2a05ca9c47d67e0
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/commands:
-  en: b408c97f22e498fa
-  zh: f74283a0694bc149
+  en:
+    - 1eaa987000d0ff67
+    - 36cd3f2bb454f575
+  zh:
+    - 13ab8d7aaf54778d
+    - a7897921911d1d21
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/files:
-  en: 6f6d0b25e81d72da
-  zh: 1cbf4a0e0025974e
+  en:
+    - 59e2a07c01d27390
+    - a151c1aecba25fa4
+    - c55f78cb1186e8e9
+  zh:
+    - 9e86039864b94dd2
+    - ad28b9cd859b0df4
+    - b3360c8b210623cd
 /spike-tailscale-serve-to-a-mode-0600-unix-socket/reset:
-  en: 23158fd6ff58488f
-  zh: fab5f7a70bef0f3a
+  en:
+    - 024fd66b820a50d1
+    - a53fcba68cc8a44b
+  zh:
+    - 64d45760726f6ab6
+    - d312abcd375a1f9a

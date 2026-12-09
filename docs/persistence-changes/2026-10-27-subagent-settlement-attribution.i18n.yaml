@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for 2026-10-27-subagent-settlement-attribution.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-10-27-subagent-settlement-attribution.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /2026-10-27-subagent-settlement-attribution:
-  en: d2a2da526a11227c
-  zh: 047e8cc6da20118f
+  en:
+    - 1e1fa0c2fcf24260
+    - 78007b0b45594d24
+  zh:
+    - 1e1fa0c2fcf24260
+    - b2ff71027d37bc97
 /2026-10-27-subagent-settlement-attribution/summary:
-  en: fb422315a6c3e9e7
-  zh: bce866c511613c73
+  en:
+    - 30ac03ff33731529
+    - 99db75f0b696b512
+  zh:
+    - 03d3a9658b5b31bd
+    - a166cd4942b3a912
 /2026-10-27-subagent-settlement-attribution/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /2026-10-27-subagent-settlement-attribution/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /2026-10-27-subagent-settlement-attribution/compatibility:
-  en: e18e26f07dcc315e
-  zh: 7120bc3f3e9b90b5
+  en:
+    - 4e8179e57482e4df
+    - 535d9fa8363c019c
+    - 58aabd33ebd444ec
+  zh:
+    - 58aabd33ebd444ec
+    - 636cfadc338da035
+    - 971f09165133f6f5
 /2026-10-27-subagent-settlement-attribution/verification:
-  en: 42d56d2378276e50
-  zh: 16c96c5c3d018964
+  en:
+    - 67ce200d49f5caaa
+    - 7e705f1344140131
+    - 80937328f4f7b240
+  zh:
+    - 389345ad2534f65d
+    - 67ce200d49f5caaa
+    - f88454c968d631e0
 /2026-10-27-subagent-settlement-attribution/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

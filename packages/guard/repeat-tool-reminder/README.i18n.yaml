@@ -1,85 +1,272 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/guard/repeat-tool-reminder/README.md
 /:
-  en: 8eb3c6cc73da87aa
-  zh: 4059266a0486ff38
+  en:
+    - 8eb3c6cc73da87aa
+  zh:
+    - 4059266a0486ff38
 /deepseek-ai-dsh-repeat-tool-reminder:
-  en: add59e0d04eb964d
-  zh: d5224b61ea4e9413
+  en:
+    - 09f63e0ce286f81c
+    - cf22383c19f2e5d9
+  zh:
+    - 89393972ac888439
+    - cf22383c19f2e5d9
 /deepseek-ai-dsh-repeat-tool-reminder/summary:
-  en: 36ac7ba52bc4fee0
-  zh: 39894a1c067754c4
+  en:
+    - 30ac03ff33731529
+    - 5e6f283b2a9bc384
+  zh:
+    - a166cd4942b3a912
+    - d63ca1641efdb7c2
 /deepseek-ai-dsh-repeat-tool-reminder/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-repeat-tool-reminder/use-this-package:
-  en: dcffe01b4cde60e0
-  zh: 9a105a1d0121b990
+  en:
+    - 068519f0cf8448ff
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - fd5a7fb3ab011619
 /deepseek-ai-dsh-repeat-tool-reminder/use-this-package/when-to-choose-it:
-  en: c6b47c1f0034c021
-  zh: 5a2097425754d8b0
+  en:
+    - 6e4258ad7d41cb9c
+    - 8b3c648957dc0c34
+  zh:
+    - 4a5b1d8ef14d8041
+    - ec1e8d2b5f6840e4
 /deepseek-ai-dsh-repeat-tool-reminder/use-this-package/setting-the-thresholds-and-scope:
-  en: fc64919ff223096d
-  zh: dd22a19eeffa9192
+  en:
+    - 02553cc93e02202a
+    - 1d706c4c2cfe8d3b
+    - 3bbb6c5d9812f6fe
+    - 519b1470d2750ee4
+    - b3cd77234c0b7c7e
+    - e465d872ff30cd64
+    - f14c2f5bbbe2034b
+    - fd3798968190e1eb
+  zh:
+    - 0e9e69bd719b123b
+    - 470f781669ae448a
+    - 4e3a37b26a077116
+    - 71c04e6a03562a48
+    - a582159e912f1f02
+    - a99f34354fdf1102
+    - bb663cfb4051b9f4
+    - d644b2ecf355c66c
 /deepseek-ai-dsh-repeat-tool-reminder/use-this-package/what-you-get:
-  en: 5cf91a5809d2c68a
-  zh: 8f60231436b863b8
+  en:
+    - 0ffb89f3bad4a969
+    - 73be087e93080f9e
+    - 88162dcb39dca0e1
+    - 8ba7cbaed052d636
+  zh:
+    - 73be087e93080f9e
+    - 82905fb9e17198d7
+    - 8ba7cbaed052d636
+    - d80ea429eb5544a2
 /deepseek-ai-dsh-repeat-tool-reminder/understand-the-implementation:
-  en: dd6d7a1571af5a9a
-  zh: eba00095dfc1c92a
+  en:
+    - 0e27d62c5dc27fdb
+    - 5402d73c60d2fd43
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - a2f54197c0a9a1bf
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-repeat-tool-reminder/understand-the-implementation/design-philosophy:
-  en: 7bca56e3cba01338
-  zh: 530fda764d226f39
+  en:
+    - 5fe7ca1d26b561d4
+    - 69c462b14bd01a32
+    - 786ab92df7b22927
+    - a1bad7d655a5f001
+    - b519013b056c5016
+    - fd1c45dd464f3a43
+  zh:
+    - 26360afde03f293b
+    - 2a3103111d296300
+    - 61266f1a95a1166e
+    - 715063c6e00a64de
+    - 85fda1850f67ea9a
+    - cb65897e860683f0
 /deepseek-ai-dsh-repeat-tool-reminder/understand-the-implementation/detection-the-repeat-chain:
-  en: b76a432aad14aa90
-  zh: b0cd916f7897fb42
+  en:
+    - 2cf0f2a18eaed81d
+    - 347495aa84190f66
+    - 3a7d545e983b3b0b
+    - 462597642a25fca5
+    - aa0878904f7f87e5
+    - d1d76465de1b2e67
+    - fccdded7f056e4fc
+  zh:
+    - 0ba35e66626f3bf3
+    - 1174ee3b46e80bde
+    - 21ecd16a90d0a0b9
+    - 23fba2eb8e5f61e3
+    - 976fe1a6ed127acd
+    - d5dc307d883282c4
+    - eba463feaf7dc27e
 /deepseek-ai-dsh-repeat-tool-reminder/understand-the-implementation/reminder-delivery:
-  en: e11bb31ae82954cd
-  zh: 14f9c32ca93e7096
+  en:
+    - 6ae46b7d80beaadd
+    - e121b66ad1834504
+  zh:
+    - 1251b6e1d937ead6
+    - 6c029f70850214d2
 /deepseek-ai-dsh-repeat-tool-reminder/understand-the-implementation/source-map:
-  en: ba2eb423e165510d
-  zh: db5155503a8504cb
+  en:
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - b89fa54f66028b21
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 4525372a4a18ce4d
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-repeat-tool-reminder/further-exploration:
-  en: 77b646e29c1aefa8
-  zh: f63b7df7412e524d
+  en:
+    - 070901d14d98df95
+    - 260447c4d722f6a6
+    - 3c4eef7d09f86755
+    - 52148d6ba261271b
+    - 6b6673c1aaca8ce7
+    - 73be087e93080f9e
+    - 93875ec34338b3db
+  zh:
+    - 070901d14d98df95
+    - 73be087e93080f9e
+    - 7fcb7846b8967426
+    - 828c97d69b756e06
+    - c57c8cfc1bc07331
+    - d3486131dfc52401
+    - e1c13276b2a810b9
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/first-threshold-context-message:
-  en: 798ea2afb5efde7c
-  zh: 14fae1e31d882e8a
+  en:
+    - 798ea2afb5efde7c
+  zh:
+    - 14fae1e31d882e8a
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/first-threshold-context-message/what-the-model-sees:
-  en: cf01847a41f3fe3d
-  zh: aebeb78ac617999c
+  en:
+    - 1312b98744781f91
+    - 274721465c4faa98
+  zh:
+    - 67b5af3e4c2f7901
+    - dce981b4ef456b44
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/first-threshold-context-message/what-the-model-sees/first-threshold-reminder:
-  en: 38c7616427fa569d
-  zh: fd443fab22a57894
+  en:
+    - 38c7616427fa569d
+  zh:
+    - fd443fab22a57894
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/first-threshold-context-message/token-effect:
-  en: 111c6d779b73194b
-  zh: 09b0e7073308ba91
+  en:
+    - 126ecd314bbd1d7d
+    - 4e71aa7b033b7e13
+  zh:
+    - 0b69122882091300
+    - b7554faa768651cb
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/first-threshold-context-message/kv-cache-effect:
-  en: f5d5f97a153f7c70
-  zh: 51155536aab03002
+  en:
+    - 9a80764cd1cd2746
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 5d0ac5d73fd36c31
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/later-threshold-context-message:
-  en: edfa41e2478fb579
-  zh: 76b87439f3bef43c
+  en:
+    - edfa41e2478fb579
+  zh:
+    - 76b87439f3bef43c
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/later-threshold-context-message/what-the-model-sees:
-  en: cddb7a41c335141f
-  zh: 7ea33c6570bb2bd0
+  en:
+    - 1312b98744781f91
+    - 207b1b04f88afde6
+  zh:
+    - a779094985358b10
+    - dce981b4ef456b44
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/later-threshold-context-message/what-the-model-sees/later-threshold-reminder:
-  en: 341114f2e5e9c05b
-  zh: 8938e7d0f7fc150b
+  en:
+    - 341114f2e5e9c05b
+  zh:
+    - 8938e7d0f7fc150b
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/later-threshold-context-message/token-effect:
-  en: 2e92c0d5a90c482b
-  zh: 07ba3851b725f06d
+  en:
+    - 4e71aa7b033b7e13
+    - fe7179fb2b38f85e
+  zh:
+    - b7554faa768651cb
+    - b7b27392cbe3fb71
 /deepseek-ai-dsh-repeat-tool-reminder/model-experience/later-threshold-context-message/kv-cache-effect:
-  en: f5d5f97a153f7c70
-  zh: 51155536aab03002
+  en:
+    - 9a80764cd1cd2746
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 5d0ac5d73fd36c31
 /deepseek-ai-dsh-repeat-tool-reminder/known-limitations-and-deferred-work:
-  en: 59ffa89bf74f8da2
-  zh: 7652f49b9eac40d6
+  en:
+    - 00e6872caea64ad4
+    - 1af833c42558a69a
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 99446a876ff019ac
+    - 9a9f681529c6aa73
+    - 9da2b60667004e65
+    - a9065890e638b106
+    - bb30df3eb49a29c4
+  zh:
+    - 0648ce26ac325cc0
+    - 2d41999da1782b0c
+    - 3033c37651b6cd98
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9a4f82417ee090fe
+    - a5cbd76058be8cd6
+    - ba61814b88368479
+    - f86d615296ba8d8f
+    - fafe158316cdb380
 /deepseek-ai-dsh-repeat-tool-reminder/known-limitations-and-deferred-work/dev-note:
-  en: ef308dcf213685c7
-  zh: 5830b6bbeea9863f
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 6f8c7db771e4432b
+    - 88ac44c1aa8fc3c2
+    - c2e0f7b129d061ea
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 3597c83ee5488014
+    - 88ac44c1aa8fc3c2
+    - e569dcc45213b587

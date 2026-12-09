@@ -1,85 +1,703 @@
 # Bilingual-pair consistency record for c02-release-manifest.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c02-release-manifest.md
 /:
-  en: 6b7ccf8ed297d642
-  zh: f94d547e8354d7fd
+  en:
+    - 6b7ccf8ed297d642
+  zh:
+    - f94d547e8354d7fd
 /c2-release-manifest-and-signature:
-  en: 9ac1ff65e534a874
-  zh: fd1af48326768e90
+  en:
+    - 0e6b375d870a5aab
+    - ac9118d010a7c6bb
+  zh:
+    - 00d99d7eb1659e1a
+    - 6a08105ba22c6079
+    - f42cfed0d90d8251
 /c2-release-manifest-and-signature/summary:
-  en: e3807f61bb33aa69
-  zh: c2dafa888495b03b
+  en:
+    - 30ac03ff33731529
+    - 39ac7e76198d27e5
+  zh:
+    - 1c04707bc4899c41
+    - 69f68707c1b5e97b
+    - f240e14408fd11cc
 /c2-release-manifest-and-signature/status:
-  en: 66eefe3309fc69c7
-  zh: 031c00a71f4b6b64
+  en:
+    - 050a662874b42c1a
+    - 5244b9abf6f8d2d6
+    - 8b1501efecf5aaab
+    - 8eb69b3f87d9a765
+    - 923642f3870c3991
+    - dbe385ffe3136e40
+  zh:
+    - 09a6c3414a2d41c1
+    - 4d702d9ff3fb6f59
+    - 6815e09ebc8f9110
+    - 8d22996ccc56fd3b
+    - 90c563d2c34ba824
+    - 9cccc98f7ccd1fbe
 /c2-release-manifest-and-signature/contents:
-  en: d12cbc7eb3f6e865
-  zh: a45e701f55e97403
+  en:
+    - 151712b840547b77
+    - 25f2954dbf4e5424
+    - 3cc0b005175ce686
+    - 4804a9d4cf0730a4
+    - 5312cf4f08ad8efc
+    - 5a76ba06bb72d5ac
+    - 624e5c6774ba967b
+    - 67bddaa72b56df9b
+    - 701f1bb63d5e1f8f
+    - 738e63ce77d3fd7f
+    - 83b3a6a3bbab12d3
+    - 8a2ff1cd581eb937
+    - 909cad9a69cbae3b
+    - a1caf38c35364fd5
+    - abf0491fb0f3cfbf
+    - c11058b58322b872
+    - c792991da73fc6bd
+    - d1fa396324c83a0a
+    - e820c0062a8645d3
+    - f6c0ca4227b0dda6
+  zh:
+    - 0b0dc951bc8de4d0
+    - 2f207a7ba349484b
+    - 344f34845d653383
+    - 38cc375c73b5ae54
+    - 4aa48acae0975c95
+    - 58c17a2c7fe6ae2c
+    - 5f198fc4d796c7f8
+    - 6ca9cfc6a53c19d2
+    - 7acac7b88ebeb1d9
+    - 7ade1d9582a6c07c
+    - 81449a4c5cbfd8c6
+    - 93bf5cb7e5f953d3
+    - 9e12305d3db6d6ae
+    - b465fd8fe844724d
+    - bd9fb97e89dffe25
+    - cb17266f4c09fe71
+    - cbd34ffdedb5e959
+    - dbc88d462b04ac97
+    - e5d150081a80f7ad
+    - e7ed18deb4d03ba4
+    - ee3bf0048b405f58
 /c2-release-manifest-and-signature/release-files:
-  en: db55be4590f4eb51
-  zh: 7e079f2263a33214
+  en:
+    - 01f2b55000ff1db1
+    - 12929580beffc957
+    - 25589318015d57fb
+    - 31474f2ac9ab1f10
+    - 31f08fd92d8e24e3
+    - 3538b42315c10f46
+    - 36ac351fc3651801
+    - 3cf5518d19974de9
+    - 4eac49fe298ec6cd
+    - 4f215a7ccd977fdd
+    - 7ef065e83656e851
+    - 89a39919060d674c
+    - 89c65ea0ab272318
+    - a66923ed02208ae2
+    - c53e0f8e60bed841
+    - cdedcd3953f33d51
+    - cf4e62197e1c5f3c
+    - d40fea54e5bd06be
+    - e240a5cbfffeb399
+    - e8d316e3481b7a44
+    - ebea7ec5608ced62
+  zh:
+    - 00f9b4efa0bfefd6
+    - 033b15b2e795f800
+    - 0abfb30c682a44a8
+    - 0d9f9aa82201f3ef
+    - 146dd070df4d97dd
+    - 17996faa73064db8
+    - 1a4abb1f56837538
+    - 2633994187c41eb8
+    - 3139517bc565a27c
+    - 38a35119ffd6a0fd
+    - 4d4c6a78239b1ada
+    - 68737b3d68f00553
+    - 77dab7c6111979eb
+    - 7900b0fbfe8f95f7
+    - 79594ac69bda2606
+    - 81e2205957d4459b
+    - 9cf319428bdcccbb
+    - a75f22c5a1633eed
+    - ae3146dfd32d649b
+    - be7aca540a67254a
+    - cb36af9b8ea31673
+    - f308864d4990b105
 /c2-release-manifest-and-signature/signature-envelope:
-  en: 20517546844abf71
-  zh: e050b8cf1d35e68d
+  en:
+    - 4f31b27ffbfb3038
+    - 53f70ba934796ffa
+    - 7b93c72c35113df5
+    - 9871173b09cb042b
+    - 9a45f6dd061da064
+    - a683c7a8e49d853b
+    - ae433fb32b74398d
+    - d270bb478290927d
+    - f9b96a1c6bfa3459
+  zh:
+    - 11f82e38ea6793a8
+    - 17ab5a1772281232
+    - 31752e56f7a625be
+    - 41331c7af67aad13
+    - 502639a0d208f7a1
+    - 79ec4d07f3269af0
+    - b64c6f03ba950d6d
+    - c1db9541aad2ef9a
+    - c6850b6cfa1cf75c
+    - e47c2ce9cb557761
 /c2-release-manifest-and-signature/key-roles:
-  en: ca2eb1cd0a8c756a
-  zh: 3e62ee4122748c66
+  en:
+    - 2b2d7575612b31b9
+    - 2edec84e292c2d1a
+    - 339b2acc6de2e804
+    - 3acd459668c428db
+    - 494994c451e8a951
+    - 76187a4f6c83207f
+    - bbff5e0f34ce8c51
+  zh:
+    - 168c64488659c95f
+    - 29674c48a009ff76
+    - 49e8b30cfd957ac5
+    - 53a64ece76377079
+    - 855f0de0e7ea4c0e
+    - 95e8a1677e45ba3f
+    - dfe837c9a4a3ce16
+    - f0efce093abff57b
 /c2-release-manifest-and-signature/root-metadata:
-  en: 1b0d5e728c7f0ba3
-  zh: f27af0de7ce979f2
+  en:
+    - 05604b061de3b7fc
+    - 202f2eb5e2a6d6e6
+    - 7b78b3f88fa14865
+    - 98b4655d72b8d814
+    - 9b1d0219e3ecac66
+    - a704d0ca6c0c383e
+    - a912630662b23f9f
+    - b46ccc19ed3c0c69
+    - ba9667e25a74aee9
+    - bfff81b9c42740de
+    - c2be7a3541fefd34
+    - ce8552a6f8548281
+    - d78999bac46afc5f
+  zh:
+    - 047665d3ee1498b1
+    - 0f952a066e24076b
+    - 3d70ab2927fde6c0
+    - 6885b658ab2f7451
+    - 72a02afecc8ac072
+    - 82490b26d2dc2e05
+    - 8dcaa5bb5b1e4f84
+    - 9a04f9285fbdae7d
+    - aad4587496253a9b
+    - bdf99f5f094eba1e
+    - c4995dd32411f367
+    - c4c8e2f8954f6224
+    - f7c8c186a7cc664c
+    - fc69829b9cc59321
 /c2-release-manifest-and-signature/timestamp-metadata:
-  en: fcc74d28d68ce6e3
-  zh: fea8e84698a80e6a
+  en:
+    - 201dd1de6fc67d6b
+    - 202f2eb5e2a6d6e6
+    - 2fae87d9a0a84469
+    - 729d9088362b2bb2
+    - af0c54580fad6aa2
+    - be30c0ed497dca33
+    - ce817beb0a5be595
+    - e21f401fb72323ab
+  zh:
+    - 0f5c3ed9938b8b31
+    - 2086e6dbd74f401d
+    - 2ab0a21ab8bf0ec9
+    - 5c70d87069c3d022
+    - 72a02afecc8ac072
+    - 77bc8643c82e5bbd
+    - c86f96560c87e0eb
+    - c95b876acdf51705
+    - e91123903b007c5f
 /c2-release-manifest-and-signature/release-manifest:
-  en: 3eb5ad9b5c0d39e7
-  zh: 3b383f3fa94dc136
+  en:
+    - 02c84b261f96faa9
+    - 0e8a29061b0301cb
+    - 1c985885ccc56912
+    - 1f125c04b8b8f738
+    - 202f2eb5e2a6d6e6
+    - 2391c7faa003bee9
+    - 32d811a92196948e
+    - 344ad097d6d4f560
+    - 5ce2c86b88647dae
+    - 664edbfa352b8f8b
+    - a2dabae4c27e79d2
+    - a35476c9f29104b8
+    - a72afde3cd5661e4
+    - b4652323be18fcc2
+    - c7c64401ff3cd2fa
+    - d0ddfb252a97c36f
+    - d1ad7f8a7422afde
+    - d65dcd607c9551f7
+    - ef0d6dbbe55b50f2
+    - f490279008e788cf
+    - f5a07152145ea867
+  zh:
+    - 0dcba957b237fcd9
+    - 1ba4d2ff11a62320
+    - 44ecbee510ee01e5
+    - 50a142af2d4e9d6c
+    - 5dc370ff90c18b65
+    - 72a02afecc8ac072
+    - 7e7379ec4dd76c00
+    - 8b87a47f4cc6011c
+    - 933b41d96687ebaa
+    - 9835db4d1ebed20b
+    - 98d841c32e9172f2
+    - 9cbe1cf12e25eb5a
+    - a4c6e2226c593bfd
+    - acfbc12ddcf47ff8
+    - bd66f3b89b414de9
+    - be9a8e16a56cedc8
+    - d1f592c5bc093f15
+    - e07527ff18c412f0
+    - e389726c84c58d61
+    - ee2c575e605d06a8
+    - ef9fdcff6530427a
+    - fb54f6dca16d8b15
 /c2-release-manifest-and-signature/runtime-file-list:
-  en: 865ccdd3be486a45
-  zh: e4ac0e934f67ef7b
+  en:
+    - 202f2eb5e2a6d6e6
+    - 855318cacfab056e
+    - b1762d0043affc45
+    - b6a1f55d63766fad
+    - b86a40209a1a01a2
+    - d81241bbe45fcd52
+  zh:
+    - 180511ba4278573f
+    - 1b3f9fad9ce267c1
+    - 5a059f0b060a7f55
+    - 72a02afecc8ac072
+    - 972e9cdcaa57308b
+    - a32a51a7a51e916c
+    - a7aa51e9d92f816c
 /c2-release-manifest-and-signature/packs:
-  en: 0dc58201aca2fd41
-  zh: d839a718c6391087
+  en:
+    - 657383e60ffe719a
+    - 8ff5ebdf499dc28e
+    - b94b177bdebe5437
+  zh:
+    - 61fd74e4140b0355
+    - 63b3488b22e0d169
+    - 71d6dbccd6f697cc
+    - dbd904ce9b4aab03
 /c2-release-manifest-and-signature/client-verification:
-  en: bd87a2ede0441c37
-  zh: 03ab3ce33061b80c
+  en:
+    - 1f2bfe9db4cabcbd
+    - 2e98dcd464676b3e
+    - 52bfed875c5cb135
+    - 59a329df7cd4aac8
+    - 5ac151e4e494a92c
+    - 6559cde949dc634b
+    - 9288a0671be9ee95
+    - 9dad402901c6e424
+    - a6386d5792ed69ee
+    - a6cd2fc4b579c72e
+    - af5a62b6febfca07
+    - cc96aa2ef5e0282e
+    - cf5a2ddea42c3228
+    - ea0cd6855c10fd8b
+    - ec51ed874da8061a
+  zh:
+    - 00d034d2e6470ad0
+    - 07e626777626c8ac
+    - 0dad166c6ad6d39d
+    - 1d001b2f8b431ae6
+    - 569bd0a50bbd6463
+    - 66e18770c9c59992
+    - 6bc226e753dbb56f
+    - 85556240b3b571ae
+    - 8c38324494b03cf6
+    - 9d98263d13bfd068
+    - bec8ebe09012db63
+    - c45120e866942e1c
+    - cad024503e1d2ea3
+    - d45a1f894479c3f3
+    - dcd26efceb21c6fc
+    - ea5f603e27d869f5
 /c2-release-manifest-and-signature/freshness-and-rollback-protection:
-  en: 7ea8a30581b611ed
-  zh: c4e366c00a7a9112
+  en:
+    - 14cf69eca2681be7
+    - 1c56c6d77e83895d
+    - 29a92122c53d1ad2
+    - 6cddbbe1a3f86ef4
+    - 78c423e1a72d2239
+    - bcc22a225b4b861b
+    - e14353bf0dc5aa5a
+  zh:
+    - 39cce37067fdd691
+    - 4256d8b503c8e474
+    - 7389b39543eb7125
+    - b2f04ccfb605d639
+    - c05912177352e5be
+    - c29883697c335878
+    - e5a62d71d17db506
+    - f17b351f36010f58
 /c2-release-manifest-and-signature/key-rotation:
-  en: 8024d115c5a94383
-  zh: 575ea69a500e7e1f
+  en:
+    - 458f2940aa8c88ca
+    - 54d5d72181dbe968
+    - 73c59ae6d1b32835
+    - 99fcd20d33d09ffb
+    - 9d742b708c794aa9
+    - b3e699bbef952f60
+    - d3ad9344bb019486
+    - f2941bf94706dc31
+  zh:
+    - 008d030f74bc97ff
+    - 0663c9037f0f2d46
+    - 48396506a0a90ddd
+    - 71276d011f2972fd
+    - 9cb7270ad41e31b3
+    - a9237de9915cd2e2
+    - a976e5da6042c067
+    - dbe6ae32529b9ddc
+    - ffe5ab0af480e351
 /c2-release-manifest-and-signature/rebuild-before-signing:
-  en: 860b693ad92a302b
-  zh: 90eb3ac250d86e61
+  en:
+    - 19f771dbfc308047
+    - 1bf0215743f4e7d7
+    - 1e9d4fb5df7521a0
+    - 3163f1ce8a9dd31b
+    - 3284cd82555bc229
+    - 5a5273a8e6367eec
+    - 5c168618cd0aadb1
+    - 6cdf1050d986c29c
+    - 7187e14524be469c
+    - 8e84207742a03906
+    - 94e865afc713e65b
+    - a6e52813bae14c13
+    - b7ae35dc91a75ae1
+    - befc707cb6b33b78
+    - c2ac6c77b89f1771
+    - d29d9ae19c86fd7b
+    - dc2909a153bfc6bb
+    - df787fe5b53a2897
+    - ed1ff67473b09529
+    - ed914184f315c706
+    - f8f7140ebded90a7
+    - fc0d9949eacd039a
+  zh:
+    - 165135f9af5dd4a6
+    - 1d37c266f0352714
+    - 1f23fc3c3548bf6e
+    - 207a0e96bf0440d2
+    - 2549e588aa42b4e1
+    - 31a9ab83b54a869a
+    - 3f88196fad48e221
+    - 416099b13e17cf33
+    - 4e58c3d06d99ed70
+    - 5d976f0319442952
+    - 6dcd17018fbb9a75
+    - 7a3cb3730a746248
+    - 7dcac98ac4637fad
+    - 897be7c6c4542b35
+    - a97a5484fa8575dd
+    - b0ca8ea69482f571
+    - ba3981b133de2bbe
+    - cd2d39773c9a4a38
+    - ddb79872d33e077f
+    - de2f9b854982f8d6
+    - e51851f5a5799b84
+    - e60ae49986f10b4b
+    - fd1d3aae713b4bec
 /c2-release-manifest-and-signature/dependency-advisory-check:
-  en: 77a34af58b6f0eff
-  zh: a608438665d86d2b
+  en:
+    - 04058f2d7040038e
+    - 0447febfc161afed
+    - 05d551393f098bd4
+    - 1fcd9048471e9386
+    - 2d452e2016f392bd
+    - 36be71ea051ee2f7
+    - 488e638acad027d7
+    - 7b528676e03fd4ff
+    - 9276fdbf19ab2497
+    - b862b79fb0b7e58d
+    - ba94861e49a11020
+    - c10b9d246fae3114
+    - e74bf5c84f353233
+  zh:
+    - 02215916f62ca119
+    - 3a1e23983b65c3ee
+    - 4261e266ceb4dd9b
+    - 51e2cdc987bcee09
+    - 52f907ec10985718
+    - 53d8048bdd647173
+    - 6a720682dc5de5bf
+    - 7987b9514a2cdfc8
+    - 86d6f19d78efb908
+    - 8997703b980f0a90
+    - 933885014ba80999
+    - a21d15468455009a
+    - c48eb71dbdf44fa1
+    - f8bd0597b8a53763
 /c2-release-manifest-and-signature/npm-publication:
-  en: d5de4ddeaaacdb38
-  zh: 21533dc3577b5181
+  en:
+    - 7cf4310c6ecbc49c
+    - cd6e71155a6e9b0c
+  zh:
+    - 00abce73d8992de0
+    - 43049960651fcb1c
+    - c93e858771cacba9
 /c2-release-manifest-and-signature/desktop-updates-and-rollback:
-  en: 9d13b5982b8f67db
-  zh: d35f9858f4c2f1f6
+  en:
+    - bc8265a6008df852
+    - ef48a0033a5d46ef
+  zh:
+    - 5b03058953163bff
+    - 882b9585c4431fc6
+    - a3e9f0b4a0a318f5
 /c2-release-manifest-and-signature/values-and-limits:
-  en: 1e900ffb3e177356
-  zh: 48ae0568ca58290e
+  en:
+    - 323c165fe768ac99
+    - 4e9ed27c21d95223
+    - 6033f95dc35fc4a4
+    - 6fe41d003c2a6af2
+    - 780597d5e7ba0321
+    - a5f9be7a2118a2b9
+    - c2813fe6de4afe97
+    - e5c05905415baf9f
+  zh:
+    - 0d1c7008c0732c7d
+    - 2515f0e4e40ad434
+    - 38bf65ea6fa5097b
+    - 9877aea0b00a976b
+    - a9ae40f727006f31
+    - b599c71dd56ceac2
+    - b5fb22ec28c4fd52
+    - df30b6b61fb4c4ec
+    - faf1732db9108788
 /c2-release-manifest-and-signature/consumers:
-  en: c7a9718cee448f8b
-  zh: ca13802ed579fe6f
+  en:
+    - 0499b3586aac7932
+    - 2caa5d7871574a2a
+    - 4e968def29e880bb
+    - 5c3f2ef97332204d
+    - bc528acc60fb417d
+  zh:
+    - 3e1e2756de498f16
+    - 5b9720983cb97210
+    - 619bc5c0231dbc75
+    - c6c622dc581fde71
+    - c742a4b05946f85c
+    - f3ee35662cfdc68f
 /c2-release-manifest-and-signature/compatibility:
-  en: e0238d790f97d42f
-  zh: 33ea3ea859a49f4c
+  en:
+    - 4e8179e57482e4df
+    - 8a199bc3a9c8059b
+    - 9a4a5c43fe198de6
+  zh:
+    - 636cfadc338da035
+    - 8ba98df6fb812f92
+    - a620015e6a766e99
 /c2-release-manifest-and-signature/security:
-  en: 52543dba9bf0d349
-  zh: bd232096a834cc62
+  en:
+    - 52543dba9bf0d349
+  zh:
+    - 59894ae3f1df53de
+    - e612a6c5b83e9afc
 /c2-release-manifest-and-signature/security/requirements:
-  en: 4739d95131498523
-  zh: 8579be6852ef8bcf
+  en:
+    - 1d4485e2c291885c
+    - 221a333c227af0bb
+    - 2b0c19102a0fe244
+    - 4a887222f0160bed
+    - 4ca5fc4a1e282cf1
+    - 5b7b9dd48541b251
+    - 63e8fa2fb4d57bb5
+    - 867259bba6f6ce2c
+    - a5273d765cb2496c
+    - b76c837a83940f58
+    - b808584e59e57667
+    - bb86f776a8ea33b4
+    - da2ef237d02f9771
+    - df24aec454540810
+  zh:
+    - 0efe82bbd7fabd49
+    - 2827a9ffe6231e86
+    - 3218d8ff9fe81aa7
+    - 597bfba3f9d1f005
+    - 6eb4ba9966cd5e9c
+    - 7daf146b7f89b552
+    - 9cc52181502dabb7
+    - a4eb3320b6e34dfc
+    - ad52fd315b8e0b0c
+    - b54518bd8f4dd4cd
+    - baa546aa2cd3fdbc
+    - c60bdd495a71e8ab
+    - c92ae60fdf9f4a3f
+    - e8386833f3b7fc27
+    - f9938069cb2cbc8d
 /c2-release-manifest-and-signature/security/denial-tests:
-  en: 6554785f9d8160c2
-  zh: a3ace8b85ce9d280
+  en:
+    - 029d71a2a17adc1b
+    - 04233c6029cffead
+    - 08c69b44587bd971
+    - 08d83d3f9315ec70
+    - 0dccf13ce381aa93
+    - 0e62b03a9f3d5546
+    - 12a80dca4ee94076
+    - 1ad3948de9835a1f
+    - 1cfa5a979a5bf5d6
+    - 21b72a03a6848243
+    - 23757177dbc92066
+    - 2bcc0104a13d9859
+    - 32882aeb37cbedf0
+    - 3a2893eb7043b501
+    - 40c77c897aca166a
+    - 426902db81f04988
+    - 438f5aa77ed3cf55
+    - 460f492f654a2647
+    - 469d98a799997963
+    - 46ca7f4fdfb5bcb7
+    - 493a33e22b0e195f
+    - 4abc2d1841049023
+    - 4bb24ad16d5c27b4
+    - 4c714b19852a0fbf
+    - 4cd3eac421d22bc4
+    - 501836608a55243b
+    - 521d121376b8e990
+    - 5695500797977536
+    - 586fbcbc68a180f2
+    - 58ca8e72ac22aeea
+    - 591f698399703e6f
+    - 60ce93cb4ab06a40
+    - 62751612526ef072
+    - 640966aaae3f97b9
+    - 64632877bcdc79f3
+    - 69e95b7b7d12e708
+    - 6c9375e88510b6d9
+    - 6e7e08bdc69b4f4f
+    - 6eed502be6fb3c29
+    - 76fc3e2ec75aaf4a
+    - 7c3fecc335e3f517
+    - 83bf5b2ce34f8742
+    - 8760a8dc025129ea
+    - 89bc6a849299cb89
+    - 89ee56213b7c4268
+    - 8a511ddaa9137a3f
+    - 8d8e966f2a203e77
+    - 8fa11a0e2ebc870b
+    - 96cb2880cf17705e
+    - 9bcbf15ccab23a49
+    - 9c4c1de10757017e
+    - 9eee2657b103d6aa
+    - a277297e4a884dbd
+    - a65cb074ea63b52c
+    - aee03136020fec73
+    - af65646b0f0e6aa2
+    - b00100ff7283de85
+    - b61b0a1c699a8d72
+    - d2bbf8d4d2e46db3
+    - d3d40a0bc9f629e3
+    - d502d17181d10d01
+    - da969d5093f20917
+    - dc666ddc2ad40345
+    - dc6962c7deab5eb0
+    - eb9b8843b12e29b2
+    - ef2ee9188945ed87
+    - f435b49bf059ece1
+    - f64cdc6a1ab8053a
+    - fb452177959fc93b
+    - ff72c588db306a1b
+  zh:
+    - 021bb0d905a86a25
+    - 0492b8830c246bd9
+    - 083cbc7a7ddc615d
+    - 1328bd41f14c1c58
+    - 156f7e6370acea87
+    - 160687eb5578fc63
+    - 164b4d7ad9895fe0
+    - 1a95e1230168e3d0
+    - 1afbf622ab6a9fe3
+    - 1fe88038e799ec29
+    - 20f644e6aafaeec9
+    - 23295498c1298f2e
+    - 2e3a08808be8f9eb
+    - 334dcee2cd922e52
+    - 3910338cc4e39488
+    - 3e06643985410a00
+    - 3e2486bbfbb2aad9
+    - 3ebf0a90078d05d5
+    - 44e47759a70b618d
+    - 452427e75018b832
+    - 4672e10505a0378d
+    - 4796c9e7fd9f8c18
+    - 4a9775ca92337a5a
+    - 4f908aef6f0dd441
+    - 574de3747907a938
+    - 58e57e93883a7e99
+    - 60c3186d9c8951b9
+    - 62d6240048c8548c
+    - 62f3b73ef5576fe3
+    - 6bfd04d8fb13d34f
+    - 6cf9d8fdc0b7861f
+    - 6e0b76d9f7fcf337
+    - 6eba5e2ae7fa14f8
+    - 6fe1a9a618852ca6
+    - 727ba484bfc0c62d
+    - 765248b0172d60cb
+    - 76816bc76e2698ce
+    - 7cf9cc2ec7e0f9d6
+    - 7e662bdb9d0ac5f8
+    - 7f8cc36102ced7c9
+    - 844dbe5f884a0721
+    - 852132dedf7a1ac1
+    - 864f2d4f36439e3d
+    - 8bc7448885278b57
+    - 94ea67bfaf9b469e
+    - 9aa6f49e42b88a6a
+    - 9d3908bc8f97fd33
+    - a18938d2e5b3cbb0
+    - a71adf47f76f1962
+    - ada881db4874a601
+    - b23b2585e1109df5
+    - bbf3d33ef07d6609
+    - be97ac3faff5b8be
+    - c19c800658d55d18
+    - c5a0a231c873d0f5
+    - c6d9432676a5ecd7
+    - c8f4ee0a6f0a52eb
+    - c9d2c779b4f70868
+    - cc9a5e84f8aafc1a
+    - d386643fd75b29ec
+    - d4b5257d8be08237
+    - d7d707aaf10c4193
+    - e1a307201e389084
+    - e8728e69aa9bac22
+    - ebfd244a2fa68eb2
+    - ed43092c7fb7176e
+    - f415b520cfc7fe91
+    - f66e78139a0ae876
+    - fa94dde90f0e288a
+    - fa970819c3ec99b2
+    - fe55947bd44e93aa
 /c2-release-manifest-and-signature/security/what-this-does-not-prove:
-  en: 6e87204f048d03d1
-  zh: ad527b41af729604
+  en:
+    - 194c77bc6e586fe3
+    - 1dcdb5b038eb67df
+    - 438291016a5f4ce2
+    - 833ab1ab4f95c9a1
+    - ad7c268db46c4fe7
+    - b4f2f876aab51496
+    - ccf2bf937d560996
+    - d32b697287499af4
+  zh:
+    - 494ab7089f8bc084
+    - 6248f9b07dca1d57
+    - 990e630e46edd251
+    - b086a6d25bedbb3f
+    - c5cce9d8760bd652
+    - d50783a0cb4d8fcf
+    - dc5f4b4faecb1a96
+    - fecf12d551896229

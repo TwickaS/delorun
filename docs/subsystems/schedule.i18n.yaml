@@ -1,49 +1,218 @@
 # Bilingual-pair consistency record for schedule.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/schedule.md
 /host-wide-schedule:
-  en: d977861519ae2e36
-  zh: 910ba93329cfe56b
+  en:
+    - 4a2f33131c41d158
+    - 527a72bc966988f7
+    - b94033777463530e
+    - faf410ecca6619db
+  zh:
+    - 06b478fe1a165689
+    - 400d8285d440c429
+    - 782bb989b3fc839f
+    - faf410ecca6619db
 /host-wide-schedule/durable-tasks:
-  en: 5ddc67179a897c74
-  zh: 47024e886fa70abf
+  en:
+    - 0353d939e928a0af
+    - 357fcf7c6497381d
+    - 4c1e50fecf9808aa
+    - ce978871eeaa8c5f
+  zh:
+    - 7e70e979edae5488
+    - 87e384e4c770b404
+    - ce978871eeaa8c5f
+    - fe2af3b42ba1aee0
 /host-wide-schedule/storage-versioning:
-  en: ad9b7b25eebb91b3
-  zh: 6158c5cc9ef12a7f
+  en:
+    - 67062ec61c8023a9
+    - 8eab1a79ab66d0c7
+    - c081417d49015c60
+  zh:
+    - 3518b9df6c0afeec
+    - 8eab1a79ab66d0c7
+    - 9f988ff79dbd53aa
 /host-wide-schedule/recurrence-rules:
-  en: f68c0b3ff09ce20e
-  zh: 9fc4470739ff640c
+  en:
+    - 16461de1934168fe
+    - 1880c1de4ef91174
+    - 1bc9605c2c5854da
+    - 21c06038ebd5a867
+    - 302af1b6e87135ee
+    - 5dd1c217f5f46ac9
+    - 7b6979d56dec85d7
+    - 90c86e736f9bc0c9
+    - 92d7c7b19eb86ac7
+    - a7ead8a7e41fccfc
+    - a81a76ab847d8073
+    - dbfdf5f5163fab4e
+    - ec05df9fb3c273b2
+  zh:
+    - 064a752831181359
+    - 0e5828bf5bf41836
+    - 1f50dfbf3fbf162e
+    - 2a45ea688bb20ebd
+    - 302af1b6e87135ee
+    - 332a1a8e29527031
+    - 39db16609705b3e3
+    - 774b7c29d0fbc6bd
+    - 85ec9556d83f44c7
+    - 93fb857180fcf564
+    - c83912238782477d
+    - ce6d23e0b7f566ce
+    - d75aa8bf8e2f350f
 /host-wide-schedule/absolute-time-input:
-  en: a7c1c1b63ffb19cf
-  zh: 9b00f818c4774ad8
+  en:
+    - 46362e0695dbaa6a
+    - 68f0854de899eef1
+    - d491fbfce0664bfd
+  zh:
+    - 2b8396a17aceb1f3
+    - 525d4432ea987a1e
+    - 68f0854de899eef1
 /host-wide-schedule/daily-and-weekly-input:
-  en: a4c09868c5009bef
-  zh: 511ec3d7ae6b0d98
+  en:
+    - 0026db01cfada0e1
+    - 1e99a3296987434e
+    - 96013d4ef277f3f0
+  zh:
+    - 09ab21569491cb2c
+    - 1e99a3296987434e
+    - 265effa9dbbbc006
 /host-wide-schedule/fixed-rate-input-and-catch-up:
-  en: 79fb76147de2d82c
-  zh: 8a75d2bc1229caf3
+  en:
+    - 2327d598f5a1ed2f
+    - 9566e3a30bdde437
+    - fabb1c5e0d77070d
+  zh:
+    - 03a1f5b8b02ba9ed
+    - 9566e3a30bdde437
+    - 9f43a5e00e641775
 /host-wide-schedule/cron-input:
-  en: 0019e68edcba3717
-  zh: 82efc84f09bb8062
+  en:
+    - 458738de5fff193b
+    - 5ebc009a401c8f1d
+    - 908d20ab196f3c4d
+    - efa33b4af638c0ad
+    - f4595360cac5c6e7
+  zh:
+    - 0c8c5c2fd564ad69
+    - 458738de5fff193b
+    - 706ce714474c011b
+    - 8299df5aec0bd28f
+    - a52ac4553b1e5215
 /host-wide-schedule/rrule-input:
-  en: f93ebb99c73f5d38
-  zh: 8b5787f0ea845ad2
+  en:
+    - 189cb912b6882f19
+    - 22d032e0c61d91b7
+    - 289d61348b5e3ac4
+    - 35d4ba2a85d88917
+    - 427e74901b84f368
+    - 673704d97414a1f0
+    - 70f84a9ed0e88263
+  zh:
+    - 0c208a42739b8d1b
+    - 22d032e0c61d91b7
+    - 438e2ad24f8b5266
+    - 6565e3fb3c30e950
+    - 79391c4bd3b8e1b9
+    - 87f41e3fd4f9e755
+    - 9e86e1e9aea8a0fd
 /host-wide-schedule/delivery-targets:
-  en: d10b60799a055427
-  zh: 68d33f2f59f826b8
+  en:
+    - 05ef3ea18806e492
+    - 1934dd582e6679d4
+    - 75952be19c39cfec
+    - 804dff2510a2f556
+    - b19b89f219959785
+    - c39fc274961cadd9
+    - f17cfb293b55d633
+  zh:
+    - 25d4467e6bb90edc
+    - 3450ece98fc6e2cd
+    - 4430fce810ba9781
+    - 4e0a6af6a8b72864
+    - 7b628af8e730d69e
+    - b19b89f219959785
+    - ef858264982b7776
 /host-wide-schedule/task-management:
-  en: 7a979f8fef09af59
-  zh: 475d982686030c50
+  en:
+    - 074f03fe915cc35c
+    - 0a713b3dbb7afd8c
+    - 24b75094068c8943
+    - 487ab660a0087f28
+    - 514a0a9e032bf5f9
+    - 577067f7d1707212
+    - 66f4499317d7c427
+    - 6e1e85b9022ee63f
+    - 78dcf14a192039b2
+    - 9728721a83ce98c0
+    - 9f14567b8c09dc07
+    - ac6def539be916c0
+    - b47aa28f1cb41d67
+    - c1f85346dabf2ac9
+    - e00f65e541c818f1
+    - e8bbb51a80b0a366
+  zh:
+    - 063bf8d998832bd5
+    - 15f1fb196328d23e
+    - 48c1132e78c35eb8
+    - 4ac5c90b94203f84
+    - 4d7ebce6b2593d26
+    - 514a0a9e032bf5f9
+    - 654cd81fddd91bde
+    - 66263cc89be5eada
+    - 7214d4dd8635b836
+    - 9e60a4b3315b18c0
+    - b088b4766990a026
+    - cf0b437d01f735c8
+    - d431a57fe5eb7ca3
+    - e091c4b38367bd6f
+    - e447be264730d996
+    - e56488381ba41fbb
 /host-wide-schedule/timing-edits:
-  en: 93c882d1c1924527
-  zh: 750b73ab93c9517a
+  en:
+    - 4bb540230b845aeb
+    - 62f06195c27b9e76
+    - 632488011fdc6227
+  zh:
+    - 4bb540230b845aeb
+    - 98755bcff989ef23
+    - cffb9c8193e51af0
 /host-wide-schedule/saved-delivery-records:
-  en: 968ae643ca6533a9
-  zh: ec47298b370b2b05
+  en:
+    - 1935c2c7389535b0
+    - 1ffc1ee6b21bfb89
+    - 4c67585943f40f8a
+    - 905cd5c5d047598c
+    - d5764c15b9294a71
+  zh:
+    - 4c67585943f40f8a
+    - 4f07e841b9415c7f
+    - a0f6a6a1c4a6501a
+    - f698071bc9c63ce0
+    - f6c1ba379ff63509
 /host-wide-schedule/host-delivery:
-  en: 362e9b4c26f90b5a
-  zh: 37a9882fcf5bafc1
+  en:
+    - 1f91356667fc2ecc
+    - 2b65125896a53a89
+    - 410b8f500a1de126
+    - 5e9f951ca8195184
+    - 7218b876b784deca
+    - a4d99ae84cd3aa9a
+  zh:
+    - 10e8cef3268a544d
+    - 1542aacfc1c3c69c
+    - 5e9f951ca8195184
+    - 7e167a5d6ba261a2
+    - a437125da45536e9
+    - d88bbe3a056f79cc
 /host-wide-schedule/historical-session-changes:
-  en: 0df44daf6df88577
-  zh: 178d9dc601ac2843
+  en:
+    - 283303d75bea4f25
+    - 8a1dec4304fded90
+  zh:
+    - 55cb17451dea0d88
+    - 71f8955684900677

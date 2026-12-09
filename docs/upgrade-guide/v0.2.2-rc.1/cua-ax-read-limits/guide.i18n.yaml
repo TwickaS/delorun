@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/cua-ax-read-limits/guide.md
 /:
-  en: a8ca814cf60ea12e
-  zh: f068d1ee13e80594
+  en:
+    - a8ca814cf60ea12e
+  zh:
+    - f068d1ee13e80594
 /macos-ax-tree-read-limits:
-  en: a7eed0c191ff2b32
-  zh: 15291798ba91329b
+  en:
+    - 12f12ef9ec0e646f
+    - fcdf3c91db0be45f
+  zh:
+    - 36c35a4073c771c0
+    - 586dd852277da0e3
 /macos-ax-tree-read-limits/change:
-  en: e4281d86095b950f
-  zh: 684ddf2957443ace
+  en:
+    - 2da283da8bfd9eaf
+    - ab0314696f6b001f
+    - cbae894167be3544
+  zh:
+    - 4468ce59b58ab46c
+    - 73516d77bac6f0c7
+    - fc45867e69a02d59
 /macos-ax-tree-read-limits/migration:
-  en: 97a3885f5d1cb907
-  zh: 19313c56eff68835
+  en:
+    - 15ad44b6dbb118d3
+    - a7b3aa35ccacc6d9
+    - ca4b4c5ae80018af
+    - d92a5f36b355c482
+  zh:
+    - 32569e1ca8105c6e
+    - 6c046f067467e781
+    - 782119dae873bb4f
+    - 9a2c1cda41486762

@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for 2026-10-20-new-session-blank-reuse-by-preset.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-20-new-session-blank-reuse-by-preset.md
 /agent-note-new-session-reuses-a-blank-session-matching-a-requested-preset:
-  en: ff1fe8bacfb05cee
-  zh: b03fa775407f8aa2
+  en:
+    - a7b1941cf4aff438
+    - be583a32ea30c2b3
+    - c5e98e3240f16d7c
+  zh:
+    - 6e0118e8cea8f351
+    - c5e98e3240f16d7c
+    - f3004c6f47958bdc
 /agent-note-new-session-reuses-a-blank-session-matching-a-requested-preset/problem:
-  en: 5e6529a1ff3c1af5
-  zh: 7d08e27fd9e4ccac
+  en:
+    - 2253c4f486970b04
+    - 70a969dce3283824
+    - 96c333bfdc9d50c2
+    - d9d3a089bf3c6f9f
+  zh:
+    - 0e04d0ee45edb103
+    - 18c61bf840a6518a
+    - 22d4dcb57ec073b2
+    - 79cd37958f3f41c3
 /agent-note-new-session-reuses-a-blank-session-matching-a-requested-preset/decision:
-  en: a06d2e45382320f0
-  zh: 3eb09fc03c69eced
+  en:
+    - 33806154fe0c070a
+    - 8b3feef0beb1a782
+    - 924702188ba3b7d6
+    - a15c7c13f167e5ac
+    - b6519b5c81648a6a
+  zh:
+    - 0c625f4c5407515f
+    - 3a0e5f6536aa372b
+    - 3e38195eaea3df72
+    - 63bcc2ef60c2f344
+    - a8a96dd2e95690c2
 /agent-note-new-session-reuses-a-blank-session-matching-a-requested-preset/alternatives-considered:
-  en: 895f9dedbb6d7abf
-  zh: bb882bd3cc962ed3
+  en:
+    - 6119e2aff3b6be5a
+    - 7f4ed2a0e9bf8573
+    - c1ab930c011a9761
+    - c4863c4141c0305a
+    - cf9d1bb645c3fb82
+    - d146f3e7dbdb09d9
+    - fedf1870b546c0c4
+  zh:
+    - 1b172b1e47eb543e
+    - 4237c596c10e1ee9
+    - 46e8b1673d9a60eb
+    - 61df13dab10cebfc
+    - 8a6959c597f1acea
+    - 8b1afa72b84b5228
+    - d7540ae770c0f6f0
 /agent-note-new-session-reuses-a-blank-session-matching-a-requested-preset/verification:
-  en: bcfd62fdd75b53c4
-  zh: 040ca441c67030c2
+  en:
+    - 1f67b0de5ba30d13
+    - 466fd4aa980a5dc0
+    - 80937328f4f7b240
+  zh:
+    - d23f0b45ea4e6a51
+    - dbd44e3a2cc7d716
+    - f88454c968d631e0
 /agent-note-new-session-reuses-a-blank-session-matching-a-requested-preset/consequences:
-  en: 88d1152b67ab392d
-  zh: 8c95b9fa7c1b2a04
+  en:
+    - 26f7683e03515cdc
+    - 629d6109bf216c9d
+    - 89452c3c3f042e75
+    - b38a29ecd30ed01b
+  zh:
+    - 9bcad00a60c65303
+    - b6b00ef6abd5c5d0
+    - d19907b953b9051f
+    - f9f9f0e62cc027e4
 /agent-note-new-session-reuses-a-blank-session-matching-a-requested-preset/deferred-work:
-  en: a7a8e49adae7b4fc
-  zh: a835f0e39b981fc6
+  en:
+    - 55d7994aa4fdfa02
+    - ecf9d30c807a8ecc
+  zh:
+    - 0ce9dc9faa863e01
+    - 1eb33cca83f7d66c

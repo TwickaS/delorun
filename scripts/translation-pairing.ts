@@ -233,7 +233,8 @@ export function pairAnchorOfArgument(argument: string): string {
 export interface TranslationPairingCliRequest {
   /** Content plane read by the check. Writes and corpus checks use the working tree. */
   input: 'worktree' | 'index'
-  mode: 'check' | 'list' | 'write'
+  /** `to-blocks` moves the section-format entries that still verify to the block format, confirming nothing new. */
+  mode: 'check' | 'list' | 'write' | 'to-blocks'
   /** `corpus` runs discovery over the whole tree; `pairs` touches only the named anchors. */
   scope: 'corpus' | 'pairs'
   /** English anchor paths, empty for corpus scope. */
@@ -255,16 +256,23 @@ export interface TranslationPairingCliRequest {
 export function parseTranslationPairingCliArgs(argv: string[]): TranslationPairingCliRequest {
   const flags = argv.filter(argument => argument.startsWith('--'))
   const anchors = [...new Set(argv.filter(argument => !argument.startsWith('--')).map(pairAnchorOfArgument))].sort()
-  const unknown = flags.filter(flag => !['--list', '--write', '--all', '--cached'].includes(flag))
+  const unknown = flags.filter(flag => !['--list', '--write', '--to-blocks', '--all', '--cached'].includes(flag))
   if (unknown.length > 0) throw new Error(`unknown flag(s): ${unknown.join(', ')}`)
   const listMode = flags.includes('--list')
   const writeMode = flags.includes('--write')
   const allMode = flags.includes('--all')
   const cachedMode = flags.includes('--cached')
+  const toBlocksMode = flags.includes('--to-blocks')
+  if (toBlocksMode) {
+    if (listMode || writeMode || cachedMode) throw new Error('--to-blocks takes pair paths or --all, and no other mode')
+    if (anchors.length > 0 && allMode) throw new Error('--to-blocks takes either pair paths or --all, not both')
+    if (anchors.length === 0 && !allMode) throw new Error('--to-blocks requires the pair(s) to convert, or --all for every record')
+    return { input: 'worktree', mode: 'to-blocks', scope: allMode ? 'corpus' : 'pairs', anchors }
+  }
   if (listMode && (writeMode || allMode || cachedMode || anchors.length > 0)) {
     throw new Error('--list reports the whole corpus and takes no other flags or paths')
   }
-  if (allMode && !writeMode) throw new Error('--all only applies to --write')
+  if (allMode && !writeMode) throw new Error('--all only applies to --write and --to-blocks')
   if (cachedMode && writeMode) throw new Error('--cached is a read-only index check and cannot be combined with --write')
   if (cachedMode && anchors.length === 0) throw new Error('--cached requires the staged pair paths to check')
   if (writeMode) {

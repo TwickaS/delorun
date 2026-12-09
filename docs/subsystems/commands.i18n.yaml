@@ -1,19 +1,46 @@
 # Bilingual-pair consistency record for commands.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/commands.md
 /human-commands:
-  en: cc09de9b4b08d24f
-  zh: 02217510953c535b
+  en:
+    - 19b2cfcac825617b
+    - 44588ab43fe97b6c
+    - 9be05a1141c53ec7
+    - bccec2a3264efa3b
+  zh:
+    - 0d1769b46ae9a5f3
+    - 304c1ba95c23c287
+    - bd97910fa3ca5db9
+    - fef90070a043f62f
 /human-commands/input-metadata:
-  en: 9c7fd38926610b58
-  zh: 40f1b2fd9b18ed52
+  en:
+    - 19d9d06eabf24415
+    - 69a9afaefe629010
+  zh:
+    - 14f94787208caf48
+    - 29328564e93f862d
 /human-commands/definition:
-  en: 8d1944548766d286
-  zh: b804059b5875984f
+  en:
+    - 1491dc43c43fb255
+    - d4f40ba2430da020
+  zh:
+    - 411a783f858570eb
+    - 7f70817ac4562b86
 /human-commands/invocation-and-result:
-  en: c60c29cb7135ac76
-  zh: c2c2a79d4d73959e
+  en:
+    - c249365fe9d4324c
+    - e4aa650261aca2bd
+    - ff4447f6f6d922d4
+  zh:
+    - 1c95cb230137c954
+    - 32d86efa2e8809f8
+    - 50ab5a399f02a778
 /human-commands/discovery-and-parsing-views:
-  en: a3bcb9354133cf68
-  zh: 4699cb44ca9662e3
+  en:
+    - 1f74fd8cfab335b3
+    - 5a341e5007fbfd6d
+  zh:
+    - 6e28ad0f3d135fe5
+    - e08bf725a2ed9fd7

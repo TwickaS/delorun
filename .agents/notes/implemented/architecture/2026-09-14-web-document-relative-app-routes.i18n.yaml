@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-09-14-web-document-relative-app-routes.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-14-web-document-relative-app-routes.md
 /agent-note-web-app-owned-routes-are-document-relative:
-  en: c31a8b2eeced1d7a
-  zh: 718b29b0f1e3f995
+  en:
+    - c5e98e3240f16d7c
+    - de7f4aa4463ee6a5
+    - e63c3ff4ef37bcfc
+  zh:
+    - c5e98e3240f16d7c
+    - d44db755804a7164
+    - f3f8cf680b798be0
 /agent-note-web-app-owned-routes-are-document-relative/problem:
-  en: ce92162dd5ef0b2a
-  zh: a487cfd441b9fe1a
+  en:
+    - 15ac171a48cb467b
+    - 181d4b6d1e85a4ed
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 5d079b5e85214e0c
+    - db701756a5ef3a7e
 /agent-note-web-app-owned-routes-are-document-relative/decision:
-  en: 5d61f3f037df8f7e
-  zh: fbea19a5868d45b9
+  en:
+    - 0b461751339f62c2
+    - 5dde44aaee683bb6
+    - 8ba47a804dc2d2c3
+    - a15c7c13f167e5ac
+    - a6f706b137099b7b
+    - d945bd0144592239
+    - de980063f1ffce4e
+  zh:
+    - 13dd0e54b8bd334c
+    - 2021ab57c62dac29
+    - 4042bce2e4cdc546
+    - 63bcc2ef60c2f344
+    - 82e53dc62852e228
+    - a40f1b810fc4ae39
+    - aaf4c00142b7cdc0
 /agent-note-web-app-owned-routes-are-document-relative/alternatives-considered:
-  en: 14cd7d83f28ef818
-  zh: 5a429ab09dae43e5
+  en:
+    - 46e215dac118cf3a
+    - 6119e2aff3b6be5a
+    - d5d480c1a774909b
+    - f0f9d3df1d81d35d
+    - f24be397c2807515
+  zh:
+    - 4daca75a5876e485
+    - 555cf9cbafdd06c1
+    - 76136ef5249c23eb
+    - 8bac224a93a7f15b
+    - f9ad071b1dc3cd9a
 /agent-note-web-app-owned-routes-are-document-relative/consequences:
-  en: e3601f867e8c1825
-  zh: 5c7ba5acb63a98a3
+  en:
+    - 30f23a8e01f0e057
+    - 5ea19f74c478da27
+    - 89452c3c3f042e75
+  zh:
+    - 0e7f3c188a8dc035
+    - 8196c3fd78046caa
+    - 9bcad00a60c65303
 /agent-note-web-app-owned-routes-are-document-relative/testing:
-  en: 3845fc2e126b858c
-  zh: 5a63b358be90e565
+  en:
+    - 58c0e45301d54500
+    - 67f741912d439896
+    - 8e95a661eab6482e
+  zh:
+    - 311deb9a9d5f2779
+    - 4b99f4e0ebe02e65
+    - 7b9fc215b23c8d37

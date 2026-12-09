@@ -1,46 +1,119 @@
 # Bilingual-pair consistency record for 2026-09-10-session-capability-protocols.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-10-session-capability-protocols.md
 /agent-note-session-capability-protocols:
-  en: ca990e74165b25e8
-  zh: f6749481ec3787e9
+  en:
+    - 8edff28479cd2621
+    - ca9b76cc5b6cca5f
+    - f3fc11d72f858476
+  zh:
+    - 2cbd19c4c32bc04d
+    - 89dba60ef54bda2d
+    - f3fc11d72f858476
 /agent-note-session-capability-protocols/problem:
-  en: dc259b9d03444112
-  zh: 3f7ea3fc166f4f8d
+  en:
+    - 098dd12b3347c644
+    - 70a969dce3283824
+  zh:
+    - 70a969dce3283824
+    - f2dd986aa35c943e
 /agent-note-session-capability-protocols/proposal:
-  en: 31089a7378fdbbae
-  zh: e4aa40eb444526d0
+  en:
+    - 674065a53cf208a6
+    - 986dd8097aac4d3d
+  zh:
+    - 0ef31504dc377fe9
+    - 986dd8097aac4d3d
 /agent-note-session-capability-protocols/proposal/developer-convention-during-migration:
-  en: 0756ce3afbe3837a
-  zh: 22ab431cb95405a7
+  en:
+    - 3eb89c4ea4a054e8
+    - 414b7075471e4a94
+    - 4bc1101300d60c6a
+    - 52db64e3c4f4c515
+    - 75e3e24edf1425ae
+    - dc004ac9ffc894ba
+    - e0ad7161cc89737c
+  zh:
+    - 0050085bd0a6a429
+    - 0bacb24e11f37c94
+    - 54d9263c9430c3f3
+    - 6736e1a19be767ca
+    - 86e25a5f8f4b275b
+    - 872c8ba0200da0f2
+    - 8d097753f7306492
 /agent-note-session-capability-protocols/proposal/logicalsession:
-  en: f20d151670c882c5
-  zh: 91eeebffb10341b8
+  en:
+    - 16df68948e89f8cb
+    - d27b761d89ea190d
+  zh:
+    - 16df68948e89f8cb
+    - ca7b13e246835b06
 /agent-note-session-capability-protocols/proposal/sessionservice:
-  en: ab0c6458dc1b1fc6
-  zh: bf42ff2c99045342
+  en:
+    - b8623cfb91f1ebc2
+    - e79385b04cdd6ffe
+  zh:
+    - 9c3d9dbe719019e1
+    - e79385b04cdd6ffe
 /agent-note-session-capability-protocols/proposal/sessionstorage:
-  en: 2090c7003fe92f52
-  zh: 4d84b58cc91b73cc
+  en:
+    - 5a0a2f74f8482e72
+    - 73169edcefb2cebc
+  zh:
+    - 73169edcefb2cebc
+    - b946623e1ee886e3
 /agent-note-session-capability-protocols/proposal/sessionprojectionport:
-  en: 030ee3198b7b9e68
-  zh: 4267622d67cfd5a1
+  en:
+    - cc41bd5f9dd89376
+    - f202a4355921a4d2
+  zh:
+    - cc89312b61026039
+    - f202a4355921a4d2
 /agent-note-session-capability-protocols/proposal/sessionquery:
-  en: 6da206b02c1eb698
-  zh: 347248e3fa322df9
+  en:
+    - 2e3f9276d15a81cb
+    - ce9786d71c0fb8d9
+  zh:
+    - 5e2a706f603567ae
+    - ce9786d71c0fb8d9
 /agent-note-session-capability-protocols/proposal/overall-architecture:
-  en: 68e046f0f22eb8d6
-  zh: 851c3034df623b3a
+  en:
+    - 68e046f0f22eb8d6
+  zh:
+    - 851c3034df623b3a
 /agent-note-session-capability-protocols/proposal/dependency-rule:
-  en: 6ce178b8e50dbbf4
-  zh: 60e0a37b1caa2d3f
+  en:
+    - 497f09abd9dfb517
+    - 5789dda64b176eb0
+  zh:
+    - 150e0042b56d008a
+    - 943ad8537154c3ba
 /agent-note-session-capability-protocols/alternatives-considered:
-  en: 4dd5911de0859b8f
-  zh: 5ba12aa6ba4effbb
+  en:
+    - 1e294a2d749444dd
+    - 6119e2aff3b6be5a
+    - bdeb2c44e2d730b9
+  zh:
+    - 19b2cfdc3f1e538b
+    - 1b7ecf997df8999c
+    - 6119e2aff3b6be5a
 /agent-note-session-capability-protocols/acceptance-criteria:
-  en: 82bfc842f7a0e82e
-  zh: 1d7bcd72be514e25
+  en:
+    - 26911898ffeba8be
+    - 2fd023a4d2736518
+    - 4b35d056177b3b40
+    - c2421ec236d2e77b
+  zh:
+    - 121876c251265ffa
+    - 26911898ffeba8be
+    - 85d5bf45e9edb301
+    - b3f4d76ed9fb8619
 /agent-note-session-capability-protocols/risks:
-  en: f8c5864d4518322b
-  zh: 619ef9e236515bf8
+  en:
+    - 1fae90643e8d2fe5
+    - 7416710f5ae3d2fb
+  zh:
+    - 1acb74b5213bad8b
+    - 1fae90643e8d2fe5

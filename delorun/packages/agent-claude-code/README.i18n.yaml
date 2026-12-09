@@ -1,28 +1,103 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/agent-claude-code/README.md
 /:
-  en: 03676eb24fa30e25
-  zh: 58bdf0d8f987be50
+  en:
+    - 03676eb24fa30e25
+  zh:
+    - 58bdf0d8f987be50
 /delorun-agent-claude-code:
-  en: faa6636f9afe668c
-  zh: 16d6dc332703df31
+  en:
+    - 0f43a9ce3a8988aa
+    - 88e2309eeaf30fa6
+  zh:
+    - 0f43a9ce3a8988aa
+    - e7c0070faa620cc7
 /delorun-agent-claude-code/summary:
-  en: eedf0e02ca85c835
-  zh: 86eda59c078b9c3d
+  en:
+    - 30ac03ff33731529
+    - 98a8d188f9ac55fa
+  zh:
+    - 28bb003bed3a41f1
+    - a166cd4942b3a912
 /delorun-agent-claude-code/contents:
-  en: 73a8b921c70b4cb6
-  zh: 2f40e2b2dd00d1c6
+  en:
+    - 08c0d7c6f81844b1
+    - 214f45e242d66460
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - e212628cb6bd01f9
+  zh:
+    - 3dbf0c4a8a6667fa
+    - 75c4ab644a66cae4
+    - 7a682905d1f3a299
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-agent-claude-code/contract:
-  en: bedaed4fa04efd4e
-  zh: 5690c1d9e5ea57bb
+  en:
+    - 37aa65d96c13432d
+    - 49682b638e3d9069
+    - 502d94e9b7dff91f
+    - 7c07c927b033624b
+    - 823dfb26ecc3582c
+    - 97f8f7ebb388d210
+    - 997a150827c85337
+    - a6a679b6345a7aff
+    - a7237144a7ebd9ab
+    - b4d21c73462ad9c1
+    - beea889f9fe79da2
+    - c241979fe8014114
+    - e0b1d1e19c70ca15
+    - e0e40b3813fc4ccc
+  zh:
+    - 18d1504d38b69016
+    - 40dc1e277aa14bae
+    - 6f1f417a8e962291
+    - 8158388d880df4fa
+    - 97191fa98aa49b68
+    - b7a28dc4f7679654
+    - ba2eba4bef05be5b
+    - bd45865e8481c80e
+    - c0b31196355b001b
+    - cf6efa0ff7a030a1
+    - d226cd6ab637a863
+    - d8eb4158e3fb4132
+    - e2ab682d3805834e
+    - e462ab438c8fd6cf
+    - f643a0bf9ba4eabd
 /delorun-agent-claude-code/configuration:
-  en: 41f493889761c4b4
-  zh: b4c9ae6e22d2eda7
+  en:
+    - 37f210b46aa90130
+    - a830f41573533c4c
+    - b3cd77234c0b7c7e
+  zh:
+    - 1e77a27f4ce36791
+    - 2d7d5609a9ed3cc3
+    - 42b9ced4b4157a46
+    - b3cd77234c0b7c7e
 /delorun-agent-claude-code/known-limitations:
-  en: 9795a806c9808669
-  zh: 1b3967c0a038618c
+  en:
+    - 0fd12007e097524d
+    - aab38d606e164af7
+    - d6e11f4ba06776e9
+  zh:
+    - 0a10c86d6e2f27aa
+    - 0a784a14364c987e
+    - 2b7b84c0c28abaf9
+    - 6db68ea721fb4d7b
 /delorun-agent-claude-code/tests:
-  en: 0a0e975f2e511a11
-  zh: b68d109ac864744e
+  en:
+    - 8b1a2bca483ccee0
+    - c8a9df0d8807ffaf
+    - d5a40cbd703c8b28
+    - e4249fa6f7fe8e18
+    - f3a520b5c8f71f9d
+  zh:
+    - 35da57e5d1fcf1ab
+    - 4b45a424304b4dc4
+    - 543741b6afbad71f
+    - 7b9fc215b23c8d37
+    - 9dcc6d23f4c5cd1e

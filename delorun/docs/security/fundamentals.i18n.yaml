@@ -1,25 +1,104 @@
 # Bilingual-pair consistency record for fundamentals.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/security/fundamentals.md
 /:
-  en: 13d40c6cb07870eb
-  zh: dc5d701f217b60f4
+  en:
+    - 13d40c6cb07870eb
+  zh:
+    - dc5d701f217b60f4
 /security-fundamentals:
-  en: 06af493b14f5110e
-  zh: a3c7a0a4258834cf
+  en:
+    - 6c9ecbbf35cb90b1
+    - b5367a3881dc790a
+  zh:
+    - 00d99d7eb1659e1a
+    - 646c956e9277f347
+    - aeb6c0b6932cf046
 /security-fundamentals/summary:
-  en: 7a7d574083ca0162
-  zh: 716ad75274461189
+  en:
+    - 0cc1110f853f268f
+    - 30ac03ff33731529
+    - 438a0af58552ff3b
+  zh:
+    - d8bc7d715bf5a184
+    - e4ac3e6934ed3b33
+    - f240e14408fd11cc
 /security-fundamentals/contents:
-  en: 2be47bdc2d197945
-  zh: 451dc9d07cc2cad5
+  en:
+    - 5a87581b82c3f679
+    - 624e5c6774ba967b
+    - 6a951f51950b5a8c
+    - b1456fbdda32903e
+  zh:
+    - 123cf61f83ca7620
+    - 1a32bdc2fccfb060
+    - b36c914878c79482
+    - e7ed18deb4d03ba4
+    - f8f5c5a6c4bdfbaf
 /security-fundamentals/the-fundamentals:
-  en: 0d7e59eacbc176da
-  zh: 48a1ea2898523138
+  en:
+    - 0228a3b00c405028
+    - 12c973f942d21e27
+    - 137ed2ea4546a97a
+    - 1e2d94310a797d9f
+    - 2da922b13c6bbff7
+    - 33d7019368e1c8e0
+    - 36285203e4c15ecc
+    - 3ba7468bc3035183
+    - 5db66fa8c0348bf0
+    - 654f6cbc213da1ed
+    - 6b0635185917e354
+    - 79efb7c96df0586a
+    - 8dc12e56991eb8ec
+    - 95aecf2e9bd63b83
+    - 9bf56afe007aab77
+    - 9cf1af916bbab9d7
+    - c2382bab904b0923
+    - d605a84a5689a31e
+    - df8dcd1a690afd54
+    - e39eb2d5a12bff66
+    - e94ae65ae273bd86
+    - ebeb69cdb506ad60
+  zh:
+    - 058ca555b7e6f858
+    - 09610d3ddad1707b
+    - 108f947e3fa65a32
+    - 258de7b639488066
+    - 31b858987dd686bd
+    - 38d36a7a77fe2283
+    - 3fae60bdf0867022
+    - 426db0e602fe2b52
+    - 45669184326392a7
+    - 45b6971a973181db
+    - 4e6f1eb53d57a191
+    - 5eb4ac93ec5d36b5
+    - 5f5e620576ebbb41
+    - 794114f1f3dde39d
+    - 8736d66a4a8c2958
+    - ca97a9a75c9bc747
+    - cad5097467e6879d
+    - d3c2aaebe6ef904a
+    - d721b8561d0b74e6
+    - ee57af7e0cff327b
+    - ef18003dc59e1909
+    - f50fe31f15029f0b
+    - fbf0de50b70cf895
 /security-fundamentals/how-the-list-is-checked:
-  en: 2b0970fd66394ef3
-  zh: 3d952139c99ca7fe
+  en:
+    - 02960c480871b704
+    - e1a348e90428a593
+    - eaf810639d623336
+  zh:
+    - 67be7d64fdccec0a
+    - 8516b30a940a38e1
+    - c497d1ff87c050ff
+    - de455c84447d4727
 /security-fundamentals/changing-a-fundamental:
-  en: 30570ff35fbeb4ad
-  zh: 716e180f8569885f
+  en:
+    - 3b01c36a58e27e23
+    - 91d83b8e95bf9f98
+  zh:
+    - 20ce2a3750707f23
+    - 8c7ded6a443e98c3

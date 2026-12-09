@@ -1,19 +1,64 @@
 # Bilingual-pair consistency record for 2026-09-29-explicit-session-history-preparation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-29-explicit-session-history-preparation.md
 /agent-note-open-the-session-when-migration-is-required:
-  en: d409772933407317
-  zh: ac258a6d1743965f
+  en:
+    - 25950a3c4e0c72fb
+    - c5e98e3240f16d7c
+    - d845cf3f5fc2b93f
+  zh:
+    - 203c8e2c64fc2307
+    - 35aea41e3296943e
+    - c5e98e3240f16d7c
 /agent-note-open-the-session-when-migration-is-required/problem:
-  en: ab63c8127d68d294
-  zh: d3f99489c96ff1d4
+  en:
+    - 70a969dce3283824
+    - c927d8f6faf1aa0f
+  zh:
+    - 11725ff43c5fb784
+    - 18c61bf840a6518a
 /agent-note-open-the-session-when-migration-is-required/decision:
-  en: 310ff84cece51901
-  zh: a9a29e3ba30e03a8
+  en:
+    - 028e164dc87f020a
+    - 02e5beb3fd7c91b8
+    - 2d3173194c38f5ea
+    - 47f0f06a7f423922
+    - 5fc10d84606ce9aa
+    - a15c7c13f167e5ac
+    - aeee234b8d1d800d
+    - f4fb4d3c070fa489
+  zh:
+    - 6796ab3d3cde9da4
+    - 7763edfa2bef1560
+    - 7b3d8757d9b9ce6a
+    - aeef362011b08573
+    - e46cbbf7c0a6be8a
+    - f5279bc640550021
+    - fa254e83f4ec50db
+    - ff261e3705c47ff0
 /agent-note-open-the-session-when-migration-is-required/alternatives-considered:
-  en: baea781018a49252
-  zh: bcc452029bf229fd
+  en:
+    - 2771cc92e5b1b029
+    - 2bfc021aed3ccf51
+    - 6119e2aff3b6be5a
+    - 83aa085b4c8d773f
+    - b6ead06e6a882ed8
+    - fefd229c0e3d4362
+  zh:
+    - 141be735f43de107
+    - 4237c596c10e1ee9
+    - 9f87c637eaf66a77
+    - bdd865e5908bfb99
+    - e455be65f6379726
+    - eaea5efde05be52f
 /agent-note-open-the-session-when-migration-is-required/consequences:
-  en: 979eebb53a6bf711
-  zh: 013743b0b7a000ce
+  en:
+    - 2b1d03de148e60ac
+    - 8740f020b7473129
+    - 89452c3c3f042e75
+  zh:
+    - 53e78897faf72285
+    - 5ae387cd46f6599f
+    - b8dc8a1091612064

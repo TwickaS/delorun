@@ -1,31 +1,122 @@
 # Bilingual-pair consistency record for 2026-08-28-auto-review.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-28-auto-review.md
 /agent-note-experimental-auto-review-before-each-tool-call:
-  en: 66cfb9da0816f4f2
-  zh: 79f66b9713964a5e
+  en:
+    - 7075e52e59f10cdf
+    - c5e98e3240f16d7c
+    - fd2813764edbb80d
+  zh:
+    - c5e98e3240f16d7c
+    - d45ce2f62a205e5c
+    - e0d2a3c184e926dd
 /agent-note-experimental-auto-review-before-each-tool-call/problem:
-  en: 492ba2355360d81a
-  zh: 825c0e7ab1cf4beb
+  en:
+    - 1c5d648102841866
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 966a6a93078e87bf
 /agent-note-experimental-auto-review-before-each-tool-call/decision:
-  en: d31f010f9c22c452
-  zh: 5c3966a953227998
+  en:
+    - 96b0a73a80a918a8
+    - a15c7c13f167e5ac
+    - b5597b346c9a08e5
+  zh:
+    - 63bcc2ef60c2f344
+    - af60801a96ea922b
+    - f327f1951d8e6a34
 /agent-note-experimental-auto-review-before-each-tool-call/decision/effects-and-authority:
-  en: db0a2deb9193a00d
-  zh: dab5a65b88957464
+  en:
+    - 00ef94439bf872f6
+    - 0278e335df701c42
+    - 1e84da2344030f97
+    - 49174c10dbbb78f8
+    - 58b753d3ad0d1d67
+    - 6d4de18c623ae89d
+    - 8155b5ec67f6e9da
+    - bb5893c98d4f1f83
+  zh:
+    - 17bf4687820324b5
+    - 1d96886d74ea501c
+    - 5f4e1618ee74be8a
+    - 75467a35f41887fe
+    - 9755bd78a00ac4fb
+    - 9aa939f3134707ff
+    - a8c12f628e98a14f
+    - cce701c1f7d1a9da
 /agent-note-experimental-auto-review-before-each-tool-call/decision/one-complete-reviewer-request:
-  en: 45ac7b4e759b29ad
-  zh: 5374cc89e587f076
+  en:
+    - 1b883e04cf7f97ab
+    - 50f9d539a4f99762
+    - 544f0792f10ed696
+    - 5bf218fe020de292
+    - 7c221a6be3c58e05
+    - 9185cb85b63a3447
+    - b6f244cf870f185a
+    - d578ed7267eac415
+    - de4ccb9facf4c86a
+    - ea79f4d63a4fb2e6
+    - f3279d91b1c01843
+  zh:
+    - 0a78cb02134723b9
+    - 32e6bf5392d8f3f9
+    - 46797f721f513de2
+    - 50b354c249cba16e
+    - a205138c338f4195
+    - a9321fe44174ed04
+    - aad6726ebb86c3b0
+    - ca674dbf07ea55a6
+    - ea22c0e9ee54083f
+    - fab214eb086dbf5a
+    - ff00a76c54a415c6
 /agent-note-experimental-auto-review-before-each-tool-call/decision/result-and-cancellation:
-  en: 647fe68c52b907e0
-  zh: 267a739bad44ad65
+  en:
+    - 0a8496f8a7eb321c
+    - 66d59ef9507699a8
+    - 90992ff54e4a4f8f
+    - 9e08d005b7e40ca6
+    - acebe91d57c94506
+  zh:
+    - 0076a7c7a4602cd7
+    - 4b37c78855c367fd
+    - 6dfea3cba4a0678e
+    - c591b95a05dd1b81
+    - f3c5e7848307ce37
 /agent-note-experimental-auto-review-before-each-tool-call/decision/process-catalog-and-children:
-  en: 0042c645360c8361
-  zh: 5dba39466d376559
+  en:
+    - 501db755f2f541e3
+    - 629145a4156dba18
+    - b6789c56ff564c05
+    - bf5f157d31e939c2
+  zh:
+    - 5347d6e972e8532e
+    - 86859a3d42bae8f8
+    - 91225fea2dbd9b21
+    - b5e32417108cca68
 /agent-note-experimental-auto-review-before-each-tool-call/alternatives-considered:
-  en: a7e7f25cf98215bc
-  zh: 1ddcabec2bba3539
+  en:
+    - 2d7429c817754aae
+    - 388f407ec0da3eef
+    - 6119e2aff3b6be5a
+    - 7c4320654b450fe6
+    - b875f9b6d63858cd
+    - bbcefcdab2ff82d0
+  zh:
+    - 0bfa3683c4ef5be7
+    - 4237c596c10e1ee9
+    - b605ec9bc28f8cce
+    - b79af91ac133310b
+    - eb282f46c3cf663c
+    - f185d5999f545324
 /agent-note-experimental-auto-review-before-each-tool-call/consequences:
-  en: 1aca35a6d0784f67
-  zh: 51cfa397db101600
+  en:
+    - 610d817c7691e542
+    - 89452c3c3f042e75
+    - cc2d1a143f996d67
+  zh:
+    - 32a048059d0e9fc0
+    - 3fff55aac7a4aee8
+    - 9bcad00a60c65303

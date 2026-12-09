@@ -1,40 +1,172 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/README.md
 /:
-  en: b37853d9d431da86
-  zh: f0c33c7d4b68e330
+  en:
+    - b37853d9d431da86
+  zh:
+    - f0c33c7d4b68e330
 /delorun-user-guide:
-  en: 8aa43ef97783257a
-  zh: 67f3925e8ce7d487
+  en:
+    - 3b2156f28c3b6651
+    - ba9174c2c311a854
+  zh:
+    - 00d99d7eb1659e1a
+    - 47233a67e39757d8
+    - ec691afdb61198f0
 /delorun-user-guide/summary:
-  en: 81877241ca5a86e7
-  zh: 98b30c05f174ee6a
+  en:
+    - 0dc7e2dbc8448214
+    - 2317be6b53a4b748
+    - 30ac03ff33731529
+    - 940e20aa215fbc59
+    - 94b9fd1202fe7d3d
+    - b9ba8795a74fa8d4
+    - ea5bbdc036d2b370
+  zh:
+    - 1ffbb74181fae93a
+    - 2827237a62ec589c
+    - 2a017b9c8504e317
+    - 4315a4fab399abb8
+    - 69f96c7e189b67b9
+    - aeccdcac1a9d3349
+    - f240e14408fd11cc
 /delorun-user-guide/contents:
-  en: 470e090f96ae1e97
-  zh: 6d0d70398262fd69
+  en:
+    - 15930545b30fc676
+    - 19d0a5189a2091d5
+    - 36b7cac152a50106
+    - 427b6a73bb7b22ed
+    - 624e5c6774ba967b
+    - a23c7d2044d28640
+    - b2e579aff2a16a22
+    - f907b2820538364e
+    - ff46cb2fbe072f1d
+  zh:
+    - 0724ed6acc7cf495
+    - 0d36954fb794dbf6
+    - 451e8de1c1f3c90b
+    - 62be6d6c46b5324c
+    - a3e6deefd66fbc16
+    - cc4d20012dd57ff2
+    - d53674c6b4738661
+    - e14d1fdb2a0a326d
+    - e7ed18deb4d03ba4
+    - ed6e335486da09bf
 /delorun-user-guide/i-want-to-get-started:
-  en: 1b8cc734b29e6e6c
-  zh: 11603a8ad85a5fc5
+  en:
+    - 201bc6d3ef3bf624
+    - a4e36524133f1d49
+    - c47d38f80d33c86e
+    - d3cfa8036c324aad
+    - e72212501a5af05c
+  zh:
+    - 325b72febb409dee
+    - 69c667002923ed80
+    - 937778b84872bca1
+    - b9e5e62289168e22
+    - c123237f3b42d126
+    - e27355d00a51ba3c
 /delorun-user-guide/i-want-to-use-it-every-day:
-  en: d4b75f6cdc6a4edd
-  zh: 4844c403015a502b
+  en:
+    - 1adf5c52d45fd6a8
+    - 1e8df551b8d0dbf7
+    - 20bdb763f73f6777
+    - 20e19f4fba7fe8b9
+    - 23a0763981034103
+    - 35369f64b3940d86
+    - 4bf9948d74c84445
+    - 578b29bfe7118852
+    - 5c099283b3f2cf0c
+    - 824669d35db92b2c
+    - a28d6c342ac78fab
+    - a797966581d76028
+    - ae74c885dac7bda8
+    - b5a3851cecd04287
+    - ba7d910dec5cbfeb
+    - ddb1bdfc9cdf06fd
+  zh:
+    - 029a5eb12726a581
+    - 0cd648e15272d074
+    - 125dd92f08c46ecc
+    - 203410c85c78104e
+    - 277342a55f10a191
+    - 2c48184a86055b2a
+    - 34fb8859ce08e9e1
+    - 45926c899e846a7e
+    - 4e00f41555ad06b9
+    - 4e983db69b3d62ab
+    - 6cdbe9919efcf3e8
+    - 9282bf08ad7c738f
+    - 93e9ac91b1151d19
+    - d9886ca1a4cb8991
+    - e59cc889a05d0a8d
+    - edf20d1c172771f7
+    - f928d8550c17999d
 /delorun-user-guide/i-want-to-choose-or-change-the-model:
-  en: 911aeff2feb2fa22
-  zh: ccad7b66eeac4ca5
+  en:
+    - 44eaa10cab1dc3c9
+    - 6f724f9133b28b3d
+  zh:
+    - abeda8e08966c35d
+    - bc12e97aa2bde66b
+    - d8335bf7cb970a60
 /delorun-user-guide/i-want-to-reach-it-from-my-phone:
-  en: f957a104987e0d57
-  zh: df2d81318cc8f1f4
+  en:
+    - 7e81e41d78de9f14
+    - aad3b7a15b470b32
+  zh:
+    - 0c4a9a90987b51a6
+    - 539ca34c243d288c
+    - 71a462addcf84a98
 /delorun-user-guide/i-want-to-make-it-mine:
-  en: 954722b2f53918b6
-  zh: c6a9dd7c5f59d43a
+  en:
+    - 29c1990f06d9bdb5
+    - 4f09f63d7217735b
+    - 767b11e9fce82ca4
+    - 8fe9417734a86ecf
+    - f1cd6e5041ba9628
+  zh:
+    - 25085a5a884255b7
+    - 4e8af65c8220ef7c
+    - 97f8f0d96b041c63
+    - d87f90bceb11fd62
+    - e896077cc0cf8782
+    - fa248b524313e28c
 /delorun-user-guide/i-want-to-know-what-is-safe:
-  en: 0319b451f10309a9
-  zh: 7e11d61c5438c37c
+  en:
+    - 44ca2421f3b6097f
+    - 546a1bfa547d34d7
+    - 6d7d5e049d26d34a
+    - e4da445e15de72ba
+  zh:
+    - 6b8ba461c127cf6d
+    - 6da7b23ad5ce5314
+    - 82fe377fa16f23d5
+    - a7f47a0c48d85a9b
+    - d7a5edd6361c0348
 /delorun-user-guide/something-went-wrong:
-  en: 69d8ca3d32ccee0a
-  zh: 891ae60455f433cc
+  en:
+    - 19ad718f6b69abf1
+    - 82e8783552040b93
+    - 855e643f180238ee
+    - a6a895f248cb6420
+    - e3ed068bff5e64ae
+  zh:
+    - 18cc731acde5158d
+    - 3317ab086d406b6f
+    - 3bc9dd953b1ed40a
+    - 593c41f0c63aef32
+    - 6ff5c9544959e5e2
+    - cabf7805d466a200
 /delorun-user-guide/for-the-technically-curious:
-  en: f30c3b21fc405c21
-  zh: bec722f761bf6c38
+  en:
+    - 6478eea9e135c003
+    - 8c3b6e84bec1c848
+    - d47afbb44ad643d2
+  zh:
+    - 019b73fe10836a20
+    - 1b60014bf74a11e7
+    - 27877f51a7d3381d

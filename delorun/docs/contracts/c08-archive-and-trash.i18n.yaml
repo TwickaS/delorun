@@ -1,67 +1,595 @@
 # Bilingual-pair consistency record for c08-archive-and-trash.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c08-archive-and-trash.md
 /:
-  en: 12ba6603512ab0bd
-  zh: a79b911a953152e3
+  en:
+    - 12ba6603512ab0bd
+  zh:
+    - a79b911a953152e3
 /contract-c8-archive-format-v1-and-trash:
-  en: a7d07e94a0ff8b65
-  zh: d51dcfbc20c148ce
+  en:
+    - 14ab503f64563c92
+    - 8f58a8b4645c8cfd
+    - abe46af5286607c1
+  zh:
+    - 00d99d7eb1659e1a
+    - 14ab503f64563c92
+    - 547a94bd34dc37df
+    - f76d520619874a35
 /contract-c8-archive-format-v1-and-trash/summary:
-  en: 0011809e6db7cb11
-  zh: b8ca355fb5512944
+  en:
+    - 027cd0069611a2b0
+    - 30ac03ff33731529
+    - 69f68707c1b5e97b
+  zh:
+    - 487221821b36d879
+    - 69f68707c1b5e97b
+    - f240e14408fd11cc
 /contract-c8-archive-format-v1-and-trash/status:
-  en: 647d75c573f1267e
-  zh: 320c9444e57a88f7
+  en:
+    - 04a05797f6e96860
+    - 2318f679f44f7f7a
+    - 42c58b367201bc0f
+    - 8b1501efecf5aaab
+    - 8eb69b3f87d9a765
+    - 8fa0f9871c0a4774
+    - b3740cd55b292b53
+  zh:
+    - 225c4141d381e2ce
+    - 2318f679f44f7f7a
+    - 36e6b60acdf96f1b
+    - 40939a4a4fd80c85
+    - 6815e09ebc8f9110
+    - a56d7640cdd68208
+    - d472c5b609a04a82
 /contract-c8-archive-format-v1-and-trash/contents:
-  en: f1dd08a004ab4ddc
-  zh: 292fb7284b5b2ab6
+  en:
+    - 0cab778020cbd61c
+    - 25f2954dbf4e5424
+    - 2aa06d823ab1cb35
+    - 3dbf0c4a8a6667fa
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - a1caf38c35364fd5
+    - d1fa396324c83a0a
+    - f2f6f7aaa2efd40a
+  zh:
+    - 2b8363aa0b95935a
+    - 344f34845d653383
+    - 3dbf0c4a8a6667fa
+    - 51ac00d9f1f7afed
+    - 9e12305d3db6d6ae
+    - bd9fb97e89dffe25
+    - cbd34ffdedb5e959
+    - ddb86cfd5f777d50
+    - e7ed18deb4d03ba4
 /contract-c8-archive-format-v1-and-trash/contract:
-  en: f0997a1d33527593
-  zh: 24ae1a953c8dd0ff
+  en:
+    - 3dd4f07f8341f982
+    - a6a679b6345a7aff
+  zh:
+    - 3dd4f07f8341f982
+    - 9cd17127ad0156f1
 /contract-c8-archive-format-v1-and-trash/contract/archive-file:
-  en: 3e220645bdbbfd86
-  zh: 303e7da2bafcb0d3
+  en:
+    - 005878ebe9c83683
+    - 06fdf2caab31d6bc
+    - 44d42eb2f2fb0ffb
+    - 466049412d0db251
+    - 9e3dd1f4d74d4db8
+    - b723402ae54960af
+    - ec4dcc09ba185c59
+    - fa81bc3e6f73a1a2
+  zh:
+    - 0ce13c5e06804e8d
+    - 10376a8657a1f27d
+    - 427ff3c9c97cbf38
+    - 4339e368f2c4c093
+    - 63b3af2c9370dd0b
+    - b6f120b41c44e28f
+    - d8372f7d5c7b7bd9
+    - fa81bc3e6f73a1a2
 /contract-c8-archive-format-v1-and-trash/contract/manifest:
-  en: 77ee666641e1170b
-  zh: 19189b230abe2b33
+  en:
+    - 004911bb4ae843d4
+    - 0df8d52524d67bdd
+    - 3ccb683830d7bbf3
+    - 3d0df59b13515d14
+    - 45ea2b0a0da89231
+    - 61d2ca5cd4ff093a
+    - 6b7080bab913f55c
+    - 6cbb4868c1c2aee2
+    - 6cd5e1a34f3e1ec2
+    - ad4a5ec038fba376
+    - ce860efdd194d210
+    - d0b1c176d3fabd93
+  zh:
+    - 0dbb1e61b141a0b1
+    - 16a426278ec5b8d3
+    - 22b97560bbae3cfd
+    - 432448799769d679
+    - 49a83bc3e36af41a
+    - 61d2ca5cd4ff093a
+    - b2147aae1e2de4a5
+    - b3629cb75fd04e03
+    - c7bb61ce7dcc2fa4
+    - cba609fd22b3caec
+    - d480f4bceeb56689
+    - fe82a99ee24b1d5d
 /contract-c8-archive-format-v1-and-trash/contract/customisation-schema:
-  en: 3a30e5c831ed0806
-  zh: e920e0bc92e0c001
+  en:
+    - 07ec02f58d010447
+    - 1d33ae21d49976b1
+    - 24210ff497f6f5cb
+    - 427dee5ac81aba48
+    - 5387b02745f8aa79
+    - 77415457b234b39e
+    - 86a0ad93a7200a11
+    - c04f7c426b7fb0dc
+    - c7d9032318ec4442
+    - e2c081320a9043ee
+    - e9d48769c1fc30c2
+    - facc5f4262241380
+  zh:
+    - 09fc4687934f6c07
+    - 144d7e20635395c8
+    - 1c8e291a63ba673a
+    - 1d33ae21d49976b1
+    - 368e7abdd31c3ce1
+    - 469bc5277f082ce0
+    - 6d426b932dbf9c1a
+    - 792c0b1d053a911d
+    - 8e003cb9e2d1e924
+    - c5c0cb823f3ea7fe
+    - fd200107c27daf2d
+    - ff750255795fc2f0
 /contract-c8-archive-format-v1-and-trash/contract/signature:
-  en: 9b954ba2c418a7c3
-  zh: 7d376fe0cafc780f
+  en:
+    - 15e6fa78d74a8178
+    - 2592720a8d38dfc8
+    - 32ff776d9194c384
+    - 58e4107f9021b536
+    - 6719d725934bc80b
+    - 8303631d8448a1ab
+    - 9b01fba407ad2f2d
+    - f414337c97f9bbf2
+    - fdabe0acf445e5b2
+  zh:
+    - 1a7b1b99bd7ad817
+    - 552dfb6828dd698c
+    - 5b2950aa2b20e779
+    - ba5a2b89b08d6f20
+    - ce1ab973d3e552a1
+    - e7a7c2b0d7d26b35
+    - edea4351c006dd52
+    - ef22ccadf4275de7
+    - fdabe0acf445e5b2
 /contract-c8-archive-format-v1-and-trash/contract/limits:
-  en: 7d985bdf6480b9fc
-  zh: 223efce531ca4017
+  en:
+    - 00fe264cb9712c52
+    - 18546631b2b77c3d
+    - 2555e98a29b78ecc
+    - 258c60aed6c7bcad
+    - 733e1251b2c3d94a
+    - 9023e869e0d01934
+    - a7ed498577ab9fea
+    - ac9c3a0276fa69cc
+    - c96e3ef34ea90f02
+  zh:
+    - 0d9e38ad76563ad9
+    - 112251489ea476be
+    - 188a6840776d5d8f
+    - 1ad143d220a01663
+    - 2b154feb36507ec2
+    - 386d1cb5e047e1de
+    - 79fb76f88822bfb4
+    - 9023e869e0d01934
+    - e6a534e69db707e6
 /contract-c8-archive-format-v1-and-trash/contract/import-and-export:
-  en: 156cc0f38be75802
-  zh: 7e541b49c647b478
+  en:
+    - 125c8bc3a0ae33bc
+    - 34ecbb2adf654395
+    - 979c2a13c7e732b2
+    - ac83551f39b3de91
+    - ea7a4ec8ee75e62d
+    - eca848e1779d31a5
+    - f96a908543587b97
+  zh:
+    - 083c17ac19b7766e
+    - 31d6846df3f77284
+    - 33b97c91340b1151
+    - 75682812bfb59105
+    - 95c00a4104bcc103
+    - ac83551f39b3de91
+    - d76f5267801c5eba
 /contract-c8-archive-format-v1-and-trash/contract/the-setup-archive:
-  en: db7207b0ed7a03a9
-  zh: 45e2f8ee10899057
+  en:
+    - 3f7913eaf537374a
+    - 40d2df760562e4f3
+    - 55835d2e0a990ab8
+    - 670c6d3dfe1b1f2d
+    - bbbf9d7049ca9190
+    - c85a6b7f65c50d17
+    - e89ce5133ed4ed19
+    - f4d051ca843ef5e8
+    - f55c7a7a7849c590
+    - fb5d7e5841998a2b
+  zh:
+    - 0ec0290538e460a3
+    - 2c75ea002258438d
+    - 6f92cfbfcd521531
+    - 8a00434210c951bf
+    - a0b491201cc6ba94
+    - a3416d4a1744cba3
+    - af108914dddc2f86
+    - e876290ee6db73da
+    - f17964ba529afc8d
+    - f55c7a7a7849c590
 /contract-c8-archive-format-v1-and-trash/contract/the-stock-home-import:
-  en: d962a421887d3337
-  zh: 8ac861202c3e63cf
+  en:
+    - 2e4877aef97d68f3
+    - 57c97179cc755eac
+    - 5ec93c42fd01dcc9
+    - 6092abe888b04038
+    - 6eeacf32ac4ed59f
+    - 863c3eb28727d200
+    - 91df9b4619215415
+    - 96512e97349a59be
+    - a16ce1ef351f51b4
+    - a5213d5098c42bcb
+    - a76c514461184e18
+    - acf8a3b9d6716d0c
+    - aff641eebfae9163
+    - ba1b97cc255355e5
+    - d42fc9ade81cdc9d
+    - d53dbd2ad5f07fc9
+    - d7518c1152b95e2f
+    - de439ed79a5294ee
+    - ee9b8466ddf4c49d
+    - f7b10fa8f2e0d3dd
+    - fc10d7f011527782
+  zh:
+    - 03cebf76dd8e1c53
+    - 07448e62d302fb73
+    - 11ca7c4f5ff5b695
+    - 3df08acac29c2696
+    - 423fe2f223bdf350
+    - 46bbe18abd250583
+    - 4950fe41b7ea5cd6
+    - 4f21c27f3616011c
+    - 70920a1fd86cac51
+    - 784d7fb38df4829e
+    - 80f452e98db7a5dd
+    - 81a1e426ea3e8481
+    - 94d02288e2f25044
+    - 95b50d6f29ec8026
+    - 96512e97349a59be
+    - 9c6fdcec64f3c8b4
+    - af2657bebe19792e
+    - bfe63dffcd73b102
+    - cd2551477aaa900b
+    - d226f92a8436229a
+    - ef2dcd1823880bab
 /contract-c8-archive-format-v1-and-trash/contract/errors:
-  en: 020e68399357af08
-  zh: ba98b8636f810127
+  en:
+    - 07cdb158b5b64c35
+    - 13f7333538d84804
+    - 152445989c09881d
+    - 1781f88415fba705
+    - 19a51d6142eb90c4
+    - 1ae9aa7faafb2a22
+    - 251c1525d35c8910
+    - 26c5856b0cf3f7ea
+    - 3124ce558822f3b4
+    - 35102c16e3165e10
+    - 3f6960166a8ed304
+    - 3f6960166a8ed304
+    - 42274b41393d1a56
+    - 5544ab23c7cf8720
+    - 5ed23cb4a5fb04cd
+    - 687c8bf066b60c9b
+    - 693ff7496f2c200b
+    - 6c1ee947f70eadd1
+    - 6eea210946378e1c
+    - 7f7cb8d9b9c51079
+    - 80a6736a21351de4
+    - 820882863ce03277
+    - 9ae715f4312cd5cb
+    - a4fb071299fa5cda
+    - a7559f1bd146b306
+    - a972ba134b16321f
+    - aecb8adb8bebe1ed
+    - b0ca4c5bd7055b8a
+    - c697a4ee2883bceb
+    - dd4aa57bead8c36f
+    - e11f2cc52cf95481
+    - e59bb25c7101730d
+    - e6f1c2071b4c5d83
+    - ea491c50343c6097
+    - ee0a195278d126fb
+    - f93e9bfb5579993e
+  zh:
+    - 24e02189bb65a861
+    - 394d28e68d977bfa
+    - 3ffc66a2e9b15dfb
+    - 57166309e947ebe5
+    - 581af634eb7cf17b
+    - 5976648add367382
+    - 5ed23cb4a5fb04cd
+    - 6c89100e1599db02
+    - 6ebb85eac963f71e
+    - 876627e8bcc1ec19
+    - 8de464e1f9cfc242
+    - 95c50d434f0593f7
+    - 96227ef5e4ffd7bf
+    - 97ad9ce93a4fdcd5
+    - 9b29b9f49c8b8920
+    - aacf3991ab6c907e
+    - aacf3991ab6c907e
+    - b9503e39379d74b2
+    - bac57dc46e6b7832
+    - c71dc208f7abed81
+    - c8e66b4da6530bb5
+    - cd117c36fe488d2d
+    - d3b1f3d3cacdeeaa
+    - dc4d62c18125a942
+    - dda6a4c38d07ef87
+    - de040dfdb786db1c
+    - de7110f144145560
+    - e021a1d7a1086965
+    - e565c2f3f75aadf2
+    - ebc0523d161f49a0
+    - eecb663b24c1387f
+    - f03a8b3d9ca531a3
+    - f47d559d68b2674e
+    - faf98ef443aa2d98
+    - ffb39b9f1d3019a2
+    - ffe61ab513e8c792
 /contract-c8-archive-format-v1-and-trash/contract/imported-chats:
-  en: 00402cd9cc89d1ec
-  zh: 87d2b1662760df3a
+  en:
+    - 6ba0c70361cecb0f
+    - 71ceb70648f413d5
+    - a5c0b66bf3b1bbda
+    - b726934bad2d3536
+  zh:
+    - 09546660d95f1555
+    - 2a787b4122b71c16
+    - 71ceb70648f413d5
+    - 89753fd826b2906b
 /contract-c8-archive-format-v1-and-trash/contract/trash-and-purge:
-  en: 7a288de8d7e840cb
-  zh: a840dbe01ab215cd
+  en:
+    - 293b38ea9b7ba6a3
+    - 2cb4080d59959138
+    - 3a2845a1b4d20651
+    - 3cde751f6c350f89
+    - 5faa3685490d3970
+    - 9430f73f74231913
+    - 9960cca4a14ff93c
+    - a3ff238f6c170f72
+    - b90d5407dc4e6cd5
+    - dfcf9e6d512f5f21
+    - e976284508f8c90a
+    - f36b3784e47320f3
+    - faf1732db9108788
+  zh:
+    - 03258fb983304229
+    - 18281cfd4a3aacc3
+    - 25ab782d156c84e3
+    - 39519d34dd35dd02
+    - 830a20c463986968
+    - 87e688fc9b22cc08
+    - 935cbfd1b3fa3158
+    - a5705da9a2258cc5
+    - c9560e4c6bef5b94
+    - d5633e6beed011ec
+    - e41b8e6eafef977d
+    - f6701a0cd435646d
+    - faf1732db9108788
 /contract-c8-archive-format-v1-and-trash/consumers:
-  en: daa4b752706f3059
-  zh: 758c768d15329786
+  en:
+    - 08b4d764d75e2d1a
+    - 41245e474b77f47a
+    - 619bc5c0231dbc75
+    - 6f88e7f9fe53282c
+    - 75c50a235e8b7ddf
+    - 8208ba15e6e4d057
+    - b4ac106de715d844
+    - bc528acc60fb417d
+  zh:
+    - 619bc5c0231dbc75
+    - 78d8f4e6fe717f21
+    - 7c5a7617a33c1fdd
+    - a40b198d9e406418
+    - b09caf6fb3cede36
+    - c742a4b05946f85c
+    - c849ea8cb8f36504
+    - df03bfb5847ba837
 /contract-c8-archive-format-v1-and-trash/compatibility:
-  en: 2d227e10a1e724ee
-  zh: 52f6f801ff5b9f92
+  en:
+    - 4e8179e57482e4df
+    - 58232230e6411915
+    - a620015e6a766e99
+    - c01fa32de6a9db6b
+    - df5c7bded595a7a8
+    - fe85c22eb974d553
+  zh:
+    - 0758c280370ba200
+    - 3345cdb5c3bfca9e
+    - 636cfadc338da035
+    - 81198cb0619cb517
+    - a620015e6a766e99
+    - f105326ea4634541
 /contract-c8-archive-format-v1-and-trash/security:
-  en: edd1373224571d0e
-  zh: f8ff45b29335e124
+  en:
+    - 03e2797ab49b9b73
+    - 0a6af7a0dd17811e
+    - 0eb32455c44720a1
+    - 10d5da9918433926
+    - 145f0b0709ff27c2
+    - 14eeba5cc82f3af6
+    - 19158fe8d17513ae
+    - 1d7c025dbb34da0e
+    - 1db8fda123e16dba
+    - 3091a2a3521bf1b4
+    - 33ad4915a07ada52
+    - 347db35b5e397742
+    - 37d5b84bbefd80c0
+    - 3a1c1aa712679227
+    - 434e60c05fd3352a
+    - 44dc17b78cdb12cd
+    - 4a2aea9e9887d9ad
+    - 4c1f7426ebfcf0b9
+    - 4d8d77406a672d17
+    - 5212f9f86329c4c3
+    - 52543dba9bf0d349
+    - 53dbdc69f458a00b
+    - 56234b013113e26e
+    - 5c655e3815abec5d
+    - 5f79c5db49b1498f
+    - 5fc1bc2d9a8d0e13
+    - 61f5fe214cf00f67
+    - 6525e6abb6cfbb83
+    - 6538c15fd4149279
+    - 69f7e2d42a5a6946
+    - 6a52adac0899e702
+    - 7022616ab34f14d5
+    - 719684d6b10207d3
+    - 73b4b54d1cd85239
+    - 74d4724c42b3c183
+    - 7561d248cad3e7ff
+    - 79cbc730de4a1f33
+    - 7ae1f0bb66b8f632
+    - 7c565f8b485c6af8
+    - 7c9d10a873a6a674
+    - 7fe70d5517d9f1ab
+    - 80d90b23f60af3aa
+    - 86b02d8f840df507
+    - 8931fa7457ae9f38
+    - 8ec4198f98128bd4
+    - 98fe17bca293f3dc
+    - 9ad4ccc2331c6ce7
+    - 9b4a842b7d85cb29
+    - 9bd77a1e01c5501d
+    - a80e16699ada89e9
+    - b0c07ea5c1829df5
+    - b0f8671e75ab870a
+    - b2fdd211109cc062
+    - b456f809654d16bb
+    - b6094ee3b043a9ce
+    - bca7b58a60b5515a
+    - be20bd3bf685a284
+    - be919ce26e24ed77
+    - c301fddfa41e0e8b
+    - c4caf2e68a23cbb9
+    - c69df3a1f64f3b2b
+    - cc17fc31cf3c61b3
+    - ce376d36a4e2e92a
+    - da7561f162441e97
+    - dc0850c378cbfc74
+    - dd4692f98c2c94f8
+    - de6877dc1bd6389b
+    - e5c2f6a2dbbcc0f0
+    - ea639e0ba072d466
+    - ea7d9ff8ae5d1423
+    - ea881d02ea1766a0
+    - f1d11aee46e38de9
+    - f474ed36f48d020d
+    - f530818850b57044
+    - f9e3d6d12bf53b70
+    - fa94851bbd90fadc
+    - fe904567edd9a2f1
+  zh:
+    - 0163a44e1d8f35ec
+    - 0179f6eed66f54a9
+    - 02619731327e5346
+    - 03eadea2c1badc39
+    - 061513fbb59c7a44
+    - 087a522d579e7a39
+    - 09617a503c148b59
+    - 0bc0c574aad2d503
+    - 0c1eed8b11788502
+    - 0c3a7e89f36bff87
+    - 0cdf91f411600a85
+    - 0eceeb10a7781e8a
+    - 12cf93b440538b39
+    - 13c3967a6a8471da
+    - 14a1e2673d84b169
+    - 175f5ea78081a906
+    - 1b91beb1d429b376
+    - 2d5a2ef57c8b2733
+    - 3335993df3d198f3
+    - 399b84c8ce412ff3
+    - 4152a00abb356906
+    - 4397f612cd4be816
+    - 45a01f4fb823752f
+    - 4e55dfcab3ebe761
+    - 503d1c6d25a203d9
+    - 50dc3476af7b1049
+    - 57ba67046d058478
+    - 61f3c6b25e42d04b
+    - 64375b28e34538b6
+    - 68a07732574da84e
+    - 69060047f79654dd
+    - 69d4fad9816b56ba
+    - 6ace99c5b4dec307
+    - 6ba5a3dcbecc046b
+    - 6e541093a732965a
+    - 713ce1f7442e4112
+    - 7b033e5159d8a107
+    - 820ac0a135159b13
+    - 8931fa7457ae9f38
+    - 893c81f7a44a3e02
+    - 8def564de8decd51
+    - 8e746c4a83779f18
+    - 94a026c967772eb2
+    - 982b4929f902629a
+    - 9945f69c83bbf33f
+    - 9c608fba5bb0c5bd
+    - a194ebec1816a82d
+    - a31094437d91b67d
+    - a73653c7c4a0b499
+    - aaa2fef8c2022753
+    - ab90723050c1a711
+    - aba7c29ff30db665
+    - ac0eb6f5748555b0
+    - ae1195e617164ef2
+    - b0bb10a79ef1dbae
+    - b63a1c41b784d04f
+    - c5500344bf4e4744
+    - c77174cfa1468005
+    - ca29d3104be9a554
+    - cdd3e324cc07a3f2
+    - ce5c66ae897b555d
+    - ceda325589e535cf
+    - d05f2a493a2e40a5
+    - d214e3cfd6957108
+    - e3a898b421a7c717
+    - e612a6c5b83e9afc
+    - e91820e6bf2b6821
+    - e96758a2052ad355
+    - ea312668eebc0a39
+    - eb18cad7cf3f7612
+    - ec13bd311c2b3728
+    - f133ef0d50703757
+    - f32dbd4ca32d1aae
+    - f707126f424736e0
+    - f814aef11815e33c
+    - fc54eaefa3307f32
+    - fcb5be824c1a5302
 /contract-c8-archive-format-v1-and-trash/decided-values:
-  en: 434a3dad1d6ce66d
-  zh: 80e5c53294053751
+  en:
+    - 1112cdff1e203c2b
+    - 1830daa95a9d4455
+    - 25280b376e370985
+    - 5c3aee1442b66dd3
+    - 7585fcee9a0237bb
+    - 75c1e386d8f495b7
+  zh:
+    - 2ead1a6c812b1b7b
+    - 39b923fb74dfc736
+    - d78ae155744d5ac3
+    - d96a086086b4f5ab
+    - d98c1b0968ec5dfa
+    - da334b71d45fb432

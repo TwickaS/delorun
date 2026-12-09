@@ -1,31 +1,126 @@
 # Bilingual-pair consistency record for dsh-v0.1.0-rc.8.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/releases/dsh-v0.1.0-rc.8.md
 /:
-  en: b1b7c72c7d191c74
-  zh: b047337f23d0b97f
+  en:
+    - b1b7c72c7d191c74
+  zh:
+    - b047337f23d0b97f
 /persistence-release-dsh-v0-1-0-rc-8:
-  en: a6d3d52e747b211c
-  zh: c9a993a331c25c50
+  en:
+    - 6077beacb514acc8
+    - 6d2dd286fe791cbb
+  zh:
+    - 14d97d5a5e03c86b
+    - 656c5d7cc5cc9e0d
 /persistence-release-dsh-v0-1-0-rc-8/summary:
-  en: 383af4927f199bc3
-  zh: fe5b6f453a844bc8
+  en:
+    - 30ac03ff33731529
+    - 7ae79a508a1f9c43
+  zh:
+    - 3265444fd281d1aa
+    - a166cd4942b3a912
 /persistence-release-dsh-v0-1-0-rc-8/table-of-contents:
-  en: 0ff4a6f3c6af323f
-  zh: f5c7bd70cc1585c7
+  en:
+    - 01d3dfeb8c90bae4
+    - 50619c3cebeef364
+    - 5c4855c176c16ca1
+    - 6d50067d343a8291
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - cced5a02e56a17ce
+    - dead956efed31bda
+  zh:
+    - 0fda94094a61d71d
+    - 73be087e93080f9e
+    - 96fc2bae80632c77
+    - ace62c073321b00a
+    - cced5a02e56a17ce
+    - d5e26fe358d1ebb0
+    - da11aeca6383edb2
+    - e7ed18deb4d03ba4
 /persistence-release-dsh-v0-1-0-rc-8/release-evidence:
-  en: 7e4de3397921e6ca
-  zh: 5910dd99741e4807
+  en:
+    - 15ca1366178a56bf
+    - 2390bdd376dde57b
+    - 3659cda3bcd54fdf
+    - 553ec2a76d7373fe
+    - 59a358611b569a34
+    - 5aedc7c9b737287d
+    - 6813c5b6038c2c69
+    - 6e69849ac3ec97b3
+    - b7b8c42fb03daeaf
+    - bdf4c5356c7261b7
+    - cd51a8353caa959c
+    - d92dd122f255dc6a
+    - ef574f01accfbca7
+  zh:
+    - 17cb52abd20b88b7
+    - 2390bdd376dde57b
+    - 371f5c7e88a8dd8d
+    - 40c75a63beab5f4a
+    - 449c19132012fab4
+    - 6531674d3e5ffcdb
+    - 862ee2eab6a7448e
+    - 969b9ca8f93d0804
+    - a4bd1b20b91b851e
+    - ab74798a4b5a28b7
+    - d92dd122f255dc6a
+    - e996867e1328d897
+    - e9ede16cbe444aa5
 /persistence-release-dsh-v0-1-0-rc-8/declaration:
-  en: af9cea43334ee692
-  zh: c6c8bd0d6a17718a
+  en:
+    - 39dc980d01421fbc
+    - 7888bfbbb2f48e61
+  zh:
+    - 39dc980d01421fbc
+    - f24cf85d5b1b6a7b
 /persistence-release-dsh-v0-1-0-rc-8/structural-changes:
-  en: 1909dc1b62eef347
-  zh: 010e53d396fc675c
+  en:
+    - 001100e598708f4c
+    - 0623facdc01d1314
+    - 127967de6faa515f
+    - 128680f6bc03d95a
+    - 18e92457eabcea93
+    - 58aabd33ebd444ec
+    - 691d6ba2d15993dd
+    - 72c1194456fbec69
+    - 9bc9475f08761c7d
+    - a518ca7aaef450a2
+    - b480c94e2661b4d3
+    - b9e983649045f52d
+    - bdb92a2f2b584bad
+    - be476d640c865e64
+  zh:
+    - 001100e598708f4c
+    - 127967de6faa515f
+    - 128680f6bc03d95a
+    - 18e92457eabcea93
+    - 58aabd33ebd444ec
+    - 691d6ba2d15993dd
+    - 72c1194456fbec69
+    - 7b641fd3fc2efb3a
+    - 94ef61e58032fbe4
+    - a518ca7aaef450a2
+    - b9e983649045f52d
+    - bdb92a2f2b584bad
+    - be476d640c865e64
+    - e68ade1aacc9a285
 /persistence-release-dsh-v0-1-0-rc-8/verification:
-  en: 8ccca317964523b1
-  zh: 2c8b3e70a3320778
+  en:
+    - 5a36efe824df8f79
+    - 67ce200d49f5caaa
+    - 80937328f4f7b240
+  zh:
+    - 23fbf51bb738b14d
+    - 67ce200d49f5caaa
+    - 6f61a42db8729731
 /persistence-release-dsh-v0-1-0-rc-8/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-09-16-experimental-voice-input.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-16-experimental-voice-input.md
 /agent-note-experimental-voice-input-with-explicit-recognition-providers:
-  en: 8d4bb68acfedbb76
-  zh: e2fd06ac5d0d1f21
+  en:
+    - a24fd5ddbf66618d
+    - c5e98e3240f16d7c
+    - f328b93767e26dec
+  zh:
+    - 4af49645fa7228ff
+    - 9cf809fd4fff220b
+    - c5e98e3240f16d7c
 /agent-note-experimental-voice-input-with-explicit-recognition-providers/problem:
-  en: 098f766687e70ec0
-  zh: 5f75407de5357c36
+  en:
+    - 468550311a3936e1
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - dc04b8c6f2af9298
 /agent-note-experimental-voice-input-with-explicit-recognition-providers/decision:
-  en: ac3b8f0534c8bc4b
-  zh: 8480dbb4bdf9e695
+  en:
+    - 1a8ffa7529269b90
+    - 2dceecdcec5b79ad
+    - 63477f889c7c1c8f
+    - 9d6d5c33ab0025eb
+    - a15c7c13f167e5ac
+    - ff47d95862719962
+  zh:
+    - 1753e4c036170e0d
+    - 1f29a7ce9071549c
+    - 57e6ee0a9df20249
+    - 63bcc2ef60c2f344
+    - 6446cd8bf1632f93
+    - 7256f1a715837439
 /agent-note-experimental-voice-input-with-explicit-recognition-providers/alternatives-considered:
-  en: 660a547861d966ad
-  zh: d597eac0b15d81b4
+  en:
+    - 6119e2aff3b6be5a
+    - d13fb09494f81f66
+  zh:
+    - 4ca7d7cbf02e476f
+    - bdaaed39808e35f5
 /agent-note-experimental-voice-input-with-explicit-recognition-providers/consequences:
-  en: 75189a3d36b12ccd
-  zh: 2d88b1c723a2f02e
+  en:
+    - 3a102b74606e1c13
+    - 6c5d420b15376359
+    - 89452c3c3f042e75
+    - 8c3720d552a609bd
+    - bcd8fc3cd7aaced9
+  zh:
+    - 12ee3c5362887574
+    - 5451e5db0a48b807
+    - 8f585541cd9238e5
+    - d67f237b9654a592
+    - f5c4762100051fa1

@@ -1,34 +1,123 @@
 # Bilingual-pair consistency record for move-to-another-computer.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/customising/move-to-another-computer.md
 /:
-  en: c192975e94d651ae
-  zh: 51cbe5dadbf47ec2
+  en:
+    - c192975e94d651ae
+  zh:
+    - 51cbe5dadbf47ec2
 /move-delorun-to-another-computer:
-  en: 53ed5ed9cc6158de
-  zh: 8fa39fffd8b9fe9e
+  en:
+    - 6d0477ef9b8f9e37
+    - d9807e3be1a19ad6
+  zh:
+    - 3decec8184dd7f9a
+    - 92c029f253477d22
 /move-delorun-to-another-computer/summary:
-  en: bdf559dc8ba5fc6f
-  zh: 4a5efede16d9c6f8
+  en:
+    - 0821bc6a4063c941
+    - 30ac03ff33731529
+  zh:
+    - f240e14408fd11cc
+    - f8c146c557218691
 /move-delorun-to-another-computer/contents:
-  en: 9ec42bba11705219
-  zh: adb2dbe731bba9a3
+  en:
+    - 11938312acc7677f
+    - 349bb5dc4cd99794
+    - 624e5c6774ba967b
+    - d67fc99b283df958
+    - e73ab88c22cbe461
+    - f6d4841df01360fa
+    - f907b2820538364e
+  zh:
+    - 0d36954fb794dbf6
+    - 2f9ac2a6b60325b2
+    - 6470c78f0ed55ebb
+    - 7b16b8b2a8e8c8c2
+    - 91ff93258c950fd8
+    - 9d9af4c9ea823fc6
+    - b3bddcc1f6bcf652
+    - e7ed18deb4d03ba4
 /move-delorun-to-another-computer/before-you-start:
-  en: 647e64f98fff0f7d
-  zh: 2bb46e98c8020c55
+  en:
+    - 69ed6ed485fbf981
+    - 89397f2a0d17197a
+    - d7cd76fdc65bd4c8
+    - f0994b5bc6eab153
+  zh:
+    - 00e08a871db8900f
+    - 3f66fcf1856aafcd
+    - 4ae2d28e8ea47082
+    - ce0b243ba8dacf0c
+    - d8f54854a82d7104
 /move-delorun-to-another-computer/on-the-old-computer:
-  en: 7f1c70ec248367cf
-  zh: 7670d22e667894f1
+  en:
+    - 0d779a1427fee9d9
+    - 112adf72e99add8b
+    - 2114de7629db8564
+    - 51df5e4a12c5ca2d
+    - e1c1f85ce018697a
+  zh:
+    - 1c8e736e99c617c2
+    - 41d64a887275a8a1
+    - 827cf080678b2c32
+    - 839839f49f8fb8b2
+    - dd78b65b11114f81
+    - f5ca05789b72ad87
 /move-delorun-to-another-computer/on-the-new-computer:
-  en: 9c2c2c065eb0872d
-  zh: 3610fa5e0c931bd9
+  en:
+    - 11521a6533fddcb8
+    - 201d25d1fa7380e9
+    - 7010d259b7ea5c7d
+    - 91638aaba5e5ece5
+    - 9566595bdb905cfe
+    - dbb24fcdeb62d10a
+    - e26ff117d2635ef9
+  zh:
+    - 122191a5ff21a2bf
+    - 26d91e6515bff318
+    - 8874fa7753438e89
+    - a3f8d88e09e90cc1
+    - a6dfde957bde251f
+    - b110b911648b4910
+    - b6e82a528a40f42a
+    - febde793fc012961
 /move-delorun-to-another-computer/project-folders-at-another-path:
-  en: 6c4a8ae78ef6fd30
-  zh: 53675979368dafb4
+  en:
+    - 306a3eac8088a36e
+    - a9248fd524455459
+    - bb9eeaa5b6399a9c
+  zh:
+    - 17f96d9280e06147
+    - 98e9d4d3fa8ab485
+    - b3cab2581067828a
+    - d9f7b28b22fe6ddb
 /move-delorun-to-another-computer/what-comes-with-you:
-  en: a69e5619fc418f7a
-  zh: d30af953df00856e
+  en:
+    - 0b0363466cf81158
+    - 4d2ddb9ce0c3ce6a
+    - 63ad1c28ed8aafc8
+    - 72290f6353489eff
+    - 7ed19968a320da39
+    - 82b4ccb45a42fc10
+    - cd6356b1a686f817
+    - d8b32e62db746b0b
+  zh:
+    - 37833716fbd0ec8b
+    - 758a5dd95fe9bfe4
+    - 88a50f6e50235db4
+    - 8dc08672700a1867
+    - ae3e5a5bda6f4c3f
+    - c38e2db267a64fc9
+    - cabf7805d466a200
+    - e7f76850d7125493
+    - efa99ca213fd5609
 /move-delorun-to-another-computer/for-the-technically-curious:
-  en: 5ba0c12af336247e
-  zh: f5149d207fba507d
+  en:
+    - 8c3b6e84bec1c848
+    - 9d5e2a0e70634485
+  zh:
+    - 019b73fe10836a20
+    - 54d57c500c41df7c

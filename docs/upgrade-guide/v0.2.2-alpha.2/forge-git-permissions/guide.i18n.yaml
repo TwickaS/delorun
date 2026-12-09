@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/forge-git-permissions/guide.md
 /:
-  en: 670467a1e1ef4871
-  zh: a5c49c32981a3d50
+  en:
+    - 670467a1e1ef4871
+  zh:
+    - a5c49c32981a3d50
 /forge-git-query-permissions-and-content-conversion:
-  en: 622fa28fae275249
-  zh: 75888856615bcfd3
+  en:
+    - caaa0a2c06317c2a
+    - e93b2d1315e7e65e
+  zh:
+    - 3c4985f295ec9aa7
+    - 4a084fd4f70613ba
 /forge-git-query-permissions-and-content-conversion/change:
-  en: d8f544395f65b663
-  zh: f785a6d6f9a696b6
+  en:
+    - 03bf20bef41a562c
+    - 0ab235382a0649bb
+    - 2da283da8bfd9eaf
+    - 93943e24f1d04c00
+  zh:
+    - 3663de698db355f5
+    - 3b5de41bb5598388
+    - 4468ce59b58ab46c
+    - ae035e7ca99ba5c7
 /forge-git-query-permissions-and-content-conversion/migration:
-  en: db9ae3d66f6bb1e7
-  zh: 315bfde302564a7c
+  en:
+    - 566e89045e9021ab
+    - 5ca6bd15c601ac42
+    - 7422083202452b23
+    - a7b3aa35ccacc6d9
+  zh:
+    - 4616f921e1226d91
+    - 53a06d8e6b1bd1fc
+    - 5b18ebf0077def76
+    - 6c046f067467e781

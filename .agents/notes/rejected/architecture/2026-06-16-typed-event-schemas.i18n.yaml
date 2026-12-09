@@ -1,40 +1,133 @@
 # Bilingual-pair consistency record for 2026-06-16-typed-event-schemas.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/rejected/architecture/2026-06-16-typed-event-schemas.md
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern:
-  en: 63685a0c0afc3f07
-  zh: 8f7e06562771ee1d
+  en:
+    - 65d1d8f9a98fa226
+    - e2292213b6e6ec8f
+    - ec0f76bea910ee3f
+  zh:
+    - 65d1d8f9a98fa226
+    - c9c38e6eb75de6ce
+    - e9b40a1e7db1e0ea
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/problem:
-  en: 8b2780f7c75a81a9
-  zh: 62525da8b9750f84
+  en:
+    - 2ddf71e53bebd04c
+    - 5f0ebf642d86f657
+    - 70a969dce3283824
+    - 881d9ddd8f0860c5
+    - ac98cdde01e75549
+    - eba04705577e6c39
+  zh:
+    - 18c61bf840a6518a
+    - 738d8e38edf2521d
+    - b09cf9788cd891b5
+    - bc14d6a12fbda847
+    - c76d62a13b9c0f53
+    - fff9d147a51528a0
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/why-this-is-not-a-persistence-change:
-  en: 42d48e48d694d3de
-  zh: f556f4624b55a480
+  en:
+    - 51e79f9b4bdd368b
+    - 94caf2cbedec486d
+    - a7a532114ac5e02f
+  zh:
+    - 1ec69ca30a17757d
+    - 57b6393ef0286c6c
+    - e783bebd7a4c73cb
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/blast-radius-measured:
-  en: ec70e76b82ba21b5
-  zh: 25fb4a60f8da5cb5
+  en:
+    - 1a30040e58228ba3
+    - 286e939ab3c47719
+    - 2b0033bbc0a53fe2
+    - 66d9504726b8e0b7
+    - c0c6f7feeedf3d48
+    - e265e6d9281942ec
+    - e7fa1ff9e0e1b43e
+    - fbae4c0cfab37e65
+    - fdd119cb01e3f1af
+  zh:
+    - 038f54f15b8e6bb3
+    - 461f076c344d06c1
+    - 5306bdb34e81c2ba
+    - 659fc7e8d5b3a47e
+    - 94937814d287c2ac
+    - bd864d1ca2b218cd
+    - d6373ad33ffeee6f
+    - decfe90478988d55
+    - e6fd9a17fb84accd
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/alternatives-considered:
-  en: 6119e2aff3b6be5a
-  zh: 76136ef5249c23eb
+  en:
+    - 6119e2aff3b6be5a
+  zh:
+    - 76136ef5249c23eb
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/alternatives-considered/a-status-quo-merge-extensible-types-isjsonvalue-at-the-durable-boundary:
-  en: d5ea1b3124b341a7
-  zh: 766ed3689efc1802
+  en:
+    - 2bc0dc45af932c95
+    - 742cca6754cdad50
+    - bc1d653ca4421baa
+    - c9bc1db9a1570afa
+  zh:
+    - 8886589e0a956672
+    - a6fe2ca64675beb2
+    - b3457ba1906114bc
+    - fcf77c8f9d11f1c1
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/alternatives-considered/b-header-closed-shape-validation-only-schemastery-events-stay-opaque:
-  en: 5120fc56473696d1
-  zh: 611d6f53efa282f0
+  en:
+    - 313cc10b02899ae5
+    - 79b7c797a93cdee4
+    - de2f88cda38946a7
+    - edcc15557ed79757
+  zh:
+    - 139e2a8851938343
+    - 1fd755f45c98485b
+    - beadd3e17778a0b9
+    - d2b7e3687cf2ae02
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/alternatives-considered/c-runtime-schema-registry-for-the-whole-vocabulary-zod-or-schemastery:
-  en: db3cebf2efcf1fcd
-  zh: 631a39e8900c0e1d
+  en:
+    - 086179ec32ec759e
+    - 54a8e2b560757da4
+    - 7ad28df6755d230c
+    - b9dee0b37086ffa8
+  zh:
+    - 35b06b054a49d748
+    - 85d8414539bce306
+    - c5732aad31fff0af
+    - e62ee96b7c30461d
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/proposal:
-  en: 33078a5945dc2aa3
-  zh: 32baff49e47e9823
+  en:
+    - 08e8048644b80989
+    - 986dd8097aac4d3d
+  zh:
+    - 2c89af85628555c5
+    - a3b97d21ab1d64c6
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/acceptance-criteria:
-  en: 37626ef8a2dcd7e0
-  zh: 0b215089ce58e65d
+  en:
+    - 01aed07aff9fe153
+    - 26911898ffeba8be
+    - fb2a555f7a226e3a
+  zh:
+    - 67db49c11bf9bc71
+    - c75e2840f2e06082
+    - f8c63d590f5fb286
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/risks:
-  en: 79e720cfffe60257
-  zh: b4aea0d52f3ee072
+  en:
+    - 1fae90643e8d2fe5
+    - 9f0afb30e8de3e40
+    - d182824d8ddd908d
+  zh:
+    - 074291de3bb64c2d
+    - 35f0da510508ccba
+    - 96d5b22a971ed903
 /agent-note-runtime-schemas-for-the-event-vocabulary-zod-vs-the-merge-extensible-map-pattern/open-questions:
-  en: 2c9095d05efbd00f
-  zh: c18fca57a4600284
+  en:
+    - 7d15237b384da28a
+    - a9a93d6adf863162
+    - d61a8d877bee7373
+    - eeed42300876c5f2
+  zh:
+    - 2290d0d5159ea42c
+    - 609569e202ee1f34
+    - 7d24baeb122a985a
+    - c91acfaaccbb279b

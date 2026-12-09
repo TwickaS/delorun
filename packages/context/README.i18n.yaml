@@ -1,25 +1,90 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/context/README.md
 /:
-  en: f080d3d805b5c2d2
-  zh: c59f6324c66ddcf9
+  en:
+    - f080d3d805b5c2d2
+  zh:
+    - c59f6324c66ddcf9
 /context-request-context-plugins:
-  en: 05a169f23a64b7e4
-  zh: cf57e471b7f13509
+  en:
+    - db81d0cf47c8a39e
+    - f6dd49bb8a5bf9fb
+  zh:
+    - 39fc1a1dcebfd19c
+    - c0772a338ab4bc37
 /context-request-context-plugins/summary:
-  en: c301d0f01494ac06
-  zh: 00e51efcde0d1267
+  en:
+    - 30ac03ff33731529
+    - 5965b560a241eafd
+  zh:
+    - a166cd4942b3a912
+    - c181f10dfb015d28
 /context-request-context-plugins/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /context-request-context-plugins/packages:
-  en: 662b691a371ae95f
-  zh: c03a505eba42eaa2
+  en:
+    - 02e6e8432550a24f
+    - 1285fa90a9c5c8a6
+    - 3b59fd3c195a28e1
+    - 73be087e93080f9e
+    - 78bee98b930e0416
+    - 8b78543399bbb82c
+    - bf33a8edcf3827e2
+    - d0787f610ebdd00c
+    - e70b893917fc391d
+    - f73e1d952a1099a0
+    - fb9f9664aa02550e
+  zh:
+    - 0a6d89782e7176d6
+    - 184fafc5b85cac2f
+    - 1cc42d3f63924eca
+    - 22aacb32e8dc660b
+    - 3c580c7a4ebb8e30
+    - 440e77c20cd13eb6
+    - 73be087e93080f9e
+    - a67449b4ea8e0de2
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d329dcd362d147de
 /context-request-context-plugins/related-documentation:
-  en: 1d8d028a1ca69991
-  zh: 32f261bb380e0812
+  en:
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8e5560369869e162
+    - 97d1de7ad2304d41
+    - b817f4791f9621c7
+    - de38bf7648d93c24
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 2fb54f486a1c617b
+    - 412fcd38c54163ef
+    - 45c100012b5759ee
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
 /context-request-context-plugins/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

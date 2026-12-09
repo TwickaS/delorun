@@ -16,18 +16,18 @@
 /bilingual-documentation/the-pairing-contract:
   en:
     - 07b73fcdf7c5d839
+    - 1d78fbb0e2044094
     - 3e44e3f033e53170
     - af4a0fbd2e588aa2
     - bf3dc43ac6f6b719
-    - c5ec3077e8a49b91
     - e2806880e26e700e
   zh:
     - 3d639eba181362a7
     - 4611c2bab54ce2ae
     - a97587337c908db3
     - ae01270739aa7c3c
+    - d3eb26d73d8985d1
     - e3cd11e00fd203ce
-    - f0569d4e79a29029
 /bilingual-documentation/the-gate-verify-translation-pairing:
   en:
     - 38abd3cf7c451fb3

@@ -1,49 +1,269 @@
 # Bilingual-pair consistency record for why-delorun.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/why-delorun.md
 /:
-  en: cbdd80bd85a217e0
-  zh: d7a67889ce19d02d
+  en:
+    - cbdd80bd85a217e0
+  zh:
+    - d7a67889ce19d02d
 /why-delorun:
-  en: f2288fd4693617ae
-  zh: caa35dd154219a49
+  en:
+    - 4246b278e0ed6024
+    - 669a0d6ba4ca8531
+  zh:
+    - 14ab503f64563c92
+    - 4275ee4c10afebef
+    - 42fa48b1fcdd4880
 /why-delorun/summary:
-  en: 0f5907e0c604f75e
-  zh: e687baefa73269dc
+  en:
+    - 30ac03ff33731529
+    - bfdd196fa101e9f5
+    - e0786a3a08714719
+  zh:
+    - 2318f679f44f7f7a
+    - 64fbe8c0380205da
+    - aa687e136419b9d3
+    - f240e14408fd11cc
 /why-delorun/contents:
-  en: 134a10ceced1ca79
-  zh: c42952afba32dc5d
+  en:
+    - 0321a1cd1be06e00
+    - 624e5c6774ba967b
+    - 8efaa8797cbbbfe4
+    - 911832d179c3ef26
+    - 951e8c7d791bbf27
+    - c461dc3251416670
+    - d307f52a253a3606
+    - dee148b8ea559137
+  zh:
+    - 0f60c7bc724edb7a
+    - 2525eb3ed5a6bd8b
+    - 2537345d2a5d64ef
+    - 294f11edf32f1370
+    - 85b84e519ad1b77d
+    - a4ad090d6a885fee
+    - dbaddfd4c557ceef
+    - e7ed18deb4d03ba4
+    - f5b4cb8c5d94af61
 /why-delorun/what-you-get:
-  en: 51110ada303f1268
-  zh: 83f725024b9f4992
+  en:
+    - 51110ada303f1268
+  zh:
+    - c02f6a008b6dc021
+    - fda0a1298c301418
 /why-delorun/what-you-get/web-first-phone-included:
-  en: 89cbf1739bba6819
-  zh: 358b73f3f2cdac1a
+  en:
+    - 1d320de50410be1d
+    - 306a8a3af00fc0fd
+    - 75cbe16c58f297d3
+    - b017b45c94a699c0
+    - b609f8a2a82abbb0
+    - ba9703d37b4dfd0d
+    - c421bd3cff6fd20d
+  zh:
+    - 3f0f8f3829d3c7c3
+    - 58f257117cb177c4
+    - 5a8c9fd944faeff3
+    - 606c772b3d81e7ef
+    - 798bd4e4b2b12e9a
+    - 9ace22e2d8a7ff96
+    - a61dcf3733ac4e8f
+    - aee18475ff378793
 /why-delorun/what-you-get/asks-first-keeps-a-way-back:
-  en: 766e038b75a1db8a
-  zh: 113ba437e3c61a46
+  en:
+    - 17d608436cc5a059
+    - 19cd338d00ba4bb8
+    - 3cf126aa3a1ab2a2
+    - 51c36f1585528b07
+    - 599c24bbc0e87e5f
+    - 8f4543bb18673dd9
+    - a30235e72d8e1093
+    - a4de947dead67ca3
+    - e293cfd8e559949f
+    - e55c238c59c03b28
+  zh:
+    - 1d7d4ee3eb434792
+    - 88cba10abc047342
+    - 91e9d62b1e3dc595
+    - bf782d33ebea58f0
+    - ca907e70f98e96aa
+    - cc93e128acda9c9e
+    - cd045c4c1f3a05f0
+    - d358897671fc2806
+    - d7ac180da90ec9f3
+    - e090c1ab8feb58e0
+    - ffb1be42af037ed0
 /why-delorun/what-you-get/bring-your-own-inference:
-  en: 4ee246a97b3b13d6
-  zh: cb94c0af86b5f859
+  en:
+    - 06a0f88bbbc672a0
+    - 0fb81fec140bb81e
+    - 1ef5c980edce8c35
+    - 6ae3a64702b72361
+  zh:
+    - 06c71bfd1bbe549b
+    - 91bcfda77d281497
+    - a184ca9e48207f3a
+    - ed694a9b757a34df
+    - f745d7a34e59f1c9
 /why-delorun/what-you-get/open-by-design:
-  en: 4d2ea30f248cd13a
-  zh: 455ed2ea441dbdb4
+  en:
+    - 2abc7cda13a2dae1
+    - 40adc0831eb97529
+    - 477f302e1a5f7f62
+    - 584564322b555e8b
+    - 74575a7c5443627b
+    - 795aa285378362b0
+    - 87c57060bf6e360d
+    - 8a9b642d2a468911
+    - 989a1ba3ef484d85
+    - b5e3615673da5a60
+    - cff63b436e82dc1b
+    - e8a54df3d79dfd81
+  zh:
+    - 4c7cb6f8147ce139
+    - 5e2e41fb833ecca8
+    - 7bf26e44ce55dd2d
+    - 9975eda52dc85724
+    - 9ed9937ceee00790
+    - a5c5c16de4ec5cb3
+    - b9bd5916d31c07cf
+    - c865b25f5567bc3e
+    - e4ff398cc7fca6ca
+    - e7ac4c2316bb07c6
+    - f2ce3170f5af3d20
+    - f41a8a73cc3481c2
+    - f7a1c9fcbdc5b314
 /why-delorun/what-delorun-changes-from-deepseek-harness:
-  en: 3e26c53f59a1b54a
-  zh: 2ee5d9cef31f45cc
+  en:
+    - 044dd1d114425a85
+    - 17183032d0a7b273
+    - 2537590def16bb35
+    - 329397831b486759
+    - 51a87098544b0b3d
+    - 5374b51c1a77c21c
+    - 7e04ed141b67cde5
+    - 83c2274efc01123e
+    - a4308e359f7a6dfe
+    - b80857495cd30c2a
+    - e90ad46afad4792c
+    - e9fb923887330bdd
+    - eeee138bc0926527
+  zh:
+    - 06d5ecd5e768c775
+    - 0b1f4bd55ca87f5b
+    - 0b5bfa607f18a11e
+    - 0e35f9a753edd867
+    - 25394796851db361
+    - 404cce384fb2e185
+    - 5bfdf4581b063f8e
+    - 6404b70ba061621d
+    - 70a7dfd6fc1377b1
+    - 8e9bb9e3f08fe8df
+    - b95a7c5b086bbc8b
+    - bd90238997d618c1
+    - cf3a09c1bc3986b9
+    - fb224a5cedf95167
 /why-delorun/how-it-compares:
-  en: d1c511dc8338a3f2
-  zh: f4831f1bee93158f
+  en:
+    - 0f534980a8d1c2e4
+    - 2270d12da96688ff
+    - 27eb18dd4e040c60
+    - 32ef1a4ff2dd962d
+    - 369318b424e76ddd
+    - 41d9853e55bfb70b
+    - 798e37104aec1caf
+    - 84645ec4600c615a
+    - 93448888326c9e9e
+    - a32ddb9e23b9ee6d
+    - b87929977089d408
+    - ba368510b6cfc422
+    - bab2f03e063ac27f
+    - bb910e38de36e4a9
+    - d0d050031c1ea871
+    - d4a6b2a92ff80859
+  zh:
+    - 00e340499a8acc85
+    - 00f0627f8329d2b5
+    - 0900b78374ed540c
+    - 0a4de930ded2d3c3
+    - 1020528bdb9c215d
+    - 18e3f8d0494cbcd2
+    - 33183f345b414de2
+    - 3f1325888753b7b4
+    - 58efbecff29e8859
+    - 59f24aa5cadf7422
+    - 7335de77083ddfc0
+    - 7640bd105cd1c12d
+    - aa1a6ae8a018a4eb
+    - bd359bdc6c1d8bdb
+    - c08cdbea815fff35
+    - c19c404dde602660
+    - cbe48968c36d66c1
 /why-delorun/when-another-tool-fits-better:
-  en: 8b4e50b2b50e6b0f
-  zh: 164eb263afdec360
+  en:
+    - 329b1a7b49cc37f5
+    - 401efb9affaca9da
+    - 46594ea9f1b6b6b1
+    - 629bb5f02d755dcc
+    - 6cfa48fdbf4b514a
+    - 827c1f2eb36b38ae
+    - dba9325e7110defe
+  zh:
+    - 066485596eacfd93
+    - 11bd21c6dbf109fd
+    - 18f1d1460c3b6f13
+    - 289f865a70111124
+    - 7ad5f331ab00d84a
+    - 7f0ca3808c3a59cd
+    - c3f85ff69cd3c85f
+    - c75e67d39a1a5caf
 /why-delorun/try-it:
-  en: 1f656289a6267d68
-  zh: 128da8d17bc02cad
+  en:
+    - 40f9767cadcfeae3
+    - a0fa47c98fe22b6c
+  zh:
+    - c63655206054363a
+    - d277d44e77680fbb
+    - db36fd8a245ee604
 /why-delorun/next:
-  en: 62ca292fd0969bf6
-  zh: e0af25e8bc7bb4e6
+  en:
+    - 0e6f53adbeed790a
+    - 233332b782f06a6c
+    - 3146253a5481c6ee
+    - 88cae4fc43af79e9
+  zh:
+    - 33733152a6c33faf
+    - 5629d58f8381e026
+    - 645d24f65b7c83c3
+    - 87f05435d69c0368
+    - ed79b9173bf9582c
 /why-delorun/sources:
-  en: c5ffa3f60346e614
-  zh: cd0859ce90551408
+  en:
+    - 394146ef3cddc7b7
+    - 4ffa5259b28adb7a
+    - 549f40007c5382e2
+    - 61febbca74cb6d93
+    - 7c310e2e14d1a48b
+    - 8041aecb707eb547
+    - 88ac44c1aa8fc3c2
+    - 8b4a652f9671de61
+    - 9a74ece03a1c981c
+    - a80bcc9714ae051a
+    - ad2af7425caf26f8
+    - b5424aa0b28a687b
+    - e6bb130397d4c64b
+  zh:
+    - 2b2c24c230527b2e
+    - 4be5620b9b39abea
+    - 5247cfa060a5d7ab
+    - 54c9ea098806f598
+    - 5ec1d076fe6b7dc0
+    - 88ac44c1aa8fc3c2
+    - 993abc1a27c6024f
+    - a08b5f4e16e6a908
+    - ba343672eb22be08
+    - baed850bcf76dfa0
+    - ca3bb440910640c5
+    - db6bcf3f5a792a94
+    - e072d34a754a1738

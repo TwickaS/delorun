@@ -1,28 +1,95 @@
 # Bilingual-pair consistency record for 2026-09-22-fatal-diagnostics-and-crash-reports.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-22-fatal-diagnostics-and-crash-reports.md
 /agent-note-fatal-diagnostics-and-desktop-crash-reports:
-  en: a87890699e70ccc6
-  zh: 189d21b852a20760
+  en:
+    - 53f19612a419a6e3
+    - 97f37764aba92c6b
+    - c5e98e3240f16d7c
+  zh:
+    - 1dd5d180c8b5cd0c
+    - 4af7866136ff34fa
+    - c5e98e3240f16d7c
 /agent-note-fatal-diagnostics-and-desktop-crash-reports/problem:
-  en: f7d0c561d7576f9a
-  zh: ac96a7d1c470c8cf
+  en:
+    - 62417f998a329d4c
+    - 70a969dce3283824
+    - a3a5214ccabdfb0b
+    - a9eaeb5a2c365653
+    - d0ff0a92f25e371a
+  zh:
+    - 281616810845a06e
+    - 28681204ab663643
+    - 5acca9ce14019fbf
+    - 70a969dce3283824
+    - 98e2d7e2a34d3c7a
 /agent-note-fatal-diagnostics-and-desktop-crash-reports/decision:
-  en: ac461e0ea1702ecc
-  zh: 745def8581dc7974
+  en:
+    - 067babd23cbeeb16
+    - 08b984cf85f78b30
+    - 2bc074157787f1a6
+    - 40019c2a414f4657
+    - a15c7c13f167e5ac
+    - fbe92b9a8b361f85
+  zh:
+    - 6d9ef10a43a9d295
+    - a15c7c13f167e5ac
+    - ac8448d9ed58fc21
+    - d99a1c6dc160cb04
+    - ff02557f27d93fac
+    - ff9bdcbf94976027
 /agent-note-fatal-diagnostics-and-desktop-crash-reports/relationship-to-earlier-decisions:
-  en: eced414858f08ef9
-  zh: 40639593b0d5bb6f
+  en:
+    - b8699a42ed7632b9
+    - d3cf8c0b32ebc80e
+  zh:
+    - 4d29ab234b1f554e
+    - c45ad755e467ccca
 /agent-note-fatal-diagnostics-and-desktop-crash-reports/relationship-to-the-desktop-logging-design:
-  en: ca4a912437c7b02e
-  zh: 2c7953ce5e8c196f
+  en:
+    - 1fe4ed6e12e4b93c
+    - 5bd8b89d6a8ad6fc
+  zh:
+    - 2fe27b5c4f12f7de
+    - 9b647b453c132446
 /agent-note-fatal-diagnostics-and-desktop-crash-reports/testing:
-  en: 864a8e71e3b3378b
-  zh: a71807db24d9409c
+  en:
+    - 2fd6ce0ebde9f089
+    - 3521832536ffdf0d
+    - 58c0e45301d54500
+    - 99f40fbe68bfd1bf
+    - e90d30c3f4362200
+    - f97d42b82483c108
+  zh:
+    - 29b9fbf553f00f8e
+    - 58c0e45301d54500
+    - 753d3c2683d5b064
+    - 79c0f4157d0edf7c
+    - 81fe2050a2d87a64
+    - 950eae98e030f9f7
 /agent-note-fatal-diagnostics-and-desktop-crash-reports/consequences:
-  en: a9bf0176caf92221
-  zh: 169d31d00bd28585
+  en:
+    - 629f2540c3cd1122
+    - 89452c3c3f042e75
+  zh:
+    - 89452c3c3f042e75
+    - a86ce0eeb9a63d45
 /agent-note-fatal-diagnostics-and-desktop-crash-reports/alternatives-considered:
-  en: 5b5cf601759d1ff1
-  zh: 2171128e2b3aa799
+  en:
+    - 5261e25a4287e157
+    - 6119e2aff3b6be5a
+    - 90ffca420c324d98
+    - a600151b47934b07
+    - a6b61539b681d43b
+    - d246f9648a2b3e70
+    - ee8403a99a46b0d5
+  zh:
+    - 0a06d8722aa2b4d1
+    - 342481a81c8258df
+    - 6119e2aff3b6be5a
+    - a8df8b0fe5edb614
+    - b5190526d849252c
+    - e879444fa06b2b0c
+    - f403288f133fdc2a

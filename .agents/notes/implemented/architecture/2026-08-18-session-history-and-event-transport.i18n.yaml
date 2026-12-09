@@ -1,58 +1,395 @@
 # Bilingual-pair consistency record for 2026-08-18-session-history-and-event-transport.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-18-session-history-and-event-transport.md
 /agent-note-session-history-control-state-and-remote-event-transport:
-  en: 79e15a9da0b4053b
-  zh: fb9719cd520abf7b
+  en:
+    - 7465e7d7ece8fadf
+    - c5e98e3240f16d7c
+    - dcc2437a211a31ee
+  zh:
+    - a7111dd56f617b49
+    - c134a395a046b088
+    - c5e98e3240f16d7c
 /agent-note-session-history-control-state-and-remote-event-transport/problem:
-  en: b40a730a4cd03535
-  zh: 10d5a61824b53443
+  en:
+    - 6070546be72e0482
+    - 70a969dce3283824
+    - 78484503e130d839
+    - 7ff7ca369cc7b935
+    - 8ea76f15a38c0ad2
+    - ad50ed9bdf80e1cf
+    - c825715c2312c0e8
+    - ccec437c9aee7943
+  zh:
+    - 18c61bf840a6518a
+    - 34aee93687913030
+    - 4608aa2de89ab1a0
+    - 76545c11fb40c1ec
+    - c36f1d4cc32d5ff1
+    - c6ad589a66985417
+    - c96915329d222b2f
+    - f5e5273de685236a
 /agent-note-session-history-control-state-and-remote-event-transport/decision:
-  en: bbe86a1833ab5547
-  zh: 987a2ade8b4cb909
+  en:
+    - 47dae4fa11e1dc9a
+    - 77031409e3efd8d7
+    - a15c7c13f167e5ac
+    - f1c06182c69ffc53
+  zh:
+    - 2adbf7b8b74e742b
+    - 60a7074ab4081b16
+    - 8226fd15cac3479d
+    - ff261e3705c47ff0
 /agent-note-session-history-control-state-and-remote-event-transport/decision/connection-generation-and-physical-connections:
-  en: c4342f89bf96a63b
-  zh: f8749f02bcfccc4e
+  en:
+    - 1bc74e407758f7f3
+    - 2793d4e9951070b9
+    - 60bed03189389fb3
+    - 68a548741c7c4acc
+    - 9d25a79f891c3aa6
+    - 9dd5944caf3d29fc
+    - b180a169878897c1
+    - c0883dde36398687
+    - c2c297c4f945ba2a
+    - d311c1c761f28ce8
+    - e139130d96472e97
+    - eb5a1070011a8ec7
+  zh:
+    - 008be77aa7669421
+    - 0e5a69cf144bb3e0
+    - 1e095c9aa88d8920
+    - 217c16cae05a6742
+    - 2585d88f68f491ce
+    - 31b9c01021176aca
+    - 3de84517c0b2c9af
+    - 82e7687276947e4c
+    - 9782ec89d84f8bf5
+    - 9d1d94ec28a9517d
+    - b30a93ead45c8588
+    - f3a90ba4da58c4dd
 /agent-note-session-history-control-state-and-remote-event-transport/decision/general-remote-stream-model:
-  en: fb2c7bcde3b1672a
-  zh: a05bd30be07e5413
+  en:
+    - 4e161b6474c011fc
+    - 681520e4a045e49e
+    - 9dd12c034463b374
+  zh:
+    - 02098ea725e1ad2c
+    - 0a921967565329dd
+    - 3bdeceb1527dc8c0
 /agent-note-session-history-control-state-and-remote-event-transport/decision/general-remote-stream-model/remotestream:
-  en: d55c2ce88400e448
-  zh: 344d510ab946bb9f
+  en:
+    - 1439cd28a100d717
+    - 6e005244f7e4881d
+    - 717dea519f4aeaf2
+    - 72274e800eee3eec
+    - 733b193a2c3dfd30
+    - d2c6b959627c6579
+  zh:
+    - 07f71fa513ac004f
+    - 12452df9c7d0cf08
+    - 72274e800eee3eec
+    - 74ab908a67311b17
+    - c1abb9501356e783
+    - f5fa655ba3b1f9b0
 /agent-note-session-history-control-state-and-remote-event-transport/decision/general-remote-stream-model/remotesnapshotstream:
-  en: f2c1d2b00d9554fd
-  zh: c3e85cf344f7ef24
+  en:
+    - 21ea8229b0a83f63
+    - 675f63d1d5f33583
+    - 89332c2a21c8d170
+    - aa3a5fdf8614fc6e
+    - df301ea85a2d1928
+    - e1fee7aead4afb44
+  zh:
+    - 04f62ff439de8c88
+    - 0ad16c6b5dbe97ba
+    - 1df5f61a7b8638a3
+    - 4a226ae3e3d940ab
+    - ac60dc37b024e901
+    - df301ea85a2d1928
 /agent-note-session-history-control-state-and-remote-event-transport/decision/general-remote-stream-model/remotejournalstream:
-  en: d5d0d6a57a4fa581
-  zh: 265973b157f957d9
+  en:
+    - 0183c20e8806a74d
+    - 02edb1bdd65d1778
+    - 0ce89e6579b3fc48
+    - 37ef6979809f801f
+    - 5f60b1a7dc7c6fce
+    - 7edc5eee329ff241
+    - a3074df38f293a87
+    - be9ae3c6e9a49114
+  zh:
+    - 02edb1bdd65d1778
+    - 077a0c9da9d81438
+    - 170f53c68107bcc9
+    - 2dae1b527b71cc83
+    - 4bf859a8ebdaad19
+    - 7e504dfd1f03a71f
+    - cb782675c34a36a6
+    - fddaeea3ebf6d286
 /agent-note-session-history-control-state-and-remote-event-transport/decision/session-controller:
-  en: f432480a52414d56
-  zh: 15a3f175b69cdb53
+  en:
+    - 33645bf18417f76a
+    - 7bb3962f5e994c7f
+    - 7d40defe24c1c6e3
+    - 8a5ad384dd2f2866
+    - b19ea3807650e69a
+  zh:
+    - 33645bf18417f76a
+    - 580a8ec8b1fb0ad0
+    - 8ff6c3952c55515f
+    - ed3446627f93c13f
+    - f905e327515167a2
 /agent-note-session-history-control-state-and-remote-event-transport/decision/session-controller/activation-policy:
-  en: 03e24cdee8519a92
-  zh: 82dc02eb26d7d7f4
+  en:
+    - 13b79693df5cbfff
+    - 24177a6ede3c7999
+    - 2edca781ffc4f972
+    - 4f2305468d96af40
+    - 5ccbbefa2b8da875
+    - 64f6a779db9fd111
+    - 789573e981f3e079
+    - 7e55ace82843e09e
+    - b3af7870dd26c189
+    - b4e5caf2d06e1e0e
+    - bcc001a52e958581
+    - c213716d6c480a99
+    - c3597835767ecea0
+    - c70c3e07e9d263af
+    - e7b619015430c056
+    - e8fb9c5d30fe646a
+    - f82c0258f528b206
+    - fd97587ddde6bc6d
+  zh:
+    - 0c803321c0a53168
+    - 1a7f4497fdebbc15
+    - 3099eeb2e4df7bb2
+    - 3969d2bf4ad7a433
+    - 46442db1cca0c51c
+    - 48198fae5cade415
+    - 60bd8fa333fe34d1
+    - 6e9e72c72eb1bd3b
+    - 84d68304e7dcdadf
+    - 8db8ecb17b602711
+    - 92fa8c0e9bdbc982
+    - 9574d889b237e7fe
+    - 9c9786b6ca176fd4
+    - a2381ae5e7623058
+    - a6ed21734ba4fbdf
+    - e6cf3ad6098abb9f
+    - eb00299e3977853e
+    - eb90b64acf45c73c
 /agent-note-session-history-control-state-and-remote-event-transport/decision/session-controller/session-journal:
-  en: 4de2965717900b96
-  zh: 1d129003824fa6bd
+  en:
+    - 2818dc091e590f0b
+    - 284289e205a901fd
+    - 3024647c378470c9
+    - 36393853c133574d
+    - 37fc41c4e3200d6b
+    - 54e4d9781e9c1032
+    - 58d065812182ac94
+    - 6afa99cf802dd18c
+    - 965a80e6bd821cd7
+    - 96e6aa347b060f68
+    - fd1c0dedac08dec7
+  zh:
+    - 23e81291b6205458
+    - 44a210016228ed74
+    - 4c90ef49e044e8c9
+    - 5545c3f8a6c3bb20
+    - 6127297cc6629188
+    - 93f5dd28433cbb73
+    - 992852e25020430e
+    - a485408b71d0ab96
+    - d5402aef054fe8f0
+    - e3cfe02af7e20b01
+    - fde96a237c0f0449
 /agent-note-session-history-control-state-and-remote-event-transport/decision/session-controller/session-live-control:
-  en: a11d627cd68650c3
-  zh: 9aff565b9f712853
+  en:
+    - 02e1ac19232b23ce
+    - 28466572c0e80d04
+    - 9466315ee9097bb9
+    - 995ef45a8264523a
+    - 9e8ce73909a7f2a4
+    - 9ee89ea738a0b8a4
+    - c3361e01b01dbd64
+    - d082c384898ef992
+  zh:
+    - 09737c120c9025bb
+    - 0a842084abd0f56d
+    - 152e3ae28283f801
+    - 3a0589e0f20ef66c
+    - 3c6fe170e1d74f8a
+    - 6feddf5980375bc8
+    - 9ee89ea738a0b8a4
+    - d44048a445c1025a
 /agent-note-session-history-control-state-and-remote-event-transport/decision/workspace-controller:
-  en: ce0c3fcff169412d
-  zh: 7076182817358dff
+  en:
+    - 0f5084738006a000
+    - 195c4600db884522
+    - 1f0dd35bb16c517d
+    - 6792555df796ea43
+    - 707d4b5b14e53b23
+    - 7bb35309b77370b6
+    - 805b58f4140e1acd
+    - 9aa132a52fa8270b
+    - c39f2bd79d1d1e7a
+  zh:
+    - 0df5bcc084cfad6f
+    - 3569d7ddf4c0c164
+    - 726f7f04718a0bd5
+    - 7e8a4e6f5c237e20
+    - 9ef1bfc2d4a9b886
+    - c39f2bd79d1d1e7a
+    - cab7f0c9a64d1c2f
+    - ecdb30a3ff472dce
+    - f4d355ce3aae6543
 /agent-note-session-history-control-state-and-remote-event-transport/decision/remote-event:
-  en: c76291bf39999882
-  zh: 76f032664fb91ead
+  en:
+    - 2a8322bb907cbc7f
+    - 2d749c2aa2ede8ef
+    - 34825c10b3c2fc7f
+    - 387075c993b4be56
+    - 3ab058bd0d5371ba
+    - 3ce1bdfbdc5170c2
+    - 41c5d4297578f1a2
+    - 43611caef440b42a
+    - 47ad8f3e1b2fc6f6
+    - 4a157ea693e35549
+    - 7fb01396b18fa6fa
+    - 916a917637f7b1bd
+    - 979d2a3e92b03c72
+    - bc3c7c8982c1dd9d
+    - be575386360a5da5
+    - c3278ad48b76a74d
+    - c3a241f8bb7282d1
+    - d1a0c1cc080d607f
+    - dc69e9cf649d7444
+    - dfdd8a9b5f5b88c1
+    - f395124eaf546030
+    - f6b17b959d7792db
+    - ffc7f47ea147bbc6
+  zh:
+    - 0385c99f315a27fa
+    - 07e4cb8d85a26aa6
+    - 0a68bd0c72854961
+    - 14d6b816110f4ae6
+    - 1afc73c245d98fda
+    - 3097ef4c39fbc250
+    - 3b26810239b7b344
+    - 4d8fa35e9468ed70
+    - 4d9a82ec2a6a7d7c
+    - 52ad8baf15caca47
+    - 5903c6d5d1bff22a
+    - 5950959d12ea1d05
+    - 68c9cdb4b04964c1
+    - 6d8063f4ab79d972
+    - ad980b49882bcba0
+    - b351e7436ade4e3f
+    - b4e663969c2011ba
+    - b7f376c64eaa0d3a
+    - c3278ad48b76a74d
+    - d293200f8eb7e967
+    - e1a941e63f3e48e4
+    - fbf2759d7b76ac42
+    - ff6f06dda53d8790
 /agent-note-session-history-control-state-and-remote-event-transport/decision/api-proxy-s-remaining-boundary:
-  en: 457408013eb78636
-  zh: 126e9d263225d7c4
+  en:
+    - 01e9f83340f6c926
+    - 1c859cda2174e7f1
+    - 4c2d8f3bae98c495
+    - 8d2642aa94044db4
+    - bddec9d54474c42a
+  zh:
+    - 01004584c22a7c24
+    - 35b087273ac852db
+    - 688b7cc6f9c48679
+    - 995600b753c0f586
+    - bd92d6a59af6c0bb
 /agent-note-session-history-control-state-and-remote-event-transport/alternatives-considered:
-  en: 22a77c3afd4df0d6
-  zh: 661cf8d02d741f1d
+  en:
+    - 17e3a47ace661bc4
+    - 1d185ea329dd8023
+    - 3dbe165caf98aeba
+    - 426207a2ae7e387a
+    - 4ad67180f313e4b3
+    - 4d38292718d3e9bb
+    - 6119e2aff3b6be5a
+    - a30295fc1afa98bf
+    - b28d84541d60d1cb
+    - b5af1dad91fe56a7
+    - c3e26e4e4ee12b36
+    - ca3e8f7cf2f52e16
+    - eeadd201bdec8b13
+  zh:
+    - 0cbc228b22c8956f
+    - 2964f5e313c31f3e
+    - 6f04c5dbd1811daf
+    - 70c37d722615d75e
+    - 7932fe9da7729c03
+    - 7c6ce29177ca05f4
+    - 83a553565527e2f3
+    - ae9b78332edf316e
+    - b35f96a60af26ec3
+    - b7fdd30e59b42f95
+    - c4d430fee9113920
+    - cb3158656c2eb69d
+    - e01a6c669a9ec6aa
 /agent-note-session-history-control-state-and-remote-event-transport/verification:
-  en: 7328f28ba3e32f4c
-  zh: 2150f20437a473af
+  en:
+    - 16ead7024d37784f
+    - 1c879a198447bd15
+    - 2b0a225937450fb6
+    - 5b314251879953fc
+    - 74b74b7840ef741d
+    - 80937328f4f7b240
+    - 80f643c982af150e
+    - 932a46226db2aeef
+    - b3d34b33dd6c1e1b
+    - b95cb2588bef060b
+    - e0501be59a724658
+    - e3c31c4ada41eb1f
+    - ecbf40917aa0ee57
+    - f4875d9323bef234
+    - f5e8b4897670909a
+    - f75e8a851ae410ac
+  zh:
+    - 4f9afbb001bebd3b
+    - 77b06dae40957a2b
+    - 8059148a40072716
+    - 88d7ccd56b8cdfa2
+    - 899d53441940ac6c
+    - 8d4c9dc97a413e79
+    - b0f88181a42539e0
+    - bb1785c65f9a846c
+    - c462639b3ca6a15f
+    - c551366b5ccfecb8
+    - cf672967827d9012
+    - db047bac031cc62a
+    - f2c058623a84e91d
+    - f88454c968d631e0
+    - fa77a3c1fc05dcdf
+    - fd6d82f44cbd39c8
 /agent-note-session-history-control-state-and-remote-event-transport/consequences:
-  en: 7e130587088a18c5
-  zh: 5a7a02049aa74a5b
+  en:
+    - 0eb6aa166d0be097
+    - 115f0a226602adf4
+    - 4bceb3fd507a5b10
+    - 6d9e0767926a585e
+    - 89452c3c3f042e75
+    - 9570cdfd484f2775
+    - a9a8ad42f86f4bce
+    - b9eb15b98a96384f
+    - e335aa49b993be2d
+    - f0293cae0b45900e
+  zh:
+    - 111210f851a6cf31
+    - 60dba3f3be4cd483
+    - 61473be926f14a7c
+    - 62f5f476e40b2a74
+    - 87e0ca5a1beaecec
+    - 9bcad00a60c65303
+    - a1b4fae2a61c6edf
+    - aa62dd1ab60e7c11
+    - ce22a66a161e0889
+    - d666f19126bcf3e0

@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-10-16-tree-wide-agent-communication.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-16-tree-wide-agent-communication.md
 /agent-note-communication-follows-the-subagent-tree:
-  en: 849d806b901e9f04
-  zh: 649b2984f844d510
+  en:
+    - 15b535bc4730b504
+    - c5e98e3240f16d7c
+    - dabf230246436798
+  zh:
+    - 97becca7a5de7ebd
+    - c5e98e3240f16d7c
+    - d7acaf69348aaa69
 /agent-note-communication-follows-the-subagent-tree/problem:
-  en: c583c3cdb894e417
-  zh: 6edc0354b79f4f26
+  en:
+    - 6dc871209c780e68
+    - 70a969dce3283824
+  zh:
+    - 6104397571204a19
+    - 70a969dce3283824
 /agent-note-communication-follows-the-subagent-tree/decision:
-  en: 767b4b4dfd84f72e
-  zh: 36617ec0dab777ee
+  en:
+    - 02465accba010c91
+    - 0be9e49c6912c3ff
+    - 8181007184b4731f
+    - a15c7c13f167e5ac
+    - dc656581b8b69e42
+  zh:
+    - 09664dedaa565ed0
+    - 1cf0e54ff0acd127
+    - 54ce44845dd776ff
+    - a15c7c13f167e5ac
+    - c6744a7e77005147
 /agent-note-communication-follows-the-subagent-tree/alternatives-considered:
-  en: 470f9cf8c3e32af9
-  zh: 73bbe29767c5d02a
+  en:
+    - 6119e2aff3b6be5a
+    - b6c9786cb4775846
+    - dd45d042dbeb3dda
+  zh:
+    - 175389a08e84afee
+    - 6119e2aff3b6be5a
+    - a668b764420c2bfe
 /agent-note-communication-follows-the-subagent-tree/consequences:
-  en: 6d409833d762d473
-  zh: 000cd93577ec6b34
+  en:
+    - 1342fc7579a816fe
+    - 89452c3c3f042e75
+  zh:
+    - 264869b2d0d3864d
+    - 89452c3c3f042e75

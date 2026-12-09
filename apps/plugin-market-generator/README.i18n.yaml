@@ -1,22 +1,103 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/plugin-market-generator/README.md
 /plugin-market-index-generator:
-  en: 531349889ccc3124
-  zh: 08769a2d9fc586fd
+  en:
+    - dfad6d666ccd6606
+    - e09ae789567f1888
+    - efb71d5d8c2de0af
+  zh:
+    - 2055d0aeb197a877
+    - 99305ea70884da84
+    - caa5debc5bcbe973
 /plugin-market-index-generator/usage:
-  en: b354d10e2463e99e
-  zh: 1f83a96f164864fc
+  en:
+    - 2b76c6bccccc8ebe
+    - 4fd5abe4acce52f5
+    - 5260ae629e9e38ff
+    - 558331e32e6a2e2e
+    - 60017a58107ecc79
+    - 63bfd61a0561b255
+    - 6a7a39fc973d3f0e
+    - 70ab6af331f2e76d
+    - 774106fc718108a1
+    - 8301eef95aec6fb6
+    - 98f596a78e6c8870
+    - 9b22588b23d501ef
+    - 9febd26d78695e6c
+    - ad15bb0ee27a0712
+    - c643069c693848b2
+    - ddfd6d4f12e0c77a
+    - fa5ba545b8d6176e
+  zh:
+    - 2943c812cc7286ed
+    - 3904a50b570562ce
+    - 3f8c480ade128187
+    - 413880fe3ed1db1c
+    - 46278e17e401e649
+    - 65124fb5a6f82014
+    - 8542b5066a766a83
+    - 898cf1ff9fecac7c
+    - 8db587921214a557
+    - 9bc9e386e179fb1d
+    - 9fc4db1ecb60f1e6
+    - 9ff21889835c17b5
+    - b2e6be512c6b6363
+    - cfd6905668d4b3e9
+    - e563ab7b440141ad
+    - eb789e81c4ec8362
+    - f42b2e6e38d15438
 /plugin-market-index-generator/what-gets-listed:
-  en: bcf7ee834276a804
-  zh: d6723321c0baeef7
+  en:
+    - 37f2ceff6a41fd11
+    - 3807109f1bd86170
+    - 7fd2195e04c2c5f5
+    - 87c9ba576a894223
+    - 982ba47e479abca0
+    - a5acf7e6761bfd18
+    - cbc4f5b8c09ba67c
+    - d37b36bd508ec7c3
+    - d7ccc455ab3a2a8e
+  zh:
+    - 4a7c66b809d5508c
+    - 4f6a2048f9db56de
+    - 526fc5a742c6f1af
+    - 578ba99ec4b8b988
+    - 59c16a0b798f1fca
+    - 91409e20c5c643ac
+    - b139a1a1f765815d
+    - ca943bbf7626b309
+    - e95ba4f4f33bd9b0
 /plugin-market-index-generator/caching-and-repeated-runs:
-  en: 02a87e53b76a017c
-  zh: 951a71238a073c44
+  en:
+    - 82b3ef57d2e26d1a
+    - b5082c8df878e159
+  zh:
+    - 004fc1bc6a53468c
+    - 79ed9d6bb8b8628c
 /plugin-market-index-generator/security:
-  en: de5821128b676a61
-  zh: aad295eeb80cad7e
+  en:
+    - 52543dba9bf0d349
+    - f4df3e80c78c17e5
+    - fdcbf4416365eedd
+  zh:
+    - 0885145de5d9e1ad
+    - c8c3b37290962e93
+    - e612a6c5b83e9afc
 /plugin-market-index-generator/limits:
-  en: 08a91f2f2fdd71a6
-  zh: 0641a53608eb342a
+  en:
+    - 3d396a7b7b768493
+    - 4acc7234c5212182
+    - 68c8d3995fdaf422
+    - 6f47296fd7189fd7
+    - 726b0ae690dc4b61
+    - da451f96be6519a7
+  zh:
+    - 17d878c51d1ec8ab
+    - 23afb23667b96da8
+    - 3078279a619c0866
+    - 4235a4212be20c68
+    - ae812a742c6b3394
+    - fb4f7870679c54c8

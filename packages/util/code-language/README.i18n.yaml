@@ -1,25 +1,76 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/util/code-language/README.md
 /:
-  en: cc80317463624b86
-  zh: 5acd6caf91ab26cb
+  en:
+    - cc80317463624b86
+  zh:
+    - 5acd6caf91ab26cb
 /dsh-util-code-language:
-  en: 47e8ee84f77661fe
-  zh: 41d4c547ec0d1c07
+  en:
+    - 3ef734296a1d2419
+    - de773db57f77008f
+  zh:
+    - 350af9376d9508e7
+    - 3ef734296a1d2419
 /dsh-util-code-language/summary:
-  en: 7691b06d9c0f5939
-  zh: f11d2272efd6afa1
+  en:
+    - 30ac03ff33731529
+    - e617b33ae9bc7367
+  zh:
+    - a166cd4942b3a912
+    - d88da2a040cb17bc
 /dsh-util-code-language/table-of-contents:
-  en: 0af71fd8a7533fed
-  zh: 325e8000300b6f03
+  en:
+    - 01d3dfeb8c90bae4
+    - 0c5c7ae1fc072df3
+    - 5104fc188bbfbd31
+    - 73be087e93080f9e
+    - 8f69bcfd17f83a13
+    - fc8e1830a0daedef
+  zh:
+    - 5104fc188bbfbd31
+    - 5d918f78370881cc
+    - 6f207e05c25f7aca
+    - 73be087e93080f9e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /dsh-util-code-language/language-selection:
-  en: 320253c948359d9d
-  zh: 05e15afc801c0f4a
+  en:
+    - 09ba4f689f1655c1
+    - 47e7dbd609e64a78
+    - 73be087e93080f9e
+    - eee1b4216eee8bce
+  zh:
+    - 1bacb6905584e62b
+    - 30e4d552cfb1bc0e
+    - 73be087e93080f9e
+    - b88dc06c6efe3213
 /dsh-util-code-language/known-limitations-and-deferred-work:
-  en: 18e4dc8978a0dd29
-  zh: 6f5715ae89229864
+  en:
+    - 027bb48b920d710a
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9a7aca3049431406
+    - fc136eb95ed720e6
+  zh:
+    - 0b19d9ae66d98ec2
+    - 5a18f2ad8b93877f
+    - 64d58c820ef08291
+    - 67ce200d49f5caaa
+    - 6ce992639772cdf1
+    - 8364a1003b7a0510
 /dsh-util-code-language/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

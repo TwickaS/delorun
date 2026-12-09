@@ -1,13 +1,26 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/runtime-closure/README.md
 /:
-  en: 3d630b7aa1c53ded
-  zh: d30d355bdec1f48d
+  en:
+    - 3d630b7aa1c53ded
+  zh:
+    - d30d355bdec1f48d
 /delorun-runtime-closure:
-  en: f74e467526eaea39
-  zh: eb17cab3f915014c
+  en:
+    - 7e4e738639de655e
+    - fa64918db9df7a77
+  zh:
+    - 00d99d7eb1659e1a
+    - d0536210c748bc47
+    - fa64918db9df7a77
 /delorun-runtime-closure/summary:
-  en: 931578f0d74d3821
-  zh: ec606faf310db97d
+  en:
+    - 21837443db0d618f
+    - 30ac03ff33731529
+    - a95ca734e8cc6601
+  zh:
+    - e9b022498f83da53
+    - f240e14408fd11cc

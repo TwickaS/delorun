@@ -1,28 +1,77 @@
 # Bilingual-pair consistency record for user-questions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/user-questions.md
 /user-interaction:
-  en: bc5bf42af08a66aa
-  zh: a90222f49abd2d0c
+  en:
+    - 23605d92ad24ae67
+    - a293ec1cd2d58e50
+    - be2a9789e6d6a27b
+    - ecee3f139e96b32d
+  zh:
+    - 21bdecaa479c57df
+    - 313a8b18438ecd87
+    - 55a54f19e377822b
+    - c2b6d19323ed14cd
 /user-interaction/question-options:
-  en: 88cceb3cf383248e
-  zh: 8e1d2627823b1ffc
+  en:
+    - 3928ed20089ca4a1
+    - c8554d6e5217b0ab
+  zh:
+    - 81b3ed17f7e6d8cd
+    - d0fc539aafffdc8f
 /user-interaction/presentation-intent:
-  en: 9aa9b7fb16455a6e
-  zh: d820978a3f652e92
+  en:
+    - ab2cdd98da66cbdd
+    - fdb1e6ba78c2a0ff
+  zh:
+    - 2d818d80260ca486
+    - c8246f5d4c869a0e
 /user-interaction/question-item:
-  en: 1ad4373e6fdfe4c7
-  zh: efb8d41ebe7224f8
+  en:
+    - 566b6adf60195554
+    - b6bb930becff84cc
+  zh:
+    - b2e119ab3252868d
+    - fe30d6ac15080afc
 /user-interaction/ask-request:
-  en: e10cf6c8c9c20962
-  zh: 0b347b40c12b6b25
+  en:
+    - 20cd2cb3a9d6ee13
+    - ab266ead0d353ed2
+  zh:
+    - 1597b7e69ec104ce
+    - 94d0a639e7a8ace2
 /user-interaction/answer:
-  en: efd2dbb95a885d0e
-  zh: 7a20c75c4ea6a9e0
+  en:
+    - 3198a5f1c909a203
+    - 367d0807f9e1ea80
+    - 546f8b4f1cec6777
+  zh:
+    - 21393fa6dc078336
+    - 5535784f7fe57a5a
+    - 8dd12bbff5ff0c40
 /user-interaction/timed-questions-and-late-replies:
-  en: 74fa698d4a115e80
-  zh: 4e9b03b5eab2ae5e
+  en:
+    - 08de255e3304432d
+    - 85dc8128684a714e
+    - 9a6e8c2776059256
+    - 9ec803d8fa1bb8a4
+    - 9fa72fa186f48bdb
+    - a680e29af9f8d44a
+    - b0fd2b3bbcc62e27
+  zh:
+    - 021f023ed78af87a
+    - 0d49071e25802e00
+    - 3adb671082427bfe
+    - 63ea23adc20a89e6
+    - 889650e1441c473e
+    - a66b06878508a42c
+    - ff5f442b1a5e981f
 /user-interaction/errors:
-  en: 5762b1498a426ab6
-  zh: bb9987ec82103620
+  en:
+    - 3c82848ca9f06a00
+    - 4445f6cf6cdfdbe3
+  zh:
+    - 5429961b749fbae8
+    - 9646554fe2da0ded

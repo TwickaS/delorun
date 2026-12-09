@@ -1,28 +1,99 @@
 # Bilingual-pair consistency record for 2026-07-28-storage-root-and-derived-medium-recovery.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-07-28-storage-root-and-derived-medium-recovery.md
 /agent-note-storage-root-placement-and-derived-medium-recovery:
-  en: 9ebb460b39f06952
-  zh: 0fc0480869566600
+  en:
+    - 19bbb46b6c73e715
+    - f3fc11d72f858476
+    - faf1f7809eec736f
+  zh:
+    - 0adcc4b730e8e536
+    - 24063f6dcd1f8ea1
+    - f3fc11d72f858476
 /agent-note-storage-root-placement-and-derived-medium-recovery/problem:
-  en: 82f3782b8c856da9
-  zh: f3d7be6283a6a07d
+  en:
+    - 02cc89e86fab3d1d
+    - 19f529db3b7b4531
+    - 70a969dce3283824
+    - a34eabfb5c5a0ae5
+  zh:
+    - 18c61bf840a6518a
+    - 24d8e095ea3ef416
+    - 9f0d0a16bb17eacc
+    - d5840f7f82873350
 /agent-note-storage-root-placement-and-derived-medium-recovery/proposal:
-  en: bd212f50ff01960a
-  zh: de2c69ef9be74629
+  en:
+    - 986dd8097aac4d3d
+    - a623998d05585c6a
+  zh:
+    - 2c89af85628555c5
+    - 52d31e2eebfd3310
 /agent-note-storage-root-placement-and-derived-medium-recovery/proposal/one-global-storage-root-shipped-amended-form-resolved-once-at-construction-still-open:
-  en: 0d6497184e9ce8a0
-  zh: 0e339979075c9a0e
+  en:
+    - 0478456e8ec8651a
+    - 3c826fd0c1b2e473
+    - 8f7a98cb99ff9c3d
+    - d838298385e568f7
+  zh:
+    - 6270fd82b28b35fb
+    - c6771eae2cbb0afe
+    - d5e431222a87beee
+    - fb34b9d706a798fe
 /agent-note-storage-root-placement-and-derived-medium-recovery/proposal/declared-derived-media-reset-instead-of-reject:
-  en: 11e9dd194e73921f
-  zh: 48fbb156396dc7ec
+  en:
+    - 2476ca7d248a46a9
+    - 49aed622aa6d7bd0
+    - 75e5a3289af9874f
+    - a8556219ea826037
+    - d23d859a4dacb79e
+  zh:
+    - 066700f12760316d
+    - 364e14a558f4de72
+    - 5c4d2489adace623
+    - 5c5f712e13958242
+    - 637e69f4d4532ee9
 /agent-note-storage-root-placement-and-derived-medium-recovery/alternatives-considered:
-  en: b5fab4b550256e96
-  zh: 1d13d4de6b70e2df
+  en:
+    - 2418a94af1a5a47b
+    - 27987f2a4c2efcbb
+    - 5a1fad35ac7f0c9c
+    - 6119e2aff3b6be5a
+    - 7184aa8138c6d67c
+    - 9de00b5bc00f6a7a
+    - cbc1dd305e36f648
+    - d50011f5d9a86295
+  zh:
+    - 2b3a3ea6d97f142d
+    - 2ec5b743cfdab1e6
+    - 32196a6e96a4ab93
+    - 5933bce5b55dee5a
+    - 5ba0c5b03609477e
+    - 65dec25c92f4990d
+    - bb3775ec0eed24f2
+    - e01a6c669a9ec6aa
 /agent-note-storage-root-placement-and-derived-medium-recovery/acceptance-criteria:
-  en: 9d15489c12c5a23a
-  zh: 305a74fd2cc75aa1
+  en:
+    - 26911898ffeba8be
+    - 682dae9539f0d10b
+    - 6855d8734d2fa1a3
+    - e6bf725bbc2929e8
+    - f3cbfec17b48c3ee
+  zh:
+    - 45d27e58ec351119
+    - 6df515f7d0984c41
+    - 936c80e523d66610
+    - c76ee54a6feee0b6
+    - f8c63d590f5fb286
 /agent-note-storage-root-placement-and-derived-medium-recovery/risks:
-  en: be70695cbd77824b
-  zh: 163ffebf285d7e5b
+  en:
+    - 18a7485fb1848189
+    - 1fae90643e8d2fe5
+    - 79a7c275ab77a893
+    - d7868ef439910398
+  zh:
+    - 074291de3bb64c2d
+    - 384c55cfc9456571
+    - 720ef53496ed8567
+    - 7e72027356db7465

@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/cua-consent-storage/guide.md
 /:
-  en: 131777d89cb23df3
-  zh: 44e50f8c09b2c4b9
+  en:
+    - 131777d89cb23df3
+  zh:
+    - 44e50f8c09b2c4b9
 /computer-use-consent-storage:
-  en: fb837293708860f5
-  zh: 8ee31126d1faf7c7
+  en:
+    - 857e5ef1bc9575d4
+    - b26f7ea1e78973f9
+  zh:
+    - 608213a02f19733a
+    - 912979e38f2717df
 /computer-use-consent-storage/change:
-  en: 88150a92531212bf
-  zh: a0103c4d035a4af7
+  en:
+    - 2da283da8bfd9eaf
+    - b0bc11af3953a4d9
+    - bf1f9f3a2a7976d5
+  zh:
+    - 4468ce59b58ab46c
+    - 6fa55abd378c59eb
+    - b4b3869663ae2e38
 /computer-use-consent-storage/migration:
-  en: c7a4989a79f4fbca
-  zh: 630fc23128ee0520
+  en:
+    - 338886ecba1b0684
+    - 9d1b349941295f87
+    - a7b3aa35ccacc6d9
+    - bc96f0dcf3c3a272
+    - d0d47c7ec40e916a
+    - d9e7def3fd9edd97
+  zh:
+    - 19c29fd91aa4da37
+    - 6c046f067467e781
+    - a35af6d5a566f025
+    - b59f7dcce7e75602
+    - dd3693c07817cfa2
+    - e12e9701276d15f8

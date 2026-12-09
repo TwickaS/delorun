@@ -1,31 +1,102 @@
 # Bilingual-pair consistency record for 2026-09-08-desktop-update-policy-and-installation.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-09-08-desktop-update-policy-and-installation.md
 /agent-note-desktop-update-policy-and-installation:
-  en: 250865822f42a08a
-  zh: f7fab178a4835c04
+  en:
+    - 6504a6a1ecf5eaaa
+    - c0e109ee22f47d75
+    - f3fc11d72f858476
+  zh:
+    - 96da526bc3454662
+    - d8e4c13e3362d634
+    - f3fc11d72f858476
 /agent-note-desktop-update-policy-and-installation/problem:
-  en: 96e7c7a206e06f15
-  zh: 189133653543a98c
+  en:
+    - 2cc8f781903fc555
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - a0464230db9aa158
 /agent-note-desktop-update-policy-and-installation/proposal:
-  en: 68c7ebc3e29eb4d8
-  zh: c98d151b6ca44ecb
+  en:
+    - 0e0603cdab8c47b8
+    - 24321251db0dc9b8
+    - 986dd8097aac4d3d
+    - a56f6763a07caa9c
+    - d05d40bc747a525a
+    - d6b9b5a25c2c8229
+  zh:
+    - 2a070bcc4470a051
+    - 2c89af85628555c5
+    - 404323112c8dbfd5
+    - 5e762414778cf89a
+    - 6773f5e0a6f6aa41
+    - b91395592047314f
 /agent-note-desktop-update-policy-and-installation/proposal/release-and-backend-qualification:
-  en: 03612a65e4a65939
-  zh: 4d45467930e9f364
+  en:
+    - 2ba9f4c6e805c9fb
+    - ece2308c248a5899
+  zh:
+    - 8ffbc6ed2f11271a
+    - b20fac5ee20c1b41
 /agent-note-desktop-update-policy-and-installation/proposal/open-product-choices:
-  en: 1ced7c2ababf429f
-  zh: 9879fba6f288236c
+  en:
+    - 6043b695ca4f8d19
+    - a89df8b5782f78e8
+    - c1ea22df8c8ac577
+  zh:
+    - 356a0fd196ad76cc
+    - 473fde330e7af811
+    - 6043b695ca4f8d19
 /agent-note-desktop-update-policy-and-installation/proposal/cdn-and-capacity-qualification:
-  en: a857e8c566e0cbd2
-  zh: 6b4fd99b7482c2b1
+  en:
+    - 022915dda4976cda
+    - 077d408b8f0b7f8e
+    - 07b6dfdb7ecb2441
+    - b1adad7129fbcbd4
+    - d57f36c0d0b9604d
+    - ddbad8cbeedf5095
+    - e0ce0473d064c82b
+    - ec40b043b9677940
+  zh:
+    - 346619363c7cd997
+    - 52ae4f7efdcc9833
+    - 69c56ef0c84f6d4f
+    - 71fe53308f2da735
+    - a0cc0c8c51074fe8
+    - b78cccc40461f67a
+    - db65b98953a47be3
+    - dea5ae39739510ef
 /agent-note-desktop-update-policy-and-installation/alternatives-considered:
-  en: ff419f29cfc6702b
-  zh: dc79b9d3d9bef98f
+  en:
+    - 17a47f0ddeb4246a
+    - 25aaa2f9b58c0cbe
+    - 3d6d4fa7667ed027
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
+    - 6fdd9e8f8ea5df75
+    - e1cc5326642d6337
+    - ed9a05280d29d873
 /agent-note-desktop-update-policy-and-installation/acceptance-criteria:
-  en: db7d20578a44d2ca
-  zh: 81b71132c9c08725
+  en:
+    - 1719495436b0f01f
+    - 1fffbd92ab826549
+    - 26911898ffeba8be
+    - 86bf87c269708610
+    - cdb9a0490b5e6192
+  zh:
+    - 0dac72a4940be1ce
+    - 9b2c97ddbde2bf5a
+    - 9eefefae062076da
+    - e1a455348aa16e34
+    - f8c63d590f5fb286
 /agent-note-desktop-update-policy-and-installation/risks:
-  en: c518abbbfd98b9ca
-  zh: 0d325d2b825eee87
+  en:
+    - 1fae90643e8d2fe5
+    - 4ed39253e889a16b
+  zh:
+    - 074291de3bb64c2d
+    - 9e1adae5dc63d719

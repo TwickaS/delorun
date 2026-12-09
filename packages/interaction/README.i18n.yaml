@@ -1,25 +1,92 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/interaction/README.md
 /:
-  en: 58d959ac012a9bbf
-  zh: 79281fff8f4fe583
+  en:
+    - 58d959ac012a9bbf
+  zh:
+    - 79281fff8f4fe583
 /interaction-the-human-collaboration-plane:
-  en: 3feabaefdc19a9af
-  zh: dbbb782d5a9c5556
+  en:
+    - 151f58f3ec39d4b6
+    - 7deae14383ef2909
+  zh:
+    - 7e43d95d29b3ffa9
+    - df9bc0662c8a8bb5
 /interaction-the-human-collaboration-plane/summary:
-  en: b3d2ced329e2ccec
-  zh: 852f0e5f4f526ab5
+  en:
+    - 30ac03ff33731529
+    - 380fda93f051de97
+  zh:
+    - a166cd4942b3a912
+    - f97c7c4e3bcb5481
 /interaction-the-human-collaboration-plane/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /interaction-the-human-collaboration-plane/packages:
-  en: ccceebf8138e3e16
-  zh: fcb20d56fed52173
+  en:
+    - 37f3c88d9fcd5f95
+    - 73be087e93080f9e
+    - 779dc281b5fe1a5d
+    - 7b0c34c7ef3aa0d0
+    - 897efa4e36a7607d
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - d5851656795bea5f
+    - ef5162526dc25b5f
+    - fb9f9664aa02550e
+  zh:
+    - 1b8e4a190ce06c15
+    - 73be087e93080f9e
+    - 82d43ab5b2433afe
+    - 9fef4a7c295159f9
+    - a6744b970208dd5e
+    - b5ac417356cb5011
+    - c9721723df6e7282
+    - cfac25e5bb47d22b
+    - d0787f610ebdd00c
+    - ff0f4e2e9882758f
 /interaction-the-human-collaboration-plane/related-documentation:
-  en: 52ab94f72db8979b
-  zh: 1f9abbaaf2618f7a
+  en:
+    - 3206b21217ba1dcd
+    - 67ce200d49f5caaa
+    - 78cd778ff7e7a36f
+    - 8afc72371f8b85e4
+    - 8e5560369869e162
+    - b12730702dadd812
+    - d1649fdd6d8550ca
+    - ff44d6d02bea72f1
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 3dec19007b4f421e
+    - 62590f0b38c6f9c7
+    - 67ce200d49f5caaa
+    - 821eb0b71daad773
+    - c7b3e758fe3cea26
+    - dd22b3742208ecd4
+    - dea48371b7260cf7
 /interaction-the-human-collaboration-plane/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

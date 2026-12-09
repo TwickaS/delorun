@@ -1,85 +1,254 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/sandbox/sandbox-policy/README.md
 /:
-  en: abf71058974a6f37
-  zh: 45c76c1d645a0e67
+  en:
+    - abf71058974a6f37
+  zh:
+    - 45c76c1d645a0e67
 /deepseek-ai-dsh-sandbox-policy:
-  en: 2d1bbc7770b371d4
-  zh: 5e0784ae0e0f3a82
+  en:
+    - 41235cfdeb344365
+    - f012305067863045
+  zh:
+    - 03adb1023bdd53c5
+    - 41235cfdeb344365
 /deepseek-ai-dsh-sandbox-policy/summary:
-  en: 62e1a0a017d6bc07
-  zh: 1d9f86eb54f51b8e
+  en:
+    - 167420eaf23fdb8e
+    - 30ac03ff33731529
+  zh:
+    - 11e8111feb4376fd
+    - a166cd4942b3a912
 /deepseek-ai-dsh-sandbox-policy/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-sandbox-policy/use-this-package:
-  en: a75f214ba848bbd1
-  zh: 8ad35e2513b53bd1
+  en:
+    - bbff250eba0f1b89
+    - df28c6cb43155546
+  zh:
+    - 0a618f05cc88ee2b
+    - d19d9bd59baa79ec
 /deepseek-ai-dsh-sandbox-policy/use-this-package/when-to-choose-it:
-  en: 6704447e52ec295b
-  zh: 9ed812d9e29d5533
+  en:
+    - 5de5c40ff88d7d0e
+    - 8b3c648957dc0c34
+  zh:
+    - 4a5b1d8ef14d8041
+    - 5ae1df0f7d8e00d7
 /deepseek-ai-dsh-sandbox-policy/use-this-package/minimal-configuration:
-  en: bea3b616af95cc8a
-  zh: 7b6d7c02ab76d6bb
+  en:
+    - 1d6fc7b361f4f394
+    - 2d5341277be94180
+    - 5913df0625483e19
+    - 704f5d51ad8cc088
+    - 74aaf9257a83581c
+    - 7e32fdf2571d190c
+    - 8e23b6fd4e97444b
+    - 98fe10ba81167962
+    - b3cd77234c0b7c7e
+  zh:
+    - 0e14b8c3b29a8617
+    - 34f370a7856b3063
+    - 447666f6ddb650b2
+    - 51f56beca4bde0e1
+    - 64e944407a37bc17
+    - 7989d460dcff0162
+    - 8d3b7bc7b2ca233a
+    - a99f34354fdf1102
+    - fd56f8b7f907c9c4
 /deepseek-ai-dsh-sandbox-policy/use-this-package/registering-a-session-s-writable-directory:
-  en: 841ea47ef1ed7ee6
-  zh: cd573e67a67742e2
+  en:
+    - 53a161984c7fb57f
+    - 815072ded9868d80
+    - a1ca271c9f291964
+  zh:
+    - 95b65730686e614f
+    - a4485427a2ba9266
+    - a99c21bb9cdb056e
 /deepseek-ai-dsh-sandbox-policy/use-this-package/switching-a-session-s-mode:
-  en: 957d72691e470e5c
-  zh: c22a3a750af0e4a3
+  en:
+    - 53ef0d7d4c2ea1b6
+    - eb00f895b883fef8
+  zh:
+    - a8bbeaa19cde6b77
+    - b136dd4a0d7063f2
 /deepseek-ai-dsh-sandbox-policy/use-this-package/failures-and-recovery:
-  en: 9cef5f64a050f468
-  zh: 5dc42c148b2c902d
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - da610f30b679cd7b
+    - f75e2f205fc5baae
+  zh:
+    - 083e135c90de390b
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - e78a4f725a1150d7
 /deepseek-ai-dsh-sandbox-policy/understand-the-implementation:
-  en: 2d560aa6681fcfb8
-  zh: e1c6361a6fa40c63
+  en:
+    - 0dc640996e55a556
+    - 0e27d62c5dc27fdb
+    - ee4615a04fa6503d
+  zh:
+    - 03611ee1e961b003
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-sandbox-policy/understand-the-implementation/resolution-precedence:
-  en: 92350a43632df989
-  zh: df32a8bc820b8d83
+  en:
+    - 1e6e16d7a1f2cbbf
+    - c8f250cf883500b1
+  zh:
+    - 53da47060e78edc7
+    - 82c2605f3a02654e
 /deepseek-ai-dsh-sandbox-policy/understand-the-implementation/the-per-session-store:
-  en: d13dabff02f2acfd
-  zh: f593888b4ffddf36
+  en:
+    - 1b69c8861e51362f
+    - e4d4fa98df22b066
+  zh:
+    - 5c2dccc797e72d44
+    - c45be25a517a0fd6
 /deepseek-ai-dsh-sandbox-policy/understand-the-implementation/model-visible-text:
-  en: af0d19c6de17a272
-  zh: d90e538f9ac85b77
+  en:
+    - a4bda9d1e354836f
+    - df6ae460cce31431
+  zh:
+    - 072719901a56c774
+    - f238984d9d5bdfc0
 /deepseek-ai-dsh-sandbox-policy/understand-the-implementation/source-map:
-  en: 9cf1d816c8f96ca2
-  zh: 31ceb63cbe73be55
+  en:
+    - 46de0157b6e6f379
+    - 4878b8f2dbe4dd4e
+    - 554ac78ddc816913
+    - 73be087e93080f9e
+    - 76c7927434fb0eaa
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 36a3c0f66a1442ea
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0f90779b76581b5
+    - d0ff63b3280e2767
+    - e2825ba695170180
 /deepseek-ai-dsh-sandbox-policy/further-exploration:
-  en: 7b110e18967f2754
-  zh: 823c261edeae750a
+  en:
+    - 01edbc49759ad484
+    - 070901d14d98df95
+    - 1b330a179a1bd52d
+    - 52148d6ba261271b
+    - 6686601f1fdd888c
+    - 73be087e93080f9e
+    - da0c4f693ad96349
+  zh:
+    - 070901d14d98df95
+    - 56648154b3f2dd7b
+    - 73be087e93080f9e
+    - a668d9bde208b654
+    - bdfd106ed5d87c9b
+    - c16a9c5266ce69d4
+    - d3486131dfc52401
 /deepseek-ai-dsh-sandbox-policy/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-sandbox-policy/model-experience/current-file-sandbox-policy:
-  en: 593b59dbbb02bc8c
-  zh: 38fa746346e9bc06
+  en:
+    - 593b59dbbb02bc8c
+  zh:
+    - 38fa746346e9bc06
 /deepseek-ai-dsh-sandbox-policy/model-experience/current-file-sandbox-policy/what-the-model-sees:
-  en: 4cd0e0cf93a02d2c
-  zh: 0f8ece0297cf3c0b
+  en:
+    - 1312b98744781f91
+    - f5ea98a6283bde11
+  zh:
+    - 67552e2b0af4bad3
+    - dce981b4ef456b44
 /deepseek-ai-dsh-sandbox-policy/model-experience/current-file-sandbox-policy/what-the-model-sees/read-only:
-  en: 36f15579c9444eb9
-  zh: 289f3c4ce040bfe9
+  en:
+    - 36f15579c9444eb9
+  zh:
+    - 289f3c4ce040bfe9
 /deepseek-ai-dsh-sandbox-policy/model-experience/current-file-sandbox-policy/what-the-model-sees/workspace-write:
-  en: 269d494ad304638d
-  zh: a879c1d7cc03e6ac
+  en:
+    - 269d494ad304638d
+  zh:
+    - a879c1d7cc03e6ac
 /deepseek-ai-dsh-sandbox-policy/model-experience/current-file-sandbox-policy/what-the-model-sees/workspace-write-with-extra-directories:
-  en: 4305c3caeef38624
-  zh: aa1c4d2d16248128
+  en:
+    - 4305c3caeef38624
+  zh:
+    - aa1c4d2d16248128
 /deepseek-ai-dsh-sandbox-policy/model-experience/current-file-sandbox-policy/what-the-model-sees/danger-full-access:
-  en: 4e28324a011422a1
-  zh: bf31ffce30f06a09
+  en:
+    - 4e28324a011422a1
+  zh:
+    - bf31ffce30f06a09
 /deepseek-ai-dsh-sandbox-policy/model-experience/current-file-sandbox-policy/token-effect:
-  en: fe4724cbdaa928b4
-  zh: 5c2d6d3d42e863a1
+  en:
+    - 4e71aa7b033b7e13
+    - c90c4decbd0a7971
+  zh:
+    - 960248b2a00a0ed8
+    - b7554faa768651cb
 /deepseek-ai-dsh-sandbox-policy/model-experience/current-file-sandbox-policy/kv-cache-effect:
-  en: a16a657e0e5145fb
-  zh: 4b19263a728990dc
+  en:
+    - d3d420496198e5e6
+    - d760be9916cd4c97
+  zh:
+    - 4c4f9b9338471834
+    - 6c8dfb4c070b281e
 /deepseek-ai-dsh-sandbox-policy/known-limitations-and-deferred-work:
-  en: 74be3b6dc368a747
-  zh: 30de59ca95cf3334
+  en:
+    - 2354e3af8b66637c
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 8373987cad6b4b95
+    - 8f137aed23fed200
+    - ca6f1bd88a0a4afc
+    - cbf18a87d4a5120c
+  zh:
+    - 0648ce26ac325cc0
+    - 28d7d466946d2e8d
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 93c044ee0f75da1f
+    - b3f860d628bb4506
+    - dace4366ba58a7b7
+    - e50b683f9ab056c0
 /deepseek-ai-dsh-sandbox-policy/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

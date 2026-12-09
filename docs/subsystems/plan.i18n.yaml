@@ -1,22 +1,55 @@
 # Bilingual-pair consistency record for plan.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/plan.md
 /plan-mode:
-  en: 234f6e4c49714997
-  zh: add95d36252b572d
+  en:
+    - 07709d604e9925e6
+    - 4aab592ec9f86225
+    - a02b3cd78785b978
+    - ff9738df09e8ae89
+  zh:
+    - 0d9652c70d94529c
+    - 24516db4f0c54f39
+    - 46f0c6420915513f
+    - 4b9ef95248d912f9
 /plan-mode/logged-state-and-recovery:
-  en: 4c83897d7a6d8a67
-  zh: 22dcc171a439ed19
+  en:
+    - 0ae4f18d482bcd30
+    - 6e8fe51f9850538d
+  zh:
+    - 3e641d5030baa3a2
+    - 829ae0d2f5e6495f
 /plan-mode/pending-selections-and-the-pre-step-append:
-  en: 8d7e5b7824921ed5
-  zh: 910fad43593f29f4
+  en:
+    - 65c141d455bc42df
+    - 705aeebfcce56532
+    - e57b9fda3fa94176
+  zh:
+    - 2cc02f538c0c0226
+    - 6f902165e06dca26
+    - 7dca7df6c4f4e8c5
 /plan-mode/configuration:
-  en: ee04468005fae8e1
-  zh: 1347d554102951f2
+  en:
+    - 37f210b46aa90130
+    - b2aa18e6fe3e65c3
+  zh:
+    - 2d7d5609a9ed3cc3
+    - 9a294f1579b84bfd
 /plan-mode/the-exit-tool-and-the-plan-command:
-  en: 32ecfb7086dd1578
-  zh: 0aaeaa69bb63f255
+  en:
+    - 24e9e0416b2e58a5
+    - 340ebee67eca386d
+    - a443c829064b7574
+  zh:
+    - 29e94aaf85c8504c
+    - 3b492d9555dc2eec
+    - f1ea24f620d0a9b0
 /plan-mode/the-service:
-  en: f3e6d5a7fe0b67f0
-  zh: 774cc97e493991fa
+  en:
+    - 0c1c93b64e42cb97
+    - 3b450096181a918b
+  zh:
+    - 827eab0592d4f7a1
+    - 99bee75b39f70167

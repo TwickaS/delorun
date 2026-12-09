@@ -1,37 +1,187 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/brand/README.md
 /:
-  en: 1628d6abf8d9d7ee
-  zh: f942bb39cb0ea433
+  en:
+    - 1628d6abf8d9d7ee
+  zh:
+    - f942bb39cb0ea433
 /delorun-brand:
-  en: 81b7ea2bd4f376f5
-  zh: 0e343166fdccdda2
+  en:
+    - 2cb31176bd507fbe
+    - 5a41a54a8536ce53
+  zh:
+    - 00d99d7eb1659e1a
+    - 2cb31176bd507fbe
+    - ea3b09a26591fd15
 /delorun-brand/summary:
-  en: 21658807610b43ed
-  zh: c9b5768340dcf4c1
+  en:
+    - 30ac03ff33731529
+    - 71e44de249401810
+  zh:
+    - bb7ae0ce0277a3c5
+    - f240e14408fd11cc
 /delorun-brand/contents:
-  en: a6c2e40960d86799
-  zh: 1f89c78d06fc5e8d
+  en:
+    - 12f7e70cfa8dcc1f
+    - 45131de8a321e206
+    - 482e105e5342ae30
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 796e1fdfe800222f
+    - a4bcb9f5a72c7f8e
+    - e212628cb6bd01f9
+  zh:
+    - 1255da2476ab2a4d
+    - 2f50d10b0b7ebf2b
+    - 76d9d66774c40691
+    - 812dcdefd5e4ada7
+    - b4d98ec780433064
+    - c183b23b98c6ddce
+    - d0067bab6d9775cf
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-brand/use-this-package:
-  en: 6dea885400c45421
-  zh: c5ab46ce19fa7c46
+  en:
+    - 0de20fd079576ae6
+    - 2ec27aa91079f2fb
+    - 3aebb00bbfa6b2bd
+    - 4bc978f763323392
+    - 8c0cdc4baafc0609
+    - 9982f48600449f15
+    - a6c161ff86af644f
+    - af103db01507f8fd
+    - bbff250eba0f1b89
+    - c3b4cb750b4d6a09
+    - c4075b22f467f156
+    - d0ff31f77114c93d
+  zh:
+    - 05efb5f9eaf9d374
+    - 0a618f05cc88ee2b
+    - 13cb5983c30a5de1
+    - 29e646e691ed8994
+    - 2c5cbba417eaf1e2
+    - 3743511369e0766c
+    - 4bd3d11d62aa9b96
+    - 79a04fb916a4d2a6
+    - 9b49de00e363a528
+    - a717e6557c94b3e4
+    - c4075b22f467f156
+    - deed3b653b73b79f
+    - ebadc0e069b097a1
 /delorun-brand/tokens:
-  en: f7c5f9bde7d07517
-  zh: 7055b0e76d99794b
+  en:
+    - 0caf565e60781b8a
+    - 376d278c84062b8e
+    - 3f87a40647689a33
+    - 543fd379b9ace00e
+    - 87bce83d0449292a
+    - b2a2029df09ecf26
+    - d1539c6078946ac9
+  zh:
+    - 223deb2bd648cd9b
+    - 428d42eb1f211952
+    - 460dd19d70aa43b3
+    - 9be8d44862baac71
+    - c6b1e2206360f338
+    - d287f5c3b531eff7
+    - d3aeb5845154de34
+    - d42a61c26fc99d66
 /delorun-brand/components:
-  en: d280ba2d3c3ea232
-  zh: f993ba35c022b141
+  en:
+    - 0b1cb3a6fa81aab2
+    - 10dc4eacfff7f8ad
+    - 274bee637b451f58
+    - 27b211620e46461b
+    - 27d7090dea81be0a
+    - 364bc3ef6f60f69b
+    - 3be6fdbce7340853
+    - 3fe637f8c5105606
+    - 427a5f215bf6690f
+    - 43ae56404c26b481
+    - 45538fc0fef8086a
+    - 52fc2b50665f3e5b
+    - 6c7f1d9792b21e97
+    - 707cd24a7e93a6ae
+    - 85481dac477111e3
+    - 9007ed8e4d3c13ac
+    - a7d2906d876b6d41
+    - ac422136d0831b2c
+    - ad2d47f9f9095e24
+    - c7a66da732f0cb84
+    - ea908fed14bcedae
+    - f860a0a0b56fb5ac
+    - fa241c0dc6afb5f9
+    - fcc8f7d12f664b5d
+  zh:
+    - 101b3c9d320999f2
+    - 1c413c7fbde8e816
+    - 1d3338d36a6d27a7
+    - 24779a0b14211bba
+    - 3dbf0c4a8a6667fa
+    - 3e829478df935234
+    - 52f8b08c3dcde1c0
+    - 5546a82ba2dec565
+    - 58cf53eb5acd1bd5
+    - 612b092df59db519
+    - 688d863b1105dd69
+    - 70baf98abe25635f
+    - 9546cd22ecf69102
+    - 97fcff3a1f218af7
+    - a3185417a602edf8
+    - a704d9db065d101f
+    - ad2d47f9f9095e24
+    - b2f0f24a9106f386
+    - c1f395dd5189225a
+    - d1035f89650011c5
+    - d29dba004bc2c484
+    - d3fd8c14ea8d1c3b
+    - df0018b94a168e89
+    - e30aa16fc04f4032
+    - fa0c8ccec657b887
 /delorun-brand/contract:
-  en: 1f5411677bfc1bd4
-  zh: 36be34d927858ae9
+  en:
+    - 17396c1b95831771
+    - 27c748568d16100d
+    - 5249a88c8e9e3ba4
+    - 55043da3f36df5c2
+    - a2755e9c014b38af
+    - a6a679b6345a7aff
+    - bbfbf9fddd05d0a0
+  zh:
+    - 0b6e2ce519256c6d
+    - 17ff84c807b30fd0
+    - 3ae6754a3dad7b8c
+    - 72639df41a484956
+    - 9cd17127ad0156f1
+    - ec0de22e19d35032
+    - fa3bc7a57dd5b6f2
+    - fec46dfe2e0a85de
 /delorun-brand/the-drift-gate:
-  en: b6a0c6c4dfeaaad2
-  zh: 7531957fa30a8f2e
+  en:
+    - 319524390ecfcad3
+    - 5d591b0ba0858603
+    - a11598d7a1d54f7a
+  zh:
+    - 270d614ded25a132
+    - 5b1cb81b9b735940
+    - 5d4ffc0f83b24d1d
+    - 868c72486617f57e
+    - c18e1a1fdca98a7d
 /delorun-brand/the-desktop-icon:
-  en: 1c4e5c394cea0597
-  zh: 8d3e72e247fa7877
+  en:
+    - 7e5213ded78cb1df
+    - 9c374429dc657ac5
+  zh:
+    - 50580d4867d44a12
+    - 6db68ea721fb4d7b
+    - 8a1cf254e141bb06
 /delorun-brand/tests:
-  en: 7090e110d60a7df5
-  zh: 5e311657e3e82961
+  en:
+    - 8b1a2bca483ccee0
+    - 98a0e7d2cdd79db7
+  zh:
+    - 79ada741ea18bea5
+    - 7b9fc215b23c8d37

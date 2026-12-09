@@ -1,55 +1,284 @@
 # Bilingual-pair consistency record for c17-plugin-versions.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c17-plugin-versions.md
 /:
-  en: 63e33132e4309706
-  zh: f33256a390ecdf76
+  en:
+    - 63e33132e4309706
+  zh:
+    - f33256a390ecdf76
 /c17-plugin-version-requirements:
-  en: 0d89a7f03dd30fc7
-  zh: 9d74283227142c9e
+  en:
+    - 000902d9ba17beeb
+    - 09f63b55412980a0
+  zh:
+    - 00d99d7eb1659e1a
+    - c5e7c8f2450ddfc8
+    - ddbd00f23dd96996
 /c17-plugin-version-requirements/summary:
-  en: 881877a1dc6cc81c
-  zh: 57c897fdf86f366b
+  en:
+    - 30ac03ff33731529
+    - 460af0c8e898efc8
+  zh:
+    - 69f68707c1b5e97b
+    - b2e0948ce60b481d
+    - f240e14408fd11cc
 /c17-plugin-version-requirements/status:
-  en: ba3e8ad08d1ea7d7
-  zh: f585eb3a5f0a6372
+  en:
+    - 40c962d96ff45603
+    - 4fc60e8d06c23934
+    - 8b1501efecf5aaab
+    - bba64041f92ac818
+    - c78f1a48f8f27cc6
+  zh:
+    - 3716ae9224f23ab5
+    - 6815e09ebc8f9110
+    - 797cfba4be2637b3
+    - 99efefe8c1208723
+    - f21d9b46fbd0c181
 /c17-plugin-version-requirements/contents:
-  en: 6bd708618fe920c9
-  zh: d48c802b7dd9f9d8
+  en:
+    - 25f2954dbf4e5424
+    - 27fc8cae0c95d654
+    - 4f05303800ef64b4
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - 8a7278db892d7bfd
+    - a1caf38c35364fd5
+    - ad63dc190eeddf27
+    - d1fa396324c83a0a
+    - dab31ff0765ab126
+    - dcf5734d6ff4de9d
+    - e648516355db2a5f
+  zh:
+    - 344f34845d653383
+    - 5b5320683338da67
+    - 5e328378f8bc238a
+    - 6858261c966a94ca
+    - 91cc119d6a1fa5a2
+    - 9e12305d3db6d6ae
+    - 9e57663892e7e612
+    - bcc51e62e0a96207
+    - bd9fb97e89dffe25
+    - caff7967c3aac283
+    - cbd34ffdedb5e959
+    - d2d8bbcf79bf539e
+    - e7ed18deb4d03ba4
 /c17-plugin-version-requirements/the-two-versions:
-  en: 3cb88b124aa3e29d
-  zh: 52fbbc232558709a
+  en:
+    - 006ea25d6a559dd0
+    - 45c4038f0396028a
+    - 65b2edb903031aa8
+    - cf6128b57e54b126
+    - fe8c53bdc79eb821
+  zh:
+    - 3718c19b8736ba17
+    - 5f384900e2b29fac
+    - 92705f46a678fee5
+    - b123e84209646c19
+    - dd563b9d6c82b644
+    - fa5d26d6e23936d7
 /c17-plugin-version-requirements/declaring-requirements:
-  en: 5894653c5b653c62
-  zh: 0b467898e9019c89
+  en:
+    - 5be4a4debf7acd95
+    - 6006e9eeeae99c74
+    - 66cdb0daff16bfaf
+    - 72c50871f33e5ede
+    - aa215c5d6748332c
+    - c30857962478cd14
+    - ca01158038d4c5b3
+    - eba4cb71da07d027
+  zh:
+    - 03c278fb422c618f
+    - 1d5c98c469a477d6
+    - 23d7fe7f3add27e6
+    - 95029bdcf128cfcd
+    - 9ba088a265d595af
+    - b060f2942ca83e09
+    - cb8149259c4c24db
+    - e89b98975c6c5417
+    - f7c0f48d534b75b7
 /c17-plugin-version-requirements/evaluation:
-  en: b275c5481442df95
-  zh: ba29a7d3090bb578
+  en:
+    - 06adb8bbbd45c8eb
+    - 0da12d47a60588a0
+    - 2e5b3c1f6b935866
+    - 38ee965173ecb167
+    - 4a7d6db676375afd
+    - 57b615ccb6c07f35
+    - 601f2b6535836a9a
+    - 63e21b95ca856d24
+    - 6ea4770f40ff23be
+    - 954a2697e602492e
+    - a8fc032b316644fe
+    - bcebc95ca5d69099
+    - c0f0bb62ff25a151
+    - eba5700ef4d88943
+    - ec77fb3528c9a770
+  zh:
+    - 2d34f816e594ef27
+    - 2d4b24b60b386ccd
+    - 342c32818f5fa0d3
+    - 36397feb69910451
+    - 3cc0d92f1dc54403
+    - 64f80d9f1e7cf948
+    - 921098b7f225e76c
+    - 92735c2014ac3033
+    - a083f0fdb2e1342f
+    - b61cb55742525462
+    - c200b38c9c4457d7
+    - c32360380fa4d2c3
+    - dd136f270ac56515
+    - eeac4a5923bb005e
+    - f36a017d79513df6
+    - fad542ac6583c520
 /c17-plugin-version-requirements/checking-a-plugin-before-it-is-installed:
-  en: 920201bb51ddf216
-  zh: da0c3c3e75f1d80f
+  en:
+    - 25dd8d324ad6d4dc
+    - e9d7ad0a0bd9b55c
+  zh:
+    - 08d449158ffe4000
+    - a7944f49068514bd
+    - fbf7f16cc98c0c47
 /c17-plugin-version-requirements/exemptions:
-  en: bf1a371eb1f1ed29
-  zh: c5e9583753b5203e
+  en:
+    - 2c70ee676ad94184
+    - 32c488b30d3886ce
+    - 3b5a1e33913bca2a
+    - 678c81035861070f
+    - 79210af0c3f9ffa4
+    - 9540fb4da0c9ec2b
+    - cdab248ebe1f38a6
+    - cedbf649ecaba376
+    - f8afd4e56edcb742
+    - fe03485afc214b3e
+  zh:
+    - 1beccd35d31aaa98
+    - 662114e3bbd74e4c
+    - 78ce7bc3000cdfbf
+    - 79ef92a2de24d096
+    - 8b5ed2c326e96640
+    - 95387a08480a9453
+    - b78c1870cc91696b
+    - d427da18c270b3fc
+    - d91ac89fe1bc597d
+    - e0043b9739452d16
+    - ffd4b934db1b96b5
 /c17-plugin-version-requirements/results-and-messages:
-  en: 634ce4cb80f960d6
-  zh: 7ecdaa921e45cdc7
+  en:
+    - 052569bd05425c36
+    - 1984e203b9123fb2
+    - 32ea1407d825f298
+    - 41ebeab5e7e1b5c9
+    - 722374fc956e841b
+    - 803238273ec9a5d7
+    - 974ca78a9c79ff9d
+    - 9d6539553ee21691
+    - b2bf8d5635476475
+    - b862b79fb0b7e58d
+    - c70256c622cd2f0b
+    - cbe33d5b407bb1dd
+    - d7864b178bfa55ce
+    - e6047b80d28d8319
+    - edbc44dcf40f3676
+  zh:
+    - 009c62becdb24175
+    - 10d591a12778d290
+    - 18c332099516651c
+    - 197e24b18d31bbf2
+    - 293afcd440bca84d
+    - 3ec8737cd5c1858f
+    - 55e65d55f0a1f1b0
+    - 80d76581b51038c9
+    - 86d6f19d78efb908
+    - b45743d8f97a17d4
+    - c7f5eb78e220bc26
+    - c91e6bba7be00844
+    - ccf640c8476f1ecf
+    - d5f0135a365e36a1
+    - e5416924fed7450d
+    - f464a6440d7e1327
 /c17-plugin-version-requirements/version-output:
-  en: 311a429bc776c254
-  zh: 7d818e5f8423532e
+  en:
+    - 743237496de748f8
+    - 982e950779619984
+    - b8531691bed3c87d
+  zh:
+    - 221798a727c1bc00
+    - 7d1ccd28bb65acc7
+    - ba8a47be08697cae
+    - faf1732db9108788
 /c17-plugin-version-requirements/consumers:
-  en: b6d0bcd4c128c7f2
-  zh: e4da4c0cc4286206
+  en:
+    - 3dba5d9f1b365a19
+    - aba90e3981583733
+    - ae33e5d6ee1bec48
+    - bc528acc60fb417d
+    - d223083cf0060d79
+  zh:
+    - 0aa5c8f4a9ddba4c
+    - 3eb5da3aa478a638
+    - 619bc5c0231dbc75
+    - 7420365324079687
+    - 9b4a2102ddfde2c8
+    - c742a4b05946f85c
 /c17-plugin-version-requirements/compatibility:
-  en: 1b022f59ecaaf900
-  zh: bdc4b5cd7a4cdef9
+  en:
+    - 435c89bbf101c06c
+    - 4e8179e57482e4df
+  zh:
+    - 636cfadc338da035
+    - a620015e6a766e99
+    - d401a35258f9be99
 /c17-plugin-version-requirements/security:
-  en: 52543dba9bf0d349
-  zh: bd232096a834cc62
+  en:
+    - 52543dba9bf0d349
+  zh:
+    - 59894ae3f1df53de
+    - e612a6c5b83e9afc
 /c17-plugin-version-requirements/security/requirements:
-  en: 45d261a122d99169
-  zh: 663c70f79fe2b477
+  en:
+    - 2b0c19102a0fe244
+    - 4ca3ab747eb20807
+    - 593e5ef322c0a940
+    - 5b1461cb8f985fad
+    - 8410fb1e39f72f9b
+  zh:
+    - 0efe82bbd7fabd49
+    - 3ef96f88dbd7a5d1
+    - 5d00151be8b09452
+    - c92ae60fdf9f4a3f
+    - d551e965c4bb06f2
+    - d97f925d08cbcae4
 /c17-plugin-version-requirements/security/denial-tests:
-  en: 9d2bb448b243a04b
-  zh: 06ddb5400fc5cb4b
+  en:
+    - 02bd11b9f8abf92f
+    - 08c69b44587bd971
+    - 098571367c0ffa39
+    - 157d2cd47a70cf55
+    - 22de29ea9008c7bb
+    - 4ac0e2fffbe10b2d
+    - 4d0206a136ffceaf
+    - 4fe76fb6ebb581eb
+    - 58ca8e72ac22aeea
+    - 69f380eeb3509712
+    - b67f592dd398338e
+    - c2f38ea825d95259
+    - d50a6d9978734b93
+    - e8cf639613b675ab
+  zh:
+    - 1c881ac396f22375
+    - 29598becf91f1185
+    - 37af5462a0f248c3
+    - 4251da35ab77df83
+    - 5b7f72cafb398a72
+    - 5d438a14a291a6eb
+    - 6e5c5ffef9dc1a78
+    - 75464eed626ff47c
+    - af0f82f0fd80f2f7
+    - b26c86c2d2060e8f
+    - b8ee2de60a77d87f
+    - cbd0e70cd0681993
+    - cc7a2a289bbe604e
+    - fa970819c3ec99b2

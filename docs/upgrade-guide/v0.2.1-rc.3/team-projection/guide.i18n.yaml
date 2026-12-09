@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.3/team-projection/guide.md
 /:
-  en: 185304d86b229610
-  zh: b98e40567653a55f
+  en:
+    - 185304d86b229610
+  zh:
+    - b98e40567653a55f
 /team-projection-retains-tasks-and-mode:
-  en: c20510084cf9d412
-  zh: ee26f2365ab5d216
+  en:
+    - 283cbad6930b1f9e
+    - a7fcd945ac862fde
+  zh:
+    - 645d3ed6f175390d
+    - 9651c12e2000a2ab
 /team-projection-retains-tasks-and-mode/change:
-  en: 5b92baca861b7281
-  zh: 57b4162fb425163c
+  en:
+    - 29462005b7f584c0
+    - 2da283da8bfd9eaf
+    - ac76725fbe0bc6f6
+  zh:
+    - 2d4846d57d804620
+    - 4468ce59b58ab46c
+    - 6747a5032385445e
 /team-projection-retains-tasks-and-mode/migration:
-  en: 6c30148dea17af5e
-  zh: 81b7fa72cc118252
+  en:
+    - 24fa77fa2d769f41
+    - 5a90704dae3d06d1
+    - a7b3aa35ccacc6d9
+    - f8747f92ff060bc1
+  zh:
+    - 6c046f067467e781
+    - b3caf6902a9c3444
+    - c2dadc788c3b185c
+    - ccccf606e25e54cd

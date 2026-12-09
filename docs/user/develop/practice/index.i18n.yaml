@@ -1,46 +1,115 @@
 # Bilingual-pair consistency record for index.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/practice/index.md
 /three-role-capability-design:
-  en: 16d18db6160c9f61
-  zh: 823ea7e889390fab
+  en:
+    - 211d6ec9e12059da
+    - 7093daf3adca7eb2
+    - 784eb2f721d2059d
+  zh:
+    - 25f96d6c2492fcd4
+    - 44afdd030ac3e5a0
+    - 54d0d91fc1de7210
 /three-role-capability-design/concept-reference:
-  en: 4e60abf663a9748f
-  zh: 3c80c65e519a51dd
+  en:
+    - 20a14e4e22097eff
+    - 2b85ea718296ddb0
+  zh:
+    - 175ae74b62587da3
+    - 897e2335090a27cd
 /three-role-capability-design/bash-example:
-  en: 548526d726675a23
-  zh: 51f065f8b23ea6f9
+  en:
+    - 295035fefaeb6507
+    - 6379bac4bcafbd51
+    - 953598f72c2506a2
+    - c05d8c8398678b15
+    - df9e6e22cd0882b4
+  zh:
+    - 36b21bb29c019db8
+    - 4d4a08f2db517dec
+    - 73e14917b0d73449
+    - 7cf1e91996e7264c
+    - 89e40626c528563c
 /three-role-capability-design/benefits-of-the-split:
-  en: 026507583f272d46
-  zh: db37713da87a0e0e
+  en:
+    - 026507583f272d46
+  zh:
+    - db37713da87a0e0e
 /three-role-capability-design/benefits-of-the-split/replace-providers:
-  en: 8f74a0bba164ce14
-  zh: e1869cf9b4dd284c
+  en:
+    - 2aa8ea3c93492f52
+    - 6036a1a71253bc1a
+    - 75c988fcb71f2ec1
+  zh:
+    - 4657b5ac7890f21b
+    - c6d75bda3657c466
+    - ed1e68d2addf1ab5
 /three-role-capability-design/benefits-of-the-split/evolve-independently:
-  en: bdf8329fe9d51537
-  zh: 416b7d81d8d30881
+  en:
+    - 5541b64952648f82
+    - 59c95926ebc20425
+    - a5c703bc0d9ea6e0
+    - c0a5b6e2a54af7b9
+  zh:
+    - 2344374184f76844
+    - 3a5a3d537adb46aa
+    - b4a04847231047fb
+    - cb2d0fe4aeb2f126
 /three-role-capability-design/benefits-of-the-split/decouple-dependencies:
-  en: 068feeea47c2ab74
-  zh: b53112b27f3bf82f
+  en:
+    - 761cd3686b575265
+    - 84a218ddebcc8a00
+    - c33b9cd9a4cdf580
+    - fb3b5fba9e07d06a
+    - fbb12dd0d3287c42
+  zh:
+    - 7d30a2e6cb82e05e
+    - 88bf7a4efd4d90c9
+    - 9a3bb1cf9c4cad05
+    - bda41458be538554
+    - fd230a8cce792728
 /three-role-capability-design/tutorial-develop-a-three-role-capability:
-  en: 7bd3c99c2cdb06ad
-  zh: 264d321e9fa35dd8
+  en:
+    - 7bd3c99c2cdb06ad
+  zh:
+    - 264d321e9fa35dd8
 /three-role-capability-design/tutorial-develop-a-three-role-capability/step-1-write-the-service-definition:
-  en: 3940ce7faa9e33d6
-  zh: 71e5450d4f57e43a
+  en:
+    - 3940ce7faa9e33d6
+  zh:
+    - 71e5450d4f57e43a
 /three-role-capability-design/tutorial-develop-a-three-role-capability/step-2-write-a-service-provider:
-  en: 187b9fd73900f8ea
-  zh: 19d29d3fd9cea71a
+  en:
+    - 187b9fd73900f8ea
+  zh:
+    - 19d29d3fd9cea71a
 /three-role-capability-design/tutorial-develop-a-three-role-capability/step-3-write-a-consumer:
-  en: 604c3c3483a0db87
-  zh: 3069257db64d921c
+  en:
+    - 604c3c3483a0db87
+  zh:
+    - 3069257db64d921c
 /three-role-capability-design/tutorial-develop-a-three-role-capability/compose-them-in-cordis-yml:
-  en: 7b5eae32911c61d3
-  zh: 8a7a03df8294a8c9
+  en:
+    - 7b5eae32911c61d3
+  zh:
+    - 8a7a03df8294a8c9
 /three-role-capability-design/design-points:
-  en: 5822e06c2cfce8e1
-  zh: aed13f901bb8891e
+  en:
+    - 288643ef54b79bba
+    - 546205c546f2fdfc
+    - 561f878d349a3ba6
+    - d280e92563972eed
+  zh:
+    - 006c4b07c7682166
+    - 600197ed041a2e41
+    - 9e385df344191958
+    - bc73c4a466a88e21
 /three-role-capability-design/next-steps:
-  en: 27b5fd93b6ab9e75
-  zh: 598c47f40a4ac25b
+  en:
+    - 3a5d9cbc49e6e5f0
+    - 6458810fc1e6f070
+  zh:
+    - 87f05435d69c0368
+    - 9c96c18368fee9cf

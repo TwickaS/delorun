@@ -1,22 +1,67 @@
 # Bilingual-pair consistency record for 2026-09-17-defer-office-background-scheduling.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/simplification/2026-09-17-defer-office-background-scheduling.md
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it:
-  en: 9966b1c4fdb2585b
-  zh: 4eb24c283facf38d
+  en:
+    - 1fca1449737e1bf9
+    - 2ca4ab3effa20e3e
+    - f3fc11d72f858476
+  zh:
+    - 1a3d5b93f2227ad2
+    - 3c1a672b1a658a8e
+    - f3fc11d72f858476
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it/problem:
-  en: a3e6453fd9d38eb3
-  zh: accb5062ae04673e
+  en:
+    - 5b247a175fce8459
+    - 70a969dce3283824
+    - 9ca201cbe0ba321a
+    - f9c24fd89826bb6f
+  zh:
+    - 18c61bf840a6518a
+    - 4faca82eade678f9
+    - e240800d58969fa9
+    - f5474d9534c409a9
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it/proposal:
-  en: b9b3e2dd1f8b4ff5
-  zh: d751ef9cdff21de9
+  en:
+    - 254b78854705dc21
+    - 7240bae54878be08
+    - 8b5fb2ed9eaad644
+    - 986dd8097aac4d3d
+  zh:
+    - 16fb92e174dd1cbf
+    - 2c89af85628555c5
+    - 6abbe97a39148d8b
+    - dfb6248c9a5a1b07
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it/alternatives-considered:
-  en: 597346036314c907
-  zh: 91661d961623c7cd
+  en:
+    - 4fa78615eb94cdd1
+    - 6119e2aff3b6be5a
+    - c267686a84bc2a0d
+    - f6ac85b276077f6f
+  zh:
+    - 4237c596c10e1ee9
+    - 8dfb9a7ad70339da
+    - f49280a204d87764
+    - fb69c7971122fda0
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it/acceptance-criteria:
-  en: b475d4e83972fa02
-  zh: 43de8f23a9346708
+  en:
+    - 26911898ffeba8be
+    - 644ed180acfcb410
+    - 9c345405fc36d345
+    - e7889001fb084be0
+    - fcc4c57daebeaf2a
+  zh:
+    - 8173bbb61a3d423f
+    - 98ba507b2d3f6211
+    - cf2e084623272a56
+    - da88939143bd8518
+    - f8c63d590f5fb286
 /agent-note-defer-office-background-scheduling-until-a-consumer-needs-it/risks:
-  en: 4c2324c00381cbc7
-  zh: dfe6d1068ac7560c
+  en:
+    - 1fae90643e8d2fe5
+    - 761e515929957154
+  zh:
+    - 074291de3bb64c2d
+    - a5a601f34dc812cc

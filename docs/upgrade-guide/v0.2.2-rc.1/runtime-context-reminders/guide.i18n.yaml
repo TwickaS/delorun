@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/runtime-context-reminders/guide.md
 /:
-  en: 9420cefcafb5ca18
-  zh: 68b86eac2f0df9ca
+  en:
+    - 9420cefcafb5ca18
+  zh:
+    - 68b86eac2f0df9ca
 /runtime-context-reminder-records:
-  en: 24314b42a810c1c9
-  zh: caa0d211650dd3a8
+  en:
+    - 7036457bf64a1b58
+    - fb55d04d6f815b2e
+  zh:
+    - 2067f61428c40249
+    - 8db811d3e44b4725
 /runtime-context-reminder-records/change:
-  en: ccbbcf44f91bfdac
-  zh: 0ffa950b9ac802bf
+  en:
+    - 2da283da8bfd9eaf
+    - 713cad6ea8f81236
+    - 9f78e21880b6937b
+  zh:
+    - 09e055594afb739d
+    - 4468ce59b58ab46c
+    - 7a60ba907d964520
 /runtime-context-reminder-records/migration:
-  en: f1dfb64843da4574
-  zh: b7d12032c4e411d8
+  en:
+    - 37f6c5f842ab6900
+    - 7e0bfc34e57f12ff
+    - a7b3aa35ccacc6d9
+  zh:
+    - 09f3000dd74e2fa2
+    - 6c046f067467e781
+    - d4921e13d92c2549

@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-06-11-deterministic-and-stress-testing.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/testing/2026-06-11-deterministic-and-stress-testing.md
 /agent-note-deterministic-tests-the-replay-invariant-fixture-and-race-stress:
-  en: aea5c62fdda9ae70
-  zh: 62b34bf35e1e093c
+  en:
+    - 20c1c19131d5239a
+    - 8f0f83f0a36360d4
+    - 9b1db62244acd907
+    - f3fc11d72f858476
+  zh:
+    - 1205bbf3681d222e
+    - b0a547aa9340818a
+    - f33e4c0fb812f174
+    - f3fc11d72f858476
 /agent-note-deterministic-tests-the-replay-invariant-fixture-and-race-stress/problem:
-  en: f53f96fa64894350
-  zh: cb24d89ce7ed6d23
+  en:
+    - 70a969dce3283824
+    - de7121ba435303f2
+  zh:
+    - 18c61bf840a6518a
+    - 22efba7b74ec0c30
 /agent-note-deterministic-tests-the-replay-invariant-fixture-and-race-stress/proposal:
-  en: 634037df9edd48bd
-  zh: 5b0533bfbe315e89
+  en:
+    - 1321dc76e5a2503c
+    - 755e98dba5d5e92c
+    - 95154f045342b87b
+    - 986dd8097aac4d3d
+    - d4ddbfd58169357c
+  zh:
+    - 0bfb38ed2e26df6a
+    - 2c89af85628555c5
+    - 7c8f33b00860728c
+    - c38b8f7be41874ba
+    - c42088801e63cdf4
 /agent-note-deterministic-tests-the-replay-invariant-fixture-and-race-stress/plan:
-  en: 35540eefb6f19904
-  zh: 7212368b41786ffc
+  en:
+    - 6f5fc6ec47cfd415
+    - a8d4c684a84b5691
+  zh:
+    - 19360285e09ee9ce
+    - 28c18049dc2b8424
 /agent-note-deterministic-tests-the-replay-invariant-fixture-and-race-stress/acceptance-criteria:
-  en: e88b12f0cdc2748a
-  zh: 3a918218fe6e89a7
+  en:
+    - 06bd25de9ea7df03
+    - 26911898ffeba8be
+    - a43268e083850aef
+    - c26a5f61dda29e65
+  zh:
+    - 1d205ca0fefb646c
+    - ba666083ed0ffb0b
+    - e6c1cfe52675760c
+    - f8c63d590f5fb286
 /agent-note-deterministic-tests-the-replay-invariant-fixture-and-race-stress/risks:
-  en: 072c15d39395fbde
-  zh: a21a7a21a7879f56
+  en:
+    - 00e95fa98609df5e
+    - 16daf877de41adab
+    - 1fae90643e8d2fe5
+  zh:
+    - 00e95fa98609df5e
+    - 074291de3bb64c2d
+    - 1d403f36303ef000

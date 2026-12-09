@@ -1,25 +1,84 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/storage/README.md
 /:
-  en: 919996d8e0d75b41
-  zh: 326639b9a528917d
+  en:
+    - 919996d8e0d75b41
+  zh:
+    - 326639b9a528917d
 /packages-storage:
-  en: 7fb10039cf470970
-  zh: 1ceec1df26a8b61b
+  en:
+    - 064bafbfa83d104d
+    - cebbef9568cf705f
+  zh:
+    - cebbef9568cf705f
+    - e1f7baa38f6beebd
 /packages-storage/summary:
-  en: 589f00d7bbaa296f
-  zh: 9fce30d02e7b5f1b
+  en:
+    - 1868cbc8c893c0da
+    - 30ac03ff33731529
+  zh:
+    - 013145c214ff8eb8
+    - a166cd4942b3a912
 /packages-storage/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-storage/packages:
-  en: 770491561a697bed
-  zh: ac61f655b921e690
+  en:
+    - 6a57925cb541f333
+    - 73be087e93080f9e
+    - 7de18dece192b0d9
+    - 89a6f44f3f70ae44
+    - 8b78543399bbb82c
+    - a05613dc8583eef0
+    - d0787f610ebdd00c
+    - fb9f9664aa02550e
+  zh:
+    - 0f1a8937565d36ce
+    - 5139a37b75d7ee45
+    - 6b5af3836a02b3a7
+    - 73be087e93080f9e
+    - be477a9eaa58cafb
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
 /packages-storage/related-documentation:
-  en: b7300f09b12dc383
-  zh: abae37e079b7f5bc
+  en:
+    - 67ce200d49f5caaa
+    - 6c315c7563afd77e
+    - 73be087e93080f9e
+    - 8e5560369869e162
+    - a15b862bf013aee2
+    - fa7fbc1acc70627c
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 592f7084b7c76c06
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 800073c0cdb78a64
+    - 950dd1248960fc2f
 /packages-storage/dev-note:
-  en: 4ac0fbe6dc61795e
-  zh: d92bf6b0a5ddaea4
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 85b11e2481bbb3b6
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 0d09bcd53e2edd75
+    - 4a3c18092bbfe7d5
+    - 88ac44c1aa8fc3c2
+    - e844a7152fd66b97

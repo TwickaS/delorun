@@ -1,49 +1,254 @@
 # Bilingual-pair consistency record for 2026-09-19-projection-cache-listing-identity-and-cached-rows.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-19-projection-cache-listing-identity-and-cached-rows.md
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows:
-  en: 04813e762d48995c
-  zh: b0ed6656adc7c5f0
+  en:
+    - 36dc8f1c87abfca1
+    - 8d992bd8d3cfd560
+    - c5e98e3240f16d7c
+  zh:
+    - bfb1f6106c9449df
+    - c5e98e3240f16d7c
+    - cc793850cb087191
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/problem:
-  en: 2e7f99c81fbc941f
-  zh: b0fac7cd5eb86ffe
+  en:
+    - 0502838799cf08a1
+    - 70a969dce3283824
+    - b59d4433e9d91fe9
+  zh:
+    - 267806f0e75a8dce
+    - 70a969dce3283824
+    - c4da7a9d6f2d3177
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/problem/mechanism:
-  en: 2594af08bbc79dba
-  zh: cdebd5d14d99cf3c
+  en:
+    - 01c06ce34e6d5f5d
+    - 1eca8f741632c2d9
+    - 26a25444c71da1f0
+    - 5bb3f078ba4ab6ab
+    - c8b5ef47bbaa954f
+    - d1ba72c84aff7011
+    - f46fee93f16525a1
+  zh:
+    - 01ad130b0298f9b1
+    - 05f2e832a3a4681c
+    - 2ec2eda1e9d6bce0
+    - 602a680924c06c9a
+    - 72f14fcbc155f811
+    - 8c1b6fce52535462
+    - 9eda6c4db0d7cf35
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/problem/the-cache-s-two-uses-and-where-validation-lives:
-  en: 055ead18162ca1cd
-  zh: 9046bf04229e45d1
+  en:
+    - 1de8e2bac8909a19
+    - 29394fa67f5b545b
+    - 2d127d16daaeafd8
+    - 2dd430a8a8150157
+    - 56820d437660f7ac
+    - 7a757ab32e721c91
+    - 91b5d6732697920f
+    - a0289f0298ccf0f3
+    - a0ccd1f8a192812b
+    - f791ffed02f0cdb4
+  zh:
+    - 0588282ffa0ec94c
+    - 1a6a89bc00b5d465
+    - 24234b46153efc4b
+    - 26e9728ca07d1a3b
+    - 5b3f8f193a124e38
+    - 7477588789695a6a
+    - 8f55c43994edc70b
+    - accd2db4f12a34f0
+    - bc5a650281b38832
+    - f8063840686b8b75
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/problem/the-client-store-cannot-guarantee-that-connected-data-replaces-hints:
-  en: 597b346459a9d8b0
-  zh: f7282a40061d645c
+  en:
+    - 5156ff2b8c203039
+    - dff8f5dee2531b74
+  zh:
+    - 3f7da1ea3c0fa056
+    - caae50f2f9771d51
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision:
-  en: a15c7c13f167e5ac
-  zh: a15c7c13f167e5ac
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/two-read-faces-the-cut-is-compared-only-on-the-fold-face:
-  en: 30bb0f92e2ba046b
-  zh: 25ae7e78a5887643
+  en:
+    - 1d677ad599e8651a
+    - 45e97ad43270bcd1
+    - 85aff924db9f5add
+    - ab39549e0d23cc68
+    - b03ea5918569d5f0
+    - cd9173e94a9b891b
+  zh:
+    - 142f776ef6c68fa7
+    - 1aa7a3c06bcef407
+    - 2fbf40b02f1c3e81
+    - 33691db2e6e141a2
+    - acf8a9d9a65167f1
+    - f2e4748084ed731b
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/why-the-read-only-face-may-skip-the-cut:
-  en: 1138b58239be186b
-  zh: cf5fc5f1d3f21bd3
+  en:
+    - 00b8816fa14ed359
+    - 2e79b09c7479f9f2
+    - 4dbca1c114093d71
+    - 55adcc7ac11e05d2
+    - e08021361cc57741
+  zh:
+    - 0252029a3488d12c
+    - 1c950df9991d7bf2
+    - 86df6fd80e738010
+    - ad965233bb7d7d0c
+    - fb8fd9b5cd5d4322
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/consumers:
-  en: 743f2dceda3072aa
-  zh: f4d53ddc13a4127e
+  en:
+    - 35d8500d2a10215c
+    - 4a338bf7804d7511
+    - a06daae0821f20a5
+    - df12deab9abe52d7
+  zh:
+    - 416c6621030a8543
+    - 6c899a60d30f0742
+    - 9e87a8fdcfb026ba
+    - e36a978b3b44856f
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/the-client-store-separates-cached-and-sequenced-rows:
-  en: dd1cc7ac96a5a25d
-  zh: bdea08d20f166e65
+  en:
+    - 09e09762d2d1e809
+    - 1007c71984c0e32b
+    - 39746ee8d72788f2
+    - 3b7f2fa9dccd0fcb
+    - 3e4812e278c8b84a
+    - 420aa687fcf2c467
+    - 43c44ceae00ecaab
+    - 5136023644d8fb80
+    - 52cc955be0cc2fe9
+    - 65aa8d53dd2321ef
+    - 6679cd66b0d77079
+    - 6bbfbdd2db85e987
+    - 6e926d43d44b560a
+    - 74acdac563deaadf
+    - 7bfa89b6da3c1adf
+    - 8715696dae29398a
+    - 9a99e7a126d245cf
+    - ab949ac4eebc48ce
+    - cb65eeacb63c2499
+    - e68b83b06d5fe551
+    - f0fbdc2070d6304b
+  zh:
+    - 1b81224055170b93
+    - 394dd14a5f876f85
+    - 39b20855c3dd1ab7
+    - 631e913119006272
+    - 74867b48b7c37838
+    - 7851c3fac4e47b96
+    - 8e50162698fd50d5
+    - 8ec4d166cfc9b5a9
+    - 9b77d10272c65104
+    - a47b96f5cfe37d53
+    - a78ecdcad7f73b94
+    - cb42381228706d93
+    - cd23ea842081193a
+    - d70ba8a373aee48d
+    - dfc0edae382eb360
+    - e05ae3358ae4e999
+    - e150c2aba4ad5405
+    - e3a4d706d04c7f3f
+    - e7297bb588a58cca
+    - f69015775f8f80d1
+    - fcb3e79c4c497c0a
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/what-stays-untouched:
-  en: 1cefba02bbfb2647
-  zh: 5a96942565ab9d72
+  en:
+    - 3c02d0fbfd31734b
+    - 45f8db30b95899b4
+    - 5946a4b8f34feef1
+    - b138e2587ad0a314
+    - bee90361367324bc
+    - cc8ca09c050a9f64
+  zh:
+    - 0bfde1a39708d548
+    - 646bd3708a958a90
+    - ba84e9e03095dc47
+    - dcb7283406b531d4
+    - e7f4608bffe6920d
+    - f5e625e101bbdecd
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/decision/worst-case-walked-through:
-  en: 396d75331b3b0143
-  zh: 2eb41ac09de87de0
+  en:
+    - 608deddbe4c44871
+    - 60ea24fcdea81863
+    - 6fb3ec1c35119901
+    - 8a6c66011d936a69
+    - a0516e4d316b6cb6
+  zh:
+    - 74c245616bc38a07
+    - 857a30da2dbfa658
+    - e8c7be0e87fbe491
+    - f2d4c3f75f15e0f4
+    - fcae84e659c82296
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/alternatives-considered:
-  en: d71031c0dc256d80
-  zh: 753c948a90a0c9ad
+  en:
+    - 2a63d67892f63bea
+    - 3a0937d503a6ad91
+    - 6119e2aff3b6be5a
+    - 83c464d5c974d882
+    - a12627f8ec331e75
+    - bc406f9a14ab8180
+    - bd94fc3c3babadf6
+    - df61758a337e75ea
+  zh:
+    - 1c7f9043c2d8c5ce
+    - 208b68f6f04c5159
+    - 46b26cc82c4db0e7
+    - 57d8ba8015b7a2b9
+    - 6119e2aff3b6be5a
+    - cc69a52e66fb90db
+    - d2473da5d76d1fec
+    - ff949d5cf4958a8b
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/consequences:
-  en: 525ea6842ad2e19a
-  zh: 595da1db20255617
+  en:
+    - 200d00d6ed3f82f8
+    - 23e0ccda97d4baeb
+    - 252787e91124f887
+    - 2eb953d23bac7b8c
+    - 2f9830eabb0d4ee0
+    - 35d14f749bae0bea
+    - 7111491f22aa3e5f
+    - 80fe86430d189718
+    - 89452c3c3f042e75
+    - 8be373afdb5e44ec
+    - cf23ab8ce86447ef
+    - fcc95ea773dd486e
+  zh:
+    - 40d9e3268425dcd7
+    - 44ab3c836fcbaa7f
+    - 6086a4aced65e0f0
+    - 7abb5e278b4507bb
+    - 7b406c6d6fd287ad
+    - 89452c3c3f042e75
+    - 90d6d467771ef34b
+    - 9160bda0d1558ed8
+    - 93b0503773345263
+    - a9697975c9d13646
+    - d52659fd7a0059a3
+    - faeba34432d73fa0
 /agent-note-projection-cache-read-only-face-matches-the-lifecycle-identity-the-client-store-separates-cached-and-sequenced-rows/testing:
-  en: 8faa78adc442992c
-  zh: 29cb78232985fd47
+  en:
+    - 0962c3ba2b97c6fa
+    - 0b6cc95a8e23223a
+    - 1e023444e505d782
+    - 491a1c6b4563fde3
+    - 58c0e45301d54500
+    - 7e5880d9c7cc8f1d
+    - c143833926ce23f4
+    - c8e290e0ec64f4fe
+    - f3a62a2fdeadde9b
+  zh:
+    - 307417fc798b8295
+    - 58c0e45301d54500
+    - 84c2f20339e0c6c0
+    - 8c3533fcacf34385
+    - abc5bf95118d1768
+    - b91e450ff0dc1c2f
+    - ea1aaa6b470eec74
+    - f70dec66f51a3857
+    - f79eda29e1c04310

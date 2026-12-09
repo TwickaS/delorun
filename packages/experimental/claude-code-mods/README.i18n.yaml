@@ -1,85 +1,342 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/claude-code-mods/README.md
 /:
-  en: 2330eeb4e52d6577
-  zh: bcd3e315c445acb6
+  en:
+    - 2330eeb4e52d6577
+  zh:
+    - bcd3e315c445acb6
 /deepseek-ai-dsh-experimental-claude-code-mods:
-  en: bf54b493565f1624
-  zh: 6f28a518f7b0dea8
+  en:
+    - 219647bdfe2b4d6f
+    - c5151ebf16eaa8df
+  zh:
+    - c5151ebf16eaa8df
+    - fd934593c9d3b93f
 /deepseek-ai-dsh-experimental-claude-code-mods/summary:
-  en: 2b8cee860a1ada68
-  zh: 185cf00e144270dc
+  en:
+    - 30ac03ff33731529
+    - 46e9bca827af78ca
+  zh:
+    - a166cd4942b3a912
+    - c293a1a9ec92acf1
 /deepseek-ai-dsh-experimental-claude-code-mods/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-claude-code-mods/use-this-package:
-  en: 47ac0f415bce9013
-  zh: 80c3fc5c0337f1dc
+  en:
+    - 317248cfa3eb3c52
+    - 4c06a732ae00c24f
+    - 548f400ebdcd9985
+    - 7809b8f7d6c2c1be
+    - 7f9f2bef4f8a1ecc
+    - 9c20edfdf0fb491f
+    - a99418223326f378
+    - b88cd36ed923d3e0
+    - bbff250eba0f1b89
+    - c433e373d86445d0
+    - e3b9f02a8942ae42
+  zh:
+    - 0a618f05cc88ee2b
+    - 1085fb2ade6a4767
+    - 182b988346a0194b
+    - 2b05ec07c2c2ac44
+    - 473b229195019dd9
+    - 567f4f6dc5a183ee
+    - 698e56d21291d7f4
+    - 89180cda9c8c014f
+    - c3b9713671d84bf1
+    - efdc073aa2e9c215
+    - efefd44ac8e2fa80
 /deepseek-ai-dsh-experimental-claude-code-mods/use-this-package/which-events-your-mod-receives:
-  en: d2d735b07524c08a
-  zh: 6b90dc578d61ab22
+  en:
+    - 171afa471dff4974
+    - 25e5a046347a1a5a
+    - 3279d9c9c0cfed1d
+    - 3c49ad859acbeaf4
+    - 60f4ce0ae7bdeefc
+    - 6a43662b7f7cda3d
+    - 6ef9c56c7b776d72
+    - 70de88e65d168d75
+    - 812ea22eb36d34e3
+    - 867a7414b8c37a67
+    - a044b78336df431c
+    - ad7921e151620092
+    - ea36e4fbe366b347
+  zh:
+    - 1e7f103fcc6c93ed
+    - 22aa0bbc8d3e5eac
+    - 254afd53b290278f
+    - 25eabb5b5cf178d5
+    - 2ea24af526da223d
+    - 6c25716dc97ddf20
+    - 867a7414b8c37a67
+    - 8afd8374faa05645
+    - 8b5bdc3e7a3f6b73
+    - 9f6e2623d34667a8
+    - bddb9bba2205773d
+    - c4c60293083b788d
+    - d2e57cd51b3d0bc7
 /deepseek-ai-dsh-experimental-claude-code-mods/use-this-package/the-band-above-the-prompt:
-  en: 2b04be6b58e61a74
-  zh: f4854198d8999d11
+  en:
+    - 45b902502cac60c6
+    - fbbdceaa7bf1ab6e
+  zh:
+    - 44a07a8f83377910
+    - 617adca580117b68
 /deepseek-ai-dsh-experimental-claude-code-mods/use-this-package/which-members-your-mod-can-call:
-  en: 563ff4127a48a194
-  zh: 2acf06dfcfcc6457
+  en:
+    - 04730d0e48feccf7
+    - 08fc4e4a96206ba9
+    - 12855bbc5faa6412
+    - 158163481cd5f3e1
+    - 1ee528834fa730f3
+    - 20e3fec5207e2cea
+    - 36c4e0e25a9aa833
+    - 6ba108517b00b151
+    - 8df46714a978c354
+    - 8e923d57f57cc2db
+    - 96a258abd60f066e
+    - a76d869111268568
+    - d25ed014440cbb37
+    - d460b3ef032b8f42
+    - de6d3bbc19ffa057
+    - e6d7371b7be6de30
+    - ef2f65209f3b1a2b
+  zh:
+    - 0cbf75f67705f4c8
+    - 1969cbae4f3bf693
+    - 1d4574a7cae266cc
+    - 2a036b13f94ff7eb
+    - 4b2de27d7dccad37
+    - 5323bf7083ae37e9
+    - 6ba108517b00b151
+    - 71e669c549a407d0
+    - a594cca1f270b5b0
+    - b45dc33447766d09
+    - b640adb12e75cd40
+    - b90fa8fc0f7a47d2
+    - babf0d19e2b60a76
+    - c05129a16f69880a
+    - c2dac2618675c2e6
+    - ed3d3f84c04e4d74
+    - fbaf149cc67c7062
 /deepseek-ai-dsh-experimental-claude-code-mods/use-this-package/test-a-mod:
-  en: 5848fccf79f41e0a
-  zh: 62bb20c4d7e4d8c2
+  en:
+    - 0d7c76e3b4220ad7
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - db6ba1fe2fae6c59
+  zh:
+    - 3ed8dd79e01a94ec
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - d9113102ca4528d1
 /deepseek-ai-dsh-experimental-claude-code-mods/understand-the-implementation:
-  en: 42b15ac6321706aa
-  zh: cfcb757213648bd9
+  en:
+    - 0e27d62c5dc27fdb
+    - ee4615a04fa6503d
+  zh:
+    - c9e5a1a0fd1cd48e
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-experimental-claude-code-mods/understand-the-implementation/loading:
-  en: 7b48e62da7d73a85
-  zh: a7f8e46cecb726cf
+  en:
+    - 754e782e7367eeb0
+    - f3bd8ac7372c2610
+  zh:
+    - 338731ba393a8bca
+    - 5607f3e362370e07
 /deepseek-ai-dsh-experimental-claude-code-mods/understand-the-implementation/the-chain:
-  en: 655859f9ac0f0d25
-  zh: 19ed5070afcb5841
+  en:
+    - 052ab81b7def6795
+    - 847a946f3453c2d4
+    - 956b68b07bf8bc32
+  zh:
+    - 2e6de14ffa2a4fb6
+    - 37a8f6ba241ba38e
+    - 52ed8a259a640aad
 /deepseek-ai-dsh-experimental-claude-code-mods/understand-the-implementation/mapping-onto-the-harness:
-  en: 955ed36f58b0a5c4
-  zh: 65b2f0ddc1154be4
+  en:
+    - 57b4a62b51de528a
+    - 7d567e3e16c9497b
+  zh:
+    - 66f41cc5d5f4428d
+    - d06c6cfafd894397
 /deepseek-ai-dsh-experimental-claude-code-mods/understand-the-implementation/source-map:
-  en: a141066b146cef7c
-  zh: fe91851f05c008c4
+  en:
+    - 04c8b01046642139
+    - 0ff213864ca8e1f2
+    - 2ff9614c8817b6b0
+    - 3d02e6952c6b1e74
+    - 4ba0d9c91eacc1ee
+    - 554ac78ddc816913
+    - 60580debf606d825
+    - 6b19958c768fb871
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - 8e6f47c9c3ad10ba
+    - d0ff63b3280e2767
+    - d1a7f10b3a930522
+  zh:
+    - 1837a432ed9fc927
+    - 19576d960b11e4cb
+    - 19a60916ce9bcd17
+    - 1da3447f6d44deac
+    - 1f060d3660686d5f
+    - 2d3b6b8c008f9deb
+    - 3d5aacc5592b9b87
+    - 610221f6b308e518
+    - 640f25239d075ff8
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - aa27042d9e88614d
+    - d0ff63b3280e2767
+    - f4d8e7aaf5ca4342
 /deepseek-ai-dsh-experimental-claude-code-mods/further-exploration:
-  en: bf439c5f325ef30a
-  zh: e089b043d9701180
+  en:
+    - 070901d14d98df95
+    - 496e0e7c99a0c0ce
+    - 498687163dc081ae
+    - 4b144f87a8fb7aa6
+    - 4f361ae71d3921a4
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - 8c5da556bc0b91ae
+    - c51023d111f4e414
+    - ef4fd192de95dda9
+  zh:
+    - 070901d14d98df95
+    - 230de1cdec944c9c
+    - 4c68d6cbe92b6a60
+    - 67bd575e1ccf5f9c
+    - 73be087e93080f9e
+    - a1bc6885922ff52b
+    - d3486131dfc52401
+    - d73bd5673d582826
+    - e10bb9788cfc110d
+    - ea05925a13e347c6
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/prompt-context-and-submitted-prompts:
-  en: 2e9d6b50a26a5e10
-  zh: d884e62e639cad69
+  en:
+    - 2e9d6b50a26a5e10
+  zh:
+    - d884e62e639cad69
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/prompt-context-and-submitted-prompts/what-the-model-sees:
-  en: e1c5629d5b180116
-  zh: e511bac4e978e640
+  en:
+    - 1312b98744781f91
+    - d61c7500fc2b149f
+  zh:
+    - 89eca0387f3d3b8d
+    - dce981b4ef456b44
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/prompt-context-and-submitted-prompts/what-the-model-sees/framing-of-a-prompt-a-mod-submits:
-  en: f521d5aba5ab7027
-  zh: 5aa721441103f9a7
+  en:
+    - f521d5aba5ab7027
+  zh:
+    - 5aa721441103f9a7
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/prompt-context-and-submitted-prompts/token-effect:
-  en: 04a7869d92d45eb8
-  zh: 8ddbd20f844dba65
+  en:
+    - 4e71aa7b033b7e13
+    - ee7ca93559931087
+  zh:
+    - b7554faa768651cb
+    - f7e4fc34a58bb87d
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/prompt-context-and-submitted-prompts/kv-cache-effect:
-  en: 75b19101cbd036ff
-  zh: 193106a75b280c73
+  en:
+    - 94a39688eaa5535b
+    - d3d420496198e5e6
+  zh:
+    - 63ec2678a55a65f7
+    - dee9648068bab49d
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/tool-outcomes-a-mod-decides:
-  en: fe8166c6d3eb962a
-  zh: 5f8fe74778a78166
+  en:
+    - fe8166c6d3eb962a
+  zh:
+    - 5f8fe74778a78166
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/tool-outcomes-a-mod-decides/what-the-model-sees:
-  en: 5b4aa2a1ec36106b
-  zh: c28c286f2a04d716
+  en:
+    - 1312b98744781f91
+    - 50cd8e9c1f1cdae7
+  zh:
+    - 5369d8cfbd3de55d
+    - dce981b4ef456b44
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/tool-outcomes-a-mod-decides/token-effect:
-  en: cbf27f737c6254e6
-  zh: 333cbb22f97f8955
+  en:
+    - 4e71aa7b033b7e13
+    - 6ed13095509f564b
+  zh:
+    - b7554faa768651cb
+    - e22a86e3d0c9ffe4
 /deepseek-ai-dsh-experimental-claude-code-mods/model-experience/tool-outcomes-a-mod-decides/kv-cache-effect:
-  en: ca31263f47f654d9
-  zh: 17d55e6641705627
+  en:
+    - 519d746c80176c97
+    - d3d420496198e5e6
+  zh:
+    - 16d9d52885523ac5
+    - dee9648068bab49d
 /deepseek-ai-dsh-experimental-claude-code-mods/known-limitations-and-deferred-work:
-  en: cc4549135479157c
-  zh: 9df405977614fcb1
+  en:
+    - 090164ab8f596aba
+    - 12d762722c6cfe72
+    - 255a42f7124eba76
+    - 40a9c0fbda96d7a0
+    - 49361a8504e8be57
+    - 67ce200d49f5caaa
+    - 6b0351c044cad499
+    - 6c7d1958c2ff5e91
+    - 8364a1003b7a0510
+    - 8b05e08faecc3d89
+    - 94a44fb37c40616e
+    - ad5343f1edcd6931
+    - b9668afcdaf93674
+    - e0685864d3bd4982
+  zh:
+    - 0648ce26ac325cc0
+    - 2e1a05f71fe8b552
+    - 3981795ad009b1b2
+    - 3bd130b05d188f58
+    - 58c62b033781bd31
+    - 6134ece318b58696
+    - 67ce200d49f5caaa
+    - 7879623b746c6780
+    - 7eff7520442734be
+    - 8364a1003b7a0510
+    - 8aca5259b8989dcf
+    - 8d9cba0d6791953a
+    - c95844051ceba7d2
+    - fd4049a763cc3c3c
 /deepseek-ai-dsh-experimental-claude-code-mods/known-limitations-and-deferred-work/dev-note:
-  en: 4d1e26f4cc9c3c1c
-  zh: d80209b56c56b11c
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - c18415ed5253a0d2
+  zh:
+    - 03cdb7772b70cbfa
+    - 5ebc07ed8ca975c3
+    - 63d2156815830a22
+    - 88ac44c1aa8fc3c2

@@ -1,52 +1,157 @@
 # Bilingual-pair consistency record for 2026-06-19-real-api-e2e-ci.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-06-19-real-api-e2e-ci.md
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api:
-  en: 705c6fd43858bdac
-  zh: 2bbc6491368fb4c0
+  en:
+    - 5c61362903036394
+    - 93e21ff0145df4b8
+    - c5e98e3240f16d7c
+  zh:
+    - 1c676fed98a43e71
+    - 6f4069b68af6b024
+    - c5e98e3240f16d7c
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/problem:
-  en: 80cf8dc578552364
-  zh: a54441ea02664483
+  en:
+    - 58a12f4ce782a198
+    - 70a969dce3283824
+    - c68799bd488ccbff
+  zh:
+    - 18c61bf840a6518a
+    - 1c2fbcff235a15fc
+    - 7b69d85f00ea9600
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/decision:
-  en: 8e0d32cb1188e848
-  zh: 54d654576bccfff5
+  en:
+    - 8d66fb484578ca85
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 6659550af5128531
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/decision/a-separate-workflow-not-a-job-in-ci-yml:
-  en: e4745c43611b96bb
-  zh: 8fb980401b0c5e9b
+  en:
+    - 400527865e8d87d6
+    - f17ab557f6e279e7
+  zh:
+    - a95ab07452ab5e23
+    - f43f416528e655b0
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/decision/cost-is-not-the-constraint-reliability-is:
-  en: 88b945361b1d4804
-  zh: 0887a653945f4dda
+  en:
+    - afa49387b113a3b9
+    - c207aa0c26c1d730
+  zh:
+    - 942b0f98cd5e7b0c
+    - 989c8da9fcbf8549
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/decision/triggers-trusted-events-only:
-  en: 42a2fb15f00aec3a
-  zh: c4775447c863d209
+  en:
+    - 6addf9f5eb9b4220
+    - 8d3b1cc30ff73975
+  zh:
+    - 68f0ab4664a1a0fe
+    - c2ffd3748c4ff70d
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/decision/the-untrusted-pr-gate:
-  en: e94c28db20896508
-  zh: c8e77c54dceed035
+  en:
+    - 81b2ac1a31253a05
+    - b9aa69e4767c115b
+    - d3cb4a9e4b96a9d5
+    - efd98ea6a39c9dc8
+  zh:
+    - 6d1aabe00246e2c0
+    - 92d44b869be00a76
+    - a825b55bbea648cc
+    - ab68875f59ddbae2
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/decision/preflight-fail-loud-never-false-green:
-  en: 07904c7ad53be5ad
-  zh: 67d84d4dc6f082a9
+  en:
+    - 884d5d8dd820ee2b
+    - e3318ac7c3992c37
+  zh:
+    - 1e8584c44244ac6f
+    - 3226dbfbe46c0451
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/decision/secret-mapping-and-hygiene:
-  en: fbbcc9a926dfc943
-  zh: 506acdb4e034574b
+  en:
+    - 16c29d0a6cf95f6c
+    - 28123782456b1c7c
+    - 501bab264ae87de8
+    - b2c5b5159a6ba7f9
+    - b69fc12591aceeab
+    - de890e9224e61672
+  zh:
+    - 0aa961d29d574e40
+    - 18a36b7e3cd26136
+    - 3e7f4fd3a4c59930
+    - 4efa27aaede0c970
+    - b5b2ac1e41cb246f
+    - c45f04bc3a2e28c1
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/decision/scope-runtime-shape:
-  en: f4132ae7443bbd66
-  zh: adb03fc7920ab4c1
+  en:
+    - 421f8c5da27c2851
+    - 667565bd3ce32fbb
+    - 684e081271a04fa0
+  zh:
+    - 974a15371611b257
+    - aa1fbe1a0ffde6d4
+    - ecf1368a2d272a6d
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/security:
-  en: 1fd3925ab26c11d4
-  zh: 0d7103fd0b1afa89
+  en:
+    - 52543dba9bf0d349
+    - fbe19e8649f91587
+  zh:
+    - 0c6934fb946120e9
+    - f89d1d6f9d506465
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/security/who-can-reach-the-secret-in-a-private-repository:
-  en: a748b4e79bab26e1
-  zh: 1c607bc65274cdef
+  en:
+    - 12202d6e738426ee
+    - 71c544300c1d6ae1
+    - a35288535ce90438
+    - efbb939e641aec12
+  zh:
+    - 38df9471ee61352c
+    - 877b5b5c8ecbae3e
+    - 992b4d9c515ebeb4
+    - a805c7e52fd93b14
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/security/the-residual-exposure-the-pull-request-trigger-adds:
-  en: 04463ffd6f67a2bd
-  zh: 4126fb30873782ed
+  en:
+    - 141e137c328151ab
+    - 591043dd75c62091
+  zh:
+    - 6cf248d361295097
+    - c817d42031677b84
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/security/what-changes-when-the-repo-goes-public:
-  en: 02aa2f4100f6aac5
-  zh: f9868c6a12e19ecd
+  en:
+    - 55329e42e5bc1dc1
+    - 5cfe92bcfbd7b75c
+    - 622b9c73e1a14057
+    - 812e54db795771ef
+    - a92da364411a5942
+    - b6bfe4dbe634c9d1
+    - d0174fd10c59be6e
+    - dd0accd0c6e0e657
+  zh:
+    - 29a378fe2b022f9a
+    - 38d119320f165b53
+    - 8a144bfc933d3e70
+    - 8f33d9850f33f3a4
+    - a584184bc14f7931
+    - baefe402e91d86f0
+    - c38d2f714c9bfcaf
+    - ffc94bf5583892f2
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/alternatives-considered:
-  en: 7e7aa3a387a174bc
-  zh: 2431a0df2fb478a8
+  en:
+    - 6119e2aff3b6be5a
+    - af6580252dbb9e2b
+    - c9c43a43ea5e72f1
+  zh:
+    - 76136ef5249c23eb
+    - dc357de686a22399
+    - dd85d74fcfc0038d
 /agent-note-real-api-e2e-in-ci-against-the-external-deepseek-api/consequences:
-  en: a999af1cbd7776da
-  zh: 5f1fab52fd4eb304
+  en:
+    - 6d27f60f61ebafad
+    - 88e89fa989afabdc
+    - 89452c3c3f042e75
+    - b4c3702ee933229f
+  zh:
+    - 1c5bee0b31467788
+    - 1f2eb14204d6b2f0
+    - 555bb7677c16dcb8
+    - 9bcad00a60c65303

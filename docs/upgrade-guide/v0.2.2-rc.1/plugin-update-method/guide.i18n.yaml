@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/plugin-update-method/guide.md
 /:
-  en: 24d651741581bb5e
-  zh: 670f4299c6fcb8b4
+  en:
+    - 24d651741581bb5e
+  zh:
+    - 670f4299c6fcb8b4
 /bundleinfo-update-replaces-bundleinfo-updatable:
-  en: 3ccbfa4a29f90906
-  zh: 3ff0b0d86a50c92f
+  en:
+    - 2946b9b099b4fb5c
+    - ea18e10b360ae066
+  zh:
+    - 54fe7b15faf0ca7e
+    - 940d40600a601a98
 /bundleinfo-update-replaces-bundleinfo-updatable/change:
-  en: 23ec2f7f6b1e6197
-  zh: 33d096a4901d2de7
+  en:
+    - 2da283da8bfd9eaf
+    - 7e99a143c58e7878
+    - 95f7e7ccc71bf98e
+    - c8962f29fe8e84b9
+  zh:
+    - 16b5fed2637147bb
+    - 4468ce59b58ab46c
+    - 6b370178e232dd8a
+    - 9907c494d1f568ae
 /bundleinfo-update-replaces-bundleinfo-updatable/migration:
-  en: 782c9ca1a60d80a1
-  zh: 6528822070e970ee
+  en:
+    - 975ac4143c27fff4
+    - 9b144c960b84984e
+    - a7b3aa35ccacc6d9
+    - cf7351f08fa08459
+  zh:
+    - 2b6f407d17995326
+    - 6c046f067467e781
+    - 7846d9747f48bd45
+    - 8159852ce72ee6e5

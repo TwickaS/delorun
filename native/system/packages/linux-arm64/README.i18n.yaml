@@ -1,10 +1,21 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write native/system/packages/linux-arm64/README.md
 /:
-  en: 942d2c5dd9dbc58f
-  zh: d30204e653a55bd4
+  en:
+    - 942d2c5dd9dbc58f
+  zh:
+    - d30204e653a55bd4
 /deepseek-ai-node-addon-system-linux-arm64:
-  en: ff40f2ee61173e91
-  zh: 076fcf1246428ecc
+  en:
+    - 0c4e772258738413
+    - 8fd35525f66e9874
+    - 91bc09b8618a0fd4
+    - d555559640eb7ba3
+  zh:
+    - 0c4e772258738413
+    - 0e1306877ae39122
+    - 66ee52ae18302409
+    - 6db6275cc4bea9f7

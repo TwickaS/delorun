@@ -1,43 +1,236 @@
 # Bilingual-pair consistency record for 2026-10-03-pi-extensions-bridge.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/feature/2026-10-03-pi-extensions-bridge.md
 /agent-note-pi-extensions-bridge:
-  en: cd9f68956ba34672
-  zh: 1fc649c5eb0d3cf4
+  en:
+    - 5e6a8b1f2c365343
+    - 6c78ad6c5a93be55
+    - f3fc11d72f858476
+  zh:
+    - 05f487badd9441bb
+    - 1f0bbf8cdaa1a69a
+    - f3fc11d72f858476
 /agent-note-pi-extensions-bridge/problem:
-  en: eb4d3f10c3feedb4
-  zh: a1a1a75a724c9a8b
+  en:
+    - 06da8b11eca81e0e
+    - 09c986a8bebf4526
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 2e68120ad7e39865
+    - eb146f9df8865b84
 /agent-note-pi-extensions-bridge/proposal:
-  en: 56b36193ca6f829d
-  zh: a31e226794c1ca90
+  en:
+    - 985b9fea4c3fd633
+    - 986dd8097aac4d3d
+  zh:
+    - 2c89af85628555c5
+    - 81e72119c9c02853
 /agent-note-pi-extensions-bridge/proposal/packages-and-composition:
-  en: 2ab10852b93ad41b
-  zh: 3c14d410235fcfac
+  en:
+    - 4ba0c81c253626de
+    - 62076bff065602fa
+    - 97dd05f5028093d6
+    - a248a4989fbf26e5
+  zh:
+    - 2a99324ddfa2696e
+    - 3fb8bb6d4f3ef6dc
+    - 43647731ef5ec89e
+    - cba3c63e489dbea9
 /agent-note-pi-extensions-bridge/proposal/loading-and-execution:
-  en: d95ece799bc6bab7
-  zh: 1e19d3b49473a57e
+  en:
+    - 6a4e3eb9e1278d11
+    - b63e6952f2e9c57a
+    - e1463b2210452bb2
+    - ee1b4ab06b9b7f4b
+    - f755c14d5b16b4eb
+  zh:
+    - 4377f94f6eb048c2
+    - 632c119d03a769ce
+    - 8763dceb26819619
+    - 92c5c2c4263bd424
+    - eedbce5add0c33e5
 /agent-note-pi-extensions-bridge/proposal/serving-the-api:
-  en: b1365f16d76fe27a
-  zh: 105b88f80eb8964d
+  en:
+    - 07c7a2b5b0b493aa
+    - 0b61ca482bf3db65
+    - 238058fe6406b15c
+    - 2d27af6b25322005
+    - 41e92385914f2285
+    - 4ba99e3a2c4c83fa
+    - 4ccaaac183011b45
+    - 5d4e4bcfe786d7d2
+    - 623c98b4598a2ba9
+    - 6e8a25810616914a
+    - 76d6497fb2f7c697
+    - 7c1735be2b30bf46
+    - 803efe74a1af66ba
+    - a2094eae6a03659e
+    - a2ea261a966ffd90
+    - a7da5d9bb8d4d004
+    - adf860d51998d8c0
+    - b139be745b542c0d
+    - c1a36c3a140959d1
+    - f67c22576169404c
+  zh:
+    - 0331d79d0ba588d2
+    - 1200fb110a727ae3
+    - 23976b4ad3df59fd
+    - 23f5733b6dcc9785
+    - 36952e15a067c9f1
+    - 47eb72019007c35e
+    - 4d3826b722dbf764
+    - 4f47c3327f1c41fe
+    - 5c492db5cb1f07de
+    - 7d57f91fb959cab8
+    - 7f62cff4a06f74c5
+    - 82c779934191874f
+    - 899690c0954be963
+    - 8f93eb6342a8054a
+    - ad13c92bcad92ed5
+    - ad887afad7696d1f
+    - cb1db8d0bdbb4759
+    - da5924a48979cc3a
+    - f2b9bd14c3769dd6
+    - f9695b5cf9ce4184
 /agent-note-pi-extensions-bridge/proposal/built-in-tool-calls-as-pi-sees-them:
-  en: c74e4662ad0a8ee7
-  zh: 653729b41e983b13
+  en:
+    - 8ff63fcfc2270c24
+    - e1c3d873f075941b
+    - ee837ce74989dde4
+  zh:
+    - 1cc932cf91327294
+    - 75a61b9ba55e0a05
+    - fdb9cc3424c75feb
 /agent-note-pi-extensions-bridge/proposal/unserved-features:
-  en: 70c74cf93526cfad
-  zh: cab3efc2c109ad5a
+  en:
+    - 201b7cfe021cd385
+    - 3e71abb84eed9fd9
+    - 44944af29f7350c9
+    - eed039b6ac545e63
+  zh:
+    - 90f9494970d49949
+    - a7c431b6698085e5
+    - bd9ed6b9f7d6c908
+    - c1f799bde41186bd
 /agent-note-pi-extensions-bridge/proposal/extension-state:
-  en: be58f498b8d28548
-  zh: 4cc057f794c288bf
+  en:
+    - 18b3fb175ce0d121
+    - 2ca90d9d98d9dcbc
+    - 3acc2bb9259c8e41
+    - ba94c904e979b3fb
+    - bce0fcc7b418d3c0
+  zh:
+    - 3503c175466e6fe8
+    - 603e005cbac5de7d
+    - 948e8acf019541cf
+    - f31ca78040abf8aa
+    - f479acc1fefd268b
 /agent-note-pi-extensions-bridge/proposal/core-mechanisms-narrower-than-pi-s:
-  en: 9fa8297436332064
-  zh: 9a000e157940b0f8
+  en:
+    - 0005c5347066fda3
+    - 162cfcdde3ebd9f7
+    - 4b4096cce6557116
+    - 5a5cef802cfdfd96
+    - 5cbcc99fcf0b1ec7
+    - 5d78269e76bdbdf7
+    - 5ec4bf4188f81442
+    - 61997be435951736
+    - 7b910afe85e0c5dd
+    - 93a8f3b17c220ae2
+    - 98bbffe5e55947d8
+    - 9d915126abca0f96
+    - b131dc076d43f4ef
+    - bccab89c03623d6a
+    - c284e3d7070d7b05
+    - d06183c13d1db1f8
+    - dd2889b601ffaa89
+    - e478927807621501
+    - f27f7d7811ec54a2
+  zh:
+    - 194f86140a60c7d6
+    - 33d6e9735e99c34a
+    - 3635b69445e28c47
+    - 4ecb09a27a2a719c
+    - 676ef546646562fe
+    - 6dad6562be05ebe2
+    - 7282afafb0a865ce
+    - 84702be47c68d8ca
+    - 8ba869ccc907a30b
+    - 8fc5ffb4eedf063a
+    - 9abb2a68df39eb47
+    - 9c8dce134ad606fe
+    - a79aa01dd9d00850
+    - af19846f75a2d75d
+    - bb42336ff0fc403a
+    - c4f17cd0dc0d8a03
+    - d7a4dbc6cfd698ef
+    - efc89e68e3e783dc
+    - fa40891b4ef4dcc0
 /agent-note-pi-extensions-bridge/alternatives-considered:
-  en: a3769b960278c17f
-  zh: e7d86ff1aff243b8
+  en:
+    - 1e290cbb7f23272c
+    - 1e40e8c65823d59a
+    - 4a3dceac2e5ef765
+    - 6119e2aff3b6be5a
+    - 66e4c5c8c0a46124
+    - 816acc464a6b3c4e
+    - 877e5e1b945219f9
+    - a47c7ede6ce8f259
+    - af94c10224fbd9fa
+    - be2fc43200681c0a
+    - e1bfef526432c54d
+    - f29d102c964cadc4
+    - f49b29b74aa83bbe
+  zh:
+    - 1fc9b46d78e2a282
+    - 26c710ddcb72853c
+    - 4237c596c10e1ee9
+    - 4dca513080909ead
+    - 4f1669347c2e2c7b
+    - 78904326b0ecd43d
+    - 7e613c0cfefef4e3
+    - 8147f6c1af5b13a6
+    - 815b65f9b603a60a
+    - b6cb94bd7a516657
+    - c1a3431c767dbeb6
+    - e2abdc015e135052
+    - f5ab3fc36248979e
 /agent-note-pi-extensions-bridge/acceptance-criteria:
-  en: 60894db423a54ec3
-  zh: 13b435271f6a1371
+  en:
+    - 0b1ff3e9a6286f87
+    - 26911898ffeba8be
+    - 3ac852bb87edeb12
+    - 60e39dd471d36976
+    - 6b3fce7ad972c80e
+    - 7cf9ac4c18200756
+    - 9462853036e22750
+    - 9a1626378a522fc6
+  zh:
+    - 1473dd207ce625d0
+    - 5ea3d883ecabfa33
+    - 60e8649aac2dfa4b
+    - 9d525f79b68e5281
+    - a156167ac9131def
+    - c26c69587cdcf1ae
+    - cdc269b6732b1d8f
+    - f8c63d590f5fb286
 /agent-note-pi-extensions-bridge/risks:
-  en: 2b9a626b13c604f6
-  zh: f67cb80d2b699989
+  en:
+    - 02fb3eaeff2a04e6
+    - 1fae90643e8d2fe5
+    - 3933599132140cf7
+    - 8d0d389fc19b1c17
+    - b64ed4dd73ba436f
+    - b75cbc1d88e73283
+    - f661ad49ac65e758
+  zh:
+    - 074291de3bb64c2d
+    - 4c5da160fe6e9764
+    - 75c09b79fe90fbce
+    - bcad822b2b007767
+    - bd91118019a81c2f
+    - c9331c939a9cb222
+    - e74d1abe6790b92c

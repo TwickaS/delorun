@@ -1,22 +1,60 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/contract-operational-logs/README.md
 /:
-  en: dacb965468cd8f80
-  zh: 1c593e6adb95d0df
+  en:
+    - dacb965468cd8f80
+  zh:
+    - 1c593e6adb95d0df
 /delorun-contract-operational-logs:
-  en: b1ead570eb6e8a4b
-  zh: e27c34d1895ad788
+  en:
+    - 641a47b51c35e7c5
+    - 6e9fea694c0758c8
+  zh:
+    - 00d99d7eb1659e1a
+    - 6e9fea694c0758c8
+    - ebea7b9c8934e09b
 /delorun-contract-operational-logs/summary:
-  en: cc3c266204e5cc22
-  zh: 94fce59dc64d49c7
+  en:
+    - 30ac03ff33731529
+    - 8f15308f8045f934
+  zh:
+    - 6f0fe93f162b743c
+    - f240e14408fd11cc
 /delorun-contract-operational-logs/contents:
-  en: 764c51afdb255762
-  zh: e9d3870b783e60d1
+  en:
+    - 30d671d7465f5d5f
+    - 624e5c6774ba967b
+    - 796e1fdfe800222f
+  zh:
+    - 1255da2476ab2a4d
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
+    - fa3205b77fa245cd
 /delorun-contract-operational-logs/use-this-package:
-  en: 16001b23fec04706
-  zh: 730e39ad345fd5de
+  en:
+    - 293e27bb9fff81b8
+    - bbff250eba0f1b89
+    - c69a9f40521026d6
+  zh:
+    - 0a618f05cc88ee2b
+    - 35cff85df48b351a
+    - 427367f6c2799fd8
+    - 76ce3fc4b2b40024
 /delorun-contract-operational-logs/exports:
-  en: 5fce9f1d3a0bc9b2
-  zh: 7e532e3ca0d4219b
+  en:
+    - 0397d08d40b8b8fd
+    - 10924ee43a137511
+    - 6ae9b788e3647456
+    - cfa4c855f828c84b
+    - d2be7ad48342f6f3
+    - d4421c7c61035a2b
+  zh:
+    - 11282dcf321bfbdb
+    - 384b6bd7a2bfe1da
+    - 3b3accc557721f17
+    - 41e509a2fc0edbcf
+    - 65dba4e1e1897e59
+    - cd4abde246eb9fe8

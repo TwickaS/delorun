@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-09-14-desktop-installed-update-journal.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-14-desktop-installed-update-journal.md
 /agent-note-preserve-installed-desktop-update-evidence-across-restarts:
-  en: 813f856f3457732c
-  zh: 4f88103f6402d309
+  en:
+    - 634d19b8ebe9da83
+    - 881cc1095e71ec7f
+    - c5e98e3240f16d7c
+  zh:
+    - 001b396d678ccc3c
+    - 62eea3873aeb55b5
+    - c5e98e3240f16d7c
 /agent-note-preserve-installed-desktop-update-evidence-across-restarts/problem:
-  en: 5401829797ce63d2
-  zh: 8a05a7d216aba56d
+  en:
+    - 1927820bc9b04161
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - e5be6ce58f2466a4
 /agent-note-preserve-installed-desktop-update-evidence-across-restarts/decision:
-  en: 07386e0ad4b17ea2
-  zh: 8424f276161376e4
+  en:
+    - 46288868d236bd0b
+    - 5c2be2ae400a6dc1
+    - 8a646393cf9a9627
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - 6d27474262d33f1d
+    - 7a73bb0cd022cffa
+    - 7c446430b4e04148
 /agent-note-preserve-installed-desktop-update-evidence-across-restarts/alternatives-considered:
-  en: bd3c8ebb1d8e2360
-  zh: db38b0725b7eae9c
+  en:
+    - 112f997ff57eb665
+    - 6119e2aff3b6be5a
+    - af9d968820c81baf
+  zh:
+    - 4237c596c10e1ee9
+    - 548f9858b6d5d1e1
+    - 5b7c94896b4291ea
 /agent-note-preserve-installed-desktop-update-evidence-across-restarts/consequences:
-  en: 08918c2d6d6ec745
-  zh: 239edd387dba4a58
+  en:
+    - 89452c3c3f042e75
+    - d82291fa8a9c50cb
+    - f51d93ede9dbd8b6
+  zh:
+    - 4e6c08a5a9c753f3
+    - 6aeebef0d26443c1
+    - 7bd65922fe5942cc

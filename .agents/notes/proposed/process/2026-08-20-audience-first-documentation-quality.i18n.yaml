@@ -1,52 +1,237 @@
 # Bilingual-pair consistency record for 2026-08-20-audience-first-documentation-quality.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/process/2026-08-20-audience-first-documentation-quality.md
 /agent-note-audience-first-documentation-quality-criteria:
-  en: 5fd84aa1a097f80f
-  zh: 073d973331b00ca4
+  en:
+    - 0c5a4dab82bc939c
+    - cc779f1242393842
+    - f3fc11d72f858476
+  zh:
+    - 08272f25a87cc72d
+    - ca3b1d0c2973b1e7
+    - f3fc11d72f858476
 /agent-note-audience-first-documentation-quality-criteria/problem:
-  en: 86ee1c395115b7d2
-  zh: 7fea995569331599
+  en:
+    - 70a969dce3283824
+    - 78135eb2e0d3f952
+  zh:
+    - 18c61bf840a6518a
+    - bc2dc7ff4ed8c645
 /agent-note-audience-first-documentation-quality-criteria/problem/semantic-correctness-can-pass-without-a-current-owner:
-  en: d752be65975937fa
-  zh: f0c9a94ccff8e059
+  en:
+    - 29ab1e95beff1b8a
+    - c2eea0d5c5ad798a
+    - d65ba327d5dee193
+  zh:
+    - 1d5c3bbbd3babcd8
+    - 3a8837af973bbcaa
+    - 7ecbc9d4adb2e97a
 /agent-note-audience-first-documentation-quality-criteria/problem/reader-success-is-implicit-rather-than-testable:
-  en: 9d7c94e84fdeea18
-  zh: e315ae5d470d576b
+  en:
+    - 0e8244407554e392
+    - 1ee4db6e98b62276
+    - e2ed512c81c476df
+  zh:
+    - a3e28af7b6dd3a36
+    - b051199bcebeffff
+    - b25f8d3ce3221db8
 /agent-note-audience-first-documentation-quality-criteria/problem/generated-accuracy-and-retrieval-quality-are-conflated:
-  en: ebca610981ca8519
-  zh: df367b6ad77db2bd
+  en:
+    - b912c823882ed630
+    - cc7b964959fada49
+    - e9632e3224fb0cf6
+  zh:
+    - 3364625f241704ee
+    - b2376dcabd5d62f1
+    - f6bc313ab1d3eb91
 /agent-note-audience-first-documentation-quality-criteria/problem/the-standard-has-no-room-for-its-next-rule:
-  en: 08014cdc897e21c2
-  zh: b3fdc5236ee7144f
+  en:
+    - 19e5aff046196ebf
+    - 80f848cb7d90a906
+  zh:
+    - 218e25570d2b2354
+    - 7d451300a97db34d
 /agent-note-audience-first-documentation-quality-criteria/problem/baseline:
-  en: 43bd2079e17f92a0
-  zh: 7f0553e1417eb759
+  en:
+    - 004cc0c6aa27f8c4
+    - 2e3fa79a0c330cab
+    - 9d42cd8e6958f6b8
+  zh:
+    - 1c891d292b56e381
+    - 7d4aaa98d6133ad7
+    - b95f69e9fe4d4d66
 /agent-note-audience-first-documentation-quality-criteria/proposal:
-  en: 1f28c04d5002af94
-  zh: 4d4dfea99fc6aee2
+  en:
+    - 07e2987acee606bc
+    - 1ca580a972141840
+    - 6b4ac4d73a2a365a
+    - 986dd8097aac4d3d
+    - 9c8fde5fa67c8030
+    - a65b49e79c09c97f
+    - f7b8b0aba3ab45f9
+  zh:
+    - 1da6ee5f6d4368c9
+    - 2c89af85628555c5
+    - 34fb70bf9c7ffb3d
+    - 568ff76cbe36df78
+    - 84d6a1e05540fb00
+    - 9122c65563dfaef2
+    - c4ce07344aad7370
 /agent-note-audience-first-documentation-quality-criteria/proposal/prototype-rules:
-  en: be020639670b63f4
-  zh: 3829d5750e23828a
+  en:
+    - 039af83e7b10956b
+    - 0b2ebc6b823f6d05
+    - 200fe9837bf93882
+    - 280edda2dd436d6b
+    - 32e08a5a4a2cee49
+    - 6069683e66abf4ed
+    - 9719ada1824b57a0
+    - ac640e1bec0d18b5
+    - bb4c843d3d8f5a47
+    - c01ce3b5ed4231d2
+    - ca79504a40bde9d2
+    - ec33f877d272b406
+    - f6576e791bf16af0
+  zh:
+    - 1ac2ef3966cca7e7
+    - 24d4248a90cd6e81
+    - 2d5cb14b64f5a2c7
+    - 3a2bb71a45856eaa
+    - 3cd94ca51a383449
+    - 4a1488ff0b25f1d4
+    - 5c081ee7743efa44
+    - 8bcec396050cefd4
+    - 91a58cb1d90d69b8
+    - a6267a936e4b69db
+    - ba6250287d02378b
+    - bb8eba2efc6c390d
+    - df9adbd3ea34096c
 /agent-note-audience-first-documentation-quality-criteria/proposal/criteria-by-document-job:
-  en: 9abbe4f2d5038284
-  zh: 45d30352d9cce4b5
+  en:
+    - 123077f46509e7a8
+    - 14f7541217aa0121
+    - 29f63e9a7e622e07
+    - 31e23682941dc70d
+    - 4897b01fa42a0e3a
+    - 554f46305d15e132
+    - 73e93bf4b39f74f0
+    - bf20664b0482e785
+    - bf24ba232f65ba77
+    - ec69532c4174cb57
+    - ee8257dcd1e3cf85
+  zh:
+    - 139862dbabba59f1
+    - 16b8f91da15c97f9
+    - 2252d801703b56b4
+    - 47c7dc9c79f8f855
+    - 5c0a079ce3ccfccc
+    - 5ee47f14fced0e2d
+    - 752795f8e18911f4
+    - 819faf76474f6efa
+    - 8ed33644e904490c
+    - aff1fc8da0a764e8
+    - ca8622ab7f46b83e
 /agent-note-audience-first-documentation-quality-criteria/proposal/generated-reference-entry-and-detail-layers:
-  en: 2641ca1307c3308f
-  zh: 15fd0415d40a9190
+  en:
+    - c35787be2e5a4413
+    - f244c21794986c22
+    - fc7ac30e88bca7b6
+  zh:
+    - a43fe2a31d9c5ecf
+    - c1a52cc262745afc
+    - e48c707e9ffef179
 /agent-note-audience-first-documentation-quality-criteria/proposal/enforcement-slices:
-  en: 16bf81672c53b2d8
-  zh: 14777a0df05e4594
+  en:
+    - 7fcd4186a96d0007
+    - 94a0e1b8c084635b
+    - b8b5cc611d5ebc3c
+    - d0893a2291450158
+    - d3825533fae52120
+    - dd648a483effe7fc
+    - e1362fd37d863f3a
+    - fd5d2f48f30dd550
+  zh:
+    - 38dcf6daadd77979
+    - 3fc7b0bfea78e49c
+    - 54ed3a6fd1537be5
+    - 71fde953e7aafa95
+    - 9aee1ff9af62e637
+    - ae0c9e4d66225592
+    - c960728afd4ffa0b
+    - ea4f52bdedc8b2ae
 /agent-note-audience-first-documentation-quality-criteria/proposal/non-goals:
-  en: e8633d73b0273bfd
-  zh: 516e6d805158d303
+  en:
+    - 61eefaf8eca090e1
+    - 7b31dadcc16a4e6d
+  zh:
+    - 9f734315c690257d
+    - de28ae0dfd1ed632
 /agent-note-audience-first-documentation-quality-criteria/alternatives-considered:
-  en: 5f09627b84bf112b
-  zh: b0f1845df90e5f1a
+  en:
+    - 135d5c10213b0440
+    - 23809a129e1b6152
+    - 573daf7e1faafa17
+    - 6119e2aff3b6be5a
+    - 7cb052a1a1b7ef54
+    - f374017ea133d053
+  zh:
+    - 1f3cc0e049a379b8
+    - 5119863319991558
+    - 7e74b68d467a574c
+    - a98a08a2a1da6f88
+    - b8850a4b00f452b1
+    - e49e67af6e9e60a2
 /agent-note-audience-first-documentation-quality-criteria/acceptance-criteria:
-  en: fdb7515ecfb59b21
-  zh: 23543b59a9fa4a04
+  en:
+    - 0ee24bf450b49150
+    - 26911898ffeba8be
+    - 4c181711c037c77d
+    - 4d24cfd7d1a16d91
+    - 6017c5984b545e73
+    - 860b6a74d4c7bac4
+    - 9124608177707b12
+    - 9cfd8f9a1d13efdc
+    - a499b4f26dbb5869
+    - a9b18beef7cf12af
+    - cbabd72fdede408d
+    - e24c460b278bbfee
+    - f94225d0ec43051d
+  zh:
+    - 04c5d829381a5e0a
+    - 0ac63d8daa306e3e
+    - 1b288935cdb9f8ae
+    - 2e99224b1b987f0f
+    - 30d90511faffe6b9
+    - 38cdb8f505ff0596
+    - 5054a94cbeeaaddb
+    - 8edb66885448cfa0
+    - a04b537bd1ad5085
+    - b5d1077622c9b21b
+    - e608de6c212d9915
+    - f8c63d590f5fb286
+    - fd38de9b1bb70ce8
 /agent-note-audience-first-documentation-quality-criteria/risks:
-  en: b920900d3ff05073
-  zh: 05b2a0271b825260
+  en:
+    - 144d72a3420a3f32
+    - 1f980c9a788bc1e0
+    - 1fae90643e8d2fe5
+    - 2514b02b9b46df21
+    - 3924c3ab5c4db659
+    - 8ad57f2b55b93fd1
+    - 990cee33d4bce3f7
+    - c5963ce226a7944b
+    - cefd4a33199371af
+    - f453af678320cdaa
+  zh:
+    - 074291de3bb64c2d
+    - 2a0d0482991cb4f9
+    - 315b09f1b0a50b18
+    - 383fb0d1f1295e4c
+    - 736c9e15042da22f
+    - 77c78ce12ab30ef2
+    - 899c55ca63e626a7
+    - 8b396f1e23c4f6d1
+    - be10f1edfea93f1d
+    - cf42a87ea6ebcac2

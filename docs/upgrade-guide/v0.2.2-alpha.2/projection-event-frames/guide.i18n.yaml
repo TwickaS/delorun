@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/projection-event-frames/guide.md
 /:
-  en: e48b8561bd5e8c36
-  zh: 250e816f38495c97
+  en:
+    - e48b8561bd5e8c36
+  zh:
+    - 250e816f38495c97
 /projection-frames-list-every-key-one-event-changed:
-  en: 3f22f3e46a3903db
-  zh: 7694cef52b9aa7f0
+  en:
+    - 32140e852ec1bc63
+    - a4d4aae9e85b6dcb
+  zh:
+    - 6531c4e8235a0c7e
+    - 7fa3ac6d47256303
 /projection-frames-list-every-key-one-event-changed/change:
-  en: f0d17c8787e7da13
-  zh: 3b193ae03232b6be
+  en:
+    - 2da283da8bfd9eaf
+    - 3c1bda0b455909f4
+    - 8258706602bc8cdb
+    - 99bfecdbfbba2554
+  zh:
+    - 34a7b0dabf6ff033
+    - 4468ce59b58ab46c
+    - 4c7bcd0e5d335aae
+    - e6ddc6491faaa3e1
 /projection-frames-list-every-key-one-event-changed/migration:
-  en: fa9b8d4e4c426754
-  zh: 70f21eb8ec280fdd
+  en:
+    - 2687018e3e439a49
+    - 8dbf0b4c7e36a874
+    - a7b3aa35ccacc6d9
+    - badca9970692527d
+  zh:
+    - 15731d88f8a18f36
+    - 63d50138e9e94f0f
+    - 6c046f067467e781
+    - d4f995548b5bc5df

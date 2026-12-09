@@ -1,31 +1,94 @@
 # Bilingual-pair consistency record for workspace-git-state.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/design/workspace-git-state.md
 /:
-  en: 3aefd6bcc9178993
-  zh: 6aa0e113d7d4078c
+  en:
+    - 3aefd6bcc9178993
+  zh:
+    - 6aa0e113d7d4078c
 /repository-settings-inside-a-writable-workspace:
-  en: 1362a46aea27325f
-  zh: c83f03be36dc217b
+  en:
+    - c2fda3ae410ab1a2
+    - e78ed558c10f4c21
+  zh:
+    - 00d99d7eb1659e1a
+    - 22f33f2ab34cd3e2
+    - 7cc198233ed1458c
 /repository-settings-inside-a-writable-workspace/summary:
-  en: 00ef8135019ef796
-  zh: 4077974aafeda736
+  en:
+    - 30ac03ff33731529
+    - caf9caae32fa3f0f
+  zh:
+    - 17e96a93011a9eb6
+    - f240e14408fd11cc
 /repository-settings-inside-a-writable-workspace/contents:
-  en: 479fc10754bd01ac
-  zh: 14a153171b4e29d8
+  en:
+    - 10ccf1fbed0397d5
+    - 1fb269df8d702f3e
+    - 624e5c6774ba967b
+    - 75a77bd132fc3798
+    - 87455bb55f6d3b02
+    - cdc2fa96686061c8
+  zh:
+    - 0c52754944e153e4
+    - 264476ddd8942b92
+    - 3566372b23a2aa4e
+    - 374e54f3056decac
+    - 615f09f7d2d2e7a7
+    - b8a378a3df74fd10
+    - e7ed18deb4d03ba4
 /repository-settings-inside-a-writable-workspace/what-exists-today:
-  en: 8fc8e513de508929
-  zh: 26aceac745b7f829
+  en:
+    - 07774313f8f05562
+    - 8b778baa1cd3b1b2
+  zh:
+    - 14de67903e757a05
+    - 8f56284265a245b5
+    - bccf3a8d9378fc04
 /repository-settings-inside-a-writable-workspace/the-rules:
-  en: bb7e9469953c92ef
-  zh: 22e124e226892941
+  en:
+    - 0aac1bad90e73d98
+    - 69ac054b668fcc66
+    - 6b5a74a75cc3ffc6
+    - 7a3e27bd09291652
+    - a6600e31922c4a37
+    - efab979c36edff2e
+  zh:
+    - 19b1cf59585f9c22
+    - 29639973aa092753
+    - 82adfb2d13ce5ffe
+    - 87b9595db91fe710
+    - be9454bd35582018
+    - d70f84adaf48e890
+    - e58ff6acb6ecd9c9
 /repository-settings-inside-a-writable-workspace/what-this-does-not-protect-against:
-  en: 70beadad7f7c778b
-  zh: 197afba88ba0c3d8
+  en:
+    - 18e468677d30dc63
+    - 662983c8e8b87f82
+    - 94a6d9678c064ea5
+    - fa41dc17362ba3f9
+  zh:
+    - 9ac76c2c0740647d
+    - ac2202d6443c2bf2
+    - c92ae60fdf9f4a3f
+    - caf3998e30036f1b
+    - cca27da55a2c88cd
 /repository-settings-inside-a-writable-workspace/denial-tests:
-  en: e91b2d098ee46e93
-  zh: 26012bb703694ef5
+  en:
+    - 96f61a8b26b529fe
+    - c545d45f38432ab1
+    - f708323a67db788c
+  zh:
+    - 4634924a2dea94d1
+    - a4f4d9a5602189ba
+    - df958909200f82ec
+    - f2449771c9a7d335
 /repository-settings-inside-a-writable-workspace/implementation-status:
-  en: 9585e69694711f71
-  zh: 90217d36b270f487
+  en:
+    - 2472fd6b979684d5
+    - eca8fc5f3fb06a26
+  zh:
+    - 0ee26dce21aa9a52
+    - ea9567aeb058a02e

@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for 2026-09-11-initial.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-09-11-initial.md
 /:
-  en: 3d5a424ae7d7e46b
-  zh: c22a8e4a62d8cc1a
+  en:
+    - 3d5a424ae7d7e46b
+  zh:
+    - c22a8e4a62d8cc1a
 /initial-persistence-type-baseline:
-  en: 20020fb3f2a53b66
-  zh: 98aed11422799717
+  en:
+    - 50fc3d0043a46786
+    - 8bb9f949339a71a4
+  zh:
+    - 4ded993a98f7fc87
+    - caa444d578656104
 /initial-persistence-type-baseline/summary:
-  en: 0d176ac18dbd47d8
-  zh: 7f83b2b9e7b81455
+  en:
+    - 30ac03ff33731529
+    - efcc26a1fd7500e3
+  zh:
+    - 67b17e57e36b35a7
+    - a166cd4942b3a912
 /initial-persistence-type-baseline/table-of-contents:
-  en: 6cf314a069ceb451
-  zh: 9adff678e9ecab3b
+  en:
+    - 01d3dfeb8c90bae4
+    - 5c4855c176c16ca1
+    - 8f69bcfd17f83a13
+    - a1caf38c35364fd5
+    - d92dd122f255dc6a
+    - dead956efed31bda
+  zh:
+    - 23bd7661a7340340
+    - 344f34845d653383
+    - ace62c073321b00a
+    - d5e26fe358d1ebb0
+    - d92dd122f255dc6a
+    - e7ed18deb4d03ba4
 /initial-persistence-type-baseline/declaration:
-  en: 6907136f28e48c90
-  zh: 02f8298485f3d8e7
+  en:
+    - 619bc5c0231dbc75
+    - 7888bfbbb2f48e61
+  zh:
+    - 619bc5c0231dbc75
+    - f24cf85d5b1b6a7b
 /initial-persistence-type-baseline/compatibility:
-  en: 8b8755f4a777f974
-  zh: 273fd0d7637e39e6
+  en:
+    - 4e8179e57482e4df
+    - 58aabd33ebd444ec
+    - ae2f3b3453680b10
+  zh:
+    - 58aabd33ebd444ec
+    - 5df784204c3b83e6
+    - 636cfadc338da035
 /initial-persistence-type-baseline/verification:
-  en: 74d67f0c3e2ae717
-  zh: 993cb7b95ed09852
+  en:
+    - 67ce200d49f5caaa
+    - 80937328f4f7b240
+    - ccd4c2998e69097b
+  zh:
+    - 67ce200d49f5caaa
+    - a9643c244f2e81aa
+    - f88454c968d631e0
 /initial-persistence-type-baseline/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

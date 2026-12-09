@@ -1,22 +1,55 @@
 # Bilingual-pair consistency record for 2026-09-06-packed-install-private-npm-cache.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-06-packed-install-private-npm-cache.md
 /agent-note-packed-install-verification-owns-its-npm-cache:
-  en: 54d54ee850476cb9
-  zh: 8d666e40eb2372f0
+  en:
+    - 52e7bec078669367
+    - 7f3f16c5426fe43f
+    - c5e98e3240f16d7c
+  zh:
+    - 5ab25d27bc5c84f4
+    - a1b91527a37308c1
+    - c5e98e3240f16d7c
 /agent-note-packed-install-verification-owns-its-npm-cache/problem:
-  en: 5cd500387242a7cc
-  zh: 75de2c0049631634
+  en:
+    - 4e74940137fd0193
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 64a780677e9ddc5a
 /agent-note-packed-install-verification-owns-its-npm-cache/decision:
-  en: 8a9ead906e1148d6
-  zh: 6a5b911fc5849be2
+  en:
+    - 6f3dd070f309ce96
+    - 998bd71a6916b98f
+    - a15c7c13f167e5ac
+  zh:
+    - 15120519ef245b14
+    - 63bcc2ef60c2f344
+    - b460cdae8e0219c7
 /agent-note-packed-install-verification-owns-its-npm-cache/alternatives-considered:
-  en: b2637475da22cec0
-  zh: 5c0e3979caf44461
+  en:
+    - 2ebfad91073b070a
+    - 6119e2aff3b6be5a
+    - caa66aa7867908bc
+    - d74e57ec504ac721
+  zh:
+    - 0a7021b5e8d81ecd
+    - 56dce9fb6f5bb9d2
+    - 6212f7d9dcb40769
+    - 76136ef5249c23eb
 /agent-note-packed-install-verification-owns-its-npm-cache/consequences:
-  en: a123744738fac02f
-  zh: 54bda8e161cb6e85
+  en:
+    - 08f2c796e6936ec8
+    - 89452c3c3f042e75
+  zh:
+    - 2b2a6dfa91c9bd63
+    - 9bcad00a60c65303
 /agent-note-packed-install-verification-owns-its-npm-cache/verification:
-  en: e37107020148c23e
-  zh: 94227a591fad9f17
+  en:
+    - 80937328f4f7b240
+    - cab02a77f49fa699
+  zh:
+    - 6f35d573f0fd8bc7
+    - f88454c968d631e0

@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-06-13-capability-seams.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-06-13-capability-seams.md
 /agent-note-capability-seams-service-definition-service-provider-consumer-roles:
-  en: 4c1875882be571bb
-  zh: 90ef4d8b27587c6b
+  en:
+    - c5e98e3240f16d7c
+    - f36ce7d43e51b827
+    - fca3b9fb88910e9b
+  zh:
+    - 5fd300bb1885ebb4
+    - a3455ade44775196
+    - c5e98e3240f16d7c
 /agent-note-capability-seams-service-definition-service-provider-consumer-roles/problem:
-  en: 3215928333de66f7
-  zh: 2c72fcacccf25741
+  en:
+    - 49cc78bb2f8ff953
+    - 70a969dce3283824
+    - d6b0019f11381dba
+  zh:
+    - 18c61bf840a6518a
+    - 2925006542ff092a
+    - c303510cceede166
 /agent-note-capability-seams-service-definition-service-provider-consumer-roles/decision:
-  en: 8cfb86dded79b161
-  zh: abe489d686563a14
+  en:
+    - 457f2b4396f3a3a5
+    - 4bf7ef4c22e32d97
+    - 576c7e2f75bd1ddc
+    - 5a6aee5dddb10778
+    - 9c29fdcb9a26cb3a
+    - a15c7c13f167e5ac
+    - d29d8cfe25de3deb
+    - fd871b7980b4f3b5
+  zh:
+    - 197d8080a39323d6
+    - 20753f3b2ffea584
+    - 52377bb00a954442
+    - 63bcc2ef60c2f344
+    - 9315463ae1d063b2
+    - 9463932a310fdd19
+    - afab6eaed8acae4f
+    - cddf9ebf655f6e7a
 /agent-note-capability-seams-service-definition-service-provider-consumer-roles/terminology-seam-names-the-trio-not-the-interface:
-  en: 8dca727800bea2f4
-  zh: 4c4e028520967ca0
+  en:
+    - 43156d6579e5cc5d
+    - 6b48ea9002f24631
+  zh:
+    - 3d16daf621bbcf90
+    - bb8b6eb58400a330
 /agent-note-capability-seams-service-definition-service-provider-consumer-roles/alternatives-considered:
-  en: cf6e4b1f188d9e4a
-  zh: bf2485a5f539746c
+  en:
+    - 3540852f61bdae85
+    - 39e595d3131b5660
+    - 6119e2aff3b6be5a
+  zh:
+    - 150d7be34baf331a
+    - 6f7a7c7f33400e52
+    - 76136ef5249c23eb
 /agent-note-capability-seams-service-definition-service-provider-consumer-roles/consequences:
-  en: 941d8b343162edea
-  zh: 70904b0716de151d
+  en:
+    - 89452c3c3f042e75
+    - d512d5c91bfa03f5
+  zh:
+    - 7bfb986f70a313ce
+    - 9bcad00a60c65303

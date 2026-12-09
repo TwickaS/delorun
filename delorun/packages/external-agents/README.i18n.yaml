@@ -1,31 +1,117 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/external-agents/README.md
 /:
-  en: ba1d4345e39e90b7
-  zh: d29c1829a390ee63
+  en:
+    - ba1d4345e39e90b7
+  zh:
+    - d29c1829a390ee63
 /delorun-external-agents:
-  en: 431fe826ff34f317
-  zh: 9d83f2dd8207d43f
+  en:
+    - 7dfa6d6390e50a1a
+    - d552e2ef81c96a3d
+  zh:
+    - 62db73a79ec22ffb
+    - d552e2ef81c96a3d
 /delorun-external-agents/summary:
-  en: 0a5d577e8f77069f
-  zh: d644a87e49675169
+  en:
+    - 22797cdc8186d72d
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - d296ad69a94181db
 /delorun-external-agents/contents:
-  en: da6a9efd5020834f
-  zh: d1047788662412fa
+  en:
+    - 08c0d7c6f81844b1
+    - 214f45e242d66460
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - 810e0640ef82e7c4
+    - e212628cb6bd01f9
+  zh:
+    - 3dbf0c4a8a6667fa
+    - 75c4ab644a66cae4
+    - 7a682905d1f3a299
+    - d31fba5641b2caf8
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
+    - f82c0d9ba96d71a6
 /delorun-external-agents/contract:
-  en: 87bfcdd29b42f001
-  zh: 4d5ded05dad5971c
+  en:
+    - 0ba70f12fb9d1ac6
+    - 17ee6c4d5f71421c
+    - 307eada9ae692c65
+    - 489779276eceb713
+    - 83e2745247b4a2df
+    - 8570d4964aaa8cd1
+    - 8ad5a6e8e000a598
+    - a6a679b6345a7aff
+    - a9b723e6d8b5c8ae
+    - b84a069c2236459d
+    - bd909de686706d9f
+    - be5c230c843b5db4
+    - f449574909fd0d61
+  zh:
+    - 0ae8ff62abe6bd62
+    - 22655651e09fd21b
+    - 4630f10c4a8988eb
+    - 4f823c9b937f89d9
+    - 558fdcedc4034488
+    - 56a54c5be0bac1fb
+    - 570fe0fe79512c45
+    - 7147b8f4fcd73142
+    - 77083dcde97b273d
+    - 8c312f17e79b0462
+    - 949d8c49761ade9e
+    - a1b7e86bb7784282
+    - b12449e452639c91
+    - d226cd6ab637a863
 /delorun-external-agents/accounts-and-limits:
-  en: 5dde00085779f369
-  zh: 8458f0c64c6ccaa4
+  en:
+    - 28ea6c7006fdcddd
+    - 804347336e837cdd
+  zh:
+    - 7fde5da0db0b0302
+    - 89426ca904bfe0e8
+    - e2ab682d3805834e
 /delorun-external-agents/configuration:
-  en: 199885aa774b6b87
-  zh: b34cd6aec076fb59
+  en:
+    - 37f210b46aa90130
+    - 5288a32cbe2d9e12
+    - 700bd8d48186c460
+    - 90216d1c85a19614
+    - 945b79f1192bbf87
+    - 98f80c8be220dac7
+    - b3cd77234c0b7c7e
+    - c8869a7d9db50e57
+  zh:
+    - 101a3221b7548397
+    - 2d7d5609a9ed3cc3
+    - 2e22e0f1f9283bbb
+    - 42b9ced4b4157a46
+    - 47dbcfe5f1bad76b
+    - 4891bf86d7efb555
+    - 6766d6408d873315
+    - b3cd77234c0b7c7e
+    - d6e894bf32fc490d
 /delorun-external-agents/known-limitations:
-  en: 1aa965c801bdc292
-  zh: 08db68da1aa61b03
+  en:
+    - 08f18fe6bcb87895
+    - 37fc267e74f81a32
+    - aab38d606e164af7
+    - c97eb99c0ea45016
+  zh:
+    - 2b7b84c0c28abaf9
+    - 52bd66146b5b8781
+    - 6db68ea721fb4d7b
+    - d7fdf1d158fc17ba
+    - d9e4f495f77a0191
 /delorun-external-agents/tests:
-  en: da5b918f32d45a23
-  zh: 12dfcc4a59c87555
+  en:
+    - 8b1a2bca483ccee0
+    - f0937ceded706536
+  zh:
+    - 7b9fc215b23c8d37
+    - a6db8ddaba7eccdc

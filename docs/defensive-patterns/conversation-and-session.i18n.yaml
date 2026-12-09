@@ -1,31 +1,186 @@
 # Bilingual-pair consistency record for conversation-and-session.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/defensive-patterns/conversation-and-session.md
 /conversation-and-session-rules:
-  en: 499609ba1c6822d8
-  zh: 7429eabcce7d7c14
+  en:
+    - 46ce0bd3a37bcea5
+    - 89e0c6238bff905b
+    - b9f4bc22a88b4095
+  zh:
+    - 5023ddf309f7ff20
+    - 879f60b3b5632dbe
+    - 87af91638ce7ebb5
 /conversation-and-session-rules/projection-is-the-only-read-and-compute-path:
-  en: 99cd4d8469857945
-  zh: 57dd7d1137ddde80
+  en:
+    - 1aef22db8f074403
+    - 25297ce13453fb59
+    - 3b67274d058402dd
+    - 3fe7708b9c302403
+    - 4b530217c7cf07f5
+    - 6db87a3a7617a5df
+    - 88e658ba4acc8486
+    - b05e0a2276022acf
+    - bff48d30d3ab1d34
+    - c2e14d3413a4bcb7
+  zh:
+    - 1df9d82f7f52fe38
+    - 1efc50f7c54df208
+    - 2e70ef1aaffc1ad9
+    - 32cd54c6d443f3d2
+    - 4722a549ca7e5e57
+    - 7d7292656c0d92b0
+    - ac7737f4cac288b0
+    - acc56b8d6b8ee772
+    - c2e731b956ad7e44
+    - cd2ba08b758367f4
 /conversation-and-session-rules/cold-reads-are-the-last-resort:
-  en: 32991da738e47f7f
-  zh: b138910f8c16d103
+  en:
+    - 42edab7ee685c96d
+    - 47691353711c17c1
+    - 4fca0154af575b33
+    - 82f78653078d61dc
+    - 8f0a5e24a34276b3
+    - b4e5cde77760961c
+    - cc20294f387514bf
+    - d283dd4418dfc618
+  zh:
+    - 0fefe4660c589bac
+    - 8da60bf4f80c2bde
+    - a601da9293e8c569
+    - a70213d3e4d9f09c
+    - b4ab43b9b360c54a
+    - b8cd4cc0c0f6e857
+    - d90ddc7111cf85ca
+    - eea29808faa03f22
 /conversation-and-session-rules/retention-follows-one-lifecycle-rule:
-  en: fcb40a31d0881e84
-  zh: 779bc49cce81651e
+  en:
+    - 067a42f72ffc749e
+    - 0d377d8017e63c82
+    - 27edc9eabc132831
+    - 98127d52672bb1bc
+    - c29aca0ba9c569ad
+    - dd9619f1977a3428
+    - e628659eae94197f
+    - f8f33c5db2f3dc4f
+  zh:
+    - 3200adf9b374e8ba
+    - 42f27b5fdb308557
+    - 568d7e087cd1d508
+    - 848497e7929b5d69
+    - 97b6384ec88760b2
+    - dcecfb9705e0582c
+    - dd5f7a780a0e136d
+    - fa1ab4103d7b456d
 /conversation-and-session-rules/node-computation-is-incremental-and-streaming-publication-is-batched:
-  en: 315c7ac2186d0721
-  zh: 06bb4e072b242fe1
+  en:
+    - 16cab6dd49c7f878
+    - 185482f8cb1f57ad
+    - 2ca3dd70817dfa3f
+    - 4342feabe9c47ff7
+    - 69e08a5931a456f4
+    - 93721d47cf1410e8
+    - 94963d7773f1cd77
+    - 997a66d9e4acfe4a
+    - a5763ed55f2b9862
+  zh:
+    - 0fd8ab3ba892cc8e
+    - 1e42cb5d79494217
+    - 3ac2974406e18c20
+    - 54549943cbcb8717
+    - 64ad42381cf5a1fc
+    - 8161c975aa5c99de
+    - bc2c7945dc2ef3e8
+    - f91a6591ffcbade2
+    - fc32e4b49ea0c478
 /conversation-and-session-rules/the-node-build-and-grouping-engine-carries-no-business-rule:
-  en: ebfa96408f32c3c1
-  zh: fb854b2b3e37aa9b
+  en:
+    - 09e181586741e067
+    - 1315506577f01bf0
+    - 2288458ad283f184
+    - 2cbfd02979dbf2a0
+    - 5de54adcd103c83d
+    - 72bc753bc6b9ba29
+    - 8114e8cfe7722e7a
+    - a1a5357b03472e5a
+    - a8b6fb77bc173d8f
+  zh:
+    - 14ee046f118d9020
+    - 15522fcd8b0d225d
+    - 83677196e43c87ef
+    - 8bd03990f484bc22
+    - bb9f2a720f2071b0
+    - bfd4e38c34d60107
+    - d45d26c2b26ba515
+    - e1e1abc3d42a72f1
+    - eb1c142db9d5a2dd
 /conversation-and-session-rules/the-node-list-and-seat-components-carry-no-business-branch:
-  en: f69c4c16f472adcc
-  zh: 4570a62aa3d934fb
+  en:
+    - 41cc47c4a5b9ea79
+    - 461796242ba44fbd
+    - 587a61d0ad8bcb1b
+    - 626f252a12d521ac
+    - a677cd5c55062ae1
+    - b636dbf1ff69783e
+    - d2264dd9cd16cb70
+    - d55ba7fc26b8b2f5
+    - fc246a49d1d96695
+  zh:
+    - 0d5ee0de4a4ad1ce
+    - 14be529e86dac91d
+    - 2413b2a38f26178c
+    - 326ed7ea6a4c5073
+    - 35f01af4af51a24d
+    - 59aa7311488d319c
+    - 96126f62db312b68
+    - ddb2ee25f857e85d
+    - fb0d491464f53c51
 /conversation-and-session-rules/the-markdown-pipeline-carries-no-business-branch:
-  en: b124a7515404ed9e
-  zh: 4b544c2d1bbb6e76
+  en:
+    - 334ff7979f2f8baf
+    - 3b05ebcb9c7b9e9d
+    - 41611d1b9837d8a8
+    - 444bf66744adb68e
+    - 5cde3afeaef33ebe
+    - 608a9509a40e0768
+    - 7556a160769c87eb
+    - 8a1377ae14b642db
+    - 8b8802f2a7df6e7a
+    - 964ab94d6982541f
+    - bdb89667173a5065
+    - d2264dd9cd16cb70
+  zh:
+    - 0ac72dba838e1f41
+    - 202b58502f3e6a9c
+    - 339f46e5f2adf955
+    - 3450d09f2acc85dc
+    - 35f01af4af51a24d
+    - 48a7efd05e577b12
+    - 49c2c4e1a44045d5
+    - 862e9e9d5c239042
+    - abcd09ebb6ba6408
+    - ec098b0405363f56
+    - fa364e879ebc00c4
+    - fd8e51f43ed9c46d
 /conversation-and-session-rules/the-user-message-model-and-rendering-carry-no-business-field:
-  en: 8f97bbeaba14be0d
-  zh: cfad05711395cbd2
+  en:
+    - 065b5ccd340fd4c1
+    - 1aefb246ae9deeaa
+    - 4b0474acd8f6edc2
+    - 5d74702a5ac2d262
+    - 68735edb16ea1062
+    - c376144ade78fcb7
+    - c901ae7b26cc674e
+    - c9c4aa656fa0bb68
+    - d2264dd9cd16cb70
+  zh:
+    - 35f01af4af51a24d
+    - 4b7f65ab87423fff
+    - 5705e30c31d056a1
+    - 5b80085aab85649c
+    - 6e471ab425c9b881
+    - 702dc6dbbdb518e9
+    - 8306c1b907a34139
+    - 9d79636d0467bbb8
+    - eaf95817126d9f53

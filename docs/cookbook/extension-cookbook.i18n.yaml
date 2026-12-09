@@ -1,25 +1,120 @@
 # Bilingual-pair consistency record for extension-cookbook.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cookbook/extension-cookbook.md
 /cookbook-extension-plugin-shapes:
-  en: 1d31f2923d4b4e42
-  zh: 194aaeceaa020e8e
+  en:
+    - 30b2fce4dad4347c
+    - 4573c3c212491215
+    - a8675d7f4245ec7a
+  zh:
+    - 0a0fe43db3b6f0b6
+    - 5338c9037c4f54eb
+    - 880293e3da134adc
 /cookbook-extension-plugin-shapes/a-tool-plugin:
-  en: 39704ef102f2f2f7
-  zh: 8771f9c19450b347
+  en:
+    - 1bcbfc2c5fca1664
+    - dd9591b2426fcd6a
+  zh:
+    - 02fb497d44a97917
+    - c6ba7a6349435754
+    - e9928a744a142384
 /cookbook-extension-plugin-shapes/a-hook-plugin-permission-gate-example:
-  en: 9e67a75370812101
-  zh: e8a77dd7bd758ea8
+  en:
+    - 46ed19ea1d244e1b
+    - 49512fe8ef9df6e3
+    - 712f759f44a1561b
+  zh:
+    - 076333fdadb2301c
+    - 8ada506527e00a52
+    - d6969884f1f5d604
 /cookbook-extension-plugin-shapes/a-ui-plugin:
-  en: 0084c11d8d57beba
-  zh: ba867efbd90908d3
+  en:
+    - cb6c34a5b1c6998e
+    - fb7f00900368b1ea
+  zh:
+    - 07a5a312995003e5
+    - e8828f209ffa3bbe
 /cookbook-extension-plugin-shapes/an-external-protocol-driver:
-  en: fc5e0d074214eaaf
-  zh: aac2bf67d6e7b30a
+  en:
+    - 2581e02a58fbb5a2
+    - 32f1f6f226cc43c4
+    - e6dc929043886892
+  zh:
+    - 332291da88e8510f
+    - 4a5f054265d241b3
+    - 8c10c1bc1c0a273c
 /cookbook-extension-plugin-shapes/runnable-wirings:
-  en: f0a28d07c0bb4d1b
-  zh: 840962f512cb4031
+  en:
+    - 494cee1112d7d066
+    - 7bdc3706a1b7607f
+  zh:
+    - 2037ac636826f636
+    - bc93831c64cfaa39
+    - c49514faed43e91b
 /cookbook-extension-plugin-shapes/the-feature-mechanism-map:
-  en: af09d0fbb5f39df9
-  zh: 189166baa84868bc
+  en:
+    - 084c5292ecbdb43f
+    - 18d7a61536508c12
+    - 1bed52b816e1c17c
+    - 1f6ada0294b62f54
+    - 22910ef819675b2b
+    - 260d3e8b78591714
+    - 3077398863271bf6
+    - 4d2595f84fff5cf4
+    - 61d2731d6d5312d7
+    - 6c035a06c63d65da
+    - 729485d11dfe7c0a
+    - 7857252abb871270
+    - 851b4984ebba878d
+    - 8746bf1ab5a2a2e6
+    - 8d9b44dec42e1386
+    - 91e146ac3c8fc4f9
+    - 9d56789841d5a14d
+    - a03b79a1ac87b61d
+    - a20100a5148b769f
+    - a6e5010baa38ac02
+    - abfa7d7b3b193824
+    - ae500a977c69c65a
+    - af2fd7db55baefd5
+    - b2c34427e986110c
+    - b385f1e02ab76dfa
+    - bba5d183d8cc4587
+    - c44110677e255ba8
+    - d2b7c8fb41d6cac0
+    - e9ab2f7d2ec11d59
+    - f9ae305be9c049bd
+    - fcfa3aa2b9228027
+  zh:
+    - 0753988e33badad3
+    - 2c77a954487edacc
+    - 2ec93ac26070e4d9
+    - 2fa735cbdd193a21
+    - 314643a4df8e388d
+    - 442e85048ec8e286
+    - 45a012d7e349da59
+    - 4bed1ada258a1dba
+    - 5ccca1e0a064bf27
+    - 6c1d4ecdde9c86b8
+    - 6ebb892ba30d3da8
+    - 71b7d416ca2d62f7
+    - 804718d81417d3b4
+    - 81d3a710a7deaa71
+    - 849e3c150a222de1
+    - 878020ebeba96be9
+    - 8e7acce95d900c26
+    - 98c94973390fbbfe
+    - ade7010dfd533cca
+    - b3d1e6bbe6b3ed26
+    - c501578ea1753f75
+    - d0bf912322682dba
+    - d1205ce94be4e482
+    - d4a3efd5959f1dff
+    - d4d14259e75e0272
+    - d6d9c8ca9d65a7e5
+    - e4a3d51d71ad18c3
+    - ebd5010a978efa5d
+    - f0a08ba93030d283
+    - f9970ac569f53c19
+    - fc854e35e86ddbeb

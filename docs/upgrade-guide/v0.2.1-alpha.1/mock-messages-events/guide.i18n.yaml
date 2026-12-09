@@ -1,16 +1,33 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/mock-messages-events/guide.md
 /:
-  en: 50f48b2d699ff15d
-  zh: 3767619b47fd76fb
+  en:
+    - 50f48b2d699ff15d
+  zh:
+    - 3767619b47fd76fb
 /read-named-events-from-the-messages-mock-server:
-  en: d97603a00507734c
-  zh: 6cfec46c21e97b70
+  en:
+    - 6d9f0e3bddf89c30
+    - f52a0b44b99da19f
+  zh:
+    - a9a458cfd9c85877
+    - e8cd0e808f84f2a7
 /read-named-events-from-the-messages-mock-server/change:
-  en: f03d6e1d637f6397
-  zh: cabeac0144d33ac4
+  en:
+    - 2da283da8bfd9eaf
+    - aabfc2f614fc1de7
+  zh:
+    - 0cc847ec788c847e
+    - 4468ce59b58ab46c
 /read-named-events-from-the-messages-mock-server/migration:
-  en: 7528082a3376359e
-  zh: 0e8eaad875394baa
+  en:
+    - 160b5f6a6ccf0f15
+    - 2849c703f75caf7c
+    - a7b3aa35ccacc6d9
+  zh:
+    - 4207327093850ee2
+    - 6c046f067467e781
+    - 909eb5a08ace01cb

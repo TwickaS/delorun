@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.2/cua-preset-scope/guide.md
 /:
-  en: 36d6b79b48c08dd5
-  zh: 814caece159e9b0e
+  en:
+    - 36d6b79b48c08dd5
+  zh:
+    - 814caece159e9b0e
 /cua-defaults-to-ptc-session-scopes:
-  en: a53b6884785bdf56
-  zh: 7d27fc9b029e0e3e
+  en:
+    - 0c25093f20c211de
+    - a643b4f4a23cc49c
+  zh:
+    - 38acf729e57528a8
+    - bbed6c0b5da98aa9
 /cua-defaults-to-ptc-session-scopes/change:
-  en: dac96a29e3751249
-  zh: d48cb030f43c07e4
+  en:
+    - 2da283da8bfd9eaf
+    - 56e7228b9cf0e37e
+  zh:
+    - 3faec85f0e8b3244
+    - 4468ce59b58ab46c
 /cua-defaults-to-ptc-session-scopes/migration:
-  en: f3d82fe45e41c712
-  zh: e55e424f5a2c096a
+  en:
+    - 062c227585624979
+    - a7b3aa35ccacc6d9
+    - c1b53521f1fedd9e
+    - d65b45229cebd14c
+  zh:
+    - 530e34bd91323695
+    - 6c046f067467e781
+    - 8b64d84e94fc533a
+    - ce638e7e4c9a19eb

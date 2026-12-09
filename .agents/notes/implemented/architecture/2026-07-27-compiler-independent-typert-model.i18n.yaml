@@ -1,22 +1,79 @@
 # Bilingual-pair consistency record for 2026-07-27-compiler-independent-typert-model.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-27-compiler-independent-typert-model.md
 /agent-note-compiler-independent-typert-type-model:
-  en: 6943b47c9de69922
-  zh: 2fb08c1de4e6ea63
+  en:
+    - b6409dfff0944b80
+    - c5e98e3240f16d7c
+    - c6bb9f9a3c5f86dc
+  zh:
+    - 21f87e01feec5267
+    - c5e98e3240f16d7c
+    - dfb35ac767fce448
 /agent-note-compiler-independent-typert-type-model/problem:
-  en: 77713a6c0d15207e
-  zh: 2dc30d4c0182d8ba
+  en:
+    - 50267ad3945539c5
+    - 70a969dce3283824
+    - fe9e686a17adf01e
+  zh:
+    - 0f9de66f43e405c1
+    - 70a969dce3283824
+    - cd7d0c292523297c
 /agent-note-compiler-independent-typert-type-model/decision:
-  en: 9ecb064f733f9f1b
-  zh: 471aee71053174cd
+  en:
+    - 3a872f29e18436cd
+    - 45cf2641532c40fe
+    - a15c7c13f167e5ac
+    - c7dd8b99e1b96a36
+    - cc7d96778c4bc3c0
+    - da0c5750764fd5c3
+    - f6f11e8b58d72b8e
+    - fdcb299d0215ae6b
+  zh:
+    - 257b96f0bbc9d6f5
+    - 37d67cba79c0652d
+    - 58c6b69748f2014b
+    - 79d3cd2fcb0ce158
+    - 8d9a7d89202d0010
+    - a15c7c13f167e5ac
+    - af120c58372f6529
+    - fe6b0581fe22f303
 /agent-note-compiler-independent-typert-type-model/verification-contract:
-  en: c02d3f09e54f9a32
-  zh: c14c15ffb7316b07
+  en:
+    - 317c0a3e13f9f78b
+    - 5933bff77a20f100
+    - 8285a380574786ea
+    - 870547728d2f7ef3
+    - f852978fc6c1ba1e
+  zh:
+    - 15f685d58b119b11
+    - 8285a380574786ea
+    - 88c4038583780eb1
+    - 96e0242fd98a3aa1
+    - ba5e2bd2306a3cfd
 /agent-note-compiler-independent-typert-type-model/alternatives-considered:
-  en: fa503dcfaa6f438f
-  zh: 26052212a124e133
+  en:
+    - 179f03a740ada545
+    - 3942630a45677fc0
+    - 52baeb4093b22518
+    - 6119e2aff3b6be5a
+    - 725b78fc8166e97e
+  zh:
+    - 3d9b5251122f4e77
+    - 4a14d46728c5bcd7
+    - 56df7151284eadaa
+    - 6119e2aff3b6be5a
+    - 7c20075820c49bcd
 /agent-note-compiler-independent-typert-type-model/consequences:
-  en: e1022cf9523fb28e
-  zh: 01dfb764fb98de0d
+  en:
+    - 09d39fd83765b5b8
+    - 14f2a0df57f1340a
+    - 75d5393c93739c57
+    - 89452c3c3f042e75
+  zh:
+    - 1c373f7a1c4b3a03
+    - 89452c3c3f042e75
+    - a7ac4e2211eb67fe
+    - cbcf36e23d58d4f6

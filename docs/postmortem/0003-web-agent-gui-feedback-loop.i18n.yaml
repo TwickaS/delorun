@@ -1,28 +1,93 @@
 # Bilingual-pair consistency record for 0003-web-agent-gui-feedback-loop.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/postmortem/0003-web-agent-gui-feedback-loop.md
 /post-mortem-0003-web-agent-validated-a-replacement-server-instead-of-its-current-gui:
-  en: 348d9ff129e5494a
-  zh: ac88ae827ead8ec1
+  en:
+    - 779ae40de852917f
+    - f7b87e3fb8b7ae81
+    - feb724a204e39c4f
+  zh:
+    - 084c62387149e28e
+    - 53a60b56c6efe027
+    - ac0dd13007e87c16
 /post-mortem-0003-web-agent-validated-a-replacement-server-instead-of-its-current-gui/executive-summary:
-  en: 562cbc1e8c6eb15a
-  zh: 0bfbc34b7d2ef54a
+  en:
+    - 061edc8513273ed2
+    - 104469bf23d3304e
+  zh:
+    - 4eae26e230ea7db5
+    - f240e14408fd11cc
 /post-mortem-0003-web-agent-validated-a-replacement-server-instead-of-its-current-gui/summary:
-  en: 4cd79ce01e271fb2
-  zh: d9792ae3754d683a
+  en:
+    - 2c186659819c41d2
+    - 30ac03ff33731529
+    - 99d98068b73a111f
+    - d72583f78a81d5bf
+  zh:
+    - 18d9dc3d459e2fa5
+    - a166cd4942b3a912
+    - a2e375f4ae96d94c
+    - beb80b11ad8f278b
 /post-mortem-0003-web-agent-validated-a-replacement-server-instead-of-its-current-gui/impact:
-  en: 48899c487352c865
-  zh: 7ba3a7ecb1fde2e7
+  en:
+    - 30547db51c7a2ccb
+    - 72bcd24651f14651
+    - ed9848568557409b
+  zh:
+    - 258765c13663e7b4
+    - 3f5ecc136074e611
+    - 5ae387cd46f6599f
 /post-mortem-0003-web-agent-validated-a-replacement-server-instead-of-its-current-gui/timeline:
-  en: 83f1a82b09afcaba
-  zh: 9eccf9379a322184
+  en:
+    - 0e39ba926745d711
+    - 57a899037230c693
+    - 8e5fbcb0ad784eb2
+    - c42afe8bdb84bb01
+    - e69a8b4081262dbb
+  zh:
+    - 0c2d7f596d0da54e
+    - 201f69e07e70a8f8
+    - a94b5a1e5884fe91
+    - bed7e7e7905d118b
+    - ffdec8f6a050166e
 /post-mortem-0003-web-agent-validated-a-replacement-server-instead-of-its-current-gui/root-cause:
-  en: 7d18f95cdf38e8ad
-  zh: 69488576b9eca212
+  en:
+    - 14ca4c24e7023bb9
+    - a6ed71c0740ddd65
+    - decf7b457266df27
+    - fe82b4302bfa089b
+  zh:
+    - 61f7783bafb068dc
+    - 71039fe756c010e3
+    - 85be9d8762e1d373
+    - facdb3340dccbf9f
 /post-mortem-0003-web-agent-validated-a-replacement-server-instead-of-its-current-gui/guardrails-added:
-  en: 8b1a87b2b9d9437d
-  zh: 59d0cf5e753d9f67
+  en:
+    - 199188e57605be6a
+    - 2b437fc19cf4f2f8
+    - 436547645ad36d07
+    - 6bce3a246275cda7
+    - c0c8977f68f3af93
+    - fcc91ed454fcc7b3
+  zh:
+    - 4e89de4b08ac9860
+    - 5f9de705a3048e52
+    - 98a5dc2e8d8103b5
+    - b99ae42e22b15a00
+    - d4d85d0b96bfc298
+    - f238fb9e4168ed27
 /post-mortem-0003-web-agent-validated-a-replacement-server-instead-of-its-current-gui/lessons:
-  en: f7830cb5a4fe0be4
-  zh: 8422af4234ac9e40
+  en:
+    - 65b2d2638b98b7d8
+    - 7c18465b7233f9f7
+    - 8c1530f9a591b8a6
+    - c15903e6f71b7e65
+    - c748ce9d561afca5
+  zh:
+    - 670dd3635bf63a68
+    - 97718b9522adf150
+    - 9da6d2e8c26d938d
+    - cc4c52bbf33b03b0
+    - e545bd6485d331e4

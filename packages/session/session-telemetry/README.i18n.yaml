@@ -1,64 +1,205 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/session/session-telemetry/README.md
 /:
-  en: 5c553664bfb6ebaa
-  zh: 0ad10e1597cb65bc
+  en:
+    - 5c553664bfb6ebaa
+  zh:
+    - 0ad10e1597cb65bc
 /deepseek-ai-dsh-session-telemetry:
-  en: f38756c64b49af33
-  zh: 837746cfd00d13ea
+  en:
+    - 9ec1e439ab6d3b53
+    - eb561b883ee59a4d
+  zh:
+    - 357d1b00cffd4ab2
+    - 9ec1e439ab6d3b53
 /deepseek-ai-dsh-session-telemetry/summary:
-  en: 2ee6fcb4e68f6c9b
-  zh: 8ddc8d1f3c645757
+  en:
+    - 136cd6dea2b8b972
+    - 30ac03ff33731529
+  zh:
+    - 955921065f87109c
+    - a166cd4942b3a912
 /deepseek-ai-dsh-session-telemetry/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-session-telemetry/use-this-package:
-  en: f103da7913199503
-  zh: 623f7a102c451289
+  en:
+    - 7073fb67c7294054
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 283d0cdf9250db3d
 /deepseek-ai-dsh-session-telemetry/use-this-package/choosing-and-mounting-a-backend:
-  en: cc1b92c9563ec9e9
-  zh: 6e80c5e002a6c83d
+  en:
+    - 56fdc460dcc9c4d7
+    - b99b212231cf9285
+  zh:
+    - 5c7fa274f6c3c736
+    - aa2352660c9d0f85
 /deepseek-ai-dsh-session-telemetry/use-this-package/the-backend-contract:
-  en: e3cc8ee7774a0ad5
-  zh: 3c039339870b8cf9
+  en:
+    - aa5500f451c9a8c3
+    - edf51e7f55dfd65c
+  zh:
+    - 52b70d5413943c13
+    - 9269c350a942eb3c
 /deepseek-ai-dsh-session-telemetry/use-this-package/what-gets-captured:
-  en: 5b7fbbe1c55997e8
-  zh: d62d9118fd8df2f4
+  en:
+    - 009e7211e44ccb07
+    - 61c6e8e742070dae
+    - 9e0e997ad5782352
+  zh:
+    - 5f44e45d8ef53a6c
+    - b4c3692eb7237b77
+    - f20658331c4c6569
 /deepseek-ai-dsh-session-telemetry/use-this-package/the-sharing-disclosure:
-  en: 5c325a8aaadf17c7
-  zh: 5c493d2333f82b28
+  en:
+    - 1951ec37525cf01b
+    - 852ff592a4599d60
+    - 950142994e7a7d0c
+  zh:
+    - 1951ec37525cf01b
+    - 2f53bed9ac9738f4
+    - c9749680bf38b005
 /deepseek-ai-dsh-session-telemetry/use-this-package/redacting-records:
-  en: 22ed345bf7746611
-  zh: a57d2eaa878c8cce
+  en:
+    - 3272b21cd01162bf
+    - 716dee2af50309d5
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - ba4985b60c87d455
+  zh:
+    - 2579b631fcf47765
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9d796c7719ef2ce6
+    - ba4985b60c87d455
 /deepseek-ai-dsh-session-telemetry/understand-the-implementation:
-  en: cad1e9d195916553
-  zh: 2192f3ce5e2196bd
+  en:
+    - 0e27d62c5dc27fdb
+    - 8aff69de9d70bb96
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - df2057aaabce8178
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-session-telemetry/understand-the-implementation/design-concept:
-  en: 2eeafa2e73202e92
-  zh: 003b796d53af7577
+  en:
+    - 074bf79e8001d940
+    - 8ca8918ba24ef091
+  zh:
+    - 26360afde03f293b
+    - 7f41ebf13d3b73f9
 /deepseek-ai-dsh-session-telemetry/understand-the-implementation/source-map:
-  en: 5dc345ec3dda38b8
-  zh: 189d673734a2c20e
+  en:
+    - 06cedefc6ce31ad9
+    - 4380a281f9bc1a39
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+  zh:
+    - 11d5ed2fd9258c11
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - db0001df52b9158b
 /deepseek-ai-dsh-session-telemetry/understand-the-implementation/capture-flow:
-  en: f86c2777668ae89e
-  zh: 710c28c18f3f4402
+  en:
+    - 514d667e99f69e3a
+    - fdb1b2ac624683db
+  zh:
+    - b877832044f18d09
+    - f6b0f27932b6955a
 /deepseek-ai-dsh-session-telemetry/understand-the-implementation/the-handoff-cursor:
-  en: c213358e20f27173
-  zh: 84a5501335891f0b
+  en:
+    - 6aaedd790815445d
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 8e2b39eeb51837d2
+    - d0ff63b3280e2767
+  zh:
+    - 4e8ec0edb9aea099
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - d4b1b9b2e7a66561
 /deepseek-ai-dsh-session-telemetry/further-exploration:
-  en: de4295bc2bbfb076
-  zh: efaacf0686d460a6
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 68aa0599d471d194
+    - 73be087e93080f9e
+    - 787d5b9216923145
+    - 9387a69a4ff695f2
+    - b01ef31581ab15b8
+    - f81344a838997e45
+  zh:
+    - 070901d14d98df95
+    - 397d73a59d377350
+    - 480f02e2d6c4438c
+    - 73be087e93080f9e
+    - 922e960afb2596a9
+    - c08a3b095909f246
+    - d3486131dfc52401
+    - fc0d6c04a2407a02
 /deepseek-ai-dsh-session-telemetry/model-experience:
-  en: 6a6b429828997572
-  zh: bde61df9dab8f840
+  en:
+    - 215e7ba838619b7b
+    - 7f3ccb8ebcecb74b
+  zh:
+    - 4478e106f2cd3ed9
+    - a311da3843709f90
 /deepseek-ai-dsh-session-telemetry/model-experience/kv-cache-effect:
-  en: 7593cf5d0d2cedd6
-  zh: f57cc48a1b5cbfa9
+  en:
+    - 905773a4f7d13b31
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - a16ce9c90fb60b6f
 /deepseek-ai-dsh-session-telemetry/known-limitations-and-deferred-work:
-  en: dc950b1f59a057ec
-  zh: 6f353d426b03abb1
+  en:
+    - 198dd5350f78468a
+    - 243cd8bb08c2a36d
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9bef5a02faa27132
+    - b6bf7d502a6a6d45
+  zh:
+    - 0648ce26ac325cc0
+    - 6300a03b6162a604
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9009491277c6d87c
+    - a050e789df4f8361
+    - d9ae0b7f2848d5c1
 /deepseek-ai-dsh-session-telemetry/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 3bb0c20c93f16f98
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

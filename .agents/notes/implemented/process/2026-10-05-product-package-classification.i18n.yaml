@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for 2026-10-05-product-package-classification.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-05-product-package-classification.md
 /agent-note-require-product-use-or-an-explicit-package-classification:
-  en: 8caa2edff065f7db
-  zh: 163ee0f31c7adc6a
+  en:
+    - 8caf0610f52208a7
+    - 924d95235a6d9604
+    - c5e98e3240f16d7c
+  zh:
+    - 924d95235a6d9604
+    - ad0e712489b2c622
+    - c5e98e3240f16d7c
 /agent-note-require-product-use-or-an-explicit-package-classification/problem:
-  en: 748eb2bf5f645911
-  zh: b123aec22395193a
+  en:
+    - 70a969dce3283824
+    - 98a47f847c297c5d
+  zh:
+    - 18c61bf840a6518a
+    - 40ba8d5125c0100d
 /agent-note-require-product-use-or-an-explicit-package-classification/decision:
-  en: 8678a01d48195e8f
-  zh: 9052cc7f64ed452f
+  en:
+    - 13d7bddadebf5e66
+    - a15c7c13f167e5ac
+    - fbf7a21136ddc3a3
+    - fca9f561e24b664e
+  zh:
+    - 2ee0a0fd2c5710b0
+    - 63bcc2ef60c2f344
+    - 80871ac29e622a02
+    - 8feba81e6c9df5b6
 /agent-note-require-product-use-or-an-explicit-package-classification/alternatives-considered:
-  en: 67177e349ecb70de
-  zh: e8263b9445f46ded
+  en:
+    - 323987a1b9310d0f
+    - 5248a4e36883936f
+    - 6119e2aff3b6be5a
+    - eaf7d7ab2c30fb5d
+  zh:
+    - 4237c596c10e1ee9
+    - 8e6f6502ceeb353e
+    - 94d9549c6958de4c
+    - e82a0e354261f64c
 /agent-note-require-product-use-or-an-explicit-package-classification/consequences:
-  en: 449278a2bccea70e
-  zh: 5eb28c22783ac6cf
+  en:
+    - 7c87e8b48793bfc2
+    - 89452c3c3f042e75
+  zh:
+    - 5ae387cd46f6599f
+    - d868ac544456ff1a

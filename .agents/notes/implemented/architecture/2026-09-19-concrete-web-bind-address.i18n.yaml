@@ -1,22 +1,59 @@
 # Bilingual-pair consistency record for 2026-09-19-concrete-web-bind-address.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-19-concrete-web-bind-address.md
 /agent-note-bind-one-concrete-web-address:
-  en: f70f2b6b24ef16dd
-  zh: 64100dbc55eee33d
+  en:
+    - 3d8e7ee240e3b5da
+    - c5e98e3240f16d7c
+    - f26b0aaa95f66ad4
+  zh:
+    - 61eab45b3e9eb0be
+    - 76d1c62f607c38a9
+    - c5e98e3240f16d7c
 /agent-note-bind-one-concrete-web-address/problem:
-  en: ffc265e61eadc31b
-  zh: fcc70f0a8817914c
+  en:
+    - 70a969dce3283824
+    - fa7e7a15600f15a5
+  zh:
+    - 18c61bf840a6518a
+    - 4044dc379e3dd594
 /agent-note-bind-one-concrete-web-address/decision:
-  en: 5fe4f2ddba2ee2da
-  zh: bb140a16f056d4b4
+  en:
+    - 0e7acc8dd6e97fc2
+    - 105f35a971034281
+    - 3aafa6e24682ab0f
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - ae7e4b2e9a81b27a
+    - d14438ea064d6534
+    - f2fe8f25f30c10d7
 /agent-note-bind-one-concrete-web-address/alternatives-considered:
-  en: 0e4d475347796821
-  zh: e621e606bc5b1045
+  en:
+    - 075709c7e5dc9885
+    - 1b1d107a6c18c6c1
+    - 6119e2aff3b6be5a
+    - f72455b77bbba6e0
+  zh:
+    - 77fcebe6a72c65be
+    - d24ca2966e27fde1
+    - e01a6c669a9ec6aa
+    - e27ad7a52214440e
 /agent-note-bind-one-concrete-web-address/consequences:
-  en: ba7a839bca09992d
-  zh: a11171005405d1e2
+  en:
+    - 840859170cba1d3c
+    - 89452c3c3f042e75
+    - ead1118eb9e9ba52
+  zh:
+    - 5ae387cd46f6599f
+    - 7568c8ca3b435f6d
+    - c72813b9e77c8c27
 /agent-note-bind-one-concrete-web-address/testing:
-  en: 4bb8f4bf4ad943c3
-  zh: 2e24d56d01b52574
+  en:
+    - 58c0e45301d54500
+    - 6d1bc9e4078dc60b
+  zh:
+    - 67a9a4550f68da87
+    - 7b9fc215b23c8d37

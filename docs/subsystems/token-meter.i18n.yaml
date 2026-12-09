@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for token-meter.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/token-meter.md
 /token-meter:
-  en: 7b81394f8688ad71
-  zh: e38852d59e9793fd
+  en:
+    - 0768d886185ce076
+    - 6a20188b02dc5246
+    - de90654794d62db7
+    - fdb615dce7e3e5d1
+  zh:
+    - 444e482080bd4592
+    - 9fb6a964b8d907cb
+    - e4b877b28aac18c6
+    - e4d5365c642a6efa
 /token-meter/tokenmeasurement:
-  en: 34853869e90adf31
-  zh: 285010a2f695ca01
+  en:
+    - 2c2beac224e1c820
+    - 5b388fff189d57aa
+  zh:
+    - 2c2beac224e1c820
+    - 672ee69b769fdde5
 /token-meter/tokensurfacenode:
-  en: e445d12b10f651d0
-  zh: e93be5fb9da1da15
+  en:
+    - 5350b57ac476d887
+    - de3d2e0711e845c9
+  zh:
+    - de3d2e0711e845c9
+    - f9fea804d0d8069c
 /token-meter/contextpressureprojection:
-  en: 37e477a82a9c3a83
-  zh: ad7143becb29afe9
+  en:
+    - 33e48ed248664fdb
+    - 6d4a585e8aeedf98
+    - d19fa706f7b47b5c
+  zh:
+    - 12d857505237dffd
+    - 6d4a585e8aeedf98
+    - d2b1deac099c9333

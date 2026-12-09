@@ -1,22 +1,53 @@
 # Bilingual-pair consistency record for 2026-09-15-authenticated-browser-host-preferences.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-09-15-authenticated-browser-host-preferences.md
 /agent-note-share-host-preferences-with-every-authenticated-browser:
-  en: f4b8b4500f8dca9c
-  zh: bf27ded54fba703b
+  en:
+    - 53a804946237bbfd
+    - 66d1d944d7607c69
+    - c5e98e3240f16d7c
+  zh:
+    - 5390e10aa84fbc3a
+    - c5e98e3240f16d7c
+    - d1f017672e823565
 /agent-note-share-host-preferences-with-every-authenticated-browser/problem:
-  en: 22bf57b616581253
-  zh: d1108a4042646e21
+  en:
+    - 70a969dce3283824
+    - a8649de36ee186a0
+  zh:
+    - 1736d19ef3aaa694
+    - 18c61bf840a6518a
 /agent-note-share-host-preferences-with-every-authenticated-browser/decision:
-  en: 2d54784b8b3558cf
-  zh: 31190a9b284867b7
+  en:
+    - 5292e61565bf9e0c
+    - a15c7c13f167e5ac
+    - e97821e0d7d27f43
+  zh:
+    - 3b9c8488addb6c77
+    - 63bcc2ef60c2f344
+    - bc0ecfa208729572
 /agent-note-share-host-preferences-with-every-authenticated-browser/alternatives-considered:
-  en: 299105745b084fc0
-  zh: 8c2d82de44ac2aad
+  en:
+    - 6119e2aff3b6be5a
+    - 78e791768d2064dc
+  zh:
+    - 2572768194c37fc4
+    - 76136ef5249c23eb
 /agent-note-share-host-preferences-with-every-authenticated-browser/consequences:
-  en: 520028b8c4031009
-  zh: 8c130624261538cc
+  en:
+    - 1b863fad5011fcb8
+    - 89452c3c3f042e75
+    - cda7c93bf7a7e78f
+  zh:
+    - 40885372ae81c6ed
+    - 9bcad00a60c65303
+    - d64925a592a424d3
 /agent-note-share-host-preferences-with-every-authenticated-browser/testing:
-  en: e433f139fe72e69f
-  zh: 279cc8b1cd3d5377
+  en:
+    - 58c0e45301d54500
+    - b2469f274928f194
+  zh:
+    - 1ad4ce9d9b297787
+    - 7b9fc215b23c8d37

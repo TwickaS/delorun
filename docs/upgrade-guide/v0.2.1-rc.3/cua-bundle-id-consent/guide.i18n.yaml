@@ -1,16 +1,37 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-rc.3/cua-bundle-id-consent/guide.md
 /:
-  en: af8e19ff73adbfbd
-  zh: 9daf099256b07409
+  en:
+    - af8e19ff73adbfbd
+  zh:
+    - 9daf099256b07409
 /macos-computer-use-application-identity:
-  en: d24696e5f85e9144
-  zh: 184f7ebd8b8880df
+  en:
+    - 1157d0bf4fba8847
+    - 9d0f43529516a182
+  zh:
+    - 6bc2863425a52d1a
+    - 7791272e643afc6f
 /macos-computer-use-application-identity/change:
-  en: 7edc0de236633686
-  zh: 08afc35393c95484
+  en:
+    - 2da283da8bfd9eaf
+    - 45f221e03bd0d641
+    - f22e0ddf3f8bc03f
+  zh:
+    - 4468ce59b58ab46c
+    - 557bc07d1feff2b1
+    - 5d36ecc83e33dce1
 /macos-computer-use-application-identity/migration:
-  en: 9c13aeec5e544d36
-  zh: da697d3ee5a4637f
+  en:
+    - 035dfd140c5a8f5a
+    - 043deb4c61f86a07
+    - 38bf2a2472d53d09
+    - a7b3aa35ccacc6d9
+  zh:
+    - 308dffef8bce1cf5
+    - 5786506950801517
+    - 6c046f067467e781
+    - 87d1bef4c3ffc1d3

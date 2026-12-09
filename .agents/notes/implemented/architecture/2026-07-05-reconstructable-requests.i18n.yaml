@@ -1,28 +1,101 @@
 # Bilingual-pair consistency record for 2026-07-05-reconstructable-requests.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-07-05-reconstructable-requests.md
 /agent-note-every-llm-request-is-reconstructable-from-the-session-log:
-  en: 115dd45f40b0d7d8
-  zh: 536b5a0399e7d06a
+  en:
+    - 0496913c32c22051
+    - 75bd39190b1e1470
+    - c5e98e3240f16d7c
+  zh:
+    - 98a8504657c68ce2
+    - a55d45e74ac96e51
+    - c5e98e3240f16d7c
 /agent-note-every-llm-request-is-reconstructable-from-the-session-log/problem:
-  en: f8f31da854a5fe2e
-  zh: ef88856c2c7bdfb8
+  en:
+    - 1599415fd94ae165
+    - 70a969dce3283824
+    - b8c40b533fe0d678
+  zh:
+    - 18c61bf840a6518a
+    - 3e7b00f77eaeed25
+    - dd5ed95f0edc2a66
 /agent-note-every-llm-request-is-reconstructable-from-the-session-log/decision:
-  en: a15c7c13f167e5ac
-  zh: 63bcc2ef60c2f344
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
 /agent-note-every-llm-request-is-reconstructable-from-the-session-log/decision/the-principle:
-  en: 6da15cf986d59a91
-  zh: 40282908b54295f9
+  en:
+    - 517755ccf7cfd368
+    - 5b91b3515086e336
+    - e10a65530a21d560
+  zh:
+    - 06b30338cb2a7d37
+    - 70a07a1f6794e65a
+    - dfc329b04a80fd8a
 /agent-note-every-llm-request-is-reconstructable-from-the-session-log/decision/the-mechanism:
-  en: 1c0ca7de364e4f8b
-  zh: 906be723ab39e3ae
+  en:
+    - 124359cd8a007f99
+    - 1d2da3dd02af7bd8
+    - 87fa521f60f6ccc7
+    - 89ea1c698fbf60be
+    - 996ee9617ba64faf
+    - b64294cbdea53e30
+  zh:
+    - 2243d181badd75ab
+    - 490d1ff80a7d59e9
+    - 7109c60a35b30201
+    - 8c1b6fce52535462
+    - a016b8f8ef9827df
+    - e68f9a11af6ddb42
 /agent-note-every-llm-request-is-reconstructable-from-the-session-log/decision/the-minicode-shape-adopted-with-the-event-log-as-the-source:
-  en: e5f2ffaa3d7de0cc
-  zh: 5ba6b36787a0e189
+  en:
+    - 0546944cb91c899a
+    - 7382a543784d17cc
+  zh:
+    - 2d33d7f985a9435d
+    - e4fd218a95e908f7
 /agent-note-every-llm-request-is-reconstructable-from-the-session-log/alternatives-considered:
-  en: 96f19ecf38fae991
-  zh: 9692252135ef3476
+  en:
+    - 0a2394d94e70603a
+    - 35449acb824b8b7a
+    - 3c5f3f20a0ee49b5
+    - 3c61aacf5ac8e8c1
+    - 6119e2aff3b6be5a
+    - 74bc6d7ee110f76f
+    - bebd0120953b3061
+    - bf13e2d436fff323
+    - c70fa459652ca972
+  zh:
+    - 2bcdb050e6288439
+    - 463263b0bc40fb7c
+    - 6abe083fecb8d30c
+    - 76136ef5249c23eb
+    - 94b98ee0ba143466
+    - a605c3cec684fe02
+    - de8f2c5b8da1cb99
+    - df0384be7e33b1b0
+    - e993f86acd3f5abd
 /agent-note-every-llm-request-is-reconstructable-from-the-session-log/consequences:
-  en: 0d2e97bc421e67cc
-  zh: 0a000a69b8cc4b4e
+  en:
+    - 43bacaedcf40b2c4
+    - 5a1094ab9ef47dbc
+    - 5d87b0a95195ac8e
+    - 79c176d2508524b5
+    - 7f7a1f36cd4affcf
+    - 89452c3c3f042e75
+    - a58f2154645a1322
+    - e07247ead22fb10b
+    - fa2dd01bf18fd80b
+  zh:
+    - 1493ab4c6f8e467b
+    - 1932a5e41bfa128a
+    - 78d83397d733e0b9
+    - 9bcad00a60c65303
+    - a046e9c99305e099
+    - ac773a2cac7e8e3f
+    - c149435a8ce4024b
+    - ca56e496e50b475d
+    - d92cc76c11de8a3a

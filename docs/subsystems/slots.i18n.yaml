@@ -1,31 +1,191 @@
 # Bilingual-pair consistency record for slots.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/slots.md
 /web-client-slots:
-  en: 15c49af3ed8b57ff
-  zh: e7f9189de6f4334c
+  en:
+    - 098bf888665f86b8
+    - 4ab7b1285ac3ebac
+    - 4cf8b60d115a4941
+    - a1adc8b48f341ec3
+    - a2664e017b075e04
+    - b2287182c544fa67
+    - b5f91051c9ee5afe
+    - b860015211146d98
+    - c2d6a69d23ebd7e6
+  zh:
+    - 02c101d916fe32bd
+    - 057dbc5b840e5d34
+    - 399a9c2b341b6536
+    - 5fb6694ecdebf83e
+    - 6947b741a3fb39cf
+    - 6fa8f8a55ee83568
+    - 7911ac100164a201
+    - a2664e017b075e04
+    - e5274a8f6c705bba
 /web-client-slots/declaration-and-lifecycle:
-  en: f2d2c0d3b8f14ec7
-  zh: 441ed13ff3f81d2a
+  en:
+    - 36f9fd742da16666
+    - 3804da720372a397
+    - 50268aa5f1d70da2
+    - 72fe469eae8ee6b7
+    - e9b99585b4f60665
+  zh:
+    - 046585be25c07cc1
+    - 5b5f8b04168a4617
+    - 6176cf5b221c8ee9
+    - e7fd85172d19ffd0
+    - fda876c4cf755c10
 /web-client-slots/cardinality-and-scope:
-  en: e8497410c052605f
-  zh: 96f32d0047f784cb
+  en:
+    - 06f9dad7bc23bcbf
+    - 291f9a2dd6418b31
+    - 2cae1560207011d8
+    - 4ca856af7581697d
+    - 731163c1a5351cec
+    - 7cf15523d0afa1a4
+    - 9b7bce59308841a0
+    - 9d3320113917e09a
+    - bcdc371500a006d0
+    - c66bf810f179f151
+    - daed183946070cb4
+    - f62c52445a985e0b
+    - f725cd7d20295931
+    - f9c518226d8f4fad
+  zh:
+    - 076150a74a529157
+    - 55bfcebf7b0ea69e
+    - 61cecc497f4ebd8d
+    - 81b89c19e586f8c4
+    - 91e42f6217357572
+    - 9a5beb80e6d3b3ec
+    - a1bdf4cd9b4c7268
+    - a693f31838ac0e6a
+    - bcdc371500a006d0
+    - cfeb5530f8bd8819
+    - d679bcf86fa43fd4
+    - ec78dc0c3850b94b
+    - fd0543609f0ed019
 /web-client-slots/cardinality-and-scope/hoc-layers:
-  en: fa392c3a5c556751
-  zh: f148ce2c56af3779
+  en:
+    - 0a624d7b17c25065
+    - 4a5961efea231e78
+    - 4d1e7719e9a3b1e1
+    - 64c172dc6a08a447
+    - 6ddf61184a3aa660
+    - a9835ca4fa62414c
+    - df03fbf41dc9f4f0
+  zh:
+    - 1baef85fdf5e2464
+    - 4286a1bc68e68eea
+    - 5d7df3d5db80c8bd
+    - 72934477d0af88b0
+    - 8890f7ce857ded8a
+    - 9dbab580b3870254
+    - dec26463337ff01c
+    - f1bca9b8636d78a4
 /web-client-slots/component-inputs:
-  en: 278b2eee160be413
-  zh: d6e0fd1e9f4a4b27
+  en:
+    - 0a8003a00fee3679
+    - 19cfadc0d713bc91
+    - 239b8f3445041788
+    - 62bd09f2b400385a
+    - 68c448281d14bf11
+    - 7385f0950de0c1ab
+    - 9520a07ffac11b19
+    - cfa77f8dd7e3fe8b
+    - dd2268f96226a492
+    - e2860512783488bc
+    - ea1251436b3bde29
+    - f1b98a7c717cc36e
+  zh:
+    - 22a9cd319beb40ca
+    - 3751d952edf3e4dd
+    - 3f4694b2782b507f
+    - 552a65de36190f80
+    - 8ce911db69a997a2
+    - 90481262f766c4ae
+    - 914e2c7e8797f301
+    - 95728ee9b57e5a23
+    - a8b06416181e73ef
+    - ad110d7afd18c655
+    - b21454e8919adb13
+    - f0921b1c58155240
 /web-client-slots/framework-provided-hooks:
-  en: c9f8d836214623ae
-  zh: 76dec55006396535
+  en:
+    - 0ce4554491ffecce
+    - 11e84e5b9464c8b5
+    - 174a278497328474
+    - 1ec82d5f3419484a
+    - 2aec73b61fc7d729
+    - 535e204a12b3991c
+    - b6089b1de2883714
+    - b724fddc14c9fe27
+    - c3baae3ab1038640
+    - ca46a670551a5844
+    - cef18c3a6698a35a
+    - d2a857d6b3741d2f
+    - e576b0ff1141223d
+    - e77b59485df79172
+    - f153e36a57b38697
+  zh:
+    - 03abf24130bdb8f6
+    - 24c10f2da8e16b24
+    - 5741c3c6726f1aa9
+    - 5ff35b861ba628e9
+    - 6c405c79a1f25939
+    - 832dc945ccb12837
+    - 8a8b3a5caf8eade9
+    - a1d92b402681889e
+    - b1ee428df1e54c03
+    - c135580ddad92325
+    - c3baae3ab1038640
+    - cd851539373289f1
+    - d149e06db9a03773
+    - e576b0ff1141223d
+    - fb4ef88dee342f3e
 /web-client-slots/developer-provided-injection:
-  en: 3481dfa6cd3097da
-  zh: acbd6f06a7da1752
+  en:
+    - 10127b37445a9830
+    - 17a880d3f6566359
+    - 3abd9dffe28b0095
+    - 8a24a7258deab578
+    - 916458933722ec5d
+    - d6dc96322bd1f8d1
+  zh:
+    - 3b37e28ecc9e2f98
+    - 41e051f1e04311ab
+    - 66621380dbbd9893
+    - cd2133a1ea50521e
+    - d6dc96322bd1f8d1
+    - fe12037260713335
 /web-client-slots/conversation-hierarchy:
-  en: e1d572c42e91d663
-  zh: 5a649dea2682be7f
+  en:
+    - 1035ad4149dcc729
+    - 1e6b16351ff55f00
+    - 3bb1363ed5550882
+    - 5bc38c6098f6367c
+  zh:
+    - 2e32818d80916852
+    - 70bbc5daa536ed10
+    - bfbbf7daaa25f985
+    - e08d27c8ea547de9
+    - f2582f865ea2047c
 /web-client-slots/extension-rules:
-  en: e5fdcd6fafe4d161
-  zh: 7fd0c4374705b372
+  en:
+    - 23550d7768ae9604
+    - 25da281ddeba3eb4
+    - 7ac41a69bfa87429
+    - 9062d665582ffcbc
+    - b1786afda6c1c7a6
+    - bec2103a4480a442
+    - e55909d84e06aed7
+  zh:
+    - 4bacfcc16cc0b053
+    - 6fac51d4099c6f9f
+    - 990228af2c3c0e9d
+    - cf47072e5fdfba9b
+    - d3b32fb147905dde
+    - d87383110076714e
+    - e60e0e6728b2def8

@@ -1,19 +1,74 @@
 # Bilingual-pair consistency record for 2026-09-27-web-search-offered-by-provider-readiness.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-27-web-search-offered-by-provider-readiness.md
 /agent-note-offer-web-search-and-web-fetch-only-while-the-selected-provider-is-ready:
-  en: 9163af91ea0e030d
-  zh: 92e44043b999d32f
+  en:
+    - 2c129d9d7da98ae0
+    - 891b39af6150d83e
+    - c5e98e3240f16d7c
+  zh:
+    - 5cd8fd3e3e86534e
+    - c5e98e3240f16d7c
+    - ef529217f545cc83
 /agent-note-offer-web-search-and-web-fetch-only-while-the-selected-provider-is-ready/problem:
-  en: 32ba2b2b42e8deb5
-  zh: 6a6532561f81b8e2
+  en:
+    - 70a969dce3283824
+    - acac5595e992fb99
+  zh:
+    - 506a9b9d981ca759
+    - 70a969dce3283824
 /agent-note-offer-web-search-and-web-fetch-only-while-the-selected-provider-is-ready/decision:
-  en: 08a54b37e157da29
-  zh: 65f633055d9df242
+  en:
+    - 1071e88e96e97457
+    - 429c02b278d2fc38
+    - 72c929ed86c22fdd
+    - 9fe1951fc8dede59
+    - a15c7c13f167e5ac
+    - aba9981cb58e997b
+    - c94d56ecbe65b651
+    - cb232ae8f9cfccbb
+  zh:
+    - 00cfb730ac313a0c
+    - 3749ed2bc7c5edbd
+    - 83a5e48cbff59020
+    - 8bd1e99220803f29
+    - a15c7c13f167e5ac
+    - a526d68fd9a884cd
+    - d69badbacdd4f69e
+    - db680e2cd2582423
 /agent-note-offer-web-search-and-web-fetch-only-while-the-selected-provider-is-ready/alternatives-considered:
-  en: 6da221f6b821ea44
-  zh: b15774011abed7ed
+  en:
+    - 2695ca4d9051eb87
+    - 5df5a2067a737e81
+    - 6119e2aff3b6be5a
+    - 655aa50d9f3c45a0
+    - 744b3bcb9c9946ca
+    - 9d229d6b19adca3d
+    - a6242e21768b8e62
+    - c95d48264f06396e
+    - d0fb89a83ce4f32f
+    - dae98ea3cb68f2e2
+    - eaa9fd7898366f3f
+  zh:
+    - 0afe1e5483b29175
+    - 28299d5d60b90a53
+    - 5261e039fda8eb3d
+    - 600510a78d0a8136
+    - 6119e2aff3b6be5a
+    - 728d1690688b0cd6
+    - b39ffadbd7b8f067
+    - b6b0dc9df014db59
+    - ca9627e29e1f0a98
+    - e95236e9ca5279e7
+    - ef46d528c7708caa
 /agent-note-offer-web-search-and-web-fetch-only-while-the-selected-provider-is-ready/consequences:
-  en: c90a122c1f33bb83
-  zh: 0175ca0f599d086b
+  en:
+    - 7f28d74c910f3cf7
+    - 89452c3c3f042e75
+    - ba5e665eb51bd587
+  zh:
+    - 2dcc69530c598f1e
+    - 6926430ef8c91a3e
+    - 89452c3c3f042e75

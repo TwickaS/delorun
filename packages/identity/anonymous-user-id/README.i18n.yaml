@@ -1,61 +1,214 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/identity/anonymous-user-id/README.md
 /:
-  en: c515895831e237da
-  zh: 34da7fc7898352e2
+  en:
+    - c515895831e237da
+  zh:
+    - 34da7fc7898352e2
 /deepseek-ai-dsh-anonymous-user-id:
-  en: 247d162b0bf2d0cb
-  zh: cd2deb79e97d92a7
+  en:
+    - 2f33aefc4eab0e95
+    - 415748e0108c8fef
+  zh:
+    - 415748e0108c8fef
+    - 8f6f6ec8f6fea1a3
 /deepseek-ai-dsh-anonymous-user-id/summary:
-  en: 5bc241dbf080664f
-  zh: b4bead686a76981b
+  en:
+    - 30ac03ff33731529
+    - 4f23012b101af086
+  zh:
+    - 3050a6e0de69f00d
+    - a166cd4942b3a912
 /deepseek-ai-dsh-anonymous-user-id/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-anonymous-user-id/use-this-package:
-  en: 4437fa00c42fcfb1
-  zh: 040a6688deda82d5
+  en:
+    - 4badde7b8f92c126
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 7fc2346b92e17a48
 /deepseek-ai-dsh-anonymous-user-id/use-this-package/what-the-id-does-for-you:
-  en: 0b9b81be195a834e
-  zh: 67338c5efaadae4d
+  en:
+    - 009a5548dbae9148
+    - 23a0515d370d9e9a
+    - 53f37b4081d4fecc
+    - 6b143e2bc7772fcf
+    - 7484e2c9935acf6d
+  zh:
+    - 1a8b75d36712321c
+    - 2d058879b46bf62d
+    - 2d67b7179de37db5
+    - ce6f7314b9f9b369
+    - f366d4c6db216629
 /deepseek-ai-dsh-anonymous-user-id/use-this-package/observing-and-resetting-the-id:
-  en: 44ede1e507c5ee38
-  zh: f2a21b86eb6dfe72
+  en:
+    - 04f9eba5dcc107f5
+    - 504d5902240ccf98
+  zh:
+    - 7966a36a24cbf960
+    - bc706d76a7de6adc
 /deepseek-ai-dsh-anonymous-user-id/use-this-package/using-it-in-your-own-package:
-  en: 4318cb0c4a2b41ed
-  zh: 6dfae5dc73bcb232
+  en:
+    - 0d4ff3ebf586601c
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 975c3260112439bb
+    - f78abf51736a3a5e
+  zh:
+    - 59e461f3184419eb
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 99ab5ed1371654ce
+    - d9a12c434737cbeb
 /deepseek-ai-dsh-anonymous-user-id/understand-the-implementation:
-  en: 16370ef642feec6a
-  zh: a546774827234300
+  en:
+    - 0e27d62c5dc27fdb
+    - 56f3b7bbaec4d7d2
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
+    - f03c2dd5530f253f
 /deepseek-ai-dsh-anonymous-user-id/understand-the-implementation/design-philosophy:
-  en: d7c0a68199976734
-  zh: f78f4ef1d11bde94
+  en:
+    - 1a3e7284cdd4e121
+    - 9d8c665f3acfa6c6
+    - a1bad7d655a5f001
+    - d68a69ab88b6a3ab
+    - de2279e3f8814515
+  zh:
+    - 26360afde03f293b
+    - 2921c4a789f888c3
+    - 9763ed685f985ea1
+    - a990be225662d7c9
+    - cd10bedfc26b73ac
 /deepseek-ai-dsh-anonymous-user-id/understand-the-implementation/source-map:
-  en: b816e46019ff3b61
-  zh: a3c7be6ca0683c03
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - f10c1e7eb35749b9
+    - fe3634276c3cf53c
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - 6dfcceb4e127b755
+    - fa6667036714ae6d
 /deepseek-ai-dsh-anonymous-user-id/understand-the-implementation/the-api:
-  en: 23acd1995e7dfa39
-  zh: 18b13b5351458aab
+  en:
+    - 15a2410ea8662bef
+    - bbee6e842eca2888
+  zh:
+    - 9d82a51a0114cf24
+    - f30cfd66966f25d1
 /deepseek-ai-dsh-anonymous-user-id/understand-the-implementation/storage-contract:
-  en: 7a5ab3467012c0c2
-  zh: 4b297e0fba2fe78b
+  en:
+    - 0afaae8c2398d94d
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - bbfc64e657d3f4cd
+    - d0ff63b3280e2767
+  zh:
+    - 003ec3e779a3afe6
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - c3ecd7dd06ec80a0
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-anonymous-user-id/further-exploration:
-  en: 70ecfacbc9d7751b
-  zh: 705cf7bec5fc479b
+  en:
+    - 070901d14d98df95
+    - 097e495c6e2be561
+    - 0abcce7caec37e28
+    - 52148d6ba261271b
+    - 5299d2b48351da53
+    - 5714a26e0dd87cf6
+    - 73be087e93080f9e
+    - 7b0cd07211dafe55
+    - b74b6e8e7bc307fe
+    - fb2489349287ba7b
+  zh:
+    - 070901d14d98df95
+    - 14df74c1739de6d9
+    - 272d20266321c51b
+    - 44735aeeceadbffa
+    - 681ddace5ef4bfc5
+    - 6aaddee26eb94512
+    - 73be087e93080f9e
+    - a397d61c8111dc42
+    - d3486131dfc52401
+    - f8faf676d249a51b
 /deepseek-ai-dsh-anonymous-user-id/model-experience:
-  en: 6d953a2296ccc992
-  zh: dea7f2642a39d9b5
+  en:
+    - 215e7ba838619b7b
+    - 4dfb4a098be76953
+  zh:
+    - 78fd154d62e02458
+    - a311da3843709f90
 /deepseek-ai-dsh-anonymous-user-id/model-experience/kv-cache-effect:
-  en: d34ef1e86eb2635d
-  zh: 0d88f82c5f062249
+  en:
+    - d3d420496198e5e6
+    - d6103d3bff9249e6
+  zh:
+    - 4c4f9b9338471834
+    - a10fc95e42d51cf2
 /deepseek-ai-dsh-anonymous-user-id/known-limitations-and-deferred-work:
-  en: bafdb2e72f2179db
-  zh: 0210830ebafeacc5
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 9c702f2a34057573
+    - a42478e2d8a62d7e
+    - adcf6b1565df7f08
+    - be50eee76b9d2855
+    - dfbc098b7b109a25
+    - f635d36df8f983ed
+  zh:
+    - 0648ce26ac325cc0
+    - 3d600106de196ccc
+    - 50b9bd69715deb9b
+    - 67ce200d49f5caaa
+    - 7844bb8d89be68de
+    - 8364a1003b7a0510
+    - b376f633e931fd3d
+    - c80cad85844961e7
+    - ceb9f134a96238c5
 /deepseek-ai-dsh-anonymous-user-id/known-limitations-and-deferred-work/dev-note:
-  en: 124d523659df72f1
-  zh: 50c25ecb9268109f
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 92ec68f821346c24
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 4a024ea394d70192
 /deepseek-ai-dsh-anonymous-user-id/known-limitations-and-deferred-work/dev-note/open-file-format-evolution:
-  en: 42a6aabaa8d88937
-  zh: 26581bc5f900c9ce
+  en:
+    - 02a2496387f28b52
+    - 88ac44c1aa8fc3c2
+    - c2b0a35a0047fdaf
+  zh:
+    - 223a022d218c80b9
+    - 88ac44c1aa8fc3c2
+    - fcded72b24cdd986

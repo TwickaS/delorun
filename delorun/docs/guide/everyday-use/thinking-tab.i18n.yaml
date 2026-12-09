@@ -1,28 +1,98 @@
 # Bilingual-pair consistency record for thinking-tab.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/everyday-use/thinking-tab.md
 /:
-  en: 13c15165fca4c0fb
-  zh: 74cf579c78527d27
+  en:
+    - 13c15165fca4c0fb
+  zh:
+    - 74cf579c78527d27
 /read-the-model-s-thinking-word-by-word:
-  en: 011b4b0ca2dbfbf4
-  zh: 620ecfa43a0b54b0
+  en:
+    - 24e71876ab1251be
+    - c165406ec1e51903
+  zh:
+    - 00d99d7eb1659e1a
+    - 79e80f6128a8d417
+    - 949d9d8b9dfe0df5
 /read-the-model-s-thinking-word-by-word/summary:
-  en: d10cc0217f6d068b
-  zh: 0b47795eb23c51be
+  en:
+    - 292398fa07790437
+    - 30ac03ff33731529
+  zh:
+    - 1dcc8f2ce353f691
+    - f240e14408fd11cc
 /read-the-model-s-thinking-word-by-word/contents:
-  en: fecabd3feaf541e5
-  zh: f384efa001b18e0a
+  en:
+    - 624e5c6774ba967b
+    - 8efaa8797cbbbfe4
+    - 9da89d32d7d84831
+    - bd61f5c5363a2a67
+    - db055296aa756e11
+  zh:
+    - 08efdaeb8fb724e0
+    - 1aa5250432f9988d
+    - 2fffb20818c9d24e
+    - 691cf9f516db790b
+    - b3eef05e8f215c37
+    - e7ed18deb4d03ba4
 /read-the-model-s-thinking-word-by-word/turn-it-on:
-  en: f2d43fc1bbedcb1a
-  zh: cc33d69285c58419
+  en:
+    - 1ae95ed9d2082d0b
+    - 5a6499e07fce712c
+    - ae60d91924abc772
+  zh:
+    - 08b6e268b87f00fd
+    - 73c1721a563d0ce8
+    - d0aa7f80ffd5b1de
+    - f5652fbbcb59b66f
 /read-the-model-s-thinking-word-by-word/the-band-and-the-page:
-  en: efcbfe7d712eb602
-  zh: dff6c375df324ee2
+  en:
+    - 469aa6d6a2a370d7
+    - 8ec839fac24452d2
+    - eb7a08521db5e212
+  zh:
+    - 2c2dfff41cbdfbd0
+    - 85500e2e31de5671
+    - a80b66a2e92e06b1
+    - cc19acba3e528a80
 /read-the-model-s-thinking-word-by-word/choose-what-and-how-fast:
-  en: 689537159a703eda
-  zh: e9ce577f36f5ea0c
+  en:
+    - 264dfaa37d5cd17e
+    - 2b6dc6328a149c36
+    - 2ec88a7416f1ca9b
+    - 32df2254dae1a1ba
+    - 3dfbfe2117b38a2a
+    - 4c035144237162c1
+    - 67eb02cc7abf73f3
+    - 88ac44c1aa8fc3c2
+    - 8f017522789970b9
+    - d547a78c8d55da85
+    - e05a50a3116b91b1
+    - fec9fe14d4d19093
+    - feecf97631f5f58e
+  zh:
+    - 0c6238ff0f9d7f5e
+    - 2f43b84c48edc44d
+    - 543eedeb83c32613
+    - 547074e5f5e2a07d
+    - 88ac44c1aa8fc3c2
+    - 88b91154a338d634
+    - a98ac26ae7f57ab1
+    - b5d181cdce5ae077
+    - c2d43cc12065e217
+    - c63655206054363a
+    - db28c053ba70585d
+    - dc6383d7ec87290c
+    - defbdde84bea12b0
+    - fec5a16e0fa8d2f8
 /read-the-model-s-thinking-word-by-word/next:
-  en: ab01cf895446bee9
-  zh: 42d464fbeb59b810
+  en:
+    - 0e6be781ec221b01
+    - 88cae4fc43af79e9
+    - e696f7acdf6fdeb1
+  zh:
+    - 0142f56530c9048f
+    - d6646dadda93a131
+    - dc4ba059e2f55297

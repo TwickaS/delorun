@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.0-rc.2/bundled-python-tests/guide.md
 /:
-  en: 985656162a55b14a
-  zh: c32bda15938879e5
+  en:
+    - 985656162a55b14a
+  zh:
+    - c32bda15938879e5
 /numpy-and-pandas-upstream-tests-require-a-separate-environment:
-  en: ec0ae29022f8ce8c
-  zh: f5e49682b842544d
+  en:
+    - 9982236690e6f4be
+    - a32a41397acdf520
+  zh:
+    - 0d8123b6e2318c9b
+    - f49490e534eeebf8
 /numpy-and-pandas-upstream-tests-require-a-separate-environment/change:
-  en: 41410ee875be7975
-  zh: b052e7b3c8fb096b
+  en:
+    - 2da283da8bfd9eaf
+    - 582c2a65f48d61df
+  zh:
+    - 4468ce59b58ab46c
+    - 73830d32d3b1683c
 /numpy-and-pandas-upstream-tests-require-a-separate-environment/migration:
-  en: 00c4b10f8df805e7
-  zh: 06ef0fbda56c9acf
+  en:
+    - 84455890225e4305
+    - a7b3aa35ccacc6d9
+    - ac190ff62a5f3218
+    - e496b38157c41c45
+  zh:
+    - 6c046f067467e781
+    - 899af336709a1984
+    - c22a8e929a1b1971
+    - f2d3feaca40d4643

@@ -1,10 +1,25 @@
 # Bilingual-pair consistency record for product-telemetry.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/product-telemetry.md
 /product-telemetry:
-  en: 419a470ec1cce036
-  zh: 91e69fb502318e45
+  en:
+    - 88158c45c8319664
+    - 9289d9848f9483a1
+    - a925f1c6be9028e4
+    - b8a60e8c2180a41c
+    - f81aedf5da2450bf
+  zh:
+    - 49a7863ed61c3239
+    - 62e3d8c8b44d974a
+    - 94cdd4d1b6ed6444
+    - a96dc56ca980176c
+    - be8ca1f740e5293f
 /product-telemetry/record-types:
-  en: bf5eadedbc896f5a
-  zh: 158fce1609a85d6d
+  en:
+    - 3092fefc112b011f
+    - 7504847330de3a51
+  zh:
+    - 7504847330de3a51
+    - efbe7dd98ffda2b9

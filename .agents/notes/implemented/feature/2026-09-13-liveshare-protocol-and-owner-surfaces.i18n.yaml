@@ -1,55 +1,244 @@
 # Bilingual-pair consistency record for 2026-09-13-liveshare-protocol-and-owner-surfaces.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-13-liveshare-protocol-and-owner-surfaces.md
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague:
-  en: e73b246e19c9b412
-  zh: c87594ad5eccbfb5
+  en:
+    - 7429cc0d47c98c5b
+    - c5e98e3240f16d7c
+    - cab1d980ee4f0ad6
+  zh:
+    - 4357ad01b842b1a0
+    - a5b6b6b1813fe1d3
+    - c5e98e3240f16d7c
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/problem:
-  en: 17bc15d382139909
-  zh: 3eff34b5ddea951e
+  en:
+    - 1c832da53854c20c
+    - 67c5e3ef60aeb8b2
+    - 70a969dce3283824
+    - cedbb21c95b19000
+  zh:
+    - 70a969dce3283824
+    - 90afb8cbb6fbe745
+    - a79a66116ab0c48a
+    - f5466663cc6d1989
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision:
-  en: a15c7c13f167e5ac
-  zh: a15c7c13f167e5ac
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/what-a-share-is:
-  en: ff1dbb0f7c2355e4
-  zh: 3de92b2e6c5e9e15
+  en:
+    - 32037d1e669b9391
+    - 4271ae027d8da256
+    - a09686579d281a94
+    - aa135a7e1610a3c3
+  zh:
+    - 06e4d0fc0b9163f9
+    - 3ee864fb0799a2ad
+    - 450e4ccca9071976
+    - b82fdc2ec731cb3c
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/what-a-reader-can-do:
-  en: 5652ed7f515a2a5d
-  zh: 993378f78f5a4120
+  en:
+    - 7b4a19aa29cdfad6
+    - 9598e189d2a55abc
+    - d1e76a54308cf281
+  zh:
+    - aa1afc9fc382f4ce
+    - b3caf777027a7dee
+    - e925640a89a32f5c
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/two-driving-tiers:
-  en: 0b9303333bf482ae
-  zh: 8a2ffe660bbe8730
+  en:
+    - 042f64a8aa0b126a
+    - 3dc6335c3d74e4d6
+    - 42bc4ac5bf8ca470
+    - 4e58b6014e204038
+    - 70fef48b60a8ecd7
+    - 94eb44973810c978
+    - b8f03ed99613d5cb
+    - ce1bd8e943f12645
+    - d0be441a729b7e3f
+    - ef65fc8028b5a29b
+  zh:
+    - 3c7c2893e3f7cf4a
+    - 6e86cfbdc42adb93
+    - 7811ae7c3932b443
+    - 7912b7ff9c743b96
+    - 840e616d10e76b88
+    - 8621eefde1233679
+    - 94786717f7325e14
+    - ae2f377ad572c1dd
+    - b3ce575e00ca0a54
+    - c6c17e449e3f8a7d
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/default-visibility:
-  en: 754705367c350b31
-  zh: e10b6541458c4a45
+  en:
+    - 03dee51ec508050b
+    - 3922059317c7a997
+    - 507aa75d60cc1bfa
+    - 701d621516e5e414
+    - f591728b84671e5a
+  zh:
+    - 01349fda37e6bed4
+    - 9f3efacc6f3b6b7d
+    - b1926f3bffa33a15
+    - b45e0136d39d32a1
+    - e868824a7d8dbe1d
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/how-shared-work-stays-inside-its-grant:
-  en: fa3ab42895a16ce1
-  zh: 429be63cfb8e55a6
+  en:
+    - 06dc58ef30d2b58f
+    - 9cbc0faf377c767b
+    - dcc5f06314108827
+    - f39de8895439318c
+  zh:
+    - 2e1d6e920e64cc9e
+    - 36e757f138ae8861
+    - 6750cd9644219a2c
+    - fa6ff498584bc6f3
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/keeping-one-branch-across-retries:
-  en: 6b0369dafe34a5aa
-  zh: aea9465216204122
+  en:
+    - c6af81489c454e21
+    - e07da6c749793dd1
+  zh:
+    - 7c581974d0adf533
+    - 8fb9cabcbe292ac8
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/who-the-owner-is:
-  en: 7e6d1305782d2822
-  zh: 66fb2cbef0f49d47
+  en:
+    - 1b95cdfa908fee17
+    - 54a9e83fc80cc445
+    - 7bbb67fdc8663eb6
+    - cf9f756e8492dbde
+  zh:
+    - 0718050cad880197
+    - 464d548523ed21ac
+    - 76a67c0adfb92471
+    - 98515fb97746c5f4
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/what-the-reader-sees-at-the-top:
-  en: 44d02a91cf0c5715
-  zh: dabbf6c59ff08e4a
+  en:
+    - 766fac611239987d
+    - fac8e8c5723c5993
+  zh:
+    - 7f2e3933fea0c89a
+    - 9945128d810a8c7e
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/when-the-connection-breaks:
-  en: 36ee6e090797806b
-  zh: 21809a0cf990d905
+  en:
+    - 2569304b8aac1b10
+    - c29667db2fd85958
+  zh:
+    - 08e336d80818d59b
+    - 95399282ed42b6d8
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/how-the-served-page-is-exercised:
-  en: d9cbb8277862587c
-  zh: 867fa6c4db95d09c
+  en:
+    - 21f40f3eea367bed
+    - 23d495e0756c0ba1
+    - b242ea570a552b61
+  zh:
+    - 979119f9eff86d8d
+    - a9f0c80aa33669e5
+    - b377be4a663fb2a0
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/decision/what-the-package-exposes:
-  en: d13a0df787f212d4
-  zh: 24794e8bf4d92492
+  en:
+    - 524d2ea5b415ab46
+    - 8919c30348e9ac9e
+    - 8b2810851847cb9a
+    - 9661595bf9d02561
+  zh:
+    - 4bab9a3a8d04ea4b
+    - 8463c673a69f9a14
+    - a2d1c58818437f39
+    - e2577c2013474786
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/alternatives-considered:
-  en: 2daeba6e763383e4
-  zh: fe0fe3f7f4d546e7
+  en:
+    - 09f370d2d9ed90dd
+    - 0b7ebfe9d2d4b9cf
+    - 274bf28b54fe4c29
+    - 3fa2bbba9c767f7f
+    - 40360d149ee477b8
+    - 454d7287fb7ae863
+    - 5f12e10c6c5c4029
+    - 6119e2aff3b6be5a
+    - 61d80d756aa05701
+    - 6266cc305658fa35
+    - 764cc1a31b92cbd1
+    - 7ec69a31d70ad910
+    - 8f238c88a89197f8
+    - abfed8daf3214f10
+    - b4834eb55b6cc50d
+    - ca2c3135a14ff7c9
+    - e7c6c9eda383a6a1
+    - efd034f34dbcbc3e
+    - f2cb176a11a48dac
+  zh:
+    - 075a1ea07e03192b
+    - 2ccdf4eba1fc8c39
+    - 39fe36249388c1b8
+    - 3b2a523144c88489
+    - 52cec6f89353d3ea
+    - 5bf3c9065eef30e3
+    - 6119e2aff3b6be5a
+    - 639322048a04edae
+    - 8f479defe0e9df4a
+    - 98e513b5436cd0d9
+    - 992c8bdb28cefecb
+    - 99b6400fba084925
+    - 9f9cce493817cdfc
+    - a9a7e43581560d2d
+    - b0b48fcdb7c25298
+    - b9e1b5da7c5100aa
+    - dd7c728798cf5b66
+    - e87b7f8efd8b36a9
+    - f5306e5dcb54c700
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/verification:
-  en: 76cc786336c5daf5
-  zh: 98bd2b9cc7d1791c
+  en:
+    - 0353ad58e5d16b3e
+    - 0d56fc7c3bf88736
+    - 2ac789c360fa331f
+    - 3093a738c2de5836
+    - 4b254d6b28ee858b
+    - 5139711af1884096
+    - 5ace5f4f4a45117f
+    - 7985c0eb98319c1f
+    - 80937328f4f7b240
+    - 9b674b5e504f7ffc
+    - a29dc2486b1d5f2e
+    - b666758aacfb470d
+    - be6cefc7daef8132
+    - bfe4adab4d00a640
+    - d0fedf669194ac65
+  zh:
+    - 137bbc626fe8619b
+    - 30ac9d0cd8a6449f
+    - 512051f082a58013
+    - 73e5d4b60b4b4a36
+    - 76c8f8f7290b15e2
+    - 80937328f4f7b240
+    - a8eb88248091d46e
+    - a951b1da74d9e288
+    - c1e813c7b715d7e3
+    - c63f06368f3100c6
+    - d8a3f7563759009f
+    - dbaf43fb63ed2743
+    - f3b6cb2d52f4bc61
+    - f55353d0debc1d73
+    - fe98a4cc192b0d7c
 /agent-note-liveshare-sharing-a-dsh-session-with-a-colleague/consequences:
-  en: 8a6e06a9fba917e2
-  zh: 68a9d19b15119345
+  en:
+    - 1534e2e4aed7153a
+    - 26fca3041fff5d71
+    - 89452c3c3f042e75
+    - b0061f66c2f4e901
+    - b8876c11b54b0a6e
+    - d322581c125fb80b
+    - e04732f42808dfd9
+    - ea4d7427894a7ffd
+    - fc0d0a71518e9c6a
+  zh:
+    - 02f7f6668fe41851
+    - 09ea4e7956887c48
+    - 6650d7955866cb84
+    - 7391a4052d16ad0f
+    - 89452c3c3f042e75
+    - a976a5c8a5183807
+    - bcc5132b77471e13
+    - e0bef14987dc7178
+    - f71e91bb93b0a1dd

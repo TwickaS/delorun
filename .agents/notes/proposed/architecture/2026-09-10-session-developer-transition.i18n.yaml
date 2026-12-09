@@ -1,31 +1,112 @@
 # Bilingual-pair consistency record for 2026-09-10-session-developer-transition.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-10-session-developer-transition.md
 /agent-note-session-developer-transition-rules:
-  en: e5554b1d8a98818d
-  zh: e1ed935f755924b6
+  en:
+    - 5f94339a2d7b1463
+    - cc14de08456f5bc5
+    - f3fc11d72f858476
+  zh:
+    - ab5d0b5572523367
+    - ecb23bf1ef873906
+    - f3fc11d72f858476
 /agent-note-session-developer-transition-rules/problem:
-  en: bc0c73010718f890
-  zh: a8e3ea46366c1c7a
+  en:
+    - 5bc5548f3e15c0fd
+    - 70a969dce3283824
+  zh:
+    - 2114ae774975e624
+    - 70a969dce3283824
 /agent-note-session-developer-transition-rules/proposal:
-  en: 1f1df17eaf8f96d8
-  zh: 1b767d61d3e2e641
+  en:
+    - 2804728e580e6159
+    - 2fac5e8922e33bfe
+    - 5cd6e6d9476589af
+    - 85b9bea57417b148
+    - 8e7e42fd1c24dde9
+    - 986dd8097aac4d3d
+    - d58543fb31cf7e28
+    - df689cad949fefdf
+    - eee68f954396ef91
+  zh:
+    - 0dcb49ea394ccf02
+    - 0e8819557477b662
+    - 408a0ef36a7878b0
+    - 4e049ca207303cba
+    - 7a31c0867c7755a3
+    - 7c56be2ab1df37c4
+    - 986dd8097aac4d3d
+    - ad9e7e9d4e764207
+    - e055b05e086d9145
 /agent-note-session-developer-transition-rules/proposal/maintenance-rules:
-  en: 269be7b0b4066b52
-  zh: f61684ac468d00ef
+  en:
+    - 00acde4a5b181ae9
+    - 1f93efd44cde6767
+    - 6486928c54e94a12
+    - 9c47a109672cd991
+    - a32191ca5d3044c8
+    - b995b879370e5a20
+    - cd436dab97f97ab3
+    - dbd1f4f5426954b3
+  zh:
+    - 5795bf3562b21ab8
+    - 5b482bbc8322b111
+    - 612fd79a1b13f9d5
+    - 97a822e97ebaf5d8
+    - 9fc2c74cc2c793a4
+    - ba52fedae5de6105
+    - be174a4fd9973f2d
+    - f49e42ef8663ee2f
 /agent-note-session-developer-transition-rules/proposal/common-operation-migrations:
-  en: 62cc198142f1477f
-  zh: 37e806f78817e5e3
+  en:
+    - a2231b79b8c0e5e8
+    - a558e1412aa6a23d
+  zh:
+    - 44ca144a862d98e8
+    - 570acabca40af225
 /agent-note-session-developer-transition-rules/proposal/how-a-new-contributor-starts:
-  en: 0fcd7c50d5659978
-  zh: 8ada6e3a6f3d6cb3
+  en:
+    - 148830c2e1f7de1d
+    - 3738f1073de1b7c4
+    - 51a2be27092ed293
+    - 6c46966d693e2bcf
+    - 7d3b77cb5a69f7a5
+    - a0e3770de06bb0c1
+  zh:
+    - 02a55ff5d1ab9d2a
+    - 76f0169b06929a59
+    - 77d77f85cf64a828
+    - 9855cc75a4db263a
+    - a054515c591a49cd
+    - b074de301323d9d0
 /agent-note-session-developer-transition-rules/alternatives-considered:
-  en: dc22bb7bfbf8cb80
-  zh: 8c3bcbe5b1caf20e
+  en:
+    - 5759776c800beb08
+    - 6119e2aff3b6be5a
+    - ed722604c8a95fa3
+  zh:
+    - 30e06919c36de0ea
+    - 6119e2aff3b6be5a
+    - b9cc0874564f912c
 /agent-note-session-developer-transition-rules/acceptance-criteria:
-  en: 630c5d3985fee1e2
-  zh: cd107c748ec702ef
+  en:
+    - 26911898ffeba8be
+    - 384b2845184ba8b1
+    - baa5ff03179a3bcc
+    - d6e0a36e64334456
+    - e2302260a3e8f4aa
+  zh:
+    - 26911898ffeba8be
+    - 3155bb7ffbdfac75
+    - 76acc9625a661b12
+    - 968074e448c169af
+    - c5c2fc778940b6ff
 /agent-note-session-developer-transition-rules/risks:
-  en: 4719bc8122ee39fa
-  zh: 30eaecfd796deba8
+  en:
+    - 1fae90643e8d2fe5
+    - b8b0cf8546cbbe30
+  zh:
+    - 1fae90643e8d2fe5
+    - 2475a63bdc019ce3

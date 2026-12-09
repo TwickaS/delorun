@@ -1,28 +1,71 @@
 # Bilingual-pair consistency record for workflow.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/workflow.md
 /workflow:
-  en: 4b264eb88e5cedfb
-  zh: 78585763a79cd1c9
+  en:
+    - 6728dab060c49397
+    - 6e92816f3d948793
+    - 91dcb13fcc4c2456
+    - 9b866c777815e561
+    - ac6c915fdab7629d
+  zh:
+    - 166c62e27d884f5b
+    - 5ff9b8aff41ff995
+    - 6e2508ba2dee4d1c
+    - b7f9f07b09197fc2
+    - e61775d094b86407
 /workflow/the-start-request:
-  en: 6c8755833293a36c
-  zh: a0f061387fe0d3a6
+  en:
+    - 0475637272d5b597
+    - 6cb5d2e20bc82476
+  zh:
+    - 2cfafc0412a19ec5
+    - 6aa134bf05594a84
 /workflow/the-workflow-s-identity-workflowmeta:
-  en: ab33fd965499d38c
-  zh: d32893a2a7edd7d6
+  en:
+    - 0a9a93e35c645247
+    - f584b657ef72b612
+  zh:
+    - 43f1133d1775e35a
+    - 6b77be178d5f3862
 /workflow/the-terminal-result-workflowresult:
-  en: acaa0abbacaa752b
-  zh: c8588e520a56c851
+  en:
+    - 846a0459a78284d2
+    - d594d24f31ece596
+  zh:
+    - 5ce504d311d4655a
+    - 66e84f66a2ed9ed1
 /workflow/a-live-run-workflowrun:
-  en: a86b204323005042
-  zh: 82b691e28ed4dcd3
+  en:
+    - 5034611370466b71
+    - e3143e206da438b3
+  zh:
+    - 1640ca9dabceab82
+    - 83121998da4064e1
 /workflow/failure-discipline-workflowerror-fatal:
-  en: 4d390801bb07374c
-  zh: 1099f053c2ee26ec
+  en:
+    - 1ab56eecf7b57ef8
+    - b41a3506ded477a0
+  zh:
+    - 00ba969933b05cc5
+    - de8d1f722d472a14
 /workflow/events:
-  en: de123821a128c1d1
-  zh: e50bcaea2812575a
+  en:
+    - 9f69c9c91bcf5041
+    - f4776ba3d0fd53ce
+  zh:
+    - 84a8a3c99d7b9f21
+    - e86769f50a69055a
 /workflow/durable-chat-records:
-  en: eefba4d75e7bcfe9
-  zh: feeeaf660f97f96d
+  en:
+    - 61f050a04e07d60b
+    - 7ccd55f75f3d1cec
+    - bbf26ccbd11f84ef
+    - d6ae68773b2902d2
+  zh:
+    - 515ddc249e143bc3
+    - 5a0d4e2b68794720
+    - 8b0fc0c3945d0093
+    - fe3b5ef65feb736f

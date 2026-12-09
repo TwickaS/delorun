@@ -1,25 +1,72 @@
 # Bilingual-pair consistency record for 2026-11-06-delorun-home-directory.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-11-06-delorun-home-directory.md
 /agent-note-delorun-keeps-its-state-in-delorun-beside-an-untouched-dsh:
-  en: 76f7c90df79e6b31
-  zh: 60ee613127b17a81
+  en:
+    - 23daacd39664c815
+    - 978e7d176bd256ed
+    - f3fc11d72f858476
+  zh:
+    - b6d72ee290d95405
+    - d6e1e671570d4982
+    - f3fc11d72f858476
 /agent-note-delorun-keeps-its-state-in-delorun-beside-an-untouched-dsh/problem:
-  en: 171c8bd669c0cd08
-  zh: 176ec50ba184f00c
+  en:
+    - 70a969dce3283824
+    - df7799585ea38816
+  zh:
+    - 18c61bf840a6518a
+    - 9de9e46d01748ade
 /agent-note-delorun-keeps-its-state-in-delorun-beside-an-untouched-dsh/proposal:
-  en: 2187f4f871b5875f
-  zh: 1f336a71fb2a45a1
+  en:
+    - 02186bdf216100b9
+    - 31669daf51dfcd9b
+    - 986dd8097aac4d3d
+  zh:
+    - 2c89af85628555c5
+    - 70f2029e5cbf9f73
+    - c5bef68bb60cb3fc
 /agent-note-delorun-keeps-its-state-in-delorun-beside-an-untouched-dsh/related:
-  en: 140ce59d04948f2f
-  zh: 45bd557e3c44c80a
+  en:
+    - 2d64b0343ddd2f19
+    - 630a5d69a7093105
+    - aab4f5fa678b02b7
+  zh:
+    - 21df4ece678fa73c
+    - 8586df010a1891c0
+    - 889c9f42a8683924
 /agent-note-delorun-keeps-its-state-in-delorun-beside-an-untouched-dsh/alternatives-considered:
-  en: f63bcfdbcf60be3f
-  zh: 7d0d152979689aa1
+  en:
+    - 119e4552ce07ba2a
+    - 6119e2aff3b6be5a
+    - 97b5835558d4dab0
+  zh:
+    - 4237c596c10e1ee9
+    - 656a935b27d4205c
+    - 71f2500efaf85062
 /agent-note-delorun-keeps-its-state-in-delorun-beside-an-untouched-dsh/acceptance-criteria:
-  en: b1e9b586a264ed51
-  zh: bc59640a7cbd7e98
+  en:
+    - 1b5a38af7b5b0aab
+    - 26911898ffeba8be
+    - 2f9d360be926719c
+    - 428ce9bff3ccd029
+    - 63bcd7a84376ae86
+  zh:
+    - 66140133d3e3e405
+    - 6ad7fef977a72662
+    - 717f05e660d3f1cc
+    - 879370b590d01fd8
+    - f8c63d590f5fb286
 /agent-note-delorun-keeps-its-state-in-delorun-beside-an-untouched-dsh/risks:
-  en: 25d5eb8557877d49
-  zh: 5e140b616ef06fbb
+  en:
+    - 1106e03de8cd3676
+    - 1fae90643e8d2fe5
+    - 62f30cdedea480e2
+    - 6cb4fea80739f283
+  zh:
+    - 074291de3bb64c2d
+    - 1da2d1601b45b1cf
+    - 22fc8ace8061f74b
+    - c352841cc022f5c9

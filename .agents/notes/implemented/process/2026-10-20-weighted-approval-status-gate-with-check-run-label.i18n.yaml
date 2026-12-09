@@ -1,22 +1,65 @@
 # Bilingual-pair consistency record for 2026-10-20-weighted-approval-status-gate-with-check-run-label.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/process/2026-10-20-weighted-approval-status-gate-with-check-run-label.md
 /agent-note-weighted-approval-keeps-its-commit-status-gate-and-publishes-the-decision-label-from-an-app:
-  en: 1ea2e345d6bc1058
-  zh: 65f872a0606660b8
+  en:
+    - 2df71b65b34abd76
+    - 2ef8578562135b8a
+    - c5e98e3240f16d7c
+  zh:
+    - 9fe7b2146e7d29a6
+    - c5e98e3240f16d7c
+    - fdddf4b5de7d852b
 /agent-note-weighted-approval-keeps-its-commit-status-gate-and-publishes-the-decision-label-from-an-app/problem:
-  en: f2dc92b64d32bd68
-  zh: 7f24eaaa49a5776f
+  en:
+    - 22a847a530d433ec
+    - 70a969dce3283824
+    - 913e13c34ccd94d8
+  zh:
+    - 18c61bf840a6518a
+    - 8ff69466c9240312
+    - e38e045ab1e6cdb9
 /agent-note-weighted-approval-keeps-its-commit-status-gate-and-publishes-the-decision-label-from-an-app/decision:
-  en: 5f7ebd56d43445cf
-  zh: 869e144309b85c28
+  en:
+    - 4199609b06f70bbf
+    - 586db9aa8a7b0397
+    - 9c84937ace5b9ad6
+    - a15c7c13f167e5ac
+    - fc2490f98a7c539e
+  zh:
+    - 063c3d6bb8405073
+    - 10f11a7eaa5a917b
+    - 5e88990c3e011fa7
+    - f8abc7fa4f4d1e65
+    - ff261e3705c47ff0
 /agent-note-weighted-approval-keeps-its-commit-status-gate-and-publishes-the-decision-label-from-an-app/verification:
-  en: b23ce003492ffb78
-  zh: ef6ad0f3e9b0f710
+  en:
+    - 80937328f4f7b240
+    - 91f06dd25ba21e25
+    - b306cfdc46f05581
+  zh:
+    - 45b7670d93e5a1f8
+    - 5c1e4dd48f8505bc
+    - f88454c968d631e0
 /agent-note-weighted-approval-keeps-its-commit-status-gate-and-publishes-the-decision-label-from-an-app/alternatives-considered:
-  en: e3b37e68b3e76d05
-  zh: bb6c917c3fc6b685
+  en:
+    - 6119e2aff3b6be5a
+    - 8b1bd4681371decc
+    - b4831ce31abfb5cf
+    - cbd8d21384dbc26e
+    - ed0bf53ab877677c
+  zh:
+    - 18d93c0c66f71581
+    - 4237c596c10e1ee9
+    - 84dd45b5cd037cb2
+    - de0e951320e51e70
+    - e1c1b4be95c797d0
 /agent-note-weighted-approval-keeps-its-commit-status-gate-and-publishes-the-decision-label-from-an-app/consequences:
-  en: 79a97b43e268dd04
-  zh: b85691eac68c313f
+  en:
+    - 89452c3c3f042e75
+    - ebfad4cc508f0776
+  zh:
+    - 9bcad00a60c65303
+    - dc3c6a94067dd6e3

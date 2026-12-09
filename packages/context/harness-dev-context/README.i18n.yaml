@@ -1,70 +1,209 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/context/harness-dev-context/README.md
 /:
-  en: 8fed567b18e9dfa2
-  zh: 2ab54db218cc0197
+  en:
+    - 8fed567b18e9dfa2
+  zh:
+    - 2ab54db218cc0197
 /deepseek-ai-dsh-harness-dev-context:
-  en: b47701c093269adb
-  zh: e147a06ec0d6047f
+  en:
+    - 27c10a568be11d3c
+    - 8f77a05f54fa8342
+  zh:
+    - 8f77a05f54fa8342
+    - c8ec65fc0df63d4e
 /deepseek-ai-dsh-harness-dev-context/summary:
-  en: daf618174270461e
-  zh: 4c5b56fe4380c91f
+  en:
+    - 30ac03ff33731529
+    - e8b4690bc23c13b3
+  zh:
+    - 3ced9b8411118be0
+    - a166cd4942b3a912
 /deepseek-ai-dsh-harness-dev-context/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-harness-dev-context/use-this-package:
-  en: d3192709a416f7fb
-  zh: 479253a5ae1adcb2
+  en:
+    - bbff250eba0f1b89
+    - e24714698eae6667
+  zh:
+    - 0a618f05cc88ee2b
+    - 0ab96f1b90bd2d25
 /deepseek-ai-dsh-harness-dev-context/use-this-package/what-the-model-gets:
-  en: 1f47e9adb1afbb6b
-  zh: d6a1c889f77d8209
+  en:
+    - 2b625fd3126f12bb
+    - 3c25d10da56b7f7e
+    - 52c28624737d69db
+  zh:
+    - 93c6191019c9f6e1
+    - 9629e114755d9227
+    - dc26971782cf61aa
 /deepseek-ai-dsh-harness-dev-context/use-this-package/sessions-from-earlier-releases:
-  en: d810950db5118265
-  zh: d20e3965fa78e0f8
+  en:
+    - 02a068dbb595ad1f
+    - 26f5b252c1b2d2b9
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8f93f4c3c2a6211c
+    - a8d1492e6e308945
 /deepseek-ai-dsh-harness-dev-context/understand-the-implementation:
-  en: 2d21fa2aad5a729d
-  zh: cfbfada0eb647435
+  en:
+    - 0e27d62c5dc27fdb
+    - 4e4ca05ae92354a0
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - b638c5df6c12dc62
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-harness-dev-context/understand-the-implementation/design-concept:
-  en: 401a852a3444aff4
-  zh: 5288a593f61c168b
+  en:
+    - 8ca8918ba24ef091
+    - f5c1a09b67eb176a
+  zh:
+    - 3d7b9f7758e18327
+    - f5998e6f22ebb981
 /deepseek-ai-dsh-harness-dev-context/understand-the-implementation/source-map:
-  en: 4696b6c3a1f91f96
-  zh: 3a56d257ec768a5e
+  en:
+    - 554ac78ddc816913
+    - 76cb6c441b6a38ee
+    - ceef964b5ec050c8
+  zh:
+    - 19576d960b11e4cb
+    - 2c78a4e4e9f1a26c
+    - af7caec54727f4ea
 /deepseek-ai-dsh-harness-dev-context/understand-the-implementation/main-flow:
-  en: 55c4cdd475f9f851
-  zh: ac4fb96e7be88810
+  en:
+    - 6ed128ba3e2bbf2b
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - abe9d876bdc4a6eb
+    - d0ff63b3280e2767
+  zh:
+    - 0ecab77913a4d526
+    - 73be087e93080f9e
+    - 7e4882038ec1d4a4
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-harness-dev-context/further-exploration:
-  en: f291741c499581ac
-  zh: 8ee0baef51e69ef0
+  en:
+    - 01dc171e15e7d578
+    - 070901d14d98df95
+    - 12c2ef1b70106e45
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - d31d6f8baf440789
+    - dee472aa289e88dd
+    - e405bce785ebcdf2
+  zh:
+    - 070901d14d98df95
+    - 31d17bfcf560cf08
+    - 73be087e93080f9e
+    - 750611887e6a8fc1
+    - 75aa2bdb910c6369
+    - 829f34b7cc4e053c
+    - 8a4fdedc99488d24
+    - d3486131dfc52401
 /deepseek-ai-dsh-harness-dev-context/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-harness-dev-context/model-experience/harness-checkout-and-web-gui:
-  en: ddbe5927f55a6275
-  zh: 1687795c41c16a8c
+  en:
+    - ddbe5927f55a6275
+  zh:
+    - 1687795c41c16a8c
 /deepseek-ai-dsh-harness-dev-context/model-experience/harness-checkout-and-web-gui/what-the-model-sees:
-  en: 0a7c7aa33ce1a056
-  zh: 6277327031c579da
+  en:
+    - 1312b98744781f91
+    - 945db98e59c5e696
+  zh:
+    - dce981b4ef456b44
+    - fa2f542a7d826c5e
 /deepseek-ai-dsh-harness-dev-context/model-experience/harness-checkout-and-web-gui/what-the-model-sees/system-prompt-paragraphs:
-  en: c6c9fa4caf6f2f30
-  zh: f501149c17c0ea60
+  en:
+    - c6c9fa4caf6f2f30
+  zh:
+    - f501149c17c0ea60
 /deepseek-ai-dsh-harness-dev-context/model-experience/harness-checkout-and-web-gui/what-the-model-sees/runtime-context-lines:
-  en: 37680cbe3eaabef5
-  zh: 8c1b432ddf7d20b5
+  en:
+    - 37680cbe3eaabef5
+  zh:
+    - 8c1b432ddf7d20b5
 /deepseek-ai-dsh-harness-dev-context/model-experience/harness-checkout-and-web-gui/what-the-model-sees/on-an-installation:
-  en: 0a8f4100f7dd661f
-  zh: 4af9063f6c6353e8
+  en:
+    - 0a8f4100f7dd661f
+  zh:
+    - 4af9063f6c6353e8
 /deepseek-ai-dsh-harness-dev-context/model-experience/harness-checkout-and-web-gui/token-effect:
-  en: 2c629df08d801b36
-  zh: 437d43a9c5fdc68a
+  en:
+    - 4e71aa7b033b7e13
+    - a1c8ad62e5997784
+  zh:
+    - b7554faa768651cb
+    - d12c6e2aef2296b0
 /deepseek-ai-dsh-harness-dev-context/model-experience/harness-checkout-and-web-gui/kv-cache-effect:
-  en: e8f89a14bd36dae0
-  zh: bd4ec43e07e234c9
+  en:
+    - 7dd8e5645547da28
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - d697efb8d74765f8
 /deepseek-ai-dsh-harness-dev-context/known-limitations-and-deferred-work:
-  en: 558945e2f537db5b
-  zh: f584fcde6275c2da
+  en:
+    - 255a42f7124eba76
+    - 2daaceed2853c5f3
+    - 2ea3ab7eb03613c0
+    - 4930efa184c9938a
+    - 67ce200d49f5caaa
+    - 6b6a47983e648572
+    - 74bc3861749124c3
+    - 8364a1003b7a0510
+    - a20356801c130557
+    - ca2304ab57451d84
+  zh:
+    - 0648ce26ac325cc0
+    - 67ce200d49f5caaa
+    - 72a4eca7655dd68e
+    - 7b88844332a7f5d0
+    - 7fc855310f58945c
+    - 8364a1003b7a0510
+    - 9baf67c637ea95bc
+    - a3d1cc2a601ba265
+    - bd17707569a8b4bd
+    - cd18edec3cc782a0
 /deepseek-ai-dsh-harness-dev-context/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

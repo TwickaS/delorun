@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 2026-08-30-retain-ignorable-external-session-events.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-30-retain-ignorable-external-session-events.md
 /agent-note-retain-ignorable-session-events-for-external-plugins:
-  en: 09f4f7ee764601c3
-  zh: af6ead8e96015e51
+  en:
+    - 5cebbc7469da2183
+    - 8d3a4a8897c6afa5
+    - c5e98e3240f16d7c
+  zh:
+    - c5e98e3240f16d7c
+    - d2a71248c334d445
+    - e43e4828086667cf
 /agent-note-retain-ignorable-session-events-for-external-plugins/problem:
-  en: d2df1eb3602af45d
-  zh: fd162b1c214f1494
+  en:
+    - 70a969dce3283824
+    - b35fb7d1a2b034f1
+    - fdcabb5d0adc46c5
+  zh:
+    - 18c61bf840a6518a
+    - 2a1e36e183bbc94d
+    - ad8905f1c74a4625
 /agent-note-retain-ignorable-session-events-for-external-plugins/decision:
-  en: c78e92c0cc5a7eb2
-  zh: 62b29ccc5cd142f2
+  en:
+    - 37d73eb61121aa1f
+    - 5b2804c6d616f5e1
+    - 904df789ae055233
+    - a15c7c13f167e5ac
+    - e4176bee2c77d8e0
+    - ea66b0a91e8bd41b
+  zh:
+    - 66e5ced8be7e8bcf
+    - 898450b619e00dc5
+    - 9fffbd0c34372bcc
+    - b02a18e93a84f33a
+    - fa09437cc22d23db
+    - ff261e3705c47ff0
 /agent-note-retain-ignorable-session-events-for-external-plugins/alternatives-considered:
-  en: c91cdee1dda42176
-  zh: 870dfbda591abb76
+  en:
+    - 017d4481ea86dda0
+    - 2b01e5ffbee88814
+    - 3b636c13ccc53fa3
+    - 3ddb3534e3fcd23f
+    - 6119e2aff3b6be5a
+    - 69440e6d004b08ed
+    - 84779026f688fb7a
+    - 8e65355e445a4d52
+    - ed68353bcf9f8007
+  zh:
+    - 0a7a4384ca4ed343
+    - 76136ef5249c23eb
+    - 843d15023f76dd53
+    - c1b6e201daad36fb
+    - e03807b9392aaaf2
+    - e6255b912c17b58e
+    - eaf05fba12d98eb1
+    - f40016c91f72d14f
+    - fc35f8f7672df3c3
 /agent-note-retain-ignorable-session-events-for-external-plugins/consequences:
-  en: b14df3e7f7489748
-  zh: ac227743cf5c11f7
+  en:
+    - 3222fe8da80a6558
+    - 89452c3c3f042e75
+  zh:
+    - 23a8b26b1d19ef64
+    - 5ae387cd46f6599f

@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for 2026-10-13-context-breakdown-system-prompt-state.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-13-context-breakdown-system-prompt-state.md
 /agent-note-context-breakdown-retains-only-system-prompts:
-  en: 9b155f87202e037e
-  zh: 8d4190c00412b892
+  en:
+    - 3ba25064a45ce8b4
+    - c5e98e3240f16d7c
+    - d7b46a7f65a9ec35
+  zh:
+    - 928d948523f6e068
+    - 98cd3da91825b0c3
+    - c5e98e3240f16d7c
 /agent-note-context-breakdown-retains-only-system-prompts/problem:
-  en: 7cbbdfbe7da9ae7a
-  zh: 50368b272d7b5ebc
+  en:
+    - 70a969dce3283824
+    - b8add6552be5288f
+  zh:
+    - 70a969dce3283824
+    - e1168587e7938391
 /agent-note-context-breakdown-retains-only-system-prompts/decision:
-  en: 52d5c42112c5c6dc
-  zh: 744dbbcc52193300
+  en:
+    - 20a88b052bdf37bb
+    - 24cbcfe0ec661465
+    - 526d1a37dee3e046
+    - a15c7c13f167e5ac
+    - a9223e3833578cd7
+    - c9a7bba176a0645a
+    - f839516fd0823c9f
+  zh:
+    - 07cd8c5ebfdc5ede
+    - 0ce683e0c5b53edb
+    - 536c31b79a00412e
+    - 70e13bf7d3464145
+    - 8a46eae79f770b58
+    - a15c7c13f167e5ac
+    - e791830e319def4a
 /agent-note-context-breakdown-retains-only-system-prompts/verification:
-  en: 68a7375ca7fe99e8
-  zh: e3c7d108740e8952
+  en:
+    - 1943a37024505cc7
+    - 80937328f4f7b240
+  zh:
+    - 80937328f4f7b240
+    - c635af1ea0dae9ad
 /agent-note-context-breakdown-retains-only-system-prompts/alternatives-considered:
-  en: 2bd0e83c5298da2b
-  zh: 336259b6985eb7b5
+  en:
+    - 3de64e50194b489d
+    - 4a0e5ca983893074
+    - 52f8e0936973c335
+    - 6119e2aff3b6be5a
+  zh:
+    - 0cfbee1e077b7203
+    - 369848236ab3bb79
+    - 6119e2aff3b6be5a
+    - b216470788292982
 /agent-note-context-breakdown-retains-only-system-prompts/consequences:
-  en: 839a919ff16bc53c
-  zh: bf0d4f3a783ead1d
+  en:
+    - 89452c3c3f042e75
+    - ed14148b77541c5e
+  zh:
+    - 1a29a4a21ff1ca34
+    - 89452c3c3f042e75

@@ -1,28 +1,98 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/desktop-home/README.md
 /:
-  en: 173b304bfdae97e1
-  zh: cd0d417c4ad09432
+  en:
+    - 173b304bfdae97e1
+  zh:
+    - cd0d417c4ad09432
 /delorun-desktop-home:
-  en: d207941be0cd9e92
-  zh: 33e24786a5021bb7
+  en:
+    - bbb3e8ebd1bf2b62
+    - fdf99e1017e2c50f
+  zh:
+    - 00d99d7eb1659e1a
+    - b9573a151a736749
+    - fdf99e1017e2c50f
 /delorun-desktop-home/summary:
-  en: 8a931d4443297f16
-  zh: acb89fde45496cfe
+  en:
+    - 30ac03ff33731529
+    - a02c470591b84c37
+  zh:
+    - 077fe5e2325f074f
+    - f240e14408fd11cc
 /delorun-desktop-home/contents:
-  en: 964e4ecb0d466660
-  zh: df8e291bc7ca6520
+  en:
+    - 268b41dd867d4faf
+    - 5f36cda70ce49ff0
+    - 624e5c6774ba967b
+    - dee5c0a2a0255a2e
+    - fe3547a3166dcce1
+  zh:
+    - 2dc903bcf9dabfe3
+    - 95629fa8ad0fffa7
+    - a9d1a724631889be
+    - bb50edf78187648e
+    - d5949c2b9c022256
+    - e7ed18deb4d03ba4
 /delorun-desktop-home/the-answer:
-  en: 45c35cad01420770
-  zh: 2d9d470b45c3a537
+  en:
+    - 06349053e6047c07
+    - 40a6b5b755922b0f
+    - 4cb8dbe56db9c6dc
+    - 52b4c1e5e80a2b86
+    - 7df2efc987c608cf
+    - de1bbb98a2231991
+    - e42cb323d758c708
+    - f96731c169951e07
+    - fbeb4dc7965a5e06
+  zh:
+    - 06aff922035484c8
+    - 14f99f0ae5b99023
+    - 897a7f3e45f9103c
+    - 959ecdb2ff250b2c
+    - 9667d38667b7a041
+    - a7a644d40e249c47
+    - ac9ff4dd75104722
+    - e248628304ec659a
+    - f0121a558170da1b
+    - f219309b5b6840a5
 /delorun-desktop-home/what-it-decides-and-what-it-does-not:
-  en: 3cf68eb0c7a7fbd5
-  zh: 289b19f7aa408c8b
+  en:
+    - 0acaf1cbd05727c1
+    - 308310d1eab879af
+  zh:
+    - 5c1e5e3baf3c164b
+    - 8bd86af21add0f38
+    - 8e67c2d1a7e0dd5a
 /delorun-desktop-home/call-sites:
-  en: 27e3b2dae6003108
-  zh: 0b151b47971efb7a
+  en:
+    - 05e4b6f8a1651b38
+    - 17798e17d02e8e18
+    - 3e0bb9f70b3955d4
+    - 6648f6018613b140
+    - 6695fe9ec773a29a
+    - 9e9c74d61ee891f9
+    - ad75542a1880e220
+    - c0f35b14476155c9
+    - da44ac66f8d6c000
+  zh:
+    - 226983e9f799834f
+    - 2e83a0df1ab8f097
+    - 59e99eb7729e4b41
+    - 6db68ea721fb4d7b
+    - aaa902ea38ed51f0
+    - bb39d7993fbd2792
+    - bfbd13ad95b31ff8
+    - f4b6ba30e0bec399
+    - f9b7dc147e6cb328
+    - fb7967f3614c3743
 /delorun-desktop-home/tests:
-  en: 42abb7fc3e5480e9
-  zh: 6212a07427111df0
+  en:
+    - 8b1a2bca483ccee0
+    - d2ff5838e2e189bb
+  zh:
+    - 7b9fc215b23c8d37
+    - c63d96659f00e255

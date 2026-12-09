@@ -1,64 +1,211 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/host/webserver/README.md
 /:
-  en: 7b0123143b731803
-  zh: 0ef8ad760107d8f6
+  en:
+    - 7b0123143b731803
+  zh:
+    - 0ef8ad760107d8f6
 /deepseek-ai-dsh-host-webserver:
-  en: 9c6c5fcadd836722
-  zh: f5b79ea2c4be6dde
+  en:
+    - 7c5190fc7ed7e7a1
+    - a7f5c769361c23ac
+  zh:
+    - 5a2943f3ff5af407
+    - a7f5c769361c23ac
 /deepseek-ai-dsh-host-webserver/summary:
-  en: 1b108512b7e28a95
-  zh: ea6e7832392fe32a
+  en:
+    - 30ac03ff33731529
+    - 7fd89e463962b75c
+  zh:
+    - a166cd4942b3a912
+    - c732f9a6ef20402f
 /deepseek-ai-dsh-host-webserver/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 09388d293f9be9cb
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-host-webserver/use-this-package:
-  en: 1998834973f7cf17
-  zh: 63455a2f75d090ad
+  en:
+    - 5900bbbee0ced682
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 6da91b4d5fce8672
 /deepseek-ai-dsh-host-webserver/use-this-package/minimal-configuration:
-  en: eeb4865ed96338a5
-  zh: 08138a132e633e54
+  en:
+    - 26255ec488b4c357
+    - 7e32fdf2571d190c
+    - cc7c7597dbfdd336
+  zh:
+    - 0e14b8c3b29a8617
+    - 1960694ef39bf1e0
+    - 4e62a225792a75be
 /deepseek-ai-dsh-host-webserver/use-this-package/serving-https:
-  en: 90352948bfdc1d99
-  zh: 35d148bf3bfcf76f
+  en:
+    - 8bf076a916758b9e
+    - a685bd008656eca2
+    - e88ddc173ac2149a
+  zh:
+    - 5657253aae573e84
+    - 5832e478e0fe2300
+    - 9aaddb8970204b95
 /deepseek-ai-dsh-host-webserver/use-this-package/registering-routes:
-  en: 5bf34e6ea390e6b8
-  zh: ef4589ad834b4e64
+  en:
+    - 6fd805d147ac7841
+    - 791dcddc76d3bad2
+    - f8cef96c5e4a8f4f
+  zh:
+    - a7bba80d4185c6aa
+    - f53bc3b8e608d0af
+    - fc5253d69a60c8b8
 /deepseek-ai-dsh-host-webserver/use-this-package/additional-listeners:
-  en: 58070d20dfa9096b
-  zh: 16e4f20ed9196c68
+  en:
+    - 063a15acd7158f53
+    - 3dc6a2a7dba1b2e0
+  zh:
+    - 1165631d78dc4ed8
+    - 379ff62ecc4c90a4
 /deepseek-ai-dsh-host-webserver/use-this-package/the-fallback-seat:
-  en: 34f1fb54eceacf05
-  zh: f20d2f4b3eba267a
+  en:
+    - 285001d245cd7f98
+    - 2f318d602a6ed9a5
+    - 461966300a3e441b
+  zh:
+    - 469cb6b5f9c0d227
+    - d6b24e3c3ea5f503
+    - e89e911ad8e463e8
 /deepseek-ai-dsh-host-webserver/use-this-package/behavior-under-failure:
-  en: bf73b08db7241c55
-  zh: 3014ad82baa4e265
+  en:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 8d8ebd4e3bb3c518
+    - 9493e2998ebe6166
+  zh:
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - 9bb7addc39e60aaa
+    - 9c643920c3f79271
 /deepseek-ai-dsh-host-webserver/understand-the-implementation:
-  en: 42b15ac6321706aa
-  zh: 4ed0861911abaf5d
+  en:
+    - 0e27d62c5dc27fdb
+    - ee4615a04fa6503d
+  zh:
+    - 61a078aee070dc37
+    - ee2c5fb2204a43cf
 /deepseek-ai-dsh-host-webserver/understand-the-implementation/design-concept:
-  en: 88adbd5967b978d3
-  zh: b4fabfd6f5df1b71
+  en:
+    - 8ca8918ba24ef091
+    - c82c09e01247fd8e
+  zh:
+    - 26360afde03f293b
+    - 6ce57d5e798e5f64
 /deepseek-ai-dsh-host-webserver/understand-the-implementation/matching-and-lifecycle:
-  en: 8589aba0cbaa1c76
-  zh: babf3b27b0cdb35e
+  en:
+    - 483ee2ba5b1eaf69
+    - e20db17038cd86d2
+  zh:
+    - 34c1d75c75435407
+    - d8e2b0bb08724ae2
 /deepseek-ai-dsh-host-webserver/understand-the-implementation/source-map:
-  en: 4da4e658e9834bbe
-  zh: bfb9a3c266422a0f
+  en:
+    - 0c1ece381c6c372e
+    - 4ef99b4d28f601d4
+    - 554ac78ddc816913
+    - 5eae2401271c8cee
+    - 73be087e93080f9e
+    - 76cb6c441b6a38ee
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+  zh:
+    - 19576d960b11e4cb
+    - 28e3d9a7b2048726
+    - 2c78a4e4e9f1a26c
+    - 466ba5f5ed3d3406
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - 88ca0e6a6c9b64a1
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-host-webserver/further-exploration:
-  en: 75eae86778f0fc15
-  zh: d87775b660e58c9f
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 657822751164c789
+    - 6b10dfb4c71ba87b
+    - 702569a03eb4a564
+    - 73be087e93080f9e
+    - aa218fb0e7336bc5
+    - ef4c10ea8536065c
+  zh:
+    - 070901d14d98df95
+    - 0900afae53d1136c
+    - 0deb50199ebae7c1
+    - 5d5daeca9fe8a101
+    - 73be087e93080f9e
+    - 77f1bb8a5ecbb31e
+    - d3486131dfc52401
+    - fb0366d4be6cdd03
 /deepseek-ai-dsh-host-webserver/model-experience:
-  en: 38887e1f9117e7e5
-  zh: 6a6e1a002fac4624
+  en:
+    - 215e7ba838619b7b
+    - a080e3a57ccb17c1
+  zh:
+    - a311da3843709f90
+    - f16dceb8ce3ceddd
 /deepseek-ai-dsh-host-webserver/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: de54f3467ef3b9be
+  en:
+    - bfa4013e97617737
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 70914bb1b8b0ad60
 /deepseek-ai-dsh-host-webserver/known-limitations-and-deferred-work:
-  en: 520dd85048488863
-  zh: 0d4a2b4cdd59bab8
+  en:
+    - 255a42f7124eba76
+    - 51a94287842448b4
+    - 67ce200d49f5caaa
+    - 72f9dd2c291733f4
+    - 7b29de3fda8f1921
+    - 8364a1003b7a0510
+    - a61b9077fca46aec
+  zh:
+    - 0648ce26ac325cc0
+    - 2c8a88ecdd54a102
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 998c1952b725880d
+    - f95291dd83728bec
+    - fccca2ced4423926
 /deepseek-ai-dsh-host-webserver/known-limitations-and-deferred-work/dev-note:
-  en: 245b35764295ba1e
-  zh: a15b132b111bfef0
+  en:
+    - 00d31fdbfb59572a
+    - 0e291b60d17f9d1a
+    - 12a827b44b245230
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+  zh:
+    - 03cdb7772b70cbfa
+    - 0d09bcd53e2edd75
+    - 18fda85a684490d8
+    - 88ac44c1aa8fc3c2
+    - d4c24e6c07e253dc
+    - e167dbf3d8ba16ce

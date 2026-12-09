@@ -1,37 +1,148 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/product-analytics/README.md
 /:
-  en: 385fffb5f6f81222
-  zh: ea1d23fccd3b2b84
+  en:
+    - 385fffb5f6f81222
+  zh:
+    - ea1d23fccd3b2b84
 /deepseek-ai-dsh-client-product-analytics:
-  en: bfcd910889485da9
-  zh: 74e27b92b9fafc33
+  en:
+    - 2ec92d3ae6036360
+    - ce189e1b34a3ea69
+  zh:
+    - ce189e1b34a3ea69
+    - dacfc83c56ef1681
 /deepseek-ai-dsh-client-product-analytics/summary:
-  en: 4b48b9e5de3a0e97
-  zh: cc06154eef4c4f6a
+  en:
+    - 30ac03ff33731529
+    - 365b331c6c35853d
+  zh:
+    - 0f22c8f723597b3e
+    - a166cd4942b3a912
 /deepseek-ai-dsh-client-product-analytics/table-of-contents:
-  en: 2fee9973f19f9401
-  zh: 8ab4b55413cb8408
+  en:
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 20f2cb86cfda3e84
+    - c9565777c81cb233
+    - d0067bab6d9775cf
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-client-product-analytics/use-this-package:
-  en: 1968870e603f46ab
-  zh: 7b0ad31d3ee3cc25
+  en:
+    - 1ade1e9a0196c264
+    - 2ef3cb0f9b629a80
+    - 35dbdcc36ac65fac
+    - 3e4d86b394692349
+    - 4c34a48d329d5200
+    - 5760c4885f9bb7ca
+    - 5849de4497fc4a93
+    - 5ddbcfca89f3b5a0
+    - 68038836491d455a
+    - 6cddee0d95358233
+    - 711ba942e18d108d
+    - 7b8e0f82c887fa42
+    - 8907addefc3e01a5
+    - bbff250eba0f1b89
+    - cd78348c7904f0a8
+    - cf807c8478ebfc5e
+    - db0e099296d7def4
+    - e128609008b8fcd7
+    - e1bd0c5aa8a33280
+    - ec5318cd899cfe43
+  zh:
+    - 0a618f05cc88ee2b
+    - 462344db61b9cb37
+    - 4638445de1ae5f7d
+    - 4e9d5a201f9a8929
+    - 875738206866741b
+    - 9b21b30bfbc41f4d
+    - a59067f197ef88c0
+    - ac0daab08c9bdd14
+    - b59c1b16cc7290b9
+    - c0975c3e1b5ebbc8
+    - c706953f7d29ecb9
+    - cdf16275f68f2ebd
+    - d1a2e90927813c84
+    - da8414c2f0f71d5e
+    - e65b4348ae86e38e
+    - f2b3018cfd5d9615
+    - f2e9ca4e6524a9a1
+    - f2f8ad1072fdba7b
+    - f3bbae972860b7b7
+    - fbafdbcd0c54c9c6
 /deepseek-ai-dsh-client-product-analytics/use-this-package/navigation-preset-and-new-session-events:
-  en: f3671bd903637bf4
-  zh: 1f0ad4d68ed8d744
+  en:
+    - 4b66b4986290f25c
+    - 4fe94b33c16477f8
+    - 8ba7cbaed052d636
+    - a5eb55a9c0fd1bab
+    - abb7ac22c71e4039
+  zh:
+    - 28cd5668234359cd
+    - 5c3b68d4c3aa658b
+    - 7a9968fb1bcd37de
+    - 8ba7cbaed052d636
+    - b578399da7c56d1e
 /deepseek-ai-dsh-client-product-analytics/understand-the-implementation:
-  en: 96b1169d78f4c761
-  zh: 475df4ea6ed1cb06
+  en:
+    - 070901d14d98df95
+    - 0e27d62c5dc27fdb
+    - 88ac44c1aa8fc3c2
+    - cd52dedef33b93bd
+    - ee4615a04fa6503d
+  zh:
+    - 070901d14d98df95
+    - 31c42811bc813623
+    - 3eafb1a3d263d7b3
+    - 61a078aee070dc37
+    - 88ac44c1aa8fc3c2
 /deepseek-ai-dsh-client-product-analytics/model-experience:
-  en: 291751b16b8a37e7
-  zh: 3b38008f4364ec41
+  en:
+    - 215e7ba838619b7b
+    - a4134e51588a8d74
+  zh:
+    - 4a5c73410d9b062a
+    - a311da3843709f90
 /deepseek-ai-dsh-client-product-analytics/model-experience/kv-cache-effect:
-  en: 1f5125831808e7a9
-  zh: 97566fdde332df39
+  en:
+    - a539e36c48b1315a
+    - d3d420496198e5e6
+  zh:
+    - dee9648068bab49d
+    - e409c12c54de3fad
 /deepseek-ai-dsh-client-product-analytics/known-limitations-and-deferred-work:
-  en: 47bd8bf635e5edbb
-  zh: defee1a5d6764bfe
+  en:
+    - 0cb6194e3b2e1658
+    - 255a42f7124eba76
+    - 70e77c343a7d2867
+    - 748b554bb86a515b
+    - 8364a1003b7a0510
+    - bdc7e1de386f1a0e
+    - c22ab1845b028303
+    - c5534e001d2cc8f2
+  zh:
+    - 0ae7478f7363fea0
+    - 8364a1003b7a0510
+    - 85b867c9d6771844
+    - c47d688a83276ef8
+    - c5ca4c6ab7b1d4a7
+    - d05c463b3090203f
+    - d1c71fa461facb2d
+    - f86bfa1568a4bd8e
 /deepseek-ai-dsh-client-product-analytics/known-limitations-and-deferred-work/dev-note:
-  en: 0a1253c6f7b5e8b9
-  zh: 9f56528562c7c914
+  en:
+    - 3d53a97e4184a0f7
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 969e7bb7bf0a7e1d

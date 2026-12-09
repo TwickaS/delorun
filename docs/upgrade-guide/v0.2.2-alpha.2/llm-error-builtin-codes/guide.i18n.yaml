@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-alpha.2/llm-error-builtin-codes/guide.md
 /:
-  en: a3bc51b72528488c
-  zh: 1feb265c92492487
+  en:
+    - a3bc51b72528488c
+  zh:
+    - 1feb265c92492487
 /new-llmerror-accepts-only-built-in-failure-codes:
-  en: 390a9a983fc10296
-  zh: 2ce8cbc8c8661acf
+  en:
+    - 9d2bbbfff4bb3573
+    - d2cd75f9cb3d3f6d
+  zh:
+    - 11e3eedb6dc25c54
+    - a1a1dba7c1165445
 /new-llmerror-accepts-only-built-in-failure-codes/change:
-  en: db9bc6fe227f0d41
-  zh: 9ef71a6e7a2214be
+  en:
+    - 2da283da8bfd9eaf
+    - a9f0666fd3114ef9
+  zh:
+    - 4468ce59b58ab46c
+    - 83514ff82195a971
 /new-llmerror-accepts-only-built-in-failure-codes/migration:
-  en: 605b8836fd1872e9
-  zh: 7cd1e58bb9cdb49e
+  en:
+    - 1e4012c2eb594911
+    - 50f608c644cdbb7b
+    - 9cb1977a8d9ce552
+    - a7b3aa35ccacc6d9
+  zh:
+    - 1a329f16577e4528
+    - 4319991ea0e9af18
+    - 6c046f067467e781
+    - fd757a05a31d053b

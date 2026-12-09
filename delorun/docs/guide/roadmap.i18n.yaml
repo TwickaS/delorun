@@ -1,37 +1,164 @@
 # Bilingual-pair consistency record for roadmap.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/guide/roadmap.md
 /:
-  en: d4f889a590c33ff8
-  zh: 3933f73354e9b31d
+  en:
+    - d4f889a590c33ff8
+  zh:
+    - 3933f73354e9b31d
 /roadmap:
-  en: b5fb2a8234623693
-  zh: b0571911d10f9edf
+  en:
+    - 36f6b7f52ef0523f
+    - 565f11e9c179df62
+  zh:
+    - 7670c858797629f6
+    - beaed555a4ea15f4
+    - c2e11d6344b22928
 /roadmap/summary:
-  en: 69824be5d516dae6
-  zh: 30eedbca48458ea6
+  en:
+    - 30ac03ff33731529
+    - 7eded1b59bb24527
+  zh:
+    - 5dd3bc2eef77bacf
+    - f240e14408fd11cc
 /roadmap/contents:
-  en: c7bceb2ae87ff136
-  zh: 4a14fb437091dae4
+  en:
+    - 0001928b13ecf6bd
+    - 2ea24851d77e382a
+    - 624e5c6774ba967b
+    - 79cfda3f294539df
+    - b16f8262952b0d0f
+    - db701ccc6795bf9a
+    - e44b6c51d9f7d1ee
+    - fbb63e935266a655
+  zh:
+    - 03f4e2ed8110556b
+    - 3d2e3b74a4a52901
+    - 46235ca051a91f46
+    - 7ad94514ac84b562
+    - 7c7a5153b720e7c7
+    - bccca50b0f2a5ce0
+    - c85a6897995bb491
+    - d929858df9e5f1d6
+    - e7ed18deb4d03ba4
 /roadmap/what-delorun-is-for:
-  en: 3927e322a72f0da2
-  zh: d9e6a12f042bfbdd
+  en:
+    - 059abefc0fa19bd6
+    - 0dc72050e57a652b
+    - 1269673ec547a765
+    - 17c8ff31de5ba9d3
+    - 1dac25819e46dfae
+    - 65096da56f73c9ef
+    - 70846fc1fced7d72
+    - 8be46ae9e7b62067
+    - acd66e2367176a06
+    - f45f524757575bad
+    - f46231f12e6225c8
+    - fb7091231eabed00
+  zh:
+    - 19d174f078828972
+    - 3137d0e7e3616945
+    - 401b9e6b3d44b63a
+    - 4b02cc39a1d4637e
+    - 54e86b482a94634e
+    - 5928cdc528b333c2
+    - 87385c83761b4a5a
+    - 8842d6a50dcbae56
+    - 9f6acced616139c5
+    - 9fc9c49d30e95e2a
+    - a6918bed16221772
+    - f5322f0c993d91f3
+    - fbcde9ef284011fa
 /roadmap/the-stages-to-1-0:
-  en: 1bcf3a05d147c3f5
-  zh: aac43c46822926de
+  en:
+    - 1d2e472bea71c694
+    - 2d8053e74c04757f
+    - 600066ee12ceafb0
+    - 61e838ac3c243b28
+    - 73b9dd6423ed7146
+    - 8252653bfd16a323
+    - b042627bff388f8c
+    - ba3d68e80063c5bc
+    - df5773a8bfafe1a1
+    - e537cacca3d7af30
+    - fadbb37f2955e63d
+  zh:
+    - 01a3bd097df56847
+    - 06dec4f34c38f69b
+    - 2bf0689ef4d73f15
+    - 64a95bb772831945
+    - 80fba24273de3e71
+    - 96108732d06b70ef
+    - aa9a417d74133310
+    - ad83098f48292ed3
+    - c1621acd569ca202
+    - dd331bce248d318e
+    - e7a455506a9312c4
+    - ff94fe45aa24b297
 /roadmap/after-1-0:
-  en: afb885e4e7314a07
-  zh: c10dfda057d8e377
+  en:
+    - 2e6224e4756a7180
+    - 3bc6fe801ead6931
+    - 3fa28a6395061402
+    - 4e7db506ad675db4
+    - 5bc938811cd2e381
+    - 7d7c6e16010b3b99
+    - a5fd43102ae63889
+    - bcf5f331bb5b6b58
+    - dd55ce5b08dea201
+    - f1b45e1ab1d3054b
+  zh:
+    - 0a222fa32a8f058b
+    - 430ea454b469a278
+    - 5c8e279b93cc3f42
+    - 5dbb6870d1cdd856
+    - 6bad6ff805c04ed0
+    - 72859d78c78d3a8d
+    - a3097611653e8ddf
+    - c12e261f070d829f
+    - cab612ec7d1e25e0
+    - d728c33a7b46c073
+    - efd1741fb49a31cd
 /roadmap/how-delorun-earns:
-  en: 9037f8b317c225b3
-  zh: 8c86348b538bf1b7
+  en:
+    - a5eff7c9fe2b4f83
+    - b8413e92e1fa288e
+    - ea38c7b1ed2c9100
+  zh:
+    - 0e1ce3b26aca0a00
+    - 26b3de586876c79a
+    - 2d606c1c95919c1a
+    - 9701753663d61898
 /roadmap/not-planned:
-  en: 0f42be43d878ad19
-  zh: 701c610b6c5c87f8
+  en:
+    - 70d542fee00c732e
+    - acc1087e1213133a
+  zh:
+    - 24e393809438a128
+    - 9ef28e924ed6be6c
+    - d87b4fb95b1b0e70
 /roadmap/follow-along:
-  en: a1c4105ba4000230
-  zh: 3f3f3ad032281ae7
+  en:
+    - 323adcc841c4a8b3
+    - 8374bec59ac6ebbc
+    - 88ac44c1aa8fc3c2
+    - a10df1cc3d8a9253
+    - ba5afa4728e0ed2a
+    - f7bd86582b074ece
+  zh:
+    - 11938ec678b2d1d9
+    - 3214221ddaaae745
+    - 3243db8efae9eb20
+    - 398f46a3d0c64c70
+    - 5294d94a6cfe480b
+    - 88ac44c1aa8fc3c2
+    - ca257eaa2fe6d812
 /roadmap/what-to-read-next:
-  en: 7a1dd92d37a763d1
-  zh: dcb9302259e045d5
+  en:
+    - 4bd53e87c8b99696
+    - a342fa7d6ccd720c
+  zh:
+    - 65e362c36ee77b57
+    - 77028b47f97c7d34

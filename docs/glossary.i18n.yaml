@@ -1,25 +1,90 @@
 # Bilingual-pair consistency record for glossary.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/glossary.md
 /glossary:
-  en: 9b364904616b2266
-  zh: 934b9d189a4f34a2
+  en:
+    - 3c08207bd461effc
+    - b159a79f0054c416
+    - d76a58bcd5643375
+  zh:
+    - 1f6f3950efaed4d3
+    - 5d97020ad4b63248
+    - 9b0118dc87fad876
 /glossary/capability-seam:
-  en: 18eea8301b73be7e
-  zh: 50f1adf512543a7e
+  en:
+    - f3e9849a9bfe4997
+    - f5caf24f628f7705
+  zh:
+    - 16cb7a578e933bd7
+    - f5caf24f628f7705
 /glossary/agent-scope:
-  en: 893655aaaa6a9db4
-  zh: 48b699fd15fa7ba6
+  en:
+    - 20595346d3843c51
+    - 29ad099c5072618a
+    - 4f1fa141a2c3992c
+    - 6009d2796278c1df
+    - 621bdf685c25169c
+    - 7ce36a3b2245ca4e
+    - 822ee094539391fb
+    - adb97ee6d3774643
+    - ba77f4f4949bb938
+    - fb880c78e66d95cb
+  zh:
+    - 12009824ebbf1b01
+    - 1327262f0f070ec0
+    - 27e4b77c9807a03d
+    - 4a5475eb46dc445e
+    - 822ee094539391fb
+    - 849596a7ec292d16
+    - 9060a1ae7f248e74
+    - b5ff8c18dc8e0237
+    - b9e9e18e4fe94e31
+    - f99696cf906b2fba
 /glossary/goal:
-  en: c64d9e91d54c6315
-  zh: a2918c9d276af8a1
+  en:
+    - 083216977734522b
+    - 084459608fb92ac7
+    - 0a69ba90905a22e2
+    - a0b802650b80de70
+  zh:
+    - 1eec834a811e2367
+    - 6d2c655a7fde886b
+    - 72f9908affa48317
+    - f6693ee45aaf5246
 /glossary/human-command:
-  en: 38a55fc61b359ace
-  zh: 567cae201b3a1bdf
+  en:
+    - 060fd93f828f3322
+    - 30ab51c52483fa6d
+    - b58d90528343e3c0
+    - dbce1bdc2197d3fa
+  zh:
+    - 0684a1cdf801a9bd
+    - 36f4225c0e425042
+    - 4dfd964bc02fdac1
+    - 867a8054e6206f5a
 /glossary/loop-hierarchy:
-  en: 6bf1ad7dd53f79cc
-  zh: 6231e68c769fdefa
+  en:
+    - 10c70284015be185
+    - 3b3ab96bc4942beb
+    - bbb253732a33e0b9
+    - d89f29673d6461ea
+    - f185fe6f5b77a698
+  zh:
+    - 35e961559d0dc9e6
+    - 69d923f085c96825
+    - 6dacd1d12a5fe160
+    - 757edcfa7fb10cd2
+    - d3109f9e1ec2aabf
 /glossary/ralph:
-  en: 5059f8a377980b9d
-  zh: 39bf11c10e5c0a84
+  en:
+    - 67cc602b115f2169
+    - 713db38734edee8c
+    - 747ee794b9c2260c
+    - e0fc1af836a44434
+  zh:
+    - 06e69cd146988bc4
+    - 36b071afc4bb7a45
+    - 713db38734edee8c
+    - ec3bfe9a96eb7831

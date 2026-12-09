@@ -1,16 +1,65 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/web/tests/README.md
 /apps-web-browser-e2e:
-  en: 88e00180b920a42e
-  zh: 8ddba0f4bbb4f1f6
+  en:
+    - 022508d865141b15
+    - 09dbe001737603cb
+    - 0e69f6f8beb264f5
+    - 43765c8c0513dbfd
+    - 4e39d803c8ac69d6
+    - 509992d96e1a604e
+    - df8546b56c7095fb
+    - e90a1a35253473ff
+  zh:
+    - 07c25e5ebde03f7c
+    - 193d07c658721c7d
+    - 424b19b09674dd6d
+    - 491840d3d2a6dec5
+    - 7f0349ff14b8f569
+    - 86fbffad3695cfae
+    - af37f8e714baa631
+    - e04684fedefd4a94
 /apps-web-browser-e2e/completion-observations:
-  en: 9b601c94592d7f5f
-  zh: c26f32a8d74314aa
+  en:
+    - 128e0ba12aebb74b
+    - 2bd4ec27b3f37dd0
+    - 569c6c6bd43cac6c
+    - 6d9fcf513f4fa61f
+    - 7893316ecf77a76a
+    - 8d8e2ebe2c3a1a80
+    - a496ea6a43a844cf
+    - debe3b6abace7df6
+  zh:
+    - 0e4233dd94842f30
+    - 4f45d7c5db097c28
+    - 53c58d97e0cf10fc
+    - 8bc98d3aa668f7f7
+    - b2a9b24906f88a47
+    - d6720900ff0d5ef2
+    - d87387aa28e6db78
+    - e201b3cf8b81e0c5
 /apps-web-browser-e2e/these-are-host-face-tests:
-  en: 101d687b1d98c5b7
-  zh: f8c31115e8a15be7
+  en:
+    - 408a67b62f2dd461
+    - 48f5006346a623f2
+    - c047cb5adce84047
+  zh:
+    - 440632e83f6c5ef7
+    - 508bfed6b264c6f6
+    - 6c1bd3bf68fb716e
 /apps-web-browser-e2e/do-not-import-deepseek-ai-dsh-client-here:
-  en: 7cc75a6413647142
-  zh: a8c541f9b93e9f7f
+  en:
+    - 250fa59b9f37687d
+    - 5d1929d3ad494ef2
+    - 92ad3322261d7e73
+    - c16dc669c023e90a
+    - eca845b9a2ffdb64
+  zh:
+    - 324774b028ab985a
+    - 3f4c88b258164d06
+    - 6295fc6bd328efc1
+    - 8210e12f54d28096
+    - de227f16bb690dec

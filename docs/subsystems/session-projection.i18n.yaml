@@ -1,22 +1,63 @@
 # Bilingual-pair consistency record for session-projection.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/session-projection.md
 /session-projections:
-  en: 1804bc8fc5f226e4
-  zh: 2f31d0f014508d29
+  en:
+    - 1afa42b83a9bbe6d
+    - 7fdcde54f3611565
+    - abaf85f4438efd81
+    - aec3c5d2014b0fa9
+    - c5ac99f7612099af
+    - dddf1a506fc208c2
+    - e28efdc394269845
+  zh:
+    - 0a0ce81f24259c89
+    - 1417da578f5237f2
+    - 900193f89414df56
+    - 938bd41ab57a3c18
+    - cfd282da446c5bcd
+    - cfdefbc81e047d0d
+    - fd8ab839f03f75b7
 /session-projections/the-unit:
-  en: d48814d3ab0e997f
-  zh: d0337d8eba097a63
+  en:
+    - 16760cd460ea3cce
+    - 9717650ff5a17af3
+    - bc8c906e90560682
+  zh:
+    - 668a7e04a288bfc8
+    - 832b804063864dad
+    - d45ef7cc859cd377
 /session-projections/the-snapshot-and-the-change-feed:
-  en: bc9d438b90fc2baa
-  zh: df7cbea2dad3786b
+  en:
+    - 49d46b902f6659ed
+    - f055fcdc60be1b3f
+  zh:
+    - 9868a24f86baf509
+    - e4c9400f077219af
 /session-projections/summary-reads:
-  en: fcc9d07e5c41abb7
-  zh: 798004ad1c66787b
+  en:
+    - 1082e337e305c4b6
+    - 2467e9f9c35c13c9
+    - 941749610ff0ecbe
+    - ba00c53a58866a16
+  zh:
+    - 3ae3410f709e6a1f
+    - 3c260763a06b465a
+    - 437cd605174cbbe6
+    - 75b0ff8d42928ba6
 /session-projections/summary-reads/summary-vocabulary:
-  en: 6a93a4e1682fd6e6
-  zh: 28729129c3d8a3b1
+  en:
+    - 64997c64d48446d6
+    - edab670e4ff24448
+  zh:
+    - 8cccceb4c4b65334
+    - abb8420e96443277
 /session-projections/the-registry-ctx-sessionprojections:
-  en: 33e4aa5276d4c0fa
-  zh: 18019b4990734b82
+  en:
+    - 1cbc905edda11224
+    - e9090b6a3b69b773
+  zh:
+    - c7e5e1e6c53e13be
+    - fb14ef07923acb17

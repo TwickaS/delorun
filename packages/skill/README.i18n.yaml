@@ -1,25 +1,88 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/skill/README.md
 /:
-  en: b65db52ddcb307fe
-  zh: d599a27c5f80409f
+  en:
+    - b65db52ddcb307fe
+  zh:
+    - d599a27c5f80409f
 /skill-skill-capability-family:
-  en: 0b439cfc74ac0737
-  zh: fd4f28f03ac7c06c
+  en:
+    - 49a6ce27232638cd
+    - ab2287bdadbc7ff0
+  zh:
+    - 15e0a29cce6cb5d9
+    - 1a240e7a209c1430
 /skill-skill-capability-family/summary:
-  en: 7cbda887d3e37854
-  zh: bbbc87a2c443c47e
+  en:
+    - 30ac03ff33731529
+    - 7907e90a52cc4619
+  zh:
+    - 7604ce47889b1c5b
+    - a166cd4942b3a912
 /skill-skill-capability-family/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /skill-skill-capability-family/packages:
-  en: 4b67afb3d4d24fbc
-  zh: e90e882d4e1f5bfd
+  en:
+    - 1db2a30651deda91
+    - 1e10481c9324ad2f
+    - 34dfdfd181f665e8
+    - 5a83bf6ea43cce5b
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - d9dea7a9f14c6458
+    - fb9f9664aa02550e
+  zh:
+    - 037b0e8f3c15b739
+    - 5d102962fcfd03b7
+    - 7101a1fc479287d0
+    - 73be087e93080f9e
+    - c9721723df6e7282
+    - cd5168af2f047cf1
+    - d0787f610ebdd00c
+    - ec52d3982595cff4
+    - fca405692e14f267
 /skill-skill-capability-family/related-documentation:
-  en: eb122812eb6640d5
-  zh: 18a46fd45e7994a6
+  en:
+    - 0ac0743189aee030
+    - 265ac34e488f1a7c
+    - 54fbb27831fa2d71
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8e5560369869e162
+    - dcddbd4319ce6040
+  zh:
+    - 06ebc190b085da91
+    - 216c7b8bcb0dc9a2
+    - 398c4fdd67c29306
+    - 4ccbcf90c05bea20
+    - 67ce200d49f5caaa
+    - 69eabfb2eff33fea
+    - 73be087e93080f9e
 /skill-skill-capability-family/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

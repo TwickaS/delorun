@@ -1,31 +1,120 @@
 # Bilingual-pair consistency record for index.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/develop/framework/index.md
 /plugins-and-lifecycle:
-  en: bc1c66795191727b
-  zh: e0666a674ca9921c
+  en:
+    - 29205e6fb8ec71dc
+    - 8a6e9646c4118b82
+    - b10d8dacf8c2ebd3
+  zh:
+    - 193e183a5190f9e4
+    - a06efbaf559f1e43
+    - fb161a8d8a50a5bd
 /plugins-and-lifecycle/fiber-state-machine:
-  en: 66b51bb63094de1a
-  zh: 1d9f70611c9930ea
+  en:
+    - 054cc6a22f2b7b44
+    - 0a2d7ecbb54f3887
+    - 5c422843763836ff
+    - 837980460c9aee34
+    - ad7e356eb21de27f
+    - b055c5ebcfd1e7b1
+    - bd5587308446beef
+    - d383de3bcb3d32cd
+    - de10ab9081ba2acb
+  zh:
+    - 0c2c4e6910bb9e26
+    - 1e2e7884058237d2
+    - 3783973bce87cf85
+    - 41e4500c97eaf553
+    - 519fa15f8711aa2f
+    - ae809277b9fc5d87
+    - b28ade9579983a03
+    - e2322919b4ad1a32
+    - ff091918354a96c0
 /plugins-and-lifecycle/dependency-driven-loading:
-  en: 726a61e5c20db20f
-  zh: bd935ca733c30a15
+  en:
+    - c5e93ed2b4c8db3b
+    - f63c1501c0679a73
+    - f765836a7de44c3e
+  zh:
+    - 55bb7a02a348ade7
+    - a2f19367c207f2c9
+    - cc2fc346e4356e80
 /plugins-and-lifecycle/automatic-cleanup:
-  en: e9bcc83f7a752d13
-  zh: c8df4bd5c23c8875
+  en:
+    - 12e97d2b301e028f
+    - 259b50bfe64394c5
+    - 2d664028c41da544
+    - 4eb9f6b5f6dc76d4
+    - 579cf2f4f2370219
+    - 7c0d0bdf2ee6fca1
+    - 8d6c19762a9c82ba
+    - d960ab5d36595ece
+  zh:
+    - 037a4d63565d77dc
+    - 0b253c884a2d63e0
+    - 835f0bad6a4460c7
+    - a7417a79755d7e9e
+    - af9923b7fdc5005b
+    - bf9bb523c7327346
+    - c1ec014fcab207fe
+    - e591d9f20e1228b1
 /plugins-and-lifecycle/nested-contexts:
-  en: 2862ee99034d4423
-  zh: 7180298e3eff6524
+  en:
+    - 6e0df9512f2a8718
+    - cdcb553598bc3457
+  zh:
+    - 8d9ed47f910d3263
+    - a2853205b9efea57
 /plugins-and-lifecycle/dispose-semantics:
-  en: 1d23337dbcc4ae61
-  zh: ad003f8b5e325801
+  en:
+    - 21972262c3e265c9
+    - 30c98a82c3dd2eb2
+    - 6314affe6da1c955
+    - 76cc4f195b3bc79d
+    - b4968087881f6197
+    - f0b1e96cac5c9615
+  zh:
+    - 0f453ce28f386395
+    - 189c9ef3e12188ed
+    - 5fdf90c66a61551f
+    - 73d53e7a592265e8
+    - 99d18032226c8491
+    - b0c2044d8030e8d0
 /plugins-and-lifecycle/hot-replacement-hmr:
-  en: ca8495ec7369856c
-  zh: 54db7540aceb4b09
+  en:
+    - 2d3a2f0d591a68f0
+    - 3305da0a64c1f513
+    - 34a9e356215bdc56
+    - 377e1974ec4afaf9
+    - 4dce892497b2cbf2
+    - 58d483270c3f8749
+  zh:
+    - 7c60178c3535168d
+    - 86d2624567c64d46
+    - 9f184386203667a2
+    - c7b77230a6113503
+    - e275e24c8d0ad3e8
+    - fce6c13ce6df5738
 /plugins-and-lifecycle/example-lifecycle:
-  en: e17160970571b690
-  zh: e49149cd82e77801
+  en:
+    - 0dff6b100c50dd12
+    - 30f07bb725d273fe
+    - 9d8b496cb30b2f30
+  zh:
+    - 5319d1f7c50b34f0
+    - 9a6cdc3dc3f28bc9
+    - c0a8ffb99145f560
 /plugins-and-lifecycle/next-steps:
-  en: c245d538e75eef67
-  zh: 2e0ad34a2022aee3
+  en:
+    - 32208c98843fd329
+    - 3a5d9cbc49e6e5f0
+    - 4dd37567c8f149b1
+    - 68c8b428c785c077
+  zh:
+    - 1f091de284e25dca
+    - 87f05435d69c0368
+    - e6860d6154a8d49c
+    - e96852cb8571c8f7

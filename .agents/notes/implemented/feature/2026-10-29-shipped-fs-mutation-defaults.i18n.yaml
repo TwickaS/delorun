@@ -1,22 +1,59 @@
 # Bilingual-pair consistency record for 2026-10-29-shipped-fs-mutation-defaults.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-29-shipped-fs-mutation-defaults.md
 /agent-note-shipped-filesystem-mutation-defaults:
-  en: ca322529f759f46a
-  zh: a8881e2284631255
+  en:
+    - 68ecdb46131740b6
+    - c5e98e3240f16d7c
+    - d8c6bb6d7d8de6d1
+  zh:
+    - 7153f34c4dfaed86
+    - 7a4ea0307f89d98f
+    - 8354d71876d03419
 /agent-note-shipped-filesystem-mutation-defaults/problem:
-  en: 57dcac3bdbcf1c21
-  zh: f5bf64888e6dd973
+  en:
+    - 47593c59f99eb963
+    - 70a969dce3283824
+  zh:
+    - 0d89385dedcd2d58
+    - 18c61bf840a6518a
 /agent-note-shipped-filesystem-mutation-defaults/decision:
-  en: bcdaca6bff9411b7
-  zh: 7adfc3a9b9d8853b
+  en:
+    - 0afcfe0ef22b6d8f
+    - 406034f211edee31
+    - 982d9b310e2a01cd
+    - a15c7c13f167e5ac
+    - ca1e5015d99c46f6
+  zh:
+    - 3aa8052e8ce4aa64
+    - 54348d20e0ff0698
+    - 63bcc2ef60c2f344
+    - b2c424ae35b89c0e
+    - cc24731956ecd43b
 /agent-note-shipped-filesystem-mutation-defaults/alternatives-considered:
-  en: 1249a7868ff2a069
-  zh: 739f191121bf5293
+  en:
+    - 104fbbcd070881a8
+    - 6119e2aff3b6be5a
+    - 62aa55217709a70f
+    - a604d0bef5187262
+  zh:
+    - 4237c596c10e1ee9
+    - ac39c38a0d4be6cd
+    - bc8943bbc1790fe2
+    - c750c500ea70f038
 /agent-note-shipped-filesystem-mutation-defaults/consequences:
-  en: 3def7f0443b41d34
-  zh: 70df709d1fcbe8fa
+  en:
+    - 33abe42d54b13cc8
+    - 89452c3c3f042e75
+  zh:
+    - 23998f47b55ae697
+    - 9bcad00a60c65303
 /agent-note-shipped-filesystem-mutation-defaults/testing:
-  en: 625a8af588dc0ba8
-  zh: 9d489f1bbed14fb3
+  en:
+    - 58c0e45301d54500
+    - cc10236fdfe657f5
+  zh:
+    - 53556c5903ca55e6
+    - 7b9fc215b23c8d37

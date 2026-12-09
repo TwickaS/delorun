@@ -1,28 +1,127 @@
 # Bilingual-pair consistency record for translation-rules.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/i18n/translation-rules.md
 /translation-rules:
-  en: a3d10a2369779660
-  zh: b594e42e8ae4506d
+  en:
+    - 1433ebc17e8d1f35
+    - 7a302250bc1a462f
+    - b24a7fdac0511e6b
+  zh:
+    - 83d1095dbb37c0e7
+    - 92e5e7762eecd827
+    - a8301ca2ace030c8
 /translation-rules/faithfulness:
-  en: 8ce28f619f598d6e
-  zh: 2d594d5c48dca50e
+  en:
+    - 821b72874a07fa42
+    - 892172a1cd8213ba
+    - c7bfe8b893711702
+    - e112548f904b85c6
+  zh:
+    - 30b2325501e3c9f3
+    - 32eb8e3dc4f04522
+    - 40402d542300bbe8
+    - af9bc45044ab2f00
 /translation-rules/voice:
-  en: 141f316ff4118081
-  zh: ee7d3584c213cd00
+  en:
+    - 1cc53df9b819ff2d
+    - 4201889acd87b6db
+    - 46f144797a4dc85b
+    - 78861c5bf1ccc22a
+    - 89bb06d380db36c8
+    - ad82ba88d00835bf
+    - d6d37dd38ca3f230
+  zh:
+    - 1605a809344160f6
+    - 24855075469434b5
+    - 79ac72526d588ba1
+    - 9007d414a443a890
+    - c252a2c1f3228c5b
+    - ce52ba823176e358
+    - ce9d881403bfb47f
 /translation-rules/structure-preservation:
-  en: 923089613a4d7ccb
-  zh: 69ee213924eef4f1
+  en:
+    - 0873f67b3b4d2218
+    - 16c77a9fd99784a1
+    - 66720b3cd49c01f5
+    - 6acb4f102c21e0fa
+    - 727b0936c5c97c86
+    - 81aea68e054dc260
+    - b55ad71ca1144e93
+    - d90677f87da8cf6d
+    - dffac4fd6a4eb51a
+  zh:
+    - 10e31311a008ffb8
+    - 676d465b2bd359e3
+    - 883a500f90428ddc
+    - 9c8ed0b9cbb4a55f
+    - b0c305bc9367b048
+    - b20005a0312cf72d
+    - b84fea30932daa0d
+    - e5f21b834c8b3508
+    - fad06f6bb136a036
 /translation-rules/terminology:
-  en: f99cf0e192e4a77f
-  zh: 2a716cf90873fe1d
+  en:
+    - 5d90110a16d4d74a
+    - f1f5b56a78829ab2
+    - f425479db4942c71
+    - f97b2c541c1bd56e
+  zh:
+    - 2e4d9544b8d13de1
+    - 45b3ad55c475134c
+    - a79221791e33a0a1
+    - d0deebb181776eac
 /translation-rules/typography:
-  en: f80b5b382300a979
-  zh: eb5f4ec2808e7222
+  en:
+    - 00843bd24aaf2c02
+    - 1859aac6e11cf013
+    - 2527eae2cd8bb60f
+    - 2af8599e8370513d
+    - ace37e84fa6cf8ab
+    - bf27f2bb6974080b
+    - c0ff53bd4bcff4f8
+    - d294400d5200d4b5
+    - f34a8c32011d17e0
+    - fd0f222a8ad73489
+  zh:
+    - 295f22f112461734
+    - 30bf2cac84a49a94
+    - 58ec16e076ef832e
+    - 88055260a99db791
+    - 9f2d56da78a5e991
+    - a611aaed1b419d85
+    - ca948595789077b5
+    - cfc8daf85b6afc48
+    - eb75e73a9c0f9d7c
+    - f18e2c7940ee49d8
 /translation-rules/quality-bar:
-  en: f6220091b7ad5eed
-  zh: 5e62a15a87463672
+  en:
+    - 0194d79abcaca66b
+    - c14505e8a8d3313b
+    - fc628be7be789291
+  zh:
+    - 7b8034d47715ab4a
+    - 913dd6418743109c
+    - 999ef2f48fcf71f0
 /translation-rules/references:
-  en: 31d651937c72a2c5
-  zh: 54d424132cf6c4c9
+  en:
+    - 06ce94509171d666
+    - 6330a052de7c9941
+    - 65b72d86eeeb214a
+    - 7a4d2031a7ed12e5
+    - 7b7247423faffb4c
+    - 8356964923ca8419
+    - c0f06e1e8bfcc524
+    - c580410d86329d98
+    - e53add74a49be2e8
+  zh:
+    - 19d93ccd2bbc251e
+    - 313c70498fdb0fdd
+    - 6ba1bc2a17ae31e3
+    - 95d93065e8a34be8
+    - 9658a79e9e999a8b
+    - b7e1e66115c97ff6
+    - cce10268f84ce745
+    - d68fde06b76260a2
+    - e10ff9d82961f113

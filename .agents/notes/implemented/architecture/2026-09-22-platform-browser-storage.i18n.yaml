@@ -1,19 +1,44 @@
 # Bilingual-pair consistency record for 2026-09-22-platform-browser-storage.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-22-platform-browser-storage.md
 /agent-note-account-scoped-platform-browser-storage:
-  en: ade088e230a39dd2
-  zh: 437a9be5fe2ef704
+  en:
+    - 49a4ae133f7c014c
+    - 56776933c40d1c83
+    - c5e98e3240f16d7c
+  zh:
+    - 49f8a9e725c63999
+    - 561461b4c1ac93e2
+    - c5e98e3240f16d7c
 /agent-note-account-scoped-platform-browser-storage/problem:
-  en: 84cfcf61f58fab58
-  zh: 14844d5e3d3638fe
+  en:
+    - 28c59d4a85ccd0fb
+    - 70a969dce3283824
+  zh:
+    - 18cceb44a897224b
+    - 70a969dce3283824
 /agent-note-account-scoped-platform-browser-storage/decision:
-  en: 7c8ec7ea318f3689
-  zh: 2c45ac28670dfda1
+  en:
+    - a15c7c13f167e5ac
+    - a557086489228b35
+    - dee1d58168c235e1
+  zh:
+    - 9a2237c8bc768d70
+    - a15c7c13f167e5ac
+    - a9f4f1e8063b4eb5
 /agent-note-account-scoped-platform-browser-storage/alternatives-considered:
-  en: 101fa0ff0b01b096
-  zh: 6c6b0a4136531d6b
+  en:
+    - 6119e2aff3b6be5a
+    - c4cc5e2808f0348b
+  zh:
+    - 0cafe5512b2e5ee6
+    - 6119e2aff3b6be5a
 /agent-note-account-scoped-platform-browser-storage/consequences:
-  en: 0aa0a16abba90b43
-  zh: 6fcb59f3ecea2e54
+  en:
+    - 89452c3c3f042e75
+    - f89990b722817f78
+  zh:
+    - 574e1e10932df5c4
+    - 89452c3c3f042e75

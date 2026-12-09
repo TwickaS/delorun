@@ -1,16 +1,39 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/delorun-update-lower-version/guide.md
 /:
-  en: 9fba31adb7e184ce
-  zh: c71edd34aeb07e14
+  en:
+    - 9fba31adb7e184ce
+  zh:
+    - c71edd34aeb07e14
 /delorun-update-refuses-a-lower-release:
-  en: 7c1e48d2c310abe1
-  zh: ef79c88f9bb17421
+  en:
+    - 815dcf2c4f0f1fc8
+    - eea7c504971c0d1b
+  zh:
+    - d226677b2f5194cd
+    - d2bc45748d5697c9
 /delorun-update-refuses-a-lower-release/change:
-  en: 15697d706e51f526
-  zh: 6dade643e465d57f
+  en:
+    - 2da283da8bfd9eaf
+    - 6fb3ab020c2e59ca
+    - 9b211e91b9bd7452
+  zh:
+    - 00809d41e7f4a5fe
+    - 4468ce59b58ab46c
+    - b3d42b52ffed185a
 /delorun-update-refuses-a-lower-release/migration:
-  en: 3282078ff1b40bf8
-  zh: 5a2ce9d88da724ab
+  en:
+    - 01a798a244d8948f
+    - 10413b5d942395c2
+    - 27d2c903c5d46a13
+    - a7b3aa35ccacc6d9
+    - d203f46445039697
+  zh:
+    - 112e9ef2776b35ed
+    - 2ec24ccaca3cff08
+    - 4a30b34a7b02efcb
+    - 6c046f067467e781
+    - 922a29acdd1ecba3

@@ -1,34 +1,117 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/api/workspace-controller/README.md
 /:
-  en: a080cd1633a6f3a9
-  zh: a54cb4fb9d9f15b2
+  en:
+    - a080cd1633a6f3a9
+  zh:
+    - a54cb4fb9d9f15b2
 /workspace-controller:
-  en: b9d615d0df92cbb7
-  zh: 5ecd432522478c8a
+  en:
+    - c7a89ab3b101f3b0
+    - e74c47cb6af33534
+  zh:
+    - 0d3a59ed9d834006
+    - e74c47cb6af33534
 /workspace-controller/summary:
-  en: b7822e9ab1f26abf
-  zh: b052a3d4a20d26a3
+  en:
+    - 287476257cf3b345
+    - 30ac03ff33731529
+  zh:
+    - a166cd4942b3a912
+    - ec4e731927235c44
 /workspace-controller/table-of-contents:
-  en: 4e53164159b5ce41
-  zh: 89582dc0294d0776
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 1255da2476ab2a4d
+    - 6befa85ec95dd743
+    - 73be087e93080f9e
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /workspace-controller/use-this-package:
-  en: 8276c5edb7d0db7d
-  zh: cda0c91f8c3776e6
+  en:
+    - 33a40ff8d3cad7a5
+    - 38d4cdd650f447ba
+    - 6af77a5edefff4fd
+    - bbff250eba0f1b89
+    - d367399d259940f5
+  zh:
+    - 09f4ade80dc91101
+    - 0a618f05cc88ee2b
+    - 3b1288e5dd72a739
+    - b8993b399a14c656
+    - d367399d259940f5
 /workspace-controller/use-this-package/first-use-workspace:
-  en: f32d751cbb561c03
-  zh: 25fe3e367af3a447
+  en:
+    - 070901d14d98df95
+    - 1cdce35d0d47c3c1
+    - 21f4f2c727589137
+    - 38f9acc421528867
+    - 4a619b2a5b99ebc5
+    - 50153c8e07dde1db
+    - 683889ce3e0e8aaa
+    - 73be087e93080f9e
+    - 86bcee8918ecc199
+    - a05142ca8e080357
+    - ccfde8181c748673
+  zh:
+    - 070901d14d98df95
+    - 10b0607dc22ceb8e
+    - 1dbde66d06b5fe2f
+    - 445676f872a6b163
+    - 480cb8c24dc4d734
+    - 73be087e93080f9e
+    - 76b5ab343a4c9683
+    - 7ed21f32a38bb0bf
+    - 9e4ff60942a66c4f
+    - b0d51ecddae46b28
+    - bb236cf0b46c433a
 /workspace-controller/model-experience:
-  en: 4f399d6a27daf683
-  zh: 13811489fe636127
+  en:
+    - 0c0afe2c97c005d2
+    - 215e7ba838619b7b
+  zh:
+    - 40517b6d30aa4534
+    - a311da3843709f90
 /workspace-controller/model-experience/kv-cache-effect:
-  en: f38466c42287d3db
-  zh: 692eb6e5806fe865
+  en:
+    - 6f62d7124fdd029d
+    - d3d420496198e5e6
+  zh:
+    - 4c4f9b9338471834
+    - 9c241d42a27cab2b
 /workspace-controller/known-limitations-and-deferred-work:
-  en: 43b497c19779532e
-  zh: c6d9d3afff774219
+  en:
+    - 255a42f7124eba76
+    - 3e76775111ec511f
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - edbca07aeab03127
+  zh:
+    - 0648ce26ac325cc0
+    - 3c61e24504e398e7
+    - 67ce200d49f5caaa
+    - 6fa7adc4d691aaf0
+    - 8364a1003b7a0510
 /workspace-controller/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: e88aeb617ffb74ea
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - a45f7047339636b1

@@ -1,22 +1,75 @@
 # Bilingual-pair consistency record for 2026-08-24-browser-token-authentication.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-24-browser-token-authentication.md
 /agent-note-browser-launch-token-authentication:
-  en: 7ab4daa548c2b5a7
-  zh: 33a76129efc2079a
+  en:
+    - 1eb042d0ae00ab06
+    - c5e98e3240f16d7c
+    - d0c578bd9dae16f2
+  zh:
+    - 3fb3f7b622c95602
+    - c5e98e3240f16d7c
+    - ff9e7755e960b31b
 /agent-note-browser-launch-token-authentication/problem:
-  en: 01293500639c9d79
-  zh: 6d19e4843955c811
+  en:
+    - 70a969dce3283824
+    - 929a6047f33c0c88
+  zh:
+    - 18c61bf840a6518a
+    - 9e812941bbedda40
 /agent-note-browser-launch-token-authentication/decision:
-  en: 51885594bdeb6f0c
-  zh: 9c2e41ad79ccdd08
+  en:
+    - 167dae876bee5b91
+    - 3dbf375946ecc351
+    - 9c772732a1de8cab
+    - a15c7c13f167e5ac
+    - a6d209eeba54db53
+    - bb51834e93ea1629
+    - cb9d3c436e813ea0
+    - de956d191a776e9e
+  zh:
+    - 12cb963def1042c9
+    - 21f2b2482ca574bb
+    - 63bcc2ef60c2f344
+    - 7f085dbf7643081f
+    - 93c1a7902700ae46
+    - cf6675b795573951
+    - dc5752e1eb02d0f7
+    - f5b771affc5b0d94
 /agent-note-browser-launch-token-authentication/verification:
-  en: 189b36d0fc5f3a17
-  zh: 08993cb585204fc0
+  en:
+    - 664a048f3db7f615
+    - 80937328f4f7b240
+  zh:
+    - 542d03232cd53e4b
+    - f88454c968d631e0
 /agent-note-browser-launch-token-authentication/alternatives-considered:
-  en: 5275c87f19fe6eee
-  zh: ccb922367c4bb3e2
+  en:
+    - 369e1dee895e94a3
+    - 6119e2aff3b6be5a
+    - 8db52e785d84171e
+    - af8eb01f8b87bb09
+    - c52d85a7d356f043
+    - f82578eb4de7422c
+  zh:
+    - 0525d8ca1f235625
+    - 55237dca125a7916
+    - 76136ef5249c23eb
+    - a2d2a90bc9d881b1
+    - a6c386f4e38649a5
+    - c10f8f1dcdc6d5c2
 /agent-note-browser-launch-token-authentication/consequences:
-  en: af55274a2f345cdd
-  zh: 4d1810141ef03bae
+  en:
+    - 5e46bf6994116f55
+    - 89452c3c3f042e75
+    - a93d721ae28edefc
+    - cb63c4b08235acce
+    - dcda8aa78113c6fb
+  zh:
+    - 010bde579753c335
+    - 3799b5088f97634d
+    - 9bcad00a60c65303
+    - d14c502c48f4be05
+    - f00e7fecfdd241de

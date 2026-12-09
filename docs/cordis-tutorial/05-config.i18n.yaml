@@ -1,19 +1,66 @@
 # Bilingual-pair consistency record for 05-config.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/cordis-tutorial/05-config.md
 /5-configuration:
-  en: 6867b9ed15839cf1
-  zh: 97425aab3396a458
+  en:
+    - 18b3790007501e99
+    - 4e2e215b405521db
+    - e41419fd92bf8d96
+  zh:
+    - 4b68e1f6b4625d68
+    - 6aea5682baa840d6
+    - dbd70b670718aee3
 /5-configuration/a-configurable-plugin:
-  en: 1fcc4b1a64c6e6bb
-  zh: 85444447b593f18f
+  en:
+    - 50542d086235eb06
+    - 552761ae3524b7a6
+    - a0b54eddef3de44c
+    - a99e8dfeeb54b76d
+    - bbca025ff9090ee3
+    - d4bd88fc7e1fb40d
+  zh:
+    - 84062255f603ac07
+    - 95667b200a69c9e5
+    - e3c516947a8e2b6c
+    - f1d36f85a67da1bd
+    - f2ba9e48c90f6e92
+    - f37c728b89c105d8
 /5-configuration/fail-loud:
-  en: 261253c9d96b0fc1
-  zh: 3f4ea5f34aa2637d
+  en:
+    - 3851b7deb969128b
+    - 3d9d1c47ce29f9f3
+    - 4c8efb95a05b0c82
+    - 5bd45ef3b6ae9bdf
+  zh:
+    - 1b4eec757cad0ee6
+    - 3851b7deb969128b
+    - 44bbcdcdd63a0529
+    - c0b1cd4fe5c2f38e
 /5-configuration/volatile-fields:
-  en: ee367f4db7e8598c
-  zh: c1f17caebad9cc0a
+  en:
+    - 8439afa233a3a121
+    - d5f434af49c36dd8
+    - ec3ce669c3e988b7
+    - f173047032c54d0f
+    - fededdda76a6a4fa
+  zh:
+    - 3a2c15ad78779b17
+    - 448153d0ce566d97
+    - 8b1fd93763eecb0b
+    - 9b9285a21ce67bea
+    - be3dcc28a45800c1
 /5-configuration/computed-config-values:
-  en: dbd47e8aa99fb2e0
-  zh: dc441f610416909d
+  en:
+    - 2a7ead19dd0fe00c
+    - 4330b2b976bf5103
+    - 8bca26a9509c688d
+    - bf418ff4db29d119
+    - f1a44e3b9bd793d6
+  zh:
+    - 15917b7c01157139
+    - 4330b2b976bf5103
+    - 5a0e5f447a39c2ec
+    - e9a6fdae9a73f3da
+    - f482a6e32166b962

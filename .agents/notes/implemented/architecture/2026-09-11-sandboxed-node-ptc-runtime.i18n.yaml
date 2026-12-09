@@ -1,31 +1,94 @@
 # Bilingual-pair consistency record for 2026-09-11-sandboxed-node-ptc-runtime.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-11-sandboxed-node-ptc-runtime.md
 /agent-note-sandboxed-node-execution-for-ptc:
-  en: 0fb682d787b23a30
-  zh: a7bdbbe987f53dcb
+  en:
+    - c5e98e3240f16d7c
+    - d06c13e567dd6684
+    - d0c5994c82303f55
+  zh:
+    - 8ae6e93316c26635
+    - c5e98e3240f16d7c
+    - d0d0eb79b1f67ade
 /agent-note-sandboxed-node-execution-for-ptc/problem:
-  en: 66ac3d7ce7eb8e15
-  zh: abb9d41b71900bbf
+  en:
+    - 4d9b000b7351eff9
+    - 70a969dce3283824
+    - 940770a79d2674aa
+  zh:
+    - 18c61bf840a6518a
+    - 2f218411e92e285b
+    - 9c521250da413520
 /agent-note-sandboxed-node-execution-for-ptc/decision:
-  en: d6b9c22603a4f933
-  zh: f324b91830078d9a
+  en:
+    - 41658cd5812003a4
+    - 81fd59e2b3aa03b0
+    - a15c7c13f167e5ac
+  zh:
+    - 63bcc2ef60c2f344
+    - a788c6a6ef7acadd
+    - f82d29b88845b993
 /agent-note-sandboxed-node-execution-for-ptc/decision/resolved-inputs-and-policy:
-  en: 3aef37bb4f8a8e53
-  zh: a7b477324d486ab3
+  en:
+    - 2e3df6fe299e152e
+    - 3098f711fca7e91f
+    - 7871d0108d95b94f
+    - 84fddb268f8cdef3
+  zh:
+    - 1f0ba0e02553ba3b
+    - a03dc686b3136606
+    - e5cbbe1cf5433637
+    - f38b7a1560989098
 /agent-note-sandboxed-node-execution-for-ptc/decision/control-and-lifetime:
-  en: a8897bae00f5f674
-  zh: 2c959353c5a885a4
+  en:
+    - 1877cacd160b3eb6
+    - 31b865af4fc9c96b
+    - 4d5deb6fc804d9e3
+  zh:
+    - 074f5d85c8dc974f
+    - ce553c80e8552660
+    - f463800227972bdd
 /agent-note-sandboxed-node-execution-for-ptc/decision/resource-limits:
-  en: 3f1d8a30f6d48243
-  zh: faa7c01d7c959893
+  en:
+    - 12236e6ec9b89b46
+    - 33d9aab6d842806b
+    - fad32a18f594c2f2
+  zh:
+    - 7109f97fa005b882
+    - 7eb470c103a57f5a
+    - a83b228979d394f3
 /agent-note-sandboxed-node-execution-for-ptc/alternatives-considered:
-  en: 8ffcc2b32a2243d7
-  zh: 81d48d38947abc76
+  en:
+    - 1d58818002c138a6
+    - 6119e2aff3b6be5a
+    - 7dc88ae9e3a73751
+    - d0de482f7e76966d
+    - faf0cecb3afec88a
+  zh:
+    - 0e850a480f9cca3d
+    - 4237c596c10e1ee9
+    - 60b0cff3ab2eb69d
+    - f2892c33769f3991
+    - f6491f6f45962e80
 /agent-note-sandboxed-node-execution-for-ptc/consequences:
-  en: c0aa3a23a03ba234
-  zh: 257c7d35a17abbea
+  en:
+    - 46d270f1a1f1f680
+    - 58611c6785ee2005
+    - 89452c3c3f042e75
+    - afb02011eafa10d6
+  zh:
+    - 46d270f1a1f1f680
+    - 86aa1f77f04616f5
+    - 9bcad00a60c65303
+    - eacb092a80f98b3f
 /agent-note-sandboxed-node-execution-for-ptc/deferred-timeout-design:
-  en: 455d66252cd23253
-  zh: bf3839a13dbaaab5
+  en:
+    - 2a3f6758a51df6fc
+    - 981f628b63f42796
+    - d8c18b01999a98e5
+  zh:
+    - 0e0f35a0092ac19d
+    - 2320914a727fbccb
+    - f60ebb0e30aa02c7

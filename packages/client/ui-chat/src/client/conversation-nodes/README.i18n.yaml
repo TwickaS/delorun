@@ -1,64 +1,513 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/ui-chat/src/client/conversation-nodes/README.md
 /:
-  en: d7bf1c268431c860
-  zh: dec11c9713bb28de
+  en:
+    - d7bf1c268431c860
+  zh:
+    - dec11c9713bb28de
 /chat-conversation-node-rules:
-  en: 31db799cfabb71c0
-  zh: dfcdaacbc093cbf6
+  en:
+    - 5cac078b54047596
+    - e7c1813c3b4ce5ce
+  zh:
+    - 9359a40501539f13
+    - e61cfe0bcc39f65d
 /chat-conversation-node-rules/summary:
-  en: 660130914d717369
-  zh: 7e0161dbfe788e96
+  en:
+    - 30ac03ff33731529
+    - b07ec9e2d1e2cf7f
+  zh:
+    - a166cd4942b3a912
+    - e46f4c8cff8fc3c8
 /chat-conversation-node-rules/table-of-contents:
-  en: a867dae21e71d327
-  zh: c33b815f08497a82
+  en:
+    - 066af6e1e0607b9b
+    - 10e8e7a563f8c39f
+    - 2953c23388179e76
+    - 2f8e4fb69b4809b7
+    - 6f55e50134a628c7
+    - 73be087e93080f9e
+    - 860f835724f3aaf5
+    - 8f69bcfd17f83a13
+    - dfc45023120a971c
+    - f60326cf03ca5ebe
+  zh:
+    - 37813aecd7ce5735
+    - 3c077677302af42d
+    - 3cbd53e82154e082
+    - 73be087e93080f9e
+    - 768c86d3a657f48f
+    - 83eec09a333add89
+    - dfc45023120a971c
+    - e7ed18deb4d03ba4
+    - eca0f4ca8c3376fa
+    - f52aaf1125edc61e
 /chat-conversation-node-rules/how-one-turn-becomes-a-transcript:
-  en: 8598bb1e29a37e02
-  zh: d122146ab82568e9
+  en:
+    - 3167dfb9de29ee01
+    - 6f8b0ae911ca6ea8
+  zh:
+    - d0f1d8255f16c8bf
+    - f174bb5711ad5678
 /chat-conversation-node-rules/how-one-turn-becomes-a-transcript/a-complete-example:
-  en: 42cab271580c5b42
-  zh: ff81eb1785e55455
+  en:
+    - 0ecc376223058e2d
+    - 1a8833dbaf6537a8
+    - 2a1d03b4d554f1cb
+    - 746c36b4659fe87b
+    - 88baeaf53dcb1c17
+    - 99f87ccc699c8bc3
+    - 9afe76b90d1ba182
+    - 9e3ad21961c538fe
+    - 9e60b5cf7df82f50
+    - c1219a49e1a5c635
+    - d74b49edcc000b96
+    - db3a199b5d11a743
+    - e5b9328c37ccf037
+    - f9593497205ad37d
+    - faa418e7f5356bb3
+  zh:
+    - 12fea743603bae61
+    - 2b6c681b1b062981
+    - 4a8136f2157b70c3
+    - 51468603f3a5b390
+    - 6342d7cf7ca57e8f
+    - 83e3d4d16d025bad
+    - 9cd97033dc28a9b3
+    - c0e15afd489b94e0
+    - c0ef503d8619308f
+    - c3d79da735065029
+    - c8ebbd77740c8bf1
+    - ccd840097fa75b81
+    - f4b3571939a52384
+    - f8a656aa67e60fc4
+    - fccfdbe32214cf32
 /chat-conversation-node-rules/how-one-turn-becomes-a-transcript/what-the-reader-sees:
-  en: 75564701ecd3d1bd
-  zh: 9c042288a15d441d
+  en:
+    - 39be4649c2881072
+    - 45ef5fec7cd4f7aa
+    - 6b2f52da9276607c
+    - 73be087e93080f9e
+    - 81fdf9c7af453ef6
+    - 88a7b94e780031f4
+    - a002fa2d3deedbf2
+    - ae118f139fbc1f09
+    - b24c4dbea8170315
+    - de79c4f1443a1140
+    - ec38ee84904a4e76
+  zh:
+    - 084b45577f311ecc
+    - 5602e69209348f8b
+    - 6b2f52da9276607c
+    - 6d0141a9318a2e68
+    - 73be087e93080f9e
+    - 77d71ccca192c0a9
+    - 8a92e28b6204351e
+    - 977e679e64426364
+    - a8b06296883199b7
+    - d24c12a9f5accc12
+    - ffd252144d31ebdf
 /chat-conversation-node-rules/whole-turn-folding:
-  en: d5eac08a4bc94c10
-  zh: ee2167d1fc823f21
+  en:
+    - 1115fdd683187e7d
+    - 1a34fdb81dba9d77
+    - 1ac80d081b77fa08
+    - 2d9d3b5ce8eefa9e
+    - 37477b295276b654
+    - 3b9fade3b7a03a0a
+    - 3ca7e41b17b5a57a
+    - 40895778da8c88c5
+    - 473549512c77edae
+    - 49f322b9c4413af2
+    - 54889d5c129bdded
+    - 58e52ad594a63308
+    - 6561c5500d8895a3
+    - 73be087e93080f9e
+    - 8791098692a04aa0
+    - 8ba09eeb6551fddf
+    - 98c52e0f24d6ed77
+    - afd1b3baed960c0b
+    - bcafeb04ee342cf7
+    - bdedf2e917dd938e
+    - be1107a4de9a6ae7
+    - bf6a1c20d4d3bad8
+    - caf63e855d6b8c9c
+    - d26a3d18ad4627ca
+    - f00457fbd2beb941
+    - f4756133b1fa8660
+    - f5b0234c9d1202a1
+    - f8f9257f3ebd9416
+  zh:
+    - 01bd9909910ab015
+    - 0cf0376b651217f3
+    - 2dfe2611672345e0
+    - 347defbb33f97858
+    - 404323f4a4f5e750
+    - 4445661b5718ac46
+    - 598fac8b02721e38
+    - 62aa9780f464ff14
+    - 657ec553d8b66566
+    - 6b939b053f223703
+    - 70d2347d2519c0c6
+    - 73be087e93080f9e
+    - 7a4389426ff87a75
+    - 7bd6bf227ff184cc
+    - 85c2014aa60de416
+    - 89c4ce8c3c7c3097
+    - 91495e852bacbcc8
+    - 9453b63660e890e5
+    - 99d95ee29bbea4eb
+    - 9bcb32d0a4184cf5
+    - abb81f806813700d
+    - afd1b3baed960c0b
+    - c3861b633a645abc
+    - d1e3e1846199443d
+    - d6dc3bc36ee6ea6f
+    - f9d2de53eb4c0425
+    - ff09b3ac8e5d0ba8
+    - ffc1468d83f6e2c2
 /chat-conversation-node-rules/display-modes:
-  en: ada5a60d2c46f6a8
-  zh: f3eaeb5cb4d9b3de
+  en:
+    - 1b74f163aec0761a
+    - 2d3ae86d78c8e3b7
+    - 4f5e74c5823ec97f
+    - 6721af8ff1ce7f30
+    - 682727d67410d780
+    - 9de85a94e3dbc3ec
+    - bb309e747a3deacb
+    - cbaf68f1a89c9dd1
+  zh:
+    - 0546d7274b185f20
+    - 1c9d0d084a692fe6
+    - 2ec510f8c497f8dd
+    - 61280474bf1609ec
+    - 769d1144c0448a37
+    - 8c6bceb8dfd50538
+    - b606a7f32446767b
+    - fcbb3b6362aa9e58
 /chat-conversation-node-rules/display-modes/defaults-and-saving-preferences:
-  en: b25bf00ce3a6a119
-  zh: 0ab47a4014ea5e1e
+  en:
+    - 4daf063cc4f6501e
+    - 95477e63968ce7d8
+    - 982ad812b869f5cc
+    - aa0d68f7fa4c5a8b
+    - e1f539ee7d508db3
+    - f312b6fabeb18979
+    - f40fb8afe24cb7fa
+  zh:
+    - 258b0f5e12768587
+    - 2a620b7f909776b2
+    - 363a83816127bc20
+    - 9001fd311c2bad5a
+    - 94426af65eb1088d
+    - aa0d68f7fa4c5a8b
+    - aa8602560a1d0816
 /chat-conversation-node-rules/display-modes/collapse-timing:
-  en: 34fceb582301b4f8
-  zh: 23bea929ac798bb5
+  en:
+    - 33743215a89305bf
+    - 4a33ae4820b9f7d0
+    - 5668940eb87fdb9b
+    - 59e00eaa7dbb8087
+    - 69f4f32f8c002a8c
+    - 9da1fd6544bf6b1a
+  zh:
+    - 05307f4d51b9c55f
+    - 0c16c03969c2f598
+    - 59e00eaa7dbb8087
+    - 72d28b0123da7a1f
+    - d7b5c45825d3adb9
+    - ede3b6c96716d84e
 /chat-conversation-node-rules/display-modes/replies-after-collapse:
-  en: 8e775c43878ae31a
-  zh: 4c1063c0071ebdbd
+  en:
+    - 20d9c1e4037bb414
+    - 2c5f06f17b177c17
+  zh:
+    - a624733336faa864
+    - e5195389044548ef
 /chat-conversation-node-rules/display-modes/group-title-rules:
-  en: eefdd59673e8c0fb
-  zh: 309384c5c995b80a
+  en:
+    - 0b7def356611d7ce
+    - 0caaaf8dd06bf4b4
+    - 19b968da7fa2ab25
+    - 2fb54f4d7b3fb097
+    - 311f54278601b058
+    - 31d7701202ca30d6
+    - 34061c5653b8fa77
+    - 38ea58bf332675de
+    - 525b14e7d55a217f
+    - 53699148587123a1
+    - 5c631124b3d9015f
+    - 61caa233ee2dd740
+    - 69157ab790ff0ca4
+    - 6a9822e40bdd9193
+    - 73be087e93080f9e
+    - 77905d4338be653e
+    - 79786ec3b891b4ae
+    - 8cb64e63ead83b70
+    - 96d2217b5b2faa51
+    - 9bc661ca21209488
+    - 9c5d324e74b453f7
+    - a9ad99049f86aa1a
+    - ad3bb8ffb05087bf
+    - af2e26c801da88fb
+    - b1f5c7c2efbd0de4
+    - b3c91711fb43c0f5
+    - b4f4748803e18218
+    - b6faea4d73cdd01e
+    - c0668f0681f0e5b0
+    - c92a79f7025c4a60
+    - cb93f50c26258e22
+    - dc7e2916ddca8187
+    - e3ce3303d1c97c28
+    - f375c5c6a4fed281
+    - f93c19007aeb83bf
+  zh:
+    - 0766570c161e9491
+    - 0fd470a46d012caf
+    - 11f8b596515fae58
+    - 17db22d4a5a33ab4
+    - 1e5dfd9b2ce37e9c
+    - 2be3750f4e176f10
+    - 2ee209825f07c155
+    - 32f96a1cb94b23cf
+    - 34615a73484a4a3d
+    - 352c28d9c9579c90
+    - 434e1c3c06b7c910
+    - 48b825f36a82c505
+    - 692be45973ba2253
+    - 6a9822e40bdd9193
+    - 6b679f3b5743bc62
+    - 6fd77a8e28b23121
+    - 73be087e93080f9e
+    - 74afe6dc4abea035
+    - 77b75792b0b705e6
+    - 7ec47b0726047b7e
+    - 8451a3412a25f533
+    - 8a7aff622c9832e4
+    - 913b5b10001f845a
+    - a5aaebaf31284afc
+    - a8c8ee51e93caf13
+    - c1b1113b392f200e
+    - c488c049c870c344
+    - c6bfc2110d497b92
+    - c921033dde305f62
+    - ca64dd71eb423be8
+    - ce575ca9e8124f12
+    - d12f2f4010220497
+    - d16612c1c8223bf8
+    - e5a9630aeacefe29
+    - edae8199b4700475
 /chat-conversation-node-rules/process-grouping:
-  en: 4c581ba07e633619
-  zh: d3ea678ba42a496a
+  en:
+    - 1fb86059821bf79c
+    - 509dc9bdb04f8948
+    - 59e3604c4fe77cf1
+    - 6722dab96b2b4986
+    - 6c123760d221ccf4
+    - 948c672947c01067
+    - a998b78adfd0beea
+    - c209d1f7347656c9
+    - cbdc1b59eaf7581a
+    - d0e092945d1203e3
+    - d692fa73fc29176b
+    - efacd7036ed71837
+  zh:
+    - 1178439f86b6e392
+    - 4e38cb941d37a7c6
+    - 84fb65315d4c3eef
+    - 887ed896a45acc6b
+    - 8b46011cf529a5b0
+    - 9b22afdfc853f71e
+    - a58c884de45edee5
+    - afeb4fe32326ce05
+    - ea07a912afe47cb0
+    - f20b33842ebd0965
+    - f58b4694724dd842
+    - fbb3831bca191712
 /chat-conversation-node-rules/process-grouping/examples:
-  en: 2a550f7e04bce4b0
-  zh: b8f95b687448cd77
+  en:
+    - 02d57182057cf501
+    - 3937118299f48934
+    - 46ade201030ccc0a
+    - 59b3b4427d038ab9
+    - 6397c50600e5d8bd
+    - 6e1bb70c08017910
+    - 73be087e93080f9e
+    - 7a84e5353558b0db
+    - 867cdb3f99fdd95a
+    - a3d03c93e34bc298
+    - a833d4fe6a898a9d
+    - bf3678c68ec6d9bb
+    - cd54ba746ba28f66
+    - d252be0ee6395dc4
+  zh:
+    - 3438e47eda55a372
+    - 37c4a74e4ae81d1f
+    - 4aaa855e8cba8cb8
+    - 59b3b4427d038ab9
+    - 6e1bb70c08017910
+    - 73be087e93080f9e
+    - 7794d6820a4be0b8
+    - 7a84e5353558b0db
+    - 8534890d885d8df6
+    - 9120f0711abc5228
+    - a27499b8cbdf6d3c
+    - ac40dc795bbc9f2d
+    - bf3678c68ec6d9bb
+    - fa9be57f4cf4a267
 /chat-conversation-node-rules/activity-summaries:
-  en: 0e1861c354e73f98
-  zh: 397ee5caa0b2e8be
+  en:
+    - 2668e228de29a99f
+    - 8cefe6a8ed6b263f
+  zh:
+    - 971b8d1e2cc1f89b
+    - a30effaa78207dc3
 /chat-conversation-node-rules/activity-summaries/category-counts:
-  en: 131811a8a12c9d81
-  zh: f8a8c1e02a5787f8
+  en:
+    - 43ea2ca9569ef87b
+    - 72aed18f86a6346b
+    - 851b29dc294eda9e
+    - 8ca2884070b62308
+    - 9651c63ed4f959d0
+    - a9c51b5543b0930b
+    - d7d9d25aa45a16b5
+    - da7afc91ce4cfd9c
+    - ede811237906fcdb
+    - fa42c958d24b8d3e
+  zh:
+    - 075d97a34143f0c7
+    - 25dbeeae133293f0
+    - 31335c84ed778195
+    - 539e5813ac58d1d1
+    - 5bfb2bb1482dd731
+    - 6f89a1a8d5b489c2
+    - 9053eee14aa5f4d5
+    - 937f1f1e3b39ac6f
+    - af320922dfbae978
+    - f01052781a18929c
 /chat-conversation-node-rules/activity-summaries/tool-name-classification:
-  en: a962c232f916bfff
-  zh: 2e80754623c3f14d
+  en:
+    - 0a876e927b5b03a8
+    - 147032056a5411ea
+    - 19284831d50dd283
+    - 1d83a930ba3e0225
+    - 1fab0e95a4483417
+    - 2798279f12f4d6d5
+    - 2d29d427c418f6ea
+    - 4934ccfbd904d6b4
+    - 542c8a18986fe33b
+    - 811bef6b841664af
+    - 841678f7e1cb6359
+    - 92df9ee438e51778
+    - c0a007832443d2c9
+    - c4ceb9fff10a332e
+    - db8c91dda91e38eb
+    - f7e44cf984dc6dbd
+  zh:
+    - 198fec94219736b3
+    - 1d83a930ba3e0225
+    - 1fab0e95a4483417
+    - 239ec739a894b0cb
+    - 2d29d427c418f6ea
+    - 4ca1b6663f1e57d5
+    - 542c8a18986fe33b
+    - 5b814f517550139a
+    - 7d5ec1b9229f7040
+    - 8a61a930e5e82b56
+    - c0a007832443d2c9
+    - c0b2ca1367d398cd
+    - cbdc60e60662afe7
+    - d6d39f01676362de
+    - f410e658c62e207b
+    - f7e44cf984dc6dbd
 /chat-conversation-node-rules/activity-summaries/subagents-background-jobs-and-nested-calls:
-  en: e7796e7ba825c3d6
-  zh: c377d9eab0a8869f
+  en:
+    - 08e8f4acc0bf454d
+    - 0b863cfeaec8bece
+    - 27ac00d073cf0340
+    - 38745b9c7887e8ee
+    - 59274abb3ba74dee
+    - 7a6557a4f8f4d9a5
+    - a42e8c7b3434066f
+    - a80407a01ff4de4a
+    - b861ac311f2f207a
+    - f26467cdc4a095c7
+    - fdaa1e9ce220dc2a
+  zh:
+    - 1a5723437d025192
+    - 36a5d4efb238b1ba
+    - 36c0c6fc9c5842f7
+    - 49c536d6d5fab931
+    - 6d569fb0a0a4483e
+    - 6fa6eb65e5268d95
+    - 774dca076e2291b5
+    - a46e66f300aa8fe3
+    - c20790174ac49537
+    - dfb32ee060304c24
+    - e59754f4e04d39d2
 /chat-conversation-node-rules/activity-summaries/live-activity-and-detail:
-  en: e0ca09c305690be7
-  zh: fb35d0238b1a827b
+  en:
+    - 01296a7903895c9b
+    - 03d3ee714c131969
+    - 0925c9d43bdf9bf4
+    - 0efedb9188631aae
+    - 1412c60bcbf9d522
+    - 21ddf3c41ca6ed10
+    - 29b8c6724f91b8a8
+    - 31cf1261098d8d98
+    - 41fcac165fa51fe9
+    - 43679dceed13948a
+    - 443d192e087ed4ab
+    - 4ae25735c51a774b
+    - 61392a620142897b
+    - 665e6275836eb531
+    - 6dc3d0554287a82b
+    - 7ec4811cd687f044
+    - 82d84a7d41d1abf7
+    - 8f6ee22a7d0ad0e0
+    - 94beaa8b6b5443ec
+    - 9f422edc480f024a
+    - 9f9adc551087a384
+    - ab24b524b880b8b3
+    - b639e9d94a5e0064
+    - bc474671b02dc828
+    - c51bb5d679129f97
+    - c67b48fb26bcc743
+    - cac4115016a29faf
+    - d6229062fe965585
+    - e786a853f4c239cc
+    - fde45c36052fb298
+  zh:
+    - 006f4766060281e4
+    - 04810531252e126a
+    - 09e5bf1bba948cf7
+    - 13c1561cf1b9e514
+    - 1487bf8bbe73a8db
+    - 32f71748615f137f
+    - 43ea8e2517d4dfa0
+    - 4890c8628b21e714
+    - 4b5c6f05659b8e3c
+    - 4d5e5698b94eaa62
+    - 63b25cb9786da0eb
+    - 676efe6eefa1b1fc
+    - 6fad76cee1cc16a0
+    - 71184b4dc4beb0c8
+    - 75dae77550b897ec
+    - 7ca8a6f2eb0cf148
+    - 8e470e3cb10ed124
+    - 951c7e3359c0ee2e
+    - 9d7219d5ac8f71aa
+    - a06650c236fa3b69
+    - a339e3bd3af873c9
+    - b9d64661f7369a02
+    - bb4239bf2e7d34b2
+    - bc42f435446c2f54
+    - da49194f7aa15ad9
+    - db70952ed5c73ab0
+    - de5d8f6c4829d3a4
+    - e08db6dc767bc395
+    - f412985177559685
+    - f878ca57f78166dd

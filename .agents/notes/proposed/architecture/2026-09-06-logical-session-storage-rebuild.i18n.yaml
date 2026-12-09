@@ -1,55 +1,220 @@
 # Bilingual-pair consistency record for 2026-09-06-logical-session-storage-rebuild.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-09-06-logical-session-storage-rebuild.md
 /agent-note-logical-session-and-storage-rebuild:
-  en: 035f8aa28d4fb486
-  zh: 4fa5eef40371cf2f
+  en:
+    - 3f77c7d7adf01bbf
+    - 923247fd22097932
+    - f3fc11d72f858476
+  zh:
+    - 3392f7afc2554fdd
+    - 3e3ae2963c8952c8
+    - f3fc11d72f858476
 /agent-note-logical-session-and-storage-rebuild/problem:
-  en: fe3de6c728124b77
-  zh: a28e89b8fee09662
+  en:
+    - 70a969dce3283824
+    - d7c6957935a1da75
+    - e41ea8bb63f4588d
+  zh:
+    - 18c61bf840a6518a
+    - 3765d6c7a07bd66c
+    - 8ac20d1ac98a120f
 /agent-note-logical-session-and-storage-rebuild/proposal:
-  en: 68347f4cef24d57d
-  zh: e11eaec209be63c6
+  en:
+    - 1f35c3264bce2144
+    - 41c061b8e0eceb19
+    - 986dd8097aac4d3d
+    - c08c54921534f685
+  zh:
+    - 22b70f1f8ddca0ee
+    - 2c89af85628555c5
+    - 441a8cd8340589a6
+    - cc95ac15e1ebc7b4
 /agent-note-logical-session-and-storage-rebuild/stage-1-one-public-logical-session-interface:
-  en: 27e8e604c508ca73
-  zh: 70247d9608e139a4
+  en:
+    - 2e7fe4c64303faf8
+    - 5b9dd2410a598f90
+  zh:
+    - 1c7db034ae857a0d
+    - fca1c6d3784d3be8
 /agent-note-logical-session-and-storage-rebuild/stage-1-one-public-logical-session-interface/public-model:
-  en: add476512bd9ef36
-  zh: a8a5225ccd22ec07
+  en:
+    - 27baf4cf38e2b9f5
+    - 45aa1606c8e14f3a
+    - 4fd0e59b7370f5ff
+    - 754464f3770f0ef8
+  zh:
+    - 0b353cf223a08250
+    - 41cc70ec9a854265
+    - bd9a86d06c5a79bf
+    - ebbceca238c8f70b
 /agent-note-logical-session-and-storage-rebuild/stage-1-one-public-logical-session-interface/stage-1-substages:
-  en: 9b28d667b2fd1b28
-  zh: be44f9f96f698bf2
+  en:
+    - 61b629c5f07e1ca4
+    - 794597a419172452
+    - 7dd0ece8d7b8061c
+    - 83917a61540dbaf3
+    - a9cc77f545830832
+    - c915c131e67813e1
+    - d481f25b525f17bb
+    - f893b29d8da14859
+  zh:
+    - 09c44bc3914c2a44
+    - 0dc262091d8ebbbd
+    - 18988d23a9ac3d32
+    - 1f5ae3e8c3e14038
+    - 34d8fc91039d5f0e
+    - 478af628eec7e5a7
+    - b0af176d5f6c7686
+    - cb976677e0c1c020
 /agent-note-logical-session-and-storage-rebuild/stage-1-one-public-logical-session-interface/stage-progress:
-  en: 4903b4362660063e
-  zh: ba06aeb34539ef8d
+  en:
+    - 02533b8ab1893062
+    - 2698fc8179844e96
+    - 3f0f958c85ebc886
+    - b65da2551ea812cd
+    - bea9a014b7633fce
+    - e2e31a8664cd78d9
+    - f80d66d5abc82f1a
+  zh:
+    - 129642d55d15b962
+    - 98d7c2a5718e76e1
+    - 999356eb2ec04e3f
+    - c7301e13f4f8ccf7
+    - d7798c943541d0da
+    - dcacc2ba41074606
+    - f00c3f6ff9c58d52
 /agent-note-logical-session-and-storage-rebuild/stage-1-one-public-logical-session-interface/invariants:
-  en: 81fc51ad0abe4f65
-  zh: a9dad4cb9d5905a1
+  en:
+    - 0df8cb54955fc471
+    - 14d638c4656a69ae
+    - 3779ee44afe30703
+    - 39865f9bdb38a552
+    - 566350891404e553
+    - c845bfbb69b6742a
+    - d6ba66860c042e9e
+    - ef7c80b09b4e7555
+  zh:
+    - 05e4d036b454424a
+    - 6191d94f8a4a8a85
+    - 6cc21261720250db
+    - 73744ddff2847834
+    - 7e9e251c23766d7f
+    - 9fc8a07f9cf59085
+    - eba1f7ec17f43d47
+    - f43e5e68b40d453f
 /agent-note-logical-session-and-storage-rebuild/stage-1-one-public-logical-session-interface/enforcement-and-completion:
-  en: ca6c3e02033b0d01
-  zh: 54a89a7e47c2d282
+  en:
+    - 1b1a1e3a74dc65f2
+    - 323a0e360dbed1f0
+    - e0e5165f5cb7905a
+  zh:
+    - 0696ad0e400d317e
+    - 39cb80ad86fdcd50
+    - 8b3c56097c798389
 /agent-note-logical-session-and-storage-rebuild/destination-architecture:
-  en: e0b4199ec0d5a669
-  zh: abc06df82b3f357e
+  en:
+    - 1c6fc8807ef21297
+    - c6e8e55d25e196f2
+    - d3871d337a86dbd0
+  zh:
+    - 6c7eefc4ebb71174
+    - 70baef0c40257acd
+    - d579b3cbea7d86c2
 /agent-note-logical-session-and-storage-rebuild/destination-architecture/ownership-rules:
-  en: cf9d6e20f25929ff
-  zh: 46c0f13a1f562e0f
+  en:
+    - 4ffde44a808da773
+    - 9a2d2f5d22e7127f
+    - ba0a467bd6a4ceda
+    - d35681963e023f68
+    - d8b3389faf44ed5c
+    - dce172249ea64d35
+  zh:
+    - 182ed0f339908845
+    - 58d4d17a2319ae1f
+    - 65e65de0b91eebc8
+    - b8f32c8f0a07d593
+    - c835ece1194f31d3
+    - f8498175ffb49017
 /agent-note-logical-session-and-storage-rebuild/destination-architecture/later-stages:
-  en: d61edd7e232bcb44
-  zh: f9065dd60d49bc13
+  en:
+    - 12f5b2fd6b217e55
+    - 16a926b0e8007983
+    - 188b2615c48b4061
+    - 38ad35fd3340e80a
+    - a11ad05a5eece784
+    - b6ad13748e3b7f49
+    - be31052c75446621
+  zh:
+    - 121120ed6fe9347c
+    - 1857975891d25ba7
+    - 5826e84bc1c6372c
+    - a32e52811595c45b
+    - cbc7601347f3df64
+    - d0819af3b3a18f47
+    - f8177cf26342f276
 /agent-note-logical-session-and-storage-rebuild/compatibility-and-non-goals:
-  en: bf81660f7d4638fa
-  zh: 4d59310d2e6476fd
+  en:
+    - 8d68a6f4ed3f6d18
+    - e23f50185ec1962e
+    - f81bf2efb1a4684b
+  zh:
+    - 60845f1dfccd0947
+    - 616066338f9bd4d7
+    - c0d190c398d901e7
 /agent-note-logical-session-and-storage-rebuild/references:
-  en: 3a8115fc089df4dc
-  zh: 155a6514bb296018
+  en:
+    - 08e1d4a54498c3b4
+    - 252624801dde0ce1
+    - 65b72d86eeeb214a
+    - 6e052e5199b8cbec
+    - 9245a88f001335d3
+    - d0f6c470c553157f
+  zh:
+    - 128ec04e2a8de95f
+    - 2ca82888835f5505
+    - 4f01c544513d1161
+    - 5709cc111184d6e7
+    - 95d93065e8a34be8
+    - f476711cd17551da
 /agent-note-logical-session-and-storage-rebuild/alternatives-considered:
-  en: 4bc014b676d93c13
-  zh: 1e0a04856da60bb0
+  en:
+    - 099f53cf781c0797
+    - 0ae1da298d80541b
+    - 6119e2aff3b6be5a
+    - 68e24f87f1a79e33
+    - d57fa97ad53bbff1
+  zh:
+    - 3daf39d08b951aff
+    - 4237c596c10e1ee9
+    - 8bccee3bcc278df5
+    - c45bc2d65558f2c3
+    - e1727a519ca0e243
 /agent-note-logical-session-and-storage-rebuild/acceptance-criteria:
-  en: 1a9dfc903efe9627
-  zh: f23ff556ffa33f64
+  en:
+    - 0cb45351594acced
+    - 0f092e7da093a62f
+    - 26911898ffeba8be
+    - 430bbf314cafc4ed
+    - 94bbcd2852cc83d6
+    - f84869dde8a85b68
+  zh:
+    - 18cba427557e3021
+    - 1c7a9e56d0fd24fc
+    - 940a85a1ebcc2450
+    - c8c4bb97e86f6f82
+    - df2f905696089c6a
+    - e9b112e9ff6ffe0f
 /agent-note-logical-session-and-storage-rebuild/risks:
-  en: 0916205231867aff
-  zh: 6efe11a2375d5459
+  en:
+    - 1fa606da59fcab87
+    - 1fae90643e8d2fe5
+    - 68b821758950a100
+    - b7572d0bf4b360c5
+  zh:
+    - 074291de3bb64c2d
+    - 3fcd049c528ccf39
+    - 5e3443dce3b85f28
+    - b0c885039a8545cc

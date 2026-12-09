@@ -1,19 +1,58 @@
 # Bilingual-pair consistency record for 2026-09-24-auto-review-user-approval-fallback.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-09-24-auto-review-user-approval-fallback.md
 /agent-note-auto-review-asks-the-user-after-a-denial:
-  en: 5591f8e34bda222a
-  zh: 7d433ca541e6988f
+  en:
+    - 0364d4d8554573b5
+    - 72312ea5b770dd6b
+    - c5e98e3240f16d7c
+  zh:
+    - b5b3fca93c321588
+    - c5e98e3240f16d7c
+    - ddc806ff8f3c8ee3
 /agent-note-auto-review-asks-the-user-after-a-denial/problem:
-  en: ed725dff16cd2339
-  zh: 555d4ba70af96790
+  en:
+    - 5b6c181814925bbd
+    - 70a969dce3283824
+  zh:
+    - 24fbd6a04dc6796a
+    - 70a969dce3283824
 /agent-note-auto-review-asks-the-user-after-a-denial/decision:
-  en: 6bd32636c775b690
-  zh: 5579111a3dbb6bf9
+  en:
+    - 29295fbe0952310b
+    - 2f6c5ad088779f4a
+    - 493e2ebd6112616c
+    - a15c7c13f167e5ac
+  zh:
+    - 219c46398d0c2312
+    - 6e0ed63ecc612bfd
+    - a15c7c13f167e5ac
+    - bc9dcad4435c8f2e
 /agent-note-auto-review-asks-the-user-after-a-denial/alternatives-considered:
-  en: 01f71dd10849f925
-  zh: 8b79a7e149a9a60c
+  en:
+    - 6119e2aff3b6be5a
+    - 85eca05288e50569
+    - c2a787b778802f16
+    - cdf7a6d473882c99
+  zh:
+    - 1b5c36bebbcc939c
+    - 6119e2aff3b6be5a
+    - 6f6f3e131217935f
+    - de6bb3b760cfda73
 /agent-note-auto-review-asks-the-user-after-a-denial/consequences:
-  en: 822a4241ddf39448
-  zh: dd05997932eed142
+  en:
+    - 18c12348d9ffbaa1
+    - 3b608db52213ee82
+    - 4a908fe70d64b523
+    - 89452c3c3f042e75
+    - a6c62dfcc51da14c
+    - ba254612045e8ba2
+  zh:
+    - 455b53b4685b540d
+    - 5d622bf59b99c879
+    - 89452c3c3f042e75
+    - d76e7dfc45ae55c3
+    - d88d47ac54923122
+    - ef7ed2eb53e692a7

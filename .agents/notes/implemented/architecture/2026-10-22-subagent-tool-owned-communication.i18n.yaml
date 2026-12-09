@@ -1,19 +1,48 @@
 # Bilingual-pair consistency record for 2026-10-22-subagent-tool-owned-communication.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-22-subagent-tool-owned-communication.md
 /agent-note-subagent-tools-own-communication-guidance:
-  en: 0bd031aa81fbc18d
-  zh: c530e980826698ed
+  en:
+    - 8c0946fc42d6da93
+    - 9e58d9a3124ddd0f
+    - c5e98e3240f16d7c
+  zh:
+    - 2e9cd1f06d1661ad
+    - 97e608f9046f980a
+    - c5e98e3240f16d7c
 /agent-note-subagent-tools-own-communication-guidance/problem:
-  en: ac391b569d2bc7e9
-  zh: a95f613aa2b330b8
+  en:
+    - 229c8c46f2928dcd
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - a7083fd8a27f9150
 /agent-note-subagent-tools-own-communication-guidance/decision:
-  en: d83310e85ffcb3cf
-  zh: eb1f069948399d93
+  en:
+    - 276c6e83e165dc69
+    - 649bc260c6d56c1a
+    - 7a785dda79e27da5
+    - a15c7c13f167e5ac
+  zh:
+    - 4d1cc15bcaa3f06e
+    - 63bcc2ef60c2f344
+    - 81d13fed551b2329
+    - aefec22cc8084865
 /agent-note-subagent-tools-own-communication-guidance/alternatives-considered:
-  en: c55d44c6414e0c4c
-  zh: 9fa2ab31843e259b
+  en:
+    - 13a228ce2d418d13
+    - 274bccaf2a360e2e
+    - 6119e2aff3b6be5a
+  zh:
+    - 4237c596c10e1ee9
+    - cb22974041d7155d
+    - f954e3530c9c972c
 /agent-note-subagent-tools-own-communication-guidance/consequences:
-  en: 52f7234664c515ec
-  zh: 55ec7b54c044e9af
+  en:
+    - 89452c3c3f042e75
+    - da176b0ac42cb9f3
+  zh:
+    - 4e9e4fbaa698db04
+    - 9bcad00a60c65303

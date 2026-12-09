@@ -1,28 +1,73 @@
 # Bilingual-pair consistency record for 2026-10-07-scaled-benchmark-report.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-10-07-scaled-benchmark-report.md
 /agent-note-scaled-machine-and-memory-pressure-benchmark-report:
-  en: 486b21866106fb62
-  zh: eb0f2e90eeb426a3
+  en:
+    - 39fdae48a80c69cf
+    - 9a9342bd4775b44e
+    - c5e98e3240f16d7c
+  zh:
+    - 034909ee4c5a8098
+    - c5e98e3240f16d7c
+    - eb86c885312ce606
 /agent-note-scaled-machine-and-memory-pressure-benchmark-report/problem:
-  en: d8e9dee3e22d691a
-  zh: 53d9fae666f032b7
+  en:
+    - 70a969dce3283824
+    - fea89bdd3665e567
+  zh:
+    - 18c61bf840a6518a
+    - 7d0d84d31688ce22
 /agent-note-scaled-machine-and-memory-pressure-benchmark-report/decision:
-  en: 5587ef207abde949
-  zh: a8c92e13b980c7c1
+  en:
+    - 7f0590f506827785
+    - a15c7c13f167e5ac
+  zh:
+    - fd36987e009ab895
+    - ff261e3705c47ff0
 /agent-note-scaled-machine-and-memory-pressure-benchmark-report/decision/machine-scaling:
-  en: f532650e0720e66a
-  zh: dfd6ffa6366c1f09
+  en:
+    - 083af85825765b20
+    - 3569927da0b44efb
+    - c55c7e7e0e41d3fe
+    - eb8e458d64d20416
+  zh:
+    - 10223b73974691b4
+    - 1d80f44a7399c6f1
+    - 5e474052aacdec69
+    - cf5ee853400c90a9
 /agent-note-scaled-machine-and-memory-pressure-benchmark-report/decision/memory-pressure:
-  en: bec0d7592ed58486
-  zh: 2be2350c142f133d
+  en:
+    - 7ef5ce33d0ff7b2d
+    - 9803217b12b28925
+  zh:
+    - 2380a1003b770f8f
+    - b31e3ccb05922460
 /agent-note-scaled-machine-and-memory-pressure-benchmark-report/decision/exclusions:
-  en: dc685a11156d6cd3
-  zh: 519bbdbd0b4c69d7
+  en:
+    - 23f5f72b042b0b5d
+    - a797fe0395340960
+  zh:
+    - 279e48e198fde47a
+    - 5d14bbbfa0780c68
 /agent-note-scaled-machine-and-memory-pressure-benchmark-report/alternatives-considered:
-  en: 9011ce1b4702608d
-  zh: 214f38794afe13fd
+  en:
+    - 0b9775dc55cfcc58
+    - 0fe3bbac5280cf34
+    - 564663e548243cd9
+    - 6119e2aff3b6be5a
+    - b90bf80fa073d0fa
+  zh:
+    - 211633d0b3984bd5
+    - 7351bc9d689a51a8
+    - ded09ec0ef9e356a
+    - e01a6c669a9ec6aa
+    - fc1a02fa5e0fe428
 /agent-note-scaled-machine-and-memory-pressure-benchmark-report/consequences:
-  en: af04c3e97e85f1e3
-  zh: 533a73e06f708c9d
+  en:
+    - 89452c3c3f042e75
+    - c83064b24511972a
+  zh:
+    - 1cdd6282e9c1de6b
+    - 5ae387cd46f6599f

@@ -1,40 +1,177 @@
 # Bilingual-pair consistency record for providers.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/user/guide/providers.md
 /configure-models:
-  en: b1631dcf25e805a1
-  zh: 8ded02e2ae87f00b
+  en:
+    - 1dbc6af20a73ca3e
+    - 2fb12f6a4e59c60b
+    - 8804b5b2d9295f82
+  zh:
+    - 5e3c1693fe24adbe
+    - 5fe9d591097ae681
+    - ebae19d61c99cb5f
 /configure-models/configure-deepseek:
-  en: 44852da64a6a39ec
-  zh: 4c280e428f0fec08
+  en:
+    - 278d5e6a1d278e35
+    - 3ce7a7ae546aa69e
+    - 4898a4f9e6515605
+    - 53e8de8c8a9aec4c
+    - ae85b08985e50b65
+  zh:
+    - 0cd7be380ff0cc16
+    - a0cc2586182870b4
+    - c5ff4e036c7c73eb
+    - e006807c99476fe5
+    - fdf8898f4cba3c4b
 /configure-models/add-a-third-party-provider:
-  en: ed03fba6cf4739af
-  zh: b0fd9221047e1c89
+  en:
+    - 5f9d36dd47638fb7
+    - 78e4b2ce304f0ebf
+    - 804147ad05e67762
+    - b6d29541829b90af
+    - f44db5580462476f
+  zh:
+    - 397aa35bd6e0f2b6
+    - 6823d6c43794d5c1
+    - 6b8496c3014daeed
+    - 7cd859a0be2ff594
+    - d5772075d227fa03
 /configure-models/add-a-custom-model-api:
-  en: 4a1befafe4bb8a02
-  zh: 288d78979b07520f
+  en:
+    - 4027125c009c0598
+    - 453393988a71e9d6
+    - b180847ec353eed2
+    - eaa5ed29da2e1ed7
+  zh:
+    - 490cc9125f0ea3b9
+    - 658ea2da4de9679f
+    - cab973aeeaca52cf
+    - eaf7834f161f16de
 /configure-models/add-a-custom-model-api/discover-models:
-  en: ec10ba53a00eddc6
-  zh: 857373a4e0fefee4
+  en:
+    - 3d035b911cbf3602
+    - ce91e41d2a941da6
+    - feb7da0bd8ed195b
+  zh:
+    - 1522796c49559a2c
+    - ac2bcf3c2e0e1e5f
+    - f7253889f309a9b0
 /configure-models/select-a-model:
-  en: 281b2f40645aa5eb
-  zh: 861bfe9584d9d30f
+  en:
+    - 1b6237facebbd5ee
+    - 36b7d102d08f508a
+    - e01241f030626f7a
+    - ea0230eeb8bc864c
+  zh:
+    - 100fe5d796cd0cdb
+    - 70848ef18be4d032
+    - 963e81e9985a8855
+    - d1f6d2d6e67dfa59
 /configure-models/advanced-configuration:
-  en: b882ec69a6899d8a
-  zh: 66a1713aca0e6f1c
+  en:
+    - a109b03711ef825c
+    - b99cc602c30a4093
+    - e8192e1efdf07de4
+    - f09b9d7ca465c34a
+  zh:
+    - 42bc108af146da26
+    - 533d74a0c5cc49d8
+    - 59fbda090a54963c
+    - cc74bc5f51646c8e
 /configure-models/advanced-configuration/image-input:
-  en: 75350cb615da03a4
-  zh: 6f8b3510085e4ac4
+  en:
+    - 1914505bf7ebab8a
+    - 5640a0b33cfc49c2
+    - 595052ef6b496b9e
+    - 61d2732e4b287b8b
+    - 68d8bf8540613fbd
+    - 69e40543d36b452f
+    - b1b434dbc106c8ea
+    - b1e5ba3cc14f4195
+    - ceb7e37dea6586c2
+    - db77f8ba069d3a14
+    - e548293df31f5ca7
+  zh:
+    - 077d7e4a110db0cb
+    - 204ad630994b92b5
+    - 7011844073ec08a9
+    - 8bae1fad13ea4753
+    - 9cbde1047be3b47a
+    - bbbedef7c98e3634
+    - cca4e5598e3f0737
+    - d0174c3ec1e5b265
+    - e941592d5e1ea6f7
+    - ee41d705fc9d55f2
+    - f4969dd0a6a7bb08
 /configure-models/advanced-configuration/deepseek-account-models:
-  en: fc09d02a89b211a7
-  zh: e0f23a8912a24178
+  en:
+    - 3a824a2f2f638142
+    - 9eaaf38a40abef95
+    - afa74a0e4ba289f2
+  zh:
+    - 51873a047a541979
+    - 86d5b44efb1ebe3f
+    - a1cdf211cbc1a243
 /configure-models/advanced-configuration/reasoning-effort:
-  en: f2ffb493997dcc72
-  zh: dee9238f072e53ad
+  en:
+    - 3651e13b4c9effc5
+    - 83c8f3f20d72be15
+    - a32c7ded1c8463d4
+    - bfd36e8af68aa5aa
+    - c75489f06724b354
+    - de7ade82a66b6f00
+    - f1e3197a71559ab2
+  zh:
+    - 7619a8138bfcb9b6
+    - 814aedea7144514d
+    - 975e673cb4a9a8f3
+    - a776e65b6b88c2db
+    - e6f8cc0b75b181e6
+    - f199ca9bb6bf81a8
+    - f4e338e0ef4cb8b3
 /configure-models/advanced-configuration/request-compatibility:
-  en: 6f52195d1502783e
-  zh: 34dbbeacb541afd4
+  en:
+    - 2cb66e171504b989
+    - 39fbb14535492234
+    - 453ab6c12e15ad35
+    - 869bb0da7b6e7ce8
+    - b10fb18dcc488b1b
+    - c9b73da835df192c
+    - e30d028a74b9649b
+  zh:
+    - 31e7bba29943fdc4
+    - 49236a5f9e06ef10
+    - 982b3f98b6e22570
+    - d246a671018fc0c7
+    - d59621188c98fb76
+    - e0ba6c6cc1355436
+    - eff8a3a78f59d4c2
 /configure-models/troubleshooting:
-  en: af9f866bec7701f0
-  zh: 0e4f5e1da975be41
+  en:
+    - 1ebf98f58c8d88e4
+    - 204dc986661cce99
+    - 20d32dd8541893b9
+    - 3bf4b8bbbf873aa8
+    - 659a188b36f9c326
+    - 68d19c99edc6e31d
+    - 75e55e9209e76241
+    - ad8686864a768b19
+    - bb0188d7edff5894
+    - cb8b3d1328616dc9
+    - f447f59213d9cd02
+    - fcc1e35531fcfca9
+  zh:
+    - 01507370a7ff8667
+    - 24f568e60a2dfddf
+    - 4473c1e978962b80
+    - 5c8cc939e4a51843
+    - 6bd76e024261005e
+    - 7427aea8cb9edbce
+    - 868de155fead9e79
+    - 9a046548a4165686
+    - ac16c3d23dbb1e31
+    - bc3a691f3bad9284
+    - ebae3f6d0c0896ed
+    - f1969df1f82541f6

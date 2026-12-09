@@ -1,40 +1,203 @@
 # Bilingual-pair consistency record for 2026-09-06-frontend-performance-budgets.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/testing/2026-09-06-frontend-performance-budgets.md
 /agent-note-frontend-large-session-performance-budgets:
-  en: 443578f129feecd8
-  zh: fcc3b1bf7dcdb1fb
+  en:
+    - 4e9a9798171ad9fa
+    - 94f2313ec27cc3ba
+    - c5e98e3240f16d7c
+  zh:
+    - 3de376de19c9543e
+    - 539874dc4ee42e8f
+    - c5e98e3240f16d7c
 /agent-note-frontend-large-session-performance-budgets/problem:
-  en: 9bf1200b5f980008
-  zh: d2dc07922817c581
+  en:
+    - 70a969dce3283824
+    - ee0c15a8f908c671
+  zh:
+    - 18c61bf840a6518a
+    - 7d1218f375de4830
 /agent-note-frontend-large-session-performance-budgets/decision:
-  en: db46b4d42d64aa1b
-  zh: a21caffa675e8b42
+  en:
+    - 7acfc15e39000bb9
+    - a15c7c13f167e5ac
+    - c88330623c1b8769
+    - d844e181fdc3fb6a
+    - da18ff3fbcb98acf
+    - f2461514df77e40f
+  zh:
+    - 0fbbbcf1ea097bab
+    - 3013abb031b3fed6
+    - 63bcc2ef60c2f344
+    - 760782cf66d39285
+    - acf111f0770c3975
+    - b004e787f80bcb70
 /agent-note-frontend-large-session-performance-budgets/calibration:
-  en: 2bbee3ec0bc9e618
-  zh: b4f937d7f4f09ae5
+  en:
+    - 1eba5e81db7de6f1
+    - 47e194291c767137
+    - 51b3f17c2a4b910b
+    - 73bd434349cd1073
+    - 8186372a4711598d
+    - 9d05bf2373071964
+    - b2e19783bd162325
+    - d6ec5eb2d6d0bafd
+    - d76f3ef8e71f2bd5
+    - d8ff886a219d40c2
+    - e089e2644535d3d2
+    - ef2b712724303b18
+    - fc7e81a1c995df43
+  zh:
+    - 08d03d77e587d47f
+    - 14ea326135d42037
+    - 352e883050e55395
+    - 5c1bfde8577177e3
+    - 62bb835b2639a267
+    - 6d4f92ba47e8b290
+    - 7740647c8f68ddab
+    - 80445eb4182577ce
+    - 9c3352b071c90d63
+    - c4b250a7392a80f9
+    - de4f781d3eef73d1
+    - e03e9bf6cf898af1
+    - e85cb1759da30517
 /agent-note-frontend-large-session-performance-budgets/calibration/actual-ci-runs:
-  en: d4d6aebafcdb8c12
-  zh: 112d3ca1a4ea8ae1
+  en:
+    - 0c5d825e9a5232ea
+    - 2786f188397d68bc
+    - 35976930886264e8
+    - 3e2a39fbad9ac0cb
+    - 532e0fc6f31cffcd
+    - 5e92c2fa6798a335
+    - 7a6c2bfa7cbde684
+    - 8a121aa77db9b9c4
+    - a680966beab7b5d9
+    - b6efa9e13054d42a
+    - c8e31c43705e027a
+    - cb5be6672f82d9c8
+    - f07b9c4bb7331b2d
+  zh:
+    - 17152b5a3674faa6
+    - 2c4086727178dabe
+    - 704996f057a049da
+    - 87995a1dd0c92613
+    - 88950fc2168f0399
+    - 8fb9ea764be2e743
+    - 9fdd3e7728462fc2
+    - c1ed8cad9097708f
+    - c1fe13a5bfa8d120
+    - c262dfd5fba55fff
+    - d0c89b8429680434
+    - d7454c48361646e5
+    - e14dbdc671a207ab
 /agent-note-frontend-large-session-performance-budgets/calibration/standard-hosted-expectations-and-input-scheduling:
-  en: 346cd1b3d5acf0ea
-  zh: 42e08cd387f982c8
+  en:
+    - 5d24069a6428d904
+    - 711a81d490cb24f3
+    - 9d7438bbf7373e46
+    - c5133d7754642fe1
+    - de8b7a56b41b4322
+    - e7542d843bd278ce
+    - efcd1432a804b285
+    - f241a3b6897b83a0
+  zh:
+    - 20a5c6d969a50515
+    - 50c161f11949c34e
+    - 7a1196b14921f07b
+    - 7cc70524b02d8e19
+    - bfd1cc05fbc5fa6d
+    - d5f8627b9a960645
+    - d8ca9a6045d20128
+    - e6a8bbd217ab7963
 /agent-note-frontend-large-session-performance-budgets/calibration/older-page-control-preparation:
-  en: de392f6c19df72ee
-  zh: 32cbabf9ebcacbcc
+  en:
+    - 5a9db549350c2c47
+    - 8b36724df90fb079
+    - 9b4be5c1eb43c84f
+  zh:
+    - 2efa6df0d336b562
+    - abd28dcbdb3e6cfc
+    - e58d2a95e72f8a82
 /agent-note-frontend-large-session-performance-budgets/calibration/trajectory-readiness-polling:
-  en: bdcfefd7358e335b
-  zh: f718f66ca5944203
+  en:
+    - 06d0de5a85a36e78
+    - 3280f8557c7ab741
+    - 65557d09dc1f8170
+    - d9bd5a6725d0e1c0
+  zh:
+    - 7c92174b3b2c66f7
+    - d090c78019c0a10d
+    - d3c9208b49d7df96
+    - f0b464e95801d481
 /agent-note-frontend-large-session-performance-budgets/calibration/history-selector-invalidation:
-  en: 2d2f78f4cf6aad8a
-  zh: aec6af5f7c66de16
+  en:
+    - 182493eb98f41ba7
+    - 433d8ff6e9be87bf
+    - 4df5829c1b7c4e1d
+    - 55d466f6591402ee
+    - 7505934d8c6a7763
+    - 9b0d49264eb8f03f
+    - a8482cbe3f746e7f
+    - dcd0273440ac39f3
+    - f7c6c075a24df67b
+  zh:
+    - 16939aa6ed8f0277
+    - 4104de5adeaedd53
+    - 43c95ce1732f688f
+    - 532444abc6cebc71
+    - 6933131235e5c9b7
+    - 8e5f059f728b1de3
+    - d508274e463064c9
+    - f59a2291253b6bbf
+    - f7f88170e84c957f
 /agent-note-frontend-large-session-performance-budgets/calibration/streaming-assistant-visibility:
-  en: 5dc3c84b80be0e8e
-  zh: 4bbd16e1f455ef85
+  en:
+    - 1cb609609a5cbe3d
+    - 2f80c089261ad557
+    - 482e47df2dd842a1
+    - 7c8f011a73dbe5ae
+    - 8510884c4d7d2e6d
+    - 97999413bc1eefa1
+    - 99017b9d463b3b93
+    - 9b89accf2fb09424
+    - b68e60acad52e0c6
+    - e578fd4e27539b2e
+  zh:
+    - 0a242035fd834e79
+    - 14ebf48d0979a49f
+    - 19b8bf2ee36e84a3
+    - 1ced5960942598bf
+    - 2a3aee8551360663
+    - cfe2d52d23323a7c
+    - d881eae2cb0c9113
+    - dbd0859cecfd0f7b
+    - e6ce6ac46c6f657f
+    - f9fec5dd01661260
 /agent-note-frontend-large-session-performance-budgets/alternatives-considered:
-  en: 4d2a4a64ccd14507
-  zh: 8a4aaf4d4abea13d
+  en:
+    - 3a635d89ee288757
+    - 6119e2aff3b6be5a
+    - 79af9c01916d9777
+    - 8a4e05f93fa4184a
+    - 9405d93993172469
+    - cbb0d2a95187ed76
+    - e726b94402e8b333
+  zh:
+    - 096509fc8e7b2006
+    - 3bb9b24a840054c7
+    - 3fe7bdb00dadcdde
+    - 4237c596c10e1ee9
+    - c1a850f96dad4a16
+    - d3bea70460f55359
+    - fd3f01f102fa87c1
 /agent-note-frontend-large-session-performance-budgets/consequences:
-  en: 3f4f510612875d54
-  zh: 3a4af464f159bfe8
+  en:
+    - 0e265a320870c0b0
+    - 1624d53bfe19bfcb
+    - 89452c3c3f042e75
+  zh:
+    - 5a7be1631b1a7323
+    - 5ae387cd46f6599f
+    - c5346103fd2fbdd6

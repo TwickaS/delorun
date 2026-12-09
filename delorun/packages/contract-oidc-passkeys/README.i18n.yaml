@@ -1,19 +1,53 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/packages/contract-oidc-passkeys/README.md
 /:
-  en: 8275e932ef69373e
-  zh: c6918b6452dbb25b
+  en:
+    - 8275e932ef69373e
+  zh:
+    - c6918b6452dbb25b
 /delorun-contract-oidc-passkeys:
-  en: c0a0bb7822ff64c8
-  zh: 58f1f442166fd5eb
+  en:
+    - 13148194a008834f
+    - a488bf6a3db0979f
+  zh:
+    - 00d99d7eb1659e1a
+    - 011bba4390726bd1
+    - 13148194a008834f
 /delorun-contract-oidc-passkeys/summary:
-  en: 61f102062b617e4b
-  zh: 1680b9669749af3b
+  en:
+    - 30ac03ff33731529
+    - 3d7ae725e915c205
+  zh:
+    - acdbd5aba1616896
+    - f240e14408fd11cc
 /delorun-contract-oidc-passkeys/exports:
-  en: af80b2f38b1921e0
-  zh: fca9fc618b3ce0f3
+  en:
+    - 14c041712dd565bb
+    - 2b816e7baa7c8652
+    - 3d2eb3d3cd3db16d
+    - 598f074e5f7ead3b
+    - 63ce3051583b5aed
+    - 703f80851b65e173
+    - a343285f340a06f4
+    - a6c570be2fb4d939
+    - d2be7ad48342f6f3
+  zh:
+    - 040743064d8acdca
+    - 10f4f267f954f84c
+    - 65dba4e1e1897e59
+    - 8480f787cc3f8f9e
+    - 966a051d795f77ef
+    - 988e9c0ef4ae2805
+    - a72bbcab564dd107
+    - b20f13ddc287b7a3
+    - c879b083dbbdabb4
 /delorun-contract-oidc-passkeys/limits:
-  en: 0fd324049f0cc47b
-  zh: 1e8312808867b384
+  en:
+    - 349d66701e768f75
+    - 68c8d3995fdaf422
+  zh:
+    - 095bee90af9d34dd
+    - fb4f7870679c54c8

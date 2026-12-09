@@ -1,19 +1,56 @@
 # Bilingual-pair consistency record for 2026-10-29-cua-dev-signing-identity.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-29-cua-dev-signing-identity.md
 /agent-note-development-signing-identity-for-source-built-cua-helpers:
-  en: 472c4efd47184a32
-  zh: 49f64628531970e9
+  en:
+    - 6402dbd2e46b578c
+    - 6912f239b0dce136
+    - c5e98e3240f16d7c
+  zh:
+    - 9be90ee5c204633a
+    - c5e98e3240f16d7c
+    - f39b80c053d80451
 /agent-note-development-signing-identity-for-source-built-cua-helpers/problem:
-  en: a24857a312482724
-  zh: dbac75d363670e86
+  en:
+    - 0e5bedf71395d157
+    - 70a969dce3283824
+  zh:
+    - 18c61bf840a6518a
+    - 68aaf466e933c519
 /agent-note-development-signing-identity-for-source-built-cua-helpers/decision:
-  en: 53d7891b5c171bbe
-  zh: 47e1939625f4732c
+  en:
+    - 551055790f9ea499
+    - 6f60e6803219b532
+    - a15c7c13f167e5ac
+    - c65872cef40f5b2c
+    - f004f1686cdcace9
+  zh:
+    - 1251b00ea2c34665
+    - 397f86f0dff9e2f1
+    - 63bcc2ef60c2f344
+    - 70492b3fbc0480dc
+    - 972f77605ca4509e
 /agent-note-development-signing-identity-for-source-built-cua-helpers/alternatives-considered:
-  en: e30db5bc9c7aab43
-  zh: fa84883b5527334e
+  en:
+    - 517bb710bb2a3f31
+    - 6119e2aff3b6be5a
+    - 64c6dc5fa187f3be
+    - 7b054001c1b36731
+    - 7d1aee48f788791a
+    - 9f35b65cd77cd748
+  zh:
+    - 208b7fed538b5f24
+    - 3d4d180985f7fdb9
+    - 4237c596c10e1ee9
+    - 7374bf908b2180bf
+    - b009d025c5daeb23
+    - e5c5cce9a2e6d55c
 /agent-note-development-signing-identity-for-source-built-cua-helpers/consequences:
-  en: fb0e8fe44890bdf9
-  zh: d9e9ace1a4c10060
+  en:
+    - 2cf4d04e7238d7f7
+    - 89452c3c3f042e75
+  zh:
+    - 2d6cb9b31d2bcf87
+    - 9bcad00a60c65303

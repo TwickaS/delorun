@@ -1,34 +1,101 @@
 # Bilingual-pair consistency record for testing.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/testing.md
 /testing-policy:
-  en: 0d7399a58529b9eb
-  zh: 7f445b06430f21a4
+  en:
+    - 71d01e647ea2833c
+    - bc13c336dd6b5146
+    - d9d449effa0004cf
+  zh:
+    - 1bf222a096291e8e
+    - 424bf224410609e8
+    - 97e2f53b532a7c06
 /testing-policy/tiers:
-  en: ae5eb9cc384542cb
-  zh: 3473df2dc1e36bd0
+  en:
+    - 1be45eb68325d073
+    - 40775401061063fd
+    - 4c26ac765c9ffb67
+    - 9aed725c4ffd0edd
+    - aa397674c008921e
+    - b3972ac9800b9089
+    - d743548214097cbb
+    - d89a2eeda1461f15
+    - fb2b767eb5437255
+  zh:
+    - 2ea89e9f36120b22
+    - 546e673b547c060d
+    - 6a4f7289678b8de6
+    - 72a1f90b002f3279
+    - 9fa41f53add2d0a6
+    - ad5801d5488ee5b3
+    - af1aefb76e938e43
+    - f3030f59ac182308
+    - f312b5f957bced36
 /testing-policy/how-specs-execute:
-  en: 830621812f88284e
-  zh: 9b90af85215e9f7d
+  en:
+    - 603a1084995cccf5
+    - c058e65b7c1238cc
+  zh:
+    - 24d7a8652f51469e
+    - 808fc6a82161bba0
 /testing-policy/the-with-key-policy-inference-is-cheap-here:
-  en: d555af53068bf523
-  zh: ddc4265e5de5b3be
+  en:
+    - 02e4a146c2d9a45d
+    - 7ed31940f1e2436f
+  zh:
+    - 87c01b48df438be6
+    - 9af1bcbde59c27b8
 /testing-policy/prefer-the-real-implementation-over-a-mock:
-  en: 96a5bdcea4960b25
-  zh: 98ad9d468e55a5ed
+  en:
+    - 019f7f6bd3ae4db7
+    - 426d0b777cf77563
+    - eb01f4ededaae99b
+  zh:
+    - 1e7b097f0a4fd72d
+    - 41bba4c9e8e3be60
+    - bd197278cf5e4cd0
 /testing-policy/verify-the-world-not-the-self-report:
-  en: e7cbafc4f96b72c2
-  zh: 0c5a0aa2afd9a812
+  en:
+    - 2822bb5af8cbd1e0
+    - 9bbc6d6567a0ac2f
+  zh:
+    - 2035e7940729a1a1
+    - e2f2c14911eb6f5b
 /testing-policy/test-the-real-entry-path:
-  en: 002e4c4a1bcbef50
-  zh: c3dd3820c0b2164f
+  en:
+    - 2a47eba9b593c844
+    - 57c6363a16806401
+    - 99ec4eb4148104dc
+    - ada7975ad45c695a
+  zh:
+    - c43b5144051b0833
+    - ea85a0e83d40698b
+    - fc2531a7edf67fcf
+    - ff31e8ad6873d762
 /testing-policy/test-resolution-source-plane-only:
-  en: 8a142fe4cbd196d7
-  zh: 0f8c682cd8c654de
+  en:
+    - 4bbac605c273aa25
+    - a0b5d11be1607f97
+  zh:
+    - 360f59f5aa0e2708
+    - b1fab3c8885842b1
 /testing-policy/test-subprocess-launch-modes:
-  en: 5ea1c7ff7a9a5728
-  zh: bbae70e0cd2d5cbf
+  en:
+    - 0eb12c5419e5af8e
+    - 2986b0f51e056982
+    - 7049eb47ccb39ff7
+    - adda04dabc1d95d4
+  zh:
+    - 19aa07d5a42f970a
+    - 590d872af384ddf1
+    - 83819d01c59fdc93
+    - f1f537ce01d8bfef
 /testing-policy/when-a-snapshot-test-is-required:
-  en: d4fbf00732031426
-  zh: 4ff5011c9d1c5bb7
+  en:
+    - 9e78311e8b0c3372
+    - e4021e7eaeb43c1d
+  zh:
+    - 595016d4036f8778
+    - 821ce33a548e4de5

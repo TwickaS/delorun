@@ -1,16 +1,41 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/web-search-billing/guide.md
 /:
-  en: d5f047c8126e2039
-  zh: 921852a96d5fdaf2
+  en:
+    - d5f047c8126e2039
+  zh:
+    - 921852a96d5fdaf2
 /deepseek-web-search-and-fetch-choose-their-credential-by-billing:
-  en: 5b4ad8a6553f2017
-  zh: 33d0dbee4bbadad8
+  en:
+    - 869b23113d71fb2a
+    - f4da12d481c8a6b1
+  zh:
+    - 77811cb257d29d30
+    - a7938df2aa49f44e
 /deepseek-web-search-and-fetch-choose-their-credential-by-billing/change:
-  en: c479258a05c03e30
-  zh: 9479ed43eebd03c2
+  en:
+    - 2da283da8bfd9eaf
+    - 4f03f1548ed97bb9
+    - 5b761f8dfd6befdf
+    - 85867961d98ceb30
+  zh:
+    - 4468ce59b58ab46c
+    - c3c34e4673576b13
+    - ec8dc0102175b837
+    - ecef84e2dc4c6510
 /deepseek-web-search-and-fetch-choose-their-credential-by-billing/migration:
-  en: f02650a1b0730ecf
-  zh: e6ddb011af754005
+  en:
+    - 374ca523207cdb18
+    - 5747b6f4546c0865
+    - a15e564e2c297783
+    - a7b3aa35ccacc6d9
+    - d2116b4a5b9b2ada
+  zh:
+    - 0fc773b756c9eadd
+    - 5b10c4380d23ad00
+    - 6c046f067467e781
+    - 98a9d1b78f521709
+    - f6cd53140762da3f

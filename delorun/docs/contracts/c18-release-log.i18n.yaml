@@ -1,61 +1,376 @@
 # Bilingual-pair consistency record for c18-release-log.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/docs/contracts/c18-release-log.md
 /:
-  en: b92ef73ed073080d
-  zh: 7d921fd52878437f
+  en:
+    - b92ef73ed073080d
+  zh:
+    - 7d921fd52878437f
 /c18-release-log-and-witness:
-  en: 38e870dd1fe077e2
-  zh: 4ceb47b56359d356
+  en:
+    - b1c19ca5054316b9
+    - fb4b43412f09be5b
+  zh:
+    - 00d99d7eb1659e1a
+    - 4aaf8188bcbae20e
+    - c09c7339b45ef7a7
 /c18-release-log-and-witness/summary:
-  en: 35bf8d2da2c2605d
-  zh: c5cc4bbd3bcf89fb
+  en:
+    - 30ac03ff33731529
+    - 82d549565aede379
+  zh:
+    - 69f68707c1b5e97b
+    - 71228fa12ba0edaf
+    - f240e14408fd11cc
 /c18-release-log-and-witness/status:
-  en: 51f4ceeff2ff6ad4
-  zh: fb90c1febc46662f
+  en:
+    - 36df19b0db694be4
+    - 4fc60e8d06c23934
+    - 63fcca3394df6360
+    - 8b1501efecf5aaab
+    - de7deb09f451b603
+    - e653e09d732dd4d4
+  zh:
+    - 3c1f7d57df8bd895
+    - 5e0e0b17f3bb226f
+    - 6815e09ebc8f9110
+    - a47ddf6117bee520
+    - b01eed4bece07c58
+    - d35b820df3ccfb45
 /c18-release-log-and-witness/contents:
-  en: e3882b3f552e7ab7
-  zh: 5599def4d6f40b7c
+  en:
+    - 25f2954dbf4e5424
+    - 5f59a55a2a4fdba7
+    - 624e5c6774ba967b
+    - 701f1bb63d5e1f8f
+    - 756d438663d63264
+    - 83b3a6a3bbab12d3
+    - 9ddc9250470c14a5
+    - a1caf38c35364fd5
+    - ca51d31bb53b1a41
+    - d1fa396324c83a0a
+    - db817b1c612d4a9b
+    - e535f402405e8bef
+    - f333d154a43114af
+  zh:
+    - 17a299e306fe73da
+    - 344f34845d653383
+    - 3e810a491d9b2baf
+    - 417a353db6aaba08
+    - 58c17a2c7fe6ae2c
+    - 7ae7c75da8a9a5ae
+    - 9e12305d3db6d6ae
+    - bd9fb97e89dffe25
+    - c3b98a75b33ea2b1
+    - cbd0a0e716b7839c
+    - cbd34ffdedb5e959
+    - cd761d6550a4440b
+    - d9b4f8288b76f6b0
+    - e7ed18deb4d03ba4
 /c18-release-log-and-witness/the-log-and-the-witness:
-  en: b88d7f0c3af63cba
-  zh: 48dbb04e51385707
+  en:
+    - 0383cf994f706d7b
+    - 4bc03c0207b6bdb0
+    - 6b981ac5e44c07ec
+    - 93fbc4c119668dde
+    - acea2676167b0e91
+  zh:
+    - 27a69bf50e16eac3
+    - 468f5ac7806c190f
+    - 59d6f8c3ffd62217
+    - 721c37291f26ede6
+    - 74ef09133b6ae19e
+    - e513cab7e4d82cc1
 /c18-release-log-and-witness/log-entry:
-  en: 54f7508dedfe4721
-  zh: ee4e5378cb680a15
+  en:
+    - 08b88bfc259bd7cf
+    - 0b0b37cfcdcd8114
+    - 0b74a79b45d98a93
+    - 14f931396a2f70c8
+    - 511318f29a6d7896
+    - 5632f1edafc5a56b
+    - 6c9e79f8440c4637
+    - 7a4a3c266ff84ac1
+    - cdb15fe66d306b85
+    - e7ea1885a8d9f8f3
+    - ed02547a4ad89afd
+  zh:
+    - 1fc94425db6d7cdc
+    - 26a955098d7dedd8
+    - 276a480258c110e6
+    - 34a9eab785801352
+    - 5bfed623e5757c23
+    - 73cc199d9a549ffb
+    - 86eeb095bce1eba8
+    - a268e2cf35642e17
+    - e90dbe43eb7899a3
+    - f34846860968ca7a
+    - f95ca63e5456048e
+    - fd892d2f285e98ab
 /c18-release-log-and-witness/release-log-bundle:
-  en: b17ace2903268a9f
-  zh: 56a544ace2e53d70
+  en:
+    - 0ef67aa2b0c46483
+    - 202f2eb5e2a6d6e6
+    - 6dbfde63a0d94955
+    - 88c5e127faa5f45d
+    - 99dcdc6be9bf082f
+    - b4323ff470214c81
+    - da5f2d6b857e0875
+    - e275d326c26ec5d3
+  zh:
+    - 516f0ab03703dcc4
+    - 53c92056dce744a0
+    - 65505489ae8471da
+    - 72a02afecc8ac072
+    - 8e6d8a7f4ba83f84
+    - 937c20abd608660e
+    - c14f63189775ee71
+    - c825a768acba6836
+    - d93de62d09e50882
 /c18-release-log-and-witness/verifying-a-bundle:
-  en: 424ef2a8ff8932f2
-  zh: 2478c6f368c7c4a0
+  en:
+    - 08799614f81fb0fb
+    - 1d72ba5a3229a488
+    - 604377446aef9df5
+    - 864177db704c2629
+    - 9f8172b9f717b84d
+    - b7d309a4da80fa95
+    - bddb590b531bf1af
+    - f58237796955ae6b
+  zh:
+    - 2bb66c2c375de89d
+    - 30c8ebfd7b100aee
+    - 8bca00409a94e7b5
+    - 96b67dc575f5bbe1
+    - a650d80733e69a93
+    - ae7287a508807989
+    - b4961b7bb5d84a8c
+    - d241ee358cca066c
+    - ffc1e22359584418
 /c18-release-log-and-witness/consistency-with-the-current-log:
-  en: 019c2917075b1675
-  zh: a4881493d2cc26b2
+  en:
+    - 1adfaab2fe8dbe2d
+    - 2fec7ed654ab5389
+    - 40faf55769610c4c
+    - 66d4de629835c9be
+    - 67d46cffbdd9d1ab
+    - 92e13f9549143096
+    - 9c535686162ac8b1
+    - a01521d0b48a5aad
+    - e75a28589a67b94c
+    - e81a20698314b736
+  zh:
+    - 27219a1c062a39f3
+    - 3346f152af693c9b
+    - 52461eb6c69ce984
+    - 5668546d997999a6
+    - 83d4fb8d7672e6a6
+    - 90a0554e950da31b
+    - a059d07804d50844
+    - b219e94b43ef1ea1
+    - bb1161958df73198
+    - c198b0542357cc45
+    - c9410fb5e2817b25
 /c18-release-log-and-witness/check-states:
-  en: 6b69ed4301247b68
-  zh: 8352c08e63fe718a
+  en:
+    - 095e0762c4765fd1
+    - 49f4f72357f90310
+    - 608b2be5c6ad522a
+    - 7bf86d790afb6744
+    - 85cf51e62bafe31e
+    - bcb6c81cfe9bfb7d
+    - de10ab9081ba2acb
+  zh:
+    - 0304c0f255d0bc1d
+    - 0356ce224ad2e074
+    - 46630df23df19874
+    - 519fa15f8711aa2f
+    - 70a1a4d8e79443aa
+    - 911ea7b3cabc646d
+    - c38d40459d66d6f3
+    - c5ed89f914c60f90
 /c18-release-log-and-witness/behaviour-per-client:
-  en: 32003acf455049c0
-  zh: 396a2ad03f2a0730
+  en:
+    - 18e16adbb84b1902
+    - 280ff708997a4c53
+    - 3cde77f3a88aadb1
+    - 538988a9482931c4
+    - 744713ac0a7bb1a0
+    - af9570517190ae5d
+    - b19221de249a8f7f
+    - b8352630231924fe
+    - cc8b40960bbc9d2b
+    - f9d0187fde4f65ad
+  zh:
+    - 0eafb58e4b6486eb
+    - 0f515f39e9914830
+    - 32f6eba15d396d02
+    - 3caf716224e3bdbc
+    - 6a68ec5f39faac93
+    - 70fac59538e86b2f
+    - 882b9585c4431fc6
+    - 8efecd3e419a9a92
+    - 9411bec63cf01e9d
+    - c96ea6b407a8026b
+    - c9e2300a5bf505dd
 /c18-release-log-and-witness/values-and-limits:
-  en: 0d256e3f659032fc
-  zh: c0f4f72e52065044
+  en:
+    - 4e9ed27c21d95223
+    - 54af96dca9dd72fd
+    - 6974250c99a9049b
+    - 7263cdcb16f69d32
+    - 75da608af6e613a5
+    - 8fa3693812e32967
+    - 95e180974dcfaa98
+    - c2813fe6de4afe97
+    - d515f1968535db2e
+    - f4e8583c98e9309c
+  zh:
+    - 1d42c39f60537785
+    - 7b0060f92846ce44
+    - 7fb7bb4322cf38a3
+    - 96c6e978aa01d317
+    - 9877aea0b00a976b
+    - aa29918f4e997b31
+    - bd9b63a7bcb69ebc
+    - c1cb65a487d7df3d
+    - e46ea8c8b3e9d60c
+    - e5d28c60001a4c3d
+    - faf1732db9108788
 /c18-release-log-and-witness/consumers:
-  en: 0791272d327d577f
-  zh: 6beea10d1681d158
+  en:
+    - 1d0deef350d61828
+    - 7bd599abf3a7f2cd
+    - a4b3d13599559e73
+    - acac17d8fb4b714d
+    - bc528acc60fb417d
+    - d49ff3d1a356cc9a
+  zh:
+    - 17e0b43d91e98803
+    - 3766f8832f48d28f
+    - 619bc5c0231dbc75
+    - a42d09062e779dd3
+    - c637381a4ecab952
+    - c742a4b05946f85c
+    - e45967d2179b27e5
 /c18-release-log-and-witness/compatibility:
-  en: aec7be383c4e05d1
-  zh: b800b3a3ca8b11d5
+  en:
+    - 1f8f0e135e97e32e
+    - 4e8179e57482e4df
+  zh:
+    - 2241d5ae4bf19007
+    - 636cfadc338da035
+    - a620015e6a766e99
 /c18-release-log-and-witness/security:
-  en: 52543dba9bf0d349
-  zh: bd232096a834cc62
+  en:
+    - 52543dba9bf0d349
+  zh:
+    - 59894ae3f1df53de
+    - e612a6c5b83e9afc
 /c18-release-log-and-witness/security/requirements:
-  en: 75b9b8ec5498bd7c
-  zh: d7201bb2c63b1094
+  en:
+    - 25e797f0e1667be2
+    - 27b82ffc2311f4d2
+    - 2b0c19102a0fe244
+    - 412e0e4693f15540
+    - 74ef4c97ad6dda1d
+    - dca47a1128ad6a4c
+    - de61f793f524a172
+    - e8c47ca7c6b4e197
+  zh:
+    - 069c1126fbf61322
+    - 0efe82bbd7fabd49
+    - 29e5d2d1e84b8b4a
+    - 33caa567a31c8c17
+    - 3ab6aece9115ada7
+    - 7154b13a09cd2026
+    - a845b35154a3259d
+    - b0bb16513be2a49d
+    - c92ae60fdf9f4a3f
 /c18-release-log-and-witness/security/denial-tests:
-  en: 2a843b14754ec41e
-  zh: cccc441843a619c6
+  en:
+    - 0352ad25aa507268
+    - 08c69b44587bd971
+    - 16f5e004adb1b471
+    - 2c20aa857aad7d27
+    - 34f649e5773209c4
+    - 39887256f5d7e30f
+    - 4b417f9c71a8f8ee
+    - 4b74b47330f19e8e
+    - 4efca7642a78cc6e
+    - 56907256191411d4
+    - 577401e365e0ee7f
+    - 58ca8e72ac22aeea
+    - 5cdc2c23efe45696
+    - 5ec57b5e15be0985
+    - 61b69d18152c8af4
+    - 63b7e62c8a847f9e
+    - 7020a8682a7360a9
+    - 7314efef05b299b3
+    - 7815cba335aee894
+    - 86e56c401c4313e9
+    - 96fa03237d91d46b
+    - 9db3f59e1ae4c2e5
+    - a5daf63873acb4a3
+    - b8574a326c10d99d
+    - b9be15000e67b8bb
+    - d6ab8083c98aa13c
+    - d6f6f148004974fa
+    - dd619c411bf93514
+    - ebbc0e8f31c15829
+    - ec4d10d831d96283
+    - f1572688ae566aca
+    - f4f23f1ae6c05351
+    - f9d9cda2cf34df69
+    - fa6d72865ecccb7d
+  zh:
+    - 0efba4eb1a80c3df
+    - 141313039f3dd89c
+    - 168266f3bb83ce92
+    - 1d7bed261957be2c
+    - 225c6cae8cf95ac4
+    - 27feab74734ed3d0
+    - 4213c4a0206ec11c
+    - 4251da35ab77df83
+    - 45b36a23df44231e
+    - 468bd3ede52b2f96
+    - 4f7628d5a34994cf
+    - 525fbafef6706293
+    - 53473914e867cf5e
+    - 611909fe0bec4160
+    - 63068271e7dd7722
+    - 64a07f58c907a6eb
+    - 66aacf77e0733ed6
+    - 7318ebc73240fa26
+    - 76489fb0883fad04
+    - 825927165f7d11d4
+    - 89d68b61c2374f1b
+    - 8a3c0f834175ec05
+    - 8e9ae3ac13acfe2e
+    - 90f86bd6eb775e4f
+    - 9d2bab0361647b0e
+    - a18938d2e5b3cbb0
+    - aa7d67d67f2db6b5
+    - b7eb879e547b77d3
+    - c41602fc67c7a945
+    - c930e86853d75785
+    - cdc3a61e11d74b0a
+    - cde273406f6a1730
+    - f4214c284dc59c15
+    - fa970819c3ec99b2
+    - fd0fc16f5097617d
 /c18-release-log-and-witness/security/what-this-does-not-prove:
-  en: 7dea7b8a180eb506
-  zh: 8062ac85f26eb3ca
+  en:
+    - 4b41440e9128dcb2
+    - 524a0f3e002ea84b
+    - 833ab1ab4f95c9a1
+    - c957e9157206dc58
+    - e8e767d4da253b49
+  zh:
+    - 010c0e1c8dd3a7d4
+    - 038cf0b4f48db91a
+    - 199e34848db138d8
+    - 602b64bb0f27163f
+    - fecf12d551896229

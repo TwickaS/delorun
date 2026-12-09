@@ -1,40 +1,139 @@
 # Bilingual-pair consistency record for 2026-10-19-client-plugin-package-assets.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-10-19-client-plugin-package-assets.md
 /agent-note-client-plugin-package-assets-served-by-url:
-  en: 5505b948511a2d52
-  zh: dae985d67e5c5935
+  en:
+    - 39b2000290f39725
+    - c5e98e3240f16d7c
+    - d7873edfcdc2bb35
+  zh:
+    - 783f96937273e702
+    - c5e98e3240f16d7c
+    - d3678eae2838decf
 /agent-note-client-plugin-package-assets-served-by-url/problem:
-  en: 159de908b09780eb
-  zh: 8d15ca2f15b8846a
+  en:
+    - 70a969dce3283824
+    - 88de764bf844673e
+    - e669e84ad1da8ec2
+  zh:
+    - 160fe923b6690438
+    - 5a90b6754a808542
+    - 70a969dce3283824
 /agent-note-client-plugin-package-assets-served-by-url/decision:
-  en: 8ffcd355ec5e8271
-  zh: 2932530bf783e3f7
+  en:
+    - a15c7c13f167e5ac
+    - b7c22aee9fe1ebe8
+  zh:
+    - 12c9ddc0ec9746a3
+    - a15c7c13f167e5ac
 /agent-note-client-plugin-package-assets-served-by-url/decision/references-and-file-names:
-  en: 704267953c123629
-  zh: 860997024ad7825e
+  en:
+    - 0cae4295f549d18a
+    - 405e7f6044237478
+    - 4b47dd0523bae48f
+    - ea3b04c8d7597ab0
+  zh:
+    - 12e2fb352b75ea26
+    - 26856e7ef31136be
+    - 28e33afd1c62db79
+    - 78c0af2196af0c9c
 /agent-note-client-plugin-package-assets-served-by-url/decision/build:
-  en: 485013b2b6778fa2
-  zh: 7e5cb238bb2b8585
+  en:
+    - 83c951f4d7acc6fe
+    - f1a22183057ade13
+  zh:
+    - d7e834f297cd6398
+    - eb81d4238a5e0b52
 /agent-note-client-plugin-package-assets-served-by-url/decision/host-route:
-  en: 151b7300f5b27a9f
-  zh: fae9adff942c2ce8
+  en:
+    - 54b0956fe91d8ab9
+    - 5d173710f7fd050d
+    - d4a702084ca96604
+  zh:
+    - 49b864eb352208b8
+    - 7db1e3198a6c2ebb
+    - e27077165183fd0e
 /agent-note-client-plugin-package-assets-served-by-url/decision/webworker-preview:
-  en: db1c7b2a0b916804
-  zh: 0edf4123667d8e2e
+  en:
+    - 2acc2d8bb8c3b098
+    - 53d889defcd58341
+  zh:
+    - 4bdb58597bdbba47
+    - aeebaecbb3488298
 /agent-note-client-plugin-package-assets-served-by-url/decision/changes-and-package-manifests:
-  en: eedff52d04763c50
-  zh: 203bfcf81242b8fe
+  en:
+    - 3d508d03797f2e8c
+    - d6f65ae4beb320e8
+  zh:
+    - 1e55740037c33189
+    - 3063739766bc6b4d
 /agent-note-client-plugin-package-assets-served-by-url/decision/gates-and-migration:
-  en: 1e4d83d0de2d47c9
-  zh: dc2c2876c73d3b1c
+  en:
+    - 5a3809e7d7c5f3c3
+    - 5f72b19ed68b6d6b
+    - e0d0993d3f455a9f
+  zh:
+    - 24b7c4e24fb7a1de
+    - 461a7e23003e32d8
+    - 4bd5af57ab8071aa
 /agent-note-client-plugin-package-assets-served-by-url/alternatives-considered:
-  en: 98960e10634ee536
-  zh: f0fdb0b0cdf9511c
+  en:
+    - 2179f02ae669c18f
+    - 230c9beb716fca62
+    - 3259fbd3523f0d0e
+    - 6119e2aff3b6be5a
+    - 683d93df03fa5861
+    - 6fb30e37928d6233
+    - 7d5b943c4ee3ce9a
+    - a7535bcf4456c258
+    - c3d3fdc699e6a8ae
+    - f091f90c251dd545
+  zh:
+    - 225999ecc08ab37e
+    - 49f5d302b5c6b7a6
+    - 58cc45a90504d61f
+    - 6119e2aff3b6be5a
+    - 63cbd846201445b3
+    - 902e324466af6a69
+    - a2dd9b5192c985f3
+    - b0b383e6f45dd219
+    - e12b24279a9ed629
+    - f484a0c2ee1227f4
 /agent-note-client-plugin-package-assets-served-by-url/consequences:
-  en: 898262f39c0243ae
-  zh: e30f2161f5b669fe
+  en:
+    - 246bf09a69f25966
+    - 708f7f410b4fefec
+    - 7d34bf527188b7e2
+    - 8894a56739e3f096
+    - 89452c3c3f042e75
+    - 91ae1dbb5d61c453
+    - 9ab17e8c63741a89
+    - 9fbdb12acc151864
+    - b0570617ce55326a
+  zh:
+    - 090183d5f5f92d05
+    - 2146f95f4b10ac83
+    - 2b85e104c92ea4a6
+    - 36660216a1f47887
+    - 688df6b2811cb7a2
+    - 89452c3c3f042e75
+    - 9914bb8be8722443
+    - c8b0d2deefb4708e
+    - dd9d1548ec7d4139
 /agent-note-client-plugin-package-assets-served-by-url/testing:
-  en: 8b6ce91df7c4c3a5
-  zh: b149b71cef5be761
+  en:
+    - 1d2cda9c45c762c6
+    - 58c0e45301d54500
+    - 670fad1e9e67f088
+    - 87740a1b8f651069
+    - f0cc48538d33f1cc
+    - f6653d959fc72848
+  zh:
+    - 2245b2ddaa5bb681
+    - 26243dc0032e24f5
+    - 58c0e45301d54500
+    - 813044aea53d0a87
+    - 9c26f03c323f80c7
+    - e93227b227da2e44

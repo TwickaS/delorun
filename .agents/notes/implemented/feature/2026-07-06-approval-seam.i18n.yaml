@@ -1,55 +1,200 @@
 # Bilingual-pair consistency record for 2026-07-06-approval-seam.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-07-06-approval-seam.md
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers:
-  en: 5a500ddf8910f3b2
-  zh: 0461f97e3c905d72
+  en:
+    - 2f25fb8fd06e3816
+    - 702d70c744fd2411
+    - c5e98e3240f16d7c
+  zh:
+    - 8d040bc3531dc332
+    - b627dc43c303c6f8
+    - c5e98e3240f16d7c
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/problem:
-  en: bbf79ea651c64540
-  zh: 31c18cc9a96d4e86
+  en:
+    - 70a969dce3283824
+    - ce0a0e94b05b585e
+    - e8098921c3988f8e
+  zh:
+    - 18c61bf840a6518a
+    - a7cd9a5a1ff0ff83
+    - deaebc835d15e3a5
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision:
-  en: 058d4bd95d3c55d3
-  zh: a861c6a59340b121
+  en:
+    - a15c7c13f167e5ac
+    - a5080ce577ac3d44
+  zh:
+    - 63bcc2ef60c2f344
+    - ba4524e4d51b9536
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/how-a-deployment-uses-it:
-  en: d0bcdfb988eaeadc
-  zh: 5ce6fd8f89b503fc
+  en:
+    - 0d1303477f71fc3e
+    - 2c50a641c7c05481
+    - 3ebce206b108a410
+    - 8722a7112f5b695d
+    - 899c82e773b59df9
+    - b2c4cd481d68442c
+  zh:
+    - 009e0abc0a7b1a0a
+    - 0d80deaadadcbf93
+    - 28280869571cae4a
+    - 3725aff60fb1c2e0
+    - 5028d86fb1138a27
+    - d4a58d7994f2427a
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/design-detail:
-  en: a6d7884e4359af3a
-  zh: e72588705942000a
+  en:
+    - a6d7884e4359af3a
+  zh:
+    - e72588705942000a
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/design-detail/the-seam-mechanism-and-policy-split:
-  en: 53da7800d8744d9e
-  zh: 316fef884853ca5d
+  en:
+    - 3828dcf85f592c14
+    - 64a402bd238ece9b
+    - 916511fc9cda675b
+    - ded3184cb42ee4e2
+  zh:
+    - 0606b5c60d97af0f
+    - ab1b4830caae7bb8
+    - d9e2be285cb697f9
+    - eaf9ad1ea85cfa92
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/design-detail/ask-routing-in-dsh-tools:
-  en: 1d4478059f608fd2
-  zh: 4a1d12e4ccb766b5
+  en:
+    - 76a325e2922cbc6c
+    - 9faa056ee74834b6
+  zh:
+    - 1ac051b919836549
+    - e0a5b587a6909e51
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/design-detail/the-per-session-policy-tier:
-  en: efb68e085f784862
-  zh: ad73ca74d9174cd5
+  en:
+    - 0babddaa3578e940
+    - 4092c3074567b723
+  zh:
+    - 7f0980c744101f44
+    - cf0825a710081200
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/design-detail/the-acp-answerer:
-  en: bbfb8c3f1cb34b12
-  zh: 4f8f51a027a09a03
+  en:
+    - 33df63efe844e141
+    - 6f53e4e0adca1b5d
+    - 722d184698226249
+  zh:
+    - 1fc16ba0cb5327d2
+    - e2c5a4844a3683f0
+    - ec18421b6b201769
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/design-detail/audit-and-what-the-model-sees:
-  en: d9f129e893e76bec
-  zh: 92929dbc54c65a5b
+  en:
+    - 58564f347ebb725a
+    - ab8d6c52fc79a469
+  zh:
+    - 51f5318f11fbe242
+    - 914373ffe98805f8
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/design-detail/entities-and-dependencies:
-  en: 08abe894f74bcb00
-  zh: a94052662c8536c7
+  en:
+    - 2d4d7278db383434
+    - 5d60d283e5f75f18
+  zh:
+    - 41dc8f96130bac76
+    - 4d283aa5d4c79d1f
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/decision/testing:
-  en: 01356985c175fcda
-  zh: b1bb3b68f619e698
+  en:
+    - 5d51c058f78cc107
+    - 7d0346a27185be95
+    - e600c5a3766f90eb
+  zh:
+    - 0041889daa627f6d
+    - 48fe66b40eaea396
+    - 52eec4560eed6a99
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/deferred:
-  en: c6246315353b3e19
-  zh: 3931b829e2288ac1
+  en:
+    - 2516bdf0bf82fa90
+    - 3a18b51735e3e653
+    - 8dea5c5ed0f4048f
+    - 9f783b19c44bd922
+  zh:
+    - 0e756f09cf604831
+    - 3cdec686c7c81fb3
+    - a377b0b2ead3f631
+    - c313408b5983d7bd
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/alternatives-considered:
-  en: ae974b0f43a29b4e
-  zh: bbc4662c0c63b6c1
+  en:
+    - 6119e2aff3b6be5a
+    - 7320f051e87fda24
+    - 81d7adda008b8be5
+    - a1771f921175199a
+    - d615d8de342b9455
+    - ea507729bd3b794b
+    - f34090ba67612d16
+  zh:
+    - 09f32a246bb01045
+    - 4746248b194915a3
+    - 76136ef5249c23eb
+    - 7f89c23600082524
+    - b5f2402b2f420018
+    - b8a30902077a99fd
+    - db36f6e452432b0c
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/consequences:
-  en: 9d2097d7b796dd63
-  zh: 4f1a0493dc109b12
+  en:
+    - 09d47a4ecd1187f4
+    - 118cc659827fd68b
+    - 1d103589a0e91bf6
+    - 32c0ea63ca680e29
+    - 52e1835b2dc36c51
+    - 5d47b2220ce8d007
+    - 6ed6266c15d44eee
+    - 89452c3c3f042e75
+    - aa69495177c93b19
+    - dfbe95450286e86d
+  zh:
+    - 08b3f82c19bd01fe
+    - 23f56e913cf5a762
+    - 8e680827399ae79e
+    - 9bcad00a60c65303
+    - 9ec10f4c23acfe16
+    - ac26477282428ec0
+    - b58683f94c8bedb6
+    - e39b78d8f88fc793
+    - f3e8106cdbb4652a
+    - fffd9ced3b104e75
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/faq:
-  en: 680b33c124d10384
-  zh: 57ac659ffda68dad
+  en:
+    - 16afde0da30d217f
+    - 44693f5b4d4a678f
+    - 498c8c2b8d4c33aa
+    - 53e386ae189ab53d
+    - 6c75d78ac85837c5
+    - 7cc0e1be7ff0f25f
+    - 98128f96ed38f7c5
+    - b07ed55203f0d88e
+    - bb0a5b888a43c739
+    - c0dd461aa33b846d
+    - dcfb6be6a9412699
+  zh:
+    - 2b618f282f7df102
+    - 3b30b685be5af364
+    - 42af8f87383cd997
+    - 4b678f28646ac650
+    - 56ec5ec550cb7494
+    - 64f92176721d4656
+    - ab47022e5b8b452f
+    - b62a0ac0b751aa58
+    - d0996b2f4da2b42d
+    - de6b2e1b32ecae4c
+    - e288112d1ebd0801
 /agent-note-the-approval-seam-one-shot-permission-decisions-over-a-waterfall-of-answerers/prior-art:
-  en: 3672a3e2f52bf220
-  zh: adc15c33f9d1884a
+  en:
+    - 251417b3f2a5c11b
+    - 47079fbb8ade9658
+    - 5b73ee124c7c1b04
+    - 5d89ce08e4356fab
+    - 83b8ffddfca2dd26
+    - e6d58a796ba48cbd
+    - f3663d9d6e78b407
+  zh:
+    - 1632e1334a556a29
+    - 433dc239737b795d
+    - 6ee8066a56aa804a
+    - 8086c8ff85195a51
+    - c261695fcf2b2b73
+    - d93ad9a3f258e968
+    - f36448c0ae4c1275

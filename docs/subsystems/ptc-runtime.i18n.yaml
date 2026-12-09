@@ -1,19 +1,50 @@
 # Bilingual-pair consistency record for ptc-runtime.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/ptc-runtime.md
 /ptc-runtime:
-  en: 337a6580d7571274
-  zh: f4ae98899120d122
+  en:
+    - 6b57aef5817e268e
+    - 92f9571029770732
+    - b25976acb8b7afa0
+    - e712b40fe15fc87e
+  zh:
+    - 2b459e8bf3ec3566
+    - bf536317b42cba35
+    - d36a4cbe90f74d88
+    - f690940abeff08b9
 /ptc-runtime/the-run-request-in-result-out:
-  en: 6dfa7da8b13a4f17
-  zh: 09a3c8c4922239ef
+  en:
+    - a581b559e40af770
+    - bc94cbda5506e0aa
+    - d21d009326a4df85
+    - faca70c5b27f06f1
+  zh:
+    - 0c5c5383dbf5aca2
+    - 2d472fce7991ddd5
+    - 5840473b18c50034
+    - b7ec3f4644207414
 /ptc-runtime/bindings-host-functions-as-program-globals:
-  en: 182147ddf388c600
-  zh: c0a7d77602c78bcd
+  en:
+    - 581b1ebee40aa0d0
+    - bca0336d4b0888c6
+  zh:
+    - a130eb5dc40fe522
+    - f2547b5e480d10ad
 /ptc-runtime/captured-output-and-the-failure-taxonomy:
-  en: 8eb1607888ab6efc
-  zh: 580c852d17b9413f
+  en:
+    - 43f33b5f66ff6a94
+    - 865ce7bc3f83dd36
+    - b1d80d1a06c819d3
+  zh:
+    - 00e9636304f0fe25
+    - 30ca0c16328a2803
+    - ed3a5a60d363fbb2
 /ptc-runtime/the-service:
-  en: a82f828fa006c7e9
-  zh: 2279d36867335b57
+  en:
+    - 3b450096181a918b
+    - b80ca9082090f9bf
+  zh:
+    - 7c1e22c29ef1c74f
+    - 827eab0592d4f7a1

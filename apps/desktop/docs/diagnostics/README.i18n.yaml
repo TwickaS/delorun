@@ -1,28 +1,107 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write apps/desktop/docs/diagnostics/README.md
 /:
-  en: 29d76ee1849cd8fd
-  zh: a2b8cbabe79557f9
+  en:
+    - 29d76ee1849cd8fd
+  zh:
+    - a2b8cbabe79557f9
 /desktop-recovery-and-diagnostics:
-  en: 4d4fd8a92047e5c6
-  zh: 15ec51d703ccd70b
+  en:
+    - c807a52fd02ccfd3
+    - d45864e8535a56c2
+  zh:
+    - 04c250f5fc22b17e
+    - 56e42593a7b9ab5f
 /desktop-recovery-and-diagnostics/summary:
-  en: e61d0f55e426aa6f
-  zh: dc13c7e054eac9d1
+  en:
+    - 30ac03ff33731529
+    - 7d50f80c18c16750
+  zh:
+    - a166cd4942b3a912
+    - dc4fe24f85c63945
 /desktop-recovery-and-diagnostics/table-of-contents:
-  en: 8f3a2a84eaf575af
-  zh: 3087306f10e7c2cf
+  en:
+    - 09cbad3875a422c3
+    - 14844ad8d72f413f
+    - 75850fb303b54507
+    - 7eb7e5ac6a670faa
+    - 8a706caa5ab3326c
+    - 8f69bcfd17f83a13
+  zh:
+    - 09cbad3875a422c3
+    - 1ad2983477bafe5d
+    - 8ce9d39700514029
+    - a95b5dd40c86acaf
+    - e7ed18deb4d03ba4
+    - f01fbe76e9c2ccec
 /desktop-recovery-and-diagnostics/recover-from-a-failure:
-  en: 9d0645dba352979d
-  zh: e1556207a04d9a71
+  en:
+    - 045a59423ecdacfa
+    - 6b582c029264bf75
+    - 91b37eec60b8d5eb
+    - a35169d00eae9edc
+    - e020a93efea1bf39
+  zh:
+    - 5cc20ac1a20e2906
+    - 6b582c029264bf75
+    - 80cb95c0190f663d
+    - b40b277fa6db0064
+    - fa123c826bd4d6a2
 /desktop-recovery-and-diagnostics/report-contents:
-  en: 1a2eb71ac2dccf63
-  zh: 5cf59639d3e49591
+  en:
+    - 1195a1e66af44a15
+    - 2e9f858dc5c95eda
+    - 45e1d1385cc8cc1c
+    - 913b88363efe3b1d
+    - a88c249f484a5d3d
+    - da8584735c7fe074
+  zh:
+    - 295366faa651864e
+    - 42fd4304376a2c70
+    - 50559a32f5cda877
+    - 749bdb9cd014c871
+    - 925c4adf6936dad3
+    - da8584735c7fe074
 /desktop-recovery-and-diagnostics/recent-operation-records:
-  en: f1c19c1516a51ab6
-  zh: b350f7c18086d274
+  en:
+    - 08c8acc87b51ed09
+    - 33650d0c40153554
+    - 91edf9187c63a8fa
+    - 961fcdd1280d7dc8
+    - b27c7aaabf98f179
+    - bc4be5cb451babd0
+    - dcfba5a513aa708d
+    - f01b7637a7aa4dcd
+    - f707601038eaf28a
+  zh:
+    - 1139b5f21c020163
+    - 13d012d2b674a512
+    - 33650d0c40153554
+    - 37299f8063532057
+    - 3b65a81c6666c820
+    - 52cf658982015b42
+    - 6263767aba99e54f
+    - 6d7b5a5491a80239
+    - 9d79938fff7cfe33
 /desktop-recovery-and-diagnostics/collection-and-shutdown:
-  en: bac4a49f63d4aaf8
-  zh: df1ae908ee2148e1
+  en:
+    - 0c409a2b2e9d58df
+    - 36e5fd5c62060726
+    - 375119fb58fe06e7
+    - 38985115f1a8561f
+    - 7c712c24f621dc83
+    - 9e960417eec117d6
+    - b6e8f429968fc859
+    - ef5614cf472ca44a
+  zh:
+    - 1b172dfea9227396
+    - 24cef37cbfacd110
+    - 273005fde806cdd9
+    - a0de20dacf3f3098
+    - ac1909bdcac113bf
+    - c8c3657c6bad9ff6
+    - dbe276f9558150a6
+    - faae35929404d57b

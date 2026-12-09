@@ -1,25 +1,88 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/extensions/README.md
 /:
-  en: 622a9da424be9ad7
-  zh: f275f918a42b45ab
+  en:
+    - 622a9da424be9ad7
+  zh:
+    - f275f918a42b45ab
 /packages-extensions:
-  en: 3629b9b795f2e174
-  zh: 30dbc9ce39af47c4
+  en:
+    - a7b572645631080d
+    - c48acfc472c3c2ea
+  zh:
+    - b629fe1670bf9829
+    - c48acfc472c3c2ea
 /packages-extensions/summary:
-  en: f2af0050da10ada3
-  zh: 177da09eb60caa9a
+  en:
+    - 30ac03ff33731529
+    - deae561ec4628c70
+  zh:
+    - 2e6e222bfe67a855
+    - a166cd4942b3a912
 /packages-extensions/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /packages-extensions/packages:
-  en: d5bc1d3c23a4f809
-  zh: 933071a3a1a2b395
+  en:
+    - 02402ad84dd6e7fd
+    - 73be087e93080f9e
+    - 8b78543399bbb82c
+    - d0787f610ebdd00c
+    - d3707a68d3b16e6f
+    - dcad4f2a4c9affeb
+    - fb9f9664aa02550e
+    - fee00ba9db4ee05e
+  zh:
+    - 02b19f39576e943e
+    - 73be087e93080f9e
+    - 7efd575f95ca40a7
+    - b42608d8c6707e0c
+    - c9721723df6e7282
+    - d0787f610ebdd00c
+    - d61093e74f42b4af
+    - ec52d3982595cff4
 /packages-extensions/related-documentation:
-  en: 0aa59ef9f2adc9bb
-  zh: 41d18888911b665c
+  en:
+    - 5f1b4560e327d90d
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - 8e5560369869e162
+    - c132329692c33fac
+    - c6a89cc38305fc19
+    - ea5351f52f897a3c
+    - f010b8999b41e7c6
+  zh:
+    - 089ccb5c29e1a90c
+    - 216c7b8bcb0dc9a2
+    - 4c311eb2f6939e9f
+    - 67ce200d49f5caaa
+    - 73be087e93080f9e
+    - b64cd7555f675dbc
+    - e9ec3b85f3286e20
+    - efcef7459788a925
 /packages-extensions/dev-note:
-  en: 905661ec39275901
-  zh: 802bf1ef52f66e0e
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 8a43f77b1bc50db1
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 902fa3c743c0b813
+    - e844a7152fd66b97

@@ -1,25 +1,210 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/client/README.md
 /:
-  en: 8d88d189ae9b47b5
-  zh: c228c9f1732419ad
+  en:
+    - 8d88d189ae9b47b5
+  zh:
+    - c228c9f1732419ad
 /client-web-gui-browser-half:
-  en: 0b0e5d73f258a814
-  zh: 5705a9605c112c44
+  en:
+    - 3609aae1122c88d4
+    - de313aac669463db
+  zh:
+    - 2b20d8ddde520a4e
+    - 6359f445b4b10017
 /client-web-gui-browser-half/summary:
-  en: 43e9fd5c8fbcb676
-  zh: 52076d2e78c5d4c1
+  en:
+    - 30ac03ff33731529
+    - faa0dba142f7e1ce
+  zh:
+    - a166cd4942b3a912
+    - cf7dfb094afe6539
 /client-web-gui-browser-half/table-of-contents:
-  en: 1eb35b015a6c423f
-  zh: a8a3dceee2c9e943
+  en:
+    - 01d3dfeb8c90bae4
+    - 73be087e93080f9e
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - 73be087e93080f9e
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /client-web-gui-browser-half/packages:
-  en: 2165938f26300774
-  zh: 5f739534a8509545
+  en:
+    - 00fad70e904cac2f
+    - 01b0cfa12e3a3dcc
+    - 065667d11c1cc0ab
+    - 0842596e159b1864
+    - 08c5b3901eace2c7
+    - 0afe2b6e85b01dd6
+    - 0bfe53b3c3d1dc87
+    - 0faff0e8b22b3169
+    - 12e630b695b51e27
+    - 140e89f3c520bc0e
+    - 1c8521609938cc41
+    - 21115474c2c79a82
+    - 2533132d2360232e
+    - 28f88ba6a9b1305e
+    - 2ac1c27a135c8cd3
+    - 2b708d22804925f5
+    - 2b92915dfadaddd0
+    - 2c0ff30754d1e38c
+    - 2f3e9b763e9ff3e6
+    - 3047b195b273e73c
+    - 30bfd7745ec9ae81
+    - 312c2939effa82a5
+    - 3160d9c9b6351b2e
+    - 37727b59ec96508c
+    - 4eb2ee874da704e8
+    - 520512590a8a908f
+    - 54de8628fad015a9
+    - 5e4897c95aa1fc3a
+    - 6236ab1562ae036a
+    - 63cc69c91af5ab7f
+    - 63faa28395f81730
+    - 6bc8a4d7376f0ff3
+    - 6c0f59487c7a2191
+    - 6cffdea0d9239276
+    - 73be087e93080f9e
+    - 760fc069c6ad5172
+    - 7bcb90600e566c2a
+    - 7ec20affd89b7bb3
+    - 804538ffe39b3892
+    - 807e34f4b10e81a7
+    - 83dee291339a62cc
+    - 84113643adebf881
+    - 84d8e99ceefdde36
+    - 8b78543399bbb82c
+    - 8c90e4b8c9513f7c
+    - 9530e4e43b26211d
+    - 9ad1595e190b202d
+    - 9bb7334925af24b7
+    - 9f9eea1b689c829d
+    - a42d804e0a9b4419
+    - a542509a0b43f0a5
+    - a775062814f989b8
+    - a900b60eeaec55be
+    - c3d79e058f245e93
+    - c9d0e80dbf53ba15
+    - cb415ce82043fa54
+    - cc1db439b50d9da2
+    - d0787f610ebdd00c
+    - d0c097a71904875b
+    - d18e82ed5df7b184
+    - d8103b6a3e6759ea
+    - dbaa976d7bbb423b
+    - dd7b44fe5c0c2818
+    - ddcebad64bb8ce1b
+    - e01f201eee6472d5
+    - e26199290f28f773
+    - e2f48064c58faa9d
+    - ecb3ae84170dc7d9
+    - edb7f0c7412be48f
+    - fb9f9664aa02550e
+  zh:
+    - 02cbb8316b2b6361
+    - 0476aef25a6a0743
+    - 084bbfccde46a7c3
+    - 0b4972aad46dd21d
+    - 15457540307db4e6
+    - 160d55c393aafa82
+    - 1beda69a435bfd14
+    - 25a6c742718782d1
+    - 25e78338d615e59d
+    - 279b6077e18150c2
+    - 3996bbd8dbe5781f
+    - 3d534a2008530f04
+    - 3e591d894defe734
+    - 406fa4fa7ea651c7
+    - 48e991a3c7393d34
+    - 4daba61e877a80e9
+    - 4fa687696ac97aab
+    - 5104bd20c74d6fdf
+    - 529474b3379a8335
+    - 5d0fbc83604ba127
+    - 6277d73a954b5d13
+    - 63a068f81dabe509
+    - 659f252d77f5241e
+    - 66bcb063cdfbd3de
+    - 67b9e19f137144d2
+    - 6b11a83dff6d3a44
+    - 6d467b0199a0d2e6
+    - 70a8e4f76751693d
+    - 720b7e632820d271
+    - 73be087e93080f9e
+    - 798394dfa33bae57
+    - 7a7f9240bd8de035
+    - 7dc4b5fa8e3d8374
+    - 824c4d01134dfea0
+    - 8ec63818d7a3839f
+    - 91ae31f80cf971bd
+    - 9346e9478c91360b
+    - 941dc268edb4298c
+    - 9481fab431d1cc20
+    - 9d03d7a276ae66c9
+    - a08d42a0d38df79e
+    - a3dadb0c6fb052fa
+    - a7061c260bc08d4f
+    - ab6a4751b242f1c2
+    - abc48375eb969a34
+    - ad035e2c629708d2
+    - b0dc5f63179eea67
+    - b487d111526be95b
+    - bc862c12469655a4
+    - bd39490bbc7fd484
+    - c75d7cced5440136
+    - c9721723df6e7282
+    - ca4ff6720c290837
+    - cb992f5cecd63b66
+    - ceab82fb02b8a3c5
+    - cf2c783aa7b6c619
+    - d0787f610ebdd00c
+    - d8faecdfae3ee0d2
+    - df109c1399e58231
+    - df2bcb7cd2d36715
+    - e586aa0a2484ffee
+    - e6b29e7c384ec334
+    - eb1c833f6fb9a48e
+    - eb7e9d19e8a4fd8f
+    - ec52d3982595cff4
+    - efdf20cf80e61a4c
+    - f7718eb547562578
+    - faa5f7d558c2e91f
+    - fb4ba325fd24e422
+    - fe5451f3a692685d
 /client-web-gui-browser-half/related-documentation:
-  en: d1d506e68fab7333
-  zh: 1a90fe6f3f8f24a9
+  en:
+    - 1ab68cdaa8f5fc86
+    - 5bd3d6831f196f8c
+    - 67ce200d49f5caaa
+    - 7873eac6299db78c
+    - 8e5560369869e162
+    - 98902c2b374a39d3
+    - c8702988b71563b9
+  zh:
+    - 161ab6c6099f4aab
+    - 216c7b8bcb0dc9a2
+    - 538000faa29ddd35
+    - 67ce200d49f5caaa
+    - d360b9eb10f527a6
+    - deb7d4cbe3160c5a
+    - f221a7d8492678d2
 /client-web-gui-browser-half/dev-note:
-  en: 5de1d6304e00c58f
-  zh: 8d8225361cfa29e5
+  en:
+    - 2af8f84797bd97a0
+    - 7410b003a5057dc2
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 0d09bcd53e2edd75
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

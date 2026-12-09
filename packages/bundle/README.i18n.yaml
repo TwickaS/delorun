@@ -1,25 +1,82 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/bundle/README.md
 /:
-  en: de4fb0291736852d
-  zh: 5529332ef61fee96
+  en:
+    - de4fb0291736852d
+  zh:
+    - 5529332ef61fee96
 /bundle-profile-plugin-bundles:
-  en: 976582e78790d02d
-  zh: d454446fdc2d839a
+  en:
+    - 7b3a8d8c5a7f5b45
+    - c148574e59c4e2d3
+  zh:
+    - 2a1f8c60951adb72
+    - 53e609a7d0d5415d
 /bundle-profile-plugin-bundles/summary:
-  en: ff04aa136f6b9ce4
-  zh: 3dd67cf46c5407cb
+  en:
+    - 03f2506b67d355d3
+    - 30ac03ff33731529
+  zh:
+    - 5f2a13f51de21ace
+    - a166cd4942b3a912
 /bundle-profile-plugin-bundles/table-of-contents:
-  en: 09848f4d056e4fc1
-  zh: 8df6139cff0288f6
+  en:
+    - 01d3dfeb8c90bae4
+    - 749d5b4155649e59
+    - 8f69bcfd17f83a13
+    - 9c16a615a2bc9c58
+    - ccbcd73218937f1e
+  zh:
+    - 2647cec29a762d66
+    - b187951e8f335aa7
+    - ccbcd73218937f1e
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /bundle-profile-plugin-bundles/packages:
-  en: 3c0457febc9525d6
-  zh: a236402f8e9fb212
+  en:
+    - 4bacbb600abe54c3
+    - 4e598bb889b7c835
+    - 893cb85312623192
+    - 8b78543399bbb82c
+    - 908ff91be519125b
+    - 9c803912fe1e6e52
+    - cb27e06d1c4dd8db
+    - d0787f610ebdd00c
+    - f4c39da95b9f31b6
+    - fb9f9664aa02550e
+  zh:
+    - 0a6d89782e7176d6
+    - 2f5379618c3e81c0
+    - 529bb2e7bca6b812
+    - 59c2a6f051f8adb3
+    - 6ff41366fc3fe2e8
+    - c9721723df6e7282
+    - c9fbd2a61cd06fb3
+    - d0787f610ebdd00c
+    - f4d81fc49921cd18
+    - f85696dc0dbf1255
 /bundle-profile-plugin-bundles/related-documentation:
-  en: 29a969a46018d862
-  zh: bb0be22dd0273886
+  en:
+    - 67ce200d49f5caaa
+    - 76c7d41218725f19
+    - 8e5560369869e162
+    - d93f5c9ec55ebfec
+    - e9c2e6cb69ca7197
+    - fc943984ff400d81
+  zh:
+    - 216c7b8bcb0dc9a2
+    - 67ce200d49f5caaa
+    - 827531432c5355ac
+    - 923ff2824a07130f
+    - b2bcce283aa1b09d
+    - bee7c84c7c6ceb0f
 /bundle-profile-plugin-bundles/dev-note:
-  en: b75c8458928b72b9
-  zh: 003ba4e17b4b5269
+  en:
+    - 7410b003a5057dc2
+    - 903ea500e7ccf842
+  zh:
+    - 969e7bb7bf0a7e1d
+    - e844a7152fd66b97

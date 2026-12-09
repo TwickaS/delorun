@@ -1,55 +1,182 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/computer-use-cua-driver-mcp/README.md
 /:
-  en: 9402e76135b1a640
-  zh: 13645ec9b9fe38de
+  en:
+    - 9402e76135b1a640
+  zh:
+    - 13645ec9b9fe38de
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp:
-  en: fe768d365d632bea
-  zh: ae1292e093f21696
+  en:
+    - 58fb7affe460f409
+    - 62fbb1a5f55d1f39
+  zh:
+    - 58fb7affe460f409
+    - c944731c9b909e82
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/summary:
-  en: 44777c18cdaf3b1a
-  zh: c9074f5857539122
+  en:
+    - 30ac03ff33731529
+    - 58009148914a93b3
+  zh:
+    - 3abec2053c0db1e1
+    - a166cd4942b3a912
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: 725b47765ee8f30b
+  en:
+    - 01d3dfeb8c90bae4
+    - 1255da2476ab2a4d
+    - 51488899dd283a36
+    - 73be087e93080f9e
+    - 796e1fdfe800222f
+    - 8f69bcfd17f83a13
+    - 975a694e5f93bb57
+    - c8ffa4b531826c6b
+    - fc8e1830a0daedef
+  zh:
+    - 01173e59fb9450d0
+    - 0fa180e92d6cd67c
+    - 1255da2476ab2a4d
+    - 19d0086d0eb6a49a
+    - 73be087e93080f9e
+    - b3cb1ebce20c49df
+    - d0067bab6d9775cf
+    - d5e26fe358d1ebb0
+    - e7ed18deb4d03ba4
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/use-this-package:
-  en: 07f6fe5e50a3ed88
-  zh: 0f3e118e03e0b6fe
+  en:
+    - 7b39af3e099671c9
+    - bbff250eba0f1b89
+  zh:
+    - 0a618f05cc88ee2b
+    - 98189e9258f81482
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/use-this-package/minimal-configuration:
-  en: b73f3616a2a0aa12
-  zh: e7836f13cb53fc25
+  en:
+    - 3f8e7e9ff5e96589
+    - 504d741391c2eba3
+    - 7e32fdf2571d190c
+    - 7fb729b9bbe96861
+    - 9a57c2c6f626e11e
+    - b3cd77234c0b7c7e
+    - e301a0bf210d9279
+    - e430d9e8c0a0e198
+  zh:
+    - 05656cb26c2e2296
+    - 0e14b8c3b29a8617
+    - 56236a4ceb05e1c6
+    - a3d96eb1132b8b93
+    - a99f34354fdf1102
+    - b180f71cb3fa4f0f
+    - f0804f0f9f3a7c7c
+    - ff41087f24e6751d
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/use-this-package/activation-and-ownership:
-  en: 425155bfbc7c6c3c
-  zh: 6b567b3595388b2e
+  en:
+    - 2c287ca05a0696ad
+    - 6aabee9bfa26ce12
+    - 73be087e93080f9e
+    - 8ba7cbaed052d636
+    - f3547816ca2552e0
+  zh:
+    - 7246e21526008882
+    - 73be087e93080f9e
+    - 844f5882dfd98e40
+    - 8ba7cbaed052d636
+    - 8e915f8b9195e3d0
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/understand-the-implementation:
-  en: 13e164882813f89e
-  zh: dd8abaad16d1e76a
+  en:
+    - 0e27d62c5dc27fdb
+    - 56d3c4130606c400
+    - ee4615a04fa6503d
+  zh:
+    - 953ead28087a05ed
+    - ee2c5fb2204a43cf
+    - ffc2b623c51f4714
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/understand-the-implementation/verify-an-installed-driver:
-  en: a25c4307524e25cf
-  zh: 38ff4f5fd45b0ffb
+  en:
+    - 73be087e93080f9e
+    - 7ef6cd538d2eac26
+    - 88ac44c1aa8fc3c2
+    - d0ff63b3280e2767
+    - fba9239fc4832204
+  zh:
+    - 14c20b1f6448b806
+    - 73be087e93080f9e
+    - 88ac44c1aa8fc3c2
+    - a9b5f105f9a4893c
+    - d0ff63b3280e2767
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/further-exploration:
-  en: 5a79315997f340fe
-  zh: 789fe8364326ea09
+  en:
+    - 070901d14d98df95
+    - 52148d6ba261271b
+    - 73be087e93080f9e
+    - a1a9a55d3adabf52
+    - ec72b86e0fef881a
+    - fff58459285cb766
+  zh:
+    - 070901d14d98df95
+    - 73be087e93080f9e
+    - 87bdc00dcca4c2aa
+    - c51dba0bd900bac7
+    - c6883639531f2fd5
+    - d3486131dfc52401
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/model-experience:
-  en: 215e7ba838619b7b
-  zh: a311da3843709f90
+  en:
+    - 215e7ba838619b7b
+  zh:
+    - a311da3843709f90
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/model-experience/cua-driver-tools-and-screenshots:
-  en: 9d221bfceb3efcf9
-  zh: 3ee738cd4d24157e
+  en:
+    - 9d221bfceb3efcf9
+  zh:
+    - 3ee738cd4d24157e
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/model-experience/cua-driver-tools-and-screenshots/what-the-model-sees:
-  en: 721e7cd3fba61ad4
-  zh: da2b6d63450101dc
+  en:
+    - 1312b98744781f91
+    - 36eca29ca18ccb6e
+  zh:
+    - 8d1a9bf0b86bd11a
+    - b02029852d862ac5
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/model-experience/cua-driver-tools-and-screenshots/token-effect:
-  en: fd697825fdf78c9b
-  zh: 973cf9a0caaaa558
+  en:
+    - 4e71aa7b033b7e13
+    - 52c7341065ae71bd
+  zh:
+    - 35b6c5d7e177472e
+    - b7554faa768651cb
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/model-experience/cua-driver-tools-and-screenshots/kv-cache-effect:
-  en: 7064d248c94a5c4c
-  zh: 18abcf5142c078c7
+  en:
+    - 3248718bce2bf546
+    - d3d420496198e5e6
+  zh:
+    - 7acba7921ef0bb8c
+    - dee9648068bab49d
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/known-limitations-and-deferred-work:
-  en: 05cd04a9e26e5f7a
-  zh: 93b56f484d315355
+  en:
+    - 255a42f7124eba76
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 84a39ed6c7f0db86
+    - 97627eb4a509a378
+    - 9caa3f5ac31fa42c
+    - c63b17b5494d81f5
+    - e95a0935ebf209aa
+  zh:
+    - 0af897748a56a1c1
+    - 2450ec6d83247ce6
+    - 5fa35003dd5bf62d
+    - 67ce200d49f5caaa
+    - 8364a1003b7a0510
+    - 87172ff4246be92b
+    - 871fdfc8cb3acdd1
+    - a1a6934ed2c08807
 /deepseek-ai-dsh-experimental-computer-use-cua-driver-mcp/known-limitations-and-deferred-work/dev-note:
-  en: e67f633dc6fe7773
-  zh: 8ec3e73528ddb1a6
+  en:
+    - 2af8f84797bd97a0
+    - 3d53a97e4184a0f7
+    - 88ac44c1aa8fc3c2
+    - 903ea500e7ccf842
+  zh:
+    - 03cdb7772b70cbfa
+    - 5ebc07ed8ca975c3
+    - 88ac44c1aa8fc3c2
+    - 969e7bb7bf0a7e1d

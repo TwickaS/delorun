@@ -1,22 +1,71 @@
 # Bilingual-pair consistency record for 2026-08-31-explicit-agent-runtime-identity.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-31-explicit-agent-runtime-identity.md
 /agent-note-explicit-agent-identity-at-runtime-boundaries:
-  en: f5e76516df025fc5
-  zh: 462fe05b46e6c1ea
+  en:
+    - 5fd4cd68c29b2aa4
+    - c5e98e3240f16d7c
+    - fef5a63d5fa5dc7a
+  zh:
+    - c5e98e3240f16d7c
+    - d13e9735a5ff5006
+    - fb45ed89bddc2590
 /agent-note-explicit-agent-identity-at-runtime-boundaries/problem:
-  en: 98b49b900b8d2f84
-  zh: 557faac2976592be
+  en:
+    - 273b8b880522c0b1
+    - 4b71625adf1d4053
+    - 70a969dce3283824
+    - aaa548dcee2cb97e
+  zh:
+    - 18c61bf840a6518a
+    - 1d1b9241aa622451
+    - a2fa7f306df7576c
+    - c265f0b9cb1689ec
 /agent-note-explicit-agent-identity-at-runtime-boundaries/decision:
-  en: 4a3ab5108f37520f
-  zh: d13fcd448101a95d
+  en:
+    - 17e76b5d78292d18
+    - 3b5281841ef12413
+    - 45b8664fb319903b
+    - a15c7c13f167e5ac
+    - ebe0e6fddd0ffb8c
+  zh:
+    - 0761f3455cd642aa
+    - 2a9facdfd2c302ea
+    - 3d8e7a95c39ceb83
+    - 63bcc2ef60c2f344
+    - 7f678f451ef0fc97
 /agent-note-explicit-agent-identity-at-runtime-boundaries/verification:
-  en: ce1733edf03f0387
-  zh: 8e1ca2b69e81968e
+  en:
+    - 80937328f4f7b240
+    - dbdcce4c86b1dfdd
+    - dc7dde742183b605
+  zh:
+    - 2ee2f228608977ec
+    - bb44e69ee0dd5dd4
+    - f88454c968d631e0
 /agent-note-explicit-agent-identity-at-runtime-boundaries/alternatives-considered:
-  en: 34f5f8571b21897c
-  zh: cf16094bc0027ca1
+  en:
+    - 1c7d021dec7a856c
+    - 6119e2aff3b6be5a
+    - 639ab2610b5e3e17
+    - bf4755ac210cf75e
+    - dd8402b4508828e8
+    - ebb0627295d7d282
+  zh:
+    - 138573529034a125
+    - 4237c596c10e1ee9
+    - 8d7dc9190f92276d
+    - a22aeb466bbaef94
+    - ad9fe9659684a9a8
+    - ed163be63d980ee5
 /agent-note-explicit-agent-identity-at-runtime-boundaries/consequences:
-  en: 0b5914067f14282e
-  zh: c41d21aeb28e357f
+  en:
+    - 89452c3c3f042e75
+    - ed92e407770d3ddb
+    - f5010c053ab33345
+  zh:
+    - 9bcad00a60c65303
+    - e07cd55bbc9f01cd
+    - e9168d66fc5edcde

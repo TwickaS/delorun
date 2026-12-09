@@ -1,16 +1,35 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.1-alpha.1/desktop-test-auth-popup/guide.md
 /:
-  en: 97a3763818ba118c
-  zh: ba856458827cb637
+  en:
+    - 97a3763818ba118c
+  zh:
+    - ba856458827cb637
 /enable-test-update-policy-authentication-dialogs-locally:
-  en: 33515a78d8b30d7a
-  zh: 6f821057b75e319e
+  en:
+    - 52c5310c84a5ffac
+    - ab4cce8121ec9e16
+  zh:
+    - 609d4d68bbdb3840
+    - 714bad9cbe8f5543
 /enable-test-update-policy-authentication-dialogs-locally/change:
-  en: 21d23ef8d1d3599c
-  zh: 389633b096767f73
+  en:
+    - 2da283da8bfd9eaf
+    - 95cf4003cdeadd39
+  zh:
+    - 4468ce59b58ab46c
+    - c0f80f282bed6f2c
 /enable-test-update-policy-authentication-dialogs-locally/migration:
-  en: e6b3bc48daaa13b1
-  zh: df50a981844d3de6
+  en:
+    - 495caf65ca27995e
+    - 5b54b3cd21c2c472
+    - a7b3aa35ccacc6d9
+    - b9cf60637a803c9f
+  zh:
+    - 47053c0e1ecc8acf
+    - 5a3051eadd77e322
+    - 66c45575010581bf
+    - 6c046f067467e781

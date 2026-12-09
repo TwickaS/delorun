@@ -1,16 +1,43 @@
 # Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.1/dsh-doc-skill/guide.md
 /:
-  en: 9ad5a74808f483b2
-  zh: c89b849f5de717aa
+  en:
+    - 9ad5a74808f483b2
+  zh:
+    - c89b849f5de717aa
 /dsh-doc-replaces-the-creator-mode-skills:
-  en: c87b3ce7403fa47c
-  zh: 1d0a8ca0fead88a7
+  en:
+    - 01de791f4c3f66f5
+    - ba76e2be61413921
+  zh:
+    - 07c6b8c8d6841f30
+    - 093e26505980a38f
 /dsh-doc-replaces-the-creator-mode-skills/change:
-  en: 42be2a4794ccbf7c
-  zh: bb02fb4b4acb9526
+  en:
+    - 2da283da8bfd9eaf
+    - 5e1b4bb097938c86
+    - 738e294d8ab38f56
+    - b4219ca284a3893e
+  zh:
+    - 4468ce59b58ab46c
+    - ad0df555eeaacfc1
+    - efda72fb4b5c2b53
+    - fa053d2adf8eb1af
 /dsh-doc-replaces-the-creator-mode-skills/migration:
-  en: 1782843e22357167
-  zh: f8eaab2275d1510f
+  en:
+    - 3d876c6ea23fdf22
+    - 62be87620a01a0ac
+    - 7a9e8c18c8e50afc
+    - 7be76cbe9b0090cb
+    - a7b3aa35ccacc6d9
+    - cfca03319f4306b0
+  zh:
+    - 075b08b24d51464b
+    - 2a1a7ef6ea49e853
+    - 35f86b53fc6571dc
+    - 6c046f067467e781
+    - 9309b1e356ac667f
+    - aeccbcb8f6cd8236

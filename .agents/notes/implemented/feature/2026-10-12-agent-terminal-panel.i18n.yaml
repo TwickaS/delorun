@@ -1,31 +1,80 @@
 # Bilingual-pair consistency record for 2026-10-12-agent-terminal-panel.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-10-12-agent-terminal-panel.md
 /agent-note-agent-terminals-in-the-web-sidebar:
-  en: 8848102fb82b68ca
-  zh: 833c922944a24e26
+  en:
+    - b0781a09082b036d
+    - c5e98e3240f16d7c
+    - c946494749d23a6b
+  zh:
+    - 2ff2e6d3baa45e3f
+    - b0781a09082b036d
+    - c5e98e3240f16d7c
 /agent-note-agent-terminals-in-the-web-sidebar/problem:
-  en: 82f0228676e804f1
-  zh: b4f2e309f0570cfa
+  en:
+    - 70a969dce3283824
+    - e76f6370d1122f4b
+  zh:
+    - 18c61bf840a6518a
+    - 9e62407da2855b44
 /agent-note-agent-terminals-in-the-web-sidebar/decision:
-  en: 9b82bdaf681bad16
-  zh: f245c74d84f26d14
+  en:
+    - 7f0db892bbce5ac6
+    - a15c7c13f167e5ac
+  zh:
+    - 4c4daabdfc26031b
+    - ff261e3705c47ff0
 /agent-note-agent-terminals-in-the-web-sidebar/decision/ownership-by-creator:
-  en: 06adc75d5ec6b509
-  zh: fb3272ef1d8a3985
+  en:
+    - 4a3872b8d63bac11
+    - 54812e4ac87e471c
+  zh:
+    - 7ef42f1262355ea9
+    - c4a595fc6a87fa2c
 /agent-note-agent-terminals-in-the-web-sidebar/decision/permissions:
-  en: cabac18c98fe9931
-  zh: 4edc9e88c27689c3
+  en:
+    - d16c8b1258b67c9e
+    - d91c13b2640d9fba
+  zh:
+    - 181386fca497686f
+    - f24db95d531f26c7
 /agent-note-agent-terminals-in-the-web-sidebar/decision/readiness-and-reads:
-  en: 326e3fead9936f32
-  zh: 8e45a00cf61307f1
+  en:
+    - 13ae188e25b02b34
+    - 2c84a5bd359ae9ed
+  zh:
+    - 1dae7a50fac9fbea
+    - f8fb5f9c29d899e5
 /agent-note-agent-terminals-in-the-web-sidebar/decision/presentation:
-  en: da4a53abe0752ec7
-  zh: 5937e83bca8c0951
+  en:
+    - ca91d0b4df10d47e
+    - fda474308f76e980
+  zh:
+    - 19e6fafd70fa7b50
+    - b3d5081f5834c903
 /agent-note-agent-terminals-in-the-web-sidebar/alternatives-considered:
-  en: 05d662a9e9862ae0
-  zh: 220c65b5fb4b6baa
+  en:
+    - 3e4c5b94814cd576
+    - 3f29e9a377f00456
+    - 52d3d1fe68edea9a
+    - 6119e2aff3b6be5a
+    - adcfa5b0cee21d27
+    - b4a6c012b058ade8
+  zh:
+    - 02a5c191610f18dd
+    - 304dd26886d036b5
+    - 4237c596c10e1ee9
+    - 53ffdea78f42ca65
+    - c752f8c01eed1f31
+    - ec90d1ea61f3ee43
 /agent-note-agent-terminals-in-the-web-sidebar/consequences:
-  en: d0657d7ac9f6eeca
-  zh: 173d0e9df6afaebb
+  en:
+    - 3ec530bed0aea903
+    - 89452c3c3f042e75
+    - 945ddf0c95ae8d0b
+  zh:
+    - 5ae387cd46f6599f
+    - a2312d0eddd82165
+    - c2da8db6432717e8

@@ -1,19 +1,74 @@
 # Bilingual-pair consistency record for 2026-09-24-shared-time-vocabulary.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-09-24-shared-time-vocabulary.md
 /agent-note-shared-time-vocabulary-for-wall-clock-selectors:
-  en: ae04747237709d0c
-  zh: a3731d98d5e940f9
+  en:
+    - 53e7db10d35e9c74
+    - 996addac64f2ec3a
+    - c5e98e3240f16d7c
+  zh:
+    - a7c23316fb56ff09
+    - c5e98e3240f16d7c
+    - cd952587d54de040
 /agent-note-shared-time-vocabulary-for-wall-clock-selectors/problem:
-  en: abd0263d14861926
-  zh: e1736cd08e87f795
+  en:
+    - 70a969dce3283824
+    - b83edd2512048e32
+  zh:
+    - 70a969dce3283824
+    - e59eed6a8c9a05b8
 /agent-note-shared-time-vocabulary-for-wall-clock-selectors/decision:
-  en: f1c2b98bf56cdba3
-  zh: 7e9444f8e73a4834
+  en:
+    - 1032d7353a1c6e3b
+    - 23fa17d355d55c5b
+    - 4a6a62dd7a70e86f
+    - 5ab3f2c7084ac5fa
+    - 91fbbb2ba859e98b
+    - a15c7c13f167e5ac
+    - a89c4510027815b5
+    - dec83e38497d7715
+    - fb08e7538473cc41
+  zh:
+    - 288f8362484297a4
+    - 3ac4737195e7ca22
+    - 531968f9ce1bd0be
+    - 615a27dadd3cfebe
+    - 9b69e96ff691232e
+    - a15c7c13f167e5ac
+    - a1c9bf9e84c843ae
+    - bcc4664eebb98ca2
+    - c4d7891ba63a52a5
 /agent-note-shared-time-vocabulary-for-wall-clock-selectors/alternatives-considered:
-  en: 3964f7d653747b55
-  zh: b50636faea4917ef
+  en:
+    - 56e7d32c6a54edb1
+    - 6119e2aff3b6be5a
+    - 6414813863e190ff
+    - 70d03cab94bbc7a9
+    - 7eec5780ac0f20b8
+    - ba7e162ff715866f
+    - fced60d858539c72
+  zh:
+    - 0b2ea7a3c80e39e5
+    - 14ab71b81ba99315
+    - 2f9f306dbba1b770
+    - 33fc45fd73fac266
+    - 6119e2aff3b6be5a
+    - b04b838b17e4ce93
+    - ea6b900314755373
 /agent-note-shared-time-vocabulary-for-wall-clock-selectors/consequences:
-  en: 9fdaa9da9c9952eb
-  zh: b941f68c9c1bb994
+  en:
+    - 0f9268f4941a00d2
+    - 3f087f9de512a9b5
+    - 58c1aa48a8fd4711
+    - 89452c3c3f042e75
+    - f93b124a81b2a22d
+    - fbf35f3a37ef02ea
+  zh:
+    - 4e9f47e8b53206f4
+    - 5e657c1f1a0f7a89
+    - 89452c3c3f042e75
+    - 8eec53661f49ab43
+    - 9589a0d8d49a4510
+    - bb0e9380a984d0b4

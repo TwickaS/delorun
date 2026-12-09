@@ -1,31 +1,132 @@
 # Bilingual-pair consistency record for 2026-08-15-client-shells-and-dynamic-packages.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-15-client-shells-and-dynamic-packages.md
 /agent-note-client-shell-layering-and-dynamic-package-boundaries:
-  en: c8976de4e5547fdd
-  zh: 3d1bcb3273993af4
+  en:
+    - 21fd2e1b09c6138d
+    - 7d1345274faa0662
+    - ac235dd46a3001e3
+    - c5e98e3240f16d7c
+  zh:
+    - 2ba8d6015eca0df3
+    - 89d219ab9a390044
+    - 900428293e447dba
+    - c5e98e3240f16d7c
 /agent-note-client-shell-layering-and-dynamic-package-boundaries/problem:
-  en: bd5f38c7aba648dc
-  zh: 3c28670556b3b34d
+  en:
+    - 552796c35d1277a8
+    - 70a969dce3283824
+    - a9f95bee7c46a0a9
+    - f43f680c026d507a
+  zh:
+    - 0528fe8ef598f8d6
+    - 70a969dce3283824
+    - ab4a3f4001f415b4
+    - cfa0041cb89b636c
 /agent-note-client-shell-layering-and-dynamic-package-boundaries/decision:
-  en: a15c7c13f167e5ac
-  zh: a15c7c13f167e5ac
+  en:
+    - a15c7c13f167e5ac
+  zh:
+    - a15c7c13f167e5ac
 /agent-note-client-shell-layering-and-dynamic-package-boundaries/decision/layers-and-build-forms:
-  en: a1750de2d48551af
-  zh: ffea0b75c292f186
+  en:
+    - 12fc29ab985ad001
+    - 361f40aff2f8cf93
+    - 4e4c70669bb67795
+    - 777071c2ba6122f8
+    - c80b6541298245aa
+    - d74c79a123644c97
+    - dff8af0bd65fc669
+    - eb28ad6c17ccaba8
+    - ed3afdf2814415bd
+  zh:
+    - 10b0234df52f2f0a
+    - 241bfd3752e93356
+    - 69601688f5ce4c06
+    - 9f95c0ccf3903875
+    - b94e780deb6ea098
+    - c57d3661dea0a6d6
+    - c65f5447c504c712
+    - ce1f0d74e1b930e2
+    - ce615ab24e210e73
 /agent-note-client-shell-layering-and-dynamic-package-boundaries/decision/shared-module-requests:
-  en: 96661da17622132a
-  zh: dab3424093130c2f
+  en:
+    - 25267fb65e323bcb
+    - 73415801348252a9
+    - 75e0b59dc95bb1d3
+    - e1f2830beba43926
+    - ef3e6b55fa2c707c
+    - fbf101ff2754ee91
+  zh:
+    - 4493bde671053feb
+    - 4846758ca466be86
+    - 99262e5a9a326c1e
+    - d035bbc3870f5fe6
+    - f45a06fffb7b886d
+    - fe6dfb2f065cec92
 /agent-note-client-shell-layering-and-dynamic-package-boundaries/decision/parser-preloading-and-react-handoff:
-  en: 4b503618b271fc28
-  zh: e2148f44efa769d2
+  en:
+    - 1fd5e7ac983cbb1e
+    - 2a68df0904678971
+    - 4d9f8c19f18928b9
+    - 56e412a4e2f8f377
+    - 6383907c92674041
+    - 74ebee2cb30da7ad
+    - 7dff736e4f714eab
+    - 9cf629817d981ec3
+    - a1431fc9d8e04924
+    - c05eb7493ee230f7
+    - cd6faf0fca75f9b0
+  zh:
+    - 06127a883111e3de
+    - 15fe7276104d9132
+    - 2fddc66784c1567e
+    - 41527c5e37d19d89
+    - 47cfb3d59804d16b
+    - 63c74f17c0714976
+    - d7f26d29766c4507
+    - ebd8062f53aea999
+    - f1ee76107f5cf722
+    - f30546731b4f2422
+    - f73fa0412d18b95f
 /agent-note-client-shell-layering-and-dynamic-package-boundaries/decision/dependency-declarations:
-  en: 47c332b836c2933b
-  zh: ed190dbb14b98911
+  en:
+    - 2ec81e286255cffd
+    - 673562ce2d2a6bc1
+    - 7a6f5bd0a2a230ba
+    - fa1e2c5188c67008
+  zh:
+    - 33c769a84faaea12
+    - 77311ee32ae8c963
+    - 90c43bd832563fe2
+    - cd44b53ab818f332
 /agent-note-client-shell-layering-and-dynamic-package-boundaries/alternatives-considered:
-  en: 2257178f8f474757
-  zh: 7da85b5899b91520
+  en:
+    - 2868bfa92638e519
+    - 6119e2aff3b6be5a
+    - 8b5e1127e7cd6f79
+    - c4df51bc772c2fb3
+    - c5f1907318f86d85
+    - d72843584b3ad670
+  zh:
+    - 03fd1132b6c422e7
+    - 6119e2aff3b6be5a
+    - 87fab212828a6d18
+    - b128f10b581d9143
+    - cdff1290451a68ad
+    - d5f2b6984344eff6
 /agent-note-client-shell-layering-and-dynamic-package-boundaries/consequences:
-  en: c7653b12059aebd7
-  zh: a79b63f28d18f8c4
+  en:
+    - 55aa5491ef73b48f
+    - 86ab91412395146b
+    - 89452c3c3f042e75
+    - c5f2f4d331e9d67f
+    - d0af6127bcf18a0f
+  zh:
+    - 01c4cd2d1c851dfe
+    - 560538d76bbb8a4d
+    - 7d0431e23ae09beb
+    - 89452c3c3f042e75
+    - 92ee21081ee071a0
