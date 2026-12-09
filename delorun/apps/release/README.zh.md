@@ -275,6 +275,7 @@ WantedBy=default.target
 - `key-ceremony.ts generate --keys <dir> --public <dir>` 以 `signer` 账户运行，把四个在线密钥制作为 PKCS #8 PEM 文件，权限为 600，放在该账户拥有、权限为 700 的目录中：`targets.pem`、`timestamp.pem` 和 `catalogue.pem`（Ed25519）以及 `log-entry-ecdsa.pem`（ECDSA P-256），即 `local-release.ts` 和 `cut-rc.ts` 读取的名称。它把每个公钥写到 `--public` 中的 `<name>.pub.pem`，并打印每个密钥的 id；它不打印任何私钥，也不在命令行上传递私钥。它拒绝其他权限或其他所有者的密钥目录、已存在的密钥文件，以及就是密钥目录或位于其中的 `--public`。
 - `key-ceremony.ts draft --public <dir> --root-key <root.pub.pem> --previous <2.root.json> --out <file>` 写出根 3 的内容，供 `sign-root.ts` 在离线时签署（不带 `--previous`）：根密钥的公钥、在线密钥的公钥、排在第一位的 ECDSA 日志条目密钥和作为第二个 Ed25519 日志条目密钥的 targets 密钥，以及预览根 2 的日志和见证者。它拒绝预览根 2 列出的密钥，以及同时也是在线密钥的根密钥。
 - `key-ceremony.ts check --root <3.root.json> --public <dir> --root-key <root.pub.pem> --previous <2.root.json> [--keys <dir>]` 只接受版本为 3、按其自身根阈值通过验证且不作为 `--previous` 之后下一个根通过验证、在各角色中恰好列出这些密钥且每个阈值都为 1、保留日志和见证者、且不列出任何预览密钥的根；带 `--keys`、以 `signer` 运行时，每个私钥都必须对应其公钥，权限为 600，位于权限为 700 的目录中。然后它按摘要提交写入 `RELEASE_ROOT` 和信任页面的形式，打印该文件的 SHA-256 和密钥 id。
+- `key-ceremony.ts pin --root <3.root.json> --sha256 <digest> [--repository <dir>]` 在仪式之后只用公开数据写出摘要提交：公开的根文件和 `check` 打印的 SHA-256。摘要不同时它会拒绝；它按 `check` 的内容检查核对根，密钥 id 取自根本身（每个角色一个密钥，Ed25519 日志条目密钥就是目标密钥），不通过时也会拒绝。随后它写入 `RELEASE_ROOT` 的值，把信任页面中的承诺换成根 3 的中英文表格，并把根复制到 `delorun/apps/install/tests/release-root-3.root.json`，由 `local-builder.spec.ts` 对照固定值检查。`RELEASE_ROOT` 已经固定、信任页面缺少那句话或该文件已存在时，它什么都不写。
 
 成功时以 0 退出，拒绝时以 1 退出，命令行错误时以 2 退出。`tests/key-ceremony.integration.spec.ts` 用一次性密钥和预览根 2 的公开文件覆盖每一项拒绝。
 

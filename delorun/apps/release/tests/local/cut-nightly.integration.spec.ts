@@ -12,7 +12,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { basename, dirname, join } from 'node:path'
 import { describe, expect, it, vi, type TestContext } from 'vitest'
 import { RELEASE_SCHEMAS } from '@delorun/contract-release-manifest'
-import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOTS, RELEASE_ROOT, type PinnedRoot } from '@delorun/release-formats/sign/pinned-roots'
+import { PREVIEW_ROOT_KEY_IDS, PREVIEW_ROOTS, RELEASE_ROOT, ROOT_DIGEST_PLACEHOLDER, type PinnedRoot } from '@delorun/release-formats/sign/pinned-roots'
 
 /** The SHA-256 of preview root 2's file, which 0.1.0 preview launchers pin. */
 const PREVIEW_ROOT_SHA256 = PREVIEW_ROOTS.find(root => root.version === 2)!.sha256
@@ -428,7 +428,8 @@ describe('the nightly\'s own root', () => {
   it('refuses preview root 2, which 0.1.0 preview launchers trust, and every production root delorun/release/production-keys.json lists', (test) => {
     const { repository } = harness(test)
     writeFileSync(join(repository, PRODUCTION_KEYS_PATH), registry(['e'.repeat(64), 'f'.repeat(64)]))
-    expect(nightlyRefusedRoots(repository)).toEqual([
+    // Before the key ceremony pins the release root; the spec below covers it pinned.
+    expect(nightlyRefusedRoots(repository, { ...RELEASE_ROOT, sha256: ROOT_DIGEST_PLACEHOLDER })).toEqual([
       { sha256: PREVIEW_ROOT_SHA256, what: 'preview root 2, which 0.1.0 preview launchers trust' },
       { sha256: 'e'.repeat(64), what: 'a production root that delorun/release/production-keys.json lists' },
       { sha256: 'f'.repeat(64), what: 'a production root that delorun/release/production-keys.json lists' },

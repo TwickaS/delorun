@@ -4,15 +4,15 @@
  * a preview root lists, a key that is not its public half's, and keys left at other modes. Every key is a throwaway one
  * made in the test; preview root 2's public file is the repository's copy.
  */
-import { createPublicKey, generateKeyPairSync, type KeyObject } from 'node:crypto'
-import { chmodSync, copyFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { createHash, createPublicKey, generateKeyPairSync, type KeyObject } from 'node:crypto'
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { signEnvelope } from '@delorun/release-formats/sign/envelope'
 import { toJsonValue } from '@delorun/release-formats/sign/json'
-import { PREVIEW_ROOT_KEY_IDS } from '@delorun/release-formats/sign/pinned-roots'
+import { PREVIEW_ROOT_KEY_IDS, releaseRootPinned } from '@delorun/release-formats/sign/pinned-roots'
 import { readRoot } from '@delorun/release-formats/sign/verify'
-import { checkReleaseRoot, draftReleaseRoot, generateOnlineKeys, main, ONLINE_KEYS, publicName } from '../scripts/key-ceremony.ts'
+import { checkReleaseRoot, DIGEST_COMMIT_FILES, draftReleaseRoot, generateOnlineKeys, main, ONLINE_KEYS, publicName } from '../scripts/key-ceremony.ts'
 import { rootFile, throwawayKeys } from './sign/fixture.ts'
 import { scratch } from './support.ts'
 
@@ -186,3 +186,138 @@ describe('key-ceremony draft and check', () => {
     expect(() => checkReleaseRoot({ root: signedRoot(c), publics: c.publics, rootKey: otherPub, previous: c.previous })).toThrow('root role')
   })
 })
+
+/** The repository this checkout is, whose digest-commit files the pin specs copy. */
+const REPOSITORY = join(import.meta.dirname, '../../../..')
+
+/** The trust page's promise before the digest commit, English and Chinese, which the pin replaces. */
+const PROMISE = {
+  en: 'The release root that these releases are signed under has its values published here once the maintainer has made it.',
+  zh: '这些版本所使用的发布根，其值会在维护者生成它之后公布在这里。',
+} as const
+
+/** `RELEASE_ROOT` before the digest commit. */
+const UNPINNED = [
+  'export const RELEASE_ROOT: PinnedRoot = {',
+  '  version: 3,',
+  '  sha256: ROOT_DIGEST_PLACEHOLDER,',
+  '  keyids: {',
+  ...['root', 'targets', 'timestamp', 'catalogue', 'logEntryEd25519', 'logEntryEcdsa'].map(name => `    ${name}: ROOT_DIGEST_PLACEHOLDER,`),
+  '  },',
+  '}',
+].join('\n')
+
+/**
+ * A scratch repository holding the files the digest commit reads and changes as they are before it: the pin module and
+ * the trust pages around the unpinned values, and preview root 2's file. Built here rather than copied, so the specs
+ * keep passing once the real pin is set.
+ * @param c - the ceremony, whose directory holds it.
+ * @returns its root.
+ */
+function scratchRepository(c: Ceremony): string {
+  const repository = join(c.directory, 'repository')
+  const write = (name: keyof typeof DIGEST_COMMIT_FILES, text: string): void => {
+    const target = join(repository, DIGEST_COMMIT_FILES[name])
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, text)
+  }
+  write('pin', `export const ROOT_DIGEST_PLACEHOLDER = '0'.repeat(64)\n\n${UNPINNED}\n\nexport const AFTER = 1\n`)
+  write('trust', `# Trust\n\n${PROMISE.en}\n\nPreview root 2's values follow.\n`)
+  write('trustZh', `# 信任\n\n${PROMISE.zh}\n\n以下是预览根 2 的值。\n`)
+  mkdirSync(dirname(join(repository, DIGEST_COMMIT_FILES.previous)), { recursive: true })
+  copyFileSync(PREVIEW_ROOT_2, join(repository, DIGEST_COMMIT_FILES.previous))
+  return repository
+}
+
+/**
+ * The digest-commit files of a scratch repository, by name, for comparing before and after.
+ * @param repository - its root.
+ * @returns each file's text, or undefined when it does not exist.
+ */
+function digestFiles(repository: string): Record<string, string | undefined> {
+  return Object.fromEntries(Object.entries(DIGEST_COMMIT_FILES).map(([name, path]) => [name, existsSync(join(repository, path)) ? readFileSync(join(repository, path), 'utf8') : undefined]))
+}
+
+describe('key-ceremony pin', () => {
+  it('finds in the repository, while root 3 is unpinned, the block and the sentences the pin replaces', () => {
+    if (releaseRootPinned()) {
+      expect(existsSync(join(REPOSITORY, DIGEST_COMMIT_FILES.root))).toBe(true)
+      return
+    }
+    expect(readFileSync(join(REPOSITORY, DIGEST_COMMIT_FILES.pin), 'utf8')).toContain(UNPINNED)
+    expect(readFileSync(join(REPOSITORY, DIGEST_COMMIT_FILES.trust), 'utf8')).toContain(PROMISE.en)
+    expect(readFileSync(join(REPOSITORY, DIGEST_COMMIT_FILES.trustZh), 'utf8')).toContain(PROMISE.zh)
+    expect(existsSync(join(REPOSITORY, DIGEST_COMMIT_FILES.root))).toBe(false)
+  })
+
+  it('writes the digest commit from the public root and its digest: the pin, both trust pages and the root file', (test) => {
+    const c = ceremony(test)
+    generateOnlineKeys(c.keys, c.publics)
+    const root = signedRoot(c)
+    const checked = checkReleaseRoot({ root, publics: c.publics, rootKey: c.rootPub, previous: c.previous })
+    const repository = scratchRepository(c)
+    const before = digestFiles(repository)
+    const lines: string[] = []
+    expect(main(['pin', '--root', root, '--sha256', checked.sha256.toUpperCase(), '--repository', repository], line => lines.push(line))).toBe(0)
+    expect(lines.join('\n')).toContain(`pinned release root 3, SHA-256 ${checked.sha256}`)
+    const after = digestFiles(repository)
+    // The key ids read from the root itself are the ones the public files name.
+    expect(after.pin).toContain(`  sha256: '${checked.sha256}',`)
+    for (const [name, keyid] of Object.entries(checked.keyids)) expect(after.pin).toContain(`    ${name}: '${keyid}',`)
+    expect(after.pin).not.toContain('sha256: ROOT_DIGEST_PLACEHOLDER')
+    expect(after.pin!.replace(/export const RELEASE_ROOT: PinnedRoot = \{[\s\S]*?\n\}/u, '')).toBe(before.pin!.replace(/export const RELEASE_ROOT: PinnedRoot = \{[\s\S]*?\n\}/u, ''))
+    // The rows the install spec checks once the pin is set.
+    expect(after.trust).toContain(`| Release root 3, SHA-256 of \`3.root.json\` | \`${checked.sha256}\` |`)
+    for (const [row, name] of [['Root key id', 'root'], ['Targets key id', 'targets'], ['Timestamp key id', 'timestamp'], ['Catalogue key id', 'catalogue']] as const) expect(after.trust).toContain(`| ${row} | \`${checked.keyids[name]}\` |`)
+    expect(after.trust).toContain(`| Log-entry key (ECDSA P-256), SHA-256 of its DER public key | \`${checked.keyids.logEntryEcdsa}\` |`)
+    expect(after.trust).not.toContain('has its values published here once the maintainer has made it')
+    expect(after.trustZh).toContain(`| 发布根 3，\`3.root.json\` 的 SHA-256 | \`${checked.sha256}\` |`)
+    expect(after.trustZh).not.toContain('其值会在维护者生成它之后公布在这里')
+    expect(readFileSync(join(repository, DIGEST_COMMIT_FILES.root)).equals(readFileSync(root))).toBe(true)
+  })
+
+  it('ceremony-pin-refuses-other-digest: refuses a root whose digest is not the one step 6 printed, and writes nothing', (test) => {
+    const c = ceremony(test)
+    generateOnlineKeys(c.keys, c.publics)
+    const root = signedRoot(c)
+    const repository = scratchRepository(c)
+    const before = digestFiles(repository)
+    const lines: string[] = []
+    expect(main(['pin', '--root', root, '--sha256', 'a'.repeat(64), '--repository', repository], line => lines.push(line))).toBe(1)
+    expect(lines.join('\n')).toContain(`not the ${'a'.repeat(64)} step 6 printed`)
+    expect(digestFiles(repository)).toEqual(before)
+  })
+
+  it('ceremony-pin-refuses-chained-or-pinned: refuses a root 3 a preview root signed, and a second pin, writing nothing', (test) => {
+    const c = ceremony(test)
+    generateOnlineKeys(c.keys, c.publics)
+    const repository = scratchRepository(c)
+    // A root 3 that preview root 2's chain leads to cannot be made without its key, so the check is the shared one:
+    // a stranger's signature fails the root's own threshold before anything is pinned.
+    const stranger = signedRoot(c, [generateKeyPairSync('ed25519').privateKey])
+    const before = digestFiles(repository)
+    expect(main(['pin', '--root', stranger, '--sha256', checkedDigest(stranger), '--repository', repository], () => {})).toBe(1)
+    expect(digestFiles(repository)).toEqual(before)
+    const root = signedRoot(c)
+    expect(main(['pin', '--root', root, '--sha256', checkedDigest(root), '--repository', repository], () => {})).toBe(0)
+    const pinned = digestFiles(repository)
+    const lines: string[] = []
+    expect(main(['pin', '--root', root, '--sha256', checkedDigest(root), '--repository', repository], line => lines.push(line))).toBe(1)
+    expect(lines.join('\n')).toContain('does not hold the unpinned RELEASE_ROOT')
+    expect(digestFiles(repository)).toEqual(pinned)
+  })
+
+  it('exits 2 without --sha256', (test) => {
+    const c = ceremony(test)
+    expect(main(['pin', '--root', join(c.directory, 'x.json')], () => {})).toBe(2)
+  })
+})
+
+/**
+ * The SHA-256 of a file, as step 6 prints it.
+ * @param path - the file.
+ * @returns its digest in lowercase hex.
+ */
+function checkedDigest(path: string): string {
+  return createHash('sha256').update(readFileSync(path)).digest('hex')
+}
