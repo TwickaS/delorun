@@ -257,7 +257,7 @@ Opened the studio in your browser.
 ![新 home 上 studio 的首次运行引导：Welcome 步骤，带有语言选项和预览版提示，覆盖在空的 chat 列表之上。](../pictures/first-run-guide.webp)
 
 1. **Welcome。** 选择语言。开启设备访问时，它还会显示你的 studio 的 Tailscale 地址，你可以从任何登录到你的 Tailscale 的设备在那里完成设置。一条预览版提示说明 Delorun 是 DeepSeek Harness 的社区分支，仍处于预览阶段；选择 Continue 表示知悉。
-2. **Models。** 这里是你给 Delorun 模型密钥的地方。Delorun 已有的密钥会显示为 “Key found”，并说明它来自哪里（例如 “From DEEPSEEK_API_KEY in the environment Delorun started with”）以及一条 “How does Delorun know?” 说明。否则请粘贴你的 DeepSeek 密钥；Delorun 会用一次免费的提供方模型列表请求来测试它，并在提供方接受时显示 `Key works`。其他提供方在 **Add another provider** 之下，之后也可在“设置”→“智能体”→“模型”中找到（见[模型提供方](providers.zh.md)）。你可以跳过这一步，之后再添加密钥。
+2. **Models。** 这里是你给 Delorun 模型密钥的地方。Delorun 已有的密钥会显示为 “Key found”，并说明它来自哪里（例如 “From DEEPSEEK_API_KEY in the environment Delorun started with”）以及一条 “How does Delorun know?” 说明。否则请粘贴你的 DeepSeek 密钥；Delorun 会用一次免费的提供方模型列表请求来测试它，并在提供方接受时显示 `Key works`。其他提供方在 **Add another provider** 之下，之后也可在“设置”→“智能体”→“模型”中找到（见[模型提供方](providers.zh.md)）。运行在这台电脑上的模型服务器（例如 Ollama 或 LM Studio）会显示在 **Models found on this computer** 之下：**Add** 它之后，它无需密钥就能回答 chat；Delorun 会在它自己的地址上测试它。你可以跳过这一步，之后再添加密钥。
 3. **Ready。** Delorun 列出它将使用的模型和工作区，并说明外观、智能体、插件和手机访问都在“设置”中。它提供三个可以尝试的想法，每个都带一个 **Copy** 按钮。**Start a chat** 会打开一个新的 chat；Delorun 从不替你发送第一条消息。
 
 有两个步骤只在需要时才加入引导。只有当还没有默认工作区时，才会出现 Workspace 步骤。当手机访问开启且没有设置 PIN 时，会在你的电脑上出现 PIN 步骤：选择一个 PIN 或密码，输入两次，然后 **Set PIN**，或 **Skip**。步骤名称旁的 **Finish later** 会关闭引导并保留你的进度，下次会再次显示该引导。

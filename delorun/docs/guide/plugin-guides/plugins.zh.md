@@ -71,7 +71,7 @@ pnpm run build
 
 ## 在 chat 中
 
-向 agent 索要一个插件，它会加载 `delorun-plugin-authoring` skill：用 `delorun plugin new` 在 chat 的工作区的 `plugins/<name>` 下搭建插件、编辑文件，并用 `delorun plugin check` 和插件自己的测试来检查它们。它写入文件和运行命令遵循 chat 通常的批准方式。无论 chat 的访问权限或保护设置如何，它都不能开启插件或批准它的构建：它请求的安装会列在 Changes 中，由你在电脑上批准。它会告诉你插件在哪里；请像上面那样在你的电脑上开启它，或用 `delorun plugin add link:<folder>`。
+向 agent 索要一个插件，它会加载 `delorun-plugin-authoring` skill：用 `delorun plugin new` 在 chat 的工作区的 `plugins/<name>` 下搭建插件、编辑文件，并用 `delorun plugin check` 和插件自己的测试来检查它们。它写入文件和运行命令遵循 chat 通常的批准方式。无论 chat 的访问权限或保护设置如何，它都不能开启插件或批准它的构建：它请求的安装会列在 Changes 中，由你在电脑上批准；如果插件声明它只能在其他系统上运行，请求会立即被拒绝，并说明它支持哪些系统。它会告诉你插件在哪里；请像上面那样在你的电脑上开启它，或用 `delorun plugin add link:<folder>`。
 
 开启变更保护后，你批准过的插件会继续运行已批准的文件，无论之后谁编辑它的文件夹。agent 或其他任何人的编辑，都会在 Changes 中显示为等待你审阅的更改，只有在你批准之后才会加载。保护默认是关闭的，所以 agent 对已链接插件的编辑会像你的一样实时重新加载，并被记录为未经审阅而加载；开启保护之后，它们会等待你的批准。
 
@@ -137,6 +137,7 @@ delorun plugin add github:you/my-plugin#<commit> --allow-build my-plugin
 
 ## 当它无法加载时
 
+- Settings → Plugins 会把代码导入失败的插件显示为失败，并附上它抛出的错误，截短到 300 个字符。
 - `delorun doctor` 列出你已安装的插件、每个是否开启、它的版本范围是否接纳正在运行的 Delorun，以及在最近一次启动时没有启动的插件。
 - `delorun logs` 显示 home 进程的日志，Delorun 在其中写下插件导入或启动失败的原因；`delorun logs --follow` 在你工作时持续打印。
 - `delorun recover safe-mode` 让下一次启动略去你安装的每个插件，所以破坏 studio 的插件无法把你挡在外面；`delorun recover exit-safe-mode` 把它们带回来。

@@ -59,7 +59,7 @@ Creating a plugin does not turn it on. Turn on records the plugin as a change wa
 
 ## In a chat
 
-Ask the agent for a plugin and it loads the `delorun-plugin-authoring` skill: it scaffolds the plugin in the chat's workspace under `plugins/<name>` with `delorun plugin new`, edits the files, and checks them with `delorun plugin check` and the plugin's own tests. Its file writes and commands follow the chat's normal approvals. It cannot turn the plugin on or approve its build, whatever the chat's access or the protection setting: an install it asks for is listed in Changes for you to approve at your computer. It tells you where the plugin is; turn it on at your computer as above, or with `delorun plugin add link:<folder>`.
+Ask the agent for a plugin and it loads the `delorun-plugin-authoring` skill: it scaffolds the plugin in the chat's workspace under `plugins/<name>` with `delorun plugin new`, edits the files, and checks them with `delorun plugin check` and the plugin's own tests. Its file writes and commands follow the chat's normal approvals. It cannot turn the plugin on or approve its build, whatever the chat's access or the protection setting: an install it asks for is listed in Changes for you to approve at your computer, unless the plugin declares that it runs only on other systems: then the request is refused at once and names the systems it supports. It tells you where the plugin is; turn it on at your computer as above, or with `delorun plugin add link:<folder>`.
 
 With changes protection on, a plugin you approved keeps running the approved files whoever edits its folder afterwards. An edit by the agent or by anyone else appears in Changes as a change waiting for your review and loads only after you approve it. Protection is off by default, so the agent's edits to a linked plugin reload live like yours and are logged as loaded without review; turn protection on and they wait for your approval.
 
@@ -115,6 +115,7 @@ delorun plugin add github:you/my-plugin#<commit> --allow-build my-plugin
 
 ## When it does not load
 
+- Settings → Plugins shows a plugin whose code failed to import as failed, with the error it raised, shortened to 300 characters.
 - `delorun doctor` lists your installed plugins, whether each is on, whether its version ranges admit the running Delorun, and the plugins that did not start at the last start.
 - `delorun logs` shows the home process's log, where Delorun writes why a plugin failed to import or start; `delorun logs --follow` keeps printing while you work.
 - `delorun recover safe-mode` makes the next start leave out every plugin you installed, so a plugin that breaks the studio cannot keep you out; `delorun recover exit-safe-mode` brings them back.

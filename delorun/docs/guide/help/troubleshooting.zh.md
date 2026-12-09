@@ -210,6 +210,7 @@ npm 启动器和 `delorun update` 在安装每个[发布版本](../../reference/
 | `ROLLBACK_TARGET_UNUSABLE`、`NO_PREVIOUS`、`NO_UPDATE_RECORD` | 要回退到的发布版本缺失或未通过检查，或没有记录任何更新。 | 运行 `delorun recover status`。 |
 | `HOST_STOP_FAILED` | studio 没有及时停止，所以发布版本没有切换，原来的仍在运行。 | 再次运行同一条命令。 |
 | `REPORT_TARGET_UNVERIFIED` | 发布版本未通过验证，所以没有生成更新报告。 | 运行 `delorun verify`。 |
+| `TARGET_RELEASE_FAULTY` | 你要更新到的发布版本有缺陷：它对你给 Delorun 所做更改的副本大到无法检查。没有任何改变，你仍在运行原来的发布版本。 | 等修正后的发布版本发布后再更新。 |
 
 `delorun update --yes` 会拒绝会关闭或移除某些东西、会合并你对 Delorun 自身文件的改动、或含有 Delorun 无法预测的项目的报告，发布日志检查没有通过时它也会拒绝：请不带 `--yes` 运行 `delorun update`，并逐项决定。当更新正在等待运行中的 chat 结束时，新消息会收到 “Delorun started no new turn: an update is waiting for running chats”；待 Delorun 恢复后再次发送。
 
@@ -292,6 +293,7 @@ npx delorun@latest repair
 - **`The network setting could not be read, so every workspace's commands have no network`。**保存网络设置的文件已损坏或其他用户可以读取它。“设置”→“安全”→“网络”会指出问题。请修复或删除它所指的文件；在此之前这些工作区都视为 Off。
 - **某条命令因为工作区网络是 Allowlist 或 Off 而被拒绝。**你的沙箱无法强制执行这些设置（只有 Linux 上的 bubblewrap 可以），所以 Delorun 拒绝该命令，而不是带着你的网络运行它。请在“设置”→“安全”→“网络”中把工作区设回 Open（见[网络设置](../safety-and-updates/safety.zh.md#the-network-setting)）。
 - **`Delorun could not use the Docker engine`。**Docker 没有应答，或以拒绝信息所指的 HTTP 状态拒绝了请求。请启动 Docker 并再次运行命令。
+- **`Delorun's folder is hidden inside the chat sandbox, so this command cannot use it here`。** chat 运行了一个需要 Delorun home 的 `delorun` 命令，而[沙箱](../../reference/glossary.zh.md#sandbox)对它的命令隐藏了那个文件夹。请在 studio 的终端中于沙箱之外运行该命令，或在具有完全访问的 chat 中运行。文件夹本身没有问题；不要更改它的权限。
 
 <a id="letting-bubblewrap-run-under-ubuntus-apparmor-restriction"></a>
 

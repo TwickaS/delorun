@@ -41,10 +41,10 @@ Delorun does not start a [profile](../../reference/glossary.md#profile) whose se
 The sandbox limits the commands the model runs. A chat works under one of three permission levels, which you choose in the chat's permission control: **Read Only**, where commands can look but not change anything; **Workspace Write**, where every new workspace starts; and **Full access**, which runs commands outside the sandbox ([Full access](#full-access)). In a workspace on Workspace Write, commands can write only inside the workspace and in the permitted temporary folders. Delorun adds rules that keep its own home folder, `~/.delorun`, out of reach:
 
 - Commands cannot write anywhere in your Delorun home.
-- Commands cannot read your keys, Delorun's secrets or the token that controls the running Delorun. They can read only the installed releases, skills and runtimes they need, and the approved copies of your profile's plugins, so a plugin can hand the agent a tool of its own. They cannot write to those copies, and they cannot read a plugin change that is waiting for your review. Anything a plugin writes into its own approved folder, such as a cached token, is readable by sandboxed commands, so a plugin keeps its secrets in the credentials store.
+- Commands cannot read your keys, Delorun's secrets or the token that controls the running Delorun. They can read only the installed releases, skills and runtimes they need, the approved copies of your profile's plugins, so a plugin can hand the agent a tool of its own, and your profile's three settings files (`cordis.patch.yml`, `cordis.yml` and `package.json`), so a chat can see the settings you ask it to change. They cannot write to any of these, and they cannot read a plugin change that is waiting for your review. Anything a plugin writes into its own approved folder, such as a cached token, is readable by sandboxed commands, so a plugin keeps its secrets in the credentials store.
 - Commands cannot connect to the socket that controls the running Delorun, or to Docker's socket.
 
-The file tools, such as `read`, `grep` and `apply_patch`, refuse your Delorun home themselves.
+The file tools, such as `read`, `grep` and `apply_patch`, refuse your Delorun home themselves; the reading tools may read only the profile's three settings files there, and no tool may change them.
 
 On Linux, run `delorun doctor` to see which sandbox your computer runs. Its `sandbox` line names the sandbox in use, or why none can run. For a failure, see [Troubleshooting](../help/troubleshooting.md#protections-and-plugins).
 
@@ -88,7 +88,7 @@ With setup's [**Ask me first**](../../reference/glossary.md#ask-me-first), the d
 
 The dialog's **Details** list what full access can reach: your files outside the workspace, Delorun's home with its keys and tokens, and Delorun's update channel.
 
-The question Delorun asks before an agent changes your settings, skills or `AGENTS.md` files covers the agent's file edits, never its commands. In the sandbox a command can change only the workspace, its own `AGENTS.md` and skills included. Under full access a command can change your settings, skills and `AGENTS.md` files anywhere without asking, and the dialog says so.
+The question Delorun asks before an agent changes your settings, skills or `AGENTS.md` files covers the agent's file edits, never its commands. In the sandbox a command can change only the workspace, its own `AGENTS.md` and skills included. Under full access a command can change your settings, skills and `AGENTS.md` files anywhere without asking, and the dialog says so. Full access does not turn the question off for the agent's file tools: with Ask me first, a chat with full access still asks before its file tools change your profile's settings, a skill or an `AGENTS.md` file, and before it creates or edits a scheduled task.
 
 To take full access away, choose **Revoke** in Settings, Safety, Permissions, pick Workspace Write in a chat of that workspace, or run `delorun workspace full-access <folder> off`. The workspace's open chats go back to Workspace Write within a second.
 

@@ -75,7 +75,7 @@ Delorun never applies an update you have not confirmed, and the check applies no
 4. **Switching.** The studio stops, the chat-data copy is written when one is taken, and the new release starts. The studio is unavailable for this step.
 5. **Health check.** Within two minutes the new release must verify its own files, answer its health request, start every plugin that started before, keep the profile's bundle list, keep every protected row's settings except the ones the release itself changes, and turn off nothing the report did not name. A report made by an older release cannot name a protected setting that the new release changes; the new release then checks its own signed files, accepts exactly that change, and shows it with the update's outcome in Settings → Updates.
 
-If the health check fails, or the new release stops, Delorun goes back on its own to the release and profile you had and prints which check failed: `Delorun <version> failed its health check (<check>); Delorun <previous> runs again with the profile from before. See delorun logs.` On success it prints `Delorun <version> runs now.`
+If the new release cannot take over after the switch, Delorun starts it again rather than stay stopped. If the health check fails, or the new release stops, Delorun goes back on its own to the release and profile you had and prints which check failed: `Delorun <version> failed its health check (<check>); Delorun <previous> runs again with the profile from before. See delorun logs.` On success it prints `Delorun <version> runs now.`
 
 ## Chat data that changes format
 

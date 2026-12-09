@@ -66,7 +66,7 @@ setup 的模型提供方问题是 `Which model provider should Delorun use?`，�
 
 - **端点的 base URL**：位于 `/chat/completions` 之前的地址，例如 `http://127.0.0.1:11434/v1`。它不能包含用户名、密码、查询字符串或片段；密钥请放在密钥问题中。使用纯 `http` 访问另一台电脑也可以，但 setup 会警告你，因为这样密钥和你的提示词会在网络上未经加密地传输。
 - **端点提供的模型 id**：服务器所知的该模型的名称，例如 `qwen3:8b`。
-- **密钥**。不需要密钥的服务器，这里仍然需要填一些文本，因为适配器总会发送一个；填任何文本即可。
+- **密钥**。不需要密钥的服务器，这里仍然需要填一些文本，因为适配器总会发送一个；填任何文本即可。在“设置”→“智能体”→“模型”中，你可以把密钥留空。
 
 再次运行 `delorun setup key` 可以为同一个端点添加另一个模型；setup 会保留它之前添加的模型。
 
@@ -110,7 +110,7 @@ delorun setup --yes --provider openai-compatible --base-url http://127.0.0.1:114
 
 多提供方适配器认识的提供方比 setup 列出的更多，其中有 Amazon Bedrock、Azure OpenAI、Cerebras、Cloudflare、Fireworks、GitHub Copilot、Google Vertex AI、Hugging Face、MiniMax、NVIDIA、Z.AI 和 Xiaomi。可以在 studio 的“设置”→“Agent”→“模型”中添加其中任何一家，那里也可以登录使用账户而不是密钥的提供方，并编辑任何提供方的地址、模型和请求设置。
 
-你也可以用平常的话让对话来做："添加地址为 https://api.example.com/v1 的提供方，它的密钥在 EXAMPLE_API_KEY 里"。对话会读取当前设置，说明它要添加什么，并向你提问一次，完全访问下也一样。在改动任何东西之前，它会把你的设置保存为名为 "Before the agent changed llm-pi-ai" 的版本，因此可以在 Settings → Setup versions 中回到之前，或者让对话撤销，撤销时会再问一次。对话写入的是保存密钥的变量名，从不写入密钥本身：密钥请在 Settings → Agent → Models 中填写，或用 `delorun setup key`。
+你也可以用平常的话让对话来做："添加地址为 https://api.example.com/v1 的提供方，它的密钥在 EXAMPLE_API_KEY 里"。对话会读取当前设置，说明它要添加什么，并向你提问一次，完全访问下也一样。在改动任何东西之前，它会把你的设置保存为名为 "Before the agent changed llm-pi-ai" 的版本，因此可以在 Settings → Setup versions 中回到之前，或者让对话撤销，撤销时会再问一次。对话写入的是保存密钥的变量名，从不写入密钥本身：密钥请在 Settings → Agent → Models 中填写，或用 `delorun setup key`。如果密钥已直接写在提供方的设置中，对话就不能修改这些设置：它会说明那个密钥在哪里，把它移到 Settings 中的环境变量后，更改就可以进行。
 
 Claude Code 和 Codex 不是 Delorun 的 chat 所用的模型提供方：它们是 chat 可以把工作交给的 agent，作为各自独立的程序、使用各自的登录运行。studio 的新手引导会提议添加它们。
 

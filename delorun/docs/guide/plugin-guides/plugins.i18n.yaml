@@ -96,14 +96,14 @@
     - 40b75a65bc176cb0
 /write-a-plugin-for-delorun/in-a-chat:
   en:
-    - 0776afbdf5d099aa
+    - 1116fd2a00f9c1f3
     - 6a8e85e15facc638
     - ed191a03b88eab6a
   zh:
     - 7f44a0b71f396e7b
+    - 87ff62a8250e0310
     - a360846010a17b6b
     - c80dfdf02f4845b9
-    - ee5d9ce1947ddfb3
 /write-a-plugin-for-delorun/run-it-while-you-work-on-it:
   en:
     - 0cb0c448fc778ce0
@@ -167,6 +167,7 @@
 /write-a-plugin-for-delorun/when-it-does-not-load:
   en:
     - 1049bac09a941e2f
+    - 72b9aba6886720a7
     - 84ec66c7218da7b3
     - 9cb964bda002abb7
     - c37f63edf482f35f
@@ -176,6 +177,7 @@
     - 5260d007c74b183b
     - cd967cf4b1f01f25
     - dcc267adfd43f9b2
+    - e626ba29bbf161ab
 /write-a-plugin-for-delorun/attach-a-debugger:
   en:
     - 3740842cae70cb42

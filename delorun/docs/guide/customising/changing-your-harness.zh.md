@@ -115,7 +115,7 @@ description: "更改 Delorun 运行的内容：为什么从文件夹链接的插
 
 保护开启时，agent 在 chat 中第一次写入你批准过的插件的文件夹时，chat 会先询问你，指出该插件并显示差异，因为 agent 在更改你的 harness 所运行的内容。你一旦允许，agent 在同一个 chat 中对该插件的其他写入就会继续进行；另一个 chat 则会再次询问。它写入的内容与你自己的编辑一样，是 `delorun changes list` 中的一项更改，只有在你应用它之后才运行，或在你开发该插件期间立即运行。
 
-保护开启时，当 agent 请求安装、更新或移除插件，不会安装或移除任何东西。该请求在 `delorun changes list` 中等待，被标记为在 chat 中提出的，并且 agent 会被告知它在等你。`delorun changes show <id>` 说明应用它会做什么；`delorun changes apply <id>`（或 studio 中的 Apply）像 `delorun plugin` 添加或移除插件那样运行它，`discard` 则放弃它。来自文件夹的插件在添加时不加载任何东西：它的内容是第二项更改，你像其他任何更改一样审阅并应用它。agent 不能开启或关闭插件、更改它们的设置，或带回你的插件的早期版本；它被告知这些由你自己来做。
+保护开启时，当 agent 请求安装、更新或移除插件，不会安装或移除任何东西。该请求在 `delorun changes list` 中等待，被标记为在 chat 中提出的，并且 agent 会被告知它在等你。`delorun changes show <id>` 说明应用它会做什么；`delorun changes apply <id>`（或 studio 中的 Apply）像 `delorun plugin` 添加或移除插件那样运行它，`discard` 则放弃它。来自文件夹的插件在添加时不加载任何东西：它的内容是第二项更改，你像其他任何更改一样审阅并应用它。如果文件夹中的插件声明它只能在其他系统上运行，请求会立即被拒绝，并说明它支持哪些系统。保护开启时，agent 不能开启或关闭插件，也不能带回你的插件的早期版本；它被告知这些由你自己来做。只有在你要求时它才会更改插件的设置，而且会先询问你，见[让 chat 更改设置](customise.zh.md#asking-a-chat)。
 
 <a id="changing-delorun-itself"></a>
 
