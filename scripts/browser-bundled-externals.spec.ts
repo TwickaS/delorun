@@ -82,6 +82,26 @@ describe('browser dependency discovery', () => {
     expect(existsSync(join(root, 'packages/client/dynamic/lib'))).toBe(false)
   })
 
+  it('records what a private Delorun client inlines, through the workspace libraries it inlines, and still skips private upstream clients', async () => {
+    const root = fixture()
+    library(root, 'client-lib')
+    library(root, 'helper-lib')
+    library(root, 'private-upstream-lib')
+    // A Delorun plugin's client, private like every Delorun package, imports a workspace library its build inlines.
+    write(root, 'delorun/packages/plugin/package.json', JSON.stringify({ name: '@fixture/delorun-plugin', private: true, dsh: { client: { platform: 'web' } } }))
+    write(root, 'delorun/packages/plugin/tsdown.config.ts', 'export default { name: "@fixture/delorun-plugin/client", entry: { client: "src/client/index.ts" } }')
+    write(root, 'delorun/packages/plugin/src/client/index.ts', 'import { value } from "client-lib"\nimport { helper } from "@fixture/helper"\nexport const output = value + helper')
+    write(root, 'delorun/packages/helper/package.json', JSON.stringify({ name: '@fixture/helper', private: true, type: 'module', exports: './src/index.ts' }))
+    write(root, 'delorun/packages/helper/src/index.ts', 'import { value } from "helper-lib"\nexport const helper = value')
+    mkdirSync(join(root, 'node_modules/@fixture'), { recursive: true })
+    symlinkSync(join(root, 'delorun/packages/helper'), join(root, 'node_modules/@fixture/helper'), 'junction')
+    // A private upstream package never ships, so its client is not read.
+    write(root, 'packages/client/private/package.json', JSON.stringify({ name: '@fixture/private', private: true, dsh: { client: { platform: 'web' } } }))
+    write(root, 'packages/client/private/src/client/index.ts', 'export { value } from "private-upstream-lib"')
+
+    expect(await browserBundledExternals(root)).toEqual(new Set(['client-lib', 'helper-lib']))
+  })
+
   it('rejects an unresolved runtime library', async () => {
     const root = fixture()
     dynamicPlugin(root, 'export { value } from "missing-browser-lib"')

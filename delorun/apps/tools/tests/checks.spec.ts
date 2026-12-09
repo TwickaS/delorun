@@ -487,8 +487,8 @@ describe('the third-party notices check', () => {
     expect(BUDGETS.checks['generated:notices']).toEqual({ memoryGiB: 1, seconds: 120 })
   })
 
-  it('is selected by a change to any manifest, the lockfile, the notices or their generator, and by no other change', () => {
-    for (const path of ['pnpm-lock.yaml', 'package.json', 'delorun/apps/cli/package.json', 'packages/core/session/package.json', 'THIRD_PARTY_NOTICES.md', 'scripts/gen-third-party-notices.ts']) expect(selected([path])).toContain('generated:notices')
+  it('is selected by a change to any manifest, the lockfile, the notices, their generator or what decides the shipped table and its licence texts, and by no other change', () => {
+    for (const path of ['pnpm-lock.yaml', 'package.json', 'delorun/apps/cli/package.json', 'packages/core/session/package.json', 'THIRD_PARTY_NOTICES.md', 'scripts/gen-third-party-notices.ts', 'scripts/browser-bundled-externals.ts', 'delorun/apps/release/src/closure/licence-texts.ts', 'delorun/apps/release/licences/MIT.txt']) expect(selected([path])).toContain('generated:notices')
     for (const path of ['delorun/apps/cli/src/main.ts', 'packages/core/session/src/index.ts', 'docs/architecture.md']) expect(selected([path])).not.toContain('generated:notices')
   })
 })

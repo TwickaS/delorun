@@ -372,11 +372,19 @@ export const WEBSITE_ID = 'website-site'
  */
 export const WEBSITE_PICTURES_VARIABLE = 'SITE_PICTURES_DIR'
 
+/** The SPDX licence texts a shipped package without a licence file of its own is given (`licence-texts.ts`). */
+const NOTICES_LICENCE_TEXTS = 'delorun/apps/release/licences/'
+
 /** The check that the committed `THIRD_PARTY_NOTICES.md` matches what upstream's generator writes from the installed manifests. */
 export const NOTICES_ID = 'generated:notices'
-/** The files that decide which packages the notices' shipped-package table lists, and the platform builds' licences. */
+/**
+ * The files that decide which packages the notices' shipped-package table lists, the platform builds' licences, and
+ * whether every shipped package has a licence text; the SPDX texts under {@link NOTICES_LICENCE_TEXTS} count too.
+ */
 const NOTICES_SHIPPED_INPUTS = [
   'delorun/apps/release/closure.json',
+  'delorun/apps/release/src/closure/licence-texts.ts',
+  'scripts/browser-bundled-externals.ts',
   'delorun/apps/tools/src/checks/gates/licence.allowlist.json',
   'delorun/apps/tools/src/checks/gates/licence.ts',
   'delorun/apps/release/src/closure/plugin-set.ts',
@@ -451,7 +459,7 @@ export function staleDelorunBuilds(packages: readonly ForkPackage[], probe: Buil
  * @returns whether the notices check must run.
  */
 export function affectsNotices(path: string): boolean {
-  return path === 'pnpm-lock.yaml' || path === 'package.json' || path.endsWith('/package.json') || path === 'THIRD_PARTY_NOTICES.md' || path.startsWith('scripts/gen-third-party-notices') || NOTICES_SHIPPED_INPUTS.includes(path)
+  return path === 'pnpm-lock.yaml' || path === 'package.json' || path.endsWith('/package.json') || path === 'THIRD_PARTY_NOTICES.md' || path.startsWith('scripts/gen-third-party-notices') || NOTICES_SHIPPED_INPUTS.includes(path) || path.startsWith(NOTICES_LICENCE_TEXTS)
 }
 /**
  * The name a program's check carries: its directory, and the config's own suffix when it has one.
@@ -629,7 +637,7 @@ function draft(tree: ForkTree, host: Host): Draft[] {
       cwd: '',
       command: ['node_modules/.bin/tsx', 'scripts/gen-third-party-notices.ts', '--check'],
       needs: [],
-      inputs: ['pnpm-lock.yaml', '**/package.json', 'THIRD_PARTY_NOTICES.md', 'scripts/gen-third-party-notices.ts', ...NOTICES_SHIPPED_INPUTS],
+      inputs: ['pnpm-lock.yaml', '**/package.json', 'THIRD_PARTY_NOTICES.md', 'scripts/gen-third-party-notices.ts', ...NOTICES_SHIPPED_INPUTS, `${NOTICES_LICENCE_TEXTS}*.txt`],
       tiers: ['changed', 'full'],
       cpus: 1,
     },
