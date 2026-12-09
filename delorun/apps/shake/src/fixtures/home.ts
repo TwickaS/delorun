@@ -38,6 +38,17 @@ export function standinBin(root: BenchRoot): string {
 }
 
 /**
+ * The checklist a launcher install prints on standard error, without npm's own lines, the durations and the percentage
+ * lines, whose number depends on the sizes and the speed of the machine.
+ * @param finished - the install.
+ * @returns the lines.
+ */
+export function installChecklist(finished: Pick<Finished, 'lines'>): string[] {
+  return finished.lines.filter(line => line.stream === 'stderr' && line.text !== '' && !line.text.startsWith('npm '))
+    .map(line => line.text).filter(text => !/^ {2}\d+%/u.test(text)).map(text => text.replace(/ {2}\d+(\.\d)?s$| {2}\d+m \d{2}s$/u, ''))
+}
+
+/**
  * The environment of a `delorun` command in a root.
  * @param root - the root.
  * @returns the environment, with the root's stand-in folder and then the harness's Node first on `PATH`.

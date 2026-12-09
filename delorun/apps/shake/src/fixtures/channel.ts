@@ -27,6 +27,8 @@ export interface LocalChannel {
   readonly logOrigin: string
   /** The launcher's entry file, `dist/bin.js` of the package built for this channel. */
   readonly launcher: string
+  /** The launcher's npm package, as its build packed it (`delorun-<version>.tgz`): what a person installs with npm. */
+  readonly launcherPackage: string
   /**
    * Sign releases, in order, into a new channel directory, which then names the last of them. A second call with the
    * same name returns the first call's directory, so suites share a channel.
@@ -49,6 +51,9 @@ export interface LocalChannel {
    */
   logMode(mode: LogMode): void
 }
+
+/** The npm package version of the run's launcher. */
+const LAUNCHER_VERSION = '0.0.1-bench'
 
 /** The version of the run's root, the first and only root its launcher ships. */
 export const RUN_ROOT_VERSION = 3
@@ -116,11 +121,12 @@ export async function createChannel(tools: ChannelTools): Promise<LocalChannel> 
   const logEntryKey = keyFile(directory, 'log-entry-ecdsa.pem', logEntry)
   const published = new Map<string, Promise<string>>()
   const launcherOut = join(directory, 'launcher')
-  await tool(repository, 'delorun/apps/npm-launcher/src/build.ts', ['--root', rootPath, '--out', launcherOut, '--channel-origin', origin, '--log-origin', log.origin, '--package-version', '0.0.1-bench'], 'the launcher build')
+  await tool(repository, 'delorun/apps/npm-launcher/src/build.ts', ['--root', rootPath, '--out', launcherOut, '--channel-origin', origin, '--log-origin', log.origin, '--package-version', LAUNCHER_VERSION], 'the launcher build')
   return {
     origin,
     logOrigin: log.origin,
     launcher: join(launcherOut, 'package', 'dist', 'bin.js'),
+    launcherPackage: join(launcherOut, `delorun-${LAUNCHER_VERSION}.tgz`),
     publish(name, releases, after) {
       const existing = published.get(name)
       if (existing !== undefined) return existing

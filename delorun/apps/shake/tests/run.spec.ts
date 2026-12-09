@@ -83,6 +83,10 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
       events.push(`fresh install ${delorunHome}`)
       return finished([])
     },
+    command: async (_home, program, args) => {
+      events.push(`command ${[program, ...args].join(' ')}`)
+      return finished([])
+    },
     stop: async () => { events.push('stop') },
     openPage: async () => { throw new Error('no browser in specs') },
     watch: async person => {
@@ -104,6 +108,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
 const prepared = (events: Events): Prepared => ({
   template: root('template', events),
   launcher: '/fake/launcher.js',
+  launcherPackage: '/fake/delorun-0.0.1-bench.tgz',
   packs: '/fake/packs',
   trust: {
     logMode: (mode) => { events.push(`log ${mode}`) },

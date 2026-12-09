@@ -35,6 +35,18 @@ export interface ScenarioContext {
   readonly home: InstalledHome
   /** The folder holding the installed release's pack archives and packs file, as its build made them. */
   readonly packs: string
+  /** The launcher's npm package (`delorun-<version>.tgz`) the run's launcher build packed, which a person installs with npm. */
+  readonly launcherPackage: string
+  /**
+   * Run a program as the person runs it in a shell: in the scenario's home folder, with the home's environment, whose
+   * `PATH` leads to the harness's Node and the `npm` beside it, and with variables set over it.
+   * @param program - the program, found on the environment's `PATH` or given by its path.
+   * @param args - its arguments.
+   * @param timeoutMs - the deadline.
+   * @param env - variables set over the home's environment.
+   * @returns how it finished.
+   */
+  command(program: string, args: readonly string[], timeoutMs?: number, env?: Readonly<Record<string, string>>): Promise<Finished>
   /**
    * Run `delorun <args>` through the installed launcher.
    * @param args - the arguments.

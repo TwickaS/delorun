@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict'
 import { chmodSync, existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { runtimeDirectory } from '../src/fixtures/home.ts'
+import { installChecklist, runtimeDirectory } from '../src/fixtures/home.ts'
 import type { Finished } from '../src/harness/processes.ts'
 import { scenario } from '../src/scenario.ts'
 import { INSTALLED_VERSION, TAMPERED_FILE } from '../src/trust.ts'
@@ -22,17 +22,6 @@ import { INSTALLED_VERSION, TAMPERED_FILE } from '../src/trust.ts'
  */
 function output(finished: Finished): string {
   return finished.lines.map(line => line.text).join('\n')
-}
-
-/**
- * The checklist a launcher install prints on standard error, without the durations and the percentage lines, whose
- * number depends on the sizes and the speed of the machine.
- * @param finished - the install.
- * @returns the lines.
- */
-function installChecklist(finished: Finished): string[] {
-  return finished.lines.filter(line => line.stream === 'stderr' && line.text !== '' && !line.text.startsWith('npm '))
-    .map(line => line.text).filter(text => !/^ {2}\d+%/u.test(text)).map(text => text.replace(/ {2}\d+(\.\d)?s$| {2}\d+m \d{2}s$/u, ''))
 }
 
 /**
