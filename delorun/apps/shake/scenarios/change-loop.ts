@@ -59,7 +59,14 @@ function listed(json: string): Listed[] {
     if (value === null || typeof value !== 'object') return
     const entry = value as Record<string, unknown>
     if (typeof entry.id === 'string' && /^c[0-9a-f]{10}$/u.test(entry.id) && typeof entry.kind === 'string' && !found.has(entry.id)) {
-      found.set(entry.id, entry as unknown as Listed)
+      const { id, kind, state, subject, file } = entry
+      found.set(id, {
+        id,
+        kind,
+        ...typeof state === 'string' ? { state } : {},
+        ...subject !== null && typeof subject === 'object' && !Array.isArray(subject) ? { subject: subject as Record<string, unknown> } : {},
+        ...typeof file === 'string' ? { file } : {},
+      })
     }
     Object.values(entry).forEach(walk)
   }
