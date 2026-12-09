@@ -3,7 +3,9 @@
  * run scripted scenarios against copies of it, with a stand-in model and no request leaving the machine. The closure is
  * built outside the isolated network, because the release recipe installs dependencies; the run then re-runs itself in
  * a loopback-only network namespace ([isolation](./harness/isolation.ts)), runs the selected scenarios one after
- * another, writes the JSON report ([report](./report.ts)) and exits with its code.
+ * another, writes the JSON report ([report](./report.ts)) and exits with its code. The recorded-session replays
+ * ([replays](./replays.ts)), when selected, run first, from the outer process, and their entries lead the same report;
+ * a run of the replays alone builds no closure and starts no isolated run.
  *
  * Exit codes: 0 every selected scenario passed; 1 a scenario failed, or a refusal; 2 a usage mistake, or the harness
  * failed (an `error` report naming the step); 130 interrupted by SIGINT or SIGTERM, after the cleanup and an
@@ -13,7 +15,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -29,10 +31,11 @@ import { assertIsolated, ISOLATED_ENV, rerunIsolated } from './harness/isolation
 import { expectSuccess, run as runProcess, type Finished } from './harness/processes.ts'
 import { canonical, childEnvironment, createRoot, realHomes, type BenchRoot } from './harness/roots.ts'
 import { createInterrupt, Interrupted, INTERRUPT_SIGNALS, interruptOnSignals, type Interrupt } from './interrupt.ts'
-import { parseShakeArgs, selectScenarios, ShakeUsageError, USAGE, type ShakeCommandLine } from './options.ts'
+import { parseShakeArgs, selectRun, ShakeUsageError, USAGE, type ShakeCommandLine, type ShakeSelection } from './options.ts'
 import { PENDING_MARKS, type PendingMark } from './pending.ts'
 import { exitCode, REPORT_SCHEMA, summaryLines, type ScenarioOutcome, type ShakeReport } from './report.ts'
 import { createPerson, type Ask, type Person } from './person/person.ts'
+import { REPLAYS_GROUP, REPLAYS_SETS, REPLAYS_TITLE, ReplaysStepError, runReplays } from './replays.ts'
 import { logBaseline, uncountedApprovals, type LogBaseline } from './person/sessions.ts'
 import { runOnTerminal, type TerminalRun } from './person/terminal.ts'
 import { failed, watchStudio, type PersonWatch } from './person/watch.ts'
@@ -461,7 +464,8 @@ function baseClosure(line: ShakeCommandLine, cache: string, commit: string): { r
  */
 async function runIsolated(line: ShakeCommandLine, facts: { readonly repository: string, readonly commit: string }, cache: string): Promise<number> {
   assertIsolated()
-  const scenarios = selectScenarios(line.sets, SCENARIOS)
+  const { scenarios } = selectRun(line.sets, SCENARIOS)
+  const replays = replaysFromOuter()
   const closure = baseClosure(line, cache, facts.commit)
   if (closure === undefined) throw new Error('no closure for this commit; run pnpm run shake -- --prepare first')
   const run: RunContext = { driver: REAL_DRIVER, interrupt: createInterrupt(), warnings: [], log }
@@ -495,12 +499,65 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
     return { template, launcher: channel.launcher, trust, packs: closure.base.directory }
   }, run)
   stopListening()
+  return finish(line, cache, replays === undefined ? report : { ...report, startedAt: replays.startedAt, scenarios: [...replays.outcomes, ...report.scenarios] })
+}
+
+/** The variable naming the file in which the outer process hands the replays' entries to the isolated run. */
+export const REPLAYS_ENV = 'DELORUN_SHAKE_REPLAYS'
+
+/** The replays the outer process ran: when the run started, and their entries. */
+interface ReplaysRun {
+  readonly startedAt: string
+  readonly outcomes: readonly ScenarioOutcome[]
+}
+
+/**
+ * The replays the outer process ran, when it ran them.
+ * @returns the run, or `undefined`.
+ */
+function replaysFromOuter(): ReplaysRun | undefined {
+  const file = process.env[REPLAYS_ENV]
+  return file === undefined || file === '' ? undefined : JSON.parse(readFileSync(file, 'utf8')) as ReplaysRun
+}
+
+/**
+ * Print the report's summary, write the report, and say the exit code.
+ * @param line - the command line, for `--report`.
+ * @param cache - the shake cache, whose `reports/` holds a report `--report` does not place.
+ * @param report - the report.
+ * @returns the exit code.
+ */
+function finish(line: ShakeCommandLine, cache: string, report: ShakeReport): number {
   for (const text of summaryLines(report)) process.stdout.write(`${text}\n`)
   const out = line.report ?? join(cache, 'reports', `${report.startedAt.replace(/[:.]/gu, '-')}.json`)
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, `${JSON.stringify(report, undefined, 2)}\n`)
   process.stdout.write(`report: ${resolve(out)}\n`)
   return exitCode(report)
+}
+
+/**
+ * Run the recorded-session replays from the outer process, outside the isolated network and with no home.
+ * @param facts - the repository and commit.
+ * @param sets - the run's `--set` values, for a report the replays end.
+ * @returns the run; or the report, when the replays ended the run: interrupted, or failed before their report.
+ */
+async function outerReplays(facts: { readonly repository: string, readonly commit: string }, sets: readonly string[]): Promise<ReplaysRun | { readonly report: ShakeReport }> {
+  const startedAt = new Date().toISOString()
+  const interrupt = createInterrupt()
+  const stopListening = interruptOnSignals(interrupt, log)
+  const ended = (status: ShakeReport['status'], error?: ShakeReport['error']): { readonly report: ShakeReport } => ({
+    report: { schema: REPORT_SCHEMA, commit: facts.commit, startedAt, sets, status, ...error === undefined ? {} : { error }, warnings: [], scenarios: [] },
+  })
+  try {
+    return { startedAt, outcomes: (await runReplays(facts.repository, interrupt, log)).outcomes }
+  } catch (thrown) {
+    if (thrown instanceof Interrupted) return ended('interrupted')
+    if (thrown instanceof ReplaysStepError) return ended('error', { step: thrown.step, message: thrown.message })
+    throw thrown
+  } finally {
+    stopListening()
+  }
 }
 
 /**
@@ -513,9 +570,10 @@ export async function main(argv: readonly string[]): Promise<number> {
   const command = argv[0] === '--' ? argv.slice(1) : argv
   if (command[0] === 'faults') return await faultsMain(command.slice(1), log)
   let line: ShakeCommandLine
+  let selection: ShakeSelection | undefined
   try {
     line = parseShakeArgs(argv)
-    if (!line.list && !line.prepare) selectScenarios(line.sets, SCENARIOS)
+    if (!line.list && !line.prepare) selection = selectRun(line.sets, SCENARIOS)
   } catch (error) {
     if (!(error instanceof ShakeUsageError)) throw error
     log(`${error.message}\n\n${USAGE}`)
@@ -523,19 +581,38 @@ export async function main(argv: readonly string[]): Promise<number> {
   }
   if (line.list) {
     for (const scenario of SCENARIOS) process.stdout.write(`${scenario.id} [${scenario.sets.join(', ')}]: ${scenario.title}\n`)
+    process.stdout.write(`${REPLAYS_GROUP} [${REPLAYS_SETS.join(', ')}]: ${REPLAYS_TITLE}\n`)
     return 0
   }
   try {
     const facts = repositoryFacts()
     const cache = join(facts.repository, '.cache', 'delorun-shake')
     if (process.env[ISOLATED_ENV] === '1') return await runIsolated(line, facts, cache)
+    // The replays alone need no closure and no isolated network.
+    if (selection !== undefined && selection.scenarios.length === 0) {
+      const replays = await outerReplays(facts, line.sets)
+      if ('report' in replays) return finish(line, cache, replays.report)
+      return finish(line, cache, { schema: REPORT_SCHEMA, commit: facts.commit, startedAt: replays.startedAt, sets: line.sets, status: 'completed', warnings: [], scenarios: [...replays.outcomes] })
+    }
     if (baseClosure(line, cache, facts.commit) === undefined) await buildBase(facts.repository, cache, facts.commit, log)
     if (line.prepare) {
       log('the closure is ready')
       return 0
     }
+    let handOver: string | undefined
+    if (selection?.replays === true) {
+      const replays = await outerReplays(facts, line.sets)
+      if ('report' in replays) return finish(line, cache, replays.report)
+      handOver = mkdtempSync(join(tmpdir(), 'delorun-shake-replays-'))
+      writeFileSync(join(handOver, 'replays.json'), JSON.stringify(replays))
+      process.env[REPLAYS_ENV] = join(handOver, 'replays.json')
+    }
     // The isolated run handles SIGINT and SIGTERM; this process passes them on and waits for its report.
-    return await rerunIsolated([...process.execArgv, ...process.argv.slice(1)], { forward: INTERRUPT_SIGNALS })
+    try {
+      return await rerunIsolated([...process.execArgv, ...process.argv.slice(1)], { forward: INTERRUPT_SIGNALS })
+    } finally {
+      if (handOver !== undefined) rmSync(handOver, { recursive: true, force: true })
+    }
   } catch (error) {
     log(`shake: ${error instanceof Error ? error.message : String(error)}`)
     return 1

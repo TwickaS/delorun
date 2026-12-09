@@ -1,8 +1,9 @@
 /**
- * The shake report: one JSON document per run, with each scenario's outcome, the step it failed in, the steps a later
- * stage builds, its declared prompt count, the model requests it made and its time, and the home log's last lines when
- * it failed; and the run's status, with the step an infrastructure error stopped it in and the cleanup steps that failed.
- * The run exits 1 when any scenario failed, 2 on an infrastructure error and 130 when interrupted.
+ * The shake report: one JSON document per run, with each scenario's outcome (after each replayed scenario folder's,
+ * when the replays ran), the step it failed in, the steps a later stage builds, its declared prompt count, the model
+ * requests it made and its time, and the home log's last lines when it failed; and the run's status, with the step an
+ * infrastructure error stopped it in and the cleanup steps that failed. The run exits 1 when any scenario failed, 2 on
+ * an infrastructure error and 130 when interrupted.
  *
  * @module @delorun/shake/report
  */
@@ -11,7 +12,10 @@ import type { ShakeSet } from './scenario.ts'
 /** The report's schema. */
 export const REPORT_SCHEMA = 'delorun.shake-report/1'
 
-/** How one scenario ended. */
+/**
+ * How one scenario ended, or one entry of the recorded-session replays (an id that starts with `replays:`; it has no
+ * prompts, model requests or pending steps).
+ */
 export interface ScenarioOutcome {
   readonly id: string
   readonly title: string

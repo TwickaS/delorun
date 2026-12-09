@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SCENARIOS } from '../scenarios/index.ts'
-import { checkScenarioList, parseShakeArgs, selectScenarios, ShakeUsageError } from '../src/options.ts'
+import { checkScenarioList, parseShakeArgs, selectRun, ShakeUsageError } from '../src/options.ts'
 import { exitCode, REPORT_SCHEMA, summaryLines, type ScenarioOutcome, type ShakeReport } from '../src/report.ts'
 import { scenario, text, type Scenario } from '../src/scenario.ts'
 import { listedChats } from '../src/studio.ts'
@@ -48,6 +48,7 @@ describe('the shake command line', () => {
 })
 
 describe('selecting scenarios', () => {
+  const selectScenarios = (sets: readonly string[], scenarios: Parameters<typeof selectRun>[1]) => selectRun(sets, scenarios).scenarios
   const list = [declared('a-one', ['pr', 'nightly']), declared('b-two', ['nightly']), declared('c-three', ['release'])]
 
   it('selects by set and by id, in list order, each once', () => {
@@ -58,6 +59,18 @@ describe('selecting scenarios', () => {
   it('refuses a value that is neither a set nor an id, and an empty selection', () => {
     expect(() => selectScenarios(['nope'], list)).toThrow(/neither a set/u)
     expect(() => selectScenarios(['release'], list.slice(0, 2))).toThrow(/no scenario is in release/u)
+  })
+
+  it('runs the recorded-session replays for the replays group, an entry\'s id and the nightly set, and for no other set', () => {
+    expect(selectRun(['replays'], list)).toEqual({ scenarios: [], replays: true })
+    // A failed entry's id runs the whole group again, so the fault runner can confirm what caught a fault.
+    expect(selectRun(['replays:session/fs-same-mode'], list)).toEqual({ scenarios: [], replays: true })
+    expect(selectRun(['nightly'], list)).toMatchObject({ replays: true })
+    expect(selectRun(['pr'], list)).toMatchObject({ replays: false })
+    expect(selectRun(['release'], list)).toMatchObject({ replays: false })
+    expect(selectRun(['a-one'], list)).toMatchObject({ replays: false })
+    expect(selectRun(['c-three', 'replays'], list)).toEqual({ scenarios: [list[2]], replays: true })
+    expect(() => selectRun(['replay'], list)).toThrow(/nor the replays group/u)
   })
 
   it('refuses two scenarios with one id', () => {

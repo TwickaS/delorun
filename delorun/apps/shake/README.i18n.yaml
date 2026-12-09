@@ -6,8 +6,11 @@
   en: 115e31d7ccd27e21
   zh: f7f319f4e51ec0c3
 /delorun-shake-test/running-it:
-  en: 8a2357f85736f61b
-  zh: ebb871b369a8661e
+  en: fab5669ee7e8d5af
+  zh: d56ebf9fede92d21
+/delorun-shake-test/running-it/the-recorded-session-replays:
+  en: b0f5b6bdf954e545
+  zh: fb8647e2ec15d5f4
 /delorun-shake-test/planted-faults:
   en: ce5efb70ca37a35d
   zh: e6c7c2106a0ceb15
@@ -15,8 +18,8 @@
   en: 12f0e562844b748b
   zh: 87fe7e094656381a
 /delorun-shake-test/modules:
-  en: 5768ed0a5f73de6c
-  zh: e82b7237622da586
+  en: 48270e0959103f06
+  zh: 973025f96e3eb446
 /delorun-shake-test/vendored-packages:
   en: 9dbac9c68a937990
   zh: 2a775336759f6f87
