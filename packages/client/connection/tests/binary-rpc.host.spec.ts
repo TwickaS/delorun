@@ -58,7 +58,11 @@ describe('Connection binary RPC', () => {
         req.once('error', reject)
         req.end(init.body as string)
       }))
-      expect(await rpc.call('/api', 'fixture/read', {})).toEqual({ ok: true, value: { data, bytes: data.length } })
+      // The megabyte's bytes are compared as one buffer: a deep equality walks a typed array element by element, which took
+      // about 2 s of each case and left a loaded run little room under the default limit.
+      const result = await rpc.call('/api', 'fixture/read', {}) as { ok: true; value: { data: unknown } }
+      expect(result).toEqual({ ok: true, value: { data: expect.any(Uint8Array) as Uint8Array, bytes: data.length } })
+      expect(Buffer.from(result.value.data as Uint8Array).equals(Buffer.from(data))).toBe(true)
       if (compression === 'gzip') {
         expect(encoding).toBe('gzip')
         expect(transferred).toBeLessThan(data.length / 10)
