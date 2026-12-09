@@ -145,16 +145,18 @@ function forkSpecDirs(root: string): string[] {
 /**
  * The newest file's modification time under a directory.
  * @param dir - the directory.
- * @param withoutTypes - whether to leave out `types/`, which the typecheck writes without building anything that runs.
+ * @param runtimeOnly - whether to leave out what the typecheck writes without building anything that runs: `types/`
+ *   and build info (`*.tsbuildinfo`, which `tsc --build` writes beside `types/` for a project whose `outDir` is
+ *   `lib/types`, #374).
  * @returns the time in milliseconds, or 0 when the directory holds no file or does not exist.
  */
-function newestFile(dir: string, withoutTypes: boolean): number {
+function newestFile(dir: string, runtimeOnly: boolean): number {
   if (!existsSync(dir)) return 0
   let newest = 0
   for (const entry of readdirSync(dir, { withFileTypes: true, recursive: true })) {
     if (!entry.isFile()) continue
     const path = join(entry.parentPath, entry.name)
-    if (withoutTypes && relative(dir, path).startsWith(`types${sep}`)) continue
+    if (runtimeOnly && (relative(dir, path).startsWith(`types${sep}`) || entry.name.endsWith('.tsbuildinfo'))) continue
     newest = Math.max(newest, statSync(path).mtimeMs)
   }
   return newest

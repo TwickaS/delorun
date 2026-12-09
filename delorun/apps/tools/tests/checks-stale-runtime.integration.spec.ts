@@ -96,6 +96,24 @@ describe('the upstream packages built out of date', () => {
     expect(staleRuntime(root, [upstream('packages/older'), upstream('packages/current')])).toEqual(['packages/older is older than its sources'])
   })
 
+  it('reports a package whose bundle is older than its sources although a typecheck rewrote its build info since (#374)', () => {
+    const root = builtRepo()
+    put(root, 'packages/typechecked/package.json', 1000, JSON.stringify({ main: './lib/index.js' }))
+    put(root, 'packages/typechecked/lib/index.js', 1000)
+    put(root, 'packages/typechecked/src/index.ts', 1500)
+    put(root, 'packages/typechecked/lib/tsconfig.tsbuildinfo', 2000)
+    expect(staleRuntime(root, [upstream('packages/typechecked')])).toEqual(['packages/typechecked is older than its sources'])
+  })
+
+  it('reports a runtime package whose lib/ holds only the typecheck\'s declarations and build info as never built', () => {
+    const root = builtRepo()
+    put(root, 'packages/typed/package.json', 1000, JSON.stringify({ main: './lib/index.js' }))
+    put(root, 'packages/typed/src/index.ts', 1000)
+    put(root, 'packages/typed/lib/types/index.d.ts', 1500)
+    put(root, 'packages/typed/lib/tsconfig.tsbuildinfo', 1500)
+    expect(staleRuntime(root, [upstream('packages/typed')])).toEqual(['packages/typed has never been built'])
+  })
+
   it('reports only the CLI when the checkout has never been built', () => {
     const root = mkdtempSync(join(tmpdir(), 'delorun-stale-runtime-'))
     roots.push(root)
