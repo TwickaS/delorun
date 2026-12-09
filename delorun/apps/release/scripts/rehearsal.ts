@@ -16,7 +16,7 @@
  *
  * @module rehearsal
  */
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { appendFileSync, chmodSync, statfsSync, createReadStream, statSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer as createHttpServer } from 'node:http'
 
@@ -26,6 +26,7 @@ import { delimiter, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { buildBaseClosure, deriveInChild, launcher, publish, runTrust } from '../tests/closures/parts.ts'
 import { runEntryAsync } from '../tests/local/support.ts'
+import { runCommand, runOnTerminal, type Finished } from './rehearsal-commands.ts'
 import { freeLoopbackPort, serveReleaseLog } from '../tests/closures/servers.ts'
 
 /** The releases: the first signed release, a later one, one whose Host never answers, one with a changed archive byte, a recovery release, and one that only a folder carries. */
@@ -35,13 +36,6 @@ const R3 = '0.1.0-rc.3'
 const R4 = '0.1.0-rc.4'
 const R5 = '0.1.0-rc.5'
 const R6 = '0.1.0-rc.6'
-
-/** The result of a finished command. */
-interface Finished {
-  readonly status: number | null
-  readonly stdout: string
-  readonly stderr: string
-}
 
 const { values: options } = parseArgs({ options: { 'work': { type: 'string' }, 'closure': { type: 'string' }, 'candidate': { type: 'string' }, 'only': { type: 'string' }, 'keep': { type: 'boolean' }, 'windows': { type: 'boolean' } } })
 const only = options.only?.split(',')
@@ -68,22 +62,10 @@ function say(line: string): void {
  * @param args - its arguments.
  * @param env - extra environment over the person's.
  * @param timeout - the limit in milliseconds.
- * @returns the status and output.
+ * @returns the status and output; a command that could not start answers as a failure that names the cause.
  */
-function run(command: string, args: readonly string[], env: Readonly<Record<string, string>> = {}, timeout = 240_000): Promise<Finished> {
-  return new Promise((done) => {
-    const child = spawn(command, [...args], { env: { ...personEnv(), ...env }, stdio: ['ignore', 'pipe', 'pipe'] })
-    let stdout = ''
-    let stderr = ''
-    child.stdout.on('data', (chunk: Buffer) => { stdout += chunk.toString() })
-    child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString() })
-    const timer = setTimeout(() => child.kill('SIGKILL'), timeout)
-    child.on('close', (status) => {
-      clearTimeout(timer)
-      appendFileSync(logFile, `$ ${command} ${args.join(' ')}\n[${String(status)}]\n${stdout}${stderr}\n`)
-      done({ status, stdout, stderr })
-    })
-  })
+function run(command: string, args: readonly string[], env: Readonly<Record<string, string>> = {}, timeout?: number): Promise<Finished> {
+  return runCommand(command, args, { env: { ...personEnv(), ...env }, logFile, timeout })
 }
 
 /**
@@ -95,29 +77,7 @@ function run(command: string, args: readonly string[], env: Readonly<Record<stri
  * @returns the status and the terminal output.
  */
 function terminal(command: string, args: readonly string[], answers: readonly { when: RegExp, send: string }[], env: Readonly<Record<string, string>> = {}): Promise<Finished> {
-  return new Promise((done) => {
-    const quoted = [command, ...args].map(part => `'${part.replaceAll('\'', '\'\\\'\'')}'`).join(' ')
-    const child = spawn('script', ['-qfec', quoted, '/dev/null'], { env: { ...personEnv(), ...env }, stdio: ['pipe', 'pipe', 'pipe'] })
-    let out = ''
-    const sent = new Set<number>()
-    child.stdout.on('data', (chunk: Buffer) => {
-      out += chunk.toString()
-      // A prompt that redraws one character at a time is matched on its text without escapes, spaces and rules.
-      const squashed = out.replace(/\x1b\[[0-9;?]*[A-Za-z]/gu, '').replace(/[\s│◆○●└]/gu, '')
-      answers.forEach((answer, index) => {
-        if (!sent.has(index) && answer.when.test(squashed)) {
-          sent.add(index)
-          child.stdin.write(answer.send)
-        }
-      })
-    })
-    const timer = setTimeout(() => child.kill('SIGKILL'), 240_000)
-    child.on('close', (status) => {
-      clearTimeout(timer)
-      appendFileSync(logFile, `$ (terminal) ${quoted}\n[${String(status)}]\n${out}\n`)
-      done({ status, stdout: out.replaceAll('\r', ''), stderr: '' })
-    })
-  })
+  return runOnTerminal(command, args, answers, { env: { ...personEnv(), ...env }, logFile })
 }
 
 /** The environment of a person's shell: a home of their own, the pinned global command first on the path, Node 24, and trust in the rehearsal's certificate. */
@@ -270,19 +230,7 @@ if (options.windows === true) {
   execFileSync('tar', ['-xzf', winLauncher.tarball, '-C', winWork])
   const entry = winPath(join(winWork, 'package', 'dist', 'bin.js'))
   const winEnv = { ...process.env, DELORUN_HOME: winPath(join(winWork, 'home')), WSLENV: 'DELORUN_HOME/w:DEEPSEEK_API_KEY', DEEPSEEK_API_KEY: 'sk-rehearsal-throwaway' }
-  const winRun = (args: readonly string[]): Promise<Finished> => new Promise((done) => {
-    const child = spawn(winNode, [entry, ...args], { env: winEnv, stdio: ['ignore', 'pipe', 'pipe'], cwd: '/mnt/c' })
-    let stdout = ''
-    let stderr = ''
-    child.stdout.on('data', (chunk: Buffer) => { stdout += chunk.toString() })
-    child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString() })
-    const timer = setTimeout(() => child.kill('SIGKILL'), 300_000)
-    child.on('close', (status) => {
-      clearTimeout(timer)
-      appendFileSync(logFile, `$ node.exe ${args.join(' ')}\n[${String(status)}]\n${stdout}${stderr}\n`)
-      done({ status, stdout, stderr })
-    })
-  })
+  const winRun = (args: readonly string[]): Promise<Finished> => runCommand(winNode, [entry, ...args], { env: winEnv, cwd: '/mnt/c', logFile, timeout: 300_000 })
   await scenario('win-refuses', 'the packed launcher under the Windows Node stops before it downloads, names WSL2, and writes nothing into the home', async () => {
     const refused = await winRun(['--version'])
     const said = refused.stderr.includes('Delorun 0.1.0 runs in WSL2, not on native Windows. Nothing was downloaded.')

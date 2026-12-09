@@ -127,7 +127,7 @@
 
 ## 演练
 
-`node_modules/.bin/tsx delorun/apps/release/scripts/rehearsal.ts [--work <dir>] [--closure <dir>] [--only <id>,...] [--keep]` 在这台计算机上，用发布工具而不用测试框架，像一个人那样走一遍更新旅程。它需要 Node 24、`git`、`script`（util-linux）和受跟踪文件均已提交的工作树，因为它用 `build-closure.ts --artifacts existing` 构建发布 1；`--closure` 指向一个已包含发布 1 的归档与文件列表（`0.1.0-rc.1`、`linux-x64`）的目录，来自这样的一次构建。它不使用 Docker 机器、模型密钥，也不使用回环之外的网络。它的 home、`HOME` 与 npm 缓存位于 `--work` 之下（默认是系统临时目录下的新目录），除非给出 `--keep`，否则运行结束时将其删除。无论是否带 `--keep`，每次运行都会在退出前停止它启动的 Delorun。带 `--keep` 时，它会打印删除所保留文件夹的命令；已安装的程序存储是只读的，所以该命令先用 `chmod -R u+w` 恢复写权限。
+`node_modules/.bin/tsx delorun/apps/release/scripts/rehearsal.ts [--work <dir>] [--closure <dir>] [--only <id>,...] [--keep]` 在这台计算机上，用发布工具而不用测试框架，像一个人那样走一遍更新旅程。它需要 Node 24、`git`、`script`（util-linux）和受跟踪文件均已提交的工作树，因为它用 `build-closure.ts --artifacts existing` 构建发布 1；`--closure` 指向一个已包含发布 1 的归档与文件列表（`0.1.0-rc.1`、`linux-x64`）的目录，来自这样的一次构建。它不使用 Docker 机器、模型密钥，也不使用回环之外的网络。它的 home、`HOME` 与 npm 缓存位于 `--work` 之下（默认是系统临时目录下的新目录），除非给出 `--keep`，否则运行结束时将其删除。无论是否带 `--keep`，每次运行都会在退出前停止它启动的 Delorun。它运行的命令无法启动时（例如安装尚未把 `delorun` 放进此人的路径），该场景失败，原因记入日志；整个运行不会因此中止（`scripts/rehearsal-commands.ts`）。带 `--keep` 时，它会打印删除所保留文件夹的命令；已安装的程序存储是只读的，所以该命令先用 `chmod -R u+w` 恢复写权限。
 
 它用一次性密钥（生产密钥会被拒绝）和 `local-release.ts` 为 `0.1.0-rc.1` 及之后的测试版本签名，在回环地址上通过 HTTP 提供渠道和一个替身发布日志，用这些来源与本次运行的根打包 `delorun/apps/npm-launcher`，并像 `npx --package=<tarball> -- delorun` 那样安装它。渠道使用 HTTP，是因为启动器只在回环地址上接受 `http:`，而对任意主机接受 `https:`，但启动器从不把 `NODE_EXTRA_CA_CERTS` 或 `NODE_OPTIONS` 传给运行时，所以运行时无法从使用自签名证书的渠道更新。发布日志是测试 fixture 的替身，不是公共日志。
 
