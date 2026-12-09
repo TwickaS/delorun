@@ -17,7 +17,7 @@ import { LocalSandboxProvider, type AbstractSocketCheck } from '@deepseek-ai/dsh
 import { checkAbstractSockets, refuseAbstractSockets } from '@deepseek-ai/dsh-sandbox-local/abstract-sockets'
 import type { Session } from '@deepseek-ai/dsh-session'
 import type { PreToolDecision, ToolExecution } from '@deepseek-ai/dsh-tools'
-import type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval'
+import type { ApprovalOutcome, ApprovalRequest } from '@deepseek-ai/dsh-user-approval'
 import type { CommandNetwork } from './command-network.ts'
 import { NO_WORKSPACE, workspaceKey } from './workspace.ts'
 
@@ -44,6 +44,23 @@ export function abstractSocketAsk(names: readonly string[]): { readonly en: stri
     en: `A command in this workspace is about to run with an open network while a program on this computer is listening on a shared socket${list}, whose names are shown as data only, such as the Docker command line or the display server. The sandbox cannot hide that socket, so a command could use it to act outside the sandbox. Allow commands to run anyway in this workspace? This applies to this workspace only, and you can change it later in Settings, Network.`,
     zh: `此工作区中的一条命令即将在开放网络下运行，而这台电脑上有程序正在共享套接字上监听${listZh}（名称仅作数据显示），例如 Docker 命令行或显示服务器。沙箱无法隐藏该套接字，命令可能借此在沙箱之外执行操作。是否允许此工作区中的命令照常运行？此选择只对这个工作区有效，之后可在“设置 → 网络”中更改。`,
   }
+}
+
+/**
+ * The ask put to the person before a call the runners would refuse. `grants: 'full-access'` is only a marker the home's
+ * authenticator reads: an answer from a remote (reach) device is refused with `LOOPBACK_REQUIRED` unless that device
+ * holds an unlock, like the Network section's own routes. It records nothing and grants no workspace full access; an
+ * allow only reaches `acceptAbstractSockets`. `lasting`: that acceptance lasts until the person changes it in Settings,
+ * Network, so only the person may answer (A390). Every answerer that decides for a program, the ACP bridge, the SDK
+ * server and a live agent's automatic decision, passes a lasting ask on, so with no person to ask it ends
+ * `unavailable` and the runner refuses as before.
+ * @param exec - the pending call, with its chat.
+ * @param names - the listening abstract socket names the host lists.
+ * @returns the request.
+ */
+export function abstractSocketRequest(exec: ToolExecution & { readonly agent: NonNullable<ToolExecution['agent']> }, names: readonly string[]): ApprovalRequest {
+  const text = abstractSocketAsk(names)
+  return { agent: exec.agent, toolName: exec.name, callId: exec.callId, reason: text.en, displayReason: text, grants: 'full-access', lasting: true, signal: exec.signal }
 }
 
 /**
@@ -184,14 +201,11 @@ export class AbstractSocketConsent {
    */
   private async ask(exec: ToolExecution, workspace: string, names: readonly string[]): Promise<PreToolDecision | 'declined'> {
     const approver = this.ctx.get('approval')
-    if (approver === undefined || exec.agent === undefined) return 'declined'
-    const text = abstractSocketAsk(names)
+    const agent = exec.agent
+    if (approver === undefined || agent === undefined) return 'declined'
     let outcome: ApprovalOutcome
     try {
-      // `grants: 'full-access'` is only a marker the home's authenticator reads: an answer from a remote (reach) device
-      // is refused with `LOOPBACK_REQUIRED` unless that device holds an unlock, like the Network section's own routes.
-      // It records nothing and grants no workspace full access; an allow only reaches `acceptAbstractSockets`.
-      outcome = await approver.request({ agent: exec.agent, toolName: exec.name, callId: exec.callId, reason: text.en, displayReason: text, grants: 'full-access', signal: exec.signal })
+      outcome = await approver.request(abstractSocketRequest({ ...exec, agent }, names))
     } catch (error) {
       this.ctx.logger.warn(`permission-defaults: the abstract-socket consent for ${JSON.stringify(workspace)} could not be asked: ${String(error)}`)
       return 'declined'
