@@ -127,7 +127,7 @@ Delorun 在 home 顶层添加标为 Delorun 的条目。其他每个条目都属
 在 Linux 与 macOS 上，home 及 Delorun 在其下创建的每个目录的权限模式为 0700，每个受保护文件为 0600。Delorun 以独占创建方式按这些模式创建它们，因此进程 umask 只能使其更严。
 
 - **受保护文件。** `secrets/`、`trust/`、`status/` 与 `catalogue/` 下的每个文件、`run/<profile>/start-token`、`supervisor/roots.json` 以及 [C20](c20-operational-logs.zh.md) 的日志文件。上游的 `.credentials.yaml` 与 `.env` 遵循上游自己的检查：其他用户可读的文件会被拒绝。
-- **拒绝规则。** 组件读取受保护文件前先用 `lstat` 检查它。路径是符号链接或不是普通文件、所有者不是本进程的用户，或设置了任一组或其他用户权限位（`0o077`）时，组件以 `SECRET_FILE_MODE` 拒绝该文件。错误给出路径与修复命令 `chmod 600 <path>`。
+- **拒绝规则。** 组件读取受保护文件前先用 `lstat` 检查它。路径是符号链接或不是普通文件、所有者不是本进程的用户，或设置了任一组或其他用户权限位（`0o077`）时，组件以 `SECRET_FILE_MODE` 拒绝该文件。错误给出路径与修复命令 `chmod 600 <path>`。如果文件在检查与打开之间被替换（原子写入就会这样替换它），组件会从 `lstat` 起重新检查；只有连续三次尝试中都被替换的路径才会以 `FILE_REPLACED` 被拒绝。
 - **目录。** home、`secrets/` 或 `run/<profile>/` 设置了组或其他用户权限位、是符号链接或属于其他用户时，home 进程以 `HOME_MODE` 拒绝启动。错误给出路径与修复命令 `chmod 700 <path>`。
 - **Windows。** Windows 没有权限位，上述检查在那里被跳过；没有任何检查读取路径的 DACL。DACL 检查见[原生限制设计](../design/native-confinement.zh.md#windows)。
 - **检查。** `delorun doctor` 检查 home、`secrets/` 与 `run/<profile>/` 的权限模式。`delorun verify` 把其 `home-modes` 检查报告为未运行（[原生限制设计](../design/native-confinement.zh.md#checks-at-each-start)）。
@@ -302,6 +302,7 @@ runtimes/
 | `HOME_IS_DSH_HOME` | 解析出的 home 是上游的 `~/.dsh` 或位于其内 |
 | `HOME_MODE` | home、`secrets/` 或 `run/<profile>/` 的权限宽于 0700、是符号链接或属于其他用户 |
 | `SECRET_FILE_MODE` | 受保护文件的权限宽于 0600、是符号链接、不是普通文件或属于其他用户 |
+| `FILE_REPLACED` | 每次尝试读取或打开受保护文件时，它都在检查与打开之间被替换 |
 | `SOCKET_PATH_TOO_LONG` | 某个通道的套接字路径超过 103 字节 |
 | `HOME_IN_WRITABLE_ROOT` | 某个可写根目录等于 home、位于其内或包含它 |
 | `HOME_RUNNING` | 该 profile 有一个存活的 home 进程持有锁 |

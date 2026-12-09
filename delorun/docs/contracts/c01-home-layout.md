@@ -117,7 +117,7 @@ The types package's `DELORUN_HOME_ENTRIES` lists every Delorun entry above, and 
 On Linux and macOS the home and every directory Delorun creates under it have mode 0700, and every protected file has mode 0600. Delorun creates each of them with these modes through exclusive creation, so the process umask can only narrow them.
 
 - **Protected files.** Every file under `secrets/`, `trust/`, `status/` and `catalogue/`, `run/<profile>/start-token`, `supervisor/roots.json` and the [C20](c20-operational-logs.md) log files. Upstream's `.credentials.yaml` and `.env` follow upstream's own check, which refuses a file that another user can read.
-- **The refusal rule.** A component that reads a protected file first checks it with `lstat`. It refuses the file with `SECRET_FILE_MODE` when the path is a symbolic link or not a regular file, when its owner is not the process's user, or when any group or other permission bit (`0o077`) is set. The error names the path and the fix `chmod 600 <path>`.
+- **The refusal rule.** A component that reads a protected file first checks it with `lstat`. It refuses the file with `SECRET_FILE_MODE` when the path is a symbolic link or not a regular file, when its owner is not the process's user, or when any group or other permission bit (`0o077`) is set. The error names the path and the fix `chmod 600 <path>`. A file found replaced between the check and the open, as an atomic write replaces it, is checked again from the `lstat`; only a path replaced during three attempts in a row is refused, with `FILE_REPLACED`.
 - **Directories.** The home process refuses to start with `HOME_MODE` when the home, `secrets/` or `run/<profile>/` has a group or other bit set, is a symbolic link or belongs to another user. The error names the path and the fix `chmod 700 <path>`.
 - **Windows.** Windows has no mode bits, and the checks above are skipped there; no check reads a path's DACL. The DACL check is in the [native confinement design](../design/native-confinement.md#windows).
 - **Checks.** `delorun doctor` checks the modes of the home, `secrets/` and `run/<profile>/`. `delorun verify` reports its `home-modes` check as not run ([native confinement design](../design/native-confinement.md#checks-at-each-start)).
@@ -272,6 +272,7 @@ Upstream's sandbox dialects confine file writes only. In the CLI profile, which 
 | `HOME_IS_DSH_HOME` | The resolved home is upstream's `~/.dsh` or lies inside it |
 | `HOME_MODE` | The home, `secrets/` or `run/<profile>/` is laxer than 0700, a symbolic link or another user's |
 | `SECRET_FILE_MODE` | A protected file is laxer than 0600, a symbolic link, not a regular file or another user's |
+| `FILE_REPLACED` | A protected file was replaced between its check and its open on every attempt to read or open it |
 | `SOCKET_PATH_TOO_LONG` | A channel's socket path exceeds 103 bytes |
 | `HOME_IN_WRITABLE_ROOT` | A writable root equals, lies inside or contains the home |
 | `HOME_RUNNING` | A live home process for the profile holds the lock |
