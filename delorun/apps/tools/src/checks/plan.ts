@@ -156,6 +156,12 @@ export interface ForkPackage {
   readonly dockerSpecs?: boolean
   /** The runtime files its `build` script writes, from {@link declaredBuildOutputs}; absent when it declares no build or no output. */
   readonly buildOutputs?: readonly string[]
+  /**
+   * When a path of the security-core list (`delorun/security-core.yml`) lies in it: the spec files of other fork packages
+   * that import it, a subpath import included, which the lane tier runs when the change touches a security-core path in
+   * it ({@link securityDependentSpecs}). Absent for a package that holds no security-core path.
+   */
+  readonly securityImporters?: readonly string[]
 }
 
 /** A Delorun package whose built output is missing or older than its sources. */
@@ -199,6 +205,8 @@ export interface ForkTree {
   readonly shake?: boolean | undefined
   /** The whole-repository registry specs of {@link REGISTRY_SPECS} that the tree holds, which every change runs; absent counts as none. */
   readonly registrySpecs?: readonly string[] | undefined
+  /** The files each path of the security-core list covers, one expression per path; absent counts as none. */
+  readonly securityCore?: readonly RegExp[] | undefined
 }
 
 /** The test runners' worker counts. */
@@ -323,6 +331,27 @@ export const REGISTRY_SPECS: readonly string[] = [
 
 /** Why a change that reaches no package still runs a fork suite: its whole-repository registry specs. */
 const REGISTRY_REASON = 'the whole-repository registry specs, which a change to any package can break'
+
+/**
+ * The specs the lane tier adds for a change to Delorun's security core: for each fork package in which the change
+ * touches a path of the security-core list, the spec files of other fork packages that import it. The lane tier otherwise
+ * runs the changed packages' own specs only, and a security decision is often tested where it is used: a retired signing
+ * key's limit in `@delorun/release-formats` is proved by `@delorun/release`'s verify specs. The agent and merge tiers
+ * run every dependent's specs already.
+ * @param tree - the fork's packages and the security-core list's expressions.
+ * @param paths - the changed paths.
+ * @returns the spec files, sorted, without duplicates; none when the change touches no security-core path.
+ */
+export function securityDependentSpecs(tree: ForkTree, paths: readonly string[]): string[] {
+  const core = tree.securityCore ?? []
+  const specs = new Set<string>()
+  for (const path of paths) {
+    if (!core.some(matcher => matcher.test(path))) continue
+    const pkg = tree.packages.find(candidate => path.startsWith(`${candidate.dir}/`))
+    for (const spec of pkg?.securityImporters ?? []) specs.add(spec)
+  }
+  return [...specs].sort()
+}
 
 /**
  * The registry specs one fork suite runs.
@@ -991,8 +1020,9 @@ export function select(checks: readonly Check[], tree: ForkTree, selection: Sele
   const touchedPackages = new Set([...tree.packages.filter(pkg => touchedDirs.has(pkg.dir)).map(pkg => pkg.name), ...viaUpstream])
   const reached = withDependents(tree.packages, touchedPackages)
   const reachedDirs = new Set(tree.packages.filter(pkg => reached.has(pkg.name)).map(pkg => pkg.dir))
-  // A change of any kind can break a whole-repository registry spec, so a change always runs them.
-  const registry = selection.changed === undefined ? [] : tree.registrySpecs ?? []
+  // A change of any kind can break a whole-repository registry spec, so a change always runs them. The lane tier adds the
+  // specs that use a security-core package the change touches, since it runs no dependent's specs otherwise.
+  const registry = selection.changed === undefined ? [] : [...tree.registrySpecs ?? [], ...selection.tier === 'lane' ? securityDependentSpecs(tree, paths) : []]
 
   for (const check of checks) {
     if (everything) {

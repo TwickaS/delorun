@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { MANIFEST_PATH, parseManifest } from '../fork-boundary.ts'
+import { entriesOf, parseList, pathMatcher, SECURITY_CORE_LIST } from '../security-core.ts'
 import { declaredBuildOutputs, REGISTRY_SPECS, SHAKE_COMMAND, withSecurityPackages, type ForkPackage, type ForkTree, type Program, type UpstreamPackage } from './plan.ts'
 import { readWebSpecs } from './web.ts'
 
@@ -24,6 +25,39 @@ const ManifestSchema = z.object({
 })
 
 const SPEC = /\.(?:spec|test)\.[cm]?[jt]sx?$/
+
+/** An import of a Delorun package in a spec file, a subpath import included: its package name is group 1. */
+const DELORUN_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"](@delorun\/[^/'"]+)(?:\/[^'"]*)?['"]/gu
+
+/**
+ * The security-core list's expressions, one per path, and for each fork package that holds one of its paths the spec
+ * files of other fork packages that import it ({@link ForkPackage.securityImporters}).
+ * @param root - the repository root.
+ * @param packages - the fork's packages.
+ * @returns the expressions and the packages with their importers; none of either without a readable list.
+ */
+function withSecurityImporters(root: string, packages: readonly ForkPackage[]): { readonly securityCore: RegExp[], readonly packages: ForkPackage[] } {
+  const file = join(root, SECURITY_CORE_LIST)
+  const list = existsSync(file) ? parseList(readFileSync(file, 'utf8')).list : undefined
+  if (list === undefined) return { securityCore: [], packages: [...packages] }
+  const paths = entriesOf(list, 'security-core').flatMap(entry => entry.paths)
+  const held = new Set(packages.filter(pkg => paths.some(path => path.startsWith(`${pkg.dir}/`))).map(pkg => pkg.name))
+  const importers = new Map<string, string[]>()
+  for (const pkg of packages) {
+    for (const entry of testEntries(root, pkg.dir).filter(name => SPEC.test(name))) {
+      const spec = `${pkg.dir}/tests/${entry}`
+      for (const match of readFileSync(join(root, spec), 'utf8').matchAll(DELORUN_IMPORT)) {
+        const name = match[1] ?? ''
+        if (name === pkg.name || !held.has(name)) continue
+        importers.set(name, [...new Set([...importers.get(name) ?? [], spec])])
+      }
+    }
+  }
+  return {
+    securityCore: paths.map(pathMatcher),
+    packages: packages.map(pkg => held.has(pkg.name) ? { ...pkg, securityImporters: (importers.get(pkg.name) ?? []).sort() } : pkg),
+  }
+}
 
 /**
  * Parse a workspace package's manifest.
@@ -97,5 +131,6 @@ export function readTree(root: string): ForkTree {
   }
   const patches = existsSync(join(root, MANIFEST_PATH)) ? parseManifest(readFileSync(join(root, MANIFEST_PATH), 'utf8')).patches : []
   const marked = withSecurityPackages(upstream, patches)
-  return { packages, programs, upstream: marked, webSpecs: readWebSpecs(root, marked), shake: existsSync(join(root, SHAKE_COMMAND)), registrySpecs: REGISTRY_SPECS.filter(spec => existsSync(join(root, spec))) }
+  const security = withSecurityImporters(root, packages)
+  return { packages: security.packages, programs, upstream: marked, webSpecs: readWebSpecs(root, marked), shake: existsSync(join(root, SHAKE_COMMAND)), registrySpecs: REGISTRY_SPECS.filter(spec => existsSync(join(root, spec))), securityCore: security.securityCore }
 }
