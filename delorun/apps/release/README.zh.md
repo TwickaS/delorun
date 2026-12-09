@@ -14,7 +14,7 @@
 - `src/changelog/check.ts` 是门禁 `gates:changelog`。它检查范围内的每个提交，以及工作树中的每个片段。
 - `src/changelog/assemble.ts` 汇总一次发布的说明、`CHANGELOG.md` 的块，以及移入的片段。
 - `src/build-closure.ts` 是运行时发行包配方的命令；`src/closure/` 存放其各步骤：配方文件（`config.ts`）、固定的下载（`sources.ts`）、原生插件的编译（`native-build.ts`）、发行包中的 Delorun 各包（`delorun.ts`）、启动器用来启动发行包的文件（`launch.ts`）、暂存目录树与运行时文件列表（`tree.ts`）、原生代码检查（`native.ts`）以及归档（`archive-closure.ts`）。
-- `src/local-release.ts` 把一次签名发布构建到按发布渠道布局的目录中；`src/local/release.ts` 存放其各步骤，`src/local/production-keys.ts` 读取生产密钥注册表（见[本地发布](#local-release)）；`src/sign/refused-keys.ts` 列出每夜版以及 shake 的 `--channel` 运行所拒绝的根和密钥。
+- `src/local-release.ts` 把一次签名发布构建到按发布渠道布局的目录中；`src/local/release.ts` 存放其各步骤，`src/local/production-keys.ts` 读取生产密钥注册表（见[本地发布](#local-release)）；`src/sign/refused-keys.ts` 列出每夜版以及 shake 的 `--channel` 运行所拒绝的根和密钥；`src/sign/run-keys.ts` 为 shake 的 `--channel` 运行和已安装版本冒烟测试拒绝这些根和密钥，以及不在渠道旁边的密钥文件夹，因为二者都用渠道的 `timestamp.pem` 签署快照。
 - [`@delorun/release-formats`](../../packages/release-formats/README.zh.md) 存放本工具与已发布的验证器共用的格式：确定性的 tar、gzip 与 ZIP 写入器和读取器，以及对确定性形式的检查（`archive/`）；签名信封、规范 JSON、各签名文件的读取器与客户端验证（`sign/`）；发布日志条目、bundle、签名注记、Merkle 证明与分块（`log/`）；以及版本与摘要的品牌类型。它发布的内容不依赖本包，因此运行时发行包不含任何发布工具。
 - `src/compare-rebuild.ts` 是重建比较的命令；`src/rebuild/` 存放比较逻辑；其第一条例外所对应的 PE 规范化位于 `@delorun/release-formats/archive/pe`。
 - `src/record-rebuild.ts`、`src/sign-release.ts`、`src/sign-root.ts` 与 `src/sign-timestamp.ts` 是签名命令，`src/draft-root.ts` 写出 `sign-root.ts` 所签的根草稿；`src/rebuild/record.ts` 存放重建记录的事实，`src/sign/` 存放时间戳内容、发布来源检查（`source.ts`）、npm tarball 检查（`npm-package.ts`）与签名。
@@ -193,6 +193,8 @@ WantedBy=default.target
 5. **发行包。** 它先清理过期的构建暂存（构建根目录及其旁边带有其标记的目录，以及进程已不存在的锁），然后把 [`build-closure.ts`](#runtime-closures) 运行到 `<work>/closure-<version>`。正在运行的构建持有该锁时它会拒绝，并保留正在运行的从已有产物构建的目录，其标记记录了该构建的进程。`--closures-from` 会为先前一次运行构建的发行包文件签名，并跳过这两步，这是日志记录失败后的重跑方式。
 6. **签名。** [`local-release.ts`](#local-release) 用 `--keys` 中的密钥文件（`targets.pem`、`timestamp.pem`）和 `--state` 中的签名者状态，对候选版本签名、记入日志，并写入 `--channel`。计划和日志中只出现密钥文件的路径。日志端点默认是运行手册中的公共 Rekor v2 实例；等待检查点最多可能需要 30 分钟（`--log-poll-seconds`，60 次轮询），所以要在后台运行该命令。
 7. **验证。** 它像客户端那样检查渠道：根链、时间戳、时间戳指名的 manifest、对照字节检查的签名说明，以及渠道中其他每个发布的 manifest 签名，使上一个候选版本仍在那里供更新使用。私有测试版本 `preview.N.M`（M 从 1 开始）在 M = 1 时要求渠道中有 `preview.N`，否则要求有 `preview.N.(M-1)`。普通候选版本要求其系列中较低的最新候选版本，它可以是测试版本：在 `preview.1` 与 `preview.1.1` 之后的 `preview.2` 要求有 `preview.1.1`。preview.1 与 rc.1 不要求有更早的发布，已在渠道中的版本会被拒绝。版本的顺序是 preview.1、preview.1.1、preview.2、rc.1、rc.2，然后是 0.1.0。
+8. **Shake。** 在没有网络的情况下，对渠道运行 [shake](../shake/README.zh.md) 的 release 集合（`shake --set release --channel <channel> --keys <keys>`；报告为 `<work>/shake-<version>.json`）：全新安装的第一个对话、从启动器的 npm 包安装、每个不需要下载的包，以及带着这些包和一个对话从上一个版本更新。
+9. **冒烟测试。** 需要网络的已安装版本冒烟测试（`scripts/installed-smoke.ts`）安装候选版，添加 Claude Code 与 Codex 包（其程序来自 npm 仓库），重启，创建一个对话，再把带着这两个包的上一个版本更新到候选版，限时 `--smoke-minutes`（默认 30）。两个步骤都从渠道中更早的最新版本更新，或从 `--smoke-previous <version>` 更新；没有更早的版本时（例如某个根尚未签署任何更早的版本），各自说明原因，只跳过其中的更新。它们在候选版进入渠道之后运行，所以任一步失败都意味着：不要打标签，也不要交给任何人。`--no-smoke` 把两步都去掉，用于发行包不是真实运行时的渠道。
 
 每一步都连同耗时记入日志；所有命令输出都写入 `<work>/cut-rc-<version>.log`。失败时会指出步骤和下一步操作，渠道仍提供原来所提供的内容。如果日志提交已成功但等待超时，用相同的端点运行 `log-release.ts`，而不要再次提交。该命令从不打标签、推送，也不触碰已安装的 home。它最后打印这些命令：标签及其推送、保持[本地渠道](#the-local-rc-channel)持续提供服务，以及在已安装的 `~/delorun-rc` home 中用运行手册的包装器执行 `rc update --check` / `rc update`。`tests/local/cut-rc.integration.spec.ts` 用一次性密钥把 `preview.1`、其测试版本 `preview.1.1` 与 `preview.2` 切入一个临时渠道，检查每一个都为其说明签名，且其前一个仍作为供更新使用的发布而被提供。
 

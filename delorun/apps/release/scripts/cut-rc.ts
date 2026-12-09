@@ -29,11 +29,19 @@
  * the worktree's paths, so it is refused too unless `--allow-builder-paths` is given, for a local iteration candidate;
  * the signing step then prints each offending file as a warning.
  *
- * The last step is the installed-release smoke (`installed-smoke.ts`): it installs the candidate from the channel into a
- * scratch home with a launcher built for a scratch origin, adds every pack, restarts twice and creates a chat, within
- * `--smoke-minutes` (default 30). Its upgrade step starts from the newest older release in the channel; `--smoke-previous <version>` names another (one the channel holds that is older than the candidate), such as the release a person is on when a later candidate failed. It runs after the candidate is published into the channel directory, so a failure
- * means: do not tag, and do not give the candidate to anyone. `--no-smoke` leaves it out, for a channel of closures that
- * are not real runtimes.
+ * The last two steps run after the candidate is published into the channel directory, so a failure of either means: do
+ * not tag, and do not give the candidate to anyone. First shake's release set against the channel (`pnpm run shake --
+ * --set release --channel <channel> --keys <keys>`, [shake](../../shake/README.md)), in a network of its own with no
+ * way out: a fresh install's first chat, the install from the launcher's npm package, every pack that needs no
+ * download, and the update from the previous release with those packs and a chat; its report is
+ * `shake-<version>.json` in `--work`. Then the installed-release smoke (`installed-smoke.ts`), which needs the network:
+ * it installs the candidate from the channel into a scratch home with a launcher built for a scratch origin, adds the
+ * Claude Code and Codex packs, whose programs come from the npm registry, restarts and creates a chat, within
+ * `--smoke-minutes` (default 30), then updates the previous release with those two packs to the candidate. Both update
+ * from the newest older release in the channel; `--smoke-previous <version>` names another (one the channel holds that
+ * is older than the candidate), such as the release a person is on when a later candidate failed. Without an older
+ * release, as for the first release under a root, both say so and skip only the update. `--no-smoke` leaves both out,
+ * for a channel of closures that are not real runtimes.
  *
  * A release version `<x.y.z>` is step 2 of a release: the release cut into a local channel of its own, signed with keys
  * made for that run and never with a release key, so its smoke runs before the release is signed for production. It
@@ -213,7 +221,7 @@ export function parseCutArgs(argv: readonly string[]): CutRequest {
 /** One step of the plan. */
 export interface PlannedStep {
   /** A short name, stable for specs. */
-  readonly id: 'tree' | 'probe' | 'changelog' | 'highlights' | 'clear-stages' | 'closure' | 'sign' | 'verify' | 'smoke'
+  readonly id: 'tree' | 'probe' | 'changelog' | 'highlights' | 'clear-stages' | 'closure' | 'sign' | 'verify' | 'shake' | 'smoke'
   /** What the step does, for the log. */
   readonly title: string
   /** The commands it runs, as printable lines; key files appear by path only. */
@@ -328,8 +336,31 @@ export function planSteps(request: CutRequest): PlannedStep[] {
       : [],
     { id: 'sign', title: `sign, log and publish ${request.version} into ${request.channel}`, commands: [`${tsx} ${localReleaseArgs(request).join(' ')}`] },
     { id: 'verify', title: 'verify the channel as a client does', commands: ['timestamp, root chain, manifest, notes and every other release in the channel'] },
-    ...request.smokeMinutes === undefined ? [] : [{ id: 'smoke', title: `install ${request.version} from the channel with every pack, restart twice and create a chat (at most ${String(request.smokeMinutes)} min)`, commands: [`${tsx} ${smokeArgs(request).join(' ')}`] } as const],
+    ...request.smokeMinutes === undefined
+      ? []
+      : [
+          { id: 'shake', title: `run shake's release set against ${request.version} in the channel, with no network`, commands: [`${tsx} ${shakeArgs(request).join(' ')}`] } as const,
+          { id: 'smoke', title: `install ${request.version} from the channel with the Claude Code and Codex packs over the network, restart, create a chat and update the previous release with them (at most ${String(request.smokeMinutes)} min)`, commands: [`${tsx} ${smokeArgs(request).join(' ')}`] } as const,
+        ],
   ]
+}
+
+/**
+ * The arguments of the shake step for `tsx`: shake's release set against the channel folder, its report in `--work`.
+ * @param request - the request.
+ * @returns the arguments of shake's command.
+ */
+export function shakeArgs(request: CutRequest): string[] {
+  return ['delorun/apps/shake/src/run.ts', '--set', 'release', '--channel', request.channel, '--keys', request.keys, '--report', shakeReport(request), ...request.smokePrevious === undefined ? [] : ['--previous', request.smokePrevious]]
+}
+
+/**
+ * Where the shake step writes its report.
+ * @param request - the request.
+ * @returns `shake-<version>.json` in `--work`.
+ */
+function shakeReport(request: CutRequest): string {
+  return join(request.work, `shake-${request.version}.json`)
 }
 
 /**
@@ -697,6 +728,13 @@ export async function cutRelease(request: CutRequest, deps: CutDeps): Promise<Cu
   done(started, ` (timestamp ${String(verified.timestampVersion)}${verified.notes === undefined ? ', no notes' : ', signed notes'}; also in the channel: ${verified.others.join(', ') || 'nothing'})`)
 
   if (request.smokeMinutes !== undefined) {
+    started = begin('shake')
+    const shaken = await command(tsx, shakeArgs(request))
+    for (const line of shaken.stdout.trim().split('\n').filter(each => /^(pass|FAIL|warning:|shake:)/u.test(each))) say(`      ${line}`)
+    if (shaken.status !== 0) {
+      return failed(`shake's release set failed; ${request.version} is already in the channel directory`, `do not tag or hand it out; read ${shakeReport(request)} and ${logFile}, fix, and cut the next candidate`)
+    }
+    done(started)
     started = begin('smoke')
     const smoked = await command(tsx, smokeArgs(request))
     const summary = smoked.stdout.trim().split('\n').filter(line => line.startsWith('installed smoke'))

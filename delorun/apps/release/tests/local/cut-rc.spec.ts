@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it, type TestContext } from 'vitest'
 import { BUILD_ROOT_MARKER, claimBuildRoot } from '../../src/closure/build-root.ts'
-import { clearStaleStages, localReleaseArgs, newestRoot, parseCutArgs, planSteps, previousCandidate, printPlan, probeArgs, smokeArgs } from '../../scripts/cut-rc.ts'
+import { clearStaleStages, localReleaseArgs, newestRoot, parseCutArgs, planSteps, previousCandidate, printPlan, probeArgs, shakeArgs, smokeArgs } from '../../scripts/cut-rc.ts'
 
 const BASE = ['--version', '0.1.0-rc.2', '--channel', '/c/channel', '--state', '/k/state.json', '--keys', '/k', '--root', '/k/1.root.json', '--commit', 'abc123']
 
@@ -97,7 +97,7 @@ describe('cut-rc plan', () => {
     for (const version of ['0.1.0-preview.1', '0.1.0-preview.2', '0.1.0-rc.1']) {
       const request = parseCutArgs(['--version', version, ...BASE.slice(2)])
       expect(localReleaseArgs(request)).toContain('--notes')
-      expect(planSteps(request).map(step => step.id)).toEqual(['tree', 'probe', 'changelog', 'highlights', 'clear-stages', 'closure', 'sign', 'verify', 'smoke'])
+      expect(planSteps(request).map(step => step.id)).toEqual(['tree', 'probe', 'changelog', 'highlights', 'clear-stages', 'closure', 'sign', 'verify', 'shake', 'smoke'])
     }
   })
 
@@ -130,7 +130,14 @@ describe('cut-rc plan', () => {
   })
 
   it('plans the highlights step and drops the build steps with --closures-from', () => {
-    expect(planSteps(parseCutArgs([...BASE, '--closures-from', '/x'])).map(step => step.id)).toEqual(['tree', 'probe', 'changelog', 'highlights', 'sign', 'verify', 'smoke'])
+    expect(planSteps(parseCutArgs([...BASE, '--closures-from', '/x'])).map(step => step.id)).toEqual(['tree', 'probe', 'changelog', 'highlights', 'sign', 'verify', 'shake', 'smoke'])
+  })
+
+  it("runs shake's release set against the channel before the smoke, its report in --work", () => {
+    const request = parseCutArgs(BASE)
+    expect(shakeArgs(request)).toEqual(['delorun/apps/shake/src/run.ts', '--set', 'release', '--channel', request.channel, '--keys', request.keys, '--report', join(request.work, 'shake-0.1.0-rc.2.json')])
+    expect(shakeArgs(parseCutArgs([...BASE, '--smoke-previous', '0.1.0-rc.1'])).slice(-2)).toEqual(['--previous', '0.1.0-rc.1'])
+    expect(planSteps(request).map(step => step.id).slice(-2)).toEqual(['shake', 'smoke'])
   })
 
   it('ends with the installed-release smoke against the channel, within its budget, unless --no-smoke', () => {
@@ -138,6 +145,7 @@ describe('cut-rc plan', () => {
     expect(smokeArgs(request)).toEqual(['delorun/apps/release/scripts/installed-smoke.ts', '--channel', request.channel, '--version', '0.1.0-rc.2', '--keys', request.keys, '--budget-minutes', '20', '--log', join(request.work, 'installed-smoke-0.1.0-rc.2.log')])
     expect(planSteps(request).at(-1)?.title).toContain('at most 20 min')
     expect(planSteps(parseCutArgs([...BASE, '--no-smoke'])).map(step => step.id)).not.toContain('smoke')
+    expect(planSteps(parseCutArgs([...BASE, '--no-smoke'])).map(step => step.id)).not.toContain('shake')
     expect(parseCutArgs(BASE).smokePrevious).toBeUndefined()
     expect(smokeArgs(parseCutArgs([...BASE, '--smoke-previous', '0.1.0-rc.1'])).slice(-2)).toEqual(['--previous', '0.1.0-rc.1'])
     expect(() => parseCutArgs([...BASE, '--smoke-minutes', '0'])).toThrow(/--smoke-minutes/u)

@@ -1,7 +1,9 @@
 /**
  * The installed-release smoke: installs one release from a release channel into a new scratch home with the launcher a
- * person runs, adds every pack the release offers through the studio's own route, restarts twice, and creates one chat,
- * with no model key and no model request. `cut-rc.ts` runs it as its last step.
+ * person runs, adds the Claude Code and Codex packs through the studio's own route, their programs from the npm
+ * registry, restarts, and creates one chat, with no model key and no model request. `cut-rc.ts` runs it as its last
+ * step, after shake's release set (`delorun/apps/shake`), which covers every pack that needs no download with no
+ * network.
  *
  * `tsx delorun/apps/release/scripts/installed-smoke.ts --channel <dir|origin> --version <v> [--launcher <tgz>]
  * [--keys <dir>] [--channel-port <n>] [--studio-port <n>] [--budget-minutes <n>] [--log <file>] [--keep-going] [--keep-home] [--log-origin <origin>] [--previous <version>]`
@@ -13,8 +15,13 @@
  * `HOME`, `DELORUN_HOME`, `TMPDIR` and the npm cache inside the scratch directory, no model key. The launcher build
  * runs with the same environment.
  *
- * Steps, each named on failure: 1 install and start, 2 add the offered packs, 3 wait for the installs and check each
- * pack's plugins are loaded, 4 stop and start twice with a clean home log, 5 create a chat, 6 upgrade the previous release, installed with the Claude Code and Codex packs and holding one chat, to this one with `delorun update --yes --data-copy` and check both packs still load, their changes were closed by the update, none waiting, and the chat is still listed (needs `--keys`, whose `timestamp.pem` signs a snapshot of the channel that names the previous release; skipped, with its reason, without it, for a channel origin, or for a channel with no older release), 7 clean up. Step 6 starts from the newest release older than `--version` in the channel directory, or from `--previous <version>`, which must be in the channel and older (step 1 fails otherwise); each pack's change must be applied by the update exactly when the two releases' signed files for it differ. The scratch
+ * Before anything runs, with `--keys` and a channel directory, it refuses a keys folder that is not beside the channel
+ * and production or preview trust in either, as `src/sign/run-keys.ts` names it (exit 1): step 6 signs a snapshot with
+ * `--keys`' `timestamp.pem`, which under a production root would be a validly signed rollback.
+ *
+ * Steps, each named on failure: 1 install and start (it fails when the release does not offer both packs), 2 add the
+ * Claude Code and Codex packs, 3 wait for the installs and check each pack's plugins are loaded, 4 stop and start with a
+ * clean home log, 5 create a chat, 6 upgrade the previous release, installed with the Claude Code and Codex packs and holding one chat, to this one with `delorun update --yes --data-copy` and check both packs still load, their changes were closed by the update, none waiting, and the chat is still listed (needs `--keys`, whose `timestamp.pem` signs a snapshot of the channel that names the previous release; skipped, with its reason, without it, for a channel origin, or for a channel with no older release), 7 clean up. Step 6 starts from the newest release older than `--version` in the channel directory, or from `--previous <version>`, which must be in the channel and older (step 1 fails otherwise); each pack's change must be applied by the update exactly when the two releases' signed files for it differ. The scratch
  * directory `/var/tmp/itest-*` (outside `/tmp`, which a sandboxed command may write, as a real home is) is removed and every process the run started is stopped, whether it passes or not. The run
  * stops at the first failure; `--keep-going` records a failed check (a refused home-log line, a pack that is not loaded)
  * and goes on, so one run names every failing step. A failed run prints the last {@link HOME_LOG_TAIL_LINES} lines of
@@ -46,6 +53,7 @@ import { writeSnapshot } from '../src/installed-smoke/snapshot.ts'
 import { signIn, type StudioClient } from '../src/installed-smoke/studio.ts'
 import { installsState, loadProblems } from '../src/installed-smoke/packs.ts'
 import { BundleList, ChatList, PacksResult, PacksSnapshot, PluginList, readAnswer, type QueueItem } from '../src/installed-smoke/wire.ts'
+import { runKeysRefusal, runRefusedTrust } from '../src/sign/run-keys.ts'
 
 /** The ports the smoke uses by default: the team's scratch range, away from every Host a person runs. */
 const DEFAULT_PORTS = { channel: 18981, studio: 18982 } as const
@@ -150,12 +158,15 @@ export function parseSmokeArgs(argv: readonly string[]): SmokeRequest {
 /** A step that failed: the runner prints its number and name with the reason. */
 export class StepFailure extends Error {}
 
+/** The Claude Code and Codex packs, by name: the packs the smoke adds, whose programs come from the npm registry. */
+const AGENT_PACK = /subagent-(?:claude-code|codex)$/u
+
 /** The smoke's steps, in order. */
 export const SMOKE_STEPS = [
   'install the release and start the studio',
-  'add every pack the release offers',
+  'add the Claude Code and Codex packs',
   'wait for the installs; check each pack is installed and its plugins are loaded',
-  'stop and start twice; check the home log',
+  'stop and start; check the home log',
   'create a chat',
   'upgrade the previous release with the agent packs to this one',
   'clean up',
@@ -195,6 +206,14 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
   if (!(RUNTIME_PLATFORMS as readonly string[]).includes(platform)) {
     say(`installed smoke: Delorun publishes no runtime for ${platform}`)
     return 1
+  }
+  // The upgrade step signs a snapshot with --keys' timestamp.pem: only a run's own channel and throwaway keys, never production's.
+  if (request.keys !== undefined && !/^https?:\/\//u.test(request.channel)) {
+    const refusal = runKeysRefusal(request.channel, request.keys, runRefusedTrust(repository), 'the installed smoke')
+    if (refusal !== undefined) {
+      say(`installed smoke: refused: ${refusal}`)
+      return 1
+    }
   }
   mkdirSync(dirname(request.log), { recursive: true })
   writeFileSync(request.log, `installed smoke of ${request.version} from ${request.channel}\n`)
@@ -370,8 +389,11 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
     // Resolved first, so a `--previous` the channel cannot start from fails before any install.
     const previous = /^https?:\/\//u.test(request.channel) ? undefined : request.previous === undefined ? await previousRelease(request.channel, request.version) : await chosenPreviousRelease(request.channel, request.version, request.previous)
     const source = channelSource(request.channel)
-    const packs = await offeredPacks(source, request.version, platform as RuntimePlatform, Math.floor(Date.now() / 1000))
-    say(`      ${request.version} offers ${String(packs.length)} pack(s) for ${platform}: ${packs.join(', ') || 'none'}`)
+    const offeredByFile = await offeredPacks(source, request.version, platform as RuntimePlatform, Math.floor(Date.now() / 1000))
+    say(`      ${request.version} offers ${String(offeredByFile.length)} pack(s) for ${platform}: ${offeredByFile.join(', ') || 'none'}`)
+    // The packs whose programs come from the npm registry; shake's release set covers the packs that need no download.
+    const packs = offeredByFile.filter(name => AGENT_PACK.test(name))
+    if (packs.length !== 2) throw new StepFailure(`${request.version} offers ${String(packs.length)} of the Claude Code and Codex packs for ${platform}: ${packs.join(', ') || 'none'}`)
     let origin = request.channel
     if (!/^https?:\/\//u.test(request.channel)) {
       server = (await serveChannel({ channel: request.channel, port: request.channelPort, host: '127.0.0.1', log: line => appendFileSync(request.log, `channel: ${line}\n`) })).server
@@ -396,10 +418,10 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
     const offered = await packsView(client, 'list', {})
     if (!offered.supported) throw new StepFailure(`the studio supports no packs: ${String(offered.reason)}`)
     const listed = offered.packs.map(pack => pack.name).sort()
-    if (JSON.stringify(listed) !== JSON.stringify(packs)) throw new StepFailure(`the studio offers ${listed.join(', ') || 'no packs'}, the packs file ${packs.join(', ') || 'none'}`)
+    if (JSON.stringify(listed) !== JSON.stringify(offeredByFile)) throw new StepFailure(`the studio offers ${listed.join(', ') || 'no packs'}, the packs file ${offeredByFile.join(', ') || 'none'}`)
     const installOffset = logOffset()
-    if (packs.length > 0) await packsView(client, 'enqueue', { names: packs })
-    done(packs.length === 0 ? ' (the release offers no packs)' : ` (${String(packs.length)} queued)`)
+    await packsView(client, 'enqueue', { names: packs })
+    done(` (${packs.join(' and ')} queued)`)
 
     begin(3)
     client = await awaitInstalls(client, packs)
@@ -408,14 +430,11 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
     done(` (${String(packs.length)} installed and loaded)`)
 
     begin(4)
-    for (const round of [1, 2]) {
-      await required(['stop'], 120_000)
-      started = false
-      await start(`restart ${String(round)}`)
-      await loaded(await studio(), packs)
-      say(`      restart ${String(round)}: running ${request.version}, every pack loaded, home log clean`)
-    }
-    done()
+    await required(['stop'], 120_000)
+    started = false
+    await start('the restart')
+    await loaded(await studio(), packs)
+    done(` (running ${request.version}, both packs loaded, home log clean)`)
 
     begin(5)
     client = await studio()
@@ -431,7 +450,7 @@ export async function runSmoke(request: SmokeRequest, say: (line: string) => voi
     } else if (previous === undefined) {
       done(/^https?:\/\//u.test(request.channel) ? ' (skipped: a channel origin lists no releases to start from)' : ` (skipped: the channel holds no release older than ${request.version})`)
     } else {
-      const agentPacks = (await offeredPacks(source, previous, platform as RuntimePlatform, Math.floor(Date.now() / 1000))).filter(name => /subagent-(?:claude-code|codex)$/u.test(name))
+      const agentPacks = (await offeredPacks(source, previous, platform as RuntimePlatform, Math.floor(Date.now() / 1000))).filter(name => AGENT_PACK.test(name))
       if (agentPacks.length !== 2) {
         done(` (skipped: ${previous} offers ${String(agentPacks.length)} of the Claude Code and Codex packs for ${platform})`)
       } else {
