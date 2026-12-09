@@ -96,6 +96,8 @@ const DECISIONS: Readonly<Record<ProgramApprovalAnswer, 'accept' | 'decline' | '
   'allow-once': 'accept',
   'allow-run': 'accept',
   reject: 'decline',
+  // Codex's decline carries no message, so a refusal nobody made is a decline too.
+  refuse: 'decline',
   cancel: 'cancel',
 }
 
@@ -476,6 +478,7 @@ export class CodexSession implements ProgramSession {
         // Codex's session approval covers every later call of the tool, so "Allow for this run" allows this call once.
         return { action: 'accept', content: {}, _meta: null }
       case 'reject':
+      case 'refuse':
         return { action: 'decline', content: null, _meta: null }
       case 'cancel':
         return { action: 'cancel', content: null, _meta: null }
@@ -492,7 +495,7 @@ export class CodexSession implements ProgramSession {
       return await Promise.race([this.options.onApproval({ ...question, signal: controller.signal }), withdrawn])
     } catch (_failed) {
       // The seat could not ask the person; nothing is allowed without an answer.
-      return 'reject'
+      return 'refuse'
     } finally {
       this.questions.delete(id)
     }

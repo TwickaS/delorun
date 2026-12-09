@@ -113,9 +113,11 @@ export interface ProgramApprovalRequest {
 
 /**
  * The answer to a program's question. `allow-run` is given only for a request that carried a `runRule`; the gate then
- * keeps that rule for the seat.
+ * keeps that rule for the seat. `reject` is the person's own refusal; `refuse` is a refusal no person made: a rule
+ * decided it (a Full access chat whose agents may not act), or the question could not be put to anyone. A driver tells
+ * the program's model which, so it never reads that the person refused when nobody was asked (#469).
  */
-export type ProgramApprovalAnswer = 'allow-once' | 'allow-run' | 'reject' | 'cancel'
+export type ProgramApprovalAnswer = 'allow-once' | 'allow-run' | 'reject' | 'refuse' | 'cancel'
 
 /** A harness tool offered to the program over MCP (used from Stage 3). */
 export interface ProgramHarnessTool {

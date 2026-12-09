@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CanUseTool, PermissionRuleValue, PermissionUpdate } from '@anthropic-ai/claude-agent-sdk'
-import { allowedToolsFor, CANCELLED_MESSAGE, exactRunRules, REJECTED_MESSAGE, ruleText, rulesOf } from '../src/approvals.ts'
+import { allowedToolsFor, CANCELLED_MESSAGE, exactRunRules, REFUSED_MESSAGE, REJECTED_MESSAGE, ruleText, rulesOf } from '../src/approvals.ts'
 import { ClaudeCodeDriver } from '../src/driver.ts'
 import type { ProgramApprovalAnswer, ProgramApprovalRequest, ProgramEvent, ProgramOpenRequest, ProgramRunRule, SessionId } from '@delorun/external-agents/contract'
 import { assistant, FakeSdk, result, TOUCH_SUGGESTIONS } from './fake-sdk.ts'
@@ -85,6 +85,16 @@ describe('Claude Code questions', () => {
   it('maps reject to a denial that lets the turn go on', async () => {
     const { ask, session } = await opened(() => Promise.resolve('reject'))
     expect(await question(ask)).toEqual({ behavior: 'deny', message: REJECTED_MESSAGE })
+    await session.close()
+  })
+
+  // #469: a refusal no person made never reads, to the program's model, as the person's own.
+  it('maps refuse to a denial that says nobody was asked and never claims the person refused', async () => {
+    const { ask, session } = await opened(() => Promise.resolve('refuse'))
+    const answer = await question(ask)
+    expect(answer).toEqual({ behavior: 'deny', message: REFUSED_MESSAGE })
+    expect(REFUSED_MESSAGE).toContain('without asking the person')
+    expect(REFUSED_MESSAGE).not.toMatch(/(?:person|user) (?:rejected|refused|denied|declined)/iu)
     await session.close()
   })
 

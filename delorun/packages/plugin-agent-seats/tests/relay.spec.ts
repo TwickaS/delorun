@@ -44,7 +44,7 @@ describe('the lifted pin', () => {
     expect(foldSubagentDescriptor(forkSession.snapshotEvents())?.provider).toBe('agent-seat')
     expect(w.ctx.approval.overrideOf(forkSession)).toBe('ask')
     expect(real.prepareChild(fork)).toBe('not-a-seat')
-    await expect(real.onApproval(fork, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(real.onApproval(fork, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(w.waiting).toHaveLength(0)
     const grandSession = w.ctx.sessions.create()
     appendDelegatedPolicyOverrides(grandSession, captureDelegatedPolicyOverrides({ ...w.child, ctx: w.ctx } as never))
@@ -66,7 +66,7 @@ describe('the lifted pin', () => {
     const ordinary = agentOf(w.ctx)
     setApprovalPolicy(ordinary.session, 'ask')
     const answer = await w.relay.onApproval(ordinary, new AbortController().signal)(question())
-    expect(answer).toBe('reject')
+    expect(answer).toBe('refuse')
     expect(w.waiting).toHaveLength(0)
     expect(w.events(ordinary, 'approval/asked')).toEqual([])
   })
@@ -194,7 +194,7 @@ describe('the question', () => {
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'allowed-once' }])
   })
 
-  it('maps rejected to reject and an unanswered, unavailable question to reject', async () => {
+  it('maps the person\'s rejection to reject and an unanswered, unavailable question to refuse', async () => {
     const w = await world()
     w.relay.prepareChild(w.child)
     const first = w.relay.onApproval(w.child, new AbortController().signal)(question())
@@ -204,7 +204,7 @@ describe('the question', () => {
     const second = w.relay.onApproval(w.child, new AbortController().signal)(question({ callId: 'call-2' }))
     await settle()
     w.answer('computer', 'unavailable')
-    await expect(second).resolves.toBe('reject')
+    await expect(second).resolves.toBe('refuse')
   })
 
   it('refuses to send a question without the marker', () => {
@@ -217,7 +217,7 @@ describe('the question', () => {
     w.relay.prepareChild(w.child)
     w.child.session.append('tool/call', { turn: 1, step: 1, callId: ToolCallId('call-9'), name: 'claude_code.Read', arguments: '{}' })
     const answer = await w.relay.onApproval(w.child, new AbortController().signal)(question({ callId: 'call-9' }))
-    expect(answer).toBe('reject')
+    expect(answer).toBe('refuse')
     expect(w.waiting).toHaveLength(0)
     expect(w.events(w.child, 'approval/asked')).toEqual([])
   })
@@ -234,7 +234,7 @@ describe('the question', () => {
         }, new UnmountedRunScope())
       }
     })
-    await expect(relay?.onApproval(w.child, new AbortController().signal)(question({ callId: 'call-8' }))).resolves.toBe('reject')
+    await expect(relay?.onApproval(w.child, new AbortController().signal)(question({ callId: 'call-8' }))).resolves.toBe('refuse')
     expect(w.waiting).toHaveLength(0)
   })
 
@@ -278,7 +278,7 @@ describe('Full access', () => {
     w.consent['fullAccessStartsAgents'] = () => false
     w.relay.prepareChild(w.child)
     const answer = await w.relay.onApproval(w.child, new AbortController().signal)(question({ runRule: RULE }))
-    expect(answer).toBe('reject')
+    expect(answer).toBe('refuse')
     expect(w.waiting).toHaveLength(0)
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'rejected' }])
   })
@@ -287,9 +287,30 @@ describe('Full access', () => {
     const w = await world('never')
     w.sandbox.set(w.root.id, 'workspace-write')
     w.relay.prepareChild(w.child)
-    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(w.waiting).toHaveLength(0)
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'rejected' }])
+  })
+
+  // #469: the program's model is told the person refused only when the person was asked. A Full access decision, a
+  // `never` policy on the child and an answer no one gave each refuse without claiming the person.
+  it('seat-refusal-not-person: answers refuse, never reject, for every rejection no person made', async () => {
+    const off = await world('never')
+    off.consent['fullAccessStartsAgents'] = () => false
+    off.relay.prepareChild(off.child)
+    await expect(off.relay.onApproval(off.child, new AbortController().signal)(question())).resolves.toBe('refuse')
+    const never = await world('ask')
+    never.relay.prepareChild(never.child)
+    setApprovalPolicy(never.child.session, 'never')
+    await expect(never.relay.onApproval(never.child, new AbortController().signal)(question())).resolves.toBe('refuse')
+    expect(never.waiting).toHaveLength(0)
+    // The person's own rejection on the card stays `reject`.
+    const asked = await world('ask')
+    asked.relay.prepareChild(asked.child)
+    const answer = asked.relay.onApproval(asked.child, new AbortController().signal)(question())
+    await settle()
+    asked.answer('computer', 'rejected')
+    await expect(answer).resolves.toBe('reject')
   })
 
   it('allows a later question without a card when the root enters Full access mid-run', async () => {
@@ -309,7 +330,7 @@ describe('Full access', () => {
     const w = await world('never')
     delete w.consent['fullAccessStartsAgents']
     w.relay.prepareChild(w.child)
-    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(w.waiting).toHaveLength(0)
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'rejected' }])
   })
@@ -557,7 +578,7 @@ describe('Allow for this run', () => {
     const result = w.relay.onApproval(w.child, new AbortController().signal)(question())
     await settle()
     w.answer('computer', RUN_ANSWER)
-    await expect(result).resolves.toBe('reject')
+    await expect(result).resolves.toBe('refuse')
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'unavailable' }])
   })
 
@@ -567,7 +588,7 @@ describe('Allow for this run', () => {
     const result = w.relay.onApproval(w.child, new AbortController().signal)(question({ runRule: RULE }))
     await settle()
     w.answer('computer', RUN_ANSWER)
-    await expect(result).resolves.toBe('reject')
+    await expect(result).resolves.toBe('refuse')
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'unavailable' }])
   })
 
@@ -644,7 +665,7 @@ describe('when a question cannot be decided', () => {
     const warnings = captureWarnings(w.ctx)
     w.relay.prepareChild(w.child)
     vi.spyOn(w.ctx.approval, 'request').mockRejectedValue(failure)
-    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(warnings.join('\n')).toContain(logged)
   })
 
@@ -653,7 +674,7 @@ describe('when a question cannot be decided', () => {
     const warnings = captureWarnings(w.ctx)
     w.relay.prepareChild(w.child)
     vi.spyOn(w.ctx.approval, 'request').mockResolvedValue('weird' as never)
-    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(warnings.join('\n')).toContain('unexpected approval outcome: weird')
   })
 })
@@ -688,7 +709,7 @@ describe('Full access with no consent service', () => {
     const w = await world('never')
     w.relay.prepareChild(w.child)
     w.ctx.set('delegationConsent', undefined as never)
-    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('reject')
+    await expect(w.relay.onApproval(w.child, new AbortController().signal)(question())).resolves.toBe('refuse')
     expect(w.waiting).toHaveLength(0)
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'rejected' }])
   })
@@ -766,7 +787,7 @@ describe('an answer that is no answer', () => {
     const result = w.relay.onApproval(w.child, new AbortController().signal)(question({ runRule: RULE }))
     await settle()
     w.answer('computer', value)
-    await expect(result).resolves.toBe('reject')
+    await expect(result).resolves.toBe('refuse')
     expect(w.events(w.child, 'approval/decided')).toMatchObject([{ outcome: 'unavailable' }])
   })
 })
