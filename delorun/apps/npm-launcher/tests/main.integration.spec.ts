@@ -190,10 +190,16 @@ describe('the launcher’s main function', () => {
     const files = new StorePaths(world.home, platformOf(process.platform, process.arch)).releaseFiles(parseRuntimeVersion(VERSION)!)
     await rm(files.bundle)
     world.stderr.length = 0
-    expect(await main(['status'], world.context())).toBe(1)
+    expect(await main([], world.context())).toBe(1)
     expect(world.stderr.join('')).toContain(`Delorun did not start release ${VERSION}: the release-log bundle stored beside it is missing.`)
     expect(world.stderr.join('')).toContain(`no release-log bundle is stored at ${files.bundle}`)
     expect(world.stderr.join('')).toContain('delorun recover rollback')
+    expect(world.started).toHaveLength(1)
+    // `status` needs no release: the launcher answers it, naming the same failure (#289).
+    world.stderr.length = 0
+    expect(await main(['status'], world.context())).toBe(0)
+    expect(world.stderr.join('')).toContain(`The launcher answered delorun status itself and ran no release: release ${VERSION} failed its start check.`)
+    expect(world.stderr.join('')).toContain(`no release-log bundle is stored at ${files.bundle}`)
     expect(world.started).toHaveLength(1)
     await mkdir(files.bundle)
     world.stderr.length = 0
@@ -426,6 +432,45 @@ describe('a running Delorun whose installed runtime changed on disk (#269)', () 
     world.stdout.length = 0
     expect(await main(['stop'], world.context())).toBe(0)
     expect(world.stdout.join('')).toBe('Delorun isn\'t running for the profile default.\n')
+    expect(world.started).toHaveLength(started)
+  })
+
+  it.each([
+    ['its release-log bundle is missing', async (world: Surroundings): Promise<string> => {
+      expect(await main([], world.context())).toBe(0)
+      const files = new StorePaths(world.home, platformOf(process.platform, process.arch)).releaseFiles(parseRuntimeVersion(VERSION)!)
+      await rm(files.bundle)
+      return `no release-log bundle is stored at ${files.bundle}`
+    }],
+    ['its store has a layout this launcher does not read', async (world: Surroundings): Promise<string> => {
+      expect(await main([], world.context())).toBe(0)
+      // A newer launcher's store, as an install by a later launcher leaves it; the store writes the record read-only.
+      const layout = new StorePaths(world.home, platformOf(process.platform, process.arch)).layout
+      await chmod(layout, 0o644)
+      await writeFile(layout, `${JSON.stringify({ layout: 99 })}\n`)
+      return 'RUNTIME_INCOMPATIBLE: the runtime store has layout 99'
+    }],
+  ] as const)('answers status and doctor and stops the running home process when %s (#289)', async (_name, broken) => {
+    const world = await surroundings()
+    const reason = await broken(world)
+    const { child, ended } = await standInHome(world.home)
+    const started = world.started.length
+    world.stdout.length = 0
+    world.stderr.length = 0
+
+    expect(await main(['status'], world.context())).toBe(0)
+    expect(world.stdout.join('')).toContain(`Delorun is running for the profile default: process ${String(child.pid)}, release ${VERSION}`)
+    expect(world.stderr.join('')).toContain(reason)
+
+    world.stdout.length = 0
+    expect(await main(['doctor'], world.context())).toBe(1)
+    expect(world.stdout.join('')).toContain('✗ The installed program: ')
+    expect(world.stdout.join('')).toContain(reason)
+
+    world.stdout.length = 0
+    expect(await main(['stop'], world.context())).toBe(0)
+    expect(await ended).toEqual([0, null])
+    expect(world.stdout.join('')).toContain(`Delorun stopped for the profile default (process ${String(child.pid)}).`)
     expect(world.started).toHaveLength(started)
   })
 

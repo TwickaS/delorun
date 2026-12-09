@@ -1,40 +1,200 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
-# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# section, a hash of each English and Chinese block (a paragraph, a list item, a table row) outside
+# code blocks and generated regions, sorted, so that edits of different blocks merge line by line.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write delorun/apps/npm-launcher/README.md
 /:
-  en: 9e99fa6a1557c286
-  zh: fc9b767620b09b6c
+  en:
+    - 9e99fa6a1557c286
+  zh:
+    - fc9b767620b09b6c
 /delorun-npm-launcher:
-  en: 21b4612286b94e90
-  zh: 449c7e2239a14458
+  en:
+    - cc68ea5750fc0017
+    - f4eeba74d39cb6c4
+  zh:
+    - 00d99d7eb1659e1a
+    - 908f10fe07055297
+    - f4eeba74d39cb6c4
 /delorun-npm-launcher/summary:
-  en: 6f679f1f66b5c0a0
-  zh: 482e40f9fb18209c
+  en:
+    - 30ac03ff33731529
+    - 5ec3ae5482c784a2
+  zh:
+    - a7a89b2a197171d8
+    - f240e14408fd11cc
 /delorun-npm-launcher/contents:
-  en: b4f24c303f84e570
-  zh: 2a84b113b5a56c32
+  en:
+    - 2bf7c62751633aec
+    - 41d7e60c2ef1bfd7
+    - 5e0be64cb51f5d88
+    - 624e5c6774ba967b
+    - 627b737059341545
+    - a3d32306d3c31415
+    - b00ccadc8e3de25b
+    - d0b57f9a2451036d
+    - f50e9c44d68809d1
+    - fe884aa134609240
+  zh:
+    - 05ff0b166e85ea84
+    - 16c93de12d5291f9
+    - 387b07e11ea68ac9
+    - 803ad0d9ee9a26ef
+    - b00ccadc8e3de25b
+    - b3a828520cc4180c
+    - ce65b9d0a92dd2db
+    - e7ed18deb4d03ba4
+    - e93c4da12833b79c
+    - f7937f53be189ffa
 /delorun-npm-launcher/commands:
-  en: 9415d862cb70a81e
-  zh: 6f28374a19aad838
+  en:
+    - 0c2235a69e605c0f
+    - 10b271da08312e2c
+    - 36cd3f2bb454f575
+    - 49505cd6f751e52b
+    - 7e70ee421bc38700
+    - 7f0d21711ad0a5e3
+    - 947f777169fde3a8
+    - a040241cc8720aae
+    - d403a5af2c4d9ead
+    - dab935e1b7921018
+    - e382deb0aadc7cc3
+  zh:
+    - 08a1ed78d1879b43
+    - 0a464fbaed5a51cf
+    - 3ab5974e22b74f3a
+    - 70482964487a7b9f
+    - 7e70ee421bc38700
+    - 85609f58fbd4ca4a
+    - 9769b43b876c1fea
+    - a7897921911d1d21
+    - a9f6bc2a2fd8fd12
+    - eac40decb17984f5
+    - f4a2f713b04d03ff
 /delorun-npm-launcher/the-launch-flow:
-  en: 15595940f11d18f5
-  zh: df25fba419d364ef
+  en:
+    - 0ee47126f1fa81ae
+    - 163a7bd7d0fd9fa4
+    - 326f419eedbb39b4
+    - 40ae05d062d8cef6
+    - 438c0b66653bf35a
+    - 55e4bdd818a43e5c
+    - 58f09dacb3399e12
+    - 6c900da37bb30d10
+    - 6f3b7b89759128ab
+    - 70555b560850cea0
+    - 720902d67c3adf57
+    - b1cc28d038c56415
+    - c5e451ceb1eb2854
+    - d833779e535a321f
+    - e2401fef6e05c505
+  zh:
+    - 0c362b0dae45b6b2
+    - 13b998bf14fdc95e
+    - 16558e3f5aec596d
+    - 31ed3cdf101c0945
+    - 33c673826fc55a96
+    - 5416055356b48003
+    - 778193d9e5becb9d
+    - 7dbf9d4a4d34610b
+    - a2ce4141e3e3e769
+    - a4bed26935791d65
+    - a9ba0b17e8d7b721
+    - aa671ca08351399f
+    - b33deb3499e1be4e
+    - e2401fef6e05c505
+    - f037fdc17c827048
 /delorun-npm-launcher/what-it-prints:
-  en: 2f7bee81f46d21b2
-  zh: ac89e68851a9615e
+  en:
+    - 2731012c64354a20
+    - 2ed180de453caf72
+    - 47f85807e6885e44
+    - 830a02e754762b8e
+    - 91d568e569df9dc7
+    - a1b8e3fbf95abd3e
+    - b1a2d292b88632fb
+    - f25fcef71c6bf0ef
+  zh:
+    - 2ed180de453caf72
+    - 497d4e1c5b457ddb
+    - 4d190bf0e17771fd
+    - 88756bc3d9ea97ea
+    - caa9fc1072e6022f
+    - dd91e9bc6ce1f709
+    - e3c83e923627f82a
+    - fc088ac12f0cfafb
 /delorun-npm-launcher/the-roots-it-ships:
-  en: 91a692419a7e6e00
-  zh: 62446199dda49e23
+  en:
+    - 157ccb15d84163ae
+    - 33e204e2ecad6531
+    - f9870f47aaac827b
+    - fe3c608596227e47
+  zh:
+    - 08a1bc6fe2de977f
+    - 157ccb15d84163ae
+    - a7c742b0ef207c3e
+    - e5adff6387f3ca05
 /delorun-npm-launcher/refusals:
-  en: aca957aad10ac365
-  zh: 81d7aa7a20ce8639
+  en:
+    - 39dbfc651479188a
+    - 47fe0e6377656762
+    - 4d0a5a40dec5521a
+    - 568c64c607275050
+    - 5efb718529382a60
+    - 6c978a617aaf4338
+    - 81318a4bc9e5fe52
+    - 90265dcea68e9364
+    - 9e384cbbd3e1d421
+    - a749b323e181b29a
+    - b460ba20d918d6dd
+  zh:
+    - 0e82d85b8eca96fd
+    - 1cbec4e23a6201b4
+    - 1d0dd6eca19fb9e0
+    - 240e925507863ea3
+    - 3856142d6ff3f007
+    - 40d08a9338be612a
+    - 47fe0e6377656762
+    - 53f2336af86336e8
+    - 7878414fc232c8d5
+    - cd5dffbad19e8488
+    - e96861f94c17cfdf
 /delorun-npm-launcher/building-the-package:
-  en: a48391ea841246f2
-  zh: 80555375239b2384
+  en:
+    - 59765959da78eb14
+    - 96cd18c93de60e49
+    - aa2ee104cdda58d9
+    - b304ab264ea942f4
+    - b9caafb56190dc8a
+    - b9eb28ae5249bb10
+    - cec3f1127295afff
+  zh:
+    - 4c458c10c95318ff
+    - 643dc85fcfd38176
+    - 65b928f3cf091cc9
+    - 73374a4340712350
+    - 85984a9423e7b4e0
+    - cec3f1127295afff
+    - eb519c783776345e
 /delorun-npm-launcher/exit-codes:
-  en: a502f9233fc21f4e
-  zh: 1e6d96d2dd79fa1c
+  en:
+    - 42be795ec0d329f0
+    - 48e85d9254e7305e
+    - 4f9be9089df10311
+    - 6ff86f9cfdca0449
+    - e11e7d8ef2e10413
+    - faa7db3bd861827b
+  zh:
+    - 393fdf0f24b8674e
+    - 6efcf7c8aea5f817
+    - 6ff86f9cfdca0449
+    - 7dddc1c34c77bf4e
+    - a23c450b558a60ba
+    - c0259536c025d745
 /delorun-npm-launcher/development:
-  en: b93f71b3adb943d7
-  zh: 23eb752e4308c3fc
+  en:
+    - 08b48c3d0b1898f2
+    - e3889102704a294e
+  zh:
+    - 19d78253ef71b7bd
+    - 6aa206f09591de9b
