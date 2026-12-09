@@ -14,13 +14,16 @@ export const TURN_TIMEOUT_MS = 120_000
 /** The folder, in the root's home, that the scenarios' chats work in. */
 export const PROJECT_DIRECTORY = 'project'
 
+/** The agent preset id of Creator mode, which a chat names to run as Creator. */
+export const CREATOR_PRESET = 'cordis'
+
 /** The studio a scenario drives. */
 export interface ShakeStudio {
   /**
    * Create a chat, send its first message and wait for the turn's end.
    * @param message - the message.
    * @param folder - the folder the chat works in, under the root's home; `project/` by default. It is created when missing.
-   * @param preset - the agent preset the chat runs, such as `cordis` for Creator mode; the configured default when omitted.
+   * @param preset - the agent preset the chat runs, such as {@link CREATOR_PRESET}; the configured default when omitted.
    * @returns the chat's id.
    */
   chat(message: string, folder?: string, preset?: string): Promise<string>
