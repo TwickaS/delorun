@@ -45,6 +45,11 @@
       "reason": "Translation consistency records of upstream pages that Delorun edits, re-recorded with the pages."
     },
     {
+      "pattern": ".agents/notes/**/*.i18n.yaml",
+      "kind": "translations",
+      "reason": "Translation consistency records of upstream's agent notes, which `**/*.i18n.yaml` does not reach because a rule's glob never enters a `.` segment: moved to the block format with every section that still verified (#246), confirming nothing new."
+    },
+    {
       "pattern": "**/README.md",
       "kind": "documentation",
       "reason": "Package and app READMEs that document the Delorun changes to their package."
