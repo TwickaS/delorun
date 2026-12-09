@@ -41,8 +41,9 @@ import { runOnTerminal, type TerminalRun } from './person/terminal.ts'
 import { failed, watchStudio, type PersonWatch } from './person/watch.ts'
 import type { Scenario, ScenarioContext } from './scenario.ts'
 import { startModelStub, type ModelStub } from './standins/model.ts'
-import { connectStudio, type ShakeStudioHandle } from './studio.ts'
-import { createTrust, INSTALLED_VERSION, MIGRATED_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust } from './trust.ts'
+import { liveCalls } from './live-calls.ts'
+import { connectStudio, type ShakeStudio, type ShakeStudioHandle } from './studio.ts'
+import { createTrust, INSTALLED_VERSION, MIGRATED_VERSION, NEIGHBOUR_VERSION, tamperedRelease, UNHEALTHY_VERSION, UPDATED_VERSION, type PreparedTrust, type ShakeTrust } from './trust.ts'
 
 export { INSTALLED_VERSION } from './trust.ts'
 
@@ -289,24 +290,14 @@ export async function runScenario(scenario: Scenario, prepared: Prepared, keep: 
         if (existsSync(target)) throw new Error(`a fresh install goes into a new folder, and ${name} is already there`)
         return { finished: await driver.freshInstall(home, target), home: target }
       },
-      trust: {
-        logMode: mode => { live(); prepared.trust.logMode(mode) },
-        serveTampered: async () => { live(); return prepared.trust.serveTampered() },
-        serveUpdated: async () => { live(); return prepared.trust.serveUpdated() },
-        serveUnhealthy: async () => { live(); return prepared.trust.serveUnhealthy() },
-        serveMigrated: async () => { live(); return prepared.trust.serveMigrated() },
-      },
-      studio: {
-        chat: async (message, folder) => { live(); return studio.studio.chat(message, folder) },
-        send: async (sessionId, message) => { live(); return studio.studio.send(sessionId, message) },
-        begin: async message => { live(); return studio.studio.begin(message) },
-        prompt: async (sessionId, message) => { live(); return studio.studio.prompt(sessionId, message) },
-        post: async (path, body) => { live(); return studio.studio.post(path, body) },
-        chats: async () => { live(); return studio.studio.chats() },
-        history: async (sessionId, parent) => { live(); return studio.studio.history(sessionId, parent) },
-        rows: async () => { live(); return studio.studio.rows() },
-        remote: async (method, args) => { live(); return studio.studio.remote(method, args) },
-      },
+      // Each call checks the scenario is still running and passes every argument through, so a method that gains one
+      // is not cut short here.
+      trust: liveCalls<ShakeTrust>(() => prepared.trust, {
+        logMode: true, serveTampered: true, serveUpdated: true, serveUnhealthy: true, serveMigrated: true, serveNeighbour: true,
+      }, live),
+      studio: liveCalls<ShakeStudio>(() => studio.studio, {
+        chat: true, send: true, begin: true, prompt: true, post: true, chats: true, history: true, rows: true, remote: true,
+      }, live),
       async page() {
         browser ??= await driver.openPage(root, await driver.link(home))
         return browser.page
@@ -505,6 +496,7 @@ async function runIsolated(line: ShakeCommandLine, facts: { readonly repository:
       updated: () => derivedClosure(closure.base, closures, UPDATED_VERSION, 'base'),
       unhealthy: () => derivedClosure(closure.base, closures, UNHEALTHY_VERSION, 'unhealthy'),
       migrated: () => derivedClosure(closure.base, closures, MIGRATED_VERSION, 'migrated'),
+      neighbour: () => derivedClosure(closure.base, closures, NEIGHBOUR_VERSION, 'neighbour'),
     })
     return { template, launcher: channel.launcher, launcherPackage: channel.launcherPackage, trust, packs: closure.base.directory }
   }, run)

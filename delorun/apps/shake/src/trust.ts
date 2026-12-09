@@ -34,6 +34,12 @@ export const UNHEALTHY_VERSION = '0.5.2'
  */
 export const MIGRATED_VERSION = '0.6.1'
 
+/**
+ * The version of the release after {@link UPDATED_VERSION} that rewrites the comment line next to the one a person's edit
+ * of Delorun's bundle patch rewrites, so that edit conflicts with it.
+ */
+export const NEIGHBOUR_VERSION = '0.5.3'
+
 /** The file inside the tampered release's archive that has one byte changed. */
 export const TAMPERED_FILE = 'data-formats.json'
 
@@ -66,6 +72,11 @@ export interface ShakeTrust {
    * @returns the version the channel names now.
    */
   serveMigrated(): Promise<string>
+  /**
+   * Sign release {@link NEIGHBOUR_VERSION} after {@link UPDATED_VERSION} and serve the channel naming it.
+   * @returns the version the channel names now.
+   */
+  serveNeighbour(): Promise<string>
 }
 
 /** Each release a scenario may ask for, made once, when it first asks. */
@@ -78,6 +89,8 @@ export interface ReleaseMakers {
   readonly unhealthy: () => Promise<ClosureDirectory>
   /** Release {@link MIGRATED_VERSION}. */
   readonly migrated: () => Promise<ClosureDirectory>
+  /** Release {@link NEIGHBOUR_VERSION}. */
+  readonly neighbour: () => Promise<ClosureDirectory>
 }
 
 /** The run's trust handle, which the harness also resets after each scenario. */
@@ -118,6 +131,10 @@ export function createTrust(channel: LocalChannel, installed: string, makers: Re
     async serveMigrated() {
       channel.serve(await channel.publish('migrated', [await closure('migrated')], installed))
       return MIGRATED_VERSION
+    },
+    async serveNeighbour() {
+      channel.serve(await channel.publish('neighbour', [await closure('neighbour')], await updated()))
+      return NEIGHBOUR_VERSION
     },
     reset() {
       channel.logMode('agree')

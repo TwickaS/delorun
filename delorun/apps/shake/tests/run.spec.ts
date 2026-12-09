@@ -44,6 +44,8 @@ interface Fake {
   readonly events: Events
   readonly run: RunContext
   readonly model: ModelStub & { answer(): void }
+  /** Each call that reached the studio: its method's name, then every argument it got. */
+  readonly calls: (readonly unknown[])[]
   /** Deliver an approval to the person, as the studio's `$events` stream does; the person's answer comes back. */
   approval(toolName: string): string
 }
@@ -56,6 +58,11 @@ interface Fake {
 function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: boolean, readonly logged?: readonly string[] } = {}): Fake {
   const events: Events = []
   const model = fakeModel(events)
+  const calls: (readonly unknown[])[] = []
+  const called = <T>(name: string, answer: T) => async (...args: unknown[]): Promise<T> => {
+    calls.push([name, ...args])
+    return answer
+  }
   let roots = 0
   let watching: Person | undefined
   const driver: ShakeDriver = {
@@ -71,7 +78,11 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
     },
     link: async () => 'http://127.0.0.1:2/?token=u',
     connect: async () => ({
-      studio: { chat: async () => 's1', send: async () => {}, begin: async () => 's1', prompt: async () => {}, post: async () => ({ status: 200, body: {} }), chats: async () => ['s1'], history: async () => '', rows: async () => [], remote: async () => undefined },
+      studio: {
+        chat: called('chat', 's1'), send: called('send', undefined), begin: called('begin', 's1'), prompt: called('prompt', undefined),
+        post: called('post', { status: 200, body: {} }), chats: called('chats', ['s1']), history: called('history', ''), rows: called('rows', []),
+        remote: called('remote', undefined),
+      },
       reconnect: async () => { events.push('studio reconnects') },
       close: () => { events.push('close studio') },
     }),
@@ -102,7 +113,7 @@ function fake(options: { readonly modelFails?: boolean, readonly rootRefuses?: b
     if (watching === undefined) throw new Error('nobody watches the studio')
     return watching.ask({ kind: 'approval', text: `${toolName}: a reason` }).kind
   }
-  return { events, model, approval, run: { driver, interrupt: createInterrupt(), warnings: [], log: () => {} } }
+  return { events, model, calls, approval, run: { driver, interrupt: createInterrupt(), warnings: [], log: () => {} } }
 }
 
 const prepared = (events: Events): Prepared => ({
@@ -128,6 +139,10 @@ const prepared = (events: Events): Prepared => ({
       events.push('serve migrated')
       return '0.6.1'
     },
+    serveNeighbour: async () => {
+      events.push('serve neighbour')
+      return '0.5.3'
+    },
     reset: () => { events.push('reset trust') },
   },
 })
@@ -137,6 +152,33 @@ const declared = (run: Scenario['run'], model: Scenario['model'] = []): Scenario
 const FACTS = { commit: 'c0ffee', sets: ['fake'], keep: false }
 
 describe('one scenario', () => {
+  it('passes every argument of a studio call through to the studio, the optional ones included', async () => {
+    const { events, run, calls } = fake()
+    const outcome = await runScenario(declared(async ({ studio }) => {
+      await studio.chat('make a plugin', 'project', 'cordis')
+      await studio.send('s1', 'and another')
+      await studio.begin('a long turn')
+      await studio.prompt('s1', 'meanwhile')
+      await studio.post('/delorun/changes/restart', { wait: true })
+      await studio.chats()
+      await studio.history('s2', 's1')
+      await studio.rows()
+      await studio.remote('workspace/create', { request: { path: 'project' } })
+    }), prepared(events), false, run)
+    expect(outcome.outcome).toBe('passed')
+    expect(calls).toEqual([
+      ['chat', 'make a plugin', 'project', 'cordis'],
+      ['send', 's1', 'and another'],
+      ['begin', 'a long turn'],
+      ['prompt', 's1', 'meanwhile'],
+      ['post', '/delorun/changes/restart', { wait: true }],
+      ['chats'],
+      ['history', 's2', 's1'],
+      ['rows'],
+      ['remote', 'workspace/create', { request: { path: 'project' } }],
+    ])
+  })
+
   it('reports a failing step with its text and the home log, and still cleans up', async () => {
     const { events, run } = fake()
     const outcome = await runScenario(declared(async ({ step }) => {

@@ -6,6 +6,8 @@
 import { checkScenarioList } from '../src/options.ts'
 import type { Scenario } from '../src/scenario.ts'
 import agentSeat from './agent-seat.ts'
+import carryUpdate from './carry-update.ts'
+import changeLoop from './change-loop.ts'
 import chatKnowsItsDelorun from './chat-knows-its-delorun.ts'
 import chatsMove from './chats-move.ts'
 import devicePairs from './device-pairs.ts'
@@ -44,4 +46,6 @@ export const SCENARIOS: readonly Scenario[] = checkScenarioList([
   updatePausesChats,
   settingsByAsking,
   agentSeat,
+  changeLoop,
+  carryUpdate,
 ])
