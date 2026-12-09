@@ -32,7 +32,7 @@ export function browserPackageOfFile(file: string): string | undefined {
   return parts[0]?.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
 }
 
-function recorder(seen: Set<string>, workspaceNames: ReadonlySet<string>, followWorkspace = false) {
+function recorder(seen: Set<string>, workspaceNames: ReadonlySet<string>, followWorkspace: boolean | ReadonlySet<string> = false) {
   return {
     name: 'dsh-browser-direct-dependencies',
     enforce: 'pre' as const,
@@ -44,7 +44,8 @@ function recorder(seen: Set<string>, workspaceNames: ReadonlySet<string>, follow
         const parts = source.split('/')
         const name = source.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
         if (name !== undefined && workspaceNames.has(name)) {
-          return followWorkspace ? null : { id: source, external: true }
+          const follow = typeof followWorkspace === 'boolean' ? followWorkspace : followWorkspace.has(name)
+          return follow ? null : { id: source, external: true }
         }
         const resolved = await this.resolve(source, importer, { skipSelf: true })
         if (resolved === null) throw new Error(`browser notices: cannot resolve ${source} from ${importer}`)
@@ -80,14 +81,42 @@ export function browserSourceAliases(root: string): { find: RegExp; replacement:
   })
 }
 
+/**
+ * Serves every stylesheet a client imports as an empty module. The client preset compiles a stylesheet to text and adds
+ * no JavaScript import from it, so the walk loses nothing it records; and the walk reads an unbuilt tree, where a
+ * package's build may not yet have written a stylesheet it imports (`@delorun/plugin-theme` copies `fonts.css` from
+ * `@delorun/brand` first).
+ * @returns The plugin, placed before the client's own.
+ */
+function stylesheetsAsEmpty() {
+  return {
+    name: 'dsh-browser-notices-stylesheets',
+    resolveId: {
+      order: 'pre' as const,
+      handler(source: string) {
+        return /\.css(?:\?[^/]*)?$/.test(source) ? { id: `\0browser-notices-stylesheet:${source}` } : null
+      },
+    },
+    load(id: string) {
+      return id.startsWith('\0browser-notices-stylesheet:') ? { code: 'export default {}', moduleType: 'js' as const } : null
+    },
+  }
+}
+
+/** Delorun's packages, relative to the root; each is private but ships, in the runtime closure or a pack. */
+const DELORUN_PACKAGES = 'delorun/packages/'
+
 async function collectClientBundles(
   root: string,
   manifests: ReadonlyMap<string, Manifest>,
   workspaceNames: ReadonlySet<string>,
   seen: Set<string>,
 ): Promise<void> {
+  const isDelorun = (path: string): boolean => path.startsWith(resolve(root, DELORUN_PACKAGES))
+  const delorunNames = new Set([...manifests].filter(([path]) => isDelorun(path)).map(([, manifest]) => manifest.name))
   for (const [manifestPath, manifest] of manifests) {
-    if (manifest.private === true || manifest.dsh?.client === undefined) continue
+    const delorun = isDelorun(manifestPath)
+    if ((manifest.private === true && !delorun) || manifest.dsh?.client === undefined) continue
     const dir = dirname(manifestPath)
     const loaded = await import(pathToFileURL(resolve(dir, 'tsdown.config.ts')).href) as { default: UserConfigExport }
     const factory = await loaded.default
@@ -102,7 +131,8 @@ async function collectClientBundles(
       input: client.entry as Rolldown.InputOption,
       platform: 'browser',
       transform: client.define === undefined ? {} : { define: client.define },
-      plugins: [recorder(seen, workspaceNames), client.plugins ?? []] as NonNullable<Rolldown.InputOptions['plugins']>,
+      // A Delorun client inlines the Delorun libraries it imports, so the walk follows them; upstream's stay external.
+      plugins: [recorder(seen, workspaceNames, delorun ? delorunNames : false), ...delorun ? [stylesheetsAsEmpty()] : [], client.plugins ?? []] as NonNullable<Rolldown.InputOptions['plugins']>,
       tsconfig: resolve(root, 'tsconfig.base.client.json'),
     })
     try {
@@ -161,7 +191,8 @@ async function collectShell(
 }
 
 /**
- * Direct third-party packages resolved by published browser builds.
+ * Direct third-party packages resolved by published browser builds: upstream's public client packages, the shell, and
+ * every Delorun package with a client, which is private in the workspace but ships.
  * @param root - Repository root, possibly symlinked, with installed build dependencies; lib/ is not required.
  * @returns Names of distributed browser inputs, excluding workspace packages and erased types.
  */
@@ -169,7 +200,7 @@ export async function browserBundledExternals(root: string): Promise<Set<string>
   // Vite resolves HTML through native realpath, including Windows 8.3 alias expansion.
   root = realpathSync.native(root)
   const manifests = new Map<string, Manifest>()
-  for (const glob of ['packages/*/*/package.json', 'vendor/*/package.json']) {
+  for (const glob of ['packages/*/*/package.json', 'vendor/*/package.json', `${DELORUN_PACKAGES}*/package.json`]) {
     for (const path of globSync(glob, { cwd: root }).sort()) {
       const absolute = resolve(root, path)
       manifests.set(absolute, readManifest(absolute))

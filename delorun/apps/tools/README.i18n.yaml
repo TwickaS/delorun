@@ -411,9 +411,9 @@
 /delorun-tools/local-checks:
   en:
     - 0c37d162bdfd9257
+    - 111f5a2144b96ca9
     - 1282765221aae3da
     - 19a4b65c64140a1f
-    - 1e44547df974717d
     - 26913055fc0ffb54
     - 291fa93519d46a50
     - 2afb7509b6c630e4
@@ -491,6 +491,7 @@
     - 5f08083b05d3c229
     - 623c3de7955a3cbf
     - 6b64a18a7212d626
+    - 6f4789d4bedc1418
     - 73f8cb5529f4c35d
     - 7d0f1309e91bf152
     - 85c6dcee9c213e10
@@ -516,7 +517,6 @@
     - d88211d80a211431
     - dc5709321eb0cbc0
     - df0cfbf4b5a3f030
-    - e5877be2dc91ab66
     - eaf7e9a00c9e7677
     - ed7b635dfe40f9a1
     - ef48cff92dc5a09f
