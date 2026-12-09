@@ -13,7 +13,7 @@ import { RELEASE_REPOSITORY_URL, type RuntimePlatform } from '@delorun/contract-
 import type { BuildRequest } from '../../src/build-closure.ts'
 import type { ClosureFiles } from '../../src/closure/archive-closure.ts'
 import { main, upstreamVersion } from '../../src/local-release.ts'
-import { buildLocalRelease, copyClosureFiles, LOCAL_BUILDER, PRODUCTION_REFUSAL, releaseDirectory, type LocalReleaseRequest } from '../../src/local/release.ts'
+import { buildLocalRelease, copyClosureFiles, keptLogFiles, LOCAL_BUILDER, PRODUCTION_REFUSAL, releaseDirectory, type LocalReleaseRequest } from '../../src/local/release.ts'
 import { PRODUCTION_KEYS_PATH, PRODUCTION_KEYS_SCHEMA, readProductionKeys, readProductionKeysFile, type ProductionKeys } from '../../src/local/production-keys.ts'
 import { publicKeyEntry } from '@delorun/release-formats/sign/envelope'
 import { verifySignedManifest, trustRootChain, verifyFileList, verifyPacks, verifyTimestamp } from '@delorun/release-formats/sign/verify'
@@ -328,6 +328,65 @@ describe('a local release', () => {
     await expect(buildLocalRelease(await request(test, directory, trusted, '0.1.0', { log: log.endpoints }))).rejects.toThrow('after 1 attempts; the release is not published')
     expect(readdirSync(join(directory, 'channel', 'releases', 'download'))).toEqual([])
     expect(existsSync(join(directory, 'channel', 'timestamp.json'))).toBe(false)
+  })
+})
+
+describe('a local release whose log entry outlives a failed run', () => {
+  /** One hour after the given time, as a rerun after a witness that was slow to cosign. */
+  const later = (now: Date): Date => new Date(now.getTime() + 3_600_000)
+
+  it('local-release-resumes-logged-entry: after a polling timeout, the rerun proves the kept entry, logs nothing new and signs the kept manifest', async (test) => {
+    const directory = scratch(test)
+    const trusted = trust()
+    // The witness has not cosigned at the first run's one poll, and has by the rerun's.
+    const log = await serveLog(test, trusted, { uncosignedPolls: 1 })
+    const first = await request(test, directory, trusted, '0.1.0', { log: log.endpoints })
+    await expect(buildLocalRelease(first)).rejects.toThrow('after 1 attempts; the release is not published')
+    const kept = keptLogFiles(first.state, '0.1.0')
+    expect(existsSync(kept.manifest)).toBe(true)
+    expect(JSON.parse(readFileSync(kept.manifestSubmitted, 'utf8'))).toMatchObject({ signer: 0, submission: { logIndex: 0 } })
+    expect(trusted.log.submitted).toHaveLength(1)
+    expect(readdirSync(join(first.channel, 'releases', 'download'))).toEqual([])
+
+    await buildLocalRelease({ ...first, now: later(first.now) })
+    expect(trusted.log.submitted).toHaveLength(1)
+    const manifestBytes = readFileSync(join(releaseDirectory(first.channel, '0.1.0'), 'delorun-0.1.0.manifest.json'))
+    expect(manifestBytes.equals(readFileSync(kept.manifest))).toBe(true)
+    const now = Math.floor(Date.now() / 1000) + 3_600
+    const root = trustRootChain([trusted.root], now).at(-1)!
+    expect(verifySignedManifest(root.metadata, manifestBytes).published).toBe(`${first.now.toISOString().slice(0, 19)}Z`)
+    const bundle = readBundle(readFileSync(join(releaseDirectory(first.channel, '0.1.0'), 'delorun-0.1.0.manifest.log.json')))
+    expect(bundle.entry.logIndex).toBe(0)
+    expect(verifyBundle(root.metadata, manifestBytes, '0.1.0', bundle).treeSize).toBe(1)
+  })
+
+  it('local-release-refuses-other-kept-manifest: refuses, naming what differs, a rerun whose closure is not the kept manifest\'s, and logs and signs nothing', async (test) => {
+    const directory = scratch(test)
+    const trusted = trust()
+    const log = await serveLog(test, trusted, { uncosignedPolls: 1 })
+    const first = await request(test, directory, trusted, '0.1.0', { log: log.endpoints })
+    await expect(buildLocalRelease(first)).rejects.toThrow('the release is not published')
+    const kept = readFileSync(keptLogFiles(first.state, '0.1.0').manifest)
+
+    const changed = { ...first, closures: fixtureClosure(test, '0.1.0', { entrySuffix: '\n// another closure\n' }), now: later(first.now) }
+    await expect(buildLocalRelease(changed)).rejects.toThrow(/differs from the one this closure signs in runtime\.linux-x64\.archive\.[a-z0-9]+, .*nothing was signed or logged/u)
+    await expect(buildLocalRelease({ ...first, summary: 'Another summary.', now: later(first.now) })).rejects.toThrow(/differs from the one this closure signs in summary;/u)
+    expect(trusted.log.submitted).toHaveLength(1)
+    expect(readFileSync(keptLogFiles(first.state, '0.1.0').manifest).equals(kept)).toBe(true)
+    expect(existsSync(join(first.channel, 'timestamp.json'))).toBe(false)
+  })
+
+  it('local-release-refuses-other-kept-answer: refuses a kept log answer that is not an entry of the kept manifest, and submits nothing', async (test) => {
+    const directory = scratch(test)
+    const trusted = trust()
+    const log = await serveLog(test, trusted, { uncosignedPolls: 2 })
+    const one = await request(test, directory, trusted, '0.1.0', { log: log.endpoints })
+    const two = await request(test, directory, trusted, '0.2.0', { log: log.endpoints })
+    await expect(buildLocalRelease(one)).rejects.toThrow('the release is not published')
+    await expect(buildLocalRelease(two)).rejects.toThrow('the release is not published')
+    writeFileSync(keptLogFiles(one.state, '0.1.0').manifestSubmitted, readFileSync(keptLogFiles(two.state, '0.2.0').manifestSubmitted))
+    await expect(buildLocalRelease({ ...one, now: later(one.now) })).rejects.toThrow('the kept log entry 1 is not an entry of this delorun-0.1.0.manifest.json')
+    expect(trusted.log.submitted).toHaveLength(2)
   })
 })
 

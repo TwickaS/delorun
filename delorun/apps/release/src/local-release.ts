@@ -28,6 +28,11 @@
  * manifest's entry to the log they name, so point them at a log you run, never at a public log unless the release is
  * meant to be logged there. The command asks the log for a witnessed checkpoint at most 60 times, `--log-poll-seconds`
  * apart (30 by default). `--state` is the timestamp signer's state file, created on the first release.
+ * Every entry is permanent, so the command keeps what it logs in `<state>.logged/<version>/` (public data, no key): each
+ * signed file before its entry is submitted and the log's answer before it asks for a checkpoint. When a run fails after
+ * the log accepted an entry, run the same command again: it proves the kept entry instead of logging a second one, and
+ * refuses, naming what differs, when the closure, commit, summary, notes or keys no longer sign the kept file byte for
+ * byte. Remove the directory once the release is published.
  * `--log-entry-key` names a log-entry private key besides the targets key, with its entry key type, such as
  * `PKIX_ECDSA_P256_SHA_256=<log-entry.pem>` (a mode-0600 PEM file). The entry is signed with the newest root's listed
  * `active` log-entry keys in the root's order, each that the targets key or a `--log-entry-key` belongs to, and the next

@@ -24,7 +24,7 @@
 import { createHash, type KeyObject } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { chmod, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import {
   DESKTOP_PLATFORMS,
   RELEASE_REPOSITORY_URL,
@@ -40,11 +40,13 @@ import {
   isValidNotes,
 } from '@delorun/contract-release-manifest'
 import { brandString } from '@deepseek-ai/dsh-brand'
+import { z } from 'zod'
 import { semanticVersion, sha256Hex } from '@delorun/release-formats/brands'
 import { closureFileNames } from '../closure/tree.ts'
 import { homePathProblems, refuseHomePaths, type BuilderIdentity } from '@delorun/release-formats/gate/home-paths'
 import { logEntryName, packsEntryName, packsLogName, packsName } from '@delorun/release-formats/log/bundle'
-import { logWithFallback, type LogEndpoints } from '../log/client.ts'
+import { readEntryRequest } from '@delorun/release-formats/log/entry'
+import { logWithFallback, type LogEndpoints, type LogKeep } from '../log/client.ts'
 import { entryKeyId, entrySigners, type LogEntrySigner } from '@delorun/release-formats/log/entry-keys'
 import { publicKeyEntry, signEnvelope } from '@delorun/release-formats/sign/envelope'
 import { toJsonValue } from '@delorun/release-formats/sign/json'
@@ -160,7 +162,7 @@ async function refOf(directory: string, name: string): Promise<FileRef> {
 }
 
 /** The manifest of a local release: the built runtimes, and placeholders for everything the schema requires beyond them. */
-function localManifest(request: LocalReleaseRequest, runtime: ReadonlyMap<RuntimePlatform, { readonly archive: FileRef, readonly files: FileRef }>, notes: FileRef | undefined): ReleaseManifest {
+function localManifest(request: LocalReleaseRequest, runtime: ReadonlyMap<RuntimePlatform, { readonly archive: FileRef, readonly files: FileRef }>, notes: FileRef | undefined, published: string = utc(request.now)): ReleaseManifest {
   const version = semanticVersion(request.version)
   const sha512 = `${'A'.repeat(86)}==`
   const desktop = Object.fromEntries(DESKTOP_PLATFORMS.map(platform => [platform, {
@@ -176,7 +178,7 @@ function localManifest(request: LocalReleaseRequest, runtime: ReadonlyMap<Runtim
     dsh: request.dsh,
     channel: 'stable',
     source: { repository: RELEASE_REPOSITORY_URL, tag: `v${request.version}`, commit: request.commit },
-    published: utc(request.now),
+    published,
     runtime: Object.fromEntries(runtime),
     desktop,
     images: { s2: image, s3: image },
@@ -229,6 +231,102 @@ function refuseProductionKeys(request: LocalReleaseRequest, roots: readonly Root
 }
 
 /**
+ * Where a signing keeps a version's logged files until the cut publishes it: beside the signer's state, as
+ * `<state>.logged/<version>/`. It holds public data only, no key: each signed file that goes to the log, written before
+ * its entry is submitted, and the log's answer, written before any checkpoint is asked for. A run that fails after the
+ * log accepted an entry then proves that entry the next time instead of logging a second one, because every entry is
+ * permanent and public.
+ * @param state - the signer's state file.
+ * @param version - the release version.
+ * @returns the directory and its files.
+ */
+export function keptLogFiles(state: string, version: string): { readonly directory: string, readonly manifest: string, readonly manifestSubmitted: string, readonly packs: string, readonly packsSubmitted: string } {
+  const directory = join(`${state}.logged`, version)
+  return { directory, manifest: join(directory, 'manifest.json'), manifestSubmitted: join(directory, 'manifest.submitted.json'), packs: join(directory, 'packs.json'), packsSubmitted: join(directory, 'packs.submitted.json') }
+}
+
+/** A kept answer of the log: the request's position and what the log answered. */
+const KeptSubmission = z.strictObject({
+  signer: z.number().int().nonnegative(),
+  submission: z.strictObject({ entry: z.unknown(), logIndex: z.number().int().nonnegative(), integratedTime: z.number().int().nonnegative(), body: z.string().min(1) }),
+})
+
+/**
+ * Read a kept answer of the log, when there is one.
+ * @param path - the file.
+ * @returns the entry to prove instead of submitting another; undefined when the file is absent.
+ * @throws Error when the file is not a kept answer.
+ */
+async function readKeptSubmission(path: string): Promise<LogKeep['resume']> {
+  if (!existsSync(path)) return undefined
+  const parsed = KeptSubmission.safeParse(JSON.parse(await readFile(path, 'utf8')))
+  if (!parsed.success) throw new Error(`${path} is not a kept log answer; move ${dirname(path)} aside only if you mean to log this release again`)
+  const { submission, signer } = parsed.data
+  return { signer, submission: { ...submission, entry: readEntryRequest(Buffer.from(JSON.stringify(submission.entry))) } }
+}
+
+/**
+ * What a log step keeps and resumes: the kept answer, when an earlier run left one, is proved instead of submitting.
+ * @param path - the kept answer's file.
+ * @returns the {@link LogKeep}.
+ */
+async function keepFor(path: string): Promise<LogKeep> {
+  const resume = await readKeptSubmission(path)
+  return resume === undefined ? { submitted: (submission, signer) => replaceFile(path, `${JSON.stringify({ signer, submission }, undefined, 2)}\n`) } : { resume }
+}
+
+/**
+ * The published time of a kept manifest.
+ * @param path - the kept file.
+ * @param bytes - its bytes.
+ * @returns the time.
+ * @throws Error when the file is not a signed manifest.
+ */
+function readKeptPublished(path: string, bytes: Uint8Array): string {
+  try {
+    return readEnvelope('manifest', bytes).signed.published
+  } catch (error) {
+    throw new Error(`${path} is not a signed manifest; move ${dirname(path)} aside only if you mean to log this release again: ${(error as Error).message}`, { cause: error })
+  }
+}
+
+/**
+ * The JSON paths at which two values differ, at most five.
+ * @param kept - the kept value.
+ * @param now - this run's value.
+ * @param path - the path to the values.
+ * @returns the paths.
+ */
+function differingPaths(kept: unknown, now: unknown, path = ''): string[] {
+  if (JSON.stringify(kept) === JSON.stringify(now)) return []
+  if (typeof kept !== 'object' || kept === null || typeof now !== 'object' || now === null || Array.isArray(kept) !== Array.isArray(now)) return [path === '' ? '(the whole file)' : path]
+  const keys = [...new Set([...Object.keys(kept), ...Object.keys(now)])]
+  return keys.flatMap(key => differingPaths((kept as Record<string, unknown>)[key], (now as Record<string, unknown>)[key], path === '' ? key : `${path}.${key}`)).slice(0, 5)
+}
+
+/**
+ * Use a kept signed file only when it is byte for byte the file this run signs; a file kept from another closure, commit,
+ * summary or key is refused, never signed again silently, because its entry may already be in the public log.
+ * @param path - the kept file.
+ * @param kept - its bytes.
+ * @param now - the bytes this run signs.
+ * @param kind - which signed file.
+ * @param version - the release version.
+ * @throws Error naming what differs.
+ */
+function refuseOtherKept(path: string, kept: Uint8Array, now: Uint8Array, kind: 'manifest' | 'packs', version: string): void {
+  if (Buffer.from(kept).equals(Buffer.from(now))) return
+  let paths: string[]
+  try {
+    paths = differingPaths(readEnvelope(kind, kept).signedJson, readEnvelope(kind, now).signedJson)
+  } catch {
+    paths = ['(the kept file does not read as a signed file)']
+  }
+  const what = paths.length === 0 ? 'its signature (another key signed it)' : paths.join(', ')
+  throw new Error(`${path} is a signed ${kind} of ${version} that this run kept for the log, and it differs from the one this closure signs in ${what}; nothing was signed or logged. Its entry may already be in the public log. To sign this closure all the same, which logs a second ${version} ${kind}, move ${dirname(path)} aside`)
+}
+
+/**
  * Write a file through a temporary name, so a reader never sees half of it.
  * @param path - the file.
  * @param bytes - its content.
@@ -240,13 +338,19 @@ async function replaceFile(path: string, bytes: Uint8Array | string): Promise<vo
 
 /**
  * Build, sign and log one release into a channel directory.
+ *
+ * Each signed file goes to {@link keptLogFiles} before its entry is submitted, and the log's answer before any checkpoint
+ * is asked for; they stay there after the run, until the cut publishes. A later run of the same version signs with the
+ * kept manifest's published time, uses a kept file only when it is byte for byte the file it signs, and proves a kept
+ * entry instead of submitting another, so a failure after the log accepted an entry, such as a witness that has not
+ * cosigned in time, costs a rerun rather than a second public entry.
  * @param request - the commit, version, channel, keys, log and closure build.
  * @returns the signed manifest and the timestamp's version.
  * @throws Error when the summary is not a valid release summary, the platform list is empty or repeats a platform, a
  *   root file, a key a root lists, the targets key or the timestamp key is production trust material, the version is
  *   already in the channel, the closure build did not write its files, the targets key is not the newest root's
- *   active targets key, the log gives no
- *   witnessed checkpoint, the closure files name the building user's paths without `allowBuilderPaths`, or any signed file fails the verification the client will run. The channel's timestamp is replaced last, so a failed build leaves the channel
+ *   active targets key, a kept signed file differs from the one this run signs or is not one, a kept log answer is
+ *   not an entry of the kept file, the log gives no witnessed checkpoint, the closure files name the building user's paths without `allowBuilderPaths`, or any signed file fails the verification the client will run. The channel's timestamp is replaced last, so a failed build leaves the channel
  *   serving the release it served before.
  */
 export async function buildLocalRelease(request: LocalReleaseRequest): Promise<LocalRelease> {
@@ -301,11 +405,21 @@ export async function buildLocalRelease(request: LocalReleaseRequest): Promise<L
     }
     const notesName = `delorun-${request.version}.notes.txt`
     if (request.notes !== undefined) await writeFile(join(work, notesName), request.notes)
-    const manifest = localManifest(request, runtime, request.notes === undefined ? undefined : await refOf(work, notesName))
+    // A manifest kept from an earlier run of this version keeps its published time, so the same closure signs the same bytes.
+    const kept = keptLogFiles(request.state, request.version)
+    const keptManifest = existsSync(kept.manifest) ? await readFile(kept.manifest) : undefined
+    const published = keptManifest === undefined ? undefined : readKeptPublished(kept.manifest, keptManifest)
+    const manifest = localManifest(request, runtime, request.notes === undefined ? undefined : await refOf(work, notesName), published)
     const manifestName = `delorun-${request.version}.manifest.json`
     const manifestBytes = Buffer.from(`${JSON.stringify(signEnvelope({ signed: toJsonValue(manifest), signatures: [] }, [request.targetsKey]), undefined, 2)}\n`)
     const warn = request.warn ?? console.warn
-    const logged = await logWithFallback(request.log, newest.metadata, manifestName, manifestBytes, request.version, signers, request.logAttempts, request.logWait, 'manifest', warn)
+    if (keptManifest === undefined) {
+      await mkdir(kept.directory, { recursive: true, mode: 0o700 })
+      await replaceFile(kept.manifest, manifestBytes)
+    } else {
+      refuseOtherKept(kept.manifest, keptManifest, manifestBytes, 'manifest', request.version)
+    }
+    const logged = await logWithFallback(request.log, newest.metadata, manifestName, manifestBytes, request.version, signers, request.logAttempts, request.logWait, 'manifest', warn, await keepFor(kept.manifestSubmitted))
     await writeFile(join(work, manifestName), manifestBytes)
     await writeFile(join(work, logEntryName(request.version)), `${JSON.stringify(logged.entry, undefined, 2)}\n`)
     await writeFile(join(work, `delorun-${request.version}.manifest.log.json`), `${JSON.stringify(logged.bundle, undefined, 2)}\n`)
@@ -314,7 +428,10 @@ export async function buildLocalRelease(request: LocalReleaseRequest): Promise<L
     const packOutputs = await signPacks(work, request.version, manifestBytes, request.targetsKey)
     if (packOutputs.length > 0) {
       const packs = packOutputs.find(([name]) => name === packsName(request.version))![1]
-      const packsLogged = await logWithFallback(request.log, newest.metadata, packsName(request.version), Buffer.from(packs), request.version, signers.slice(logged.signer), request.logAttempts, request.logWait, 'packs', warn)
+      const keptPacks = existsSync(kept.packs) ? await readFile(kept.packs) : undefined
+      if (keptPacks === undefined) await replaceFile(kept.packs, packs)
+      else refuseOtherKept(kept.packs, keptPacks, Buffer.from(packs), 'packs', request.version)
+      const packsLogged = await logWithFallback(request.log, newest.metadata, packsName(request.version), Buffer.from(packs), request.version, signers.slice(logged.signer), request.logAttempts, request.logWait, 'packs', warn, await keepFor(kept.packsSubmitted))
       await writeFile(join(work, packsName(request.version)), packs)
       await writeFile(join(work, packsEntryName(request.version)), `${JSON.stringify(packsLogged.entry, undefined, 2)}\n`)
       await writeFile(join(work, packsLogName(request.version)), `${JSON.stringify(packsLogged.bundle, undefined, 2)}\n`)

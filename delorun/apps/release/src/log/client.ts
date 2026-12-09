@@ -34,6 +34,29 @@ const int64 = z.string().regex(/^(?:0|[1-9]\d{0,14})$/u).transform(Number)
 /** The `TransparencyLogEntry` fields the bundle keeps. Rekor v2 records no integration time, so it omits the field. */
 const Submitted = z.looseObject({ logIndex: int64.optional(), integratedTime: int64.optional(), canonicalizedBody: z.string().min(1) })
 
+/** What the log answered to an entry it accepted: enough to prove that entry later without submitting another. */
+export interface LogSubmission {
+  /** The request the log accepted. */
+  readonly entry: HashedRekordRequest
+  /** The entry's index in the log. */
+  readonly logIndex: number
+  /** The entry's integration time; Rekor v2 records none, so 0. */
+  readonly integratedTime: number
+  /** The entry's canonical body as the log returned it, base64. */
+  readonly body: string
+}
+
+/**
+ * How a run keeps a log entry across a failure: the entry is the permanent, public part of a release, so a run that
+ * fails after the log accepted it proves that entry the next time instead of logging another.
+ */
+export interface LogKeep {
+  /** Called once the log has accepted an entry, before any checkpoint is asked for, with the request's position. */
+  readonly submitted?: (submission: LogSubmission, signer: number) => Promise<void>
+  /** An entry the log accepted in an earlier run, to prove in place of a submission, with the request's position. */
+  readonly resume?: { readonly submission: LogSubmission, readonly signer: number }
+}
+
 /** The size limit of a checkpoint note: a checkpoint with its signature lines is a few hundred bytes. */
 const CHECKPOINT_SIZE_LIMIT = 64 * 1024
 
@@ -204,16 +227,30 @@ async function fetchTile(prefix: string, path: string): Promise<Uint8Array | und
  * @param attempts - how many times to ask for a witnessed checkpoint that covers the entry.
  * @param wait - waits between attempts.
  * @param document - which signed release file is logged: the manifest, or the packs file, whose bundle names it.
+ * @param options - `accepted`, an entry the log accepted in an earlier run, proved instead of submitting `entry`; and
+ *   `submitted`, told what the log answered before any checkpoint is asked for.
  * @returns the bundle, verified offline.
- * @throws Error when the log refuses the entry, a checkpoint does not parse, a tile the proof needs is not served or
+ * @throws Error when a kept entry's body does not name these bytes under the root, the log refuses the entry, a checkpoint does not parse, a tile the proof needs is not served or
  * has the wrong length, no checkpoint a listed witness cosigned covers the entry in time, or the bundle fails any
  * other step.
  */
-export async function logRelease(endpoints: LogEndpoints, root: RootMetadata, manifestName: string, manifest: Uint8Array, version: string, entry: HashedRekordRequest, attempts: number, wait: () => Promise<void>, document: 'manifest' | 'packs' = 'manifest'): Promise<ReleaseLogBundle> {
-  const answer: unknown = await (await submitEntry(endpoints.submit, entry)).json()
-  const submitted = Submitted.parse(answer)
-  // Protobuf JSON omits an int64 that is zero, so an absent index or time is 0.
-  const logged = { logIndex: submitted.logIndex ?? 0, integratedTime: submitted.integratedTime ?? 0, body: submitted.canonicalizedBody }
+export async function logRelease(endpoints: LogEndpoints, root: RootMetadata, manifestName: string, manifest: Uint8Array, version: string, entry: HashedRekordRequest, attempts: number, wait: () => Promise<void>, document: 'manifest' | 'packs' = 'manifest', options: { readonly accepted?: LogSubmission, readonly submitted?: (submission: LogSubmission) => Promise<void> } = {}): Promise<ReleaseLogBundle> {
+  let logged: { readonly logIndex: number, readonly integratedTime: number, readonly body: string }
+  if (options.accepted === undefined) {
+    const answer: unknown = await (await submitEntry(endpoints.submit, entry)).json()
+    const submitted = Submitted.parse(answer)
+    // Protobuf JSON omits an int64 that is zero, so an absent index or time is 0.
+    logged = { logIndex: submitted.logIndex ?? 0, integratedTime: submitted.integratedTime ?? 0, body: submitted.canonicalizedBody }
+    await options.submitted?.({ entry, ...logged })
+  } else {
+    // A kept answer proves only an entry of this very file: its body must name these bytes, signed by a key the root lists.
+    try {
+      verifyEntryBody(root, manifest, version, Buffer.from(options.accepted.body, 'base64'))
+    } catch (error) {
+      throw new Error(`the kept log entry ${String(options.accepted.logIndex)} is not an entry of this ${manifestName}: ${(error as Error).message}`, { cause: error })
+    }
+    logged = { logIndex: options.accepted.logIndex, integratedTime: options.accepted.integratedTime, body: options.accepted.body }
+  }
   for (let attempt = 0; attempt < attempts; attempt++) {
     const checkpoint = (await bytesOf(endpoints.checkpoint, await respond(endpoints.checkpoint), CHECKPOINT_SIZE_LIMIT)).toString('utf8')
     const { size, rootHash } = parseCheckpoint(splitNote(checkpoint).body)
@@ -266,11 +303,17 @@ export interface LoggedFile {
  * @param wait - waits between attempts.
  * @param document - which signed release file is logged.
  * @param warn - reports each refused key type.
+ * @param keep - an entry an earlier run kept, proved instead of submitting any request, and what to tell once the log
+ *   accepts one ({@link LogKeep}).
  * @returns the bundle, the accepted request and its position.
  * @throws Error when no request is given, a request does not verify locally, the last request's type is refused, or
  *   any other failure of {@link logRelease}.
  */
-export async function logFirstAccepted(endpoints: LogEndpoints, root: RootMetadata, name: string, bytes: Uint8Array, version: string, entries: readonly HashedRekordRequest[], attempts: number, wait: () => Promise<void>, document: 'manifest' | 'packs', warn: (line: string) => void): Promise<LoggedFile> {
+export async function logFirstAccepted(endpoints: LogEndpoints, root: RootMetadata, name: string, bytes: Uint8Array, version: string, entries: readonly HashedRekordRequest[], attempts: number, wait: () => Promise<void>, document: 'manifest' | 'packs', warn: (line: string) => void, keep: LogKeep = {}): Promise<LoggedFile> {
+  if (keep.resume !== undefined) {
+    const { submission, signer } = keep.resume
+    return { bundle: await logRelease(endpoints, root, name, bytes, version, submission.entry, attempts, wait, document, { accepted: submission }), entry: submission.entry, signer }
+  }
   if (entries.length === 0) throw new Error(`no key this machine holds may sign the log entry of ${name} under root ${String(root.version)}`)
   const typeOf = (entry: HashedRekordRequest): string => entry.hashedRekordRequestV002.signature.verifier.keyDetails
   for (const [position, entry] of entries.entries()) {
@@ -280,7 +323,8 @@ export async function logFirstAccepted(endpoints: LogEndpoints, root: RootMetada
       throw new Error(`the ${typeOf(entry)} log entry of ${name} does not verify under root ${String(root.version)}, so it was not submitted: ${(error as Error).message}`, { cause: error })
     }
     try {
-      return { bundle: await logRelease(endpoints, root, name, bytes, version, entry, attempts, wait, document), entry, signer: position }
+      const submitted = keep.submitted === undefined ? undefined : (submission: LogSubmission): Promise<void> => keep.submitted!(submission, position)
+      return { bundle: await logRelease(endpoints, root, name, bytes, version, entry, attempts, wait, document, submitted === undefined ? {} : { submitted }), entry, signer: position }
     } catch (error) {
       if (!isEntryTypeRefusal(error) || position === entries.length - 1) throw error
       warn(`the log refused the ${typeOf(entry)} entry of ${name} (${(error as Error).message}); trying ${typeOf(entries[position + 1]!)}`)
@@ -302,9 +346,12 @@ export async function logFirstAccepted(endpoints: LogEndpoints, root: RootMetada
  * @param wait - waits between attempts.
  * @param document - which signed release file is logged.
  * @param warn - reports each refused key type.
+ * @param keep - as {@link logFirstAccepted} takes it.
  * @returns the bundle, the accepted request and its signer's position.
  * @throws Error as {@link logFirstAccepted} throws.
  */
-export async function logWithFallback(endpoints: LogEndpoints, root: RootMetadata, name: string, bytes: Uint8Array, version: string, signers: readonly LogEntrySigner[], attempts: number, wait: () => Promise<void>, document: 'manifest' | 'packs', warn: (line: string) => void): Promise<LoggedFile> {
-  return logFirstAccepted(endpoints, root, name, bytes, version, signers.map(signer => entryRequest(bytes, signer.key, signer.keyDetails)), attempts, wait, document, warn)
+export async function logWithFallback(endpoints: LogEndpoints, root: RootMetadata, name: string, bytes: Uint8Array, version: string, signers: readonly LogEntrySigner[], attempts: number, wait: () => Promise<void>, document: 'manifest' | 'packs', warn: (line: string) => void, keep: LogKeep = {}): Promise<LoggedFile> {
+  // A resumed entry signs no new request.
+  const entries = keep.resume === undefined ? signers.map(signer => entryRequest(bytes, signer.key, signer.keyDetails)) : []
+  return logFirstAccepted(endpoints, root, name, bytes, version, entries, attempts, wait, document, warn, keep)
 }
