@@ -63,6 +63,11 @@
  * names, the notes against the recorded digest, and removes the record when it passes; it signs, logs and builds
  * nothing.
  *
+ * A cut and `--reverify` hold `<state>.lock` beside `--state` ({@link stateLockPath}) from before their first refusal
+ * to their end, and the nightly job's publish holds it while it re-signs the timestamp, so a cut run by hand beside the
+ * nightly timers refuses while another cut, `--reverify` or publish uses the same signer state, and two runs never sign
+ * the same next nightly. A lock whose process has ended is removed by the next run. `--dry-run` takes no lock.
+ *
  * The command never tags, pushes, serves the channel or touches an installed home. It exits 0 when the nightly is in
  * the channel, 1 when a step failed or refused, and 2 for a wrong command line. `--dry-run` runs the refusals that come
  * before the first step and, when none refuses, prints the plan; it runs no command and writes nothing.
@@ -82,6 +87,7 @@ import { repositoryRoot } from '@delorun/tools/src/git.ts'
 import { z } from 'zod'
 import { readRecipe } from '../src/closure/config.ts'
 import { PRODUCTION_KEYS_PATH } from '../src/local/production-keys.ts'
+import { holdRunLock } from '../src/local/run-lock.ts'
 import { outputRefs } from '../src/rebuild/record.ts'
 import { productionKeys, productionRoots, refusedKeyIn, refusedRootIn, SIGNING_KEY_FILES, type RefusedKey, type RefusedRoot } from '../src/sign/refused-keys.ts'
 import { readTimestampState } from '../src/sign/timestamp.ts'
@@ -381,6 +387,37 @@ export interface UnverifiedNightly {
  */
 export function unverifiedPath(state: string): string {
   return `${state}.unverified.json`
+}
+
+/**
+ * The signer state's lock: beside the timestamp signer's state, which every cut, every `--reverify` and every nightly
+ * publish is given, whatever work directory each uses. A cut and `--reverify` hold it from before their first refusal
+ * until they end, and the nightly publish holds it while it re-signs the timestamp, so two runs never sign or check the
+ * same next nightly at once.
+ * @param state - the timestamp signer's state file.
+ * @returns the lock's path.
+ */
+export function stateLockPath(state: string): string {
+  return `${state}.lock`
+}
+
+/** What to do when the signer state's lock is held. */
+export const STATE_LOCK_NEXT = 'wait for the other cut, --reverify or nightly publish to end, then run again; a lock whose process has ended is removed by the next run'
+
+/**
+ * Hold the signer state's lock ({@link stateLockPath}).
+ * @param state - the timestamp signer's state file.
+ * @returns the function that gives the lock up.
+ * @throws Error when another run that still runs holds it, when it is not a regular file, or when the state's folder
+ *   does not exist.
+ */
+export function holdStateLock(state: string): () => void {
+  try {
+    return holdRunLock(stateLockPath(state), { holds: 'another cut, --reverify or nightly publish holds the signer state', started: 'another cut, --reverify or nightly publish started' })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') throw new Error(`the folder of --state, ${dirname(state)}, does not exist`)
+    throw error
+  }
 }
 
 /**
@@ -785,12 +822,35 @@ export interface NightlyOutcome {
 }
 
 /**
- * Cut one nightly.
+ * Cut one nightly, holding the signer state's lock ({@link stateLockPath}) from before the first refusal to the end, so
+ * a second cut, `--reverify` or nightly publish on the same state refuses while this one runs.
  * @param request - the request.
  * @param deps - what the command runs through.
  * @returns how it ended.
  */
 export async function cutNightly(request: NightlyRequest, deps: NightlyDeps): Promise<NightlyOutcome> {
+  let release: () => void
+  try {
+    release = holdStateLock(request.state)
+  } catch (error) {
+    deps.say(`cut-nightly: stopped before the first step: ${error instanceof Error ? error.message : String(error)}`)
+    deps.say(`cut-nightly: next: ${STATE_LOCK_NEXT}`)
+    return { code: 1 }
+  }
+  try {
+    return await cutNightlyLocked(request, deps)
+  } finally {
+    release()
+  }
+}
+
+/**
+ * {@link cutNightly} with the signer state's lock held.
+ * @param request - the cut.
+ * @param deps - what it runs through.
+ * @returns the outcome.
+ */
+async function cutNightlyLocked(request: NightlyRequest, deps: NightlyDeps): Promise<NightlyOutcome> {
   const { say } = deps
   const steps = nightlySteps(request)
   const tsx = join(deps.repository, 'node_modules/.bin/tsx')
@@ -993,12 +1053,35 @@ export function parseReverifyArgs(argv: readonly string[]): ReverifyRequest {
 
 /**
  * Run the verify step again for the nightly the signer state records as not verified, and remove the record once it
- * passes. It signs, logs and builds nothing, and reads only the channel folder, the root files and the record.
+ * passes. It signs, logs and builds nothing, and reads only the channel folder, the root files and the record. It holds
+ * the signer state's lock ({@link stateLockPath}) while it runs, so it never removes the record of a cut that runs.
  * @param request - the request.
  * @param deps - where it prints and the clock.
  * @returns 0 when the nightly verified and the record is gone, 1 when it refused or the nightly still fails.
  */
 export function reverifyNightly(request: ReverifyRequest, deps: Pick<NightlyDeps, 'say' | 'now'>): 0 | 1 {
+  let release: () => void
+  try {
+    release = holdStateLock(request.state)
+  } catch (error) {
+    deps.say(`cut-nightly: stopped: ${error instanceof Error ? error.message : String(error)}`)
+    deps.say(`cut-nightly: next: ${STATE_LOCK_NEXT}`)
+    return 1
+  }
+  try {
+    return reverifyNightlyLocked(request, deps)
+  } finally {
+    release()
+  }
+}
+
+/**
+ * {@link reverifyNightly} with the signer state's lock held.
+ * @param request - the nightly to verify again.
+ * @param deps - what it runs through.
+ * @returns 0 when verified and the record removed, 1 otherwise.
+ */
+function reverifyNightlyLocked(request: ReverifyRequest, deps: Pick<NightlyDeps, 'say' | 'now'>): 0 | 1 {
   const stopped = (reason: string, next: string): 1 => {
     deps.say(`cut-nightly: stopped: ${reason}`)
     deps.say(`cut-nightly: next: ${next}`)
