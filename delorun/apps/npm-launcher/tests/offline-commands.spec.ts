@@ -237,6 +237,7 @@ describe('what the launcher prints', () => {
   it('strips control characters and socket paths and redacts what it prints', () => {
     const text = terminalText('a\u001b[31mred\u001b[0m line \u202eevil, /home/x/.delorun/run/default/update.sock, token ghp_0123456789abcdefghijklmnopqrstuvwxyzAB\n')
     expect(text).not.toMatch(/[\u001b\u202e]/u)
+    expect(terminalText('left\u200eright\u200fmark')).toBe('leftrightmark')
     expect(text).not.toContain('update.sock')
     expect(text).not.toContain('ghp_0123456789abcdefghijklmnopqrstuvwxyzAB')
     expect(text).toContain('[socket path]')
