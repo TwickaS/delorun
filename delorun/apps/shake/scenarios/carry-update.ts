@@ -2,9 +2,8 @@
  * An update carries a person's changes: under the installed release the person sets the studio's palette, adds a plugin
  * of their own from a file and, in the harness's writable copy, rewrites one comment of Delorun's own bundle patch, which
  * the next start applies without review because protection is off. The update to the next release, which leaves that
- * file as it was, would carry all three, the edit into the new runtime's record and composed tree; that step is pending
- * until #489, since after an applied harness edit the update's successor cannot take over and Delorun stays down. The
- * release after it rewrites the comment on the line before the person's, so the edit conflicts: `delorun update --yes`
+ * file as it was, carries all three: the palette, the plugin's row and the edit, which the new runtime's composed tree
+ * runs. The release after it rewrites the comment on the line before the person's, so the edit conflicts: `delorun update --yes`
  * names the conflict, says the new release's file would run with the person's kept beside it, and does not go ahead,
  * since only the person confirms that at a terminal (#385 builds the confirmation).
  *
@@ -119,9 +118,16 @@ export default scenario({
     assert.match(output(listed), new RegExp(`changed without review|${CARRY_FILE.replaceAll('.', '\\.')}`, 'u'), `the changes list does not name the edit:\n${output(listed)}`)
     assert.ok(composed(installedRuntime).some(holdsEdit), `no composed tree of ${installedRuntime} holds the edit`)
 
-    step('the update to the next release, which leaves the file as it was, would carry the palette, the plugin and the edit')
-    // #489: after an applied harness edit the update commits and its successor cannot take over, so Delorun stays down.
-    pending('carry-across-update')
+    step('the update to the next release, which leaves the file as it was, carries the palette, the plugin and the edit')
+    const updated = await trust.serveUpdated()
+    const update = await whileHostRestarts(() => delorun(['update', '--yes'], UPDATE_TIMEOUT_MS))
+    assert.equal(update.code, 0, output(update))
+    assert.match(output(update), new RegExp(`^Delorun ${literal(updated)} runs now\\.`, 'mu'))
+    assert.equal(await running(delorun), updated)
+    await kept(`after the update to ${updated}`)
+    const updatedRuntime = runtimes().find(runtime => runtime !== installedRuntime && composed(runtime).length > 0)
+    assert.ok(updatedRuntime !== undefined, `no runtime but ${installedRuntime} has a composed tree: ${JSON.stringify(runtimes())}`)
+    assert.ok(composed(updatedRuntime).some(holdsEdit), `the composed tree of ${updatedRuntime} does not hold the person's edit`)
 
     step('the update to the release that rewrites the comment before the person\'s names the conflict and does not go ahead')
     const neighbour = await trust.serveNeighbour()
@@ -131,7 +137,7 @@ export default scenario({
     assert.match(said, new RegExp(`conflicts with Delorun ${literal(neighbour)}'s file`, 'u'))
     assert.match(said, new RegExp(`${CARRY_FILE.replaceAll('.', '\\.')}\\.mine`, 'u'))
     pending('carry-conflict-confirmed')
-    assert.equal(await running(delorun), INSTALLED_VERSION)
+    assert.equal(await running(delorun), updated)
     await kept(`after the refused update to ${neighbour}`)
   },
 })
