@@ -425,6 +425,49 @@ function sameSide(a: string | readonly string[], b: string | readonly string[]):
   return x.length === y.length && x.every((hash, at) => hash === y[at])
 }
 
+/** A record whose section-format entries that still verify are now in the block format. */
+export interface TranslationBlockConversion {
+  /** The record: converted sections as blocks, every other entry exactly as it was, in the recorded order. */
+  readonly record: TranslationPairingRecord
+  /** The section-format keys whose hashes match today's text, now in the block format. */
+  readonly converted: readonly string[]
+  /** The section-format keys whose hashes do not match today's text, or whose section is gone, left as they were. */
+  readonly stale: readonly string[]
+}
+
+/**
+ * Move a record's section-format entries to the block format, only where the recorded section hashes still match
+ * today's text. Such a section was confirmed as it stands, so its block hashes confirm nothing new; a section that does
+ * not match, or no longer exists, keeps its entry, and a section the record lacks is not added.
+ * @param recorded - the confirmed record.
+ * @param sectionsNow - today's text, computed in the section format.
+ * @param blocksNow - today's text, computed in the block format.
+ * @returns the converted record and which keys converted or stayed.
+ */
+export function convertVerifiedSectionsToBlocks(
+  recorded: TranslationPairingRecord,
+  sectionsNow: TranslationPairingRecord,
+  blocksNow: TranslationPairingRecord,
+): TranslationBlockConversion {
+  const record = new Map<string, TranslationRecordEntry>()
+  const converted: string[] = []
+  const stale: string[] = []
+  for (const [key, entry] of recorded) {
+    const now = sectionsNow.get(key)
+    const blocks = blocksNow.get(key)
+    if (isBlockEntry(entry)) {
+      record.set(key, entry)
+    } else if (now !== undefined && blocks !== undefined && sameTranslationRecordEntry(entry, now)) {
+      record.set(key, blocks)
+      converted.push(key)
+    } else {
+      record.set(key, entry)
+      stale.push(key)
+    }
+  }
+  return { record, converted, stale }
+}
+
 /**
  * Describe how a current record differs from the confirmed one.
  *

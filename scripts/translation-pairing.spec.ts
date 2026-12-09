@@ -9,6 +9,7 @@ import { gitIndexPaths, readGitIndexBlob } from './translation-pairing-git.ts'
 import { normalizeTranslationMarkdownLinkEdits } from './translation-links.ts'
 import {
   computeTranslationPairingRecord,
+  convertVerifiedSectionsToBlocks,
   isBlockEntry,
   normalizedTopLevelBlocks,
   parseTranslationPairingRecord,
@@ -460,6 +461,47 @@ describe('translation pairing records in the block format', () => {
   })
 })
 
+describe('moving a section-format record to the block format', () => {
+  const paths = translationPairPaths('docs/foo.md')
+  const context = { repoRoot: process.cwd(), isTranslationPairSource: fixturePairSource, repositoryFileExists: () => true }
+  const compute = (en: string, zh: string, format: 'sections' | 'blocks'): TranslationPairingRecord => computeTranslationPairingRecord(paths, en, zh, context, undefined, format)
+  const en = ['# Guide', '', 'Intro.', '', '## Install', '', 'Run it.', '', '- one', '- two', '', '## Update', '', 'Update it.', ''].join('\n')
+  const zh = ['# 指南', '', '简介。', '', '## 安装', '', '运行它。', '', '- 一', '- 二', '', '## 更新', '', '更新它。', ''].join('\n')
+
+  it('converts each section whose hashes match today\'s text, leaves a stale one byte for byte, and the result verifies as blocks', () => {
+    // The record was confirmed before the English Update section changed and nobody brought the Chinese along.
+    const recorded = compute(en, zh, 'sections')
+    const enNow = en.replace('Update it.', 'Update it, then restart.')
+    const conversion = convertVerifiedSectionsToBlocks(recorded, compute(enNow, zh, 'sections'), compute(enNow, zh, 'blocks'))
+    expect(conversion.converted).toEqual(['/guide', '/guide/install'])
+    expect(conversion.stale).toEqual(['/guide/update'])
+    const text = renderTranslationPairingRecord(paths, conversion.record)
+    const before = renderTranslationPairingRecord(paths, recorded).split('\n')
+    const update = before.slice(before.indexOf('/guide/update:'), before.indexOf('/guide/update:') + 3).join('\n')
+    expect(text).toContain(`${update}\n`)
+    // The converted sections verify against today's text in the block format; the stale one stays out of sync.
+    const parsed = parseTranslationPairingRecord(text)!
+    expect(translationPairingRecordFormat(parsed)).toBe('blocks')
+    expect(translationPairingRecordDiff(parsed, compute(enNow, zh, 'blocks'))).toEqual([expect.stringContaining('/guide/update')])
+    // Once the pair is in sync, a record converted from it verifies as blocks with no difference.
+    const whole = convertVerifiedSectionsToBlocks(recorded, compute(en, zh, 'sections'), compute(en, zh, 'blocks'))
+    expect(whole.stale).toEqual([])
+    expect(translationPairingRecordDiff(parseTranslationPairingRecord(renderTranslationPairingRecord(paths, whole.record))!, compute(en, zh, 'blocks'))).toEqual([])
+  })
+
+  it('keeps a block entry and a section that is gone, and adds no section the record lacks', () => {
+    const recorded = new Map(compute(en, zh, 'sections'))
+    recorded.set('/guide/removed', { en: '0123456789abcdef', zh: 'fedcba9876543210' })
+    recorded.delete('/guide/update')
+    recorded.set('/guide/install', compute(en, zh, 'blocks').get('/guide/install')!)
+    const conversion = convertVerifiedSectionsToBlocks(recorded, compute(en, zh, 'sections'), compute(en, zh, 'blocks'))
+    expect(conversion.converted).toEqual(['/guide'])
+    expect(conversion.stale).toEqual(['/guide/removed'])
+    expect([...conversion.record.keys()]).toEqual(['/guide', '/guide/install', '/guide/removed'])
+    expect(conversion.record.get('/guide/removed')).toEqual({ en: '0123456789abcdef', zh: 'fedcba9876543210' })
+  })
+})
+
 describe('translation scope discovery', () => {
   it.each([
     'README.md',
@@ -663,6 +705,9 @@ describe('pair CLI arguments', () => {
     })
     expect(() => parseTranslationPairingCliArgs(['--list', 'docs/foo.md'])).toThrow('takes no other flags or paths')
     expect(() => parseTranslationPairingCliArgs(['--all'])).toThrow('--all only applies to --write')
+    expect(parseTranslationPairingCliArgs(['--to-blocks', '--all'])).toEqual({ input: 'worktree', mode: 'to-blocks', scope: 'corpus', anchors: [] })
+    expect(() => parseTranslationPairingCliArgs(['--to-blocks'])).toThrow('--to-blocks requires')
+    expect(() => parseTranslationPairingCliArgs(['--to-blocks', '--write', '--all'])).toThrow('no other mode')
     expect(() => parseTranslationPairingCliArgs(['--frobnicate'])).toThrow('unknown flag(s): --frobnicate')
   })
 
