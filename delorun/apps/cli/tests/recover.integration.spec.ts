@@ -159,6 +159,27 @@ describe('delorun recover', () => {
     }
   })
 
+  it('says running chats did not finish in time, not that chats are running, when a rollback\'s wait ran out', async () => {
+    await ensureHomeTree(delorunHome, 'default')
+    await writeNewStartToken(delorunHome, 'default')
+    const server = createServer((socket) => {
+      socket.setEncoding('utf8')
+      socket.once('data', (chunk: string) => {
+        const op = (JSON.parse(chunk.split('\n')[0]!) as { op: string }).op
+        const lines = op === 'status' ? [{ ok: true, status: {} }] : [{ ok: true, phase: 'waiting' }, { ok: true, outcome: 'aborted', reason: 'DRAIN_TIMEOUT' }]
+        socket.end(lines.map(line => `${JSON.stringify(line)}\n`).join(''))
+      })
+    })
+    await new Promise<void>((resolve) => { server.listen(updateSocketPath(delorunHome, 'default'), resolve) })
+    try {
+      const rolled = await delorun(['recover', 'rollback'])
+      expect(rolled.code).toBe(EXIT.failed)
+      expect(rolled.stdout).toBe('… waiting\nRunning chats did not finish within 30 minutes, so the rollback did not start and nothing changed. Run the same command again once they have finished.\n')
+    } finally {
+      await new Promise<void>((resolve) => { server.close(() => { resolve() }) })
+    }
+  })
+
   it('refuses two actions, an unknown one, a missing argument and a misplaced option as usage errors', async () => {
     for (const args of [['rollback', 'safe-mode'], ['undo'], ['restore'], ['status', '--profile-only'], ['rollback', '--reason', 'x'], ['--bogus']]) {
       const result = await delorun(['recover', ...args])

@@ -24,6 +24,7 @@ import { parseArgs } from 'node:util'
 import { discardImportReviews } from '@delorun/changes/setup-transfer'
 import { DELORUN_PROFILE_BUNDLES } from '@delorun/bundle-local/profile'
 import { HOME_STATUS_TIMEOUT_MS } from '@delorun/contract-home-layout'
+import { DRAIN_TIMEOUT_DEFAULT_S } from '@delorun/contract-home-process'
 import { acquireHomeLock, newStartId, runDirectory } from '@delorun/home'
 import type { DelorunLogger } from '@delorun/logs'
 import { journalPath, queryHomeStatus, readJournal, removeJournal, removeStash, sendHomeRequest, stashPath, updateChannelProbe, writeJournal } from '@delorun/home-process'
@@ -265,6 +266,11 @@ async function rollbackLive(home: string, profile: string, profileOnly: boolean,
     return EXIT.failed
   }
   if (final.outcome === 'rolled-back' && Array.isArray(final.lines)) for (const line of final.lines) context.stdout(`${String(line)}\n`)
+  if (final.outcome === 'aborted' && final.reason === 'DRAIN_TIMEOUT') {
+    // The rollback above sends no `drainTimeoutS`, so the home process waited its default for the chats to finish.
+    context.stdout(`Running chats did not finish within ${DRAIN_TIMEOUT_DEFAULT_S / 60} minutes, so the rollback did not start and nothing changed. Run the same command again once they have finished.\n`)
+    return EXIT.failed
+  }
   context.stdout(final.outcome === 'rolled-back' ? 'Rolled back.\n' : `The rollback ended ${String(final.outcome)}${typeof final.reason === 'string' ? ` (${final.reason})` : ''}.\n`)
   return final.outcome === 'rolled-back' ? EXIT.ok : EXIT.failed
 }

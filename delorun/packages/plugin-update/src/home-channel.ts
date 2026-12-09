@@ -26,7 +26,7 @@ const SAID: Readonly<Record<string, Said>> = {
   TARGET_RELEASE_FAULTY: { status: 409, code: 'TARGET_RELEASE_FAULTY', sentence: 'The release you are updating to is faulty. Nothing changed, and you are still on the release you run.' },
   HARNESS_COPY_UNREADABLE: { status: 409, code: 'HARNESS_COPY_UNREADABLE', sentence: 'Delorun could not read the files you changed in itself, so it did not update. The Host log says why.' },
   DATA_COPY_NO_SPACE: { status: 409, code: 'DATA_COPY_NO_SPACE', sentence: 'There is not room for the copy of your chats. Free some space, or update without the copy.' },
-  CHATS_RUNNING: { status: 409, code: 'CHATS_RUNNING', sentence: 'Chats are running, or another program uses your chat data. Nothing changed.' },
+  CHATS_RUNNING: { status: 409, code: 'CHATS_RUNNING', sentence: 'Another program uses your chat data. Nothing changed.' },
   NO_UPDATE_RECORD: { status: 409, code: 'NO_UPDATE_RECORD', sentence: 'There is no update to go back from.' },
   ROLLBACK_NEEDS_DATA_COPY: { status: 409, code: 'ROLLBACK_NEEDS_DATA_COPY', sentence: 'No copy of your chats exists from before the update, so only your settings can go back.' },
   ROLLBACK_TARGET_UNUSABLE: { status: 409, code: 'ROLLBACK_TARGET_UNUSABLE', sentence: 'The earlier release cannot run any more, so Delorun did not go back. Nothing changed.' },
