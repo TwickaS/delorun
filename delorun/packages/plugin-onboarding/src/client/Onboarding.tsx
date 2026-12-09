@@ -20,7 +20,8 @@ import { buildSteps, STEPS, withSteps, type FlowStep } from './flow.tsx'
 import { landFocus } from './focus.ts'
 import { createGuide, type Guide } from './guide.ts'
 import type { OnboardingInjected, ReachState, StepServices } from './types.ts'
-import { DIALOG_CLASS, StepFrame } from './frame/StepFrame.tsx'
+import { DIALOG_CLASS, LoadingFrame, StepFrame } from './frame/StepFrame.tsx'
+import { StateLine } from './ui/StateLine.tsx'
 import { StepFooter } from './frame/StepFooter.tsx'
 
 /** The entry's props: the owner props it reads, this plugin's copy and the dialog's services. */
@@ -95,10 +96,17 @@ async function readPinOn(fetch: HostFetch): Promise<boolean> {
   }
 }
 
-/** Load what the terminal setup recorded and whether reach is set up, start the guide's reads, then show the flow. */
+/**
+ * Show the dialog and hold the page at once, load what the terminal setup recorded and whether reach is set up, start the
+ * guide's reads, then show the flow in the same dialog. Until the reads finish the dialog shows its heading, Complete
+ * setup later and a line that it is getting ready, so nothing the person opens in the meantime ends up under it.
+ */
 function Dialog(props: OnboardingStepEntryProps & { readonly settings: OnboardingSettings; readonly explicit: boolean; readonly later: () => void; readonly dismiss: () => void }): ReactNode {
-  const { loadRecord, services } = props
+  const { loadRecord, services, t, later, dismiss } = props
+  useInertRoot()
   const told = useNoticeHold(services.start)
+  // The dialog's name follows the step; the flow reports it.
+  const [title, setTitle] = useState(() => t('step.welcome'))
   const [loaded, setLoaded] = useState<Loaded | undefined>()
   const [guide] = useState<Guide>(() => createGuide(services.host))
   useEffect(() => {
@@ -111,7 +119,13 @@ function Dialog(props: OnboardingStepEntryProps & { readonly settings: Onboardin
     })
     return () => { live = false }
   }, [loadRecord, services.host, services.pin, services.browser])
-  return loaded === undefined ? null : <Flow {...props} {...loaded} told={told} guide={guide} />
+  return (
+    <Modal open title={title} onClose={dismiss} headless className={DIALOG_CLASS}>
+      {loaded === undefined
+        ? <LoadingFrame title={t('step.welcome')} later={{ label: t('later'), onClick: later }}><StateLine tone="loading">{t('loading')}</StateLine></LoadingFrame>
+        : <Flow {...props} {...loaded} told={told} guide={guide} onTitle={setTitle} />}
+    </Modal>
+  )
 }
 
 /**
@@ -137,10 +151,9 @@ function useInertRoot(): void {
 }
 
 /** The steps, the current one and the buttons. */
-function Flow(props: OnboardingStepEntryProps & Loaded & { readonly settings: OnboardingSettings; readonly explicit: boolean; readonly told: Told; readonly guide: Guide; readonly later: () => void; readonly dismiss: () => void }): ReactNode {
-  const { t, later, dismiss, progress, extra, services: fixed, startChat, complete, completeStep, renderSection, settings, explicit, record, reach, deviceAddress, pinOn, browserAdded: browserIsAdded, told, guide, deferredOnly } = props
+function Flow(props: OnboardingStepEntryProps & Loaded & { readonly settings: OnboardingSettings; readonly explicit: boolean; readonly told: Told; readonly guide: Guide; readonly later: () => void; readonly onTitle: (title: string) => void }): ReactNode {
+  const { t, later, onTitle, progress, extra, services: fixed, startChat, complete, completeStep, renderSection, settings, explicit, record, reach, deviceAddress, pinOn, browserAdded: browserIsAdded, told, guide, deferredOnly } = props
   const { start } = fixed
-  useInertRoot()
   const addedSteps = useSyncExternalStore(useCallback(listener => extra.subscribe(listener), [extra]), () => extra.getSnapshot())
   const target = useSyncExternalStore(start.target.subscribe, start.target.getSnapshot)
   const phone = useSyncExternalStore(useCallback(listener => guide.phone.subscribe(listener), [guide]), () => guide.phone.getSnapshot())
@@ -235,12 +248,11 @@ function Flow(props: OnboardingStepEntryProps & Loaded & { readonly settings: On
         {...current > 0 ? { back: { label: t('back'), onClick: () => { go(current - 1) } } } : {}}
         next={{ label: needsFolder ? t('chooseFolder') : last ? t(only === undefined ? 'start' : 'continue') : step.continueLabel?.() ?? t('continue'), onClick: next }} />
     )
+  useLayoutEffect(() => { onTitle(title) }, [onTitle, title])
   return (
-    <Modal open title={title} onClose={dismiss} headless className={DIALOG_CLASS}>
-      <StepFrame title={title} headingRef={heading} count={t('count', { n: String(current + 1), total: String(steps.length) })}
-        place={current + 1} total={steps.length} steps={steps.map(each => each.title())} stepsLabel={t('steps')} stepKey={step.id} {...last && only === undefined ? {} : { later: { label: t('later'), onClick: finishLater } }} footer={footer} above={onPhone ? <OnboardingDownloadsRow /> : undefined}>
-        {step.render(next, () => { go(current - 1) })}
-      </StepFrame>
-    </Modal>
+    <StepFrame title={title} headingRef={heading} count={t('count', { n: String(current + 1), total: String(steps.length) })}
+      place={current + 1} total={steps.length} steps={steps.map(each => each.title())} stepsLabel={t('steps')} stepKey={step.id} {...last && only === undefined ? {} : { later: { label: t('later'), onClick: finishLater } }} footer={footer} above={onPhone ? <OnboardingDownloadsRow /> : undefined}>
+      {step.render(next, () => { go(current - 1) })}
+    </StepFrame>
   )
 }

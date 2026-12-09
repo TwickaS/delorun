@@ -136,12 +136,19 @@ describe('a profile that has finished onboarding', () => {
 })
 
 describe('the first run', () => {
-  it('waits for the record and the reach status before it shows anything, and reads this computer once', async () => {
+  it('opens at once and holds the page while it reads the record and the reach status, then shows the steps in the same dialog, and reads this computer once', async () => {
     let release: (record: SetupRecord) => void = () => {}
-    const { container, host } = await mountEntry({ record: new Promise<SetupRecord>((resolve) => { release = resolve }) })
-    expect(container.textContent).toBe('')
+    const { host } = await mountEntry({ record: new Promise<SetupRecord>((resolve) => { release = resolve }) })
+    // Nothing the person opens in the meantime can end up under the guide: the page behind is inert from the start (#480).
+    expect(document.getElementById('root')?.inert).toBe(true)
+    const dialog = screen.getByRole('dialog', { name: en['step.welcome'] })
+    expect(within(dialog).getByText(en.loading).closest('[aria-busy]')?.getAttribute('aria-busy')).toBe('true')
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(document.activeElement).toBe(within(dialog).getByRole('heading', { level: 2 }))
     await act(async () => { release({ reachSetUp: false }) })
-    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('dialog')).toBe(dialog)
+    expect(within(dialog).queryByText(en.loading)).toBeNull()
+    expect(titles()).toEqual(FIRST)
     expect([host.reach, host.readiness, host.keyTest].map(each => each.mock.calls.length)).toEqual([1, 1, 1])
   })
 
@@ -209,6 +216,26 @@ describe('the first run', () => {
     await mountEntry({ notice: noticeFace(true) })
     expect(screen.queryByText('Delorun is a pre-release community fork.')).toBeNull()
     expect(button(en.skip)).toBeTruthy()
+  })
+
+  it('closes for this visit from the frame it shows while it reads, keeping no step and acknowledging no notice', async () => {
+    const notice = noticeFace()
+    const { aside, complete, progress } = await mountEntry({ record: new Promise<SetupRecord>(() => {}), notice })
+    await click(button(en.later))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.getElementById('root')?.inert).toBe(false)
+    expect(aside.set).toHaveBeenCalledWith(true)
+    expect(complete).toHaveBeenCalledOnce()
+    expect(progress.set).not.toHaveBeenCalled()
+    expect(notice.acknowledge).not.toHaveBeenCalled()
+  })
+
+  it('names the dialog by the step it resumes at once the steps are known', async () => {
+    let release: (record: SetupRecord) => void = () => {}
+    await mountEntry({ settings: settings({ step: 'providers' }), record: new Promise<SetupRecord>((resolve) => { release = resolve }) })
+    expect(screen.getByRole('dialog', { name: en['step.welcome'] })).toBeTruthy()
+    await act(async () => { release({ reachSetUp: false }) })
+    expect(screen.getByRole('dialog', { name: en['step.providers'] })).toBeTruthy()
   })
 
   it('holds the page\'s root inert while it shows and gives it back afterwards, and works without a root', async () => {
